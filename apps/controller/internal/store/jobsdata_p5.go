@@ -95,16 +95,14 @@ const inChunk = 400
 
 func placeholders(n int) string { return strings.TrimSuffix(strings.Repeat("?,", n), ",") }
 
-// decorateJobs fills the run words and the step progress of jobs in place, in two queries per 400 rows.
+// decorateJobs fills the run words and the step progress of jobs in place, in one query per 400 rows.
 func (s *JobsStore) decorateJobs(ctx context.Context, jobs []jobsdata.Job) error {
 	if len(jobs) == 0 {
 		return nil
 	}
 	byID := make(map[int64][]int, len(jobs))
-	runIDs := map[int64]bool{}
 	for i, j := range jobs {
 		byID[j.ID] = append(byID[j.ID], i)
-		runIDs[j.RunID] = true
 	}
 	ids := make([]int64, 0, len(byID))
 	for id := range byID {
@@ -116,43 +114,45 @@ func (s *JobsStore) decorateJobs(ctx context.Context, jobs []jobsdata.Job) error
 		for i, id := range part {
 			args[i] = id
 		}
-		rows, err := s.rdb.QueryContext(ctx, `SELECT job_id, steps_total, current_number, current_name, failed_number, failed_name, failed_seconds
-			FROM job_progress WHERE job_id IN (`+placeholders(len(part))+`)`, args...)
-		if err != nil {
-			return fmt.Errorf("job progress: %w", err)
-		}
-		for rows.Next() {
-			var id int64
-			var total, cn, fn, fs int
-			var cname, fname string
-			if err := rows.Scan(&id, &total, &cn, &cname, &fn, &fname, &fs); err != nil {
-				_ = rows.Close()
-				return fmt.Errorf("job progress: %w", err)
-			}
-			for _, i := range byID[id] {
-				jobs[i].StepsTotal = total
-				if cn > 0 && jobs[i].State != jobsdata.Done {
-					jobs[i].StepCurrent = &jobsdata.StepRef{Number: cn, Name: cname}
-				}
-				if fn > 0 {
-					jobs[i].FailedStep = &jobsdata.StepRef{Number: fn, Name: fname, Seconds: fs}
-				}
-			}
-		}
-		err = rows.Err()
-		_ = rows.Close()
-		if err != nil {
-			return fmt.Errorf("job progress: %w", err)
+		if err := s.decorateChunk(ctx, jobs, byID, args); err != nil {
+			return err
 		}
 	}
-	metas, err := s.runMetas(ctx, runIDs)
+	return nil
+}
+
+// decorateChunk reads the progress and run words of up to inChunk jobs.
+func (s *JobsStore) decorateChunk(ctx context.Context, jobs []jobsdata.Job, byID map[int64][]int, args []any) error {
+	rows, err := s.rdb.QueryContext(ctx, `SELECT j.id, COALESCE(p.steps_total, 0), COALESCE(p.current_number, 0), COALESCE(p.current_name, ''),
+		COALESCE(p.failed_number, 0), COALESCE(p.failed_name, ''), COALESCE(p.failed_seconds, 0),
+		COALESCE(m.title, ''), COALESCE(m.actor, ''), COALESCE(m.pull_request_title, '')
+		FROM jobs j LEFT JOIN job_progress p ON p.job_id = j.id
+		LEFT JOIN run_meta m ON m.repository_id = j.repository_id AND m.run_id = j.run_id
+		WHERE j.id IN (`+placeholders(len(args))+`)`, args...)
 	if err != nil {
-		return err
+		return fmt.Errorf("job progress: %w", err)
 	}
-	for i := range jobs {
-		if m, ok := metas[metaKey{jobs[i].RepositoryID, jobs[i].RunID}]; ok {
-			jobs[i].RunTitle, jobs[i].Actor, jobs[i].PullRequestTitle = m.Title, m.Actor, m.PullRequestTitle
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var id int64
+		var total, cn, fn, fs int
+		var cname, fname, title, actor, prTitle string
+		if err := rows.Scan(&id, &total, &cn, &cname, &fn, &fname, &fs, &title, &actor, &prTitle); err != nil {
+			return fmt.Errorf("job progress: %w", err)
 		}
+		for _, i := range byID[id] {
+			jobs[i].StepsTotal = total
+			if cn > 0 && jobs[i].State != jobsdata.Done {
+				jobs[i].StepCurrent = &jobsdata.StepRef{Number: cn, Name: cname}
+			}
+			if fn > 0 {
+				jobs[i].FailedStep = &jobsdata.StepRef{Number: fn, Name: fname, Seconds: fs}
+			}
+			jobs[i].RunTitle, jobs[i].Actor, jobs[i].PullRequestTitle = title, actor, prTitle
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("job progress: %w", err)
 	}
 	return nil
 }
@@ -166,28 +166,32 @@ func (s *JobsStore) runMetas(ctx context.Context, runIDs map[int64]bool) (map[me
 		ids = append(ids, id)
 	}
 	for start := 0; start < len(ids); start += inChunk {
-		part := ids[start:min(start+inChunk, len(ids))]
-		rows, err := s.rdb.QueryContext(ctx, `SELECT repository_id, run_id, title, actor, pull_request_title FROM run_meta
-			WHERE run_id IN (`+placeholders(len(part))+`)`, part...)
-		if err != nil {
-			return nil, fmt.Errorf("run meta: %w", err)
-		}
-		for rows.Next() {
-			var k metaKey
-			var m jobsdata.RunMeta
-			if err := rows.Scan(&k.repo, &k.run, &m.Title, &m.Actor, &m.PullRequestTitle); err != nil {
-				_ = rows.Close()
-				return nil, fmt.Errorf("run meta: %w", err)
-			}
-			out[k] = m
-		}
-		err = rows.Err()
-		_ = rows.Close()
-		if err != nil {
-			return nil, fmt.Errorf("run meta: %w", err)
+		if err := s.readMetas(ctx, ids[start:min(start+inChunk, len(ids))], out); err != nil {
+			return nil, err
 		}
 	}
 	return out, nil
+}
+
+func (s *JobsStore) readMetas(ctx context.Context, part []any, out map[metaKey]jobsdata.RunMeta) error {
+	rows, err := s.rdb.QueryContext(ctx, `SELECT repository_id, run_id, title, actor, pull_request_title FROM run_meta
+		WHERE run_id IN (`+placeholders(len(part))+`)`, part...)
+	if err != nil {
+		return fmt.Errorf("run meta: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var k metaKey
+		var m jobsdata.RunMeta
+		if err := rows.Scan(&k.repo, &k.run, &m.Title, &m.Actor, &m.PullRequestTitle); err != nil {
+			return fmt.Errorf("run meta: %w", err)
+		}
+		out[k] = m
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("run meta: %w", err)
+	}
+	return nil
 }
 
 // decorateRuns fills Title, Actor and PullRequestTitle of run rows in place.

@@ -73,6 +73,7 @@ func (s *server) ListJobGroups(ctx context.Context, req gen.ListJobGroupsRequest
 		return fail(http.StatusInternalServerError, CodeInternal, "internal error")
 	}
 	if by == jobsdata.ByDay { // newest day first, as History shows it
+		rows = slices.Clone(rows) // the rows may be a cached slice
 		slices.Reverse(rows)
 	}
 	out := gen.JobGroupList{Items: []gen.JobGroupRow{}}

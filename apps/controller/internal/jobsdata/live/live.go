@@ -239,7 +239,7 @@ func (s *Store) sourceOf(j jobsdata.Job) string {
 	if j.MachineID == "" || j.RunnerID == "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 		defer cancel()
-		if d, ok, err := s.Store.GetJob(ctx, j.ID); err == nil && ok {
+		if d, ok, err := s.GetJob(ctx, j.ID); err == nil && ok {
 			j = d.Job
 		}
 	}
