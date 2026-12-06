@@ -167,7 +167,7 @@ func (s *server) ExportJobs(ctx context.Context, req gen.ExportJobsRequestObject
 	}
 	p := req.Params
 	q := jobQuery{RepositoryID: p.RepositoryId, MachineID: p.MachineId, Backend: p.Backend, Runner: p.Runner, JobType: p.JobType, JobKey: p.JobIdent,
-		Branch: p.Branch, RunID: p.RunId, From: p.From, To: p.To}
+		Branch: p.Branch, RunID: p.RunId, From: p.From, To: p.To, Q: p.Q, Label: p.Label}
 	if p.State != nil {
 		q.State = ptrOf(string(*p.State))
 	}

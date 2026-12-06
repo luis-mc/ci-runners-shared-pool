@@ -94,7 +94,10 @@ func (h *MemHub) Streams() int {
 
 // Publish implements Publisher. It never blocks: a subscriber whose queue is
 // full is closed instead (R6.3).
-func (h *MemHub) Publish(t Type, data []byte) {
+func (h *MemHub) Publish(t Type, data []byte) { h.PublishFrom(t, "", data) }
+
+// PublishFrom is Publish with the reporter of the event, "runner" or "github" (port P5).
+func (h *MemHub) PublishFrom(t Type, source string, data []byte) {
 	if h.opt.Redact != nil {
 		data = h.opt.Redact(data)
 	}
@@ -112,7 +115,7 @@ func (h *MemHub) Publish(t Type, data []byte) {
 		h.loadSeen[key] = now
 	}
 	h.last++
-	ev := Event{ID: h.last, Type: t, At: now.UTC(), Data: append([]byte(nil), data...)}
+	ev := Event{ID: h.last, Type: t, At: now.UTC(), Source: source, Data: append([]byte(nil), data...)}
 	h.push(ev)
 	h.prune(now)
 	for s := range h.subs {

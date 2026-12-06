@@ -132,7 +132,7 @@ func New(o Options) *Store {
 	if s.log == nil {
 		s.log = slog.Default()
 	}
-	for _, by := range []jobsdata.GroupBy{jobsdata.ByRepository, jobsdata.ByMachine, jobsdata.ByRunner, jobsdata.ByRunnerType, jobsdata.ByJobType} {
+	for _, by := range []jobsdata.GroupBy{jobsdata.ByRepository, jobsdata.ByMachine, jobsdata.ByRunner, jobsdata.ByRunnerType, jobsdata.ByJobType, jobsdata.ByResult, jobsdata.ByDay} {
 		s.groups[by] = &entry[[]jobsdata.GroupRow]{}
 	}
 	def := jobsdata.JobFilter{}
@@ -225,8 +225,28 @@ func (s *Store) publish(j jobsdata.Job) {
 	s.seen[j.ID] = j.State
 	s.mu.Unlock()
 	if b := s.opt.Encode(j); b != nil {
+		if sp, ok := s.opt.Events.(events.SourcePublisher); ok {
+			sp.PublishFrom(t, s.sourceOf(j), b)
+			return
+		}
 		s.opt.Events.Publish(t, b)
 	}
+}
+
+// sourceOf says who told crsp about a job (port P5): "runner" when the pool's own runner reported it (the job carries
+// the machine and runner facts only the agent's hook writes), else "github", the webhook that confirms it.
+func (s *Store) sourceOf(j jobsdata.Job) string {
+	if j.MachineID == "" || j.RunnerID == "" {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		defer cancel()
+		if d, ok, err := s.Store.GetJob(ctx, j.ID); err == nil && ok {
+			j = d.Job
+		}
+	}
+	if j.MachineID != "" && j.RunnerID != "" {
+		return "runner"
+	}
+	return "github"
 }
 
 func statsKey(days int, f jobsdata.JobFilter) string { return fmt.Sprintf("%d|%+v", days, f) }

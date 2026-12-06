@@ -158,6 +158,13 @@ func (s *JobsStore) ListRuns(ctx context.Context, f jobsdata.RunFilter) ([]jobsd
 	if err := s.fillFollowUps(ctx, out); err != nil {
 		return nil, 0, err
 	}
+	runs := make([]*jobsdata.Run, len(out))
+	for i := range out {
+		runs[i] = &out[i].Run
+	}
+	if err := s.decorateRuns(ctx, runs); err != nil {
+		return nil, 0, err
+	}
 	return out, total, nil
 }
 
@@ -292,6 +299,12 @@ func (s *JobsStore) GetRun(ctx context.Context, runID int64, attempt int) (jobsd
 		return d, false, fmt.Errorf("run jobs: %w", err)
 	}
 	d.State = runState(r.Conclusion, running, d.JobsDone)
+	if err := s.decorateJobs(ctx, d.Jobs); err != nil {
+		return d, false, err
+	}
+	if err := s.decorateRuns(ctx, []*jobsdata.Run{&d.Run}); err != nil {
+		return d, false, err
+	}
 	one := []jobsdata.RunRow{d.RunRow}
 	if err := s.fillFollowUps(ctx, one); err != nil {
 		return d, false, err
@@ -340,6 +353,11 @@ func jobWhere(f jobsdata.JobFilter) (string, []any) {
 	if !f.To.IsZero() {
 		add("created_at <= ?", fmtTime(f.To))
 	}
+	if f.Query != "" || f.Label != "" {
+		c, a := searchWhere(f.Query, f.Label)
+		conds = append(conds, c...)
+		args = append(args, a...)
+	}
 	if len(conds) == 0 {
 		return "", nil
 	}
@@ -370,7 +388,10 @@ func (s *JobsStore) ListJobs(ctx context.Context, f jobsdata.JobFilter) ([]jobsd
 		return nil, 0, fmt.Errorf("list jobs: %w", err)
 	}
 	out, err := collectJobs(rows, scanJobListRow)
-	return out, total, err
+	if err != nil {
+		return nil, 0, err
+	}
+	return out, total, s.decorateJobs(ctx, out)
 }
 
 // jobListCols are the columns of a job as the list shows it; the columns jobFromRow does not read are left out.
@@ -417,6 +438,11 @@ func (s *JobsStore) GetJob(ctx context.Context, id int64) (jobsdata.JobDetail, b
 		return jobsdata.JobDetail{}, false, fmt.Errorf("get job: %w", err)
 	}
 	d := jobsdata.JobDetail{Job: jobFromRow(row)}
+	one := []jobsdata.Job{d.Job}
+	if err := s.decorateJobs(ctx, one); err != nil {
+		return d, false, err
+	}
+	d.Job = one[0]
 	switch err := s.db.QueryRowContext(ctx, `SELECT head_repository FROM job_head_repository WHERE job_id = ?`, id).Scan(&d.HeadRepository); {
 	case errors.Is(err, sql.ErrNoRows):
 	case err != nil:
@@ -570,6 +596,9 @@ func groupKeys(by jobsdata.GroupBy) (k1, k2 string, err error) {
 	case jobsdata.ByJobType:
 		return "job_type", "''", nil
 	}
+	if k1, k2, ok := groupKeysP5(by); ok {
+		return k1, k2, nil
+	}
 	return "", "", fmt.Errorf("groups: unknown grouping %q", by)
 }
 
@@ -716,6 +745,8 @@ func (s *JobsStore) machineNames(ctx context.Context, groups map[string]*groupAc
 // by2filter is the query that lists a group's jobs: "repository=owner/name", "runner_kind=persistent&backend=docker".
 func by2filter(by jobsdata.GroupBy, k1, k2 string) string {
 	switch by {
+	case jobsdata.ByResult, jobsdata.ByDay:
+		return by2filterP5(by, k1)
 	case jobsdata.ByRepository:
 		return "repository=" + k1
 	case jobsdata.ByMachine:

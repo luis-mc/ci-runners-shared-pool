@@ -235,19 +235,27 @@ func (j apiJob) job(repo string, run apiRun) Job {
 	if j.CompletedAt != nil {
 		out.CompletedAt = *j.CompletedAt
 	}
+	out.RunTitle, out.Actor = run.DisplayTitle, run.Actor.Login
+	if run.Event == "pull_request" || run.Event == "pull_request_target" {
+		out.PullRequestTitle = run.DisplayTitle
+	}
 	return out
 }
 
 type apiRun struct {
-	ID             int64     `json:"id"`
-	Event          string    `json:"event"`
-	Path           string    `json:"path"`
-	Name           string    `json:"name"`
-	HeadBranch     string    `json:"head_branch"`
-	Status         string    `json:"status"`
-	Conclusion     string    `json:"conclusion"`
-	CreatedAt      time.Time `json:"created_at"`
-	HTMLURL        string    `json:"html_url"`
+	ID           int64     `json:"id"`
+	Event        string    `json:"event"`
+	Path         string    `json:"path"`
+	Name         string    `json:"name"`
+	HeadBranch   string    `json:"head_branch"`
+	Status       string    `json:"status"`
+	Conclusion   string    `json:"conclusion"`
+	CreatedAt    time.Time `json:"created_at"`
+	HTMLURL      string    `json:"html_url"`
+	DisplayTitle string    `json:"display_title"`
+	Actor        struct {
+		Login string `json:"login"`
+	} `json:"actor"`
 	HeadRepository struct {
 		FullName string `json:"full_name"`
 	} `json:"head_repository"`

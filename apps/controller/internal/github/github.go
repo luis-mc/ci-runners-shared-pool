@@ -194,6 +194,10 @@ type Job struct {
 	// ScaleSetID is set on a job that came from a scale-set session (R5.40).
 	// The runner for such a job takes its JIT config from that scale set.
 	ScaleSetID int64
+	// RunTitle, Actor and PullRequestTitle are the run's own words (port P5): GitHub's display_title, the actor's
+	// login and, for a pull_request run, the pull request title (the display title of such a run). Empty when the
+	// source did not carry them: a workflow_job webhook does not, a runs list and a workflow_run webhook do.
+	RunTitle, Actor, PullRequestTitle string
 }
 
 // OAuth is the web and device sign-in flows (R5.8, R5.14).
