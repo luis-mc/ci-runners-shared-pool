@@ -1378,6 +1378,13 @@ body {
     white-space: normal;
     min-inline-size: 0;
   }
+  /* CRSP695: a meter's words ("12 GiB free (31%)") wrap beside its bar in the value column, so a card of a text size of
+     130% never runs out of the phone. */
+  .ds-table td .ds-meter {
+    flex-wrap: wrap;
+    white-space: normal;
+    min-inline-size: 0;
+  }
   .ds-table td.ds-table__pick {
     display: block;
   }
@@ -7612,5 +7619,13 @@ fieldset.ds-chips {
   min-inline-size: 0;
 }
 .ds-meter-row > * {
+  min-inline-size: 0;
+}
+/* CRSP695: a meter of the row says its words after the bar; at a large text size on a phone the words wrap under the bar
+   instead of running out of the page. */
+.ds-meter-row .ds-meter {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: normal;
   min-inline-size: 0;
 }

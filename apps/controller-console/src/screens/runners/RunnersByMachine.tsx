@@ -74,7 +74,7 @@ const columns: Column<MachineRunnerCount>[] = [
     cell: (c) => (
       <RowAction
         to={`/setup/pool/machines/${c.machine.id}`}
-        label="Manage runners"
+        label="Open"
         name={c.machine.name}
       />
     ),

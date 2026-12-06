@@ -52,8 +52,10 @@ type Dialog = 'rerun' | 'stop' | null;
 export function JobPage() {
   const { id = '' } = useParams();
   const { result, reload } = useJobDetail(Number(id));
+  const job = result.state === 'loading' ? undefined : result.data;
   return (
     <Page>
+      {job ? null : <PageHeader title="Job" lead="One job of a run." />}
       <Load result={result} what="the job" reload={reload}>
         {(job) => <JobBody j={job} />}
       </Load>

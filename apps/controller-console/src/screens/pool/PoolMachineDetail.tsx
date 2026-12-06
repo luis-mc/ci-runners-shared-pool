@@ -2,7 +2,7 @@
 // for every layout (Q-M3). Crumbs and the machine switch line, what needs a look, three meters, the jobs running
 // and waiting here, the runners as lines, the disks, the job stats, the busy slots and the machine facts.
 // It only shows: a machine changes in Setup (Q-M6), so the page links to "Manage <machine>" there.
-import { ActionBar, LinkButton, Page, Stack } from '@crsp/ui';
+import { ActionBar, LinkButton, Page, PageHeader, Stack } from '@crsp/ui';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
@@ -43,7 +43,9 @@ function MachineBody({ m }: { m: Schemas['Machine'] }) {
       <MachineFacts m={m} health={h} />
       <ActionBar
         primary={
-          <LinkButton to={`/setup/pool/machines/${m.id}`}>Manage {m.name}</LinkButton>
+          <LinkButton kind="primary" to={`/setup/pool/machines/${m.id}`}>
+            Manage {m.name}
+          </LinkButton>
         }
       />
     </Stack>
@@ -60,8 +62,10 @@ export function PoolMachineDetail() {
       ),
     [client, machineId],
   );
+  const machine = result.state === 'loading' ? undefined : result.data;
   return (
     <Page>
+      {machine ? null : <PageHeader title="Machine" lead="One machine of the pool." />}
       <Load result={result} what="the machine" reload={reload}>
         {(m) => <MachineBody m={m} />}
       </Load>
