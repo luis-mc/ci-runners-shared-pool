@@ -180,6 +180,14 @@ Used while the service restarts for an update and when an open page is older tha
 - Line to History: `Older jobs, with search and CSV export: History.`
 - Load: `Loading the pool`, `Could not load the pool. {why} The console keeps trying.`, `Could not load the jobs that finished. The console keeps trying.`
 
+## Header and area words (LOOK176)
+
+- Areas, in order: `Now`, `Setup`, `Doctor`, `Analytics`, `Settings`, `Help`. Pool pages: `Now`, `History`, the layout's visual (its registry name), `Machines`.
+- Status line: `{n} of {m} machines online.` or `{n} of {m} machines online, {k} draining.` (`machine` when m is 1; `no machines` when none).
+- Update line: `v{current}, up to date.`, `v{x} is ready.`, `v{x} is ready, installs tonight {HH:MM}.`, `Updating to v{x}.`, `The update to v{x} did not finish.`, with the link `Updates`.
+- Needs you: the count links to `/doctor` in every layout. Service banner button: `Start it`.
+- Queue analysis page (`/analytics/queue`): title `Queue analysis`. Machines page: title `Machines`.
+
 ## Empty, failed and waiting states
 
 - **Empty:** say what will appear here, and offer the action that fills it. "No reports yet. Add a report to start."
