@@ -47,7 +47,7 @@ describe('old addresses', () => {
     );
     const hits: string[] = [];
     for (const file of roots.flatMap(files)) {
-      const rel = relative(root, file);
+      const rel = relative(root, file).replaceAll('\\', '/');
       if (ALLOWED.has(rel)) continue;
       readFileSync(file, 'utf8')
         .split('\n')
@@ -64,7 +64,7 @@ describe('old Pool addresses', () => {
   it('no console source links to /pool/live, /pool/queue, /pool/jobs or /pool/runs', () => {
     const hits: string[] = [];
     for (const file of files(join(root, 'apps/controller-console/src'))) {
-      const rel = relative(root, file);
+      const rel = relative(root, file).replaceAll('\\', '/');
       if (ALLOWED.has(rel)) continue;
       readFileSync(file, 'utf8')
         .split('\n')

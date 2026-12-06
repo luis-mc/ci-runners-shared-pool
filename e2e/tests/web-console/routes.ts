@@ -88,7 +88,7 @@ function fragmentOf(file: string): string {
   const text = readFileSync(resolve(file), 'utf8');
   const a = text.indexOf('<>');
   const b = text.lastIndexOf('</>');
-  const markup = a >= 0 && b > a ? text.slice(a + 2, b) : '';
+  const markup = a >= 0 && b > a ? text.slice(a + 2, b) : text;
   if (!markup.includes('<Route'))
     throw new Error(`${file}: no routes found; fix routes.ts`);
   return markup;

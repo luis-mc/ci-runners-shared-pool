@@ -520,7 +520,7 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
 // (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
 // start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
-for (const path of ['/setup/pool', '/setup/pool', '/help']) {
+for (const path of ['/setup/repositories', '/setup/pool', '/setup/shared', '/help']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
       page,

@@ -14,11 +14,6 @@ test.describe.configure({ mode: 'parallel' });
 
 const routes = [
   ...consoleRoutes(),
-  {
-    pattern: '/setup/shared/registry',
-    url: '/setup/shared/registry',
-    signedOut: false,
-  },
   { pattern: 'not found', url: NOT_FOUND_URL, signedOut: false },
 ];
 const STATES: ScreenState[] = ['data', 'stress'];
