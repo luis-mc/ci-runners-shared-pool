@@ -585,7 +585,7 @@ A command the role does not allow is shown disabled with its reason. The API ref
 
 **R5.154** (LOOK58c; machines R5.72 to R5.79) — **Pool > Machines shows the health and the job stats of each machine.** Each machine card shows health badges (a word, a glyph and a colour, design system UX-58), the key numbers and the job stats of the last 24 hours or 7 days, and lists the runners of the machine with their own stats. The data is `getMachineHealth` and `getMachineJobStats`. A value the API leaves out, or gives an `unknown_reason` for, reads *unknown on <system>* with the system of the machine, never blank and never 0 (CORE-3); an average with no job behind it reads *no jobs yet*. The cards still take their load from the live stream.
 
-**R5.155** (LOOK58c) — **A machine has a page of its own at `/pool/machines/<id>`.** It is opened by the title of a machine card and is loaded with its route. It shows every health metric (key numbers, disks with the days until full, memory and swap, network and clock, restarts, sleep and power, versions and Docker, heat and load), the job stats with a 24 h / 7 days switch and a table of its runners, and a section *Jobs over time* that mounts `MachineTimeline` (`apps/controller-console/src/screens/pool/MachineTimeline.tsx`, the slot timeline filtered to this machine, R5.156). The health API gives the last report and the days until full, not a series, so the page shows bars and tables of what was measured and draws no history that was not.
+**R5.155** (LOOK58c) — **(LOOK177: rebuilt as the prototype machine page, see the machines spec, section 4.) A machine has a page of its own at `/pool/machines/<id>`.** It is opened by the title of a machine card and is loaded with its route. It shows every health metric (key numbers, disks with the days until full, memory and swap, network and clock, restarts, sleep and power, versions and Docker, heat and load), the job stats with a 24 h / 7 days switch and a table of its runners, and a section *Jobs over time* that mounts `MachineTimeline` (`apps/controller-console/src/screens/pool/MachineTimeline.tsx`, the slot timeline filtered to this machine, R5.156). The health API gives the last report and the days until full, not a series, so the page shows bars and tables of what was measured and draws no history that was not.
 
 **R5.165** (LOOK65; CORE-1 to CORE-7, UX-25, UX-41, UX-58, UX-72) — **The Analytics tabs match the approved prototype.** Suggestions has the columns *#*, *Change*, *Sure?*, *Saves a week*, *Who decides* with the fix inline; Charts starts with *{machine}: CPU today* and *Free CPU, with and without a reservation*; Run elsewhere is the plain table *Job*, *Repository*, *Runner*, *Took*, *Result*; Insights ends with the panes *Waits* and *Runner timeline*. Every table, chart and pane is a shared part; the page passes data only.
 
@@ -981,7 +981,7 @@ Source: apps/controller-console/src/screens/pool/PoolMachines.tsx
 Source: apps/controller-console/src/screens/pool/PoolMachineDetail.tsx
 Source: apps/controller-console/src/screens/pool/MachineStats.tsx
 Source: apps/controller-console/src/screens/pool/machineHealth.ts
-Source: apps/controller-console/src/screens/pool/MachineTimeline.tsx
+Source: apps/controller-console/src/screens/pool/machine/BusySlots.tsx
 Source: apps/controller-console/src/screens/analytics/AnalyticsLayout.tsx
 Source: apps/controller-console/src/screens/analytics/Insights.tsx
 Source: apps/controller-console/src/screens/insights/steps.ts
