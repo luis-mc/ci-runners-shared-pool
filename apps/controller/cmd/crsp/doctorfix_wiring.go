@@ -24,6 +24,8 @@ type fixBackend struct {
 	runners  *runners.Service
 	// agentActions is nil when the pool has no agent link.
 	agentActions agentFixActions
+	// webhook sends the test delivery of the github.webhook finding; nil when the pool has none.
+	webhook webhookTester
 }
 
 // agentFixActions are the agent-side actions (CRSP609 on the agent, CRSP619 here).
@@ -31,9 +33,15 @@ type agentFixActions interface {
 	StartEngine(ctx context.Context, actor, machineID string) error
 	CleanDisk(ctx context.Context, actor, machineID string) error
 	ReconnectViaPeer(ctx context.Context, actor, machineID string) error
+	// CanStartEngine says whether the agent service can start this machine's engine at all. Docker
+	// Desktop on Windows runs in a person's session, which the service cannot start (Q-D2).
+	CanStartEngine(machineID string) bool
 }
 
-var _ fixes.Backend = fixBackend{}
+var (
+	_ fixes.Backend        = fixBackend{}
+	_ fixes.WebhookBackend = fixBackend{}
+)
 
 func (b fixBackend) Supports(action string) bool {
 	switch action {
@@ -41,8 +49,22 @@ func (b fixBackend) Supports(action string) bool {
 		return true
 	case fixes.StartEngine, fixes.CleanDisk, fixes.ReconnectViaPeer:
 		return b.agentActions != nil
+	case fixes.SendTestWebhook:
+		return b.webhook != nil
 	}
 	return false // rerun_job waits for the GitHub App's optional actions: write
+}
+
+// CanFix is Supports for one finding: the button shows only when this machine can do it. A Windows
+// machine with Docker Desktop gets no "Start Docker"; its steps by hand come first (Q-D2).
+func (b fixBackend) CanFix(action string, f doctor.Finding) bool {
+	if !b.Supports(action) {
+		return false
+	}
+	if action == fixes.StartEngine && b.agentActions != nil {
+		return b.agentActions.CanStartEngine(f.Subject.ID)
+	}
+	return true
 }
 
 func (b fixBackend) Resume(ctx context.Context, actor, machineID string) error {
@@ -74,6 +96,13 @@ func (b fixBackend) CleanDisk(ctx context.Context, actor, machineID string) erro
 		return fixes.ErrNotSupported
 	}
 	return b.agentActions.CleanDisk(ctx, actor, machineID)
+}
+
+func (b fixBackend) SendTestWebhook(ctx context.Context, _ string) error {
+	if b.webhook == nil {
+		return fixes.ErrNotSupported
+	}
+	return b.webhook.TestWebhook(ctx)
 }
 
 func (b fixBackend) RerunJob(context.Context, string, string) error { return fixes.ErrNotSupported }

@@ -27,6 +27,9 @@ const (
 const (
 	// EnvRunnerDir is the runner folder, set in the runner's .env.
 	EnvRunnerDir = "CRSP_RUNNER_DIR"
+	// EnvJobDatabase is "1" in the .env of a native runner whose repository has
+	// the rule "A database for each job" on (runners R5.205).
+	EnvJobDatabase = "CRSP_JOB_DATABASE"
 	// EnvKeep is the key of SettingsFile.
 	EnvKeep = "CRSP_KEEP_DEPENDENCIES"
 )

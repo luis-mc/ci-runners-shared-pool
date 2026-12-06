@@ -2,12 +2,13 @@
 // jobs as bars. Pool > Live, Queue Analysis, Pool Overview, the Jobs why-waiting inspector and the machine page all
 // mount this one part; the drawing is the shared Timeline of @crsp/ui, and this file only loads and pages the data.
 import { Timeline, useNow, type TimelineBarData, type TimelineRowData } from '@crsp/ui';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useRefreshTick } from '../../api/machines';
 import { Load } from '../common';
+import { busyStrip, usedRows } from './machine/machineView';
 
 type Page = Schemas['Timeline'];
 
@@ -68,12 +69,24 @@ export interface SlotTimelineProps {
   machineId?: string | undefined;
   compact?: boolean | undefined;
   label?: string | undefined;
+  /** `strip`: one row of busy slots; `used`: the slots that had or will have a job (LOOK177). Default: every slot. */
+  view?: 'slots' | 'strip' | 'used' | undefined;
+  /** Drawn under the chart, from the same data. */
+  children?:
+    | ((d: {
+        rows: Schemas['TimelineRow'][];
+        bars: Schemas['TimelineBar'][];
+        nowMs: number;
+      }) => ReactNode)
+    | undefined;
 }
 
 export function SlotTimeline({
   machineId,
   compact,
   label = 'Jobs of the pool',
+  view = 'slots',
+  children,
 }: SlotTimelineProps) {
   const client = useClient();
   const navigate = useNavigate();
@@ -112,7 +125,10 @@ export function SlotTimeline({
       .finally(() => setLoading(false));
   }, [client, earliest, loading, machineId]);
 
-  const open = useCallback((id: number) => void navigate(`/pool/jobs/${id}`), [navigate]);
+  const open = useCallback(
+    (id: number) => void navigate(`/pool/now/jobs/${id}`),
+    [navigate],
+  );
   const merged = useMemo(
     () => (headData ? mergePages(headData, older) : undefined),
     [headData, older],
@@ -122,20 +138,28 @@ export function SlotTimeline({
       {(d) => {
         const m = merged ?? mergePages(d, []);
         const last = older.length ? older[older.length - 1]! : d;
+        const rows =
+          view === 'strip'
+            ? [{ key: 'busy', label: 'busy slots' }]
+            : toRows(view === 'used' ? usedRows(m.rows, m.bars) : m.rows);
+        const drawn = view === 'strip' ? busyStrip(m.bars, nowMs) : toBars(m.bars, open);
         return (
-          <Timeline
-            label={label}
-            rows={toRows(m.rows)}
-            bars={toBars(m.bars, open)}
-            nowMs={nowMs}
-            fromMs={Date.parse(last.from)}
-            toMs={Math.max(Date.parse(d.to), nowMs)}
-            moreBefore={last.more_before}
-            onLoadBefore={loadBefore}
-            loadingBefore={loading}
-            compact={compact}
-            emptyText="No job ran, runs or waits in the last 24 hours."
-          />
+          <>
+            <Timeline
+              label={label}
+              rows={rows}
+              bars={drawn}
+              nowMs={nowMs}
+              fromMs={Date.parse(last.from)}
+              toMs={Math.max(Date.parse(d.to), nowMs)}
+              moreBefore={last.more_before}
+              onLoadBefore={loadBefore}
+              loadingBefore={loading}
+              compact={compact}
+              emptyText="No job ran, runs or waits in the last 24 hours."
+            />
+            {children ? children({ rows: m.rows, bars: m.bars, nowMs }) : null}
+          </>
         );
       }}
     </Load>

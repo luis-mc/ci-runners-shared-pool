@@ -59,6 +59,10 @@ func Title(typ, state string) string {
 			return "Update installed"
 		}
 		return "Update available"
+	case EventRunFailed:
+		return "CI failed"
+	case EventRunRecovered:
+		return "CI is green again"
 	case TypeSummary:
 		return "More notices"
 	}
@@ -83,6 +87,8 @@ func resolvedSummary(typ, name string) string {
 		return name + " is gone on the latest doctor run."
 	case "update.available":
 		return name + " is installed."
+	case EventRunFailed, EventRunRecovered:
+		return name + "."
 	}
 	return name + " is resolved."
 }
@@ -117,6 +123,12 @@ func groupedSummary(typ, state string, n int) string {
 		}
 		return fmt.Sprintf("%d new doctor findings.", n)
 	}
+	switch typ {
+	case EventRunFailed:
+		return fmt.Sprintf("%d CI runs failed.", n)
+	case EventRunRecovered:
+		return fmt.Sprintf("CI is green again on %d workflows.", n)
+	}
 	return fmt.Sprintf("%d notices about %s.", n, strings.ToLower(Title(typ, state)))
 }
 
@@ -135,6 +147,10 @@ func toneFor(typ, severity string) string {
 		return ToneProblem
 	case "update.available":
 		return ToneNote
+	case EventRunFailed:
+		return ToneProblem
+	case EventRunRecovered:
+		return ToneDone
 	case "doctor.finding":
 		switch severity {
 		case "error":

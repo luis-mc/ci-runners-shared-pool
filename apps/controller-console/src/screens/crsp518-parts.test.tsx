@@ -10,19 +10,19 @@ describe('CRSP518 shared parts on the screens', () => {
   it('Add a machine: System and How the machine joins are chip radio groups', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines', { items: [] }),
-      '/setup/machines/add',
+      '/setup/pool/machines/add',
     );
-    for (const name of ['Operating system of the machine', 'How the machine joins']) {
+    for (const name of ['System of the new machine', 'How the machine joins']) {
       const group = await screen.findByRole('group', { name });
       expect(group.classList.contains('ds-chips')).toBe(true);
       expect(group.querySelector('.ds-chip[data-selected]')).not.toBeNull();
     }
-    const os = screen.getByRole('group', { name: 'Operating system of the machine' });
+    const os = screen.getByRole('group', { name: 'System of the new machine' });
     expect(
       within(os)
         .getAllByRole('radio')
         .map((r) => r.closest('label')?.textContent),
-    ).toEqual(['Linux', 'Windows', 'macOS']);
+    ).toEqual(['Linux', 'macOS', 'Windows']);
   });
 
   it('Machine page: the Facts pane is a fact grid with its words and links', async () => {
@@ -30,7 +30,7 @@ describe('CRSP518 shared parts on the screens', () => {
       signedIn()
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/machines/:id', machine()),
-      '/setup/machines/m1',
+      '/setup/pool/machines/m1',
     );
     const pane = await screen.findByRole('region', { name: 'Facts' });
     const grid = pane.querySelector('dl.ds-fact-grid');
@@ -47,11 +47,11 @@ describe('CRSP518 shared parts on the screens', () => {
       signedIn()
         .on('GET', '/api/v1/runners', { items: [runner()] })
         .on('GET', '/api/v1/runners/:id', runner()),
-      '/setup/runners/r1',
+      '/setup/pool/runners/r1',
     );
     const pane = await screen.findByRole('region', { name: 'Runner' });
     expect(pane.querySelector('dl.ds-fact-grid')).not.toBeNull();
     const link = within(pane).getAllByRole('link')[0]!;
-    expect(link.getAttribute('href')).toBe('/setup/machines/m1');
+    expect(link.getAttribute('href')).toBe('/setup/pool/machines/m1');
   });
 });

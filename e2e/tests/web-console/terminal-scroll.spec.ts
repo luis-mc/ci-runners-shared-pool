@@ -7,12 +7,14 @@ for (const width of [360, 393, 1300]) {
   test.describe(`terminal scroller at ${width} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    for (const path of ['/pool/live', '/pool/machines/m1']) {
+    // CRSP695: Pool > Live is gone by design (port plan P16); the machine page holds the chart (Show slots draws the rows).
+    for (const path of ['/pool/machines/m1']) {
       test(`${path}: no element shows a native horizontal scroll bar`, async ({
         page,
       }) => {
         await signedIn().install(page);
         await page.goto(path);
+        await page.getByRole('button', { name: 'Show slots' }).click();
         await expect(page.getByText('slot 1').first()).toBeVisible();
         const bad = await page.evaluate(() =>
           Array.from(document.querySelectorAll('body *'))
@@ -36,6 +38,7 @@ for (const width of [360, 393, 1300]) {
       }) => {
         await signedIn().install(page);
         await page.goto(path);
+        await page.getByRole('button', { name: 'Show slots' }).click();
         const chart = page.getByRole('region', {
           name: /Jobs of (the pool|this machine)/,
         });
@@ -60,7 +63,8 @@ for (const width of [360, 393, 1300]) {
       page,
     }) => {
       await signedIn().install(page);
-      await page.goto('/pool/live');
+      await page.goto('/pool/machines/m1');
+      await page.getByRole('button', { name: 'Show slots' }).click();
       const chart = page.getByRole('region', { name: /Jobs of (the pool|this machine)/ });
       const auto = page.getByRole('button', { name: '● Auto' });
       await expect(auto).toHaveAttribute('aria-pressed', 'true');

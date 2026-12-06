@@ -29,7 +29,7 @@ async function repoHeading(name: string) {
 
 describe('Repositories list in a pane', () => {
   it('draws the groups as panes, one tick row per repository, and no toolbar (CORE-1)', async () => {
-    renderApp(list(signedIn()), '/setup/repos');
+    renderApp(list(signedIn()), '/setup/repositories');
     const group = await screen.findByRole('region', { name: /^Not using the pool/ });
     expect(group.closest('.ds-pane')).toBeTruthy();
     expect(
@@ -41,7 +41,7 @@ describe('Repositories list in a pane', () => {
   });
 
   it('has its one primary button in the action bar, locked until a row is ticked (UX-4, UX-71, UX-12)', async () => {
-    renderApp(list(signedIn()), '/setup/repos');
+    renderApp(list(signedIn()), '/setup/repositories');
     await screen.findByRole('region', { name: /^Not using the pool/ });
     const bar = screen.getByRole('region', { name: 'Actions' });
     expect(primaries()).toEqual(['Turn on']);
@@ -57,7 +57,7 @@ describe('Repositories list in a pane', () => {
   });
 
   it('shows the health tiles above the groups', async () => {
-    renderApp(list(signedIn()), '/setup/repos');
+    renderApp(list(signedIn()), '/setup/repositories');
     await screen.findByRole('region', { name: /^Not using the pool/ });
     for (const t of ['Machines', 'Runners', 'GitHub App', 'Repositories'])
       expect(screen.getAllByText(t).length).toBeGreaterThan(0);
@@ -71,7 +71,7 @@ describe('Repositories list in a pane', () => {
         '/api/v1/github/repositories',
         apiError(500, 'internal', 'down'),
       ),
-      '/setup/repos',
+      '/setup/repositories',
     );
     expect(await screen.findByText(/Could not load repositories/)).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Setup' })).toBeTruthy();
@@ -83,20 +83,20 @@ describe('Repository detail in panes', () => {
     list(signedIn(), [r]).on('GET', '/api/v1/repositories/:id', r);
 
   it('keeps the h1 when the repository cannot be loaded (UX-17)', async () => {
-    renderApp(list(signedIn(), []), '/setup/repos/octo/app');
+    renderApp(list(signedIn(), []), '/setup/repositories/octo/app');
     expect(await screen.findByText(/Could not load the repository/)).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'octo/app' })).toBeTruthy();
   });
 
   it('puts State, Policy, Hosted fallback and Extra packages in panes', async () => {
-    renderApp(detail(), '/setup/repos/octo/app');
+    renderApp(detail(), '/setup/repositories/octo/app');
     await repoHeading('octo/app');
     for (const t of ['State', 'Policy', 'Hosted fallback', 'Extra packages'])
       expect(screen.getByRole('heading', { level: 2, name: t })).toBeTruthy();
   });
 
   it('has one Save and one primary (UX-4, UX-24)', async () => {
-    renderApp(detail(), '/setup/repos/octo/app');
+    renderApp(detail(), '/setup/repositories/octo/app');
     await repoHeading('octo/app');
     expect(screen.getAllByRole('button', { name: /^Save/ })).toHaveLength(1);
     // The action bar holds the one primary: Save (UX-4, UX-71).
@@ -104,7 +104,7 @@ describe('Repository detail in panes', () => {
   });
 
   it('keeps Save the one primary also once the pool is on, in the action bar', async () => {
-    renderApp(detail(repository({ pool_on: true })), '/setup/repos/octo/app');
+    renderApp(detail(repository({ pool_on: true })), '/setup/repositories/octo/app');
     await repoHeading('octo/app');
     expect(primaries()).toEqual(['Save']);
     const bar = screen.getByRole('region', { name: 'Actions' });
@@ -120,7 +120,7 @@ describe('Repository detail in panes', () => {
         packages: ['zlib1g-dev'],
         text: 'zlib1g-dev',
       });
-    renderApp(a, '/setup/repos/octo/app');
+    renderApp(a, '/setup/repositories/octo/app');
     await repoHeading('octo/app');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Run jobs from public forks' }));
     fireEvent.click(screen.getByRole('radio', { name: 'Run on GitHub-hosted runners' }));
@@ -147,9 +147,30 @@ describe('Repository detail in panes', () => {
     expect(sent['confirm_fallback_cost']).toBe(true);
   });
 
+  it('saves the rule "A database for each job" (runners R5.205), off until it is chosen', async () => {
+    const r = repository();
+    const a = detail(r).on('PATCH', '/api/v1/repositories/:id/policy', r.policy);
+    renderApp(a, '/setup/repositories/octo/app');
+    await repoHeading('octo/app');
+    const rule = screen.getByRole<HTMLInputElement>('checkbox', {
+      name: /^A database for each job/,
+    });
+    expect(rule.checked).toBe(false);
+    fireEvent.click(rule);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(a.count('PATCH', '/api/v1/repositories/7/policy')).toBe(1),
+    );
+    const sent = a.calls.find((c) => c.method === 'PATCH')?.body as Record<
+      string,
+      unknown
+    >;
+    expect(sent['job_database']).toBe(true);
+  });
+
   it('disables Save with its reason while clean, and counts the unsaved changes', async () => {
     const a = detail();
-    renderApp(a, '/setup/repos/octo/app');
+    renderApp(a, '/setup/repositories/octo/app');
     await repoHeading('octo/app');
     const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
     expect(save.disabled).toBe(true);
@@ -169,7 +190,7 @@ describe('Turn on the pool in panes', () => {
   const wizard = (items: ReturnType<typeof repository>[]) => list(signedIn(), items);
 
   it('puts the choice in a pane with the choosing buttons and one primary', async () => {
-    renderApp(wizard([repository()]), '/setup/repos/add');
+    renderApp(wizard([repository()]), '/setup/repositories/turn-on');
     const pane = (
       await screen.findByRole('heading', { level: 2, name: /Repositories to turn on/ })
     ).closest('.ds-pane') as HTMLElement;
@@ -182,7 +203,10 @@ describe('Turn on the pool in panes', () => {
   });
 
   it('names the admin rights as the next action when every repository is blocked', async () => {
-    renderApp(wizard([repository({ user_is_github_admin: false })]), '/setup/repos/add');
+    renderApp(
+      wizard([repository({ user_is_github_admin: false })]),
+      '/setup/repositories/turn-on',
+    );
     expect(
       await screen.findByText(
         /No repository is free for you to turn on. One needs admin rights/,
@@ -195,7 +219,7 @@ describe('Turn on the pool in panes', () => {
   it('never says admin rights are missing when the flag was not read (OPS15)', async () => {
     renderApp(
       wizard([repository({ user_is_github_admin: false, user_admin_known: false })]),
-      '/setup/repos/add',
+      '/setup/repositories/turn-on',
     );
     expect(
       await screen.findByRole('table', { name: 'Repositories to turn on' }),
@@ -211,14 +235,14 @@ describe('Turn on the pool in panes', () => {
         '/api/v1/settings/public-repositories',
         { enabled: false, public_on_pool: 0 },
       ),
-      '/setup/repos/add',
+      '/setup/repositories/turn-on',
     );
     expect(await screen.findByText(/the ones left are public/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open the setting' })).toBeTruthy();
   });
 
   it('says the App must be installed when nothing is waiting', async () => {
-    renderApp(wizard([]), '/setup/repos/add');
+    renderApp(wizard([]), '/setup/repositories/turn-on');
     expect(await screen.findByText(/No repository is waiting/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add a repository' })).toBeTruthy();
   });

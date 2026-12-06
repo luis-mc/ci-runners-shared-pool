@@ -135,6 +135,15 @@ func (h *WebhookHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if pe, ok := h.Events.(PullRequestEvents); ok {
 			pe.PullRequest(ev)
 		}
+	case "workflow_run":
+		ev, err := ParseWorkflowRunEvent(body)
+		if err != nil {
+			http.Error(w, "unreadable workflow_run event", http.StatusBadRequest)
+			return
+		}
+		if re, ok := h.Events.(WorkflowRunEvents); ok {
+			re.WorkflowRun(ev)
+		}
 	case "repository":
 		var ev struct {
 			Action     string `json:"action"`

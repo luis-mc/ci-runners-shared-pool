@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/agent/backends.go", "apps/controller/internal/agent/engine.go", "apps/controller/internal/doctor/checks/engine.go", "apps/controller/internal/backend/container/**", "apps/controller/internal/machines/**", "apps/controller-console/src/screens/runners/**", "apps/controller-console/src/screens/setup/**", "apps/controller-console/src/screens/dependencies/**", "apps/controller/internal/depstore/**", "apps/controller/internal/depsetup/**"]
 design_system: [CORE-1, CORE-3, CORE-4, CORE-5, CORE-6, UX-5, UX-6, UX-9, UX-13, UX-26, UX-29, UX-30, UX-38, UX-42, UX-54, UX-62, "components 4, 16, 18, 19, 26, 39, 48"]
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -109,7 +109,7 @@ One wizard, "Get this machine ready", opened from the place that found the gap. 
 | Nothing missing | No wizard. The original wizard goes on. | CORE-4 |
 | First run, engine missing (Windows) | Headline "This PC cannot run Linux containers yet". Facts: WSL2 missing, Docker missing. One primary: "Install WSL2 and Docker (about 10 minutes, one restart)". Beside it: "Do it myself", "Use another machine". | CORE-3, CORE-5, UX-6 |
 | Engine installed but stopped | "Docker is installed but not running." Primary "Start Docker". No install. | UX-6, UX-38 |
-| Review | List of exact items, sizes, admin and reboot, licence note, "Nothing has changed yet." Primary "Install 2 items". Cancel left. | UX-30, UX-38 |
+| Review | List of exact items, sizes, admin and reboot, licence note, "Nothing has changed yet." Primary "Get {machine} ready" (guide: "Nothing is installed until you press the button."). "Not now" left. | UX-30, UX-38 |
 | Running | Step name in "-ing" form, progress bar with bytes and time left, live log folded, Stop where it is safe. Primary says "Installing…" and is disabled. | UX-13, UX-29, components 16, 26 |
 | Paused for restart | "Restart needed to finish." Primary "Restart this PC now" (asks first, UX-9). Other: "Later". Progress kept; crsp resumes when the agent is back. | UX-9, UX-6 |
 | Stopped | What was done and what is left. Primary "Continue". Other: "Undo what was installed". | UX-30, UX-62 |
@@ -121,7 +121,7 @@ One wizard, "Get this machine ready", opened from the place that found the gap. 
 
 The Setup page hands the layout two extras that only some layouts draw (CRSP511): its section tabs are marked as the section row, and each section names its `crsp` command (Machines `crsp machine list`, Runners `crsp runner list`, Pool setup `crsp repo list`), which a layout that shows command lines, such as Bulletin, draws under the title. Other layouts show the Setup page as before.
 
-Words go into `content` before build (words such as "Get this machine ready", "Install 2 items", "Restart needed to finish").
+Words go into `content` before build (words such as "Get this machine ready", "Get {machine} ready", "Restart needed to finish").
 
 ## 5. Functional requirements
 

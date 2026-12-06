@@ -36,6 +36,7 @@ import { KIND_NAMES, OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
 import { keepsText, uncleanText } from './RunnerPage';
 import { RunnerFilterBar } from './RunnerFilters';
+import { RunnersByMachine, runnersLead } from './RunnersByMachine';
 
 type Runner = Schemas['Runner'];
 type SizeClass = NonNullable<Runner['size_class']>;
@@ -279,7 +280,7 @@ export function RunnersList() {
     {
       id: 'name',
       header: 'Name',
-      cell: (r) => <TextLink to={`/setup/runners/${r.id}`}>{r.name}</TextLink>,
+      cell: (r) => <TextLink to={`/setup/pool/runners/${r.id}`}>{r.name}</TextLink>,
       title: (r) => r.name,
       // The name is as wide as the longest name and never breaks inside it (CRSP495, UX-72).
       kind: 'fit',
@@ -437,8 +438,9 @@ export function RunnersList() {
   return (
     <Page>
       <Text tone="muted">
-        The runners of the pool, by machine. They serve every repository that uses the
-        pool.
+        {result.state === 'ready'
+          ? runnersLead(result.data.items.length, machineList.length)
+          : 'The runners of the pool, by machine. They serve every repository that uses the pool.'}
       </Text>
       <Load result={result} what="runners" reload={reload}>
         {(data) => {
@@ -461,6 +463,9 @@ export function RunnersList() {
           return (
             <Stack>
               <SummaryLine {...runnerSummary(data.items)} />
+              {machineList.length > 0 ? (
+                <RunnersByMachine machines={machineList} runners={data.items} />
+              ) : null}
               {again.error ? (
                 <Message tone="problem">{`Could not register again. ${again.error}`}</Message>
               ) : null}
@@ -470,7 +475,9 @@ export function RunnersList() {
               {data.items.some((r) => r.state === 'failed') ? (
                 <Message
                   tone="needs-you"
-                  action={<LinkButton to="/setup/runners/add">Add runners</LinkButton>}
+                  action={
+                    <LinkButton to="/setup/pool/runners/add">Add runners</LinkButton>
+                  }
                 >
                   {failedWords(
                     data.items.filter((r) => r.state === 'failed').length,
@@ -536,7 +543,7 @@ export function RunnersList() {
                       key={g.id}
                       title={`Machine ${g.name}`}
                       count={g.rows.length}
-                      to={`/setup/machines/${g.id}`}
+                      to={`/setup/pool/machines/${g.id}`}
                     >
                       <Table
                         caption={`Runners on ${g.name}`}
@@ -635,7 +642,7 @@ export function RunnersList() {
             kind="primary"
             disabled={!admin}
             reason={admin ? undefined : why}
-            onPress={() => void navigate('/setup/runners/add')}
+            onPress={() => void navigate('/setup/pool/runners/add')}
           >
             Add runners
           </Button>

@@ -2,7 +2,9 @@ package fixes
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -103,6 +105,7 @@ func (b *fakeBackend) RemoveLeftovers(_ context.Context, _, id string, refs []le
 	}
 	return out, nil
 }
+func (b *fakeBackend) SendTestWebhook(_ context.Context, _ string) error { return b.rec("webhook") }
 func (b *fakeBackend) RemoveGitHubRunner(_ context.Context, _ string, a doctor.ActionArgs) error {
 	return b.rec("ghrunner " + a.Name)
 }
@@ -274,7 +277,7 @@ func TestGetUnknownFix(t *testing.T) {
 
 func TestAllowlistIsClosed(t *testing.T) {
 	want := map[string]bool{"resume_machine": true, "restart_agent": true, "reconnect_via_peer": true, "start_engine": true,
-		"clean_disk": true, "rerun_job": true, "remove_runner_leftovers": true, "remove_github_runner": true, "remove_runner_record": true}
+		"clean_disk": true, "rerun_job": true, "send_test_webhook": true, "remove_runner_leftovers": true, "remove_github_runner": true, "remove_runner_record": true}
 	if len(allowlist) != len(want) || len(IDs()) != len(want) {
 		t.Fatalf("allowlist has %d ids", len(allowlist))
 	}
@@ -606,5 +609,102 @@ func TestOneRunningFixPerMachine(t *testing.T) {
 	e.Wait()
 	if len(au.rows) != 2 {
 		t.Fatalf("one audit row per fix that ran, got %d", len(au.rows))
+	}
+}
+
+func webhookFinding() doctor.Finding {
+	return doctor.Finding{Check: "github.webhook", Subject: doctor.Subject{Kind: "controller", ID: "controller", Name: "Controller"},
+		Severity: doctor.Warn, Title: "No webhook delivery arrived in 24 hours while jobs are open",
+		Action: &doctor.Action{ID: SendTestWebhook, Label: "Send a test delivery"}}
+}
+
+// P10 (Q-D4): the test delivery runs, is audited once, and does not re-check (GitHub's list does not change).
+func TestSendTestWebhookRunsAuditsAndDoesNotRecheck(t *testing.T) {
+	e, fd, be, au := setup(webhookFinding())
+	fx, err := e.Start(context.Background(), admin, Request{FindingID: "github.webhook:controller", ActionID: SendTestWebhook})
+	if err != nil || fx.Message != "Sending a test delivery to GitHub's webhook address" {
+		t.Fatalf("start = %+v, %v", fx, err)
+	}
+	e.Wait()
+	got, _ := e.Get(fx.ID)
+	if got.State != Done || fd.rechecks != 0 || len(be.calls) != 1 || be.calls[0] != "webhook" {
+		t.Fatalf("fix = %+v rechecks %d calls %v", got, fd.rechecks, be.calls)
+	}
+	if len(au.rows) != 1 || au.rows[0].action != ActionAuditWebhook || au.rows[0].refused {
+		t.Fatalf("audit = %+v", au.rows)
+	}
+	if !audit.HasTemplate(ActionAuditWebhook) {
+		t.Fatal("no sentence")
+	}
+}
+
+func TestSendTestWebhookFailureSaysWhyAndIsRefusedInAudit(t *testing.T) {
+	e, _, be, au := setup(webhookFinding())
+	be.err = errors.New("https://x answered 404")
+	fx, _ := e.Start(context.Background(), admin, Request{FindingID: "github.webhook:controller", ActionID: SendTestWebhook})
+	e.Wait()
+	got, _ := e.Get(fx.ID)
+	if got.State != Failed || !strings.Contains(got.Message, "answered 404") || len(au.rows) != 1 || !au.rows[0].refused {
+		t.Fatalf("fix = %+v audit %+v", got, au.rows)
+	}
+}
+
+func TestWebhookFindingGetsButtonAndSteps(t *testing.T) {
+	f := webhookFinding()
+	f.Action = nil
+	got := Decorator(func(string) bool { return true })(f)
+	if got.Action == nil || got.Action.ID != SendTestWebhook || got.Action.Label != "Send a test delivery" || len(got.Manual) != 3 {
+		t.Fatalf("with a button: %+v", got)
+	}
+	if none := Decorator(func(string) bool { return false })(f); none.Action != nil || len(none.Manual) != 3 {
+		t.Fatalf("no button: %+v", none)
+	}
+}
+
+// P10 (Q-D2): a backend that says no for one machine leaves that finding without a button, steps first.
+func TestDecoratorForPerFindingNoButton(t *testing.T) {
+	d := DecoratorFor(func(action string, f doctor.Finding) bool { return f.Subject.ID != "win" })
+	mk := func(id string) doctor.Finding {
+		return doctor.Finding{Check: "machine.engine", Subject: doctor.Subject{Kind: "machine", ID: id, Name: id}, Severity: doctor.Warn}
+	}
+	if g := d(mk("win")); g.Action != nil || len(g.Manual) != 3 || g.Manual[0].OS != "windows" {
+		t.Fatalf("windows: %+v", g)
+	}
+	if g := d(mk("mac")); g.Action == nil || g.Action.ID != StartEngine {
+		t.Fatalf("mac: %+v", g)
+	}
+}
+
+// P10: machine.disk steps by hand are the prototype's words, one entry per system.
+func TestDiskManualFollowsPrototype(t *testing.T) {
+	m := manualDisk()
+	if len(m) != 3 {
+		t.Fatalf("manual = %+v", m)
+	}
+	for _, s := range m {
+		if len(s.Commands) != 1 || s.Commands[0] != "docker system prune -af --filter until=168h" ||
+			!strings.Contains(s.Steps[0], "caches older than 7 days, stopped containers and unused images") {
+			t.Errorf("%s: %+v", s.OS, s)
+		}
+	}
+	if !strings.Contains(m[0].Steps[0], "PowerShell") || !strings.Contains(m[1].Steps[0], "Terminal") {
+		t.Errorf("per-system place missing: %+v", m)
+	}
+}
+
+// P10 (Q-D9): the audit row carries the machine's name and a clean summary, so the sentence names it.
+func TestFixAuditSentenceNamesTheMachine(t *testing.T) {
+	f := offline()
+	e, _, _, au := setup(f)
+	_, _ = e.Start(context.Background(), admin, Request{FindingID: "machine.online:m1", ActionID: ReconnectViaPeer})
+	e.Wait()
+	d := au.rows[0].details
+	if d["subject"] != "Mac mini" || d["summary"] != d["note"] {
+		t.Fatalf("details = %v", d)
+	}
+	raw, _ := json.Marshal(d)
+	got := audit.Sentence(audit.WordsInput{Actor: "luis-mc", Action: ActionAuditReconnect, TargetType: "machine", TargetID: "m1", DetailJSON: string(raw)})
+	if !strings.HasPrefix(got, "luis-mc reconnected Mac mini from the Doctor: ") || strings.Contains(got, "finding_id") {
+		t.Fatalf("sentence = %q", got)
 	}
 }

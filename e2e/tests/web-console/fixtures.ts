@@ -753,6 +753,25 @@ function signedInBase(user: unknown): Mock {
       .on('GET', '/api/v1/images', { items: [image()] })
       .on('GET', '/api/v1/images/:id', image())
       .on('GET', '/api/v1/caches', { items: [cache()] })
+      .on('GET', '/api/v1/caches/hub', {
+        settings: {
+          actions_cache: true,
+          git_mirror: true,
+          registry_mirror: false,
+          package_proxy: false,
+          budget_gib: 60,
+          git_refresh_minutes: 15,
+          warmth_hours: 24,
+        },
+        budget_bytes: 60 * 1024 ** 3,
+        used_bytes: 14 * 1024 ** 3,
+        hits: 87,
+        misses: 13,
+        served_bytes: 0,
+        warm_machines: 1,
+        cards: [],
+        repos: [],
+      })
       .on('GET', '/api/v1/dependencies/store', {
         items: [
           {
@@ -935,3 +954,12 @@ export const insightsJobs = <M extends { on: (m: string, p: string, r: unknown) 
       items: [group('octo/app', 78), group('octo/desktop', 34), group('octo/docs', 6)],
     });
 };
+
+/** A pane of the console starts folded (prototype Pane fold); open every fold so a spec can reach what is inside. */
+export async function openFolds(page: import('@playwright/test').Page): Promise<void> {
+  await page.locator('details').first().waitFor({ state: 'attached' });
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() =>
+    document.querySelectorAll('details').forEach((d) => (d.open = true)),
+  );
+}

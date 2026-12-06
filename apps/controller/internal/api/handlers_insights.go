@@ -18,6 +18,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/actions"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/capacity"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/digest"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/elsewhere"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/guardrails"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/runs"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/tests"
@@ -44,9 +45,11 @@ const (
 type InsightsArea struct {
 	Findings   insights.FindingStore
 	Dismiss    insights.Dismisser // hides a finding for 7 days (D17)
+	Unhide     insights.Unhider   // shows a hidden finding again (port P9)
 	Plans      actions.Planner
 	Waits      waits.Reader
-	Trends     trends.Reader // trends and failure causes (CRSP604)
+	Trends     trends.Reader    // trends and failure causes (CRSP604); a reader that is also a trends.WorkflowReader serves workflow failures
+	Elsewhere  elsewhere.Reader // jobs that ran elsewhere (port P9)
 	Timeline   timeline.Builder
 	Demand     capacity.DemandReader
 	Estimator  capacity.Estimator
@@ -209,6 +212,35 @@ func (s *server) DismissInsightFinding(ctx context.Context, req gen.DismissInsig
 	return gen.DismissInsightFinding200JSONResponse(withDismissed(insightFinding(f), f, a.now())), nil
 }
 
+// UnhideInsightFinding implements POST /api/v1/insights/findings/{findingId}/unhide (port P9): the opposite of
+// dismiss. 404 when there is no such finding, 409 when it is not hidden or is resolved.
+func (s *server) UnhideInsightFinding(ctx context.Context, req gen.UnhideInsightFindingRequestObject) (gen.UnhideInsightFindingResponseObject, error) {
+	fail := func(f insightFail) (gen.UnhideInsightFindingResponseObject, error) {
+		return gen.UnhideInsightFindingdefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil
+	}
+	a, ok := s.insights(func(a *InsightsArea) bool { return a.Unhide != nil && a.Findings != nil })
+	if !ok {
+		return fail(insightNotBuilt())
+	}
+	if err := a.Unhide.Unhide(ctx, req.FindingId, a.now()); err != nil {
+		switch {
+		case errors.Is(err, insights.ErrNotFound):
+			return fail(insightMissing("no such finding"))
+		case errors.Is(err, insights.ErrNotHidden), errors.Is(err, insights.ErrResolved):
+			return fail(insightConflict(err.Error()))
+		}
+		return fail(s.insightErr("unhideInsightFinding", err))
+	}
+	if s.opts.Audit != nil {
+		_ = s.opts.Audit.Record(ctx, audit.ActorFrom(ctx), "insight.unhide", audit.Target{Type: "insight_finding", ID: strconv.FormatInt(req.FindingId, 10)}, nil)
+	}
+	f, err := a.Findings.Get(ctx, req.FindingId)
+	if err != nil {
+		return fail(s.insightErr("unhideInsightFinding", err))
+	}
+	return gen.UnhideInsightFinding200JSONResponse(insightFinding(f)), nil
+}
+
 // ListInsightFindings implements GET /api/v1/insights/findings (R5.11).
 func (s *server) ListInsightFindings(ctx context.Context, req gen.ListInsightFindingsRequestObject) (gen.ListInsightFindingsResponseObject, error) {
 	fail := func(f insightFail) (gen.ListInsightFindingsResponseObject, error) {
@@ -238,8 +270,10 @@ func (s *server) ListInsightFindings(ctx context.Context, req gen.ListInsightFin
 		case "open":
 		case "resolved":
 			f.Resolved = true
+		case "hidden":
+			f.Hidden = true
 		default:
-			return fail(insightBad("state must be open or resolved"))
+			return fail(insightBad("state must be open, resolved or hidden"))
 		}
 	}
 	if p.Cursor != nil {
@@ -460,10 +494,10 @@ func (s *server) GetWaitSplit(ctx context.Context, req gen.GetWaitSplitRequestOb
 	group := waits.ByDay
 	if req.Params.Group != nil {
 		switch g := waits.Group(*req.Params.Group); g {
-		case waits.ByRepository, waits.ByJobKey, waits.ByLabel, waits.ByDay:
+		case waits.ByRepository, waits.ByJobKey, waits.ByLabel, waits.ByDay, waits.ByOSArch:
 			group = g
 		default:
-			return fail(insightBad("group must be repository, job_key, label or day"))
+			return fail(insightBad("group must be repository, job_key, label, day or os_arch"))
 		}
 	}
 	var repo int64
@@ -723,6 +757,13 @@ func testInsight(it tests.Insight) gen.TestInsight {
 		j := it.JobIdents
 		t.JobIdents = &j
 	}
+	if it.Copies > 0 {
+		t.Copies = ptr(it.Copies)
+	}
+	if len(it.Files) > 0 {
+		f := it.Files
+		t.Files = &f
+	}
 	if it.Kind != "" {
 		k := gen.TestInsightKind(it.Kind)
 		t.Kind = &k
@@ -772,6 +813,14 @@ func (s *server) ListGuardrailStatus(ctx context.Context, req gen.ListGuardrailS
 			}
 			if e.Reason != "" {
 				st.Reason = ptr(e.Reason)
+			}
+			if e.BreaksByWeek != nil {
+				st.Breaks = ptrOf(e.Breaks8Weeks)
+				weeks := make([]gen.DayValue, 0, len(e.BreaksByWeek))
+				for _, w := range e.BreaksByWeek {
+					weeks = append(weeks, gen.DayValue{Day: dateOf(w.Monday), Value: float32(w.Count)})
+				}
+				st.BreaksByWeek = &weeks
 			}
 			if !e.ReportedAt.IsZero() {
 				st.ReportedAt = tptr(e.ReportedAt.UTC())
@@ -1015,4 +1064,85 @@ func (s *server) GetInsightFailureCauses(ctx context.Context, req gen.GetInsight
 	}
 	return gen.GetInsightFailureCauses200JSONResponse(gen.InsightFailureCauses{Days: rep.Days, CoveredDays: rep.CoveredDays, Total: rep.Total,
 		Code: rep.Counts[trends.CauseCode], Flaky: rep.Counts[trends.CauseFlaky], Runner: rep.Counts[trends.CauseRunner], Cancelled: rep.Counts[trends.CauseCancelled]}), nil
+}
+
+// daysParam reads and checks the shared days of a route (D167, D177, D186).
+func daysParam[T ~int](p *T) (int, bool) {
+	days := insights.DefaultDays
+	if p != nil {
+		days = int(*p)
+	}
+	return days, insights.ValidDays(days)
+}
+
+// GetWorkflowFailures implements GET /api/v1/insights/workflow-failures (port P9): runs, failed runs and flaky
+// failures per workflow, and the share of flaky failures per day. A failure is flaky by the rule of
+// getInsightFailureCauses.
+func (s *server) GetWorkflowFailures(ctx context.Context, req gen.GetWorkflowFailuresRequestObject) (gen.GetWorkflowFailuresResponseObject, error) {
+	fail := func(f insightFail) (gen.GetWorkflowFailuresResponseObject, error) {
+		return gen.GetWorkflowFailuresdefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil
+	}
+	var wr trends.WorkflowReader
+	if a := s.opts.Insights; a != nil && a.Trends != nil {
+		wr, _ = a.Trends.(trends.WorkflowReader)
+	}
+	if wr == nil {
+		return fail(insightNotBuilt())
+	}
+	days, ok := daysParam(req.Params.Days)
+	if !ok {
+		return fail(insightBad(daysMsg))
+	}
+	rep, err := wr.WorkflowFailures(ctx, days)
+	if err != nil {
+		return fail(s.insightErr("getWorkflowFailures", err))
+	}
+	out := gen.WorkflowFailures{Days: rep.Days, CoveredDays: rep.CoveredDays, Items: make([]gen.WorkflowFailure, 0, len(rep.Rows))}
+	for _, r := range rep.Rows {
+		it := gen.WorkflowFailure{Repository: r.Repository, Workflow: r.Workflow, Runs: r.Runs, Failed: r.Failed, Flaky: r.Flaky}
+		if r.LatestFailedRunID != 0 {
+			it.LatestFailedRunId = ptr(r.LatestFailedRunID)
+		}
+		out.Items = append(out.Items, it)
+	}
+	trend := make([]gen.DayValue, 0, len(rep.FlakeByDay))
+	for _, d := range rep.FlakeByDay {
+		trend = append(trend, gen.DayValue{Day: dateOf(d.Day), Value: float32(d.Value)})
+	}
+	out.FlakeTrend = &trend
+	return gen.GetWorkflowFailures200JSONResponse(out), nil
+}
+
+// GetElsewhere implements GET /api/v1/insights/elsewhere (port P9): the jobs of the range that ran on another
+// runner, why, and what they cost at the savings rates.
+func (s *server) GetElsewhere(ctx context.Context, req gen.GetElsewhereRequestObject) (gen.GetElsewhereResponseObject, error) {
+	fail := func(f insightFail) (gen.GetElsewhereResponseObject, error) {
+		return gen.GetElsewheredefaultJSONResponse{StatusCode: f.status, Body: f.body}, nil
+	}
+	a, ok := s.insights(func(a *InsightsArea) bool { return a.Elsewhere != nil })
+	if !ok {
+		return fail(insightNotBuilt())
+	}
+	days, ok := daysParam(req.Params.Days)
+	if !ok {
+		return fail(insightBad(daysMsg))
+	}
+	rep, err := a.Elsewhere.Elsewhere(ctx, days)
+	if err != nil {
+		return fail(s.insightErr("getElsewhere", err))
+	}
+	out := gen.ElsewhereReport{Days: rep.Days, CoveredDays: rep.CoveredDays, TotalCostUsd: float32(rep.TotalCost), Items: make([]gen.ElsewhereJob, 0, len(rep.Items))}
+	for _, j := range rep.Items {
+		labels := j.RunnerLabels
+		if labels == nil {
+			labels = []string{}
+		}
+		it := gen.ElsewhereJob{Repository: j.Repository, JobName: j.JobName, RunnerName: j.RunnerName, RunnerLabels: labels,
+			TookSeconds: int(j.Took / time.Second), Result: gen.JobResult(j.Result), Why: gen.ElsewhereJobWhy(j.Why)}
+		if j.CostUSD != nil {
+			it.CostUsd = ptrOf(float32(*j.CostUSD))
+		}
+		out.Items = append(out.Items, it)
+	}
+	return gen.GetElsewhere200JSONResponse(out), nil
 }

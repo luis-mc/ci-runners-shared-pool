@@ -73,6 +73,57 @@ func LabelOf(j insights.JobFact) string {
 	return strings.Join(j.Labels, ", ")
 }
 
+// OSArchOf is the system a job ran on, such as "macos-arm64" (P9): the operating system and the processor
+// named by the labels of the runner that ran it, else by the labels the job asked for. A part that no label
+// names is "unknown": "linux" alone, "unknown-arm64" and "unknown" all stay readable.
+func OSArchOf(j insights.JobFact) string {
+	osName, arch := osArchFrom(j.RunnerLabels)
+	if osName == "" || arch == "" {
+		o2, a2 := osArchFrom(j.Labels)
+		if osName == "" {
+			osName = o2
+		}
+		if arch == "" {
+			arch = a2
+		}
+	}
+	switch {
+	case osName == "" && arch == "":
+		return "unknown"
+	case osName == "":
+		return "unknown-" + arch
+	case arch == "":
+		return osName
+	}
+	return osName + "-" + arch
+}
+
+func osArchFrom(labels []string) (osName, arch string) {
+	for _, l := range labels {
+		switch strings.ToLower(strings.TrimSpace(l)) {
+		case "linux":
+			osName = "linux"
+		case "windows":
+			osName = "windows"
+		case "macos", "osx":
+			osName = "macos"
+		case "x64", "x86_64", "amd64":
+			arch = "x64"
+		case "arm64", "aarch64":
+			arch = "arm64"
+		case "arm":
+			if arch == "" {
+				arch = "arm"
+			}
+		case "x86":
+			if arch == "" {
+				arch = "x86"
+			}
+		}
+	}
+	return osName, arch
+}
+
 // GroupKey is the group key of a job (R5.13): repository, job identity or UTC day of creation.
 func GroupKey(j insights.JobFact, g Group) string {
 	switch g {
@@ -80,6 +131,8 @@ func GroupKey(j insights.JobFact, g Group) string {
 		return j.JobIdent
 	case ByLabel:
 		return LabelOf(j)
+	case ByOSArch:
+		return OSArchOf(j)
 	case ByDay:
 		return j.CreatedAt.UTC().Format("2006-01-02")
 	default:

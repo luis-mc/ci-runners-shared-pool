@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"sort"
 	"sync"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
@@ -90,6 +91,26 @@ func outcome(o agentlink.FixOutcome, err error) error {
 		return errors.New(o.Reason)
 	}
 	return nil
+}
+
+// CanStartEngine is false for Docker Desktop on Windows: the agent runs as a service, Docker Desktop
+// in a person's session, and chooseEngineStart on the agent says not_supported there. A machine whose
+// report or record is not known keeps the button (the agent still answers not_supported at run time).
+func (a *agentFixes) CanStartEngine(machineID string) bool {
+	rl, ok := a.link.(interface {
+		Reports() map[string]agentlink.Report
+	})
+	if !ok || a.machines == nil {
+		return true
+	}
+	rep, ok := rl.Reports()[machineID]
+	if !ok || rep.MachineReport == nil || rep.GetEngine().GetKind() != "docker-desktop" {
+		return true
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	v, err := a.machines.Get(ctx, machineID)
+	return err != nil || v.Machine.OS != "windows"
 }
 
 func (a *agentFixes) StartEngine(ctx context.Context, _, machineID string) error {

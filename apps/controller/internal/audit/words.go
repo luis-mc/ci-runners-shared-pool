@@ -85,16 +85,35 @@ func templateFor(action string) (string, bool) {
 }
 
 type wordCtx struct {
-	who, target, note, changes string
+	who, target, note, changes, subject string
 }
 
 func newWordCtx(in WordsInput) wordCtx {
 	c := wordCtx{who: whoName(in.Actor), target: in.TargetID, note: strings.TrimRight(Summary(in.DetailJSON), ". ")}
+	c.subject = subjectName(in)
 	c.changes = changesText(in.DetailJSON)
 	if c.changes == "" {
 		c.changes = c.note
 	}
 	return c
+}
+
+// subjectName is the name of the thing a Doctor fix was about: the name the row stored, else the
+// machine's current name or its id. A row of another action leaves it empty.
+func subjectName(in WordsInput) string {
+	var m map[string]any
+	if json.Unmarshal([]byte(in.DetailJSON), &m) == nil {
+		if s, ok := m["subject"].(string); ok && s != "" {
+			return s
+		}
+	}
+	if in.TargetType != "machine" {
+		return ""
+	}
+	if in.MachineName != "" {
+		return in.MachineName
+	}
+	return in.TargetID
 }
 
 func whoName(actor string) string {
@@ -116,7 +135,7 @@ func whoName(actor string) string {
 var optional = regexp.MustCompile(`\[([^\[\]]*)\]`)
 
 func render(tpl string, c wordCtx) string {
-	vals := map[string]string{"{who}": c.who, "{target}": c.target, "{note}": c.note, "{changes}": c.changes}
+	vals := map[string]string{"{who}": c.who, "{target}": c.target, "{note}": c.note, "{changes}": c.changes, "{subject}": c.subject}
 	sub := func(s string) (string, bool) {
 		ok := true
 		for k, v := range vals {
@@ -221,15 +240,16 @@ var families = map[string]string{
 // {changes} the old and new values. A [part] is dropped when a value in it is
 // empty. A test fails when the code emits an action that is missing here.
 var templates = map[string]string{
-	"doctor.fix_clean_disk":                      "{who} cleaned up a machine from the Doctor[: {note}]",
-	"doctor.fix_reconnect_via_peer":              "{who} reconnected a machine from the Doctor[: {note}]",
-	"doctor.fix_remove_github_runner":            "{who} removed a GitHub runner from the Doctor[: {note}]",
-	"doctor.fix_remove_runner_leftovers":         "{who} removed runner leftovers from the Doctor[: {note}]",
-	"doctor.fix_remove_runner_record":            "{who} removed a runner record from the Doctor[: {note}]",
-	"doctor.fix_restart_agent":                   "{who} restarted a machine's agent from the Doctor[: {note}]",
-	"doctor.fix_resume_machine":                  "{who} made a machine take jobs again from the Doctor[: {note}]",
-	"doctor.fix_rerun_job":                       "{who} re-ran a job from the Doctor[: {note}]",
-	"doctor.fix_start_engine":                    "{who} started the container engine on a machine from the Doctor[: {note}]",
+	"doctor.fix_clean_disk":                      "{who} cleaned up[ {subject}] from the Doctor[: {note}]",
+	"doctor.fix_reconnect_via_peer":              "{who} reconnected[ {subject}] from the Doctor[: {note}]",
+	"doctor.fix_remove_github_runner":            "{who} removed a GitHub runner[ ({subject})] from the Doctor[: {note}]",
+	"doctor.fix_remove_runner_leftovers":         "{who} removed runner leftovers[ on {subject}] from the Doctor[: {note}]",
+	"doctor.fix_remove_runner_record":            "{who} removed a runner record[ ({subject})] from the Doctor[: {note}]",
+	"doctor.fix_restart_agent":                   "{who} restarted the agent[ on {subject}] from the Doctor[: {note}]",
+	"doctor.fix_resume_machine":                  "{who} made[ {subject}] take jobs again from the Doctor[: {note}]",
+	"doctor.fix_rerun_job":                       "{who} re-ran a job[ ({subject})] from the Doctor[: {note}]",
+	"doctor.fix_start_engine":                    "{who} started Docker[ on {subject}] from the Doctor[: {note}]",
+	"doctor.fix_send_test_webhook":               "{who} sent a test webhook delivery from the Doctor[: {note}]",
 	"doctor.leftovers_removed":                   "{who} removed runner leftovers on every machine at once[: {note}]",
 	"agent_installer.import":                     "{who} imported an agent installer[: {target}]",
 	"app.key_rotation_failed":                    "crsp could not rotate the GitHub App key[: {note}]",
@@ -269,6 +289,7 @@ var templates = map[string]string{
 	"fallback.retargeted":                        "The GitHub-hosted fallback moved to other runners[: {note}]",
 	"fallback.started":                           "The GitHub-hosted fallback started[: {note}]",
 	"image.layers.set":                           "{who} changed the image layers[: {note}]",
+	"insight.unhide":                             "{who} showed a hidden finding again[: {note}]",
 	"job.reconciled":                             "crsp corrected the state of a job[: {note}]",
 	"join_code.create":                           "{who} made a join code[: {note}]",
 	"join_code.revoke":                           "{who} cancelled a join code",
@@ -305,6 +326,8 @@ var templates = map[string]string{
 	"machine.recovery.armed":                     "{who} armed machine recovery",
 	"machine.recovery.served":                    "A machine received a recovery update[: {note}]",
 	"machine.redetect":                           "{who} asked a machine to check itself again",
+	"machine.drain.extend":                       "{who} waited longer for a machine to drain[: {note}]",
+	"machine.reach":                              "{who} tried to reach a machine again[: {note}]",
 	"machine.rejoin":                             "A machine rejoined the pool[: {note}]",
 	"machine.remove":                             "{who} removed a machine[: {note}]",
 	"machine.remove.runner":                      "{who} removed a runner from a machine[: {note}]",

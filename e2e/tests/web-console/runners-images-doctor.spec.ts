@@ -5,7 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectDomLayout } from '../../../scripts/design/dom-layout';
-import { failure, signedIn } from './fixtures';
+import { failure, openFolds, signedIn } from './fixtures';
 import { jobsAndDoctor } from './jobs-doctor-fixtures';
 
 const WIDTHS = [360, 393, 1300] as const;
@@ -21,14 +21,14 @@ const STATES: {
 }[] = [
   {
     name: 'runners with rows',
-    path: '/setup/runners',
+    path: '/setup/pool/runners',
     h1: 'Setup',
     pane: 'Runners',
     primaries: 1,
   },
   {
     name: 'runners empty',
-    path: '/setup/runners',
+    path: '/setup/pool/runners',
     h1: 'Setup',
     pane: 'Runners',
     empty: ['/api/v1/runners', { items: [] }],
@@ -36,38 +36,40 @@ const STATES: {
   },
   {
     name: 'runners failed',
-    path: '/setup/runners',
+    path: '/setup/pool/runners',
     h1: 'Setup',
     failed: '/api/v1/runners',
     primaries: 1,
   },
   {
+    // LOOK187, prototype ImagesScreen: one page at /setup/shared/images, h1 'Images and caches', pane 'Images'.
     name: 'images empty',
-    path: '/setup/images',
-    h1: 'Setup',
+    path: '/setup/shared/images',
+    h1: 'Images and caches',
     pane: 'Images',
     empty: ['/api/v1/images', { items: [] }],
     primaries: 1,
   },
   {
+    // LOOK187: no ?tab= row; Caches is the pane beside Images (prototype ImagesScreen).
     name: 'caches empty',
-    path: '/setup/images?tab=caches',
-    h1: 'Setup',
+    path: '/setup/shared/images',
+    h1: 'Images and caches',
     pane: 'Caches',
     empty: ['/api/v1/caches', { items: [] }],
     primaries: 1,
   },
   {
     name: 'image detail',
-    path: '/setup/images/img_m1_linux',
+    path: '/setup/shared/images/img_m1_linux',
     h1: 'build-1',
     pane: 'Layers',
     primaries: 1,
   },
   {
     name: 'images failed',
-    path: '/setup/images',
-    h1: 'Setup',
+    path: '/setup/shared/images',
+    h1: 'Images and caches',
     failed: '/api/v1/images',
     primaries: 1,
   },
@@ -105,6 +107,8 @@ for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(s.path);
       await expect(page.getByRole('heading', { level: 1, name: s.h1 })).toBeVisible();
+      // The Caches pane sits in the fold Cache use (prototype ImagesScreen).
+      if (s.pane === 'Caches') await openFolds(page);
       if (s.pane) await expect(page.getByRole('region', { name: s.pane })).toBeVisible();
       if (s.failed) await expect(page.getByRole('alert')).toBeVisible();
       await page.waitForLoadState('networkidle');
@@ -131,7 +135,7 @@ test('runners: Select all N and Clear sit in the toolbar inside the pane (UX-12)
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
-  await page.goto('/setup/runners');
+  await page.goto('/setup/pool/runners');
   const pane = page.getByRole('region', { name: 'Runners' });
   await expect(pane.getByRole('button', { name: /^Select all \d+$/ })).toBeVisible();
   await expect(

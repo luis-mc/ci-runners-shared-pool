@@ -33,7 +33,7 @@ const itemOf = (r: SettingRow, values: Values): RowItem => ({
   title: r.name,
   line: values[r.key] ?? r.fallback,
   aside: r.aside,
-  to: `/settings/${r.key}`,
+  to: r.to ?? `/settings/${r.key}`,
 });
 
 function Group({ group, values }: { group: SettingGroup; values: Values }) {
