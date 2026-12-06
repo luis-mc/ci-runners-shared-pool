@@ -169,6 +169,17 @@ Used while the service restarts for an update and when an open page is older tha
 | Route error page, any other fault | This page could not open. Refresh the page. If it keeps happening, the details are in the service log. |
 | Button | Refresh |
 
+## Now page words (LOOK164)
+
+- Title `Now`. Lead: `Nothing is running or waiting.` or `{n} job runs|jobs run, none waits|{n} wait(s), in {m} run(s). {n} failed in the last 15 minutes.|None failed in the last 15 minutes.`
+- Idle line: `The pool is ready: {n} free slots on {m} machines ({names} offline). A new job shows here within about a second.` The pane `Last runs`. (The prototype says runners; the console says slots, Q-X5.)
+- Tiles: `Running` (note `{busy} of {all} slots busy on {n} machines`, link `See them`), `Waiting` (note `{n} for {machine}, ...` or `nothing waits`, link `See why`), `Failed, last 15 min` (note `{job} in #{run}` or `none failed`, link `See the failures`).
+- Panes: `Running and waiting`, `Finished in the last 15 minutes` with `and {n} more finished runs.`, `Machines` with the fold line `{n} of {m} take jobs, {names} draining, {names} offline. Fullest: {name}, memory {p}% of {budget}%.`
+- Machine line: `{name} ({OS}, arm64|x64): memory 40% of 80%, CPU 30% of 90%, 2 of 4 slots busy.` or `offline since {HH:MM}, {why}.`
+- Job lines: `Step 3 of 8: Build`, `Failed at step 5 of 8: {name}`, `All 8 steps passed`; queue line `2nd of 3 in line for {machine}; expected to start about {HH:MM}, in {n} min`; times `waiting 1 min 5 s`, `running 4 min`, `took 4 min`.
+- Line to History: `Older jobs, with search and CSV export: History.`
+- Load: `Loading the pool`, `Could not load the pool. {why} The console keeps trying.`, `Could not load the jobs that finished. The console keeps trying.`
+
 ## Empty, failed and waiting states
 
 - **Empty:** say what will appear here, and offer the action that fills it. "No reports yet. Add a report to start."

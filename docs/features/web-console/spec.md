@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-05
+last_verified: 2026-12-06
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -931,6 +931,8 @@ Built by CRSP33 (transport and cookie changed by CRSP42, D38): the serving side 
 Built by CRSP34: the axe check in both themes (R6.6), the performance budgets (R6.12) and the offline check (R6.13). The check found two headings on the five settings pages that are not built yet; they now show their title as a section.
 
 Built by CRSP36: the Images and caches screen (R5.25) for caches. Built by CRSP24: the shell, the auth states, first run, the overview, repositories, machines, runners and the settings sub-pages Users and roles, Appearance, Retention and Backups (all against the M1 contract and a mocked API in tests).
+
+Built by LOOK164 (port P12, RELEASE-117): the Now page at `/pool/now` (`apps/controller-console/src/screens/now/`), exported as `nowRoute` and not yet mounted (the switch task wires it). The lead, the freshness line, three tiles (Running, Waiting, Failed in the last 15 minutes, a fixed window, Q-N11), run blocks of job rows, the finished list (six runs, then "and n more"), a line to History and a folded Machines pane. When nothing runs, waits or failed recently it shows the idle line and the last three runs, no tiles of zero. The timer alert and the busy runners the pool does not track are banners of this page (Q-X3). Skipped jobs are hidden and upcoming jobs are not shown (Q-N12). Words say slots (Q-X5). It reads the live overview and one `listJobs` read of the last 15 minutes; run title, actor and step fields come from the P5 backend and show their plain fallback until it lands.
 
 **NOT YET IMPLEMENTED:**
 
