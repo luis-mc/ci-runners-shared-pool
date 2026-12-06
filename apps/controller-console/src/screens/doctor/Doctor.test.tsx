@@ -11,7 +11,14 @@ import {
   signedIn,
   viewer,
 } from '../../testing/mock';
-import { areaChecks, areaOf, groupFindings, openTarget, severityStatus } from './Doctor';
+import {
+  areaChecks,
+  areaOf,
+  doctorLead,
+  groupFindings,
+  openTarget,
+  severityStatus,
+} from './Doctor';
 
 afterEach(cleanup);
 
@@ -101,7 +108,7 @@ describe('the logon right finding (runners R5.89, doctor R5.45)', () => {
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    await screen.findByText(/1 problem found/);
+    await screen.findByRole('region', { name: 'Needs you' });
     expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
   });
 });
@@ -112,7 +119,28 @@ describe('Doctor screen', () => {
     expect(await screen.findByText('Loading the doctor findings')).toBeTruthy();
   });
 
-  it('lists findings by area with status word, what is wrong, the fix and the last run', async () => {
+  it('says in the lead how many things need you and how many checks pass', async () => {
+    const api = signedIn().on('GET', '/api/v1/doctor/findings', {
+      items: [
+        finding(),
+        finding({
+          check: 'machine.online',
+          severity: 'warn',
+          title: 'build-2 is offline',
+        }),
+        finding({ check: 'machine.clock', severity: 'ok', title: 'Clock fine' }),
+      ],
+      last_run_at: lastRun,
+    });
+    renderApp(api, '/doctor');
+    expect(
+      await screen.findByText('2 things need you. 1 of 3 checks pass.'),
+    ).toBeTruthy();
+    expect(doctorLead(1, 4)).toBe('1 thing needs you. 3 of 4 checks pass.');
+    expect(doctorLead(0, 5)).toBe('Nothing needs you. All 5 checks pass.');
+  });
+
+  it('lists one Needs you row per problem with its word, title, detail and an Open link', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: [
         finding(),
@@ -128,47 +156,36 @@ describe('Doctor screen', () => {
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    const machines = await screen.findByRole('region', { name: 'Fix: Machines' });
-    expect(within(machines).getByText('warning')).toBeTruthy();
-    expect(within(machines).getByText('build-2 is offline')).toBeTruthy();
-    expect(within(machines).getByText('Start the agent.')).toBeTruthy();
-    expect(within(machines).getByLabelText('Fix command').textContent).toBe(
+    const needs = await screen.findByRole('region', { name: 'Needs you' });
+    expect(within(needs).getAllByRole('listitem').length).toBeGreaterThanOrEqual(2);
+    expect(within(needs).getByText('warning')).toBeTruthy();
+    expect(within(needs).getByText('failed')).toBeTruthy();
+    expect(within(needs).getByText('build-2 is offline')).toBeTruthy();
+    expect(
+      within(needs).getByRole('link', { name: 'Open octo/app' }).getAttribute('href'),
+    ).toBe('/setup/runners');
+    // Details fold: what crsp saw, the target, whether an administrator is needed and the fix command.
+    expect(within(needs).getAllByText('Details').length).toBe(2);
+    expect(within(needs).getByText(/Needs an administrator: yes/)).toBeTruthy();
+    expect(within(needs).getByLabelText('Fix command').textContent).toBe(
       'crsp agent start',
     );
-    const labels = screen.getByRole('region', { name: 'Fix: Workflow labels' });
-    expect(within(labels).getByText('failed')).toBeTruthy();
-    // LOOK19: the detail is one clipped line with a Details button; the full text opens in a row under it.
-    const details = within(labels).getByRole('button', { name: 'Details' });
-    expect(details.getAttribute('aria-expanded')).toBe('false');
-    expect(within(labels).queryByRole('region', { name: /Details/ })).toBeNull();
-    fireEvent.click(details);
-    expect(details.getAttribute('aria-expanded')).toBe('true');
-    expect(within(labels).getByRole('region', { name: /Details/ }).textContent).toBe(
-      '.github/workflows/ci.yml:12 needs [self-hosted, linux, arm64]',
-    );
-    expect(details.getAttribute('aria-controls')).toBe(
-      within(labels).getByRole('region', { name: /Details/ }).id,
-    );
-    expect(
-      within(labels).getByRole('button', { name: 'Open' }).getAttribute('href'),
-    ).toBe('/setup/runners');
-    expect(
-      screen.getByText(
-        /Last run (Today |Yesterday |\d{4}-\d{2}-\d{2} )\d{2}:\d{2} \(5 min ago\)\./,
-      ),
-    ).toBeTruthy();
-    expect(screen.getByText(/2 problems found/)).toBeTruthy();
-    expect(screen.queryByText('needs admin')).toBeNull(); // the owner is admin
+    // No fix: the "I'll do it myself" fold is open and first.
+    const folds = needs.querySelectorAll('details.ds-folded-checks');
+    const mine = [...folds].filter((d) => d.textContent?.includes("I'll do it myself"));
+    expect(mine.length).toBe(2);
+    expect(mine.every((d) => (d as HTMLDetailsElement).open)).toBe(true);
   });
 
-  it('says No problems found with the time of the run when every finding is ok', async () => {
+  it('says Nothing to fix when every finding is ok', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: [finding({ severity: 'ok', title: 'fine' })],
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    expect(await screen.findByText(/No problems found\. The doctor ran/)).toBeTruthy();
-    expect(screen.queryByRole('table')).toBeNull();
+    expect(await screen.findByText('Nothing to fix. Every check passes.')).toBeTruthy();
+    expect(screen.getByText('Nothing needs you. All 1 checks pass.')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Needs you' })).toBeNull();
   });
 
   it('starts a run by itself when it opens with no run (CRSP665)', async () => {
@@ -185,7 +202,7 @@ describe('Doctor screen', () => {
       last_run_at: new Date().toISOString(),
     });
     renderApp(api, '/doctor');
-    await screen.findByText(/No problems found/);
+    await screen.findByText(/Nothing to fix/);
     expect(api.count('POST', '/api/v1/doctor/runs')).toBe(0);
   });
 
@@ -200,9 +217,8 @@ describe('Doctor screen', () => {
       ),
     ).toBeTruthy();
     const buttons = screen.getAllByRole('button', { name: 'Run checks' });
-    expect(buttons.length).toBe(1); // one primary, not a second one in the empty state
+    expect(buttons.length).toBe(1);
     expect(screen.getByRole('heading', { level: 1, name: 'Doctor' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Findings' })).toBeTruthy();
     fireEvent.click(buttons[0] as HTMLElement);
     await waitFor(() => expect(api.count('POST', '/api/v1/doctor/runs')).toBe(1));
   });
@@ -218,14 +234,12 @@ describe('Doctor screen', () => {
     renderApp(api, '/doctor');
     expect(await screen.findByText('Could not load the doctor findings.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(
-      await screen.findByRole('region', { name: 'Fix: Workflow labels' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Needs you' })).toBeTruthy();
   });
 
-  it('runs the doctor: busy with progress while it runs, findings reload when it ends (UX-13, UX-29)', async () => {
+  it('runs the doctor from the Checks pane: busy Checking with progress, findings reload when it ends (UX-13, UX-29)', async () => {
     let state: 'running' | 'done' = 'running';
-    let findings: Finding[] = [];
+    let findings: Finding[] = [finding({ severity: 'ok', title: 'fine' })];
     const api = signedIn()
       .on('GET', '/api/v1/doctor/findings', () => ({
         items: findings,
@@ -234,10 +248,10 @@ describe('Doctor screen', () => {
       .on('POST', '/api/v1/doctor/runs', () => run({ state: 'running' }))
       .on('GET', '/api/v1/doctor/runs/:id', () => run({ state, counts: { fail: 1 } }));
     renderApp(api, '/doctor');
-    await screen.findByText(/No problems found/);
+    await screen.findByText(/Nothing to fix/);
     fireEvent.click(screen.getByRole('button', { name: 'Run checks again' }));
     const busy = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Running the doctor',
+      name: 'Checking',
     });
     expect(busy.disabled).toBe(true);
     expect(screen.getByRole('progressbar', { name: 'Running the doctor' })).toBeTruthy();
@@ -249,9 +263,7 @@ describe('Doctor screen', () => {
     act(() =>
       FakeEventSource.latest().emit({ id: '2', type: 'doctor.progress', at: 'x' }),
     );
-    expect(
-      await screen.findByRole('region', { name: 'Fix: Workflow labels' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'Needs you' })).toBeTruthy();
     const again = screen.getByRole<HTMLButtonElement>('button', {
       name: 'Run checks again',
     });
@@ -268,7 +280,7 @@ describe('Doctor screen', () => {
         apiError(500, 'internal', 'the doctor could not start'),
       );
     renderApp(api, '/doctor');
-    await screen.findByRole('region', { name: 'Fix: Workflow labels' });
+    await screen.findByRole('region', { name: 'Needs you' });
     fireEvent.click(screen.getByRole('button', { name: 'Run checks again' }));
     expect(
       await screen.findByText(/Could not run the doctor\. the doctor could not start/),
@@ -279,18 +291,15 @@ describe('Doctor screen', () => {
     ).toBe(false);
   });
 
-  it('keeps Run checks again as the one primary, in the bar; a fix button in a row stays normal (D27)', async () => {
+  it('keeps Run checks again secondary and draws no bar when crsp can fix nothing', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
       items: [finding({ fix: { text: 'Open it.', link: '/setup/machines' } })],
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
-    const bar = await screen.findByRole('region', { name: 'Actions' });
-    const again = await within(bar).findByRole('button', { name: 'Run checks again' });
-    expect(again.getAttribute('data-primary')).toBe('true');
-    const fix = screen.getByRole('button', { name: 'Open' });
-    expect(fix.hasAttribute('data-primary')).toBe(false);
-    expect(document.querySelectorAll('[data-primary]')).toHaveLength(1);
+    const again = await screen.findByRole('button', { name: 'Run checks again' });
+    expect(again.hasAttribute('data-primary')).toBe(false);
+    expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull();
   });
 
   it('keeps a viewer from running it and says why (UX-38)', async () => {
@@ -303,7 +312,6 @@ describe('Doctor screen', () => {
       name: 'Run checks again',
     });
     expect(button.disabled).toBe(true);
-    expect(await screen.findByText('needs admin')).toBeTruthy();
   });
 });
 
@@ -523,7 +531,7 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
     ]);
   });
 
-  it('shows an Open button per Needs you row and a Checks card per area', async () => {
+  it('shows an Open link per Needs you row and folds the passing checks per area in the Checks pane', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/doctor/findings', {
         items: many,
@@ -532,9 +540,13 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
       '/doctor',
     );
     const needs = await screen.findByRole('region', { name: 'Needs you' });
-    expect(within(needs).getByRole('button', { name: /Open/ })).toBeTruthy();
+    expect(within(needs).getByRole('link', { name: /Open/ })).toBeTruthy();
     const checks = screen.getByRole('region', { name: 'Checks' });
-    expect(within(checks).getByText('1 problem in 2 checks')).toBeTruthy();
-    expect(within(checks).getByText('1 of 1 ok')).toBeTruthy();
+    expect(
+      within(checks).getByText('Machines: 1 pass, 1 with a problem above'),
+    ).toBeTruthy();
+    expect(within(checks).getByText('GitHub registration: 1 pass')).toBeTruthy();
+    expect(within(checks).getByText('build-2 is offline')).toBeTruthy();
+    expect(within(checks).getByRole('button', { name: 'Run checks again' })).toBeTruthy();
   });
 });
