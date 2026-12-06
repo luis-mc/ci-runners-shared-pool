@@ -1,0 +1,19 @@
+diff --git a/e2e/tests/design-layout.spec.ts b/e2e/tests/design-layout.spec.ts
+index d7889d4a..ca43035f 100644
+--- a/e2e/tests/design-layout.spec.ts
++++ b/e2e/tests/design-layout.spec.ts
+@@ -109,10 +109,10 @@ const SCREENS: {
+         preset: 'standard',
+         presets: ['standard', 'compact', 'memory-heavy', 'custom'],
+         classes: [
+-          { class: 'small', cpus: 2, memory_gib: 4 },
+-          { class: 'medium', cpus: 4, memory_gib: 8 },
+-          { class: 'large', cpus: 8, memory_gib: 16 },
+-          { class: 'xl', cpus: 16, memory_gib: 32 },
++          { class: 'small', cpus: 2, memory_gib: 4, good_for: 'Linting and small tests' },
++          { class: 'medium', cpus: 4, memory_gib: 8, good_for: 'Most builds (the default)' },
++          { class: 'large', cpus: 8, memory_gib: 16, good_for: 'End-to-end tests and bundling' },
++          { class: 'xl', cpus: 16, memory_gib: 32, good_for: 'Xcode and Windows builds, the heaviest jobs that need a whole machine to themselves' },
+         ],
+         hints: [],
+         unheld: [],
