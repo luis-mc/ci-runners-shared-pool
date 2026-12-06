@@ -105,7 +105,11 @@ const SCREENS: {
     ready: 'octo/app',
     policy: true,
   },
-  { name: 'turn on the pool', path: '/setup/repositories/turn-on', ready: 'Turn on the pool' },
+  {
+    name: 'turn on the pool',
+    path: '/setup/repositories/turn-on',
+    ready: 'Turn on the pool',
+  },
   { name: 'setup summary', path: '/setup/pool', ready: 'Setup' },
   {
     name: 'setup size and backends',
@@ -231,7 +235,11 @@ const SCREENS: {
   { name: 'images', path: '/setup/shared/images', ready: 'Images and caches' },
   { name: 'image detail', path: '/setup/shared/images/img_m1_linux', ready: 'build-1' },
   { name: 'caches', path: '/setup/shared/images', ready: 'Images and caches' },
-  { name: 'downloads', path: '/setup/shared/images?tab=downloads', ready: 'Images and caches' },
+  {
+    name: 'downloads',
+    path: '/setup/shared/images?tab=downloads',
+    ready: 'Images and caches',
+  },
   // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
   // old tab addresses redirect to a page whose one heading is the setting's name.
   { name: 'settings access', path: '/settings/access', ready: 'Users' },
@@ -402,7 +410,9 @@ for (const width of [1300, 393, 360]) {
     const measure = async (word: string) => {
       await page.goto('/setup/pool/machines/m1');
       await page.locator('details').first().waitFor({ state: 'attached' });
-      await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+      await page.evaluate(() =>
+        document.querySelectorAll('details').forEach((d) => (d.open = true)),
+      );
       const button = page.getByRole('button', { name: word, exact: true });
       await expect(button).toBeVisible();
       const header = (await page.locator('.ds-page-header').boundingBox())!;
@@ -422,7 +432,11 @@ for (const width of [1300, 393, 360]) {
 }
 
 // UX-15: on a wide screen the step bar of a wizard is one row, not a wrapped narrow column (CRSP124).
-for (const path of ['/setup/repositories/turn-on', '/setup/pool/runners/add', '/setup/pool/machines/add']) {
+for (const path of [
+  '/setup/repositories/turn-on',
+  '/setup/pool/runners/add',
+  '/setup/pool/machines/add',
+]) {
   test(`step bar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
@@ -695,7 +709,9 @@ for (const width of [1300, 393, 360]) {
     await page.goto('/setup/pool/machines/m1');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
     // The panes of the machine page are folded; the fields are measured open.
-    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
+    await page.evaluate(() =>
+      document.querySelectorAll('details').forEach((d) => (d.open = true)),
+    );
     await expect(page.getByText('Time to finish running jobs')).toBeVisible();
     const rows = await page.evaluate(() => {
       const grid = document.querySelector('.ds-field-grid');
