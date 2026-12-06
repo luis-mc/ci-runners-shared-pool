@@ -1,0 +1,1144 @@
+diff --git a/e2e/tests/design-layout.spec.ts b/e2e/tests/design-layout.spec.ts
+index d7889d4a..a8ebf044 100644
+--- a/e2e/tests/design-layout.spec.ts
++++ b/e2e/tests/design-layout.spec.ts
+@@ -109,10 +109,10 @@ const SCREENS: {
+         preset: 'standard',
+         presets: ['standard', 'compact', 'memory-heavy', 'custom'],
+         classes: [
+-          { class: 'small', cpus: 2, memory_gib: 4 },
+-          { class: 'medium', cpus: 4, memory_gib: 8 },
+-          { class: 'large', cpus: 8, memory_gib: 16 },
+-          { class: 'xl', cpus: 16, memory_gib: 32 },
++          { class: 'small', cpus: 2, memory_gib: 4, good_for: 'Linting and small tests' },
++          { class: 'medium', cpus: 4, memory_gib: 8, good_for: 'Most builds (the default)' },
++          { class: 'large', cpus: 8, memory_gib: 16, good_for: 'End-to-end tests and bundling' },
++          { class: 'xl', cpus: 16, memory_gib: 32, good_for: 'Xcode and Windows builds, the heaviest jobs that need a whole machine to themselves' },
+         ],
+         hints: [],
+         unheld: [],
+@@ -362,8 +362,8 @@ for (const screen of SCREENS) {
+   });
+ }
+ 
+-// LOOK32, UX-3: the machine page header keeps Stop new jobs and Resume at the right edge, with the hint right-aligned
+-// under the button, and the header and the Facts box do not move between the two states.
++// LOOK185 (prototype MachineActionsPane): Stop new jobs and Resume are one row of the Machine actions pane; the
++// button is at the end of its row and the Facts box does not move between the two states.
+ for (const width of [1300, 393, 360]) {
+   test(`machine header: action at the end, same height in both states at ${width} px`, async ({
+     page,
+@@ -377,18 +377,14 @@ for (const width of [1300, 393, 360]) {
+       await expect(button).toBeVisible();
+       const header = (await page.locator('.ds-page-header').boundingBox())!;
+       const b = (await button.boundingBox())!;
+-      const hint = (await page.locator('.ds-page-header__hint').boundingBox())!;
+       const facts = (await page.getByRole('heading', { name: 'Facts' }).boundingBox())!;
+-      return { header, b, hint, facts };
++      return { header, b, facts };
+     };
+     const before = await measure('Stop new jobs');
+     mock.on('GET', '/api/v1/machines/:id', stoppedMachine());
+     const after = await measure('Resume');
+     for (const m of [before, after]) {
+-      const right = m.header.x + m.header.width;
+-      if (width >= 600) expect(Math.abs(m.b.x + m.b.width - right)).toBeLessThan(2);
+-      expect(m.hint.x + m.hint.width).toBeLessThanOrEqual(right + 1);
+-      if (width >= 600) expect(Math.abs(m.hint.x + m.hint.width - right)).toBeLessThan(2);
++      expect(m.b.x + m.b.width).toBeLessThanOrEqual(m.header.x + m.header.width + 1);
+     }
+     expect(Math.abs(after.header.height - before.header.height)).toBeLessThan(1);
+     expect(Math.abs(after.facts.y - before.facts.y)).toBeLessThan(1);
+diff --git a/e2e/tests/web-console/a11y.spec.ts b/e2e/tests/web-console/a11y.spec.ts
+index 31ccbf79..b4d36650 100644
+--- a/e2e/tests/web-console/a11y.spec.ts
++++ b/e2e/tests/web-console/a11y.spec.ts
+@@ -24,7 +24,7 @@ const screens = [
+   },
+   {
+     name: 'jobs empty',
+-    url: '/pool',
++    url: '/pool/now',
+     signedOut: false,
+     recovery: false,
+     emptyJobs: true,
+diff --git a/e2e/tests/web-console/analytics-layout.spec.ts b/e2e/tests/web-console/analytics-layout.spec.ts
+index 61a8546b..8aee031b 100644
+--- a/e2e/tests/web-console/analytics-layout.spec.ts
++++ b/e2e/tests/web-console/analytics-layout.spec.ts
+@@ -8,6 +8,23 @@ const analytics = () =>
+   insightsApi(signedIn())
+     .on('GET', '/api/v1/jobs/stats', { days: [], hours: [], forecast_points: [] })
+     .on('GET', '/api/v1/jobs/groups', { items: [] })
++    .on('GET', '/api/v1/insights/elsewhere', {
++      days: 14,
++      covered_days: 14,
++      total_cost_usd: 4.2,
++      items: [
++        {
++          repository: 'octo/app',
++          job_name: 'build',
++          runner_name: 'ubuntu-latest',
++          runner_labels: ['ubuntu-latest'],
++          took_seconds: 120,
++          result: 'success',
++          why: 'labels',
++          cost_usd: 4.2,
++        },
++      ],
++    })
+     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } });
+ 
+ for (const width of [360, 393, 1300]) {
+@@ -35,28 +52,102 @@ for (const width of [360, 393, 1300]) {
+       await noSideways(page);
+     });
+ 
+-    test('Charts: the machine CPU and the reservation example come first', async ({
++    test('Charts: the prototype panes on the shared range, no reservation example', async ({
+       page,
+     }) => {
++      // Prototype ChartsScreen: Jobs per day, Wait, CPU and memory, Forecast next 7 days, then the CPU per machine.
+       await analytics().install(page);
+       await page.goto('/analytics/charts');
++      for (const name of [
++        'Jobs per day',
++        'Wait per day, slow end',
++        'CPU and memory, pool average',
++        'Forecast: next 7 days',
++        'Forecast against what happened',
++        'CPU per machine, today',
++        'Run time per day',
++        'Export',
++      ])
++        await expect(page.getByRole('region', { name })).toBeVisible();
+       await expect(
+-        page.getByRole('region', { name: 'build-1: CPU today' }),
++        page.getByRole('region', { name: 'Free CPU, with and without a reservation' }),
++      ).toHaveCount(0);
++      await expect(
++        page.getByRole('group', { name: 'Range for all of Analytics' }),
++      ).toBeVisible();
++      await noSideways(page);
++    });
++
++    test('Run failures: ranked workflows and the flake rate (prototype Failures7Screen)', async ({
++      page,
++    }) => {
++      await analytics()
++        .on('GET', '/api/v1/insights/workflow-failures', {
++          days: 14,
++          covered_days: 14,
++          items: [
++            {
++              repository: 'octo/app',
++              workflow: 'ci',
++              runs: 10,
++              failed: 5,
++              flaky: 2,
++              latest_failed_run_id: 8141,
++            },
++          ],
++          flake_trend: [{ day: '2026-11-18', value: 0.4 }],
++        })
++        .install(page);
++      await page.goto('/analytics/failures');
++      await expect(
++        page.getByRole('region', { name: 'Failure rate by workflow' }),
+       ).toBeVisible();
++      await expect(page.getByText('50% failed (5 of 10 runs, 2 flaky)')).toBeVisible();
++      await expect(page.getByRole('region', { name: 'Flake rate' })).toBeVisible();
+       await expect(
+-        page.getByRole('region', { name: 'Free CPU, with and without a reservation' }),
++        page.getByRole('button', { name: 'Open the latest failed run' }),
+       ).toBeVisible();
+       await noSideways(page);
+     });
+ 
+-    test('Run elsewhere: a plain table', async ({ page }) => {
++    // Prototype ElsewhereScreen (analytics6.tsx): the lead with count and cost, the pane "Jobs that left the pool",
++    // a row per job with its why sentence and the fold "Move it to the pool".
++    test('Run elsewhere: the lead, the pane and the move fold', async ({ page }) => {
+       await analytics().install(page);
+       await page.goto('/analytics/elsewhere');
+-      await expect(page.getByRole('region', { name: 'Run elsewhere' })).toBeVisible();
++      await expect(
++        page.getByText(
++          '1 job ran on another runner instead of the pool in the last 14 days. That cost $4.20.',
++        ),
++      ).toBeVisible();
++      await expect(
++        page.getByRole('region', { name: 'Jobs that left the pool' }),
++      ).toBeVisible();
++      await expect(page.getByText('Move it to the pool')).toBeVisible();
+       await expect(page.getByRole('searchbox')).toHaveCount(0);
+       await noSideways(page);
+     });
+ 
++    // Prototype SavingsScreen: three tiles, then By repository and By machine; no By system, no custom range (Q-A9).
++    test('Savings: the two panes, no custom range', async ({ page }) => {
++      await analytics().install(page);
++      await page.goto('/analytics/savings');
++      await expect(page.getByRole('region', { name: 'By repository' })).toBeVisible();
++      await expect(page.getByRole('region', { name: 'By machine' })).toBeVisible();
++      await expect(page.getByRole('region', { name: 'By system' })).toHaveCount(0);
++      await expect(page.getByRole('button', { name: 'A range' })).toHaveCount(0);
++      await noSideways(page);
++    });
++
++    // Prototype CompareScreen: the Repository pane and a Compare button; nothing is read before it is pressed (Q-A10).
++    test('Compare: the repository pane and the Compare button', async ({ page }) => {
++      await analytics().install(page);
++      await page.goto('/analytics/compare');
++      await expect(page.getByRole('region', { name: 'Repository' })).toBeVisible();
++      await expect(page.getByRole('button', { name: 'Compare' })).toBeVisible();
++      await noSideways(page);
++    });
++
+     test('Insights: Waits and the Runner timeline below the tiles', async ({ page }) => {
+       await analytics().install(page);
+       await page.goto('/analytics/insights');
+diff --git a/e2e/tests/web-console/analytics-suggestions.spec.ts b/e2e/tests/web-console/analytics-suggestions.spec.ts
+new file mode 100644
+index 00000000..56d2b386
+--- /dev/null
++++ b/e2e/tests/web-console/analytics-suggestions.spec.ts
+@@ -0,0 +1,83 @@
++// LOOK181: Analytics > Suggestions and one suggestion at 360, 393 and 1300 px (DOM layout). Prototype details checked:
++// SuggestionsScreen (Ranked pane, "Review before applying" fold per row, Details, Hidden for 7 days fold with
++// "Show it again", minutes a week) and SuggestionScreen (What was measured, Steps, Review before applying with Apply,
++// Not now with Hide for 7 days). No repository chips (Q-A4).
++import { expect, test } from '@playwright/test';
++import { signedIn } from './fixtures';
++import { insightsApi } from './insights-fixtures';
++
++const api = () =>
++  insightsApi(signedIn())
++    .on('GET', '/api/v1/insights/findings/1', {
++      id: 1,
++      kind: 'wait.slot',
++      scope: 'pool',
++      area: 'pool',
++      title: 'Split the e2e job into 1 shards',
++      fix: 'Add 1 job slot to linux-box.',
++      evidence: { slots: 4 },
++      minutes_saved_week: 40,
++      action_kind: 'machine_slots',
++      first_seen: new Date(Date.now() - 3_000_000).toISOString(),
++      last_seen: new Date().toISOString(),
++    })
++    .on('POST', '/api/v1/insights/findings/1/plans', {
++      id: 'plan-1',
++      finding_id: 1,
++      action_kind: 'machine_slots',
++      state: 'draft',
++      changes: [
++        {
++          target: 'm1',
++          target_name: 'linux-box',
++          field: 'job_slots',
++          from: 4,
++          to: 5,
++          words: 'Add a slot.',
++        },
++      ],
++      results: [],
++      created_at: new Date().toISOString(),
++    });
++
++for (const width of [360, 393, 1300]) {
++  test.describe(`suggestions at ${width} px`, () => {
++    test.use({ viewport: { width, height: 900 } });
++    const noSideways = async (page: import('@playwright/test').Page) =>
++      expect(
++        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
++      ).toBe(true);
++
++    test('the list: Ranked pane, minutes a week, Review fold, Details, no chips', async ({
++      page,
++    }) => {
++      await api().install(page);
++      await page.goto('/analytics/suggestions');
++      await expect(
++        page.getByRole('heading', { name: 'Suggestions', level: 1 }),
++      ).toBeVisible();
++      const pane = page.getByRole('region', { name: 'Ranked' });
++      await expect(pane).toBeVisible();
++      await expect(pane.getByText(/Saves about \d+ min a week\./).first()).toBeVisible();
++      await expect(pane.getByText(/^Review before applying: /).first()).toBeVisible();
++      await expect(pane.getByText('Details').first()).toBeVisible();
++      await expect(page.getByRole('group', { name: 'Project' })).toHaveCount(0);
++      await noSideways(page);
++    });
++
++    test('one suggestion: panes, Apply, Not now', async ({ page }) => {
++      await api().install(page);
++      await page.goto('/analytics/suggestions/1');
++      for (const name of [
++        'What was measured',
++        'Steps',
++        'Review before applying',
++        'Not now',
++      ])
++        await expect(page.getByRole('region', { name })).toBeVisible();
++      await expect(page.getByRole('button', { name: 'Apply' })).toBeVisible();
++      await expect(page.getByRole('button', { name: 'Hide for 7 days' })).toBeVisible();
++      await noSideways(page);
++    });
++  });
++}
+diff --git a/e2e/tests/web-console/analytics-tests.spec.ts b/e2e/tests/web-console/analytics-tests.spec.ts
+new file mode 100644
+index 00000000..f420bc59
+--- /dev/null
++++ b/e2e/tests/web-console/analytics-tests.spec.ts
+@@ -0,0 +1,58 @@
++// LOOK184 (prototype tests6.tsx TestsPane, GuardrailsPane): Analytics > Tests and Guardrails. Each page is one pane with
++// its fold open: Tests has four Disclosures (the folds of the prototype) and the one list of report formats (Q-A6);
++// Guardrails has one trend row per guardrail G1 to G7 with its words. Neither page scrolls sideways at 360, 393, 1300 px.
++import { expect, test } from '@playwright/test';
++import { signedIn } from './fixtures';
++import { insightsApi } from './insights-fixtures';
++
++const api = () =>
++  insightsApi(signedIn())
++    .on('GET', '/api/v1/jobs/stats', { days: [], hours: [], forecast_points: [] })
++    .on('GET', '/api/v1/jobs/groups', { items: [] })
++    .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } });
++
++for (const width of [360, 393, 1300]) {
++  test.describe(`analytics tests and guardrails at ${width} px`, () => {
++    test.use({ viewport: { width, height: 900 } });
++    const noSideways = async (page: import('@playwright/test').Page) =>
++      expect(
++        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
++      ).toBe(true);
++
++    test('Tests: four folds, one list of report formats, a link to History', async ({
++      page,
++    }) => {
++      await api().install(page);
++      await page.goto('/analytics/tests');
++      const pane = page.getByRole('region', { name: 'Tests' });
++      for (const fold of [
++        /^Slowest tests: \d+$/,
++        /^Flaky tests: \d+$/,
++        /^Duplicated tests: \d+$/,
++        /^Tests that check nothing: \d+$/,
++      ])
++        await expect(pane.getByText(fold)).toBeVisible();
++      await expect(
++        pane.getByText(/JUnit, Playwright, vitest, go test, nextest and TRX/),
++      ).toBeVisible();
++      await expect(pane.getByRole('link', { name: 'History' })).toBeVisible();
++      await noSideways(page);
++    });
++
++    test('Guardrails: G1 to G7 with the break count in words and 8-week bars', async ({
++      page,
++    }) => {
++      await api().install(page);
++      await page.goto('/analytics/guardrails');
++      const pane = page.getByRole('region', { name: 'Guardrails' });
++      await expect(pane.getByText('G1 Every test has a time limit')).toBeVisible();
++      await expect(pane.getByText('G7 Test times are reported')).toBeVisible();
++      await expect(pane.getByText('3 breaks')).toBeVisible();
++      await expect(pane.getByText('holds')).toHaveCount(6);
++      await expect(
++        pane.getByRole('img', { name: /G1 breaks over 8 weeks/ }),
++      ).toBeVisible();
++      await noSideways(page);
++    });
++  });
++}
+diff --git a/e2e/tests/web-console/choice-align.spec.ts b/e2e/tests/web-console/choice-align.spec.ts
+index ea8d5307..5a733950 100644
+--- a/e2e/tests/web-console/choice-align.spec.ts
++++ b/e2e/tests/web-console/choice-align.spec.ts
+@@ -78,7 +78,6 @@ for (const layout of LAYOUTS)
+           'CPU budget',
+           'Job slots',
+           'Time to finish running jobs',
+-          'Longest wait for a slot',
+         ];
+         const tops: Record<string, number> = {};
+         for (const n of names) {
+@@ -92,7 +91,7 @@ for (const layout of LAYOUTS)
+             })
+             .toBe(true);
+         }
+-        // At 1300 px the five sit on one row; on a phone they wrap, so each pair on one row shares a top.
++        // At 1300 px the four sit on one row; on a phone they wrap, so each pair on one row shares a top.
+         const field = (n: string) =>
+           page
+             .getByRole('button', { name: new RegExp(n) })
+diff --git a/e2e/tests/web-console/deep-link.spec.ts b/e2e/tests/web-console/deep-link.spec.ts
+index 5515c985..527a1e58 100644
+--- a/e2e/tests/web-console/deep-link.spec.ts
++++ b/e2e/tests/web-console/deep-link.spec.ts
+@@ -41,7 +41,7 @@ test('an unknown path shows not found with a link to the overview', async ({ pag
+   await page.goto('/no/such/page');
+   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+   await page.getByRole('link', { name: 'Open the overview' }).click();
+-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+ });
+ 
+ test('a user with no access gets the no-access page and no data', async ({ page }) => {
+diff --git a/e2e/tests/web-console/flows-machines.spec.ts b/e2e/tests/web-console/flows-machines.spec.ts
+index 488337c6..036577e9 100644
+--- a/e2e/tests/web-console/flows-machines.spec.ts
++++ b/e2e/tests/web-console/flows-machines.spec.ts
+@@ -44,9 +44,9 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
+   ).toBeVisible();
+   await page.getByRole('button', { name: 'Next' }).click();
+   await expect(page.getByText('Nothing has changed yet.')).toBeVisible();
+-  // RES3: Review says what comes next; the command with the join code shows only after Join a machine.
++  // RES3, LOOK186: Review says what comes next; the command with the join code shows only after Get the command (the code is made on press).
+   await expect(page.getByText('Next you get one command')).toBeVisible();
+-  await page.getByRole('button', { name: 'Join a machine' }).click();
++  await page.getByRole('button', { name: 'Get the command' }).click();
+   await expect(page.getByLabel('Join command')).toContainText('--code ABCD-1234');
+   await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+   // The primary is busy and says so; the code is never in the address (R6.4).
+@@ -57,7 +57,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
+     timeout: 10_000,
+   });
+   await expect(page.getByText('build-1')).toBeVisible();
+-  await expect(page.getByRole('button', { name: 'Open Machines' })).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Back to Pool' })).toBeVisible();
+ });
+ 
+ test('Add a machine: Stop withdraws the code and the wizard still ends at Done', async ({
+@@ -85,7 +85,7 @@ test('Add a machine: Stop withdraws the code and the wizard still ends at Done',
+   await mock.install(page);
+   await page.goto('/setup/machines/add');
+   await page.getByRole('button', { name: 'Next' }).click();
+-  await page.getByRole('button', { name: 'Join a machine' }).click();
++  await page.getByRole('button', { name: 'Get the command' }).click();
+   await page.getByRole('button', { name: 'Stop' }).click();
+   await expect(page.getByText(/The join code is withdrawn/)).toBeVisible();
+   expect(mock.count('DELETE', '/api/v1/join-codes/j1')).toBe(1);
+diff --git a/e2e/tests/web-console/flows-repos.spec.ts b/e2e/tests/web-console/flows-repos.spec.ts
+index f0701914..f498a79a 100644
+--- a/e2e/tests/web-console/flows-repos.spec.ts
++++ b/e2e/tests/web-console/flows-repos.spec.ts
+@@ -71,14 +71,16 @@ test('Stop new jobs asks first, names the running jobs, and stops new jobs on ye
+   await mock.install(page);
+   await page.goto('/setup/machines/m1');
+   await page.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
+-  const dialog = page.getByRole('dialog', { name: 'Stop new jobs on build-1?' });
+-  await expect(dialog).toContainText('octo/app e2e');
++  // LOOK185, prototype MachineActionsPane: the question is asked in the row, not in a dialog.
++  await expect(page.getByText('Stop new jobs on build-1?')).toBeVisible();
++  await expect(page.getByRole('dialog')).toHaveCount(0);
++  await expect(page.getByText('octo/app e2e')).toBeVisible();
+   expect(mock.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
+-  await dialog.getByRole('button', { name: 'Stop new jobs' }).click();
++  await page.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
+   await expect.poll(() => mock.count('POST', '/api/v1/machines/m1/drain')).toBe(1);
+ });
+ 
+-test('Escape closes the question and nothing changes (UX-46)', async ({ page }) => {
++test('Cancel closes the inline remove question and nothing changes (LOOK185)', async ({ page }) => {
+   const mock = signedIn().on('DELETE', '/api/v1/machines/:id', (call: Call) => {
+     if (!call.query.get('confirm'))
+       return failure(409, 'needs_confirmation', 'Needs a yes.', [
+@@ -88,12 +90,13 @@ test('Escape closes the question and nothing changes (UX-46)', async ({ page })
+   });
+   await mock.install(page);
+   await page.goto('/setup/machines/m1');
+-  await page.getByRole('button', { name: 'Remove from the pool' }).click();
+-  await expect(
+-    page.getByRole('dialog', { name: /^Remove .* from the pool\?$/ }),
+-  ).toBeVisible();
+-  await page.keyboard.press('Escape');
+-  await expect(page.getByRole('dialog')).toHaveCount(0);
++  await page.getByRole('button', { name: 'Remove from pool' }).click();
++  await expect(page.getByText('Remove build-1?')).toBeVisible();
++  await page
++    .getByRole('region', { name: 'Machine actions' })
++    .getByRole('button', { name: 'Cancel' })
++    .click();
++  await expect(page.getByText('Remove build-1?')).toHaveCount(0);
+   expect(mock.count('DELETE', '/api/v1/machines/m1')).toBe(1);
+ });
+ 
+diff --git a/e2e/tests/web-console/jobs-doctor.spec.ts b/e2e/tests/web-console/jobs-doctor.spec.ts
+index 6e3298ba..c8cf5d2d 100644
+--- a/e2e/tests/web-console/jobs-doctor.spec.ts
++++ b/e2e/tests/web-console/jobs-doctor.spec.ts
+@@ -1,7 +1,7 @@
+ // CRSP35: the jobs and doctor screens against the mocked API: the queue and its wait reason, the history and its
+ // filters, Export of the filter, the detail with its GitHub link, and a doctor run from busy to done.
+ import { expect, test } from '@playwright/test';
+-import { signedIn } from './fixtures';
++import { signedIn, type Call } from './fixtures';
+ import { doneJob, finding, jobsAndDoctor } from './jobs-doctor-fixtures';
+ 
+ test('Jobs: the waiting runs say why a run waits, Passed lists finished runs', async ({
+@@ -62,7 +62,7 @@ test('Jobs: Details goes straight to the Run page', async ({ page }) => {
+     .first()
+     .click();
+   await expect(page.getByRole('heading', { level: 1 })).toContainText('ci.yml on');
+-  await expect(page.getByRole('region', { name: 'Job graph' })).toBeVisible();
++  await expect(page.getByRole('region', { name: 'Jobs' })).toBeVisible();
+ });
+ 
+ test('Jobs: an empty pool says so', async ({ page }) => {
+@@ -234,3 +234,163 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
+   ).toBeVisible();
+   await expect(page.getByRole('tab')).toHaveCount(0);
+ });
++
++// LOOK179 (port P21, prototype `Job7Screen`): the job page. Each case names the prototype detail it checks.
++const LOG_STEPS = [
++  { number: 1, name: 'Set up job', state: 'passed', lines: 1, seconds: 10 },
++  { number: 2, name: 'Unit tests', state: 'failed', lines: 2, seconds: 64 },
++];
++const LOG_LINES: Record<number, unknown[]> = {
++  1: [{ n: 1, text: 'Current runner version', kind: 'plain' }],
++  2: [
++    { n: 1, text: '2 tests failed', kind: 'plain' },
++    { n: 2, text: 'Error: expected 3 got 4', kind: 'error' },
++  ],
++};
++
++test('Job page: a failed job shows the failed step first and links to its error line', async ({
++  page,
++}) => {
++  await jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/jobs/:id', {
++      ...doneJob(9, { result: 'failure' }),
++      steps: [
++        {
++          number: 1,
++          name: 'Set up job',
++          state: 'done',
++          result: 'success',
++          run_seconds: 10,
++        },
++        {
++          number: 2,
++          name: 'Unit tests',
++          state: 'done',
++          result: 'failure',
++          run_seconds: 64,
++        },
++      ],
++      history: [],
++      attempts: [{ attempt: 1, job_id: 9, result: 'failure', state: 'done' }],
++    })
++    .on('GET', '/api/v1/jobs/:id/log', (c: Call) => {
++      const step = Number(c.query.get('step') ?? 2);
++      return { available: true, step, steps: LOG_STEPS, lines: LOG_LINES[step] ?? [] };
++    })
++    .install(page);
++  await page.goto('/pool/jobs/9');
++  // prototype: the result line and the problem message "Failed at step N, <name>, after <dur>."
++  await expect(
++    page.getByText(/Failed at step 2 of 2, Unit tests, after 1 min 4 s/).first(),
++  ).toBeVisible();
++  // prototype: "Show the error in the log" opens the failed step at its first error line (`?line=step:n`)
++  const link = page.getByRole('button', { name: 'Show the error in the log' });
++  await expect(link).toHaveAttribute('href', /\?line=2:2$/);
++  // prototype: the failed step is open, its error line in the log
++  await expect(page.getByText('Error: expected 3 got 4').last()).toBeVisible();
++  // prototype: Re-run this job is the one primary action of a finished job
++  await expect(page.getByRole('button', { name: 'Re-run this job' })).toBeVisible();
++});
++
++test('Job page: a running job says the log is ready when the job ends and offers Stop the run', async ({
++  page,
++}) => {
++  await jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/jobs/:id', {
++      ...doneJob(9, { state: 'running', result: undefined, completed_at: undefined }),
++      steps: [],
++      history: [],
++      attempts: [],
++    })
++    .on('GET', '/api/v1/jobs/:id/log', {
++      available: false,
++      reason: 'running',
++      steps: [],
++      lines: [],
++    })
++    .install(page);
++  await page.goto('/pool/jobs/9');
++  // Q-X6: GitHub serves the log after the job ends
++  await expect(page.getByText('The log is ready when the job ends.')).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Stop the run' })).toBeVisible();
++});
++
++test('Job page: a job that waits for approval says why and has the one next action', async ({
++  page,
++}) => {
++  await jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/jobs/:id', {
++      ...doneJob(9, { state: 'queued', result: undefined, wait_reason: 'fork_approval' }),
++      steps: [],
++      history: [],
++      attempts: [],
++    })
++    .install(page);
++  await page.goto('/pool/jobs/9');
++  // prototype: Pane "Why it waits" with the word, the sentence and "Next: <b>action</b>."
++  const why = page.getByRole('region', { name: 'Why it waits' });
++  await expect(why.getByText('Waits for approval')).toBeVisible();
++  await expect(why.getByText('Approve on GitHub')).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Approve on GitHub' })).toBeVisible();
++});
++
++// LOOK180 (P24, prototype doctor6.tsx LeftoverPane): the pool-wide leftovers pane asks first, removes machine by
++// machine and says what happened to each item. Needs the page to mount `LeftoversPane` (see the PR body).
++test('Doctor: the leftovers pane asks first and says removed, kept and already gone per item', async ({
++  page,
++}) => {
++  const leftovers = (id: string, name: string, items: unknown[]) =>
++    finding({
++      check: 'machine.runner_leftovers',
++      subject: { kind: 'machine', id, name },
++      severity: 'warn',
++      title: `Runner leftovers on ${name}`,
++      finding_id: `machine.runner_leftovers:${id}`,
++      action: { id: 'remove_runner_leftovers', label: 'Remove' },
++      items,
++    });
++  const mock = jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/doctor/findings', {
++      items: [
++        leftovers('m1', 'GameRoomPC', [
++          {
++            kind: 'service',
++            name: 'actions.runner.win-1',
++            why: 'service of a runner that is gone',
++          },
++          {
++            kind: 'folder',
++            name: 'C:\\actions-runner\\win-1',
++            size_bytes: 100000000,
++            why: 'work folder of a runner that is gone',
++          },
++        ]),
++      ],
++      last_run_at: new Date().toISOString(),
++    })
++    .on('POST', '/api/v1/machines/m1/runner-leftovers/remove', {
++      results: [
++        { kind: 'service', name: 'actions.runner.win-1', outcome: 'removed', steps: [] },
++        {
++          kind: 'folder',
++          name: 'C:\\actions-runner\\win-1',
++          outcome: 'refused',
++          error: 'a file in it is open',
++          steps: [],
++        },
++      ],
++    });
++  await mock.install(page);
++  await page.goto('/doctor');
++  await expect(page.getByText('Remove 2 leftovers?').first()).toBeVisible();
++  await page.getByRole('button', { name: 'Remove 2 items' }).click();
++  // Asks first: nothing was sent before the answer.
++  expect(
++    mock.calls.some(
++      (c) => c.method === 'POST' && c.path.endsWith('runner-leftovers/remove'),
++    ),
++  ).toBe(false);
++  await page.getByRole('button', { name: 'Remove', exact: true }).click();
++  await expect(page.getByText('Leftovers: 1 of 2 removed')).toBeVisible();
++  await expect(page.getByText('kept', { exact: true })).toBeVisible();
++});
+diff --git a/e2e/tests/web-console/keyboard.spec.ts b/e2e/tests/web-console/keyboard.spec.ts
+index 205f5f14..8f87d43a 100644
+--- a/e2e/tests/web-console/keyboard.spec.ts
++++ b/e2e/tests/web-console/keyboard.spec.ts
+@@ -5,7 +5,7 @@ import { signedIn } from './fixtures';
+ test('Ctrl+K opens the palette, finds an area and goes to it', async ({ page }) => {
+   await signedIn().install(page);
+   await page.goto('/');
+-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+   await page.keyboard.press('Control+K');
+   const dialog = page.getByRole('dialog', { name: 'Commands' });
+   await expect(dialog).toBeVisible();
+@@ -24,7 +24,7 @@ test('the palette lists a command only to a role that may use it', async ({ page
+     added_at: '2026-11-02T10:00:00Z',
+   }).install(page);
+   await page.goto('/');
+-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+   await page.keyboard.press('Control+K');
+   const dialog = page.getByRole('dialog', { name: 'Commands' });
+   await expect(dialog).toBeVisible();
+@@ -34,7 +34,7 @@ test('the palette lists a command only to a role that may use it', async ({ page
+ test('? lists the shortcuts and Escape closes the list', async ({ page }) => {
+   await signedIn().install(page);
+   await page.goto('/');
+-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+   await page.keyboard.press('?');
+   await expect(page.getByRole('dialog', { name: 'Shortcuts' })).toBeVisible();
+   await page.keyboard.press('Escape');
+@@ -85,7 +85,7 @@ test('the palette opens with focus in its search box and Down moves into the res
+ }) => {
+   await signedIn().install(page);
+   await page.goto('/');
+-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+   await page.keyboard.press('Control+K');
+   const dialog = page.getByRole('dialog', { name: 'Commands' });
+   await expect(dialog.getByRole('textbox')).toBeFocused();
+diff --git a/e2e/tests/web-console/machine-restart-gate.spec.ts b/e2e/tests/web-console/machine-restart-gate.spec.ts
+index 65204c02..d34d44f7 100644
+--- a/e2e/tests/web-console/machine-restart-gate.spec.ts
++++ b/e2e/tests/web-console/machine-restart-gate.spec.ts
+@@ -39,20 +39,21 @@ const change = (state: string) => ({
+   waiting_for: [],
+ });
+ 
+-test('the machine page has Gate maximum wait, saved by the one Save', async ({
++// LOOK185, prototype Limits pane: the hook wait is a limit that saves alone with its own button.
++test('the machine page has the job-started hook wait, saved by its own Save', async ({
+   page,
+ }) => {
+   const mock = signedIn().on('PATCH', '/api/v1/machines/:id', machine());
+   await mock.install(page);
+   await page.goto('/setup/machines/m1#gate-max-wait');
+-  const field = page.getByRole('button', { name: /Longest wait for a slot/ });
++  const field = page.getByRole('button', { name: /Wait for the job-started hook/ });
+   await expect(field).toBeVisible();
+   await expect(field).toBeInViewport();
+   await field.click();
+   const dialog = page.getByRole('dialog');
+   await dialog.getByRole('button', { name: '1', exact: true }).click();
+   await dialog.getByRole('button', { name: 'Done' }).click();
+-  await page.getByRole('button', { name: 'Save' }).click();
++  await page.getByRole('button', { name: 'Save hook wait' }).click();
+   await expect.poll(() => mock.count('PATCH', '/api/v1/machines/m1')).toBe(1);
+   expect(
+     (mock.calls.find((c) => c.method === 'PATCH')?.body as Record<string, unknown>)
+@@ -79,7 +80,8 @@ test('Restart the service: Review names the job, Restarting, then Done', async (
+     });
+   await mock.install(page);
+   await page.goto('/setup/machines/m1');
+-  await page.getByRole('button', { name: 'Restart the service' }).click();
++  // The Restart row of Machine actions opens the wizard (Q-M7).
++  await page.getByRole('button', { name: 'Restart', exact: true }).click();
+   await expect(page.getByRole('group', { name: 'Restart the service' })).toBeVisible();
+   await expect(page.getByText('octo/app e2e')).toBeVisible();
+   await expect(page.getByText(/Nothing has changed yet/)).toBeVisible();
+diff --git a/e2e/tests/web-console/machines-panes.spec.ts b/e2e/tests/web-console/machines-panes.spec.ts
+index aff457d7..0ff88dcd 100644
+--- a/e2e/tests/web-console/machines-panes.spec.ts
++++ b/e2e/tests/web-console/machines-panes.spec.ts
+@@ -21,7 +21,8 @@ for (const width of [360, 393, 1300]) {
+       ).toBe(true);
+     });
+ 
+-    test('the detail has one primary, one foot and Remove in its pane', async ({
++    // LOOK185, prototype MachineActionsPane: Remove is a row of the Machine actions pane, not a pane of its own.
++    test('the detail has one primary, one foot and Remove in Machine actions', async ({
+       page,
+     }) => {
+       await signedIn().install(page);
+@@ -33,8 +34,8 @@ for (const width of [360, 393, 1300]) {
+       await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(1);
+       await expect(
+         page
+-          .getByRole('region', { name: 'Remove from the pool' })
+-          .getByRole('button', { name: 'Remove from the pool' }),
++          .getByRole('region', { name: 'Machine actions' })
++          .getByRole('button', { name: 'Remove from pool' }),
+       ).toBeVisible();
+       await expect(
+         page.locator('button[data-primary]').filter({ hasText: 'Save' }),
+diff --git a/e2e/tests/web-console/perf.spec.ts b/e2e/tests/web-console/perf.spec.ts
+index 0d34e406..80141cf3 100644
+--- a/e2e/tests/web-console/perf.spec.ts
++++ b/e2e/tests/web-console/perf.spec.ts
+@@ -63,7 +63,7 @@ test('the first screen is usable within the budget', async ({ page }) => {
+   await signedIn().install(page);
+   const start = Date.now();
+   await page.goto('/');
+-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible({
++  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible({
+     timeout: budgets.firstScreenUsableMs,
+   });
+   await expect(page.getByRole('navigation', { name: 'Areas' })).toBeVisible();
+@@ -83,7 +83,7 @@ test('the first JavaScript is within the gzip budget', async ({ page }) => {
+     sizes[res.url()] = gzipSync(await res.body()).length;
+   });
+   await page.goto('/');
+-  await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+   await page.waitForLoadState('networkidle');
+   const total = Object.values(sizes).reduce((a, b) => a + b, 0);
+   console.log(
+@@ -97,8 +97,8 @@ test('a live event shows on screen within the budget', async ({ page }) => {
+   await signedIn().install(page);
+   await fakeStream(page);
+   await page.goto('/');
+-  // LOOK61: the Queued count of the Overview is the second tile.
+-  const queued = page.getByRole('link', { name: 'Open the queue plan' });
++  // LOOK176: the Queued count of the Now page is the second tile.
++  const queued = page.getByRole('link', { name: 'See why' });
+   await expect(queued).toBeVisible();
+   await expect(queued).toContainText('2');
+   const start = Date.now();
+diff --git a/e2e/tests/web-console/pool-machines.spec.ts b/e2e/tests/web-console/pool-machines.spec.ts
+index b6970b9c..9eb36570 100644
+--- a/e2e/tests/web-console/pool-machines.spec.ts
++++ b/e2e/tests/web-console/pool-machines.spec.ts
+@@ -57,15 +57,14 @@ for (const width of [360, 393, 1300]) {
+         page.getByRole('heading', { level: 1, name: 'build-1' }),
+       ).toBeVisible();
+       for (const name of [
+-        'Key numbers',
++        // Prototype MachineScreen: Needs a look, Running here, Runners, Disks, Job stats, Jobs over time, Machine facts.
++        'Needs a look',
++        'Running here',
++        'Runners',
+         'Disks',
+-        'Memory and swap',
+-        'Network and clock',
+-        'Restarts, sleep and power',
+-        'Versions and Docker',
+-        'Heat and load',
+         'Job stats',
+         'Jobs over time',
++        'Machine facts',
+       ])
+         await expect(page.getByRole('region', { name })).toBeVisible();
+       await expect(page.locator('h1')).toHaveCount(1);
+@@ -80,10 +79,11 @@ for (const width of [360, 393, 1300]) {
+         .on('GET', '/api/v1/machines/:id/health', unknownWindows);
+       await mock.install(page);
+       await page.goto('/pool/machines/m1');
+-      await expect(page.getByRole('region', { name: 'Heat and load' })).toContainText(
+-        'unknown on Windows: no sensor',
+-      );
+-      await expect(page.getByText(/unknown on Linux/)).toHaveCount(0);
++      // Prototype MachineFactsPane: a fact the system does not report is `*`, with one footnote.
++      const facts = page.getByRole('region', { name: 'Machine facts' });
++      await facts.getByText(/facts: /).click();
++      await expect(facts.getByText(/^\* Unknown on Windows/)).toHaveCount(1);
++      await expect(page.getByText(/Unknown on Linux/)).toHaveCount(0);
+     });
+   });
+ }
+diff --git a/e2e/tests/web-console/pool-timeline.spec.ts b/e2e/tests/web-console/pool-timeline.spec.ts
+index 58bfe9e0..f0ac354a 100644
+--- a/e2e/tests/web-console/pool-timeline.spec.ts
++++ b/e2e/tests/web-console/pool-timeline.spec.ts
+@@ -13,6 +13,10 @@ for (const width of [360, 393, 1300, 1920]) {
+       }) => {
+         await signedIn().install(page);
+         await page.goto(path);
++        // Prototype JobsOverTimePane: the machine page shows one busy-slots strip until Show slots is pressed.
++        if (path.startsWith('/pool/machines/')) {
++          await page.getByRole('button', { name: 'Show slots' }).click();
++        }
+         await expect(page.getByText('slot 1').first()).toBeVisible();
+         await expect(page.getByText('slot 2').first()).toBeVisible();
+         expect(
+diff --git a/e2e/tests/web-console/registry.spec.ts b/e2e/tests/web-console/registry.spec.ts
+index 47e933af..90206e87 100644
+--- a/e2e/tests/web-console/registry.spec.ts
++++ b/e2e/tests/web-console/registry.spec.ts
+@@ -11,7 +11,8 @@ import { registryApi } from './registry-fixtures';
+ const WIDTHS = [360, 393, 1300] as const;
+ 
+ const SCREENS: { name: string; path: string; h1: string }[] = [
+-  { name: 'registry tab', path: '/setup/images?tab=registry', h1: 'Setup' },
++  // LOOK187: the registry has its own page under Shared services (prototype RegistryScreen).
++  { name: 'registry page', path: '/setup/shared/registry', h1: 'Image registry' },
+   { name: 'image page', path: '/setup/images/registry/img_docsv4', h1: 'Node web' },
+   { name: 'budgets', path: '/setup/images/registry/budgets', h1: 'Registry budgets' },
+   {
+@@ -58,7 +59,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
+     failure(501, 'not_implemented', 'Not built yet.'),
+   );
+   await mock.install(page);
+-  await page.goto('/setup/images?tab=registry');
++  await page.goto('/setup/shared/registry');
+   await expect(page.getByText('Could not load the registry.')).toBeVisible();
+   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+ });
+@@ -66,7 +67,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
+ // UX-4: the registry tab has one primary, the first recommendation that waits for the owner.
+ test('the registry tab has one primary: the newer image', async ({ page }) => {
+   await jobsAndDoctor(signedIn()).install(page);
+-  await page.goto('/setup/images?tab=registry');
++  await page.goto('/setup/shared/registry');
+   const bar = page.locator('.ds-action-bar');
+   await expect(bar.getByRole('button', { name: 'Review the newer image' })).toBeVisible();
+   await expect(bar.locator('[data-kind="primary"]')).toHaveCount(1);
+@@ -76,7 +77,7 @@ test('the registry tab has one primary: the newer image', async ({ page }) => {
+ // R5.40: a list never deletes.
+ test('no row of the registry lists has a Delete button', async ({ page }) => {
+   await jobsAndDoctor(signedIn()).install(page);
+-  await page.goto('/setup/images?tab=registry');
++  await page.goto('/setup/shared/registry');
+   await expect(
+     page.getByRole('heading', { name: 'Images in the registry' }),
+   ).toBeVisible();
+diff --git a/e2e/tests/web-console/repositories-panes.spec.ts b/e2e/tests/web-console/repositories-panes.spec.ts
+index c4087888..f9d1a55f 100644
+--- a/e2e/tests/web-console/repositories-panes.spec.ts
++++ b/e2e/tests/web-console/repositories-panes.spec.ts
+@@ -34,6 +34,14 @@ const SCREENS = [
+     panes: ['Repositories to turn on'],
+     primaries: ['Next'],
+   },
++  // LOOK189, prototype AddRepoScreen: two numbered panes and the one primary "Add repository". The address is the
++  // one the setup switch task (P38) wires; this entry runs at the join.
++  {
++    name: 'add a repository',
++    path: '/setup/repositories/add',
++    panes: ['1. Repository', '2. runs-on'],
++    primaries: ['Add repository'],
++  },
+ ];
+ 
+ for (const width of WIDTHS) {
+diff --git a/e2e/tests/web-console/routes.ts b/e2e/tests/web-console/routes.ts
+index 8ae7c80e..53662da1 100644
+--- a/e2e/tests/web-console/routes.ts
++++ b/e2e/tests/web-console/routes.ts
+@@ -88,7 +88,9 @@ function fragmentOf(file: string): string {
+   const text = readFileSync(resolve(file), 'utf8');
+   const a = text.indexOf('<>');
+   const b = text.lastIndexOf('</>');
+-  const markup = a >= 0 && b > a ? text.slice(a + 2, b) : '';
++  // A module may export one `<Route>` tree with no fragment (LOOK176: poolRoutes, queueRoute): read from its first tag.
++  const first = text.indexOf('<Route');
++  const markup = a >= 0 && b > a ? text.slice(a + 2, b) : first >= 0 ? text.slice(first) : '';
+   if (!markup.includes('<Route'))
+     throw new Error(`${file}: no routes found; fix routes.ts`);
+   return markup;
+@@ -100,7 +102,7 @@ export function consoleRoutes(): ConsoleRoute[] {
+   const appFile = 'apps/controller-console/src/App.tsx';
+   let source = readFileSync(resolve(appFile), 'utf8');
+   const modules = [
+-    ...source.matchAll(/import \{ (\w+Routes) \} from '\.\/(screens\/[\w/-]+)';/g),
++    ...source.matchAll(/import \{ (\w+Routes|queueRoute) \} from '\.\/(screens\/[\w/-]+)';/g),
+   ];
+   if (modules.length < 6)
+     throw new Error(
+diff --git a/e2e/tests/web-console/run-page-fixture.ts b/e2e/tests/web-console/run-page-fixture.ts
+index 3f01b591..300f4e3d 100644
+--- a/e2e/tests/web-console/run-page-fixture.ts
++++ b/e2e/tests/web-console/run-page-fixture.ts
+@@ -6,6 +6,8 @@ const job = (id: number, name: string, needs: string[], over = {}) =>
+ 
+ export const RUN = {
+   id: 100,
++  title: 'Add the run page (#52)',
++  actor: 'luis',
+   attempt: 1,
+   attempts: [1],
+   repository: 'octo/app',
+diff --git a/e2e/tests/web-console/runners-images-doctor.spec.ts b/e2e/tests/web-console/runners-images-doctor.spec.ts
+index a2d792bf..008564ca 100644
+--- a/e2e/tests/web-console/runners-images-doctor.spec.ts
++++ b/e2e/tests/web-console/runners-images-doctor.spec.ts
+@@ -42,17 +42,19 @@ const STATES: {
+     primaries: 1,
+   },
+   {
++    // LOOK187, prototype ImagesScreen: one page at /setup/shared/images, h1 'Images and caches', pane 'Images'.
+     name: 'images empty',
+-    path: '/setup/images',
+-    h1: 'Setup',
++    path: '/setup/shared/images',
++    h1: 'Images and caches',
+     pane: 'Images',
+     empty: ['/api/v1/images', { items: [] }],
+     primaries: 1,
+   },
+   {
++    // LOOK187: no ?tab= row; Caches is the pane beside Images (prototype ImagesScreen).
+     name: 'caches empty',
+-    path: '/setup/images?tab=caches',
+-    h1: 'Setup',
++    path: '/setup/shared/images',
++    h1: 'Images and caches',
+     pane: 'Caches',
+     empty: ['/api/v1/caches', { items: [] }],
+     primaries: 1,
+@@ -66,8 +68,8 @@ const STATES: {
+   },
+   {
+     name: 'images failed',
+-    path: '/setup/images',
+-    h1: 'Setup',
++    path: '/setup/shared/images',
++    h1: 'Images and caches',
+     failed: '/api/v1/images',
+     primaries: 1,
+   },
+diff --git a/e2e/tests/web-console/settings-save-bar.spec.ts b/e2e/tests/web-console/settings-save-bar.spec.ts
+index ee4ca90d..1819ff57 100644
+--- a/e2e/tests/web-console/settings-save-bar.spec.ts
++++ b/e2e/tests/web-console/settings-save-bar.spec.ts
+@@ -46,3 +46,14 @@ test('settings save bar stays in view and is stable after save', async ({ page }
+   expect(after?.x).toBeCloseTo(before!.x, 0);
+   expect(after?.y).toBeCloseTo(before!.y, 0);
+ });
++
++test('cloud overflow page keeps its bar in view (LOOK190, prototype detail: one Save, disabled with a reason)', async ({
++  page,
++}) => {
++  await page.setViewportSize({ width: 393, height: 600 });
++  await signedIn().on('GET', '/api/v1/settings', () => ({})).install(page);
++  await page.goto('/setup/shared/cloud');
++  const bar = page.getByRole('region', { name: 'Cloud overflow' });
++  await expect(bar).toBeInViewport();
++  await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled();
++});
+diff --git a/e2e/tests/web-console/setup-cloud.spec.ts b/e2e/tests/web-console/setup-cloud.spec.ts
+new file mode 100644
+index 00000000..1d08fdca
+--- /dev/null
++++ b/e2e/tests/web-console/setup-cloud.spec.ts
+@@ -0,0 +1,28 @@
++import { test, expect } from '@playwright/test';
++import { signedIn } from './fixtures';
++// LOOK190 (port P37, owner answer to Q-S2): Setup > Shared services > Cloud overflow.
++test('cloud overflow: the wait comes first, AWS EC2 stays, Save sends the wait', async ({
++  page,
++}) => {
++  let saved: object = { overflow_after_minutes: 0 };
++  await signedIn()
++    .on('GET', '/api/v1/settings', () => saved)
++    .on('PATCH', '/api/v1/settings', (c: { body?: object }) => (saved = c.body ?? saved))
++    .install(page);
++  // Prototype detail (CloudScreen): the address moved to Setup; the old Settings address goes there.
++  await page.goto('/settings/cloud');
++  await expect(page).toHaveURL(/\/setup\/shared\/cloud$/);
++  await expect(page.getByRole('heading', { name: 'Cloud overflow', level: 1 })).toBeVisible();
++  // Prototype detail (pane "When"): "Send a waiting job away" is the first control; Off is the start.
++  const when = page.getByRole('radio', { name: /Off, never/ });
++  await expect(when).toBeChecked();
++  // Q-S2: AWS EC2 is kept (the prototype's "Coming later" is wrong).
++  await expect(page.getByRole('checkbox', { name: /Use AWS EC2 runners/ })).toBeVisible();
++  const bar = page.getByRole('region', { name: 'Cloud overflow' });
++  await expect(bar.getByText('Nothing changed yet.')).toBeVisible();
++  await page.getByRole('radio', { name: /After 10 minutes of waiting/ }).check();
++  await expect(bar.getByText('Unsaved change')).toBeVisible();
++  await bar.getByRole('button', { name: 'Save' }).click();
++  await expect(page.getByText('Cloud overflow saved.')).toBeVisible();
++  expect(saved).toMatchObject({ overflow_after_minutes: 10 });
++});
+diff --git a/e2e/tests/web-console/ux-jobs-rows.spec.ts b/e2e/tests/web-console/ux-jobs-rows.spec.ts
+index 0af95d5e..fd7d4478 100644
+--- a/e2e/tests/web-console/ux-jobs-rows.spec.ts
++++ b/e2e/tests/web-console/ux-jobs-rows.spec.ts
+@@ -119,7 +119,7 @@ test('Details lands on the Run page and the page does not scroll sideways at 130
+     .first()
+     .click();
+   await expect(page).toHaveURL(/\/pool\/runs\/\d+\?attempt=\d+/);
+-  await expect(page.getByRole('region', { name: 'Job graph' })).toBeVisible();
++  await expect(page.getByRole('region', { name: 'Jobs' })).toBeVisible();
+   const wide = await page.evaluate(
+     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+   );
+diff --git a/e2e/tests/web-console/ux-meter-lists.spec.ts b/e2e/tests/web-console/ux-meter-lists.spec.ts
+index 146f96fc..f7ec0f58 100644
+--- a/e2e/tests/web-console/ux-meter-lists.spec.ts
++++ b/e2e/tests/web-console/ux-meter-lists.spec.ts
+@@ -41,10 +41,10 @@ const group = (name: string, done: number) => ({
+ const SCREENS = [
+   { name: 'overview machine cards', url: '/', min: 4, ready: 'GameRoomPC' },
+   {
+-    name: 'pool machine memory and swap',
++    name: 'pool machine meters',
+     url: '/pool/machines/m1',
+     min: 3,
+-    ready: 'Memory and swap',
++    ready: 'Running here',
+   },
+   { name: 'busiest repositories', url: '/analytics/insights', min: 3, ready: 'octo/app' },
+ ];
+diff --git a/e2e/tests/web-console/ux-run-page.spec.ts b/e2e/tests/web-console/ux-run-page.spec.ts
+index cf5428e7..d4fc9610 100644
+--- a/e2e/tests/web-console/ux-run-page.spec.ts
++++ b/e2e/tests/web-console/ux-run-page.spec.ts
+@@ -1,12 +1,14 @@
+-// UX-41, UX-72, UX-49 (OPS42): the run page has one Jobs table that the graph and the timeline point to; its rows are
+-// one line high on a desktop, and the page never scrolls sideways at phone and desktop width.
++// UX-72, UX-49 (OPS42, LOOK178): the run page (prototype Run7Screen) lists the jobs in one pane, Jobs, with the
++// failed, waiting and running ones first and the rest folded; its rows are one line high on a desktop, and the page
++// never scrolls sideways at phone and desktop width. The timeline and the table that is its text alternative sit in
++// the folded pane "More about this run" (Q-R6).
+ import { expect, test } from '@playwright/test';
+ import { RUN } from './run-page-fixture';
+ import { openRoute } from './ux-guards';
+ 
+ for (const width of [393, 1300]) {
+   for (const mode of ['dark', 'light'] as const) {
+-    test(`run page at ${width} px, ${mode}: one Jobs table, no sideways scroll`, async ({
++    test(`run page at ${width} px, ${mode}: the Jobs pane, no sideways scroll`, async ({
+       page,
+     }) => {
+       const mock = await openRoute(
+@@ -17,15 +19,14 @@ for (const width of [393, 1300]) {
+       mock.on('GET', '/api/v1/runs/:id', RUN);
+       await page.reload();
+       await page.getByRole('heading', { name: 'Jobs', level: 2 }).waitFor();
+-      // one table for the jobs: the graph and the timeline fold none of their own
+-      await expect(page.locator('table.ds-table')).toHaveCount(1);
+-      await expect(page.getByText('Show as table')).toHaveCount(0);
+-      const described = await page.evaluate(() =>
+-        Array.from(document.querySelectorAll('[aria-describedby]')).map((e) =>
+-          e.getAttribute('aria-describedby'),
+-        ),
++      // prototype Run7Screen: the result line, then the pane Jobs with the graph and the jobs of the run
++      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
++        'Add the run page (#52)',
+       );
+-      expect(described).toEqual(['run-jobs-table', 'run-jobs-table']);
++      const jobs = page.getByRole('region', { name: 'Jobs' });
++      await expect(jobs.getByRole('group', { name: /^Jobs of run #100/ })).toBeVisible();
++      // every job passed, so the front table is empty and all four jobs are folded under one line
++      await expect(jobs.getByText('4 other jobs (passed)')).toBeVisible();
+       expect(
+         await page.evaluate(
+           () =>
+@@ -38,11 +39,12 @@ for (const width of [393, 1300]) {
+       });
+       expect(frame).toBe(false);
+       if (width >= 1300) {
++        await page.getByText('4 other jobs (passed)').click();
+         const heights = await page.evaluate(() => {
+           const rows = Array.from(
+-            document.querySelectorAll<HTMLElement>('table.ds-table tbody tr'),
++            document.querySelectorAll<HTMLElement>('[aria-label="Jobs"] table.ds-table tbody tr'),
+           );
+-          const button = document.querySelector('table.ds-table tbody .ds-button');
++          const button = document.querySelector('[aria-label="Jobs"] table.ds-table tbody .ds-button');
+           return {
+             button: button ? button.getBoundingClientRect().height : 0,
+             heights: [
+@@ -58,3 +60,19 @@ for (const width of [393, 1300]) {
+     });
+   }
+ }
++
++// LOOK179 (port P21): the job page never scrolls sideways at phone and desktop width (prototype `Job7Screen`, 393 and 1300 px).
++for (const width of [393, 1300]) {
++  test(`job page at ${width} px: the job card and the log do not scroll the page sideways`, async ({
++    page,
++  }) => {
++    await openRoute(page, { url: '/pool/jobs/2', signedOut: false }, { width });
++    await page.getByRole('heading', { level: 1 }).waitFor();
++    await expect(page.getByRole('region', { name: 'Job card' })).toBeVisible();
++    expect(
++      await page.evaluate(
++        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
++      ),
++    ).toBe(false);
++  });
++}
