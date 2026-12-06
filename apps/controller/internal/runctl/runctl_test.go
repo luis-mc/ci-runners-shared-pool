@@ -139,7 +139,10 @@ func TestNeedsPermissionBeforeCalling(t *testing.T) {
 	gh, au := &fakeGH{}, &fakeAudit{}
 	svc := newSvc(gh, &fakeGrants{}, au)
 	for name, call := range map[string]func() error{
-		"rerun":  func() error { _, err := svc.RerunJob(context.Background(), auth.Principal{}, luis, 7, false); return err },
+		"rerun": func() error {
+			_, err := svc.RerunJob(context.Background(), auth.Principal{}, luis, 7, false)
+			return err
+		},
 		"cancel": func() error { _, err := svc.CancelRun(context.Background(), auth.Principal{}, luis, 500); return err },
 	} {
 		var need *NeedsPermissionError

@@ -89,7 +89,7 @@ func (s *Service) RerunJob(ctx context.Context, p auth.Principal, actor audit.Ac
 	if !ok {
 		return Result{}, ErrNotFound
 	}
-	res, err := s.rerun(ctx, p, actor, j.Job.RepositoryID, j.Job.Repository, j.Job.RunID, j.Job.Attempt, ScopeFailed, 0, debug)
+	res, err := s.rerun(ctx, p, actor, j.RepositoryID, j.Repository, j.RunID, j.Attempt, ScopeFailed, 0, debug)
 	if err != nil {
 		return Result{}, err
 	}

@@ -73,7 +73,9 @@ func TestRerunPathsAndDebugBody(t *testing.T) {
 }
 
 func TestRerunForbiddenNeedsWrite(t *testing.T) {
-	c, _, _ := frontEnv(t, func(*http.Request) (int, string) { return http.StatusForbidden, `{"message":"Resource not accessible by integration"}` })
+	c, _, _ := frontEnv(t, func(*http.Request) (int, string) {
+		return http.StatusForbidden, `{"message":"Resource not accessible by integration"}`
+	})
 	if err := c.RerunJob(context.Background(), 10, "alice", "demo", 9, RerunOptions{}); !errors.Is(err, ErrRerunNeedsWrite) {
 		t.Fatalf("%v", err)
 	}
