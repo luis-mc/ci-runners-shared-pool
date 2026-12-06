@@ -109,6 +109,10 @@ func toPolicy(p repos.Policy, visibility string) gen.RepositoryPolicy {
 		}
 		out.HostedLabels = &v
 	}
+	if p.JobDatabase {
+		v := true
+		out.JobDatabase = &v
+	}
 	kinds := gen.RepositoryPolicyRunnerKinds(p.EffectiveRunnerKinds(visibility))
 	out.RunnerKinds = &kinds
 	set := p.RunnerKindsSet()
@@ -441,7 +445,8 @@ func (s *server) UpdateRepositoryPolicy(ctx context.Context, req gen.UpdateRepos
 	b := req.Body
 	u := repos.PolicyUpdate{Priority: b.Priority, MaxParallelJobs: b.MaxParallelJobs, AllowForkPRs: b.AllowForkPullRequests,
 		Labels: b.Labels, RunnerGroups: b.RunnerGroups, BudgetMemoryPct: b.BudgetMemoryPct, BudgetCPUPct: b.BudgetCpuPct,
-		HostedFallback: b.HostedFallback, FallbackCapMinutes: b.FallbackCapMinutes, HostedLabels: b.HostedLabels}
+		HostedFallback: b.HostedFallback, FallbackCapMinutes: b.FallbackCapMinutes, HostedLabels: b.HostedLabels,
+		JobDatabase: b.JobDatabase}
 	if b.RunnerKinds != nil {
 		k := string(*b.RunnerKinds)
 		u.RunnerKinds = &k

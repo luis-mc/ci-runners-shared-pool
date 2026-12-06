@@ -302,3 +302,36 @@ func TestSyncNeverDeletesAPoolVariable(t *testing.T) {
 		t.Fatal("CRSP_RUNS_ON_LINUX must stay")
 	}
 }
+
+type fakeProfile struct{ ensured []string }
+
+func (p *fakeProfile) Has(context.Context, string, string) (bool, error) { return false, nil }
+func (p *fakeProfile) Ensure(_ context.Context, repository, service string) (bool, error) {
+	p.ensured = append(p.ensured, repository+":"+service)
+	return true, nil
+}
+
+// R5.204 (CRSP651): the one pull request that moves jobs off db.env gives the
+// repository's profile the postgres service, once, and lists both.
+func TestOpenPRMovesDBEnvAndGivesTheProfileADatabase(t *testing.T) {
+	s, f, _ := newSvc(t)
+	prof := &fakeProfile{}
+	s.Profile = prof
+	f.files = map[string][]byte{".github/workflows/ci.yml": []byte(dbYML)}
+	ctx := context.Background()
+	if res, err := s.OpenPR(ctx, repo); err != nil || !res.Created {
+		t.Fatalf("%+v %v", res, err)
+	}
+	if len(prof.ensured) != 1 || prof.ensured[0] != "luis-mc/app:postgres" {
+		t.Fatalf("profile %v", prof.ensured)
+	}
+	body := f.prs[0].Body
+	for _, want := range []string{"db.env", "crsp services-env", "`postgres` service", "do not run `services:` containers"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("body misses %q:\n%s", want, body)
+		}
+	}
+	if _, err := s.OpenPR(ctx, repo); err != nil || len(prof.ensured) != 1 || len(f.prs) != 1 {
+		t.Fatalf("a second call must change nothing: %v %d", prof.ensured, len(f.prs))
+	}
+}

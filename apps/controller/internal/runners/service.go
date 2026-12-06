@@ -824,6 +824,13 @@ func (s *Service) runnerSpec(ctx context.Context, id string, a AddSpec, t Target
 	if s.PackageProxy != nil && !spec.Container {
 		spec.PackageProxy = s.PackageProxy(ctx, t.URL)
 	}
+	// The rule "A database for each job" reaches a native runner (not a pool
+	// container, which has its own database) through the spec (runners R5.205).
+	if s.PoolSettings != nil && !spec.Container && a.Scope.RepositoryID > 0 {
+		if ps, err := s.PoolSettings(ctx, a.Scope); err == nil {
+			spec.JobDatabase = ps.JobDatabase
+		}
+	}
 	return spec
 }
 

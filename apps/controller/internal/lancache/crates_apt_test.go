@@ -147,6 +147,9 @@ func TestAptIndexIsFreshFor5MinutesThenStaleServed(t *testing.T) {
 
 func TestAptRefusesOtherHostsAndBadPaths(t *testing.T) {
 	r := newRig(t)
+	// Without an override every allowed host is the real one: the mux cleans
+	// "/../" and redirects to an allowed path, which then went to the internet.
+	r.proxy.AptUpstreams = map[string]string{"archive.ubuntu.com": r.up.srv.URL + "/apt"}
 	for _, p := range []string{"evil.example.com/x", "archive.ubuntu.com", "archive.ubuntu.com/ubuntu/../x", "archive.ubuntu.com/a b"} {
 		if code, _ := get(t, r.url("apt", p), ""); code != 404 && code != 400 {
 			t.Errorf("%s: code %d", p, code)

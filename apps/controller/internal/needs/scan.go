@@ -48,6 +48,10 @@ type Need struct {
 	// Unresolved is a runs-on expression the scan could not resolve.
 	Unresolved string   `json:"unresolved,omitempty"`
 	Jobs       []JobRef `json:"jobs"`
+	// Database is db_env or services when the jobs expect a database (CRSP651):
+	// they read the old pool's db.env, or declare a services: database. The
+	// need is then about the database, not a runner's labels.
+	Database string `json:"database,omitempty"`
 	// Layer is the optional pool layer the jobs need (CRSP522); the need is
 	// then about the layer, not a runner's labels.
 	Layer string `json:"layer,omitempty"`
@@ -143,6 +147,7 @@ func ScanWith(files map[string][]byte, vars map[string]string, in ScanInput) Rec
 		rec.Needs = append(rec.Needs, *byKey[k])
 	}
 	rec.Needs = append(rec.Needs, layers.needs()...)
+	rec.Needs = append(rec.Needs, databaseNeeds(files)...)
 	return rec
 }
 
