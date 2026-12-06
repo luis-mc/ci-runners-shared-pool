@@ -117,11 +117,11 @@ export function RunPage() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: `/pool/jobs${list}`, label: 'Jobs' },
+          { to: '/pool/now', label: 'Now' },
           ...(run
             ? [
                 {
-                  to: `/pool/jobs?repository=${encodeURIComponent(run.repository)}`,
+                  to: `/pool/history?repository=${encodeURIComponent(run.repository)}`,
                   label: run.repository,
                 },
                 { label: `Run #${run.id}, attempt ${run.attempt}` },
@@ -196,7 +196,7 @@ function RunBody({
   // CRSP508: a layout may arrange the run its own way, over the same head, facts, graph, timeline and jobs table.
   const Template = useLayout().screens?.run;
   const now = Date.now();
-  const open = (j: { id: number }) => void navigate(`/pool/jobs/${j.id}`);
+  const open = (j: { id: number }) => void navigate(`/pool/now/jobs/${j.id}`);
   const view = runRows(run, now, open);
   const { kind, word } = jobStatus(run);
   const head = (
@@ -269,7 +269,7 @@ function RunBody({
                         <Stack>
                           {run.started_next.map((f) => (
                             <Text key={f.run_id}>
-                              <TextLink to={`/pool/runs/${f.run_id}`}>
+                              <TextLink to={`/pool/now/runs/${f.run_id}`}>
                                 {f.workflow_name}
                               </TextLink>
                               {followUpWords(f).slice(f.workflow_name.length)}

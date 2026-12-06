@@ -37,7 +37,7 @@ import {
   machineStatus,
   useOverviewExtras,
   withExtras,
-} from '../overview/Overview';
+} from './poolShared';
 import {
   HealthBadges,
   StatsSummary,

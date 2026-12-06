@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderApp, repository, runner, signedIn } from '../../testing/mock';
 import { groupByMachine, runnerSummary } from '../runners/Runners';
-import { showStrip, STRIP_STORE_NAME } from '../overview/HowCrspWorks';
+import { showStrip, STRIP_STORE_NAME } from '../help/HowCrspWorks';
 import { poolGives, runnerKinds } from './SetupSummary';
 
 afterEach(cleanup);

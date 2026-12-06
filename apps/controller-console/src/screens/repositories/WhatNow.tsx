@@ -173,7 +173,7 @@ export function WhatNow({
             </Stack>
           );
         })}
-        <LinkButton to="/pool/queue">Open the pool queue</LinkButton>
+        <LinkButton to="/analytics/queue">Open the pool queue</LinkButton>
       </Stack>
     </Pane>
   );

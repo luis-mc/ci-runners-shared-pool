@@ -58,7 +58,7 @@ export function Insights() {
                   tone="warn"
                   {...(queued === undefined ? {} : { value: String(queued) })}
                   unit={queued === 1 ? 'job' : 'jobs'}
-                  to="/pool/jobs?state=queued"
+                  to="/pool/history?state=queued"
                   linkName="Open the jobs that wait now"
                 />
                 <StatTile
@@ -80,7 +80,7 @@ export function Insights() {
                   {...(pass ? { change: pass.change, changeText: pass.text } : {})}
                   trend={last.passSeries}
                   trendUnit="percent"
-                  to="/pool/jobs"
+                  to="/pool/history"
                   linkName="Open the finished jobs"
                 />
                 <StatTile
@@ -109,7 +109,7 @@ export function Insights() {
                     unit="seconds"
                   />
                 </Card>
-                <Card title="Busiest repositories" to="/pool/jobs?group=repository">
+                <Card title="Busiest repositories" to="/pool/history?group=repository">
                   <Load
                     result={groups.result}
                     what="the repositories"
@@ -133,7 +133,7 @@ export function Insights() {
                     )}
                   </Load>
                 </Card>
-                <Card title="Failed jobs" to="/pool/jobs?state=done">
+                <Card title="Failed jobs" to="/pool/history?state=done">
                   <Text>
                     {last.jobs === 0
                       ? 'No finished jobs in the last 7 days.'

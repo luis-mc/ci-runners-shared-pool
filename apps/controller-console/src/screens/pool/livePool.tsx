@@ -1,5 +1,6 @@
 // The live overview for a screen that opened without the stream's snapshot: one read seeds the store (R6.12).
-import { useEffect, useState } from 'react';
+import { Loading, Message } from '@crsp/ui';
+import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLiveState, useLiveStore } from '../../live/LiveProvider';
 
@@ -30,4 +31,21 @@ export function useOverview(): {
     };
   }, [client, has, store]);
   return { overview: live.overview, failed, readAt: live.lastEventAt ?? Date.now() };
+}
+
+/** What a Pool screen shows until the overview is there, or when it could not be read. */
+export function WithOverview({
+  children,
+}: {
+  children: (o: Schemas['Overview'], readAt: number) => ReactNode;
+}) {
+  const { overview, failed, readAt } = useOverview();
+  if (overview) return <>{children(overview, readAt)}</>;
+  if (failed)
+    return (
+      <Message tone="problem">
+        Could not load the pool. {failed} The console keeps trying.
+      </Message>
+    );
+  return <Loading what="Loading the pool" />;
 }

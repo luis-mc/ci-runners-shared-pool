@@ -10,7 +10,7 @@ import {
   nextRows,
   stepOfWaiting,
   timelineView,
-} from './overviewView';
+} from './poolView';
 
 type Job = Schemas['Job'];
 type Machine = Schemas['Machine'];
@@ -217,7 +217,7 @@ describe('the timeline', () => {
       ['slot 1', false],
       ['waiting', true],
     ]);
-    expect(t.bars[0]).toMatchObject({ rowKey: 'm1:1', to: '/pool/jobs/7' });
+    expect(t.bars[0]).toMatchObject({ rowKey: 'm1:1', to: '/pool/now/jobs/7' });
     expect(t.toMs - t.fromMs).toBe(6 * 3_600_000);
   });
 });

@@ -10,7 +10,7 @@ import {
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useVersion } from '../../live/LiveProvider';
-import { stepOfWaiting } from '../overview/overviewView';
+import { stepOfWaiting } from './poolView';
 
 type Job = Schemas['Job'];
 
@@ -60,7 +60,7 @@ export function runnerLanes(
           tone:
             j.result === 'success' ? 'ok' : j.result === 'cancelled' ? 'off' : 'problem',
           title: j.job_name,
-          to: `/pool/jobs/${j.id}`,
+          to: `/pool/now/jobs/${j.id}`,
           update: updateLine(j, 'finished'),
         });
         continue;
@@ -82,7 +82,7 @@ export function runnerLanes(
               ? 'info'
               : 'warn',
         title: j.job_name,
-        to: `/pool/jobs/${j.id}`,
+        to: `/pool/now/jobs/${j.id}`,
         update: updateLine(j, step),
       });
     }

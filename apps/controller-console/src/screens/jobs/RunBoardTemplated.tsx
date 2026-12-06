@@ -6,7 +6,7 @@ import type { ComponentType } from 'react';
 import type { Schemas } from '../../api/api';
 import { useMachines } from '../../api/machines';
 import { useLiveState } from '../../live/LiveProvider';
-import { overviewData } from '../overview/Overview';
+import { overviewData } from '../pool/poolShared';
 import { RunBoard } from './RunBoard';
 
 export function RunBoardTemplated({

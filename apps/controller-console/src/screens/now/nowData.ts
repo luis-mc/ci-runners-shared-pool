@@ -4,7 +4,7 @@ import type { FreshnessSource, JobRowData, JobState, RunBlockData } from '@crsp/
 import { useVersion, useLiveSelect } from '../../live/LiveProvider';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad, type Loaded } from '../../api/hooks';
-import { useOverview } from '../pool/useOverview';
+import { useOverview } from '../pool/livePool';
 import { waitWords } from '../jobs/words';
 import {
   FINISHED_WINDOW_MS,

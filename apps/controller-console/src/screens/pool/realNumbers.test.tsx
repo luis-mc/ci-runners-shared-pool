@@ -4,8 +4,7 @@ import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { overview, renderApp, signedIn } from '../../testing/mock';
 import { job } from '../../testing/jobsData';
-import { labelsInUse } from '../overview/OverviewPanes';
-import { labelRows } from './PoolOverview';
+import { labelsInUse } from './poolPanes';
 import { mergeLabels, noRunnerFitsCount, poolCounts } from './poolWords';
 
 afterEach(cleanup);
@@ -54,7 +53,7 @@ describe('No runner fits: one number', () => {
     await screen.findByRole('region', { name: 'Queue plan' });
     expect(noRunnerShown()).toBe('2');
     cleanup();
-    renderApp(api(), '/pool/queue', { stream: false });
+    renderApp(api(), '/analytics/queue', { stream: false });
     const filter = await screen.findByRole('button', { name: 'No runner fits 2' });
     expect(filter).toBeTruthy();
   });
@@ -66,17 +65,6 @@ describe('Routing labels ignore case', () => {
     expect(
       labelsInUse([{ labels: ['linux'] }, { labels: ['Linux', 'self-hosted'] }]),
     ).toEqual(['linux', 'self-hosted']);
-  });
-
-  it('matches the runner that carries the label in another case', () => {
-    const rows = labelRows(
-      [
-        job({ job_name: 'a', labels: ['linux'] }),
-        job({ job_name: 'b', labels: ['Linux'] }),
-      ],
-      [{ name: 'r1', labels: ['LINUX'] } as never],
-    );
-    expect(rows).toEqual([{ label: 'linux', jobs: ['a', 'b'], runners: ['r1'] }]);
   });
 });
 

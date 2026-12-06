@@ -7,7 +7,7 @@ import {
   sizeWords,
   startWord,
   untrackedWords,
-} from './OverviewPanes';
+} from './poolPanes';
 
 const job = (over: Record<string, unknown>) =>
   ({

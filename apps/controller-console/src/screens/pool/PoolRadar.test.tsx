@@ -83,7 +83,7 @@ describe('the Radar template of a run', () => {
       textSize: 100,
       graphs: 'blocks',
     });
-    const { container } = renderApp(api, '/pool/runs/100');
+    const { container } = renderApp(api, '/pool/now/runs/100');
     await screen.findByText('ci.yml on OPS34-jobs-section');
     await waitFor(() =>
       expect(screen.getByRole('region', { name: 'Where the jobs are' })).toBeTruthy(),
@@ -93,7 +93,7 @@ describe('the Radar template of a run', () => {
       /^Run 100 on octo\/app/,
     );
     cleanup();
-    const plain = renderApp(jobsApi({ run: runItem() }), '/pool/runs/100', {
+    const plain = renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100', {
       layout: 'neon',
     });
     await screen.findByText('ci.yml on OPS34-jobs-section');

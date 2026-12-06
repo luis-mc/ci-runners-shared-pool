@@ -7,7 +7,7 @@ import { useLoad } from '../../api/hooks';
 import { useMachines } from '../../api/machines';
 import { useVersion } from '../../live/LiveProvider';
 import { allRepositories } from '../repositories/plans';
-import { JobPathPicture } from '../help/JobPathPicture';
+import { JobPathPicture } from './JobPathPicture';
 
 export const STRIP_STORE_NAME = 'crsp.howItWorks.dismissed';
 

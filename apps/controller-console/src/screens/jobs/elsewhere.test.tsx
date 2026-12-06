@@ -41,8 +41,8 @@ describe('Run elsewhere', () => {
     const hrefs = within(table)
       .getAllByRole('link')
       .map((l) => l.getAttribute('href') ?? '');
-    expect(hrefs.some((h) => h.includes('/pool/runs/200'))).toBe(true);
-    expect(hrefs.some((h) => h.includes('/pool/runs/201'))).toBe(false);
+    expect(hrefs.some((h) => h.includes('/pool/now/runs/200'))).toBe(true);
+    expect(hrefs.some((h) => h.includes('/pool/now/runs/201'))).toBe(false);
   });
 
   it('lists them in their own tab with runner, group and labels', async () => {

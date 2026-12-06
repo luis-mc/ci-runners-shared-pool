@@ -42,7 +42,8 @@ import { unwrap, useClient, type Schemas } from '../api/api';
 import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
-import { useUpdateBanner } from './UpdateBannerHost';
+import { useUpdate } from './UpdateBannerHost';
+import { UpdateLine } from './UpdateLine';
 import {
   useLiveSelect,
   useLiveState,
@@ -52,11 +53,11 @@ import {
 import { attentionOf } from './attention';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
+import { AppGoneBanner } from '../screens/pool/poolShared';
 import { areasWithPages } from './areaPages';
 import { analyticsArea } from './areas/analytics';
 import { doctorArea } from './areas/doctor';
 import { helpArea } from './areas/help';
-import { overviewArea } from './areas/overview';
 import { poolArea } from './areas/pool';
 import { settingsArea } from './areas/settings';
 import { setupArea } from './areas/setup';
@@ -90,15 +91,21 @@ export function withFirstRepository(
  * stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail menu at every width: it has its own Menu
  * button on a phone. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
  */
-function AreaMenu({ numberKeys = false }: { numberKeys?: boolean }) {
+function AreaMenu({
+  areas,
+  numberKeys = false,
+}: {
+  areas: readonly NavItem[];
+  numberKeys?: boolean;
+}) {
   const narrow = useNarrow();
   const placement = useMenuPlacement();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
   if (!narrow || placement === 'rail')
-    return <TopMenu items={AREAS} numberKeys={numberKeys} />;
-  const here = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
+    return <TopMenu items={areas} numberKeys={numberKeys} />;
+  const here = areaOf(pathname, areas);
   return (
     <>
       <TopMenuButton
@@ -106,24 +113,27 @@ function AreaMenu({ numberKeys = false }: { numberKeys?: boolean }) {
         here={here?.label ?? 'Areas'}
         onToggle={() => setOpen((o) => !o)}
       />
-      {open ? <TopMenu items={AREAS} numberKeys={numberKeys} /> : null}
+      {open ? <TopMenu items={areas} numberKeys={numberKeys} /> : null}
     </>
   );
 }
 
 // The sub-pages are the sections each area shows as tabs; only a rail menu draws them, under the open area (D161).
 export const AREAS: readonly NavItem[] = [
-  overviewArea,
-  setupArea,
   poolArea,
+  setupArea,
   doctorArea,
   analyticsArea,
   settingsArea,
   helpArea,
 ];
 
-/** The same areas with their sub-pages, for a layout that draws the second menu row (Radar). */
-const AREAS_WITH_PAGES = areasWithPages(AREAS);
+/** The area an address belongs to: `/` is Now, the first area (the console opens on it). */
+function areaOf(pathname: string, areas: readonly NavItem[] = AREAS): NavItem | undefined {
+  if (pathname === '/') return areas[0];
+  return areas.find((a) => pathname === a.to || pathname.startsWith(`${a.to}/`));
+}
+
 /** A segment of an address as words: `add-machine` reads "Add machine" (CRSP511, the place bar of a layout). */
 function segmentWords(segment: string): string {
   const words = decodeURIComponent(segment).replace(/-/g, ' ');
@@ -136,14 +146,14 @@ export function placeOf(
   pathname: string,
   nameOf: (segment: string, parent: string) => string | undefined = () => undefined,
 ): FramePlace {
-  const area = AREAS.find((a) => (a.end ? pathname === a.to : pathname.startsWith(a.to)));
+  const area = areaOf(pathname);
   if (!area) return { trail: [], path: pathname };
-  const rest = pathname
+  const rest = (pathname === '/' ? '' : pathname)
     .slice(area.to.length)
     .split('/')
     .filter((s) => s !== '');
   const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
-  let at = area.to === '/' ? '' : area.to;
+  let at = area.to;
   // The first part under the area is a tab of it (Machines, Jobs); a deeper part is a name or an id and stays as it is.
   rest.forEach((s, i) => {
     const parent = at;
@@ -190,10 +200,12 @@ function PoolStatus() {
         <LinkButton to="/doctor">{READY_WORDS.fix}</LinkButton>
       </Cluster>
     );
+  // "2 of 3 machines online, 1 draining." (Q-N8, LOOK176): a machine that finishes its jobs and takes no new ones is said.
+  const draining = machines.filter((m) => m.online && m.state === 'draining').length;
   return (
     <Status
       kind="ok"
-      word={`${online} of ${machines.length} ${machines.length === 1 ? 'machine' : 'machines'} online`}
+      word={`${online} of ${machines.length} ${machines.length === 1 ? 'machine' : 'machines'} online${draining > 0 ? `, ${draining} draining` : ''}.`}
     />
   );
 }
@@ -361,8 +373,10 @@ function DataAsOf() {
 
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
-  const { Frame, headerNeeds, numberKeys } = useLayout();
-  const needs = useNeedsCount(headerNeeds === true);
+  const { Frame, numberKeys, slug } = useLayout();
+  // Needs you shows in the header of every layout and links to Doctor (Q-N9, LOOK176).
+  const needs = useNeedsCount(true);
+  const areas = useMemo(() => areasWithPages(AREAS, slug), [slug]);
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
   const queued = useLiveSelect((s) => s.overview?.queued);
@@ -386,11 +400,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const repositoriesVersion = useVersion('repositories');
   // The banner is read again on a timer and when the tab is shown, so it clears itself after the last step.
   const refresh = useRefreshTick();
-  // The Overview says in one line while a repository runs on GitHub-hosted runners (github-integration R5.44).
+  // Every page says in one line while a repository runs on GitHub-hosted runners (github-integration R5.44, Q-X3).
   const [hosted, setHosted] = useState(0);
-  const onOverview = location.pathname === '/';
   useEffect(() => {
-    if (!onOverview) return;
     let on = true;
     const read = () =>
       allRepositories(client, { pool: 'on' })
@@ -405,7 +417,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       on = false;
       clearInterval(t);
     };
-  }, [client, onOverview]);
+  }, [client]);
   useEffect(() => {
     let on = true;
     unwrap(client.GET('/api/v1/setup'))
@@ -482,8 +494,9 @@ export function AppShell({ children }: { children?: ReactNode }) {
     .filter((j): j is ActivityJob => j !== undefined);
 
   const banners: ReactNode[] = [];
-  const updateBanner = useUpdateBanner();
-  if (updateBanner) banners.push(updateBanner);
+  const update = useUpdate();
+  if (update.banner) banners.push(update.banner);
+  banners.push(<AppGoneBanner key="app-gone" />);
   const open = setup ? firstOpenStep(setup) : undefined;
   // No first-run banner while the service restarts: its machines are not back yet, they are not missing.
   if (open && !machineList.reconnecting)
@@ -496,7 +509,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
         {`First run is not finished. Next: ${open}.`}
       </Message>,
     );
-  if (onOverview && hosted > 0)
+  if (hosted > 0)
     banners.push(
       <Message
         key="hosted-fallback"
@@ -535,8 +548,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
             <Header
               product="CI Runners Shared Pool"
               status={<PoolStatus />}
-              live={<LiveState />}
-              {...(headerNeeds && needs ? { needs: <NeedsYou count={needs} /> } : {})}
+              live={
+                <>
+                  <LiveState /> <UpdateLine status={update.status} />
+                </>
+              }
+              {...(needs ? { needs: <NeedsYou count={needs} /> } : {})}
               asOf={<DataAsOfDate />}
               role={user.role}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
@@ -574,12 +591,12 @@ export function AppShell({ children }: { children?: ReactNode }) {
               }
             />
           }
-          menu={<AreaMenu numberKeys={numberKeys === true} />}
+          menu={<AreaMenu areas={areas} numberKeys={numberKeys === true} />}
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
           hints={<KeyHints items={KEY_HINTS} />}
-          areas={AREAS_WITH_PAGES}
+          areas={areas}
           asOf={<DataAsOf />}
           commands={findCommands}
           place={placeOf(location.pathname, machineName)}

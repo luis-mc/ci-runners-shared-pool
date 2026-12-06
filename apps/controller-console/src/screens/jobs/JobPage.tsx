@@ -76,15 +76,15 @@ export function JobPage() {
     <Page>
       <Breadcrumbs
         trail={[
-          { to: '/pool', label: 'Jobs' },
+          { to: '/pool/now', label: 'Now' },
           ...(j
             ? [
                 {
-                  to: `/pool/jobs?repository=${encodeURIComponent(j.repository)}`,
+                  to: `/pool/history?repository=${encodeURIComponent(j.repository)}`,
                   label: j.repository,
                 },
                 {
-                  to: `/pool/runs/${j.run_id}?attempt=${j.run_attempt}`,
+                  to: `/pool/now/runs/${j.run_id}?attempt=${j.run_attempt}`,
                   label: `Run #${j.run_id}, attempt ${j.run_attempt}`,
                 },
               ]
@@ -213,7 +213,7 @@ function JobBody({ j }: { j: JobDetail }) {
                 label: `Attempt ${a.attempt}${a.result ? `, ${a.result === 'success' ? 'success' : a.result.replace('_', ' ')}` : ''}`,
               }))}
               current={String(j.id)}
-              onChange={(id) => void navigate(`/pool/jobs/${id}`)}
+              onChange={(id) => void navigate(`/pool/now/jobs/${id}`)}
             />
           ) : null}
           <Text tone="muted">
@@ -221,7 +221,7 @@ function JobBody({ j }: { j: JobDetail }) {
           </Text>
           <RunGraph job={j} />
           <Cluster>
-            <LinkButton to={`/pool/runs/${j.run_id}?attempt=${j.run_attempt}`}>
+            <LinkButton to={`/pool/now/runs/${j.run_id}?attempt=${j.run_attempt}`}>
               Open the whole run
             </LinkButton>
           </Cluster>
@@ -402,7 +402,7 @@ function RunGraph({ job }: { job: Job }) {
             nodes={graphNodes(
               run,
               Date.now(),
-              (x) => void navigate(`/pool/jobs/${x.id}`),
+              (x) => void navigate(`/pool/now/jobs/${x.id}`),
               job.id,
             )}
             edges={edgesOf(run)}

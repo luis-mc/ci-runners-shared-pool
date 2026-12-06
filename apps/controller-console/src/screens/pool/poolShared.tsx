@@ -1,47 +1,20 @@
-// Overview (web-console 4.2, R5.20): machines with load bars, the queue count, the running jobs and today's
-// minutes saved, live. It has no command; each item links to its screen (UX-52).
+// The pool facts the Now area, the machine pages and the layout visuals read (LOOK176: moved out of the old Overview).
 import {
   Card,
-  CardGrid,
-  Empty,
   ExternalButton,
   LevelBar,
-  Loading,
   MeterList,
   Message,
-  Page,
-  PageHeader,
-  Pane,
-  Section,
   Status,
   TextLink,
   formatPercent,
-  useLayout,
-  useMachineCardForm,
   type OverviewScreenData,
-  type OverviewSlots,
 } from '@crsp/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useLiveState, useLiveStore, useVersion } from '../../live/LiveProvider';
 import { useLoad } from '../../api/hooks';
-import { TopFinding } from '../doctor/TopFinding';
 import { useMachines, useRefreshTick } from '../../api/machines';
-import { Load } from '../common';
-import { BestNextChange } from '../insights/OverviewLine';
-import { SavingsTiles } from '../savings/Tiles';
-import { PoolCountTiles } from '../pool/PoolSection';
-import { poolCounts } from '../pool/poolWords';
-import { SlotTimeline } from '../pool/SlotTimeline';
-import {
-  NextToStart,
-  UntrackedBusyNotice,
-  OverviewMachineCard,
-  RoutingLabelsPane,
-  TimerAlert,
-} from './OverviewPanes';
-import { HowCrspWorks } from './HowCrspWorks';
-import { OverviewWithView } from './OverviewWithView';
+import { useVersion } from '../../live/LiveProvider';
 import { HelpTerm } from '../help/HelpTerm';
 
 type Machine = Schemas['Machine'];
@@ -114,7 +87,7 @@ export function MachineLoadBars({
 export function MachineCard({ m }: { m: Machine }) {
   const s = machineStatus(m);
   return (
-    <Card title={m.name} machine to={`/setup/machines/${m.id}`}>
+    <Card title={m.name} machine to={`/pool/machines/${m.id}`}>
       <Status kind={s.kind} word={s.word} />
       <MachineLoadBars m={m} />
     </Card>
@@ -162,31 +135,11 @@ export function AppGoneBanner() {
   );
 }
 
-/** In Mission Control (CRSP509) the machine cards sit in one pane, Machines with their count, as the prototype has
- * them; every other layout keeps the bare grid. */
-function MachineUnits({
-  form,
-  count,
-  children,
-}: {
-  form: ReturnType<typeof useMachineCardForm>;
-  count: number;
-  children: ReactNode;
-}) {
-  return form === 'unit' ? (
-    <Pane title="Machines" count={count}>
-      {children}
-    </Pane>
-  ) : (
-    <>{children}</>
-  );
-}
-
 /**
  * The busy runners no tracked job explains (OPS100). The snapshot carries them; a runner or job event asks for the
  * Overview again, because the event stream does not move this list.
  */
-function useUntrackedBusy(
+export function useUntrackedBusy(
   o: Schemas['Overview'] | undefined,
 ): Schemas['UntrackedBusyRunner'][] {
   const client = useClient();
@@ -207,172 +160,6 @@ function useUntrackedBusy(
     };
   }, [client, ready, runnersAt, jobsAt]);
   return fresh ?? o?.untracked_busy ?? [];
-}
-
-export function Overview() {
-  const form = useMachineCardForm();
-  const client = useClient();
-  const live = useLiveState();
-  const liveStore = useLiveStore();
-  const [firstPaint, setFirstPaint] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [why, setWhy] = useState('');
-  const store = live.overview;
-
-  // The stream starts with a snapshot. If it is slow, load the overview once so the first screen is quick (R6.12).
-  useEffect(() => {
-    if (store) return;
-    let on = true;
-    unwrap(client.GET('/api/v1/overview'))
-      .then((first) => {
-        if (!on) return;
-        liveStore.seed(first);
-        setFirstPaint('ready');
-      })
-      .catch((e: unknown) => {
-        if (!on) return;
-        setFirstPaint('failed');
-        setWhy(e instanceof Error ? e.message : 'The controller did not answer.');
-      });
-    return () => {
-      on = false;
-    };
-  }, [client, store, liveStore]);
-
-  const o = store;
-  const untracked = useUntrackedBusy(o);
-  // The machines come from the one machine list the header and the Machines page read (UX-19).
-  const machines = useMachines();
-  // CRSP508: a layout may arrange the Overview its own way, over the same data and the same parts.
-  const layout = useLayout();
-  const Template = layout.screens?.overview;
-  // These layouts read their own extra data (OverviewWithView); Radar reads the lighter extras below.
-  const withView = ['bulletin', 'gates', 'pixel', 'prompt', 'sheet'].includes(
-    layout.slug,
-  );
-  const extras = useOverviewExtras(Template !== undefined && !withView);
-  const title = 'Overview';
-  const lead = 'The pool at a glance. Open a card for the detail.';
-  const loadState =
-    !o && firstPaint !== 'failed' ? (
-      <Section title="The pool">
-        <Loading what="Loading the overview" />
-      </Section>
-    ) : !o && firstPaint === 'failed' ? (
-      <Section title="The pool">
-        <Message tone="problem">
-          Could not load the overview. {why} The console keeps trying.
-        </Message>
-      </Section>
-    ) : null;
-  const slots: OverviewSlots = {
-    notices: (
-      <>
-        <AppGoneBanner />
-        <TopFinding />
-        <HowCrspWorks />
-        {loadState}
-      </>
-    ),
-    tiles: o ? <PoolCountTiles counts={poolCounts(o)} /> : null,
-    savings: o ? <SavingsTiles /> : null,
-    alert: o ? (
-      <>
-        <TimerAlert running={o.running} />
-        <UntrackedBusyNotice runners={untracked} />
-      </>
-    ) : null,
-    bestNext: o ? <BestNextChange /> : null,
-    machines: o ? (
-      <Load result={machines.result} what="machines" reload={machines.reload}>
-        {(data) =>
-          data.items.length === 0 ? (
-            <Empty
-              title="No machine is in the pool yet. Add a machine so jobs have somewhere to run."
-              action={<TextLink to="/setup/machines/add">Add a machine</TextLink>}
-            />
-          ) : (
-            <MachineUnits form={form} count={data.items.length}>
-              <CardGrid>
-                {data.items.map((m) => (
-                  <OverviewMachineCard
-                    key={m.id}
-                    m={withLiveLoad(m, store)}
-                    running={o.running}
-                  />
-                ))}
-              </CardGrid>
-            </MachineUnits>
-          )
-        }
-      </Load>
-    ) : null,
-    nextToStart: o ? (
-      <NextToStart
-        queued={o.queued ?? []}
-        count={o.queued_count}
-        readAt={live.lastEventAt ?? Date.now()}
-      />
-    ) : null,
-    labels: o ? <RoutingLabelsPane jobs={[...o.running, ...(o.queued ?? [])]} /> : null,
-    timeline: o ? (
-      <Section
-        title="Jobs over time"
-        hint="Each row is a slot of a machine. Scroll left for the past, right for the forecast."
-      >
-        <SlotTimeline compact={form !== 'terminal'} />
-      </Section>
-    ) : null,
-  };
-  const page = (
-    <Page>
-      <PageHeader title={title} lead={lead} />
-      {slots.notices}
-      {o ? (
-        <>
-          {slots.tiles}
-          {slots.savings}
-          {slots.alert}
-          {slots.bestNext}
-          {slots.machines}
-          <CardGrid>
-            {slots.nextToStart}
-            {slots.labels}
-          </CardGrid>
-          {slots.timeline}
-        </>
-      ) : null}
-    </Page>
-  );
-  if (!Template) return page;
-  if (!withView)
-    return (
-      <Template
-        title={title}
-        lead={lead}
-        data={withExtras(overviewData(o, machines.result, live.lastEventAt), extras)}
-        slots={slots}
-      >
-        {page}
-      </Template>
-    );
-  const data = overviewData(o, machines.result, live.lastEventAt);
-  return (
-    <OverviewWithView
-      Template={Template}
-      title={title}
-      lead={lead}
-      data={data}
-      slots={slots}
-      overview={o}
-      machines={(machines.result.state === 'ready'
-        ? machines.result.data.items
-        : (o?.machines ?? [])
-      ).map((m) => withLiveLoad(m, o))}
-      readAt={live.lastEventAt ?? Date.now()}
-    >
-      {page}
-    </OverviewWithView>
-  );
 }
 
 /** The data a layout's Overview reads: the live overview with each machine's live load, or undefined while it loads. */

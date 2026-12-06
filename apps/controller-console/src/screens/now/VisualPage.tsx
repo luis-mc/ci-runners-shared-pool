@@ -20,17 +20,17 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useMachines, useRefreshTick } from '../../api/machines';
 import { useLiveState, useVersion } from '../../live/LiveProvider';
-import { labelsInUse } from '../overview/OverviewPanes';
-import { withLiveLoad } from '../overview/Overview';
+import { labelsInUse } from '../pool/poolPanes';
+import { withLiveLoad } from '../pool/poolShared';
 import {
   boardCounts,
   boardLanes,
   machineCard,
   nextRows,
   timelineView,
-} from '../overview/overviewView';
+} from '../pool/poolView';
 import { poolCounts } from '../pool/poolWords';
-import { useOverview } from '../pool/useOverview';
+import { useOverview } from '../pool/livePool';
 import { NotFound } from '../Later';
 import {
   FINISHED_WINDOW_MS,

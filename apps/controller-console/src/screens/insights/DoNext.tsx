@@ -23,7 +23,7 @@ import { useLoad } from '../../api/hooks';
 import { useMachines } from '../../api/machines';
 import { useLiveState } from '../../live/LiveProvider';
 import { Load } from '../common';
-import { overviewData } from '../overview/Overview';
+import { overviewData } from '../pool/poolShared';
 import { useDigests, useFindings, useInsightSummary } from './api';
 import { useRepositoryFilter } from './InsightsLayout';
 import {

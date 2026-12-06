@@ -133,7 +133,7 @@ export function StatsSummary({
             name: 'Last failure',
             value: last ? (
               <>
-                <TextLink to={`/pool/jobs/${last.job_id}`}>{last.job}</TextLink> in{' '}
+                <TextLink to={`/pool/now/jobs/${last.job_id}`}>{last.job}</TextLink> in{' '}
                 {last.repository}, {FAILURE_CLASS_WORDS[last.class]}{' '}
                 {formatAgo(last.at, now)}
               </>
@@ -151,7 +151,7 @@ export function StatsSummary({
             name: `${f.repository} ${f.job}`,
             value: (
               <TextLink
-                to={`/pool/jobs?repository=${encodeURIComponent(f.repository)}&machine=${encodeURIComponent(machineId)}&q=${encodeURIComponent(f.job)}`}
+                to={`/pool/history?repository=${encodeURIComponent(f.repository)}&machine=${encodeURIComponent(machineId)}&q=${encodeURIComponent(f.job)}`}
               >
                 {f.failures} {f.failures === 1 ? 'failure' : 'failures'}
               </TextLink>

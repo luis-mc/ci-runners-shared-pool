@@ -11,9 +11,9 @@ import type {
   OverviewTone,
 } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
-import { jobNames, labelsInUse, sizeWords, startWord } from './OverviewPanes';
-import { startsAbout, needsYou } from '../pool/poolWords';
-import { machineStatus } from './Overview';
+import { jobNames, labelsInUse, sizeWords, startWord } from './poolPanes';
+import { startsAbout, needsYou } from './poolWords';
+import { machineStatus } from './poolShared';
 
 type Machine = Schemas['Machine'];
 type Job = Schemas['Job'];
@@ -59,14 +59,14 @@ export function boardLanes(
         step,
         tone: chipTone(j, step),
         title: j.job_name,
-        to: `/pool/jobs/${j.id}`,
+        to: `/pool/now/jobs/${j.id}`,
       };
     });
     return {
       name,
       chips,
       finished: finishedBy.get(name) ?? 0,
-      to: mine[0] ? `/pool/jobs/${mine[0].id}` : '/pool/jobs',
+      to: mine[0] ? `/pool/now/jobs/${mine[0].id}` : '/pool/history',
     };
   });
 }
@@ -242,7 +242,7 @@ export function timelineView(page: Schemas['Timeline'], nowMs: number): Overview
       startMs: Date.parse(b.start),
       endMs: ms(b.end),
       waitFromMs: ms(b.wait_from),
-      to: b.job_id === undefined ? undefined : `/pool/jobs/${b.job_id}`,
+      to: b.job_id === undefined ? undefined : `/pool/now/jobs/${b.job_id}`,
     })),
     fromMs: Date.parse(page.from),
     toMs: Date.parse(page.to),
