@@ -102,7 +102,6 @@ export function PrProgress({
       <ProgressList steps={PR_STEPS} at={result ? at : 0} label="Pull request steps" />
       {result === undefined ? (
         <Button
-          kind="primary"
           onPress={() => void open.run()}
           busy={open.busy}
           busyLabel="Opening"
