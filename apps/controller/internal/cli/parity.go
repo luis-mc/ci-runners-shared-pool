@@ -60,6 +60,7 @@ var operationCommands = map[string]string{
 	"updateRunnerSettings":       "runner update",
 	"clearRunnerCache":           "runner clear-cache",
 	"reregisterRunner":           "runner reregister",
+	"cleanUpRunnerNow":           "runner cleanup",
 	"startRunner":                "runner start",
 	"listJobs":                   "job list, history",
 	"streamEvents":               "job watch",
