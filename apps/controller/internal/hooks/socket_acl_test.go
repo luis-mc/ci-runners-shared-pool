@@ -1,7 +1,6 @@
 package hooks
 
 import (
-	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -18,8 +17,8 @@ func TestDefaultSocketWindowsIsOneDataFolder(t *testing.T) {
 		t.Fatalf("socket = %q", got)
 	}
 	// LC-33: no second crsp* folder beside the data folder.
-	dir := WindowsSocketDir(env)
-	if filepath.Base(filepath.Dir(dir)) != "crsp" || filepath.Base(filepath.Dir(filepath.Dir(dir))) != "PD" {
+	dir := strings.ReplaceAll(WindowsSocketDir(env), "/", `\`)
+	if dir != `D:\PD\crsp\hook` {
 		t.Fatalf("socket dir %q is not inside the one crsp data folder", dir)
 	}
 	if d := WindowsSocketDir(func(string) string { return "" }); !strings.HasPrefix(d, `C:\ProgramData`) {
