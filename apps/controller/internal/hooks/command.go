@@ -24,13 +24,11 @@ import (
 const SocketEnv = "CRSP_AGENT_SOCKET"
 
 // DefaultSocket is where the agent listens when SocketEnv is not set.
-func DefaultSocket() string {
-	if runtime.GOOS == "windows" {
-		pd := os.Getenv("PROGRAMDATA")
-		if pd == "" {
-			pd = `C:\ProgramData`
-		}
-		return filepath.Join(pd, "crsp", "agent.sock")
+func DefaultSocket() string { return defaultSocket(runtime.GOOS, os.Getenv) }
+
+func defaultSocket(goos string, getenv func(string) string) string {
+	if goos == "windows" {
+		return filepath.Join(WindowsSocketDir(getenv), "agent.sock")
 	}
 	return "/var/run/crsp/agent.sock"
 }

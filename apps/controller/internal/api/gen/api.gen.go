@@ -991,6 +991,7 @@ func (e DockerCompactMode) Valid() bool {
 // Defines values for DoctorFindingActionId.
 const (
 	DoctorFindingActionIdCleanDisk             DoctorFindingActionId = "clean_disk"
+	DoctorFindingActionIdFixContainerDns       DoctorFindingActionId = "fix_container_dns"
 	DoctorFindingActionIdReconnectViaPeer      DoctorFindingActionId = "reconnect_via_peer"
 	DoctorFindingActionIdRemoveGithubRunner    DoctorFindingActionId = "remove_github_runner"
 	DoctorFindingActionIdRemoveRunnerLeftovers DoctorFindingActionId = "remove_runner_leftovers"
@@ -1006,6 +1007,8 @@ const (
 func (e DoctorFindingActionId) Valid() bool {
 	switch e {
 	case DoctorFindingActionIdCleanDisk:
+		return true
+	case DoctorFindingActionIdFixContainerDns:
 		return true
 	case DoctorFindingActionIdReconnectViaPeer:
 		return true
@@ -1033,6 +1036,7 @@ func (e DoctorFindingActionId) Valid() bool {
 // Defines values for DoctorFixRequestActionId.
 const (
 	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
+	DoctorFixRequestActionIdFixContainerDns  DoctorFixRequestActionId = "fix_container_dns"
 	DoctorFixRequestActionIdReconnectViaPeer DoctorFixRequestActionId = "reconnect_via_peer"
 	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
 	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
@@ -1045,6 +1049,8 @@ const (
 func (e DoctorFixRequestActionId) Valid() bool {
 	switch e {
 	case DoctorFixRequestActionIdCleanDisk:
+		return true
+	case DoctorFixRequestActionIdFixContainerDns:
 		return true
 	case DoctorFixRequestActionIdReconnectViaPeer:
 		return true
@@ -7868,7 +7874,7 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`

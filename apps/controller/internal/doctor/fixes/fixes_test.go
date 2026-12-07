@@ -276,7 +276,7 @@ func TestGetUnknownFix(t *testing.T) {
 }
 
 func TestAllowlistIsClosed(t *testing.T) {
-	want := map[string]bool{"resume_machine": true, "restart_agent": true, "reconnect_via_peer": true, "start_engine": true,
+	want := map[string]bool{"resume_machine": true, "restart_agent": true, "reconnect_via_peer": true, "start_engine": true, "fix_container_dns": true,
 		"clean_disk": true, "rerun_job": true, "send_test_webhook": true, "remove_runner_leftovers": true, "remove_github_runner": true, "remove_runner_record": true}
 	if len(allowlist) != len(want) || len(IDs()) != len(want) {
 		t.Fatalf("allowlist has %d ids", len(allowlist))

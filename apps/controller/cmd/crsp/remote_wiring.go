@@ -85,8 +85,9 @@ type reportSources struct {
 }
 
 var (
-	_ doctor.KVMSource    = reportSources{}
-	_ doctor.EngineSource = reportSources{}
+	_ doctor.KVMSource          = reportSources{}
+	_ doctor.EngineSource       = reportSources{}
+	_ doctor.ContainerDNSSource = reportSources{}
 )
 
 func (r reportSources) reported(ctx context.Context) ([]doctor.Machine, map[string]agentlink.Report, error) {
@@ -144,6 +145,28 @@ func (r reportSources) Engines(ctx context.Context) ([]doctor.EngineState, error
 			continue
 		}
 		out = append(out, doctor.EngineState{Machine: m, Kind: e.GetKind(), Usable: e.GetUsable(), Version: e.GetVersion(), Reason: e.GetReason()})
+	}
+	return out, nil
+}
+
+// ContainerDNS lists what each online machine reported of its pool containers' resolver (CRSP719).
+func (r reportSources) ContainerDNS(ctx context.Context) ([]doctor.ContainerDNSState, error) {
+	ms, reps, err := r.reported(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []doctor.ContainerDNSState
+	for _, m := range ms {
+		rep := reps[m.ID]
+		d := rep.GetContainerDns()
+		if d == nil || !d.GetKnown() {
+			continue
+		}
+		st := doctor.ContainerDNSState{Machine: m, CanFix: rep.GetContainerDnsFix()}
+		for _, p := range d.GetPools() {
+			st.Pools = append(st.Pools, doctor.ContainerDNSPool{Pool: p.GetPool(), Persistent: p.GetPersistent(), Failing: p.GetFailing(), Servers: p.GetServers()})
+		}
+		out = append(out, st)
 	}
 	return out, nil
 }

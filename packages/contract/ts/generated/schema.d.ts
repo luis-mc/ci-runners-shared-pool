@@ -9413,10 +9413,10 @@ export interface components {
             finding_id?: string;
             /** @description The things the finding lists, for example the runner leftovers of a machine (doctor R5.48). */
             items?: components["schemas"]["RunnerLeftover"][];
-            /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
+            /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
             action?: {
                 /** @enum {string} */
-                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job" | "send_test_webhook";
+                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook";
                 label: string;
                 args?: components["schemas"]["RegistrationActionArgs"];
             };
@@ -9449,7 +9449,7 @@ export interface components {
         DoctorFixRequest: {
             finding_id: string;
             /** @enum {string} */
-            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job" | "send_test_webhook";
+            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook";
             /** @default false */
             confirm: boolean;
         };
