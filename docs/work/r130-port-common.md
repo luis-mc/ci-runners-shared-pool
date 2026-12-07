@@ -1,4 +1,4 @@
-# RELEASE-130: port the prototype's Doctor, Analytics and Settings into the console (owner, 07 Dec 23:50)
+# RELEASE-131: port the prototype's Doctor, Analytics and Settings into the console (owner, 07 Dec 23:50)
 
 Owner: "during the night port prototype Doctor, Analytics and Settings into the console app". Three agents run at once, one per area: CRSP745 Doctor, CRSP746 Analytics, CRSP747 Settings. Read `agent-common.md` (setup, docs, commits, spec rule) first; this file overrides its branch and PR lines.
 

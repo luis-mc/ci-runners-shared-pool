@@ -1,4 +1,4 @@
-# CRSP746 brief: port the prototype's Analytics area into the console (RELEASE-130)
+# CRSP746 brief: port the prototype's Analytics area into the console (RELEASE-131)
 
 Branch `CRSP746-port-analytics`, task CRSP746. Read `git show origin/CRSP590-work-notes:docs/work/r130-port-common.md` and `agent-common.md` first and follow both.
 
