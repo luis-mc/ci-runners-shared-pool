@@ -19,7 +19,15 @@ import {
 } from '@crsp/ui';
 import { isFailedState } from './data';
 import { MachineSetupScreen } from './setup6';
-import { jobAt, jobRec, runAt, runRec, type JobView, type RunView, type StepView } from './model';
+import {
+  jobAt,
+  jobRec,
+  runAt,
+  runRec,
+  type JobView,
+  type RunView,
+  type StepView,
+} from './model';
 import { JobStepper, RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from './crumbs207';
 import { JobStepsTimeline, JobUsage, usageTitle } from './timeline207';
 import { RunsTimeline } from './runstimeline204';
@@ -70,7 +78,8 @@ function useCancel(open: boolean) {
   const [phase, setPhase] = useState<CancelPhase>('idle');
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((x) => window.clearTimeout(x)), []);
-  const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
+  const later = (ms: number, f: () => void) =>
+    timers.current.push(window.setTimeout(f, ms));
   const cancel = () => {
     setPhase('busy');
     later(BUSY_MS, () => setPhase('asked'));
@@ -88,41 +97,45 @@ function useCancel(open: boolean) {
         : phase === 'forced'
           ? 'Force cancel asked. crsp stops the runners of this run now.'
           : '';
-  const button = !open ? null : phase === 'hangs' || phase === 'forcing' || phase === 'forced' ? (
-    <Button
-      kind="stop"
-      busy={phase === 'forcing'}
-      busyLabel={WORDS.cancelling}
-      onPress={force}
-      disabled={phase === 'forced'}
-      reason="Force cancel asked"
-      reasonQuiet
-    >
-      {WORDS.forceCancel}
-    </Button>
-  ) : (
-    <Button
-      kind="primary"
-      busy={phase === 'busy'}
-      busyLabel={WORDS.cancelling}
-      onPress={cancel}
-      disabled={phase === 'asked'}
-      reason="Cancel asked: waiting for GitHub"
-      reasonQuiet
-    >
-      {WORDS.cancelRun}
-    </Button>
-  );
-  return { said, button };
+  const stop =
+    open && (phase === 'hangs' || phase === 'forcing' || phase === 'forced') ? (
+      <Button
+        kind="stop"
+        busy={phase === 'forcing'}
+        busyLabel={WORDS.cancelling}
+        onPress={force}
+        disabled={phase === 'forced'}
+        reason="Force cancel asked"
+        reasonQuiet
+      >
+        {WORDS.forceCancel}
+      </Button>
+    ) : null;
+  /** The props of the primary Cancel run button; the screen draws it inside its action bar. */
+  const cancelProps =
+    !open || stop
+      ? null
+      : {
+          busy: phase === 'busy',
+          busyLabel: WORDS.cancelling,
+          onPress: cancel,
+          disabled: phase === 'asked',
+          reason: 'Cancel asked: waiting for GitHub',
+          reasonQuiet: true,
+        };
+  return { said, stop, cancelProps };
 }
 
-const isOpenRun = (r: RunView) => r.state === 'running' || r.state === 'failing' || r.state === 'waiting';
+const isOpenRun = (r: RunView) =>
+  r.state === 'running' || r.state === 'failing' || r.state === 'waiting';
 
 /** The actions of a run: Cancel run (Force cancel when it hangs) while it goes, re-run once it ended, GitHub. */
 function RunActions({ run }: { run: RunView }) {
   const open = isOpenRun(run);
   const fail = run.jobs.find((j) => isFailedState(j.state));
-  const rerun = useAsk('Re-run asked. GitHub queued a new attempt; it shows here in about a second.');
+  const rerun = useAsk(
+    'Re-run asked. GitHub queued a new attempt; it shows here in about a second.',
+  );
   const cancel = useCancel(open);
   const status =
     rerun.said ||
@@ -137,18 +150,28 @@ function RunActions({ run }: { run: RunView }) {
   return (
     <ActionBar
       status={status}
-      secondary={<ExternalButton href={githubRunHref(run.def.repo, run.def.id)}>{WORDS.onGitHub}</ExternalButton>}
+      secondary={
+        <ExternalButton href={githubRunHref(run.def.repo, run.def.id)}>
+          {WORDS.onGitHub}
+        </ExternalButton>
+      }
       primary={
-        cancel.button ?? (
+        cancel.stop ?? (
           <Button
             kind="primary"
-            busy={rerun.busy}
-            busyLabel={WORDS.asking}
-            onPress={rerun.ask}
-            disabled={!fail && run.state !== 'cancelled'}
-            reason={WORDS.everyJobPassed}
+            {...(cancel.cancelProps ?? {
+              busy: rerun.busy,
+              busyLabel: WORDS.asking,
+              onPress: rerun.ask,
+              disabled: !fail && run.state !== 'cancelled',
+              reason: WORDS.everyJobPassed,
+            })}
           >
-            {run.state === 'cancelled' ? WORDS.rerunAll : WORDS.rerunFailed}
+            {cancel.cancelProps
+              ? WORDS.cancelRun
+              : run.state === 'cancelled'
+                ? WORDS.rerunAll
+                : WORDS.rerunFailed}
           </Button>
         )
       }
@@ -158,19 +181,37 @@ function RunActions({ run }: { run: RunView }) {
 
 /** The actions of a job: Cancel run while it goes (a job is cancelled with its run), else re-run this job. */
 function JobActions({ job }: { job: JobView }) {
-  const open = job.state === 'running' || job.state === 'waiting' || job.state === 'upcoming';
-  const rerun = useAsk('Re-run asked. GitHub queued this job again; it shows here in about a second.');
+  const open =
+    job.state === 'running' || job.state === 'waiting' || job.state === 'upcoming';
+  const rerun = useAsk(
+    'Re-run asked. GitHub queued this job again; it shows here in about a second.',
+  );
   const cancel = useCancel(open);
   return (
     <ActionBar
-      status={rerun.said || cancel.said || (open ? 'Steps update as the runner reports them.' : `${job.def.name} ${job.state}.`)}
+      status={
+        rerun.said ||
+        cancel.said ||
+        (open
+          ? 'Steps update as the runner reports them.'
+          : `${job.def.name} ${job.state}.`)
+      }
       secondary={
-        <ExternalButton href={githubJobHref(job.run.repo, job.run.id, job.def.id)}>{WORDS.onGitHub}</ExternalButton>
+        <ExternalButton href={githubJobHref(job.run.repo, job.run.id, job.def.id)}>
+          {WORDS.onGitHub}
+        </ExternalButton>
       }
       primary={
-        cancel.button ?? (
-          <Button kind="primary" busy={rerun.busy} busyLabel={WORDS.asking} onPress={rerun.ask}>
-            {WORDS.rerunJob}
+        cancel.stop ?? (
+          <Button
+            kind="primary"
+            {...(cancel.cancelProps ?? {
+              busy: rerun.busy,
+              busyLabel: WORDS.asking,
+              onPress: rerun.ask,
+            })}
+          >
+            {cancel.cancelProps ? WORDS.cancelRun : WORDS.rerunJob}
           </Button>
         )
       }
@@ -239,7 +280,9 @@ function RunPage({ id }: { id: number }) {
       <PageHeader title={runLabel(def)} />
       <RunLead run={def} extra={runMeta(run) || undefined} />
       {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
-      {run.state === 'cancelled' && def.note ? <Message tone="note">{def.note}</Message> : null}
+      {run.state === 'cancelled' && def.note ? (
+        <Message tone="note">{def.note}</Message>
+      ) : null}
       <Pane title={WORDS.run}>
         <FactGrid dense items={runFacts(run, 'page')} />
       </Pane>
@@ -257,7 +300,9 @@ function RunLogs({ run, t }: { run: RunView; t: number }) {
   const [results, setResults] = useState(true);
   const [focus, setFocus] = useState<LogFocus | undefined>(undefined);
   const first =
-    run.jobs.find((j) => isFailedState(j.state)) ?? run.jobs.find((j) => j.state === 'running') ?? run.jobs[0];
+    run.jobs.find((j) => isFailedState(j.state)) ??
+    run.jobs.find((j) => j.state === 'running') ??
+    run.jobs[0];
   const wanted = run.jobs.find((j) => String(j.def.id) === params.get('job'));
   const job = wanted ?? first;
   const searching = q.trim().length >= 2;
@@ -347,12 +392,22 @@ function RunLogs({ run, t }: { run: RunView; t: number }) {
   );
 }
 
-function FailureNote({ job, step, self = false }: { job: JobView; step: StepView; self?: boolean }) {
-  const err = step.log.find((l) => l.startsWith('Error:')) ?? step.log[step.log.length - 1] ?? '';
+function FailureNote({
+  job,
+  step,
+  self = false,
+}: {
+  job: JobView;
+  step: StepView;
+  self?: boolean;
+}) {
+  const err =
+    step.log.find((l) => l.startsWith('Error:')) ?? step.log[step.log.length - 1] ?? '';
   return (
     <Message tone="problem">
-      {self ? 'This job' : <JobLink job={{ id: job.def.id, name: job.def.name }} />} {job.state === 'timed out' ? 'timed out' : 'failed'} at
-      step {step.n}, {step.name}. <code className="p-errline">{err}</code>
+      {self ? 'This job' : <JobLink job={{ id: job.def.id, name: job.def.name }} />}{' '}
+      {job.state === 'timed out' ? 'timed out' : 'failed'} at step {step.n}, {step.name}.{' '}
+      <code className="p-errline">{err}</code>
       {job.def.failHint ? job.def.failHint : ''}
     </Message>
   );

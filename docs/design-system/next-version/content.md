@@ -3101,3 +3101,14 @@ Review prototype only (D328; owner decisions D346 to D349, 07 Dec). Source of tr
 | Time picker labels | From · Until (Update window) · At (Backups) · Cleanup time (Images > Settings) |
 | Backups | Daily, keep 7 · Daily, keep 30 · Off · Daily {HH:MM}, keep {n} |
 | Removed | Update channel · Stable · Beta (D348) · Policy · 2 parallel jobs, normal priority, fork pull requests off (D347) |
+
+## Picker sheet and Doctor words, LOOK219
+
+Review prototype only (D328; owner decisions D350, D357, D358, 07 Dec). Source of truth for the prototype: `apps/ci-run-prototype/src/words.ts` (`DOCTOR_WORDS`, `TIME_WORDS`); the sheet's own labels are in `packages/ui/src/pickers/TimeSheet.tsx`.
+
+| Where | Words |
+|---|---|
+| Picker sheet (phone, every picker) | the setting's name as the title · the big value (04:00) · Cancel · Done · Hide (the close x) |
+| Time sheet | Hours · Minutes · Hour up · Hour down · Minute up · Minute down |
+| Doctor, under Passing | {n} suggestions could save {m} min a week (one line, opens Analytics > Suggestions; 1 suggestion could save {m} min a week; hidden when there are none) |
+| Removed | Hosted fallback (GitHub App > Settings; Setup > Pool configuration > Mode owns where jobs overflow, D357) |

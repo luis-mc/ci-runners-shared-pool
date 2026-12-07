@@ -183,6 +183,8 @@ export const DOCTOR_WORDS = {
   status: (fix: number, pass: number) =>
     fix ? `${fix} to fix, ${pass} pass` : `Nothing to fix, ${pass} pass`,
   passing: 'Passing',
+  suggestionsLine: (n: number, min: number) =>
+    `${n} ${n === 1 ? 'suggestion' : 'suggestions'} could save ${min} min a week`,
   groupPass: (group: string, n: number) => `${group} ${n} pass`,
   runAgain: 'Run checks again',
   runFirst: 'Run checks',
@@ -529,7 +531,6 @@ export const SERVICES_B_WORDS = {
   hookDown:
     'GitHub does not answer the webhook. New jobs are found by polling, up to 15 s late.',
   hosted: 'GitHub-hosted runners',
-  hostedFallback: 'Hosted fallback',
   hourly: 'checked hourly',
   image: 'Image',
   imagesTitle: 'Images',

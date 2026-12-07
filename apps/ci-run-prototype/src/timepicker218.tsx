@@ -6,7 +6,7 @@
 // Button with a spoken name (Hour up, Minute down); the group is named `<label>, hours and minutes`. The value is
 // "HH:MM" (24-hour, UX-18). Styles are tokens only (proto.css `.p-time`); proposed as component 36 in next-version.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Button } from '@crsp/ui';
+import { Button, TimeSheet, usePickerSheet } from '@crsp/ui';
 import { TIME_WORDS as W } from './words';
 
 type Unit = 'hours' | 'minutes';
@@ -213,6 +213,41 @@ export function TimePicker({
   hideLabel?: boolean;
 }) {
   const { h, m } = parseHm(value);
+  const phone = usePickerSheet();
+  const [sheet, setSheet] = useState(false);
+  // D358: at phone width the picker is one button with the value; it opens the shared PickerSheet (Hours and Minutes).
+  if (phone) {
+    return (
+      <div className="p-time" role="group" aria-label={`${label}, ${W.groupTail}`}>
+        <span className={hideLabel ? 'ds-visually-hidden' : 'p-time__label'}>
+          {label}
+        </span>
+        <Button disabled={disabled} onPress={() => setSheet(true)}>
+          {formatHm(h, m)}
+        </Button>
+        {sheet ? (
+          <TimeSheet
+            title={label}
+            value={formatHm(h, m)}
+            step={step}
+            labels={{
+              hours: W.hours,
+              minutes: W.minutes,
+              hourUp: `${W.hour} ${W.up}`,
+              hourDown: `${W.hour} ${W.down}`,
+              minuteUp: `${W.minute} ${W.up}`,
+              minuteDown: `${W.minute} ${W.down}`,
+            }}
+            onCancel={() => setSheet(false)}
+            onDone={(v) => {
+              setSheet(false);
+              onChange(v);
+            }}
+          />
+        ) : null}
+      </div>
+    );
+  }
   return (
     <div className="p-time" role="group" aria-label={`${label}, ${W.groupTail}`}>
       <span className={hideLabel ? 'ds-visually-hidden' : 'p-time__label'}>{label}</span>

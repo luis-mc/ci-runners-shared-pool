@@ -132,30 +132,6 @@ function Need({
 // ---------------------------------------------------------------------------------------------------------------
 // Setting rows (every changeable option, with its default)
 
-function SwitchRow({
-  label,
-  on,
-  def,
-  onChange,
-}: {
-  label: string;
-  on: boolean;
-  def: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <SettingRow
-      name={label}
-      control={
-        <Switch label={label} on={on} disabledReason={locked} onChange={onChange} />
-      }
-      scope={W.defaultScope}
-      defaultText={def ? W.on : W.off}
-      same={on === def}
-      onUseDefault={() => onChange(def)}
-    />
-  );
-}
 function NumRow({
   label,
   unit,
@@ -687,7 +663,6 @@ function GhSettingsTab({ s, v, t }: { s: Store; v: SvcStore; t: number }) {
           dense
           items={[
             { name: W.jobsArrive, value: v.polling ? W.polling : W.webhooks },
-            { name: W.hostedFallback, value: g.hostedFallback ? W.on : W.off },
             { name: W.runsOnHow, value: g.runsOn === 'pr' ? W.byPr : W.byCopy },
           ]}
         />
@@ -703,12 +678,6 @@ function GhSettingsTab({ s, v, t }: { s: Store; v: SvcStore; t: number }) {
               { value: 'polling', label: W.polling },
             ]}
             onChange={(x) => setPolling(x === 'polling')}
-          />
-          <SwitchRow
-            label={W.hostedFallback}
-            on={g.hostedFallback}
-            def={GH_DEFAULTS.hostedFallback}
-            onChange={(x) => setGh('hostedFallback', x)}
           />
           <PickRow
             label={W.runsOnHow}
