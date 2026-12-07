@@ -1,5 +1,5 @@
 // Component 15: tables and list rows. Use a table only to compare three or more facts (UX-25). Column heads
-// sort. A table never scrolls sideways, nor does the page: cells wrap and a row folds to a stack at phone width (UX-49). j and k move the
+// sort. A table never scrolls the page sideways: cells wrap and a row folds to a stack at phone width (UX-49); a one-line table that needs more than its pane scrolls inside its own HScroll box (CRSP710). j and k move the
 // active row, Enter opens it (UX-57): the shell sets `data-list-row` and the handler reads it.
 import {
   Fragment,
@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from './Button';
+import { HScroll } from './HScroll';
 import { RowAction, RowPressAction } from './RowAction';
 import { useKeyHints } from './KeyHints';
 import { Pane } from './Pane';
@@ -538,12 +539,20 @@ export function Table<T>({
       </table>
     </div>
   );
-  return title ? (
-    <Pane title={title} count={rows.length}>
-      {table}
-    </Pane>
+  // CRSP710: a one-line table fits its pane from about 1300 px; below that its columns need more than the pane gives,
+  // so it scrolls inside its own box (the shared HScroll: no native bar, a text track under it), never the page.
+  // At phone width it folds to a stack and the track draws nothing.
+  const boxed = oneLine ? (
+    <HScroll label={`${caption}, scroll sideways`}>{table}</HScroll>
   ) : (
     table
+  );
+  return title ? (
+    <Pane title={title} count={rows.length}>
+      {boxed}
+    </Pane>
+  ) : (
+    boxed
   );
 }
 

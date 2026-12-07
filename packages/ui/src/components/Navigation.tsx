@@ -71,6 +71,9 @@ function hidden(el: HTMLElement): boolean {
   }
   // Inside a closed details the controls keep a box but cannot take focus: only its summary is a stop.
   if (typeof el.checkVisibility === 'function' && !el.checkVisibility()) return true;
+  // The scroll box of a one-line table (CRSP710) is reached with Tab; the arrows and j/k go on to the rows inside it.
+  if (el.matches('.ds-hscroll__box') && el.querySelector(':scope > .ds-table-frame'))
+    return true;
   // A member of a roving group (an inactive tab, a stepper button) is reached with the group's own keys.
   if (el.getAttribute('tabindex') === '-1' && !el.hasAttribute('data-list-row'))
     return true;
