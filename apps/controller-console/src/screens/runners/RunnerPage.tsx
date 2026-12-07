@@ -17,7 +17,7 @@ import {
   TextLink,
   formatSize,
 } from '@crsp/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -146,6 +146,20 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
     );
     onChanged();
   });
+  const cleanNow = useCommand(async () => {
+    await unwrap(
+      client.POST('/api/v1/runners/{runnerId}/cleanup', {
+        params: { path: { runnerId: r.id } },
+      }),
+    );
+    onChanged();
+  });
+  // The result of a Clean up now is the reason above; read the runner again until it is in (CRSP717).
+  useEffect(() => {
+    if (!r.cleanup_pending) return;
+    const t = setInterval(onChanged, 3000);
+    return () => clearInterval(t);
+  }, [r.cleanup_pending, onChanged]);
   const clear = useCommand(async () => {
     await unwrap(
       client.POST('/api/v1/runners/{runnerId}/clear-cache', {
@@ -160,7 +174,25 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
       <PageHeader title={r.name} />
       <RunnerJobs runner={r.name} />
       {r.unclean_reason ? (
-        <Message tone="problem">{uncleanText(r.unclean_reason)}</Message>
+        <Message
+          tone="problem"
+          action={
+            <Button
+              onPress={() => void cleanNow.run()}
+              busy={cleanNow.busy || r.cleanup_pending === true}
+              busyLabel="Cleaning up"
+              disabled={!admin}
+              reason={why}
+            >
+              Clean up now
+            </Button>
+          }
+        >
+          {uncleanText(r.unclean_reason)}
+        </Message>
+      ) : null}
+      {cleanNow.error ? (
+        <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
       ) : null}
       {r.can_reregister && r.reason ? (
         <Message
