@@ -4147,6 +4147,7 @@ Help is the approved prototype documentation site (`helptopics214.tsx`, `HELP_WO
 | Unknown address, text | There is no help topic at this address. Pick one from the list. |
 | Diagram name for a screen reader | Diagram |
 | While Help loads | Loading Help, Loading the page |
+| Links from a topic to the jobs pages (CRSP742, today's addresses `/jobs` and `/jobs/history`) | Open Jobs, Jobs, Job history |
 
 The topics, in the order of the tree:
 
