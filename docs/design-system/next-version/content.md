@@ -3119,12 +3119,27 @@ Review prototype only (D328; owner feedback 07 Dec, 393 px). Source of truth: `a
 
 | Where | Words |
 |---|---|
-| Menu button (phone) | Menu: {here} (the open area) |
-| Sheet title | Menu |
+| Menu button (phone) | Menu: {here} (the open area); retired by LOOK224, the bottom tab bar |
+| Sheet title | Menu; retired by LOOK224 (the More sheet) |
 | Sheet close button | Close (the title bar has the shared cross as well) |
 | Sheet, foot | Commands · the app version |
 | Page row under the button | {area} sections (the tab list's name for a screen reader) |
 | Area with pages | the area's name, the pages under it; a `+` or `-` mark (hidden from speech) |
+
+## Phone tab bar words, LOOK224
+
+Review prototype only (D328; owner decision D367, 07 Dec: "in mobile menu should be sticky in bottom like a mobile app"). Source of truth: `apps/ci-run-prototype/src/words.ts` (`MENU_WORDS`); the shared defaults are `DEFAULT_PHONE_MENU_WORDS` in `Shell.tsx`. The area names are the menu's own (`AREAS`).
+
+| Where | Words |
+|---|---|
+| Tab bar (phone), its name for a screen reader | Areas |
+| Tab bar slots | CRSP · Pool · Setup · Doctor · More (each under its icon; the icon is hidden from speech) |
+| More sheet title | More |
+| More sheet, its list's name for a screen reader | More |
+| More sheet rows | Analytics · Settings · Help |
+| More sheet, foot | Commands · the app version |
+| More sheet close button | Close (the title bar has the shared cross as well) |
+| Page row at the top of the page | {area} sections (the tab list's name for a screen reader) |
 
 ## Name suggestions, repository tabs and Add runners words, LOOK219
 
