@@ -18,6 +18,8 @@ export const REPOSITORIES_LIVE = '/repositories';
 export const REPOSITORIES_HISTORY = '/repositories/history';
 export const MACHINES_PATH = '/pool/machines';
 export const RUNNERS_PATH = '/pool/runners';
+/** LOOK219 (4b): Setup > Runners > Add runners (the shared AddRunners part, machine picker first). */
+export const RUNNERS_ADD_PATH = `${RUNNERS_PATH}/add`;
 /** LOOK216 (owner, 07 Dec): Machines, Runners and Jobs have tabs; each tab has its own address so a link opens it. */
 export const MACHINES_DEFAULTS_PATH = `${MACHINES_PATH}/defaults`;
 export const MACHINES_ISSUES_PATH = `${MACHINES_PATH}/issues`;

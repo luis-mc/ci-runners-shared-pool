@@ -72,11 +72,12 @@ import {
   MACHINES_DEFAULTS_PATH,
   MACHINES_ISSUES_PATH,
   MACHINES_PATH,
+  RUNNERS_ADD_PATH,
   RUNNERS_ISSUES_PATH,
   RUNNERS_PATH,
 } from './links';
 import { PageTabs, usePageTab, type PageTab } from './pagetabs';
-import { TAB_WORDS, issuesLabel } from './words';
+import { ADD_RUNNER_WORDS, TAB_WORDS, issuesLabel } from './words';
 
 // ---------------------------------------------------------------------------------------------------------------
 // What the person changed in this session (defaults, pool configuration); a tiny store, so it survives a page change
@@ -706,6 +707,7 @@ export function MachinesScreen() {
 
 export function RunnersScreen() {
   const { t } = useSim();
+  const nav = useNavigate();
   const rows = runnerRows(t);
   const problems = usePoolProblems();
   const busy = rows.filter((r) => r.state === 'busy').length;
@@ -771,15 +773,30 @@ export function RunnersScreen() {
             count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
           />
           <Pane title="All runners" count={shown.length}>
-            <Table<RunnerRow>
-              caption="Every runner of the pool"
-              columns={runnerColumns(true)}
-              rows={shown}
-              rowKey={(r) => r.r.name}
-              rowLabel={(r) => `${r.short} on ${r.m.name}`}
-              fold="lines"
-            />
+            {rows.length === 0 ? (
+              <Message tone="note">
+                {ADD_RUNNER_WORDS.empty}{' '}
+                <LinkButton to={RUNNERS_ADD_PATH}>{ADD_RUNNER_WORDS.add}</LinkButton>
+              </Message>
+            ) : (
+              <Table<RunnerRow>
+                caption="Every runner of the pool"
+                columns={runnerColumns(true)}
+                rows={shown}
+                rowKey={(r) => r.r.name}
+                rowLabel={(r) => `${r.short} on ${r.m.name}`}
+                fold="lines"
+              />
+            )}
           </Pane>
+          <ActionBar
+            label="Runners"
+            primary={
+              <Button kind="primary" onPress={() => void nav(RUNNERS_ADD_PATH)}>
+                {ADD_RUNNER_WORDS.add}
+              </Button>
+            }
+          />
         </>
       )}
     </Page>

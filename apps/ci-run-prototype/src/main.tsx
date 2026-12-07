@@ -34,6 +34,7 @@ import { JobScreen, MachineScreen, RunScreen } from './screens';
 import { CrumbContext, type Crumb } from './crumbs207';
 import {
   AddMachineScreen,
+  AddRunnersScreen,
   MachineSetupScreen,
   RepoSetupScreen,
   SizesScreen,
@@ -85,6 +86,7 @@ import {
 import {
   MACHINES_DEFAULTS_PATH,
   MACHINES_ISSUES_PATH,
+  RUNNERS_ADD_PATH,
   RUNNERS_ISSUES_PATH,
   SHARED_SERVICES_PATH,
   UPDATES_PATH,
@@ -287,6 +289,7 @@ function Shell() {
           <Route path={`${MACHINES_PATH}/:id`} element={<MachineSetupScreen />} />
           <Route path={RUNNERS_PATH} element={<RunnersScreen />} />
           <Route path={RUNNERS_ISSUES_PATH} element={<RunnersScreen />} />
+          <Route path={RUNNERS_ADD_PATH} element={<AddRunnersScreen />} />
           <Route
             path={`${RUNNERS_PATH}/:machine/:runner`}
             element={<RunnerPageScreen />}

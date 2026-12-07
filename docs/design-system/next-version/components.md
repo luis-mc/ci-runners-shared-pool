@@ -1329,3 +1329,17 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
 - **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
 - **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.
+
+## 120. Name field
+
+- **Status:** proposed (LOOK219, D356; review prototype only).
+- **Used for:** the name of a new machine (Add a machine, step 1) and of new runners (Add runners, on a machine's page and on Setup > Runners). One part for both; a page passes data only.
+- **Anatomy:** a text box holding a real value (the default name, not a placeholder); a choice of where names come from (Default, Comics, Manga, Fruits, Vegetables, Colours) drawn with the Segmented part; two buttons, New name and Default name; a help line under them when there is something to say.
+- **Behaviour:** the box follows the default (the system, the machine, the size or the count changed) until the person changes it. Choosing a theme draws a name of that theme at once; New name draws another one (it is disabled, with its reason, while the theme is Default); Default name puts the default back. Free text is always allowed. A name is unique in the pool: a clash gets -2, -3, also among runners added in one go (count above 1: the names are listed under the field). A runner name holds letters, digits, - and _; other text shows the cleaned name ("It will be called Build-box.").
+- **Defaults:** machine = the computer's own name when it is known, else `<system>-<n>`. Runner = machine, system, type, size letter and a counter: `gameroompc-linux-docker-m-1`, `-2`.
+- **Words:** the lists are one data file, about 30 short lowercase ASCII words per theme (comics and manga are first names of well-known characters; no logos).
+- **Keyboard and screen reader:** every control is a labelled native control in reading order; the notes are `role="status"`.
+- **Narrow screens:** the box is full width, the theme choice and the buttons wrap; nothing scrolls sideways.
+- **Source:** `packages/ui/src/components/NameField.tsx`, `names.ts` (the logic), `nameWords.ts` (the lists), `packages/ui/src/components.css` (`.ds-name-field`).
+- **Rules:** CORE-1, CORE-3, CORE-5, UX-20, UX-38, UX-71.
+- **Guard:** `packages/ui/src/components/names.test.ts` (word lists, valid names, unique names, defaults, checks).
