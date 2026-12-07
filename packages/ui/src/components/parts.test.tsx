@@ -311,6 +311,11 @@ describe('RowAction and the one-line table (UX-72)', () => {
       'white-space: nowrap',
     );
   });
+  it('never caps the action column, so a long label widens it instead of spilling out (LOOK218)', () => {
+    expect(
+      block('.ds-table th.ds-table__action,\n.ds-table td.ds-table__action {'),
+    ).not.toContain('max-inline-size');
+  });
   it('short date: 18 Nov 13:28', async () => {
     const { formatShortDateTime } = await import('./format');
     expect(formatShortDateTime(new Date(2026, 10, 18, 13, 28))).toBe('18 Nov 13:28');

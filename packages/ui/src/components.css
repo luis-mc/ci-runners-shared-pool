@@ -1438,6 +1438,12 @@ body {
     font-size: var(--ds-size-1);
     color: var(--ds-color-text-muted);
   }
+  /* LOOK218: the row action sits beside the name and is as wide as its button (at least the token width); the name
+     takes what is left and wraps. A fixed width let a long label spill out of the row. */
+  .ds-table[data-fold='lines'] td.ds-table__action,
+  .ds-table[data-fold='lines'] td.ds-table__action[data-wide] {
+    inline-size: max-content;
+  }
 }
 /* A row that opens its details by itself (detail.rowOpen) shows it can be pressed. */
 .ds-table tr[aria-expanded] {
@@ -3473,12 +3479,14 @@ button.ds-jobgraph__node:hover {
   margin-inline-start: var(--ds-space-2);
 }
 
-/* The row action column (components 15 and 57, UX-72): a fixed width from a token, the label on one line. */
+/* The row action column (components 15 and 57, UX-72): at least the token width, the label on one line. LOOK218: the
+   column is never capped: a label longer than the token ("I did this, check again") widens the column to its button,
+   every button of the column takes that one width, and the text column gives up the space (it wraps). A cap let the
+   button spill out of its cell and the table scroll sideways. */
 .ds-table th.ds-table__action,
 .ds-table td.ds-table__action {
   inline-size: var(--ds-row-action-width);
   min-inline-size: var(--ds-row-action-width);
-  max-inline-size: var(--ds-row-action-width);
   white-space: nowrap;
 }
 /* A table whose row actions have different long words (Register again, Delete registration) asks for the wide column. */
@@ -3486,7 +3494,6 @@ button.ds-jobgraph__node:hover {
 .ds-table td.ds-table__action[data-wide] {
   inline-size: var(--ds-row-action-width-wide);
   min-inline-size: var(--ds-row-action-width-wide);
-  max-inline-size: var(--ds-row-action-width-wide);
 }
 .ds-table td.ds-table__action .ds-button-wrap {
   display: flex;
@@ -3643,7 +3650,8 @@ button.ds-jobgraph__node:hover {
 }
 /* At phone width the action is the last line of the card, full width, in the same place in every card. */
 @media (max-width: 599px) {
-  .ds-table td.ds-table__action {
+  .ds-table td.ds-table__action,
+  .ds-table td.ds-table__action[data-wide] {
     display: block;
     inline-size: auto;
     padding-block-start: var(--ds-space-2);

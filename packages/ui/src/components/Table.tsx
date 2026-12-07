@@ -59,6 +59,14 @@ function isFreeText(node: ReactNode): true | undefined {
 
 export type ColumnKind = 'fit' | 'grow';
 
+/**
+ * LOOK218: in a table that is not one line, a column given a `grow` share is the text column: it wraps when the row
+ * actions or the pane leave it less room, so the table never scrolls sideways (UX-49).
+ */
+function textWraps<T>(c: Pick<Column<T>, 'grow'>, oneLine: boolean): true | undefined {
+  return !oneLine && c.grow !== undefined ? true : undefined;
+}
+
 /** The kind of a column: its own, else `grow` for long text and `fit` for everything else. */
 export function columnKind<T>(c: Pick<Column<T>, 'kind' | 'long' | 'grow'>): ColumnKind {
   return c.kind ?? (c.long || c.grow !== undefined ? 'grow' : 'fit');
@@ -429,7 +437,7 @@ export function Table<T>({
                         data-lead={(i === 0 && fold !== 'lines') || undefined}
                         data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
                         data-secondary={(i > 0 && c.secondary) || undefined}
-                        data-wrap={c.wrap ?? isFreeText(c.cell(row))}
+                        data-wrap={c.wrap ?? textWraps(c, oneLine) ?? isFreeText(c.cell(row))}
                       >
                         <span className="ds-table__value">
                           {oneLine ? (
