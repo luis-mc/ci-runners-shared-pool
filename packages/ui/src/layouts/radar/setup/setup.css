@@ -253,14 +253,9 @@
 .layout-radar .ds-action-bar > :first-child {
   margin-inline-start: 0;
 }
+/* LOOK226 (D373): square corners only; size and the on look (outline and accent words, no fill) are the shared chip's. */
 .layout-radar .ds-chip {
   border-radius: 2px;
-  padding-inline: calc(var(--rdr-px) * 12);
-}
-.layout-radar .ds-chip[aria-pressed='true'] {
-  background: var(--ds-color-primary);
-  color: var(--ds-color-on-primary);
-  border: var(--ds-border-thin) solid var(--ds-color-primary);
 }
 @media (max-width: 599px) {
   /* The stacked row of the prototype: the small label above its value, not beside it. */

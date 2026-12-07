@@ -17,7 +17,7 @@ import {
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from './Button';
-import { Chips, ListToolbar, SearchBar } from './Controls';
+import { Chip, Chips, ListToolbar, SearchBar } from './Controls';
 import { usePhone } from './Shell';
 
 /** The words of the folded phone bar (content.md "Filter bar phone words, LOOK221"). */
@@ -356,7 +356,7 @@ function PhoneFilterBar(props: FilterBarProps) {
   );
 }
 
-/** One filter that is on, as a small chip that turns it off. */
+/** One filter that is on, as a small chip that turns it off (the one `Chip`, LOOK226). */
 function RemoveChip({
   text,
   name,
@@ -367,16 +367,8 @@ function RemoveChip({
   onPress: () => void;
 }) {
   return (
-    <button
-      type="button"
-      className="ds-chip ds-filter-bar__chip"
-      aria-label={name}
-      onClick={onPress}
-    >
+    <Chip removes clip name={name} tip={text} onPress={onPress}>
       {text}
-      <span className="ds-filter-bar__x" aria-hidden="true">
-        ×
-      </span>
-    </button>
+    </Chip>
   );
 }

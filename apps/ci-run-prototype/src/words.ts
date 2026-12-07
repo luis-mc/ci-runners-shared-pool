@@ -73,6 +73,10 @@ export const WORDS = {
   noFinishedJob:
     'No finished job matches. Choose All or another repository, machine or runner to see them.',
   noPickedRun: 'No run is picked. Pick one or more runs above.',
+  // LOOK226 (D373): the run picker of Runs > Timeline.
+  runPickerName: 'Runs on the timeline',
+  runPickerLead: 'Show',
+  runPickerAll: 'Every run',
 } as const;
 
 /** How the run was started: `ready PR #866`, `push to main`. */

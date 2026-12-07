@@ -3022,6 +3022,7 @@ Owner decisions D303 to D306 (prototype only). The main menu reads in order of r
 | Active runs / Queued jobs / Last 10 runs / Passed | Columns of the Repositories list; the last 10 runs are marks (a glyph and, for a screen reader, the count in words). |
 | View: List, Timeline, {layout visual name} | The view switch of Runs Live and Jobs Live: the same data as a list, a timeline or the layout's visual. |
 | Machine / Runner: Every machine, Every runner | The filters of Runs and Jobs; the runner list follows the machine. |
+| Show: Every run {n} | The run picker of Runs > Timeline (LOOK226, D373): the lead word and the first chip; its group is named *Runs on the timeline*. A run chip names the whole title, the state, *{done} of {n} jobs done* and the time, as tooltip and screen-reader name. |
 | Runs history / Jobs history / Repositories history | The titles of the History pages. |
 | Timeline of the jobs / Job timeline / Live log tail / Metrics / Report | Panes of a run page and a job page: where each job ran, the log tail of a live job, its load and, once finished, its report. |
 | Waiting for a runner | The first bar of a job timeline. |

@@ -4,7 +4,7 @@
 // header row per run. A job line either picks the job (`onPick`, the run page's log) or opens its facts under it
 // (`jobFacts(job, 'line')`), never both. `RunPicker` is the chip row of Runs > Timeline (the choice in `?runs=`).
 import { useSearchParams } from 'react-router-dom';
-import { FactGrid, Status } from '@crsp/ui';
+import { Chip, ChipRow, FactGrid, Status } from '@crsp/ui';
 import { clock, dur } from './data';
 import { RowTimeline, type TLGroup, type TLItem } from './rowtimeline';
 import type { JobView, RunView } from './model';
@@ -46,7 +46,9 @@ export function usePickedRuns(runs: readonly RunView[]): [readonly number[], (id
 
 const done = (r: RunView) => r.jobs.filter((j) => j.state !== 'running' && j.state !== 'waiting' && j.state !== 'upcoming').length;
 
-/** The run picker of Runs > Timeline: one chip per active run, pressed while it is on the timeline. */
+/** The run picker of Runs > Timeline: one chip per active run, pressed while it is on the timeline. LOOK226 (D373):
+ *  the shared compact `Chip` in a `ChipRow` that scrolls sideways past two lines (one on a phone); a long title ends in
+ *  an ellipsis and the whole title is the chip's tooltip and name. */
 export function RunPicker({
   runs,
   picked,
@@ -58,39 +60,35 @@ export function RunPicker({
 }) {
   const all = runs.every((r) => picked.includes(r.def.id));
   return (
-    <div className="p-runpick" role="group" aria-label="Runs on the timeline">
-      <span className="p-filter__name">Show</span>
-      <button
-        type="button"
-        className="ds-chip"
-        aria-pressed={all}
-        onClick={() => onPick(all ? [] : runs.map((r) => r.def.id))}
+    <ChipRow label={WORDS.runPickerName} lead={WORDS.runPickerLead} scroll>
+      <Chip
+        pressed={all}
+        count={runs.length}
+        onPress={() => onPick(all ? [] : runs.map((r) => r.def.id))}
       >
-        Every run <b className="ds-chip__count">{runs.length}</b>
-      </button>
+        {WORDS.runPickerAll}
+      </Chip>
       {runs.map((r) => {
         const on = picked.includes(r.def.id);
         const st = runStatus(r.state);
         const label = runLabel(r.def);
+        const whole = `${label}: ${st.word}, ${done(r)} of ${r.jobs.length} jobs done, ${dur(r.elapsed)}`;
         return (
-          <button
+          <Chip
             key={r.def.id}
-            type="button"
-            className="ds-chip p-runpick__chip"
-            data-status={st.kind}
-            aria-pressed={on}
-            title={`${label}: ${st.word}, ${done(r)} of ${r.jobs.length} jobs done, ${dur(r.elapsed)}`}
-            onClick={() => onPick(on ? picked.filter((id) => id !== r.def.id) : [...picked, r.def.id])}
+            pressed={on}
+            clip
+            name={whole}
+            tip={whole}
+            mark={<Status kind={st.kind} word={st.word} iconOnly />}
+            meta={`${done(r)}/${r.jobs.length} · ${dur(r.elapsed)}`}
+            onPress={() => onPick(on ? picked.filter((id) => id !== r.def.id) : [...picked, r.def.id])}
           >
-            <Status kind={st.kind} word={st.word} iconOnly />
-            <span className="p-runpick__name">{label}</span>
-            <span className="p-runpick__meta">
-              {done(r)}/{r.jobs.length} · {dur(r.elapsed)}
-            </span>
-          </button>
+            {label}
+          </Chip>
         );
       })}
-    </div>
+    </ChipRow>
   );
 }
 
