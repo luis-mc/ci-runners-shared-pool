@@ -18,9 +18,9 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Looks:** a row of the main areas, starting on the frame edge, with the current one marked as a tab is marked: bold primary text and a 3 px underline, never a box (UX-69). A quiet trail of links shows the path back up. The top bar above it holds the product name and status on the left and Commands and the login on the right inside the same frame; at phone width it is two lines, name and login, then status and Commands. On a phone the areas are one Menu button (`TopMenuButton`), its box on the same frame edge as the title and the tab row; it opens the list under it (UX-15, UX-69). LOOK36.
 - **Rail menu (CRSP472, D161):** `TopMenu placement="rail"`. Wide (1024 px and up) it is a column at the left (`Frame menuPlacement="rail"`), each area a number, an optional glyph and its label, with the sub-pages (`NavItem.pages`) listed under the current area only. On a tablet (768 to 1023 px) it is one row of tabs and the sub-pages a second row. On a phone (under 768 px) it is one Menu button that opens the list; Esc closes it and the focus goes back to the button, and following a link closes it. The open area is marked by `aria-current` only. Keys: Up and Down (Left and Right on a row) move along it, Home and End jump, and the digits 1 to 9 open that area unless the user is typing; `numberKeys` turns the digits off, and they are off by default for `placement="top"`. `NavItem.glyph` and `numberKeys` also work in the top row. The top row without them is as before. A layout restyles the rail with its own CSS.
 - **Place (CRSP511):** `Frame` takes an optional `place`: the trail of the page (area first, each step up a link, the page itself last) and its address. A layout that draws a place bar or a breadcrumb reads it (Bulletin: a blue bar under the menu and the shared `Breadcrumbs` over the page, left out when the page draws its own); a layout that does not leaves it unused. A layout entry may set `numberKeys`, and the shell then passes `TopMenu numberKeys` in the top row.
-- **Back link (LOOK127, component 112, UX-112):** `Breadcrumbs` takes `back`, one "← Back to {parent}" link after the trail on a sub-page.
+- **One breadcrumb (CRSP715, component 112, UX-112):** the frame draws the one trail of the screen from `place`, in every layout (`placeInBand` says the layout draws it in its own place band); a page draws no `Breadcrumbs` and no Back link.
 - **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`, `Frame`)
-- **Sub-pages (LOOK126):** a page below an area shows the trail and one Back link drawn by component 112 Breadcrumbs with Back (UX-112); the top row is unchanged.
+- **Sub-pages (LOOK126, CRSP715):** a page below an area shows the frame's one trail (component 112, UX-112) and no Back link; the top row is unchanged.
 - **Rules:** UX-1, UX-3, UX-16, UX-17, UX-69.
 - **Guard:** `packages/ui/src/components/Shell.test.tsx` (the top row as before; the rail's keys, `aria-current`, phone menu); `packages/ui/src/components/link-frame.test.tsx` (link states).
 
@@ -1345,20 +1345,20 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Rules:** CORE-1, CORE-2, CORE-4, UX-13, UX-16, UX-17, UX-113.
 - **Guard:** `packages/ui/src/components/RangeControl.test.tsx` (five choices, 14 days first, one shared value); the parity pairs of LOOK128 (every Analytics page follows the range).
 
-## 112. Breadcrumbs with Back
+## 112. Breadcrumbs (the frame's one trail)
 
 - **Status:** proposed (LOOK126, prototype `ui6.tsx` `Crumbs`); built in `packages/ui` by LOOK127; amends component 2 (Top menu and breadcrumbs); the owner approves this entry.
-- **Used for:** the trail and the one way back on every page below an area (UX-112): a setting, the audit log, a repository's page, a machine's page, an Analytics sub-page, Add a repository, Add a machine.
+- **Used for:** the one trail of every screen, drawn by the frame from `place` (UX-112, CRSP715): a setting, the audit log, a repository's page, a machine's page, an Analytics sub-page, Add a repository, Add a machine. A page never uses it itself.
 - **When not:** the main areas (component 2 Top menu); the steps of a wizard (component 4).
-- **Anatomy:** one line in a `nav` named `Where you are`: each parent as a link followed by `›`, then the page itself (current page, plain text), then `·` and the link `← Back to {parent}`. The Back link goes to the last parent of the trail.
-- **Looks:** muted text at `--ds-size-1`, links in the link look of component 7; the line wraps at any point (`overflow-wrap: anywhere`) and never scrolls sideways (UX-16, UX-49). The page has no second Back button.
+- **Anatomy:** one line in a `nav` named `Where you are`: each parent as a link followed by `›`, then the page itself (current page, plain text). There is no Back link: the last parent of the trail is the way up (CRSP715).
+- **Looks:** muted text at `--ds-size-1`, links in the link look of component 7; the line wraps at any point (`overflow-wrap: anywhere`) and never scrolls sideways (UX-16, UX-49). The screen has one trail and no Back link.
 - **States:** default; link hover and focus (component 7); the current page carries `aria-current="page"`.
 - **Keyboard and screen reader:** Tab reaches each link in order; the arrow and the dot are `aria-hidden`.
 - **Narrow screens:** the Back link wraps under the trail; a touch target of 44 px for each link (UX-16).
-- **Props:** `trail` (`{ to?, label }[]`), `back?` (the sentence, `{name}` is the parent; without it the trail is as before). The Back link goes to the nearest step of the trail that has an address. A layout restyles the trail under its root class (UX-105).
+- **Props:** `trail` (`{ to?, label }[]`). The frame passes it (`PlaceTrail`, `FrameCrumb` in `packages/ui/src/components/FrameCrumb.tsx`); a layout restyles the trail under its root class (UX-105). `back?` stays for old callers and is not used by the console.
 - **Source:** `packages/ui/src/components/Shell.tsx` (`Breadcrumbs`), `components.css` (`.ds-breadcrumbs__back`).
 - **Rules:** CORE-3, CORE-4, UX-3, UX-16, UX-17, UX-112.
-- **Guard:** `packages/ui/src/components/Breadcrumbs.test.tsx` (trail links, current page, one Back link to the last parent); the parity pairs of LOOK128.
+- **Guard:** `packages/ui/src/components/Breadcrumbs.test.tsx` (trail links, current page); `packages/ui/src/layouts/oneBreadcrumb.test.tsx` (every layout draws one trail); `apps/controller-console/src/shell/oneBreadcrumb.test.tsx` (no page draws a trail or a Back to parent link); the parity pairs of LOOK128.
 
 ## 113. In-page confirmation
 

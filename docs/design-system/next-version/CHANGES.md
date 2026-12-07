@@ -11,4 +11,6 @@ One entry per change, `- C<n>: what changed (file; source)`.
 
 - C5: content.md Fix it words: the Container DNS fix (button Fix container DNS, busy word Fixing, line crsp will make the pool containers again with working DNS) (content.md; CRSP719)
 
+- C6: ux-rules.md UX-112 and components.md component 112: a screen has ONE breadcrumb, the frame's, in every layout; a page draws no trail and no "Back to {parent}" link (the Back link of Breadcrumbs is no longer used by the console); the job and repository trail words follow the frame (ux-rules.md, components.md, content.md; CRSP715; UX-112, CORE-3, CORE-4)
+
 <!-- - C3: what changed (file; source) -->

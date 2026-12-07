@@ -2803,7 +2803,7 @@ The words of the one Turn on wizard (also Repair) and the one Turn off wizard, b
 | Done (repair), nothing to do | Nothing to repair: the variables are already right. |
 | Pool list, action bar | Nothing selected; {n} selected |
 | Pool list, primary disabled while only Using the pool rows are ticked | The ticked repositories use the pool already. Turn them off in Using the pool. |
-| Repository page, breadcrumb | Repositories > Repository (the name is the page title, once) |
+| Repository page, breadcrumb | Setup > Repositories > {owner}/{name} (the frame's one trail) |
 | Repository page, State, variables while a need waits | saved (the jobs still wait: see What this repository needs) |
 | Rollout, first step | No trial (Jobs go where the repository sends them.) |
 
@@ -3702,7 +3702,7 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 
 | Words | Where |
 |---|---|
-| Now / #{run id} {run title} / {job name} | The breadcrumb of the job page. |
+| Now > Job {job id} | The frame's one breadcrumb of the job page. |
 | Job in {repository} · {workflow} · {branch} · commit {sha} · attempt {n} | The lead under the job name. |
 | Failed at step {n} of {total}, {step}, after {time} | The result line and the problem message of a failed job. |
 | Show the error in the log | The button of that message: opens the failed step at its first error line. |
