@@ -123,3 +123,63 @@ func TestPersistentPoolIsCreatedWithWorkingResolvers(t *testing.T) {
 		t.Fatalf("the pool was made without the host's resolver: %s", args)
 	}
 }
+
+// brokenPool makes the persistent pool on a healthy engine, then breaks the engine's
+// resolver for the CNAME-chain name, as the PC of the owner does.
+func brokenPool(t *testing.T) *rig {
+	t.Helper()
+	r := dnsRig(t, nil)
+	if _, err := r.b.StartPersistent(context.Background(), persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	r.f.dnsBroken = []string{"static.rust-lang.org", "productionresultssa5.blob.core.windows.net"}
+	r.f.dnsWorks = map[string]bool{"192.168.1.1": true}
+	return r
+}
+
+func TestPoolsDNSNamesTheFailingNames(t *testing.T) {
+	r := brokenPool(t)
+	got, err := r.b.PoolsDNS(context.Background())
+	if err != nil || len(got) != 1 || !got[0].Persistent || len(got[0].Failing) != 2 || len(got[0].Servers) != 0 {
+		t.Fatalf("%+v %v", got, err)
+	}
+}
+
+func TestFixPoolDNSMakesThePoolAgainWithWorkingResolvers(t *testing.T) {
+	r := brokenPool(t)
+	fixes, err := r.b.FixPoolDNS(context.Background())
+	if err != nil || len(fixes) != 1 || !fixes[0].Recreated {
+		t.Fatalf("%+v %v", fixes, err)
+	}
+	if args := strings.Join(r.f.containers[PersistentPool].args, " "); !strings.Contains(args, "--dns 192.168.1.1") {
+		t.Fatalf("recreated without the resolver: %s", args)
+	}
+	got, _ := r.b.PoolsDNS(context.Background())
+	if len(got) != 1 || len(got[0].Failing) != 0 || !slices.Equal(got[0].Servers, []string{"192.168.1.1"}) {
+		t.Fatalf("after the fix: %+v", got)
+	}
+	if again, _ := r.b.FixPoolDNS(context.Background()); len(again) != 0 {
+		t.Fatalf("a healthy pool needs no fix: %+v", again)
+	}
+}
+
+func TestFixPoolDNSNeverStopsARunningJob(t *testing.T) {
+	r := brokenPool(t)
+	r.f.workers = 1
+	fixes, err := r.b.FixPoolDNS(context.Background())
+	if err != nil || len(fixes) != 1 || fixes[0].Recreated || !strings.Contains(fixes[0].Message, "job is running") {
+		t.Fatalf("%+v %v", fixes, err)
+	}
+	if r.f.count("stop") != 0 || r.f.count("rm") != 0 {
+		t.Fatalf("a busy pool was touched:\n%s", r.f.text())
+	}
+}
+
+func TestFixPoolDNSLeavesThePoolWhenNoResolverHelps(t *testing.T) {
+	r := brokenPool(t)
+	r.f.dnsWorks = nil
+	fixes, _ := r.b.FixPoolDNS(context.Background())
+	if len(fixes) != 1 || fixes[0].Recreated || r.f.count("rm") != 0 {
+		t.Fatalf("%+v", fixes)
+	}
+}

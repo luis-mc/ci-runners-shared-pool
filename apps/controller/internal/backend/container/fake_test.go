@@ -3,6 +3,7 @@ package container
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -163,6 +164,19 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		if !ok {
 			return fail1("Error: No such object: " + name)
 		}
+		if strings.Contains(a[2], "HostConfig.Dns") {
+			var dns []string
+			for i, x := range c.args {
+				if x == "--dns" {
+					dns = append(dns, c.args[i+1])
+				}
+			}
+			b, _ := json.Marshal(dns)
+			return sys.Result{Stdout: string(b) + "\n"}
+		}
+		if strings.Contains(a[2], "Config.Image") && strings.Contains(a[2], LabelPool) {
+			return sys.Result{Stdout: c.image + " " + c.label + "\n"}
+		}
 		if strings.Contains(a[2], "Config.User") {
 			return sys.Result{Stdout: c.user() + " " + c.image + "\n"}
 		}
@@ -227,6 +241,16 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 	case "image":
 		return f.image(a)
 	case "ps":
+		if slices.Contains(a, "{{.Names}}") {
+			var names []string
+			for n, c := range f.containers {
+				if c.label != "" {
+					names = append(names, n)
+				}
+			}
+			slices.Sort(names)
+			return sys.Result{Stdout: strings.Join(names, "\n")}
+		}
 		var out []string
 		for _, c := range f.containers {
 			out = append(out, c.image)
@@ -369,6 +393,26 @@ func (f *fakeDocker) run(a []string, stdin string) sys.Result {
 }
 
 func (f *fakeDocker) exec(a []string, stdin string) sys.Result {
+	if len(a) >= 5 && a[2] == "getent" { // the resolver inside the container
+		c, ok := f.containers[a[1]]
+		if !ok {
+			return fail1("Error: No such container: " + a[1])
+		}
+		name := a[len(a)-1]
+		works := true
+		if slices.Contains(f.dnsBroken, name) {
+			works = false
+			for i, x := range c.args {
+				if x == "--dns" && f.dnsWorks[c.args[i+1]] {
+					works = true
+				}
+			}
+		}
+		if !works {
+			return sys.Result{ExitCode: 2}
+		}
+		return sys.Result{Stdout: "93.184.216.34 STREAM " + name + "\n"}
+	}
 	// docker exec [-i] [-d] [-u U] [-w W] pool cmd...
 	i := 1
 	user := ""
