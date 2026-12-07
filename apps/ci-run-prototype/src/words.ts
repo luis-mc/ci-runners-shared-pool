@@ -254,7 +254,8 @@ export const ANALYTICS_WORDS = {
   byRepo: 'By repository',
   byMachine: 'By machine',
   view: 'View',
-  rates: 'Rates: Linux $0.008, Windows $0.016, macOS $0.08 a minute. Public repositories count minutes, not money.',
+  rates:
+    'Rates: Linux $0.008, Windows $0.016, macOS $0.08 a minute. Public repositories count minutes, not money.',
   onCrsp: 'On crsp',
   onGitHub: 'GitHub-hosted',
   runs: 'Runs',

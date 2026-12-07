@@ -106,7 +106,15 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
   const v = useInPlace(d, saved);
   const f = d.field;
   if (isViewer())
-    return <TextField label={d.name} value={d.show(saved)} readOnly onChange={() => undefined} width="medium" />;
+    return (
+      <TextField
+        label={d.name}
+        value={d.show(saved)}
+        readOnly
+        onChange={() => undefined}
+        width="medium"
+      />
+    );
   if (f.t === 'number')
     return (
       <NumberField
@@ -122,7 +130,11 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
     );
   if (f.t === 'switch')
     return (
-      <Switch label={d.name} on={v.value === 'on'} onChange={(on) => v.set(on ? 'on' : 'off')} />
+      <Switch
+        label={d.name}
+        on={v.value === 'on'}
+        onChange={(on) => v.set(on ? 'on' : 'off')}
+      />
     );
   if (f.t === 'text')
     return (
@@ -136,7 +148,8 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
         width="medium"
       />
     );
-  if (d.key === 'updates') return <UpdateWindowField label={d.name} value={v.value} onChange={v.set} />;
+  if (d.key === 'updates')
+    return <UpdateWindowField label={d.name} value={v.value} onChange={v.set} />;
   return (
     <SelectField
       label={d.name}
@@ -148,7 +161,11 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
 }
 
 /** LOOK143 (owner, 05 Dec), kept: Nights shows its From and Until pickers. */
-function UpdateWindowField(p: { label: string; value: string; onChange: (v: string) => void }) {
+function UpdateWindowField(p: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
   const m = /^night (\d\d:\d\d)-(\d\d:\d\d)$/.exec(p.value);
   const from = m?.[1] ?? '02:00';
   const until = m?.[2] ?? '05:00';
@@ -168,16 +185,34 @@ function UpdateWindowField(p: { label: string; value: string; onChange: (v: stri
       />
       {choice === 'night' ? (
         <>
-          <TimePicker label="From" value={from} step={30} onChange={(x) => p.onChange(night(x, until))} />
-          <TimePicker label="Until" value={until} step={30} onChange={(x) => p.onChange(night(from, x))} />
-          {from === until ? <Message tone="problem">Choose a From that differs from Until.</Message> : null}
+          <TimePicker
+            label="From"
+            value={from}
+            step={30}
+            onChange={(x) => p.onChange(night(x, until))}
+          />
+          <TimePicker
+            label="Until"
+            value={until}
+            step={30}
+            onChange={(x) => p.onChange(night(from, x))}
+          />
+          {from === until ? (
+            <Message tone="problem">Choose a From that differs from Until.</Message>
+          ) : null}
         </>
       ) : null}
     </>
   );
 }
 
-export function SettingLine({ d, values }: { d: SettingDef; values: Record<string, string> }) {
+export function SettingLine({
+  d,
+  values,
+}: {
+  d: SettingDef;
+  values: Record<string, string>;
+}) {
   const saved = values[d.key] ?? d.value;
   return (
     <SettingRow
@@ -206,7 +241,11 @@ function UpdatesFacts() {
         { name: W.installed, value: installed },
         {
           name: W.available,
-          value: ready ? <Status kind="waiting" word={NEXT_VERSION} /> : <Status kind="ok" word={W.upToDate} />,
+          value: ready ? (
+            <Status kind="waiting" word={NEXT_VERSION} />
+          ) : (
+            <Status kind="ok" word={W.upToDate} />
+          ),
         },
       ]}
     />
@@ -223,7 +262,11 @@ function UpdatesAction() {
       busy={busy}
       busyLabel={W.updating}
       disabled={isViewer() || (!ready && !busy)}
-      reason={isViewer() ? W.viewer : `${s.fixed.update ? NEXT_VERSION : APP_VERSION} is the latest.`}
+      reason={
+        isViewer()
+          ? W.viewer
+          : `${s.fixed.update ? NEXT_VERSION : APP_VERSION} is the latest.`
+      }
       reasonQuiet
       onPress={() =>
         runFix('update', 2500, {
@@ -267,7 +310,12 @@ function AdvancedActions() {
         reasonQuiet
         onPress={() => {
           setExported(true);
-          log({ kind: 'person', who: 'luis-mc', text: 'luis-mc exported the config.', code: 'config.export actor=luis-mc' });
+          log({
+            kind: 'person',
+            who: 'luis-mc',
+            text: 'luis-mc exported the config.',
+            code: 'config.export actor=luis-mc',
+          });
         }}
       >
         {exported ? `${W.exportConfig} (done)` : W.exportConfig}
@@ -305,7 +353,10 @@ function SectionPane({ sec, number }: { sec: Section; number: 1 | 2 | 3 | 4 }) {
         ))}
       </SettingRows>
       {sec.id === 'notices' ? (
-        <FactGrid dense items={[{ name: W.lastChange, value: last?.text ?? W.noChange }]} />
+        <FactGrid
+          dense
+          items={[{ name: W.lastChange, value: last?.text ?? W.noChange }]}
+        />
       ) : null}
     </Pane>
   );
@@ -316,7 +367,14 @@ export function SettingsScreen() {
   const { key } = useParams();
   const { pathname } = useLocation();
   const moved = key ? MOVED[key] : undefined;
-  const target = pathname === UPDATES_PATH ? 'updates' : key ? SECTIONS.find((x) => SETTING_DEFS.some((d) => d.key === key && d.group === x.group))?.id : undefined;
+  const target =
+    pathname === UPDATES_PATH
+      ? 'updates'
+      : key
+        ? SECTIONS.find((x) =>
+            SETTING_DEFS.some((d) => d.key === key && d.group === x.group),
+          )?.id
+        : undefined;
   useEffect(() => {
     if (target) document.getElementById(target)?.scrollIntoView({ block: 'start' });
   }, [target]);
@@ -345,7 +403,12 @@ const AUDIT_COLUMNS: Column<AuditEntry>[] = [
   {
     id: 'kind',
     header: W.source,
-    cell: (a) => <Status kind={a.kind === 'person' ? 'info' : 'off'} word={a.kind === 'person' ? 'person' : 'crsp'} />,
+    cell: (a) => (
+      <Status
+        kind={a.kind === 'person' ? 'info' : 'off'}
+        word={a.kind === 'person' ? 'person' : 'crsp'}
+      />
+    ),
     sort: (a) => a.kind,
     secondary: true,
   },
@@ -378,8 +441,16 @@ export function AuditScreen() {
             value: from,
             options: [
               { value: 'all', label: 'All', count: audit.length },
-              { value: 'person', label: W.person, count: audit.filter((a) => a.kind === 'person').length },
-              { value: 'machine', label: W.machine, count: audit.filter((a) => a.kind === 'machine').length },
+              {
+                value: 'person',
+                label: W.person,
+                count: audit.filter((a) => a.kind === 'person').length,
+              },
+              {
+                value: 'machine',
+                label: W.machine,
+                count: audit.filter((a) => a.kind === 'machine').length,
+              },
             ],
           },
           {

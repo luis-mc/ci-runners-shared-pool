@@ -27,7 +27,8 @@ export const RANGES: readonly {
 // Settings (D168)
 
 /** LOOK215 (owner, 07 Dec): the four sections of Settings; `Setup` settings live in Setup, one place each. */
-export type SettingGroup = 'Appearance and sign-in' | 'Updates' | 'Notices and history' | 'Advanced' | 'Setup';
+export type SettingGroup =
+  'Appearance and sign-in' | 'Updates' | 'Notices and history' | 'Advanced' | 'Setup';
 export type SettingField =
   | { t: 'number'; unit: string; min: number; max: number }
   | {
@@ -293,7 +294,13 @@ export const SETTING_DEFS: readonly SettingDef[] = [
     name: 'Sign-in address',
     why: 'The address people open to sign in.',
     effect: 'Sign-in links use this address.',
-    field: { t: 'text', mono: true, hint: 'crsp.home.lan', pattern: /^[a-z0-9.-]+$/, error: 'Use a host name, for example crsp.home.lan.' },
+    field: {
+      t: 'text',
+      mono: true,
+      hint: 'crsp.home.lan',
+      pattern: /^[a-z0-9.-]+$/,
+      error: 'Use a host name, for example crsp.home.lan.',
+    },
     value: 'crsp.home.lan',
   }),
   def({

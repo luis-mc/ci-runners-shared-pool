@@ -1018,7 +1018,13 @@ function PoolSettingsPane() {
           }}
           control={
             <>
-              <TextField label={SW.poolName} value={name} onChange={setName} width="short" readOnly={isViewer()} />
+              <TextField
+                label={SW.poolName}
+                value={name}
+                onChange={setName}
+                width="short"
+                readOnly={isViewer()}
+              />
               <Button
                 disabled={isViewer() || name.trim() === s.poolName || !name.trim()}
                 reason={isViewer() ? SW.viewer : SW.renameReason}
