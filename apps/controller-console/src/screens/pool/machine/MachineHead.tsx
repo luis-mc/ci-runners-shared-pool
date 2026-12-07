@@ -1,5 +1,6 @@
 // LOOK177: the head of the machine page: crumbs, title, one lead by state and the line that switches to another
 // machine (prototype `MachineScreen`). Q-M1: the crumbs read Machines > name.
+import { machinePath } from '../../crsp/common/paths';
 import { PageHeader, Strong, Text, TextLink, formatTime } from '@crsp/ui';
 import type { Schemas } from '../../../api/api';
 import { useMachines } from '../../../api/machines';
@@ -33,7 +34,7 @@ export function MachineHead({ m }: { m: Machine }) {
               {o.current ? (
                 <Strong>{o.name}</Strong>
               ) : (
-                <TextLink to={`/pool/machines/${o.id}`}>{o.name}</TextLink>
+                <TextLink to={machinePath(o.id)}>{o.name}</TextLink>
               )}
               {o.note}
             </span>

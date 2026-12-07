@@ -3,11 +3,16 @@
 import {
   Button,
   Empty,
+  FilterBar,
   LinkButton,
   Message,
+  MoreSection,
   Page,
+  PageHeader,
   Pane,
-  Section,
+  StatGrid,
+  StatTile,
+  type FilterDef,
   Stack,
   Status,
   Table,
@@ -15,7 +20,6 @@ import {
   Text,
   TextLink,
   formatDuration,
-  SummaryLine,
   type SummaryItem,
   useNow,
   type Column,
@@ -25,17 +29,19 @@ import {
   type RowPress,
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { needsYes } from '../repositories/plans';
-import { KIND_NAMES, OS_WORD, engineCause, oneStop } from './kinds';
+import { OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
-import { keepsText, uncleanText } from './RunnerPage';
-import { RunnerFilterBar } from './RunnerFilters';
+import { MachineLink, RUNNER_ADD_PATH, runnerPath } from '../crsp/common/links';
+import { WORDS } from '../crsp/common/words';
+import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
+import { uncleanText } from './RunnerPage';
 import { RunnersByMachine, runnersLead } from './RunnersByMachine';
 
 type Runner = Schemas['Runner'];
@@ -173,6 +179,80 @@ export function failedWords(n: number, again = 0): string {
 }
 
 const LEAVING_POLL_MS = 3000;
+const FILTER_IDS = ['q', 'os', 'iso', 'kind', 'size', 'machine', 'state'] as const;
+
+/** The console's filters (system, isolation, kind, size) and the prototype's (machine, state) as the shared bar's boxes. */
+function filterDefs(f: {
+  os: string;
+  iso: string;
+  kind: string;
+  size: string;
+  machine: string;
+  state: string;
+  machines: readonly Schemas['Machine'][];
+  states: readonly string[];
+}): FilterDef[] {
+  return [
+    {
+      id: 'state',
+      label: 'State',
+      allLabel: 'Every state',
+      value: f.state,
+      options: f.states.map((w) => ({ value: w, label: w })),
+    },
+    {
+      id: 'machine',
+      label: 'Machine',
+      allLabel: 'Every machine',
+      value: f.machine,
+      options: f.machines.map((m) => ({ value: m.id, label: m.name })),
+    },
+    {
+      id: 'os',
+      label: 'System',
+      allLabel: 'Any system',
+      value: f.os,
+      options: [
+        { value: 'linux', label: 'Linux' },
+        { value: 'windows', label: 'Windows' },
+        { value: 'macos', label: 'macOS' },
+      ],
+    },
+    {
+      id: 'iso',
+      label: 'Isolation',
+      allLabel: 'Any isolation',
+      value: f.iso,
+      options: [
+        { value: 'container', label: 'container' },
+        { value: 'VM', label: 'VM' },
+        { value: 'microVM', label: 'microVM' },
+      ],
+    },
+    {
+      id: 'kind',
+      label: 'Kind',
+      allLabel: 'Any kind',
+      value: f.kind,
+      options: [
+        { value: 'persistent', label: 'persistent' },
+        { value: 'ephemeral', label: 'ephemeral' },
+      ],
+    },
+    {
+      id: 'size',
+      label: 'Size',
+      allLabel: 'Any size',
+      value: f.size,
+      options: [
+        { value: 'small', label: 'small' },
+        { value: 'medium', label: 'medium' },
+        { value: 'large', label: 'large' },
+        { value: 'xl', label: 'xl' },
+      ],
+    },
+  ];
+}
 
 export function RunnersList() {
   const client = useClient();
@@ -205,11 +285,21 @@ export function RunnersList() {
   }, [cleaningNow, reload]);
   const machines = useMachines().result;
   const machineList = machines.state === 'ready' ? machines.data.items : [];
-  const [q, setQ] = useState('');
-  const [os, setOs] = useState<'' | 'linux' | 'windows' | 'macos'>('');
-  const [iso, setIso] = useState<'' | Exclude<Schemas['Isolation'], 'persistent'>>('');
-  const [kind, setKind] = useState<'' | Schemas['RunnerKind']>('');
-  const [size, setSize] = useState<'' | SizeClass>('');
+  // The filters start from the address (`?machine=`), then live in the page: the bar clears several at once, which the
+  // address setter of the router does not do in one press.
+  const [address] = useSearchParams();
+  const [fv, setFvState] = useState<Record<string, string>>(() =>
+    Object.fromEntries(FILTER_IDS.map((id) => [id, address.get(id) ?? ''])),
+  );
+  const setFv = (id: string, value: string) =>
+    setFvState((old) => ({ ...old, [id]: value }));
+  const q = fv.q ?? '';
+  const os = (fv.os ?? '') as '' | 'linux' | 'windows' | 'macos';
+  const iso = (fv.iso ?? '') as '' | Exclude<Schemas['Isolation'], 'persistent'>;
+  const kind = (fv.kind ?? '') as '' | Schemas['RunnerKind'];
+  const size = (fv.size ?? '') as '' | SizeClass;
+  const machineId = fv.machine ?? '';
+  const stateWord = fv.state ?? '';
   const [picked, setPicked] = useState<Set<string>>(new Set());
   // The runners the open Remove question is about: the ticked ones, or the one row (CRSP712).
   const [removeIds, setRemoveIds] = useState<string[]>([]);
@@ -372,60 +462,20 @@ export function RunnersList() {
 
   const columns: Column<Runner>[] = [
     {
-      id: 'name',
-      header: 'Name',
-      cell: (r) => <TextLink to={`/setup/pool/runners/${r.id}`}>{r.name}</TextLink>,
-      title: (r) => r.name,
-      // The name is as wide as the longest name and never breaks inside it (CRSP495, UX-72).
-      kind: 'fit',
-      sort: (r) => r.name,
-    },
-    {
-      id: 'iso',
-      header: 'Type',
-      cell: (r) => <Tag>{typeTag(r)}</Tag>,
-      kind: 'fit',
-      // The whole words of UX-61 are the hover text; the backend and the kind are on the runner's page (UX-72).
-      title: (r) =>
-        [
-          isolationText(r),
-          `${r.os} ${r.arch}, ${r.backend}`,
-          [KIND_NAMES[r.kind], keepsText(r)].filter(Boolean).join('. '),
-        ].join('. '),
-      sort: (r) => r.isolation,
-    },
-    {
-      id: 'size',
-      header: 'Size',
-      cell: (r) => (r.size_class ? <Tag>{r.size_class}</Tag> : 'not set'),
-      kind: 'fit',
-      title: (r) => r.size_class ?? 'No size class is set for this runner.',
-      sort: (r) => r.size_class ?? '',
-    },
-    {
-      id: 'system',
-      header: 'System',
-      cell: (r) => <Tag>{OS_WORD[r.os]}</Tag>,
-      kind: 'fit',
-      title: (r) => `${OS_WORD[r.os]} ${r.arch}`,
-      sort: (r) => r.os,
-    },
-    {
       id: 'state',
       header: 'State',
       cell: (r) => {
-        const s = runnerStatus(r);
+        const st = runnerStatus(r);
         const cause = engineCause(r, machineList);
-        if (!cause) return <Status kind={s.kind} word={s.word} />;
+        if (!cause) return <Status kind={st.kind} word={st.word} />;
         return (
           <Stack gap="tight">
-            <Status kind={s.kind} word={s.word} />
+            <Status kind={st.kind} word={st.word} />
             <Text>{cause.words}</Text>
             <TextLink to={cause.to}>Fix the engine</TextLink>
           </Stack>
         );
       },
-      grow: 3,
       long: (r) => {
         const full = r.unclean_reason
           ? uncleanText(r.unclean_reason)
@@ -433,22 +483,59 @@ export function RunnersList() {
         return full ? { full: oneStop(full) } : null;
       },
       sort: (r) => r.state,
+      line: 1,
+    },
+    {
+      id: 'name',
+      header: 'Runner',
+      grow: 2,
+      cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
+      sort: (r) => r.name,
+      line: 1,
+    },
+    {
+      id: 'machine',
+      header: 'Machine',
+      grow: 1,
+      cell: (r) => <MachineLink id={r.machine_id} name={r.machine_name} />,
+      sort: (r) => r.machine_name,
+      line: 2,
+    },
+    {
+      id: 'iso',
+      header: 'Type',
+      cell: (r) => <Tag>{typeTag(r)}</Tag>,
+      sort: (r) => r.isolation,
+      secondary: true,
     },
     {
       id: 'job',
-      header: 'Current job',
+      header: 'Running',
+      grow: 2,
       cell: (r) => currentJobText(r, now),
-      kind: 'grow',
-      title: (r) => currentJobText(r, now),
+      line: 2,
+    },
+    {
+      id: 'size',
+      header: 'Size',
+      cell: (r) => (r.size_class ? <Tag>{r.size_class}</Tag> : 'not set'),
+      sort: (r) => r.size_class ?? '',
+      secondary: true,
+    },
+    {
+      id: 'system',
+      header: 'System',
+      cell: (r) => <Tag>{OS_WORD[r.os]}</Tag>,
+      sort: (r) => r.os,
       secondary: true,
     },
     {
       id: 'managed',
       header: 'Managed',
-      kind: 'fit',
       // UX-72 (4): a column shows a value; the press for the row is the row action, last column.
       cell: (r) => (r.managed ? 'yes' : 'no'),
       sort: (r) => (r.managed ? 'yes' : 'no'),
+      secondary: true,
     },
   ];
 
@@ -563,35 +650,45 @@ export function RunnersList() {
 
   return (
     <Page>
-      <Text tone="muted">
-        {result.state === 'ready'
-          ? runnersLead(result.data.items.length, machineList.length)
-          : 'The runners of the pool, by machine. They serve every repository that uses the pool.'}
-      </Text>
+      {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
       <Load result={result} what="runners" reload={reload}>
         {(data) => {
+          const wordOf = (r: Runner) => runnerStatus(r).word;
           const rows = data.items.filter(
             (r) =>
               (!os || r.os === os) &&
               (!iso || r.isolation === iso) &&
               (!kind || r.kind === kind) &&
               (!size || r.size_class === size) &&
+              (!machineId || r.machine_id === machineId) &&
+              (!stateWord || wordOf(r) === stateWord) &&
               `${r.name} ${r.machine_name} ${r.labels.join(' ')}`
                 .toLowerCase()
                 .includes(q.trim().toLowerCase()),
           );
-          if (data.items.length === 0)
-            return (
-              <Section title="Runners" count={0}>
-                <Empty title="No runners yet. Use Add runners at the top to start." />
-              </Section>
-            );
+          const c = stateCounts(data.items);
+          const failedN = data.items.filter((r) => r.state === 'failed').length;
           return (
             <Stack>
-              <SummaryLine {...runnerSummary(data.items)} />
-              {machineList.length > 0 ? (
-                <RunnersByMachine machines={machineList} runners={data.items} />
-              ) : null}
+              <PageHeader
+                title={W.listTitle}
+                lead={runnersLead(data.items.length, machineList.length)}
+                cli="crsp runner list"
+              />
+              <StatGrid>
+                <StatTile label="Runners" value={String(data.items.length)} />
+                <StatTile
+                  label="Busy"
+                  value={`${c.busy} of ${data.items.length}`}
+                  tone="info"
+                />
+                <StatTile label="Idle" value={String(c.idle)} tone="ok" />
+                <StatTile
+                  label="Not taking jobs"
+                  value={String(c.paused + c.other)}
+                  tone={c.paused + c.other ? 'warn' : 'ok'}
+                />
+              </StatGrid>
               {again.error ? (
                 <Message tone="problem">{`Could not register again. ${again.error}`}</Message>
               ) : null}
@@ -607,33 +704,44 @@ export function RunnersList() {
               {cleanNow.error ? (
                 <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
               ) : null}
-              {data.items.some((r) => r.state === 'failed') ? (
+              {failedN > 0 ? (
                 <Message
                   tone="needs-you"
-                  action={
-                    <LinkButton to="/setup/pool/runners/add">Add runners</LinkButton>
-                  }
+                  action={<LinkButton to={RUNNER_ADD_PATH}>{W.addRunners}</LinkButton>}
                 >
                   {failedWords(
-                    data.items.filter((r) => r.state === 'failed').length,
+                    failedN,
                     data.items.filter((r) => r.state === 'failed' && r.can_reregister)
                       .length,
                   )}
                 </Message>
               ) : null}
-              <Section title="Runners" count={rows.length}>
-                <Stack>
-                  <RunnerFilterBar
-                    state={{ q, os, iso, kind, size }}
-                    set={(key, value) => {
-                      if (key === 'q') setQ(value);
-                      else if (key === 'os') setOs(value as typeof os);
-                      else if (key === 'iso') setIso(value as typeof iso);
-                      else if (key === 'kind') setKind(value as typeof kind);
-                      else setSize(value as typeof size);
+              {data.items.length === 0 ? (
+                <Pane title={W.allRunners} count={0}>
+                  <Empty title="No runners yet. Use Add runners at the top to start." />
+                </Pane>
+              ) : (
+                <>
+                  <FilterBar
+                    label={W.allRunners}
+                    search={{
+                      value: q,
+                      onChange: (x) => setFv('q', x),
+                      label: W.search,
                     }}
-                    shown={rows.length}
-                    selection={
+                    filters={filterDefs({
+                      os,
+                      iso,
+                      kind,
+                      size,
+                      machine: machineId,
+                      state: stateWord,
+                      machines: machineList,
+                      states: [...new Set(data.items.map(wordOf))],
+                    })}
+                    onChange={setFv}
+                    count={`${rows.length} ${rows.length === 1 ? 'runner' : 'runners'}`}
+                    extra={
                       <>
                         <Button onPress={() => setPicked(new Set(rows.map((r) => r.id)))}>
                           {`Select all ${rows.length}`}
@@ -643,51 +751,26 @@ export function RunnersList() {
                           disabled={picked.size === 0}
                           title="Nothing is selected."
                         >
-                          Clear
+                          Clear selection
                         </Button>
                       </>
                     }
                   />
-                  {rows.length === 0 ? (
-                    <Message
-                      tone="note"
-                      action={
-                        <Button
-                          onPress={() => {
-                            setQ('');
-                            setOs('');
-                            setIso('');
-                            setKind('');
-                            setSize('');
-                          }}
-                        >
-                          Clear search and filters
-                        </Button>
-                      }
-                    >
-                      {data.items.length} runners are hidden by the search and the
-                      filters. Clear them to see all.
-                    </Message>
-                  ) : null}
-                </Stack>
-              </Section>
-              {rows.length > 0 ? (
-                <Stack>
-                  {groupByMachine(rows).map((g) => (
-                    <Pane
-                      key={g.id}
-                      title={`Machine ${g.name}`}
-                      count={g.rows.length}
-                      to={`/setup/pool/machines/${g.id}`}
-                    >
+                  <Pane title={W.allRunners} count={rows.length}>
+                    {rows.length === 0 ? (
+                      <Message tone="note">
+                        {data.items.length} runners are hidden by the search and the
+                        filters. Clear them to see all.
+                      </Message>
+                    ) : (
                       <Table
-                        caption={`Runners on ${g.name}`}
+                        caption="Every runner of the pool"
                         columns={columns}
-                        rows={g.rows}
+                        rows={rows}
                         rowKey={(r) => r.id}
                         expandLabel="Full error"
-                        rowLabel={(r) => r.name}
-                        oneLine
+                        rowLabel={(r) => `${r.name} on ${r.machine_name}`}
+                        fold="lines"
                         action={{
                           label: 'Action',
                           wide: true,
@@ -705,10 +788,15 @@ export function RunnersList() {
                         }
                         toggleLabel={(r) => `Select ${r.name}`}
                       />
-                    </Pane>
-                  ))}
-                </Stack>
-              ) : null}
+                    )}
+                  </Pane>
+                  {machineList.length > 0 ? (
+                    <MoreSection title={WORDS.more}>
+                      <RunnersByMachine machines={machineList} runners={data.items} />
+                    </MoreSection>
+                  ) : null}
+                </>
+              )}
             </Stack>
           );
         }}
@@ -831,7 +919,7 @@ export function RunnersList() {
             kind="primary"
             disabled={!admin}
             reason={admin ? undefined : why}
-            onPress={() => void navigate('/setup/pool/runners/add')}
+            onPress={() => void navigate(RUNNER_ADD_PATH)}
           >
             Add runners
           </Button>

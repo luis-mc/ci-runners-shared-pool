@@ -1,6 +1,7 @@
 // LOOK177: "Machine facts", folded: one grid of everything the machine reports. A fact it does not report shows `*`,
 // and one footnote says why (Windows does not report some of them). Q-M2: one row, Uptime (7 days), links to Setup,
 // where the history is.
+import { machinePath } from '../../crsp/common/paths';
 import {
   FACT_UNKNOWN,
   FactGrid,
@@ -291,7 +292,7 @@ export function MachineFacts({ m, health }: { m: Machine; health: Health | undef
     ) : (
       <>
         {formatPercent(week.uptime_pct)},{' '}
-        <TextLink to={`/setup/pool/machines/${m.id}`}>history in Setup</TextLink>
+        <TextLink to={machinePath(m.id)}>history in Setup</TextLink>
       </>
     );
   const items = factsOf(m, health, uptime7);

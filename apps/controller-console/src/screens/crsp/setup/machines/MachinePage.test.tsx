@@ -1,0 +1,49 @@
+// CRSP735: the ONE machine page of Setup (the prototype's panes, the console's actions and settings under More).
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { machine, renderApp, signedIn } from '../../../../testing/mock';
+
+afterEach(cleanup);
+
+const base = (m = machine()) =>
+  signedIn()
+    .on('GET', '/api/v1/machines/:id', m)
+    .on('GET', '/api/v1/machines', { items: [m] })
+    .on('GET', '/api/v1/runners', { items: [] });
+
+describe('Setup machine page', () => {
+  it('shows the prototype panes and keeps the settings under More', async () => {
+    renderApp(base(), '/pool/machines/m1');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'build-1' }),
+    ).toBeTruthy();
+    expect(await screen.findByRole('region', { name: /Needs a look/ })).toBeTruthy();
+    const more = screen.getByRole('region', { name: 'More' });
+    // The budget and the backends are the console's: they sit in the More section.
+    expect(within(more).getByRole('checkbox', { name: /docker/ })).toBeTruthy();
+  });
+
+  it('has Restart, locked with its reason while the machine is offline', async () => {
+    renderApp(base(machine({ online: false })), '/pool/machines/m1');
+    const b = await screen.findByRole<HTMLButtonElement>('button', { name: 'Restart' });
+    expect(b.disabled).toBe(true);
+    expect(screen.getAllByText('The machine is offline.').length).toBeGreaterThan(0);
+  });
+
+  it('asks in the row before it pauses and sends the drain on yes', async () => {
+    const api = base().on('POST', '/api/v1/machines/:id/drain', {
+      id: 'c1',
+      machine_id: 'm1',
+      kind: 'drain',
+      state: 'waiting',
+      started_at: 'x',
+      waiting_for: [],
+    });
+    renderApp(api, '/pool/machines/m1');
+    fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
+    expect(await screen.findByText('Pause build-1?')).toBeTruthy();
+    expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(1));
+  });
+});
