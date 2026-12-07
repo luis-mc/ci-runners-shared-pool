@@ -34,6 +34,7 @@ import { ProblemsPane } from './doctor214';
 import { Live } from './pages5';
 import { machinePath } from './pool';
 import { runnerPath } from './places';
+import { setupCrumbs, usePageCrumbs } from './crumbs207';
 import { RUNNERS_PATH } from './reporting11';
 import {
   HistoryTable,
@@ -154,6 +155,9 @@ export function RunnerPageScreen() {
   const cleanDefault = usePoolDefault('clean')?.value ?? 'every';
   const m = machineById(machine);
   const r = m ? runnerOf(m, runner) : undefined;
+  usePageCrumbs(
+    m && r ? setupCrumbs('Runners', RUNNERS_PATH, `${runner} on ${m.name}`) : null,
+  );
   if (!m || !r)
     return (
       <Page>

@@ -534,6 +534,87 @@ body {
     inline-size: 100%;
   }
 }
+/* LOOK222 (D363, D364): the compact page top. One title line (the title, the counts as muted ` · ` facts, the live dot
+   with the time of the last change), then one control row (the segmented choices, the filter part, the result count
+   at the end) that wraps on a phone. */
+.ds-page-header[data-compact] {
+  row-gap: var(--ds-space-3);
+}
+.ds-page-header__line {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+.ds-page-header__facts {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.ds-page-header__live {
+  display: inline-flex;
+}
+.ds-page-header__live-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-block-size: var(--ds-target-min);
+  padding: 0;
+  font: inherit;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+  background: none;
+  border: 0;
+  cursor: help;
+}
+.ds-page-header__live-mark:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-page-header__live-dot {
+  color: var(--ds-color-done);
+}
+.ds-page-header__live-text {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 5;
+  inline-size: max-content;
+  max-inline-size: min(36rem, 100%);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-3);
+}
+.ds-page-header > .ds-page-controls {
+  flex: 1 1 100%;
+}
+.ds-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  min-inline-size: 0;
+}
+.ds-page-controls > .ds-filter-bar {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.ds-page-controls .ds-segmented__option {
+  padding-inline: var(--ds-space-2);
+}
+.ds-page-controls__count {
+  margin-inline-start: auto;
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .ds-page-header__live-word {
+    display: none;
+  }
+}
 .ds-breadcrumbs__list {
   display: flex;
   flex-wrap: wrap;

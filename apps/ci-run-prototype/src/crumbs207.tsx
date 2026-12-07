@@ -5,7 +5,17 @@
 import { createContext, useContext, useEffect } from 'react';
 import { repoShort } from './data';
 import type { JobView, RunDef } from './model';
-import { BranchLink, CommitLink, JobLink, PrLink, RUNS_LIVE, RepoLink, RunLink, repoRunsPath, runPath } from './links';
+import {
+  BranchLink,
+  CommitLink,
+  JobLink,
+  PrLink,
+  RUNS_LIVE,
+  RepoLink,
+  RunLink,
+  repoRunsPath,
+  runPath,
+} from './links';
 import { runWord } from './words';
 
 export interface Crumb {
@@ -17,13 +27,19 @@ type SetCrumbs = (trail: readonly Crumb[] | null) => void;
 export const CrumbContext = createContext<SetCrumbs>(() => undefined);
 
 /** The page's trail for the frame's breadcrumb; cleared when the page goes. */
-export function usePageCrumbs(trail: readonly Crumb[]): void {
+export function usePageCrumbs(trail: readonly Crumb[] | null): void {
   const set = useContext(CrumbContext);
   const key = JSON.stringify(trail);
   useEffect(() => {
-    set(JSON.parse(key) as Crumb[]);
+    set(JSON.parse(key) as Crumb[] | null);
     return () => set(null);
   }, [key, set]);
+}
+
+/** LOOK222 (D363): a Setup element page's trail (Setup > Machines > <machine>): the section tabs do not name the
+ * element, so its page keeps the breadcrumb. */
+export function setupCrumbs(section: string, to: string, name: string): Crumb[] {
+  return [{ label: 'Setup', to: '/pool' }, { label: section, to }, { label: name }];
 }
 
 export function runCrumbs(run: RunDef): Crumb[] {
@@ -37,7 +53,11 @@ export function runCrumbs(run: RunDef): Crumb[] {
 
 export function jobCrumbs(job: JobView): Crumb[] {
   const trail = runCrumbs(job.run);
-  return [...trail.slice(0, -1), { label: runWord(job.run), to: runPath(job.run.id, job.def.id) }, { label: job.def.name }];
+  return [
+    ...trail.slice(0, -1),
+    { label: runWord(job.run), to: runPath(job.run.id, job.def.id) },
+    { label: job.def.name },
+  ];
 }
 
 /** The line under a run's or a job's title: repository, run, PR, branch, commit and author, each a link. */

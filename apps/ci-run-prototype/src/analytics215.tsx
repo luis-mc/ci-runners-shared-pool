@@ -36,6 +36,7 @@ import {
 } from '@crsp/ui';
 import {
   JOBS,
+  clock,
   MACHINES,
   dur,
   jobAt,
@@ -46,7 +47,7 @@ import {
 import { demoOn } from './demo';
 import { HISTORY_PATH } from './history6';
 import { GuardrailsPane, TestsPane } from './tests6';
-import { Live, jobSecs, rand, repoPath, runsOnLine, seedOf } from './pages5';
+import { jobSecs, rand, repoPath, runsOnLine, seedOf } from './pages5';
 import { useSim } from './sim';
 import {
   RANGES,
@@ -82,7 +83,8 @@ import {
 import { CLOUD_PATH, MACHINES_SETUP_PATH } from './places';
 import { MACHINES_PATH } from './links';
 import { isViewer } from './settings215';
-import { ANALYTICS_WORDS as W, SETTINGS_WORDS } from './words';
+import { ANALYTICS_WORDS as W, SETTINGS_WORDS, TOP_WORDS } from './words';
+import { fact } from './parts';
 
 export const ANALYTICS_PATH = '/analytics';
 export const SUGGESTIONS_PATH = '/analytics/suggestions';
@@ -300,11 +302,23 @@ export function AnalyticsScreen() {
   const waitLine = `${W.waitingNow}: ${plural(waitingNow, 'job', 'jobs')}.`;
   return (
     <Page>
-      <PageHeader title={W.title} lead={empty ? lead : `${lead} ${waitLine}`} />
-      <Live
-        text={`Live. Numbers include every job up to ${s.range === '24h' ? 'now' : 'today'}, and move as jobs finish.`}
+      <PageHeader
+        title={W.title}
+        lead={empty ? lead : undefined}
+        facts={
+          empty
+            ? undefined
+            : [
+                fact(open.length, TOP_WORDS.changesToMake),
+                fact(waitingNow, TOP_WORDS.jobsWaiting, 'warning'),
+              ]
+        }
+        live={{
+          at: clock(t),
+          text: `Live. Numbers include every job up to ${s.range === '24h' ? 'now' : 'today'}, and move as jobs finish. ${empty ? '' : `${lead} ${waitLine}`}`.trim(),
+        }}
+        controls={<AnalyticsFilters label={W.title} />}
       />
-      <AnalyticsFilters label={W.title} />
       {empty ? (
         <EmptyHistory />
       ) : (

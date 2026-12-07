@@ -30,7 +30,6 @@ import { clock, repoShort } from './data';
 import { allRepos, problemsOn, repoIsOff, usePoolProblems } from './elements9';
 import { repositoryPath } from './places';
 import { ProblemsPane } from './doctor214';
-import { Live } from './pages5';
 import { SETTING_DEFS, runFix, saveSetting, useStore, type Store } from './store';
 import { useSim } from './sim';
 import {
@@ -86,7 +85,13 @@ import {
   type SvcStore,
   type Token,
 } from './services217data';
-import { REGISTRY_WORDS as R, SERVICES_B_WORDS as W, SERVICE_WORDS as S } from './words';
+import {
+  REGISTRY_WORDS as R,
+  SERVICES_B_WORDS as W,
+  SERVICE_WORDS as S,
+  TOP_WORDS,
+} from './words';
+import { fact } from './parts';
 
 const lock = { disabled: VIEWER, reason: S.viewer } as const;
 const locked = VIEWER ? S.viewer : undefined;
@@ -249,9 +254,18 @@ export function GithubAppScreen() {
   const word = down || missing.length ? W.needsYou : W.working;
   return (
     <Page>
-      <PageHeader title={W.githubTitle} />
-      <Live
-        text={`${word} · ${W.installedOn} luis-mc · ${repos.length} ${W.repositories} · ${W.webhook} ${down ? W.notAnswered : W.answers} · ${W.rate} ${num(rateUsed(t))} ${W.of} 5,000 ${W.thisHour} (${clock(t)})`}
+      <PageHeader
+        title={W.githubTitle}
+        facts={[
+          fact(repos.length, TOP_WORDS.repositories),
+          ...(missing.length
+            ? [fact(missing.length, TOP_WORDS.permsMissing, 'danger')]
+            : []),
+        ]}
+        live={{
+          at: clock(t),
+          text: `${word} · ${W.installedOn} luis-mc · ${repos.length} ${W.repositories} · ${W.webhook} ${down ? W.notAnswered : W.answers} · ${W.rate} ${num(rateUsed(t))} ${W.of} 5,000 ${W.thisHour} (${clock(t)})`,
+        }}
       />
       <ProblemsPane problems={pool} />
       {ownHook ? (
@@ -768,9 +782,16 @@ export function ImagesScreen() {
   const pull = pullNow(r, t);
   return (
     <Page>
-      <PageHeader title={W.imagesTitle} />
-      <Live
-        text={`${word} · ${sum.ok} ${W.of} ${sum.all} ${W.imagesUpToDate} · ${W.registry} ${gb(sum.regUsed)} ${W.of} ${sum.regBudget} GB · ${W.caches} ${gb(sum.cacheUsed)} ${W.of} ${sum.cacheBudget} GB${sum.running ? ` · ${W.buildRunning}: ${sum.running.image} ${W.step.toLowerCase()} ${sum.running.step} ${W.of} ${sum.running.of}` : ''}${pull ? ` · ${W.pulling} ${pull.image.profile} ${W.to} ${pull.machine}, ${pull.done} ${W.of} ${pull.of} GB` : ''} (${clock(t)})`}
+      <PageHeader
+        title={W.imagesTitle}
+        facts={[
+          fact(sum.ok, `${W.of} ${sum.all} ${W.imagesUpToDate}`),
+          ...(failed.length ? [fact(failed.length, TOP_WORDS.failed, 'danger')] : []),
+        ]}
+        live={{
+          at: clock(t),
+          text: `${word} · ${sum.ok} ${W.of} ${sum.all} ${W.imagesUpToDate} · ${W.registry} ${gb(sum.regUsed)} ${W.of} ${sum.regBudget} GB · ${W.caches} ${gb(sum.cacheUsed)} ${W.of} ${sum.cacheBudget} GB${sum.running ? ` · ${W.buildRunning}: ${sum.running.image} ${W.step.toLowerCase()} ${sum.running.step} ${W.of} ${sum.running.of}` : ''}${pull ? ` · ${W.pulling} ${pull.image.profile} ${W.to} ${pull.machine}, ${pull.done} ${W.of} ${pull.of} GB` : ''} (${clock(t)})`,
+        }}
       />
       {failed.map((b) => (
         <Need
@@ -1257,9 +1278,12 @@ export function CloudPageScreen() {
   const near = on && sent.spent >= v.rules.limit * 0.9;
   return (
     <Page>
-      <PageHeader title={W.cloudTitle} />
-      <Live
-        text={`${near ? W.needsYou : on ? W.on : W.off} · ${W.moneyMonth} ${usd(sent.spent)} ${W.of} ${usd(v.rules.limit)} ${W.limit} · ${sent.today} ${W.sentToday} (${clock(t)})`}
+      <PageHeader
+        title={W.cloudTitle}
+        live={{
+          at: clock(t),
+          text: `${near ? W.needsYou : on ? W.on : W.off} · ${W.moneyMonth} ${usd(sent.spent)} ${W.of} ${usd(v.rules.limit)} ${W.limit} · ${sent.today} ${W.sentToday} (${clock(t)})`,
+        }}
       />
       {near ? (
         <Message
