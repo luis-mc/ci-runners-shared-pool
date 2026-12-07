@@ -2535,6 +2535,9 @@ legend > .ds-field__changed {
 .ds-open-row__title {
   font-weight: var(--ds-weight-bold);
 }
+.ds-open-row__word {
+  white-space: nowrap;
+}
 .ds-open-row__aside {
   color: var(--ds-color-text-muted);
   white-space: nowrap;
