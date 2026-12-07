@@ -63,3 +63,9 @@ Runs: 824 -> 589 at 393 px (-235), 488 -> 298 at 1300 px (-190). Detail pages ch
 - `scripts/ci/test_ci_areas.py::AreaMap::test_every_tracked_file_is_mapped` fails: 79 tracked files under `apps/ci-run-prototype/` have no area in `scripts/delivery/ci-areas.json`.
 - Pre-existing: the same 79 files are unmapped on the PR base `origin/LOOK145-prototype-review` (b8a3c283). This branch adds no new unmapped file.
 - Not fixed here: `ci-areas.json` is shared CI config outside LOOK222's scope. Owner decision needed: map `apps/ci-run-prototype/` to an area on the base branch.
+
+## CI web tests failure on 9c2de020 (2026-12-07)
+
+- 3 `apps/controller-console` tests fail: RunPage ×2, MachineDiskFloor ×1 (the text "10  GB" has a double space).
+- All 3 also fail locally on the base `LOOK145-prototype-review`, so this is pre-existing. This branch touches no `apps/controller-console` file.
+- Draft PR comment: `docs/work/LOOK222/pr-comment-draft.md` (not posted).
