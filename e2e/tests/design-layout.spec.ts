@@ -185,7 +185,11 @@ const SCREENS: {
   { name: 'analytics suggestions', path: '/analytics', ready: 'Analytics' },
   { name: 'analytics insights', path: '/analytics/insights', ready: 'Analytics' },
   { name: 'analytics run elsewhere', path: '/analytics/elsewhere', ready: 'Analytics' },
-  { name: 'help where', path: '/help/where', ready: 'Help' },
+  {
+    name: 'help how crsp picks',
+    path: '/help/how-crsp-picks',
+    ready: 'How crsp picks a machine',
+  },
   {
     name: 'pool history empty',
     path: '/pool/history',
@@ -475,25 +479,25 @@ for (const path of ['/setup/pool', '/setup/pool/runners']) {
   });
 }
 
-// UX-15, UX-68, CRSP157, CRSP636: the tabs are one row when they fit; on a phone they wrap onto more rows and never
-// scroll sideways, and the page does not scroll sideways either. Prototype detail: Settings has no tabs (one list of
-// rows); the tab row of the prototype is the Help sections, so the same checks run on /help.
-for (const width of [1232, 1300, 393, 360]) {
-  test(`help tabs do not scroll sideways at ${width} px`, async ({ page }) => {
+// CRSP740, UX-15, UX-16: Help is a docs site. At 1300 px the tree of topics is at the left and the topic fills the rest (no
+// On this page column); on a phone the tree is behind a Topics button; the page never scrolls sideways.
+for (const width of [1300, 393, 360]) {
+  test(`help topics do not scroll sideways at ${width} px`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/help');
-    const list = page.getByRole('tablist', { name: 'Help sections' });
-    await expect(list).toBeVisible();
-    if (width >= 1232) {
-      const tops = await list
-        .getByRole('tab')
-        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-      expect(new Set(tops).size).toBe(1);
+    await page.goto('/help/how-crsp-picks');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'How crsp picks a machine' }),
+    ).toBeVisible();
+    const tree = page.getByRole('navigation', { name: 'Help topics' });
+    if (width >= 900) await expect(tree).toBeVisible();
+    else {
+      await expect(tree).toBeHidden();
+      await page.getByRole('button', { name: 'Topics' }).click();
+      await expect(tree).toBeVisible();
     }
-    const tabsFit = await list.evaluate((el) => el.scrollWidth <= el.clientWidth);
-    expect(tabsFit).toBe(true);
+    await expect(page.locator('.ds-docs__aside')).toHaveCount(0);
     const page_ = await page.evaluate(
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     );
@@ -563,7 +567,7 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
 // (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
 // start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
-for (const path of ['/setup/repositories', '/setup/pool', '/setup/shared', '/help']) {
+for (const path of ['/setup/repositories', '/setup/pool', '/setup/shared']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
       page,

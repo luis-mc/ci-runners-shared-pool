@@ -123,29 +123,22 @@ test('Left and Right move along the top menu', async ({ page }) => {
   await expect(links.nth(n - 1)).not.toBeFocused();
 });
 
-// CRSP636, prototype detail (LOOK130, LOOK132): Settings is a list of rows with no tabs; the tab row of the prototype is
-// the Help sections, which uses the same shared Tabs part, so the same keys are checked there.
-test('Left and Right move and choose along the Help tabs', async ({ page }) => {
-  await openRoute(page, { url: '/help', signedOut: false });
-  const tabs = page.getByRole('tablist', { name: 'Help sections' }).getByRole('tab');
-  const n = await tabs.count();
-  expect(n).toBeGreaterThan(2);
-  // A tab changes the address, which draws the page again; the choice settles first, then focus is checked.
-  const lands = async (i: number) => {
-    await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
-    await expect(tabs.nth(i)).toBeFocused();
-  };
-  await tabs.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await lands(1);
-  await page.keyboard.press('ArrowLeft');
-  await lands(0);
-  await page.keyboard.press('ArrowLeft');
-  await lands(n - 1);
-  await page.keyboard.press('ArrowRight');
-  await lands(0);
-  await page.keyboard.press('End');
-  await lands(n - 1);
-  await page.keyboard.press('Home');
-  await lands(0);
+// CRSP740: Help is a tree of topics with a search box. Typing filters the tree; Enter opens the first match and clears
+// the box; the open topic is marked.
+test('Enter in the Help search opens the first matching topic', async ({ page }) => {
+  await openRoute(page, { url: '/help/what', signedOut: false });
+  const tree = page.getByRole('navigation', { name: 'Help topics' });
+  await expect(tree.getByRole('link', { name: 'What crsp is' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  const search = page.getByLabel('Search topics');
+  await search.fill('docker not running');
+  await expect(tree.getByRole('link', { name: 'What crsp is' })).toHaveCount(0);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/help\/fix-docker$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Fix: Docker not running' }),
+  ).toBeVisible();
+  await expect(search).toHaveValue('');
 });

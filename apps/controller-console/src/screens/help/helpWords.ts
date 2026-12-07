@@ -14,6 +14,7 @@ export const HELP_WORDS = {
   diagram: 'Diagram',
   loadingPage: 'Loading the page',
   loadingHelp: 'Loading Help',
+  loadingSettings: 'Loading the settings',
   notFoundTitle: 'No such topic',
   notFoundText: 'There is no help topic at this address. Pick one from the list.',
   sections: {

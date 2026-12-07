@@ -18,4 +18,6 @@ One entry per change, `- C<n>: what changed (file; source)`.
 
 - C10: content.md Restart and new build words: the note crsp was updated to v{version}. Refresh to use it. and the fault page crsp was updated. Refresh the page to use the new version. (content.md; CRSP723; UX-28)
 
+- C11: new component 129, Docs layout (the prototype's component 109, renumbered because 109 is the row list here), and new section "Help topic words (CRSP740)" in content.md: Help is the approved docs site (a tree of 32 topics in four groups, search, Previous and Next, one address per topic); no On this page column, so the aside is drawn only when a page passes a list and the three-column grid applies only then (components.md 129, content.md; `packages/ui` DocsLayout, components.css; CRSP740; CORE-1 to CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107)
+
 <!-- - C3: what changed (file; source) -->

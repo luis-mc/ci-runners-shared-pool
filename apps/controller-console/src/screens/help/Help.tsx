@@ -16,6 +16,7 @@ import {
   type DocsGroup,
 } from '@crsp/ui';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
+import { onDemand } from '../lazy';
 import { HELP_WORDS } from './helpWords';
 import {
   HELP_TOPIC_IDS,
@@ -62,6 +63,12 @@ export function fixTopicOf(problemId: string): HelpTopicId | undefined {
   );
   return key ? FIX_TOPIC[key] : undefined;
 }
+
+// The Settings topic lists the settings from Settings' own chunk (R6.14): its forms stay out of the first script.
+const HelpSettingsList = onDemand(
+  () => import('../settings/SettingsScreens').then((m) => m.HelpSettingsList),
+  { loading: HELP_WORDS.loadingSettings },
+);
 
 const isTopic = (id: string | undefined): id is HelpTopicId =>
   (HELP_TOPIC_IDS as readonly string[]).includes(id ?? '');
@@ -112,6 +119,8 @@ function Blocks({ blocks }: { blocks: readonly Block[] }) {
                 ))}
               </ul>
             );
+          case 'settings':
+            return <HelpSettingsList key={i} group={x.group} />;
           case 'go':
             return (
               <Cluster key={i}>

@@ -87,10 +87,10 @@ describe('parity table', () => {
       '/analytics/elsewhere',
       '/settings',
       '/settings/audit',
-      '/help',
-      '/help?tab=decides',
-      '/help?tab=how',
-      '/help?tab=words',
+      '/help/what',
+      '/help/how-crsp-picks',
+      '/help/fix-docker',
+      '/help/words',
     ])
       expect(paths, want).toContain(want);
     // By design the prototype sends /setup to its first tab; the console's /setup is that landing (CRSP696).

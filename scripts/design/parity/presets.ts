@@ -267,11 +267,11 @@ export const PAGES: readonly PageDef[] = [
   { id: 'settings-one', area: 'settings', path: `/settings/${SETTING_PAGE}` },
   { id: 'settings-advanced', area: 'settings', path: `/settings/${ADVANCED_PAGE}` },
   { id: 'settings-audit', area: 'settings', path: '/settings/audit' },
-  // Help: its four tabs (the prototype keeps the tab in `?tab=`, the first has none)
-  { id: 'help-what', area: 'help', path: '/help' },
-  { id: 'help-decides', area: 'help', path: '/help?tab=decides' },
-  { id: 'help-how', area: 'help', path: '/help?tab=how' },
-  { id: 'help-words', area: 'help', path: '/help?tab=words' },
+  // Help (CRSP740): a docs site, one address per topic; the first topic, a concept with a diagram, a Fix guide and the words
+  { id: 'help-what', area: 'help', path: '/help/what' },
+  { id: 'help-picks', area: 'help', path: '/help/how-crsp-picks' },
+  { id: 'help-fix', area: 'help', path: '/help/fix-docker' },
+  { id: 'help-words', area: 'help', path: '/help/words' },
 ];
 
 export type Scope = 'radar' | 'terminal' | 'bulletin' | 'smoke';

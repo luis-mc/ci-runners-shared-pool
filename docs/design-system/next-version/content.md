@@ -3913,3 +3913,59 @@ The words of pausing and removing a machine or a runner from the lists. A word o
 | It is not idle or busy now. | Why Pause is off on a runner page when the runner is not idle or busy. |
 | Could not pause or resume. {why} | Problem message over the lists when a Pause or Resume fails. |
 | {n} runner(s) failed. The State column says why. Press Register again on its row, or press Remove on it, then add runners again. / Press Register again on a row that offers it. Press Remove on any other one, then add runners again. / Press Remove on a row, then add runners again. | The banner over Runners when a runner failed: it names the press each failed row really offers (CRSP712; it said "tick it and press Delete", a button that showed only after a tick). |
+
+## Help topic words (CRSP740)
+
+Help is the approved prototype documentation site (`helptopics214.tsx`, `HELP_WORDS`), ported to the console by CRSP740 (owner decision 07 Dec 2026). The page words are in `apps/controller-console/src/screens/help/helpWords.ts`; each topic's title, intro line and body are in `topics.tsx`. A word that names a page the console does not have is not written as a link.
+
+| Where | Word |
+|---|---|
+| Page title | Help |
+| Lead | How crsp works and how to do things with it. |
+| Name of the tree (navigation landmark) | Help topics |
+| Search box | Search topics |
+| Button that opens the tree on a phone | Topics |
+| Group titles | Getting started, Concepts, Guides, Reference |
+| Link words under a topic | Previous, Next |
+| Search finds nothing | Nothing matches. Clear the search to see every topic. |
+| Unknown address, title | No such topic |
+| Unknown address, text | There is no help topic at this address. Pick one from the list. |
+| Diagram name for a screen reader | Diagram |
+| While Help loads | Loading Help, Loading the page |
+
+The topics, in the order of the tree:
+
+| Address | Group | Title | Intro line |
+|---|---|---|---|
+| `/help/what` | Getting started | What crsp is | crsp turns your own computers into one shared pool of CI runners. |
+| `/help/add-machine` | Getting started | Add a machine | Put a computer in the pool so it runs jobs. |
+| `/help/add-repository` | Getting started | Add a repository | Let a repository run its jobs on the pool. |
+| `/help/crsp-page` | Getting started | Read the CRSP page | The first page: what the pool does now, and what needs you. |
+| `/help/pool` | Concepts | The pool | One shared line of jobs and one set of machines for all your repositories. |
+| `/help/runner-kinds` | Concepts | Runner kinds and sizes | How a runner is made, how big it is, and whether it lives on. |
+| `/help/how-crsp-picks` | Concepts | How crsp picks a machine | Five questions, asked in order, for every job. |
+| `/help/limits` | Concepts | Limits | How much of a machine the jobs may use, so your own work keeps the rest. |
+| `/help/live-history` | Concepts | Live and history | How the console stays live, and what a History page is. |
+| `/help/remove-repository` | Guides | Remove a repository | Take a repository off the pool. |
+| `/help/drain-machine` | Guides | Drain or pause a machine | Stop giving a machine new jobs without cutting the ones that run. |
+| `/help/change-limits` | Guides | Change a machine's limits | Give CI less (or more) of one computer. |
+| `/help/failed-log` | Guides | Read a failed job's log | Find the step that failed and its last lines. |
+| `/help/rerun` | Guides | Re-run failed jobs | Run only what failed, or the whole run again. |
+| `/help/update` | Guides | Update crsp | Install a new version. Running jobs finish first. |
+| `/help/fix-offline` | Guides | Fix: Machine offline | A machine stopped reporting. Reconnect it. |
+| `/help/fix-draining` | Guides | Fix: Machine draining | A machine takes no new jobs while it finishes its own. |
+| `/help/fix-docker` | Guides | Fix: Docker not running | Linux jobs cannot start on a machine whose Docker is down. |
+| `/help/fix-disk` | Guides | Fix: Disk full | A machine is nearly out of disk. Clean it up. |
+| `/help/fix-mac-queue` | Guides | Fix: macOS jobs wait | One Mac runs 2 virtual machines at a time. Add a second Mac to shorten the line. |
+| `/help/fix-permission` | Guides | Fix: Missing Actions read permission | crsp cannot read the Actions settings of a repository. |
+| `/help/fix-cpu-cap` | Guides | Fix: CPU cap failed | The machine kept its own limit, so jobs may use more CPU than you set. |
+| `/help/fix-runner` | Guides | Fix: Runner trouble | A runner is not taking jobs. Each kind of trouble has its own button. |
+| `/help/fix-service` | Guides | Fix: Runner service did not start | The runners of a machine take no jobs until its service runs. |
+| `/help/fix-github-only` | Guides | Fix: Runner only on GitHub | GitHub lists a runner that crsp has no record of. |
+| `/help/fix-crsp-only` | Guides | Fix: Record only in crsp | crsp has a record of a runner that GitHub does not know. |
+| `/help/fix-webhook` | Guides | Fix: Webhook not answered | GitHub does not answer the webhook, so new jobs are found late. |
+| `/help/fix-leftovers` | Guides | Fix: Leftovers of an older install | Services and folders of runners that no longer exist. |
+| `/help/words` | Reference | Words | What the words in the console mean. |
+| `/help/settings` | Reference | Settings | Every setting, in one line. |
+| `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
+| `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |

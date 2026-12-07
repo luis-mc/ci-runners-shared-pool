@@ -3,8 +3,8 @@
 // with the shared docs layout. The words are short and say what crsp does; the person never edits a file or a GitHub
 // setting by hand where the console can do it. Every address below is a console route that exists today.
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { GROUPS as SETTING_GROUPS, SETTING_ROWS } from '../settings/settingRows';
+import { TextLink } from '@crsp/ui';
+import type { SettingGroup } from '../settings/settingRows';
 import { HISTORY_PAGE, MACHINES_PAGE, NOW_PAGE } from '../pool/paths';
 import {
   ADD_MACHINE,
@@ -28,6 +28,7 @@ export interface FlowBox {
 }
 
 export type Block =
+  | { k: 'settings'; group: SettingGroup }
   | { k: 'p'; text: ReactNode }
   | { k: 'h'; id: string; text: string }
   | { k: 'steps'; label: string; steps: readonly string[] }
@@ -98,15 +99,19 @@ const flow = (boxes: readonly FlowBox[]): Block => ({ k: 'flow', boxes });
 const list = (items: readonly ReactNode[]): Block => ({ k: 'list', items });
 const go = (...links: { to: string; label: string }[]): Block => ({ k: 'go', links });
 const to = (id: HelpTopicId, label: string, heading?: string): ReactNode => (
-  <Link to={heading ? `/help/${id}#${heading}` : `/help/${id}`}>{label}</Link>
+  <TextLink to={heading ? `/help/${id}#${heading}` : `/help/${id}`}>{label}</TextLink>
 );
-const page = (path: string, label: string): ReactNode => <Link to={path}>{label}</Link>;
+const page = (path: string, label: string): ReactNode => (
+  <TextLink to={path}>{label}</TextLink>
+);
 const b = (text: string): ReactNode => <b>{text}</b>;
 
 const RUNS_ON = 'runs-on: [self-hosted, crsp-pool, linux, x64]';
 
 // ---------------------------------------------------------------------------------------------------------------
-// Settings: one line each, from the console's own list of settings.
+// Settings: one line each, from the console's own list of settings (drawn by `HelpSettingsList`, which loads with Settings).
+
+const SETTING_GROUPS: readonly SettingGroup[] = ['Pool', 'You', 'System', 'Advanced'];
 
 const settingsBlocks = (): Block[] => {
   const out: Block[] = [
@@ -114,15 +119,7 @@ const settingsBlocks = (): Block[] => {
   ];
   for (const group of SETTING_GROUPS) {
     out.push(h(`settings-${group.toLowerCase()}`, group));
-    out.push(
-      list(
-        SETTING_ROWS.filter((r) => r.group === group).map((r) => (
-          <>
-            <Link to={r.to ?? `/settings/${r.key}`}>{r.name}</Link>: {r.why}
-          </>
-        )),
-      ),
-    );
+    out.push({ k: 'settings', group });
   }
   return out;
 };
