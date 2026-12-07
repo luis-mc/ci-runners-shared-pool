@@ -161,3 +161,25 @@ export const SHARED_WORDS = {
   state: 'State',
   line: 'Now',
 } as const;
+
+/** LOOK214: the words of the Help site (its topics live in helptopics214.tsx). */
+export const HELP_WORDS = {
+  title: 'Help',
+  lead: 'How crsp works and how to do things with it.',
+  menu: 'Help topics',
+  search: 'Search topics',
+  topics: 'Topics',
+  onThisPage: 'On this page',
+  previous: 'Previous',
+  next: 'Next',
+  nothing: 'Nothing matches. Clear the search to see every topic.',
+  openIn: 'Open in the console',
+  notFoundTitle: 'No such topic',
+  notFoundText: 'There is no help topic at this address. Pick one from the list.',
+  sections: {
+    start: 'Getting started',
+    concepts: 'Concepts',
+    guides: 'Guides',
+    reference: 'Reference',
+  },
+} as const;
