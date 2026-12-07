@@ -16,6 +16,7 @@ import { useRepoActivity } from './seams';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad, type Loaded } from '../../../../api/hooks';
 import { useMachines } from '../../../../api/machines';
+import { useResolvedFilter, type JobsQuery } from '../../../jobs/api';
 import { allRepositories } from '../../../repositories/plans';
 import { repoShort, runnerShort } from '../format';
 import type { JobItem, ListFilter, RunState, RunView } from './types';
@@ -217,4 +218,28 @@ export function useRepoRows(): Loaded<RepoRow[]> {
         : repoRowsFromLists(n, l.r.rows, l.j.rows, l.f.rows),
     );
   }, [names, lists, activity]);
+}
+
+/** The query of the finished jobs a filter matches, for the CSV export (it reads every page of it). */
+export function useJobsExportQuery(
+  f: Readonly<Record<string, string>>,
+  from: number,
+): { query: JobsQuery; ready: boolean } {
+  const resolved = useResolvedFilter({
+    ...(f.repo ? { repository: f.repo } : {}),
+    ...(f.machine ? { machine: f.machine } : {}),
+    ...(f.runner ? { runner: f.runner } : {}),
+  });
+  return {
+    ready: resolved.ready,
+    query: {
+      ...resolved.query,
+      state: 'done',
+      from: new Date(from * 1000).toISOString(),
+      ...(f.result
+        ? { result: apiResult(f.result) as NonNullable<JobsQuery['result']> }
+        : {}),
+      ...(f.q ? { q: f.q } : {}),
+    },
+  };
 }
