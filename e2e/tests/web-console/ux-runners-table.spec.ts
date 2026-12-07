@@ -61,7 +61,8 @@ for (const width of [1300, 1000, 393]) {
       const a: DOMRect = status.getBoundingClientRect();
       const b: DOMRect = reason.getClientRects()[0] ?? reason.getBoundingClientRect();
       // Same line: the space between the end of the word and the start of the reason; stacked: below it.
-      return b.top > a.top + 2 ? 1 : b.left - a.right;
+      // CRSP710: the reason sits under the state word; a stacked reason has all the room it needs.
+      return b.top > a.top + 2 ? 99 : b.left - a.right;
     }, REASON);
     expect(gap).toBeGreaterThan(2);
   });

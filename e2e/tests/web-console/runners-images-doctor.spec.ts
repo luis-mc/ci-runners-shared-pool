@@ -109,7 +109,10 @@ for (const width of WIDTHS) {
       await expect(page.getByRole('heading', { level: 1, name: s.h1 })).toBeVisible();
       // The Caches pane sits in the fold Cache use (prototype ImagesScreen).
       if (s.pane === 'Caches') await openFolds(page);
-      if (s.pane) await expect(page.getByRole('region', { name: s.pane })).toBeVisible();
+      if (s.pane)
+        await expect(
+          page.getByRole('region', { name: s.pane, exact: true }),
+        ).toBeVisible();
       if (s.failed) await expect(page.getByRole('alert')).toBeVisible();
       await page.waitForLoadState('networkidle');
       // One primary per screen (UX-4); the header's, never a second one in an empty or failed state.
