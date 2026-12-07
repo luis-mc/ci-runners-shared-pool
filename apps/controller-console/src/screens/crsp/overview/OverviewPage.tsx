@@ -374,6 +374,12 @@ function JobsCard() {
                       />
                     ),
                   },
+                ]}
+              />
+              {/* The 30-minute spark is wider than one fact of a dense row: it takes a row of its own, as the Runs card's does. */}
+              <FactGrid
+                dense
+                items={[
                   {
                     name: 'Running, last 30 min',
                     value: (
