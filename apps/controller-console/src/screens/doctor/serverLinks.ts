@@ -1,22 +1,31 @@
-// The controller names a console address in each Doctor fix (Fix.link). Some of them still use the addresses from
-// before LOOK56 or before the three Setup tabs (LOOK192). The console has no redirects (owner decision), so this one table turns such an address into the
-// address of its screen today. An address it does not know is used as it is. This file is the only source file that
-// may name an old address (the guard in oldPaths.test.ts allows it).
-const BEFORE = '(?:\\/setup|\\/pool)?';
+// The controller names a console address in each Doctor fix (Fix.link) and in each notice. Since CRSP731 it sends the
+// address of the screen today (apps/controller/internal/consolepath), so most links pass through as they are. A finding
+// saved before that release, or a notice already sent, may still name an address from before the CRSP port (RELEASE-129).
+// The console has no redirects (owner decision D320), so this one table turns such an address into the address of its
+// screen today. An address it does not know is used as it is. This file is the only source file that may name an old
+// address (the guard in oldPaths.test.ts allows it).
+const BEFORE = '(?:\\/setup(?:\\/pool)?|\\/pool)?';
 const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
-  // Setup has three tabs (LOOK192): Repositories, Pool and Shared services.
-  [new RegExp(`^${BEFORE}\\/machines\\/`), '/setup/pool/machines/'],
-  [new RegExp(`^${BEFORE}\\/machines(?=[?#]|$)`), '/setup/pool'],
-  [new RegExp(`^${BEFORE}\\/runners\\/`), '/setup/pool/runners/'],
-  [new RegExp(`^${BEFORE}\\/runners(?=[?#]|$)`), '/setup/pool/runners'],
-  [/^\/setup\/images\/registry(?=[/?#]|$)/, '/setup/shared/registry'],
-  [new RegExp(`^${BEFORE}\\/images\\/`), '/setup/shared/images/'],
-  [new RegExp(`^${BEFORE}\\/images(?=[?#]|$)`), '/setup/shared/images'],
-  [/^\/(?:setup|pool)\/(?:sizes?)(?=[/?#]|$)/, '/setup/pool/sizes'],
-  [/^\/caches(?=[/?#]|$)/, '/setup/shared/images'],
-  [/^\/(?:setup\/repos|repositories)(?=[/?#]|$)/, '/setup/repositories'],
-  [/^\/jobs\/run\//, '/pool/now/runs/'],
-  [/^\/jobs(?=[/?#]|$)/, '/pool/history'],
+  // Setup moved under /pool: Repositories, Pool configuration, Machines, Runners and Shared services.
+  [new RegExp(`^${BEFORE}\\/machines\\/`), '/pool/machines/'],
+  [new RegExp(`^${BEFORE}\\/machines(?=[?#]|$)`), '/pool/machines'],
+  [/^\/setup\/pool(?=[?#]|$)/, '/pool/configuration'],
+  [new RegExp(`^${BEFORE}\\/runners\\/`), '/pool/runners/'],
+  [new RegExp(`^${BEFORE}\\/runners(?=[?#]|$)`), '/pool/runners'],
+  [/^\/setup\/(?:shared|images|caches)(?=[/?#]|$)[^?#]*/, '/pool/shared'],
+  [/^\/(?:setup\/images|images|caches)(?=[/?#]|$)[^?#]*/, '/pool/shared'],
+  [/^\/(?:setup|pool)\/sizes?(?=[/?#]|$)/, '/pool/configuration/sizes'],
+  [/^\/setup\/pool\/sizes(?=[/?#]|$)/, '/pool/configuration/sizes'],
+  // A repository by its number (Doctor before CRSP731) has no page by number: the list.
+  [/^\/repositories\/\d+(?=[?#]|$)/, '/pool/repositories'],
+  [/^\/setup\/(?:repos|repositories)(?=[/?#]|$)/, '/pool/repositories'],
+  // The reporting pages moved out of Pool > Now and History.
+  [/^\/pool\/now\/runs\//, '/runs/'],
+  [/^\/pool\/now\/jobs\//, '/jobs/'],
+  [/^\/jobs\/run\//, '/runs/'],
+  [/^\/pool\/history(?=[?#]|$)/, '/runs/history'],
+  [/^\/pool\/jobs(?=[/?#]|$)/, '/jobs'],
+  [/^\/pool\/now(?=[?#]|$)/, '/overview'],
 ];
 
 /** The address of a screen for a link the controller sent. */
@@ -27,12 +36,12 @@ export function consoleAddress(link: string): string {
 
 /** Where the Open link of a problem goes: the fix link of the finding, else the Setup page of its area. */
 const AREA_PAGE: Record<string, string> = {
-  machine: '/setup/pool',
-  backend: '/setup/pool/sizes',
-  runner: '/setup/pool/runners',
-  github: '/setup/shared/github',
-  repo: '/setup/repositories',
-  workflow: '/setup/repositories',
+  machine: '/pool/machines',
+  backend: '/pool/configuration',
+  runner: '/pool/runners',
+  github: '/pool/shared',
+  repo: '/pool/repositories',
+  workflow: '/pool/repositories',
   controller: '/settings',
 };
 
