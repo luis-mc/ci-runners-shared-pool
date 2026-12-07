@@ -114,7 +114,6 @@ export function ServiceBanner({ service }: { service: 'down' | 'starting' | 'up'
           tone="problem"
           action={
             <Button
-              kind="primary"
               busy={service === 'starting'}
               busyLabel="Starting"
               onPress={startService}
