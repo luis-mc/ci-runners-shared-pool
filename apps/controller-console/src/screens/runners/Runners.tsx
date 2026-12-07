@@ -504,7 +504,13 @@ export function RunnersList() {
     {
       id: 'iso',
       header: 'Type',
-      cell: (r) => <Tag>{typeTag(r)}</Tag>,
+      // UX-61: the tag is the isolation word; the long text (a persistent runner keeps its state) is the hover text.
+      // The table shows a column's `title` only when it cuts cells to one line, so the hover text is set here.
+      cell: (r) => (
+        <span title={isolationText(r)}>
+          <Tag>{typeTag(r)}</Tag>
+        </span>
+      ),
       sort: (r) => r.isolation,
       secondary: true,
     },
