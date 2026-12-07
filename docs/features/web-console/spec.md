@@ -858,7 +858,7 @@ A row with a path has that test. A row that says NOT YET IMPLEMENTED names the p
 | R5.152 | Vitest | `apps/controller-console/src/screens/insights/Finding.test.tsx` (steps of every kind, the repository named) |
 | R5.153 | Vitest | `packages/ui/src/components/link-frame.test.tsx` (every link class sets a token colour in every state) |
 | R5.154 | Vitest, Playwright e2e | `apps/controller-console/src/screens/pool/PoolMachines.test.tsx` (the card with all values, with values unknown on Windows, health not reported, the 24 h / 7 days switch, no failure and no runner, no machine), `apps/controller-console/src/screens/pool/machineHealth.test.ts` (every key number, unknown, badges, stats words), `e2e/tests/web-console/pool-machines.spec.ts` (the card and the switch at 360, 393 and 1300 px) |
-| R5.155 | Vitest, Playwright e2e | `apps/controller-console/src/screens/pool/PoolMachines.test.tsx` (the machine page with every section, unknown on Windows, the window switch), `e2e/tests/web-console/pool-machines.spec.ts` (the title opens the page, every section, no sideways scroll), `e2e/tests/web-console/ux-routes.spec.ts` and `a11y.spec.ts` (the route `/pool/machines/:machineId`, read from `screens/pool/routes.tsx`), `apps/controller-console/src/bundle-size.test.ts` (the page loads with its route) |
+| R5.155 | Vitest, Playwright e2e | `apps/controller-console/src/screens/crsp/setup/machines/MachinePage.test.tsx` (the machine page with every section, unknown on Windows, the window switch), `e2e/tests/web-console/pool-machines.spec.ts` (the title opens the page, every section, no sideways scroll), `e2e/tests/web-console/ux-routes.spec.ts` and `a11y.spec.ts` (the route `/pool/machines/:machineId`, read from `screens/crsp/routes.tsx`), `apps/controller-console/src/bundle-size.test.ts` (the page loads with its route) |
 | R5.165 | Vitest, Playwright e2e | `apps/controller-console/src/screens/analytics/AnalyticsHome.test.tsx` (the landing), `apps/controller-console/src/screens/jobs/Charts.test.tsx` (the two new charts above the run charts, the example), `apps/controller-console/src/screens/jobs/elsewhere.test.tsx` (the plain table), `apps/controller-console/src/screens/insights/Views.test.tsx` (Waits and Runner timeline), `e2e/tests/web-console/analytics-layout.spec.ts` (DOM layout at 360, 393 and 1300 px) |
 | R5.166 | Go, Vitest | `apps/controller/internal/scheduler/admission_test.go` TestThreePassesReserveAndBlockLaterJobs, `apps/controller/internal/api/reserved_test.go` (reserved bar, timer ran out bar, job and overview marks), `packages/ui/src/components/Timeline.test.tsx`, `apps/controller-console/src/screens/pool/QueuePlan.test.tsx` (the Reserved chip) |
 | R5.156 | Vitest, Playwright e2e | `packages/ui/src/components/Timeline.test.tsx`, `apps/controller-console/src/screens/pool/SlotTimeline.test.tsx`, `e2e/tests/web-console/pool-machines.spec.ts` (DOM layout, no sideways page scroll) |
@@ -979,24 +979,21 @@ Source: apps/controller-console/src/screens/machines/Machines.tsx
 Source: apps/controller-console/src/screens/machines/AddMachine.tsx
 Source: apps/controller-console/src/screens/runners/Runners.tsx
 Source: apps/controller-console/src/screens/runners/AddRunners.tsx
-Source: apps/controller-console/src/screens/setup/routes.tsx
+Source: apps/controller-console/src/screens/crsp/routes.tsx
 Source: apps/controller-console/src/screens/settings/routes.tsx
 Source: apps/controller-console/src/screens/doctor/routes.tsx
 Source: apps/controller-console/src/screens/help/routes.tsx
 Source: apps/controller-console/src/screens/analytics/routes.tsx
-Source: apps/controller-console/src/screens/pool/PoolSection.tsx
-Source: apps/controller-console/src/screens/pool/routes.tsx
 Source: apps/controller-console/src/screens/pool/QueuePlan.tsx
-Source: apps/controller-console/src/screens/pool/PoolMachines.tsx
-Source: apps/controller-console/src/screens/pool/PoolMachines.tsx
-Source: apps/controller-console/src/screens/pool/PoolMachineDetail.tsx
+Source: apps/controller-console/src/screens/crsp/setup/machines/MachinesPage.tsx
+Source: apps/controller-console/src/screens/crsp/setup/machines/MachinePage.tsx
 Source: apps/controller-console/src/screens/pool/MachineStats.tsx
 Source: apps/controller-console/src/screens/pool/machineHealth.ts
 Source: apps/controller-console/src/screens/pool/machine/BusySlots.tsx
 Source: apps/controller-console/src/screens/analytics/AnalyticsLayout.tsx
 Source: apps/controller-console/src/screens/analytics/Insights.tsx
 Source: apps/controller-console/src/screens/insights/steps.ts
-Source: apps/controller-console/src/screens/setup/SetupLayout.tsx
+Source: apps/controller-console/src/screens/crsp/setup/configuration/PoolConfigurationPage.tsx
 Source: apps/controller-console/src/screens/doctor/serverLinks.ts
 Source: apps/controller-console/src/screens/help/Help.tsx
 Source: packages/ui/src/components/SideMenu.tsx
