@@ -4552,18 +4552,15 @@ a.ds-stat:focus-visible {
   letter-spacing: 0;
   color: var(--ds-color-done);
 }
-/* A spark never makes the page scroll sideways: when its row is wider than its box (a long spark at 130 % text on a
-   phone), the oldest values give way at the start and the newest stay; the full range is in its name. */
+/* A block spark is as wide as its characters (not the 48 px box of the drawn Sparkline) and never wider than its box:
+   a long one at 130 % text on a phone goes on onto a second line, oldest first, and the page never scrolls sideways. */
 .ds-spark:has(> .ds-spark__blocks) {
+  inline-size: auto;
+  block-size: auto;
   max-inline-size: 100%;
-  overflow: hidden;
-  direction: rtl;
-  vertical-align: bottom;
-}
-.ds-spark__blocks,
-.ds-spark__dots {
-  direction: ltr;
-  unicode-bidi: isolate;
+  white-space: pre-wrap;
+  line-break: anywhere;
+  overflow-wrap: anywhere;
 }
 .ds-spark[data-tone='note'] {
   color: var(--ds-color-note);

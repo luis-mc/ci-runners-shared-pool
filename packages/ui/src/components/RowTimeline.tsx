@@ -261,7 +261,7 @@ function Line({
                 {STATUS_GLYPH[it.status]}
               </span>
               <span className="ds-row-timeline__label">{it.label}</span>
-            </span>
+            </span>{' '}
             <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
               {hasWait ? <span className="ds-row-timeline__wait" /> : null}
               {it.waiting ? null : <span className="ds-row-timeline__bar" />}
@@ -284,7 +284,7 @@ function Line({
                 {STATUS_GLYPH[it.status]}
               </span>
               <span className="ds-row-timeline__label">{it.label}</span>
-            </span>
+            </span>{' '}
             <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
               {hasWait ? <span className="ds-row-timeline__wait" /> : null}
               {it.waiting ? null : <span className="ds-row-timeline__bar" />}

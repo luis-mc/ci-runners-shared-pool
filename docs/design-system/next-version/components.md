@@ -882,7 +882,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 - **Used for:** a trend of a few numbers in one row (runner minutes saved, pass rate, run history), drawn with the eight-level block characters `▁▂▃▄▅▆▇█`, scaled between the lowest and the highest value.
 - **Looks:** one row of characters in a tone colour (`ok`, `note`, `needs`, `problem`, `quiet`). It is a picture with a text alternative: first, last, lowest and highest value with the unit. It never carries a meaning alone (CORE-5). `Sparkline` (component 53) keeps its SVG form; the Spark is the Terminal form for a table cell or a panel line.
-- **Narrow boxes:** a Spark never widens its box or the page: when its row is wider than the box (a long spark at 130 % text on a phone), the oldest values give way at the start and the newest stay; the text alternative keeps the whole range (UX-49; CRSP738).
+- **Narrow boxes:** a Spark is as wide as its characters and never wider than its box: a long one (130 % text on a phone) goes on onto a second line, oldest first; nothing is cut and the page never scrolls sideways (UX-49; CRSP738).
 - **Dotted graphs:** in *Cool Terminal (dotted graphs)* (`data-graphs=dotted`) the same eight levels are drawn with braille dots `⢀⣀⣄⣤⣦⣶⣷⣿` (`sparkDots`); the words and the text alternative do not change.
 - **Source:** `packages/ui/src/components/Spark.tsx` (`Spark`: `label`, `values`, `tone`, `unit`; `sparkChars`, `sparkDots`), `packages/ui/src/components.css` (`ds-spark`).
 - **Rules:** UX-17, UX-58, CORE-5.
