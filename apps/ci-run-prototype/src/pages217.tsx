@@ -572,7 +572,13 @@ function AddPerson({ v }: { v: SvcStore }) {
   const taken = v.people.some((p) => p.login === login.trim());
   return (
     <Pane title={W.addPerson}>
-      <TextField label={W.login} value={login} onChange={setLogin} width="short" />
+      <TextField
+        label={W.login}
+        value={login}
+        onChange={setLogin}
+        width="short"
+        readOnly={VIEWER}
+      />
       <SelectField
         label={W.role}
         value={role}
