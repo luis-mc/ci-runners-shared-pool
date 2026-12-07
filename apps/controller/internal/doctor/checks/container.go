@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 )
 
@@ -389,7 +390,7 @@ func (c *containerChecks) warm(ctx context.Context, env doctor.Env) []doctor.Fin
 			f.Severity, f.Title = doctor.Warn, fmt.Sprintf("%s holds %d of %d warm runner(s)", p.Name, p.WarmReady, p.WarmWanted)
 			f.Detail = "The next job on " + p.MachineName + " starts from a cold container, which can take longer than 15 seconds."
 			f.Fix = doctor.Fix{Text: "Check the pool image (container.image.current) and the free slots of the machine; the controller makes the warm runner again by itself.",
-				Link: "/machines/" + p.MachineID}
+				Link: consolepath.Machine(p.MachineID)}
 		}
 		out = append(out, f)
 	}

@@ -35,7 +35,7 @@ func TestPoolMemoryFinding(t *testing.T) {
 	for name, want := range map[string]string{"pool-over": "the pool is 24.0 GiB", "cap-over": "cap in .wslconfig is 26.0 GiB", "both-over": "the pool is 24.0 GiB and the WSL memory cap"} {
 		f := got[name]
 		if f.Severity != doctor.Warn || !strings.Contains(f.Detail, want) || !strings.Contains(f.Detail, "up to 10.0 GiB (p95, 7 days)") ||
-			!strings.Contains(f.Detail, "22.0 GiB") || f.Fix.Link != "/machines/"+name || !strings.Contains(f.Detail, "WSL restarts") {
+			!strings.Contains(f.Detail, "22.0 GiB") || f.Fix.Link != "/pool/machines/"+name || !strings.Contains(f.Detail, "WSL restarts") {
 			t.Fatalf("%s: %+v", name, f)
 		}
 	}

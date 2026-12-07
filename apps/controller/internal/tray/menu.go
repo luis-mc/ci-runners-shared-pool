@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/update"
 )
 
@@ -32,8 +33,8 @@ const (
 
 // Console pages the tray opens through a one-time link.
 const (
-	JobsPath   = "/jobs"
-	DoctorPath = "/doctor"
+	JobsPath   = consolepath.Jobs
+	DoctorPath = consolepath.Doctor
 )
 
 // Item IDs, in menu order. The update item sits under the header and is shown

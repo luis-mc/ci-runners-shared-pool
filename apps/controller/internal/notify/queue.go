@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/secrets"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
 )
@@ -217,7 +218,7 @@ func (s *Service) checkEndpoint(ctx context.Context, c store.NotificationChannel
 	}
 	f := Fact{
 		Type: "doctor.finding", SubjectKind: "endpoint", SubjectID: c.ID, SubjectName: "Webhook " + c.Name,
-		Severity: "warning", Summary: "Webhook " + c.Name + " is failing. " + jsonSafe(why), Link: "/settings/notifications",
+		Severity: "warning", Summary: "Webhook " + c.Name + " is failing. " + jsonSafe(why), Link: consolepath.SettingsNotify,
 	}
 	if !failing && !o.ok {
 		return
@@ -275,7 +276,7 @@ func (s *Service) summarise(ctx context.Context, h store.HeldChannel, now time.T
 	n := store.Notice{
 		ID: randomID("ntc_"), EventKey: TypeSummary + "|" + h.ChannelID + "|" + stamp, Type: TypeSummary, SubjectKind: "channel",
 		SubjectID: h.ChannelID, SubjectName: h.ChannelName, State: StateFiring, Tone: ToneNote,
-		Summary: heldSummary(h.Count), Link: "/notices", CreatedAt: stamp,
+		Summary: heldSummary(h.Count), Link: consolepath.Notices, CreatedAt: stamp,
 	}
 	err := s.cfg.DB.WithTx(ctx, func(tx *store.Tx) error {
 		if err := tx.InsertNotice(n); err != nil {

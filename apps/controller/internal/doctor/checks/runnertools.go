@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 )
 
@@ -148,7 +149,7 @@ func runnerToolsSame(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Fix = doctor.Fix{
 				Text: "Install " + strings.Join(lacks, ", ") + " for the service account of " + r.Name + " on " + ms[r.MachineID].Name +
 					" and add its folder to the runner's PATH, or use the same image profile as the other runners. If the runners differ on purpose, give them different labels.",
-				Link: "/runners"}
+				Link: consolepath.PoolRunners}
 			out = append(out, f)
 		}
 	}
@@ -206,7 +207,7 @@ func runnerToolsPlan(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Detail += " It has " + strings.Join(have, ", ") + "."
 		}
 		f.Detail += " The next job that needs it installs it first, so that job starts late, and fails if the install fails."
-		f.Fix = doctor.Fix{Text: "Let the agent install it now by running a job of the repository, or change the version in the workflow, a version file or the tools: list of .crsp.yml.", Link: "/runners"}
+		f.Fix = doctor.Fix{Text: "Let the agent install it now by running a job of the repository, or change the version in the workflow, a version file or the tools: list of .crsp.yml.", Link: consolepath.PoolRunners}
 		if len(install) > 0 {
 			// Xcode is installed by the owner; a job that needs a missing one fails, it never waits for a download.
 			f.Detail = "The tool store on " + m.Name + " has no " + strings.Join(lacks, ", ") + "."
@@ -214,7 +215,7 @@ func runnerToolsPlan(ctx context.Context, env doctor.Env) []doctor.Finding {
 				f.Detail += " It has " + strings.Join(have, ", ") + "."
 			}
 			f.Detail += " " + strings.Join(install, " ") + ". A job that needs it fails until it is installed."
-			f.Fix = doctor.Fix{Text: strings.Join(install, " ") + ", or change the version in the workflow, a version file or the tools: list of .crsp.yml.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: strings.Join(install, " ") + ", or change the version in the workflow, a version file or the tools: list of .crsp.yml.", Link: consolepath.PoolRunners}
 		}
 		out = append(out, f)
 	}
