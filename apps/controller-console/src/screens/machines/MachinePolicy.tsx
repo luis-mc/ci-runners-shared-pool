@@ -40,9 +40,9 @@ const TAKING: Record<
 > = {
   offline: { word: 'Offline', kind: 'off', note: '' },
   stopped: {
-    word: 'Not taking jobs',
+    word: 'Paused',
     kind: 'off',
-    note: 'You stopped new jobs from the console. The jobs that run finish. Resume takes jobs again.',
+    note: 'You paused it from the console. The jobs that run finish. Resume takes jobs again.',
   },
   mode_paused: {
     word: 'Paused',

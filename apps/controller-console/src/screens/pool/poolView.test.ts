@@ -99,7 +99,7 @@ describe('a machine card', () => {
     expect([off.tone, off.status]).toEqual(['problem', 'offline']);
     const drained = machineCard(machine({ state: 'drained', load: undefined }), []);
     expect([drained.tone, drained.status, drained.cpu.text, drained.cpu.percent]).toEqual(
-      ['warn', 'not taking jobs', 'not known', null],
+      ['warn', 'paused', 'not known', null],
     );
   });
 });

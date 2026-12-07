@@ -8,7 +8,8 @@ import type { Schemas } from '../../api/api';
 type Machine = Schemas['Machine'];
 
 /** The word of the state column: the machine's state, or "needs a look" for an online machine with a problem. */
-export type MachineWord = 'online' | 'draining' | 'offline' | 'needs a look' | 'stopped';
+export type MachineWord =
+  'online' | 'draining' | 'offline' | 'needs a look' | 'paused' | 'removing';
 
 export interface MachineProblem {
   /** The kind the controller named, or the state of the machine for offline and draining. */
@@ -47,7 +48,8 @@ export function machineProblem(m: Machine): MachineProblem | undefined {
 export function machineWord(m: Machine): MachineWord {
   if (!m.online) return 'offline';
   if (m.state === 'draining') return 'draining';
-  if (m.state === 'drained' || m.state === 'removing') return 'stopped';
+  if (m.state === 'drained') return 'paused';
+  if (m.state === 'removing') return 'removing';
   return m.problem ? 'needs a look' : 'online';
 }
 

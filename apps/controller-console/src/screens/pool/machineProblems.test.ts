@@ -31,7 +31,7 @@ describe('machineProblems (LOOK168)', () => {
       'needs a look',
     );
     expect(machineKind(machine({ online: false }))).toBe('failed');
-    expect(machineWord(machine({ state: 'drained' }))).toBe('stopped');
+    expect(machineWord(machine({ state: 'drained' }))).toBe('paused');
   });
 
   it('puts offline, then problems, then draining, then the rest', () => {

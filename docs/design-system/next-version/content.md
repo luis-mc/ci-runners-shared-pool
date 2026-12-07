@@ -34,8 +34,8 @@ Each action has one word. The Never use column lists words that must not stand i
 | Sign in with GitHub | Start the GitHub sign-in. | Log in, Login |
 | Sign in with GitHub again | The action of the needs-you message when the GitHub sign-in ended; starts the GitHub sign-in and returns to the same screen. | Log in again, Reconnect |
 | Sign out | End the session. | Log out, Logout |
-| Stop new jobs | Stop a machine taking new jobs; the running ones finish. A secondary button, with the hint line "Running jobs finish first. Resume takes jobs again." Question card title "Stop new jobs on {machine}?"; busy word Stopping new jobs. The API and CLI keep the name drain. | Drain, Pause, Disable |
-| Resume | Let a machine that stopped new jobs take jobs again. | Enable, Undrain |
+| Pause | Stop a machine or a runner taking new jobs; it keeps its place in the pool and the running jobs finish. A secondary button, with the hint line "Running jobs finish first. Resume takes jobs again." Question card title "Pause {machine}?"; busy word Pausing. The API and CLI keep the name drain for a machine. (CRSP712: replaces Stop new jobs.) | Stop new jobs, Drain, Disable, Suspend |
+| Resume | Let a machine or a runner that was paused take jobs again. | Enable, Undrain, Unpause |
 | Turn on | Let a repository use the pool. | Enable, Activate |
 | Turn off | Stop a repository using the pool. | Disable, Deactivate |
 | Copy | Copy a command or a value. It changes nothing. | Clipboard |
@@ -276,10 +276,10 @@ The words of the machine mode, the battery pause and the CPU cap (machines R5.61
 | Paused | A mode, and a state word. Takes no new job. The jobs that run finish. |
 | Takes jobs | The column of the machines list. |
 | Finishing {n} jobs (up to {m} min) | State word of a machine that stopped new jobs and still runs jobs ({n} running jobs it waits for, {m} the time to finish running jobs; one job: "Finishing 1 job"). The list and the filter say "Finishing jobs"; the Overview says "finishing jobs". |
-| Not taking jobs | State word of a machine that stopped new jobs and has no running job. The filter says the same. |
+| Paused | State word of a machine that was paused from the console and has no running job (CRSP712; it was Not taking jobs). The filter says the same. A machine paused by its mode or from the tray has the same word with its own note. |
 | Time to finish running jobs | The setting field (machine and pool defaults), in minutes. Help: "How long running jobs may take to finish when new jobs are stopped. crsp never cuts a job." (pool: "...when a machine stops new jobs.") |
 | Waiting for jobs to finish | Section title of the job that holds a machine that stopped new jobs. |
-| Stop new jobs on {machine}? | Question card title. Lines: "Running jobs finish first, for up to {m} min." and "Nothing is removed. Resume undoes it." Primary: Stop new jobs. |
+| Pause {machine}? | Question card title. Lines: "Running jobs finish first, for up to {m} min." and "Nothing is removed. Resume undoes it." Primary: Pause (CRSP712; it was Stop new jobs on {machine}?). |
 | Taking jobs | State word: the machine takes new jobs and runs none. |
 | Busy, a machine that runs jobs | State word of a machine that takes new jobs and runs at least one job (as the prototype). It has no note. |
 | Paused, On battery | State words: why the machine takes no new job. |
@@ -788,7 +788,7 @@ The state word of a runner on the Runners screen (web-console R5.23, runners R5.
 | failed | The runner did not start. The reason line is the reason of the failure. |
 | offline, with "Waiting for GitHub to release the old session, until {time}" | After a hard restart GitHub still holds the runner's old session for a few minutes. A wait, never a failure (runners R5.95). The reason line ends with the time the wait is over. |
 | offline, with "GitHub still holds the old session of this runner after the wait window; look for a second listener or another machine that uses this runner name" | The wait is over and GitHub still refuses the session (runners R5.95). |
-| Delete | The action on the row of a failed runner (busy word: Deleting). Asks first in the question card, which names the runner (UX-9, UX-62). |
+| Remove | The action on the row of a failed runner (busy word: Removing). Asks first in the question card, which names the runner (UX-9, UX-62). |
 
 ## Linux on a Windows machine words
 
@@ -1378,7 +1378,9 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Open | Row action of a group row (By repository, machine, runner, runner type, job type). The group's name is already in the row. |
 | Why | Row action of a job row in the Jobs list (Pool > Jobs): opens the inspector of the job beside the list. A press, not a link. |
 | Open job | Row action of a job row (Jobs view of Queue, Running, Done): opens the Job page. |
-| Delete | Row action of a failed runner (Runners): deletes it after a question and does not open a page. A press, not a link. Admin only (the question card owns the busy word: Deleting). |
+| Remove | Row action of a failed runner (Runners): removes it from the pool after a question and does not open a page. A press, not a link. Admin only (the question card owns the busy word: Removing). CRSP712: it was Delete. |
+| Pause | Row action of an idle or busy managed persistent runner (Runners): it keeps its registration and takes no new job; a running job finishes. A press. Admin only (busy word: Pausing). |
+| Resume | Row action of a paused runner (Runners): it takes jobs again. A press. Admin only (busy word: Resuming). |
 | Start | Row action of a managed runner whose service is stopped (Runners). A press. Admin only (busy word: Starting). |
 | Register again | Row action of a managed runner that is not registered (Runners). A press. Admin only (busy word: Registering). |
 | Clean up now | Row action of a persistent runner that needs clean-up (Runners), and on its page next to the reason. A press. Admin only (busy word: Cleaning up). |
@@ -3804,8 +3806,9 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | Review: these steps run on {machine}. Your code and workflows are not touched. | The line over the steps of the Review. |
 | The runners are added and registered with GitHub. | The done line of Add runners. |
 | Only {n} more fit on this machine.; Pick at least one label. | The reasons Review is off. |
-| Machine actions; Stop or resume new jobs, restart the service, remove from the pool | The title and fold line of the actions pane. |
-| Stop new jobs; Resume new jobs; Stop new jobs on {machine}?; Stopping; Resuming | The first row and its inline question. |
+| Machine actions; Pause or resume, restart the service, remove from the pool; Restart the service | The title and fold line of the actions pane. The second fold line is for the controller machine. |
+| Pause; Resume; Pause {machine}?; Pausing; Resuming | The first row and its inline question (CRSP712; it was Stop new jobs). |
+| {machine} is the PC the controller runs on. It stays in the pool: it is not paused or removed from here. | The line that stands for the Pause and Remove rows on the controller machine's page (CRSP712). |
 | Running jobs finish; no new job starts here until you resume. No new job starts here. Resume lets the next waiting job in. | The two lines of the first row. |
 | Restart the crsp service; Restart; Restarts the agent on {machine}; no running job is stopped. | The second row; Restart opens the restart wizard (Q-M7). |
 | Remove from the pool; Remove from pool; Remove {machine}?; Reading what goes | The third row and its inline question. |
@@ -3884,3 +3887,25 @@ The Re-run and Stop dialogs of a run (prototype runs7). Both ask GitHub, so both
 | The crsp App, whether its webhooks deliver, and the name of the pool. | The lead of the GitHub App page. |
 | Back to Shared services | The way back on each page under Shared services. |
 | Back to Pool; Sizes and backends | The way back and the title of the sizes page under Pool. |
+
+## Pause and remove words (CRSP712)
+
+The words of pausing and removing a machine or a runner from the lists. A word of the Row action words is not repeated here.
+
+| Word | Where and meaning |
+|---|---|
+| Pause {n} runners, Pause {n} machines; Resume {n} runners, Resume {n} machines; Remove {n} runners, Remove {n} machines | The buttons of the action bar of Runners and Machines. They are in the bar before any row is ticked, disabled, with the bar's own line. {n} counts only the ticked rows the action can act on; with none the word is bare (Pause, Resume, Remove). One: "1 runner", "1 machine". |
+| Tick runners to pause, resume or remove them. Tick machines to pause, resume or remove them. | The line of the action bar while nothing is ticked. With rows ticked it says "{n} selected". |
+| Only an admin can do this. None of the ticked runners can be paused. Only a managed persistent runner can. None of the ticked runners is paused. The ticked runners are already going. None of the ticked machines can be paused. None of the ticked machines is paused. The ticked machines are already going. The controller machine is not paused or removed from here. | Why a bar button is off (read out, not drawn). |
+| {machine} is the controller machine. It is not paused or removed from here. {machines} are the controller machine. It is not paused or removed from here. | The note over the Machines list when the controller machine's row is ticked. The controller machine is never paused or removed. |
+| Remove these runners? | Title of the question card of the runner Remove. Primary: Remove (busy word Removing). |
+| A runner with a job running finishes the job first. Its row says finishing jobs, then removing, until it is gone. A runner that is not working goes at once. | The line of the runner Remove question. |
+| Remove these machines from the pool? | Title of the question card of the machine Remove. Primary: Remove (busy word Removing). |
+| A machine with a job running waits for it: the job is never cut. Its row says finishing jobs, then removing, until it is gone. Then its runners, images, caches, settings and key go. | The line of the machine Remove question. |
+| Machine {name}; Runner {name} | The lines of the Remove questions. The jobs that run are listed under them. |
+| paused | State word of a runner that keeps its registration and takes no new job (Runners, Runners on a machine). Not the same as stopped, which is a stopped service. |
+| finishing jobs, removing | State words of a runner that was removed while it works (finishing jobs) and then while it goes (removing). They were both deleting. |
+| {n} paused | The part of the line of a machine in By machine: "3 runners, 1 busy, 2 paused." The summary line over the list says "{n} paused" before "not ready" when a runner is paused. |
+| It is not idle or busy now. | Why Pause is off on a runner page when the runner is not idle or busy. |
+| Could not pause or resume. {why} | Problem message over the lists when a Pause or Resume fails. |
+| {n} runner(s) failed. The State column says why. Press Register again on its row, or press Remove on it, then add runners again. / Press Register again on a row that offers it. Press Remove on any other one, then add runners again. / Press Remove on a row, then add runners again. | The banner over Runners when a runner failed: it names the press each failed row really offers (CRSP712; it said "tick it and press Delete", a button that showed only after a tick). |

@@ -71,10 +71,14 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
       return { kind: 'failed', word: 'stopped' };
     case 'unknown':
       return { kind: 'waiting', word: 'unknown' };
+    case 'paused':
+      // Paused: it keeps its registration and takes no new job (CRSP712).
+      return { kind: 'off', word: 'paused' };
     case 'draining':
+      // A remove waits for the running job: the row says so until the runner goes (CRSP712).
+      return { kind: 'waiting', word: 'finishing jobs' };
     case 'removing':
-      // A delete is under way: the row says so until it goes (CRSP639).
-      return { kind: 'waiting', word: 'deleting' };
+      return { kind: 'waiting', word: 'removing' };
     default:
       return { kind: 'waiting', word: r.state };
   }
@@ -94,11 +98,13 @@ export function currentJobText(r: Runner, now: number): string {
 export function stateCounts(items: readonly Runner[]): {
   idle: number;
   busy: number;
+  paused: number;
   other: number;
 } {
   const idle = items.filter((r) => r.state === 'idle').length;
   const busy = items.filter((r) => r.state === 'busy').length;
-  return { idle, busy, other: items.length - idle - busy };
+  const paused = items.filter((r) => r.state === 'paused').length;
+  return { idle, busy, paused, other: items.length - idle - busy - paused };
 }
 
 /** CRSP298: the pool above the list as one summary line, "1 machine · 5 runners — 4 idle · 0 busy · 1 not ready" (UX-86). */
@@ -116,6 +122,7 @@ export function runnerSummary(items: readonly Runner[]): {
     states: [
       { count: c.idle, word: 'idle' },
       { count: c.busy, word: 'busy' },
+      ...(c.paused > 0 ? [{ count: c.paused, word: 'paused' }] : []),
       { count: c.other, word: 'not ready', tone: 'warning' },
     ],
   };
@@ -138,15 +145,31 @@ export function groupByMachine<T extends Pick<Runner, 'machine_id' | 'machine_na
   return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Paused: Resume undoes it. Only a managed persistent runner can be paused (CRSP712). */
+export function canPause(r: Runner): boolean {
+  return (
+    r.managed && r.kind === 'persistent' && (r.state === 'idle' || r.state === 'busy')
+  );
+}
+
+export function canResume(r: Runner): boolean {
+  return r.state === 'paused';
+}
+
+/** A runner that is already going (finishing its job, or being removed) is not removed again. */
+export function canRemove(r: Runner): boolean {
+  return r.state !== 'draining' && r.state !== 'removing';
+}
+
 /** The banner names the press each failed row really offers: Register again where the registration can be made
- * again, else Delete (CRSP665). `again` is how many of the `n` failed rows offer Register again. */
+ * again, else Remove (CRSP665, CRSP712). `again` is how many of the `n` failed rows offer Register again. */
 export function failedWords(n: number, again = 0): string {
   const head = `${n} ${n === 1 ? 'runner' : 'runners'} failed. The State column says why.`;
   if (again > 0 && again === n)
-    return `${head} Press Register again on its row, or tick it and press Delete, then add runners again.`;
+    return `${head} Press Register again on its row, or press Remove on it, then add runners again.`;
   if (again > 0)
-    return `${head} Press Register again on a row that offers it. Tick any other one and press Delete, then add runners again.`;
-  return `${head} Tick one and press Delete, then add runners again.`;
+    return `${head} Press Register again on a row that offers it. Press Remove on any other one, then add runners again.`;
+  return `${head} Press Remove on a row, then add runners again.`;
 }
 
 const LEAVING_POLL_MS = 3000;
@@ -188,12 +211,14 @@ export function RunnersList() {
   const [kind, setKind] = useState<'' | Schemas['RunnerKind']>('');
   const [size, setSize] = useState<'' | SizeClass>('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  // The runners the open Remove question is about: the ticked ones, or the one row (CRSP712).
+  const [removeIds, setRemoveIds] = useState<string[]>([]);
   const admin = session.can('admin');
   const why = session.whyNot('admin');
 
   const del = useQuestion(
     async () => {
-      for (const id of picked) {
+      for (const id of removeIds) {
         try {
           await unwrap(
             client.DELETE('/api/v1/runners/{runnerId}', {
@@ -209,9 +234,54 @@ export function RunnersList() {
     },
     () => {
       setPicked(new Set());
+      setRemoveIds([]);
       reload();
     },
   );
+
+  // CRSP712: Pause keeps the registration and takes no new job (a running job finishes); Resume undoes it.
+  const [pausingId, setPausingId] = useState<string | undefined>(undefined);
+  const pauseOne = useCommand(async (r: Runner, what: 'pause' | 'resume') => {
+    setPausingId(r.id);
+    try {
+      await unwrap(
+        client.POST(
+          what === 'pause'
+            ? '/api/v1/runners/{runnerId}/pause'
+            : '/api/v1/runners/{runnerId}/resume',
+          { params: { path: { runnerId: r.id } } },
+        ),
+      );
+      reload();
+    } finally {
+      setPausingId(undefined);
+    }
+  });
+  const [bulkWord, setBulkWord] = useState<'Pausing' | 'Resuming' | undefined>(undefined);
+  const bulk = useCommand(async (rs: readonly Runner[], what: 'pause' | 'resume') => {
+    setBulkWord(what === 'pause' ? 'Pausing' : 'Resuming');
+    try {
+      for (const r of rs) {
+        try {
+          await unwrap(
+            client.POST(
+              what === 'pause'
+                ? '/api/v1/runners/{runnerId}/pause'
+                : '/api/v1/runners/{runnerId}/resume',
+              { params: { path: { runnerId: r.id } } },
+            ),
+          );
+        } catch (e) {
+          if (e instanceof ApiError && e.code === 'not_found') continue;
+          throw e;
+        }
+      }
+      setPicked(new Set());
+      reload();
+    } finally {
+      setBulkWord(undefined);
+    }
+  });
 
   const [replacing, setReplacing] = useState<Runner | undefined>(undefined);
   const replace = useQuestion(
@@ -435,10 +505,10 @@ export function RunnersList() {
       };
     if (r.state === 'failed')
       return {
-        label: 'Delete',
+        label: 'Remove',
         kind: 'danger',
         onPress: () => {
-          setPicked(new Set([r.id]));
+          setRemoveIds([r.id]);
           del.ask([`Runner ${r.name}`], []);
         },
         disabled: !admin,
@@ -461,12 +531,35 @@ export function RunnersList() {
         disabled: !admin,
         reason: why,
       };
+    if (canResume(r))
+      return {
+        label: 'Resume',
+        onPress: () => void pauseOne.run(r, 'resume'),
+        busy: pauseOne.busy && pausingId === r.id,
+        busyLabel: 'Resuming',
+        disabled: !admin || pauseOne.busy,
+        reason: why,
+      };
+    if (canPause(r))
+      return {
+        label: 'Pause',
+        onPress: () => void pauseOne.run(r, 'pause'),
+        busy: pauseOne.busy && pausingId === r.id,
+        busyLabel: 'Pausing',
+        disabled: !admin || pauseOne.busy,
+        reason: why,
+      };
     return null;
   };
 
   const chosen = (result.state === 'ready' ? result.data.items : []).filter((r) =>
     picked.has(r.id),
   );
+  const toPause = chosen.filter(canPause);
+  const toResume = chosen.filter(canResume);
+  const toRemove = chosen.filter(canRemove);
+  const noTick = 'Tick one or more runners in the list first.';
+  const count = (n: number) => `${n} ${n === 1 ? 'runner' : 'runners'}`;
 
   return (
     <Page>
@@ -504,6 +597,12 @@ export function RunnersList() {
               ) : null}
               {start.error ? (
                 <Message tone="problem">{`Could not start. ${start.error}`}</Message>
+              ) : null}
+              {pauseOne.error ? (
+                <Message tone="problem">{`Could not pause or resume. ${pauseOne.error}`}</Message>
+              ) : null}
+              {bulk.error ? (
+                <Message tone="problem">{`Could not pause or resume. ${bulk.error}`}</Message>
               ) : null}
               {cleanNow.error ? (
                 <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
@@ -615,13 +714,17 @@ export function RunnersList() {
         }}
       </Load>
       <Ask
-        title="Delete these runners?"
-        action="Delete"
-        busyLabel="Deleting"
+        title="Remove these runners?"
+        intro="A runner with a job running finishes the job first. Its row says finishing jobs, then removing, until it is gone. A runner that is not working goes at once."
+        action="Remove"
+        busyLabel="Removing"
         q={del.question}
         busy={del.busy}
         error={del.error}
-        onCancel={del.cancel}
+        onCancel={() => {
+          del.cancel();
+          setRemoveIds([]);
+        }}
         onConfirm={() => void del.confirm()}
       />
       <Ask
@@ -651,27 +754,77 @@ export function RunnersList() {
         onConfirm={() => void cleanup.confirm()}
       />
       <ActionBar
-        status={chosen.length > 0 ? selectedStatus(chosen.length) : undefined}
+        status={
+          chosen.length > 0
+            ? selectedStatus(chosen.length)
+            : 'Tick runners to pause, resume or remove them.'
+        }
         secondary={
-          chosen.length > 0 ? (
+          <>
+            <Button
+              disabled={!admin || toPause.length === 0 || bulk.busy}
+              reasonQuiet
+              reason={
+                !admin
+                  ? why
+                  : chosen.length === 0
+                    ? noTick
+                    : toPause.length === 0
+                      ? 'None of the ticked runners can be paused. Only a managed persistent runner can.'
+                      : undefined
+              }
+              busy={bulk.busy && bulkWord === 'Pausing'}
+              busyLabel="Pausing"
+              onPress={() => void bulk.run(toPause, 'pause')}
+            >
+              {toPause.length > 0 ? `Pause ${count(toPause.length)}` : 'Pause'}
+            </Button>
+            <Button
+              disabled={!admin || toResume.length === 0 || bulk.busy}
+              reasonQuiet
+              reason={
+                !admin
+                  ? why
+                  : chosen.length === 0
+                    ? noTick
+                    : toResume.length === 0
+                      ? 'None of the ticked runners is paused.'
+                      : undefined
+              }
+              busy={bulk.busy && bulkWord === 'Resuming'}
+              busyLabel="Resuming"
+              onPress={() => void bulk.run(toResume, 'resume')}
+            >
+              {toResume.length > 0 ? `Resume ${count(toResume.length)}` : 'Resume'}
+            </Button>
             <Button
               kind="danger"
-              disabled={!admin}
-              reason={why}
-              onPress={() =>
+              disabled={!admin || toRemove.length === 0}
+              reasonQuiet
+              reason={
+                !admin
+                  ? why
+                  : chosen.length === 0
+                    ? noTick
+                    : toRemove.length === 0
+                      ? 'The ticked runners are already going.'
+                      : undefined
+              }
+              onPress={() => {
+                setRemoveIds(toRemove.map((r) => r.id));
                 del.ask(
-                  chosen.map((r) => `Runner ${r.name}`),
-                  chosen.flatMap((r) =>
+                  toRemove.map((r) => `Runner ${r.name}`),
+                  toRemove.flatMap((r) =>
                     r.current_job
                       ? [`${r.current_job.repository} ${r.current_job.job_name}`]
                       : [],
                   ),
-                )
-              }
+                );
+              }}
             >
-              {`Delete ${chosen.length} ${chosen.length === 1 ? 'runner' : 'runners'}`}
+              {toRemove.length > 0 ? `Remove ${count(toRemove.length)}` : 'Remove'}
             </Button>
-          ) : undefined
+          </>
         }
         primary={
           <Button

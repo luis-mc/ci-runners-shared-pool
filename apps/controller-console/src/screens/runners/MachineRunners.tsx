@@ -25,7 +25,7 @@ import { useVersion } from '../../live/LiveProvider';
 import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { needsYes, type Plan } from '../repositories/plans';
-import { runnerStatus } from './Runners';
+import { canPause, runnerStatus } from './Runners';
 
 type Machine = Schemas['Machine'];
 type Runner = Schemas['Runner'];
@@ -59,7 +59,9 @@ export function RunnerActions({
 }) {
   const client = useClient();
   const [confirm, setConfirm] = useState(false);
-  const paused = r.state === 'stopped' || r.state === 'draining';
+  // CRSP712: a paused runner has the state `paused`; `stopped` is a stopped service, a different state.
+  const paused = r.state === 'paused';
+  const mayPause = r.managed && r.kind === 'persistent';
   const leaving = r.state === 'draining' || r.state === 'removing';
   const act = useCommand(async (what: 'pause' | 'resume' | 'drain') => {
     const path = {
@@ -124,17 +126,19 @@ export function RunnerActions({
             >
               Resume
             </Button>
-          ) : (
+          ) : mayPause ? (
             <Button
               onPress={() => void act.run('pause')}
               busy={act.busy}
               busyLabel="Pausing"
-              disabled={off || leaving}
-              reason={off ? why : leaving ? 'It is leaving.' : undefined}
+              disabled={off || !canPause(r)}
+              reason={
+                off ? why : !canPause(r) ? 'It is not idle or busy now.' : undefined
+              }
             >
               Pause
             </Button>
-          )}
+          ) : null}
           <Button
             onPress={() => void act.run('drain')}
             disabled={off || leaving}

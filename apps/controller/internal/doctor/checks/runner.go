@@ -114,6 +114,10 @@ func runnerService(ctx context.Context, env doctor.Env) []doctor.Finding {
 	for _, r := range rs {
 		m := ms[r.MachineID]
 		s := runnerSubject(r)
+		if runnerHeld(r) {
+			out = append(out, heldInfo("runner.service", r))
+			continue
+		}
 		if !isOnline(env, m) {
 			out = append(out, offlineSkip("runner.service", m))
 			continue
@@ -156,6 +160,21 @@ func ghRunners(ctx context.Context, env doctor.Env, inst int64, sc github.Runner
 	return v.([]github.Runner), nil
 }
 
+// runnerHeld is true for a runner its owner paused, or one that drains to be
+// removed: its listener is stopped on purpose, so GitHub lists it offline and
+// its service may be stopped. It is not a fault (doctor R5.69).
+func runnerHeld(r doctor.Runner) bool { return r.State == "paused" || r.State == "draining" }
+
+func heldInfo(check string, r doctor.Runner) doctor.Finding {
+	title := r.Name + " is paused"
+	detail := "The runner takes no new job until it is resumed. It was not checked."
+	if r.State == "draining" {
+		title = r.Name + " is draining"
+		detail = "The runner finishes its job and takes no new one. It was not checked."
+	}
+	return doctor.Finding{Check: check, Subject: runnerSubject(r), Severity: doctor.Info, Title: title, Detail: detail}
+}
+
 // runnerRegistered: a managed runner GitHub does not list, or lists as
 // offline. Ported from runner_plan.py runners and runner_health.py
 // list_online_runners; tests TestRunnerRegistered.
@@ -169,6 +188,10 @@ func runnerRegistered(ctx context.Context, env doctor.Env) []doctor.Finding {
 	}
 	for _, r := range rs {
 		s := runnerSubject(r)
+		if runnerHeld(r) {
+			out = append(out, heldInfo("runner.registered", r))
+			continue
+		}
 		list, err := ghRunners(ctx, env, r.InstallationID, r.Scope)
 		if err != nil {
 			out = append(out, skipFor("runner.registered", s, "The runner list of GitHub", err))
@@ -379,6 +402,9 @@ func runnerListener(ctx context.Context, env doctor.Env) []doctor.Finding {
 		f := doctor.Finding{Check: "runner.listener", Subject: runnerSubject(r)}
 		n := len(r.ListenerPIDs)
 		switch {
+		case runnerHeld(r):
+			out = append(out, heldInfo("runner.listener", r))
+			continue
 		case !isOnline(env, m):
 			out = append(out, offlineSkip("runner.listener", m))
 			continue
