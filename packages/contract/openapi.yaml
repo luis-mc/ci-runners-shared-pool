@@ -14068,7 +14068,8 @@ components:
           items:
             $ref: '#/components/schemas/RepositoryActivity'
         window_hours: { type: integer }
-        total: { type: integer, description: Repositories that have runs, before `limit`. }
+        total:
+          { type: integer, description: Repositories that have runs, before `limit`. }
         truncated: { type: boolean }
         generated_at: { type: string, format: date-time }
     RepositoryActivity:
@@ -14077,7 +14078,18 @@ components:
         CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs,
         else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left.
       required:
-        [repository_id, repository, state, runs_active, runs_waiting, jobs_running, jobs_waiting, jobs_finished, jobs_failed, last_runs]
+        [
+          repository_id,
+          repository,
+          state,
+          runs_active,
+          runs_waiting,
+          jobs_running,
+          jobs_waiting,
+          jobs_finished,
+          jobs_failed,
+          last_runs,
+        ]
       properties:
         repository_id: { type: integer, format: int64 }
         repository: { type: string, description: 'owner/name' }
