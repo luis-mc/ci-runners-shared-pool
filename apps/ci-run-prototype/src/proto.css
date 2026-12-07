@@ -476,44 +476,6 @@
   }
 }
 
-.p-runpick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2);
-  margin-block-end: var(--ds-space-2);
-}
-.p-runpick__chip {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2);
-  min-inline-size: 0;
-  max-inline-size: 100%;
-}
-.p-runpick__name {
-  flex: 0 1 auto;
-  min-inline-size: 0;
-  overflow: hidden;
-  max-inline-size: 32ch;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.p-runpick__meta {
-  font-size: var(--ds-size-1);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.p-runpick__chip[aria-pressed='false'][data-status='running'] .p-runpick__glyph {
-  color: var(--ds-color-primary);
-}
-.p-runpick__chip[aria-pressed='false'][data-status='waiting'] .p-runpick__glyph {
-  color: var(--ds-color-needs-you);
-}
-.p-runpick__chip[aria-pressed='false'][data-status='failed'] .p-runpick__glyph {
-  color: var(--ds-color-problem);
-}
-
 /* LOOK205: the CRSP overview (overview205.tsx). Six cards, three to a row on a wide screen (CardGrid columns 3); the
    rows of a card are compact so the page fits about one screen at 1300 x 900. Tokens only. */
 .p-ov-open,

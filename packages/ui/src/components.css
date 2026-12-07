@@ -1545,9 +1545,14 @@ body {
   .ds-table[data-fold='lines'] td[data-slot='mark'] {
     order: 0;
   }
+  /* LOOK227: the name stays on one line, cut with an ellipsis, so a row is at most two lines. */
   .ds-table[data-fold='lines'] td[data-slot='name'] {
     flex: 1 1 0;
+    min-inline-size: 0;
     font-weight: var(--ds-weight-bold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .ds-table[data-fold='lines'] td[data-slot='end'] {
     margin-inline-start: auto;
@@ -2109,7 +2114,7 @@ legend > .ds-field__changed {
 .ds-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ds-space-2);
+  gap: var(--ds-space-2) var(--ds-space-1);
 }
 /* Tabs wrap onto as many rows as they need; a tab row never scrolls sideways (UX-68). The first label starts on the
    frame edge, as a top menu item does (UX-69): a tab has no side padding, the gap between labels is --ds-space-5. */
@@ -2120,23 +2125,119 @@ legend > .ds-field__changed {
   overflow: visible;
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
+/* LOOK226 (D373): the one chip, compact. One text line about 28 px tall (`--ds-space-5` + `--ds-space-1`) with small side
+   padding; an invisible box above and below makes the hit area 44 px tall (UX-16), so lines of chips stand
+   `--ds-space-2` apart and the hit areas of two lines meet without covering a chip. On: an outline and the accent colour
+   on bold words, never a solid fill (UX-17: three marks). Off: a muted border. */
 .ds-chip {
+  position: relative;
+  display: inline-flex;
   flex: none;
-  min-block-size: var(--ds-target-min);
-  white-space: nowrap;
-  padding-inline: var(--ds-space-4);
+  align-items: center;
+  gap: var(--ds-space-1);
+  box-sizing: border-box;
+  min-block-size: calc(var(--ds-space-5) + var(--ds-space-1));
+  min-inline-size: var(--ds-target-min);
+  max-inline-size: 100%;
+  padding-block: 0;
+  padding-inline: var(--ds-space-2);
   font: inherit;
+  font-size: var(--ds-size-2);
+  line-height: 1.2;
   color: var(--ds-color-text);
-  background: var(--ds-color-surface);
+  background: transparent;
   border: var(--ds-border-thin) solid var(--ds-color-border);
   border-radius: var(--ds-radius-round);
   cursor: pointer;
-  max-inline-size: 100%;
   white-space: nowrap;
+}
+.ds-chip::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((100% - var(--ds-target-min)) / 2);
+}
+.ds-chip:hover {
+  border-color: var(--ds-color-text-muted);
 }
 .ds-chip[aria-pressed='true'] {
   font-weight: var(--ds-weight-bold);
-  border: var(--ds-border-medium) solid var(--ds-color-primary);
+  color: var(--ds-color-primary);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
+  border-color: var(--ds-color-primary);
+  outline: var(--ds-border-thin) solid var(--ds-color-primary);
+  outline-offset: calc(var(--ds-border-thin) * -2);
+}
+.ds-chip[aria-pressed='true']:focus-visible {
+  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+  outline-offset: var(--ds-focus-offset);
+}
+.ds-chip__text {
+  min-inline-size: 0;
+}
+.ds-chip[data-clip] {
+  min-inline-size: 0;
+}
+.ds-chip[data-clip] .ds-chip__text {
+  max-inline-size: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ds-chip__meta,
+.ds-chip__x {
+  flex: none;
+  font-weight: var(--ds-weight-regular);
+  color: var(--ds-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* LOOK226: a row of chips (`ChipRow`): the lead word ("Show") beside the first line, the chips after it. */
+.ds-chip-row {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.ds-chip-row__lead {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-block-size: calc(var(--ds-space-5) + var(--ds-space-1));
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+}
+.ds-chip-row__area {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.ds-chip-row__wrap,
+.ds-chip-row__box {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-1);
+}
+.ds-chip-row__wrap {
+  flex-wrap: wrap;
+}
+/* One line that scrolls sideways in its own box (UX-97, `HScroll`); room above and below for the hit areas, and the
+   edge that has more chips past it fades out. */
+.ds-chip-row__box {
+  flex-wrap: nowrap;
+  padding-block: calc((var(--ds-target-min) - var(--ds-space-5) - var(--ds-space-1)) / 2);
+}
+.ds-chip-row__box[data-fade-end] {
+  mask-image: linear-gradient(to left, transparent, currentcolor var(--ds-space-6));
+}
+.ds-chip-row__box[data-fade-start] {
+  mask-image: linear-gradient(to right, transparent, currentcolor var(--ds-space-6));
+}
+.ds-chip-row__box[data-fade-start][data-fade-end] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    currentcolor var(--ds-space-6),
+    currentcolor calc(100% - var(--ds-space-6)),
+    transparent
+  );
 }
 .ds-tab {
   flex: 0 1 auto;
@@ -3261,7 +3362,7 @@ button.ds-timeline__item {
 }
 .ds-timeline__lane > .ds-timeline__label {
   position: static;
-  font-weight: var(--ds-weight-regular, 400);
+  font-weight: var(--ds-weight-regular);
   padding: 0;
   text-align: end;
   font-size: calc(0.625rem * var(--ds-type-scale, 1));
@@ -5955,20 +6056,7 @@ a.ds-stat:focus-visible {
   min-inline-size: 0;
 }
 .ds-filter-bar__chips {
-  gap: var(--ds-space-2);
-}
-.ds-filter-bar__chip {
-  flex: 0 1 auto;
-  padding-inline: var(--ds-space-3);
-  font-size: var(--ds-size-1);
-  max-inline-size: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-align: start;
-}
-.ds-filter-bar__x {
-  margin-inline-start: var(--ds-space-1);
-  color: var(--ds-color-text-muted);
+  gap: var(--ds-space-2) var(--ds-space-1);
 }
 .ds-filter-bar__fixed {
   font-size: var(--ds-size-1);
@@ -7849,30 +7937,25 @@ fieldset.ds-chips {
   gap: var(--ds-space-2);
   min-inline-size: 0;
 }
-.ds-chip {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--ds-space-2);
-  min-block-size: max(var(--ds-control-height), var(--ds-target-min));
-  padding-inline: var(--ds-space-3);
-  border: var(--ds-border-thin) solid var(--ds-color-border);
-  border-radius: var(--ds-radius-2);
-  white-space: nowrap;
-  cursor: pointer;
+/* LOOK226: the size and border come from the one compact chip (component 12); a choice chip holds its radio dot. */
+/* The whole chip is the radio's label and hit area, so the dot is drawn at icon size inside the compact chip. */
+.ds-chip > .ds-radio {
+  inline-size: var(--ds-icon-size);
+  block-size: var(--ds-icon-size);
 }
-.ds-chip:hover {
-  border-color: var(--ds-color-text-muted);
+.ds-chip > .ds-radio::before {
+  inset: 0;
 }
 .ds-chip:has(input:focus-visible) {
   outline: var(--ds-focus-width) solid var(--ds-color-focus);
   outline-offset: var(--ds-focus-offset);
 }
 .ds-chip[data-selected] {
-  border: var(--ds-border-medium) solid var(--ds-color-primary);
-  padding-inline: calc(
-    var(--ds-space-3) - var(--ds-border-medium) + var(--ds-border-thin)
-  );
+  color: var(--ds-color-primary);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
+  border-color: var(--ds-color-primary);
+  outline: var(--ds-border-thin) solid var(--ds-color-primary);
+  outline-offset: calc(var(--ds-border-thin) * -2);
   font-weight: var(--ds-weight-bold);
 }
 .ds-chip[data-disabled] {

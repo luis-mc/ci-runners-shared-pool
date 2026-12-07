@@ -84,7 +84,7 @@ export function RunJobsTable({
       header: WORDS.jobs,
       cell: (r) => String(count.get(r.def.id) ?? 0),
       sort: (r) => count.get(r.def.id) ?? 0,
-      line: 2,
+      secondary: true,
     },
     {
       id: 'time',
@@ -99,7 +99,7 @@ export function RunJobsTable({
       header: WORDS.started,
       cell: (r) => <DateTime value={msAt(r.startAt)} />,
       sort: (r) => r.startAt,
-      line: 2,
+      secondary: true,
     },
   ];
   return (
@@ -181,7 +181,7 @@ export function JobsByRun({
       header: WORDS.machine,
       cell: (j) => (j.job.runner ? machineLabel(j.job.machine) : ''),
       sort: (j) => (j.job.runner ? machineLabel(j.job.machine) : ''),
-      line: 2,
+      secondary: true,
     },
     {
       id: 'runner',
@@ -214,7 +214,7 @@ export function JobsByRun({
       header: WORDS.started,
       cell: (j) => <DateTime value={msAt(jobStart(j))} />,
       sort: jobStart,
-      line: 2,
+      secondary: true,
     },
   ];
   return (

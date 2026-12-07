@@ -363,8 +363,8 @@ const MEASURES = {
       const r = box.getBoundingClientRect();
       if (r.width <= 2 && r.height <= 2) continue; // a skip link or a hidden control
       let w = r.width, h = r.height;
-      if (e.matches('.ds-termhelp__button')) { // UX-93: the word is small, its hit area is the ::after box
-        const cs = getComputedStyle(e, '::after');
+      if (box.matches('.ds-termhelp__button, .ds-chip')) { // UX-93, LOOK226: the word or the compact chip is small, its hit area is the ::after box
+        const cs = getComputedStyle(box, '::after');
         w = Math.max(w, parseFloat(cs.width) || 0); h = Math.max(h, parseFloat(cs.height) || 0);
       }
       if (w < 43.5 || h < 43.5) bad.push(label(e) + ' is ' + Math.round(w) + 'x' + Math.round(h) + ' px');
