@@ -257,7 +257,7 @@ function baseImages(): RegImage[] {
       jobs: [],
       inUse: 0,
       scan: 'done',
-      vulns: v(1, 3, 6, 9),
+      vulns: PROBLEM ? v(1, 3, 6, 9) : v(0, 3, 6, 9),
       packages: 618,
       sbomTop: ['node 22.11', 'pnpm 10.28', 'openssl 3.0.13'],
       layers: [...BASE_LAYERS, L('8f1d2e', 1310, 1, 'node_modules')],
@@ -705,7 +705,7 @@ export function usedGb(s: RegStore, kind: 'standard' | 'custom'): number {
       ? 14.6
       : s.images.length
         ? PROBLEM
-          ? 20.2
+          ? 22.6
           : 12.4
         : 0;
   return Math.max(
