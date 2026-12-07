@@ -39,3 +39,9 @@ Branch `LOOK220-grouped-lists` (from `LOOK219-mobile-lists-menu`), draft PR #908
 - `web tests`, `oldPaths.test.ts`: my GroupedTable test wrote `/jobs/...` strings (an old address the guard forbids). Fixed: the test uses `/job/...`.
 - `web tests`, `RunPage.test.tsx` (one Jobs table) and `MachineDiskFloor.test.tsx` ('10  GB'): these were broken before this PR. They fail locally with my `packages/ui` changes taken out (LOOK219 tip). Not touched here.
 - `lint`, `scripts/ci/test_ci_areas.py::test_every_tracked_file_is_mapped`: also broken before this PR. `apps/ci-run-prototype/**` is not in `scripts/delivery/ci-areas.json` on LOOK145-prototype-review, LOOK221, LOOK222 or main (79 unmapped files on the base, 89 here because of the new prototype file). `8f080824` passed only because lint was skipped for a docs-only change. Proposed fix, to land once on the base for every LOOK agent: add an area `"prototype": {"paths": ["apps/ci-run-prototype/**"], "jobs": ["types", "web-tests"]}`. I did not change it here: CI config is outside this brief, and editing it forces a full CI run on every branch.
+
+## CI on e436d6c0 (07 Dec, 20:35)
+- CI, dev-standards and website all report success, but CI skipped every job (`decide` skipped too; only the e2e roll-up ran). The code jobs (`tests`, `lint`, `web tests`) last ran on d75e12d5.
+- The oldPaths fix (3135f4dd) has passed locally (ui vitest 1396/1396) and has not been re-run in CI.
+- The pre-existing reds above (RunPage, MachineDiskFloor, test_ci_areas) are still on the base. A full run of this branch would fail on them until the base is fixed.
+- Verdict: NOT READY. This PR's code is clean locally. The blockers are the base fixes listed above.
