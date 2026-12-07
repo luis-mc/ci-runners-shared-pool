@@ -410,6 +410,8 @@ Mission Control draws the page bodies of its prototype over the shared parts (CR
 
 **R5.2** — Any path that is not under `/api/` returns the console, so a deep link opens its screen after sign-in. An unknown console path shows the not-found state with a link to the overview.
 
+**R5.2a** (built, CRSP731, D320) — Every console address the controller sends (a notice link, a Doctor fix link, a tray page, the page GitHub returns to after an install) MUST be the address of its screen today, with no redirect behind it. The addresses are named once, in `apps/controller/internal/consolepath`, and a Go test checks each against the console's route list and fails on a source file that spells a retired address. Run `/runs/<id>`, job `/jobs/<id>`, machine `/pool/machines/<id>`, runner `/pool/runners/<id>`, repository `/pool/repositories/<owner>/<name>`, add a machine `/pool/machines/add`, add a runner `/pool/runners/add`, the jobs list `/jobs`. A link saved before this release is turned into today's address by `screens/doctor/serverLinks.ts`, the one source file that may name an old address; a notice already sent keeps its old link.
+
 **R5.3** (built, CRSP24) — Every signed-in screen sits in the shell of section 4.0: header, top menu with the eight areas, page header, banner slot and activity strip.
 
 **R5.4** (built, CRSP24) — `Ctrl+K` (`Cmd+K` on macOS) opens the command palette from any screen. It finds areas, items by name and commands. It lists only the commands the user's role allows. Choosing an item goes to its page; choosing a command goes to the one place where that command lives.
@@ -959,6 +961,8 @@ Source: apps/controller-console/src/App.tsx
 Source: apps/controller-console/perf-budgets.json
 Source: e2e/tests/web-console/routes.ts
 Source: apps/controller-console/src/main.tsx
+Source: apps/controller-console/src/screens/doctor/serverLinks.ts
+Source: apps/controller/internal/consolepath/consolepath.go
 Source: apps/controller-console/src/api/api.tsx
 Source: apps/controller-console/src/api/hooks.ts
 Source: apps/controller-console/src/auth/session.tsx

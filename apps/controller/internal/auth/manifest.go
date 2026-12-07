@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 )
 
@@ -75,7 +76,7 @@ func BuildManifest(o ManifestOptions) (Manifest, error) {
 		URL:                   first,
 		RedirectURL:           first + "/auth/github/app-created",
 		CallbackURLs:          cbs,
-		SetupURL:              first + "/repositories",
+		SetupURL:              first + consolepath.PoolRepositories,
 		SetupOnUpdate:         true,
 		Public:                false,
 		DefaultPermissions:    map[string]string{},

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/assign"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/routing"
 )
@@ -50,7 +51,7 @@ func RegisterAssign(reg *doctor.Registry, src AssignSource) {
 			out = append(out, doctor.Finding{Check: id, Subject: jobSubject(l), Severity: doctor.Fail,
 				Title:  fmt.Sprintf("No machine can ever run %s in %s", l.JobName, l.Repository),
 				Detail: l.Reason + " GitHub cancels the job after 24 hours in the queue.",
-				Fix:    doctor.Fix{Text: "Add a runner of that class, label or system, or change the job's runs-on.", Link: "/runners"}})
+				Fix:    doctor.Fix{Text: "Add a runner of that class, label or system, or change the job's runs-on.", Link: consolepath.PoolRunners}})
 		}
 		if len(out) == 0 {
 			out = append(out, doctor.Finding{Check: id, Subject: controllerSubject, Severity: doctor.OK, Title: "Every queued job has a machine that can run it"})
@@ -68,7 +69,7 @@ func RegisterAssign(reg *doctor.Registry, src AssignSource) {
 			out = append(out, doctor.Finding{Check: id, Subject: jobSubject(l), Severity: doctor.Warn,
 				Title:  fmt.Sprintf("%s in %s has waited 12 hours or more", l.JobName, l.Repository),
 				Detail: l.Reason + " GitHub cancels a job queued for 24 hours.",
-				Fix:    doctor.Fix{Text: "Free room on a machine or cancel the run.", Link: "/jobs"}})
+				Fix:    doctor.Fix{Text: "Free room on a machine or cancel the run.", Link: consolepath.Jobs}})
 		}
 		if len(out) == 0 {
 			out = append(out, doctor.Finding{Check: id, Subject: controllerSubject, Severity: doctor.OK, Title: "No job has waited 12 hours"})
@@ -115,11 +116,11 @@ func repoRunsOnAlways(ctx context.Context, env doctor.Env) []doctor.Finding {
 			case !set:
 				f.Severity, f.Title = doctor.Fail, name+" is missing on "+r.FullName
 				f.Detail = "Its jobs read a per-job variable first and this one when that is not set, so a job with neither gets no labels and never starts."
-				f.Fix = doctor.Fix{Text: "Set it from the Repositories screen.", Command: ghCommand(r, name, r.Expected[name]), Link: "/repositories"}
+				f.Fix = doctor.Fix{Text: "Set it from the Repositories screen.", Command: ghCommand(r, name, r.Expected[name]), Link: consolepath.PoolRepositories}
 			case strings.TrimSpace(got) == "":
 				f.Severity, f.Title = doctor.Fail, name+" is empty on "+r.FullName
 				f.Detail = "GitHub refuses an empty variable, so something blanked it by another route."
-				f.Fix = doctor.Fix{Text: "Set it again from the Repositories screen.", Command: ghCommand(r, name, r.Expected[name]), Link: "/repositories"}
+				f.Fix = doctor.Fix{Text: "Set it again from the Repositories screen.", Command: ghCommand(r, name, r.Expected[name]), Link: consolepath.PoolRepositories}
 			default:
 				f.Severity, f.Title = doctor.OK, name+" is set on "+r.FullName
 			}

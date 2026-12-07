@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 )
@@ -91,7 +92,7 @@ func machineSubject(m doctor.Machine) doctor.Subject {
 	return doctor.Subject{Kind: "machine", ID: m.ID, Name: m.Name}
 }
 
-func machineLink(m doctor.Machine) string { return "/machines/" + m.ID }
+func machineLink(m doctor.Machine) string { return consolepath.Machine(m.ID) }
 
 func skip(check string, s doctor.Subject, title, detail string) doctor.Finding {
 	return doctor.Finding{Check: check, Subject: s, Severity: doctor.Skip, Title: title, Detail: detail,

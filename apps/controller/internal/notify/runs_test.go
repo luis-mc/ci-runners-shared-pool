@@ -9,7 +9,7 @@ import (
 
 func failedRun(id int64, branch string) RunOutcome {
 	return RunOutcome{RunID: id, Attempt: 1, Repository: "moobable/web", Workflow: "ci", Branch: branch, Failed: true,
-		FailedJob: "test (node 24)", FailedStep: "Unit tests", FailedJobs: 1, Link: "/pool/now/jobs/9?line=3:12"}
+		FailedJob: "test (node 24)", FailedStep: "Unit tests", FailedJobs: 1, Link: "/jobs/9?line=3:12"}
 }
 
 func passedRun(id int64, branch string) RunOutcome {
@@ -45,7 +45,7 @@ func TestRunFailedOnceAndRecoveredOnce(t *testing.T) {
 	}
 	rows := e.notices(t)
 	if len(rows) != 1 || rows[0].Type != EventRunFailed || !strings.Contains(rows[0].Summary, "test (node 24) failed at Unit tests") ||
-		rows[0].Link != "/pool/now/jobs/9?line=3:12" || rows[0].Tone != ToneProblem {
+		rows[0].Link != "/jobs/9?line=3:12" || rows[0].Tone != ToneProblem {
 		t.Fatalf("%+v", rows)
 	}
 	// A second red run of the same workflow and branch is its own notice.

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store"
 )
 
@@ -41,7 +42,7 @@ func (s *Service) compose(d store.NoticeDelivery, n store.Notice) Message {
 		m.Count = int(d.GroupCount)
 		m.Summary = groupedSummary(n.Type, n.State, m.Count)
 		m.Subject = fmt.Sprint(m.Count, " notices")
-		m.Link = s.link("/notices")
+		m.Link = s.link(consolepath.Notices)
 	}
 	return m
 }
@@ -49,7 +50,7 @@ func (s *Service) compose(d store.NoticeDelivery, n store.Notice) Message {
 // link makes a console link. The base is the console address when the controller knows it; a path alone otherwise.
 func (s *Service) link(path string) string {
 	if path == "" {
-		path = "/notices"
+		path = consolepath.Notices
 	}
 	if s.cfg.ConsoleURL == "" {
 		return path

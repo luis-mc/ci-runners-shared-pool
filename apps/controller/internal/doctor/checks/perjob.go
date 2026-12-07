@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/routing"
 )
@@ -64,7 +65,7 @@ func workflowPerJob(ctx context.Context, env doctor.Env) []doctor.Finding {
 			fixText = "crsp opens one pull request that moves each of them to crsp only (no GitHub-hosted fallback); they then need CRSP_RUNS_ON_<OS>, which crsp writes while the repository uses the pool."
 		}
 		if strings.EqualFold(r.Owner, OwnerLogin) {
-			f.Fix = doctor.Fix{Text: fixText, Link: "/repositories"}
+			f.Fix = doctor.Fix{Text: fixText, Link: consolepath.PoolRepositories}
 		} else {
 			f.Fix = doctor.Fix{Text: "Apply this patch to the workflow files (copy it, or download it as crsp-per-job.patch).", Command: patch.Diff()}
 		}

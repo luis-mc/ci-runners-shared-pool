@@ -890,7 +890,7 @@ func TestRunnerLogon(t *testing.T) {
 			t.Errorf("the finding does not name %q: %+v", w, lost)
 		}
 	}
-	if !strings.Contains(lost.Fix.Text, "Start") || lost.Fix.Link != "/machines/m1" {
+	if !strings.Contains(lost.Fix.Text, "Start") || lost.Fix.Link != "/pool/machines/m1" {
 		t.Errorf("fix = %+v", lost.Fix)
 	}
 	if !strings.Contains(got["crsp-stopped"].Detail, "disabled") {
