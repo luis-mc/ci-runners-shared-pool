@@ -34,3 +34,4 @@ Status: READY for owner review (prototype). Branch LOOK215-analytics-settings, d
 - Red on every head of PR #899, including the start commit 9c1df46 (base LOOK145-prototype-review plus one markdown file): `scripts/design/action-bar.test.ts` lists primaries outside the ActionBar in research.tsx, runs7.tsx, screens.tsx, setup6.tsx, setup8.tsx, ui6.tsx (base code, not this task).
 - This branch added one (settings215 Update now as primary); fixed in the next commit, the button is now default and the Updates pane tone marks the need.
 - Draft PR comment (not posted, owner rule: comments stay drafts): docs/work/LOOK215/pr-comment-draft.md
+- Second `checks` failure (dev-standards job, 4007adc3): docs_check G1, decisions.md stale. Cause: local docs tool 7f582c8 vs CI-pinned dev-standards db9a623. Rebuilt with db9a623 in 771763cb; docs_check --strict 0/0.
