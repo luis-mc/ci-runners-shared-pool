@@ -8084,6 +8084,14 @@ fieldset.ds-chips {
   min-inline-size: 0;
 }
 /* LOOK226: the size and border come from the one compact chip (component 12); a choice chip holds its radio dot. */
+/* The whole chip is the radio's label and hit area, so the dot is drawn at icon size inside the compact chip. */
+.ds-chip > .ds-radio {
+  inline-size: var(--ds-icon-size);
+  block-size: var(--ds-icon-size);
+}
+.ds-chip > .ds-radio::before {
+  inset: 0;
+}
 .ds-chip:has(input:focus-visible) {
   outline: var(--ds-focus-width) solid var(--ds-color-focus);
   outline-offset: var(--ds-focus-offset);
