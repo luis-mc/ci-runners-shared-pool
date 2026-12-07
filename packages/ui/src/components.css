@@ -1278,11 +1278,10 @@ body {
   min-inline-size: var(--ds-target-min);
   cursor: pointer;
 }
-/* LOOK211: four row states, each its own look, so none is read as another.
-   cursor: the row under the cursor (j and k, a click or Tab): reverse video, the primary fill (below).
-   ticked: a row the user has ticked (data-selected): the selection fill, text colour kept.
+/* LOOK216 (owner, 07 Dec): a row has no selected or cursor fill. Two row looks stay:
    open: a row whose details are open (aria-expanded): a primary bar on its start edge, on the page surface.
-   found: a row that matches a search (data-found): the amber tint with its own text colour. */
+   found: a row that matches a search (data-found): the amber tint with its own text colour.
+   Keyboard focus on a row is the focus ring only (UX-57); a ticked row shows its ticked box, not a fill. */
 .ds-table tr[aria-expanded='true'] {
   background: var(--ds-color-surface);
   box-shadow: inset var(--ds-border-thick) 0 0 var(--ds-color-primary);
@@ -1291,23 +1290,9 @@ body {
   background: var(--ds-color-needs-you-tint);
   color: var(--ds-color-on-needs-you-tint);
 }
-.ds-table tr[data-selected] {
-  background: var(--ds-color-selection);
-}
-.ds-table tr[data-list-row]:focus,
-.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
-.ds-table tr[data-active] {
-  background: var(--ds-color-primary);
-  color: var(--ds-color-on-primary);
-}
-.ds-table tr[data-list-row]:focus a,
-.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)) a,
-.ds-table tr[data-active] a,
-.ds-table tr[data-list-row]:focus .ds-table__sort,
-.ds-table tr[data-list-row]:focus td,
-.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)) td,
-.ds-table tr[data-active] td {
-  color: inherit;
+.ds-table tr[data-list-row]:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: calc(var(--ds-border-medium) * -1);
 }
 .ds-table tr[data-inactive] td,
 .ds-table tr[data-inactive] a {
@@ -1325,22 +1310,6 @@ body {
   max-inline-size: 40ch;
   overflow-wrap: anywhere;
   color: var(--ds-color-text-muted);
-}
-.ds-table tr[data-list-row]:focus .ds-table__clip,
-.ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  .ds-table__clip,
-.ds-table tr[data-active] .ds-table__clip {
-  color: inherit;
-}
-/* A status word keeps its meaning in its word and sign, so on the reverse-video row it takes the row's own text
-   colour: a problem red on the primary fill cannot be read (OPS87). */
-.ds-table tr[data-list-row]:focus .ds-status,
-.ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  .ds-status,
-.ds-table tr[data-active] .ds-status {
-  color: inherit;
 }
 .ds-table__expanded > td {
   background: var(--ds-color-selection);
@@ -2013,6 +1982,13 @@ legend > .ds-field__changed {
   color: var(--ds-color-primary);
   border-block-end-width: var(--ds-border-thick);
   border-block-end-color: var(--ds-color-primary);
+}
+/* LOOK216: a tab that holds problems: the problem sign and colour (the count is in its label). */
+.ds-tab[data-tone='problem'] {
+  color: var(--ds-color-problem);
+}
+.ds-tab[data-tone='problem'][aria-selected='true'] {
+  border-block-end-color: var(--ds-color-problem);
 }
 
 /* overlay */
@@ -4489,39 +4465,6 @@ a.ds-stat:focus-visible {
 .ds-spark[data-tone='quiet'] {
   color: var(--ds-color-text-muted);
 }
-/* Selected row: the selection tint and a 2 px primary inset on the left edge (instead of the reverse-video fill). */
-[data-theme-name='terminal'] .ds-table tr[data-selected],
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
-[data-theme-name='terminal'] .ds-table tr[data-active] {
-  background: var(--ds-color-selection);
-  color: var(--ds-color-text);
-}
-[data-theme-name='terminal'] .ds-table tr[data-selected] > :first-child,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus > :first-child,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  > :first-child,
-[data-theme-name='terminal'] .ds-table tr[data-active] > :first-child {
-  box-shadow: inset 2px 0 var(--ds-color-primary);
-}
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus a,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  a,
-[data-theme-name='terminal'] .ds-table tr[data-active] a,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus td,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  td,
-[data-theme-name='terminal'] .ds-table tr[data-active] td {
-  color: var(--ds-color-text);
-}
 /* Button, tag and chip: flat, one pixel, the border carries the tone. */
 [data-theme-name='terminal'] .ds-button,
 [data-theme-name='terminal'] .ds-tag {
@@ -5294,41 +5237,6 @@ a.ds-stat:focus-visible {
   .ds-segs__cell:nth-child(n + 11) {
   --ds-seg-on: var(--ds-look-grad-end);
 }
-/* The selected row: the selection band, with the hi colour as its edge. */
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-selected]
-  > :first-child,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus
-  > :first-child,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  > :first-child,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-active]
-  > :first-child {
-  box-shadow: inset 3px 0 var(--ds-look-hi);
-}
 
 /* ---------------------------------------------------------------------------------------------------------------
    Round 2 (CRSP397): colour by meaning. Labels are muted, values are bold and coloured by kind, zeros are lowlit,
@@ -5698,72 +5606,6 @@ a.ds-stat:focus-visible {
   color: var(--ds-look-hi);
   font-weight: 700;
   font-size: inherit;
-}
-/* Selected and focused rows: a full-width band, bright text, the highlight edge. */
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-selected],
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-active] {
-  background: var(--ds-color-selection);
-  color: var(--look-bright);
-}
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-selected]
-  td,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus
-  td,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  td,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-active]
-  td {
-  color: var(--look-bright);
 }
 /* A header status word and a tag keep their tone. */
 [data-theme-name='terminal']:is(
@@ -7696,4 +7538,147 @@ fieldset.ds-chips {
 .ds-fact-grid__value {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* Component 109: docs layout. Tokens only; the tree is hidden behind a Topics button under 900 px, On this page moves to
+   the right at 1300 px. */
+.ds-docs {
+  display: grid;
+  gap: var(--ds-space-5);
+  min-inline-size: 0;
+}
+.ds-docs__side {
+  display: grid;
+  gap: var(--ds-space-3);
+  align-content: start;
+  min-inline-size: 0;
+}
+.ds-docs__nav {
+  display: none;
+  gap: var(--ds-space-4);
+  min-inline-size: 0;
+}
+.ds-docs__nav[data-open] {
+  display: grid;
+}
+.ds-docs__nav .ds-search {
+  max-inline-size: none;
+}
+.ds-docs__group {
+  display: grid;
+  gap: var(--ds-space-1);
+}
+.ds-docs__group-title {
+  margin: 0;
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  color: var(--ds-color-text-muted);
+}
+.ds-docs__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-docs__main {
+  display: grid;
+  gap: var(--ds-space-5);
+  align-content: start;
+  min-inline-size: 0;
+}
+.ds-docs__body {
+  min-inline-size: 0;
+}
+.ds-docs__aside {
+  display: none;
+}
+.ds-docs__toc {
+  display: grid;
+  gap: var(--ds-space-1);
+}
+.ds-docs__toc-title {
+  margin: 0;
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  color: var(--ds-color-text-muted);
+}
+.ds-docs__toc-list {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-docs__toc-link {
+  color: var(--ds-color-primary);
+  overflow-wrap: anywhere;
+}
+.ds-docs__toc-link:visited {
+  color: var(--ds-color-primary);
+}
+.ds-docs__toc-link:hover {
+  color: var(--ds-color-text);
+}
+.ds-docs__toc-link:focus-visible {
+  color: var(--ds-color-primary);
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-docs__pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+  padding-block-start: var(--ds-space-4);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.ds-docs__pager-link {
+  display: grid;
+  gap: var(--ds-space-1);
+  min-block-size: var(--ds-target-min);
+  color: var(--ds-color-primary);
+  overflow-wrap: anywhere;
+}
+.ds-docs__pager-link:visited {
+  color: var(--ds-color-primary);
+}
+.ds-docs__pager-link:hover {
+  color: var(--ds-color-text);
+}
+.ds-docs__pager-link:focus-visible {
+  color: var(--ds-color-primary);
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-docs__pager-link[data-way='next'] {
+  grid-column: 2;
+  text-align: end;
+}
+.ds-docs__pager-way {
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  color: var(--ds-color-text-muted);
+}
+@media (min-width: 900px) {
+  .ds-docs {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .ds-docs__menu-button {
+    display: none;
+  }
+  .ds-docs__nav {
+    display: grid;
+  }
+}
+@media (min-width: 1300px) {
+  .ds-docs {
+    grid-template-columns: 16rem minmax(0, 1fr) 13rem;
+  }
+  .ds-docs__aside {
+    display: block;
+  }
+  .ds-docs__toc-narrow {
+    display: none;
+  }
 }

@@ -38,7 +38,6 @@ import {
   machineHealthAt,
   flip,
   log,
-  renamePool,
   runFix,
   saveSetting,
   SETTING_DEFS,
@@ -121,43 +120,6 @@ export function troubleOf(s: Store): Trouble[] {
     },
   ];
   return all.filter((x) => !s.fixed[x.id]);
-}
-
-export function TroubleRows({ items, s }: { items: readonly Trouble[]; s: Store }) {
-  return (
-    <ul className="p-plain">
-      {items.map((x) => {
-        const m = MACHINES.find((y) => y.id === x.machineId);
-        return (
-          <li key={x.id} className="p-row">
-            <span className="p-row__main">
-              <Status kind="failed" word={x.word} /> <b>{x.name}</b>
-              <span className="p-sub">
-                {m?.name}. {x.reason}
-              </span>
-            </span>
-            <span className="p-row__act">
-              <Button
-                kind="primary"
-                busy={Boolean(s.busy[x.id])}
-                busyLabel={x.busy}
-                onPress={() =>
-                  runFix(x.id, 1500, {
-                    kind: 'person',
-                    who: 'luis-mc',
-                    text: x.audit,
-                    code: `runner.fix id=${x.id} actor=luis-mc`,
-                  })
-                }
-              >
-                {x.fix}
-              </Button>
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1191,44 +1153,6 @@ export function MachineSlotLines() {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Pool summary and Cloud overflow
-
-export function PoolSummary({ s, runnerCount }: { s: Store; runnerCount: number }) {
-  const [name, setName] = useState(s.poolName);
-  const persistent = MACHINES.flatMap((m) => m.runners).filter(
-    (r) => r.backend === 'host' || r.backend === 'native',
-  ).length;
-  return (
-    <Pane title={`Pool ${s.poolName}`}>
-      <FactGrid
-        dense
-        items={[
-          { name: 'Name', value: s.poolName },
-          {
-            name: 'Ephemeral runners',
-            value: `${runnerCount - persistent} (containers and VMs, new for each job)`,
-          },
-          {
-            name: 'Persistent runners',
-            value: `${persistent} (host and Windows services)`,
-          },
-          {
-            name: 'GitHub',
-            value: 'Connected as luis-mc; the crsp App sees 11 repositories',
-          },
-        ]}
-      />
-      <TextField label="Pool name" value={name} onChange={setName} width="short" />
-      <Button
-        disabled={name.trim() === s.poolName || !name.trim()}
-        reason="Type a new name."
-        reasonQuiet
-        onPress={() => renamePool(name)}
-      >
-        Rename
-      </Button>
-    </Pane>
-  );
-}
 
 export function CloudScreen() {
   const s = useStore();
