@@ -219,7 +219,9 @@ export function TimePicker({
   if (phone) {
     return (
       <div className="p-time" role="group" aria-label={`${label}, ${W.groupTail}`}>
-        <span className={hideLabel ? 'ds-visually-hidden' : 'p-time__label'}>{label}</span>
+        <span className={hideLabel ? 'ds-visually-hidden' : 'p-time__label'}>
+          {label}
+        </span>
         <Button disabled={disabled} onPress={() => setSheet(true)}>
           {formatHm(h, m)}
         </Button>

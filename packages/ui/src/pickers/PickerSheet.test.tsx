@@ -22,7 +22,12 @@ describe('PickerSheet', () => {
   it('shows the title, the big value, Cancel, Done and the close x; Escape closes', () => {
     const onCancel = vi.fn();
     m = mount(
-      <PickerSheet title="From" value="04:00" onCancel={onCancel} onDone={() => undefined}>
+      <PickerSheet
+        title="From"
+        value="04:00"
+        onCancel={onCancel}
+        onDone={() => undefined}
+      >
         <p>body</p>
       </PickerSheet>,
     );
@@ -40,14 +45,18 @@ describe('TimeSheet', () => {
   it('changes the draft by arrows and the list; Done applies it, Cancel does not', () => {
     const onDone = vi.fn();
     const onCancel = vi.fn();
-    m = mount(<TimeSheet title="Until" value="08:00" onDone={onDone} onCancel={onCancel} />);
+    m = mount(
+      <TimeSheet title="Until" value="08:00" onDone={onDone} onCancel={onCancel} />,
+    );
     expect(shown()).toBe('08:00');
     click(byLabel(sheet(), 'Minute up'));
     expect(shown()).toBe('08:05');
     click(byLabel(sheet(), 'Hour down'));
     expect(shown()).toBe('07:05');
     const hours = sheet().querySelector('[role="listbox"][aria-label="Hours"]')!;
-    click(Array.from(hours.querySelectorAll('button')).find((b) => b.textContent === '22')!);
+    click(
+      Array.from(hours.querySelectorAll('button')).find((b) => b.textContent === '22')!,
+    );
     expect(shown()).toBe('22:05');
     expect(onDone).not.toHaveBeenCalled();
     click(btn('Done'));
@@ -56,14 +65,28 @@ describe('TimeSheet', () => {
     expect(onCancel).toHaveBeenCalledOnce();
   });
   it('minutes wrap at the ends of the step grid', () => {
-    m = mount(<TimeSheet title="From" value="04:55" onDone={() => undefined} onCancel={() => undefined} />);
+    m = mount(
+      <TimeSheet
+        title="From"
+        value="04:55"
+        onDone={() => undefined}
+        onCancel={() => undefined}
+      />,
+    );
     click(byLabel(sheet(), 'Minute up'));
     expect(shown()).toBe('04:00');
     click(byLabel(sheet(), 'Minute down'));
     expect(shown()).toBe('04:55');
   });
   it('arrow keys on a list step the value', () => {
-    m = mount(<TimeSheet title="From" value="04:00" onDone={() => undefined} onCancel={() => undefined} />);
+    m = mount(
+      <TimeSheet
+        title="From"
+        value="04:00"
+        onDone={() => undefined}
+        onCancel={() => undefined}
+      />,
+    );
     const hours = sheet().querySelector('[role="listbox"][aria-label="Hours"]')!;
     key(hours, 'ArrowDown');
     expect(shown()).toBe('05:00');
@@ -74,17 +97,18 @@ describe('TimeSheet', () => {
 
 describe('TimePicker at phone width', () => {
   it('opens the sheet from one button and applies the value only on Done', () => {
-    const original = window.matchMedia;
-    window.matchMedia = ((q: string) => ({
+    vi.stubGlobal('matchMedia', (q: string) => ({
       matches: true,
       media: q,
       addEventListener: () => undefined,
       removeEventListener: () => undefined,
-    })) as unknown as typeof window.matchMedia;
+    }));
     const onChange = vi.fn();
     try {
       m = mount(<TimePicker label="From" value="04:00" onChange={onChange} />);
-      const trigger = m.container.querySelector<HTMLButtonElement>('.ds-picker-sheet__trigger')!;
+      const trigger = m.container.querySelector<HTMLButtonElement>(
+        '.ds-picker-sheet__trigger',
+      )!;
       expect(trigger.textContent).toBe('04:00');
       click(trigger);
       click(byLabel(sheet(), 'Hour up'));
@@ -92,7 +116,7 @@ describe('TimePicker at phone width', () => {
       click(btn('Done'));
       expect(onChange).toHaveBeenCalledWith('05:00');
     } finally {
-      window.matchMedia = original;
+      vi.unstubAllGlobals();
     }
   });
 });

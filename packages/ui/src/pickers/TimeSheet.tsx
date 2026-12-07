@@ -60,7 +60,8 @@ function Column({
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const on = list.current?.querySelector<HTMLElement>('[aria-selected="true"]');
-    if (on && typeof on.scrollIntoView === 'function') on.scrollIntoView({ block: 'nearest' });
+    if (on && typeof on.scrollIntoView === 'function')
+      on.scrollIntoView({ block: 'nearest' });
   }, [value]);
   const move = (e: KeyboardEvent<HTMLElement>) => {
     const k = e.key;
@@ -147,7 +148,12 @@ export function TimeSheet({
   const s = step > 0 && step < 60 ? step : 5;
   const shown = `${pad(h)}:${pad(m)}`;
   return (
-    <PickerSheet title={title} value={shown} onCancel={onCancel} onDone={() => onDone(shown)}>
+    <PickerSheet
+      title={title}
+      value={shown}
+      onCancel={onCancel}
+      onDone={() => onDone(shown)}
+    >
       <div className="ds-time-sheet">
         <Column
           name={words.hours}

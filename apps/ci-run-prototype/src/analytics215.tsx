@@ -152,10 +152,15 @@ const stateOf = (x: Suggestion, s: Store): SuggestionState =>
 
 /** The open suggestions and the minutes a week they could save: the same list and store the Suggestions page uses (D350). */
 export function openSuggestions(s: Store): { count: number; minutes: number } {
-  const open = isEmpty() ? [] : suggestions(s.range).filter((x) => stateOf(x, s) === 'open');
+  const open = isEmpty()
+    ? []
+    : suggestions(s.range).filter((x) => stateOf(x, s) === 'open');
   const total = open.reduce((n, x) => n + x.minutes, 0);
   // The list's minutes cover the chosen range; Doctor says them per week.
-  return { count: open.length, minutes: Math.round((total * 7) / rangeInfo(s.range).days) };
+  return {
+    count: open.length,
+    minutes: Math.round((total * 7) / rangeInfo(s.range).days),
+  };
 }
 
 /** The one action of a suggestion: Apply (after its review on its page when it changes a file), or the page that does it. */
