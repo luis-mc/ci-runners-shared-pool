@@ -930,7 +930,7 @@ function JobsIssues({
                 header: WORDS.wait,
                 cell: (r) => r.view.waitText ?? WORDS.wait,
                 grow: 2,
-                line: 2,
+                secondary: true,
               },
             ]}
             rows={stuck}
