@@ -19,3 +19,5 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C10: content.md Restart and new build words: the note crsp was updated to v{version}. Refresh to use it. and the fault page crsp was updated. Refresh the page to use the new version. (content.md; CRSP723; UX-28)
 
 <!-- - C3: what changed (file; source) -->
+
+- C11: components 129 to 135 (Row timeline, Job log, Filter bar, Expand all, Setting row, Percent meter, Row detail) added; Status `iconOnly`, Table `found` and `wrap`, Fact grid `dense`, Card grid `columns`, Stat readout, area-current top menu amended; 50, 77, 119, 121, 123 superseded on the CRSP, Pool and Setup pages; type scale tokens `--ds-size-row`, `--ds-size-code`, `--ds-size-caption`, `--ds-row-block` (components.md, tokens.md; CRSP724; CORE-3, CORE-5)

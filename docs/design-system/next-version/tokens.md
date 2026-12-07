@@ -237,6 +237,10 @@ One root factor, `--ds-type-scale` (`0.85`, owner decision 28 Nov 2026: "the fon
 | `--ds-size-4`            | `calc(1.125rem * scale)`                       | 15.3 px      | subtitle             |
 | `--ds-size-5`            | `calc(1.25rem * scale)`                        | 17 px        | section title        |
 | `--ds-size-6`            | `calc(1.75rem * scale)`                        | 23.8 px      | page title           |
+| `--ds-size-row`          | `var(--ds-size-3)`                             | 13.6 px      | text of a list or timeline row (CRSP724) |
+| `--ds-size-code`         | `var(--ds-size-1)`                             | 11 px (floor) | log lines, code (CRSP724) |
+| `--ds-size-caption`      | `var(--ds-size-1)`                             | 11 px (floor) | axis, legend, caption (CRSP724) |
+| `--ds-row-block`         | `calc(var(--ds-size-4) * var(--ds-line-height-tight) + 2 * var(--ds-space-1))` | - | height of one row (CRSP724) |
 | `--ds-line-height`       | `1.5`      | body text            |
 | `--ds-line-height-tight` | `1.25`     | titles               |
 

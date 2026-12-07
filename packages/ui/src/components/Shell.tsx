@@ -51,6 +51,49 @@ function isHere(pathname: string, to: string, end?: boolean): boolean {
   return pathname === to || pathname.startsWith(to.endsWith('/') ? to : `${to}/`);
 }
 
+/** An area is current at its own address or at any of its pages (LOOK210: Pool opens Runs, and Jobs and States are Pool too). */
+function areaHere(pathname: string, i: NavItem): boolean {
+  return (
+    isHere(pathname, i.to, i.end) ||
+    (i.pages ?? []).some((p) => isHere(pathname, p.to, p.end))
+  );
+}
+
+/** The area's link. An area with pages is marked by `aria-current` here, because the address of the link alone does not say it. */
+function AreaLink({
+  item,
+  children,
+  ...rest
+}: {
+  item: NavItem;
+  children: ReactNode;
+  'aria-keyshortcuts'?: string;
+}) {
+  const { pathname } = useLocation();
+  if (!item.pages || item.pages.length === 0) {
+    return (
+      <NavLink
+        to={item.to}
+        {...(item.end ? { end: true } : {})}
+        className={() => 'ds-topmenu__link'}
+        {...rest}
+      >
+        {children}
+      </NavLink>
+    );
+  }
+  return (
+    <Link
+      to={item.to}
+      className="ds-topmenu__link"
+      {...(areaHere(pathname, item) ? { 'aria-current': 'page' as const } : {})}
+      {...rest}
+    >
+      {children}
+    </Link>
+  );
+}
+
 /** Digits 1 to 9 open the area with that number, unless the user is typing or holds a modifier. */
 function useNumberKeys(items: readonly NavItem[], on: boolean): void {
   const navigate = useNavigate();
@@ -98,10 +141,8 @@ function FlatMenu({
       <ul className="ds-topmenu__list ds-band" data-frame-band>
         {items.map((i, at) => (
           <li key={i.to}>
-            <NavLink
-              to={i.to}
-              {...(i.end ? { end: true } : {})}
-              className={() => 'ds-topmenu__link'}
+            <AreaLink
+              item={i}
               {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
             >
               {i.glyph ? (
@@ -115,7 +156,7 @@ function FlatMenu({
                 </span>
               ) : null}
               {i.label}
-            </NavLink>
+            </AreaLink>
           </li>
         ))}
       </ul>
@@ -147,7 +188,7 @@ function RailMenu({
   useEffect(() => setOpen(false), [pathname]);
   useNumberKeys(items, numberKeys);
   useKeyHints(numberKeys ? [{ keys: '1-9', does: w.keyHint }] : []);
-  const here = items.find((i) => isHere(pathname, i.to, i.end));
+  const here = items.find((i) => areaHere(pathname, i));
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === 'Escape' && open) {
@@ -200,10 +241,8 @@ function RailMenu({
           const current = i === here;
           return (
             <li key={i.to} data-current={current || undefined}>
-              <NavLink
-                to={i.to}
-                {...(i.end ? { end: true } : {})}
-                className={() => 'ds-topmenu__link'}
+              <AreaLink
+                item={i}
                 {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
               >
                 {numberKeys && at < 9 ? (
@@ -217,7 +256,7 @@ function RailMenu({
                   </span>
                 ) : null}
                 {i.label}
-              </NavLink>
+              </AreaLink>
               {current && i.pages && i.pages.length > 0 ? (
                 <ul className="ds-topmenu__pages" aria-label={i.label}>
                   {i.pages.map((p) => (

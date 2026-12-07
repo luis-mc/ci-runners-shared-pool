@@ -339,9 +339,29 @@ export function SelectField(
     value: string;
     choices: readonly Choice[];
     onChange: (value: string) => void;
+    /** The bare box of a filter bar (LOOK211): no field frame, the name is the box's label; the page draws the visible name. */
+    compact?: boolean | undefined;
   },
 ) {
   const id = useId();
+  if (props.compact) {
+    return (
+      <select
+        id={id}
+        className="ds-input ds-filter__box"
+        aria-label={props.label}
+        title={props.choices.find((c) => c.value === props.value)?.label ?? props.label}
+        value={props.value}
+        onChange={(e) => props.onChange(e.target.value)}
+      >
+        {props.choices.map((c) => (
+          <option key={c.value} value={c.value} disabled={Boolean(c.disabledReason)}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
   return (
     <Shell {...props} htmlFor={id} helpId={`${id}-h`} errorId={`${id}-e`}>
       <select

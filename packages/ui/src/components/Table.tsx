@@ -10,9 +10,9 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from './Button';
-import { HScroll } from './HScroll';
 import { RowAction, RowPressAction } from './RowAction';
 import { useKeyHints } from './KeyHints';
+import { HScroll } from './HScroll';
 import { Pane } from './Pane';
 import { ShortText } from './ShortText';
 
@@ -45,8 +45,16 @@ export interface Column<T> {
   grow?: number | undefined;
   /** A grow column whose text is cut in the middle (a branch): the start and the last characters stay. */
   middle?: ((row: T) => string) | undefined;
+  /** The cell holds free text (a sentence in a node, not a string): it wraps instead of staying on one line. */
+  wrap?: true | undefined;
   /** With the table's `fold="lines"`: the line of the phone row this cell is on (1 or 2); the cells of a line sit side by side. */
   line?: 1 | 2 | undefined;
+}
+
+/** Free text (a reason, a message) wraps in its cell; a short id, a number or a time never breaks (LOOK203). */
+const FREE_TEXT_AT = 24;
+function isFreeText(node: ReactNode): true | undefined {
+  return typeof node === 'string' && node.length > FREE_TEXT_AT ? true : undefined;
 }
 
 export type ColumnKind = 'fit' | 'grow';
@@ -181,6 +189,7 @@ export function Table<T>({
   rowKey,
   onOpen,
   selected,
+  found,
   onToggle,
   toggleLabel,
   inactive,
@@ -205,6 +214,8 @@ export function Table<T>({
   onOpen?: ((row: T) => void) | undefined;
   /** Keys of the chosen rows, with `onToggle` to change one (a choice list). */
   selected?: ReadonlySet<string> | undefined;
+  /** LOOK211: keys of the rows that match a search (the fourth row state, beside cursor, ticked and open). */
+  found?: ReadonlySet<string> | undefined;
   onToggle?: ((key: string) => void) | undefined;
   toggleLabel?: ((row: T) => string) | undefined;
   /** A row the screen shows in grey because it cannot be used now (UX-70): text and links grey, links underlined; its reason sits in the row. */
@@ -346,6 +357,7 @@ export function Table<T>({
                 <tr
                   data-list-row
                   data-selected={selected?.has(key) || undefined}
+                  data-found={found?.has(key) || undefined}
                   data-inactive={inactive?.(row) || undefined}
                   aria-current={current === key ? 'true' : undefined}
                   tabIndex={0}
@@ -417,6 +429,7 @@ export function Table<T>({
                       data-lead={(i === 0 && fold !== 'lines') || undefined}
                       data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
                       data-secondary={(i > 0 && c.secondary) || undefined}
+                      data-wrap={c.wrap ?? isFreeText(c.cell(row))}
                     >
                       <span className="ds-table__value">
                         {oneLine ? (

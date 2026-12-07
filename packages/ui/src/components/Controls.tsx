@@ -408,7 +408,7 @@ export function NumberField({
       >
         <span id={`${id}-v`}>
           {value}
-          {unit ?? ''}
+          {unit ? (unit === '%' ? unit : ` ${unit}`) : ''}
         </span>
       </button>
       {open ? (

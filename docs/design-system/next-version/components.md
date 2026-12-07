@@ -1604,3 +1604,108 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Component 107 (Fact grid):** `unknownOn` (the system's name) and the value `*` draw the footnote `* Unknown on {system}: {system} does not report it to crsp.` (`FACT_UNKNOWN`; `FactGrid.test.tsx`).
 - **Component 114 (Problem row):** `fix.does` writes `Fix it: crsp will {action}.`; `fix.disabled` and `busy` stop a second press; the `actions` slot holds more buttons; the `below` slot holds a confirmation or a details fold; the fold is open only when crsp offers nothing (`ProblemRow.test.tsx`).
 - **Component 111 (Range control)** already is the range bar of Analytics (24 h, 7, 14, 30, 90 days, 14 by default); no second part. Components 110 (trend bars), 113 (in-page confirmation), 115 (folded checks) and 116 (pane columns) are used as they are.
+
+# Components 129 to 135 (CRSP724)
+
+## 129. Row timeline
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the one timeline of rows on a clock: runs on a clock, the jobs of a run, the steps of a job. A row has a wait segment (hatched), a bar, a forecast bracket and a now line; a row opens a detail or is picked. Supersedes 50 (Waterfall) and 77 (Slot timeline) on the CRSP, Pool and Setup pages; those stay for Analytics.
+- **Anatomy and looks:** rows on one shared time axis; the label on the left, the bar on the clock; the detail of an opened row sits under it (component 135).
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `label`, `groups` (`TLGroup` of `TLItem`), `from?`, `to?`, `now?`, `tick`, `emptyText`, `legend?`, `dense?`; `lanesToGroups` turns slot lanes into groups.
+- **Source:** `packages/ui/src/components/RowTimeline.tsx`, `components.css` (`.ds-row-timeline`, `.ds-mrt`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 130. Job log
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the log of a job as GitHub shows it: a header (job, result, duration), a row per step, lines with anchor numbers, `##[group]` sections, command, error and warning lines, a search with hits, a timestamps switch, Follow, Expand all. Supersedes 123 (Log viewer) on the run and job pages.
+- **Anatomy and looks:** steps open to their lines; a failed step opens at its error line; a running step tails live and Follow scrolls the page, never an inner box. A step marked `loaded: false` is fetched when it opens (`onOpenStep`, `loadingText`): the controller serves one step per call.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `jobId`, `name`, `kind`, `stateWord`, `sub`, `steps` (`JobLogStepData`: `n`, `name`, `kind`, `stateWord`, `time`, `items`, `lineCount`, `errorNo?`, `loaded?`, `loading?`), `emptyText`, `search?`, `searchHits?`, `highlight?`, `focus?`, `pageLink?`, `onOpenStep?`, `loadingText?`.
+- **Source:** `packages/ui/src/components/JobLog.tsx`, `components.css` (`.ds-job-log`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 131. Filter bar
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the one compact row of filters of every list page: search, each filter as a name beside a box or as chips (three answers or fewer), "2 filters on" with Clear, the count. `useQueryFilters` keeps the values in the address.
+- **Anatomy and looks:** one control row high on a wide screen; wraps at 360 and 393 px. The box is the shared `SelectField` in its `compact` form.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `label`, `filters` (`FilterDef`: `id`, `label`, `value`, `options`, `allLabel?`, `kind?`), `onChange`, `search?`, `count?`, `extra?`.
+- **Source:** `packages/ui/src/components/FilterBar.tsx`, `components.css` (`.ds-filter-bar`, `.ds-filter`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 132. Expand all
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** one control that opens or closes every fold of a list (steps, groups, rows). `useFold` keeps the open keys.
+- **Anatomy and looks:** a link-weight button "Expand all" / "Collapse all", disabled when nothing can change.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `allOpen`, `allClosed`, `onExpand`, `onCollapse`, `what?`; `useFold(keys, initial?)`.
+- **Source:** `packages/ui/src/components/ExpandAll.tsx`
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 133. Setting row
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** a setting that has a pool default (runner, machine, repository pages): the field on the left, the pool default and "Same as default" or "Use the default" on the right.
+- **Anatomy and looks:** `SettingRows` lays rows in columns that fill the pane.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `control`, `name`, `defaultText`, `same`, `onUseDefault`, `scope?`.
+- **Source:** `packages/ui/src/components/SettingRow.tsx`, `components.css` (`.ds-setting-row`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 134. Percent meter
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** a percentage with an inline five-cell bar, in a table cell or an overview line (CPU, Memory, Disk). Replaces the app-drawn bar.
+- **Anatomy and looks:** the number and five cells; amber and red levels as the meter (79); the word carries the state.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `label`, `value`, `warnAt?`.
+- **Source:** `packages/ui/src/components/PercentMeter.tsx`, the shared meter (79)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 135. Row detail
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the layout of the detail under an opened table row: the facts first, then the timeline, with a gap, on the page surface (not the selection fill).
+- **Anatomy and looks:** a grid of one column; a nested table keeps its own look.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `children`.
+- **Source:** `packages/ui/src/components/RowDetail.tsx`, `components.css` (`.ds-row-detail`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+### Amended and superseded by CRSP724
+
+- **Status glyph:** `iconOnly` draws the glyph alone; the word is its label and tooltip.
+- **Component 15 (Tables and list rows):** `found` (a set of row keys) is the fourth row state, a search hit, beside cursor, ticked and open; a column may be `wrap` and a free-text cell longer than 24 characters wraps by itself.
+- **Component 107 (Fact grid):** `dense` fills the row with as many facts as fit (about 11 rem each) with tight gaps.
+- **Component 72 (Card grid):** `columns` 2, 3 or `split` (main and a narrower side) besides 1 and 4; one column under 1100 px.
+- **Component 58 (Stat tile):** `StatReadout` draws a row of tiles as the Radar readout; the unit has its own spacing.
+- **Top menu:** an area is current at any of its pages (`areaHere`), so Pool is current on Runs and Jobs although it opens on Repositories.
+- **Component 110 (Trend bars):** `TREND_BARS` is the prototype's name of `BAR_COUNT`.
+- **Type scale tokens:** `--ds-size-row`, `--ds-size-code`, `--ds-size-caption`, `--ds-row-block` (tokens.md).
+- **Superseded on CRSP, Pool and Setup pages, kept for Analytics and Settings:** 50 Waterfall, 77 Slot timeline, 119 State word, job row and run block, 121 Step list, 123 Log viewer (replaced by 129, 130).
