@@ -64,9 +64,14 @@ func StartHookServer(path string, db *JobDatabase) (stop func(), err error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return nil, fmt.Errorf("hook socket: %w", err)
 	}
+	endPrep, err := prepareHookDir(filepath.Dir(path))
+	if err != nil {
+		return nil, fmt.Errorf("hook socket: %w", err)
+	}
 	_ = os.Remove(path)
 	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "unix", path)
 	if err != nil {
+		endPrep()
 		return nil, fmt.Errorf("hook socket: %w", err)
 	}
 	mode := os.FileMode(0o600)
@@ -76,12 +81,14 @@ func StartHookServer(path string, db *JobDatabase) (stop func(), err error) {
 		}
 	}
 	if err := os.Chmod(path, mode); err != nil {
+		endPrep()
 		_ = ln.Close()
 		return nil, fmt.Errorf("hook socket: %w", err)
 	}
 	done := make(chan struct{})
 	go func() { defer close(done); _ = hooks.Serve(ln, hookAgent{db: db}) }()
 	return func() {
+		endPrep()
 		_ = ln.Close()
 		<-done
 		_ = os.Remove(path)
