@@ -1,9 +1,11 @@
 // CRSP724 WP0: the trails of the run and job pages, handed to the frame's one breadcrumb (CRSP715) with `usePageCrumbs`.
 // A run is "#2731 Fix cache key" under Runs; a job is its name under its run. A page calls these and passes the result.
-import { Link } from 'react-router-dom';
+import { Text } from '@crsp/ui';
 import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
+import { BranchLink, CommitLink, JobLink, PrLink, RepoLink, RunLink } from './links';
 import { jobPath, runPath, JOBS_LIVE, REPOSITORIES_LIVE, RUNS_LIVE } from './paths';
-import type { JobView, RunView } from './model/types';
+import type { JobView, RunDef, RunView } from './model/types';
+import { RUN_WORDS as WORDS } from './runPageWords';
 
 export { usePageCrumbs };
 export type { Crumb };
@@ -35,11 +37,61 @@ export function jobsCrumbs(job: JobView): Crumb[] {
   ];
 }
 
-/** The run's own line under the title: where it ran, linked once ("RunLead"). */
-export function RunLead({ run }: { run: RunView }) {
+/** The line under a run's or a job's title: repository, run, PR, branch, commit and author, each a link. */
+export function RunLead({
+  run,
+  job,
+  extra,
+}: {
+  run: RunDef;
+  job?: JobView | undefined;
+  /** More words at the end (the attempt of a re-run). */
+  extra?: string | undefined;
+}) {
   return (
-    <span>
-      <Link to={runPath(run.def.id)}>{run.def.workflow}</Link> · {run.def.repo}
-    </span>
+    <Text>
+      {job ? 'Job in ' : 'Run of '}
+      <RepoLink repo={run.repo} /> {job ? <RunLink run={run} job={job.def.id} /> : null}
+      {run.pr ? (
+        <>
+          {job ? ', ' : ''}
+          <PrLink repo={run.repo} n={run.pr.number} />
+        </>
+      ) : null}
+      {' · '}
+      <BranchLink repo={run.repo} branch={run.branch} />
+      {' · commit '}
+      <CommitLink repo={run.repo} sha={run.sha} />
+      {` · by ${run.actor}`}
+      {job?.def.matrix ? ` · matrix ${job.def.matrix}` : ''}
+      {extra ? ` · ${extra}` : ''}
+    </Text>
+  );
+}
+
+/** "‹ Prev job · Next job ›" inside the job's run, in the order of the run's timeline. */
+export function JobStepper({ job, run }: { job: JobView; run: RunView }) {
+  const ids = run.jobs.map((j) => j.def.id);
+  const at = ids.indexOf(job.def.id);
+  if (at < 0) return null;
+  const prev = at > 0 ? ids[at - 1] : undefined;
+  const next = at < ids.length - 1 ? ids[at + 1] : undefined;
+  return (
+    <nav aria-label={WORDS.otherJobs}>
+      {prev === undefined ? (
+        <span aria-disabled="true">{WORDS.prevJob}</span>
+      ) : (
+        <JobLink job={{ id: prev, name: WORDS.prevJob }} />
+      )}
+      <span aria-hidden="true"> · </span>
+      {next === undefined ? (
+        <span aria-disabled="true">{WORDS.nextJob}</span>
+      ) : (
+        <JobLink job={{ id: next, name: WORDS.nextJob }} />
+      )}{' '}
+      <span>
+        ({at + 1} of {ids.length})
+      </span>
+    </nav>
   );
 }

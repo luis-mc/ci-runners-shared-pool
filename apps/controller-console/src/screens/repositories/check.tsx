@@ -222,17 +222,13 @@ export function NextAction({
     case 'add_runner':
       return (
         <LinkButton
-          to={
-            n.add_runner
-              ? addRunnerAndBack(n.add_runner, back)
-              : '/setup/pool/runners/add'
-          }
+          to={n.add_runner ? addRunnerAndBack(n.add_runner, back) : '/pool/runners/add'}
         >
           {word}
         </LinkButton>
       );
     case 'add_machine':
-      return <LinkButton to="/setup/pool/machines/add">{word}</LinkButton>;
+      return <LinkButton to="/pool/machines/add">{word}</LinkButton>;
     case 'fix_variables':
       return (
         <Button
@@ -244,7 +240,7 @@ export function NextAction({
         </Button>
       );
     case 'fix_runner':
-      return <LinkButton to="/setup/pool/runners">{word}</LinkButton>;
+      return <LinkButton to="/pool/runners">{word}</LinkButton>;
     case 'change_workflow':
       return (
         <Button
@@ -257,7 +253,7 @@ export function NextAction({
       );
     case 'hosted_fallback':
       return (
-        <LinkButton to={`/setup/repositories/${r.fullName}#hosted-fallback`}>
+        <LinkButton to={`/pool/repositories/${r.fullName}#hosted-fallback`}>
           {word}
         </LinkButton>
       );

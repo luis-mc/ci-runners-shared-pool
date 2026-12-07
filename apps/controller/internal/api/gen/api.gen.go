@@ -3343,6 +3343,69 @@ func (e QueueSettingsOrder) Valid() bool {
 	}
 }
 
+// Defines values for RecommendationKind.
+const (
+	RecommendationKindMachineBusy    RecommendationKind = "machine_busy"
+	RecommendationKindMachineOffline RecommendationKind = "machine_offline"
+	RecommendationKindRepoWaits      RecommendationKind = "repo_waits"
+	RecommendationKindRunnerIdle     RecommendationKind = "runner_idle"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationKind enum.
+func (e RecommendationKind) Valid() bool {
+	switch e {
+	case RecommendationKindMachineBusy:
+		return true
+	case RecommendationKindMachineOffline:
+		return true
+	case RecommendationKindRepoWaits:
+		return true
+	case RecommendationKindRunnerIdle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSeverity.
+const (
+	RecommendationSeverityInfo RecommendationSeverity = "info"
+	RecommendationSeverityWarn RecommendationSeverity = "warn"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSeverity enum.
+func (e RecommendationSeverity) Valid() bool {
+	switch e {
+	case RecommendationSeverityInfo:
+		return true
+	case RecommendationSeverityWarn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSubjectType.
+const (
+	RecommendationSubjectTypeMachine    RecommendationSubjectType = "machine"
+	RecommendationSubjectTypeRepository RecommendationSubjectType = "repository"
+	RecommendationSubjectTypeRunner     RecommendationSubjectType = "runner"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSubjectType enum.
+func (e RecommendationSubjectType) Valid() bool {
+	switch e {
+	case RecommendationSubjectTypeMachine:
+		return true
+	case RecommendationSubjectTypeRepository:
+		return true
+	case RecommendationSubjectTypeRunner:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RegistryArch.
 const (
 	RegistryArchAmd64 RegistryArch = "amd64"
@@ -3865,6 +3928,27 @@ func (e RepositoryActionsSettingsState) Valid() bool {
 	case RepositoryActionsSettingsStateNotAllowed:
 		return true
 	case RepositoryActionsSettingsStateOk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryActivityState.
+const (
+	RepositoryActivityStateActive  RepositoryActivityState = "active"
+	RepositoryActivityStateIdle    RepositoryActivityState = "idle"
+	RepositoryActivityStateWaiting RepositoryActivityState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryActivityState enum.
+func (e RepositoryActivityState) Valid() bool {
+	switch e {
+	case RepositoryActivityStateActive:
+		return true
+	case RepositoryActivityStateIdle:
+		return true
+	case RepositoryActivityStateWaiting:
 		return true
 	default:
 		return false
@@ -4585,6 +4669,33 @@ func (e RunItemState) Valid() bool {
 	}
 }
 
+// Defines values for RunLogSearchJobState.
+const (
+	RunLogSearchJobStateExpired  RunLogSearchJobState = "expired"
+	RunLogSearchJobStateFailed   RunLogSearchJobState = "failed"
+	RunLogSearchJobStateRunning  RunLogSearchJobState = "running"
+	RunLogSearchJobStateSearched RunLogSearchJobState = "searched"
+	RunLogSearchJobStateSkipped  RunLogSearchJobState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the RunLogSearchJobState enum.
+func (e RunLogSearchJobState) Valid() bool {
+	switch e {
+	case RunLogSearchJobStateExpired:
+		return true
+	case RunLogSearchJobStateFailed:
+		return true
+	case RunLogSearchJobStateRunning:
+		return true
+	case RunLogSearchJobStateSearched:
+		return true
+	case RunLogSearchJobStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunSavingChange.
 const (
 	MedianRun       RunSavingChange = "median_run"
@@ -4849,6 +4960,24 @@ func (e RunnerLeftoverKind) Valid() bool {
 	case Folder:
 		return true
 	case Service:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerPreparedKind.
+const (
+	Fresh  RunnerPreparedKind = "fresh"
+	Reused RunnerPreparedKind = "reused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerPreparedKind enum.
+func (e RunnerPreparedKind) Valid() bool {
+	switch e {
+	case Fresh:
+		return true
+	case Reused:
 		return true
 	default:
 		return false
@@ -9627,6 +9756,19 @@ type JobTimer struct {
 // JobTimerState defines model for JobTimer.State.
 type JobTimerState string
 
+// JobUsageFacts defines model for JobUsageFacts.
+type JobUsageFacts struct {
+	// DiskWrittenBytes What the job wrote to disk over its run, as the agent counted it when the job ended.
+	DiskWrittenBytes *int64 `json:"disk_written_bytes,omitempty"`
+	JobId            int64  `json:"job_id"`
+
+	// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+	MachineLoadAtStart *MachineLoadAtStart `json:"machine_load_at_start,omitempty"`
+
+	// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+	RunnerPrepared *RunnerPrepared `json:"runner_prepared,omitempty"`
+}
+
 // JoinCode defines model for JoinCode.
 type JoinCode struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -10092,6 +10234,13 @@ type MachineLimits struct {
 // MachineList defines model for MachineList.
 type MachineList struct {
 	Items []Machine `json:"items"`
+}
+
+// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+type MachineLoadAtStart struct {
+	At        time.Time `json:"at"`
+	CpuPct    *float32  `json:"cpu_pct,omitempty"`
+	MemoryPct *float32  `json:"memory_pct,omitempty"`
 }
 
 // MachineMode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
@@ -10990,6 +11139,54 @@ type QueueSettings struct {
 // QueueSettingsOrder defines model for QueueSettings.Order.
 type QueueSettingsOrder string
 
+// Recommendation CRSP730. `id` is the rule key and the subject id, for example `machine_busy:m-1`, the same while the cause lasts. `evidence` holds the numbers the rule used, so a person can check the sentence.
+type Recommendation struct {
+	Evidence []RecommendationEvidence `json:"evidence"`
+	Id       string                   `json:"id"`
+	Kind     RecommendationKind       `json:"kind"`
+
+	// Path The console page (Setup) where the person acts, for example `/setup/pool/machines/m-1`.
+	Path     string                 `json:"path"`
+	Severity RecommendationSeverity `json:"severity"`
+	Subject  RecommendationSubject  `json:"subject"`
+
+	// Text One plain sentence that says what is wrong and what to do.
+	Text string `json:"text"`
+}
+
+// RecommendationKind defines model for Recommendation.Kind.
+type RecommendationKind string
+
+// RecommendationSeverity defines model for Recommendation.Severity.
+type RecommendationSeverity string
+
+// RecommendationEvidence defines model for RecommendationEvidence.
+type RecommendationEvidence struct {
+	// Key For example `busy_share`, `wait_p95_seconds`.
+	Key string `json:"key"`
+
+	// Unit percent, seconds, minutes, days, jobs or samples.
+	Unit  *string `json:"unit,omitempty"`
+	Value float32 `json:"value"`
+}
+
+// RecommendationList defines model for RecommendationList.
+type RecommendationList struct {
+	GeneratedAt time.Time        `json:"generated_at"`
+	Items       []Recommendation `json:"items"`
+}
+
+// RecommendationSubject defines model for RecommendationSubject.
+type RecommendationSubject struct {
+	// Id The machine or runner id, or the repository id as text.
+	Id   string                    `json:"id"`
+	Name string                    `json:"name"`
+	Type RecommendationSubjectType `json:"type"`
+}
+
+// RecommendationSubjectType defines model for RecommendationSubject.Type.
+type RecommendationSubjectType string
+
 // RedeemSetupLinkRequest defines model for RedeemSetupLinkRequest.
 type RedeemSetupLinkRequest struct {
 	Code string `json:"code"`
@@ -11654,6 +11851,44 @@ type RepositoryActionsSettingsOrgPolicy string
 // RepositoryActionsSettingsState defines model for RepositoryActionsSettings.State.
 type RepositoryActionsSettingsState string
 
+// RepositoryActivity CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left.
+type RepositoryActivity struct {
+	// JobsFailed Of those
+	JobsFailed int `json:"jobs_failed"`
+
+	// JobsFinished Jobs that finished in the window.
+	JobsFinished int `json:"jobs_finished"`
+	JobsRunning  int `json:"jobs_running"`
+	JobsWaiting  int `json:"jobs_waiting"`
+
+	// LastRuns The results of the last 10 finished runs, newest first.
+	LastRuns []RepositoryLastRun `json:"last_runs"`
+
+	// PassRate Share of `last_runs` that passed, 0 to 1; absent when there is none.
+	PassRate *float32 `json:"pass_rate,omitempty"`
+
+	// Repository owner/name
+	Repository   string                  `json:"repository"`
+	RepositoryId int64                   `json:"repository_id"`
+	RunsActive   int                     `json:"runs_active"`
+	RunsWaiting  int                     `json:"runs_waiting"`
+	State        RepositoryActivityState `json:"state"`
+}
+
+// RepositoryActivityState defines model for RepositoryActivity.State.
+type RepositoryActivityState string
+
+// RepositoryActivityList defines model for RepositoryActivityList.
+type RepositoryActivityList struct {
+	GeneratedAt time.Time            `json:"generated_at"`
+	Items       []RepositoryActivity `json:"items"`
+
+	// Total Repositories that have runs
+	Total       int  `json:"total"`
+	Truncated   bool `json:"truncated"`
+	WindowHours int  `json:"window_hours"`
+}
+
 // RepositoryImageProfile defines model for RepositoryImageProfile.
 type RepositoryImageProfile struct {
 	// Choices The profiles the repository can pick.
@@ -11668,6 +11903,14 @@ type RepositoryImageProfile struct {
 type RepositoryImageProfileUpdate struct {
 	// ProfileId A profile id, or empty to remove the choice.
 	ProfileId string `json:"profile_id"`
+}
+
+// RepositoryLastRun defines model for RepositoryLastRun.
+type RepositoryLastRun struct {
+	Attempt   int       `json:"attempt"`
+	CreatedAt time.Time `json:"created_at"`
+	Result    JobResult `json:"result"`
+	RunId     int64     `json:"run_id"`
 }
 
 // RepositoryNeed defines model for RepositoryNeed.
@@ -12245,6 +12488,62 @@ type RunItemOverallState string
 // RunItemState defines model for RunItem.State.
 type RunItemState string
 
+// RunLogHit defines model for RunLogHit.
+type RunLogHit struct {
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// Line The line number inside the step, as `getJobLog` numbers it.
+	Line    int   `json:"line"`
+	LineCut *bool `json:"line_cut,omitempty"`
+
+	// MatchEnd UTF-16 offset in `text` where the match ends (exclusive).
+	MatchEnd int `json:"match_end"`
+
+	// MatchStart UTF-16 offset in `text` where the match starts.
+	MatchStart int    `json:"match_start"`
+	StepName   string `json:"step_name"`
+	StepNumber int    `json:"step_number"`
+
+	// Text The line, redacted. A very long line is cut to the part around the match (`line_cut`).
+	Text string `json:"text"`
+}
+
+// RunLogSearch CRSP729. The hits of one search over the logs of a run.
+type RunLogSearch struct {
+	// Hits In job order, then step, then line. At most 100.
+	Hits []RunLogHit `json:"hits"`
+
+	// Jobs Every job of the attempt and how its log was searched.
+	Jobs []RunLogSearchJob `json:"jobs"`
+
+	// Query The text searched, trimmed.
+	Query string `json:"query"`
+
+	// Truncated A bound (hits in all, hits per job, time, or a log cut at the read limit) stopped the search.
+	Truncated bool `json:"truncated"`
+}
+
+// RunLogSearchJob defines model for RunLogSearchJob.
+type RunLogSearchJob struct {
+	// Capped The job has more matching lines than the per-job cap.
+	Capped *bool `json:"capped,omitempty"`
+
+	// Hits Hits found in this job, at most 20.
+	Hits    int    `json:"hits"`
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// LogCut The log was longer than the read limit; its end was not searched.
+	LogCut *bool `json:"log_cut,omitempty"`
+
+	// State `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+	State RunLogSearchJobState `json:"state"`
+}
+
+// RunLogSearchJobState `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+type RunLogSearchJobState string
+
 // RunPage defines model for RunPage.
 type RunPage struct {
 	Items      []RunSummary `json:"items"`
@@ -12568,6 +12867,15 @@ type RunnerLeftoverKind string
 type RunnerList struct {
 	Items []Runner `json:"items"`
 }
+
+// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+type RunnerPrepared struct {
+	Kind    *RunnerPreparedKind `json:"kind,omitempty"`
+	Seconds *int                `json:"seconds,omitempty"`
+}
+
+// RunnerPreparedKind defines model for RunnerPrepared.Kind.
+type RunnerPreparedKind string
 
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
@@ -14566,6 +14874,18 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// GetRepositoryActivityParams defines parameters for GetRepositoryActivity.
+type GetRepositoryActivityParams struct {
+	// WindowHours How far back finished jobs count; 24 when absent, 1 to 168.
+	WindowHours *int `form:"window_hours,omitempty" json:"window_hours,omitempty"`
+
+	// RepositoryId Only this repository.
+	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+
+	// Limit At most this many repositories; 100 when absent, 1 to 200.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetRepositoryNeedsParams defines parameters for GetRepositoryNeeds.
 type GetRepositoryNeedsParams struct {
 	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
@@ -14628,6 +14948,15 @@ type ListRunsParams struct {
 	From         *From                `form:"from,omitempty" json:"from,omitempty"`
 	To           *To                  `form:"to,omitempty" json:"to,omitempty"`
 
+	// Q CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull request title, actor, repository, workflow name, branch or head commit (case-insensitive).
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Workflow CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive.
+	Workflow *string `form:"workflow,omitempty" json:"workflow,omitempty"`
+
+	// Actor CRSP728. The login that started the run, exact, case-insensitive.
+	Actor *string `form:"actor,omitempty" json:"actor,omitempty"`
+
 	// Cursor Opaque cursor from the previous page's `next_cursor`.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 
@@ -14647,6 +14976,15 @@ type PreviewRunsOnPullRequestsParams struct {
 type GetRunParams struct {
 	// Attempt The attempt; the newest when absent.
 	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+}
+
+// SearchRunLogParams defines parameters for SearchRunLog.
+type SearchRunLogParams struct {
+	// Attempt The attempt; the newest when absent.
+	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+
+	// Q The text to find, 1 to 200 characters after trimming spaces. Declared optional so the sign-in check comes before the check of the value; an absent or empty `q` answers 400.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
 // GetRunSavingsParams defines parameters for GetRunSavings.
@@ -15278,6 +15616,9 @@ type ServerInterface interface {
 	// GetPoolSizing Demand per label set and the wait with more slots
 	// (GET /api/v1/insights/pool-sizing)
 	GetPoolSizing(w http.ResponseWriter, r *http.Request, params GetPoolSizingParams)
+	// GetRecommendations What the pool could do better, from simple rules
+	// (GET /api/v1/insights/recommendations)
+	GetRecommendations(w http.ResponseWriter, r *http.Request)
 	// GetInsightSummary The count and minutes the Overview shows
 	// (GET /api/v1/insights/summary)
 	GetInsightSummary(w http.ResponseWriter, r *http.Request)
@@ -15347,6 +15688,9 @@ type ServerInterface interface {
 	// StopJobNow Stop now, during the grace of the job timer
 	// (POST /api/v1/jobs/{jobId}/timer/stop-now)
 	StopJobNow(w http.ResponseWriter, r *http.Request, jobId JobId)
+	// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+	// (GET /api/v1/jobs/{jobId}/usage-facts)
+	GetJobUsageFacts(w http.ResponseWriter, r *http.Request, jobId JobId)
 	// CreateJoinCode Make a one-time join code and the install commands
 	// (POST /api/v1/join-codes)
 	CreateJoinCode(w http.ResponseWriter, r *http.Request)
@@ -15596,6 +15940,9 @@ type ServerInterface interface {
 	// RemoveCrsp Remove crsp from a machine, keeping or deleting its data
 	// (POST /api/v1/remove)
 	RemoveCrsp(w http.ResponseWriter, r *http.Request)
+	// GetRepositoryActivity What each repository is doing now and how its last runs ended
+	// (GET /api/v1/repositories/activity)
+	GetRepositoryActivity(w http.ResponseWriter, r *http.Request, params GetRepositoryActivityParams)
 	// GetRepository One repository with its policy and variable status
 	// (GET /api/v1/repositories/{repositoryId})
 	GetRepository(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -15758,6 +16105,9 @@ type ServerInterface interface {
 	// ForceCancelRun Force-cancel a run that does not stop
 	// (POST /api/v1/runs/{runId}/force-cancel)
 	ForceCancelRun(w http.ResponseWriter, r *http.Request, runId RunId)
+	// SearchRunLog Search the logs of every job of one run
+	// (GET /api/v1/runs/{runId}/log-search)
+	SearchRunLog(w http.ResponseWriter, r *http.Request, runId int64, params SearchRunLogParams)
 	// RerunRun Re-run a run, its failed jobs or one job
 	// (POST /api/v1/runs/{runId}/rerun)
 	RerunRun(w http.ResponseWriter, r *http.Request, runId RunId)
@@ -18630,6 +18980,20 @@ func (siw *ServerInterfaceWrapper) GetPoolSizing(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetRecommendations operation middleware
+func (siw *ServerInterfaceWrapper) GetRecommendations(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRecommendations(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetInsightSummary operation middleware
 func (siw *ServerInterfaceWrapper) GetInsightSummary(w http.ResponseWriter, r *http.Request) {
 
@@ -19757,6 +20121,32 @@ func (siw *ServerInterfaceWrapper) StopJobNow(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.StopJobNow(w, r, jobId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetJobUsageFacts operation middleware
+func (siw *ServerInterfaceWrapper) GetJobUsageFacts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "jobId" -------------
+	var jobId JobId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "jobId", r.PathValue("jobId"), &jobId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "jobId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetJobUsageFacts(w, r, jobId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -21979,6 +22369,65 @@ func (siw *ServerInterfaceWrapper) RemoveCrsp(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// GetRepositoryActivity operation middleware
+func (siw *ServerInterfaceWrapper) GetRepositoryActivity(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetRepositoryActivityParams
+
+	// ------------- Optional query parameter "window_hours" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "window_hours", r.URL.Query(), &params.WindowHours, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "window_hours"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "window_hours", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "repository_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "repository_id", r.URL.Query(), &params.RepositoryId, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "repository_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repository_id", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRepositoryActivity(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetRepository operation middleware
 func (siw *ServerInterfaceWrapper) GetRepository(w http.ResponseWriter, r *http.Request) {
 
@@ -23348,6 +23797,45 @@ func (siw *ServerInterfaceWrapper) ListRuns(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "workflow" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "workflow", r.URL.Query(), &params.Workflow, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "workflow"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "workflow", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "actor" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "actor", r.URL.Query(), &params.Actor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "actor"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "actor", Err: err})
+		}
+		return
+	}
+
 	// ------------- Optional query parameter "cursor" -------------
 
 	err = runtime.BindQueryParameterWithOptions("form", true, false, "cursor", r.URL.Query(), &params.Cursor, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
@@ -23604,6 +24092,61 @@ func (siw *ServerInterfaceWrapper) ForceCancelRun(w http.ResponseWriter, r *http
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ForceCancelRun(w, r, runId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SearchRunLog operation middleware
+func (siw *ServerInterfaceWrapper) SearchRunLog(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SearchRunLogParams
+
+	// ------------- Optional query parameter "attempt" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "attempt", r.URL.Query(), &params.Attempt, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "attempt"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "attempt", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SearchRunLog(w, r, runId, params)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -25325,6 +25868,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/annotations", wrapper.ListRunAnnotations)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/artifacts", wrapper.ListRunArtifacts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/artifacts/{artifactId}/download", wrapper.DownloadRunArtifact)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}/usage-facts", wrapper.GetJobUsageFacts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}/log", wrapper.GetJobLog)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs/{runId}/rerun", wrapper.RerunRun)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs/{runId}/force-cancel", wrapper.ForceCancelRun)
@@ -25343,8 +25887,11 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/groups", wrapper.ListJobGroups)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/stats", wrapper.GetJobStats)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/summaries", wrapper.ListJobSummaries)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/activity", wrapper.GetRepositoryActivity)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/recommendations", wrapper.GetRecommendations)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs", wrapper.ListRuns)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}", wrapper.GetRun)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/log-search", wrapper.SearchRunLog)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/commits/{sha}", wrapper.GetCommitView)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/forecast", wrapper.GetForecast)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}", wrapper.GetJob)
@@ -29095,6 +29642,44 @@ func (response GetPoolSizingdefaultJSONResponse) VisitGetPoolSizingResponse(w ht
 	return err
 }
 
+type GetRecommendationsRequestObject struct {
+}
+
+type GetRecommendationsResponseObject interface {
+	VisitGetRecommendationsResponse(w http.ResponseWriter) error
+}
+
+type GetRecommendations200JSONResponse RecommendationList
+
+func (response GetRecommendations200JSONResponse) VisitGetRecommendationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRecommendationsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRecommendationsdefaultJSONResponse) VisitGetRecommendationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetInsightSummaryRequestObject struct {
 }
 
@@ -30004,6 +30589,45 @@ type StopJobNowdefaultJSONResponse struct {
 }
 
 func (response StopJobNowdefaultJSONResponse) VisitStopJobNowResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJobUsageFactsRequestObject struct {
+	JobId JobId `json:"jobId"`
+}
+
+type GetJobUsageFactsResponseObject interface {
+	VisitGetJobUsageFactsResponse(w http.ResponseWriter) error
+}
+
+type GetJobUsageFacts200JSONResponse JobUsageFacts
+
+func (response GetJobUsageFacts200JSONResponse) VisitGetJobUsageFactsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJobUsageFactsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetJobUsageFactsdefaultJSONResponse) VisitGetJobUsageFactsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -33258,6 +33882,45 @@ func (response RemoveCrspdefaultJSONResponse) VisitRemoveCrspResponse(w http.Res
 	return err
 }
 
+type GetRepositoryActivityRequestObject struct {
+	Params GetRepositoryActivityParams
+}
+
+type GetRepositoryActivityResponseObject interface {
+	VisitGetRepositoryActivityResponse(w http.ResponseWriter) error
+}
+
+type GetRepositoryActivity200JSONResponse RepositoryActivityList
+
+func (response GetRepositoryActivity200JSONResponse) VisitGetRepositoryActivityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRepositoryActivitydefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRepositoryActivitydefaultJSONResponse) VisitGetRepositoryActivityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetRepositoryRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 }
@@ -35432,6 +36095,60 @@ type ForceCancelRundefaultJSONResponse struct {
 }
 
 func (response ForceCancelRundefaultJSONResponse) VisitForceCancelRunResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchRunLogRequestObject struct {
+	RunId  int64 `json:"runId"`
+	Params SearchRunLogParams
+}
+
+type SearchRunLogResponseObject interface {
+	VisitSearchRunLogResponse(w http.ResponseWriter) error
+}
+
+type SearchRunLog200JSONResponse RunLogSearch
+
+func (response SearchRunLog200JSONResponse) VisitSearchRunLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchRunLog409JSONResponse OptionalPermissionGrantError
+
+func (response SearchRunLog409JSONResponse) VisitSearchRunLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchRunLogdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SearchRunLogdefaultJSONResponse) VisitSearchRunLogResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -38075,6 +38792,9 @@ type StrictServerInterface interface {
 	// GetPoolSizing Demand per label set and the wait with more slots
 	// (GET /api/v1/insights/pool-sizing)
 	GetPoolSizing(ctx context.Context, request GetPoolSizingRequestObject) (GetPoolSizingResponseObject, error)
+	// GetRecommendations What the pool could do better, from simple rules
+	// (GET /api/v1/insights/recommendations)
+	GetRecommendations(ctx context.Context, request GetRecommendationsRequestObject) (GetRecommendationsResponseObject, error)
 	// GetInsightSummary The count and minutes the Overview shows
 	// (GET /api/v1/insights/summary)
 	GetInsightSummary(ctx context.Context, request GetInsightSummaryRequestObject) (GetInsightSummaryResponseObject, error)
@@ -38144,6 +38864,9 @@ type StrictServerInterface interface {
 	// StopJobNow Stop now, during the grace of the job timer
 	// (POST /api/v1/jobs/{jobId}/timer/stop-now)
 	StopJobNow(ctx context.Context, request StopJobNowRequestObject) (StopJobNowResponseObject, error)
+	// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+	// (GET /api/v1/jobs/{jobId}/usage-facts)
+	GetJobUsageFacts(ctx context.Context, request GetJobUsageFactsRequestObject) (GetJobUsageFactsResponseObject, error)
 	// CreateJoinCode Make a one-time join code and the install commands
 	// (POST /api/v1/join-codes)
 	CreateJoinCode(ctx context.Context, request CreateJoinCodeRequestObject) (CreateJoinCodeResponseObject, error)
@@ -38393,6 +39116,9 @@ type StrictServerInterface interface {
 	// RemoveCrsp Remove crsp from a machine, keeping or deleting its data
 	// (POST /api/v1/remove)
 	RemoveCrsp(ctx context.Context, request RemoveCrspRequestObject) (RemoveCrspResponseObject, error)
+	// GetRepositoryActivity What each repository is doing now and how its last runs ended
+	// (GET /api/v1/repositories/activity)
+	GetRepositoryActivity(ctx context.Context, request GetRepositoryActivityRequestObject) (GetRepositoryActivityResponseObject, error)
 	// GetRepository One repository with its policy and variable status
 	// (GET /api/v1/repositories/{repositoryId})
 	GetRepository(ctx context.Context, request GetRepositoryRequestObject) (GetRepositoryResponseObject, error)
@@ -38555,6 +39281,9 @@ type StrictServerInterface interface {
 	// ForceCancelRun Force-cancel a run that does not stop
 	// (POST /api/v1/runs/{runId}/force-cancel)
 	ForceCancelRun(ctx context.Context, request ForceCancelRunRequestObject) (ForceCancelRunResponseObject, error)
+	// SearchRunLog Search the logs of every job of one run
+	// (GET /api/v1/runs/{runId}/log-search)
+	SearchRunLog(ctx context.Context, request SearchRunLogRequestObject) (SearchRunLogResponseObject, error)
 	// RerunRun Re-run a run, its failed jobs or one job
 	// (POST /api/v1/runs/{runId}/rerun)
 	RerunRun(ctx context.Context, request RerunRunRequestObject) (RerunRunResponseObject, error)
@@ -41132,6 +41861,30 @@ func (sh *strictHandler) GetPoolSizing(w http.ResponseWriter, r *http.Request, p
 	}
 }
 
+// GetRecommendations operation middleware
+func (sh *strictHandler) GetRecommendations(w http.ResponseWriter, r *http.Request) {
+	var request GetRecommendationsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRecommendations(ctx, request.(GetRecommendationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRecommendations")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRecommendationsResponseObject); ok {
+		if err := validResponse.VisitGetRecommendationsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetInsightSummary operation middleware
 func (sh *strictHandler) GetInsightSummary(w http.ResponseWriter, r *http.Request) {
 	var request GetInsightSummaryRequestObject
@@ -41742,6 +42495,32 @@ func (sh *strictHandler) StopJobNow(w http.ResponseWriter, r *http.Request, jobI
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(StopJobNowResponseObject); ok {
 		if err := validResponse.VisitStopJobNowResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetJobUsageFacts operation middleware
+func (sh *strictHandler) GetJobUsageFacts(w http.ResponseWriter, r *http.Request, jobId JobId) {
+	var request GetJobUsageFactsRequestObject
+
+	request.JobId = jobId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetJobUsageFacts(ctx, request.(GetJobUsageFactsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetJobUsageFacts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetJobUsageFactsResponseObject); ok {
+		if err := validResponse.VisitGetJobUsageFactsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -44053,6 +44832,32 @@ func (sh *strictHandler) RemoveCrsp(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// GetRepositoryActivity operation middleware
+func (sh *strictHandler) GetRepositoryActivity(w http.ResponseWriter, r *http.Request, params GetRepositoryActivityParams) {
+	var request GetRepositoryActivityRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRepositoryActivity(ctx, request.(GetRepositoryActivityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRepositoryActivity")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRepositoryActivityResponseObject); ok {
+		if err := validResponse.VisitGetRepositoryActivityResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetRepository operation middleware
 func (sh *strictHandler) GetRepository(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId) {
 	var request GetRepositoryRequestObject
@@ -45565,6 +46370,33 @@ func (sh *strictHandler) ForceCancelRun(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ForceCancelRunResponseObject); ok {
 		if err := validResponse.VisitForceCancelRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SearchRunLog operation middleware
+func (sh *strictHandler) SearchRunLog(w http.ResponseWriter, r *http.Request, runId int64, params SearchRunLogParams) {
+	var request SearchRunLogRequestObject
+
+	request.RunId = runId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SearchRunLog(ctx, request.(SearchRunLogRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SearchRunLog")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SearchRunLogResponseObject); ok {
+		if err := validResponse.VisitSearchRunLogResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

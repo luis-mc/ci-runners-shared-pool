@@ -3,6 +3,7 @@ package checks
 import (
 	"context"
 	"fmt"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 	"sort"
 	"strings"
@@ -96,7 +97,7 @@ func runnerDetected(ctx context.Context, env doctor.Env) []doctor.Finding {
 				Subject: doctor.Subject{Kind: "runner_service", ID: m.ID + "/" + s.Name, Name: s.RunnerName + " on " + m.Name},
 				Title:   "A runner on " + m.Name + " is not managed",
 				Detail:  fmt.Sprintf("Service %s runs a runner (%s) that the product did not make.", s.Name, s.Scope),
-				Fix:     doctor.Fix{Text: "Replace it with a managed runner from the Runners screen, or leave it as it is.", Link: "/runners"},
+				Fix:     doctor.Fix{Text: "Replace it with a managed runner from the Runners screen, or leave it as it is.", Link: consolepath.PoolRunners},
 			})
 		}
 		if found == 0 {
@@ -133,15 +134,15 @@ func runnerService(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case !ok:
 			f.Severity, f.Title = doctor.Fail, "The service of "+r.Name+" is missing"
 			f.Detail = "No runner service with this name is in the service list of " + m.Name + "."
-			f.Fix = doctor.Fix{Text: "Add the runner again from the Runners screen; it installs the service.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Add the runner again from the Runners screen; it installs the service.", Link: consolepath.PoolRunners}
 		case !svc.Running:
 			f.Severity, f.Title = doctor.Fail, "The service of "+r.Name+" is stopped"
 			f.Detail = svc.Name + " is not running, so the runner takes no jobs."
-			f.Fix = doctor.Fix{Text: "Start the service on " + m.Name + " and set it to start with the machine.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Start the service on " + m.Name + " and set it to start with the machine.", Link: consolepath.PoolRunners}
 		case svc.AutomaticKnown && !svc.Automatic:
 			f.Severity, f.Title = doctor.Fail, "The service of "+r.Name+" does not start with the machine"
 			f.Detail = svc.Name + " runs now but is not set to start automatically."
-			f.Fix = doctor.Fix{Text: "Set the service to start automatically on " + m.Name + ".", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Set the service to start automatically on " + m.Name + ".", Link: consolepath.PoolRunners}
 		default:
 			f.Severity, f.Title = doctor.OK, "The service of "+r.Name+" is running"
 		}
@@ -209,13 +210,13 @@ func runnerRegistered(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case got == nil:
 			f.Severity, f.Title = doctor.Fail, r.Name+" is not registered on GitHub"
 			f.Detail = "GitHub does not list a runner with this name, so no job reaches it."
-			f.Fix = doctor.Fix{Text: "Restart the runner service; if it stays missing, remove the record here (Remove) and add the runner again from the Runners screen.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Restart the runner service; if it stays missing, remove the record here (Remove) and add the runner again from the Runners screen.", Link: consolepath.PoolRunners}
 			// A record GitHub does not list: a half-made add (R5.50). The button asks first.
 			f.Action = &doctor.Action{ID: doctor.ActionRemoveRunnerRecord, Label: "Remove", Args: &doctor.ActionArgs{RunnerID: r.ID, Name: r.Name}}
 		case got.Status != "online":
 			f.Severity, f.Title = doctor.Fail, r.Name+" is offline on GitHub"
 			f.Detail = "GitHub lists the runner but it is not connected."
-			f.Fix = doctor.Fix{Text: "Restart the runner service on " + r.MachineName + "; if it stays offline, add the runner again.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Restart the runner service on " + r.MachineName + "; if it stays offline, add the runner again.", Link: consolepath.PoolRunners}
 		default:
 			f.Severity, f.Title = doctor.OK, r.Name+" is registered and online"
 		}
@@ -290,7 +291,7 @@ func runnerOrphan(ctx context.Context, env doctor.Env) []doctor.Finding {
 				Subject: doctor.Subject{Kind: "github_runner", ID: fmt.Sprint(gr.ID), Name: gr.Name},
 				Title:   gr.Name + " on GitHub belongs to no machine",
 				Detail:  "It has the pool's name prefix in " + sc.name + " but no machine runs it.",
-				Fix:     doctor.Fix{Text: "Press Remove. The product asks first and removes only this registration from GitHub.", Link: "/runners"},
+				Fix:     doctor.Fix{Text: "Press Remove. The product asks first and removes only this registration from GitHub.", Link: consolepath.PoolRunners},
 				Action: &doctor.Action{ID: doctor.ActionRemoveGitHubRunner, Label: "Remove", Args: &doctor.ActionArgs{
 					GitHubRunnerID: gr.ID, Name: gr.Name, InstallationID: sc.inst, Owner: sc.sc.Owner, Repo: sc.sc.Repo, Organization: sc.sc.Organization}},
 			})
@@ -333,7 +334,7 @@ func runnerHooks(ctx context.Context, env doctor.Env) []doctor.Finding {
 		if len(r.HookProblems) > 0 {
 			f.Severity, f.Title = doctor.Fail, "The job hooks of "+r.Name+" are not usable"
 			f.Detail = strings.Join(r.HookProblems, "; ")
-			f.Fix = doctor.Fix{Text: "Set the hooks again from the Runners screen.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Set the hooks again from the Runners screen.", Link: consolepath.PoolRunners}
 		} else {
 			f.Severity, f.Title = doctor.OK, "The job hooks of "+r.Name+" are set"
 		}
@@ -372,7 +373,7 @@ func runnerHookRun(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case p.Err != "":
 			f.Severity, f.Title = doctor.Fail, "The job hook of "+r.Name+" cannot start"
 			f.Detail = p.Err
-			f.Fix = doctor.Fix{Text: "Set the hooks again from the Runners screen.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Set the hooks again from the Runners screen.", Link: consolepath.PoolRunners}
 		case p.ExitCode != 0 || strings.Contains(p.Output, "::warning") || !strings.Contains(p.Output, hookProbeOK):
 			f.Severity, f.Title = doctor.Fail, "The job hook of "+r.Name+" does not reach crsp"
 			f.Detail = fmt.Sprintf("Exit %d. %s", p.ExitCode, strings.TrimSpace(p.Output))
@@ -415,11 +416,11 @@ func runnerListener(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case n > 1:
 			f.Severity, f.Title = doctor.Fail, r.Name+" has more than one listener"
 			f.Detail = fmt.Sprintf("%d listener processes run from the runner folder (%v). GitHub keeps one session per runner and refuses the others.", n, r.ListenerPIDs)
-			f.Fix = doctor.Fix{Text: "Stop the runner from the Runners screen. crsp waits for the listener itself to end, then starts one.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Stop the runner from the Runners screen. crsp waits for the listener itself to end, then starts one.", Link: consolepath.PoolRunners}
 		case n == 1 && !r.ServiceRunning:
 			f.Severity, f.Title = doctor.Fail, r.Name+" has a listener but its service is stopped"
 			f.Detail = fmt.Sprintf("The listener (process %d) outlived its service. Starting the service would start a second listener, which GitHub refuses.", r.ListenerPIDs[0])
-			f.Fix = doctor.Fix{Text: "End that listener process, or restart the runner from the Runners screen when it is idle.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "End that listener process, or restart the runner from the Runners screen when it is idle.", Link: consolepath.PoolRunners}
 		case r.SessionRefused && listener.InSessionWindow(r.RestartedAt, env.Now, env.SessionWait):
 			until := r.RestartedAt.Add(sessionWait(env)).UTC().Format("15:04:05Z")
 			f.Severity, f.Title = doctor.OK, "The listener of "+r.Name+" waits for GitHub to drop the old session"
@@ -427,11 +428,11 @@ func runnerListener(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case r.SessionRefused:
 			f.Severity, f.Title = doctor.Warn, "GitHub still refuses the session of "+r.Name
 			f.Detail = "The listener logs \"a session for this runner already exists\" and the wait after the last restart (" + sessionWait(env).String() + ") is over."
-			f.Fix = doctor.Fix{Text: "Look for a second listener or another machine that uses this runner name; if there is none, remove the runner in GitHub and add it again from the Runners screen.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Look for a second listener or another machine that uses this runner name; if there is none, remove the runner in GitHub and add it again from the Runners screen.", Link: consolepath.PoolRunners}
 		case n == 0 && r.ServiceRunning:
 			f.Severity, f.Title = doctor.Warn, "The service of "+r.Name+" runs without a listener"
 			f.Detail = "The service wrapper is up, but no Runner.Listener process runs from the runner folder, so the runner takes no job."
-			f.Fix = doctor.Fix{Text: "Restart the runner from the Runners screen.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Restart the runner from the Runners screen.", Link: consolepath.PoolRunners}
 		default:
 			f.Severity, f.Title = doctor.OK, "The listener of "+r.Name+" is one process under its service"
 		}
@@ -477,7 +478,7 @@ func runnerLabelsGeneric(ctx context.Context, env doctor.Env) []doctor.Finding {
 		} else {
 			f.Severity, f.Title = doctor.Warn, r.Name+" carries labels that are not generic"
 			f.Detail = "Not generic: " + quote(bad) + ". Labels name a capability, never a project."
-			f.Fix = doctor.Fix{Text: "Remove the label and target the runner through the repository variable instead.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Remove the label and target the runner through the repository variable instead.", Link: consolepath.PoolRunners}
 		}
 		out = append(out, f)
 	}
@@ -570,11 +571,11 @@ func runnerSymlink(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case r.SymlinkWanted:
 			f.Severity, f.Title = doctor.Fail, r.Name+" cannot create symbolic links"
 			f.Detail = "The setting asks for the symbolic link right, but the account of " + r.Name + " does not hold it and Developer Mode is off on " + m.Name + ". Jobs that link files fail with \"A required privilege is not held by the client\"."
-			f.Fix = doctor.Fix{Text: "Add the runner again from the Runners screen; it gives the right to the runner's account and to no other account.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Add the runner again from the Runners screen; it gives the right to the runner's account and to no other account.", Link: consolepath.PoolRunners}
 		case p.Held:
 			f.Severity, f.Title = doctor.Warn, r.Name+" holds a symbolic link right that its setting does not ask for"
 			f.Detail = "The account of " + r.Name + " holds the right while the machine and label settings do not ask for it."
-			f.Fix = doctor.Fix{Text: "Add the runner again from the Runners screen; it takes the right away.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Add the runner again from the Runners screen; it takes the right away.", Link: consolepath.PoolRunners}
 		default:
 			f.Severity, f.Title = doctor.OK, r.Name+" holds no symbolic link right, as its setting says"
 		}

@@ -59,7 +59,7 @@ func TestRunnerLeftoversFound(t *testing.T) {
 	if g.Action == nil || g.Action.ID != doctor.ActionRemoveRunnerLeftovers || g.Action.Label != "Remove" {
 		t.Fatalf("action %+v", g.Action)
 	}
-	if g.Fix.Text != "Press Remove. The agent on alpha stops and deletes the services, deletes the folders and accounts and the download, and keeps every runner of this pool." || g.Fix.Link != "/machines/m1" {
+	if g.Fix.Text != "Press Remove. The agent on alpha stops and deletes the services, deletes the folders and accounts and the download, and keeps every runner of this pool." || g.Fix.Link != "/pool/machines/m1" {
 		t.Fatalf("fix %+v", g.Fix)
 	}
 }

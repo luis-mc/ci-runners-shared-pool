@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 )
 
@@ -71,7 +72,7 @@ func CapacityChecks(src WaitSource) []doctor.Check {
 				Check: id, Subject: doctor.Subject{Kind: "system", ID: s, Name: name}, Severity: doctor.Warn,
 				Title:  fmt.Sprintf("%s jobs wait for %s", name, who),
 				Detail: fmt.Sprintf("%d %s jobs are in line now. The line clears by itself when %s is free. crsp cannot add a machine for you; to shorten it for good, add one.", n, name, who),
-				Fix:    doctor.Fix{Text: "Add a " + name + " machine in Setup > Add a machine.", Link: "/setup/machines/add"},
+				Fix:    doctor.Fix{Text: "Add a " + name + " machine in Setup > Add a machine.", Link: consolepath.AddMachine},
 				CapacityHint: &doctor.CapacityHint{WaitingJobs: n,
 					Text: fmt.Sprintf("%d jobs wait for %s", n, who)},
 			})

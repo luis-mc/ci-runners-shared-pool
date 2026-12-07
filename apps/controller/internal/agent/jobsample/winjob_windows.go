@@ -80,7 +80,7 @@ func (q *OSJobQuerier) Query(name string) (JobCounters, error) {
 	}
 	return JobCounters{
 		UserTime100ns: acc.Basic.TotalUserTime, KernelTime100ns: acc.Basic.TotalKernelTime,
-		PeakMemory: int64(ext.PeakJobMemoryUsed), Terminated: int64(acc.Basic.TotalTerminatedProcesses),
+		PeakMemory: int64(ext.PeakJobMemoryUsed), Terminated: int64(acc.Basic.TotalTerminatedProcesses), WriteBytes: int64(acc.IoInfo.WriteTransferCount), //nolint:gosec // a byte count
 	}, nil
 }
 

@@ -41,7 +41,7 @@ function app(enabled = false): MockApi {
 
 describe('Repositories in three groups (CRSP359)', () => {
   it('puts each repository in its group with one tick row each and the count in the title', async () => {
-    renderApp(app(), '/setup/repositories');
+    renderApp(app(), '/pool/repositories');
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
     expect(within(using).getByRole('checkbox', { name: /^acme\/api/ })).toBeTruthy();
     const not = screen.getByRole('region', { name: /^Not using the pool/ });
@@ -51,9 +51,11 @@ describe('Repositories in three groups (CRSP359)', () => {
   });
 
   it('ticks rows of one group and turns the bar action into a count', async () => {
-    renderApp(app(), '/setup/repositories');
+    renderApp(app(), '/pool/repositories');
     const not = await screen.findByRole('region', { name: /^Not using the pool/ });
-    const bar = screen.getByRole('region', { name: 'Actions' });
+    const bar = within(screen.getByRole('region', { name: 'More' })).getByText(
+      'Nothing selected',
+    ).parentElement as HTMLElement;
     expect(
       within(bar).getByRole<HTMLButtonElement>('button', { name: 'Turn on' }).disabled,
     ).toBe(true);
@@ -64,17 +66,16 @@ describe('Repositories in three groups (CRSP359)', () => {
     ).toBe(false);
   });
 
-  it('has no search and no pager: every row of a group is listed', async () => {
-    renderApp(app(), '/setup/repositories');
+  it('has no pager: every row of a group is listed', async () => {
+    renderApp(app(), '/pool/repositories');
     await screen.findByRole('region', { name: /^Using the pool/ });
-    expect(screen.queryByRole('textbox', { name: 'Search repositories' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
   });
 });
 
 describe('Repositories: inactive types are not listed', () => {
   it('lists private only and says how many are not listed, with a way to the setting', async () => {
-    renderApp(app(), '/setup/repositories');
+    renderApp(app(), '/pool/repositories');
     await screen.findByRole('region', { name: /^Not using the pool/ });
     expect(screen.queryByRole('checkbox', { name: 'octo/site' })).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'pub/open' })).toBeNull();
@@ -88,7 +89,7 @@ describe('Repositories: inactive types are not listed', () => {
   });
 
   it('shows no note and lists everything when public repositories are on', async () => {
-    renderApp(app(true), '/setup/repositories');
+    renderApp(app(true), '/pool/repositories');
     await screen.findByRole('checkbox', { name: 'pub/open' });
     expect(screen.queryByText(/are not listed/)).toBeNull();
     expect(

@@ -3355,6 +3355,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{jobId}/usage-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What crsp recorded about a job beyond GitHub's own facts
+         * @description CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+         */
+        get: operations["getJobUsageFacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{jobId}/log": {
         parameters: {
             query?: never;
@@ -3683,6 +3703,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What each repository is doing now and how its last runs ended
+         * @description CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+         */
+        get: operations["getRepositoryActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/insights/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the pool could do better, from simple rules
+         * @description CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+         */
+        get: operations["getRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs": {
         parameters: {
             query?: never;
@@ -3715,6 +3775,26 @@ export interface paths {
          * @description OPS34 D3, D4. The jobs carry their forecast and, when queued, their place and ETA. `edges` come from the workflow file when it was read, else from timing overlap (`graph.source`).
          */
         get: operations["getRun"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{runId}/log-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search the logs of every job of one run
+         * @description CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+         */
+        get: operations["searchRunLog"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5602,6 +5682,49 @@ export interface components {
             /** @description Ask `from` with this to get the lines after these. Absent at the end. */
             next_from?: number;
             truncated?: boolean;
+        };
+        /** @description CRSP729. The hits of one search over the logs of a run. */
+        RunLogSearch: {
+            /** @description The text searched, trimmed. */
+            query: string;
+            /** @description In job order, then step, then line. At most 100. */
+            hits: components["schemas"]["RunLogHit"][];
+            /** @description A bound (hits in all, hits per job, time, or a log cut at the read limit) stopped the search. */
+            truncated: boolean;
+            /** @description Every job of the attempt and how its log was searched. */
+            jobs: components["schemas"]["RunLogSearchJob"][];
+        };
+        RunLogHit: {
+            /** Format: int64 */
+            job_id: number;
+            job_name: string;
+            step_number: number;
+            step_name: string;
+            /** @description The line number inside the step, as `getJobLog` numbers it. */
+            line: number;
+            /** @description The line, redacted. A very long line is cut to the part around the match (`line_cut`). */
+            text: string;
+            /** @description UTF-16 offset in `text` where the match starts. */
+            match_start: number;
+            /** @description UTF-16 offset in `text` where the match ends (exclusive). */
+            match_end: number;
+            line_cut?: boolean;
+        };
+        RunLogSearchJob: {
+            /** Format: int64 */
+            job_id: number;
+            job_name: string;
+            /**
+             * @description `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+             * @enum {string}
+             */
+            state: "searched" | "running" | "expired" | "failed" | "skipped";
+            /** @description Hits found in this job, at most 20. */
+            hits: number;
+            /** @description The job has more matching lines than the per-job cap. */
+            capped?: boolean;
+            /** @description The log was longer than the read limit; its end was not searched. */
+            log_cut?: boolean;
         };
         RunRerunRequest: {
             /**
@@ -8788,6 +8911,101 @@ export interface components {
             completed_at?: string;
             /** @description The run on GitHub. */
             link: string;
+        };
+        RepositoryActivityList: {
+            items: components["schemas"]["RepositoryActivity"][];
+            window_hours: number;
+            /** @description Repositories that have runs */
+            total: number;
+            truncated: boolean;
+            /** Format: date-time */
+            generated_at: string;
+        };
+        /** @description CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left. */
+        RepositoryActivity: {
+            /** Format: int64 */
+            repository_id: number;
+            /** @description owner/name */
+            repository: string;
+            /** @enum {string} */
+            state: "active" | "waiting" | "idle";
+            runs_active: number;
+            runs_waiting: number;
+            jobs_running: number;
+            jobs_waiting: number;
+            /** @description Jobs that finished in the window. */
+            jobs_finished: number;
+            /** @description Of those */
+            jobs_failed: number;
+            /** @description The results of the last 10 finished runs, newest first. */
+            last_runs: components["schemas"]["RepositoryLastRun"][];
+            /** @description Share of `last_runs` that passed, 0 to 1; absent when there is none. */
+            pass_rate?: number;
+        };
+        RepositoryLastRun: {
+            /** Format: int64 */
+            run_id: number;
+            attempt: number;
+            result: components["schemas"]["JobResult"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        JobUsageFacts: {
+            /** Format: int64 */
+            job_id: number;
+            /**
+             * Format: int64
+             * @description What the job wrote to disk over its run, as the agent counted it when the job ended.
+             */
+            disk_written_bytes?: number;
+            machine_load_at_start?: components["schemas"]["MachineLoadAtStart"];
+            runner_prepared?: components["schemas"]["RunnerPrepared"];
+        };
+        /** @description How loaded the machine was when the job took its slot, in percent of the machine. */
+        MachineLoadAtStart: {
+            /** Format: date-time */
+            at: string;
+            cpu_pct?: number;
+            memory_pct?: number;
+        };
+        /** @description `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner). */
+        RunnerPrepared: {
+            seconds?: number;
+            /** @enum {string} */
+            kind?: "fresh" | "reused";
+        };
+        RecommendationList: {
+            items: components["schemas"]["Recommendation"][];
+            /** Format: date-time */
+            generated_at: string;
+        };
+        /** @description CRSP730. `id` is the rule key and the subject id, for example `machine_busy:m-1`, the same while the cause lasts. `evidence` holds the numbers the rule used, so a person can check the sentence. */
+        Recommendation: {
+            id: string;
+            /** @enum {string} */
+            kind: "machine_busy" | "repo_waits" | "runner_idle" | "machine_offline";
+            /** @enum {string} */
+            severity: "info" | "warn";
+            subject: components["schemas"]["RecommendationSubject"];
+            /** @description One plain sentence that says what is wrong and what to do. */
+            text: string;
+            evidence: components["schemas"]["RecommendationEvidence"][];
+            /** @description The console page (Setup) where the person acts, for example `/setup/pool/machines/m-1`. */
+            path: string;
+        };
+        RecommendationSubject: {
+            /** @enum {string} */
+            type: "machine" | "repository" | "runner";
+            /** @description The machine or runner id, or the repository id as text. */
+            id: string;
+            name: string;
+        };
+        RecommendationEvidence: {
+            /** @description For example `busy_share`, `wait_p95_seconds`. */
+            key: string;
+            value: number;
+            /** @description percent, seconds, minutes, days, jobs or samples. */
+            unit?: string;
         };
         RunPage: {
             items: components["schemas"]["RunSummary"][];
@@ -16455,6 +16673,29 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getJobUsageFacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: components["parameters"]["JobId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded facts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobUsageFacts"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getJobLog: {
         parameters: {
             query?: {
@@ -16964,6 +17205,55 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getRepositoryActivity: {
+        parameters: {
+            query?: {
+                /** @description How far back finished jobs count; 24 when absent, 1 to 168. */
+                window_hours?: number;
+                /** @description Only this repository. */
+                repository_id?: number;
+                /** @description At most this many repositories; 100 when absent, 1 to 200. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The activity. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryActivityList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recommendations; the list is empty when nothing needs attention. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     listRuns: {
         parameters: {
             query?: {
@@ -16973,6 +17263,12 @@ export interface operations {
                 branch?: components["parameters"]["JobBranchFilter"];
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
+                /** @description CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull request title, actor, repository, workflow name, branch or head commit (case-insensitive). */
+                q?: string;
+                /** @description CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive. */
+                workflow?: string;
+                /** @description CRSP728. The login that started the run, exact, case-insensitive. */
+                actor?: string;
                 /** @description Opaque cursor from the previous page's `next_cursor`. */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size of the Jobs section; 25 when absent, at most 100. */
@@ -17017,6 +17313,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunItem"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    searchRunLog: {
+        parameters: {
+            query?: {
+                /** @description The attempt; the newest when absent. */
+                attempt?: number;
+                /** @description The text to find, 1 to 200 characters after trimming spaces. Declared optional so the sign-in check comes before the check of the value; an absent or empty `q` answers 400. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                runId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The hits. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunLogSearch"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
                 };
             };
             default: components["responses"]["Error"];

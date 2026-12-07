@@ -3344,6 +3344,69 @@ func (e QueueSettingsOrder) Valid() bool {
 	}
 }
 
+// Defines values for RecommendationKind.
+const (
+	RecommendationKindMachineBusy    RecommendationKind = "machine_busy"
+	RecommendationKindMachineOffline RecommendationKind = "machine_offline"
+	RecommendationKindRepoWaits      RecommendationKind = "repo_waits"
+	RecommendationKindRunnerIdle     RecommendationKind = "runner_idle"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationKind enum.
+func (e RecommendationKind) Valid() bool {
+	switch e {
+	case RecommendationKindMachineBusy:
+		return true
+	case RecommendationKindMachineOffline:
+		return true
+	case RecommendationKindRepoWaits:
+		return true
+	case RecommendationKindRunnerIdle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSeverity.
+const (
+	RecommendationSeverityInfo RecommendationSeverity = "info"
+	RecommendationSeverityWarn RecommendationSeverity = "warn"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSeverity enum.
+func (e RecommendationSeverity) Valid() bool {
+	switch e {
+	case RecommendationSeverityInfo:
+		return true
+	case RecommendationSeverityWarn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSubjectType.
+const (
+	RecommendationSubjectTypeMachine    RecommendationSubjectType = "machine"
+	RecommendationSubjectTypeRepository RecommendationSubjectType = "repository"
+	RecommendationSubjectTypeRunner     RecommendationSubjectType = "runner"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSubjectType enum.
+func (e RecommendationSubjectType) Valid() bool {
+	switch e {
+	case RecommendationSubjectTypeMachine:
+		return true
+	case RecommendationSubjectTypeRepository:
+		return true
+	case RecommendationSubjectTypeRunner:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RegistryArch.
 const (
 	RegistryArchAmd64 RegistryArch = "amd64"
@@ -3866,6 +3929,27 @@ func (e RepositoryActionsSettingsState) Valid() bool {
 	case RepositoryActionsSettingsStateNotAllowed:
 		return true
 	case RepositoryActionsSettingsStateOk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RepositoryActivityState.
+const (
+	RepositoryActivityStateActive  RepositoryActivityState = "active"
+	RepositoryActivityStateIdle    RepositoryActivityState = "idle"
+	RepositoryActivityStateWaiting RepositoryActivityState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryActivityState enum.
+func (e RepositoryActivityState) Valid() bool {
+	switch e {
+	case RepositoryActivityStateActive:
+		return true
+	case RepositoryActivityStateIdle:
+		return true
+	case RepositoryActivityStateWaiting:
 		return true
 	default:
 		return false
@@ -4586,6 +4670,33 @@ func (e RunItemState) Valid() bool {
 	}
 }
 
+// Defines values for RunLogSearchJobState.
+const (
+	RunLogSearchJobStateExpired  RunLogSearchJobState = "expired"
+	RunLogSearchJobStateFailed   RunLogSearchJobState = "failed"
+	RunLogSearchJobStateRunning  RunLogSearchJobState = "running"
+	RunLogSearchJobStateSearched RunLogSearchJobState = "searched"
+	RunLogSearchJobStateSkipped  RunLogSearchJobState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the RunLogSearchJobState enum.
+func (e RunLogSearchJobState) Valid() bool {
+	switch e {
+	case RunLogSearchJobStateExpired:
+		return true
+	case RunLogSearchJobStateFailed:
+		return true
+	case RunLogSearchJobStateRunning:
+		return true
+	case RunLogSearchJobStateSearched:
+		return true
+	case RunLogSearchJobStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunSavingChange.
 const (
 	MedianRun       RunSavingChange = "median_run"
@@ -4850,6 +4961,24 @@ func (e RunnerLeftoverKind) Valid() bool {
 	case Folder:
 		return true
 	case Service:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerPreparedKind.
+const (
+	Fresh  RunnerPreparedKind = "fresh"
+	Reused RunnerPreparedKind = "reused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerPreparedKind enum.
+func (e RunnerPreparedKind) Valid() bool {
+	switch e {
+	case Fresh:
+		return true
+	case Reused:
 		return true
 	default:
 		return false
@@ -9628,6 +9757,19 @@ type JobTimer struct {
 // JobTimerState defines model for JobTimer.State.
 type JobTimerState string
 
+// JobUsageFacts defines model for JobUsageFacts.
+type JobUsageFacts struct {
+	// DiskWrittenBytes What the job wrote to disk over its run, as the agent counted it when the job ended.
+	DiskWrittenBytes *int64 `json:"disk_written_bytes,omitempty"`
+	JobId            int64  `json:"job_id"`
+
+	// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+	MachineLoadAtStart *MachineLoadAtStart `json:"machine_load_at_start,omitempty"`
+
+	// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+	RunnerPrepared *RunnerPrepared `json:"runner_prepared,omitempty"`
+}
+
 // JoinCode defines model for JoinCode.
 type JoinCode struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -10093,6 +10235,13 @@ type MachineLimits struct {
 // MachineList defines model for MachineList.
 type MachineList struct {
 	Items []Machine `json:"items"`
+}
+
+// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+type MachineLoadAtStart struct {
+	At        time.Time `json:"at"`
+	CpuPct    *float32  `json:"cpu_pct,omitempty"`
+	MemoryPct *float32  `json:"memory_pct,omitempty"`
 }
 
 // MachineMode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
@@ -10991,6 +11140,54 @@ type QueueSettings struct {
 // QueueSettingsOrder defines model for QueueSettings.Order.
 type QueueSettingsOrder string
 
+// Recommendation CRSP730. `id` is the rule key and the subject id, for example `machine_busy:m-1`, the same while the cause lasts. `evidence` holds the numbers the rule used, so a person can check the sentence.
+type Recommendation struct {
+	Evidence []RecommendationEvidence `json:"evidence"`
+	Id       string                   `json:"id"`
+	Kind     RecommendationKind       `json:"kind"`
+
+	// Path The console page (Setup) where the person acts, for example `/setup/pool/machines/m-1`.
+	Path     string                 `json:"path"`
+	Severity RecommendationSeverity `json:"severity"`
+	Subject  RecommendationSubject  `json:"subject"`
+
+	// Text One plain sentence that says what is wrong and what to do.
+	Text string `json:"text"`
+}
+
+// RecommendationKind defines model for Recommendation.Kind.
+type RecommendationKind string
+
+// RecommendationSeverity defines model for Recommendation.Severity.
+type RecommendationSeverity string
+
+// RecommendationEvidence defines model for RecommendationEvidence.
+type RecommendationEvidence struct {
+	// Key For example `busy_share`, `wait_p95_seconds`.
+	Key string `json:"key"`
+
+	// Unit percent, seconds, minutes, days, jobs or samples.
+	Unit  *string `json:"unit,omitempty"`
+	Value float32 `json:"value"`
+}
+
+// RecommendationList defines model for RecommendationList.
+type RecommendationList struct {
+	GeneratedAt time.Time        `json:"generated_at"`
+	Items       []Recommendation `json:"items"`
+}
+
+// RecommendationSubject defines model for RecommendationSubject.
+type RecommendationSubject struct {
+	// Id The machine or runner id, or the repository id as text.
+	Id   string                    `json:"id"`
+	Name string                    `json:"name"`
+	Type RecommendationSubjectType `json:"type"`
+}
+
+// RecommendationSubjectType defines model for RecommendationSubject.Type.
+type RecommendationSubjectType string
+
 // RedeemSetupLinkRequest defines model for RedeemSetupLinkRequest.
 type RedeemSetupLinkRequest struct {
 	Code string `json:"code"`
@@ -11655,6 +11852,44 @@ type RepositoryActionsSettingsOrgPolicy string
 // RepositoryActionsSettingsState defines model for RepositoryActionsSettings.State.
 type RepositoryActionsSettingsState string
 
+// RepositoryActivity CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left.
+type RepositoryActivity struct {
+	// JobsFailed Of those
+	JobsFailed int `json:"jobs_failed"`
+
+	// JobsFinished Jobs that finished in the window.
+	JobsFinished int `json:"jobs_finished"`
+	JobsRunning  int `json:"jobs_running"`
+	JobsWaiting  int `json:"jobs_waiting"`
+
+	// LastRuns The results of the last 10 finished runs, newest first.
+	LastRuns []RepositoryLastRun `json:"last_runs"`
+
+	// PassRate Share of `last_runs` that passed, 0 to 1; absent when there is none.
+	PassRate *float32 `json:"pass_rate,omitempty"`
+
+	// Repository owner/name
+	Repository   string                  `json:"repository"`
+	RepositoryId int64                   `json:"repository_id"`
+	RunsActive   int                     `json:"runs_active"`
+	RunsWaiting  int                     `json:"runs_waiting"`
+	State        RepositoryActivityState `json:"state"`
+}
+
+// RepositoryActivityState defines model for RepositoryActivity.State.
+type RepositoryActivityState string
+
+// RepositoryActivityList defines model for RepositoryActivityList.
+type RepositoryActivityList struct {
+	GeneratedAt time.Time            `json:"generated_at"`
+	Items       []RepositoryActivity `json:"items"`
+
+	// Total Repositories that have runs
+	Total       int  `json:"total"`
+	Truncated   bool `json:"truncated"`
+	WindowHours int  `json:"window_hours"`
+}
+
 // RepositoryImageProfile defines model for RepositoryImageProfile.
 type RepositoryImageProfile struct {
 	// Choices The profiles the repository can pick.
@@ -11669,6 +11904,14 @@ type RepositoryImageProfile struct {
 type RepositoryImageProfileUpdate struct {
 	// ProfileId A profile id, or empty to remove the choice.
 	ProfileId string `json:"profile_id"`
+}
+
+// RepositoryLastRun defines model for RepositoryLastRun.
+type RepositoryLastRun struct {
+	Attempt   int       `json:"attempt"`
+	CreatedAt time.Time `json:"created_at"`
+	Result    JobResult `json:"result"`
+	RunId     int64     `json:"run_id"`
 }
 
 // RepositoryNeed defines model for RepositoryNeed.
@@ -12246,6 +12489,62 @@ type RunItemOverallState string
 // RunItemState defines model for RunItem.State.
 type RunItemState string
 
+// RunLogHit defines model for RunLogHit.
+type RunLogHit struct {
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// Line The line number inside the step, as `getJobLog` numbers it.
+	Line    int   `json:"line"`
+	LineCut *bool `json:"line_cut,omitempty"`
+
+	// MatchEnd UTF-16 offset in `text` where the match ends (exclusive).
+	MatchEnd int `json:"match_end"`
+
+	// MatchStart UTF-16 offset in `text` where the match starts.
+	MatchStart int    `json:"match_start"`
+	StepName   string `json:"step_name"`
+	StepNumber int    `json:"step_number"`
+
+	// Text The line, redacted. A very long line is cut to the part around the match (`line_cut`).
+	Text string `json:"text"`
+}
+
+// RunLogSearch CRSP729. The hits of one search over the logs of a run.
+type RunLogSearch struct {
+	// Hits In job order, then step, then line. At most 100.
+	Hits []RunLogHit `json:"hits"`
+
+	// Jobs Every job of the attempt and how its log was searched.
+	Jobs []RunLogSearchJob `json:"jobs"`
+
+	// Query The text searched, trimmed.
+	Query string `json:"query"`
+
+	// Truncated A bound (hits in all, hits per job, time, or a log cut at the read limit) stopped the search.
+	Truncated bool `json:"truncated"`
+}
+
+// RunLogSearchJob defines model for RunLogSearchJob.
+type RunLogSearchJob struct {
+	// Capped The job has more matching lines than the per-job cap.
+	Capped *bool `json:"capped,omitempty"`
+
+	// Hits Hits found in this job, at most 20.
+	Hits    int    `json:"hits"`
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// LogCut The log was longer than the read limit; its end was not searched.
+	LogCut *bool `json:"log_cut,omitempty"`
+
+	// State `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+	State RunLogSearchJobState `json:"state"`
+}
+
+// RunLogSearchJobState `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+type RunLogSearchJobState string
+
 // RunPage defines model for RunPage.
 type RunPage struct {
 	Items      []RunSummary `json:"items"`
@@ -12569,6 +12868,15 @@ type RunnerLeftoverKind string
 type RunnerList struct {
 	Items []Runner `json:"items"`
 }
+
+// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+type RunnerPrepared struct {
+	Kind    *RunnerPreparedKind `json:"kind,omitempty"`
+	Seconds *int                `json:"seconds,omitempty"`
+}
+
+// RunnerPreparedKind defines model for RunnerPrepared.Kind.
+type RunnerPreparedKind string
 
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
@@ -14567,6 +14875,18 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// GetRepositoryActivityParams defines parameters for GetRepositoryActivity.
+type GetRepositoryActivityParams struct {
+	// WindowHours How far back finished jobs count; 24 when absent, 1 to 168.
+	WindowHours *int `form:"window_hours,omitempty" json:"window_hours,omitempty"`
+
+	// RepositoryId Only this repository.
+	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+
+	// Limit At most this many repositories; 100 when absent, 1 to 200.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetRepositoryNeedsParams defines parameters for GetRepositoryNeeds.
 type GetRepositoryNeedsParams struct {
 	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
@@ -14629,6 +14949,15 @@ type ListRunsParams struct {
 	From         *From                `form:"from,omitempty" json:"from,omitempty"`
 	To           *To                  `form:"to,omitempty" json:"to,omitempty"`
 
+	// Q CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull request title, actor, repository, workflow name, branch or head commit (case-insensitive).
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Workflow CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive.
+	Workflow *string `form:"workflow,omitempty" json:"workflow,omitempty"`
+
+	// Actor CRSP728. The login that started the run, exact, case-insensitive.
+	Actor *string `form:"actor,omitempty" json:"actor,omitempty"`
+
 	// Cursor Opaque cursor from the previous page's `next_cursor`.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 
@@ -14648,6 +14977,15 @@ type PreviewRunsOnPullRequestsParams struct {
 type GetRunParams struct {
 	// Attempt The attempt; the newest when absent.
 	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+}
+
+// SearchRunLogParams defines parameters for SearchRunLog.
+type SearchRunLogParams struct {
+	// Attempt The attempt; the newest when absent.
+	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+
+	// Q The text to find, 1 to 200 characters after trimming spaces. Declared optional so the sign-in check comes before the check of the value; an absent or empty `q` answers 400.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
 // GetRunSavingsParams defines parameters for GetRunSavings.
@@ -15893,6 +16231,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/insights/pool-sizing (the `GetPoolSizing` operationId).
 	GetPoolSizing(ctx context.Context, params *GetPoolSizingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetRecommendations What the pool could do better, from simple rules
+	//
+	// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+	//
+	// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+	GetRecommendations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetInsightSummary The count and minutes the Overview shows
 	//
 	// ci-run-insights R5.11 (CIX). The Overview only shows and links (UX-52).
@@ -16082,6 +16427,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 	StopJobNow(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+	//
+	// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+	GetJobUsageFacts(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateJoinCodeWithBody Make a one-time join code and the install commands
 	//
@@ -16936,6 +17288,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 	RemoveCrsp(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetRepositoryActivity What each repository is doing now and how its last runs ended
+	//
+	// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+	//
+	// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+	GetRepositoryActivity(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetRepository One repository with its policy and variable status
 	//
 	// github-integration R5.18, R5.25 and R5.28.
@@ -17485,6 +17844,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
 	ForceCancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchRunLog Search the logs of every job of one run
+	//
+	// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+	SearchRunLog(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RerunRunWithBody Re-run a run, its failed jobs or one job
 	//
@@ -19997,6 +20363,23 @@ func (c *Client) GetPoolSizing(ctx context.Context, params *GetPoolSizingParams,
 	return c.Client.Do(req)
 }
 
+// GetRecommendations What the pool could do better, from simple rules
+//
+// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+//
+// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+func (c *Client) GetRecommendations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRecommendationsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetInsightSummary The count and minutes the Overview shows
 //
 // ci-run-insights R5.11 (CIX). The Overview only shows and links (UX-52).
@@ -20437,6 +20820,23 @@ func (c *Client) ExtendJobTimer(ctx context.Context, jobId JobId, reqEditors ...
 // Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 func (c *Client) StopJobNow(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStopJobNowRequest(c.Server, jobId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+//
+// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+//
+// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+func (c *Client) GetJobUsageFacts(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetJobUsageFactsRequest(c.Server, jobId)
 	if err != nil {
 		return nil, err
 	}
@@ -22390,6 +22790,23 @@ func (c *Client) RemoveCrsp(ctx context.Context, body RemoveCrspJSONRequestBody,
 	return c.Client.Do(req)
 }
 
+// GetRepositoryActivity What each repository is doing now and how its last runs ended
+//
+// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+//
+// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+func (c *Client) GetRepositoryActivity(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryActivityRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetRepository One repository with its policy and variable status
 //
 // github-integration R5.18, R5.25 and R5.28.
@@ -23630,6 +24047,23 @@ func (c *Client) CancelRun(ctx context.Context, runId RunId, reqEditors ...Reque
 // Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
 func (c *Client) ForceCancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewForceCancelRunRequest(c.Server, runId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchRunLog Search the logs of every job of one run
+//
+// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+//
+// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+func (c *Client) SearchRunLog(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchRunLogRequest(c.Server, runId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -29175,6 +29609,33 @@ func NewGetPoolSizingRequest(server string, params *GetPoolSizingParams) (*http.
 	return req, nil
 }
 
+// NewGetRecommendationsRequest constructs an http.Request for the GetRecommendations method
+func NewGetRecommendationsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/insights/recommendations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetInsightSummaryRequest constructs an http.Request for the GetInsightSummary method
 func NewGetInsightSummaryRequest(server string) (*http.Request, error) {
 	var err error
@@ -30659,6 +31120,40 @@ func NewStopJobNowRequest(server string, jobId JobId) (*http.Request, error) {
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetJobUsageFactsRequest constructs an http.Request for the GetJobUsageFacts method
+func NewGetJobUsageFactsRequest(server string, jobId JobId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/jobs/%s/usage-facts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -34184,6 +34679,84 @@ func NewRemoveCrspRequestWithBody(server string, contentType string, body io.Rea
 	return req, nil
 }
 
+// NewGetRepositoryActivityRequest constructs an http.Request for the GetRepositoryActivity method
+func NewGetRepositoryActivityRequest(server string, params *GetRepositoryActivityParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/activity")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.WindowHours != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "window_hours", *params.WindowHours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.RepositoryId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "repository_id", *params.RepositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetRepositoryRequest constructs an http.Request for the GetRepository method
 func NewGetRepositoryRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
 	var err error
@@ -36213,6 +36786,42 @@ func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, e
 
 		}
 
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Workflow != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "workflow", *params.Workflow, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Actor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "actor", *params.Actor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Cursor != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -36576,6 +37185,79 @@ func NewForceCancelRunRequest(server string, runId RunId) (*http.Request, error)
 	}
 
 	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewSearchRunLogRequest constructs an http.Request for the SearchRunLog method
+func NewSearchRunLogRequest(server string, runId int64, params *SearchRunLogParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/log-search", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Attempt != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "attempt", *params.Attempt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -40034,6 +40716,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/insights/pool-sizing (the `GetPoolSizing` operationId).
 	GetPoolSizingWithResponse(ctx context.Context, params *GetPoolSizingParams, reqEditors ...RequestEditorFn) (*GetPoolSizingResponse, error)
 
+	// GetRecommendationsWithResponse What the pool could do better, from simple rules
+	//
+	// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+	GetRecommendationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetRecommendationsResponse, error)
+
 	// GetInsightSummaryWithResponse The count and minutes the Overview shows
 	//
 	// ci-run-insights R5.11 (CIX). The Overview only shows and links (UX-52).
@@ -40263,6 +40954,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 	StopJobNowWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*StopJobNowResponse, error)
+
+	// GetJobUsageFactsWithResponse What crsp recorded about a job beyond GitHub's own facts
+	//
+	// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+	GetJobUsageFactsWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*GetJobUsageFactsResponse, error)
 
 	// CreateJoinCodeWithBodyWithResponse Make a one-time join code and the install commands
 	//
@@ -41231,6 +41931,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 	RemoveCrspWithResponse(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveCrspResponse, error)
 
+	// GetRepositoryActivityWithResponse What each repository is doing now and how its last runs ended
+	//
+	// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+	GetRepositoryActivityWithResponse(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*GetRepositoryActivityResponse, error)
+
 	// GetRepositoryWithResponse One repository with its policy and variable status
 	//
 	// github-integration R5.18, R5.25 and R5.28.
@@ -41856,6 +42565,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
 	ForceCancelRunWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ForceCancelRunResponse, error)
+
+	// SearchRunLogWithResponse Search the logs of every job of one run
+	//
+	// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+	SearchRunLogWithResponse(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*SearchRunLogResponse, error)
 
 	// RerunRunWithBodyWithResponse Re-run a run, its failed jobs or one job
 	//
@@ -46824,6 +47542,54 @@ func (r GetPoolSizingResponse) ContentType() string {
 	return ""
 }
 
+type GetRecommendationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RecommendationList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRecommendationsResponse) GetJSON200() *RecommendationList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRecommendationsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRecommendationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRecommendationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRecommendationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRecommendationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetInsightSummaryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -47929,6 +48695,54 @@ func (r StopJobNowResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r StopJobNowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetJobUsageFactsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *JobUsageFacts
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetJobUsageFactsResponse) GetJSON200() *JobUsageFacts {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetJobUsageFactsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetJobUsageFactsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetJobUsageFactsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetJobUsageFactsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetJobUsageFactsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -51875,6 +52689,54 @@ func (r RemoveCrspResponse) ContentType() string {
 	return ""
 }
 
+type GetRepositoryActivityResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryActivityList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositoryActivityResponse) GetJSON200() *RepositoryActivityList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositoryActivityResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositoryActivityResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositoryActivityResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositoryActivityResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositoryActivityResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetRepositoryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -54489,6 +55351,61 @@ func (r ForceCancelRunResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ForceCancelRunResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type SearchRunLogResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunLogSearch
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchRunLogResponse) GetJSON200() *RunLogSearch {
+	return r.JSON200
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SearchRunLogResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SearchRunLogResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchRunLogResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchRunLogResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchRunLogResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchRunLogResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59013,6 +59930,21 @@ func (c *ClientWithResponses) GetPoolSizingWithResponse(ctx context.Context, par
 	return ParseGetPoolSizingResponse(rsp)
 }
 
+// GetRecommendationsWithResponse What the pool could do better, from simple rules
+//
+// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+func (c *ClientWithResponses) GetRecommendationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetRecommendationsResponse, error) {
+	rsp, err := c.GetRecommendations(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRecommendationsResponse(rsp)
+}
+
 // GetInsightSummaryWithResponse The count and minutes the Overview shows
 //
 // ci-run-insights R5.11 (CIX). The Overview only shows and links (UX-52).
@@ -59397,6 +60329,21 @@ func (c *ClientWithResponses) StopJobNowWithResponse(ctx context.Context, jobId 
 		return nil, err
 	}
 	return ParseStopJobNowResponse(rsp)
+}
+
+// GetJobUsageFactsWithResponse What crsp recorded about a job beyond GitHub's own facts
+//
+// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+func (c *ClientWithResponses) GetJobUsageFactsWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*GetJobUsageFactsResponse, error) {
+	rsp, err := c.GetJobUsageFacts(ctx, jobId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetJobUsageFactsResponse(rsp)
 }
 
 // CreateJoinCodeWithBodyWithResponse Make a one-time join code and the install commands
@@ -61020,6 +61967,21 @@ func (c *ClientWithResponses) RemoveCrspWithResponse(ctx context.Context, body R
 	return ParseRemoveCrspResponse(rsp)
 }
 
+// GetRepositoryActivityWithResponse What each repository is doing now and how its last runs ended
+//
+// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+func (c *ClientWithResponses) GetRepositoryActivityWithResponse(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*GetRepositoryActivityResponse, error) {
+	rsp, err := c.GetRepositoryActivity(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositoryActivityResponse(rsp)
+}
+
 // GetRepositoryWithResponse One repository with its policy and variable status
 //
 // github-integration R5.18, R5.25 and R5.28.
@@ -62064,6 +63026,21 @@ func (c *ClientWithResponses) ForceCancelRunWithResponse(ctx context.Context, ru
 		return nil, err
 	}
 	return ParseForceCancelRunResponse(rsp)
+}
+
+// SearchRunLogWithResponse Search the logs of every job of one run
+//
+// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+func (c *ClientWithResponses) SearchRunLogWithResponse(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*SearchRunLogResponse, error) {
+	rsp, err := c.SearchRunLog(ctx, runId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchRunLogResponse(rsp)
 }
 
 // RerunRunWithBodyWithResponse Re-run a run, its failed jobs or one job
@@ -66268,6 +67245,39 @@ func ParseGetPoolSizingResponse(rsp *http.Response) (*GetPoolSizingResponse, err
 	return response, nil
 }
 
+// ParseGetRecommendationsResponse parses an HTTP response from a GetRecommendationsWithResponse call
+func ParseGetRecommendationsResponse(rsp *http.Response) (*GetRecommendationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRecommendationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RecommendationList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetInsightSummaryResponse parses an HTTP response from a GetInsightSummaryWithResponse call
 func ParseGetInsightSummaryResponse(rsp *http.Response) (*GetInsightSummaryResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -67020,6 +68030,39 @@ func ParseStopJobNowResponse(rsp *http.Response) (*StopJobNowResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest JobTimer
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetJobUsageFactsResponse parses an HTTP response from a GetJobUsageFactsWithResponse call
+func ParseGetJobUsageFactsResponse(rsp *http.Response) (*GetJobUsageFactsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetJobUsageFactsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest JobUsageFacts
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -69763,6 +70806,39 @@ func ParseRemoveCrspResponse(rsp *http.Response) (*RemoveCrspResponse, error) {
 	return response, nil
 }
 
+// ParseGetRepositoryActivityResponse parses an HTTP response from a GetRepositoryActivityWithResponse call
+func ParseGetRepositoryActivityResponse(rsp *http.Response) (*GetRepositoryActivityResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositoryActivityResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryActivityList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetRepositoryResponse parses an HTTP response from a GetRepositoryWithResponse call
 func ParseGetRepositoryResponse(rsp *http.Response) (*GetRepositoryResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -71562,6 +72638,46 @@ func ParseForceCancelRunResponse(rsp *http.Response) (*ForceCancelRunResponse, e
 			return nil, err
 		}
 		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchRunLogResponse parses an HTTP response from a SearchRunLogWithResponse call
+func ParseSearchRunLogResponse(rsp *http.Response) (*SearchRunLogResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchRunLogResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunLogSearch
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest OptionalPermissionGrantError

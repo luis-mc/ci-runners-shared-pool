@@ -54,7 +54,7 @@ export const runPath = (id: number, job?: number, attempt?: number): string =>
 export const jobPath = (id: number): string => `${JOBS_LIVE}/${id}`;
 /** The checks of one commit (kept from the console; the prototype has no page for it). */
 export const checksPath = (sha: string, repo?: string): string =>
-  withQuery(`${RUNS_LIVE}/checks/${sha}`, { repo });
+  withQuery(`${RUNS_LIVE}/checks/${sha}`, { repository: repo });
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
 export const machineRestartPath = (id: string): string =>
   `${MACHINES_PATH}/${id}/restart`;

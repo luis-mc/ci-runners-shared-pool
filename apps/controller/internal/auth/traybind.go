@@ -5,11 +5,13 @@ import (
 	"encoding/base64"
 	"errors"
 	"strings"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 )
 
 // TrayLinkPath is the console page that asks whether to link an OS account's tray
 // to the signed-in console user (tray R5.9).
-const TrayLinkPath = "/tray/link"
+const TrayLinkPath = consolepath.TrayLink
 
 // TrayBindPrompt is what the confirm page shows: the OS account that asked and
 // the console user who would be linked to it.

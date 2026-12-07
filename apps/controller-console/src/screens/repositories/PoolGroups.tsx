@@ -77,7 +77,7 @@ export function PoolHealth({
                 ? 'both ready'
                 : 'all ready'
         }
-        to="/setup/pool"
+        to="/pool/machines"
         linkName="Open Machines"
         loading={!ms}
       />
@@ -88,7 +88,7 @@ export function PoolHealth({
         {...(rs ? { value: String(ready.length), unit: 'ready' } : {})}
         change={rs && ready.length < rs.length ? 'worse' : 'same'}
         changeText={rs ? `${idle} idle, ${ready.length - idle} busy` : ''}
-        to="/setup/pool/runners"
+        to="/pool/runners"
         linkName="Open Runners"
         loading={!rs}
       />

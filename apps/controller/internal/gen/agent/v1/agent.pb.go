@@ -9353,8 +9353,11 @@ type JobResourceSamples struct {
 	// OPS66: the peak memory the system itself kept for the whole job (cgroup memory.peak, Job Object
 	// PeakJobMemoryUsed); 0 when the system keeps none and the largest sample counts.
 	MemoryPeakBytes int64 `protobuf:"varint,9,opt,name=memory_peak_bytes,json=memoryPeakBytes,proto3" json:"memory_peak_bytes,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// CRSP728: the bytes the job wrote to disk over its whole run, as the system counts them (cgroup io.stat
+	// wbytes, Job Object WriteTransferCount); 0 when the reader has no such count. Set on the final batch.
+	DiskWrittenBytes int64 `protobuf:"varint,10,opt,name=disk_written_bytes,json=diskWrittenBytes,proto3" json:"disk_written_bytes,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *JobResourceSamples) Reset() {
@@ -9446,6 +9449,13 @@ func (x *JobResourceSamples) GetCutShort() bool {
 func (x *JobResourceSamples) GetMemoryPeakBytes() int64 {
 	if x != nil {
 		return x.MemoryPeakBytes
+	}
+	return 0
+}
+
+func (x *JobResourceSamples) GetDiskWrittenBytes() int64 {
+	if x != nil {
+		return x.DiskWrittenBytes
 	}
 	return 0
 }
@@ -12989,7 +12999,7 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x18STATE_WAITING_CONTROLLER\x10\x02\x12\x0e\n" +
 	"\n" +
 	"STATE_DONE\x10\x03\x12\x10\n" +
-	"\fSTATE_FAILED\x10\x04\"\xc9\x02\n" +
+	"\fSTATE_FAILED\x10\x04\"\xf7\x02\n" +
 	"\x12JobResourceSamples\x12\x1b\n" +
 	"\trunner_id\x18\x01 \x01(\tR\brunnerId\x12\"\n" +
 	"\x03job\x18\x02 \x01(\v2\x10.agent.v1.JobRefR\x03job\x12\x16\n" +
@@ -13000,7 +13010,9 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\n" +
 	"oom_killed\x18\a \x01(\bR\toomKilled\x12\x1b\n" +
 	"\tcut_short\x18\b \x01(\bR\bcutShort\x12*\n" +
-	"\x11memory_peak_bytes\x18\t \x01(\x03R\x0fmemoryPeakBytes\"\x89\x01\n" +
+	"\x11memory_peak_bytes\x18\t \x01(\x03R\x0fmemoryPeakBytes\x12,\n" +
+	"\x12disk_written_bytes\x18\n" +
+	" \x01(\x03R\x10diskWrittenBytes\"\x89\x01\n" +
 	"\x11JobResourceSample\x12\x1c\n" +
 	"\n" +
 	"at_unix_ms\x18\x01 \x01(\x03R\batUnixMs\x12\x1d\n" +

@@ -78,15 +78,15 @@ export function leadLine(d: CommitChecks): string {
 
 export const shortSha = (sha: string): string => sha.slice(0, 7);
 
-export const NOW_PATH = '/pool/now';
+export const NOW_PATH = '/runs';
 export const checksPath = (sha: string, repository?: string): string =>
-  `/pool/now/checks/${sha}${repository ? `?repository=${encodeURIComponent(repository)}` : ''}`;
+  `/runs/checks/${sha}${repository ? `?repository=${encodeURIComponent(repository)}` : ''}`;
 
 /** A check of crsp's own runs opens its job, else its run; one from outside Actions has no address. */
 export function checkLink(c: CommitCheck): string | undefined {
   if (c.external) return undefined;
-  if (c.job_id) return `/pool/now/jobs/${c.job_id}`;
-  if (c.run_id) return `/pool/now/runs/${c.run_id}`;
+  if (c.job_id) return `/jobs/${c.job_id}`;
+  if (c.run_id) return `/runs/${c.run_id}`;
   return undefined;
 }
 
