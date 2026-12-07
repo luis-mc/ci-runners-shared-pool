@@ -685,10 +685,10 @@ index b7dd3ba8..7d212ccc 100644
    await expect(dialog).toBeVisible();
    await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
 diff --git a/e2e/tests/web-console/help.spec.ts b/e2e/tests/web-console/help.spec.ts
-index a380f33e..88f2a7ff 100644
+index a380f33e..16ad8820 100644
 --- a/e2e/tests/web-console/help.spec.ts
 +++ b/e2e/tests/web-console/help.spec.ts
-@@ -1,6 +1,6 @@
+@@ -1,10 +1,10 @@
 -// LOOK44, LOOK47, LOOK63, LOOK132, CRSP636: the Help page as the approved prototype (help6.tsx) has it: four tabs (What crsp
 -// is, How crsp decides, How do I..., Words); nothing is locked; a ? beside a term opens a short answer that links to its
 -// place in the tab How crsp decides.
@@ -698,6 +698,11 @@ index a380f33e..88f2a7ff 100644
  // Layout at 360, 393 and 1300 px is checked for every route by ux-routes.spec.ts; this file checks the behaviour
  // and the layout of Help at 360, 393, 1278 and 1300 px.
  import { expect, test } from '@playwright/test';
+-import { machine, signedIn } from './fixtures';
++import { machine, openFolds, signedIn } from './fixtures';
+ 
+ const real = machine({
+   settings: {
 @@ -19,122 +19,122 @@ const real = machine({
    },
  });
@@ -811,8 +816,8 @@ index a380f33e..88f2a7ff 100644
    await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
 -  await page.goto('/setup/pool/machines/m1');
 +  await page.goto('/pool/machines/m1');
-+  // The Slots term is among the machine facts, which sit in a fold.
-+  await page.getByRole('region', { name: 'Machine facts' }).locator('summary').click();
++  // The machine's facts sit in folds.
++  await openFolds(page);
    await page.getByRole('button', { name: 'Slots in use', exact: true }).click();
    const panel = page.getByRole('group', { name: 'Slots' });
    await expect(panel).toBeVisible();
@@ -829,8 +834,8 @@ index a380f33e..88f2a7ff 100644
    await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
 -  await page.goto('/setup/pool/machines/m1');
 +  await page.goto('/pool/machines/m1');
-+  // The Slots term is among the machine facts, which sit in a fold.
-+  await page.getByRole('region', { name: 'Machine facts' }).locator('summary').click();
++  // The machine's facts sit in folds.
++  await openFolds(page);
    await page.getByRole('button', { name: 'Slots in use', exact: true }).click();
    await expect(page.getByRole('group', { name: 'Slots' })).toBeVisible();
    await page.keyboard.press('Escape');
@@ -1197,19 +1202,29 @@ index b5e95ae7..7b5785ed 100644
    await page.getByRole('button', { name: 'Restart', exact: true }).click();
    await expect(page.getByRole('group', { name: 'Restart the service' })).toBeVisible();
 diff --git a/e2e/tests/web-console/machines-panes.spec.ts b/e2e/tests/web-console/machines-panes.spec.ts
-index 97ac13dc..7084963b 100644
+index 97ac13dc..b79907bb 100644
 --- a/e2e/tests/web-console/machines-panes.spec.ts
 +++ b/e2e/tests/web-console/machines-panes.spec.ts
-@@ -9,7 +9,7 @@ for (const width of [360, 393, 1300]) {
+@@ -7,12 +7,13 @@ for (const width of [360, 393, 1300]) {
+   test.describe(`machines at ${width} px`, () => {
+     test.use({ viewport: { width, height: 900 } });
  
-     test('the list is one pane titled Machines, with one primary', async ({ page }) => {
+-    test('the list is one pane titled Machines, with one primary', async ({ page }) => {
++    test('the list is one pane titled All machines, with one primary', async ({ page }) => {
        await signedIn().install(page);
 -      await page.goto('/setup/pool');
-+      await page.goto('/pool/configuration');
-       const pane = page.getByRole('region', { name: 'Machines' });
-       await expect(pane.getByRole('table', { name: 'Machines' })).toBeVisible();
-       await expect(pane.getByRole('textbox', { name: 'Search machines' })).toBeVisible();
-@@ -26,7 +26,7 @@ for (const width of [360, 393, 1300]) {
+-      const pane = page.getByRole('region', { name: 'Machines' });
+-      await expect(pane.getByRole('table', { name: 'Machines' })).toBeVisible();
+-      await expect(pane.getByRole('textbox', { name: 'Search machines' })).toBeVisible();
++      await page.goto('/pool/machines');
++      // The list is Pool > Machines: the All machines pane holds the treegrid; the search is in the filter bar above it.
++      const pane = page.getByRole('region', { name: /^All machines/ });
++      await expect(pane.getByRole('treegrid')).toBeVisible();
++      await expect(page.getByRole('textbox', { name: 'Search machines' })).toBeVisible();
+       await expect(
+         page.locator('button[data-primary], a[data-kind="primary"]'),
+       ).toHaveCount(1);
+@@ -26,7 +27,7 @@ for (const width of [360, 393, 1300]) {
        page,
      }) => {
        await signedIn().install(page);
@@ -1218,7 +1233,7 @@ index 97ac13dc..7084963b 100644
        await expect(
          page.getByRole('heading', { level: 1, name: 'build-1' }),
        ).toBeVisible();
-@@ -53,14 +53,14 @@ for (const width of [360, 393, 1300]) {
+@@ -53,14 +54,14 @@ for (const width of [360, 393, 1300]) {
          failure(500, 'internal', 'The controller could not answer.'),
        );
        await mock.install(page);
@@ -1995,10 +2010,25 @@ index 286f965e..bb7b23dd 100644
  
  // Every case opens its own page against the shared read-only server, so the cases run in parallel and Playwright
 diff --git a/e2e/tests/web-console/ux-run-page.spec.ts b/e2e/tests/web-console/ux-run-page.spec.ts
-index a3b9c474..5ce4f112 100644
+index a3b9c474..d6af01ea 100644
 --- a/e2e/tests/web-console/ux-run-page.spec.ts
 +++ b/e2e/tests/web-console/ux-run-page.spec.ts
-@@ -13,7 +13,7 @@ for (const width of [393, 1300]) {
+@@ -1,32 +1,30 @@
+-// UX-72, UX-49 (OPS42, LOOK178): the run page (prototype Run7Screen) lists the jobs in one pane, Jobs, with the
+-// failed, waiting and running ones first and the rest folded; its rows are one line high on a desktop, and the page
+-// never scrolls sideways at phone and desktop width. The timeline and the table that is its text alternative sit in
+-// the folded pane "More about this run" (Q-R6).
++// UX-72, UX-49 (OPS42, LOOK178): the run page shows the run's jobs as lines in its Timeline pane; its lines are one line
++// high on a desktop, and the page never scrolls sideways at phone and desktop width.
+ import { expect, test } from '@playwright/test';
+ import { RUN } from './run-page-fixture';
+ import { openRoute } from './ux-guards';
+ 
+ for (const width of [393, 1300]) {
+   for (const mode of ['dark', 'light'] as const) {
+-    test(`run page at ${width} px, ${mode}: the Jobs pane, no sideways scroll`, async ({
++    test(`run page at ${width} px, ${mode}: the Timeline pane, no sideways scroll`, async ({
+       page,
      }) => {
        const mock = await openRoute(
          page,
@@ -2007,15 +2037,72 @@ index a3b9c474..5ce4f112 100644
          { width, mode },
        );
        mock.on('GET', '/api/v1/runs/:id', RUN);
-@@ -70,7 +70,7 @@ for (const width of [393, 1300]) {
+       await page.reload();
+-      await page.getByRole('heading', { name: 'Jobs', level: 2 }).waitFor();
+-      // prototype Run7Screen: the result line, then the pane Jobs with the graph and the jobs of the run
++      await page.getByRole('heading', { name: 'Timeline', level: 2 }).waitFor();
++      // The run page: the title, the Run pane and the Timeline pane with one line per job of the run.
+       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+-        'Add the run page (#52)',
++        'Add the run page (#52) · ci.yml #100 · app',
+       );
+-      const jobs = page.getByRole('region', { name: 'Jobs' });
+-      await expect(jobs.getByRole('group', { name: /^Jobs of run #100/ })).toBeVisible();
+-      // every job passed, so the front table is empty and all four jobs are folded under one line
+-      await expect(jobs.getByText('4 other jobs (passed)')).toBeVisible();
++      const timeline = page.getByRole('region', { name: 'Timeline' });
++      const lines = timeline.getByRole('list', { name: /^Jobs of Add the run page/ });
++      await expect(lines).toBeVisible();
++      await expect(lines.getByRole('link')).toHaveCount(4);
+       expect(
+         await page.evaluate(
+           () =>
+@@ -39,27 +37,12 @@ for (const width of [393, 1300]) {
+       });
+       expect(frame).toBe(false);
+       if (width >= 1300) {
+-        await page.getByText('4 other jobs (passed)').click();
+-        const heights = await page.evaluate(() => {
+-          const rows = Array.from(
+-            document.querySelectorAll<HTMLElement>(
+-              '[aria-label="Jobs"] table.ds-table tbody tr',
+-            ),
+-          );
+-          const button = document.querySelector(
+-            '[aria-label="Jobs"] table.ds-table tbody .ds-button',
+-          );
+-          return {
+-            button: button ? button.getBoundingClientRect().height : 0,
+-            heights: [
+-              ...new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height))),
+-            ],
+-            count: rows.length,
+-          };
+-        });
+-        expect(heights.count).toBe(4);
+-        // UX-72 (v3): a row grows only because a value in it wraps; the shortest row is one line.
+-        expect(Math.min(...heights.heights)).toBeLessThan(heights.button * 2);
++        const heights = await lines
++          .getByRole('link')
++          .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
++        expect(heights.length).toBe(4);
++        // UX-72 (v3): a line grows only because a value in it wraps; the shortest line is one line.
++        expect(Math.min(...heights)).toBeLessThan(64);
+       }
+     });
+   }
+@@ -70,9 +53,9 @@ for (const width of [393, 1300]) {
    test(`job page at ${width} px: the job card and the log do not scroll the page sideways`, async ({
      page,
    }) => {
 -    await openRoute(page, { url: '/pool/now/jobs/2', signedOut: false }, { width });
 +    await openRoute(page, { url: '/jobs/2', signedOut: false }, { width });
      await page.getByRole('heading', { level: 1 }).waitFor();
-     await expect(page.getByRole('region', { name: 'Job card' })).toBeVisible();
+-    await expect(page.getByRole('region', { name: 'Job card' })).toBeVisible();
++    await expect(page.getByRole('region', { name: 'Job', exact: true })).toBeVisible();
      expect(
+       await page.evaluate(
+         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
 diff --git a/e2e/tests/web-console/ux-runners-table.spec.ts b/e2e/tests/web-console/ux-runners-table.spec.ts
 index 0815ccc5..2dad1269 100644
 --- a/e2e/tests/web-console/ux-runners-table.spec.ts
