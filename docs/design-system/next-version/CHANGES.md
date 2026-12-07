@@ -11,4 +11,6 @@ One entry per change, `- C<n>: what changed (file; source)`.
 
 - C5: content.md Fix it words: the Container DNS fix (button Fix container DNS, busy word Fixing, line crsp will make the pool containers again with working DNS) (content.md; CRSP719)
 
+- C6: content.md and components.md: Pause (machine and runner) replaces Stop new jobs; Resume covers both; Remove replaces Delete for a failed runner; the state words paused, finishing jobs, removing; Pause, Resume and Remove are in the action bar of Runners and Machines before any row is ticked; the new Pause and remove words section (content.md, components.md; CRSP712; UX-72, UX-71, CORE-1, CORE-3)
+
 <!-- - C3: what changed (file; source) -->

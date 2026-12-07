@@ -83,11 +83,11 @@ describe('engineCause', () => {
 describe('failedWords names the press the row offers', () => {
   it('Register again when every failed runner offers it', () => {
     expect(failedWords(2, 2)).toContain('Press Register again on its row');
-    expect(failedWords(2, 2)).toContain('press Delete');
+    expect(failedWords(2, 2)).toContain('press Remove on it');
   });
-  it('both words when only some do, Delete alone when none', () => {
+  it('both words when only some do, Remove alone when none', () => {
     expect(failedWords(2, 1)).toContain('Register again on a row that offers it');
-    expect(failedWords(2)).toContain('Tick one and press Delete');
+    expect(failedWords(2)).toContain('Press Remove on a row');
     expect(failedWords(2)).not.toContain('Register again');
   });
 });

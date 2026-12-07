@@ -237,13 +237,13 @@ describe('Machines list: takes jobs', () => {
 // OPS29: the State fact, the Now line, its note and the header button read one computed state (`taking`).
 describe('One state for taking jobs', () => {
   const cases = [
-    ['stopped', 'Not taking jobs', /You stopped new jobs from the console/, 'Resume'],
-    ['mode_paused', 'Paused', /The mode is Paused/, 'Stop new jobs'],
-    ['tray_paused', 'Paused', /paused from the tray/, 'Stop new jobs'],
-    ['on_battery', 'On battery', /while it runs on battery/, 'Stop new jobs'],
-    ['busy', 'Busy', /load is over the budget/, 'Stop new jobs'],
-    ['base_image_missing', 'Needs a base image', /no runner base image/, 'Stop new jobs'],
-    ['disk_low', 'Disk low', /disk is almost full/, 'Stop new jobs'],
+    ['stopped', 'Paused', /You paused it from the console/, 'Resume'],
+    ['mode_paused', 'Paused', /The mode is Paused/, 'Pause'],
+    ['tray_paused', 'Paused', /paused from the tray/, 'Pause'],
+    ['on_battery', 'On battery', /while it runs on battery/, 'Pause'],
+    ['busy', 'Busy', /load is over the budget/, 'Pause'],
+    ['base_image_missing', 'Needs a base image', /no runner base image/, 'Pause'],
+    ['disk_low', 'Disk low', /disk is almost full/, 'Pause'],
   ] as const;
   for (const [reason, word, note, button] of cases) {
     it(`says ${reason} the same everywhere`, async () => {
@@ -266,12 +266,12 @@ describe('One state for taking jobs', () => {
     });
   }
 
-  it('says Taking jobs in State and Now, with the button Stop new jobs', async () => {
+  it('says Taking jobs in State and Now, with the button Pause', async () => {
     renderApp(detail(machine({ slots_used: 0 })), '/setup/pool/machines/m1');
     await screen.findByRole('heading', { name: 'build-1' });
     expect(screen.getAllByText('Taking jobs').length).toBeGreaterThanOrEqual(2);
-    expect(screen.queryByText('Not taking jobs')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Stop new jobs' })).toBeTruthy();
+    expect(screen.queryByText('Paused', { selector: '.ds-status__word' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
   });
 
   it('says Busy in State and Now while the machine runs jobs and still takes new ones (CRSP555)', async () => {
@@ -279,7 +279,7 @@ describe('One state for taking jobs', () => {
     await screen.findByRole('heading', { name: 'build-1' });
     expect(screen.getAllByText('Busy').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText('Taking jobs')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Stop new jobs' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
   });
 
   it('shows a stopped machine as one picture, and Resume', async () => {
@@ -287,7 +287,7 @@ describe('One state for taking jobs', () => {
     await screen.findByRole('heading', { name: 'build-1' });
     expect(screen.getByRole('button', { name: 'Resume' })).toBeTruthy();
     expect(screen.queryByText('Taking jobs')).toBeNull();
-    expect(screen.getAllByText('Not taking jobs').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Paused').length).toBeGreaterThanOrEqual(2);
   });
 
   it('shows the battery switch as not applying under Always, with the reason', async () => {
