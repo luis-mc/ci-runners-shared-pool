@@ -60,7 +60,7 @@ describe('minutes and money saved', () => {
     const repoTable = await screen.findByRole('table', { name: 'Savings by repository' });
     expect(
       within(repoTable).getByRole('link', { name: 'o/app' }).getAttribute('href'),
-    ).toBe('/setup/repositories/o/app');
+    ).toBe('/pool/repositories/o/app');
     expect(within(repoTable).getByText('o/public')).toBeTruthy();
     expect(screen.getByRole('table', { name: 'Savings by machine' })).toBeTruthy();
     // Q-A9: no By system table, no custom range, no rates editor on this page.

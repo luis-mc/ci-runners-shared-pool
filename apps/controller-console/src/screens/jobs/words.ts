@@ -2,6 +2,7 @@
 // "Jobs section words"). One place, so a table, a fact and a chart say the same thing.
 import { formatDuration, type StatusKind } from '@crsp/ui';
 import type { Schemas } from '../../api/api';
+import { repositoryPath } from '../crsp/common/paths';
 
 export type Job = Schemas['Job'];
 export type Forecast = Schemas['Forecast'];
@@ -341,7 +342,7 @@ export const RUNNER_KIND_WORDS = {
 
 /** "owner/name" to the address of the repository page. */
 export function repoPath(full: string): string {
-  return `/setup/repositories/${full}`;
+  return repositoryPath(full);
 }
 
 /** The median of a list of numbers; 0 for none. */

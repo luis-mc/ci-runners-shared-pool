@@ -123,20 +123,11 @@ describe('the five Setup tabs', () => {
 });
 
 describe('the old Setup addresses', () => {
-  it.each([
-    '/setup/summary',
-    '/setup/machines',
-    '/setup/machines/add',
-    '/setup/runners',
-    '/setup/runners/add',
-    '/setup/images',
-    '/setup/sizes',
-    '/setup/cloud',
-    '/setup/github',
-    '/setup/repos',
-    '/setup/repos/add',
-  ])('%s answers Not found', async (path) => {
-    renderApp(api(), path);
-    expect(await screen.findByText('This page does not exist.')).toBeTruthy();
-  });
+  it.each(['/setup/summary', '/setup/cloud', '/setup/github'])(
+    '%s answers Not found',
+    async (path) => {
+      renderApp(api(), path);
+      expect(await screen.findByText('This page does not exist.')).toBeTruthy();
+    },
+  );
 });

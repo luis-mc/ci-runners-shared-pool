@@ -3,7 +3,7 @@
 // shared TextLink); the GitHub pages (PR, branch, commit) open in a new tab with the external marker. A repository links
 // to Runs filtered to it. A job that ran on GitHub-hosted has no machine or runner page: its where is text. No other file
 // of these pages writes a `/runs`, `/jobs` or `/pool` path: it imports the constant from here. The old addresses
-// (`/pool/now/...`, `/setup/...`) are gone and answer Not found (no redirects, owner decision).
+// (under Pool Now, History and the old Setup) are gone and answer Not found (no redirects, owner decision).
 import { TextLink } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import { repoShort, runnerShort } from './format';

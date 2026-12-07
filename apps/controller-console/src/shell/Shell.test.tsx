@@ -360,10 +360,12 @@ describe('sessions (R5.8 to R5.12)', () => {
     const api = signedIn().on('GET', '/api/v1/me', () =>
       apiError(401, 'unauthenticated', 'Sign in.'),
     );
-    renderApp(api, '/setup/pool');
+    renderApp(api, '/pool/configuration');
     const button = await screen.findByRole('button', { name: 'Sign in with GitHub' });
     fireEvent.click(button);
-    expect(assign).toHaveBeenCalledWith('/auth/github/login?return_to=%2Fsetup%2Fpool');
+    expect(assign).toHaveBeenCalledWith(
+      '/auth/github/login?return_to=%2Fpool%2Fconfiguration',
+    );
   });
 
   it('says the tray link expired and offers GitHub sign-in (tray R5.7)', async () => {
@@ -378,7 +380,7 @@ describe('sessions (R5.8 to R5.12)', () => {
 
   it('refuses a return path that is not on this origin (R5.9)', async () => {
     const { safeReturnPath } = await import('../auth/session');
-    expect(safeReturnPath('/setup/pool/machines/m1')).toBe('/setup/pool/machines/m1');
+    expect(safeReturnPath('/pool/machines/m1')).toBe('/pool/machines/m1');
     expect(safeReturnPath('//evil.example')).toBe('/');
     expect(safeReturnPath('https://evil.example/x')).toBe('/');
     expect(safeReturnPath('/\\evil')).toBe('/');
@@ -400,7 +402,7 @@ describe('sessions (R5.8 to R5.12)', () => {
     const api = signedIn().on('GET', '/api/v1/machines', () =>
       apiError(401, 'session_expired', 'The session ended.'),
     );
-    // CRSP738: Pool configuration is /pool/configuration (it was /setup/pool).
+    // CRSP738: Pool configuration is /pool/configuration (it was /pool/configuration).
     renderApp(api, '/pool/configuration');
     const dialog = await screen.findByRole('dialog', { name: 'Session ended' });
     expect(
@@ -449,7 +451,7 @@ describe('sessions (R5.8 to R5.12)', () => {
         github_signin: { state: 'ended' },
       })
       .on('POST', '/api/v1/auth/logout', undefined);
-    // CRSP738: Pool configuration is /pool/configuration (it was /setup/pool).
+    // CRSP738: Pool configuration is /pool/configuration (it was /pool/configuration).
     renderApp(api, '/pool/configuration');
     await screen.findByRole('heading', { level: 1, name: 'Pool configuration' });
     expect(screen.getByRole('img', { name: 'GitHub sign-in ended' })).toBeTruthy();
@@ -482,7 +484,7 @@ describe('sessions (R5.8 to R5.12)', () => {
 
   it('shows a machine list through the same shell', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
-    // CRSP738: the machine list is /pool/machines (it was /setup/pool).
+    // CRSP738: the machine list is /pool/machines (it was /pool/configuration).
     renderApp(api, '/pool/machines');
     expect(await screen.findByRole('link', { name: 'build-1' })).toBeTruthy();
   });

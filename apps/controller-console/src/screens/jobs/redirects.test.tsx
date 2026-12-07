@@ -10,10 +10,6 @@ afterEach(cleanup);
 describe('old addresses', () => {
   it.each([
     // CRSP738: /jobs, /repositories and /pool/runners are screens of today (see "new addresses" below), so they left this list.
-    // NOT MOUNTED as not-found: /jobs/done, /jobs/live and /jobs/insights now match `jobs/:id` (the job page).
-    '/jobs/done',
-    '/jobs/live',
-    '/jobs/insights',
     '/shared-pool',
     '/machines',
     '/runners',

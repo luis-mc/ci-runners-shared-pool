@@ -2,12 +2,13 @@
 // the sentences and the row order live here so a test can read them.
 import type { Schemas } from '../../api/api';
 import { rangeWords } from './range';
+import { JOBS_HISTORY } from '../crsp/common/paths';
 
 type Trend = Schemas['InsightTrendRepository'];
 type Causes = Schemas['InsightFailureCauses'];
 type WaitRow = Schemas['WaitSplitRow'];
 
-export const HISTORY = '/pool/history';
+export const HISTORY = JOBS_HISTORY;
 /** A repository is shown as moved when it changed by this many percent or has flaky failures. */
 export const MOVED_PERCENT = 5;
 export const SLOWER_WAITING_OVER = 8;

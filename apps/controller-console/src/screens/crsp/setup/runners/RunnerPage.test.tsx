@@ -50,7 +50,7 @@ describe('Runner page', () => {
             subject: { type: 'runner', id: 'r1', name: 'crsp-linux-1' },
             text: 'This runner had no job for 6 days. Remove it if it is not needed.',
             evidence: [{ key: 'idle_days', value: 6, unit: 'days' }],
-            path: '/setup/runners/r1',
+            path: '/pool/runners/r1',
           },
           {
             id: 'runner_idle:r9',
@@ -59,7 +59,7 @@ describe('Runner page', () => {
             subject: { type: 'runner', id: 'r9', name: 'other' },
             text: 'Another runner is idle.',
             evidence: [],
-            path: '/setup/runners/r9',
+            path: '/pool/runners/r9',
           },
         ],
         generated_at: '2026-12-07T10:00:00Z',

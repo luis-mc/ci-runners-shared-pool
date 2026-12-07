@@ -52,8 +52,8 @@ describe('version change notice', () => {
     vi.stubGlobal('location', { assign, reload: vi.fn() });
     open('0.1.73', '0.1.72');
     expect(assign).not.toHaveBeenCalled();
-    act(() => go('/setup/pool'));
-    expect(assign).toHaveBeenCalledWith('/setup/pool');
+    act(() => go('/pool/configuration'));
+    expect(assign).toHaveBeenCalledWith('/pool/configuration');
     act(() => go('/help'));
     expect(assign).toHaveBeenCalledTimes(1);
     expect(reloadForVersionOnce('0.1.73')).toBe(false);
@@ -63,7 +63,7 @@ describe('version change notice', () => {
     const assign = vi.fn();
     vi.stubGlobal('location', { assign, reload: vi.fn() });
     open('0.1.73', '0.1.73');
-    act(() => go('/setup/pool'));
+    act(() => go('/pool/configuration'));
     expect(assign).not.toHaveBeenCalled();
   });
 });

@@ -81,11 +81,11 @@ describe('old Pool addresses', () => {
 // CRSP731 (RELEASE-129, owner decision D320): Setup moved under /pool and the reporting pages out of Pool > Now, with no
 // redirects. Once the console route table of the port is in, no console source may name /setup/<page> (the first-run
 // entry /setup stays) or /pool/now or /pool/history. The console screens still name them until the port lands, so this
-// check is switched on at the join (CRSP724) by changing it.skip to it.
+// check is on since the join (CRSP742).
 describe('addresses before the CRSP port', () => {
   const RETIRED =
     /['"`](\/setup\/(repos|repositories|machines|runners|pool|shared|images|sizes)|\/pool\/now|\/pool\/history)(?=[/?#'"`$])/;
-  it.skip('no console source links to /setup/<page>, /pool/now or /pool/history', () => {
+  it('no console source links to /setup/<page>, /pool/now or /pool/history', () => {
     const hits: string[] = [];
     for (const file of files(join(root, 'apps/controller-console/src'))) {
       const rel = relative(root, file).replaceAll('\\', '/');

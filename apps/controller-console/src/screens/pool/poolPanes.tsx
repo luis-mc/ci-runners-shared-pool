@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { machineStatus } from './poolShared';
 import { mergeLabels } from './poolWords';
+import { RUNNERS_PATH, jobPath, runnerPath } from '../crsp/common/paths';
 
 type Machine = Schemas['Machine'];
 type Job = Schemas['Job'];
@@ -58,7 +59,7 @@ export function TimerAlert({ running }: { running: readonly Job[] }) {
           key={t.job_id}
           tone="problem"
           action={
-            <TextLink to={`/pool/now/jobs/${t.job_id}`}>
+            <TextLink to={jobPath(t.job_id)}>
               {`Open ${running.find((j) => j.id === t.job_id)?.job_name ?? 'the job'}`}
             </TextLink>
           }
@@ -95,9 +96,7 @@ export function UntrackedBusyNotice({ runners }: { runners: readonly Untracked[]
     <Message
       tone="needs-you"
       action={
-        <TextLink
-          to={one ? `/setup/pool/runners/${first.runner_id}` : '/setup/pool/runners'}
-        >
+        <TextLink to={one ? runnerPath(first.runner_id) : RUNNERS_PATH}>
           {one
             ? 'Look at the runner in Setup > Pool'
             : 'Look at the runners in Setup > Pool'}

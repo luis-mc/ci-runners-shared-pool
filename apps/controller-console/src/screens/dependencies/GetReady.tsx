@@ -55,6 +55,7 @@ import {
   type RunnerKind,
   type RunnerOS,
 } from './plan';
+import { POOL_PATH, machinePath } from '../crsp/common/paths';
 
 export interface GetReadyProps {
   machineId: string;
@@ -781,7 +782,7 @@ export function GetReadyPage() {
   const back = params.get('return');
   const target =
     back && back.startsWith('/') && !back.startsWith('//') ? back : undefined;
-  const leave = () => void navigate(target ?? `/setup/pool/machines/${id}`);
+  const leave = () => void navigate(target ?? machinePath(id));
   return (
     <Page>
       <PageHeader title="Get this machine ready" />
@@ -793,7 +794,7 @@ export function GetReadyPage() {
         jobId={params.get('job') ?? undefined}
         onDone={leave}
         doneLabel={target ? 'Continue where you were' : 'Open the machine'}
-        onUseAnother={() => void navigate('/setup/pool')}
+        onUseAnother={() => void navigate(POOL_PATH)}
         onLeave={leave}
         onJob={(j) => {
           const next = new URLSearchParams(params);
