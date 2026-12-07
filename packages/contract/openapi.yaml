@@ -5763,6 +5763,63 @@ paths:
                 $ref: '#/components/schemas/RunItem'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/runs/{runId}/log-search:
+    get:
+      operationId: searchRunLog
+      x-cli: none
+      x-cli-reason: 'A console page of CRSP729; the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: Search the logs of every job of one run
+      description: >-
+        CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when
+        `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and
+        20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may
+        match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog`
+        gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted
+        like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs`
+        with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+      x-auth: user
+      x-rate-limit: 60/minute/user
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: attempt
+          in: query
+          required: false
+          description: The attempt; the newest when absent.
+          schema:
+            type: integer
+            minimum: 1
+        - name: q
+          in: query
+          required: false
+          description: >-
+            The text to find, 1 to 200 characters after trimming spaces. Declared optional so the sign-in check
+            comes before the check of the value; an absent or empty `q` answers 400.
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        '200':
+          description: The hits.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunLogSearch'
+        '409':
+          description: >-
+            The GitHub App lacks the optional permission this call needs
+            (`error.code` is `needs_permission`); `grant` shows the steps to give it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OptionalPermissionGrantError'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/commits/{sha}:
     get:
       operationId: getCommitView
@@ -8798,6 +8855,80 @@ components:
           description: Ask `from` with this to get the lines after these. Absent at the end.
         truncated:
           type: boolean
+    RunLogSearch:
+      type: object
+      description: CRSP729. The hits of one search over the logs of a run.
+      required: [query, hits, truncated, jobs]
+      properties:
+        query:
+          type: string
+          description: The text searched, trimmed.
+        hits:
+          type: array
+          description: In job order, then step, then line. At most 100.
+          items:
+            $ref: '#/components/schemas/RunLogHit'
+        truncated:
+          type: boolean
+          description: A bound (hits in all, hits per job, time, or a log cut at the read limit) stopped the search.
+        jobs:
+          type: array
+          description: Every job of the attempt and how its log was searched.
+          items:
+            $ref: '#/components/schemas/RunLogSearchJob'
+    RunLogHit:
+      type: object
+      required:
+        [job_id, job_name, step_number, step_name, line, text, match_start, match_end]
+      properties:
+        job_id:
+          type: integer
+          format: int64
+        job_name:
+          type: string
+        step_number:
+          type: integer
+        step_name:
+          type: string
+        line:
+          type: integer
+          description: The line number inside the step, as `getJobLog` numbers it.
+        text:
+          type: string
+          description: The line, redacted. A very long line is cut to the part around the match (`line_cut`).
+        match_start:
+          type: integer
+          description: UTF-16 offset in `text` where the match starts.
+        match_end:
+          type: integer
+          description: UTF-16 offset in `text` where the match ends (exclusive).
+        line_cut:
+          type: boolean
+    RunLogSearchJob:
+      type: object
+      required: [job_id, job_name, state, hits]
+      properties:
+        job_id:
+          type: integer
+          format: int64
+        job_name:
+          type: string
+        state:
+          type: string
+          enum: [searched, running, expired, failed, skipped]
+          description: >-
+            `searched` the log was searched; `running` the log is complete only after the job ends;
+            `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job;
+            `skipped` the time limit or the total hit cap came before this job.
+        hits:
+          type: integer
+          description: Hits found in this job, at most 20.
+        capped:
+          type: boolean
+          description: The job has more matching lines than the per-job cap.
+        log_cut:
+          type: boolean
+          description: The log was longer than the read limit; its end was not searched.
     RunRerunRequest:
       type: object
       required: [scope]

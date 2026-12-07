@@ -4606,6 +4606,33 @@ func (e RunItemState) Valid() bool {
 	}
 }
 
+// Defines values for RunLogSearchJobState.
+const (
+	RunLogSearchJobStateExpired  RunLogSearchJobState = "expired"
+	RunLogSearchJobStateFailed   RunLogSearchJobState = "failed"
+	RunLogSearchJobStateRunning  RunLogSearchJobState = "running"
+	RunLogSearchJobStateSearched RunLogSearchJobState = "searched"
+	RunLogSearchJobStateSkipped  RunLogSearchJobState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the RunLogSearchJobState enum.
+func (e RunLogSearchJobState) Valid() bool {
+	switch e {
+	case RunLogSearchJobStateExpired:
+		return true
+	case RunLogSearchJobStateFailed:
+		return true
+	case RunLogSearchJobStateRunning:
+		return true
+	case RunLogSearchJobStateSearched:
+		return true
+	case RunLogSearchJobStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunSavingChange.
 const (
 	MedianRun       RunSavingChange = "median_run"
@@ -12350,6 +12377,62 @@ type RunItemOverallState string
 // RunItemState defines model for RunItem.State.
 type RunItemState string
 
+// RunLogHit defines model for RunLogHit.
+type RunLogHit struct {
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// Line The line number inside the step, as `getJobLog` numbers it.
+	Line    int   `json:"line"`
+	LineCut *bool `json:"line_cut,omitempty"`
+
+	// MatchEnd UTF-16 offset in `text` where the match ends (exclusive).
+	MatchEnd int `json:"match_end"`
+
+	// MatchStart UTF-16 offset in `text` where the match starts.
+	MatchStart int    `json:"match_start"`
+	StepName   string `json:"step_name"`
+	StepNumber int    `json:"step_number"`
+
+	// Text The line, redacted. A very long line is cut to the part around the match (`line_cut`).
+	Text string `json:"text"`
+}
+
+// RunLogSearch CRSP729. The hits of one search over the logs of a run.
+type RunLogSearch struct {
+	// Hits In job order, then step, then line. At most 100.
+	Hits []RunLogHit `json:"hits"`
+
+	// Jobs Every job of the attempt and how its log was searched.
+	Jobs []RunLogSearchJob `json:"jobs"`
+
+	// Query The text searched, trimmed.
+	Query string `json:"query"`
+
+	// Truncated A bound (hits in all, hits per job, time, or a log cut at the read limit) stopped the search.
+	Truncated bool `json:"truncated"`
+}
+
+// RunLogSearchJob defines model for RunLogSearchJob.
+type RunLogSearchJob struct {
+	// Capped The job has more matching lines than the per-job cap.
+	Capped *bool `json:"capped,omitempty"`
+
+	// Hits Hits found in this job, at most 20.
+	Hits    int    `json:"hits"`
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// LogCut The log was longer than the read limit; its end was not searched.
+	LogCut *bool `json:"log_cut,omitempty"`
+
+	// State `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+	State RunLogSearchJobState `json:"state"`
+}
+
+// RunLogSearchJobState `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+type RunLogSearchJobState string
+
 // RunPage defines model for RunPage.
 type RunPage struct {
 	Items      []RunSummary `json:"items"`
@@ -14784,6 +14867,15 @@ type GetRunParams struct {
 	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
 }
 
+// SearchRunLogParams defines parameters for SearchRunLog.
+type SearchRunLogParams struct {
+	// Attempt The attempt; the newest when absent.
+	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+
+	// Q The text to find, 1 to 200 characters after trimming spaces. Declared optional so the sign-in check comes before the check of the value; an absent or empty `q` answers 400.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+}
+
 // GetRunSavingsParams defines parameters for GetRunSavings.
 type GetRunSavingsParams struct {
 	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
@@ -15899,6 +15991,9 @@ type ServerInterface interface {
 	// ForceCancelRun Force-cancel a run that does not stop
 	// (POST /api/v1/runs/{runId}/force-cancel)
 	ForceCancelRun(w http.ResponseWriter, r *http.Request, runId RunId)
+	// SearchRunLog Search the logs of every job of one run
+	// (GET /api/v1/runs/{runId}/log-search)
+	SearchRunLog(w http.ResponseWriter, r *http.Request, runId int64, params SearchRunLogParams)
 	// RerunRun Re-run a run, its failed jobs or one job
 	// (POST /api/v1/runs/{runId}/rerun)
 	RerunRun(w http.ResponseWriter, r *http.Request, runId RunId)
@@ -23878,6 +23973,61 @@ func (siw *ServerInterfaceWrapper) ForceCancelRun(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// SearchRunLog operation middleware
+func (siw *ServerInterfaceWrapper) SearchRunLog(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runId" -------------
+	var runId int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runId", r.PathValue("runId"), &runId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runId", Err: err})
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params SearchRunLogParams
+
+	// ------------- Optional query parameter "attempt" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "attempt", r.URL.Query(), &params.Attempt, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "attempt"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "attempt", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "q" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "q", r.URL.Query(), &params.Q, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "q"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "q", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SearchRunLog(w, r, runId, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // RerunRun operation middleware
 func (siw *ServerInterfaceWrapper) RerunRun(w http.ResponseWriter, r *http.Request) {
 
@@ -25612,6 +25762,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/activity", wrapper.GetRepositoryActivity)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs", wrapper.ListRuns)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}", wrapper.GetRun)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/log-search", wrapper.SearchRunLog)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/commits/{sha}", wrapper.GetCommitView)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/forecast", wrapper.GetForecast)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}", wrapper.GetJob)
@@ -35788,6 +35939,60 @@ func (response ForceCancelRundefaultJSONResponse) VisitForceCancelRunResponse(w 
 	return err
 }
 
+type SearchRunLogRequestObject struct {
+	RunId  int64 `json:"runId"`
+	Params SearchRunLogParams
+}
+
+type SearchRunLogResponseObject interface {
+	VisitSearchRunLogResponse(w http.ResponseWriter) error
+}
+
+type SearchRunLog200JSONResponse RunLogSearch
+
+func (response SearchRunLog200JSONResponse) VisitSearchRunLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchRunLog409JSONResponse OptionalPermissionGrantError
+
+func (response SearchRunLog409JSONResponse) VisitSearchRunLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SearchRunLogdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response SearchRunLogdefaultJSONResponse) VisitSearchRunLogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type RerunRunRequestObject struct {
 	RunId RunId `json:"runId"`
 	Body  *RerunRunJSONRequestBody
@@ -38906,6 +39111,9 @@ type StrictServerInterface interface {
 	// ForceCancelRun Force-cancel a run that does not stop
 	// (POST /api/v1/runs/{runId}/force-cancel)
 	ForceCancelRun(ctx context.Context, request ForceCancelRunRequestObject) (ForceCancelRunResponseObject, error)
+	// SearchRunLog Search the logs of every job of one run
+	// (GET /api/v1/runs/{runId}/log-search)
+	SearchRunLog(ctx context.Context, request SearchRunLogRequestObject) (SearchRunLogResponseObject, error)
 	// RerunRun Re-run a run, its failed jobs or one job
 	// (POST /api/v1/runs/{runId}/rerun)
 	RerunRun(ctx context.Context, request RerunRunRequestObject) (RerunRunResponseObject, error)
@@ -45968,6 +46176,33 @@ func (sh *strictHandler) ForceCancelRun(w http.ResponseWriter, r *http.Request, 
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ForceCancelRunResponseObject); ok {
 		if err := validResponse.VisitForceCancelRunResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SearchRunLog operation middleware
+func (sh *strictHandler) SearchRunLog(w http.ResponseWriter, r *http.Request, runId int64, params SearchRunLogParams) {
+	var request SearchRunLogRequestObject
+
+	request.RunId = runId
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.SearchRunLog(ctx, request.(SearchRunLogRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SearchRunLog")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(SearchRunLogResponseObject); ok {
+		if err := validResponse.VisitSearchRunLogResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
