@@ -83,7 +83,7 @@ function JobsHistory({ reload }: { reload: () => void }) {
   return (
     <Page>
       <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="history" />
-      <Load result={finished} what="finished jobs" reload={reload}>
+      <Load result={finished} what="finished jobs" reload={reload} heading="Jobs history">
         {({ rows, total }) => (
           <>
             <PageHeader

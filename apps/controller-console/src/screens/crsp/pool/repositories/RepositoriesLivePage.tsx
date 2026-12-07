@@ -63,7 +63,7 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
   const f = (fv.state ?? '') as '' | RepoState;
   return (
     <Page>
-      <Load result={rows} what="repositories" reload={reload}>
+      <Load result={rows} what="repositories" reload={reload} heading="Repositories">
         {(all) => {
           const shown = all.filter(
             (r) =>

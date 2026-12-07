@@ -93,7 +93,7 @@ function JobsLive({ reload }: { reload: () => void }) {
   const jobState = f.state ?? '';
   return (
     <Page>
-      <Load result={live} what="jobs" reload={reload}>
+      <Load result={live} what="jobs" reload={reload} heading="Jobs">
         {({ rows }) => {
           const items = rows
             .filter((j) => !jobState || j.state === jobState)

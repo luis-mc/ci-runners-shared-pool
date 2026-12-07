@@ -68,7 +68,7 @@ function RunsLive({ reload }: { reload: () => void }) {
   const live = useLiveRuns(listFilterOf(f));
   return (
     <Page>
-      <Load result={live} what="runs" reload={reload}>
+      <Load result={live} what="runs" reload={reload} heading="Runs">
         {({ rows: running }) => {
           const failing = running.filter((r) => r.state === 'failing').length;
           const waiting = running.filter((r) => r.state === 'waiting').length;

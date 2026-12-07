@@ -33,7 +33,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
   return (
     <Page>
       <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="history" />
-      <Load result={finished} what="finished runs" reload={reload}>
+      <Load result={finished} what="finished runs" reload={reload} heading="Runs history">
         {({ rows, total }) => {
           const past = rows.filter(
             (r) =>

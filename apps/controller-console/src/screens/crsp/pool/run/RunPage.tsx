@@ -30,6 +30,7 @@ import { useRunPage, type RunPageData } from '../../common/model/pages';
 import { useRunLogSearch, type RunLogHit } from '../../common/model/seams';
 import type { RunDef, RunView } from '../../common/model/types';
 import { RUN_WORDS } from '../../common/runPageWords';
+import { WORDS } from '../../common/words';
 import { RunsTimeline } from '../../common/runsTimeline';
 import { runLabel } from '../../common/words';
 import { RunMore } from './RunMore';
@@ -41,7 +42,7 @@ export function RunPage() {
   const { result, reload } = useRunPage(Number(runId), attempt);
   return (
     <Page>
-      <Load result={result} what="the run" reload={reload}>
+      <Load result={result} what="the run" reload={reload} heading={WORDS.run}>
         {(d) => (
           <RunBody
             key={`${d.view.def.id}-${d.view.def.attempt}`}

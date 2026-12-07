@@ -2025,6 +2025,10 @@ legend > .ds-field__changed {
   overflow: visible;
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
+/* The area's section row drawn above the page (no frame slot for it): the page starts one page gap under it (UX-69). */
+.ds-tabs[data-section] {
+  margin-block-end: var(--ds-space-5);
+}
 .ds-chip {
   flex: none;
   min-block-size: var(--ds-target-min);

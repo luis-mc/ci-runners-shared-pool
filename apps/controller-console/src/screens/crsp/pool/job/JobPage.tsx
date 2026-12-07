@@ -32,7 +32,7 @@ export function JobPage() {
   const { result, reload } = useJobPage(Number(id));
   return (
     <Page>
-      <Load result={result} what="the job" reload={reload}>
+      <Load result={result} what="the job" reload={reload} heading={WORDS.job}>
         {(d) => <JobBody key={d.view.def.id} data={d} onChanged={reload} />}
       </Load>
     </Page>

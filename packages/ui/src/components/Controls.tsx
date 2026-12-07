@@ -294,8 +294,15 @@ export function Tabs({
   section?: boolean | undefined;
 }) {
   const { sectionSlot } = useFrameExtras();
+  const inPage = section && !sectionSlot;
   const row = (
-    <div className="ds-tabs" role="tablist" aria-label={label} data-layout-group>
+    <div
+      className="ds-tabs"
+      role="tablist"
+      aria-label={label}
+      data-layout-group
+      data-section={inPage || undefined}
+    >
       {tabs.map((t) => (
         <button
           key={t.id}
