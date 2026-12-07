@@ -5773,7 +5773,7 @@ a.ds-stat:focus-visible {
 .ds-trend-bars {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--ds-seg-gap);
   inline-size: 100%;
   block-size: var(--ds-space-5, 2rem);
   overflow: hidden;
