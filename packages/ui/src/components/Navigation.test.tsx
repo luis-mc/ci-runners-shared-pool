@@ -242,3 +242,60 @@ describe('content of a closed details', () => {
     }
   });
 });
+
+describe("a list's search box (D370)", () => {
+  function ListPage() {
+    return (
+      <ArrowNavigation>
+        <div role="search">
+          <input type="search" aria-label="Search machines" />
+        </div>
+        <select aria-label="System">
+          <option>Any</option>
+          <option>Windows</option>
+        </select>
+        <button type="button">Clear</button>
+        <table>
+          <tbody>
+            <tr data-list-row tabIndex={0} aria-label="row a">
+              <td>a</td>
+            </tr>
+          </tbody>
+        </table>
+      </ArrowNavigation>
+    );
+  }
+
+  it('Down goes straight to the first row, past the drop-down; Tab still reaches every filter', async () => {
+    const user = userEvent.setup();
+    render(<ListPage />);
+    const search = screen.getByRole('searchbox', { name: 'Search machines' });
+    search.focus();
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getByRole('row', { name: 'row a' }));
+    expect(screen.getByRole('combobox', { name: 'System' })).toHaveProperty(
+      'value',
+      'Any',
+    );
+    search.focus();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'System' }));
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Clear' }));
+  });
+
+  it('with no row after it, Down goes to the next control as before', async () => {
+    const user = userEvent.setup();
+    render(
+      <ArrowNavigation>
+        <div role="search">
+          <input type="search" aria-label="Search" />
+        </div>
+        <button type="button">Next</button>
+      </ArrowNavigation>,
+    );
+    screen.getByRole('searchbox', { name: 'Search' }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next' }));
+  });
+});
