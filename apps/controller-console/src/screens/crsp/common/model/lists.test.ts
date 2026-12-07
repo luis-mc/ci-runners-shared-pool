@@ -21,6 +21,9 @@ describe('list helpers', () => {
       repo: 'a/b',
       result: 'failure',
     });
-    expect(listFilterOf({ q: 'x' }, { state: 'done' } as never)).toEqual({ q: 'x', state: 'done' });
+    expect(listFilterOf({ q: 'x' }, { state: 'done' } as never)).toEqual({
+      q: 'x',
+      state: 'done',
+    });
   });
 });

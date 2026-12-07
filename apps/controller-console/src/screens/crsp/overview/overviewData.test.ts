@@ -31,7 +31,11 @@ describe('activeTrend', () => {
 
 describe('warningsOf', () => {
   it('keeps fail and warn, errors first', () => {
-    const w = warningsOf([finding('warn', 'a'), finding('ok', 'b'), finding('fail', 'c')]);
+    const w = warningsOf([
+      finding('warn', 'a'),
+      finding('ok', 'b'),
+      finding('fail', 'c'),
+    ]);
     expect(w.map((x) => x.key)).toEqual(['c', 'a']);
     expect(w[0]?.word).toBe('error');
   });
