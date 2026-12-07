@@ -69,3 +69,9 @@ Runs: 824 -> 589 at 393 px (-235), 488 -> 298 at 1300 px (-190). Detail pages ch
 - 3 `apps/controller-console` tests fail: RunPage ×2, MachineDiskFloor ×1 (the text "10  GB" has a double space).
 - All 3 also fail locally on the base `LOOK145-prototype-review`, so this is pre-existing. This branch touches no `apps/controller-console` file.
 - Draft PR comment: `docs/work/LOOK222/pr-comment-draft.md` (not posted).
+
+## CI status (2026-12-07 20:35 Lisbon)
+
+- On 8038f55a, CI, dev-standards and website all succeeded, and the PR is mergeable (clean).
+- This head and 075432b3 change only the report, so CI skipped its code jobs. The code jobs last ran on 9c2de020. There, `lint` and `web tests and lifecycle conformance` failed only on the pre-existing base failures described above. Every other job passed or was still running when last checked.
+- Expect those two failures to come back on any full run until the base is fixed.
