@@ -26,8 +26,8 @@ export const LAYOUT_SLUGS = [
 ] as const;
 export type LayoutSlug = (typeof LAYOUT_SLUGS)[number];
 
-/** The slug of the default layout: Bulletin (owner decision 2 Dec 2026, CRSP558). A saved choice always wins. */
-export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'bulletin';
+/** The slug of the default layout: Radar (owner decision D326, 7 Dec 2026; was Bulletin, CRSP558). A saved choice always wins. */
+export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'radar';
 
 /** What a layout's `Preview` takes: the mode to draw its small picture in. */
 export interface LayoutPreviewProps {
@@ -431,7 +431,7 @@ export interface Look {
 const TEXT_SIZES: readonly number[] = TEXT_SIZE_STEPS;
 
 /**
- * The look a record asks for, with the contract defaults (CRSP468, CRSP558): layout `bulletin`, the layout's default theme,
+ * The look a record asks for, with the contract defaults (CRSP468, CRSP558): layout `radar`, the layout's default theme,
  * mode `system`, text size 100, graphs `blocks`. A value that is missing, of the wrong type or not known falls back
  * to its default, so an old record never breaks the page. Pure: no server call, no page change.
  */

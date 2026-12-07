@@ -455,16 +455,16 @@ describe('Default layout (CRSP558)', () => {
       .filter((c) => c.getAttribute('aria-pressed') === 'true')
       .map((c) => c.getAttribute('data-slug'));
 
-  it('shows Bulletin when no layout was ever chosen', async () => {
+  it('shows Radar when no layout was ever chosen', async () => {
     renderApp(look(), '/settings/look', fresh);
     const layout = await screen.findByRole('group', { name: 'Layout' });
-    await waitFor(() => expect(pressed(layout)).toEqual(['bulletin']));
-    expect(document.documentElement.getAttribute('data-layout')).toBe('bulletin');
+    await waitFor(() => expect(pressed(layout)).toEqual(['radar']));
+    expect(document.documentElement.getAttribute('data-layout')).toBe('radar');
   });
 
   it('keeps a chosen layout, Terminal included', async () => {
     renderApp(look('current'), '/settings/look', fresh);
-    // The first paint is Bulletin; the saved record then wins and the picker is drawn again.
+    // The first paint is Radar; the saved record then wins and the picker is drawn again.
     await waitFor(() =>
       expect(pressed(screen.getByRole('group', { name: 'Layout' }))).toEqual(['current']),
     );
@@ -475,7 +475,7 @@ describe('Default layout (CRSP558)', () => {
     const a = look().on('PUT', '/api/v1/me/preferences', (c) => c.body);
     renderApp(a, '/settings/look', fresh);
     const layout = await screen.findByRole('group', { name: 'Layout' });
-    await waitFor(() => expect(pressed(layout)).toEqual(['bulletin']));
+    await waitFor(() => expect(pressed(layout)).toEqual(['radar']));
     fireEvent.click(within(layout).getByRole('button', { name: /^Terminal/ }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
     expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ layout: 'current' });

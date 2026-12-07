@@ -24,10 +24,9 @@ import { later, onDemand } from './screens/lazy';
 import { analyticsRoutes } from './screens/analytics/routes';
 import { doctorRoutes } from './screens/doctor/routes';
 import { helpRoutes } from './screens/help/routes';
-import { poolRoutes } from './screens/pool/routes';
+import { crspRoutes } from './screens/crsp/routes';
 import { queueRoute } from './screens/analytics/queueRoute';
 import { settingsRoutes } from './screens/settings/routes';
-import { setupRoutes } from './screens/setup/routes';
 import { NotFound } from './screens/Later';
 import { ThemeApplier } from './shell/ThemeApplier';
 import { useLook } from './shell/lookPreferences';
@@ -203,10 +202,9 @@ export function App({
                 </Route>
                 <Route element={<Gate factory={eventSource} />}>
                   <Route path="tray/link" element={<TrayLinkPage />} />
-                  {poolRoutes}
+                  {crspRoutes}
                   {queueRoute}
                   {analyticsRoutes}
-                  {setupRoutes}
                   {doctorRoutes}
                   {settingsRoutes}
                   {helpRoutes}
