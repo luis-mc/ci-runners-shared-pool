@@ -2376,6 +2376,13 @@ legend > .ds-field__changed {
   padding-inline-start: var(--ds-space-3);
   border-inline-start: var(--ds-border-thin) solid var(--ds-color-divider);
 }
+/* On a phone the filter part takes its own line (LOOK221), so it starts on the frame edge with no separator. */
+@media (max-width: 699px) {
+  .ds-page-controls > .ds-tabs + .ds-filter-bar {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
 @media (max-width: 699px), (pointer: coarse) {
   .ds-page-controls > .ds-tabs .ds-tab {
     min-block-size: var(--ds-target-min);
