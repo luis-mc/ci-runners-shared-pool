@@ -42,16 +42,17 @@ describe('CRSP518 shared parts on the screens', () => {
     expect(pane.querySelector('dl.ds-facts')).toBeNull();
   });
 
-  it('Runner page: the Runner pane is a fact grid and the machine stays a link', async () => {
+  it('Runner page: the Setup pane is a fact grid and the machine stays a link', async () => {
     renderApp(
       signedIn()
         .on('GET', '/api/v1/runners', { items: [runner()] })
-        .on('GET', '/api/v1/runners/:id', runner()),
-      '/setup/pool/runners/r1',
+        .on('GET', '/api/v1/runners/:id', runner())
+        .on('GET', '/api/v1/jobs', { items: [], total: 0 }),
+      '/pool/runners/r1',
     );
-    const pane = await screen.findByRole('region', { name: 'Runner' });
+    const pane = await screen.findByRole('region', { name: 'Setup' });
     expect(pane.querySelector('dl.ds-fact-grid')).not.toBeNull();
-    const link = within(pane).getAllByRole('link')[0]!;
-    expect(link.getAttribute('href')).toBe('/setup/pool/machines/m1');
+    const link = within(pane).getByRole('link', { name: 'box' });
+    expect(link.getAttribute('href')).toBe('/pool/machines/m1');
   });
 });

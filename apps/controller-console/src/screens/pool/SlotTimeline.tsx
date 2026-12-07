@@ -1,6 +1,7 @@
 // The one "Jobs over time" chart of the console (LOOK58): machine runner slots as rows, past, running and forecast
 // jobs as bars. Pool > Live, Queue Analysis, Pool Overview, the Jobs why-waiting inspector and the machine page all
 // mount this one part; the drawing is the shared Timeline of @crsp/ui, and this file only loads and pages the data.
+import { jobPath } from '../crsp/common/paths';
 import { Timeline, useNow, type TimelineBarData, type TimelineRowData } from '@crsp/ui';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -125,10 +126,7 @@ export function SlotTimeline({
       .finally(() => setLoading(false));
   }, [client, earliest, loading, machineId]);
 
-  const open = useCallback(
-    (id: number) => void navigate(`/pool/now/jobs/${id}`),
-    [navigate],
-  );
+  const open = useCallback((id: number) => void navigate(jobPath(id)), [navigate]);
   const merged = useMemo(
     () => (headData ? mergePages(headData, older) : undefined),
     [headData, older],

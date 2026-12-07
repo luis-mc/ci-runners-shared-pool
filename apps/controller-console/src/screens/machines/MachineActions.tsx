@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
+import { machineRestartPath } from '../crsp/common/paths';
 import { takingState } from './MachinePolicy';
 
 type Machine = Schemas['Machine'];
@@ -15,7 +16,7 @@ type Machine = Schemas['Machine'];
 export function restartPath(m: Pick<Machine, 'id' | 'is_controller'>): string {
   return m.is_controller
     ? '/settings/updates/review?kind=restart'
-    : `/setup/pool/machines/${m.id}/restart`;
+    : machineRestartPath(m.id);
 }
 
 function Row({
