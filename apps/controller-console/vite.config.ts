@@ -129,6 +129,8 @@ function firstScriptChunks() {
 }
 
 export default defineConfig({
+  // CRSP723: the version this build was made for ('' in dev and tests), so a page can tell the service now runs a newer one.
+  define: { __CRSP_VERSION__: JSON.stringify(process.env.CRSP_VERSION ?? '') },
   plugins: [inlineScreens(), react(), precompress()],
   build: {
     outDir: 'dist',

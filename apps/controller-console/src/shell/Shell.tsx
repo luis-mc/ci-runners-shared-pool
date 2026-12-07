@@ -44,6 +44,7 @@ import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdate } from './UpdateBannerHost';
 import { UpdateLine } from './UpdateLine';
+import { useNewBuild } from './useNewBuild';
 import {
   useLiveSelect,
   useLiveState,
@@ -510,6 +511,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
 
   const banners: ReactNode[] = [];
   const update = useUpdate();
+  const newBuild = useNewBuild(update.status?.current);
+  if (newBuild) banners.push(newBuild);
   if (update.banner) banners.push(update.banner);
   banners.push(<AppGoneBanner key="app-gone" />);
   const open = setup ? firstOpenStep(setup) : undefined;
