@@ -211,6 +211,15 @@ func (s *Service) Get(ctx context.Context) (gen.Overview, error) {
 			untracked = UntrackedBusy(busy, running)
 		}
 	}
+	// The no-fit reason, so the stream snapshot says it as GET /overview does (CRSP704). A runner list that cannot
+	// be read leaves the jobs as they are.
+	noFit := func(o *gen.Overview) {
+		if r, ok := s.Source.(RunnerRecordSource); ok && len(queued) > 0 {
+			if rs, err := r.RunnerRecords(ctx); err == nil {
+				MarkNoRunner(o, rs)
+			}
+		}
+	}
 	out := gen.Overview{
 		Machines:      machines,
 		QueuedCount:   count,
@@ -223,6 +232,7 @@ func (s *Service) Get(ctx context.Context) (gen.Overview, error) {
 	if machines == nil {
 		out.Machines = []gen.Machine{}
 	}
+	noFit(&out)
 	minutes := make([]struct {
 		Minutes int    `json:"minutes"`
 		Os      gen.OS `json:"os"`
