@@ -23,10 +23,10 @@ import {
 // A tab is a state of a route, not a route of its own. (The Registry page, once a tab, is a routed page now and is
 // checked as a route.)
 const TABS = [
-  // LOOK63: the Help sections are states of one route; the first and the longest of the new guides are checked like screens.
-  { pattern: '/help/where', url: '/help/where', signedOut: false },
-  { pattern: '/help/admission', url: '/help/admission', signedOut: false },
-  { pattern: '/help/timers', url: '/help/timers', signedOut: false },
+  // CRSP740: Help topics are states of one route (/help/<topic>); the first topic, a long concept and a guide are checked like screens.
+  { pattern: '/help/what', url: '/help/what', signedOut: false },
+  { pattern: '/help/how-crsp-picks', url: '/help/how-crsp-picks', signedOut: false },
+  { pattern: '/help/fix-docker', url: '/help/fix-docker', signedOut: false },
 ];
 
 // Every case opens its own page against the shared read-only server, so the cases run in parallel and Playwright
