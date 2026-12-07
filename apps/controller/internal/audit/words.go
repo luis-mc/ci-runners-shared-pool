@@ -248,6 +248,7 @@ var templates = map[string]string{
 	"doctor.fix_restart_agent":                   "{who} restarted the agent[ on {subject}] from the Doctor[: {note}]",
 	"doctor.fix_resume_machine":                  "{who} made[ {subject}] take jobs again from the Doctor[: {note}]",
 	"doctor.fix_rerun_job":                       "{who} re-ran a job[ ({subject})] from the Doctor[: {note}]",
+	"doctor.fix_container_dns":                   "{who} made the pool containers[ on {subject}] again with working DNS from the Doctor[: {note}]",
 	"doctor.fix_start_engine":                    "{who} started Docker[ on {subject}] from the Doctor[: {note}]",
 	"doctor.fix_send_test_webhook":               "{who} sent a test webhook delivery from the Doctor[: {note}]",
 	"doctor.leftovers_removed":                   "{who} removed runner leftovers on every machine at once[: {note}]",

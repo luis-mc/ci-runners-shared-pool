@@ -480,6 +480,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 		Store: doctor.NewMemStore(), Events: hub, Logger: logger, PoolName: pool, PoolNameFn: poolNow,
 		KVM:           reportSources{fleet: fleet, link: d.Link},
 		Engines:       reportSources{fleet: fleet, link: d.Link},
+		ContainerDNS:  reportSources{fleet: fleet, link: d.Link},
 		Extra:         append(append(checks.KVMReportedChecks(), checks.HealthChecks()...), checks.CapacityChecks(waitSource{src: overviewSrc})...),
 		Demand:        quietSource{wd: quietDemand, dr: demandRun},
 		Ephemeral:     runnerSvc,

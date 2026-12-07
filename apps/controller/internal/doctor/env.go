@@ -26,6 +26,8 @@ type Env struct {
 	VM VMSource
 	// Engines is nil when no agent reports its container engine; machine.engine then skips.
 	Engines EngineSource
+	// ContainerDNS is nil when no agent reports its pool containers' resolver; machine.container.dns then skips.
+	ContainerDNS ContainerDNSSource
 	// Demand is nil when the demand source is not running; demand.quiet then skips.
 	Demand DemandSource
 	// Ephemeral says whether the pool can make an ephemeral runner; nil makes
@@ -501,6 +503,29 @@ type EngineState struct {
 // EngineSource lists the engine per machine; ErrUnreachable when an agent does not answer.
 type EngineSource interface {
 	Engines(ctx context.Context) ([]EngineState, error)
+}
+
+// ContainerDNSPool is the resolver state of one pool container (CRSP719).
+type ContainerDNSPool struct {
+	Pool       string
+	Persistent bool
+	// Failing are the probe names its resolver does not answer.
+	Failing []string
+	// Servers are the resolvers it was made with; none is the engine's own.
+	Servers []string
+}
+
+// ContainerDNSState is what one machine reported of its pool containers' DNS.
+type ContainerDNSState struct {
+	Machine Machine
+	// CanFix is true when the agent understands the fix.
+	CanFix bool
+	Pools  []ContainerDNSPool
+}
+
+// ContainerDNSSource lists the pool containers' DNS per machine; ErrUnreachable when no agent answers.
+type ContainerDNSSource interface {
+	ContainerDNS(ctx context.Context) ([]ContainerDNSState, error)
 }
 
 // KVMSource lists the KVM state per machine; ErrUnreachable when an agent does not answer.

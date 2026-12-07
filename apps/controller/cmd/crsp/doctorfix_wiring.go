@@ -39,8 +39,9 @@ type agentFixActions interface {
 }
 
 var (
-	_ fixes.Backend        = fixBackend{}
-	_ fixes.WebhookBackend = fixBackend{}
+	_ fixes.Backend             = fixBackend{}
+	_ fixes.WebhookBackend      = fixBackend{}
+	_ fixes.ContainerDNSBackend = fixBackend{}
 )
 
 func (b fixBackend) Supports(action string) bool {
@@ -49,6 +50,9 @@ func (b fixBackend) Supports(action string) bool {
 		return true
 	case fixes.StartEngine, fixes.CleanDisk, fixes.ReconnectViaPeer:
 		return b.agentActions != nil
+	case fixes.FixContainerDNS:
+		_, ok := b.agentActions.(containerDNSFixer)
+		return ok
 	case fixes.SendTestWebhook:
 		return b.webhook != nil
 	}
@@ -63,6 +67,10 @@ func (b fixBackend) CanFix(action string, f doctor.Finding) bool {
 	}
 	if action == fixes.StartEngine && b.agentActions != nil {
 		return b.agentActions.CanStartEngine(f.Subject.ID)
+	}
+	if action == fixes.FixContainerDNS {
+		d, ok := b.agentActions.(containerDNSFixer)
+		return ok && d.CanFixContainerDNS(f.Subject.ID)
 	}
 	return true
 }
@@ -89,6 +97,20 @@ func (b fixBackend) StartEngine(ctx context.Context, actor, machineID string) er
 		return fixes.ErrNotSupported
 	}
 	return b.agentActions.StartEngine(ctx, actor, machineID)
+}
+
+// containerDNSFixer is the optional part of agentFixActions that fixes container DNS (CRSP719).
+type containerDNSFixer interface {
+	CanFixContainerDNS(machineID string) bool
+	FixContainerDNS(ctx context.Context, actor, machineID string) error
+}
+
+func (b fixBackend) FixContainerDNS(ctx context.Context, actor, machineID string) error {
+	f, ok := b.agentActions.(containerDNSFixer)
+	if !ok {
+		return fixes.ErrNotSupported
+	}
+	return f.FixContainerDNS(ctx, actor, machineID)
 }
 
 func (b fixBackend) CleanDisk(ctx context.Context, actor, machineID string) error {

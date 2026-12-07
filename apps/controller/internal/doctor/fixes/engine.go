@@ -33,6 +33,12 @@ type Backend interface {
 	RemoveRunnerRecord(ctx context.Context, actor, runnerID string) error
 }
 
+// ContainerDNSBackend is the optional part of a Backend that makes the pool containers of a machine again
+// with working DNS (CRSP719). It never stops a running job. A Backend without it cannot do fix_container_dns.
+type ContainerDNSBackend interface {
+	FixContainerDNS(ctx context.Context, actor, machineID string) error
+}
+
 // WebhookBackend is the optional part of a Backend that sends the test delivery of the github.webhook
 // finding. A Backend without it cannot do send_test_webhook (ErrNotSupported).
 type WebhookBackend interface {
@@ -357,6 +363,12 @@ func (e *Engine) do(ctx context.Context, actor string, f doctor.Finding) error {
 		return b.ReconnectViaPeer(ctx, actor, id)
 	case StartEngine:
 		return b.StartEngine(ctx, actor, id)
+	case FixContainerDNS:
+		db, ok := b.(ContainerDNSBackend)
+		if !ok {
+			return ErrNotSupported
+		}
+		return db.FixContainerDNS(ctx, actor, id)
 	case CleanDisk:
 		return b.CleanDisk(ctx, actor, id)
 	case RerunJob:

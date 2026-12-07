@@ -25,6 +25,8 @@ type fixLink interface {
 	CleanDisk(ctx context.Context, machineID string, targets ...agentv1.CleanTarget) (agentlink.FixOutcome, error)
 	PeerReconnect(ctx context.Context, peerID, targetID, mac, ip string) (agentlink.FixOutcome, error)
 	CanFixEngine(machineID string) bool
+	CanFixContainerDNS(machineID string) bool
+	FixContainerDNS(ctx context.Context, machineID string) (agentlink.FixOutcome, error)
 	CanBePeer(machineID string) bool
 	PeerCanRestart(peerID, targetID string) bool
 }
@@ -120,6 +122,25 @@ func (a *agentFixes) StartEngine(ctx context.Context, _, machineID string) error
 	}
 	defer rel()
 	return outcome(a.link.StartEngine(ctx, machineID))
+}
+
+// FixContainerDNS makes the pool containers of the machine again with working DNS (CRSP719).
+func (a *agentFixes) FixContainerDNS(ctx context.Context, _, machineID string) error {
+	rel, err := a.claim(machineID)
+	if err != nil {
+		return err
+	}
+	defer rel()
+	o, err := a.link.FixContainerDNS(ctx, machineID)
+	if errors.Is(err, agentlink.ErrAgentCannotFixDNS) {
+		return fixes.ErrNotSupported
+	}
+	return outcome(o, err)
+}
+
+// CanFixContainerDNS says the machine's agent understands the fix.
+func (a *agentFixes) CanFixContainerDNS(machineID string) bool {
+	return a.link.CanFixContainerDNS(machineID)
 }
 
 func (a *agentFixes) CleanDisk(ctx context.Context, _, machineID string) error {

@@ -30,6 +30,7 @@ func Register(reg *doctor.Registry) {
 		doctor.NewCheck("machine.load.measured", doctor.GroupMachine, M1, false, machineLoadMeasured),
 		doctor.NewCheck("machine.load.budget", doctor.GroupMachine, M1, false, machineLoadBudget),
 		doctor.NewCheck("machine.engine", doctor.GroupMachine, M1, false, machineEngine),
+		doctor.NewCheck("machine.container.dns", doctor.GroupMachine, M1, false, machineContainerDNS),
 		doctor.NewCheck("machine.disk", doctor.GroupMachine, M1, false, machineDisk),
 		doctor.NewCheck("machine.guard.disk", doctor.GroupMachine, M1, false, machineDiskGuard),
 		doctor.NewCheck("machine.docker.compact", doctor.GroupMachine, M1, false, machineDockerCompact),

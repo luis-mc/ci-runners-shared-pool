@@ -40,6 +40,8 @@ type DoctorDeps struct {
 	// KVM and Engines are what agents reported; nil makes those checks skip.
 	KVM     doctor.KVMSource
 	Engines doctor.EngineSource
+	// ContainerDNS is what agents reported of their pool containers' resolver (CRSP719); nil makes machine.container.dns skip.
+	ContainerDNS doctor.ContainerDNSSource
 	// Demand is what the quiet-demand watchdog found; nil makes demand.quiet skip.
 	Demand doctor.DemandSource
 	// Ephemeral says whether the pool can make an ephemeral runner; nil makes
@@ -66,7 +68,7 @@ func NewDoctor(d DoctorDeps) (*doctor.Engine, *doctor.Service) {
 	eng := &doctor.Engine{
 		Registry: reg, Store: d.Store, Events: d.Events, Logger: d.Logger,
 		Env: func(ctx context.Context) (doctor.Env, error) {
-			env := doctor.Env{Fleet: d.Fleet, PoolName: poolOf(d), KVM: d.KVM, Engines: d.Engines, Demand: d.Demand, Ephemeral: d.Ephemeral, Timers: d.Timers, ListenerGate: d.ListenerGate, RunnerPin: d.RunnerPin, AgentPackages: d.AgentPackages}
+			env := doctor.Env{Fleet: d.Fleet, PoolName: poolOf(d), KVM: d.KVM, Engines: d.Engines, ContainerDNS: d.ContainerDNS, Demand: d.Demand, Ephemeral: d.Ephemeral, Timers: d.Timers, ListenerGate: d.ListenerGate, RunnerPin: d.RunnerPin, AgentPackages: d.AgentPackages}
 			if d.GitHub != nil {
 				g, err := d.GitHub(ctx)
 				if err != nil {
