@@ -195,9 +195,7 @@ export function SizePage() {
             <Section title="Machines" count={0}>
               <Empty
                 title="No machines yet. Add a machine, then set its size here."
-                action={
-                  <LinkButton to="/pool/machines/add">Add a machine</LinkButton>
-                }
+                action={<LinkButton to="/pool/machines/add">Add a machine</LinkButton>}
               />
             </Section>
           ) : (
