@@ -34,3 +34,8 @@ Branch `LOOK220-grouped-lists` (from `LOOK219-mobile-lists-menu`), draft PR #908
 - The Runs list no longer opens to the run's facts and timeline in place; it opens to its job rows (same part), and the run page has the rest.
 - Run rows no longer list the machines (not in the brief's run header row); each job row shows its machine.
 - Phone breakpoint for the grouped part is 699 px (brief); `Table`'s own fold stays at 599 px.
+
+## CI on d75e12d5 (07 Dec, 20:28)
+- `web tests`, `oldPaths.test.ts`: my GroupedTable test wrote `/jobs/...` strings (an old address the guard forbids). Fixed: the test uses `/job/...`.
+- `web tests`, `RunPage.test.tsx` (one Jobs table) and `MachineDiskFloor.test.tsx` ('10  GB'): these were broken before this PR. They fail locally with my `packages/ui` changes taken out (LOOK219 tip). Not touched here.
+- `lint`, `scripts/ci/test_ci_areas.py::test_every_tracked_file_is_mapped`: also broken before this PR. `apps/ci-run-prototype/**` is not in `scripts/delivery/ci-areas.json` on LOOK145-prototype-review, LOOK221, LOOK222 or main (79 unmapped files on the base, 89 here because of the new prototype file). `8f080824` passed only because lint was skipped for a docs-only change. Proposed fix, to land once on the base for every LOOK agent: add an area `"prototype": {"paths": ["apps/ci-run-prototype/**"], "jobs": ["types", "web-tests"]}`. I did not change it here: CI config is outside this brief, and editing it forces a full CI run on every branch.

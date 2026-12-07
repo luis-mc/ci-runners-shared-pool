@@ -99,7 +99,7 @@ function show(open?: boolean) {
                   word: j.state,
                 }),
                 name: (j) => j.name,
-                to: (j) => `/jobs/${j.id}`,
+                to: (j) => `/job/${j.id}`,
                 label: (j) => `${j.name}, ${j.state}, 1 min, on ${j.machine} ${j.runner}`,
               }}
             />
@@ -151,7 +151,7 @@ describe('GroupedTable', () => {
   it('the whole row opens its page, by a press and by Enter', () => {
     show();
     fireEvent.click(screen.getByText('Pi'));
-    expect(screen.getByTestId('where').textContent).toBe('/jobs/j3');
+    expect(screen.getByTestId('where').textContent).toBe('/job/j3');
     cleanup();
     show();
     const run = screen.getByRole('row', { name: 'Docs, running' });
