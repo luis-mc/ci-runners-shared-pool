@@ -24,6 +24,16 @@ func TestCleanNowRunsTheCleanerAndReports(t *testing.T) {
 	}
 	ran := make(chan string, 4)
 	s := &sent{}
+	reported := make(chan struct{}, 8)
+	out := func(m *agentv1.SessionRequest) error {
+		_ = s.out(m)
+		for _, r := range m.GetRunnerClean().GetRunners() {
+			if r.GetRunnerName() == "r1" && r.GetCleanedNow() {
+				reported <- struct{}{}
+			}
+		}
+		return nil
+	}
 	cfg := Config{
 		Caches:         fixedRunners{{Name: "r1", Folder: folder}},
 		DrainPollEvery: time.Millisecond,
@@ -35,6 +45,7 @@ func TestCleanNowRunsTheCleanerAndReports(t *testing.T) {
 	cfg.Gate = NewGate(nil)
 	cfg.defaults()
 	l := &link{cfg: cfg, out: s.out, facts: &agentv1.Facts{Os: "linux"}}
+	l.out = out
 	m := &agentv1.RunnerHygiene{RunnerName: "r1", KeepDependencies: true, CleanNow: true}
 	l.applyHygiene(context.Background(), m)
 	l.applyHygiene(context.Background(), m) // a second answer while one runs starts no second clean-up
@@ -46,19 +57,9 @@ func TestCleanNowRunsTheCleanerAndReports(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("the clean-up did not run")
 	}
-	deadline := time.Now().Add(5 * time.Second)
-	for time.Now().Before(deadline) {
-		s.mu.Lock()
-		for _, msg := range s.msgs {
-			for _, r := range msg.GetRunnerClean().GetRunners() {
-				if r.GetRunnerName() == "r1" && r.GetCleanedNow() {
-					s.mu.Unlock()
-					return
-				}
-			}
-		}
-		s.mu.Unlock()
-		time.Sleep(5 * time.Millisecond)
+	select {
+	case <-reported:
+	case <-time.After(5 * time.Second):
+		t.Fatal("no report with cleaned_now")
 	}
-	t.Fatal("no report with cleaned_now")
 }

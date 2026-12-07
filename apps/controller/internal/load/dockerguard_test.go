@@ -12,7 +12,9 @@ type hangProbe struct {
 	*fakeProbe
 	release chan struct{}
 	calls   atomic.Int64
-	docker  atomic.Int64 // docker and wsl calls only
+	docker  atomic.Int64  // docker and wsl calls only
+	started chan struct{} // closed on the first call that blocks
+	once    sync.Once
 }
 
 func (h *hangProbe) Run(argv []string) (Result, bool) {
@@ -20,6 +22,11 @@ func (h *hangProbe) Run(argv []string) (Result, bool) {
 	if argv[0] == "docker" || argv[0] == "wsl" {
 		h.docker.Add(1)
 	}
+	h.once.Do(func() {
+		if h.started != nil {
+			close(h.started)
+		}
+	})
 	<-h.release
 	return Result{}, false
 }
@@ -84,15 +91,12 @@ func TestRefreshDoesNotPileUpWhileWSLHangs(t *testing.T) {
 	old := DockerLimit
 	DockerLimit = 300 * time.Millisecond
 	t.Cleanup(func() { DockerLimit = old })
-	h := &hangProbe{fakeProbe: &fakeProbe{os: "windows", now: time.Date(2026, 12, 7, 10, 0, 0, 0, time.UTC)}, release: make(chan struct{})}
+	h := &hangProbe{fakeProbe: &fakeProbe{os: "windows", now: time.Date(2026, 12, 7, 10, 0, 0, 0, time.UTC)}, release: make(chan struct{}), started: make(chan struct{})}
 	s := NewSampler(h)
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() { defer wg.Done(); s.Refresh() }()
-	deadline := time.Now().Add(5 * time.Second)
-	for h.calls.Load() == 0 && time.Now().Before(deadline) {
-		time.Sleep(time.Millisecond)
-	}
+	<-h.started
 	before := h.calls.Load()
 	for i := 0; i < 5; i++ {
 		s.Refresh() // returns at once: one Refresh at a time
