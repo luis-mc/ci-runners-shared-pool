@@ -607,83 +607,86 @@ export function MachinesScreen() {
         />
       ) : null}
       {tab === 'list' ? (
-      <>
-      <FilterBar
-        label="All machines"
-        filters={[
-          {
-            id: 'os',
-            label: 'System',
-            kind: 'chips',
-            allLabel: 'Every system',
-            value: os,
-            options: (['windows', 'macos', 'linux'] as const).map((o) => ({
-              value: o,
-              label: OS_WORD[o],
-            })),
-          },
-          {
-            id: 'size',
-            label: 'Size',
-            allLabel: 'Every size',
-            value: size,
-            options: (['small', 'medium', 'large'] as const).map((o) => ({
-              value: o,
-              label: SIZE_WORD[o],
-            })),
-          },
-          {
-            id: 'type',
-            label: 'Type',
-            allLabel: 'Every type',
-            value: type,
-            options: (['docker', 'tart', 'host', 'native'] as const).map((o) => ({
-              value: o,
-              label: KIND_WORD[o],
-            })),
-          },
-        ]}
-        onChange={setFv}
-        count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-      />
-      <Pane title="All machines" count={rows.length}>
-        {rows.length === 0 ? (
-          <Message tone="note">
-            No machine matches. Choose Every system, size or type.
-          </Message>
-        ) : (
-          <Table<MachineRow>
-            caption="Every machine of the pool, problems first"
-            columns={cols}
-            rows={rows}
-            rowKey={(r) => r.m.id}
-            rowLabel={(r) => r.m.name}
-            fold="lines"
-            detail={{
-              label: 'Runners',
-              rowOpen: true,
-              render: (r) => (
-                <Table<RunnerRow>
-                  caption={`Runners of ${r.m.name}`}
-                  columns={runnerColumns(false)}
-                  rows={runnersByMachine(r.m.id)}
-                  rowKey={(x) => x.r.name}
-                  rowLabel={(x) => x.short}
-                />
-              ),
-            }}
+        <>
+          <FilterBar
+            label="All machines"
+            filters={[
+              {
+                id: 'os',
+                label: 'System',
+                kind: 'chips',
+                allLabel: 'Every system',
+                value: os,
+                options: (['windows', 'macos', 'linux'] as const).map((o) => ({
+                  value: o,
+                  label: OS_WORD[o],
+                })),
+              },
+              {
+                id: 'size',
+                label: 'Size',
+                allLabel: 'Every size',
+                value: size,
+                options: (['small', 'medium', 'large'] as const).map((o) => ({
+                  value: o,
+                  label: SIZE_WORD[o],
+                })),
+              },
+              {
+                id: 'type',
+                label: 'Type',
+                allLabel: 'Every type',
+                value: type,
+                options: (['docker', 'tart', 'host', 'native'] as const).map((o) => ({
+                  value: o,
+                  label: KIND_WORD[o],
+                })),
+              },
+            ]}
+            onChange={setFv}
+            count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
           />
-        )}
-      </Pane>
-      <ActionBar
-        label="Machines"
-        primary={
-          <Button kind="primary" onPress={() => void nav(`${MACHINES_SETUP_PATH}/add`)}>
-            Add a machine
-          </Button>
-        }
-      />
-      </>
+          <Pane title="All machines" count={rows.length}>
+            {rows.length === 0 ? (
+              <Message tone="note">
+                No machine matches. Choose Every system, size or type.
+              </Message>
+            ) : (
+              <Table<MachineRow>
+                caption="Every machine of the pool, problems first"
+                columns={cols}
+                rows={rows}
+                rowKey={(r) => r.m.id}
+                rowLabel={(r) => r.m.name}
+                fold="lines"
+                detail={{
+                  label: 'Runners',
+                  rowOpen: true,
+                  render: (r) => (
+                    <Table<RunnerRow>
+                      caption={`Runners of ${r.m.name}`}
+                      columns={runnerColumns(false)}
+                      rows={runnersByMachine(r.m.id)}
+                      rowKey={(x) => x.r.name}
+                      rowLabel={(x) => x.short}
+                    />
+                  ),
+                }}
+              />
+            )}
+          </Pane>
+          <ActionBar
+            label="Machines"
+            primary={
+              <Button
+                kind="primary"
+                onPress={() => void nav(`${MACHINES_SETUP_PATH}/add`)}
+              >
+                Add a machine
+              </Button>
+            }
+          />
+        </>
       ) : null}
     </Page>
   );
@@ -732,43 +735,43 @@ export function RunnersScreen() {
           emptyText={TAB_WORDS.runnerIssuesEmpty}
         />
       ) : (
-      <>
-      <FilterBar
-        label="All runners"
-        filters={[
-          {
-            id: 'state',
-            label: 'State',
-            kind: 'chips',
-            allLabel: 'Every state',
-            value: state,
-            options: (['busy', 'idle', 'draining', 'offline'] as const).map((o) => ({
-              value: o,
-              label: RUNNER_STATE[o].word,
-            })),
-          },
-          {
-            id: 'machine',
-            label: 'Machine',
-            allLabel: 'Every machine',
-            value: machine,
-            options: MACHINES.map((m) => ({ value: m.id, label: m.name })),
-          },
-        ]}
-        onChange={setFv}
-        count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
-      />
-      <Pane title="All runners" count={shown.length}>
-        <Table<RunnerRow>
-          caption="Every runner of the pool"
-          columns={runnerColumns(true)}
-          rows={shown}
-          rowKey={(r) => r.r.name}
-          rowLabel={(r) => `${r.short} on ${r.m.name}`}
-          fold="lines"
-        />
-      </Pane>
-      </>
+        <>
+          <FilterBar
+            label="All runners"
+            filters={[
+              {
+                id: 'state',
+                label: 'State',
+                kind: 'chips',
+                allLabel: 'Every state',
+                value: state,
+                options: (['busy', 'idle', 'draining', 'offline'] as const).map((o) => ({
+                  value: o,
+                  label: RUNNER_STATE[o].word,
+                })),
+              },
+              {
+                id: 'machine',
+                label: 'Machine',
+                allLabel: 'Every machine',
+                value: machine,
+                options: MACHINES.map((m) => ({ value: m.id, label: m.name })),
+              },
+            ]}
+            onChange={setFv}
+            count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
+          />
+          <Pane title="All runners" count={shown.length}>
+            <Table<RunnerRow>
+              caption="Every runner of the pool"
+              columns={runnerColumns(true)}
+              rows={shown}
+              rowKey={(r) => r.r.name}
+              rowLabel={(r) => `${r.short} on ${r.m.name}`}
+              fold="lines"
+            />
+          </Pane>
+        </>
       )}
     </Page>
   );
