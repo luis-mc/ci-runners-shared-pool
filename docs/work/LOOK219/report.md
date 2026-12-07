@@ -10,8 +10,8 @@ Branch `LOOK219-mobile-lists-menu`, draft PR to `LOOK145-prototype-review`. Revi
 - [ ] 4b Add runners from Runners page (one AddRunners)
 - [ ] 4c NameField (D356)
 - [ ] 4d action-bar scan green
-- [ ] 4e D350 Doctor suggestions line, D357 remove Hosted fallback
-- [ ] 4f D358 PickerSheet for TimePicker
+- [x] 4e D350 Doctor suggestions line, D357 remove Hosted fallback
+- [x] 4f D358 PickerSheet for TimePicker
 - [ ] 5 Design-system docs, words
 - [ ] Checks, screenshots
 
