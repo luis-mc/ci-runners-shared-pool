@@ -176,7 +176,9 @@ export function useLiveJobs(filter: ListFilter = {}): Loaded<ListPage<JobItem>> 
   return useMemo(
     () =>
       mapLoaded(both, (items) => {
+        // D7: jobs that other runners took (GitHub-hosted or another pool) stay out of the live list; Analytics shows them.
         const rows = items
+          .filter((j) => j.runner_origin !== 'other')
           .map((j) => jobItemOf(j, now))
           .filter((j) => j.state === 'waiting' || j.state === 'running');
         return page(rows, rows.length);

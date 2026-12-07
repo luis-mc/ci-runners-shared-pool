@@ -36,13 +36,13 @@ const queued = [
 ];
 
 describe('Run elsewhere', () => {
-  it('keeps other runners out of Now', async () => {
+  it('keeps other runners out of the live Jobs list', async () => {
     const api = jobsApi({ jobs: queued }).on(
       'GET',
       '/api/v1/overview',
       overview({ queued, queued_count: 2 }),
     );
-    renderApp(api, '/pool/now');
+    renderApp(api, '/jobs');
     expect(await screen.findByText(/mine/)).toBeTruthy();
     expect(screen.queryByText(/theirs/)).toBeNull();
   });

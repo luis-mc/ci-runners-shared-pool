@@ -291,6 +291,8 @@ export function Table<T>({
     <div className="ds-table-frame">
       <table
         className="ds-table"
+        // aria-expanded on a row is valid only in a treegrid: a table whose rows open themselves is one
+        role={detail?.rowOpen ? 'treegrid' : undefined}
         data-one-line={oneLine || undefined}
         data-fold={fold}
         data-compact={(oneLine && compact) || undefined}
@@ -361,6 +363,7 @@ export function Table<T>({
                   data-inactive={inactive?.(row) || undefined}
                   aria-current={current === key ? 'true' : undefined}
                   tabIndex={0}
+                  aria-level={detail?.rowOpen ? 1 : undefined}
                   aria-expanded={detail?.rowOpen ? isOpen : undefined}
                   aria-controls={detail?.rowOpen ? regionId : undefined}
                   aria-label={
@@ -510,7 +513,10 @@ export function Table<T>({
                   ) : null}
                 </tr>
                 {isOpen && detail ? (
-                  <tr className="ds-table__expanded">
+                  <tr
+                    className="ds-table__expanded"
+                    aria-level={detail.rowOpen ? 2 : undefined}
+                  >
                     <td
                       colSpan={
                         columns.length +
