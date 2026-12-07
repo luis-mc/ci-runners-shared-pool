@@ -2,7 +2,7 @@
 // the filters of Runs and Jobs in the address, and the one wrapper that draws a list's loading, failed and empty states.
 // Everything is a shared part from `@crsp/ui`; the pages pass data and words.
 import { Message, Segmented, useQueryFilters, type FilterDef } from '@crsp/ui';
-import type { ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { repoShort } from './format';
 import { useWhereChoices, type Choice } from './model/lists';
@@ -96,4 +96,17 @@ export function useWhereDefs(machine: string, runner: string): FilterDef[] {
 /** A list that has a state of its own to say (nothing matches, could not load). */
 export function Note({ children }: { children: ReactNode }) {
   return <Message tone="note">{children}</Message>;
+}
+
+/**
+ * Gives a screen its "Try again": the screen is drawn again from the start, so every list it reads is asked again. The
+ * list hooks keep their own refresh on events and on a timer; this is only the person's press.
+ */
+export function Reloadable({
+  children,
+}: {
+  children: (reload: () => void) => ReactNode;
+}) {
+  const [n, setN] = useState(0);
+  return <Fragment key={n}>{children(() => setN((x) => x + 1))}</Fragment>;
 }

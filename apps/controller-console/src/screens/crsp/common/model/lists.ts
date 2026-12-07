@@ -5,6 +5,14 @@
 // Repository activity: v1 aggregates the loaded pages (live runs, live jobs, one page of finished runs). When CRSP728's
 // repository activity API lands, `useRepoActivity()` (seams.ts) returns it and the rows come from it; a screen needs no change.
 import { useMemo } from 'react';
+import {
+  bothLoaded,
+  mapLoaded,
+  useFinishedRuns,
+  useLiveJobs,
+  useLiveRuns,
+} from './hooks';
+import { useRepoActivity } from './seams';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad, type Loaded } from '../../../../api/hooks';
 import { useMachines } from '../../../../api/machines';
@@ -184,4 +192,29 @@ export function useWhereChoices(): {
       })),
     };
   }, [machines, runners]);
+}
+
+/**
+ * The rows of both Repositories screens, from one read: the controller's repository activity when it has it (CRSP728),
+ * else the live runs and jobs and one page of finished runs.
+ */
+export function useRepoRows(): Loaded<RepoRow[]> {
+  const names = useRepoNames();
+  const live = useLiveRuns();
+  const jobs = useLiveJobs();
+  const finished = useFinishedRuns({}, 100);
+  const activity = useRepoActivity();
+  const lists = bothLoaded(
+    bothLoaded(live, jobs, (r, j) => ({ r, j })),
+    finished,
+    (a, f) => ({ ...a, f }),
+  );
+  return useMemo(() => {
+    const withNames = bothLoaded(names, lists, (n, l) => ({ n, l }));
+    return mapLoaded(withNames, ({ n, l }) =>
+      activity
+        ? repoRowsFromActivity(n, activity)
+        : repoRowsFromLists(n, l.r.rows, l.j.rows, l.f.rows),
+    );
+  }, [names, lists, activity]);
 }
