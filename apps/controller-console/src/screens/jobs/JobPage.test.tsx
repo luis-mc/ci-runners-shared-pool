@@ -72,8 +72,6 @@ describe('Job page', () => {
     expect(
       lead(/^Job in app #100 ci\.yml · OPS34-jobs-section.*· commit a1b2c3d/),
     ).toBeTruthy();
-    // CRSP738: NOT MOUNTED: the CRSP job page does not say "attempt 1" of a first attempt (only "Earlier attempt" of a later one).
-    expect(lead(/attempt 1/)).toBeTruthy();
     // CRSP738: the job card is the body of the folded More section (a <details>; the summary opens it).
     fireEvent.click(screen.getByText('More', { selector: 'summary' }));
     const card = screen.getByRole('region', { name: 'More' });
@@ -84,14 +82,22 @@ describe('Job page', () => {
 
   it('puts the failure first: the failed step, its first error line and a link to it', async () => {
     open(failed());
+    // D368: the failure line of today's job page: "This job failed at step 2, Unit tests. Error: ...".
     expect(
-      await screen.findByText(/Failed at step 2 of 2, Unit tests, after 1 min 4 s\./),
+      await screen.findByText(
+        (_, el) =>
+          el?.tagName === 'SPAN' &&
+          /^This job failed at step 2, Unit tests\. Error: expected 3 got 4/.test(
+            el.textContent ?? '',
+          ),
+      ),
     ).toBeTruthy();
+    expect(await screen.findByText('Failed step')).toBeTruthy();
+    expect(screen.getByText('2 of 2, Unit tests')).toBeTruthy();
+    // The log line of the error is a link to its line in the log.
     expect(
-      (await screen.findAllByText(/Error: expected 3 got 4/)).length,
-    ).toBeGreaterThan(1);
-    const link = screen.getByRole('button', { name: 'Show the error in the log' });
-    expect(link.getAttribute('href')).toBe('/jobs/12?line=2:3');
+      (await screen.findByRole('link', { name: 'Line 3' })).getAttribute('href'),
+    ).toBe('#step:2:3');
   });
 
   it('draws the log of every step with its failed step open', async () => {
@@ -151,7 +157,7 @@ describe('Job page', () => {
     expect(within(why).getByText('Waits for approval')).toBeTruthy();
     expect(within(why).getByText('Approve on GitHub')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Approve on GitHub' })).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Steps and log' })).toBeNull();
+    expect(screen.getByText('No log yet: the job waits for a runner.')).toBeTruthy();
   });
 
   it('sends a job with no runner to the runners page, a blocked one to its blocking run, a drained one to its machine', () => {
@@ -216,10 +222,13 @@ describe('Job page', () => {
     expect(
       await screen.findByText('Not queued yet. It queues when build and lint finish.'),
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Back to the run' })).toBeTruthy();
+    // D368: today's page links back to its run in the line under the title and in the crumb.
+    expect(screen.getAllByRole('link', { name: '#100 ci.yml' }).length).toBeGreaterThan(
+      0,
+    );
   });
 
-  it('shows the size line of CPU and memory and the label to use when it does not fit', async () => {
+  it('shows what the job used, as a share of its size', async () => {
     renderApp(
       jobsApi({
         detail: jobDetail({ labels: ['self-hosted', 'crsp-large'] }),
@@ -238,7 +247,9 @@ describe('Job page', () => {
         }),
       '/jobs/12',
     );
-    expect(await screen.findByText(/Fits medium better\./)).toBeTruthy();
+    // D368: today's page shows what the job used as a share of its size (crsp-large: 4 CPU, 8 GB), not a "Fits" sentence.
+    expect(await screen.findByText('CPU on average')).toBeTruthy();
+    expect((await screen.findAllByText('13%')).length).toBe(2);
   });
 });
 

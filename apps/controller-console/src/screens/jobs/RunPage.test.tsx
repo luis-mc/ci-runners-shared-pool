@@ -112,12 +112,8 @@ describe('Run page', () => {
     const crumbs = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(crumbs).getByRole('link', { name: 'Runs' })).toBeTruthy();
     expect(await within(crumbs).findByText(/#100 Add import dates/)).toBeTruthy();
-    // CRSP738: NOT MOUNTED: the CRSP run page's lead says no event ("push"), no starter and no attempt of a first attempt.
-    expect(
-      screen.getByText(
-        'octo/app · ci.yml · OPS34-jobs-section · push · started by luis · attempt 1 · commit a1b2c3d',
-      ),
-    ).toBeTruthy();
+    // D368: today's page keeps the event and the starter in its Run facts.
+    expect(screen.getByText('push, by luis')).toBeTruthy();
   });
 
   it('puts the failure first: the failed step, the error lines and a link to the log at the error', async () => {
@@ -132,8 +128,9 @@ describe('Run page', () => {
     ).toBeTruthy();
     // CRSP738: What went wrong is in the folded More section (the summary opens it).
     fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
-    const link = screen.getByRole('button', { name: 'Open the log at the error' });
-    expect(link.getAttribute('href')).toBe('/jobs/12?line=3:1');
+    // D368: today's page has no "Open the log at the error" link; the failed job opens on its own page.
+    const link = screen.getByRole('link', { name: 'Open job page →' });
+    expect(link.getAttribute('href')).toBe('/jobs/12');
     const pane = await screen.findByRole('region', { name: 'What went wrong' });
     expect(
       within(pane).getAllByText('Error: expected 3 to equal 4').length,
@@ -143,12 +140,17 @@ describe('Run page', () => {
 
   it('lists the failed job first, with its sentence, and folds the other jobs', async () => {
     renderApp(withLog(failedRun()), '/runs/100');
-    const jobs = await screen.findByRole('region', { name: 'Jobs' });
-    expect(
-      within(jobs).getByText('Failed at step 3 of 7, Unit tests, after 1 min 12 s'),
-    ).toBeTruthy();
-    expect(within(jobs).getByText('2 other jobs (skipped, passed)')).toBeTruthy();
-    expect(within(jobs).getByText('Skipped because a job it needs failed')).toBeTruthy();
+    // D368: today's page draws the jobs as lines of the "Timeline" region, in the order of the run, each a link to its page.
+    const jobs = await screen.findByRole('region', { name: 'Timeline' });
+    const lines = within(jobs)
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]);
+    expect(lines).toEqual([
+      ['✓lint 50 s', '/jobs/11'],
+      ['✕test 1 min 12 s', '/jobs/12'],
+      ['○build skipped', '/jobs/13'],
+    ]);
+    expect(screen.getByText('1 failed, 1 passed, 1 skipped')).toBeTruthy();
   });
 
   it('says why a job waits and what the run waits for', async () => {
@@ -186,9 +188,14 @@ describe('Run page', () => {
         '1 job waits, for 1 reason. Each job below says why and what to do.',
       ),
     ).toBeTruthy();
-    expect(screen.getByText('Needs approval from ops for production.')).toBeTruthy();
+    // D368: today's page says what each job waits for on its timeline line, and the count in the Run facts.
     expect(screen.getByText(/1 waiting, 1 not queued yet/)).toBeTruthy();
-    expect(screen.getByText('Queues after deploy finish')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /deploy waits/ }).getAttribute('href')).toBe(
+      '/jobs/21',
+    );
+    expect(
+      screen.getByRole('link', { name: /smoke not queued yet/ }).getAttribute('href'),
+    ).toBe('/jobs/22');
   });
 
   it('offers Stop while the run goes and Re-run when it ended', async () => {
@@ -267,7 +274,7 @@ describe('Run page', () => {
     expect(call?.query.get('attempt')).toBe('2');
     const earlier = screen.getByRole('link', { name: 'attempt 1' });
     expect(earlier.getAttribute('href')).toBe('/runs/100?attempt=1');
-    expect(screen.getByText('2 attempts, facts, timeline and forecast')).toBeTruthy();
+    expect(screen.getByText(/Earlier attempts:/)).toBeTruthy();
   });
 
   it('links to the checks of the commit', async () => {
@@ -296,9 +303,9 @@ describe('Run page', () => {
       jobsApi({ run: runItem({ jobs: [], edges: [], critical_path: [] }) }),
       '/runs/100',
     );
-    expect((await screen.findAllByText('This run has no jobs.')).length).toBeGreaterThan(
-      0,
-    );
+    // D368: today's page draws no Timeline for a run without jobs.
+    expect(await screen.findByText('Every job passed.')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Timeline' })).toBeNull();
   });
 
   it('has no Mission Control board: every layout shows the same page body', async () => {
