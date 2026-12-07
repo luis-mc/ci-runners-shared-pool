@@ -21,6 +21,8 @@ export const canRemoveMachine = (m: Machine): boolean =>
 export interface MachineBulk {
   picked: ReadonlySet<string>;
   toggle: (id: string) => void;
+  /** Ticks exactly these rows (Select all N; Clear passes none, UX-12). */
+  pick: (ids: readonly string[]) => void;
   /** The messages above the list (a failed pause, the controller note). */
   notices: ReactNode;
   /** The question before Remove. */
@@ -117,6 +119,7 @@ export function useMachineBulk(
         else n.add(id);
         return n;
       }),
+    pick: (ids) => setPicked(new Set(ids)),
     notices: (
       <>
         {bulk.error ? (

@@ -283,6 +283,20 @@ export function MachinesPage() {
                     ]}
                     onChange={setFv}
                     count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+                    extra={
+                      <>
+                        <Button onPress={() => bulk.pick(rows.map((r) => r.m.id))}>
+                          {`Select all ${rows.length}`}
+                        </Button>
+                        <Button
+                          onPress={() => bulk.pick([])}
+                          disabled={bulk.picked.size === 0}
+                          title="Nothing is selected."
+                        >
+                          Clear
+                        </Button>
+                      </>
+                    }
                   />
                   <Pane title="All machines" count={all.length}>
                     {rows.length === 0 ? (

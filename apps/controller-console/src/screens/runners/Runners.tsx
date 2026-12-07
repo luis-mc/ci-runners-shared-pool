@@ -751,7 +751,7 @@ export function RunnersList() {
                           disabled={picked.size === 0}
                           title="Nothing is selected."
                         >
-                          Clear selection
+                          Clear
                         </Button>
                       </>
                     }

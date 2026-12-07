@@ -238,7 +238,7 @@ describe('Runners list', () => {
     const all = await screen.findByRole('button', { name: 'Select all 2' });
     fireEvent.click(all);
     expect(await screen.findByText('2 selected')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     await waitFor(() => expect(screen.queryByText('2 selected')).toBeNull());
   });
 
