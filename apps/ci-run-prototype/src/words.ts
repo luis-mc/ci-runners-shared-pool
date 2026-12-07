@@ -140,6 +140,15 @@ export const TAB_WORDS = {
 export const issuesLabel = (n: number): string => `${TAB_WORDS.issues} ${n}`;
 
 export const APP_VERSION = 'v0.1.71';
+
+/** LOOK219: the phone menu (component 2): the Menu button, the sheet and the row of the open area's pages. */
+export const MENU_WORDS = {
+  open: 'Menu: {here}',
+  title: 'Menu',
+  close: 'Close',
+  commands: 'Commands',
+  pages: '{area} sections',
+};
 export const SETUP_WORDS = {
   versionTitle: 'App version. Opens Settings, Updates.',
   addTitle: 'Add a repository',

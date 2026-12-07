@@ -1989,6 +1989,47 @@ legend > .ds-field__changed {
   border-block-end-width: var(--ds-border-thick);
   border-block-end-color: var(--ds-color-primary);
 }
+/* LOOK219: on a phone a row that asks for it (`scroll`) stays one line and scrolls sideways, with no bar; the faded
+   edge says there is more on that side (the `data-more` words are start and end). */
+@media (max-width: 699px) {
+  .ds-tabs[data-scroll] {
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ds-tabs[data-scroll]::-webkit-scrollbar {
+    display: none;
+  }
+  .ds-tabs[data-scroll] .ds-tab {
+    flex: none;
+    white-space: nowrap;
+  }
+  .ds-tabs[data-scroll][data-more~='end'] {
+    mask-image: linear-gradient(
+      to right,
+      var(--ds-color-text) calc(100% - var(--ds-space-7)),
+      transparent
+    );
+  }
+  .ds-tabs[data-scroll][data-more~='start'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--ds-color-text) var(--ds-space-7)
+    );
+  }
+  .ds-tabs[data-scroll][data-more~='start'][data-more~='end'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--ds-color-text) var(--ds-space-7),
+      var(--ds-color-text) calc(100% - var(--ds-space-7)),
+      transparent
+    );
+  }
+}
 /* LOOK216: a tab that holds problems: the problem sign and colour (the count is in its label). */
 .ds-tab[data-tone='problem'] {
   color: var(--ds-color-problem);
@@ -6930,6 +6971,81 @@ a.ds-row-timeline__line {
     display: grid;
     padding-inline: var(--ds-space-5) 0;
   }
+}
+
+/* LOOK219: the phone menu sheet (component 2, `PhoneMenu`): the shared Dialog at the full height of the window, every
+   area a row with its pages under it, the open area marked as the top menu marks it. Tokens only. */
+.ds-dialog[data-size='menu'] {
+  inline-size: min(100%, 26.25rem);
+}
+@media (max-width: 40rem) {
+  .ds-overlay:has(> .ds-dialog[data-size='menu']) {
+    place-items: stretch;
+    padding: var(--ds-space-0);
+  }
+  .ds-dialog[data-size='menu'] {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0;
+  }
+}
+.ds-phonemenu {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+.ds-phonemenu__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-phonemenu__area {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.ds-phonemenu [hidden] {
+  display: none;
+}
+.ds-phonemenu__head,
+.ds-phonemenu__area > .ds-topmenu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: var(--ds-target-min);
+  padding-inline: var(--ds-space-2);
+  font: inherit;
+  font-weight: var(--ds-weight-bold);
+  color: var(--ds-color-text);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-inline-start: var(--ds-border-thick) solid transparent;
+  cursor: pointer;
+}
+.ds-phonemenu__area > .ds-topmenu__link {
+  justify-content: flex-start;
+}
+.ds-phonemenu__head:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-phonemenu__head[aria-current='true'],
+.ds-phonemenu__area > .ds-topmenu__link[aria-current='page'] {
+  color: var(--ds-color-primary);
+  border-inline-start-color: var(--ds-color-primary);
+}
+.ds-phonemenu__mark {
+  font-family: var(--ds-font-mono);
+}
+.ds-phonemenu .ds-topmenu__pages {
+  padding-block-end: var(--ds-space-2);
+}
+.ds-phonemenu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
 }
 
 /* CRSP474: wizard steps variants, progress list and picture (component 4), the text form of the slot timeline

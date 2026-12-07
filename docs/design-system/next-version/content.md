@@ -3101,3 +3101,16 @@ Review prototype only (D328; owner decisions D346 to D349, 07 Dec). Source of tr
 | Time picker labels | From · Until (Update window) · At (Backups) · Cleanup time (Images > Settings) |
 | Backups | Daily, keep 7 · Daily, keep 30 · Off · Daily {HH:MM}, keep {n} |
 | Removed | Update channel · Stable · Beta (D348) · Policy · 2 parallel jobs, normal priority, fork pull requests off (D347) |
+
+## Phone menu words, LOOK219
+
+Review prototype only (D328; owner feedback 07 Dec, 393 px). Source of truth: `apps/ci-run-prototype/src/words.ts` (`MENU_WORDS`); the shared defaults are `DEFAULT_PHONE_MENU_WORDS` in `Shell.tsx`.
+
+| Where | Words |
+|---|---|
+| Menu button (phone) | Menu: {here} (the open area) |
+| Sheet title | Menu |
+| Sheet close button | Close (the title bar has the shared cross as well) |
+| Sheet, foot | Commands · the app version |
+| Page row under the button | {area} sections (the tab list's name for a screen reader) |
+| Area with pages | the area's name, the pages under it; a `+` or `-` mark (hidden from speech) |
