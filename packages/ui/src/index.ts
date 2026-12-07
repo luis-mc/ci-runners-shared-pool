@@ -36,6 +36,7 @@ export * from './components/CaretInput';
 export * from './components/OrderList';
 export * from './components/Dialog';
 export * from './components/PickerSheet';
+export * from './components/Icon';
 export * from './components/Controls';
 export * from './components/FrameExtras';
 export * from './components/Wizard';

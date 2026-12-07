@@ -304,10 +304,21 @@ describe('Header slots', () => {
   });
 });
 
-// LOOK219: the phone menu. One sheet, every area with its pages under it, any page in two presses.
+// LOOK224 (D367): the phone menu is a bottom tab bar: four areas and More, the open area marked, the pages on top.
 describe('PhoneMenu', () => {
   const MORE: NavItem[] = [
-    ...AREAS,
+    { to: '/', label: 'CRSP', end: true, icon: 'home' },
+    {
+      to: '/pool',
+      label: 'Pool',
+      icon: 'pool',
+      pages: [
+        { to: '/pool/machines', label: 'Machines' },
+        { to: '/pool/queue', label: 'Queue' },
+      ],
+    },
+    { to: '/setup', label: 'Setup', icon: 'setup' },
+    { to: '/doctor', label: 'Doctor', icon: 'doctor' },
     {
       to: '/analytics',
       label: 'Analytics',
@@ -316,6 +327,8 @@ describe('PhoneMenu', () => {
         { to: '/analytics/savings', label: 'Savings' },
       ],
     },
+    { to: '/settings', label: 'Settings' },
+    { to: '/help', label: 'Help' },
   ];
   const phone = (path: string, extra: Partial<Parameters<typeof PhoneMenu>[0]> = {}) =>
     render(
@@ -325,22 +338,61 @@ describe('PhoneMenu', () => {
         <Where />
       </MemoryRouter>,
     );
-  const button = () => screen.getByRole('button', { name: /^Menu:/ });
+  const bar = () => screen.getByRole('navigation', { name: 'Areas' });
+  const more = () => within(bar()).getByRole('button', { name: 'More' });
 
-  it('names the open area on the button and starts closed, with aria-expanded', () => {
+  it('draws five slots: the first four areas as links with an icon each, then More', () => {
     phone('/pool/queue');
-    expect(button().textContent).toBe('Menu: Pool');
-    expect(button().getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByRole('dialog')).toBeNull();
+    const slots = within(bar()).getAllByRole('listitem');
+    expect(slots.map((li) => li.textContent)).toEqual([
+      'CRSP',
+      'Pool',
+      'Setup',
+      'Doctor',
+      'More',
+    ]);
+    for (const li of slots) {
+      const icon = li.querySelector('svg.ds-icon');
+      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+    }
+    expect(bar().closest('[data-tabbar]')).toBe(bar());
+    expect(more().getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: /^Menu/ })).toBeNull();
   });
 
-  it('shows the open area pages as a tab row under the button, the page open, and moves on a press', () => {
+  it('marks the open area with aria-current, and More while the page is one of its areas', () => {
+    phone('/pool/queue');
+    expect(
+      within(bar()).getByRole('link', { name: 'Pool' }).getAttribute('aria-current'),
+    ).toBe('page');
+    expect(
+      within(bar()).getByRole('link', { name: 'CRSP' }).getAttribute('aria-current'),
+    ).toBeNull();
+    expect(more().getAttribute('aria-current')).toBeNull();
+    cleanup();
+    phone('/analytics/savings');
+    expect(more().getAttribute('aria-current')).toBe('true');
+    for (const a of within(bar()).getAllByRole('link'))
+      expect(a.getAttribute('aria-current')).toBeNull();
+  });
+
+  it('moves to an area on a press of its slot', () => {
+    phone('/pool/queue');
+    fireEvent.click(within(bar()).getByRole('link', { name: 'Doctor' }));
+    expect(screen.getByTestId('where').textContent).toBe('/doctor');
+  });
+
+  it('shows the open area pages as a tab row at the top, the page open, and moves on a press', () => {
     phone('/pool/queue');
     const row = screen.getByRole('tablist', { name: 'Pool sections' });
     expect(row.getAttribute('data-scroll')).toBe('true');
     expect(
       within(row).getByRole('tab', { name: 'Queue' }).getAttribute('aria-selected'),
     ).toBe('true');
+    // The page row comes before the bar in the reading order.
+    expect(
+      row.compareDocumentPosition(bar()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     fireEvent.click(within(row).getByRole('tab', { name: 'Machines' }));
     expect(screen.getByTestId('where').textContent).toBe('/pool/machines');
   });
@@ -350,63 +402,56 @@ describe('PhoneMenu', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
   });
 
-  it('opens one sheet with every area, the open one open and marked, the others closed', () => {
-    phone('/pool/queue');
-    fireEvent.click(button());
-    expect(button().getAttribute('aria-expanded')).toBe('true');
-    const sheet = screen.getByRole('dialog', { name: 'Menu' });
+  it('opens More as the shared bottom sheet with the other areas, Commands and the footer; no Done', () => {
+    phone('/analytics/savings', {
+      onCommands: () => undefined,
+      footer: <a href="/updates">v1</a>,
+    });
+    fireEvent.click(more());
+    expect(more().getAttribute('aria-expanded')).toBe('true');
+    const sheet = screen.getByRole('dialog', { name: 'More' });
     expect(sheet.getAttribute('aria-modal')).toBe('true');
-    const nav = within(sheet).getByRole('navigation', { name: 'Areas' });
-    const pool = within(nav).getByRole('button', { name: 'Pool' });
-    expect(pool.getAttribute('aria-expanded')).toBe('true');
-    expect(pool.getAttribute('aria-current')).toBe('true');
+    expect(sheet.getAttribute('data-size')).toBe('keypad');
+    const nav = within(sheet).getByRole('navigation', { name: 'More' });
     expect(
-      within(nav).getByRole('link', { name: 'Queue' }).getAttribute('aria-current'),
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Analytics', 'Settings', 'Help', 'v1']);
+    expect(
+      within(nav).getByRole('link', { name: 'Analytics' }).getAttribute('aria-current'),
     ).toBe('page');
-    const analytics = within(nav).getByRole('button', { name: 'Analytics' });
-    expect(analytics.getAttribute('aria-expanded')).toBe('false');
-    // An area without pages is a link; a closed area keeps its pages out of the reading order.
-    expect(within(nav).getByRole('link', { name: 'Doctor' })).toBeTruthy();
-    expect(within(nav).queryByRole('link', { name: 'Savings' })).toBeNull();
+    expect(within(sheet).getByRole('button', { name: 'Commands' })).toBeTruthy();
+    expect(within(sheet).queryByRole('button', { name: 'Done' })).toBeNull();
   });
 
-  it('reaches a page of another area in two presses, without closing the sheet in between', () => {
-    phone('/pool/queue');
-    fireEvent.click(button());
-    fireEvent.click(screen.getByRole('button', { name: 'Analytics' }));
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: 'Analytics' }).getAttribute('aria-expanded'),
-    ).toBe('true');
-    expect(
-      screen.getByRole('button', { name: 'Pool' }).getAttribute('aria-expanded'),
-    ).toBe('false');
-    fireEvent.click(screen.getByRole('link', { name: 'Savings' }));
-    expect(screen.getByTestId('where').textContent).toBe('/analytics/savings');
+  it('closes on a link, also one to the page you are on', () => {
+    phone('/settings');
+    fireEvent.click(more());
+    fireEvent.click(screen.getByRole('link', { name: 'Help' }));
+    expect(screen.getByTestId('where').textContent).toBe('/help');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(more());
+    fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('link', { name: 'Help' }),
+    );
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('closes on a link to the page you are on, and when an area link is followed', () => {
-    phone('/doctor');
-    fireEvent.click(button());
-    fireEvent.click(screen.getByRole('link', { name: 'Doctor' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('moves focus into the sheet, closes on Escape and puts focus back on the button', () => {
+  it('moves focus into the sheet, closes on Escape and puts focus back on More', () => {
     phone('/pool/queue');
-    button().focus();
-    fireEvent.click(button());
+    more().focus();
+    fireEvent.click(more());
     const sheet = screen.getByRole('dialog');
     expect(sheet.contains(document.activeElement)).toBe(true);
     fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(document.activeElement).toBe(button());
+    expect(document.activeElement).toBe(more());
   });
 
   it('keeps Tab inside the sheet', () => {
     phone('/pool/queue');
-    fireEvent.click(button());
+    fireEvent.click(more());
     const sheet = screen.getByRole('dialog');
     const stops = Array.from(
       sheet.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
@@ -419,16 +464,14 @@ describe('PhoneMenu', () => {
     expect(document.activeElement).toBe(last);
   });
 
-  it('keeps Commands and the footer in the sheet; Commands closes it first', () => {
+  it('Commands closes the sheet first', () => {
     let pressed = 0;
     phone('/', {
       onCommands: () => {
         pressed += 1;
       },
-      footer: <a href="/updates">v1</a>,
     });
-    fireEvent.click(button());
-    expect(screen.getByRole('link', { name: 'v1' })).toBeTruthy();
+    fireEvent.click(more());
     fireEvent.click(screen.getByRole('button', { name: 'Commands' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     return new Promise<void>((done) =>
@@ -439,12 +482,23 @@ describe('PhoneMenu', () => {
     );
   });
 
+  it('has no More when the areas fit in five slots; an area without an icon shows the dot', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <PhoneMenu items={AREAS} />
+      </MemoryRouter>,
+    );
+    expect(within(bar()).queryByRole('button')).toBeNull();
+    expect(within(bar()).getAllByRole('link')).toHaveLength(3);
+    expect(bar().querySelectorAll('svg[data-icon="dot"]')).toHaveLength(3);
+  });
+
   it('takes its words from the page', () => {
     phone('/pool/queue', {
-      words: { open: 'Go: {here}', title: 'Where to', close: 'Done' },
+      words: { more: 'Other', title: 'Where to', close: 'Shut' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Go: Pool' }));
+    fireEvent.click(within(bar()).getByRole('button', { name: 'Other' }));
     expect(screen.getByRole('dialog', { name: 'Where to' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Shut' })).toBeTruthy();
   });
 });

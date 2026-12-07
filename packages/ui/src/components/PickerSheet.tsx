@@ -42,7 +42,8 @@ export function PickerSheet({
   value?: string | undefined;
   children: ReactNode;
   onCancel: () => void;
-  onDone: () => void;
+  /** Applies the value. Left out, the sheet has no Done (a sheet of links such as the phone tab bar's More, LOOK224). */
+  onDone?: (() => void) | undefined;
   doneDisabled?: boolean | undefined;
   doneLabel?: string | undefined;
   cancelLabel?: string | undefined;
@@ -54,7 +55,9 @@ export function PickerSheet({
       onClose={onCancel}
       cancelLabel={cancelLabel}
       initialFocus="first"
-      primary={{ label: doneLabel, onPress: onDone, disabled: doneDisabled }}
+      {...(onDone
+        ? { primary: { label: doneLabel, onPress: onDone, disabled: doneDisabled } }
+        : {})}
     >
       {value === undefined ? null : (
         <output className="ds-picker-sheet__value" aria-live="polite">

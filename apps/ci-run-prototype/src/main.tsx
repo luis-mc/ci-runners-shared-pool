@@ -147,13 +147,14 @@ const ANALYTICS_PAGES: readonly AreaPage[] = [
 
 const AREAS: readonly NavItem[] = [
   // LOOK205: the CRSP overview is the first area and the landing page.
-  { to: OVERVIEW_PATH, label: 'CRSP' },
+  // LOOK224 (D367): `icon` is the area's slot in the phone tab bar (shared icon set); the first four have a slot, the rest are under More.
+  { to: OVERVIEW_PATH, label: 'CRSP', icon: 'home' },
   // LOOK210: Pool lands on Runs (live).
-  { to: REPOSITORIES_LIVE, label: 'Pool', pages: POOL_PAGES },
-  { to: '/pool', label: 'Setup', pages: SETUP_PAGES },
-  { to: '/doctor', label: 'Doctor' },
+  { to: REPOSITORIES_LIVE, label: 'Pool', icon: 'pool', pages: POOL_PAGES },
+  { to: '/pool', label: 'Setup', icon: 'setup', pages: SETUP_PAGES },
+  { to: '/doctor', label: 'Doctor', icon: 'doctor' },
   // LOOK215: Analytics has its pages as a second row, as Pool and Setup.
-  { to: '/analytics', label: 'Analytics', pages: ANALYTICS_PAGES },
+  { to: '/analytics', label: 'Analytics', icon: 'analytics', pages: ANALYTICS_PAGES },
   { to: '/settings', label: 'Settings' },
   { to: '/help', label: 'Help' },
 ];
@@ -167,7 +168,15 @@ function AreaMenu() {
   const phone = usePhone();
   const rail = useMenuPlacement() === 'rail';
   if (!phone || rail) return <TopMenu items={AREAS} numberKeys={numberKeys === true} />;
-  return <PhoneMenu items={AREAS} words={MENU_WORDS} />;
+  // LOOK224: the More sheet keeps Commands (the same palette as the header's) and the app version.
+  return (
+    <PhoneMenu
+      items={AREAS}
+      words={MENU_WORDS}
+      onCommands={() => undefined}
+      footer={<TextLink to={UPDATES_PATH}>{APP_VERSION}</TextLink>}
+    />
+  );
 }
 
 /** The area's second row for a layout whose frame does not draw it: the shared `Tabs`, current by the address. */
