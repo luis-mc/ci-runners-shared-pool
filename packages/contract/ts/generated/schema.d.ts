@@ -17059,6 +17059,12 @@ export interface operations {
                 branch?: components["parameters"]["JobBranchFilter"];
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
+                /** @description CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull request title, actor, repository, workflow name, branch or head commit (case-insensitive). */
+                q?: string;
+                /** @description CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive. */
+                workflow?: string;
+                /** @description CRSP728. The login that started the run, exact, case-insensitive. */
+                actor?: string;
                 /** @description Opaque cursor from the previous page's `next_cursor`. */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size of the Jobs section; 25 when absent, at most 100. */

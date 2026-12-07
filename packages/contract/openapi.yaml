@@ -5668,6 +5668,29 @@ paths:
         - $ref: '#/components/parameters/JobBranchFilter'
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
+        - name: q
+          in: query
+          required: false
+          description: >-
+            CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull
+            request title, actor, repository, workflow name, branch or head commit (case-insensitive).
+          schema:
+            type: string
+            maxLength: 200
+        - name: workflow
+          in: query
+          required: false
+          description: CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive.
+          schema:
+            type: string
+            maxLength: 200
+        - name: actor
+          in: query
+          required: false
+          description: CRSP728. The login that started the run, exact, case-insensitive.
+          schema:
+            type: string
+            maxLength: 100
         - $ref: '#/components/parameters/Cursor'
         - $ref: '#/components/parameters/JobsLimit'
       responses:

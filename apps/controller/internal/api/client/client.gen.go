@@ -14708,6 +14708,15 @@ type ListRunsParams struct {
 	From         *From                `form:"from,omitempty" json:"from,omitempty"`
 	To           *To                  `form:"to,omitempty" json:"to,omitempty"`
 
+	// Q CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull request title, actor, repository, workflow name, branch or head commit (case-insensitive).
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Workflow CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive.
+	Workflow *string `form:"workflow,omitempty" json:"workflow,omitempty"`
+
+	// Actor CRSP728. The login that started the run, exact, case-insensitive.
+	Actor *string `form:"actor,omitempty" json:"actor,omitempty"`
+
 	// Cursor Opaque cursor from the previous page's `next_cursor`.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
 
@@ -36385,6 +36394,42 @@ func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, e
 		if params.To != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Workflow != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "workflow", *params.Workflow, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Actor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "actor", *params.Actor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {

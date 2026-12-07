@@ -159,3 +159,37 @@ func (s *JobsStore) eachRow(ctx context.Context, query string, args []any, fn fu
 	}
 	return rows.Err()
 }
+
+type runCond struct {
+	sql  string
+	args []any
+}
+
+// runMetaConds are the CRSP728 text filters of the runs list. The workflow and the actor match exactly and use the
+// workflow_name and run_meta(actor) indexes; free text is matched word by word (every word must be found in one of
+// the columns) and narrows the rows the other filters already left, so give it with a repository or a time range
+// on a big history. The run's words live in run_meta, read by its primary key per candidate row.
+func runMetaConds(m jobsdata.FilterMeta) []runCond {
+	var out []runCond
+	meta := func(col string) string {
+		return `(SELECT m.` + col + ` FROM run_meta m WHERE m.repository_id = r.repository_id AND m.run_id = r.run_id)`
+	}
+	if m.WorkflowName != "" {
+		out = append(out, runCond{`r.workflow_name = ? COLLATE NOCASE`, []any{m.WorkflowName}})
+	}
+	if m.Actor != "" {
+		out = append(out, runCond{`EXISTS (SELECT 1 FROM run_meta m WHERE m.repository_id = r.repository_id AND m.run_id = r.run_id AND m.actor = ? COLLATE NOCASE)`, []any{m.Actor}})
+	}
+	for _, word := range strings.Fields(m.Q) {
+		esc := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(strings.ToLower(word))
+		pat := "%" + esc + "%"
+		var parts []string
+		var args []any
+		for _, col := range []string{"r.repository", "r.workflow_name", "r.head_branch", "r.head_sha", meta("title"), meta("actor"), meta("pull_request_title")} {
+			parts = append(parts, `lower(`+col+`) LIKE ? ESCAPE '\'`)
+			args = append(args, pat)
+		}
+		out = append(out, runCond{"(" + strings.Join(parts, " OR ") + ")", args})
+	}
+	return out
+}

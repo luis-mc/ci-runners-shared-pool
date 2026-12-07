@@ -101,6 +101,9 @@ func (s *JobsStore) ListRuns(ctx context.Context, f jobsdata.RunFilter) ([]jobsd
 	if !f.To.IsZero() {
 		add("r.created_at <= ?", fmtTime(f.To))
 	}
+	for _, c := range runMetaConds(f.FilterMeta) {
+		add(c.sql, c.args...)
+	}
 	// The state of a run is its conclusion, else running when a job runs or is done, else queued. The state filter
 	// asks the jobs index for existence instead of counting every run's jobs.
 	const started = `EXISTS (SELECT 1 FROM jobs j WHERE j.repository_id = r.repository_id AND j.run_id = r.run_id AND j.run_attempt = r.run_attempt AND j.state IN ('running', 'done'))`

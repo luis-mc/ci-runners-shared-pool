@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -113,6 +114,81 @@ func TestRepositoryActivityUsesIndexes(t *testing.T) {
 		must(t, err)
 		if !strings.Contains(plan, "INDEX") {
 			t.Errorf("no index for %q: %s", q, plan)
+		}
+	}
+}
+
+func TestListRunsFiltersByTextWorkflowAndActor(t *testing.T) {
+	s := jobsDB(t)
+	ctx := context.Background()
+	now := at(0)
+	mk := func(id int64, repo int64, name, workflowName, branch string, m jobsdata.RunMeta) {
+		r := mkRun(repo, name, id, now.Add(-time.Duration(id)*time.Minute), jobsdata.Success)
+		r.WorkflowName, r.Branch = workflowName, branch
+		must(t, s.UpsertRun(ctx, r))
+		must(t, s.SetRunMeta(ctx, repo, id, m))
+	}
+	mk(1, 1, "o/api", "CI", "main", jobsdata.RunMeta{Title: "Fix the cache 100% bug", Actor: "Ana"})
+	mk(2, 1, "o/api", "Release", "v1", jobsdata.RunMeta{Title: "Tag v1", Actor: "bob"})
+	mk(3, 2, "o/web", "CI", "feature-x", jobsdata.RunMeta{Title: "Update docs", Actor: "ana", PullRequestTitle: "Docs refresh"})
+	ids := func(f jobsdata.RunFilter) []int64 {
+		t.Helper()
+		rows, total, err := s.ListRuns(ctx, f)
+		must(t, err)
+		var out []int64
+		for _, r := range rows {
+			out = append(out, r.RunID)
+		}
+		if total != len(out) {
+			t.Fatalf("total %d but %d rows", total, len(out))
+		}
+		return out
+	}
+	eq := func(got []int64, want ...int64) {
+		t.Helper()
+		if fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+	}
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Actor: "ANA"}}), 1, 3)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{WorkflowName: "ci"}}), 1, 3)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{WorkflowName: "release", Actor: "bob"}}), 2)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Q: "docs"}}), 3)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Q: "refresh ANA"}}), 3)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Q: "o/api release"}}), 2)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Q: "100%"}}), 1)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Q: "%"}}), 1)
+	eq(ids(jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Q: "no such thing"}}))
+	eq(ids(jobsdata.RunFilter{RepositoryID: 2, FilterMeta: jobsdata.FilterMeta{Q: "ci"}}), 3)
+	// A filter and paging together: the page is cut after the filter.
+	rows, total, err := s.ListRuns(ctx, jobsdata.RunFilter{FilterMeta: jobsdata.FilterMeta{Actor: "ana"}, Limit: 1})
+	must(t, err)
+	if total != 2 || len(rows) != 2 {
+		t.Fatalf("limit+1 rows %d total %d", len(rows), total)
+	}
+}
+
+func TestRunTextFiltersUseIndexes(t *testing.T) {
+	s := jobsDB(t)
+	cases := map[string]jobsdata.FilterMeta{
+		"workflow_name": {WorkflowName: "ci"},
+		"run_meta":      {Actor: "ana"},
+	}
+	for want, m := range cases {
+		cs := runMetaConds(m)
+		var plan string
+		err := s.eachRow(context.Background(), "EXPLAIN QUERY PLAN SELECT 1 FROM runs r WHERE "+cs[0].sql, cs[0].args, func(sc scanner) error {
+			var id, parent, unused int
+			var detail string
+			if err := sc.Scan(&id, &parent, &unused, &detail); err != nil {
+				return err
+			}
+			plan += detail + "; "
+			return nil
+		})
+		must(t, err)
+		if !strings.Contains(plan, "INDEX") && !strings.Contains(plan, "PRIMARY KEY") {
+			t.Errorf("%s filter: no index in plan %s", want, plan)
 		}
 	}
 }
