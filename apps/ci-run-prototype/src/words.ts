@@ -1,5 +1,6 @@
 // LOOK212 (WP-B): the words of the run and job path, in one place (LOOK208 2.5; WP-D copies them into content.md).
 // Folds LOOK207's WORDS207 and the words the lists, the run page and the job page wrote each their own way.
+import { DEFAULT_NAME_FIELD_LABELS, type NameFieldLabels } from '@crsp/ui';
 import { dur, repoShort, type JobView, type RunDef } from './data';
 
 export const WORDS = {
@@ -140,6 +141,15 @@ export const TAB_WORDS = {
 export const issuesLabel = (n: number): string => `${TAB_WORDS.issues} ${n}`;
 
 export const APP_VERSION = 'v0.1.71';
+
+/** LOOK219: the phone menu (component 2): the Menu button, the sheet and the row of the open area's pages. */
+export const MENU_WORDS = {
+  open: 'Menu: {here}',
+  title: 'Menu',
+  close: 'Close',
+  commands: 'Commands',
+  pages: '{area} sections',
+};
 export const SETUP_WORDS = {
   versionTitle: 'App version. Opens Settings, Updates.',
   addTitle: 'Add a repository',
@@ -183,6 +193,8 @@ export const DOCTOR_WORDS = {
   status: (fix: number, pass: number) =>
     fix ? `${fix} to fix, ${pass} pass` : `Nothing to fix, ${pass} pass`,
   passing: 'Passing',
+  suggestionsLine: (n: number, min: number) =>
+    `${n} ${n === 1 ? 'suggestion' : 'suggestions'} could save ${min} min a week`,
   groupPass: (group: string, n: number) => `${group} ${n} pass`,
   runAgain: 'Run checks again',
   runFirst: 'Run checks',
@@ -529,7 +541,6 @@ export const SERVICES_B_WORDS = {
   hookDown:
     'GitHub does not answer the webhook. New jobs are found by polling, up to 15 s late.',
   hosted: 'GitHub-hosted runners',
-  hostedFallback: 'Hosted fallback',
   hourly: 'checked hourly',
   image: 'Image',
   imagesTitle: 'Images',
@@ -676,4 +687,36 @@ export const TIME_WORDS = {
   from: 'From',
   until: 'Until',
   backupAt: 'At',
+} as const;
+
+/** LOOK219 (D356): the words of the name suggestions, for the shared NameField part (Add a machine, Add runners). */
+export const NAME_FIELD_WORDS: NameFieldLabels = { ...DEFAULT_NAME_FIELD_LABELS };
+
+/** LOOK219 (4b): Add runners, on the Runners page and on a machine's page. */
+export const ADD_RUNNER_WORDS = {
+  title: 'Add runners',
+  lead: 'Pick the machine, how many runners and what to call them. crsp makes them, signs them in and keeps them clean after each job.',
+  machine: 'Machine',
+  machineFull: 'Full: it has the most runners it can take.',
+  roomOn: (room: number) => `room for ${room} more`,
+  slotsOn: (slots: number) => `${slots} slots`,
+  count: 'How many runners',
+  size: 'Size',
+  type: 'Type',
+  name: 'Name',
+  nameHelp: 'How the runner is called in crsp.',
+  nameFirst: 'Name of the first runner',
+  nameOne: 'Name of the runner',
+  labels: 'Labels',
+  created: 'Created',
+  seeIt: 'Open the machine',
+  empty: 'No runner yet. Add the first one so jobs can run.',
+  add: 'Add runners',
+  back: 'Back to runners',
+} as const;
+
+/** LOOK219 (4c): the name of a new machine. */
+export const MACHINE_NAME_WORDS = {
+  name: 'Name',
+  help: 'How the machine is called in crsp. The default is the name of the computer.',
 } as const;

@@ -189,23 +189,33 @@ export function RepositoriesScreen() {
       ),
       sort: (r) => r.name,
       grow: 2,
+      line: 1,
     },
     {
       id: 'state',
       header: 'State',
       cell: (r) => <Status kind={r.kind} word={r.word} />,
       sort: (r) => r.word,
+      line: 1,
     },
-    { id: 'runs', header: 'Runs on', cell: (r) => r.runsOn, sort: (r) => r.runsOn },
+    {
+      id: 'runs',
+      header: 'Runs on',
+      cell: (r) => r.runsOn,
+      sort: (r) => r.runsOn,
+      line: 2,
+    },
     {
       id: 'jobs',
       header: 'Jobs today',
       cell: (r) => String(r.jobs),
       sort: (r) => r.jobs,
+      secondary: true,
     },
     {
       id: 'action',
       header: 'Action',
+      line: 3,
       cell: (r) =>
         r.problems[0] ? (
           <LinkButton to={placePath({ kind: 'repo', repo: r.repo }, r.problems[0].id)}>
@@ -218,6 +228,7 @@ export function RepositoriesScreen() {
     {
       id: 'remove',
       header: 'Remove',
+      line: 3,
       cell: (r) => (
         <RowPressAction
           label="Remove"
@@ -255,6 +266,7 @@ export function RepositoriesScreen() {
           columns={columns}
           rows={shown}
           rowKey={(r) => r.repo}
+          fold="lines"
         />
       </Pane>
       <ProblemsPane
@@ -497,22 +509,26 @@ export function RunnersItUses({ repo, t, s }: { repo: string; t: number; s: Stor
   );
 }
 
-/** Advice on the workflow files: never Needs you (D75); folded. */
+/** The advice lines of a workflow (never Needs you, D75). */
+export const WORKFLOW_ADVICE = [
+  [
+    'workflow.timeout',
+    'The job build has no timeout-minutes; a stuck job holds a slot for 6 hours.',
+  ],
+  [
+    'workflow.cache',
+    'A cache step for node_modules is missing in ci.yml; installs take 14 s each run.',
+  ],
+  [
+    'workflow.step_order',
+    'Slow end-to-end steps run before the fast lint step in ci.yml.',
+  ],
+] as const;
+
+/** Advice on the workflow files: never Needs you (D75). */
 export function WorkflowAdvice({ repo }: { repo: string }) {
-  const lines = [
-    [
-      'workflow.timeout',
-      'The job build has no timeout-minutes; a stuck job holds a slot for 6 hours.',
-    ],
-    [
-      'workflow.cache',
-      'A cache step for node_modules is missing in ci.yml; installs take 14 s each run.',
-    ],
-    [
-      'workflow.step_order',
-      'Slow end-to-end steps run before the fast lint step in ci.yml.',
-    ],
-  ] as const;
+  void repo;
+  const lines = WORKFLOW_ADVICE;
   return (
     <Pane title="Workflow advice" count={lines.length}>
       <ul className="p-plain">

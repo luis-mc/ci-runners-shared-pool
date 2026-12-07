@@ -3101,3 +3101,38 @@ Review prototype only (D328; owner decisions D346 to D349, 07 Dec). Source of tr
 | Time picker labels | From · Until (Update window) · At (Backups) · Cleanup time (Images > Settings) |
 | Backups | Daily, keep 7 · Daily, keep 30 · Off · Daily {HH:MM}, keep {n} |
 | Removed | Update channel · Stable · Beta (D348) · Policy · 2 parallel jobs, normal priority, fork pull requests off (D347) |
+
+## Picker sheet and Doctor words, LOOK219
+
+Review prototype only (D328; owner decisions D350, D357, D358, 07 Dec). Source of truth for the prototype: `apps/ci-run-prototype/src/words.ts` (`DOCTOR_WORDS`, `TIME_WORDS`); the sheet's own labels are in `packages/ui/src/pickers/TimeSheet.tsx`.
+
+| Where | Words |
+|---|---|
+| Picker sheet (phone, every picker) | the setting's name as the title · the big value (04:00) · Cancel · Done · Hide (the close x) |
+| Time sheet | Hours · Minutes · Hour up · Hour down · Minute up · Minute down |
+| Doctor, under Passing | {n} suggestions could save {m} min a week (one line, opens Analytics > Suggestions; 1 suggestion could save {m} min a week; hidden when there are none) |
+| Removed | Hosted fallback (GitHub App > Settings; Setup > Pool configuration > Mode owns where jobs overflow, D357) |
+
+## Phone menu words, LOOK219
+
+Review prototype only (D328; owner feedback 07 Dec, 393 px). Source of truth: `apps/ci-run-prototype/src/words.ts` (`MENU_WORDS`); the shared defaults are `DEFAULT_PHONE_MENU_WORDS` in `Shell.tsx`.
+
+| Where | Words |
+|---|---|
+| Menu button (phone) | Menu: {here} (the open area) |
+| Sheet title | Menu |
+| Sheet close button | Close (the title bar has the shared cross as well) |
+| Sheet, foot | Commands · the app version |
+| Page row under the button | {area} sections (the tab list's name for a screen reader) |
+| Area with pages | the area's name, the pages under it; a `+` or `-` mark (hidden from speech) |
+
+## Name suggestions, repository tabs and Add runners words, LOOK219
+
+Review prototype only (D328, D356). Source of truth: `apps/ci-run-prototype/src/words.ts` (`NAME_FIELD_WORDS`, `ADD_RUNNER_WORDS`, `MACHINE_NAME_WORDS`) and `packages/ui/src/components/NameField.tsx`.
+
+| Where | Words |
+|---|---|
+| Name field | Names from · Default · Comics · Manga · Fruits · Vegetables · Colours · New name · Default name · Pick Comics, Manga, Fruits, Vegetables or Colours first. · It is the default name now. · A runner name has letters, digits, - and _ only. It will be called {name}. · That name is taken in the pool. It will be called {name}. · Names: {list}. |
+| Add a machine | Name · How the machine is called in crsp. The default is the name of the computer. |
+| Add runners | Add runners · Pick the machine, how many runners and what to call them. crsp makes them, signs them in and keeps them clean after each job. · Machine · Full: it has the most runners it can take. · room for {n} more · {n} slots · How many runners · Size · Type · Name of the runner · Name of the first runner · How the runner is called in crsp. · Open the machine · No runner yet. Add the first one so jobs can run. · Create {n} runner(s) |
+| Repository page | Overview · runs-on · Rules · Runners · Advice {n} · All {n} checks pass · {n} of 6 checks need a look · Who runs its jobs · Limits and image · Cloud overflow for this repository · Save rules |

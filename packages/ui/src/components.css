@@ -1408,41 +1408,120 @@ body {
     padding-block: var(--ds-space-2);
   }
 }
-/* fold="lines" (CRSP391): at phone width a row is two lines, not a stack of "name value" pairs. The cells marked line 1
-   sit side by side on the first line (the name takes the free width, the status its own width), the cells marked line 2
-   on the second, muted. A long value wraps; nothing is cut. A column marked secondary is left out, as in every table. */
+/* fold="lines" (CRSP391, LOOK219): at phone width a row is one compact card, read top to bottom, and no cell has a grid
+   column of its own:
+   line 1  the status mark, the name (takes the free width and wraps at spaces), the key number at the right end, and the
+           open-details button after it;
+   line 2  the facts as one muted line separated by ' · '; a fact is never broken inside a word, a long one is cut with an
+           ellipsis (free text, marked wrap, wraps instead);
+   line 3  longer text, muted, wrapped (a cell that is a button sits on this line too);
+   last    the row action, as wide as its button.
+   Which line a column is on comes from Column.line / Column.end, with the defaults of foldPlan (Table.tsx). A column marked
+   secondary is left out, as in every table. The breaks between the lines are the ::after of the row. */
 @media (max-width: 599px) {
-  .ds-table[data-fold='lines'] tbody tr {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     column-gap: var(--ds-space-3);
     row-gap: var(--ds-space-1);
   }
+  /* A link in the card is a word in a line of text, not a 44 px box: the row is the large target, the line stays short. */
+  .ds-table[data-fold='lines'] td .ds-link {
+    display: inline;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::before,
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::after {
+    content: '';
+    flex: 0 0 100%;
+    block-size: 0;
+    margin-block-start: calc(var(--ds-space-1) * -1);
+  }
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::after {
+    order: 2;
+  }
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::before {
+    order: 4;
+  }
   .ds-table[data-fold='lines'] td {
     display: block;
+    min-inline-size: 0;
   }
   .ds-table[data-fold='lines'] td::before {
     content: none;
   }
-  .ds-table[data-fold='lines'] td[data-line='1']:first-of-type {
-    font-weight: var(--ds-weight-bold);
-  }
-  .ds-table[data-fold='lines'] td[data-secondary] {
+  .ds-table[data-fold='lines'] td[data-secondary],
+  .ds-table[data-fold='lines'] td[data-empty] {
     display: none;
   }
   .ds-table[data-fold='lines'] td[data-line='1'] {
-    grid-row: 1;
+    order: 1;
+    flex: 0 0 auto;
+    align-self: center;
+  }
+  .ds-table[data-fold='lines'] td[data-slot='mark'] {
+    order: 0;
+  }
+  .ds-table[data-fold='lines'] td[data-slot='name'] {
+    flex: 1 1 0;
+    font-weight: var(--ds-weight-bold);
+  }
+  .ds-table[data-fold='lines'] td[data-slot='end'] {
+    margin-inline-start: auto;
+    text-align: end;
+    white-space: nowrap;
   }
   .ds-table[data-fold='lines'] td[data-line='2'] {
-    grid-row: 2;
+    order: 3;
+    flex: 0 1 auto;
+    max-inline-size: 100%;
+    font-size: var(--ds-size-1);
+    color: var(--ds-color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ds-table[data-fold='lines'] td[data-line='2'][data-wrap='true'] {
+    white-space: normal;
+    overflow: visible;
+  }
+  .ds-table[data-fold='lines'] td[data-line='2'] ~ td[data-line='2']::before {
+    content: '\00b7';
+    margin-inline-end: var(--ds-space-1);
+  }
+  .ds-table[data-fold='lines'] td[data-line='2'] .ds-table__value,
+  .ds-table[data-fold='lines'] td[data-line='2'] a {
+    overflow-wrap: normal;
+  }
+  .ds-table[data-fold='lines'] td[data-line='3'] {
+    order: 5;
+    flex: 0 1 auto;
+    max-inline-size: 100%;
     font-size: var(--ds-size-1);
     color: var(--ds-color-text-muted);
   }
-  /* LOOK218: the row action sits beside the name and is as wide as its button (at least the token width); the name
-     takes what is left and wraps. A fixed width let a long label spill out of the row. */
+  /* The detail toggle stays on line 1, after the key number. The row action is the last line, as wide as its button
+     (LOOK218: a fixed width let a long label spill out of the row). */
   .ds-table[data-fold='lines'] td.ds-table__action,
   .ds-table[data-fold='lines'] td.ds-table__action[data-wide] {
+    order: 6;
+    flex: 0 0 100%;
+    inline-size: auto;
+    padding-block-start: 0;
+  }
+  .ds-table[data-fold='lines'] td.ds-table__action[data-toggle] {
+    order: 1;
+    flex: 0 0 auto;
+    align-self: center;
     inline-size: max-content;
+  }
+  .ds-table[data-fold='lines'] td.ds-table__action .ds-button-wrap {
+    display: inline-flex;
+  }
+  .ds-table[data-fold='lines'] td.ds-table__action .ds-button {
+    inline-size: auto;
   }
 }
 /* A row that opens its details by itself (detail.rowOpen) shows it can be pressed. */
@@ -1935,6 +2014,17 @@ legend > .ds-field__changed {
   background: var(--ds-color-primary);
   border-color: var(--ds-color-primary);
 }
+/* NameField (LOOK219, D356): the name box, the theme choice and the two buttons stack with one gap. */
+.ds-name-field {
+  display: grid;
+  gap: var(--ds-space-3);
+  max-inline-size: 100%;
+}
+.ds-name-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+}
 .ds-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1988,6 +2078,47 @@ legend > .ds-field__changed {
   color: var(--ds-color-primary);
   border-block-end-width: var(--ds-border-thick);
   border-block-end-color: var(--ds-color-primary);
+}
+/* LOOK219: on a phone a row that asks for it (`scroll`) stays one line and scrolls sideways, with no bar; the faded
+   edge says there is more on that side (the `data-more` words are start and end). */
+@media (max-width: 699px) {
+  .ds-tabs[data-scroll] {
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ds-tabs[data-scroll]::-webkit-scrollbar {
+    display: none;
+  }
+  .ds-tabs[data-scroll] .ds-tab {
+    flex: none;
+    white-space: nowrap;
+  }
+  .ds-tabs[data-scroll][data-more~='end'] {
+    mask-image: linear-gradient(
+      to right,
+      var(--ds-color-text) calc(100% - var(--ds-space-7)),
+      transparent
+    );
+  }
+  .ds-tabs[data-scroll][data-more~='start'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--ds-color-text) var(--ds-space-7)
+    );
+  }
+  .ds-tabs[data-scroll][data-more~='start'][data-more~='end'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--ds-color-text) var(--ds-space-7),
+      var(--ds-color-text) calc(100% - var(--ds-space-7)),
+      transparent
+    );
+  }
 }
 /* LOOK216: a tab that holds problems: the problem sign and colour (the count is in its label). */
 .ds-tab[data-tone='problem'] {
@@ -5642,7 +5773,7 @@ a.ds-stat:focus-visible {
 .ds-trend-bars {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--ds-seg-gap);
   inline-size: 100%;
   block-size: var(--ds-space-5, 2rem);
   overflow: hidden;
@@ -6930,6 +7061,81 @@ a.ds-row-timeline__line {
     display: grid;
     padding-inline: var(--ds-space-5) 0;
   }
+}
+
+/* LOOK219: the phone menu sheet (component 2, `PhoneMenu`): the shared Dialog at the full height of the window, every
+   area a row with its pages under it, the open area marked as the top menu marks it. Tokens only. */
+.ds-dialog[data-size='menu'] {
+  inline-size: min(100%, 26.25rem);
+}
+@media (max-width: 40rem) {
+  .ds-overlay:has(> .ds-dialog[data-size='menu']) {
+    place-items: stretch;
+    padding: var(--ds-space-0);
+  }
+  .ds-dialog[data-size='menu'] {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0;
+  }
+}
+.ds-phonemenu {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+.ds-phonemenu__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-phonemenu__area {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.ds-phonemenu [hidden] {
+  display: none;
+}
+.ds-phonemenu__head,
+.ds-phonemenu__area > .ds-topmenu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: var(--ds-target-min);
+  padding-inline: var(--ds-space-2);
+  font: inherit;
+  font-weight: var(--ds-weight-bold);
+  color: var(--ds-color-text);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-inline-start: var(--ds-border-thick) solid transparent;
+  cursor: pointer;
+}
+.ds-phonemenu__area > .ds-topmenu__link {
+  justify-content: flex-start;
+}
+.ds-phonemenu__head:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-phonemenu__head[aria-current='true'],
+.ds-phonemenu__area > .ds-topmenu__link[aria-current='page'] {
+  color: var(--ds-color-primary);
+  border-inline-start-color: var(--ds-color-primary);
+}
+.ds-phonemenu__mark {
+  font-family: var(--ds-font-mono);
+}
+.ds-phonemenu .ds-topmenu__pages {
+  padding-block-end: var(--ds-space-2);
+}
+.ds-phonemenu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
 }
 
 /* CRSP474: wizard steps variants, progress list and picture (component 4), the text form of the slot timeline

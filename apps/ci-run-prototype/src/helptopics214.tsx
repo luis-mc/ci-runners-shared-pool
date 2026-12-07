@@ -9,6 +9,7 @@ import {
   JOBS_LIVE,
   MACHINES_DEFAULTS_PATH,
   MACHINES_PATH,
+  RUNNERS_ADD_PATH,
   RUNNERS_PATH,
   RUNS_HISTORY,
   RUNS_LIVE,
@@ -386,7 +387,10 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p(
         'A persistent runner stays and takes job after job. Its downloaded files stay, so jobs start faster. Host and native runners are persistent.',
       ),
-      go({ to: RUNNERS_PATH, label: 'Open Runners' }),
+      go(
+        { to: RUNNERS_ADD_PATH, label: 'Add runners' },
+        { to: RUNNERS_PATH, label: 'Open Runners' },
+      ),
     ],
   },
 
