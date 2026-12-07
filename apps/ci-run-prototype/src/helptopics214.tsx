@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import {
   JOBS_HISTORY,
   JOBS_LIVE,
+  MACHINES_DEFAULTS_PATH,
   MACHINES_PATH,
   RUNNERS_PATH,
   RUNS_HISTORY,
@@ -473,8 +474,8 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A job that runs longer than the timeout (360 minutes by default) is stopped, so a stuck job cannot hold a slot for ever.',
       ),
       go(
-        { to: '/settings/memory', label: 'Memory jobs may use' },
-        { to: '/settings/cpu', label: 'CPU jobs may use' },
+        { to: MACHINES_DEFAULTS_PATH, label: 'Memory jobs may use' },
+        { to: MACHINES_DEFAULTS_PATH, label: 'CPU jobs may use' },
         { to: '/settings/timeout', label: 'Job timeout' },
       ),
     ],
@@ -596,8 +597,9 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p(
         <>
           The pool values are the default for every machine:{' '}
-          {page('/settings/memory', 'Memory jobs may use')} and{' '}
-          {page('/settings/cpu', 'CPU jobs may use')}. A machine value wins over them.
+          {page(MACHINES_DEFAULTS_PATH, 'Memory jobs may use')} and{' '}
+          {page(MACHINES_DEFAULTS_PATH, 'CPU jobs may use')}. A machine value wins over
+          them.
         </>,
       ),
       h('values', 'What you can set'),
@@ -666,7 +668,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     section: 'guides',
     title: 'Update crsp',
     intro: 'Install a new version. Running jobs finish first.',
-    keywords: 'upgrade version release channel stable beta window nights restart',
+    keywords: 'upgrade version release window nights restart',
     blocks: [
       h('console', 'In the console'),
       steps('Update crsp', [
@@ -679,8 +681,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p(
         <>
           The {page('/settings/updates', 'Update window')} setting says when: at night,
-          whenever the pool is idle, or only when you press Update. The{' '}
-          {page('/settings/channel', 'Update channel')} says which versions you get.
+          whenever the pool is idle, or only when you press Update.
         </>,
       ),
       h('cli', 'By command line'),
@@ -1123,7 +1124,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     title: 'Settings',
     intro: 'Every setting, in one line.',
     keywords:
-      'setting options memory cpu public look sign in updates notices history users timeout logs order cloud port channel',
+      'setting options memory cpu public look sign in updates notices history users timeout logs order cloud port',
     blocks: settingsBlocks(),
   },
 

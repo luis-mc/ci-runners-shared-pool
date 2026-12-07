@@ -21,6 +21,8 @@ export const SIZES_PATH = `${POOL_PATH}/sizes`;
 export const CLOUD_PATH = `${SHARED_PATH}/cloud`;
 export const REGISTRY_PATH = `${SHARED_PATH}/registry`;
 export const IMAGES_PATH = `${SHARED_PATH}/images`;
+/** Add a machine, opened on its installer files (the live console's Settings > Agent installers). */
+export const INSTALLERS_PATH = `${MACHINES_SETUP_PATH}/add?way=installer`;
 export const repositoryPath = (repo: string) => `${REPOSITORIES_PATH}/${repo}`;
 export const machineSetup = (id: string) => `${MACHINES_SETUP_PATH}/${id}`;
 export const runnerPath = (machine: string, runner: string) =>

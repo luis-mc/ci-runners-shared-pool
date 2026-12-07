@@ -572,7 +572,10 @@ type Way = 'command' | 'thispc' | 'ssh' | 'installer';
 export function AddMachineScreen() {
   const s = useStore();
   const { t } = useSim();
-  const [way, setWay] = useState<Way>('command');
+  const [q] = useSearchParams();
+  const [way, setWay] = useState<Way>(
+    q.get('way') === 'installer' ? 'installer' : 'command',
+  );
   const [host, setHost] = useState('studio-mac.local');
   const [user, setUser] = useState('luis');
   const [trust, setTrust] = useState(false);

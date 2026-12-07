@@ -257,22 +257,6 @@ export const SETTING_DEFS: readonly SettingDef[] = [
     show: (v) => `Console ${v}, agents 8444`,
   }),
   def({
-    key: 'channel',
-    group: 'Updates',
-    name: 'Update channel',
-    why: 'Stable gets a version after it has run elsewhere for a week. Beta gets it first and may have rough edges.',
-    effect: 'You see versions of this channel in Updates.',
-    field: {
-      t: 'choice',
-      options: [
-        { value: 'stable', label: 'Stable' },
-        { value: 'beta', label: 'Beta' },
-      ],
-    },
-    value: 'stable',
-    show: (v) => (v === 'beta' ? 'Beta' : 'Stable'),
-  }),
-  def({
     key: 'viewers',
     group: 'Appearance and sign-in',
     name: 'Viewers',
@@ -312,12 +296,17 @@ export const SETTING_DEFS: readonly SettingDef[] = [
     field: {
       t: 'choice',
       options: [
-        { value: '7', label: 'Daily 03:00, keep 7' },
-        { value: '30', label: 'Daily 03:00, keep 30' },
+        { value: '7', label: 'Daily, keep 7' },
+        { value: '30', label: 'Daily, keep 30' },
         { value: 'off', label: 'Off' },
       ],
     },
-    value: '7',
+    // LOOK218 (D349): a daily backup carries its time, "<keep> HH:MM", set with the one TimePicker.
+    value: '7 03:00',
+    show: (v) => {
+      const m = /^(7|30) (\d\d:\d\d)$/.exec(v);
+      return m ? `Daily ${m[2]}, keep ${m[1]}` : v === 'off' ? 'Off' : v;
+    },
   }),
   def({
     key: 'tokens',

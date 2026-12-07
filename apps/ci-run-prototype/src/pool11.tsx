@@ -60,7 +60,7 @@ import {
 import { Live } from './pages5';
 import { machineRows, type MachineRow } from './machines8';
 import { machinePath } from './pool';
-import { MACHINES_SETUP_PATH, machineSetup } from './places';
+import { INSTALLERS_PATH, MACHINES_SETUP_PATH, machineSetup } from './places';
 import { runnerPage } from './reporting11';
 import { useSim } from './sim';
 import { Bar } from './bars11';
@@ -690,6 +690,9 @@ export function MachinesScreen() {
               >
                 Add a machine
               </Button>
+            }
+            secondary={
+              <Button onPress={() => void nav(INSTALLERS_PATH)}>{SW.installers}</Button>
             }
           />
         </>
