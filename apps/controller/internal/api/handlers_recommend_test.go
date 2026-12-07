@@ -64,7 +64,7 @@ func TestRuleMachineBusyThresholds(t *testing.T) {
 			}
 			continue
 		}
-		if r == nil || r.Severity != c.want || r.Id != "machine_busy:m1" || r.Path != "/setup/pool/machines/m1" || r.Subject.Type != gen.RecommendationSubjectTypeMachine {
+		if r == nil || r.Severity != c.want || r.Id != "machine_busy:m1" || r.Path != "/pool/machines/m1" || r.Subject.Type != gen.RecommendationSubjectTypeMachine {
 			t.Fatalf("%s: got %+v", c.name, r)
 		}
 		if v, ok := evValue(r, "busy_share"); !ok || v < 59 {

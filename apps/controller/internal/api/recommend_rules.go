@@ -5,6 +5,7 @@ package api
 
 import (
 	"fmt"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"math"
 	"sort"
 	"strconv"
@@ -109,7 +110,7 @@ func ruleMachineBusy(m jobsdata.MachineFact) *gen.Recommendation {
 			m.Name, int(math.Round(share*100))),
 		Evidence: []gen.RecommendationEvidence{ev("busy_share", share*100, "percent"), ev("busy_samples", float64(m.BusySamples), "samples"),
 			ev("samples", float64(m.Samples), "samples"), ev("cpu_line", recBusyCPUPct, "percent"), ev("memory_line", recBusyMemPct, "percent")},
-		Path: "/setup/pool/machines/" + m.ID,
+		Path: consolepath.Machine(m.ID),
 	}
 }
 
@@ -137,7 +138,7 @@ func ruleMachineOffline(m jobsdata.MachineFact, now time.Time) *gen.Recommendati
 	return &gen.Recommendation{
 		Id: "machine_offline:" + m.ID, Kind: gen.RecommendationKindMachineOffline, Severity: sev,
 		Subject: gen.RecommendationSubject{Type: gen.RecommendationSubjectTypeMachine, Id: m.ID, Name: m.Name},
-		Text:    text, Evidence: evs, Path: "/setup/pool/machines/" + m.ID,
+		Text:    text, Evidence: evs, Path: consolepath.Machine(m.ID),
 	}
 }
 
@@ -161,7 +162,7 @@ func ruleRepoWaits(w jobsdata.RepoWaitFact) *gen.Recommendation {
 			w.Repository, spoken(recSeconds(p50)), spoken(recSeconds(p95))),
 		Evidence: []gen.RecommendationEvidence{ev("wait_p50_seconds", p50, "seconds"), ev("wait_p95_seconds", p95, "seconds"),
 			ev("jobs", float64(len(w.Waits)), "jobs")},
-		Path: "/setup/pool/runners",
+		Path: consolepath.PoolRunners,
 	}
 }
 
@@ -183,7 +184,7 @@ func ruleRunnerIdle(r jobsdata.RunnerFact, now time.Time) *gen.Recommendation {
 		Subject:  gen.RecommendationSubject{Type: gen.RecommendationSubjectTypeRunner, Id: r.ID, Name: r.Name},
 		Text:     text,
 		Evidence: []gen.RecommendationEvidence{ev("idle_days", math.Floor(days), "days")},
-		Path:     "/setup/pool/runners",
+		Path:     consolepath.PoolRunners,
 	}
 }
 
