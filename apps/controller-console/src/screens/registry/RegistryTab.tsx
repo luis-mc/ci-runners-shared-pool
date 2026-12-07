@@ -195,7 +195,7 @@ function RegistryBody({
           <Card
             title="Where it runs"
             footer={
-              <LinkButton to="/setup/shared/registry/budgets">Edit budgets</LinkButton>
+              <LinkButton to="/pool/shared/registry/budgets">Edit budgets</LinkButton>
             }
           >
             <Facts
@@ -260,7 +260,7 @@ function RegistryBody({
               oneLine
               action={{
                 label: 'Open',
-                to: (i) => `/setup/shared/registry/${i.id}`,
+                to: (i) => `/pool/shared/registry/${i.id}`,
                 name: (i) => `${imageName(i)} ${shortKey(i.key)}`,
               }}
             />

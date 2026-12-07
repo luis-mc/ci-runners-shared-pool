@@ -70,7 +70,7 @@ function ImageBody({ image }: { image: Image }) {
   const inUse = image.in_use === true;
   const word = stateOf(image, { inUse });
   const path = { params: { path: { registryImageId: image.id } } };
-  const backToList = () => void navigate('/setup/shared/registry');
+  const backToList = () => void navigate('/pool/shared/registry');
   const { ask, probe } = useAskFirst({
     // An image a runner uses is refused with `conflict` and the job named: the question card opens all the same and
     // names the job it waits for, and stays open (UX-73).
@@ -104,7 +104,7 @@ function ImageBody({ image }: { image: Image }) {
         body: { new_image_id: image.id },
       }),
     );
-    void navigate(`/setup/shared/registry/${image.id}/replace?plan=${plan.id}`);
+    void navigate(`/pool/shared/registry/${image.id}/replace?plan=${plan.id}`);
   });
   const lineage = image.lineage.filter((l) => l.image_id !== image.id);
   const relation = (l: Lineage) =>
@@ -280,7 +280,7 @@ function ImageBody({ image }: { image: Image }) {
               oneLine
               action={{
                 label: 'Open',
-                to: (l) => `/setup/shared/registry/${l.image_id}`,
+                to: (l) => `/pool/shared/registry/${l.image_id}`,
                 name: (l) => `${relation(l)} ${shortKey(l.key)}`,
               }}
             />
@@ -406,12 +406,12 @@ function ImageBody({ image }: { image: Image }) {
         <ActionBar
           status="Nothing changes until you confirm."
           secondary={
-            <LinkButton to="/setup/shared/registry">Open the registry</LinkButton>
+            <LinkButton to="/pool/shared/registry">Open the registry</LinkButton>
           }
           primary={
             <Button
               kind="primary"
-              onPress={() => void navigate(`/setup/shared/registry/${image.id}/replace`)}
+              onPress={() => void navigate(`/pool/shared/registry/${image.id}/replace`)}
             >
               Review the replacement
             </Button>
@@ -421,7 +421,7 @@ function ImageBody({ image }: { image: Image }) {
         <ActionBar
           status="Nothing changes until you confirm."
           secondary={
-            <LinkButton to="/setup/shared/registry">Open the registry</LinkButton>
+            <LinkButton to="/pool/shared/registry">Open the registry</LinkButton>
           }
           primary={
             <Button
