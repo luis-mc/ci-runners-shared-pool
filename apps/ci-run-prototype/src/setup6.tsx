@@ -11,6 +11,7 @@ import {
   Meter,
   ChoiceField,
   CheckRow,
+  ExternalButton,
   CodeBlock,
   FactGrid,
   LinkButton,
@@ -49,6 +50,7 @@ import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import {
   NotFoundScreen,
   RunnersItUses,
+  WORKFLOW_ADVICE,
   WorkflowAdvice,
   machineProblems,
   problemsOn,
@@ -72,17 +74,16 @@ import { MachineExtras } from './pool11';
 import { machineHealthAt } from './store';
 import {
   DemandPane,
-  DetectedImageRow,
   LiveExtras,
   MachineActionsPane,
   MachineLimitsPane,
   MachineProblems,
   MachineSlotLines,
   RepairRow,
-  RepoCloudRow,
   RepoOffPane,
   RepoRulesPane,
-  RolloutAndSizes,
+  JobSizesPane,
+  RolloutPane,
   StuckPane,
   hasProblem,
 } from './setup8';
@@ -685,21 +686,26 @@ export function AddMachineScreen() {
             , copy it to the machine and open it. It carries the join code.
           </p>
         ) : null}
-        <Button
-          kind="primary"
-          disabled={Boolean(mine) || (way === 'ssh' && !trust)}
-          reason={mine ? 'It is joining.' : 'Check the host key first.'}
-          busy={mine?.phase === 'waiting'}
-          busyLabel="Waiting for the machine"
-          onPress={() => addMachine(id, name || 'New machine', os)}
-        >
-          {way === 'command' || way === 'installer'
-            ? 'I ran it'
-            : way === 'thispc'
-              ? 'Add this PC'
-              : 'Connect and install'}
-        </Button>
       </Pane>
+      <ActionBar
+        label="Add a machine"
+        primary={
+          <Button
+            kind="primary"
+            disabled={Boolean(mine) || (way === 'ssh' && !trust)}
+            reason={mine ? 'It is joining.' : 'Check the host key first.'}
+            busy={mine?.phase === 'waiting'}
+            busyLabel="Waiting for the machine"
+            onPress={() => addMachine(id, name || 'New machine', os)}
+          >
+            {way === 'command' || way === 'installer'
+              ? 'I ran it'
+              : way === 'thispc'
+                ? 'Add this PC'
+                : 'Connect and install'}
+          </Button>
+        }
+      />
       {mine ? (
         <Pane title="3. The machine joins">
           <ul className="p-plain">
@@ -775,27 +781,35 @@ function PrProgress({ repo }: { repo: string }) {
             : `Pull request #${pr.n} "Run CI on the crsp pool" is open. Its change: runs-on: ubuntu-latest becomes ${runsOnLine(NEW_LABELS)}.`}
         </Message>
       ) : null}
-      {opened && pr.phase !== 'merged' ? (
-        <p className="p-fold-line">
-          <Button
-            kind="primary"
-            busy={pr.phase === 'merging'}
-            busyLabel="Merging"
-            onPress={() => mergePr(repo)}
-          >
-            Merge it from here
-          </Button>{' '}
-          <a
-            className="ds-link"
-            href={`https://github.com/${repo}/pull/${pr.n}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Or review it on GitHub
-          </a>
-        </p>
-      ) : null}
     </div>
+  );
+}
+
+/** The one primary of a screen whose pull request is open: merge it from here (UX-71). Nothing while it is merged. */
+function PrMergeBar({ repo }: { repo: string }) {
+  const s = useStore();
+  const pr = s.repos[repo]?.pr;
+  if (!pr || !['open', 'merging'].includes(pr.phase)) return null;
+  return (
+    <ActionBar
+      label="Pull request"
+      status={`Pull request #${pr.n} is open`}
+      secondary={
+        <ExternalButton href={`https://github.com/${repo}/pull/${pr.n}`}>
+          Or review it on GitHub
+        </ExternalButton>
+      }
+      primary={
+        <Button
+          kind="primary"
+          busy={pr.phase === 'merging'}
+          busyLabel="Merging"
+          onPress={() => mergePr(repo)}
+        >
+          Merge it from here
+        </Button>
+      }
+    />
   );
 }
 
@@ -850,7 +864,10 @@ export function AddRepoScreen() {
       {done ? (
         <Pane title={`${repoShort(done.repo)} is on the pool`}>
           {done.how === 'pr' ? (
-            <PrProgress repo={done.repo} />
+            <>
+              <PrProgress repo={done.repo} />
+              <PrMergeBar repo={done.repo} />
+            </>
           ) : (
             <SelfEdit repo={done.repo} />
           )}
@@ -924,6 +941,7 @@ export function AddRepoScreen() {
 export function RepoSetupScreen() {
   const { t } = useSim();
   const s = useStore();
+  const [q, setQ] = useSearchParams();
   const { owner = '', name = '' } = useParams();
   const repo = `${owner}/${name}`;
   const st = repoState6(repo, t, s);
@@ -960,6 +978,23 @@ export function RepoSetupScreen() {
     s.flags[`off-${repo}`] ?? (hasProblem('repooff') && repoShort(repo) === 'lan-link');
   const stuck = [...lines.values()].filter((l) => servedBy(l.labels).length === 0).length;
   const allLabels = [...lines.values()].flatMap((l) => l.labels);
+  const tab = (REPO_TAB_IDS.find((x) => x === q.get('tab')) ?? 'overview') as RepoTab;
+  const checks = [lacksPerm, st.kind === 'failed', lacksPerm].filter(Boolean).length;
+  const served = [...lines.values()].map((l) => ({
+    ...l,
+    served: servedBy(l.labels).length > 0,
+  }));
+  const tabs = [
+    {
+      id: 'overview',
+      label: 'Overview',
+      tone: mineProblems.length || off || checks ? ('problem' as const) : undefined,
+    },
+    { id: 'runs-on', label: 'runs-on', tone: stuck ? ('problem' as const) : undefined },
+    { id: 'rules', label: 'Rules' },
+    { id: 'runners', label: 'Runners' },
+    { id: 'advice', label: `Advice ${WORKFLOW_ADVICE.length}` },
+  ];
   return (
     <Page>
       <PageHeader
@@ -978,83 +1013,113 @@ export function RepoSetupScreen() {
       <Live
         text={`Live. Checked against the machines that are online now (${clock(t)}).`}
       />
-      <div className="p-two">
-        <Pane title="Where its jobs go" count={lines.size}>
-          {lines.size === 0 ? (
-            <p className="p-fold-line">No job has asked for the pool yet.</p>
-          ) : null}
-          <ul className="p-plain">
-            {[...lines.values()].map((l) => {
-              const who = servedBy(l.labels);
-              return (
-                <li key={`${l.file}${l.labels.join()}`}>
+      <Tabs
+        label={`${repoShort(repo)} sections`}
+        tabs={tabs}
+        current={tab}
+        onChange={(id) => setQ(id === 'overview' ? {} : { tab: id }, { replace: true })}
+      />
+      {tab === 'overview' ? (
+        <CardGrid columns={2}>
+          <CardGrid columns={1}>
+            <Pane title="Where its jobs go" count={lines.size}>
+              {lines.size === 0 ? (
+                <p className="p-fold-line">No job has asked for the pool yet.</p>
+              ) : null}
+              <ul className="p-plain">
+                {[...lines.values()].map((l) => {
+                  const who = servedBy(l.labels);
+                  return (
+                    <li key={`${l.file}${l.labels.join()}`}>
+                      <Status
+                        kind={who.length ? 'ok' : 'failed'}
+                        word={who.length ? 'served' : 'no runner'}
+                      />{' '}
+                      <code>{runsOnLine(l.labels)}</code> in{' '}
+                      {l.file.replace('.github/workflows/', '')} (
+                      {l.jobs.slice(0, 3).join(', ')}
+                      {l.jobs.length > 3 ? `, ${l.jobs.length - 3} more` : ''}).{' '}
+                      <span className="p-job__where">
+                        {who.length
+                          ? `Runs on ${who.join(' or ')}.`
+                          : 'No online machine has these labels: bring one back or change the line.'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Pane>
+            <RolloutPane jobsSeen={jobs.length} lines={served} />
+          </CardGrid>
+          <CardGrid columns={1}>
+            <Pane
+              title="Checked live by crsp"
+              count={6}
+              fold={{
+                summary: checks
+                  ? `${checks} of 6 checks need a look`
+                  : 'All 6 checks pass',
+                open: checks > 0,
+              }}
+            >
+              <ul className="p-plain">
+                <li>
                   <Status
-                    kind={who.length ? 'ok' : 'failed'}
-                    word={who.length ? 'served' : 'no runner'}
+                    kind={lacksPerm ? 'failed' : 'ok'}
+                    word={lacksPerm ? 'problem' : 'ok'}
                   />{' '}
-                  <code>{runsOnLine(l.labels)}</code> in{' '}
-                  {l.file.replace('.github/workflows/', '')} (
-                  {l.jobs.slice(0, 3).join(', ')}
-                  {l.jobs.length > 3 ? `, ${l.jobs.length - 3} more` : ''}).{' '}
-                  <span className="p-job__where">
-                    {who.length
-                      ? `Runs on ${who.join(' or ')}.`
-                      : 'No online machine has these labels: bring one back or change the line.'}
-                  </span>
+                  <b>
+                    Actions settings:{' '}
+                    {lacksPerm
+                      ? 'crsp cannot read them'
+                      : s.perm[repo] === 'asking'
+                        ? 'checking'
+                        : 'ok'}
+                    .
+                  </b>{' '}
+                  {lacksPerm ? (
+                    <>
+                      The crsp App has no "Actions: read" permission on this repository.
+                      The problem and its Fix are under Needs you above.
+                    </>
+                  ) : (
+                    'Self-hosted runners are allowed; the crsp App can read them.'
+                  )}
                 </li>
-              );
-            })}
-          </ul>
-        </Pane>
-        <Pane title="Checked live by crsp" count={6}>
-          <ul className="p-plain">
-            <li>
-              <Status
-                kind={lacksPerm ? 'failed' : 'ok'}
-                word={lacksPerm ? 'problem' : 'ok'}
-              />{' '}
-              <b>
-                Actions settings:{' '}
-                {lacksPerm
-                  ? 'crsp cannot read them'
-                  : s.perm[repo] === 'asking'
-                    ? 'checking'
-                    : 'ok'}
-                .
-              </b>{' '}
-              {lacksPerm ? (
-                <>
-                  The crsp App has no "Actions: read" permission on this repository. The
-                  problem and its Fix are under Needs you above.
-                </>
-              ) : (
-                'Self-hosted runners are allowed; the crsp App can read them.'
-              )}
-            </li>
-            <li>
-              <Status kind="ok" word="ok" /> The crsp GitHub App is installed on this
-              repository.
-            </li>
-            <li>
-              <Status
-                kind={st.kind === 'failed' ? 'failed' : 'ok'}
-                word={st.kind === 'failed' ? 'problem' : 'ok'}
-              />{' '}
-              Its workflows ask for labels the pool knows.
-            </li>
-            <li>
-              <Status kind="ok" word="ok" /> Fork pull requests do not run on the pool.
-            </li>
-            <LiveExtras repo={repo} polling={lacksPerm} t={t} />
-          </ul>
-          <p className="p-fold-line">
-            Last checked {stamp}; crsp checks again every 10 seconds.
-          </p>
-          <RepairRow repo={repo} s={s} />
-        </Pane>
-      </div>
-      <CardGrid columns={3}>
-        <CardGrid columns={1}>
+                <li>
+                  <Status kind="ok" word="ok" /> The crsp GitHub App is installed on this
+                  repository.
+                </li>
+                <li>
+                  <Status
+                    kind={st.kind === 'failed' ? 'failed' : 'ok'}
+                    word={st.kind === 'failed' ? 'problem' : 'ok'}
+                  />{' '}
+                  Its workflows ask for labels the pool knows.
+                </li>
+                <li>
+                  <Status kind="ok" word="ok" /> Fork pull requests do not run on the
+                  pool.
+                </li>
+                <LiveExtras repo={repo} polling={lacksPerm} t={t} />
+              </ul>
+              <p className="p-fold-line">
+                Last checked {stamp}; crsp checks again every 10 seconds.
+              </p>
+            </Pane>
+            <RepairRow repo={repo} s={s} />
+            <Pane title="Its last jobs" count={jobs.length}>
+              <ul className="p-jobs">
+                {jobs.slice(-3).map((j) => (
+                  <JobRow key={j.def.id} job={j} showRun />
+                ))}
+              </ul>
+            </Pane>
+          </CardGrid>
+        </CardGrid>
+      ) : null}
+      {tab === 'runs-on' ? (
+        <CardGrid columns={2}>
           <Pane title="runs-on: who changes it">
             <ChoiceField
               label="Who changes runs-on in this repository"
@@ -1062,49 +1127,40 @@ export function RepoSetupScreen() {
               onChange={(v) => setHowLocal(v as 'pr' | 'self')}
               choices={HOW_CHOICES}
             />
-            <p className="p-fold-line">
-              <Button
-                disabled={how === mode}
-                reason="Nothing changed yet."
-                reasonQuiet
-                onPress={() => setHow(repo, how)}
-              >
-                Save
-              </Button>{' '}
-              {mode === 'pr' && !saved?.pr ? (
-                <Button kind="primary" onPress={() => openPrFor(repo)}>
-                  Open the pull request now
-                </Button>
-              ) : null}
-            </p>
             {mode === 'pr' ? <PrProgress repo={repo} /> : <SelfEdit repo={repo} />}
           </Pane>
-          <DetectedImageRow labels={allLabels.length ? allLabels : ['linux']} />
+          <JobSizesPane lines={served} />
         </CardGrid>
-        <RepoRulesPane repo={repo} />
-        <CardGrid columns={1}>
-          <RunnersItUses repo={repo} t={t} s={s} />
-          <RepoCloudRow repo={repo} />
-          <WorkflowAdvice repo={repo} />
-        </CardGrid>
-      </CardGrid>
-      <CardGrid columns={2}>
-        <RolloutAndSizes
-          jobsSeen={jobs.length}
-          lines={[...lines.values()].map((l) => ({
-            ...l,
-            served: servedBy(l.labels).length > 0,
-          }))}
+      ) : null}
+      {tab === 'runs-on' && how !== mode ? (
+        <ActionBar
+          label="runs-on"
+          primary={
+            <Button kind="primary" onPress={() => setHow(repo, how)}>
+              Save
+            </Button>
+          }
         />
-        {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
-      </CardGrid>
-      <Pane title="Its last jobs" count={jobs.length}>
-        <ul className="p-jobs">
-          {jobs.slice(-5).map((j) => (
-            <JobRow key={j.def.id} job={j} showRun />
-          ))}
-        </ul>
-      </Pane>
+      ) : null}
+      {tab === 'runs-on' && how === mode && mode === 'pr' && !saved?.pr ? (
+        <ActionBar
+          label="runs-on"
+          primary={
+            <Button kind="primary" onPress={() => openPrFor(repo)}>
+              Open the pull request now
+            </Button>
+          }
+        />
+      ) : null}
+      {tab === 'runs-on' && how === mode ? <PrMergeBar repo={repo} /> : null}
+      {tab === 'rules' ? (
+        <>
+          <RepoRulesPane repo={repo} labels={allLabels.length ? allLabels : ['linux']} />
+          {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
+        </>
+      ) : null}
+      {tab === 'runners' ? <RunnersItUses repo={repo} t={t} s={s} /> : null}
+      {tab === 'advice' ? <WorkflowAdvice repo={repo} /> : null}
       <FactGrid
         dense
         items={[
@@ -1115,3 +1171,6 @@ export function RepoSetupScreen() {
     </Page>
   );
 }
+
+const REPO_TAB_IDS = ['overview', 'runs-on', 'rules', 'runners', 'advice'] as const;
+type RepoTab = (typeof REPO_TAB_IDS)[number];

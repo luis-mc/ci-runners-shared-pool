@@ -497,22 +497,26 @@ export function RunnersItUses({ repo, t, s }: { repo: string; t: number; s: Stor
   );
 }
 
-/** Advice on the workflow files: never Needs you (D75); folded. */
+/** The advice lines of a workflow (never Needs you, D75). */
+export const WORKFLOW_ADVICE = [
+  [
+    'workflow.timeout',
+    'The job build has no timeout-minutes; a stuck job holds a slot for 6 hours.',
+  ],
+  [
+    'workflow.cache',
+    'A cache step for node_modules is missing in ci.yml; installs take 14 s each run.',
+  ],
+  [
+    'workflow.step_order',
+    'Slow end-to-end steps run before the fast lint step in ci.yml.',
+  ],
+] as const;
+
+/** Advice on the workflow files: never Needs you (D75). */
 export function WorkflowAdvice({ repo }: { repo: string }) {
-  const lines = [
-    [
-      'workflow.timeout',
-      'The job build has no timeout-minutes; a stuck job holds a slot for 6 hours.',
-    ],
-    [
-      'workflow.cache',
-      'A cache step for node_modules is missing in ci.yml; installs take 14 s each run.',
-    ],
-    [
-      'workflow.step_order',
-      'Slow end-to-end steps run before the fast lint step in ci.yml.',
-    ],
-  ] as const;
+  void repo;
+  const lines = WORKFLOW_ADVICE;
   return (
     <Pane title="Workflow advice" count={lines.length}>
       <ul className="p-plain">
