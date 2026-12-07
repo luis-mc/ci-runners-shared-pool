@@ -56,7 +56,8 @@ describe('Machines under Radar', () => {
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
     const { container } = renderApp(api, '/pool/machines');
-    await screen.findByRole('table', { name: /Every machine/ });
+    // CRSP738: a Table with detail.rowOpen has role treegrid (CRSP737), not table
+    await screen.findByRole('treegrid', { name: /Every machine/ });
     expect(container.querySelector('.rdr-split')).toBeNull();
   });
 });

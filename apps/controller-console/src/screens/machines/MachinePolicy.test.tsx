@@ -227,7 +227,8 @@ describe('Machines list: takes jobs', () => {
       ],
     });
     renderApp(api, '/pool/machines');
-    const table = await screen.findByRole('table', { name: /Every machine/ });
+    // CRSP738: a Table with detail.rowOpen has role treegrid (CRSP737), not table
+    const table = await screen.findByRole('treegrid', { name: /Every machine/ });
     expect(within(table).getByText('Taking jobs')).toBeTruthy();
     expect(within(table).getByText('On battery')).toBeTruthy();
     expect(within(table).getByText('Paused')).toBeTruthy();

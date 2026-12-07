@@ -80,6 +80,7 @@ describe('the header and the machine list agree (finding 1)', () => {
   });
 });
 
+// CRSP738: Setup moved under /pool (OLD_TO_NEW), so every address below starts with /pool.
 describe('Add runners (findings 10, 11, 12)', () => {
   const api = (installs: unknown[], repos: unknown[]) =>
     signedIn()
@@ -87,7 +88,7 @@ describe('Add runners (findings 10, 11, 12)', () => {
       .on('GET', '/api/v1/github/repositories', page(repos));
 
   it('asks System, Machine, Number and Labels, and no repository (D31)', async () => {
-    renderApp(api([org], [repository({ pool_on: true })]), '/setup/pool/runners/add');
+    renderApp(api([org], [repository({ pool_on: true })]), '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     await screen.findByRole('textbox', { name: /Labels/ });
     expect(screen.getByText('System')).toBeTruthy();
@@ -114,7 +115,7 @@ describe('Add runners (findings 10, 11, 12)', () => {
       '/api/v1/runner-plans',
       plan,
     );
-    renderApp(a, '/setup/pool/runners/add');
+    renderApp(a, '/pool/runners/add');
     await screen.findByRole('textbox', { name: /Labels/ });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() => expect(a.count('POST', '/api/v1/runner-plans')).toBe(1));
@@ -137,7 +138,7 @@ describe('Add runners (findings 10, 11, 12)', () => {
         },
       ],
     });
-    renderApp(api([], [repo]), '/setup/pool/runners/add');
+    renderApp(api([], [repo]), '/pool/runners/add');
     await waitFor(() =>
       expect(
         screen.getByRole<HTMLInputElement>('textbox', { name: /Labels/ }).value,
@@ -146,7 +147,7 @@ describe('Add runners (findings 10, 11, 12)', () => {
   });
 
   it('keeps labels the user wrote', async () => {
-    renderApp(api([], [repository({ pool_on: true })]), '/setup/pool/runners/add');
+    renderApp(api([], [repository({ pool_on: true })]), '/pool/runners/add');
     const labels = await screen.findByRole<HTMLInputElement>('textbox', {
       name: /Labels/,
     });
@@ -158,7 +159,7 @@ describe('Add runners (findings 10, 11, 12)', () => {
 describe('Turn on the pool (findings 11, 14)', () => {
   it('ticks the only repository', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([repository()]));
-    renderApp(api, '/setup/repositories/turn-on');
+    renderApp(api, '/pool/repositories/turn-on');
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: 'Select octo/app',
     });
@@ -167,7 +168,7 @@ describe('Turn on the pool (findings 11, 14)', () => {
 
   it('gives an action when no repository is free: install the App', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([]));
-    renderApp(api, '/setup/repositories/turn-on');
+    renderApp(api, '/pool/repositories/turn-on');
     expect(await screen.findByRole('button', { name: 'Add a repository' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Open Repositories' })).toBeTruthy();
   });
@@ -176,7 +177,7 @@ describe('Turn on the pool (findings 11, 14)', () => {
 describe('Repositories after GitHub installed the App (finding 14)', () => {
   it('tells it from setup_action, reads the list and cleans the address', async () => {
     const api = signedIn().on('GET', '/api/v1/github/repositories', page([repository()]));
-    renderApp(api, '/setup/repositories?installation_id=1&setup_action=install');
+    renderApp(api, '/pool/repositories?installation_id=1&setup_action=install');
     expect(await screen.findByText(/GitHub saved the App installation/)).toBeTruthy();
     expect(
       await screen.findByRole('region', { name: /^Not using the pool/ }),
@@ -189,8 +190,9 @@ describe('Runners explain themselves (findings 5, 6)', () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [runner({ name: 'crsp-light-1', labels: ['self-hosted', 'crsp-light'] })],
     });
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    // CRSP738: the runner table is captioned "Every runner of the pool" now; "Runners on <machine>" is in a closed More fold
+    await screen.findByRole('table', { name: /^Every runner/ });
     expect(screen.queryByText(/light runners/)).toBeNull();
   });
 
@@ -198,11 +200,11 @@ describe('Runners explain themselves (findings 5, 6)', () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [runner({ state: 'failed', failed_reason: 'The folder is left behind.' })],
     });
-    renderApp(api, '/setup/pool/runners');
+    renderApp(api, '/pool/runners');
     expect(await screen.findByText(/1 runner failed\./)).toBeTruthy();
     expect(screen.getByText('The folder is left behind.')).toBeTruthy();
     expect(
-      within(screen.getByRole('table', { name: /^Runners on/ })).getByRole('button', {
+      within(screen.getByRole('table', { name: /^Every runner/ })).getByRole('button', {
         name: 'Remove',
       }),
     ).toBeTruthy();
@@ -225,13 +227,13 @@ describe('the machine page (findings 7, 8, 9)', () => {
   });
 
   it('writes a backend reason once', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/setup/pool/machines/m1');
+    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/pool/machines/m1');
     await screen.findByRole('heading', { name: 'build-1' });
     expect(screen.getAllByText(/no \/dev\/kvm/)).toHaveLength(1);
   });
 
   it('says an installed backend is not turned on and ticks it on request', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/setup/pool/machines/m1');
+    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/pool/machines/m1');
     const tick = await screen.findByRole('button', { name: 'Tick docker' });
     fireEvent.click(tick);
     const box = screen.getByRole<HTMLInputElement>('checkbox', { name: /docker/ });
@@ -239,7 +241,7 @@ describe('the machine page (findings 7, 8, 9)', () => {
   });
 
   it('keeps Remove from the pool as a row of Machine actions, and never Remove crsp (CRSP496, LOOK185)', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/setup/pool/machines/m1');
+    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/pool/machines/m1');
     const section = await screen.findByRole('region', { name: 'Machine actions' });
     expect(
       within(section).getByRole('button', { name: 'Remove from pool' }),

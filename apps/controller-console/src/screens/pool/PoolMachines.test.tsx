@@ -134,7 +134,8 @@ describe('Pool > Machines table (LOOK168)', () => {
 
   it('is one table with the prototype columns, problems first, and a line for each problem', async () => {
     renderApp(api({ machines: [fine, draining, sick, offline] }), '/pool/machines');
-    const table = await screen.findByRole('table', {
+    // CRSP738: a Table with detail.rowOpen has role treegrid (CRSP737), not table
+    const table = await screen.findByRole('treegrid', {
       name: 'Every machine of the pool, problems first',
     });
     const heads = within(table)
@@ -181,7 +182,7 @@ describe('Pool > Machines table (LOOK168)', () => {
 
   it('keeps no card, no runner table and no Setup note on the page', async () => {
     renderApp(api(), '/pool/machines');
-    await screen.findByRole('table', {
+    await screen.findByRole('treegrid', {
       name: 'Every machine of the pool, problems first',
     });
     expect(screen.queryByRole('table', { name: 'Runners on build-1' })).toBeNull();

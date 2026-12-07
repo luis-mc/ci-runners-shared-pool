@@ -55,7 +55,8 @@ function renderRouted() {
         element: <App client={client} eventSource={(url) => new FakeEventSource(url)} />,
       },
     ],
-    { initialEntries: ['/setup/shared/images/i1'] },
+    // CRSP738: Setup moved under /pool (OLD_TO_NEW)
+    { initialEntries: ['/pool/shared/images/i1'] },
   );
   render(<RouterProvider router={router} />);
   return router;
@@ -89,15 +90,16 @@ describe('Image layers edit bar', () => {
   it('asks before a link leaves with changes', async () => {
     const router = renderRouted();
     fireEvent.click(await screen.findByRole('checkbox', { name: /Browsers/ }));
-    fireEvent.click(screen.getByRole('link', { name: 'Images' }));
+    // CRSP738: the breadcrumb word is lowercase "images" now
+    fireEvent.click(screen.getByRole('link', { name: 'images' }));
     expect(await screen.findByText('Discard changes?')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
     await waitFor(() => expect(screen.queryByText('Discard changes?')).toBeNull());
-    expect(router.state.location.pathname).toBe('/setup/shared/images/i1');
-    fireEvent.click(screen.getByRole('link', { name: 'Images' }));
+    expect(router.state.location.pathname).toBe('/pool/shared/images/i1');
+    fireEvent.click(screen.getByRole('link', { name: 'images' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
     await waitFor(() =>
-      expect(router.state.location.pathname).toBe('/setup/shared/images'),
+      expect(router.state.location.pathname).toBe('/pool/shared/images'),
     );
   });
 });

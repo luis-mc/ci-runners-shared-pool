@@ -49,7 +49,9 @@ describe('Queue Analysis table', () => {
     expect(screen.getByRole('button', { name: 'Reserved 1' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'No runner fits 1' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reserved 1' }));
-    const t = () => within(screen.getByRole('table', { name: 'Queue, in start order' }));
+    // CRSP738: a Table with detail.rowOpen has role treegrid (CRSP737), not table
+    const t = () =>
+      within(screen.getByRole('treegrid', { name: 'Queue, in start order' }));
     expect(t().getByText('held')).toBeTruthy();
     expect(t().queryByText('plain')).toBeNull();
     expect(t().queryByText('nofit')).toBeNull();
@@ -62,9 +64,9 @@ describe('Queue Analysis table', () => {
     renderApp(ov(), '/analytics/queue');
     await screen.findByText('plain');
     expect(
-      within(screen.getByRole('table', { name: 'Queue, in start order' })).getAllByRole(
-        'row',
-      ).length,
+      within(
+        screen.getByRole('treegrid', { name: 'Queue, in start order' }),
+      ).getAllByRole('row').length,
     ).toBe(1 + 3); // head and three jobs
     expect(
       screen.getByText(
