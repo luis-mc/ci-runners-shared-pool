@@ -3186,3 +3186,14 @@ Review prototype only (D328; owner decisions D363, D364, 07 Dec). Source of trut
 | Title line facts, other areas | {n} run(s) active · {n} job(s) active · {n} machine(s) online · {n} needs you / need you (CRSP) · {n} to fix · {n} pass (Doctor) · {n} change(s) to make · {n} job(s) waiting (Analytics) |
 | Live dot | live {time} on a wide screen, the dot and {time} on a phone; its name, tooltip and the line a press shows are the page's live sentence (Live. Last change {time}, from the runner (GitHub confirms in a few seconds).) |
 | Help, Live and history | The top of a page · Next to the title are the counts of the page: what runs, what waits and what failed. A count in colour is one that needs a look. · The dot after them is live, with the time of the last change. Point at it, or press it, to read where that change came from. · Under the title is one row: the Live and History switch, the view (List, Timeline or the picture), then the filters, and the number of rows they leave. |
+
+## Sort words, LOOK223
+
+Review prototype only (D328, D366). Source of truth: `packages/ui/src/components/TableSort.tsx` (`DEFAULT_TABLE_SORT_WORDS`), listed in `apps/ci-run-prototype/src/words.ts` (`SORT_WORDS`).
+
+| Where | Words |
+|---|---|
+| Head button name (screen reader) | Sort by {column} · Sort by {column}, ascending · Sort by {column}, descending |
+| Marks | ▲ ascending · ▼ descending · ↕ sortable, not sorted (faded) |
+| Phone control | Sort: {column} ▲ / ▼ · Sort ↕ (no sort yet) |
+| Phone sheet | Sort (title) · Sort by (the columns) · Direction: Ascending ▲ · Descending ▼ · Cancel · Done |

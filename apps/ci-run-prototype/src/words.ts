@@ -3,8 +3,10 @@
 import {
   DEFAULT_FILTER_BAR_WORDS,
   DEFAULT_NAME_FIELD_LABELS,
+  DEFAULT_TABLE_SORT_WORDS,
   type FilterBarWords,
   type NameFieldLabels,
+  type TableSortWords,
 } from '@crsp/ui';
 import { dur, repoShort, type JobView, type RunDef } from './data';
 
@@ -738,6 +740,10 @@ export const NAME_FIELD_WORDS: NameFieldLabels = { ...DEFAULT_NAME_FIELD_LABELS 
 /** LOOK221 (D362): the folded phone filter bar (content.md "Filter bar phone words, LOOK221"). The shared FilterBar
  * draws these by default; listed here so the prototype's words stay in one place. */
 export const FILTER_BAR_WORDS: FilterBarWords = { ...DEFAULT_FILTER_BAR_WORDS };
+
+/** LOOK223 (D366): the sort of every table (content.md "Sort words, LOOK223"). The shared Table and GroupedTable draw
+ * these by default; listed here so the prototype's words stay in one place. */
+export const SORT_WORDS: TableSortWords = { ...DEFAULT_TABLE_SORT_WORDS };
 
 /** LOOK219 (4b): Add runners, on the Runners page and on a machine's page. */
 export const ADD_RUNNER_WORDS = {
