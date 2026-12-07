@@ -24,7 +24,6 @@ import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { useMachines } from '../../../../api/machines';
-import { useSession } from '../../../../auth/session';
 import { useVersion } from '../../../../live/LiveProvider';
 import { Load } from '../../../common';
 import { useMachineBulk } from '../../../machines/MachineBulk';
@@ -84,7 +83,6 @@ function RunnerLines({ row }: { row: MachineRow }) {
 }
 
 export function MachinesPage() {
-  const session = useSession();
   const client = useClient();
   const now = useNow();
   const v = useVersion('machines');
@@ -99,18 +97,7 @@ export function MachinesPage() {
   const q = (fv.q ?? '').trim().toLowerCase();
   const state = fv.state ?? '';
   const os = fv.os ?? '';
-  const admin = session.can('admin');
   const navigate = useNavigate();
-  const add = (
-    <Button
-      kind="primary"
-      disabled={!admin}
-      reason={admin ? undefined : session.whyNot('admin')}
-      onPress={() => void navigate(MACHINE_ADD_PATH)}
-    >
-      Add a machine
-    </Button>
-  );
   return (
     <Page>
       {result.state === 'ready' ? null : <PageHeader title="Machines" />}
@@ -353,7 +340,7 @@ export function MachinesPage() {
                 </>
               )}
               {bulk.dialogs}
-              {bulk.bar(add)}
+              {bulk.bar(() => void navigate(MACHINE_ADD_PATH))}
             </>
           );
         }}

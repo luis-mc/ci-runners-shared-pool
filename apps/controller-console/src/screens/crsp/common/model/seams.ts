@@ -2,7 +2,7 @@
 // Each seam is a typed function that returns `undefined` today; a screen shows nothing for an `undefined` seam (no "not
 // yet" text), so a screen needs no change when the API lands: only the body of the seam does. One place per concept.
 //
-// CRSP728 (branch CRSP728-insight-apis, PR #889) is READY and joins after this marker. Its names, to wire in the seam bodies
+// CRSP728 (branch CRSP728-insight-apis, pull request 889) is READY and joins after this marker. Its names, to wire in the seam bodies
 // after the join: SEAM 1 `GET /api/v1/repositories/activity` (getRepositoryActivity, schema RepositoryActivityList); SEAM 2
 // `GET /api/v1/runs` with `q`, `workflow` and `actor`; SEAMS 4, 5 and 6 `GET /api/v1/jobs/{jobId}/usage-facts`
 // (getJobUsageFacts, schema JobUsageFacts; an absent fact hides its row). Types come from packages/contract/ts/generated/schema.d.ts.

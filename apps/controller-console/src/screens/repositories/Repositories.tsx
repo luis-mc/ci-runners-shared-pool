@@ -430,7 +430,6 @@ export function RepositoriesList({ embedded = false }: { embedded?: boolean } = 
           </Text>
           <InstallAppButton label="Install the App on more" onOpen={github.watch} />
           <Button
-            kind={embedded ? 'default' : 'primary'}
             disabled={mainPicked.length === 0 || blocked !== undefined}
             reason={
               blocked ??

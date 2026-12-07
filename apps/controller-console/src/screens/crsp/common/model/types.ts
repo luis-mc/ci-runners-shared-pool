@@ -52,7 +52,7 @@ export interface RunDef {
   previousRunId?: number | undefined;
   /** The attempt before this one (`?attempt=` on the same run page), when there is one. */
   previousAttempt?: number | undefined;
-  /** How the run was started, as the lists say it: `ready PR #866`, `push to main`. */
+  /** How the run was started, as the lists say it: `ready PR` and its number, `push to main`. */
   ref?: string | undefined;
   /** The run on GitHub. */
   htmlUrl?: string | undefined;

@@ -71,7 +71,7 @@ export const WORDS = {
   notBuilt: 'Not built yet',
 } as const;
 
-/** How the run was started: `ready PR #866`, `push to main`. */
+/** How the run was started: `ready PR` and its number, `push to main`. */
 export const refOf = (run: RunDef): string =>
   run.ref ??
   (run.pr

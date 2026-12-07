@@ -149,7 +149,6 @@ function inState(m: Machine, state: string): boolean {
 
 /** `more` is a pane the page adds right under the list (Setup > Pool: the ways in to runners and sizes). */
 export function MachinesList({ more }: { more?: ReactNode } = {}) {
-  const session = useSession();
   const navigate = useNavigate();
   const { result, reload } = useMachines();
   const [q, setQ] = useState('');
@@ -346,16 +345,7 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
       {bulk.dialogs}
       {more}
       {sizes}
-      {bulk.bar(
-        <Button
-          kind="primary"
-          disabled={!session.can('admin')}
-          reason={session.can('admin') ? undefined : session.whyNot('admin')}
-          onPress={() => void navigate(MACHINE_ADD_PATH)}
-        >
-          Add a machine
-        </Button>,
-      )}
+      {bulk.bar(() => void navigate(MACHINE_ADD_PATH))}
     </Page>
   );
   return page;

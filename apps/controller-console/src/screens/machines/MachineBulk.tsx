@@ -27,8 +27,8 @@ export interface MachineBulk {
   notices: ReactNode;
   /** The question before Remove. */
   dialogs: ReactNode;
-  /** The action bar: Pause, Resume and Remove of the ticked rows, and `primary` (Add a machine). */
-  bar: (primary: ReactNode) => ReactNode;
+  /** The action bar: Pause, Resume and Remove of the ticked rows, and its one primary, Add a machine (`onAdd`). */
+  bar: (onAdd: () => void) => ReactNode;
 }
 
 export function useMachineBulk(
@@ -148,7 +148,7 @@ export function useMachineBulk(
         onConfirm={() => void removeAsk.confirm()}
       />
     ),
-    bar: (primary) => (
+    bar: (onAdd) => (
       <ActionBar
         status={
           chosen.length > 0
@@ -199,7 +199,16 @@ export function useMachineBulk(
             </Button>
           </>
         }
-        primary={primary}
+        primary={
+          <Button
+            kind="primary"
+            disabled={!admin}
+            reason={admin ? undefined : why}
+            onPress={onAdd}
+          >
+            Add a machine
+          </Button>
+        }
       />
     ),
   };
