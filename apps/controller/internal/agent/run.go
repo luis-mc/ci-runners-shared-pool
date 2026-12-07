@@ -434,6 +434,8 @@ func loadToProto(r load.Report, slots int) *agentv1.LoadReport {
 }
 
 type link struct {
+	// dns is the last probe of the pool containers' resolver (CRSP719).
+	dns    dnsCache
 	cfg    Config
 	stream *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
 	sendMu sync.Mutex
@@ -747,6 +749,8 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 		l.spawn(func() { l.imageAction(ctx, m.ImageAction) })
 	case *agentv1.SessionResponse_StartEngine:
 		l.spawn(func() { l.startEngine(ctx, m.StartEngine) })
+	case *agentv1.SessionResponse_FixContainerDns:
+		l.spawn(func() { l.fixContainerDNS(ctx, m.FixContainerDns) })
 	case *agentv1.SessionResponse_CleanDisk:
 		l.spawn(func() { l.cleanDisk(ctx, m.CleanDisk) })
 	case *agentv1.SessionResponse_PeerReconnect:

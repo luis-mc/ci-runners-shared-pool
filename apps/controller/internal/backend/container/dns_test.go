@@ -183,3 +183,12 @@ func TestFixPoolDNSLeavesThePoolWhenNoResolverHelps(t *testing.T) {
 		t.Fatalf("%+v", fixes)
 	}
 }
+
+func TestHostDNSOnWindowsReadsTheAdaptersAndDropsDockersOwn(t *testing.T) {
+	r := newRig(t, func(c *Config) { c.HostOS = "windows" })
+	r.f.hostDNS = "192.168.65.7\n192.168.1.1\n"
+	got := dropEngineInternal(ParseDNSServers(r.b.hostDNS(context.Background())))
+	if !slices.Equal(got, []string{"192.168.1.1"}) {
+		t.Fatalf("got %v", got)
+	}
+}

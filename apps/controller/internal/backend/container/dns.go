@@ -4,8 +4,11 @@ import (
 	"context"
 	"net/netip"
 	"os"
+	"runtime"
 	"strings"
 	"time"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
 )
 
 // Container DNS (CRSP719). Docker Desktop answers the containers of a Windows PC
@@ -50,6 +53,20 @@ type DNSResult struct {
 	Servers []string
 	// Unresolved is true when the engine's resolver failed and no candidate worked.
 	Unresolved bool
+}
+
+// EnvDNS is the setting of the resolvers for pool containers: a list of
+// addresses, separated by commas, that replaces the host's and the public ones;
+// "off" turns the probe off. It is read where the container backend is built.
+const EnvDNS = "CRSP_CONTAINER_DNS"
+
+// DNSConfigFromEnv reads EnvDNS.
+func DNSConfigFromEnv(getenv func(string) string) DNSConfig {
+	v := strings.TrimSpace(getenv(EnvDNS))
+	if strings.EqualFold(v, "off") {
+		return DNSConfig{Off: true}
+	}
+	return DNSConfig{Servers: ParseDNSServers([]string{v})}
 }
 
 // ParseDNSServers cleans a list of resolver addresses: only IP addresses stay, no
@@ -139,9 +156,9 @@ func (b *Backend) dnsCandidates(ctx context.Context) [][]string {
 	var out [][]string
 	host := c.Host
 	if host == nil {
-		host = SystemDNSServers
+		host = b.hostDNS
 	}
-	if s := ParseDNSServers(host(ctx)); len(s) > 0 {
+	if s := dropEngineInternal(ParseDNSServers(host(ctx))); len(s) > 0 {
 		out = append(out, s)
 	}
 	fb := c.Fallback
@@ -152,6 +169,39 @@ func (b *Backend) dnsCandidates(ctx context.Context) [][]string {
 		out = append(out, s)
 	}
 	return out
+}
+
+// dropEngineInternal removes the engine's own resolver address (Docker Desktop
+// 192.168.65.x): it is the one that failed.
+func dropEngineInternal(in []string) []string {
+	var out []string
+	for _, s := range in {
+		if !strings.HasPrefix(s, "192.168.65.") {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+// windowsDNSCommand lists the IPv4 DNS servers of the host's adapters.
+var windowsDNSCommand = sys.Command{Name: "powershell.exe", Args: []string{"-NoProfile", "-NonInteractive", "-Command",
+	"Get-DnsClientServerAddress -AddressFamily IPv4 | ForEach-Object { $_.ServerAddresses } | Sort-Object -Unique"}}
+
+// hostDNS reads the host's own DNS servers: the adapters' on Windows, else
+// /etc/resolv.conf.
+func (b *Backend) hostDNS(ctx context.Context) []string {
+	goos := b.cfg.HostOS
+	if goos == "" {
+		goos = runtime.GOOS
+	}
+	if goos != "windows" {
+		return SystemDNSServers(ctx)
+	}
+	res, err := b.d.Cmd.Run(ctx, windowsDNSCommand)
+	if err != nil || res.ExitCode != 0 {
+		return nil
+	}
+	return strings.Fields(res.Stdout)
 }
 
 // SystemDNSServers reads the host's own resolvers from /etc/resolv.conf. On

@@ -28,6 +28,7 @@ type fakeDocker struct {
 	busyChecks  int
 	failBuild   string
 	failRunTag  string // `run` of this image fails
+	hostDNS     string // stdout of the host DNS-server read
 	// dnsBroken: the engine's resolver fails for these names; a probe through --dns servers in
 	// dnsWorks (any one of them) answers for every name. probes records each probe's servers.
 	dnsBroken   []string
@@ -145,6 +146,9 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, "docker "+strings.Join(cmd.Args, " "))
 	f.stdins = append(f.stdins, cmd.Stdin)
+	if cmd.Name == "powershell.exe" { // the host's DNS servers (dns.go)
+		return sys.Result{Stdout: f.hostDNS}
+	}
 	a := cmd.Args
 	if a[0] == "--config" { // the token folder of a registry call
 		a = a[2:]

@@ -687,6 +687,7 @@ func DefaultConfig() Config {
 			return secrets.Open(ctx, filepath.Join(root, "crsp"))
 		},
 	}
+	cfg.DNS = DNSConfigFromEnv(os.Getenv)
 	cfg.PublishedBase = func(arch string) string { return PublishedBaseRef(ProductVersion, arch) }
 	cfg.LinuxCrsp = func(ctx context.Context, arch string) (string, error) {
 		return LinuxCrspSource{
