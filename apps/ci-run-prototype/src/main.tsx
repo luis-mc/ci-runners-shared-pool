@@ -33,7 +33,6 @@ import { JobScreen, MachineScreen, RunScreen } from './screens';
 import { CrumbContext, type Crumb } from './crumbs207';
 import {
   AddMachineScreen,
-  ImagesScreen,
   MachineSetupScreen,
   RepoSetupScreen,
   SizesScreen,
@@ -43,8 +42,8 @@ import { ServiceBanner } from './ui6';
 import { DEMO_OPEN } from './demo';
 import { serviceOf, useStore } from './store';
 import { NotFoundScreen, RepositoriesScreen, RunnerScreen } from './elements9';
-import { CloudScreen } from './setup8';
 import { OldSharedRedirect, RegistryScreen } from './services217';
+import { CloudPageScreen, GithubAppScreen, ImagesPageScreen } from './pages217';
 import {
   AnalyticsScreen,
   ChartsScreen,
@@ -310,10 +309,10 @@ function Shell() {
             path="/settings/github"
             element={<Navigate to={GITHUB_PATH} replace />}
           />
-          <Route path={CLOUD_PATH} element={<CloudScreen />} />
+          <Route path={CLOUD_PATH} element={<CloudPageScreen />} />
           <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
-          <Route path={IMAGES_PATH} element={<ImagesScreen />} />
-          <Route path={GITHUB_PATH} element={<SettingsScreen />} />
+          <Route path={IMAGES_PATH} element={<ImagesPageScreen />} />
+          <Route path={GITHUB_PATH} element={<GithubAppScreen />} />
           <Route path="/doctor" element={<DoctorScreen />} />
           <Route path="/analytics" element={<AnalyticsScreen />} />
           <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />
