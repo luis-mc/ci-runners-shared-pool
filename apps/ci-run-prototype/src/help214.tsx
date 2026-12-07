@@ -181,9 +181,6 @@ export function HelpScreen() {
             <PageHeader title={HELP_WORDS.notFoundTitle} />
           )
         }
-        onThisPage={open?.blocks.flatMap((x) =>
-          x.k === 'h' ? [{ id: x.id, label: x.text }] : [],
-        )}
         prev={open ? near(at - 1) : undefined}
         next={open ? near(at + 1) : undefined}
       >
