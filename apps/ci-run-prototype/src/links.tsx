@@ -18,6 +18,11 @@ export const REPOSITORIES_LIVE = '/repositories';
 export const REPOSITORIES_HISTORY = '/repositories/history';
 export const MACHINES_PATH = '/pool/machines';
 export const RUNNERS_PATH = '/pool/runners';
+/** LOOK216 (owner, 07 Dec): Machines, Runners and Jobs have tabs; each tab has its own address so a link opens it. */
+export const MACHINES_DEFAULTS_PATH = `${MACHINES_PATH}/defaults`;
+export const MACHINES_ISSUES_PATH = `${MACHINES_PATH}/issues`;
+export const RUNNERS_ISSUES_PATH = `${RUNNERS_PATH}/issues`;
+export const JOBS_ISSUES = '/jobs/issues';
 /** Settings > Updates: the app version in the frame's top right opens it. */
 export const UPDATES_PATH = '/settings/updates';
 /** LOOK213: Setup's fifth tab, after Runners. */

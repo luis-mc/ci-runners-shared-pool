@@ -1983,6 +1983,13 @@ legend > .ds-field__changed {
   border-block-end-width: var(--ds-border-thick);
   border-block-end-color: var(--ds-color-primary);
 }
+/* LOOK216: a tab that holds problems: the problem sign and colour (the count is in its label). */
+.ds-tab[data-tone='problem'] {
+  color: var(--ds-color-problem);
+}
+.ds-tab[data-tone='problem'][aria-selected='true'] {
+  border-block-end-color: var(--ds-color-problem);
+}
 
 /* overlay */
 .ds-overlay {

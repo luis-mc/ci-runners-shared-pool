@@ -111,6 +111,27 @@ describe('Table selected row', () => {
   });
 });
 
+describe('Tabs problem tone (LOOK216)', () => {
+  it('marks a problem tab with the sign and data-tone, other tabs plain', () => {
+    render(
+      <Tabs
+        label="Machines sections"
+        tabs={[
+          { id: 'list', label: 'List' },
+          { id: 'issues', label: 'Issues 2', tone: 'problem' },
+        ]}
+        current="list"
+        onChange={() => undefined}
+      />,
+    );
+    const [list, issues] = screen.getAllByRole('tab');
+    expect(list?.hasAttribute('data-tone')).toBe(false);
+    expect(issues?.getAttribute('data-tone')).toBe('problem');
+    expect(issues?.textContent).toBe('✕ Issues 2');
+    expect(issues?.querySelector('[aria-hidden="true"]')?.textContent).toContain('✕');
+  });
+});
+
 describe('Tabs', () => {
   const tabs = [
     { id: 'a', label: 'One' },

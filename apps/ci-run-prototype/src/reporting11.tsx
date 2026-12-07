@@ -16,6 +16,7 @@ import {
   Segmented,
   Status,
   Table,
+  TextLink,
   type Column,
 } from '@crsp/ui';
 import { clock, dur, repoShort } from './data';
@@ -47,6 +48,7 @@ import { jobStatus, repoStatus, runStatus, type RepoState } from './states';
 import { jobFacts, runFacts } from './facts';
 import {
   JOBS_HISTORY,
+  JOBS_ISSUES,
   JOBS_LIVE,
   JobLink,
   MachineLink,
@@ -57,9 +59,11 @@ import {
   RepoLink,
   RunLink,
   RunnerLink,
+  listPath,
   runnerPath,
 } from './links';
-import { WORDS, refOf, runLabel } from './words';
+import { TAB_WORDS, WORDS, issuesLabel, refOf, runLabel } from './words';
+import { PageTabs, usePageTab, type PageTab } from './pagetabs';
 import { useSim } from './sim';
 import { useStore } from './store';
 import { FilterBar, useQueryFilters, type FilterDef } from './filterbar';
@@ -70,6 +74,7 @@ import type { LayoutVisual } from './visuals';
 
 export {
   JOBS_HISTORY,
+  JOBS_ISSUES,
   JOBS_LIVE,
   REPOSITORIES_HISTORY,
   REPOSITORIES_LIVE,
@@ -632,8 +637,7 @@ function ActiveJobsTimeline({ items, t }: { items: readonly JobItem[]; t: number
   );
 }
 
-export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
-  const { t } = useSim();
+function JobsLive({ visual, t }: { visual: LayoutVisual; t: number }) {
   const [view, setView] = useParam('view');
   const [f, setF] = useFilters();
   const machine = f.machine ?? '';
@@ -649,16 +653,9 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
         (!machine && !runner ? true : matchesWhere([j.job], machine, runner)),
     )
     .sort((a, b) => Number(b.state === 'running') - Number(a.state === 'running'));
-  const running = items.filter((j) => j.state === 'running').length;
   const v: View = view === 'timeline' || view === 'visual' ? view : 'list';
   return (
-    <Page>
-      <PageHeader
-        title="Jobs"
-        lead={`${running} ${running === 1 ? 'job runs' : 'jobs run'} now and ${items.length - running} ${items.length - running === 1 ? 'waits' : 'wait'} for a runner. A job opens its own page.`}
-      />
-      <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="live" />
-      <Freshness at={clock(t)} by="runner" />
+    <>
       <ViewSwitch view={v} onChange={(x) => setView(x === 'list' ? '' : x)} visual={visual} />
       {v === 'visual' ? (
         <VisualBody visual={visual} />
@@ -704,12 +701,11 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
           )}
         </>
       )}
-    </Page>
+    </>
   );
 }
 
-export function JobsHistoryScreen() {
-  const { t } = useSim();
+function JobsHistory({ t }: { t: number }) {
   const [f, setF] = useFilters();
   const result = f.result ?? '';
   const repo = f.repo ?? '';
@@ -725,17 +721,12 @@ export function JobsHistoryScreen() {
     )
     .slice(0, 80);
   return (
-    <Page>
-      <PageHeader
-        title="Jobs history"
-        lead={`The latest jobs that finished, newest first (${all.length} in all, the newest 80 shown). A row opens its steps on its clock.`}
-      />
-      <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="history" />
+    <>
       <FilterBar
         label="Finished jobs"
         filters={[resultDef(result, true), repoDef(repo), ...whereDefs(machine, runner)]}
         onChange={setF}
-        count={plural(items.length, 'job', 'jobs')}
+        count={`${plural(items.length, 'job', 'jobs')}, newest first, of ${all.length}`}
       />
       <Pane title="Finished jobs" count={items.length}>
         {items.length === 0 ? (
@@ -752,6 +743,86 @@ export function JobsHistoryScreen() {
           />
         )}
       </Pane>
+    </>
+  );
+}
+
+/** LOOK216: a waiting job is stuck when no free slot will take it (no runner has its labels, its machine drains, it
+ * asks for more memory than a machine has); the free_slot wait is the normal queue. */
+const isStuck = (j: JobItem): boolean =>
+  j.state === 'waiting' && !!j.view.def.waitReason && j.view.def.waitReason !== 'free_slot';
+const FAILED_WINDOW = 3600;
+const failedRecently = (j: JobItem, t: number): boolean =>
+  (j.state === 'failed' || j.state === 'timed out') && j.at >= t - FAILED_WINDOW;
+
+/** The Jobs Issues tab: stuck jobs first (they need the owner), then the jobs that failed in the last hour. */
+function JobsIssues({ stuck, failed, t }: { stuck: readonly JobItem[]; failed: readonly JobItem[]; t: number }) {
+  return (
+    <>
+      <Pane title={TAB_WORDS.stuck} count={stuck.length} tone={stuck.length ? 'problem' : undefined}>
+        {stuck.length === 0 ? (
+          <Message tone="note">{TAB_WORDS.stuckEmpty}</Message>
+        ) : (
+          <Table
+            caption={TAB_WORDS.stuck}
+            columns={[...jobColumns(false), { id: 'why', header: WORDS.wait, cell: (r) => r.view.waitText ?? WORDS.wait, grow: 2, line: 2 }]}
+            rows={stuck}
+            rowKey={(r) => r.job.id}
+            rowLabel={(r) => r.job.name}
+            fold="lines"
+            detail={{ label: 'Timeline', rowOpen: true, render: (r) => <JobDetail item={r} t={t} /> }}
+          />
+        )}
+      </Pane>
+      <Pane title={TAB_WORDS.failedHour} count={failed.length} tone={failed.length ? 'problem' : undefined}>
+        {failed.length === 0 ? (
+          <Message tone="note">{TAB_WORDS.failedHourEmpty}</Message>
+        ) : (
+          <Table
+            caption={TAB_WORDS.failedHour}
+            columns={jobColumns(true)}
+            rows={failed}
+            rowKey={(r) => r.job.id}
+            rowLabel={(r) => r.job.name}
+            fold="lines"
+            detail={{ label: 'Timeline', rowOpen: true, render: (r) => <JobDetail item={r} t={t} /> }}
+          />
+        )}
+        <TextLink to={listPath(JOBS_HISTORY, { result: 'failed' })}>{TAB_WORDS.allFailed}</TextLink>
+      </Pane>
+    </>
+  );
+}
+
+/** LOOK216 (owner, 07 Dec): Jobs is one page with tabs, as Machines: Live (running and waiting), History (finished,
+ * with its filters) and Issues (stuck jobs and the failures of the last hour; problem tone above 0). Each tab has its
+ * own address (/jobs, /jobs/history, /jobs/issues); no stat cards. */
+export function JobsScreen({ visual }: { visual: LayoutVisual }) {
+  const { t } = useSim();
+  const all = jobItems(t);
+  const live = all.filter(isLiveJob);
+  const running = live.filter((j) => j.state === 'running').length;
+  const stuck = live.filter(isStuck);
+  const failed = all.filter((j) => failedRecently(j, t)).sort((a, b) => b.at - a.at);
+  const issues = stuck.length + failed.length;
+  const tabs: PageTab[] = [
+    { id: 'live', label: TAB_WORDS.live, to: JOBS_LIVE },
+    { id: 'history', label: TAB_WORDS.history, to: JOBS_HISTORY },
+    { id: 'issues', label: issuesLabel(issues), to: JOBS_ISSUES, tone: issues ? 'problem' : undefined },
+  ];
+  const tab = usePageTab(tabs);
+  const waiting = live.length - running;
+  return (
+    <Page>
+      <PageHeader
+        title="Jobs"
+        lead={`${stuck.length ? `${plural(stuck.length, 'job is', 'jobs are')} stuck. ` : ''}${running} ${running === 1 ? 'job runs' : 'jobs run'} now and ${waiting} ${waiting === 1 ? 'waits' : 'wait'} for a runner.`}
+      />
+      <Freshness at={clock(t)} by="runner" />
+      <PageTabs label="Jobs sections" tabs={tabs} />
+      {tab === 'live' ? <JobsLive visual={visual} t={t} /> : null}
+      {tab === 'history' ? <JobsHistory t={t} /> : null}
+      {tab === 'issues' ? <JobsIssues stuck={stuck} failed={failed} t={t} /> : null}
     </Page>
   );
 }

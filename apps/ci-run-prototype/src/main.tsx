@@ -72,9 +72,9 @@ import { SimProvider } from './sim';
 import { applyChosenLook } from './look';
 import {
   JOBS_HISTORY,
+  JOBS_ISSUES,
   JOBS_LIVE,
-  JobsHistoryScreen,
-  JobsLiveScreen,
+  JobsScreen,
   REPOSITORIES_HISTORY,
   REPOSITORIES_LIVE,
   RUNNERS_PATH,
@@ -85,7 +85,13 @@ import {
   RunsHistoryScreen,
   RunsLiveScreen,
 } from './reporting11';
-import { SHARED_SERVICES_PATH, UPDATES_PATH } from './links';
+import {
+  MACHINES_DEFAULTS_PATH,
+  MACHINES_ISSUES_PATH,
+  RUNNERS_ISSUES_PATH,
+  SHARED_SERVICES_PATH,
+  UPDATES_PATH,
+} from './links';
 import { APP_VERSION } from './words';
 import { SharedServicesScreen } from './shared213';
 import { AddRepoWizardScreen, RemoveRepoWizardScreen } from './wizards213';
@@ -273,8 +279,10 @@ function Shell() {
         <Route path={RUNS_LIVE} element={<RunsLiveScreen visual={VISUAL} />} />
         <Route path={RUNS_HISTORY} element={<RunsHistoryScreen />} />
         <Route path={`${RUNS_LIVE}/:id`} element={<RunScreen />} />
-        <Route path={JOBS_LIVE} element={<JobsLiveScreen visual={VISUAL} />} />
-        <Route path={JOBS_HISTORY} element={<JobsHistoryScreen />} />
+        {/* LOOK216: Jobs is one page with tabs, each at its own address (Live, History, Issues). */}
+        <Route path={JOBS_LIVE} element={<JobsScreen visual={VISUAL} />} />
+        <Route path={JOBS_HISTORY} element={<JobsScreen visual={VISUAL} />} />
+        <Route path={JOBS_ISSUES} element={<JobsScreen visual={VISUAL} />} />
         <Route path={`${JOBS_LIVE}/:id`} element={<JobScreen />} />
         {/* LOOK142: run and job pages with logs, checks, notices (runs7); ?preset=runfail|runlive|runwait|runok|checks. */}
         <Route path="/pool/runs7" element={<Runs7Entry />} />
@@ -289,9 +297,13 @@ function Shell() {
         <Route path={`${REPOSITORIES_PATH}/:owner/:name/remove`} element={<RemoveRepoWizardScreen />} />
         <Route path={`${REPOSITORIES_PATH}/:owner/:name`} element={<RepoSetupScreen />} />
         <Route path={POOL_PATH} element={<PoolConfigScreen />} />
+        {/* LOOK216: Machines and Runners have tabs, each at its own address (List, Default settings, Issues). */}
         <Route path={MACHINES_PATH} element={<MachinesScreen />} />
+        <Route path={MACHINES_DEFAULTS_PATH} element={<MachinesScreen />} />
+        <Route path={MACHINES_ISSUES_PATH} element={<MachinesScreen />} />
         <Route path={`${MACHINES_PATH}/:id`} element={<MachineSetupScreen />} />
         <Route path={RUNNERS_PATH} element={<RunnersScreen />} />
+        <Route path={RUNNERS_ISSUES_PATH} element={<RunnersScreen />} />
         <Route path={`${RUNNERS_PATH}/:machine/:runner`} element={<RunnerPageScreen />} />
         <Route path={SIZES_PATH} element={<SizesScreen />} />
         <Route path={`${MACHINES_SETUP_PATH}/add`} element={<AddMachineScreen />} />
