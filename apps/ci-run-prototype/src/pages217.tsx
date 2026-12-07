@@ -112,13 +112,7 @@ function Need({
     <Message
       tone={tone}
       action={
-        <Button
-          kind="primary"
-          busy={busy}
-          busyLabel={busyLabel}
-          {...lock}
-          onPress={onPress}
-        >
+        <Button busy={busy} busyLabel={busyLabel} {...lock} onPress={onPress}>
           {label}
         </Button>
       }
@@ -498,7 +492,7 @@ function WebhooksTab({
       />
       <span>
         <Button
-          kind={down ? 'primary' : 'default'}
+          kind="default"
           busy={Boolean(v.busy.webhooks)}
           busyLabel={W.switching}
           disabled={VIEWER || !down}
@@ -590,7 +584,6 @@ function AddPerson({ v }: { v: SvcStore }) {
       />
       <span>
         <Button
-          kind="primary"
           busy={Boolean(v.busy['add-person'])}
           busyLabel={W.adding}
           disabled={VIEWER || !login.trim() || taken}
@@ -1267,11 +1260,7 @@ export function CloudPageScreen() {
         <Message
           tone="needs-you"
           action={
-            <Button
-              kind="primary"
-              {...lock}
-              onPress={() => setRule('limit', v.rules.limit * 2)}
-            >
+            <Button {...lock} onPress={() => setRule('limit', v.rules.limit * 2)}>
               {`${W.raiseTo} ${usd(v.rules.limit * 2)}`}
             </Button>
           }

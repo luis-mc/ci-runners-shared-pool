@@ -223,7 +223,6 @@ export function RegistryScreen() {
               </Button>
             ) : n.act ? (
               <Button
-                kind="primary"
                 busy={Boolean(s.busy[n.act.busyKey])}
                 busyLabel={n.act.busy}
                 disabled={VIEWER}
@@ -728,7 +727,6 @@ function RetentionTab({ s }: { s: RegStore }) {
       </Pane>
       <span>
         <Button
-          kind="primary"
           busy={Boolean(s.busy.clean)}
           busyLabel={W.cleaning}
           disabled={VIEWER}
