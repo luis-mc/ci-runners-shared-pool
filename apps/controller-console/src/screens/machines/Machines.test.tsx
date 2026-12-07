@@ -35,7 +35,7 @@ describe('Machines list', () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State']);
+    ).toEqual(['', 'Machine', 'System', 'Pool', 'Load budget', 'State']);
     expect(within(table).getByText('Offline')).toBeTruthy();
     expect(within(table).getAllByText(/% memory, \d+% CPU/).length).toBe(2);
     expect(within(table).getAllByText('not set').length).toBe(2);
@@ -74,7 +74,7 @@ describe('Machines list', () => {
         within(screen.getByRole('table', { name: 'Machines' }))
           .getAllByRole('columnheader')
           .map((h) => h.textContent),
-      ).toEqual(['Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']),
+      ).toEqual(['', 'Machine', 'System', 'Pool', 'Load budget', 'State', 'Action']),
     );
     expect(
       within(screen.getByRole('table', { name: 'Machines' })).getByText('Busy'),
@@ -140,7 +140,7 @@ describe('Machines list', () => {
       name: 'Add a machine',
     });
     expect(button.disabled).toBe(true);
-    expect(screen.getByText('Only an admin can do this.')).toBeTruthy();
+    expect(screen.getAllByText('Only an admin can do this.').length).toBeGreaterThan(0);
   });
 
   it('puts the search, filters and table inside one pane titled Machines', async () => {
@@ -205,13 +205,13 @@ describe('Machine detail', () => {
       waiting_for: [],
     });
     renderApp(api, '/setup/pool/machines/m1');
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop new jobs' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
     // LOOK185: the question is asked in the row itself, never in a dialog.
-    expect(await screen.findByText('Stop new jobs on build-1?')).toBeTruthy();
+    expect(await screen.findByText('Pause build-1?')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByText('octo/app e2e')).toBeTruthy();
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Stop new jobs' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(1));
   });
 
@@ -292,8 +292,8 @@ describe('Machine detail', () => {
   it('does nothing when the question is cancelled', async () => {
     const api = base();
     renderApp(api, '/setup/pool/machines/m1');
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop new jobs' }));
-    await screen.findByText('Stop new jobs on build-1?');
+    fireEvent.click(await screen.findByRole('button', { name: 'Pause' }));
+    await screen.findByText('Pause build-1?');
     fireEvent.click(
       within(screen.getByRole('region', { name: 'Machine actions' })).getByRole(
         'button',
@@ -302,9 +302,7 @@ describe('Machine detail', () => {
         },
       ),
     );
-    await waitFor(() =>
-      expect(screen.queryByText('Stop new jobs on build-1?')).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByText('Pause build-1?')).toBeNull());
     expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
   });
 
@@ -364,8 +362,127 @@ describe('Machine detail', () => {
       true,
     );
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Stop new jobs' }).disabled,
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Pause' }).disabled,
     ).toBe(true);
+  });
+});
+
+describe('Pause, Resume and Remove from the Machines list (CRSP712)', () => {
+  const change = {
+    id: 'c1',
+    machine_id: 'm1',
+    kind: 'drain' as const,
+    state: 'waiting' as const,
+    started_at: 'x',
+    waiting_for: [],
+  };
+  const list = () =>
+    signedIn()
+      .on('GET', '/api/v1/machines', {
+        items: [
+          machine(),
+          machine({ id: 'm2', name: 'build-2', state: 'drained' }),
+          machine({ id: 'm3', name: 'the-pc', is_controller: true }),
+        ],
+      })
+      .on('POST', '/api/v1/machines/:id/drain', change)
+      .on('POST', '/api/v1/machines/:id/resume', machine())
+      .on('DELETE', '/api/v1/machines/:id', { ...change, kind: 'remove' as const });
+
+  it('shows Pause, Resume and Remove from the start, disabled, with the hint to tick rows', async () => {
+    renderApp(list(), '/setup/pool');
+    await screen.findByRole('table', { name: 'Machines' });
+    const bar = screen.getByRole('region', { name: 'Actions' });
+    expect(
+      within(bar).getByText('Tick machines to pause, resume or remove them.'),
+    ).toBeTruthy();
+    for (const name of ['Pause', 'Resume', 'Remove']) {
+      expect(within(bar).getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(
+        true,
+      );
+    }
+  });
+
+  it('says Paused in the State column for a drained machine', async () => {
+    renderApp(list(), '/setup/pool');
+    const table = await screen.findByRole('table', { name: 'Machines' });
+    expect(within(table).getByText('Paused')).toBeTruthy();
+  });
+
+  it('pauses the ticked machines and resumes a paused one, never the controller', async () => {
+    const api = list();
+    renderApp(api, '/setup/pool');
+    await screen.findByRole('table', { name: 'Machines' });
+    const bar = screen.getByRole('region', { name: 'Actions' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select build-1' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select the-pc' }));
+    expect(screen.getByText(/the-pc is the controller machine/)).toBeTruthy();
+    fireEvent.click(within(bar).getByRole('button', { name: 'Pause 1 machine' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(1));
+    expect(api.count('POST', '/api/v1/machines/m3/drain')).toBe(0);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select build-2' }));
+    fireEvent.click(await within(bar).findByRole('button', { name: 'Resume 1 machine' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/machines/m2/resume')).toBe(1));
+  });
+
+  it('asks in the page before Remove, says a busy machine waits for its job, and skips the controller', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/machines', {
+        items: [
+          machine({ running_jobs: running }),
+          machine({ id: 'm3', name: 'the-pc', is_controller: true }),
+        ],
+      })
+      .on('DELETE', '/api/v1/machines/:id', {
+        id: 'c2',
+        machine_id: 'm1',
+        kind: 'remove',
+        state: 'waiting',
+        started_at: 'x',
+        waiting_for: [],
+      });
+    renderApp(api, '/setup/pool');
+    await screen.findByRole('table', { name: 'Machines' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select build-1' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select the-pc' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 machine' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Remove these machines from the pool?',
+    });
+    expect(within(dialog).getByText(/the job is never cut/)).toBeTruthy();
+    expect(within(dialog).getByText('Machine build-1')).toBeTruthy();
+    expect(within(dialog).queryByText('Machine the-pc')).toBeNull();
+    expect(within(dialog).getByText('octo/app e2e')).toBeTruthy();
+    expect(api.count('DELETE', '/api/v1/machines/m1')).toBe(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    await waitFor(() => expect(api.count('DELETE', '/api/v1/machines/m1')).toBe(1));
+    expect(api.count('DELETE', '/api/v1/machines/m3')).toBe(0);
+    expect(api.calls.find((c) => c.method === 'DELETE')?.query.get('confirm')).toBe(
+      'true',
+    );
+  });
+
+  it('offers nothing for a controller machine that is ticked alone', async () => {
+    renderApp(list(), '/setup/pool');
+    await screen.findByRole('table', { name: 'Machines' });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select the-pc' }));
+    const bar = screen.getByRole('region', { name: 'Actions' });
+    for (const name of ['Pause', 'Resume', 'Remove']) {
+      expect(within(bar).getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(
+        true,
+      );
+    }
+  });
+
+  it('gives the controller machine page no Pause and no Remove from the pool', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/machines/:id', machine({ is_controller: true })),
+      '/setup/pool/machines/m1',
+    );
+    await screen.findByRole('heading', { level: 1, name: 'build-1' });
+    expect(screen.queryByRole('button', { name: 'Pause' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove from pool' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeTruthy();
   });
 });
 
@@ -379,7 +496,7 @@ describe('Machine detail, one page', () => {
     const primaries = Array.from(document.querySelectorAll('button[data-primary]')).map(
       (b) => b.textContent,
     );
-    expect(primaries).not.toContain('Stop new jobs');
+    expect(primaries).not.toContain('Pause');
     expect(
       screen.getByText('Running jobs finish; no new job starts here until you resume.'),
     ).toBeTruthy();

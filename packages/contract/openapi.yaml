@@ -1942,7 +1942,7 @@ paths:
       operationId: drainMachine
       tags: [machines]
       summary: Stop new jobs on a machine; running jobs finish
-      description: machines R5.30 to R5.33.
+      description: machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
       x-auth: admin
       x-rate-limit: 30/minute/user
       parameters:
@@ -3733,12 +3733,10 @@ paths:
   /api/v1/runners/{runnerId}/pause:
     post:
       operationId: pauseRunner
-      x-cli: none
-      x-cli-reason: 'A console action on the runner page; the CLI gets its own command in a later task.'
       tags: [runners]
       summary: Pause a runner
       description: >-
-        runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+        runners R5.4. The runner stays registered and takes no new job; a running job finishes. State `paused`. One audit row. `crsp runner pause`.
       x-auth: admin
       x-rate-limit: 30/minute/user
       parameters:
@@ -3755,12 +3753,10 @@ paths:
   /api/v1/runners/{runnerId}/resume:
     post:
       operationId: resumeRunner
-      x-cli: none
-      x-cli-reason: 'A console action on the runner page; the CLI gets its own command in a later task.'
       tags: [runners]
       summary: Resume a paused runner
       description: >-
-        runners (Part 4 port). A paused runner takes jobs again. One audit row.
+        runners R5.4. A paused runner takes jobs again. One audit row. `crsp runner resume`.
       x-auth: admin
       x-rate-limit: 30/minute/user
       parameters:

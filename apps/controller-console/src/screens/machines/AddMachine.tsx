@@ -5,7 +5,6 @@
 // installer question; the controller's built-in agent joins by itself (CRSP496).
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
-  Breadcrumbs,
   CodeBlock,
   Page,
   PageHeader,
@@ -790,9 +789,6 @@ export function AddMachineWizard({ onDone }: Props) {
 export function AddMachinePage() {
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/pool/machines', label: 'Pool' }, { label: 'Add a machine' }]}
-      />
       <PageHeader
         title="Add a machine"
         lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Pool."

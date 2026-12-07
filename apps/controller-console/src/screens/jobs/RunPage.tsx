@@ -4,7 +4,6 @@
 // `screens/runs`. Job summaries and cache hits per run have no source in the API (Q-R3), so the page has no pane for them.
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   Disclosure,
   ExternalButton,
@@ -73,8 +72,6 @@ import {
 
 type RunItem = Schemas['RunItem'];
 
-const NOW_PATH = '/pool/now';
-
 export function RunPage() {
   const { runId = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -83,12 +80,6 @@ export function RunPage() {
   const run = result.state === 'ready' ? result.data : undefined;
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: NOW_PATH, label: 'Now' },
-          { label: run ? `${run.repository} #${run.id}` : 'Run' },
-        ]}
-      />
       {run ? null : (
         <PageHeader title="Run" lead="One workflow run and all of its jobs." />
       )}

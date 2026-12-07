@@ -37,7 +37,14 @@ func scopedMachines(ctx context.Context, env doctor.Env, check string) ([]doctor
 	return out, nil
 }
 
+// machineDrained is true for a machine its owner paused (state drained): it
+// takes no new job on purpose (doctor R5.69).
+func machineDrained(m doctor.Machine) bool { return m.State == "drained" }
+
 func offlineSkip(check string, m doctor.Machine) doctor.Finding {
+	if machineDrained(m) {
+		return skip(check, machineSubject(m), m.Name+" is paused", "The machine is paused and its agent does not answer, so this was not checked. Resume it to take jobs again.")
+	}
 	return skip(check, machineSubject(m), m.Name+" is offline", "Its agent does not answer, so this was not checked. See machine.online.")
 }
 
@@ -54,6 +61,10 @@ func machineOnline(ctx context.Context, env doctor.Env) []doctor.Finding {
 		f := doctor.Finding{Check: "machine.online", Subject: machineSubject(m)}
 		if isOnline(env, m) {
 			f.Severity, f.Title = doctor.OK, m.Name+" is online"
+		} else if machineDrained(m) {
+			// Paused on purpose: not a failure and not "offline" (doctor R5.69).
+			f.Severity, f.Title = doctor.Info, m.Name+" is paused"
+			f.Detail = "The machine takes no new jobs and its agent does not answer. Resume it from the console or `crsp machine resume` to take jobs again."
 		} else {
 			f.Severity, f.Title = doctor.Fail, m.Name+" is offline"
 			if m.LastSeen.IsZero() {

@@ -12,7 +12,7 @@ code:
   - apps/controller/internal/providers/aws/**
   - apps/controller/internal/secrets/**
 design_system: [CORE-1, CORE-2, CORE-3, CORE-4, CORE-5, CORE-6, CORE-7, UX-4, UX-5, UX-6, UX-8, UX-9, UX-13, UX-18, UX-20, UX-21, UX-22, UX-26, UX-27, UX-29, UX-30, UX-38, UX-42, UX-51, UX-52, UX-54, UX-58, UX-61, UX-62, UX-71]
-last_verified: 2026-11-28
+last_verified: 2026-12-07
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -24,7 +24,7 @@ The top half (sections 1 to 4) is for every reader. The bottom half (5 to 12) is
 
 **Facts marked (verify) were not re-read from the AWS page for this spec.** `docs.aws.amazon.com` was not reachable from the session that wrote it; the facts were taken from the study (which read the pages on 2026-11-28) or from AWS's search snippets. Each must be checked against the live AWS page before the build task starts (section 8, Q11).
 
-Related: [github-integration](../github-integration/spec.md) (manifest App R5.2, permissions R5.23, hosted fallback and `overflow_label` R5.42, JIT over stdin R5.40, secrets R6.1), [runners](../runners/spec.md) (ephemeral JIT runners R5.25 to R5.26), [scheduling](../scheduling/spec.md), [web-console](../web-console/spec.md), [cli](../cli/spec.md), [notifications](../notifications/spec.md), [decision 0002, GitHub auth and the OS secret store](../../architecture/decisions/0002-github-auth.md), [study runs-on vs crsp, gap G1](../../studies/runs-on-vs-crsp/study.md).
+Related: [github-integration](../github-integration/spec.md) (manifest App R5.2, permissions R5.23, hosted fallback and `overflow_label` R5.42, JIT over stdin R5.40, secrets R6.1), [runners](../runners/spec.md) (ephemeral JIT runners R5.25 to R5.26), [scheduling](../scheduling/spec.md), [web-console](../web-console/spec.md), [cli](../cli/spec.md), [notifications](../notifications/spec.md), [decision 0002, GitHub auth and the OS secret store](../../architecture/decisions/0002-github-auth.md).
 
 ## 1. In one paragraph
 
@@ -32,7 +32,7 @@ When the owner's own machines are full or off, crsp starts a fresh EC2 instance 
 
 ## 2. Why
 
-- **A full or sleeping pool makes jobs wait.** The hosted fallback (github-integration R5.42) solves this with GitHub-hosted minutes, which cost money on private repositories and cannot use the owner's own sizes or images. EC2 in the owner's account is cheaper per minute for large jobs and stays under the owner's control (study runs-on vs crsp, G1).
+- **A full or sleeping pool makes jobs wait.** The hosted fallback (github-integration R5.42) solves this with GitHub-hosted minutes, which cost money on private repositories and cannot use the owner's own sizes or images. EC2 in the owner's account is cheaper per minute for large jobs and stays under the owner's control.
 - **No vendor account exists.** crsp is self-hosted and open source; the project owns no AWS account and no server. The usual pattern (a role in the user's account that trusts the vendor's account, with an external ID) has nothing to trust. The design must work with the owner's account alone (owner requirement, binding).
 - **A home PC has no cloud identity.** No instance profile, no metadata service, no public OIDC issuer. It needs a credential it can hold itself, and that credential must be short-lived.
 - **All three controller systems.** Controllers run on Windows, Linux and macOS (product brief). Nothing here may be Windows-only (owner requirement, binding).

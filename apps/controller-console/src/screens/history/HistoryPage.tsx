@@ -3,7 +3,6 @@
 // kept: no page numbers). The search runs on the server (Q-N10, recommendation kept). CORE-1 to CORE-7; the shared parts
 // only, no app CSS.
 import {
-  Breadcrumbs,
   Disclosure,
   ExportButton,
   Freshness,
@@ -212,10 +211,6 @@ export function HistoryPage() {
 
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/pool/now', label: 'Now' }, { label: 'History' }]}
-        back="/pool/now"
-      />
       {controls()}
       {first.state === 'loading' || first.data === undefined ? (
         <PageHeader title="History" lead="Finished jobs of the pool." />

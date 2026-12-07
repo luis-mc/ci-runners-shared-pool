@@ -127,6 +127,29 @@ export function leftWords(
     : `${open.length} fixes are left. Next: ${step} in ${first.fullName}.`;
 }
 
+/**
+ * What the next pull request does and what the user fixes in crsp, from the open needs (CRSP709). A need that asks for
+ * the workflow change is the pull request's part (its server sentence names it, for example the database service);
+ * any other open need is a runner or variable fault the user fixes in crsp, not in the repository.
+ */
+export function switchParts(items: readonly RepositoryNeed[]): {
+  pullRequest: string[];
+  inCrsp: string[];
+} {
+  const pullRequest: string[] = [];
+  const inCrsp: string[] = [];
+  for (const n of items) {
+    if (n.status === 'ready' || layerBusy(n.layer)) continue;
+    if (n.action === 'change_workflow') {
+      const line = n.problem ?? needText(n);
+      if (!pullRequest.includes(line)) pullRequest.push(line);
+    } else if (n.action !== 'none') {
+      inCrsp.push(`${needText(n)}: ${NEXT_STEP[n.action](n)}`);
+    }
+  }
+  return { pullRequest, inCrsp };
+}
+
 /** The id of the Switch to crsp runners pane of one repository. */
 export const switchPaneId = (repositoryId: number, page: boolean) =>
   page ? 'runs-on-pr' : `runs-on-pr-${repositoryId}`;
@@ -384,6 +407,25 @@ export function NeedsCheck({
     return () => clearTimeout(t);
   }, [layerWorking, data]);
 
+  // The server rescans on its own when the switch pull request is merged or closed (CRSP709): the page reads the
+  // needs again now and then, without a scan, so the rows follow without a press of Scan again.
+  useEffect(() => {
+    if (!page || scan.busy || fix.busy) return;
+    const t = setInterval(() => {
+      unwrap(
+        client.GET('/api/v1/repositories/{repositoryId}/needs', {
+          params: { path: { repositoryId }, query: { as_on: asOn } },
+        }),
+      )
+        .then((out) => {
+          setFresh((old) => (old && old.scanned_at === out.scanned_at ? old : out));
+          onChanged?.();
+        })
+        .catch(() => undefined);
+    }, TIMING.needsReadMs);
+    return () => clearInterval(t);
+  }, [page, repositoryId, asOn, scan.busy, fix.busy]);
+
   const admin = session.can('admin');
   const backTo = back ?? needsPath(fullName);
   const switchId = switchPaneId(repositoryId, page);
@@ -479,8 +521,8 @@ export function NeedsCheck({
                     <Status {...needsWord(data.status)} />
                     <Text tone="muted">
                       {data.scanned_at
-                        ? `Scanned ${formatPast(data.scanned_at, now)}.`
-                        : 'Not scanned yet.'}
+                        ? `Checked ${formatPast(data.scanned_at, now)}.`
+                        : 'Not checked yet.'}
                     </Text>
                   </Cluster>
                 ) : null}
@@ -569,7 +611,12 @@ export function NeedsCheck({
         </Load>
       </Pane>
       {switchApplies ? (
-        <RunsOnPrPane repositoryId={repositoryId} id={switchId} needed />
+        <RunsOnPrPane
+          repositoryId={repositoryId}
+          id={switchId}
+          needed
+          parts={switchParts(data?.items ?? [])}
+        />
       ) : null}
     </>
   );

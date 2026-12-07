@@ -1139,7 +1139,7 @@ export const content: Content = {
     },
   },
 
-  // docs/studies/runs-on-vs-crsp/study.md section 6 (GitHub-hosted and CRSP rows only; rates read 25 Nov 2026)
+  // Cost example: GitHub's published list price for 4-vCPU Linux, read 25 Nov 2026, and the owner's own machines at $0
   cost: {
     title: 'What it could save',
     line: 'An example, not a measurement.',

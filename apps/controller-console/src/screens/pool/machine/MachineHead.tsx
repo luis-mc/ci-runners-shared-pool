@@ -1,6 +1,6 @@
 // LOOK177: the head of the machine page: crumbs, title, one lead by state and the line that switches to another
 // machine (prototype `MachineScreen`). Q-M1: the crumbs read Machines > name.
-import { Breadcrumbs, PageHeader, Strong, Text, TextLink, formatTime } from '@crsp/ui';
+import { PageHeader, Strong, Text, TextLink, formatTime } from '@crsp/ui';
 import type { Schemas } from '../../../api/api';
 import { useMachines } from '../../../api/machines';
 import { OS_NAME } from '../machineHealth';
@@ -23,9 +23,6 @@ export function MachineHead({ m }: { m: Machine }) {
   const host = m.os_label ?? OS_NAME[m.os] ?? m.os;
   return (
     <>
-      <Breadcrumbs
-        trail={[{ to: '/pool/machines', label: 'Machines' }, { label: m.name }]}
-      />
       <PageHeader title={m.name} lead={leadOf(m, host, formatTime, plannedBack(m))} />
       {others.length > 1 ? (
         <Text>

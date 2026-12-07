@@ -1,6 +1,6 @@
 // Download, Security, the docs index and the non-feature doc pages. Owned by the content builder (CRSP429 round 2).
 // Facts come from docs/guides/install.md, docs/guides/settings.md, docs/overview/product.md, SECURITY.md, the operations,
-// github-integration, machines and runners specs, and docs/studies/runs-on-vs-crsp/study.md section 6 (cost example only).
+// github-integration, machines and runners specs, and the cost example in content.ts (cost example only).
 // Open questions and conflicts are in docs/work/CRSP429/content-review.md.
 import { VERSION, type Command, type DiffLine } from '../content.ts';
 import type { DocPage, SitePages } from './types.ts';

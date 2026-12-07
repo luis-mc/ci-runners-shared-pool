@@ -201,7 +201,11 @@ describe('Runners explain themselves (findings 5, 6)', () => {
     renderApp(api, '/setup/pool/runners');
     expect(await screen.findByText(/1 runner failed\./)).toBeTruthy();
     expect(screen.getByText('The folder is left behind.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+    expect(
+      within(screen.getByRole('table', { name: /^Runners on/ })).getByRole('button', {
+        name: 'Remove',
+      }),
+    ).toBeTruthy();
   });
 });
 

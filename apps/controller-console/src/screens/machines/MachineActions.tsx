@@ -1,5 +1,5 @@
-// Machine actions (LOOK185, prototype `MachineActionsPane`): Stop or resume new jobs, restart the service, remove from
-// the pool, each as one inline row. Restart keeps the wizard route (Q-M7): the row opens it. Stop and Remove ask in
+// Machine actions (LOOK185, prototype `MachineActionsPane`): Pause or resume, restart the service, remove from
+// the pool, each as one inline row. Restart keeps the wizard route (Q-M7): the row opens it. Pause and Remove ask in
 // the row itself, naming what happens, never in a dialog.
 import { BulletList, Button, Cluster, Message, Pane, Stack, Text } from '@crsp/ui';
 import { useLayoutEffect, useState } from 'react';
@@ -120,69 +120,79 @@ export function MachineActionsPane({
     <Pane
       title="Machine actions"
       fold={{
-        summary: 'Stop or resume new jobs, restart the service, remove from the pool',
+        summary: m.is_controller
+          ? 'Restart the service'
+          : 'Pause or resume, restart the service, remove from the pool',
       }}
     >
       <Stack>
-        <Row
-          title={stopped ? 'Resume new jobs' : 'Stop new jobs'}
-          line={
-            stopped
-              ? 'No new job starts here. Resume lets the next waiting job in.'
-              : 'Running jobs finish; no new job starts here until you resume.'
-          }
-        >
-          {drain.question ? (
-            <Stack gap="tight">
-              <Text>{`Stop new jobs on ${m.name}?`}</Text>
-              <BulletList items={[...drain.question.items, ...drain.question.waitsFor]} />
-              <Cluster>
-                <Button
-                  onPress={() => void drain.confirm()}
-                  busy={drain.busy}
-                  busyLabel="Stopping"
-                >
-                  Stop new jobs
-                </Button>
-                <Button onPress={drain.cancel} disabled={drain.busy}>
-                  Cancel
-                </Button>
-              </Cluster>
-            </Stack>
-          ) : stopped ? (
-            <Button
-              onPress={() => void resume.run()}
-              busy={resume.busy}
-              busyLabel="Resuming"
-              disabled={!admin}
-              reason={why}
-            >
-              Resume
-            </Button>
-          ) : (
-            <Button
-              onPress={() =>
-                drain.ask(
-                  [
-                    `Running jobs finish first, for up to ${m.settings.drain_timeout_minutes} min.`,
-                    'Nothing is removed. Resume undoes it.',
-                  ],
-                  jobs,
-                )
-              }
-              disabled={!admin}
-              reason={why}
-            >
-              Stop new jobs
-            </Button>
-          )}
-          {resume.error ? (
-            <Message tone="problem">{`Could not resume. ${resume.error}`}</Message>
-          ) : null}
-          {drain.error ? (
-            <Message tone="problem">{`Could not stop new jobs. ${drain.error}`}</Message>
-          ) : null}
-        </Row>
+        {m.is_controller ? (
+          <Text tone="muted">
+            {`${m.name} is the PC the controller runs on. It stays in the pool: it is not paused or removed from here.`}
+          </Text>
+        ) : (
+          <Row
+            title={stopped ? 'Resume' : 'Pause'}
+            line={
+              stopped
+                ? 'No new job starts here. Resume lets the next waiting job in.'
+                : 'Running jobs finish; no new job starts here until you resume.'
+            }
+          >
+            {drain.question ? (
+              <Stack gap="tight">
+                <Text>{`Pause ${m.name}?`}</Text>
+                <BulletList
+                  items={[...drain.question.items, ...drain.question.waitsFor]}
+                />
+                <Cluster>
+                  <Button
+                    onPress={() => void drain.confirm()}
+                    busy={drain.busy}
+                    busyLabel="Pausing"
+                  >
+                    Pause
+                  </Button>
+                  <Button onPress={drain.cancel} disabled={drain.busy}>
+                    Cancel
+                  </Button>
+                </Cluster>
+              </Stack>
+            ) : stopped ? (
+              <Button
+                onPress={() => void resume.run()}
+                busy={resume.busy}
+                busyLabel="Resuming"
+                disabled={!admin}
+                reason={why}
+              >
+                Resume
+              </Button>
+            ) : (
+              <Button
+                onPress={() =>
+                  drain.ask(
+                    [
+                      `Running jobs finish first, for up to ${m.settings.drain_timeout_minutes} min.`,
+                      'Nothing is removed. Resume undoes it.',
+                    ],
+                    jobs,
+                  )
+                }
+                disabled={!admin}
+                reason={why}
+              >
+                Pause
+              </Button>
+            )}
+            {resume.error ? (
+              <Message tone="problem">{`Could not resume. ${resume.error}`}</Message>
+            ) : null}
+            {drain.error ? (
+              <Message tone="problem">{`Could not pause. ${drain.error}`}</Message>
+            ) : null}
+          </Row>
+        )}
         <Row
           title="Restart the crsp service"
           line={`Restarts the agent on ${m.name}; no running job is stopped.`}
@@ -195,54 +205,54 @@ export function MachineActionsPane({
             Restart
           </Button>
         </Row>
-        <Row
-          title="Remove from the pool"
-          line={
-            m.is_controller
-              ? `${m.name} is the PC the controller runs on. It leaves the pool; the controller keeps running and crsp is not uninstalled.`
-              : m.online
+        {m.is_controller ? null : (
+          <Row
+            title="Remove from the pool"
+            line={
+              m.online
                 ? `${m.name} stops taking jobs, waits for the running jobs, then its runners, images, caches, settings and key go. A running job is never cut.`
                 : `${m.name} is offline. Its key is revoked at once and its runners are deregistered from GitHub.`
-          }
-        >
-          {removing && removeQ.question ? (
-            <Stack gap="tight">
-              <Text>{`Remove ${m.name}?`}</Text>
-              <BulletList
-                items={[...removeQ.question.items, ...removeQ.question.waitsFor]}
-              />
-              <Cluster>
-                <Button
-                  kind="danger"
-                  onPress={() => void removeQ.confirm()}
-                  busy={removeQ.busy}
-                  busyLabel="Removing"
-                >
-                  Remove
-                </Button>
-                <Button onPress={cancelRemove} disabled={removeQ.busy}>
-                  Cancel
-                </Button>
-              </Cluster>
-              {removeQ.error ? (
-                <Message tone="problem">{`Could not remove. ${removeQ.error}`}</Message>
-              ) : null}
-            </Stack>
-          ) : (
-            <Button
-              onPress={() => void look.run()}
-              busy={look.busy}
-              busyLabel="Reading what goes"
-              disabled={!admin}
-              reason={why}
-            >
-              Remove from pool
-            </Button>
-          )}
-          {look.error ? (
-            <Message tone="problem">{`Could not read what goes. ${look.error}`}</Message>
-          ) : null}
-        </Row>
+            }
+          >
+            {removing && removeQ.question ? (
+              <Stack gap="tight">
+                <Text>{`Remove ${m.name}?`}</Text>
+                <BulletList
+                  items={[...removeQ.question.items, ...removeQ.question.waitsFor]}
+                />
+                <Cluster>
+                  <Button
+                    kind="danger"
+                    onPress={() => void removeQ.confirm()}
+                    busy={removeQ.busy}
+                    busyLabel="Removing"
+                  >
+                    Remove
+                  </Button>
+                  <Button onPress={cancelRemove} disabled={removeQ.busy}>
+                    Cancel
+                  </Button>
+                </Cluster>
+                {removeQ.error ? (
+                  <Message tone="problem">{`Could not remove. ${removeQ.error}`}</Message>
+                ) : null}
+              </Stack>
+            ) : (
+              <Button
+                onPress={() => void look.run()}
+                busy={look.busy}
+                busyLabel="Reading what goes"
+                disabled={!admin}
+                reason={why}
+              >
+                Remove from pool
+              </Button>
+            )}
+            {look.error ? (
+              <Message tone="problem">{`Could not read what goes. ${look.error}`}</Message>
+            ) : null}
+          </Row>
+        )}
       </Stack>
     </Pane>
   );

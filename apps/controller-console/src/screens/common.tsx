@@ -4,6 +4,7 @@ import { Component, useEffect, type ReactNode } from 'react';
 import { useRouteError } from 'react-router-dom';
 import { ApiError } from '../api/api';
 import type { Loaded } from '../api/hooks';
+import { UPDATED_WORDS } from '../shell/buildVersion';
 
 /** How soon a screen asks again while the service restarts. */
 export const RESTART_RETRY_MS = 3000;
@@ -79,7 +80,7 @@ export function Load<T>({
   );
 }
 
-/** A fault in the page's own code is not a lost connection (UX-28). */
+/** A fault in the page's own code is not a lost connection (UX-28). A stale chunk is not a fault: the page was updated (CRSP723). */
 export class FaultBoundary extends Component<
   { children: ReactNode },
   { error: Error | undefined }
@@ -88,19 +89,30 @@ export class FaultBoundary extends Component<
   static getDerivedStateFromError(error: Error) {
     return { error };
   }
+  override componentDidCatch(error: Error) {
+    if (isStaleBuildError(error)) reloadOnceForNewBuild();
+  }
   override render() {
-    if (this.state.error) {
-      return (
-        <Failed
-          what=""
-          why=""
-          fault
-          details={this.state.error.stack ?? this.state.error.message}
-        />
-      );
+    const { error } = this.state;
+    if (error && isStaleBuildError(error)) return <UpdatedPage />;
+    if (error) {
+      return <Failed what="" why="" fault details={error.stack ?? error.message} />;
     }
     return this.props.children;
   }
+}
+
+/** The page is older than the service and one reload did not fix it: say so, with the one way forward. */
+function UpdatedPage() {
+  return (
+    <Failed
+      what={UPDATED_WORDS.faultWhat}
+      why={UPDATED_WORDS.faultWhy}
+      action={
+        <Button onPress={() => window.location.reload()}>{UPDATED_WORDS.button}</Button>
+      }
+    />
+  );
 }
 
 import { QuestionCard } from '@crsp/ui';

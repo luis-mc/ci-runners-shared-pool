@@ -43,7 +43,19 @@ func machineState(m client.Machine) string {
 	if !m.Online && m.State == client.MachineStateActive {
 		return "offline"
 	}
+	if m.State == client.MachineStateDrained {
+		return "paused"
+	}
 	return string(m.State)
+}
+
+// refuseController stops pause, drain and remove of the controller's own
+// machine: it is never offered in the console either (machines R5.1).
+func refuseController(m client.Machine, verb string) error {
+	if m.IsController {
+		return fail(ExitUsage, "%s is the machine the controller runs on. crsp does not %s it. Nothing changed.", m.Name, verb)
+	}
+	return nil
 }
 
 func backendNames(m client.Machine) string {
@@ -176,10 +188,13 @@ func cmdMachine() *command {
 					return nil
 				}},
 			cmdAgentInstallers(),
-			{name: "drain", summary: "stop giving a machine new jobs; wait for running jobs", args: "NAME [--yes]",
+			{name: "pause", summary: "stop giving a machine new jobs; wait for running jobs (alias: drain)", args: "NAME [--yes]",
 				flags: drainFlags,
 				run:   func(c *call, args []string) error { return c.drainOrRemove(args, false) }},
-			{name: "resume", summary: "let a drained machine take jobs again", args: "NAME",
+			{name: "drain", summary: "same as pause", args: "NAME [--yes]",
+				flags: drainFlags,
+				run:   func(c *call, args []string) error { return c.drainOrRemove(args, false) }},
+			{name: "resume", summary: "let a paused machine take jobs again", args: "NAME",
 				run: func(c *call, args []string) error {
 					if len(args) != 1 {
 						return fail(ExitUsage, "Usage: crsp machine resume NAME")
@@ -241,7 +256,7 @@ func cmdMachine() *command {
 			maintainCommand(),
 			machineSettingsCommand(),
 			machineLeftoversCommand(),
-			{name: "remove", summary: "drain and remove a machine", args: "NAME [--yes]",
+			{name: "remove", summary: "pause, then remove a machine; waits for running jobs", args: "NAME [--yes]",
 				flags: drainFlags,
 				run:   func(c *call, args []string) error { return c.drainOrRemove(args, true) }},
 		},
@@ -258,7 +273,7 @@ const stillDrainingEvery = 5 * time.Minute
 // drainOrRemove drains or removes a machine without cutting a running job
 // (cli R5.14 to R5.16).
 func (c *call) drainOrRemove(args []string, remove bool) error {
-	verb := "drain"
+	verb := "pause"
 	if remove {
 		verb = "remove"
 	}
@@ -273,7 +288,10 @@ func (c *call) drainOrRemove(args []string, remove bool) error {
 	if err != nil {
 		return err
 	}
-	title := "This " + verb + "s machine " + m.Name + "."
+	if err := refuseController(m, verb); err != nil {
+		return err
+	}
+	title := "This pauses machine " + m.Name + ". It takes no new jobs; running jobs finish."
 	items := []string{"machine " + m.Name}
 	if remove {
 		title = "This removes machine " + m.Name + "."
@@ -314,7 +332,7 @@ func (c *call) drainOrRemove(args []string, remove bool) error {
 	if c.g.json {
 		return output.JSON(c.env.Stdout, change)
 	}
-	past := "drained"
+	past := "paused"
 	if remove {
 		past = "removed"
 	}

@@ -2,7 +2,6 @@
 // here only, behind a question card that names what goes (UX-62); nothing on a list deletes (R5.40).
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   Code,
   Cut,
@@ -56,12 +55,6 @@ export function RegistryImagePage() {
   );
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/shared/registry', label: '‹ Registry' },
-          { label: 'Image' },
-        ]}
-      />
       {result.state === 'ready' ? null : <PageHeader title="Image" />}
       <Load result={result} what="the image" reload={reload}>
         {(img) => <ImageBody image={img} />}

@@ -4,7 +4,6 @@
 // busy state come from the shared wizard; this page passes data only (UX-13).
 import {
   BulletList,
-  Breadcrumbs,
   Message,
   Page,
   PageHeader,
@@ -89,14 +88,6 @@ export function ActionWizard() {
       <Load result={finding.result} what="this finding" reload={finding.reload}>
         {(f) => (
           <>
-            <Breadcrumbs
-              trail={[
-                { label: 'Now', to: '/pool/now' },
-                { label: 'Suggestions', to: '/analytics' },
-                { label: f.title, to: `/analytics/finding/${f.id}` },
-                { label: 'Review the change' },
-              ]}
-            />
             <PageHeader title="Review the change" lead={f.title} />
             <Wizard
               name="Change the setup"

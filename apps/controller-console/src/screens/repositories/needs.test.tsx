@@ -120,7 +120,7 @@ describe('the needs pane of a repository', () => {
       '/setup/repositories/octo/app',
     );
     const p = await pane();
-    expect(await within(p).findByText(/^Scanned /)).toBeTruthy();
+    expect(await within(p).findByText(/^Checked /)).toBeTruthy();
     expect(
       within(p).getByText('Windows, x64, medium, labels self-hosted, windows'),
     ).toBeTruthy();
@@ -298,6 +298,72 @@ describe('the needs pane of a repository', () => {
     expect(document.getElementById('runs-on-pr')).toBeTruthy();
   });
 
+  it('the Switch pane says what the next pull request does and what is fixed in crsp (CRSP709)', async () => {
+    renderApp(
+      world(
+        needs({
+          items: [
+            need({
+              id: 'db',
+              status: 'needs_fix',
+              action: 'change_workflow',
+              labels: ['self-hosted', 'linux'],
+              problem:
+                "These jobs read the old pool's db.env file. The switch pull request adds the postgres service to the profile.",
+              add_runner: undefined,
+            }),
+            need({ id: 'r' }),
+          ],
+        }),
+      ),
+      '/setup/repositories/octo/app',
+    );
+    const sw = (
+      await screen.findByRole('heading', { name: 'Switch to crsp runners' })
+    ).closest('.ds-pane') as HTMLElement;
+    expect(within(sw).getByText('The next pull request changes:')).toBeTruthy();
+    expect(
+      within(sw).getAllByText(/adds the postgres service to the profile/).length,
+    ).toBeGreaterThan(0);
+    expect(
+      within(sw).getByText(/You fix them in crsp, not in the repository/),
+    ).toBeTruthy();
+    expect(within(sw).getAllByText(/Add this runner/).length).toBeGreaterThan(0);
+  });
+
+  it('reads the needs again by itself, so a rescan the server did shows without a press (CRSP709)', async () => {
+    const saved = TIMING.needsReadMs;
+    TIMING.needsReadMs = 5;
+    try {
+      const api = world(needs());
+      renderApp(api, '/setup/repositories/octo/app');
+      const p = await pane();
+      await within(p).findByText('No runner takes Windows jobs.');
+      api.on(
+        'GET',
+        '/api/v1/repositories/:id/needs',
+        needs({
+          status: 'ready',
+          scanned_at: '2026-11-14T09:05:00Z',
+          items: [
+            need({
+              status: 'ready',
+              action: 'none',
+              problem: undefined,
+              add_runner: undefined,
+            }),
+          ],
+        }),
+      );
+      await waitFor(() =>
+        expect(within(p).queryByText('No runner takes Windows jobs.')).toBeNull(),
+      );
+      expect(within(p).getAllByText('Ready').length).toBeGreaterThan(0);
+    } finally {
+      TIMING.needsReadMs = saved;
+    }
+  });
+
   it('none has no button', async () => {
     renderApp(
       world(
@@ -316,7 +382,7 @@ describe('the needs pane of a repository', () => {
       '/setup/repositories/octo/app',
     );
     const p = await pane();
-    await within(p).findByText(/^Scanned /);
+    await within(p).findByText(/^Checked /);
     expect(
       within(p).queryByRole('button', { name: /runner|machine|Runners/ }),
     ).toBeNull();
@@ -406,7 +472,7 @@ describe('the needs pane of a repository', () => {
       '/setup/repositories/octo/app',
     );
     const p = await pane();
-    expect(await within(p).findByText('Not scanned yet.')).toBeTruthy();
+    expect(await within(p).findByText('Not checked yet.')).toBeTruthy();
     expect(within(p).getByText(/has not been scanned yet/)).toBeTruthy();
     expect(within(p).getByRole('button', { name: 'Scan again' })).toBeTruthy();
     expect(within(p).queryByRole('table')).toBeNull();

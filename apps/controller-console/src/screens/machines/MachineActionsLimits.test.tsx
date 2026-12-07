@@ -50,8 +50,7 @@ describe('Machine actions', () => {
         .disabled,
     ).toBe(true);
     expect(
-      within(actions).getByRole<HTMLButtonElement>('button', { name: 'Stop new jobs' })
-        .disabled,
+      within(actions).getByRole<HTMLButtonElement>('button', { name: 'Pause' }).disabled,
     ).toBe(true);
   });
 });
@@ -100,6 +99,33 @@ describe('Runners of the machine', () => {
     expect(screen.getByText('Remove crsp-1?')).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByText('Remove crsp-1?')).toBeNull();
+  });
+
+  // CRSP712: the state `paused` is a paused runner; `stopped` is a stopped service, a different state.
+  it('offers Resume on a paused runner and Pause on a stopped one', async () => {
+    const api = page().on(
+      'GET',
+      '/api/v1/runners/:id',
+      runner({ id: 'r1', name: 'crsp-1', machine_id: 'm1', state: 'paused' }),
+    );
+    renderApp(api, '/setup/pool/runners/r1');
+    let actions = await screen.findByRole('region', { name: 'Runner actions' });
+    expect(within(actions).getByRole('button', { name: 'Resume' })).toBeTruthy();
+    expect(within(actions).queryByRole('button', { name: 'Pause' })).toBeNull();
+    cleanup();
+    renderApp(
+      page().on(
+        'GET',
+        '/api/v1/runners/:id',
+        runner({ id: 'r1', name: 'crsp-1', machine_id: 'm1', state: 'stopped' }),
+      ),
+      '/setup/pool/runners/r1',
+    );
+    actions = await screen.findByRole('region', { name: 'Runner actions' });
+    expect(within(actions).queryByRole('button', { name: 'Resume' })).toBeNull();
+    expect(
+      within(actions).getByRole<HTMLButtonElement>('button', { name: 'Pause' }).disabled,
+    ).toBe(true);
   });
 
   it('reviews the steps inside the pane before it creates runners', async () => {

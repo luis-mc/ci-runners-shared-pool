@@ -2,7 +2,6 @@
 // System side by side (CRSP658), then a plain Advanced group, all as row lists. A row opens one setting alone: its field, why it matters,
 // what Save does, Save and Cancel (UX-114). Shared parts only; the words are content.md "Settings rows words".
 import {
-  Breadcrumbs,
   FactGrid,
   Message,
   Page,
@@ -95,10 +94,6 @@ export function SettingPage() {
   const now = values[row.key] ?? row.fallback;
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/settings', label: 'Settings' }, { label: row.name }]}
-        back="← Back to {name}"
-      />
       <PageHeader title={row.name} lead={row.why} />
       <FactGrid
         items={[

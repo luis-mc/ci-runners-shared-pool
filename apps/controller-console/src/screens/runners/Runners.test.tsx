@@ -18,6 +18,9 @@ import {
   failedWords,
   runnerSummary,
   stateCounts,
+  canPause,
+  canResume,
+  canRemove,
 } from './Runners';
 import { containerBackendAllowed, machineSupports, sentence } from './AddRunners';
 
@@ -297,7 +300,7 @@ describe('Runners list', () => {
   });
 
   // CRSP426, UX-71: the selection count and its actions are in the action bar, not in the filter row.
-  it('keeps "N selected" and Delete in the action bar with one primary, and the filter row holds none of them', async () => {
+  it('keeps "N selected" and Remove in the action bar with one primary, and the filter row holds none of them', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
@@ -307,17 +310,22 @@ describe('Runners list', () => {
     await screen.findByRole('button', { name: 'Select all 2' });
     const bar = screen.getByRole('region', { name: 'Actions' });
     expect(within(bar).queryByText('2 selected')).toBeNull();
-    expect(within(bar).queryByRole('button', { name: /^Delete/ })).toBeNull();
+    // Pause, Resume and Remove are in the bar from the start, disabled until a row is ticked (CRSP712).
+    expect(
+      within(bar).getByRole<HTMLButtonElement>('button', { name: 'Remove' }).disabled,
+    ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Select all 2' }));
     expect(await within(bar).findByText('2 selected')).toBeTruthy();
     const filters = screen.getByRole('region', { name: 'Runners' });
     expect(within(filters).queryByText('2 selected')).toBeNull();
-    expect(within(filters).queryByRole('button', { name: /^Delete/ })).toBeNull();
-    expect(within(bar).getByRole('button', { name: 'Delete 2 runners' })).toBeTruthy();
+    expect(within(filters).queryByRole('button', { name: /^Remove/ })).toBeNull();
+    expect(within(bar).getByRole('button', { name: 'Remove 2 runners' })).toBeTruthy();
     // One primary: Add runners, last in the bar.
     const buttons = within(bar).getAllByRole('button');
     expect(buttons.map((b) => b.textContent)).toEqual([
-      'Delete 2 runners',
+      'Pause 2 runners',
+      'Resume',
+      'Remove 2 runners',
       'Add runners',
     ]);
     expect(bar.querySelectorAll('[data-primary]')).toHaveLength(1);
@@ -386,12 +394,12 @@ describe('Runners list', () => {
     renderApp(api, '/setup/pool/runners');
     await screen.findByRole('table', { name: /^Runners on/ });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete 1 runner' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Delete these runners?' });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
     expect(within(dialog).getByText('Runner crsp-linux-1')).toBeTruthy();
     expect(within(dialog).getByText('octo/app e2e')).toBeTruthy();
     expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(0);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(1));
     expect(api.calls.find((c) => c.method === 'DELETE')?.query.get('confirm')).toBe(
       'true',
@@ -411,11 +419,11 @@ describe('Runners list', () => {
     fireEvent.click(
       screen.getByRole('checkbox', { name: 'Select crsp-home-automation-windows' }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Delete 1 runner' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Delete these runners?' });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
     expect(within(dialog).queryByText(/Problem/)).toBeNull();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
-    expect(await screen.findByText('deleting')).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    expect(await screen.findByText('finishing jobs')).toBeTruthy();
     // the controller removes the record and tells the live stream; no reload by hand
     list = [];
     act(() =>
@@ -427,7 +435,7 @@ describe('Runners list', () => {
       }),
     );
     expect(await screen.findByText(/No runners yet/)).toBeTruthy();
-    expect(screen.queryByText('deleting')).toBeNull();
+    expect(screen.queryByText('finishing jobs')).toBeNull();
   });
 
   it('does not list "no such runner" as a problem when the runner is already gone (OPS19)', async () => {
@@ -439,9 +447,9 @@ describe('Runners list', () => {
     renderApp(api, '/setup/pool/runners');
     await screen.findByRole('table', { name: /^Runners on/ });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Delete 1 runner' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Delete these runners?' });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.queryByText(/no such runner/)).toBeNull();
   });
@@ -676,7 +684,7 @@ describe('Idle and busy at a glance (RES7)', () => {
       runner({ id: 'r3', state: 'busy' }),
       runner({ id: 'r4', state: 'offline' }),
     ];
-    expect(stateCounts(items)).toEqual({ idle: 1, busy: 2, other: 1 });
+    expect(stateCounts(items)).toEqual({ idle: 1, busy: 2, paused: 0, other: 1 });
   });
 
   it('says the pool as one summary line, number first, with no label and value rows (UX-86)', async () => {
@@ -752,7 +760,7 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     expect(runnerStatus(runner({ state: 'unknown' })).word).toBe('unknown');
   });
 
-  it('offers Delete on a failed runner and asks first', async () => {
+  it('offers Remove on a failed runner and asks first', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/runners', {
         items: [
@@ -764,24 +772,140 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     renderApp(api, '/setup/pool/runners');
     const table = await screen.findByRole('table', { name: /^Runners on/ });
     expect(within(table).getByText('the service did not start')).toBeTruthy();
-    expect(within(table).getAllByRole('button', { name: 'Delete' })).toHaveLength(1);
-    fireEvent.click(within(table).getByRole('button', { name: 'Delete' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Delete these runners?' });
+    expect(within(table).getAllByRole('button', { name: 'Remove' })).toHaveLength(1);
+    fireEvent.click(within(table).getByRole('button', { name: 'Remove' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
     expect(within(dialog).getByText('Runner crsp-linux-1')).toBeTruthy();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(1));
   });
 });
 
-describe('Runner state words (CRSP639)', () => {
-  it('failed words say Delete, never Remove', () => {
-    expect(failedWords(2)).toContain('press Delete');
-    expect(failedWords(2)).not.toContain('Remove');
+describe('Runner state words (CRSP639, CRSP712)', () => {
+  it('failed words name the visible Remove press, never a Delete that is not on screen', () => {
+    expect(failedWords(2)).toContain('Press Remove on a row');
+    expect(failedWords(2)).not.toContain('Delete');
+    expect(failedWords(1, 1)).toContain('press Remove on it');
+    expect(failedWords(2, 1)).not.toContain('Delete');
   });
 
-  it('a runner being deleted shows deleting', () => {
-    expect(runnerStatus(runner({ state: 'draining' })).word).toBe('deleting');
-    expect(runnerStatus(runner({ state: 'removing' })).word).toBe('deleting');
+  it('a runner being removed says so, and one waiting for its job says finishing jobs', () => {
+    expect(runnerStatus(runner({ state: 'draining' })).word).toBe('finishing jobs');
+    expect(runnerStatus(runner({ state: 'removing' })).word).toBe('removing');
+  });
+
+  it('a paused runner says paused, and the summary counts it apart from not ready', () => {
+    expect(runnerStatus(runner({ state: 'paused' }))).toEqual({
+      kind: 'off',
+      word: 'paused',
+    });
+    expect(
+      stateCounts([runner({ state: 'paused' }), runner({ state: 'offline' })]),
+    ).toEqual({
+      idle: 0,
+      busy: 0,
+      paused: 1,
+      other: 1,
+    });
+  });
+
+  it('only a managed persistent runner that is idle or busy can be paused', () => {
+    expect(canPause(runner())).toBe(true);
+    expect(canPause(runner({ state: 'busy' }))).toBe(true);
+    expect(canPause(runner({ kind: 'ephemeral' }))).toBe(false);
+    expect(canPause(runner({ managed: false }))).toBe(false);
+    expect(canPause(runner({ state: 'paused' }))).toBe(false);
+    expect(canResume(runner({ state: 'paused' }))).toBe(true);
+    expect(canResume(runner({ state: 'stopped' }))).toBe(false);
+    expect(canRemove(runner({ state: 'draining' }))).toBe(false);
+  });
+});
+
+describe('Pause, Resume and Remove from the Runners list (CRSP712)', () => {
+  it('shows Remove in the bar before any tick, disabled, and says to tick rows', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
+      '/setup/pool/runners',
+    );
+    await screen.findByRole('table', { name: /^Runners on/ });
+    const bar = screen.getByRole('region', { name: 'Actions' });
+    expect(
+      within(bar).getByText('Tick runners to pause, resume or remove them.'),
+    ).toBeTruthy();
+    for (const name of ['Pause', 'Resume', 'Remove']) {
+      expect(within(bar).getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(
+        true,
+      );
+    }
+  });
+
+  it('pauses a runner from its row and resumes a paused one', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/runners', {
+        items: [runner(), runner({ id: 'r2', name: 'crsp-2', state: 'paused' })],
+      })
+      .on('POST', '/api/v1/runners/:id/pause', runner({ state: 'paused' }))
+      .on('POST', '/api/v1/runners/:id/resume', runner());
+    renderApp(api, '/setup/pool/runners');
+    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    expect(within(table).getByText('paused')).toBeTruthy();
+    fireEvent.click(within(table).getByRole('button', { name: 'Pause' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r1/pause')).toBe(1));
+    fireEvent.click(within(table).getByRole('button', { name: 'Resume' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r2/resume')).toBe(1));
+  });
+
+  it('offers no Pause on a runner that is not managed persistent', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', {
+        items: [runner({ kind: 'ephemeral', isolation: 'container' })],
+      }),
+      '/setup/pool/runners',
+    );
+    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    expect(within(table).queryByRole('button', { name: 'Pause' })).toBeNull();
+  });
+
+  it('pauses and resumes the ticked runners from the bar', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/runners', {
+        items: [
+          runner(),
+          runner({ id: 'r2', name: 'crsp-2', state: 'busy' }),
+          runner({ id: 'r3', name: 'crsp-3', state: 'paused' }),
+          runner({ id: 'r4', name: 'crsp-4', kind: 'ephemeral' }),
+        ],
+      })
+      .on('POST', '/api/v1/runners/:id/pause', runner({ state: 'paused' }))
+      .on('POST', '/api/v1/runners/:id/resume', runner());
+    renderApp(api, '/setup/pool/runners');
+    await screen.findByRole('table', { name: /^Runners on/ });
+    fireEvent.click(await screen.findByRole('button', { name: 'Select all 4' }));
+    const bar = screen.getByRole('region', { name: 'Actions' });
+    fireEvent.click(await within(bar).findByRole('button', { name: 'Pause 2 runners' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r1/pause')).toBe(1));
+    expect(api.count('POST', '/api/v1/runners/r2/pause')).toBe(1);
+    expect(api.count('POST', '/api/v1/runners/r4/pause')).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Select all 4' }));
+    fireEvent.click(await within(bar).findByRole('button', { name: 'Resume 1 runner' }));
+    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r3/resume')).toBe(1));
+  });
+
+  it('asks in the page before Remove, and says a busy runner finishes its job first', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/runners', {
+        items: [runner({ state: 'busy', current_job: job })],
+      })
+      .on('DELETE', '/api/v1/runners/:id', runner({ state: 'draining' }));
+    renderApp(api, '/setup/pool/runners');
+    await screen.findByRole('table', { name: /^Runners on/ });
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
+    expect(within(dialog).getByText(/finishes the job first/)).toBeTruthy();
+    expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(0);
   });
 });
 
