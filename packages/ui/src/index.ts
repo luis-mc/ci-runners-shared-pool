@@ -26,7 +26,6 @@ export * from './components/LiveText';
 export * from './components/Progress';
 export * from './components/State';
 export * from './components/Table';
-export * from './components/GroupedTable';
 export * from './components/TimeAxis';
 export * from './components/Export';
 export * from './components/Fields';

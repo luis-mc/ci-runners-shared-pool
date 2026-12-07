@@ -246,8 +246,11 @@ export function Table<T>({
   current,
   onSelect,
   onPick,
+  sortFirst,
 }: {
   caption: string;
+  /** LOOK227: the column and direction the rows are sorted by before the reader picks one (Started, newest first). */
+  sortFirst?: { id: string; dir: 1 | -1 } | undefined;
   /** Draws the table inside a pane with this title and the row count; leave out when the page already has one. */
   title?: string | undefined;
   columns: readonly Column<T>[];
@@ -321,7 +324,9 @@ export function Table<T>({
         ]
       : [],
   );
-  const [sortBy, setSortBy] = useState<{ id: string; dir: 1 | -1 } | null>(null);
+  const [sortBy, setSortBy] = useState<{ id: string; dir: 1 | -1 } | null>(
+    sortFirst ?? null,
+  );
   const sorted = useMemo(() => {
     const col = columns.find((c) => c.id === sortBy?.id);
     if (!col?.sort || !sortBy) return rows;

@@ -498,59 +498,59 @@ export function Workspace({
     <section className="rdr-ws" aria-label={WORDS.title} data-view={view}>
       <div className="rdr-ws__main">
         {fixedView ? null : (
-        <div className="rdr-controls">
-          <Segmented<View>
-            label={WORDS.view.label}
-            options={[
-              {
-                value: 'map',
-                label: (
-                  <>
-                    <span aria-hidden="true">◎</span> {WORDS.view.map}
-                  </>
-                ),
-              },
-              {
-                value: 'tree',
-                label: (
-                  <>
-                    <span aria-hidden="true">├</span> {WORDS.view.tree}
-                  </>
-                ),
-              },
-              {
-                value: 'table',
-                label: (
-                  <>
-                    <span aria-hidden="true">▦</span> {WORDS.view.table}
-                  </>
-                ),
-              },
-            ]}
-            value={view}
-            allLabel={null}
-            onChange={(v) => {
-              if (v === '') return;
-              keepView(v);
-              setView(v);
-            }}
-          />
-          <Button pressed={pause.paused} onPress={pause.toggle}>
-            <span aria-hidden="true">{pause.paused ? '▶' : '‖'}</span>{' '}
-            {pause.paused ? WORDS.live.resume : WORDS.live.pause}{' '}
-            <kbd className="ds-kbd">p</kbd>
-          </Button>
-          {pause.paused ? (
-            <span className="rdr-paused" role="status">
-              {WORDS.live.paused} · {pause.held} {WORDS.live.held}
-            </span>
-          ) : null}
-          {savedMinutes !== undefined ? (
-            <span className="rdr-saved">
-              <span aria-hidden="true">▲</span> {WORDS.live.saved} <b>{savedMinutes}</b>
-            </span>
-          ) : null}
-        </div>
+          <div className="rdr-controls">
+            <Segmented<View>
+              label={WORDS.view.label}
+              options={[
+                {
+                  value: 'map',
+                  label: (
+                    <>
+                      <span aria-hidden="true">◎</span> {WORDS.view.map}
+                    </>
+                  ),
+                },
+                {
+                  value: 'tree',
+                  label: (
+                    <>
+                      <span aria-hidden="true">├</span> {WORDS.view.tree}
+                    </>
+                  ),
+                },
+                {
+                  value: 'table',
+                  label: (
+                    <>
+                      <span aria-hidden="true">▦</span> {WORDS.view.table}
+                    </>
+                  ),
+                },
+              ]}
+              value={view}
+              allLabel={null}
+              onChange={(v) => {
+                if (v === '') return;
+                keepView(v);
+                setView(v);
+              }}
+            />
+            <Button pressed={pause.paused} onPress={pause.toggle}>
+              <span aria-hidden="true">{pause.paused ? '▶' : '‖'}</span>{' '}
+              {pause.paused ? WORDS.live.resume : WORDS.live.pause}{' '}
+              <kbd className="ds-kbd">p</kbd>
+            </Button>
+            {pause.paused ? (
+              <span className="rdr-paused" role="status">
+                {WORDS.live.paused} · {pause.held} {WORDS.live.held}
+              </span>
+            ) : null}
+            {savedMinutes !== undefined ? (
+              <span className="rdr-saved">
+                <span aria-hidden="true">▲</span> {WORDS.live.saved} <b>{savedMinutes}</b>
+              </span>
+            ) : null}
+          </div>
         )}
         <div className="rdr-stage">{main}</div>
         <GateStrip model={model} gate={gate} onGate={setGate} />

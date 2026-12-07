@@ -4,7 +4,7 @@
 // id is the page it opens. Facts come from facts.tsx, timelines from the two adapters, states from states.ts, links
 // from links.tsx, words from words.ts. No CPU or memory in a run or job list (owner, 07 Dec): resource use is per job,
 // on the job page.
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   DateTime,
   Message,
@@ -55,7 +55,7 @@ import {
   listPath,
   runnerPath,
 } from './links';
-import { TAB_WORDS, TOP_WORDS, WORDS, issuesLabel, refOf, runLabel } from './words';
+import { TAB_WORDS, TOP_WORDS, WORDS, issuesLabel } from './words';
 import { PageTabs, usePageTab, type PageTab } from './pagetabs';
 import { useSim } from './sim';
 import { useStore } from './store';
@@ -100,7 +100,7 @@ function useParam(name: string): [string, (v: string) => void] {
 }
 
 /** 'visual' or one of the visual's own views (LOOK227: Radar, Tree, Table). */
-type View = 'list' | 'timeline' | string;
+type View = string;
 const isVisual = (v: string, visual: LayoutVisual): boolean =>
   v === 'visual' || (visual.views ?? []).some((x) => x.value === v);
 
@@ -701,7 +701,7 @@ function JobsLive({ visual, t }: { visual: LayoutVisual; t: number }) {
           ) : (
             <JobsByRun
               title="Active jobs"
-              caption="Jobs that run or wait now, under their runs"
+              caption="Jobs that run or wait now"
               jobs={items}
               t={t}
               time="live"
@@ -740,12 +740,7 @@ function JobsHistory({ t }: { t: number }) {
         {items.length === 0 ? (
           <Message tone="note">{WORDS.noFinishedJob}</Message>
         ) : (
-          <JobsByRun
-            caption="Finished jobs, under their runs"
-            jobs={items}
-            t={t}
-            time="history"
-          />
+          <JobsByRun caption="Finished jobs" jobs={items} t={t} time="history" />
         )}
       </Pane>
     </>

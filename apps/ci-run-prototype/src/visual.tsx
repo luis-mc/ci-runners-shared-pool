@@ -5,7 +5,13 @@ import { jobPath, machinePath, overviewOf, poolAt, runPath } from './pool';
 import { useSim } from './sim';
 import type { LayoutVisual } from './visuals';
 
-export function VisualBody({ visual, view }: { visual: LayoutVisual; view?: string | undefined }) {
+export function VisualBody({
+  visual,
+  view,
+}: {
+  visual: LayoutVisual;
+  view?: string | undefined;
+}) {
   const { t } = useSim();
   const pool = useMemo(() => poolAt(t), [t]);
   const data = useMemo(() => overviewOf(pool), [pool]);
