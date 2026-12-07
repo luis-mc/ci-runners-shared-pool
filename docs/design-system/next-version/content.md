@@ -169,6 +169,10 @@ Used while the service restarts for an update and when an open page is older tha
 | Route error page, new build (reloads once first: *The service has a new version. Refreshing*) | The service has a new version. Refresh to get the new version. |
 | Route error page, any other fault | This page could not open. Refresh the page. If it keeps happening, the details are in the service log. |
 | Button | Refresh |
+| Note over the page when the service runs a newer version than the page (CRSP723) | crsp was updated to v{version}. Refresh to use it. |
+| Fault page when a file of the old build is gone and one automatic refresh did not help | crsp was updated. Refresh the page to use the new version. |
+
+The page refreshes by itself once on the next move to another page after the note shows, and once when a file of the old build is gone.
 
 ## Now page words (LOOK164)
 

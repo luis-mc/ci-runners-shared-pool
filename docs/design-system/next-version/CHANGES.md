@@ -16,4 +16,6 @@ One entry per change, `- C<n>: what changed (file; source)`.
 
 - C6: ux-rules.md UX-112 and components.md component 112: a screen has ONE breadcrumb, the frame's, in every layout; a page draws no trail and no "Back to {parent}" link (the Back link of Breadcrumbs is no longer used by the console); the job and repository trail words follow the frame (ux-rules.md, components.md, content.md; CRSP715; UX-112, CORE-3, CORE-4)
 
+- C6: content.md Restart and new build words: the note crsp was updated to v{version}. Refresh to use it. and the fault page crsp was updated. Refresh the page to use the new version. (content.md; CRSP723; UX-28)
+
 <!-- - C3: what changed (file; source) -->
