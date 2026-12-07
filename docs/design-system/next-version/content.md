@@ -2251,6 +2251,19 @@ The filter bar of Setup > Runners. One row: search, Filters, the selection words
 | Phone sheet, drop-down first choices | Any system; Any isolation; Any kind; Any size |
 | Phone sheet, buttons | Clear filters; Show {n} runners (Show 1 runner for one) |
 
+## Filter bar phone words, LOOK221
+
+The shared filter bar folded on a phone (under 700 px, owner decision D362): one line with Filters and the count, the filters that are on as chips, the controls opened in place.
+
+| Where | Words |
+|---|---|
+| Line, filter button | Filters; Filters · {n} when n filters are on |
+| Chips, one per filter on | {Filter}: {value} (Repository: api); Search: {words} |
+| Chips, read-out name of each | Remove {Filter}: {value} |
+| Chips, group name (read out) | Filters on |
+| Open panel, buttons | Clear all; Done |
+| Clear all, read-out reason when off | No filter is on. |
+
 ## Debug access words (CRSP331)
 
 The words of the Debug access card on a job page and of the debug session API answers (debug-access R5.2, R5.3, R5.14, R5.24, R5.34). Disabled-with-reason, ask first (UX-9) and the busy word rule apply.

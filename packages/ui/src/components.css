@@ -5857,6 +5857,63 @@ a.ds-stat:focus-visible {
   color: var(--ds-color-primary);
   white-space: nowrap;
 }
+/* LOOK221 (D362): the folded phone bar. One line (Filters · n, the count, the page's own choices), the chips of the
+   filters that are on under it, and the controls opened in place under that, one per line, with Clear all and Done. */
+.ds-filter-bar[data-phone] {
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.ds-filter-bar__line,
+.ds-filter-bar__chips,
+.ds-filter-bar__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  min-inline-size: 0;
+}
+.ds-filter-bar__chips {
+  gap: var(--ds-space-2);
+}
+.ds-filter-bar__chip {
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.ds-filter-bar__x {
+  margin-inline-start: var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+}
+.ds-filter-bar__fixed {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+.ds-filter-bar__panel {
+  display: grid;
+  gap: var(--ds-space-3);
+  min-inline-size: 0;
+  padding-block: var(--ds-space-2);
+}
+.ds-filter-bar__panel[hidden] {
+  display: none;
+}
+.ds-filter-bar__panel .ds-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-1);
+  justify-items: start;
+}
+.ds-filter-bar__panel .ds-filter .ds-input.ds-filter__box {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  field-sizing: fixed;
+}
+.ds-filter-bar__foot {
+  justify-content: flex-end;
+}
 .ds-row-timeline {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
