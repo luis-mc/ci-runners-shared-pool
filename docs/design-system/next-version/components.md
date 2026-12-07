@@ -76,6 +76,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Source:** `packages/ui/src/components/Pane.tsx` (`Pane`), `Card.tsx`, `layout.tsx` (`Section`)
 - **Rules:** UX-10, UX-1, UX-15, UX-37.
 - **Guard:** none yet.
+- **Dense layouts (LOOK199):** `CardGrid` takes `columns` 2, 3 or `split` (a main pane and a narrower one, 3 to 2) besides 1 and 4; every one is one column under 1100 px. Small sections share a row; a small section never takes a full-width box of its own and is never folded. Guard: `packages/ui/src/components/Density199.test.tsx`.
 - **Extended (CRSP473, LOOK84 B3):** four optional props; a pane without them draws as before. `cli` puts a command in the head at the right of the top border as read-only text `❯ crsp job list` (the Command echo, component 102, replaces the plain text when it lands); `number` (1 to 9) draws a small raised digit before the title, hidden from assistive technology, and sets `data-pane` for a layout's number keys; `fold` (`{summary, open?}`) shows one summary line until the person opens the body, with the native disclosure (Enter and Space, the open state is announced); `tone` (`ok`, `note`, `needs`, `problem`, `accent`, `quiet`) colours the border and the title with the state token in every theme (`--ds-color-done`, `-note`, `-needs-you`, `-problem`, `-accent`, `-text-muted`), the focus ring still wins on the border, and the state is always also in words inside the pane (CORE-5). Contrast: the tone tokens are 4.5:1 as text and 3:1 as a border on the page and the surface in all 12 themes in both modes (`scripts/design/themes.test.ts`). Rules: UX-10, UX-51, UX-17, CORE-5. Guard: `packages/ui/src/components/extend473.test.tsx`.
 
 ## 9. Dialog and sheet
@@ -575,6 +576,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 - **Source:** `packages/ui/src/components/Waterfall.tsx` (`Waterfall`), `packages/ui/src/components/VizAlt.tsx`, `packages/ui/src/components.css`
 - **Rules:** UX-41, UX-17, UX-18, UX-11, UX-49, UX-57, UX-58.
 - **Guard:** `packages/ui/src/components/Viz.test.tsx`.
+- **Dense (LOOK199):** `dense` draws one line to a row (name, bar, value); the runner and the words of `detail` stay in the text alternative. A page uses it beside a table that already opens each row. Guard: `Density199.test.tsx`.
 
 ## 51. Job graph
 
@@ -1284,6 +1286,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/FactGrid.tsx` (`FactGrid`), `packages/ui/src/components.css` (`.ds-fact-grid`).
 - **Rules:** CORE-1, CORE-2, CORE-3, CORE-7, UX-10, UX-15, UX-16, UX-17, UX-49, UX-107.
 - **Guard:** `packages/ui/src/components/FactGrid.test.tsx` (the list, the order, two columns and one column by container width); the DOM layout checks at 360, 393 and 1300 px on the Machine, Runner and Repository pages.
+- **Dense (LOOK199):** `dense` fills the row with as many facts as fit (about 11 rem each) with tight gaps; the facts of a small section share one strip. Guard: `Density199.test.tsx`.
 
 ## 108. State strip
 

@@ -1238,17 +1238,15 @@ export const R7_WAITS: Readonly<
     word: 'Waits for approval',
     sentence:
       'The pull request comes from a fork (alice-w/moobable). GitHub does not run its code until a person with write access approves.',
-    next: 'Approve on GitHub',
-    done: 'GitHub opened. After you approve, this job queues within a second.',
-    external: true,
+    next: 'Approve here',
+    done: 'Approved from crsp. This job queues within a second.',
   },
   reviewer: {
     word: 'Waits for a reviewer',
     sentence:
       'The environment production needs a review before this job runs. Reviewers: platform-team. Asked 12 minutes ago.',
-    next: 'Review on GitHub',
-    done: 'GitHub opened. After the review, this job queues within a second.',
-    external: true,
+    next: 'Approve the deployment here',
+    done: 'Reviewed from crsp. This job queues within a second.',
   },
   concurrency: {
     word: 'Waits for another run',

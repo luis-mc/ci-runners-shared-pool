@@ -880,6 +880,7 @@ export function MachineExtras({ id }: { id: string }) {
     <>
       <Pane title="History" count={jobs.length}>
         <FactGrid
+          dense
           items={[
             { name: 'Jobs in the recorded runs', value: String(jobs.length) },
             {
@@ -950,6 +951,7 @@ export function RunnerPageScreen() {
       <ProblemsPane problems={mine} />
       <Pane title="Metrics">
         <FactGrid
+          dense
           items={[
             { name: 'Status', value: <Status {...RUNNER_STATE[row.state]} /> },
             {
@@ -1071,6 +1073,7 @@ export function PoolConfigScreen() {
       {mem.mode === 'mine' || mem.mode === 'mix' ? (
         <Pane title="My machines">
           <FactGrid
+            dense
             items={[
               { name: 'Machines', value: `${MACHINES.length}` },
               { name: 'Slots', value: `${MACHINES.reduce((n, m) => n + m.slots, 0)}` },
@@ -1114,6 +1117,7 @@ export function PoolConfigScreen() {
       {mem.mode === 'github' || mem.mode === 'mix' ? (
         <Pane title="GitHub-hosted runners">
           <FactGrid
+            dense
             items={[
               { name: 'Label', value: 'ubuntu-latest' },
               { name: 'Minutes used this month', value: '412 of 2,000 free' },

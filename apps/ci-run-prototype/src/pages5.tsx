@@ -3,7 +3,6 @@
 // UX-14, UX-52, UX-86). Live facts come from the same simulated clock as Now, so a machine going offline shows on
 // Setup and Doctor within the second it happens. History (14 days) is generated here from the pool's own repos and
 // machines; it is demo data and is the same on every reload.
-import { Crumbs } from './ui6';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -232,12 +231,7 @@ export function SetupScreen() {
           </ul>
         </Pane>
       </div>
-      <Pane
-        title="More setup"
-        fold={{
-          summary: `${runners} runners, 4 size classes, 2 images, pool name crsp-home`,
-        }}
-      >
+      <Pane title="More setup">
         <ul className="p-plain">
           <li>
             <b>Runners</b>: {runners} on {MACHINES.length} machines (containers, Tart VMs,
@@ -309,7 +303,6 @@ export function RepoSetupScreen() {
   const first = [...lines.values()][0];
   return (
     <Page>
-      <Crumbs trail={[{ to: '/pool/repositories', label: 'Repositories' }]} />
       <PageHeader title={repoShort(repo)} lead={`${repo}: ${st.word}. ${st.missing}`} />
       <Live
         text={`Live. Checked against the machines that are online now (${clock(t)}).`}
@@ -848,13 +841,7 @@ export function AnalyticsScreen() {
           {steady.map((r) => repoShort(r.repo)).join(', ')}.
         </p>
       </Pane>
-      <Pane
-        title="More analytics"
-        fold={{
-          summary:
-            'Suggestions, savings, crsp against GitHub-hosted, charts, run elsewhere',
-        }}
-      >
+      <Pane title="More analytics">
         <ul className="p-plain">
           <li>
             <b>Suggestions</b>: changes that would save the most minutes, ranked.
@@ -976,6 +963,7 @@ export function SettingsScreen() {
       {SETTINGS.map((g) => (
         <Pane key={g.group} title={g.group} count={g.items.length}>
           <FactGrid
+            dense
             items={g.items.map((s) => ({
               name: s.name,
               value: (
@@ -994,23 +982,14 @@ export function SettingsScreen() {
           />
         </Pane>
       ))}
-      <Pane
-        title="Audit log"
-        fold={{ summary: 'Last change 08:02:10: luis-mc set CPU jobs may use to 60%' }}
-      >
+      <Pane title="Audit log">
         <ul className="p-plain">
           <li>08:02:10, luis-mc: CPU jobs may use, 50% to 60%.</li>
           <li>07:41:55, crsp: installed v0.1.28.</li>
           <li>Yesterday 22:10, luis-mc: turned the pool on for lan-link.</li>
         </ul>
       </Pane>
-      <Pane
-        title="Advanced"
-        fold={{
-          summary:
-            'Network address, metrics, webhooks, GitHub App key, config as code, backups, cloud overflow',
-        }}
-      >
+      <Pane title="Advanced">
         <p className="p-fold-line">
           Each opens alone, as the settings above. None is needed to run jobs.
         </p>
@@ -1027,9 +1006,8 @@ export function SettingScreen() {
   if (!s) return <Message tone="note">This setting is not in the prototype.</Message>;
   return (
     <Page>
-      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} />
       <PageHeader title={s.name} lead={s.why} />
-      <FactGrid items={[{ name: 'Now', value: s.value }]} />
+      <FactGrid dense items={[{ name: 'Now', value: s.value }]} />
       <ActionBar
         label={s.name}
         status={said || 'Nothing changed yet.'}
@@ -1130,10 +1108,7 @@ export function HelpScreen() {
           </details>
         ))}
       </Pane>
-      <Pane
-        title="Words"
-        fold={{ summary: 'Run, job, runner, machine, slot, label, budget' }}
-      >
+      <Pane title="Words">
         <ul className="p-plain">
           <li>
             <b>Run</b>: one start of a workflow, for a push or a pull request.

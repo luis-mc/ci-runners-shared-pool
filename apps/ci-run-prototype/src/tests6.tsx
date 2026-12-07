@@ -157,9 +157,6 @@ export function TestsPane() {
     <Pane
       title="Tests"
       count={SLOWEST.length + FLAKY.length + DUPLICATED.length + NO_ASSERT.length}
-      fold={{
-        summary: `${SLOWEST.length} slowest, ${FLAKY.length} flaky, ${DUPLICATED.length} duplicated, ${NO_ASSERT.length} that check nothing.`,
-      }}
     >
       <TestTable caption="Slowest tests" rows={SLOWEST} header="Median" fmt={dur} />
       <TestTable
@@ -236,13 +233,7 @@ const GUARDS: Guard[] = [
 export function GuardrailsPane() {
   const bad = GUARDS.filter((g) => g.breaks > 0);
   return (
-    <Pane
-      title="Guardrails"
-      count={GUARDS.length}
-      fold={{
-        summary: `${GUARDS.length - bad.length} of ${GUARDS.length} hold. ${bad.map((g) => `${g.id} has ${g.breaks} breaks`).join(', ')}.`,
-      }}
-    >
+    <Pane title="Guardrails" count={GUARDS.length}>
       <ul className="p-plain">
         {GUARDS.map((g) => {
           const kind: StatusKind = g.breaks ? 'waiting' : 'ok';

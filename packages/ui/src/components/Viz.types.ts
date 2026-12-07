@@ -45,6 +45,8 @@ export interface WaterfallProps {
    */
   altTable?: string | undefined;
   emptyText: string;
+  /** One line per row: the name and the value beside the bar; the runner and the words of `detail` stay in the text alternative (LOOK199). */
+  dense?: boolean | undefined;
 }
 
 export interface JobGraphNode {

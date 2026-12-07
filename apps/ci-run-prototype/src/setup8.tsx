@@ -44,7 +44,6 @@ import {
   type Store,
 } from './store';
 import { useSim } from './sim';
-import { Crumbs } from './ui6';
 import { CLOUD_PATH, IMAGES_PATH, SHARED_PATH } from './places';
 
 /** Demo trouble is switched on by a preset (`?problem=runners`, `image`, `repooff`), as the machine problems are. */
@@ -243,12 +242,7 @@ export function MachineActionsPane({ m, s }: { m: MachineDef; s: Store }) {
   const gone = Boolean(s.flags[`gone-${m.id}`]);
   const [confirm, setConfirm] = useState(false);
   return (
-    <Pane
-      title="Machine actions"
-      fold={{
-        summary: 'Stop or resume new jobs, restart the service, remove from the pool',
-      }}
-    >
+    <Pane title="Machine actions">
       <ul className="p-plain">
         <li className="p-row">
           <span className="p-row__main">
@@ -372,12 +366,7 @@ export function MachineLimitsPane({ m }: { m: MachineDef }) {
   const [saved, setSaved] = useState(false);
   const off = mine.filter((b) => !backends.includes(b));
   return (
-    <Pane
-      title="Limits and schedule"
-      fold={{
-        summary: `Memory ${mem}%, CPU ${cpu}%, ${slots} slots; ${battery ? 'pauses on battery' : 'runs on battery'}`,
-      }}
-    >
+    <Pane title="Limits and schedule">
       {off.length ? (
         <Message tone="problem">
           {off.map((b) => BACKEND_NAMES[b]).join(' and ')}{' '}
@@ -588,10 +577,7 @@ export function RepoOffPane({
           </Button>
         </Message>
       ) : (
-        <Pane
-          title="Stop using the pool"
-          fold={{ summary: 'Turn this repository off; its jobs go back to GitHub' }}
-        >
+        <Pane title="Stop using the pool">
           <p className="p-fold-line">
             Turning {repoShort(repo)} off tells crsp to stop serving it. Nothing in the
             repository changes; jobs that ask for the pool wait until you turn it on
@@ -633,17 +619,7 @@ export function RepoCloudRow({ repo }: { repo: string }) {
   const [v, setV] = useState('follow');
   const [saved, setSaved] = useState('follow');
   return (
-    <Pane
-      title="Cloud connectors"
-      fold={{
-        summary:
-          v === 'follow'
-            ? `Follows the pool: ${pool === 'off' ? 'off' : `after ${pool} minutes`}`
-            : v === 'never'
-              ? 'Never for this repository'
-              : 'Allowed for this repository',
-      }}
-    >
+    <Pane title="Cloud connectors">
       <p className="p-fold-line">
         The pool setting is{' '}
         {pool === 'off' ? 'off' : `on, after ${pool} minutes of waiting`}.{' '}
@@ -712,12 +688,7 @@ export function RepoRulesPane({ repo }: { repo: string }) {
       setSaved(false);
     };
   return (
-    <Pane
-      title="Rules"
-      fold={{
-        summary: `Runs on the pool, ${forks ? 'public forks allowed' : 'no public forks'}, at most ${max} at once, ${prio} priority`,
-      }}
-    >
+    <Pane title="Rules">
       <ChoiceField
         label="Runner type"
         value={type}
@@ -925,7 +896,7 @@ export function RolloutAndSizes({
   ];
   return (
     <>
-      <Pane title="Rollout" fold={{ summary: `Step ${at} of ${steps.length}` }}>
+      <Pane title="Rollout">
         <ul className="p-plain">
           {steps.map((x) => (
             <li key={x.text}>
@@ -935,11 +906,7 @@ export function RolloutAndSizes({
           ))}
         </ul>
       </Pane>
-      <Pane
-        title="Job sizes"
-        count={rows.length}
-        fold={{ summary: 'The size each job asks for' }}
-      >
+      <Pane title="Job sizes" count={rows.length}>
         {rows.length ? (
           <Table<Row>
             caption="Job sizes"
@@ -1006,10 +973,7 @@ export function ImageFolds() {
   };
   return (
     <>
-      <Pane
-        title="Image for each repository"
-        fold={{ summary: 'Detected from the workflows; override or add packages here' }}
-      >
+      <Pane title="Image for each repository">
         <ChoiceField
           label="Repository"
           value={repo}
@@ -1048,11 +1012,9 @@ export function ImageFolds() {
           Save packages
         </Button>
       </Pane>
-      <Pane
-        title="Cache use"
-        fold={{ summary: 'Hit rate 87% over 7 days; 14 GB of the 60 GB budget' }}
-      >
+      <Pane title="Cache use">
         <FactGrid
+          dense
           items={[
             { name: 'Hit rate, 7 days', value: '87%' },
             { name: 'Shared budget', value: '14 GB of 60 GB' },
@@ -1079,7 +1041,7 @@ export function ImageFolds() {
           onChange={(v) => setKinds((k) => ({ ...k, docker: v }))}
         />
       </Pane>
-      <Pane title="Downloads" fold={{ summary: 'Files for a machine without internet' }}>
+      <Pane title="Downloads">
         <ul className="p-plain">
           <li>actions-runner-linux-x64-2.330.0.tar.gz, 187 MB</li>
           <li>actions-runner-osx-arm64-2.330.0.tar.gz, 191 MB</li>
@@ -1105,13 +1067,13 @@ export function RegistryScreen() {
   const [freed, setFreed] = useState<'idle' | 'busy' | 'done'>('idle');
   return (
     <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} />
       <PageHeader
         title="Image registry"
         lead="The pool keeps a mirror of the images jobs pull, so a pull comes from your own network first."
       />
       <Pane title="Mirror">
         <FactGrid
+          dense
           items={[
             { name: 'Mirror', value: 'On: pulls come from the pool first' },
             { name: 'Budget', value: '8.4 GB of 20 GB' },
@@ -1150,12 +1112,7 @@ export function DemandPane() {
     }
   const rows = [...waits.entries()];
   return (
-    <Pane
-      title="Demand"
-      fold={{
-        summary: rows.length ? `${rows.length} label sets wait now` : 'Nothing waits now',
-      }}
-    >
+    <Pane title="Demand">
       {rows.length ? (
         <ul className="p-plain">
           {rows.map(([k, n]) => (
@@ -1207,13 +1164,9 @@ export function PoolSummary({ s, runnerCount }: { s: Store; runnerCount: number 
     (r) => r.backend === 'host' || r.backend === 'native',
   ).length;
   return (
-    <Pane
-      title={`Pool ${s.poolName}`}
-      fold={{
-        summary: `${runnerCount - persistent} ephemeral and ${persistent} persistent runners; GitHub connected`,
-      }}
-    >
+    <Pane title={`Pool ${s.poolName}`}>
       <FactGrid
+        dense
         items={[
           { name: 'Name', value: s.poolName },
           {
@@ -1252,7 +1205,6 @@ export function CloudScreen() {
   if (!d) return null;
   return (
     <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} />
       <PageHeader
         title="Cloud connectors"
         lead="When a job waits very long, crsp can let someone else's runner take it. It costs money per minute; off keeps every job on your machines. A repository can set its own exception on its page."

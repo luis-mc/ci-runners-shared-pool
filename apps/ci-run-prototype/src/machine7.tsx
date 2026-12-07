@@ -388,13 +388,8 @@ export function MachineFactsPane({
   // The Docker detail rows are not unknown on a system without Docker use: they read * only when Docker use is missing.
   const hasUnknown = items.some((i) => i.value === '*');
   return (
-    <Pane
-      title="Machine facts"
-      fold={{
-        summary: `${items.length} facts: uptime ${h.uptime ?? '*'}, ${h.github?.ok === false ? 'GitHub out of reach' : 'connected'}, last heartbeat ${h.lastHeartbeat ?? '*'}`,
-      }}
-    >
-      <FactGrid items={items} />
+    <Pane title="Machine facts">
+      <FactGrid dense items={items} />
       {hasUnknown ? (
         <p className="p-fold-line">
           * Unknown on {os}: {os} does not report it to crsp.
@@ -489,13 +484,7 @@ export function StatsPane({ m, t }: { m: MachineDef; t: number }) {
   ];
   const avgAll = jobs.filter((j) => j.state === 'passed' || j.state === 'failed');
   return (
-    <Pane
-      title="Job stats"
-      fold={{
-        open: true,
-        summary: `${total} jobs in ${win === '24h' ? 'the last 24 hours' : 'the last 7 days'}, ${c.failed} failed, busy ${before.busy}%`,
-      }}
-    >
+    <Pane title="Job stats">
       <Segmented<Window>
         label="Job stats window"
         allLabel={null}
@@ -523,6 +512,7 @@ export function StatsPane({ m, t }: { m: MachineDef; t: number }) {
         ))}
       </div>
       <FactGrid
+        dense
         items={[
           {
             name: 'Average run time',

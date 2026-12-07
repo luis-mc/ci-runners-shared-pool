@@ -3028,3 +3028,18 @@ Owner decisions D303 to D306 (prototype only). The main menu reads in order of r
 | History / Recommendations / Recommendation / Why / Where | Panes and columns of the machine page and the runner page. |
 | Remove / Remove {repository} from the pool | The row action and dialog of Pool > Repositories. |
 | GitHub App / App installed / Webhooks / Owners | The panel of Settings (moved from Shared services). |
+
+## Density words, LOOK199
+
+Owner feedback 07 Dec (prototype only). Resource pages show all their data and settings in compact strips, tables with inline bars and side-by-side panes; no small pane is folded. crsp shows runs, jobs, steps, logs, artifacts and timings itself; a link to GitHub is only a second way to see them.
+
+| Word | Where |
+|---|---|
+| Run | The facts strip of a run page: result, jobs, queue wait in all, CPU, memory, workflow, commit, event, machines, artifacts. |
+| Job | The facts strip of a job page: result, run, runner labels, where it ran, queue wait, load at start. |
+| Queue wait | A column of the jobs table of a run and a fact of a job. |
+| Download | The button after an artifact: the file comes from crsp. |
+| Load / Load now / Running and waiting here | Panes of a job page and a machine page. |
+| Approve here / Approve the deployment here | The next step of a job that waits for a fork approval or a reviewer, done from crsp. |
+| See it on GitHub | The second way to see a run or a job; never the only one. |
+

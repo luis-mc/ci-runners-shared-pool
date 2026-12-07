@@ -78,19 +78,30 @@ function typical(name: string): number {
 }
 
 /** The job timeline of a run: one bar per job on one time axis counted from the run's start. */
-export function RunTimeline({ run, t }: { run: TRun; t: number }) {
+export function RunTimeline({
+  run,
+  t,
+  dense = false,
+}: {
+  run: TRun;
+  t: number;
+  dense?: boolean;
+}) {
   const nav = useNavigate();
   const live = run.result === undefined;
   const age = live ? t - run.startT : runEndSec(run);
   const rows = run.jobs
     .map((j) => waterfallRow(jobStateAt(j, age), (to) => void nav(to)))
-    .filter((r): r is WaterfallRow => r !== null);
+    .filter((r): r is WaterfallRow => r !== null)
+    // The dense timeline sits beside the jobs table, which already opens each job (LOOK199).
+    .map((r) => (dense ? { ...r, onOpen: undefined } : r));
   return (
     <Waterfall
       label={`Jobs of ${run.workflow} #${run.number}`}
       rows={rows}
       nowSec={live ? age : undefined}
       emptyText="No job is queued yet."
+      dense={dense}
     />
   );
 }

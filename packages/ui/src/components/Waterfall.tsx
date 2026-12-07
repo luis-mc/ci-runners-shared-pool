@@ -40,6 +40,7 @@ export function Waterfall({
   nowSec,
   emptyText,
   altTable,
+  dense = false,
 }: WaterfallProps) {
   if (rows.length === 0) return <Empty title={emptyText} />;
   const total =
@@ -47,7 +48,11 @@ export function Waterfall({
     Math.max(1, ...rows.flatMap((r) => [r.endSec, r.forecast?.hiSec ?? 0, nowSec ?? 0]));
   const hasValue = rows.some((r) => r.value !== undefined);
   return (
-    <div className="ds-waterfall" data-value={hasValue || undefined}>
+    <div
+      className="ds-waterfall"
+      data-value={hasValue || undefined}
+      data-dense={dense || undefined}
+    >
       <div className="ds-waterfall__axis" aria-hidden="true">
         <span className="ds-waterfall__axis-gap" />
         <span className="ds-waterfall__ticks">

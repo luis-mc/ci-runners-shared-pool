@@ -7035,6 +7035,49 @@ fieldset.ds-chips {
   border-color: var(--ds-color-problem);
 }
 
+/* LOOK199: card grid with 2 or 3 equal columns, or a 3 to 2 split; one column under 1100 px. */
+.ds-card-grid[data-columns='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ds-card-grid[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ds-card-grid[data-columns='split'] {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+@media (max-width: 1099px) {
+  .ds-card-grid[data-columns='2'],
+  .ds-card-grid[data-columns='3'],
+  .ds-card-grid[data-columns='split'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* LOOK199: dense fact grid, as many facts to a row as fit. */
+.ds-fact-grid[data-dense] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+.ds-fact-grid[data-dense] .ds-fact-grid__item {
+  gap: 0;
+}
+/* LOOK199: dense waterfall, one line to a row. */
+.ds-waterfall[data-dense] .ds-waterfall__sub,
+.ds-waterfall[data-dense] .ds-waterfall__detail {
+  display: none;
+}
+.ds-waterfall[data-dense] .ds-waterfall__axis,
+.ds-waterfall[data-dense] .ds-waterfall__row {
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: var(--ds-space-2);
+}
+.ds-waterfall[data-dense][data-value] .ds-waterfall__axis,
+.ds-waterfall[data-dense][data-value] .ds-waterfall__row {
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 7ch;
+}
+.ds-waterfall[data-dense] .ds-waterfall__row {
+  padding-block: 0;
+}
+
 /* Component 107: fact grid (CRSP518). Two facts to a row; one when the pane is under 30rem (container width). */
 .ds-fact-grid__frame {
   container-type: inline-size;

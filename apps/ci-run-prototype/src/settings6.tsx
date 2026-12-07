@@ -27,7 +27,7 @@ import {
   type SettingGroup,
 } from './store';
 import { GithubPanel } from './elements9';
-import { Crumbs, RowList, type RowItem } from './ui6';
+import { RowList, type RowItem } from './ui6';
 
 const rowOf = (d: SettingDef, value: string): RowItem => ({
   key: d.key,
@@ -132,9 +132,9 @@ export function SettingScreen() {
   };
   return (
     <Page>
-      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} />
       <PageHeader title={d.name} lead={d.why} />
       <FactGrid
+        dense
         items={[
           { name: 'Now', value: d.show(saved) },
           { name: 'After Save', value: d.effect },
@@ -237,7 +237,6 @@ export function AuditScreen() {
   const shown = audit.filter((a) => machines || a.kind === 'person');
   return (
     <Page>
-      <Crumbs trail={[{ to: '/settings', label: 'Settings' }]} />
       <PageHeader
         title="Audit log"
         lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask."

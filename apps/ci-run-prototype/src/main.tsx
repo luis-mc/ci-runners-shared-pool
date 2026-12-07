@@ -277,7 +277,7 @@ function Shell() {
         <Route path={`${REPOSITORIES_PATH}/:owner/:name`} element={<RepoSetupScreen />} />
         <Route path={POOL_PATH} element={<PoolConfigScreen />} />
         <Route path={MACHINES_PATH} element={<MachinesScreen />} />
-        <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
+        <Route path={`${MACHINES_PATH}/:id`} element={<MachineSetupScreen />} />
         <Route path={RUNNERS_PATH} element={<RunnersScreen />} />
         <Route path={`${RUNNERS_PATH}/:machine/:runner`} element={<RunnerPageScreen />} />
         <Route path={SIZES_PATH} element={<SizesScreen />} />

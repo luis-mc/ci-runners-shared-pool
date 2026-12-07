@@ -1,13 +1,15 @@
 // The four screens of the CI-run path: Now (Pool's default), Run, Job and Machine. Each screen shows the answer
 // first, keeps at most one primary action, and folds the pool detail away (LOOK119 part 2, rules L1 to L8).
-import { Crumbs } from './ui6';
-import { JobExtras, RunExtras } from './reporting11';
+import { JobSide, RunOverview, useTRun } from './reporting11';
 import { MachineExtras } from './pool11';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ActionBar,
   Button,
+  Card,
+  CardGrid,
+  FactGrid,
   Message,
   Meter,
   Page,
@@ -218,13 +220,7 @@ export function NowScreen() {
         </Link>
         .
       </p>
-      <Pane
-        title="Machines"
-        count={MACHINES.length}
-        fold={{
-          summary: `${takers.length} of ${MACHINES.length} take jobs${draining.length ? `, ${draining.map((f) => f.m.name).join(', ')} draining` : ''}${offline.length ? `, ${offline.map((f) => f.m.name).join(', ')} offline` : ''}.${busiest ? ` Fullest: ${busiest.m.name}, memory ${busiest.load.memory}% of ${busiest.m.memoryBudget}%.` : ''}`,
-        }}
-      >
+      <Pane title="Machines" count={MACHINES.length}>
         <ul className="p-machine-list">
           {fleet.map(({ m, state, load }) => (
             <li key={m.id}>
@@ -280,128 +276,31 @@ export function RunScreen() {
   const def = RUNS.find((r) => String(r.id) === id) ?? (RUNS[0] as (typeof RUNS)[number]);
   const run = runAt(def, t);
   const fail = run.jobs.find((j) => j.state === 'failed');
+  const hasTRun = useTRun(String(def.id)) !== undefined;
   const rerun = useAsk(
     'Re-run asked. GitHub queued attempt 5; it shows here in about a second.',
   );
   const cancel = useAsk(
     'Cancel asked. GitHub stops the run; the jobs show cancelled in about a second.',
   );
-  const counts = (
-    [
-      'passed',
-      'failed',
-      'cancelled',
-      'running',
-      'waiting',
-      'upcoming',
-      'skipped',
-    ] as const
-  )
-    .map((s) => [s, run.jobs.filter((j) => j.state === s).length] as const)
-    .filter(([, n]) => n > 0)
-    .map(([s, n]) => `${n} ${s}`)
-    .join(', ');
   const open = run.state === 'running' || run.state === 'waiting';
   return (
     <Page>
-      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader title={def.title} lead={runMeta(run)} />
-      <p className="p-result">
-        <StateWord state={run.state} />{' '}
-        {open ? `for ${dur(run.elapsed)}` : `after ${dur(run.elapsed)}`} · {counts}
-      </p>
       {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
       {run.state === 'cancelled' && def.note ? (
         <Message tone="note">{def.note}</Message>
       ) : null}
-      <Pane title="Jobs" count={run.jobs.length}>
-        <ul className="p-jobs">
-          {run.jobs.map((j) => (
-            <JobRow key={j.def.id} job={j} />
-          ))}
-        </ul>
-      </Pane>
-      <Pane
-        title="Where the jobs waited"
-        fold={{
-          summary: `Queued to running: ${run.jobs
-            .filter((j) => j.state !== 'skipped')
-            .map((j) => `${j.def.name} ${dur(j.waited)}`)
-            .join(', ')}`,
-        }}
-      >
-        <ul className="p-plain">
-          {run.jobs
-            .filter((j) => j.state !== 'skipped')
-            .map((j) => (
-              <li key={j.def.id}>
-                {j.def.name}: {j.state === 'upcoming' ? 'queues after ' : 'queued '}
-                {j.state === 'upcoming'
-                  ? (j.def.needsText ?? 'the jobs before it')
-                  : clock(j.def.queuedAt)}
-                {j.state === 'waiting'
-                  ? `. ${j.waitText}`
-                  : j.state === 'upcoming'
-                    ? ' finish.'
-                    : j.state === 'cancelled' && !j.def.runner
-                      ? `, cancelled ${clock(j.endedAt ?? 0)} before a runner took it.`
-                      : j.def.runner
-                        ? `, a runner took it ${clock(j.def.startAt)} (waited ${dur(j.waited)}), on ${runnerShort(j.def.runner, j.def.machine)} of ${machineById(j.def.machine)?.name}.${j.def.waitWhy ? ` ${j.def.waitWhy}` : ''}`
-                        : '.'}
-              </li>
+      <RunOverview def={def} view={run} link={String(def.id)} />
+      {hasTRun ? null : (
+        <Pane title="Jobs" count={run.jobs.length}>
+          <ul className="p-jobs">
+            {run.jobs.map((j) => (
+              <JobRow key={j.def.id} job={j} />
             ))}
-        </ul>
-      </Pane>
-      <Pane
-        title="Artifacts"
-        count={def.artifacts.length}
-        fold={{
-          summary: def.artifacts.length
-            ? def.artifacts.map((a) => `${a.name} (${a.size})`).join(', ')
-            : 'none',
-        }}
-      >
-        <ul className="p-plain">
-          {def.artifacts.map((a) => (
-            <li key={a.name}>
-              {a.name}, {a.size}. Download opens GitHub.
-            </li>
-          ))}
-        </ul>
-      </Pane>
-      <Pane
-        title="Run facts"
-        fold={{
-          summary: `${def.workflow} (${def.workflowFile}), commit ${def.sha}, ${def.event}`,
-        }}
-      >
-        <ul className="p-plain">
-          <li>
-            Workflow: {def.workflow}, file {def.workflowFile}
-          </li>
-          <li>
-            Commit {def.sha} on {def.branch}
-          </li>
-          <li>
-            Event: {def.event}; started by {def.actor}
-          </li>
-          <li>GitHub run id {def.id}</li>
-          {def.previousRunId ? (
-            <li>
-              Earlier attempt:{' '}
-              <Link className="ds-link" to={runPath(def.previousRunId)}>
-                attempt {def.attempt - 1} of #{def.number}
-              </Link>{' '}
-              (
-              {RUNS_BY_ID.get(def.previousRunId)
-                ? runAt(RUNS_BY_ID.get(def.previousRunId) as (typeof RUNS)[number], t)
-                    .state
-                : ''}
-              )
-            </li>
-          ) : null}
-        </ul>
-      </Pane>
+          </ul>
+        </Pane>
+      )}
       <ActionBar
         status={
           rerun.said ||
@@ -422,7 +321,7 @@ export function RunScreen() {
             target="_blank"
             rel="noreferrer"
           >
-            Open on GitHub
+            See it on GitHub
           </a>
         }
         primary={
@@ -449,7 +348,6 @@ export function RunScreen() {
           )
         }
       />
-      <RunExtras link={String(def.id)} />
     </Page>
   );
 }
@@ -610,91 +508,119 @@ export function JobScreen() {
   const machine = machineById(def.machine) as MachineDef;
   const runner = runnerByName(def.runner);
   const startLoad = machineLoadAt(machine, Math.max(def.startAt - 1, def.queuedAt));
+  const ran = Boolean(def.runner) && job.state !== 'waiting' && job.state !== 'upcoming';
   return (
     <Page>
-      <Crumbs trail={[{ to: runPath(run.id), label: `#${run.number} ${run.title}` }]} />
       <PageHeader
         title={def.name}
         lead={`Job in ${run.repo} #${run.number}${run.pr ? `, PR #${run.pr.number}` : ''} · ${run.branch} · commit ${run.sha} · by ${run.actor}${def.matrix ? ` · matrix ${def.matrix}` : ''}`}
       />
-      <p className="p-result">
-        <StateWord state={job.state} /> {job.failedStep ? '' : `${jobLine(job)} · `}
-        {job.state === 'waiting'
-          ? `waiting ${dur(job.waited)}`
-          : job.state === 'upcoming' ||
-              job.state === 'cancelled' ||
-              job.state === 'skipped'
-            ? timeWord(job)
-            : open
-              ? dur(job.elapsed)
-              : `took ${dur(job.elapsed)}`}
-      </p>
       {job.failedStep ? <FailureNote job={job} step={job.failedStep} self /> : null}
-      <Pane title="Steps" count={job.steps.length}>
-        <StepList main={main} post={postShown ? post : []} />
-        {postShown ? null : (
-          <p className="p-fold-line">
-            {post.length} clean-up steps{' '}
-            {post.every((s) => s.state === 'passed')
-              ? 'passed'
-              : post.some((s) => s.state === 'pending')
-                ? 'follow'
-                : ''}
-            .
-          </p>
-        )}
+      <Pane title="Job">
+        <FactGrid
+          dense
+          items={[
+            {
+              name: 'Result',
+              value: (
+                <>
+                  <StateWord state={job.state} />{' '}
+                  {job.state === 'waiting'
+                    ? `waiting ${dur(job.waited)}`
+                    : job.state === 'upcoming' ||
+                        job.state === 'cancelled' ||
+                        job.state === 'skipped'
+                      ? timeWord(job)
+                      : open
+                        ? dur(job.elapsed)
+                        : `took ${dur(job.elapsed)}`}
+                </>
+              ),
+            },
+            {
+              name: 'Run',
+              value: (
+                <Link className="ds-link" to={runPath(run.id)}>
+                  #{run.number} {run.title}
+                </Link>
+              ),
+            },
+            {
+              name: 'Runner labels',
+              value: ['self-hosted', ...def.labels].join(', '),
+            },
+            {
+              name: def.runner && ran ? 'Ran on' : 'Needs',
+              value: (
+                <>
+                  {def.runner && ran ? (
+                    <>
+                      {runnerShort(def.runner, def.machine)} ({backendWord(def.runner)},
+                      runner {def.slot} of {machine.runners.length}) on{' '}
+                    </>
+                  ) : null}
+                  <Link className="ds-link" to={`/pool/machines/${machine.id}`}>
+                    {machine.name}
+                  </Link>{' '}
+                  ({machine.osLabel}, {machine.arch === 'arm64' ? 'arm64' : 'x64'})
+                </>
+              ),
+            },
+            ...(ran
+              ? [
+                  {
+                    name: 'Queue wait',
+                    value: `${dur(job.waited)} (queued ${clock(def.queuedAt)}, taken ${clock(def.startAt)})${def.waitWhy ? `. ${def.waitWhy}` : ''}`,
+                  },
+                  {
+                    name: 'Machine load at start',
+                    value: `memory ${startLoad.memory}% of ${machine.memoryBudget}%, CPU ${startLoad.cpu}% of ${machine.cpuBudget}%`,
+                  },
+                  { name: 'Runner prepared', value: runner?.note ?? 'clean' },
+                ]
+              : job.state === 'waiting'
+                ? [
+                    {
+                      name: 'Queue wait',
+                      value: `queued ${clock(def.queuedAt)}. ${job.waitText ?? ''}`,
+                    },
+                  ]
+                : job.state === 'upcoming'
+                  ? [
+                      {
+                        name: 'Queues',
+                        value: def.needsText ? `after ${def.needsText}` : 'later',
+                      },
+                    ]
+                  : [
+                      {
+                        name: 'Ended',
+                        value:
+                          job.state === 'cancelled'
+                            ? `cancelled ${clock(job.endedAt ?? 0)} before a runner took it`
+                            : 'it never ran',
+                      },
+                    ]),
+          ]}
+        />
       </Pane>
-      <Pane
-        title={def.runner && job.state !== 'waiting' ? 'Where it ran' : 'Where it runs'}
-        fold={{
-          summary:
-            def.runner && job.state !== 'waiting' && job.state !== 'upcoming'
-              ? `${runnerShort(def.runner, def.machine)} on ${machine.name}, waited ${dur(job.waited)}`
-              : `Needs ${['self-hosted', ...def.labels].join(', ')}: ${machine.name}`,
-        }}
-      >
-        <ul className="p-plain">
-          <li>
-            Asks for runner labels: {['self-hosted', ...def.labels].join(', ')}. Matches{' '}
-            <Link className="ds-link" to={`/pool/machines/${machine.id}`}>
-              {machine.name}
-            </Link>{' '}
-            ({machine.osLabel}, {machine.arch === 'arm64' ? 'arm64' : 'x64'}).
-          </li>
-          {def.runner && job.state !== 'waiting' && job.state !== 'upcoming' ? (
-            <>
-              <li>
-                Runner {def.runner}, {backendWord(def.runner)}, runner {def.slot} of{' '}
-                {machine.runners.length}
-              </li>
-              <li>
-                Queued {clock(def.queuedAt)}, taken {clock(def.startAt)}: waited{' '}
-                {dur(job.waited)}
-                {def.waitWhy ? `. ${def.waitWhy}` : ''}
-              </li>
-              <li>Before the job crsp prepared the runner: {runner?.note}</li>
-              <li>
-                Machine load when it started: memory {startLoad.memory}% of{' '}
-                {machine.memoryBudget}%, CPU {startLoad.cpu}% of {machine.cpuBudget}%
-              </li>
-            </>
-          ) : job.state === 'waiting' ? (
-            <li>
-              Queued {clock(def.queuedAt)}. {job.waitText}
-            </li>
-          ) : job.state === 'upcoming' ? (
-            <li>
-              Not queued yet: {def.needsText ? `starts after ${def.needsText}` : 'later'}.
-            </li>
-          ) : (
-            <li>
-              {job.state === 'cancelled'
-                ? `Cancelled ${clock(job.endedAt ?? 0)} before a runner took it.`
-                : 'It never ran.'}
-            </li>
+      <CardGrid columns="split">
+        <Card title="Steps" count={job.steps.length}>
+          <StepList main={main} post={postShown ? post : []} />
+          {postShown ? null : (
+            <p className="p-fold-line">
+              {post.length} clean-up steps{' '}
+              {post.every((s) => s.state === 'passed')
+                ? 'passed'
+                : post.some((s) => s.state === 'pending')
+                  ? 'follow'
+                  : ''}
+              .
+            </p>
           )}
-        </ul>
-      </Pane>
+        </Card>
+        <JobSide link={String(def.id)} />
+      </CardGrid>
       <ActionBar
         status={
           rerun.said ||
@@ -711,7 +637,7 @@ export function JobScreen() {
             target="_blank"
             rel="noreferrer"
           >
-            Open the full log on GitHub
+            See it on GitHub
           </a>
         }
         primary={
@@ -736,7 +662,6 @@ export function JobScreen() {
           )
         }
       />
-      <JobExtras link={String(def.id)} />
     </Page>
   );
 }
@@ -797,7 +722,6 @@ export function MachineScreen() {
         : `${m.host}. Taking jobs.`;
   return (
     <Page>
-      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader title={m.name} lead={lead} />
       <p className="p-machine-line">
         {MACHINES.map((o, i) => (
@@ -863,13 +787,7 @@ export function MachineScreen() {
           </ul>
         </Pane>
       ) : null}
-      <Pane
-        title="Runners"
-        count={m.runners.length}
-        fold={{
-          summary: `${m.runners.length} ${m.backendText.toLowerCase()}, ${state === 'offline' ? 'offline' : state === 'draining' ? 'draining' : 'all healthy'}`,
-        }}
-      >
+      <Pane title="Runners" count={m.runners.length}>
         <ul className="p-plain">
           {runnerLines(m, here, state).map((l) => (
             <li key={l.key}>

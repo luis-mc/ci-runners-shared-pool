@@ -56,7 +56,7 @@ import { effState, repoState6, runnersOf } from './setup6';
 import { PoolSummary, hasProblem } from './setup8';
 import { useSim } from './sim';
 import { removeRepo, setRunnerPhase, useStore, type Store } from './store';
-import { Crumbs, RowList } from './ui6';
+import { RowList } from './ui6';
 import { demoValue } from './demo';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -452,6 +452,7 @@ export function GithubPanel() {
       <ProblemsPane problems={problems} />
       <Pane title="GitHub App">
         <FactGrid
+          dense
           items={[
             {
               name: 'App installed',
@@ -521,12 +522,6 @@ export function RunnerScreen() {
           : 'Idle, takes jobs.';
   return (
     <Page>
-      <Crumbs
-        trail={[
-          { to: POOL_PATH, label: 'Pool' },
-          { to: machineSetup(m.id), label: m.name },
-        ]}
-      />
       <PageHeader
         title={runner}
         lead={`${def ? `${type === 'persistent' ? 'Persistent' : 'Ephemeral'}, ${def.backend}, ` : ''}${m.osLabel} ${m.arch === 'arm64' ? 'arm64' : 'x64'}. ${line}`}
@@ -555,6 +550,7 @@ export function RunnerScreen() {
       </Pane>
       <Pane title="Runner">
         <FactGrid
+          dense
           items={[
             {
               name: 'Machine',
@@ -689,13 +685,7 @@ export function WorkflowAdvice({ repo }: { repo: string }) {
     ],
   ] as const;
   return (
-    <Pane
-      title="Workflow advice"
-      count={lines.length}
-      fold={{
-        summary: `${lines.length} suggestions for the workflow files of ${repoShort(repo)}`,
-      }}
-    >
+    <Pane title="Workflow advice" count={lines.length}>
       <ul className="p-plain">
         {lines.map(([id, text]) => (
           <li key={id}>

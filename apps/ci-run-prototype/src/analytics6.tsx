@@ -54,7 +54,7 @@ import {
   useStore,
   type RangeId,
 } from './store';
-import { Crumbs, RowList, TrendBars } from './ui6';
+import { RowList, TrendBars } from './ui6';
 
 // ---------------------------------------------------------------------------------------------------------------
 // The range
@@ -87,7 +87,6 @@ function RangeBar() {
 function Head({ title, lead, trail }: { title: string; lead: string; trail?: boolean }) {
   return (
     <>
-      {trail ? <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} /> : null}
       <PageHeader title={title} lead={lead} />
       <RangeBar />
     </>
@@ -762,11 +761,7 @@ export function SuggestionsScreen() {
         </ul>
       </Pane>
       {hidden.length ? (
-        <Pane
-          title="Hidden for 7 days"
-          count={hidden.length}
-          fold={{ summary: hidden.map((x) => x.title).join('; ') }}
-        >
+        <Pane title="Hidden for 7 days" count={hidden.length}>
           <ul className="p-plain">
             {hidden.map((x) => (
               <li key={x.id}>
@@ -790,12 +785,6 @@ export function SuggestionScreen() {
   if (!x)
     return (
       <Page>
-        <Crumbs
-          trail={[
-            { to: '/analytics', label: 'Analytics' },
-            { to: '/analytics/suggestions', label: 'Suggestions' },
-          ]}
-        />
         <PageHeader
           title="No such suggestion"
           lead="It may have been applied or removed."
@@ -806,12 +795,6 @@ export function SuggestionScreen() {
   const hidden = Boolean(s.hidden[x.id]);
   return (
     <Page>
-      <Crumbs
-        trail={[
-          { to: '/analytics', label: 'Analytics' },
-          { to: '/analytics/suggestions', label: 'Suggestions' },
-        ]}
-      />
       <PageHeader
         title={x.title}
         lead={`Saves about ${x.minutes} minutes in ${info.words}. Confidence: ${x.confidence}. First seen ${x.firstSeen}, last seen ${x.lastSeen}.`}
@@ -1211,10 +1194,7 @@ export function ChartsScreen() {
           run={() => Promise.resolve({ blob: csvOf() })}
         />
       </Pane>
-      <Pane
-        title="Busiest hours"
-        fold={{ summary: 'Jobs by weekday and hour of the day' }}
-      >
+      <Pane title="Busiest hours">
         <Heatmap label="Jobs by weekday and hour" rows={hrs} unit="count" />
       </Pane>
     </Page>

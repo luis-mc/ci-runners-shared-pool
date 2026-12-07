@@ -26,7 +26,6 @@ import { JOBS, MACHINES, REPOS, RUNS, dur, repoShort } from './data';
 import { demoValue } from './demo';
 import { rand, seedOf } from './pages5';
 import { jobPath } from './pool';
-import { Crumbs } from './ui6';
 
 export const HISTORY_PATH = '/jobs/history';
 
@@ -301,7 +300,6 @@ export function HistoryScreen() {
 
   return (
     <Page>
-      <Crumbs trail={[{ to: '/pool/now', label: 'Now' }]} />
       <PageHeader
         title="History"
         lead={`${rows.length} finished ${rows.length === 1 ? 'job' : 'jobs'} in the last ${range} days, ${failed} failed. crsp keeps 90 days.`}
@@ -389,15 +387,7 @@ export function HistoryScreen() {
         </Pane>
       ) : (
         groups.map((g) => (
-          <Pane
-            key={g.k}
-            title={g.k}
-            count={g.rows.length}
-            fold={{
-              summary: `${g.rows.length} ${g.rows.length === 1 ? 'job' : 'jobs'}, ${g.rows.filter((p) => p.result === 'failed').length} failed`,
-              open: groups.length <= 2,
-            }}
-          >
+          <Pane key={g.k} title={g.k} count={g.rows.length}>
             <Table
               caption={`Finished jobs, ${g.k}`}
               columns={columns}

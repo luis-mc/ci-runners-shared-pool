@@ -12,11 +12,6 @@ import {
 } from '@crsp/ui';
 import { startService } from './store';
 
-/** CRSP715 (LOOK198): the frame's place line is the only breadcrumb; a page draws no trail and no back link. */
-export function Crumbs(_props: { trail: readonly { to: string; label: string }[] }) {
-  return null;
-}
-
 /** A line with a state word and the rest of the sentence. */
 export function Line({
   kind,

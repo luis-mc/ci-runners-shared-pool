@@ -65,7 +65,6 @@ import {
   type R7State,
   type R7Step,
 } from './store';
-import { Crumbs } from './ui6';
 
 export const RUNS7 = '/pool/runs7';
 const runUrl = (r: number | string) => `${RUNS7}/${r}`;
@@ -493,7 +492,6 @@ export function Run7Screen() {
   const sha = run.sha;
   return (
     <Page>
-      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader
         title={run.title}
         lead={`${run.repo} · ${run.workflow} · ${run.branch} · ${run.trigger} · started by ${run.by} · attempt ${run.attempt} · commit ${sha}`}
@@ -712,7 +710,7 @@ export function Run7Screen() {
             <ExternalButton
               href={`https://github.com/${run.repo}/actions/runs/${run.id}`}
             >
-              Open on GitHub
+              See it on GitHub
             </ExternalButton>
           </>
         }
@@ -1240,12 +1238,6 @@ export function Job7Screen() {
   ];
   return (
     <Page>
-      <Crumbs
-        trail={[
-          { to: NOW_PATH, label: 'Now' },
-          { to: runUrl(run.id), label: `#${run.id} ${run.title}` },
-        ]}
-      />
       <PageHeader
         title={job.name}
         lead={`Job in ${run.repo} · ${run.workflow} · ${run.branch} · commit ${run.sha} · attempt ${run.attempt}`}
@@ -1279,7 +1271,7 @@ export function Job7Screen() {
         </Message>
       ) : null}
       <Pane title="Job card">
-        <FactGrid items={facts} />
+        <FactGrid dense items={facts} />
       </Pane>
       {job.state === 'waiting' ||
       job.state === 'queued' ||
@@ -1310,7 +1302,7 @@ export function Job7Screen() {
           <ExternalButton
             href={`https://github.com/${run.repo}/actions/runs/${run.id}/job/${job.id}`}
           >
-            Open on GitHub
+            See it on GitHub
           </ExternalButton>
         }
         primary={
@@ -1462,7 +1454,6 @@ export function Checks7Screen() {
   ];
   return (
     <Page>
-      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader
         title={R7_COMMIT.message}
         lead={`${R7_COMMIT.repo} · pull request #${R7_COMMIT.pr} · ${R7_COMMIT.branch} · commit ${R7_COMMIT.sha}`}
@@ -1523,7 +1514,6 @@ export function Checks7Screen() {
 export function Notices7Screen() {
   return (
     <Page>
-      <Crumbs trail={[{ to: NOW_PATH, label: 'Now' }]} />
       <PageHeader
         title="Run notices"
         lead="One notice for a run. The failures of one run come in one notice. Back to green is sent only after a failure."
@@ -1632,7 +1622,6 @@ export function Failures7Screen() {
   const worst = ranked[0];
   return (
     <Page>
-      <Crumbs trail={[{ to: '/analytics', label: 'Analytics' }]} />
       <PageHeader
         title="Run failures"
         lead="Which repositories and workflows fail most, and how many of those failures pass on a second try."

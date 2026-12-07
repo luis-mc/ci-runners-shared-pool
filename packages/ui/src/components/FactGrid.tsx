@@ -5,13 +5,16 @@ import type { ReactNode } from 'react';
 
 export function FactGrid({
   items,
+  dense = false,
 }: {
+  /** The compact strip: as many facts to a row as fit (about 11rem each), tight gaps; the facts of a small section share one row. */
+  dense?: boolean | undefined;
   /** `help` is a term help (component 66, UX-93) that takes the place of the plain name. */
   items: readonly { name: string; value: ReactNode; help?: ReactNode }[];
 }) {
   return (
     <div className="ds-fact-grid__frame">
-      <dl className="ds-fact-grid">
+      <dl className="ds-fact-grid" data-dense={dense || undefined}>
         {items.map((f) => (
           <div className="ds-fact-grid__item" key={f.name}>
             <dt className="ds-fact-grid__label">{f.help ?? f.name}</dt>

@@ -4,7 +4,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  Button,
   CappedList,
+  CardGrid,
+  Card,
   Chips,
   CodeBlock,
   DateTime,
@@ -26,7 +29,7 @@ import {
   type StatusKind,
   type WaterfallRow,
 } from '@crsp/ui';
-import { clock, dur, repoShort } from './data';
+import { clock, dur, repoShort, type RunDef, type RunView } from './data';
 import {
   ALL_RUNS,
   MACHINE_CHOICES,
@@ -47,7 +50,7 @@ import {
 } from './ia11';
 import { allRepos } from './elements9';
 import { Bar } from './bars11';
-import { Freshness } from './parts';
+import { Freshness, StateWord } from './parts';
 import { jobPath, machinePath, msAt, runPath } from './pool';
 import { KIND, RunTimeline } from './runs10';
 import {
@@ -61,6 +64,7 @@ import {
   runEndSec,
   runStateAt,
   type RunResult,
+  type RunStateAt,
   type TRun,
 } from './runlists10';
 import { useSim } from './sim';
@@ -481,6 +485,7 @@ function RunFacts({ run, t }: { run: TRun; t: number }) {
   const count = (s: string) => at.filter((a) => a.state === s).length;
   return (
     <FactGrid
+      dense
       items={[
         live
           ? { name: 'Elapsed', value: dur(age) }
@@ -814,7 +819,7 @@ const JOB_KIND: Record<string, StatusKind> = {
 };
 
 /** The job on its own time axis: the wait for a runner, then its steps. */
-export function JobTimeline({ item }: { item: JobItem }) {
+export function JobTimeline({ item, dense = false }: { item: JobItem; dense?: boolean }) {
   const { job, state, waited, ran } = item;
   const live = state === 'running' || state === 'waiting';
   const waitEnd = state === 'waiting' ? waited : job.startSec - job.queueSec;
@@ -855,6 +860,7 @@ export function JobTimeline({ item }: { item: JobItem }) {
       rows={rows}
       nowSec={live ? waitEnd + ran : undefined}
       emptyText="This job has not started."
+      dense={dense}
     />
   );
 }
@@ -866,6 +872,7 @@ function JobFacts({ item, t }: { item: JobItem; t: number }) {
   const nowIdx = Math.floor(t / 6) % m.cpuSeries.length;
   return (
     <FactGrid
+      dense
       items={[
         {
           name: 'Where it ran',
@@ -1184,69 +1191,259 @@ export function useJobItem(link: string): JobItem | undefined {
   );
 }
 
-/** Under the run page's own panes: the timeline of its jobs with the machine and runner each took, the live log tail
- * while it runs, its metrics and, once finished, its report. */
-export function RunExtras({ link }: { link: string }) {
+/** The facts of a run in one strip: result, counts, workflow, commit, event, queue wait, load, artifacts. LOOK199. */
+function RunStrip({
+  def,
+  view,
+  run,
+  t,
+}: {
+  def: RunDef;
+  view: RunView;
+  run: TRun | undefined;
+  t: number;
+}) {
+  const [asked, setAsked] = useState('');
+  // One model per page: the jobs table and the strip both come from the run record when there is one.
+  const age = run ? (run.result === undefined ? t - run.startT : runEndSec(run)) : 0;
+  const at = run ? run.jobs.map((j) => jobStateAt(j, age)) : [];
+  const state = run ? runStateAt(run, t) : view.state;
+  const open = run
+    ? run.result === undefined
+    : view.state === 'running' || view.state === 'waiting';
+  const elapsed = run ? age : view.elapsed;
+  const names = run
+    ? at.map((a) => a.state).filter((s) => s !== 'hidden')
+    : view.jobs.map((j) => j.state as string);
+  const counts = [...new Set(names)]
+    .map((s) => `${names.filter((n) => n === s).length} ${s}`)
+    .join(', ');
+  const m = run ? runMetrics(run) : undefined;
+  const waited = run
+    ? dur(m?.waited ?? 0)
+    : dur(view.jobs.reduce((a, j) => a + (j.state === 'skipped' ? 0 : j.waited), 0));
+  return (
+    <FactGrid
+      dense
+      items={[
+        {
+          name: open ? 'Running for' : 'Result',
+          value: (
+            <>
+              {run ? (
+                <Status kind={KIND[state as RunStateAt]} word={state} />
+              ) : (
+                <StateWord state={view.state} />
+              )}{' '}
+              {open ? dur(elapsed) : `after ${dur(elapsed)}`}
+            </>
+          ),
+        },
+        { name: 'Jobs', value: counts },
+        { name: 'Queue wait in all', value: waited },
+        ...(m
+          ? [
+              {
+                name: 'CPU on average',
+                value: <Bar label="CPU of the run" value={m.cpuAvg} />,
+              },
+              {
+                name: 'Memory at its peak',
+                value: <Bar label="Memory of the run" value={m.memPeak} />,
+              },
+            ]
+          : []),
+        { name: 'Workflow', value: `${def.workflow} (${def.workflowFile})` },
+        { name: 'Commit', value: `${def.sha} on ${def.branch}` },
+        { name: 'Event', value: `${def.event}, by ${def.actor}` },
+        ...(run
+          ? [{ name: 'Machines', value: <CappedList items={machinesOf(run)} /> }]
+          : []),
+        {
+          name: `Artifacts ${def.artifacts.length}`,
+          value: def.artifacts.length ? (
+            <>
+              {def.artifacts.map((a) => `${a.name} (${a.size})`).join(', ')}{' '}
+              <Button onPress={() => setAsked('Download started from crsp.')}>
+                Download
+              </Button>
+              {asked ? <span role="status"> {asked}</span> : null}
+            </>
+          ) : (
+            'none'
+          ),
+        },
+        ...(def.previousRunId
+          ? [
+              {
+                name: 'Earlier attempt',
+                value: (
+                  <Link className="ds-link" to={runPath(def.previousRunId)}>
+                    attempt {def.attempt - 1} of #{def.number}
+                  </Link>
+                ),
+              },
+            ]
+          : []),
+      ]}
+    />
+  );
+}
+
+/** The jobs of a run as one table (queue wait, where, took, load as columns) beside the dense timeline and the log. */
+function RunJobsTable({ run, t }: { run: TRun; t: number }) {
+  const live = run.result === undefined;
+  const age = live ? t - run.startT : runEndSec(run);
+  const rows = run.jobs
+    .map((j) => jobStateAt(j, age))
+    .filter((a) => a.state !== 'hidden');
+  const columns: Column<(typeof rows)[number]>[] = [
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (a) => <Status kind={JOB_KIND[a.state] ?? 'off'} word={a.state} />,
+      sort: (a) => a.state,
+    },
+    {
+      id: 'job',
+      header: 'Job',
+      grow: 2,
+      cell: (a) => (
+        <Link className="ds-link" to={`${jobPath(a.job.link)}?job=${a.job.id}`}>
+          {a.job.name}
+        </Link>
+      ),
+      title: (a) => a.job.name,
+      sort: (a) => a.job.name,
+    },
+    {
+      id: 'runner',
+      header: 'Runner',
+      grow: 1,
+      cell: (a) => runnerLink(a.job),
+      title: (a) => `${a.job.runner} on ${machineLabel(a.job.machine)}`,
+    },
+    {
+      id: 'wait',
+      header: 'Queue wait',
+      cell: (a) => dur(a.waited),
+      sort: (a) => a.waited,
+    },
+    {
+      id: 'took',
+      header: live ? 'Running for' : 'Took',
+      cell: (a) => dur(a.ran),
+      sort: (a) => a.ran,
+    },
+    {
+      id: 'cpu',
+      header: 'CPU',
+      cell: (a) => <Bar label={`CPU of ${a.job.name}`} value={metricsOf(a.job).cpuAvg} />,
+      sort: (a) => metricsOf(a.job).cpuAvg,
+      secondary: true,
+    },
+    {
+      id: 'mem',
+      header: 'Memory',
+      cell: (a) => (
+        <Bar label={`Memory of ${a.job.name}`} value={metricsOf(a.job).memPeak} />
+      ),
+      sort: (a) => metricsOf(a.job).memPeak,
+      secondary: true,
+    },
+  ];
+  return (
+    <Table
+      caption={`Jobs of ${run.workflow} #${run.number}`}
+      columns={columns}
+      rows={rows}
+      rowKey={(a) => a.job.id}
+    />
+  );
+}
+
+/** Under the run page's header: the facts strip, then the jobs table with the timeline and the live log beside it. */
+export function RunOverview({
+  def,
+  view,
+  link,
+}: {
+  def: RunDef;
+  view: RunView;
+  link: string;
+}) {
   const { t } = useSim();
   const run = useTRun(link);
-  if (!run) return null;
-  const live = run.result === undefined && runStateAt(run, t) !== 'passed';
+  const live =
+    run !== undefined && run.result === undefined && runStateAt(run, t) !== 'passed';
   return (
     <>
-      <Pane title="Timeline of the jobs" count={run.jobs.length}>
-        <RunTimeline run={run} t={t} />
+      <Pane title="Run">
+        <RunStrip def={def} view={view} run={run} t={t} />
       </Pane>
-      {live ? (
-        <Pane title="Live log tail">
-          <RunLog run={run} t={t} />
-        </Pane>
+      {run ? (
+        <CardGrid columns="split">
+          <Card title="Jobs" count={run.jobs.length}>
+            <RunJobsTable run={run} t={t} />
+          </Card>
+          <CardGrid columns={1}>
+            <Card title="Timeline">
+              <RunTimeline run={run} t={t} dense />
+            </Card>
+            {live ? (
+              <Card title="Live log tail">
+                <RunLog run={run} t={t} />
+              </Card>
+            ) : null}
+          </CardGrid>
+        </CardGrid>
       ) : null}
-      <Pane title="Metrics">
-        <RunFacts run={run} t={t} />
-      </Pane>
-      {live ? null : (
-        <Pane title="Report">
-          <RunReport run={run} />
-        </Pane>
-      )}
     </>
   );
 }
 
-/** Under the job page's own panes: where it ran, its timeline, its metrics and, while it runs, its log tail. */
-export function JobExtras({ link }: { link: string }) {
+/** Beside the steps of the job page: its timeline, its load over time and its log (in this console, not on GitHub). */
+export function JobSide({ link }: { link: string }) {
   const { t } = useSim();
   const item = useJobItem(link);
   if (!item) return null;
   const m = metricsOf(item.job);
+  const live = isLiveJob(item);
+  const nowIdx = Math.floor(t / 6) % m.cpuSeries.length;
   return (
-    <>
-      <Pane title="Job timeline">
-        <JobTimeline item={item} />
-      </Pane>
-      <Pane title="Metrics">
-        <JobFacts item={item} t={t} />
-        <Spark
-          label="CPU over the job"
-          values={m.cpuSeries}
-          unit="%"
-          live={isLiveJob(item)}
+    <CardGrid columns={1}>
+      <Card title="Load">
+        <FactGrid
+          dense
+          items={[
+            {
+              name: live ? 'CPU now' : 'CPU on average',
+              value: (
+                <Bar
+                  label="CPU"
+                  value={live ? (m.cpuSeries[nowIdx] ?? m.cpuAvg) : m.cpuAvg}
+                />
+              ),
+            },
+            {
+              name: 'Memory at its peak',
+              value: <Bar label="Memory" value={m.memPeak} />,
+            },
+            { name: 'Disk written', value: `${m.diskIoMb} MB` },
+          ]}
         />
-        <Spark
-          label="Memory over the job"
-          values={m.memSeries}
-          unit="%"
-          live={isLiveJob(item)}
+        <Spark label="CPU over the job" values={m.cpuSeries} unit="%" live={live} />
+        <Spark label="Memory over the job" values={m.memSeries} unit="%" live={live} />
+      </Card>
+      <Card title="Timeline">
+        <JobTimeline item={item} dense />
+      </Card>
+      <Card title={live ? 'Live log tail' : 'Log'}>
+        <CodeBlock
+          label={`Log of ${item.job.name}`}
+          text={logTail(item.job, item.state, item.ran)}
         />
-      </Pane>
-      {isLiveJob(item) ? (
-        <Pane title="Live log tail">
-          <CodeBlock
-            label={`Log tail of ${item.job.name}`}
-            text={logTail(item.job, item.state, item.ran)}
-          />
-        </Pane>
-      ) : null}
-    </>
+      </Card>
+    </CardGrid>
   );
 }

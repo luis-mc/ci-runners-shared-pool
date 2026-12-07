@@ -6,6 +6,9 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ActionBar,
   Button,
+  Card,
+  CardGrid,
+  Meter,
   ChoiceField,
   CheckRow,
   CodeBlock,
@@ -72,7 +75,9 @@ import {
   type RunnerPhase,
   type Store,
 } from './store';
-import { Crumbs } from './ui6';
+import { DisksPane, JobsOverTimePane, MachineFactsPane, StatsPane } from './machine7';
+import { MachineExtras } from './pool11';
+import { machineHealthAt } from './store';
 import {
   DemandPane,
   DetectedImageRow,
@@ -332,6 +337,7 @@ export function AddRunners({
   );
 }
 
+/** LOOK199: one page for a machine: what runs on it and its load beside the settings that change them. */
 export function MachineSetupScreen() {
   const { t } = useSim();
   const s = useStore();
@@ -343,6 +349,7 @@ export function MachineSetupScreen() {
   const state = effState(m, t, s);
   const load = machineLoadAt(m, t);
   const win = machineWindowAt(m, t);
+  const health = machineHealthAt(m.id, t, s);
   const mine = machineProblems(problems, m.id);
   const own = mine.filter((p) => p.at?.some((x) => x.kind === 'machine'));
   const runnerProblem = (name: string) =>
@@ -357,97 +364,115 @@ export function MachineSetupScreen() {
         x.machine === m.id &&
         !rows.some((r) => runnerShort(r.name, m.id) === x.runner),
     );
-  const idle = rows.filter(
-    (r) => !JOBS.some((j) => j.runner === r.name && jobAt(j, t).state === 'running'),
-  );
-  const busyNow = idle.length < rows.length && rows.length <= 3;
+  const jobs = JOBS.filter((d) => d.machine === m.id).map((d) => jobAt(d, t));
+  const here = jobs.filter((j) => j.state === 'running');
+  const waits = jobs.filter((j) => j.state === 'waiting');
   const stopped = Boolean(s.flags[`stop-${m.id}`]);
   const nRunner = mine.length - own.length;
   return (
     <Page>
-      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} />
       <PageHeader
         title={m.name}
-        lead={`${m.host}. ${state === 'online' ? (stopped ? 'Stopped for new jobs.' : 'Takes jobs.') : `${state}.`} ${rows.length} runners, ${m.slots} slots (${load.busy} busy).${own.length ? ` ${own.length} ${own.length === 1 ? 'problem' : 'problems'} on the machine.` : ''}${nRunner ? ` ${nRunner} on a runner.` : ''}`}
-      />
-      <Live
-        text={`Live. ${state === 'online' ? `${m.name} is online.` : `${m.name} is ${state}${win ? `: ${win.why}` : ''}.`} Runner states change here as they happen (${clock(t)}).`}
+        lead={`${m.host}. ${state === 'online' ? (stopped ? 'Stopped for new jobs.' : 'Takes jobs.') : `${state}${win ? `: ${win.why}` : ''}.`} ${rows.length} runners, ${m.slots} slots (${load.busy} busy).${own.length ? ` ${own.length} ${own.length === 1 ? 'problem' : 'problems'} on the machine.` : ''}${nRunner ? ` ${nRunner} on a runner.` : ''} Live at ${clock(t)}.`}
       />
       <ProblemsPane problems={mine} />
       <MachineProblems m={m} state={state} s={s} t={t} />
-      <Pane
-        title="Runners"
-        count={rows.length + aside.length}
-        fold={
-          rows.length > 3 && !busyNow && mine.length === 0
-            ? { summary: `${rows.length} runners, ${rows.length - idle.length} busy` }
-            : undefined
-        }
-      >
-        <ul className="p-plain">
-          {rows.map((r) => (
-            <RunnerRow
-              key={r.name}
-              m={m}
-              r={r}
-              t={t}
-              s={s}
-              problem={runnerProblem(r.name)}
-            />
-          ))}
-          {aside.map((x) => {
-            const p = mine.find((y) =>
-              y.at?.some((z) => z.kind === 'runner' && z.runner === x.runner),
-            );
-            return (
-              <li key={x.runner} className="p-row">
-                <span className="p-row__main">
-                  <Status kind="failed" word="Needs you" />{' '}
-                  <Link className="ds-link" to={runnerPath(m.id, x.runner)}>
-                    {x.runner}
-                  </Link>
-                  <span className="p-sub">{p?.title}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="p-fold-line">
-          Pause stops new jobs and keeps the runner. Drain lets its job finish, then
-          stops. Remove deletes it from the machine and GitHub; crsp can make it again.
-        </p>
+      <Pane title="Load now">
+        <div className="p-meters">
+          <Meter
+            label="Memory"
+            value={load.memory}
+            text={`${load.memory}% of ${m.memoryBudget}% budget`}
+            budget={m.memoryBudget}
+          />
+          <Meter
+            label="CPU"
+            value={load.cpu}
+            text={`${load.cpu}% of ${m.cpuBudget}% budget`}
+            budget={m.cpuBudget}
+          />
+          <Meter
+            label="Runners"
+            value={load.busy}
+            max={m.runners.length}
+            text={`Runners ${load.busy} of ${m.runners.length} busy`}
+          />
+        </div>
+        <MachineFactsPane
+          m={m}
+          h={health}
+          statusWord={
+            state === 'online' ? 'online' : `${state}${win ? `: ${win.why}` : ''}`
+          }
+        />
       </Pane>
-      <AddRunners m={m} count={rows.length} />
-      <MachineActionsPane m={m} s={s} />
-      <MachineLimitsPane m={m} />
-      <Pane title="Live view">
-        <p className="p-fold-line">
-          <Link className="ds-link" to={machinePath(m.id)}>
-            {m.name} in Pool
-          </Link>{' '}
-          shows its load, disks and jobs over time.
-        </p>
-      </Pane>
-      <ActionBar
-        label={m.name}
-        primary={
-          <Button
-            {...(mine.length ? {} : { kind: 'primary' as const })}
-            busy={Boolean(s.busy[`stop-${m.id}`])}
-            busyLabel={stopped ? 'Resuming' : 'Stopping'}
-            onPress={() =>
-              flip(`stop-${m.id}`, !stopped, 900, {
-                kind: 'person',
-                who: 'luis-mc',
-                text: `luis-mc ${stopped ? 'resumed' : 'stopped'} new jobs on ${m.name}.`,
-                code: `machine.${stopped ? 'resume' : 'stop'} machine=${m.id} actor=luis-mc`,
-              })
-            }
-          >
-            {stopped ? 'Resume' : 'Stop new jobs'}
-          </Button>
-        }
-      />
+      <CardGrid columns={2}>
+        <CardGrid columns={1}>
+          <Card title="Runners" count={rows.length + aside.length}>
+            <ul className="p-plain">
+              {rows.map((r) => (
+                <RunnerRow
+                  key={r.name}
+                  m={m}
+                  r={r}
+                  t={t}
+                  s={s}
+                  problem={runnerProblem(r.name)}
+                />
+              ))}
+              {aside.map((x) => {
+                const p = mine.find((y) =>
+                  y.at?.some((z) => z.kind === 'runner' && z.runner === x.runner),
+                );
+                return (
+                  <li key={x.runner} className="p-row">
+                    <span className="p-row__main">
+                      <Status kind="failed" word="Needs you" />{' '}
+                      <Link className="ds-link" to={runnerPath(m.id, x.runner)}>
+                        {x.runner}
+                      </Link>
+                      <span className="p-sub">{p?.title}</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+          <Card title="Running and waiting here" count={here.length + waits.length}>
+            {here.length + waits.length ? (
+              <ul className="p-jobs">
+                {[...here, ...waits].map((j) => (
+                  <JobRow key={j.def.id} job={j} showRun onMachine />
+                ))}
+              </ul>
+            ) : (
+              <p className="p-empty">
+                {state === 'offline'
+                  ? 'The machine is offline.'
+                  : 'Nothing runs here now.'}
+              </p>
+            )}
+          </Card>
+        </CardGrid>
+        <CardGrid columns={1}>
+          <StatsPane m={m} t={t} />
+          <DisksPane h={health} />
+        </CardGrid>
+      </CardGrid>
+      <CardGrid columns={3}>
+        <MachineLimitsPane m={m} />
+        <CardGrid columns={1}>
+          <MachineActionsPane m={m} s={s} />
+          <AddRunners m={m} count={rows.length} />
+        </CardGrid>
+        <Pane title="Live now">
+          <p className="p-fold-line">
+            Live at {clock(t)}. Runner states change here as they happen.
+          </p>
+        </Pane>
+      </CardGrid>
+      <JobsOverTimePane m={m} t={t} />
+      <MachineExtras id={m.id} />
     </Page>
   );
 }
@@ -501,7 +526,6 @@ export function ImagesScreen() {
   ];
   return (
     <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} />
       <PageHeader
         title="Images and caches"
         lead="One image per system, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now."
@@ -595,7 +619,6 @@ export function SizesScreen() {
   ] as const;
   return (
     <Page>
-      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} />
       <PageHeader
         title="Size and backends"
         lead="A job asks for a size with a label. A backend is how a runner is isolated. Each switch saves at once."
@@ -669,7 +692,6 @@ export function AddMachineScreen() {
     mine ? order.indexOf(mine.phase) >= order.indexOf(ph) : false;
   return (
     <Page>
-      <Crumbs trail={[{ to: POOL_PATH, label: 'Pool' }]} />
       <PageHeader
         title="Add a machine"
         lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Setup."
@@ -917,7 +939,6 @@ export function AddRepoScreen() {
   const done = s.repos[repo]?.added ? s.repos[repo] : undefined;
   return (
     <Page>
-      <Crumbs trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]} />
       <PageHeader
         title="Add a repository"
         lead="Pick the repository, then choose who changes its runs-on line. crsp checks the rest for you."
@@ -1037,7 +1058,6 @@ export function RepoSetupScreen() {
   const allLabels = [...lines.values()].flatMap((l) => l.labels);
   return (
     <Page>
-      <Crumbs trail={[{ to: REPOSITORIES_PATH, label: 'Repositories' }]} />
       <PageHeader
         title={repoShort(repo)}
         lead={`${off ? 'Not using the pool.' : 'Uses the pool.'} ${mineProblems.length ? `${mineProblems.length} ${mineProblems.length === 1 ? 'problem needs' : 'problems need'} you.` : st.missing}`}
@@ -1129,15 +1149,7 @@ export function RepoSetupScreen() {
           <RepairRow repo={repo} s={s} />
         </Pane>
       </div>
-      <Pane
-        title="runs-on: who changes it"
-        fold={{
-          summary:
-            mode === 'pr'
-              ? 'crsp changes it with a pull request'
-              : 'You change it yourself',
-        }}
-      >
+      <Pane title="runs-on: who changes it">
         <ChoiceField
           label="Who changes runs-on in this repository"
           value={how}
@@ -1174,15 +1186,7 @@ export function RepoSetupScreen() {
         }))}
       />
       {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
-      <Pane
-        title="Its last jobs"
-        count={jobs.length}
-        fold={{
-          summary: jobs.length
-            ? `${jobs.length} jobs so far; the last is ${jobs[jobs.length - 1]?.def.name}`
-            : 'No job yet',
-        }}
-      >
+      <Pane title="Its last jobs" count={jobs.length}>
         <ul className="p-jobs">
           {jobs.slice(-5).map((j) => (
             <JobRow key={j.def.id} job={j} showRun />
@@ -1190,6 +1194,7 @@ export function RepoSetupScreen() {
         </ul>
       </Pane>
       <FactGrid
+        dense
         items={[
           { name: 'Repository', value: repo },
           { name: 'Machines used', value: st.machines || 'none yet' },
