@@ -1,6 +1,6 @@
-// CRSP740: Help as a documentation site (port of the approved prototype help214.tsx): a tree of topics in four groups
-// with a search box, one address per topic (/help/<topic>), Previous and Next, buttons that open console pages, no
-// On this page column; a term beside a number opens a short answer that links to its topic.
+// LOOK44, LOOK47, LOOK63, LOOK132, CRSP636: the Help page as the approved prototype (help6.tsx) has it: four tabs (What crsp
+// is, How crsp decides, How do I..., Words); nothing is locked; a ? beside a term opens a short answer that links to its
+// place in the tab How crsp decides.
 // Layout at 360, 393 and 1300 px is checked for every route by ux-routes.spec.ts; this file checks the behaviour
 // and the layout of Help at 360, 393, 1278 and 1300 px.
 import { expect, test } from '@playwright/test';
@@ -19,67 +19,54 @@ const real = machine({
   },
 });
 
-test('Help is the sixth item of the menu and opens the first topic', async ({ page }) => {
+const TAB_NAMES = ['What crsp is', 'How crsp decides', 'How do I…', 'Words'];
+
+test('Help is the sixth item of the menu and shows the four tabs of the prototype', async ({
+  page,
+}) => {
   await signedIn().install(page);
   await page.goto('/');
   const nav = page.getByRole('navigation', { name: 'Areas' });
   // CRSP695: the Overview is gone (port plan P16), so the menu is Now, Setup, Analytics, Doctor, Settings and Help.
   await expect(nav.getByRole('link')).toHaveCount(6);
   await nav.getByRole('link', { name: 'Help' }).click();
-  await expect(page).toHaveURL(/\/help\/what$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'What crsp is' }),
-  ).toBeVisible();
-  const tree = page.getByRole('navigation', { name: 'Help topics' });
-  for (const group of ['Getting started', 'Concepts', 'Guides', 'Reference'])
-    await expect(tree.getByRole('region', { name: group })).toBeVisible();
-  await expect(page.getByText('On this page')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/help$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Steps' })).toHaveCount(0);
+  // Prototype detail: the sections are the four tabs named "Help sections", not a side menu of 13 links.
+  const tabs = page.getByRole('tablist', { name: 'Help sections' });
+  await expect(tabs.getByRole('tab')).toHaveCount(4);
+  for (const name of TAB_NAMES)
+    await expect(tabs.getByRole('tab', { name })).toBeVisible();
+  // Prototype detail: the first tab holds the flow of a job as a list of boxes and the two Steps lists.
+  await expect(page.getByRole('list', { name: 'What crsp is' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Setting up' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'For every job' })).toBeVisible();
 });
 
-test('a topic opens from the tree and Next and Previous walk the order', async ({
-  page,
-}) => {
+test('every tab of Help opens from the tab row', async ({ page }) => {
   await signedIn().install(page);
-  await page.goto('/help/what');
-  await page
-    .getByRole('navigation', { name: 'Help topics' })
-    .getByRole('link', { name: 'Add a machine' })
-    .click();
-  await expect(page).toHaveURL(/\/help\/add-machine$/);
-  const pager = page.getByRole('navigation', { name: 'Previous / Next' });
-  await pager.getByRole('link', { name: /Add a repository/ }).click();
-  await expect(page).toHaveURL(/\/help\/add-repository$/);
-  await page
-    .getByRole('navigation', { name: 'Previous / Next' })
-    .getByRole('link', { name: /Add a machine/ })
-    .click();
-  await expect(page).toHaveURL(/\/help\/add-machine$/);
+  await page.goto('/help');
+  const tabs = page.getByRole('tablist', { name: 'Help sections' });
+  // Prototype detail: the tab is kept in the address (`?tab=`), the first tab has none.
+  const shown: [string, RegExp, string][] = [
+    ['How crsp decides', /\/help\?tab=decides$/, 'Where a job goes'],
+    ['How do I…', /\/help\?tab=how$/, 'How do I…'],
+    ['Words', /\/help\?tab=words$/, 'Words'],
+    ['What crsp is', /\/help$/, 'What you do'],
+  ];
+  for (const [name, url, pane] of shown) {
+    await tabs.getByRole('tab', { name }).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.getByText(pane, { exact: true }).first()).toBeVisible();
+  }
 });
 
-test('the search filters the tree and says so when nothing matches', async ({ page }) => {
+test('a link of a How do I answer goes to its console screen', async ({ page }) => {
   await signedIn().install(page);
-  await page.goto('/help/what');
-  const tree = page.getByRole('navigation', { name: 'Help topics' });
-  await page.getByLabel('Search topics').fill('docker not running');
-  await expect(tree.getByRole('link')).toHaveCount(1);
-  await page.getByLabel('Search topics').fill('zzzzqq');
-  await expect(
-    page.getByText('Nothing matches. Clear the search to see every topic.'),
-  ).toBeVisible();
-});
-
-test('an address that is not a topic says so', async ({ page }) => {
-  await signedIn().install(page);
-  await page.goto('/help/where');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'No such topic' }),
-  ).toBeVisible();
-});
-
-test('a button of a topic goes to its console screen', async ({ page }) => {
-  await signedIn().install(page);
-  await page.goto('/help/remove-repository');
-  await page.getByRole('button', { name: 'Open Repositories' }).click();
+  await page.goto('/help?tab=how');
+  // Prototype detail: each answer ends with "Also:" and one link; the first answer is open.
+  await page.getByRole('link', { name: 'Open Repositories' }).click();
   await expect(page).toHaveURL(/\/setup\/repositories$/);
 });
 
@@ -92,8 +79,9 @@ test('the term Slots in use opens a short answer that links to its place in Help
   const panel = page.getByRole('group', { name: 'Slots' });
   await expect(panel).toBeVisible();
   await panel.getByRole('link', { name: 'More about this in Help' }).click();
-  await expect(page).toHaveURL(/\/help\/limits#slots$/);
-  await expect(page.getByRole('heading', { name: 'Slots', exact: true })).toBeVisible();
+  // Prototype detail: the answer points to the Limits pane of the tab How crsp decides.
+  await expect(page).toHaveURL(/\/help\?tab=decides#limits$/);
+  await expect(page.getByRole('heading', { name: 'Limits', exact: true })).toBeVisible();
 });
 
 test('Escape closes the term answer', async ({ page }) => {
@@ -106,31 +94,47 @@ test('Escape closes the term answer', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'Slots' })).toHaveCount(0);
 });
 
-const TOPICS = ['what', 'how-crsp-picks', 'limits', 'fix-docker', 'words', 'settings'];
+// Prototype detail: the old /help/<section> addresses are gone; the four tabs are `?tab=` of /help.
+const TABS = ['', '?tab=decides', '?tab=how', '?tab=words'];
 for (const width of [360, 393, 1278, 1300]) {
-  test(`Help topics are inside the frame and do not scroll sideways at ${width} px`, async ({
-    page,
-  }) => {
+  test(`every Help tab is inside the frame at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await signedIn().install(page);
-    for (const topic of TOPICS) {
-      await page.goto(`/help/${topic}`);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    for (const tab of TABS) {
+      await page.goto(`/help${tab}`);
+      await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+      await expect(page.getByRole('tablist', { name: 'Help sections' })).toBeVisible();
       const over = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
-      expect(over, `/help/${topic}`).toBeLessThanOrEqual(0);
+      expect(over, `/help${tab}`).toBeLessThanOrEqual(0);
     }
   });
 }
 
-// At 1278 px the five boxes of the flow in How crsp picks a machine stay inside the frame (the topic takes the full
-// width: there is no On this page column).
-test('the flow fits the frame at 1278 px', async ({ page }) => {
+for (const width of [360, 393, 1278, 1300]) {
+  test(`Help does not scroll sideways at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await signedIn().install(page);
+    await page.goto('/help');
+    await expect(page.getByRole('heading', { level: 1, name: 'Help' })).toBeVisible();
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(over).toBeLessThanOrEqual(0);
+  });
+}
+
+// LOOK63, CRSP636: at 1278 px the five boxes of the flow in How crsp decides stay inside the frame and the page does not
+// scroll sideways, with a long machine name in the live line (prototype detail: the flow is the list "Where a job goes").
+test('the flow fits the frame at 1278 px with long real names', async ({ page }) => {
   await page.setViewportSize({ width: 1278, height: 1248 });
-  await signedIn().install(page);
-  await page.goto('/help/how-crsp-picks');
-  const flow = page.getByRole('list', { name: 'Diagram' });
+  const long = machine({ name: 'crsp-linux-build-machine-number-1' });
+  await signedIn()
+    .on('GET', '/api/v1/machines', { items: [long] })
+    .install(page);
+  await page.goto('/help?tab=decides');
+  const flow = page.getByRole('list', { name: 'Where a job goes' });
   await expect(flow).toBeVisible();
   const frame = await page
     .locator('main')

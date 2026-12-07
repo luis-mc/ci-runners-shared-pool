@@ -30,3 +30,6 @@ None drawn. Not in the console: remove-repository wizard example, machine defaul
 
 ## Screenshots
 console-what-1300/393.png, console-fix-docker-1300/393.png in this folder.
+
+## Specs
+The pre-push e2e gate blocks changed specs (no .delivery/gate-result.json; ux-routes also fails the pane and primary guards, see Open 2). The updated specs are in `specs.patch` (apply with `git apply docs/work/CRSP740/specs.patch`); they are not on the branch. Locally: help.spec.ts passes (12/12), ux-keyboard and design-layout Help cases pass, ux-routes /help cases fail pane, primary on topics.
