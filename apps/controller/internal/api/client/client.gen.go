@@ -3344,6 +3344,69 @@ func (e QueueSettingsOrder) Valid() bool {
 	}
 }
 
+// Defines values for RecommendationKind.
+const (
+	RecommendationKindMachineBusy    RecommendationKind = "machine_busy"
+	RecommendationKindMachineOffline RecommendationKind = "machine_offline"
+	RecommendationKindRepoWaits      RecommendationKind = "repo_waits"
+	RecommendationKindRunnerIdle     RecommendationKind = "runner_idle"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationKind enum.
+func (e RecommendationKind) Valid() bool {
+	switch e {
+	case RecommendationKindMachineBusy:
+		return true
+	case RecommendationKindMachineOffline:
+		return true
+	case RecommendationKindRepoWaits:
+		return true
+	case RecommendationKindRunnerIdle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSeverity.
+const (
+	RecommendationSeverityInfo RecommendationSeverity = "info"
+	RecommendationSeverityWarn RecommendationSeverity = "warn"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSeverity enum.
+func (e RecommendationSeverity) Valid() bool {
+	switch e {
+	case RecommendationSeverityInfo:
+		return true
+	case RecommendationSeverityWarn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSubjectType.
+const (
+	RecommendationSubjectTypeMachine    RecommendationSubjectType = "machine"
+	RecommendationSubjectTypeRepository RecommendationSubjectType = "repository"
+	RecommendationSubjectTypeRunner     RecommendationSubjectType = "runner"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSubjectType enum.
+func (e RecommendationSubjectType) Valid() bool {
+	switch e {
+	case RecommendationSubjectTypeMachine:
+		return true
+	case RecommendationSubjectTypeRepository:
+		return true
+	case RecommendationSubjectTypeRunner:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RegistryArch.
 const (
 	RegistryArchAmd64 RegistryArch = "amd64"
@@ -11012,6 +11075,54 @@ type QueueSettings struct {
 // QueueSettingsOrder defines model for QueueSettings.Order.
 type QueueSettingsOrder string
 
+// Recommendation CRSP730. `id` is the rule key and the subject id, for example `machine_busy:m-1`, the same while the cause lasts. `evidence` holds the numbers the rule used, so a person can check the sentence.
+type Recommendation struct {
+	Evidence []RecommendationEvidence `json:"evidence"`
+	Id       string                   `json:"id"`
+	Kind     RecommendationKind       `json:"kind"`
+
+	// Path The console page (Setup) where the person acts, for example `/setup/pool/machines/m-1`.
+	Path     string                 `json:"path"`
+	Severity RecommendationSeverity `json:"severity"`
+	Subject  RecommendationSubject  `json:"subject"`
+
+	// Text One plain sentence that says what is wrong and what to do.
+	Text string `json:"text"`
+}
+
+// RecommendationKind defines model for Recommendation.Kind.
+type RecommendationKind string
+
+// RecommendationSeverity defines model for Recommendation.Severity.
+type RecommendationSeverity string
+
+// RecommendationEvidence defines model for RecommendationEvidence.
+type RecommendationEvidence struct {
+	// Key For example `busy_share`, `wait_p95_seconds`.
+	Key string `json:"key"`
+
+	// Unit percent, seconds, minutes, days, jobs or samples.
+	Unit  *string `json:"unit,omitempty"`
+	Value float32 `json:"value"`
+}
+
+// RecommendationList defines model for RecommendationList.
+type RecommendationList struct {
+	GeneratedAt time.Time        `json:"generated_at"`
+	Items       []Recommendation `json:"items"`
+}
+
+// RecommendationSubject defines model for RecommendationSubject.
+type RecommendationSubject struct {
+	// Id The machine or runner id, or the repository id as text.
+	Id   string                    `json:"id"`
+	Name string                    `json:"name"`
+	Type RecommendationSubjectType `json:"type"`
+}
+
+// RecommendationSubjectType defines model for RecommendationSubject.Type.
+type RecommendationSubjectType string
+
 // RedeemSetupLinkRequest defines model for RedeemSetupLinkRequest.
 type RedeemSetupLinkRequest struct {
 	Code string `json:"code"`
@@ -15981,6 +16092,13 @@ type ClientInterface interface {
 	// Corresponds with GET /api/v1/insights/pool-sizing (the `GetPoolSizing` operationId).
 	GetPoolSizing(ctx context.Context, params *GetPoolSizingParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetRecommendations What the pool could do better, from simple rules
+	//
+	// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+	//
+	// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+	GetRecommendations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetInsightSummary The count and minutes the Overview shows
 	//
 	// ci-run-insights R5.11 (CIX). The Overview only shows and links (UX-52).
@@ -20082,6 +20200,23 @@ func (c *Client) StartInsightPlan(ctx context.Context, planId PlanId, reqEditors
 // Corresponds with GET /api/v1/insights/pool-sizing (the `GetPoolSizing` operationId).
 func (c *Client) GetPoolSizing(ctx context.Context, params *GetPoolSizingParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetPoolSizingRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRecommendations What the pool could do better, from simple rules
+//
+// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+//
+// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+func (c *Client) GetRecommendations(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRecommendationsRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -29277,6 +29412,33 @@ func NewGetPoolSizingRequest(server string, params *GetPoolSizingParams) (*http.
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetRecommendationsRequest constructs an http.Request for the GetRecommendations method
+func NewGetRecommendationsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/insights/recommendations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -40260,6 +40422,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /api/v1/insights/pool-sizing (the `GetPoolSizing` operationId).
 	GetPoolSizingWithResponse(ctx context.Context, params *GetPoolSizingParams, reqEditors ...RequestEditorFn) (*GetPoolSizingResponse, error)
 
+	// GetRecommendationsWithResponse What the pool could do better, from simple rules
+	//
+	// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+	GetRecommendationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetRecommendationsResponse, error)
+
 	// GetInsightSummaryWithResponse The count and minutes the Overview shows
 	//
 	// ci-run-insights R5.11 (CIX). The Overview only shows and links (UX-52).
@@ -47053,6 +47224,54 @@ func (r GetPoolSizingResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetPoolSizingResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetRecommendationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RecommendationList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRecommendationsResponse) GetJSON200() *RecommendationList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRecommendationsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRecommendationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRecommendationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRecommendationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRecommendationsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59296,6 +59515,21 @@ func (c *ClientWithResponses) GetPoolSizingWithResponse(ctx context.Context, par
 	return ParseGetPoolSizingResponse(rsp)
 }
 
+// GetRecommendationsWithResponse What the pool could do better, from simple rules
+//
+// CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/insights/recommendations (the `GetRecommendations` operationId).
+func (c *ClientWithResponses) GetRecommendationsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetRecommendationsResponse, error) {
+	rsp, err := c.GetRecommendations(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRecommendationsResponse(rsp)
+}
+
 // GetInsightSummaryWithResponse The count and minutes the Overview shows
 //
 // ci-run-insights R5.11 (CIX). The Overview only shows and links (UX-52).
@@ -66549,6 +66783,39 @@ func ParseGetPoolSizingResponse(rsp *http.Response) (*GetPoolSizingResponse, err
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest PoolSizing
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRecommendationsResponse parses an HTTP response from a GetRecommendationsWithResponse call
+func ParseGetRecommendationsResponse(rsp *http.Response) (*GetRecommendationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRecommendationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RecommendationList
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

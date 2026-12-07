@@ -3343,6 +3343,69 @@ func (e QueueSettingsOrder) Valid() bool {
 	}
 }
 
+// Defines values for RecommendationKind.
+const (
+	RecommendationKindMachineBusy    RecommendationKind = "machine_busy"
+	RecommendationKindMachineOffline RecommendationKind = "machine_offline"
+	RecommendationKindRepoWaits      RecommendationKind = "repo_waits"
+	RecommendationKindRunnerIdle     RecommendationKind = "runner_idle"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationKind enum.
+func (e RecommendationKind) Valid() bool {
+	switch e {
+	case RecommendationKindMachineBusy:
+		return true
+	case RecommendationKindMachineOffline:
+		return true
+	case RecommendationKindRepoWaits:
+		return true
+	case RecommendationKindRunnerIdle:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSeverity.
+const (
+	RecommendationSeverityInfo RecommendationSeverity = "info"
+	RecommendationSeverityWarn RecommendationSeverity = "warn"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSeverity enum.
+func (e RecommendationSeverity) Valid() bool {
+	switch e {
+	case RecommendationSeverityInfo:
+		return true
+	case RecommendationSeverityWarn:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RecommendationSubjectType.
+const (
+	RecommendationSubjectTypeMachine    RecommendationSubjectType = "machine"
+	RecommendationSubjectTypeRepository RecommendationSubjectType = "repository"
+	RecommendationSubjectTypeRunner     RecommendationSubjectType = "runner"
+)
+
+// Valid indicates whether the value is a known member of the RecommendationSubjectType enum.
+func (e RecommendationSubjectType) Valid() bool {
+	switch e {
+	case RecommendationSubjectTypeMachine:
+		return true
+	case RecommendationSubjectTypeRepository:
+		return true
+	case RecommendationSubjectTypeRunner:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RegistryArch.
 const (
 	RegistryArchAmd64 RegistryArch = "amd64"
@@ -11011,6 +11074,54 @@ type QueueSettings struct {
 // QueueSettingsOrder defines model for QueueSettings.Order.
 type QueueSettingsOrder string
 
+// Recommendation CRSP730. `id` is the rule key and the subject id, for example `machine_busy:m-1`, the same while the cause lasts. `evidence` holds the numbers the rule used, so a person can check the sentence.
+type Recommendation struct {
+	Evidence []RecommendationEvidence `json:"evidence"`
+	Id       string                   `json:"id"`
+	Kind     RecommendationKind       `json:"kind"`
+
+	// Path The console page (Setup) where the person acts, for example `/setup/pool/machines/m-1`.
+	Path     string                 `json:"path"`
+	Severity RecommendationSeverity `json:"severity"`
+	Subject  RecommendationSubject  `json:"subject"`
+
+	// Text One plain sentence that says what is wrong and what to do.
+	Text string `json:"text"`
+}
+
+// RecommendationKind defines model for Recommendation.Kind.
+type RecommendationKind string
+
+// RecommendationSeverity defines model for Recommendation.Severity.
+type RecommendationSeverity string
+
+// RecommendationEvidence defines model for RecommendationEvidence.
+type RecommendationEvidence struct {
+	// Key For example `busy_share`, `wait_p95_seconds`.
+	Key string `json:"key"`
+
+	// Unit percent, seconds, minutes, days, jobs or samples.
+	Unit  *string `json:"unit,omitempty"`
+	Value float32 `json:"value"`
+}
+
+// RecommendationList defines model for RecommendationList.
+type RecommendationList struct {
+	GeneratedAt time.Time        `json:"generated_at"`
+	Items       []Recommendation `json:"items"`
+}
+
+// RecommendationSubject defines model for RecommendationSubject.
+type RecommendationSubject struct {
+	// Id The machine or runner id, or the repository id as text.
+	Id   string                    `json:"id"`
+	Name string                    `json:"name"`
+	Type RecommendationSubjectType `json:"type"`
+}
+
+// RecommendationSubjectType defines model for RecommendationSubject.Type.
+type RecommendationSubjectType string
+
 // RedeemSetupLinkRequest defines model for RedeemSetupLinkRequest.
 type RedeemSetupLinkRequest struct {
 	Code string `json:"code"`
@@ -15366,6 +15477,9 @@ type ServerInterface interface {
 	// GetPoolSizing Demand per label set and the wait with more slots
 	// (GET /api/v1/insights/pool-sizing)
 	GetPoolSizing(w http.ResponseWriter, r *http.Request, params GetPoolSizingParams)
+	// GetRecommendations What the pool could do better, from simple rules
+	// (GET /api/v1/insights/recommendations)
+	GetRecommendations(w http.ResponseWriter, r *http.Request)
 	// GetInsightSummary The count and minutes the Overview shows
 	// (GET /api/v1/insights/summary)
 	GetInsightSummary(w http.ResponseWriter, r *http.Request)
@@ -18712,6 +18826,20 @@ func (siw *ServerInterfaceWrapper) GetPoolSizing(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetPoolSizing(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetRecommendations operation middleware
+func (siw *ServerInterfaceWrapper) GetRecommendations(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRecommendations(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -25533,6 +25661,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/stats", wrapper.GetJobStats)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/summaries", wrapper.ListJobSummaries)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/activity", wrapper.GetRepositoryActivity)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/insights/recommendations", wrapper.GetRecommendations)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs", wrapper.ListRuns)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}", wrapper.GetRun)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/commits/{sha}", wrapper.GetCommitView)
@@ -29274,6 +29403,44 @@ type GetPoolSizingdefaultJSONResponse struct {
 }
 
 func (response GetPoolSizingdefaultJSONResponse) VisitGetPoolSizingResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRecommendationsRequestObject struct {
+}
+
+type GetRecommendationsResponseObject interface {
+	VisitGetRecommendationsResponse(w http.ResponseWriter) error
+}
+
+type GetRecommendations200JSONResponse RecommendationList
+
+func (response GetRecommendations200JSONResponse) VisitGetRecommendationsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRecommendationsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRecommendationsdefaultJSONResponse) VisitGetRecommendationsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -38304,6 +38471,9 @@ type StrictServerInterface interface {
 	// GetPoolSizing Demand per label set and the wait with more slots
 	// (GET /api/v1/insights/pool-sizing)
 	GetPoolSizing(ctx context.Context, request GetPoolSizingRequestObject) (GetPoolSizingResponseObject, error)
+	// GetRecommendations What the pool could do better, from simple rules
+	// (GET /api/v1/insights/recommendations)
+	GetRecommendations(ctx context.Context, request GetRecommendationsRequestObject) (GetRecommendationsResponseObject, error)
 	// GetInsightSummary The count and minutes the Overview shows
 	// (GET /api/v1/insights/summary)
 	GetInsightSummary(ctx context.Context, request GetInsightSummaryRequestObject) (GetInsightSummaryResponseObject, error)
@@ -41357,6 +41527,30 @@ func (sh *strictHandler) GetPoolSizing(w http.ResponseWriter, r *http.Request, p
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetPoolSizingResponseObject); ok {
 		if err := validResponse.VisitGetPoolSizingResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRecommendations operation middleware
+func (sh *strictHandler) GetRecommendations(w http.ResponseWriter, r *http.Request) {
+	var request GetRecommendationsRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRecommendations(ctx, request.(GetRecommendationsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRecommendations")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRecommendationsResponseObject); ok {
+		if err := validResponse.VisitGetRecommendationsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

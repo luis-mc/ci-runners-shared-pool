@@ -5635,6 +5635,33 @@ paths:
                 $ref: '#/components/schemas/RepositoryActivityList'
         default:
           $ref: '#/components/responses/Error'
+  # --- CRSP730: recommendations ---
+  /api/v1/insights/recommendations:
+    get:
+      operationId: getRecommendations
+      x-cli: none
+      x-cli-reason: 'A console screen of the port (CRSP730); the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: What the pool could do better, from simple rules
+      description: >-
+        CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules:
+        a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner
+        (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is
+        offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The
+        thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the
+        24 hour and 7 day windows and by index. Warnings come first.
+      x-auth: user
+      x-rate-limit: 60/minute/user
+      responses:
+        '200':
+          description: The recommendations; the list is empty when nothing needs attention.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationList'
+        default:
+          $ref: '#/components/responses/Error'
+  # --- end CRSP730 ---
   /api/v1/runs:
     get:
       operationId: listRuns
@@ -14139,6 +14166,65 @@ components:
         attempt: { type: integer }
         result: { $ref: '#/components/schemas/JobResult' }
         created_at: { type: string, format: date-time }
+    # --- CRSP730: recommendations ---
+    RecommendationList:
+      type: object
+      required: [items, generated_at]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recommendation'
+        generated_at: { type: string, format: date-time }
+    Recommendation:
+      type: object
+      description: >-
+        CRSP730. `id` is the rule key and the subject id, for example `machine_busy:m-1`, the same while the
+        cause lasts. `evidence` holds the numbers the rule used, so a person can check the sentence.
+      required: [id, kind, severity, subject, text, evidence, path]
+      properties:
+        id: { type: string }
+        kind:
+          type: string
+          enum: [machine_busy, repo_waits, runner_idle, machine_offline]
+        severity: { type: string, enum: [info, warn] }
+        subject: { $ref: '#/components/schemas/RecommendationSubject' }
+        text:
+          {
+            type: string,
+            description: One plain sentence that says what is wrong and what to do.,
+          }
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecommendationEvidence'
+        path:
+          type: string
+          description: The console page (Setup) where the person acts, for example `/setup/pool/machines/m-1`.
+    RecommendationSubject:
+      type: object
+      required: [type, id, name]
+      properties:
+        type: { type: string, enum: [machine, repository, runner] }
+        id:
+          {
+            type: string,
+            description: 'The machine or runner id, or the repository id as text.',
+          }
+        name: { type: string }
+    RecommendationEvidence:
+      type: object
+      required: [key, value]
+      properties:
+        key:
+          { type: string, description: 'For example `busy_share`, `wait_p95_seconds`.' }
+        value: { type: number }
+        unit:
+          {
+            type: string,
+            description: 'percent, seconds, minutes, days, jobs or samples.',
+          }
+    # --- end CRSP730 ---
     RunPage:
       type: object
       required: [items, total, stale]

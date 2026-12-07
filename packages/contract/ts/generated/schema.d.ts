@@ -3703,6 +3703,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/insights/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the pool could do better, from simple rules
+         * @description CRSP730. A short list computed on each call from data the controller already stores, by four fixed rules: a machine busy for most of the last day (`machine_busy`), a repository whose jobs wait long for a runner (`repo_waits`), a persistent runner that has had no job for days (`runner_idle`) and a machine that is offline (`machine_offline`). Every item carries its numbers in `evidence` and a console path to act. The thresholds are constants of the controller, not settings. Nothing is stored; the reads are bounded by the 24 hour and 7 day windows and by index. Warnings come first.
+         */
+        get: operations["getRecommendations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs": {
         parameters: {
             query?: never;
@@ -8846,6 +8866,39 @@ export interface components {
             result: components["schemas"]["JobResult"];
             /** Format: date-time */
             created_at: string;
+        };
+        RecommendationList: {
+            items: components["schemas"]["Recommendation"][];
+            /** Format: date-time */
+            generated_at: string;
+        };
+        /** @description CRSP730. `id` is the rule key and the subject id, for example `machine_busy:m-1`, the same while the cause lasts. `evidence` holds the numbers the rule used, so a person can check the sentence. */
+        Recommendation: {
+            id: string;
+            /** @enum {string} */
+            kind: "machine_busy" | "repo_waits" | "runner_idle" | "machine_offline";
+            /** @enum {string} */
+            severity: "info" | "warn";
+            subject: components["schemas"]["RecommendationSubject"];
+            /** @description One plain sentence that says what is wrong and what to do. */
+            text: string;
+            evidence: components["schemas"]["RecommendationEvidence"][];
+            /** @description The console page (Setup) where the person acts, for example `/setup/pool/machines/m-1`. */
+            path: string;
+        };
+        RecommendationSubject: {
+            /** @enum {string} */
+            type: "machine" | "repository" | "runner";
+            /** @description The machine or runner id, or the repository id as text. */
+            id: string;
+            name: string;
+        };
+        RecommendationEvidence: {
+            /** @description For example `busy_share`, `wait_p95_seconds`. */
+            key: string;
+            value: number;
+            /** @description percent, seconds, minutes, days, jobs or samples. */
+            unit?: string;
         };
         RunPage: {
             items: components["schemas"]["RunSummary"][];
@@ -17045,6 +17098,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepositoryActivityList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRecommendations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recommendations; the list is empty when nothing needs attention. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationList"];
                 };
             };
             default: components["responses"]["Error"];
