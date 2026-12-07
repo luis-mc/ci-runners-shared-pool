@@ -1,230 +1,178 @@
-// LOOK132: the Help page as the prototype `help6.tsx` draws it (four tabs), and the terms that open its sections.
+// CRSP740: Help as a documentation site (port of the prototype `help214.tsx`): the tree of topics in four groups, search,
+// one address per topic, Previous and Next, buttons that open console pages, no On this page column; and the terms that
+// open their topics.
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { job } from '../../testing/jobsData';
-import { machine, overview, renderApp, runner, signedIn } from '../../testing/mock';
+import { machine, renderApp, signedIn } from '../../testing/mock';
 import { TERMS } from './helpContent';
+import { HELP_WORDS } from './helpWords';
+import { FIX_TOPIC, fixTopicOf, helpPath } from './Help';
+import { HELP_TOPIC_IDS, SECTION_ORDER, TOPICS } from './topics';
 
 afterEach(cleanup);
 
-const TABS = ['What crsp is', 'How crsp decides', 'How do I…', 'Words'];
+const routePaths = (): string[] => [
+  '/pool',
+  '/pool/now',
+  '/pool/history',
+  '/pool/machines',
+  '/setup/pool',
+  '/setup/pool/sizes',
+  '/setup/pool/runners',
+  '/setup/pool/machines/add',
+  '/setup/repositories',
+  '/setup/repositories/add',
+  '/setup/shared/github',
+  '/doctor',
+  '/analytics',
+];
 
-describe('Help (LOOK132)', () => {
-  it('has the title, the lead and the four tabs of the prototype, What crsp is first', async () => {
+describe('Help (CRSP740)', () => {
+  it('opens /help at the first topic and keeps a heading in the address', async () => {
     renderApp(signedIn(), '/help');
-    expect(await screen.findByRole('heading', { level: 1, name: 'Help' })).toBeTruthy();
     expect(
-      screen.getByText(
-        'What crsp is, how it decides where a job goes, and how to do the things you do.',
-      ),
+      await screen.findByRole('heading', { level: 1, name: TOPICS.what.title }),
     ).toBeTruthy();
-    const tabs = screen.getByRole('tablist', { name: 'Help sections' });
-    expect(
-      within(tabs)
-        .getAllByRole('tab')
-        .map((t) => t.textContent),
-    ).toEqual(TABS);
-    expect(
-      within(tabs)
-        .getByRole('tab', { name: 'What crsp is' })
-        .getAttribute('aria-selected'),
-    ).toBe('true');
-    expect(screen.getByRole('region', { name: 'What you do' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'What crsp does' })).toBeTruthy();
+    expect(screen.getByText(TOPICS.what.intro)).toBeTruthy();
   });
 
-  it('shows the live line of the pool: machines online, jobs running and waiting', async () => {
-    const api = signedIn()
-      .on(
-        'GET',
-        '/api/v1/overview',
-        overview({
-          queued_count: 2,
-          running: [job({ state: 'running' })],
-        }),
-      )
-      .on('GET', '/api/v1/machines', {
-        items: [machine(), machine({ id: 'm2', online: false })],
-      });
-    renderApp(api, '/help');
-    expect(
-      await screen.findByText(
-        /Right now: 1 of 2 machines online, 1 jobs running, 2 waiting\. Every job costs \$0 a minute/,
-      ),
-    ).toBeTruthy();
-  });
-
-  it('opens How crsp decides at /help?tab=decides with the five boxes and the live why-waits counts', async () => {
-    const api = signedIn().on(
-      'GET',
-      '/api/v1/overview',
-      overview({
-        queued_count: 3,
-        queued: [
-          job({ state: 'queued', wait_reason: 'free_slot' }),
-          job({ id: 2, state: 'queued', wait_reason: 'no_runner_with_labels' }),
-          job({ id: 3, state: 'queued', wait_reason: 'over_memory' }),
-        ],
-      }),
+  it('draws the four groups in order with a link per topic', async () => {
+    renderApp(signedIn(), '/help/what');
+    const nav = await screen.findByRole('navigation', { name: HELP_WORDS.menu });
+    const groups = within(nav).getAllByRole('region');
+    expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(
+      SECTION_ORDER.map((s) => HELP_WORDS.sections[s]),
     );
-    renderApp(api, '/help?tab=decides');
-    const flow = await screen.findByRole('list', { name: 'Where a job goes' });
-    expect(within(flow).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(nav).getAllByRole('link')).toHaveLength(HELP_TOPIC_IDS.length);
     expect(
-      screen.getByText(
-        'Right now 3 jobs wait: 1 for a slot, 1 for memory, 0 for a machine that restarts, 1 with no runner that has its labels.',
-      ),
+      within(nav)
+        .getByRole('link', { name: TOPICS.what.title })
+        .getAttribute('aria-current'),
+    ).toBe('page');
+  });
+
+  it('has no On this page column: the topic takes the full width', async () => {
+    const { container } = renderApp(signedIn(), '/help/what');
+    await screen.findByRole('heading', { level: 1, name: TOPICS.what.title });
+    expect(screen.queryByText(HELP_WORDS.onThisPage)).toBeNull();
+    expect(container.querySelector('.ds-docs__aside')).toBeNull();
+  });
+
+  it('shows the topic: headings, steps, the diagram and the buttons', async () => {
+    renderApp(signedIn(), '/help/what');
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'How it works' }),
     ).toBeTruthy();
-    for (const name of ['Why a job waits', 'Limits', 'Images', 'Order']) {
-      expect(screen.getByRole('region', { name })).toBeTruthy();
+    expect(screen.getByRole('list', { name: HELP_WORDS.diagram })).toBeTruthy();
+    const article = screen.getByRole('article');
+    expect(
+      within(article)
+        .getAllByRole('button', { name: 'Add a machine' })
+        .map((a) => a.getAttribute('href')),
+    ).toContain('/setup/pool/machines/add');
+  });
+
+  it('shows Previous and Next with the neighbours of the open topic', async () => {
+    renderApp(signedIn(), '/help/add-machine');
+    const pager = await screen.findByRole('navigation', {
+      name: `${HELP_WORDS.previous} / ${HELP_WORDS.next}`,
+    });
+    expect(
+      within(pager)
+        .getByRole('link', { name: new RegExp(TOPICS.what.title) })
+        .getAttribute('href'),
+    ).toBe('/help/what');
+    expect(
+      within(pager)
+        .getByRole('link', { name: new RegExp(TOPICS['add-repository'].title) })
+        .getAttribute('href'),
+    ).toBe('/help/add-repository');
+  });
+
+  it('filters the tree as you type and says so when nothing matches', async () => {
+    renderApp(signedIn(), '/help/what');
+    const user = userEvent.setup();
+    const box = await screen.findByLabelText(HELP_WORDS.search);
+    await user.type(box, 'docker');
+    const nav = screen.getByRole('navigation', { name: HELP_WORDS.menu });
+    expect(
+      within(nav).getByRole('link', { name: TOPICS['fix-docker'].title }),
+    ).toBeTruthy();
+    expect(within(nav).queryByRole('link', { name: TOPICS.what.title })).toBeNull();
+    await user.clear(box);
+    await user.type(box, 'zzzzqq');
+    expect(screen.getByRole('status').textContent).toBe(HELP_WORDS.nothing);
+  });
+
+  it('says so for an address that is not a topic', async () => {
+    renderApp(signedIn(), '/help/nothing-here');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: HELP_WORDS.notFoundTitle }),
+    ).toBeTruthy();
+    expect(screen.getByText(HELP_WORDS.notFoundText)).toBeTruthy();
+  });
+
+  it('opens every topic at its own address', async () => {
+    for (const id of HELP_TOPIC_IDS) {
+      const view = renderApp(signedIn(), helpPath(id));
+      expect(
+        await screen.findByRole('heading', { level: 1, name: TOPICS[id].title }),
+      ).toBeTruthy();
+      view.unmount();
+      cleanup();
     }
-    expect(
-      screen.getByRole('tab', { name: 'How crsp decides' }).getAttribute('aria-selected'),
-    ).toBe('true');
   });
 
-  it('states the real queue order of slots.OrderBy: priority, event class, fair share, then longest wait; Shortest first only as the setting', async () => {
-    renderApp(signedIn(), '/help?tab=decides');
-    const order = await screen.findByRole('region', { name: 'Order' });
+  it('lists every setting of the console in the Settings topic', async () => {
+    renderApp(signedIn(), '/help/settings');
     expect(
-      within(order).getByText(
-        /higher priority\. Then ready pull requests and the default branch go before other pushes\. Then, only with Fair share, the repository with the fewest jobs running\. Then the job that waited longest\./,
-      ),
-    ).toBeTruthy();
-    expect(
-      within(order).getByText(/Settings → Advanced → Queue order picks the last steps/),
-    ).toBeTruthy();
-    expect(screen.queryByText(/oldest job goes first/i)).toBeNull();
-    expect(screen.queryByText(/Oldest waiting job first/)).toBeNull();
-  });
-
-  it('says the limits of this pool: the memory and CPU share and the job and run timers, not timeout_minutes (timers.Settings JobMin, RunMin, Enforce)', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/timer-settings', {
-        job_minutes: 30,
-        run_minutes: 45,
-        hold_minutes: 2,
-        timeout_minutes: 60,
-        queued_minutes: 720,
-        startup_minutes: 2,
-        enforce: false,
-      }),
-      '/help?tab=decides',
+      await screen
+        .findByRole('link', { name: 'Job timeout' })
+        .then((a) => a.getAttribute('href')),
+    ).toBe('/settings/timeout');
+    expect(screen.getByRole('link', { name: 'Network ports' }).getAttribute('href')).toBe(
+      '/settings/port',
     );
-    const limits = await screen.findByRole('region', { name: 'Limits' });
-    expect(
-      await within(limits).findByText(
-        /the job timer is 30 minutes from its first step, the run timer 45 minutes from the first job's start\. crsp only reports a timer that runs out; it does not stop the job\./,
-      ),
-    ).toBeTruthy();
-    // timeout_minutes (60) is GitHub's safety net, never the line Help shows
-    expect(within(limits).queryByText(/60 minutes/)).toBeNull();
-    expect(within(limits).getByText(/% of each machine\./)).toBeTruthy();
-    expect(within(limits).getByRole('link', { name: 'Settings' })).toBeTruthy();
   });
 
-  it('links the how-to answers to the pages that hold the answer: Now for waits and failures, CPU jobs may use for the PC share', async () => {
-    renderApp(signedIn(), '/help?tab=how');
-    const pane = await screen.findByRole('region', { name: 'How do I' });
-    const href = (q: string) => {
-      const fold = Array.from(pane.querySelectorAll('details')).find((d) =>
-        d.querySelector('summary')?.textContent?.includes(q),
-      );
-      return fold?.querySelector('a')?.getAttribute('href');
-    };
-    expect(href('See why my job waits')).toBe('/pool/now');
-    expect(href('See why my job failed')).toBe('/pool/now');
-    expect(href('Give CI less of my PC')).toBe('/settings/cpu');
-  });
-
-  it('answers each How do I question with its steps inline; the first is open; a link is only an Also: extra', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/runners', {
-        items: [runner({ os: 'linux', labels: ['self-hosted', 'linux', 'x64'] })],
-      }),
-      '/help?tab=how',
-    );
-    const pane = await screen.findByRole('region', { name: 'How do I' });
-    const folds = Array.from(pane.querySelectorAll('details'));
-    expect(folds).toHaveLength(8);
-    expect(folds.map((f) => f.hasAttribute('open'))).toEqual([
-      true,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-    ]);
-    expect(within(pane).getByText('Make a workflow run on the pool')).toBeTruthy();
-    // routing.PoolVarPrefix: crsp writes CRSP_RUNS_ON_<OS> with the labels of the pool's runners
-    expect(await within(pane).findByText('["self-hosted","linux","x64"]')).toBeTruthy();
-    expect(
-      within(pane).getByText(
-        /^crsp writes the variable CRSP_RUNS_ON_LINUX on the repository/,
-      ),
-    ).toBeTruthy();
-    // routing.Expression: the workflow line reads the variable, then a hosted runner
-    expect(
-      within(pane).getByText(
-        `runs-on: \${{ fromJSON(vars.CRSP_RUNS_ON_LINUX || '"ubuntu-latest"') }}`,
-      ),
-    ).toBeTruthy();
-    const first = folds[0]!;
-    expect(within(first).getAllByRole('button', { name: 'Copy' })).toHaveLength(2);
-    expect(within(first).getByText(/^Also:/)).toBeTruthy();
-    // an answer with no extra has no Also line
-    expect(within(folds[4]!).queryByText(/^Also:/)).toBeNull();
-  });
-
-  it('Add a machine shows the steps and a link to Setup, with no install command block (D207)', async () => {
-    renderApp(signedIn(), '/help?tab=how');
-    const pane = await screen.findByRole('region', { name: 'How do I' });
-    const fold = within(pane)
-      .getByText('Add a machine')
-      .closest('details') as HTMLElement;
-    expect(
-      within(fold).getByText('Open Setup > Add a machine and pick its system.'),
-    ).toBeTruthy();
-    expect(
-      within(fold).getByRole('link', { name: 'Open Add a machine' }).getAttribute('href'),
-    ).toBe('/setup/pool/machines/add');
-    expect(within(fold).queryByRole('button', { name: 'Copy' })).toBeNull();
-    expect(screen.queryByText(/install\.sh/)).toBeNull();
-  });
-
-  it("lists the prototype's eight words, each with its anchor, and no Run elsewhere (D208)", async () => {
-    renderApp(signedIn(), '/help?tab=words');
-    const pane = await screen.findByRole('region', { name: 'Words' });
-    for (const w of [
-      'Run',
-      'Job',
-      'Runner',
-      'Machine',
-      'Slot',
-      'Label',
-      'Limit',
-      'Drain',
-    ]) {
-      expect(within(pane).getByText(w, { selector: 'b' })).toBeTruthy();
+  it('every button and link into the console goes to a route that exists', () => {
+    const allowed = new Set(routePaths());
+    const bad: string[] = [];
+    for (const t of Object.values(TOPICS)) {
+      for (const b of t.blocks) {
+        if (b.k === 'go') {
+          for (const l of b.links) {
+            if (!allowed.has(l.to) && !l.to.startsWith('/settings/'))
+              bad.push(`${t.id}: ${l.to}`);
+          }
+        }
+      }
     }
-    expect(pane.querySelectorAll('b')).toHaveLength(8);
-    expect(within(pane).queryByText('Run elsewhere')).toBeNull();
-    expect(pane.querySelector('#word-elsewhere')).toBeNull();
+    expect(bad).toEqual([]);
   });
 
-  it('switches tab by a press and keeps the tab in the address', async () => {
-    renderApp(signedIn(), '/help');
-    fireEvent.click(await screen.findByRole('tab', { name: 'Words' }));
-    expect(await screen.findByRole('region', { name: 'Words' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'What crsp is' }));
-    expect(await screen.findByRole('region', { name: 'What you do' })).toBeTruthy();
+  it('names the guide of a Doctor problem', () => {
+    expect(fixTopicOf('docker')).toBe('fix-docker');
+    expect(fixTopicOf('m-berlin-1')).toBe('fix-offline');
+    expect(fixTopicOf('unknown')).toBeUndefined();
+    for (const topic of Object.values(FIX_TOPIC)) expect(HELP_TOPIC_IDS).toContain(topic);
   });
 
-  it('points each term at a section that exists', () => {
+  it('points each term at a topic that exists', () => {
     for (const t of Object.values(TERMS)) {
-      expect(t.to.startsWith('/help?tab=')).toBe(true);
+      const [, , id, heading] = /^\/help\/([a-z-]+)(?:#(.+))?$/.exec(t.to)
+        ? [
+            '',
+            '',
+            ...(/^\/help\/([a-z-]+)(?:#(.+))?$/.exec(t.to) as RegExpExecArray).slice(1),
+          ]
+        : [];
+      expect(HELP_TOPIC_IDS as readonly string[]).toContain(id);
+      if (heading) {
+        const topic = TOPICS[id as keyof typeof TOPICS];
+        expect(topic.blocks.some((b) => b.k === 'h' && b.id === heading)).toBe(true);
+      }
     }
   });
 });
@@ -244,7 +192,7 @@ describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
       within(panel)
         .getByRole('link', { name: 'More about this in Help' })
         .getAttribute('href'),
-    ).toBe('/help?tab=decides#limits');
+    ).toBe('/help/limits#slots');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('group', { name: 'Slots' })).toBeNull();
   });
