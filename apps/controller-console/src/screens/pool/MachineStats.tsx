@@ -1,5 +1,6 @@
 // The parts the machine card and the machine page share (LOOK58c): the data hooks, the health badges, the metric
 // facts and the job stats summary. They only show; every word comes from machineHealth.ts.
+import { JOBS_HISTORY, jobPath, withQuery } from '../crsp/common/paths';
 import {
   Cluster,
   Facts,
@@ -131,7 +132,7 @@ export function StatsSummary({
             name: 'Last failure',
             value: last ? (
               <>
-                <TextLink to={`/pool/now/jobs/${last.job_id}`}>{last.job}</TextLink> in{' '}
+                <TextLink to={jobPath(last.job_id)}>{last.job}</TextLink> in{' '}
                 {last.repository}, {FAILURE_CLASS_WORDS[last.class]}{' '}
                 {formatAgo(last.at, now)}
               </>
@@ -148,7 +149,7 @@ export function StatsSummary({
           items={stats.top_failing.map((f) => ({
             name: `${f.repository} ${f.job}`,
             value: (
-              <TextLink to={`/pool/history?q=${encodeURIComponent(f.job)}`}>
+              <TextLink to={withQuery(JOBS_HISTORY, { q: f.job })}>
                 {f.failures} {f.failures === 1 ? 'failure' : 'failures'}
               </TextLink>
             ),

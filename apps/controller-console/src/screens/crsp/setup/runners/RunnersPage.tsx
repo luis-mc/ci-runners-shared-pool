@@ -1,14 +1,7 @@
-// CRSP724 WP0: Setup > Runners, owned by WP-C2. Interim body: the console's runner list.
-import { Page, PageHeader } from '@crsp/ui';
+// CRSP735 WP-C2 (prototype `pool11.RunnersScreen`): Setup > Runners. The list, its tiles, filters and row presses are
+// `RunnersList`; the machine counts and the other console parts are in its More section.
 import { RunnersList } from '../../../runners/Runners';
 
 export function RunnersPage() {
-  return (
-    <>
-      <Page>
-        <PageHeader title="Runners" lead="Every runner of the pool." />
-      </Page>
-      <RunnersList />
-    </>
-  );
+  return <RunnersList />;
 }

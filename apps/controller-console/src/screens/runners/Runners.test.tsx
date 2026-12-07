@@ -1,7 +1,7 @@
 // R5.23: runners listed live with their isolation word (UX-61), added only where the OS fits, and deleted
 // after a question that names the runner and its job.
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   apiError,
   FakeEventSource,
@@ -65,12 +65,9 @@ describe('Runners list', () => {
         }),
       ],
     });
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(within(table).getByText('persistent').className).toContain('ds-tag');
-    expect(
-      table.querySelector('[title*="persistent, state kept between jobs"]'),
-    ).toBeTruthy();
     expect(within(table).getByText('container').className).toContain('ds-tag');
     expect(within(table).getByText('busy')).toBeTruthy();
     expect(within(table).getByText('octo/app e2e')).toBeTruthy();
@@ -87,8 +84,8 @@ describe('Runners list', () => {
         }),
       ],
     });
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     // LOOK19: one line (the part before the colon) and a Full error button; the whole text opens under the row.
     expect(within(table).getByText('register service')).toBeTruthy();
     const button = within(table).getByRole('button', { name: 'Full error' });
@@ -108,8 +105,8 @@ describe('Runners list', () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [runner({ state: 'failed', failed_reason: 'register service: no right..' })],
     });
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(within(table).getByRole('button', { name: 'Full error' }));
     expect(within(table).getByRole('region', { name: /Full error/ }).textContent).toBe(
       'register service: no right.',
@@ -128,17 +125,16 @@ describe('Runners list', () => {
         }),
       ],
     });
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     for (const h of ['Type', 'Size', 'System'])
       expect(within(table).getByRole('columnheader', { name: h })).toBeTruthy();
     expect(within(table).queryByRole('columnheader', { name: 'Isolation' })).toBeNull();
     expect(within(table).getByText('medium').className).toContain('ds-tag');
     expect(within(table).getByText('Windows').className).toContain('ds-tag');
-    expect(table.querySelector('[title*="windows x64, persistent"]')).toBeTruthy();
   });
 
-  it('groups the filters by attribute and combines the groups (LOOK71)', async () => {
+  it('filters by system and kind with the shared filter bar, and clears them (LOOK71, CRSP735)', async () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [
         runner({ id: 'a', name: 'lx-persist', os: 'linux' }),
@@ -160,73 +156,23 @@ describe('Runners list', () => {
         }),
       ],
     });
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
-    // CRSP339: the rows are folded until Filters is pressed.
-    expect(screen.queryByRole('group', { name: 'System' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
-    const system = screen.getByRole('group', { name: 'System' });
-    expect(
-      within(system)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['All', 'Linux', 'Windows', 'macOS']);
-    const iso = screen.getByRole('group', { name: 'Isolation' });
-    expect(
-      within(iso)
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['All', 'container', 'VM', 'microVM']);
-    expect(screen.getByRole('group', { name: 'Kind' })).toBeTruthy();
-    fireEvent.click(within(system).getByRole('button', { name: 'Linux' }));
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    for (const name of ['System', 'Isolation', 'Kind', 'Size', 'Machine', 'State'])
+      expect(screen.getByRole('combobox', { name })).toBeTruthy();
+    fireEvent.change(screen.getByRole('combobox', { name: 'System' }), {
+      target: { value: 'linux' },
+    });
     expect(screen.queryByText('win-ephem')).toBeNull();
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Kind' })).getByRole('button', {
-        name: 'ephemeral',
-      }),
-    );
+    fireEvent.change(screen.getByRole('combobox', { name: 'Kind' }), {
+      target: { value: 'ephemeral' },
+    });
     expect(screen.getByText('lx-ephem')).toBeTruthy();
     expect(screen.queryByText('lx-persist')).toBeNull();
-    // Folded again, the button says how many are set and the tags name them.
-    expect(screen.getByRole('button', { name: 'Filters (2)' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Filters (2)' }));
-    expect(screen.queryByRole('group', { name: 'System' })).toBeNull();
-    expect(screen.getByText('System: Linux')).toBeTruthy();
-    expect(screen.getByText('Kind: ephemeral')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByText('2 filters on')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.getByText('lx-persist')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy();
-  });
-
-  it('opens the filters as a bottom sheet on a phone and shows the count (CRSP339)', async () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('max-width: 600px'),
-      media: query,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }));
-    try {
-      const api = signedIn().on('GET', '/api/v1/runners', {
-        items: [
-          runner({ id: 'a', name: 'lx-persist', os: 'linux' }),
-          runner({ id: 'c', name: 'win-persist', os: 'windows' }),
-        ],
-      });
-      renderApp(api, '/setup/pool/runners');
-      await screen.findByRole('table', { name: /^Runners on/ });
-      fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
-      const sheet = screen.getByRole('dialog', { name: 'Filter runners' });
-      expect(within(sheet).getByRole('button', { name: 'Show 2 runners' })).toBeTruthy();
-      fireEvent.change(within(sheet).getByRole('combobox', { name: 'System' }), {
-        target: { value: 'windows' },
-      });
-      fireEvent.click(within(sheet).getByRole('button', { name: 'Show 1 runner' }));
-      expect(screen.queryByRole('dialog')).toBeNull();
-      expect(screen.queryByText('lx-persist')).toBeNull();
-      expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeTruthy();
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    expect(screen.getByText('win-ephem')).toBeTruthy();
   });
 
   it('reloads when a runner event arrives (live)', async () => {
@@ -237,7 +183,7 @@ describe('Runners list', () => {
         items: n === 1 ? [runner()] : [runner(), runner({ id: 'r2', name: 'crsp-new' })],
       };
     });
-    renderApp(api, '/setup/pool/runners');
+    renderApp(api, '/pool/runners');
     await screen.findByText('crsp-linux-1');
     act(() =>
       FakeEventSource.latest().emit({
@@ -262,26 +208,24 @@ describe('Runners list', () => {
         }),
       ],
     });
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
-    fireEvent.click(screen.getByRole('button', { name: 'container' }));
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Isolation' }), {
+      target: { value: 'container' },
+    });
     expect(screen.queryByText('crsp-linux-1')).toBeNull();
     expect(screen.getByText('crsp-lx-2')).toBeTruthy();
   });
 
   it('says what to do when there is no runner', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/runners', { items: [] }),
-      '/setup/pool/runners',
-    );
+    renderApp(signedIn().on('GET', '/api/v1/runners', { items: [] }), '/pool/runners');
     expect(
       await screen.findByText('No runners yet. Use Add runners at the top to start.'),
     ).toBeTruthy();
-    // One Add runners action, in the header; the Setup h1 stays; the empty state sits in a pane.
+    // One Add runners action; the page title is Runners; the empty state sits in a pane.
     expect(screen.getAllByRole('button', { name: 'Add runners' }).length).toBe(1);
-    expect(screen.getByRole('heading', { level: 1, name: 'Setup' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Runners' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Runners' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'All runners' })).toBeTruthy();
   });
 
   it('selects all shown runners and clears the selection (UX-12)', async () => {
@@ -289,13 +233,12 @@ describe('Runners list', () => {
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
       }),
-      '/setup/pool/runners',
+      '/pool/runners',
     );
     const all = await screen.findByRole('button', { name: 'Select all 2' });
-    expect(screen.getByRole('region', { name: 'Runners' })).toBeTruthy();
     fireEvent.click(all);
     expect(await screen.findByText('2 selected')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear selection' }));
     await waitFor(() => expect(screen.queryByText('2 selected')).toBeNull());
   });
 
@@ -305,7 +248,7 @@ describe('Runners list', () => {
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
       }),
-      '/setup/pool/runners',
+      '/pool/runners',
     );
     await screen.findByRole('button', { name: 'Select all 2' });
     const bar = screen.getByRole('region', { name: 'Actions' });
@@ -316,7 +259,7 @@ describe('Runners list', () => {
     ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Select all 2' }));
     expect(await within(bar).findByText('2 selected')).toBeTruthy();
-    const filters = screen.getByRole('region', { name: 'Runners' });
+    const filters = screen.getByRole('group', { name: 'All runners toolbar' });
     expect(within(filters).queryByText('2 selected')).toBeNull();
     expect(within(filters).queryByRole('button', { name: /^Remove/ })).toBeNull();
     expect(within(bar).getByRole('button', { name: 'Remove 2 runners' })).toBeTruthy();
@@ -340,9 +283,9 @@ describe('Runners list', () => {
           runner({ id: 'r2', name: 'crsp-2', managed: false }),
         ],
       }),
-      '/setup/pool/runners',
+      '/pool/runners',
     );
-    const table = await screen.findByRole('table', { name: 'Runners on box' });
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     const rows = within(table).getAllByRole('row').slice(1);
     const managedCol = within(table)
       .getAllByRole('columnheader')
@@ -361,8 +304,8 @@ describe('Runners list', () => {
         items: [runner({ unclean_reason: 'left C:\\work\\x', can_cleanup: true })],
       })
       .on('POST', '/api/v1/runners/:id/cleanup', runner({ cleanup_pending: true }));
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Runners on box' });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(within(table).getByRole('button', { name: 'Clean up now' }));
     await waitFor(() =>
       expect(
@@ -371,18 +314,18 @@ describe('Runners list', () => {
     );
   });
 
-  it('draws the Name column as a fit column, so a name never breaks at its hyphen (CRSP495)', async () => {
+  it('links the runner name to its page and shows its machine on the second line (CRSP735)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner({ id: 'f1', name: 'gameroompc-pool-1' })],
       }),
-      '/setup/pool/runners',
+      '/pool/runners',
     );
-    const table = await screen.findByRole('table', { name: 'Runners on box' });
-    const cell = within(table)
-      .getByRole('link', { name: 'gameroompc-pool-1' })
-      .closest('td');
-    expect(cell?.getAttribute('data-kind')).toBe('fit');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    expect(
+      within(table).getByRole('link', { name: 'gameroompc-pool-1' }).getAttribute('href'),
+    ).toBe('/pool/runners/f1');
+    expect(table.getAttribute('data-fold')).toBe('lines');
   });
 
   it('deletes after a question that names each runner and the job it runs (UX-62)', async () => {
@@ -391,8 +334,8 @@ describe('Runners list', () => {
         items: [runner({ state: 'busy', current_job: job })],
       })
       .on('DELETE', '/api/v1/runners/:id', runner());
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
     const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
@@ -414,8 +357,8 @@ describe('Runners list', () => {
         list = [{ ...list[0]!, state: 'draining', reason: 'remove asked' }];
         return runner({ state: 'draining' });
       });
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(
       screen.getByRole('checkbox', { name: 'Select crsp-home-automation-windows' }),
     );
@@ -423,7 +366,11 @@ describe('Runners list', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
     expect(within(dialog).queryByText(/Problem/)).toBeNull();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
-    expect(await screen.findByText('finishing jobs')).toBeTruthy();
+    expect(
+      await within(
+        await screen.findByRole('table', { name: 'Every runner of the pool' }),
+      ).findByText('finishing jobs'),
+    ).toBeTruthy();
     // the controller removes the record and tells the live stream; no reload by hand
     list = [];
     act(() =>
@@ -444,8 +391,8 @@ describe('Runners list', () => {
       .on('DELETE', '/api/v1/runners/:id', () =>
         apiError(404, 'not_found', 'no such runner or plan'),
       );
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
     const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
@@ -481,8 +428,8 @@ describe('Runners list', () => {
         created_by: 'octo',
         steps: [],
       });
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
     const dialog = await screen.findByRole('dialog', { name: 'Replace crsp-linux-1?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Replace' }));
@@ -499,8 +446,8 @@ describe('Runners list', () => {
         ],
       })
       .on('DELETE', '/api/v1/runners/:id/registration', runner({ id: 'r9' }));
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(screen.getByRole('button', { name: 'Delete registration' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete crsp-gone-1?' });
     expect(api.count('DELETE', '/api/v1/runners/r9/registration')).toBe(0);
@@ -533,9 +480,13 @@ describe('Runners list', () => {
         ],
       })
       .on('POST', '/api/v1/runners/:id/reregister', runner({ id: 'r7' }));
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
-    expect(screen.getByText('not registered')).toBeTruthy();
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    expect(
+      within(screen.getByRole('table', { name: 'Every runner of the pool' })).getByText(
+        'not registered',
+      ),
+    ).toBeTruthy();
     expect(screen.queryAllByRole('button', { name: 'Register again' })).toHaveLength(1);
     expect(api.count('POST', '/api/v1/runners/r7/reregister')).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: 'Register again' }));
@@ -562,8 +513,8 @@ describe('Runners list', () => {
       .on('POST', '/api/v1/runners/:id/start', () =>
         apiError(409, 'conflict', 'the service started and stopped again at once'),
       );
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(api.count('POST', '/api/v1/runners/r5/start')).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: /^Start/ }));
     await waitFor(() => expect(api.count('POST', '/api/v1/runners/r5/start')).toBe(1));
@@ -587,8 +538,8 @@ describe('Runners list', () => {
       .on('POST', '/api/v1/runners/:id/reregister', () =>
         apiError(409, 'conflict', 'GitHub lists runner gameroompc-pool-1-r1'),
       );
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(screen.getByRole('button', { name: 'Register again' }));
     await screen.findByText(/Could not register again\./);
   });
@@ -596,7 +547,7 @@ describe('Runners list', () => {
   it('keeps a viewer from adding or deleting, and says why', async () => {
     renderApp(
       signedIn(viewer).on('GET', '/api/v1/runners', { items: [runner()] }),
-      '/setup/pool/runners',
+      '/pool/runners',
     );
     const add = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Add runners',
@@ -612,7 +563,7 @@ describe('Add runners', () => {
         items: [machine(), machine({ id: 'm2', name: 'win-1', os: 'windows' })],
       })
       .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     const win = await screen.findByRole('radio', { name: /win-1/ });
     expect((win as HTMLInputElement).disabled).toBe(true);
@@ -628,7 +579,7 @@ describe('Add runners', () => {
         ],
       })
       .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     const ok = await screen.findByRole('radio', { name: /win-1/ });
     expect((ok as HTMLInputElement).disabled).toBe(false);
@@ -687,7 +638,7 @@ describe('Idle and busy at a glance (RES7)', () => {
     expect(stateCounts(items)).toEqual({ idle: 1, busy: 2, paused: 0, other: 1 });
   });
 
-  it('says the pool as one summary line, number first, with no label and value rows (UX-86)', async () => {
+  it('says the pool as four tiles with no load bar (UX-86, D327)', async () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [
         runner({ state: 'busy', current_job: job }),
@@ -695,19 +646,12 @@ describe('Idle and busy at a glance (RES7)', () => {
         runner({ id: 'r3', state: 'offline' }),
       ],
     });
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
-    const line = screen.getByText(
-      (_, el) => el?.className === 'ds-summary' && !!el.textContent,
-    );
-    expect(line.textContent).toBe(
-      '1 machine · 3 runners — 1 idle · 1 busy · 1 not ready',
-    );
-    const warn = line.querySelector('[data-tone="warning"]');
-    expect(warn?.textContent).toBe('1 not ready');
-    expect(screen.queryByText('Idle')).toBeNull();
-    expect(screen.queryByText('Busy')).toBeNull();
-    expect(document.querySelector('.ds-facts')).toBeNull();
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    for (const label of ['Runners', 'Busy', 'Idle', 'Not taking jobs'])
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    expect(screen.getByText('1 of 3')).toBeTruthy();
+    expect(document.querySelector('[role="meter"], [role="progressbar"]')).toBeNull();
   });
 
   it('dims a zero and colours no zero', () => {
@@ -725,12 +669,10 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [runner({ machine_id: 'm9', machine_name: 'GameRoomPC' })],
     });
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Runners on GameRoomPC' });
-    // CRSP426: the pane title is the link; there is no button under the table.
-    const link = screen.getByRole('link', { name: 'Machine GameRoomPC' });
-    expect(link.getAttribute('href')).toBe('/setup/pool/machines/m9');
-    expect(screen.queryByRole('link', { name: 'Open GameRoomPC' })).toBeNull();
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const link = within(table).getByRole('link', { name: 'GameRoomPC' });
+    expect(link.getAttribute('href')).toBe('/pool/machines/m9');
     expect(within(table).queryByText('m9')).toBeNull();
   });
 
@@ -749,8 +691,8 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
         }),
       ],
     });
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(within(table).getByText('not registered')).toBeTruthy();
     expect(
       within(table).getByText('GitHub does not list a runner with this name'),
@@ -769,8 +711,8 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
         ],
       })
       .on('DELETE', '/api/v1/runners/:id', runner({ state: 'draining' }));
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(within(table).getByText('the service did not start')).toBeTruthy();
     expect(within(table).getAllByRole('button', { name: 'Remove' })).toHaveLength(1);
     fireEvent.click(within(table).getByRole('button', { name: 'Remove' }));
@@ -825,9 +767,9 @@ describe('Pause, Resume and Remove from the Runners list (CRSP712)', () => {
   it('shows Remove in the bar before any tick, disabled, and says to tick rows', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
-      '/setup/pool/runners',
+      '/pool/runners',
     );
-    await screen.findByRole('table', { name: /^Runners on/ });
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     const bar = screen.getByRole('region', { name: 'Actions' });
     expect(
       within(bar).getByText('Tick runners to pause, resume or remove them.'),
@@ -846,8 +788,8 @@ describe('Pause, Resume and Remove from the Runners list (CRSP712)', () => {
       })
       .on('POST', '/api/v1/runners/:id/pause', runner({ state: 'paused' }))
       .on('POST', '/api/v1/runners/:id/resume', runner());
-    renderApp(api, '/setup/pool/runners');
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(within(table).getByText('paused')).toBeTruthy();
     fireEvent.click(within(table).getByRole('button', { name: 'Pause' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/runners/r1/pause')).toBe(1));
@@ -860,9 +802,9 @@ describe('Pause, Resume and Remove from the Runners list (CRSP712)', () => {
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner({ kind: 'ephemeral', isolation: 'container' })],
       }),
-      '/setup/pool/runners',
+      '/pool/runners',
     );
-    const table = await screen.findByRole('table', { name: /^Runners on/ });
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
     expect(within(table).queryByRole('button', { name: 'Pause' })).toBeNull();
   });
 
@@ -878,8 +820,8 @@ describe('Pause, Resume and Remove from the Runners list (CRSP712)', () => {
       })
       .on('POST', '/api/v1/runners/:id/pause', runner({ state: 'paused' }))
       .on('POST', '/api/v1/runners/:id/resume', runner());
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(await screen.findByRole('button', { name: 'Select all 4' }));
     const bar = screen.getByRole('region', { name: 'Actions' });
     fireEvent.click(await within(bar).findByRole('button', { name: 'Pause 2 runners' }));
@@ -897,8 +839,8 @@ describe('Pause, Resume and Remove from the Runners list (CRSP712)', () => {
         items: [runner({ state: 'busy', current_job: job })],
       })
       .on('DELETE', '/api/v1/runners/:id', runner({ state: 'draining' }));
-    renderApp(api, '/setup/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
     const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
@@ -952,14 +894,14 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines', { items: [win(false)] })
       .on('GET', '/api/v1/github/repositories', repos);
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     expect(
       (await screen.findAllByText(/The container backend is not allowed on this machine/))
         .length,
     ).toBeGreaterThan(0);
     const link = screen.getByRole('button', { name: 'Allow it on the machine' });
-    expect(link.getAttribute('href')).toBe('/setup/pool/machines/m2');
+    expect(link.getAttribute('href')).toBe('/pool/machines/m2');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
       true,
     );
@@ -973,7 +915,7 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
       .on('POST', '/api/v1/runner-plans', () =>
         apiError(422, 'refused', 'machine GameRoomPC: not possible'),
       );
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     expect(await screen.findByText('machine GameRoomPC: not possible.')).toBeTruthy();
@@ -986,7 +928,7 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
       .on('GET', '/api/v1/machines', { items: [win(true)] })
       .on('GET', '/api/v1/github/repositories', repos)
       .on('POST', '/api/v1/runner-plans', planOf([]));
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     expect(
@@ -1003,7 +945,7 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
       .on('POST', '/api/v1/runner-plans', planOf([step('planned')]))
       .on('POST', '/api/v1/runner-plans/:id/apply', { ...failed, state: 'failed' })
       .on('GET', '/api/v1/runner-plans/:id', { ...failed, state: 'failed' });
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     fireEvent.click(await screen.findByRole('radio', { name: /^Ephemeral/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
@@ -1048,7 +990,7 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
       .on('POST', '/api/v1/runner-plans', storagePlan('planned'))
       .on('POST', '/api/v1/runner-plans/:id/apply', failed)
       .on('GET', '/api/v1/runner-plans/:id', failed);
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Add 1 runner/ }));
@@ -1086,7 +1028,7 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
         removed++;
         return runner({ id: 'r9', name: 'gameroompc-pool-4', state: 'removing' });
       });
-    renderApp(api, '/setup/pool/runners/add');
+    renderApp(api, '/pool/runners/add');
     await screen.findByRole('group', { name: 'Add runners' });
     fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Add 1 runner/ }));

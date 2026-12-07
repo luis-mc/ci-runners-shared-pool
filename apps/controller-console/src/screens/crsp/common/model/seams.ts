@@ -6,6 +6,9 @@
 // after the join: SEAM 1 `GET /api/v1/repositories/activity` (getRepositoryActivity, schema RepositoryActivityList); SEAM 2
 // `GET /api/v1/runs` with `q`, `workflow` and `actor`; SEAMS 4, 5 and 6 `GET /api/v1/jobs/{jobId}/usage-facts`
 // (getJobUsageFacts, schema JobUsageFacts; an absent fact hides its row). Types come from packages/contract/ts/generated/schema.d.ts.
+import { unwrap, useClient } from '../../../../api/api';
+import { useLoad } from '../../../../api/hooks';
+import { consoleAddress } from '../../../doctor/serverLinks';
 import type { JobState } from './types';
 
 /** SEAM 1: what a repository did in the window: the counts of the Repositories lists and the overview. */
@@ -58,7 +61,26 @@ export interface Recommendation {
   /** What the person can press, when the advice has a fix. */
   action?: { label: string; to: string } | undefined;
 }
-export const useRecommendations = (_scope: {
+export function useRecommendations(scope: {
   machine?: string;
   runner?: string;
-}): readonly Recommendation[] | undefined => undefined;
+}): readonly Recommendation[] | undefined {
+  const client = useClient();
+  const { result } = useLoad(
+    (signal) => unwrap(client.GET('/api/v1/insights/recommendations', { signal })),
+    [],
+  );
+  if (result.state !== 'ready') return undefined;
+  const id = scope.runner ?? scope.machine;
+  const type = scope.runner !== undefined ? 'runner' : 'machine';
+  if (id === undefined) return undefined;
+  const mine = result.data.items.filter(
+    (x) => x.subject.type === type && x.subject.id === id,
+  );
+  if (mine.length === 0) return undefined;
+  return mine.map((x) => ({
+    id: x.id,
+    text: x.text,
+    action: { label: 'Open', to: consoleAddress(x.path) },
+  }));
+}

@@ -4092,3 +4092,38 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | `poolMore` | More about the pool |
 | `poolRunners` | Every runner of the pool, with its state, and how to delete or replace one |
 | `poolSizes` | The job sizes, what each machine allows and what the pool is asked for |
+
+## Setup Shared services and Add a machine words (CRSP735 C18)
+
+| Word | Where |
+|---|---|
+| Shared services; What every machine and repository uses. Nothing needs you. | Title and lead of the fifth Setup tab. |
+| Service, State, Now | The three columns of its table. One row each: GitHub App, Image registry, Images, Cloud connectors. States: working, not running, up to date, needs a rebuild, needs you, on, off. |
+| Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Setup. | The lead of Add a machine. |
+| Open Machines | The primary on Done of Add a machine (replaces Back to Pool). |
+
+## Setup Runners list and runner page words (CRSP735 C17)
+
+| Word | Where |
+|---|---|
+| Runners; Search runners; All runners | Title of the list, its search box and its pane. The lead and the four tiles (Runners, Busy, Idle, Not taking jobs) carry no load bar. |
+| Every state, Every machine, Any system, Any isolation, Any kind, Any size | The boxes of the filter bar. |
+| Select all N, Clear selection | The selection buttons in the filter bar. |
+| Now, Last 10 jobs, Setup, Recommendations | The panes of the runner page. Recommendations is hidden when the controller has none. |
+| nothing, none, Open the log | Empty values of the Now pane and its log link. |
+| No job ran on this runner yet. | The note of Last 10 jobs. |
+| Keep downloaded dependencies; Pool default: Yes | The setting row of a persistent runner (saved at once). |
+
+## Setup machines words (CRSP735)
+
+| Where | Words |
+| --- | --- |
+| Setup > Machines, tiles | Machines online `{n} of {m}`; Slots busy `{busy} of {slots}`; CPU on average; Memory on average; Disk used, the fullest (each a percent). |
+| Setup > Machines, filters | Search machines; State: All, Online, Finishing jobs, Paused; System: Every system, Windows, macOS, Linux; count `{n} machine(s)`. |
+| Setup > Machines, table | Pane All machines {n}; table Every machine of the pool, problems first; columns Status, Machine, Slots busy, CPU, Memory, Disk used, System, Pool size, Version, Last seen; the Status word is the console's (Online, Taking jobs, Paused, Finishing jobs, Offline, Removing, Needs recovery, Needs a look); a load the machine does not report reads `no data`; the row opens Runners. |
+| Setup > Machines, hidden | `{n} machines are hidden by the search and the filters. Clear them to see all.` |
+| Setup > Machines, empty | `No machines yet. Use Add a machine below to start.` |
+| Setup > Machines, Runners row | `No runner is on {name}.`; columns Runner, State, Running (`nothing`). |
+| Setup > Machines, issues | Pane Machine setup issues {n}; one line `{name}: {reason}` per machine with a problem. |
+| Setup > Machines, action bar | Tick machines to pause, resume or remove them; Pause, Resume, Remove (with `{n} machine(s)`); primary Add a machine. |
+| Setup > Machine page | One page: the head, Needs a look, the load, Running here, Waiting for this machine, runners, Disks, Job stats, Jobs over time, Machine facts, the actions (Pause, Restart the service, Remove), then More (Facts, Runners, Limits, Uptime, When it works, Docker disk, Backends, Budget and slots, Disk, Pool size) and the Save bar. |

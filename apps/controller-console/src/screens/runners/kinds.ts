@@ -208,6 +208,6 @@ export function engineCause(
   return {
     words: `The container engine on ${r.machine_name} does not answer.`,
     // The runner's own system and kind go on to the wizard; Continue leads back to Runners (CRSP711).
-    to: readyAddress(r.machine_id, r.os, r.kind, '/setup/pool/runners'),
+    to: readyAddress(r.machine_id, r.os, r.kind, '/pool/runners'),
   };
 }

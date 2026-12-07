@@ -241,7 +241,7 @@ export function MachineRestartPage() {
   const name = machine?.name ?? 'this machine';
   const jobs = machine ? jobWords(machine) : [];
   const minutes = machine?.settings.drain_timeout_minutes;
-  const toMachine = () => void navigate(`/setup/pool/machines/${id}`);
+  const toMachine = () => void navigate(`/pool/machines/${id}`);
   const done = phase === 'done' || phase === 'done-after-reload';
 
   let body;
