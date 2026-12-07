@@ -120,6 +120,25 @@ export function jobCounts(jobs: readonly JobView[]): string {
 }
 
 /** LOOK213: the frame's top right, the Setup wizards and the Shared services tab. */
+/** LOOK216: the tabs of Machines, Runners and Jobs, and the words of the Jobs Issues tab. */
+export const TAB_WORDS = {
+  list: 'List',
+  defaults: 'Default settings',
+  issues: 'Issues',
+  live: 'Live',
+  history: 'History',
+  stuck: 'Stuck jobs',
+  stuckEmpty: 'No job is stuck. Every waiting job waits for a free slot.',
+  failedHour: 'Failed in the last hour',
+  failedHourEmpty: 'No job failed or timed out in the last hour.',
+  allFailed: 'Every failed job',
+  runnerIssues: 'Runner setup issues',
+  runnerIssuesEmpty: 'No runner has a setup issue.',
+} as const;
+
+/** The label of an Issues tab: the word and its count. */
+export const issuesLabel = (n: number): string => `${TAB_WORDS.issues} ${n}`;
+
 export const APP_VERSION = 'v0.1.71';
 export const SETUP_WORDS = {
   versionTitle: 'App version. Opens Settings, Updates.',

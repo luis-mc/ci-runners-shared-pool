@@ -236,7 +236,9 @@ export function Tabs({
   section = false,
 }: {
   label: string;
-  tabs: readonly { id: string; label: string }[];
+  /** `tone: 'problem'` (LOOK216): a tab that holds problems (Issues with a count above 0) shows the problem sign and
+   * colour, so it reads as a problem by sign and word, not colour alone (UX-58). */
+  tabs: readonly { id: string; label: string; tone?: 'problem' | undefined }[];
   current: string;
   onChange: (id: string) => void;
   /** The row is the area's sections: a frame that has a place for it (`FrameExtras.sectionSlot`) draws it there. */
@@ -251,10 +253,16 @@ export function Tabs({
           role="tab"
           type="button"
           className="ds-tab"
+          data-tone={t.tone}
           aria-selected={current === t.id}
           tabIndex={current === t.id ? 0 : -1}
           onClick={() => onChange(t.id)}
         >
+          {t.tone === 'problem' ? (
+            <span className="ds-tab__sign" aria-hidden="true">
+              ✕{' '}
+            </span>
+          ) : null}
           {t.label}
         </button>
       ))}

@@ -212,7 +212,7 @@ export function Table<T>({
   rows: readonly T[];
   rowKey: (row: T) => string;
   onOpen?: ((row: T) => void) | undefined;
-  /** Keys of the chosen rows, with `onToggle` to change one (a choice list). */
+  /** Keys of the ticked rows, with `onToggle` to change one (a choice list): the box shows it, the row has no fill (LOOK216). */
   selected?: ReadonlySet<string> | undefined;
   /** LOOK211: keys of the rows that match a search (the fourth row state, beside cursor, ticked and open). */
   found?: ReadonlySet<string> | undefined;
@@ -357,7 +357,6 @@ export function Table<T>({
                 <Fragment key={key}>
                   <tr
                     data-list-row
-                    data-selected={selected?.has(key) || undefined}
                     data-found={found?.has(key) || undefined}
                     data-inactive={inactive?.(row) || undefined}
                     aria-current={current === key ? 'true' : undefined}

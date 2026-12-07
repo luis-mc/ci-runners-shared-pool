@@ -3043,3 +3043,20 @@ Owner feedback 07 Dec (prototype only). Resource pages show all their data and s
 | Approve here / Approve the deployment here | The next step of a job that waits for a fork approval or a reviewer, done from crsp. |
 | See it on GitHub | The second way to see a run or a job; never the only one. |
 
+
+## List page tabs words, LOOK216
+
+Owner feedback 07 Dec (prototype). Setup > Machines, Setup > Runners and Pool > Jobs are one page each with tabs; each tab has its own address. No stat cards: the rows hold the numbers and the page lead is the one summary.
+
+| Word | Where |
+|---|---|
+| List | The first tab of Machines (`/pool/machines`) and Runners (`/pool/runners`): the filters and the table. |
+| Default settings | The second tab of Machines (`/pool/machines/defaults`). |
+| Issues N | The last tab of Machines, Runners and Jobs (`/pool/machines/issues`, `/pool/runners/issues`, `/jobs/issues`); with N above 0 it has the problem sign and colour. |
+| Live / History | The first two tabs of Jobs (`/jobs`, `/jobs/history`). |
+| Stuck jobs | A pane of Jobs > Issues: waiting jobs no free slot will take (no runner has the labels, the machine drains, too little memory). |
+| No job is stuck. Every waiting job waits for a free slot. | Stuck jobs, empty. |
+| Failed in the last hour | A pane of Jobs > Issues: failed and timed-out jobs of the last hour. |
+| No job failed or timed out in the last hour. | Failed in the last hour, empty. |
+| Every failed job | The link from Jobs > Issues to History filtered to failed. |
+| Runner setup issues / No runner has a setup issue. | Runners > Issues, and its empty text. |
