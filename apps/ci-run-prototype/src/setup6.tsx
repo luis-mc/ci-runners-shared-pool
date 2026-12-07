@@ -64,14 +64,17 @@ import { REPOSITORIES_PATH, runnerPath, type Place } from './places';
 import { MACHINES_PATH as MACHINES_LIST_PATH } from './links';
 import { setupCrumbs, usePageCrumbs } from './crumbs207';
 import { useSim } from './sim';
+import { ObjectActions } from './objectactions';
 import { ADD_RUNNER_WORDS, MACHINE_NAME_WORDS, NAME_FIELD_WORDS } from './words';
 import {
   addMachine,
   addRepo,
   addRunners,
+  flip,
   mergePr,
   openPrFor,
   setHow,
+  runFix,
   setRunnerPhase,
   useStore,
   type RunnerPhase,
@@ -83,7 +86,6 @@ import { machineHealthAt } from './store';
 import {
   DemandPane,
   LiveExtras,
-  MachineActionsPane,
   MachineLimitsPane,
   MachineProblems,
   MachineSlotLines,
@@ -633,12 +635,7 @@ export function MachineSetupScreen() {
           <MachineExtras id={m.id} part="history" />
         </>
       ) : null}
-      {tab === 'settings' ? (
-        <CardGrid columns={2}>
-          <MachineLimitsPane m={m} />
-          <MachineActionsPane m={m} s={s} />
-        </CardGrid>
-      ) : null}
+      {tab === 'settings' ? <MachineLimitsPane m={m} /> : null}
       {tab === 'health' ? (
         <>
           <MachineProblems m={m} state={state} s={s} t={t} />
@@ -648,6 +645,49 @@ export function MachineSetupScreen() {
           </CardGrid>
         </>
       ) : null}
+      <ObjectActions
+        label="Machine"
+        name={m.name}
+        paused={stopped}
+        pauseBusy={Boolean(s.busy[`stop-${m.id}`])}
+        onPause={() =>
+          flip(`stop-${m.id}`, true, 900, {
+            kind: 'person',
+            who: 'luis-mc',
+            text: `luis-mc paused new jobs on ${m.name}.`,
+            code: `machine.stop machine=${m.id} actor=luis-mc`,
+          })
+        }
+        onResume={() =>
+          flip(`stop-${m.id}`, false, 900, {
+            kind: 'person',
+            who: 'luis-mc',
+            text: `luis-mc resumed new jobs on ${m.name}.`,
+            code: `machine.resume machine=${m.id} actor=luis-mc`,
+          })
+        }
+        restartBusy={Boolean(s.busy[`restart-${m.id}`])}
+        restarted={Boolean(s.fixed[`restart-${m.id}`])}
+        onRestart={() =>
+          runFix(`restart-${m.id}`, 1600, {
+            kind: 'person',
+            who: 'luis-mc',
+            text: `luis-mc restarted the crsp service on ${m.name}.`,
+            code: `machine.restart_service machine=${m.id} actor=luis-mc`,
+          })
+        }
+        removeBusy={Boolean(s.busy[`gone-${m.id}`])}
+        removed={Boolean(s.flags[`gone-${m.id}`])}
+        onRemove={() =>
+          flip(`gone-${m.id}`, true, 1600, {
+            kind: 'person',
+            who: 'luis-mc',
+            text: `luis-mc removed ${m.name} from the pool.`,
+            code: `machine.remove machine=${m.id} actor=luis-mc`,
+          })
+        }
+        lockedReason={state === 'offline' ? `${m.name} is offline.` : undefined}
+      />
     </Page>
   );
 }

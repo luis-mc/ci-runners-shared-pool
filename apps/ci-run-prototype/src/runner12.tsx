@@ -4,9 +4,7 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ActionBar,
   FactGrid,
-  LinkButton,
   Message,
   Page,
   PageHeader,
@@ -33,7 +31,7 @@ import { machineProblems, usePoolProblems } from './elements9';
 import { ProblemsPane } from './doctor214';
 import { Live } from './pages5';
 import { machinePath } from './pool';
-import { runnerPath } from './places';
+import { ObjectActions } from './objectactions';
 import { setupCrumbs, usePageCrumbs } from './crumbs207';
 import { RUNNERS_PATH } from './reporting11';
 import {
@@ -46,7 +44,7 @@ import {
   type RunnerRow,
 } from './pool11';
 import { SettingRow, SettingRows } from './settingrow';
-import { machineHealthAt, useStore } from './store';
+import { machineHealthAt, runFix, setRunnerPhase, useStore } from './store';
 import { useSim } from './sim';
 import { Bar } from './bars11';
 import { machineById } from './fleet';
@@ -186,7 +184,14 @@ export function RunnerPageScreen() {
   const memGb = Math.max(1, Math.floor(m.memoryGb / m.slots));
   const diskGb = 20 + (h % 4) * 10;
   const system = `${OS_WORD[m.os]} ${m.arch === 'amd64' ? 'x64' : 'arm64'}`;
-  const state = RUNNER_STATE[row.state];
+  const phase =
+    s.added.find((x) => x.name === r.name)?.phase ?? s.runners[r.name] ?? 'online';
+  const state =
+    phase === 'removed'
+      ? { kind: 'off' as const, word: 'removed' }
+      : phase === 'paused' || phase === 'drained'
+        ? { kind: 'off' as const, word: 'paused' }
+        : RUNNER_STATE[row.state];
   const live = row.job;
   const ranFor = live ? dur(live.ran) : '';
   const version = health.agent ?? '0.1.28';
@@ -493,13 +498,26 @@ export function RunnerPageScreen() {
           rowKey={(e) => e.at + e.what}
         />
       ) : null}
-      <ActionBar
+      <ObjectActions
         label="Runner"
-        primary={
-          <LinkButton kind="primary" to={runnerPath(m.id, runner)}>
-            Change this runner
-          </LinkButton>
+        name={runner}
+        paused={phase === 'paused' || phase === 'drained'}
+        onPause={() => setRunnerPhase(r.name, 'paused')}
+        onResume={() => setRunnerPhase(r.name, 'online')}
+        restartBusy={Boolean(s.busy[`restart-${r.name}`])}
+        restarted={Boolean(s.fixed[`restart-${r.name}`])}
+        onRestart={() =>
+          runFix(`restart-${r.name}`, 1600, {
+            kind: 'person',
+            who: 'luis-mc',
+            text: `luis-mc restarted ${runner} on ${m.name}.`,
+            code: `runner.restart machine=${m.id} runner=${runner} actor=luis-mc`,
+          })
         }
+        removeBusy={phase === 'removing'}
+        removed={phase === 'removed'}
+        onRemove={() => setRunnerPhase(r.name, 'removing')}
+        lockedReason={row.state === 'offline' ? `${runner} is offline.` : undefined}
       />
     </Page>
   );

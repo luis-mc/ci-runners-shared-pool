@@ -25,8 +25,9 @@ export const IMAGES_PATH = `${SHARED_PATH}/images`;
 export const INSTALLERS_PATH = `${MACHINES_SETUP_PATH}/add?way=installer`;
 export const repositoryPath = (repo: string) => `${REPOSITORIES_PATH}/${repo}`;
 export const machineSetup = (id: string) => `${MACHINES_SETUP_PATH}/${id}`;
+// LOOK228 (D378): one runner page, under Pool > Runners; the old Setup address redirects there.
 export const runnerPath = (machine: string, runner: string) =>
-  `${MACHINES_SETUP_PATH}/${machine}/runners/${runner}`;
+  `/pool/runners/${machine}/${runner}`;
 export const GITHUB_PATH = `${SHARED_PATH}/github`;
 
 const machineName = (id: string) => MACHINES.find((m) => m.id === id)?.name ?? id;

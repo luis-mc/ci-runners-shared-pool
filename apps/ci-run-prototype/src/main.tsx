@@ -43,8 +43,9 @@ import { DoctorScreen } from './doctor214';
 import { ServiceBanner } from './ui6';
 import { DEMO_OPEN } from './demo';
 import { serviceOf, useStore } from './store';
-import { NotFoundScreen, RepositoriesScreen, RunnerScreen } from './elements9';
+import { NotFoundScreen, RepositoriesScreen } from './elements9';
 import { OldSharedRedirect, RegistryRedirect } from './services217';
+import { OldRunnerRedirect } from './objectactions';
 import { CloudPageScreen, GithubAppScreen, ImagesScreen } from './pages217';
 import {
   AnalyticsScreen,
@@ -308,7 +309,7 @@ function Shell() {
           <Route path={`${MACHINES_SETUP_PATH}/:id`} element={<MachineSetupScreen />} />
           <Route
             path={`${MACHINES_SETUP_PATH}/:id/runners/:runner`}
-            element={<RunnerScreen />}
+            element={<OldRunnerRedirect />}
           />
           {/* LOOK217 (D306): the shared services live under Setup only; the old Settings addresses redirect. */}
           <Route path={SHARED_SERVICES_PATH} element={<SharedServicesScreen />} />

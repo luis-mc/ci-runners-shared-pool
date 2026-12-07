@@ -1,13 +1,11 @@
 // LOOK153: Setup = Repositories + Machines (runners live in a machine), every problem shown on its element. The hub,
 // the two lists, the runner page, the GitHub App page and Not found. Problems come from Doctor (`problemsAt`) and are
 // drawn by the one `ProblemTable` (doctor214, LOOK214); a list row says "Needs you" and shows the same title. Demo data only.
-import { JobLogViewer } from './joblog12';
 import { FilterBar, useQueryFilters } from './filterbar';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { repoRemovePath } from './links';
 import {
   ActionBar,
-  Button,
   RowPressAction,
   FactGrid,
   LinkButton,
@@ -21,11 +19,8 @@ import {
   type StatusKind,
 } from '@crsp/ui';
 import {
-  JOBS,
   MACHINES,
   REPOS,
-  jobAt,
-  machineLoadAt,
   repoShort,
   runnerShort,
   type MachineDef,
@@ -37,7 +32,6 @@ import {
   machineSetup,
   placePath,
   repositoryPath,
-  runnerOfMachine,
   runnerPath,
   samePlace,
   type Place,
@@ -45,7 +39,7 @@ import {
 import { effState, repoState6 } from './setup6';
 import { hasProblem } from './setup8';
 import { useSim } from './sim';
-import { setRunnerPhase, useStore, type Store } from './store';
+import { useStore, type Store } from './store';
 import { TOP_WORDS } from './words';
 import { fact } from './parts';
 
@@ -337,115 +331,6 @@ export function GithubPanel() {
         />
       </Pane>
     </>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// One runner
-
-export function RunnerScreen() {
-  const { t } = useSim();
-  const s = useStore();
-  const problems = usePoolProblems();
-  const { id = '', runner = '' } = useParams();
-  const m: MachineDef | undefined = MACHINES.find((x) => x.id === id);
-  if (!m) return <NotFoundScreen />;
-  const def = runnerOfMachine(m, runner);
-  const mine = problemsOn(problems, { kind: 'runner', machine: m.id, runner });
-  // A runner that exists only as a problem (it never registered, or only a record is left) has a page too.
-  if (!def && mine.length === 0) return <NotFoundScreen />;
-  const phase = def ? (s.runners[def.name] ?? 'online') : 'online';
-  const job = def
-    ? JOBS.find((j) => j.runner === def.name && jobAt(j, t).state === 'running')
-    : undefined;
-  const state = effState(m, t, s);
-  const type =
-    def && (def.backend === 'host' || def.backend === 'native')
-      ? 'persistent'
-      : 'ephemeral';
-  const line = mine.length
-    ? 'Not taking jobs: it needs you.'
-    : state !== 'online'
-      ? `Not taking jobs: ${m.name} is ${state}.`
-      : job
-        ? `Running ${job.name}.`
-        : phase === 'paused'
-          ? 'Paused.'
-          : 'Idle, takes jobs.';
-  return (
-    <Page>
-      <PageHeader
-        title={runner}
-        lead={`${def ? `${type === 'persistent' ? 'Persistent' : 'Ephemeral'}, ${def.backend}, ` : ''}${m.osLabel} ${m.arch === 'arm64' ? 'arm64' : 'x64'}. ${line}`}
-      />
-      <ProblemsPane problems={mine} />
-      <Pane title="Now">
-        {job ? (
-          <>
-            <p className="p-fold-line">
-              Running{' '}
-              <Link className="ds-link" to={`/jobs/${job.id}`}>
-                {job.name}
-              </Link>
-              .
-            </p>
-            {/* LOOK207: the one log viewer, the same as the job page (running step open, Follow on). */}
-            <JobLogViewer key={job.id} job={jobAt(job, t)} />
-          </>
-        ) : (
-          <p className="p-fold-line">No job runs on it now.</p>
-        )}
-      </Pane>
-      <Pane title="Runner">
-        <FactGrid
-          dense
-          items={[
-            {
-              name: 'Machine',
-              value: (
-                <Link className="ds-link" to={machineSetup(m.id)}>
-                  {m.name}
-                </Link>
-              ),
-            },
-            { name: 'Type', value: type },
-            {
-              name: 'Labels',
-              value: def ? ['self-hosted', ...def.labels].join(', ') : 'none registered',
-            },
-            { name: 'Version', value: '2.325.0' },
-            {
-              name: 'Load of its machine',
-              value: `${machineLoadAt(m, t).busy} of ${m.slots} slots busy`,
-            },
-          ]}
-        />
-      </Pane>
-      {def ? (
-        <ActionBar
-          label="Runner"
-          primary={
-            <Button
-              kind="primary"
-              onPress={() =>
-                setRunnerPhase(def.name, phase === 'paused' ? 'online' : 'paused')
-              }
-            >
-              {phase === 'paused' ? 'Resume' : 'Pause'}
-            </Button>
-          }
-        />
-      ) : (
-        <ActionBar
-          label="Runner"
-          primary={
-            <LinkButton kind="primary" to={machineSetup(m.id)}>
-              Open {m.name}
-            </LinkButton>
-          }
-        />
-      )}
-    </Page>
   );
 }
 
