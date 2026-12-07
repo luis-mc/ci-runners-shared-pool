@@ -29,15 +29,22 @@ var ErrRunsOnPRUnavailable = errors.New("the runs-on pull request is not availab
 
 // States of a preview and of a result.
 const (
-	PRPreviewChange  = "change"
-	PRNothing        = "nothing_to_change"
-	PRNotOwned       = "not_owned"
+	PRPreviewChange = "change"
+	PRNothing       = "nothing_to_change"
+	// PRNeedsMode: the repository is in copy mode, so crsp opens no pull
+	// request until somebody chooses the pull request. It is not a refusal of
+	// the person (CRSP707); the old not_owned answer is never sent again.
+	PRNeedsMode      = "needs_mode"
 	PRError          = "error"
 	PROpened         = "opened"
 	PRExisting       = "existing"
 	auditRunsOnPR    = "runs_on_pr.opened"
 	auditRunsOnPRHad = "runs_on_pr.existing"
 )
+
+// NeedsModeMessage is the words of a repository in copy mode that was asked to
+// open the pull request (CRSP707).
+const NeedsModeMessage = "This repository is set to show the change to copy by hand. Choose the pull request first."
 
 // RunsOnPRFile is one workflow file the pull request changes.
 type RunsOnPRFile struct {
@@ -55,6 +62,9 @@ type RunsOnPRPreview struct {
 	Diff         string
 	Skipped      []string
 	Message      string
+	// Mode is how the change reaches the repository: RunsOnChangePR or
+	// RunsOnChangeCopy.
+	Mode string
 }
 
 // RunsOnPRResult is what opening the pull request of one repository did.
@@ -153,7 +163,11 @@ func (s *Service) PreviewRunsOnPR(ctx context.Context, p auth.Principal, t RunsO
 	}
 	out := make([]RunsOnPRPreview, 0, len(rs))
 	for _, r := range rs {
-		pv := RunsOnPRPreview{RepositoryID: r.ID, FullName: r.FullName, Files: []RunsOnPRFile{}, Skipped: []string{}}
+		mode, err := s.RunsOnMode(ctx, r.ID)
+		if err != nil {
+			return nil, err
+		}
+		pv := RunsOnPRPreview{RepositoryID: r.ID, FullName: r.FullName, Files: []RunsOnPRFile{}, Skipped: []string{}, Mode: mode}
 		patch, err := s.cfg.RunsOnPR.PatchFor(ctx, routingRepo(r))
 		switch {
 		case err != nil:
@@ -243,7 +257,7 @@ func (s *Service) OpenRunsOnPR(ctx context.Context, p auth.Principal, t RunsOnPR
 		if mode, err := s.RunsOnMode(ctx, r.ID); err != nil {
 			return nil, err
 		} else if mode != RunsOnChangePR {
-			res.State, res.Message = PRNotOwned, "This repository is set to show the change to copy by hand. Choose the pull request first."
+			res.State, res.Message = PRNeedsMode, NeedsModeMessage
 			out = append(out, res)
 			continue
 		}

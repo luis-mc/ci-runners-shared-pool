@@ -10,9 +10,16 @@ const change = {
   repository_id: 7,
   full_name: 'octo/app',
   state: 'change',
-  files: [{ path: '.github/workflows/ci.yml', changes: 1, diff: 'd' }],
+  files: [
+    {
+      path: '.github/workflows/ci.yml',
+      changes: 1,
+      diff: '-old runs-on\n+new runs-on\n',
+    },
+  ],
   diff: '-old runs-on\n+new runs-on\n',
   skipped: [],
+  mode: 'pr',
 };
 const opened = {
   repository_id: 7,
@@ -42,9 +49,10 @@ describe('Switch to crsp runners', () => {
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
     );
     expect(await within(p).findByText('1 file changes in octo/app.')).toBeTruthy();
-    expect(within(p).getByLabelText('Change in octo/app').textContent).toContain(
-      '+new runs-on',
-    );
+    expect(
+      within(p).getByLabelText('Change in octo/app: .github/workflows/ci.yml')
+        .textContent,
+    ).toContain('+new runs-on');
     expect(api.count('POST', '/api/v1/runs-on-pr')).toBe(0);
     expect(
       api.calls
@@ -255,6 +263,109 @@ describe('Switch to crsp runners', () => {
       await within(p).findByText(/crsp needs permission to change workflow files\. Give/),
     ).toBeTruthy();
     expect(within(p).queryByText(/Could not open the pull request\./)).toBeNull();
+  });
+
+  // CRSP707: copy mode is a choice the owner makes here, never a silent "not yours" with a green Done.
+  const copyChange = { ...change, mode: 'copy' };
+  const needsMode = {
+    repository_id: 7,
+    full_name: 'octo/app',
+    state: 'needs_mode',
+    message:
+      'This repository is set to show the change to copy by hand. Choose the pull request first.',
+  };
+
+  it('copy mode: shows the diff to copy, says so, and offers the pull request instead of opening', async () => {
+    const api = world().on('GET', '/api/v1/runs-on-pr', { items: [copyChange] });
+    renderApp(api, '/setup/repositories');
+    const p = await pane();
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
+    );
+    expect(
+      await within(p).findByLabelText(
+        /Change to copy in octo\/app: \.github\/workflows\/ci\.yml/,
+      ),
+    ).toBeTruthy();
+    expect(
+      within(p).getByText(
+        /shows the change to copy, so Switch all opens no pull request/,
+      ),
+    ).toBeTruthy();
+    expect(within(p).queryByRole('button', { name: 'Open the pull request' })).toBeNull();
+    expect(
+      within(p).getByRole('radio', { name: 'Show the change to copy' }),
+    ).toBeTruthy();
+  });
+
+  it('choosing the pull request saves the mode and lets the pull request open', async () => {
+    const api = world()
+      .on('GET', '/api/v1/runs-on-pr', { items: [copyChange] })
+      .on('PUT', '/api/v1/repositories/:id/runs-on-change', repository({ pool_on: true }))
+      .on('POST', '/api/v1/runs-on-pr', { items: [opened] });
+    renderApp(api, '/setup/repositories');
+    const p = await pane();
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
+    );
+    fireEvent.click(await within(p).findByRole('radio', { name: 'Open a pull request' }));
+    fireEvent.click(
+      await within(p).findByRole('button', { name: 'Open the pull request' }),
+    );
+    expect(await within(p).findByText('Pull request opened on octo/app.')).toBeTruthy();
+    const put = api.calls.find((c) => c.method === 'PUT');
+    expect(put?.path).toBe('/api/v1/repositories/7/runs-on-change');
+    expect(put?.body).toEqual({ runs_on_change: 'pr' });
+  });
+
+  it('Switch all with copy repositories says how many and chooses the pull request for them first', async () => {
+    const two = { ...copyChange, repository_id: 8, full_name: 'octo/lib' };
+    const api = world()
+      .on('GET', '/api/v1/runs-on-pr', { items: [change, copyChange, two] })
+      .on(
+        'PUT',
+        '/api/v1/repositories/:id/runs-on-change',
+        repository({ pool_on: true }),
+      );
+    renderApp(api, '/setup/repositories');
+    const p = await pane();
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
+    );
+    expect(
+      await within(p).findByText(/2 of 3 repositories show the change to copy/),
+    ).toBeTruthy();
+    fireEvent.click(
+      within(p).getByRole('button', {
+        name: 'Choose the pull request for 2 repositories',
+      }),
+    );
+    await waitFor(() =>
+      expect(api.calls.filter((c) => c.method === 'PUT').length).toBe(2),
+    );
+    await waitFor(() =>
+      expect(within(p).queryByText(/repositories show the change to copy/)).toBeNull(),
+    );
+    expect(
+      within(p).getByRole('button', { name: 'Open the pull requests' }),
+    ).toBeTruthy();
+  });
+
+  it('a needs_mode result is Needs you with the real words, never Done or "not yours"', async () => {
+    const api = world()
+      .on('GET', '/api/v1/runs-on-pr', { items: [change] })
+      .on('POST', '/api/v1/runs-on-pr', { items: [needsMode] });
+    renderApp(api, '/setup/repositories');
+    const p = await pane();
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
+    );
+    fireEvent.click(
+      await within(p).findByRole('button', { name: 'Open the pull request' }),
+    );
+    const words = await within(p).findByText(/Choose the pull request first\./);
+    expect(words.closest('[data-tone]')?.getAttribute('data-tone')).toBe('needs-you');
+    expect(within(p).queryByText(/is not yours/)).toBeNull();
   });
 
   it('is disabled for a viewer and says why (UX-38)', async () => {

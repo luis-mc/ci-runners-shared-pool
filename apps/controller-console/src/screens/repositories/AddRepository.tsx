@@ -114,7 +114,10 @@ export function PrProgress({
       {open.error ? (
         <Message tone="problem">Could not open the pull request. {open.error}</Message>
       ) : null}
-      {result?.state === 'error' || result?.state === 'not_owned' ? (
+      {result?.state === 'needs_mode' || result?.state === 'not_owned' ? (
+        <Message tone="needs-you">{result.message ?? ''}</Message>
+      ) : null}
+      {result?.state === 'error' ? (
         <Message tone="problem">
           Could not open the pull request on {fullName}. {result.message ?? ''}
         </Message>

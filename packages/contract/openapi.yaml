@@ -11767,7 +11767,7 @@ components:
           type: string
     RunsOnPullRequestPreview:
       type: object
-      required: [repository_id, full_name, state, files, diff, skipped]
+      required: [repository_id, full_name, state, files, diff, skipped, mode]
       properties:
         repository_id:
           type: integer
@@ -11777,6 +11777,9 @@ components:
         state:
           type: string
           enum: [change, nothing_to_change, not_owned, error]
+          description: '`not_owned` is kept for old clients and is never sent (CRSP707).'
+        mode:
+          $ref: '#/components/schemas/RunsOnChangeMode'
         files:
           type: array
           items:
@@ -11818,7 +11821,11 @@ components:
           type: string
         state:
           type: string
-          enum: [opened, existing, nothing_to_change, not_owned, error]
+          enum: [opened, existing, nothing_to_change, not_owned, needs_mode, error]
+          description: >-
+            `needs_mode` (CRSP707): the repository is in `copy` mode, so no pull
+            request opens until the pull request is chosen (PUT runs-on-change);
+            `message` says so. `not_owned` is kept for old clients and is never sent.
         pr:
           $ref: '#/components/schemas/RunsOnPullRequestState'
         number:
