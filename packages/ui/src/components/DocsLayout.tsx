@@ -199,7 +199,7 @@ export function DocsLayout({
           </nav>
         ) : null}
       </article>
-      <aside className="ds-docs__aside">{tocList(words.onThisPage)}</aside>
+      {toc ? <aside className="ds-docs__aside">{tocList(words.onThisPage)}</aside> : null}
     </div>
   );
 }

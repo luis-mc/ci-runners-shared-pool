@@ -7680,7 +7680,7 @@ fieldset.ds-chips {
   }
 }
 @media (min-width: 1300px) {
-  .ds-docs {
+  .ds-docs:has(> .ds-docs__aside) {
     grid-template-columns: 16rem minmax(0, 1fr) 13rem;
   }
   .ds-docs__aside {
