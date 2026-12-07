@@ -12,7 +12,7 @@ import (
 
 // fakeSC answers sc.exe from a small model of one Windows service.
 type fakeSC struct {
-	exists, marked bool
+	exists bool
 	state          int // 1 stopped, 4 running
 	stopsAfter     int // queries before a stop shows stopped; -1 never
 	stopQueries    int
