@@ -42,11 +42,16 @@ for (const width of [360, 393, 1300, 1850] as const) {
               Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
               Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1
             )
-              bad.push(`${c.dataset.label ?? i} overlaps ${cells[j]!.dataset.label ?? j}`);
+              bad.push(
+                `${c.dataset.label ?? i} overlaps ${cells[j]!.dataset.label ?? j}`,
+              );
           }
           for (const d of Array.from(c.querySelectorAll('*')) as HTMLElement[]) {
             const r = d.getBoundingClientRect();
-            if (r.width > 0 && (r.right > rects[i]!.right + 1 || r.left < rects[i]!.left - 1)) {
+            if (
+              r.width > 0 &&
+              (r.right > rects[i]!.right + 1 || r.left < rects[i]!.left - 1)
+            ) {
               bad.push(`content of ${c.dataset.label ?? i} runs out of its cell`);
               break;
             }
@@ -65,12 +70,19 @@ for (const width of [360, 393, 1300, 1850] as const) {
       expect(reason!.y).toBeGreaterThanOrEqual(word!.y + word!.height - 1);
       // the action column is whole: its button is inside the table's own box
       const frame = await table.locator('xpath=..').boundingBox();
-      const act = await table.locator('tbody tr').first().locator('.ds-table__action .ds-button').boundingBox();
-      if (width >= 1300) expect(act!.x + act!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 1);
+      const act = await table
+        .locator('tbody tr')
+        .first()
+        .locator('.ds-table__action .ds-button')
+        .boundingBox();
+      if (width >= 1300)
+        expect(act!.x + act!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 1);
     }
     if (width < 1300 && width >= 600) {
       // below 1300 px the table scrolls inside its own box
-      const box = await table.locator('xpath=..').evaluate((f) => f.scrollWidth >= f.clientWidth);
+      const box = await table
+        .locator('xpath=..')
+        .evaluate((f) => f.scrollWidth >= f.clientWidth);
       expect(box).toBe(true);
     }
     if (width <= 1300)
