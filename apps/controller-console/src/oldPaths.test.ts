@@ -13,6 +13,7 @@ const ALLOWED = new Set([
   'apps/controller-console/src/screens/doctor/serverLinks.test.ts',
   'apps/controller-console/src/oldPaths.test.ts',
   'apps/controller-console/src/screens/jobs/redirects.test.tsx',
+  'apps/controller-console/src/screens/setup/SetupTabs.test.tsx',
 ]);
 
 // A string that starts with an old address: /shared-pool, the old top-level lists (/machines, /runners), and the old

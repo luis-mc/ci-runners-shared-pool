@@ -8,6 +8,8 @@ afterEach(cleanup);
 describe('List toolbar (CRSP132)', () => {
   it('is on the machines list too', async () => {
     renderApp(signedIn(), '/pool/machines');
-    expect(await screen.findByRole('group', { name: 'Machines toolbar' })).toBeTruthy();
+    expect(
+      await screen.findByRole('group', { name: 'All machines toolbar' }),
+    ).toBeTruthy();
   });
 });

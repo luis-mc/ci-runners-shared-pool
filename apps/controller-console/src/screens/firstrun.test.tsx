@@ -190,7 +190,7 @@ describe('Runners explain themselves (findings 5, 6)', () => {
       items: [runner({ name: 'crsp-light-1', labels: ['self-hosted', 'crsp-light'] })],
     });
     renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: /^Runners on/ });
+    await screen.findByRole('table', { name: /^Every runner of the pool/ });
     expect(screen.queryByText(/light runners/)).toBeNull();
   });
 
@@ -202,9 +202,12 @@ describe('Runners explain themselves (findings 5, 6)', () => {
     expect(await screen.findByText(/1 runner failed\./)).toBeTruthy();
     expect(screen.getByText('The folder is left behind.')).toBeTruthy();
     expect(
-      within(screen.getByRole('table', { name: /^Runners on/ })).getByRole('button', {
-        name: 'Remove',
-      }),
+      within(screen.getByRole('table', { name: /^Every runner of the pool/ })).getByRole(
+        'button',
+        {
+          name: 'Remove',
+        },
+      ),
     ).toBeTruthy();
   });
 });

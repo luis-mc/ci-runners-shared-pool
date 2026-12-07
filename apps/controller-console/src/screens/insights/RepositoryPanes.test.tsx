@@ -73,7 +73,7 @@ describe('Demand on Size and backends', () => {
   it('shows the demand and the estimates in words', async () => {
     renderApp(
       withInsights(signedIn()).on('GET', '/api/v1/machines', { items: [] }),
-      '/setup/pool/sizes',
+      '/pool/configuration/sizes',
     );
     expect(await screen.findByRole('region', { name: 'Demand' })).toBeTruthy();
     expect(screen.getByText(/with 1 more slot the p95 wait would be about/)).toBeTruthy();

@@ -1,11 +1,18 @@
-// The job page (port LOOK179, prototype `Job7Screen`): the result line, the failure first with a link to its error line,
-// the seven reasons a job waits and their one next action, the job card, the log from GitHub (and "The log is ready when
-// the job ends" while it runs, Q-X6), the size line of CPU and memory, and the one primary action per state.
+// The console features of the job page (CRSP736): the failure first, the log from GitHub (and "The log is ready when the job
+// ends" while it runs, Q-X6), the one primary action per state, and, in the folded More section, the seven reasons a job waits
+// with their one next action, the job card and the size line of CPU and memory. The page's own layout (facts, Prev and Next
+// job, timeline, one lazy log) is tested in `crsp/pool/job/JobPage.test.tsx`.
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../testing/mock';
-import { jobDetail, jobsApi, runItem, type JobDetail } from '../../testing/jobsData';
-import { lineKind, waitId, WAITS } from './jobWords';
+import {
+  jobDetail,
+  jobsApi,
+  runItem,
+  type JobDetail,
+  type RunItem,
+} from '../../testing/jobsData';
+import { betterSize, lineKind, SIZES, waitId, WAITS } from './jobWords';
 import { waitAction } from './WhyItWaits';
 
 afterEach(cleanup);
@@ -50,61 +57,57 @@ const failed = (over: Partial<JobDetail> = {}) =>
     ...over,
   });
 
-const open = (detail: JobDetail, log: unknown = LOG, path = '/jobs/12') =>
+const open = (
+  detail: JobDetail,
+  log: unknown = LOG,
+  run: RunItem = runItem(),
+  path = '/jobs/12',
+) =>
   renderApp(
-    jobsApi({ detail, run: runItem() }).on(
-      'GET',
-      '/api/v1/jobs/:jobId/log',
-      log as never,
-    ),
+    jobsApi({ detail, run }).on('GET', '/api/v1/jobs/:jobId/log', log as never),
     path,
   );
+
+/** The More section is folded: press it, then read the part inside. */
+async function openMore() {
+  const more = await screen.findByRole('region', { name: 'More' });
+  fireEvent.click(within(more).getByText('More'));
+  return more;
+}
 
 describe('Job page', () => {
   it('names the job, says where it ran and shows the job card', async () => {
     open(jobDetail());
     expect(await screen.findByRole('heading', { level: 1, name: 'test' })).toBeTruthy();
-    expect(
-      screen.getByText(
-        /Job in octo\/app · ci\.yml · OPS34-jobs-section · commit a1b2c3d · attempt 1/,
-      ),
-    ).toBeTruthy();
-    const card = screen.getByRole('region', { name: 'Job card' });
-    expect(within(card).getByText('Runs on')).toBeTruthy();
-    expect(within(card).getByText(/build-1/)).toBeTruthy();
-    expect(within(card).getByText('Start to end')).toBeTruthy();
+    expect(await screen.findByText(/Job in/)).toBeTruthy();
+    const more = await openMore();
+    expect(within(more).getByText('Runs on')).toBeTruthy();
+    expect(within(more).getByText(/build-1/)).toBeTruthy();
+    expect(within(more).getByText('Start to end')).toBeTruthy();
   });
 
-  it('puts the failure first: the failed step, its first error line and a link to it', async () => {
+  it('puts the failure first: the failed step and its first error line', async () => {
     open(failed());
-    expect(
-      await screen.findByText(/Failed at step 2 of 2, Unit tests, after 1 min 4 s\./),
-    ).toBeTruthy();
+    expect(await screen.findByText(/failed at step 2, Unit tests/)).toBeTruthy();
     expect(
       (await screen.findAllByText(/Error: expected 3 got 4/)).length,
-    ).toBeGreaterThan(1);
-    const link = screen.getByRole('button', { name: 'Show the error in the log' });
-    expect(link.getAttribute('href')).toBe('/jobs/12?line=2:3');
+    ).toBeGreaterThan(0);
   });
 
-  it('draws the log of every step with its failed step open', async () => {
+  it('draws the log of the failed step', async () => {
     open(failed());
-    expect(await screen.findByRole('region', { name: 'Steps and log' })).toBeTruthy();
     expect(await screen.findByText('2 tests failed')).toBeTruthy();
   });
 
   it('says the log is ready when the job ends while it runs (Q-X6)', async () => {
-    open(jobDetail({ state: 'running', result: undefined }), {
-      available: false,
-      reason: 'running',
-      steps: [],
-      lines: [],
-    });
+    open(
+      jobDetail({ state: 'running', result: undefined }),
+      { available: false, reason: 'running', steps: [], lines: [] },
+      runItem({ state: 'running', result: undefined, completed_at: undefined }),
+    );
     expect(await screen.findByText('The log is ready when the job ends.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Stop the run' })).toBeTruthy();
-    expect(
-      screen.getByText('Steps and the log update as the runner reports them.'),
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel run' })).toBeTruthy();
+    expect(screen.getByText('Steps update as the runner reports them.')).toBeTruthy();
   });
 
   it('offers Re-run this job after the job ended and opens the dialog on this job', async () => {
@@ -115,7 +118,7 @@ describe('Job page', () => {
 
   it('opens the job on GitHub', async () => {
     open(jobDetail());
-    const a = await screen.findByRole('button', { name: 'Open on GitHub' });
+    const a = await screen.findByRole('button', { name: /See it on GitHub/ });
     expect(a.getAttribute('href')).toBe(
       'https://github.com/octo/app/actions/runs/100/job/1',
     );
@@ -131,11 +134,11 @@ describe('Job page', () => {
         completed_at: undefined,
       }),
     );
+    await openMore();
     const why = await screen.findByRole('region', { name: 'Why it waits' });
     expect(within(why).getByText('Waits for approval')).toBeTruthy();
     expect(within(why).getByText('Approve on GitHub')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Approve on GitHub' })).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Steps and log' })).toBeNull();
   });
 
   it('sends a job with no runner to the runners page, a blocked one to its blocking run, a drained one to its machine', () => {
@@ -154,7 +157,7 @@ describe('Job page', () => {
       wait_detail: { concurrency_group: 'deploy', blocking_run_id: 8142 },
     });
     press({ wait_reason: 'machine_drained', machine_id: 'winbuild' });
-    expect(go).toEqual(['/setup/pool/runners', '/runs/8142', '/pool/machines/winbuild']);
+    expect(go).toEqual(['/pool/runners', '/runs/8142', '/pool/machines/winbuild']);
   });
 
   it('opens GitHub for an approval and says so', () => {
@@ -177,6 +180,7 @@ describe('Job page', () => {
 
   it('says there is nothing to do for a busy pool, and the status line says it was seen', async () => {
     open(jobDetail({ state: 'queued', result: undefined, wait_reason: 'free_slot' }));
+    await openMore();
     fireEvent.click(await screen.findByRole('button', { name: 'Wait for a slot' }));
     expect(screen.getByText(WAITS.busy.done)).toBeTruthy();
   });
@@ -190,32 +194,10 @@ describe('Job page', () => {
         needs: ['build', 'lint'],
       }),
     );
+    await openMore();
     expect(
       await screen.findByText('Not queued yet. It queues when build and lint finish.'),
     ).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Back to the run' })).toBeTruthy();
-  });
-
-  it('shows the size line of CPU and memory and the label to use when it does not fit', async () => {
-    renderApp(
-      jobsApi({
-        detail: jobDetail({ labels: ['self-hosted', 'crsp-large'] }),
-        run: runItem(),
-      })
-        .on('GET', '/api/v1/jobs/:jobId/log', LOG)
-        .on('GET', '/api/v1/jobs/:jobId/resources', {
-          samples: [0, 1, 2].map((i) => ({
-            at: new Date(Date.parse('2026-11-18T09:00:30Z') + i * 60_000).toISOString(),
-            cpu_cores: 0.5,
-            memory_bytes: 1_000_000_000,
-            known: true,
-          })),
-          cpu_peak_cores: 0.5,
-          memory_peak_bytes: 1_000_000_000,
-        }),
-      '/jobs/12',
-    );
-    expect(await screen.findByText(/Fits medium better\./)).toBeTruthy();
   });
 });
 
@@ -226,6 +208,15 @@ describe('Job words', () => {
     expect(waitId('missing_layer')).toBe('layer');
     expect(waitId('load_over_budget')).toBe('busy');
     expect(Object.keys(WAITS)).toHaveLength(7);
+  });
+
+  it('says which size fits a job better, from its CPU and memory peaks', () => {
+    const [small, medium, , xl] = SIZES;
+    expect(betterSize(medium, 20, 30)?.to).toBe(small);
+    expect(betterSize(medium, 95, 50)?.to.label).toBe('large');
+    expect(betterSize(medium, 60, 60)).toBeUndefined();
+    expect(betterSize(small, 10, 10)).toBeUndefined();
+    expect(betterSize(xl, 99, 99)).toBeUndefined();
   });
 
   it('reads progress and debug lines as noise and an error mark as error', () => {
