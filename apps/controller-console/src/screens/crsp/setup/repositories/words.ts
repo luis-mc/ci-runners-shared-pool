@@ -39,7 +39,4 @@ export const SETUP_WORDS = {
   fix: 'Fix',
   turnOn: 'Turn on',
   remove: 'Remove',
-  viewerRemove: 'Remove is for admins.',
-  // The repository page.
-  moreRepo: 'More',
 } as const;

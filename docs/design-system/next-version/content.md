@@ -3977,3 +3977,66 @@ The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup*
 | `notBuilt` | Not built yet |
 
 The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
+
+
+## Setup repositories words (CRSP734)
+
+Setup > Repositories, the Add and Remove repository wizards, the repository page head, and Pool configuration. The keys are those of `SETUP_WORDS` in `screens/crsp/setup/repositories/words.ts`.
+
+| Key | Word |
+| --- | --- |
+| `addTitle` | Add a repository |
+| `addLead` | crsp opens a pull request that points its workflows at the pool. You merge it. |
+| `addRepo` | Repository |
+| `addStart` | Add repository |
+| `addNone` | Every repository the crsp App sees is on the pool. |
+| `addGuide` | Pick the repository. Nothing changes until you press Add. |
+| `addDone` | is on the pool. |
+| `addMissing` | Missing one? |
+| `removeTitle` | Remove a repository |
+| `removeLead` | Its jobs stop using your machines. You merge the pull request that puts its workflows back. |
+| `removeStart` | Remove repository |
+| `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
+| `removeGuide` | Nothing changes until you press Remove. |
+| `removeDone` | is off the pool. |
+| `removeNotOn` | This repository is not on the pool. |
+| `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
+| `failedNote` | Nothing else was changed. Try again runs the work again. |
+| `pausedNote` | Lost touch with crsp. Continue reads the work again. |
+| `reloadNote` | Finished earlier. This is what the log kept. |
+| `cancel` | Cancel |
+| `back` | Back to repositories |
+| `continue` | Continue |
+| `logEmpty` | No log yet: nothing has started. |
+| `planStep` | Plan the change |
+| `planLine` | Reading the repository and planning what changes. |
+| `noPr` | The pull request is not part of this log. Open it from the repository page. |
+| `listTitle` | Repositories |
+| `search` | Search repositories |
+| `stateNeeds` | Needs you |
+| `stateUsing` | Using the pool |
+| `stateOff` | Not using the pool |
+| `fix` | Fix |
+| `turnOn` | Turn on |
+| `remove` | Remove |
+| `runs` | Its runs |
+| `runsNow` | Runs now |
+| `runsDone` | finished runs |
+| `installMore` | Install the App on more |
+| `poolTitle` | Pool configuration |
+| `poolLead` | Where the jobs of your repositories run. |
+| `poolMode` | Where jobs run |
+| `poolMine` | Only my machines |
+| `poolMineLine` | Every job runs on a machine you own. |
+| `poolAws` | Only AWS |
+| `poolAwsLine` | Every job runs on an AWS instance crsp starts and stops. |
+| `poolGh` | Only GitHub runners |
+| `poolGhLine` | Every job runs on a GitHub-hosted runner. |
+| `poolMix` | Mix with priority order and budgets |
+| `poolMixLine` | Jobs take the first source in your order that has room, until that source's budget is spent. |
+| `poolPane` | My machines |
+| `poolNothing` | Nothing to save |
+| `poolNoChange` | Nothing changed |
+| `poolMore` | More about the pool |
+| `poolRunners` | Every runner of the pool, with its state, and how to delete or replace one |
+| `poolSizes` | The job sizes, what each machine allows and what the pool is asked for |
