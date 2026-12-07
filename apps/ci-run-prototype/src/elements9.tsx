@@ -2,12 +2,13 @@
 // the two lists, the runner page, the GitHub App page and Not found. Problems come from Doctor (`problemsAt`) and are
 // drawn by the one `ProblemRow`; a list row says "Needs you" and shows the same title. Demo data only.
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ActionBar,
   Button,
   Chips,
-  ChoiceField,
+  Dialog,
+  RowPressAction,
   CodeBlock,
   FactGrid,
   LinkButton,
@@ -34,18 +35,15 @@ import {
   type MachineDef,
 } from './data';
 import { LeftoverPane, ProblemRow, problemsAt, type Problem } from './doctor6';
-import { Live, repoJobs } from './pages5';
+import { repoJobs } from './pages5';
 import { ReadyWizard } from './ready6';
 import {
   CLOUD_PATH,
   GITHUB_PATH,
   IMAGES_PATH,
-  MACHINES_SETUP_PATH,
   POOL_PATH,
   REGISTRY_PATH,
   REPOSITORIES_PATH,
-  SHARED_PATH,
-  SIZES_PATH,
   machineSetup,
   placePath,
   repositoryPath,
@@ -54,10 +52,10 @@ import {
   samePlace,
   type Place,
 } from './places';
-import { AddRunners, effState, repoState6, runnersOf } from './setup6';
+import { effState, repoState6, runnersOf } from './setup6';
 import { PoolSummary, hasProblem } from './setup8';
 import { useSim } from './sim';
-import { setRunnerPhase, useStore, type Store } from './store';
+import { removeRepo, setRunnerPhase, useStore, type Store } from './store';
 import { Crumbs, RowList } from './ui6';
 import { demoValue } from './demo';
 
@@ -86,9 +84,15 @@ const causeOf = (p: Problem, repo: string): Place | undefined => {
 export function ProblemsPane({
   problems,
   repo,
+  title = 'Needs you',
+  emptyText,
 }: {
   problems: readonly Problem[];
   repo?: string | undefined;
+  /** LOOK198: the pane's title; the Pool lists call it "Repository issues" and "Machine and runner setup issues". */
+  title?: string | undefined;
+  /** With it, an empty list still shows the pane and says this. */
+  emptyText?: string | undefined;
 }) {
   const s = useStore();
   const { hash } = useLocation();
@@ -98,10 +102,15 @@ export function ProblemsPane({
     if (hash.startsWith('#problem-'))
       document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
   }, [hash, ids]);
-  if (problems.length === 0) return null;
+  if (problems.length === 0)
+    return emptyText ? (
+      <Pane title={title} count={0}>
+        <Message tone="note">{emptyText}</Message>
+      </Pane>
+    ) : null;
   return (
     <>
-      <Pane title="Needs you" count={problems.length} tone="problem">
+      <Pane title={title} count={problems.length} tone="problem">
         <ul className="p-plain">
           {problems.map((p) => (
             <ProblemRow
@@ -173,7 +182,7 @@ export function allRepos(s: Store): string[] {
         .filter((r) => r.added)
         .map((r) => r.repo),
     ]),
-  ];
+  ].filter((r) => !s.flags[`removed-${r}`]);
 }
 
 export function repoIsOff(repo: string, s: Store): boolean {
@@ -228,6 +237,7 @@ export function RepositoriesScreen() {
   const [f, setF] = useState<'' | 'needs' | 'using' | 'off'>('');
   const rows = repoRows(t, s, problems);
   const need = rows.filter((r) => r.problems.length).length;
+  const [removing, setRemoving] = useState<RepoRow | null>(null);
   const shown = rows.filter(
     (r) =>
       (!f || r.filter === f) && r.name.toLowerCase().includes(q.trim().toLowerCase()),
@@ -272,6 +282,17 @@ export function RepositoriesScreen() {
           <LinkButton to={repositoryPath(r.repo)}>Turn on</LinkButton>
         ) : null,
     },
+    {
+      id: 'remove',
+      header: 'Remove',
+      cell: (r) => (
+        <RowPressAction
+          label="Remove"
+          name={r.name}
+          press={{ onPress: () => setRemoving(r), kind: 'danger' }}
+        />
+      ),
+    },
   ];
   return (
     <Page>
@@ -301,6 +322,30 @@ export function RepositoriesScreen() {
           rowKey={(r) => r.repo}
         />
       </Pane>
+      <ProblemsPane
+        problems={problems.filter((p) => p.at?.some((x) => x.kind === 'repo'))}
+        title="Repository issues"
+        emptyText="No repository has an issue."
+      />
+      {removing ? (
+        <Dialog
+          title={`Remove ${removing.name} from the pool`}
+          onClose={() => setRemoving(null)}
+          primary={{
+            label: 'Remove',
+            kind: 'danger',
+            onPress: () => {
+              removeRepo(removing.repo);
+              setRemoving(null);
+            },
+          }}
+        >
+          <p>
+            Its jobs stop using your machines. Its workflow files stay as they are; you can add
+            the repository again later.
+          </p>
+        </Dialog>
+      ) : null}
       <ActionBar
         label="Repositories"
         primary={
@@ -314,27 +359,7 @@ export function RepositoriesScreen() {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The machines of the pool
-
-type MachineFilter = '' | 'active' | 'draining' | 'drained';
-const MACHINE_FILTERS = [
-  { value: 'active', label: 'Online' },
-  { value: 'draining', label: 'Finishing jobs' },
-  { value: 'drained', label: 'Not taking jobs' },
-] as const;
-
-interface MachineRow {
-  id: string;
-  name: string;
-  system: string;
-  pool: string;
-  budget: string;
-  filter: Exclude<MachineFilter, ''>;
-  kind: StatusKind;
-  word: string;
-  open: boolean;
-  problems: Problem[];
-}
+// The problems of a machine
 
 /** The problems of a machine and of the runners on it. */
 export function machineProblems(problems: readonly Problem[], id: string): Problem[] {
@@ -347,196 +372,8 @@ export function machineProblems(problems: readonly Problem[], id: string): Probl
   );
 }
 
-function machineRows(t: number, s: Store, problems: readonly Problem[]): MachineRow[] {
-  const own = MACHINES.map((m): MachineRow => {
-    const st = effState(m, t, s);
-    const mine = machineProblems(problems, m.id);
-    return {
-      id: m.id,
-      name: m.name,
-      system: `${m.os} ${m.arch === 'arm64' ? 'arm64' : 'x64'}`,
-      pool: `${Math.max(1, Math.round((m.cores * m.cpuBudget) / 100))} CPU / ${Math.max(1, Math.round((m.memoryGb * m.memoryBudget) / 100))} GiB`,
-      budget: `${m.memoryBudget}% memory, ${m.cpuBudget}% CPU`,
-      filter: st === 'online' ? 'active' : st === 'draining' ? 'draining' : 'drained',
-      kind: mine.length
-        ? 'failed'
-        : st === 'online'
-          ? 'ok'
-          : st === 'draining'
-            ? 'waiting'
-            : 'failed',
-      word: mine.length
-        ? 'Needs you'
-        : st === 'online'
-          ? 'Taking jobs'
-          : st === 'draining'
-            ? 'Finishing jobs'
-            : 'Offline',
-      open: true,
-      problems: mine,
-    };
-  });
-  const added = s.machinesAdded.map((m): MachineRow => ({
-    id: m.id,
-    name: m.name,
-    system: 'linux x64',
-    pool: '2 CPU / 4 GiB',
-    budget: '85% memory, 60% CPU',
-    filter: m.phase === 'ready' ? 'active' : 'drained',
-    kind: m.phase === 'ready' ? 'ok' : 'waiting',
-    word: m.phase === 'ready' ? 'Taking jobs' : 'Joining',
-    open: false,
-    problems: [],
-  }));
-  return [...own, ...added].sort(
-    (a, b) => Number(b.problems.length > 0) - Number(a.problems.length > 0),
-  );
-}
-
-// The Pool tab
-
-export function PoolScreen() {
-  const { t } = useSim();
-  const s = useStore();
-  const problems = usePoolProblems();
-  const [q, setQ] = useState('');
-  const [state, setState] = useState<MachineFilter>('');
-  const rows = machineRows(t, s, problems);
-  const need = rows.filter((r) => r.problems.length).length;
-  const shown = rows.filter(
-    (r) =>
-      (!state || r.filter === state) &&
-      r.name.toLowerCase().includes(q.trim().toLowerCase()),
-  );
-  const runnerCount = MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0);
-  const slotCount = MACHINES.reduce((n, m) => n + m.slots, 0);
-  const [addTo, setAddTo] = useState(MACHINES[0]?.id ?? '');
-  const addMachine = MACHINES.find((m) => m.id === addTo);
-  const columns: Column<MachineRow>[] = [
-    {
-      id: 'name',
-      header: 'Machine',
-      cell: (r) =>
-        r.open ? (
-          <>
-            <Link className="ds-link" to={machineSetup(r.id)}>
-              {r.name}
-            </Link>
-            <NeedsMark problems={r.problems} />
-          </>
-        ) : (
-          r.name
-        ),
-      sort: (r) => r.name,
-      grow: 2,
-    },
-    { id: 'os', header: 'System', cell: (r) => r.system, sort: (r) => r.system },
-    { id: 'pool', header: 'Pool', cell: (r) => r.pool },
-    { id: 'budget', header: 'Load budget', cell: (r) => r.budget },
-    {
-      id: 'state',
-      header: 'State',
-      cell: (r) => <Status kind={r.kind} word={r.word} />,
-      sort: (r) => r.word,
-    },
-    {
-      id: 'action',
-      header: 'Action',
-      cell: (r) =>
-        !r.open ? null : r.problems[0] ? (
-          <LinkButton to={placePath({ kind: 'machine', id: r.id }, r.problems[0].id)}>
-            Fix
-          </LinkButton>
-        ) : (
-          <LinkButton to={machineSetup(r.id)}>Change the pool size</LinkButton>
-        ),
-    },
-  ];
-  return (
-    <Page>
-      <PageHeader
-        title="Pool"
-        lead={`${rows.length} machines, ${runnerCount} runners, ${slotCount} slots.${need ? ` ${need} ${need === 1 ? 'machine needs' : 'machines need'} you.` : ' Nothing needs you.'}`}
-      />
-      <Live
-        text={`Live. A problem shows here and on its machine or runner the moment it starts (${clock(t)}).`}
-      />
-      <Pane title="Machines" count={rows.length}>
-        <ListToolbar
-          label="Machines"
-          search={<SearchBar value={q} onChange={setQ} label="Search machines" />}
-          filters={
-            <Chips
-              label="State"
-              options={MACHINE_FILTERS}
-              value={state}
-              onChange={setState}
-            />
-          }
-          count={`${shown.length} ${shown.length === 1 ? 'machine' : 'machines'}`}
-        />
-        <Table caption="Machines" columns={columns} rows={shown} rowKey={(r) => r.id} />
-      </Pane>
-      <Pane title="Runners and slots" count={runnerCount}>
-        <ul className="p-plain">
-          {MACHINES.map((m) => {
-            const mine = runnersOf(m, s);
-            const load = machineLoadAt(m, t);
-            return (
-              <li key={m.id}>
-                <Link className="ds-link" to={machineSetup(m.id)}>
-                  {m.name}
-                </Link>
-                : {mine.length} {mine.length === 1 ? 'runner' : 'runners'}, {load.busy} of{' '}
-                {m.slots} slots busy
-              </li>
-            );
-          })}
-        </ul>
-      </Pane>
-      <Pane title="Sizes">
-        <p className="p-fold-line">
-          Small to xl; Docker, Tart, host and native Windows. A job asks for a size with a
-          label; a backend is how a runner is isolated.{' '}
-          <Link className="ds-link" to={SIZES_PATH}>
-            Open sizes and backends
-          </Link>
-        </p>
-      </Pane>
-      {addMachine ? (
-        <AddRunners
-          key={addMachine.id}
-          m={addMachine}
-          count={runnersOf(addMachine, s).length}
-          head={
-            <ChoiceField
-              label="Machine"
-              value={addTo}
-              onChange={setAddTo}
-              choices={MACHINES.map((m) => ({ value: m.id, label: m.name }))}
-            />
-          }
-        />
-      ) : null}
-      <ActionBar
-        label="Pool"
-        primary={
-          <LinkButton kind="primary" to={`${MACHINES_SETUP_PATH}/add`}>
-            Add a machine
-          </LinkButton>
-        }
-      />
-    </Page>
-  );
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // Setup index and the Shared services tab
-
-/** `/setup` opens the Repositories tab, or Pool while the pool has no machine. */
-export function SetupIndex() {
-  return <Navigate replace to={MACHINES.length === 0 ? POOL_PATH : REPOSITORIES_PATH} />;
-}
 
 export function SharedScreen() {
   const s = useStore();
@@ -606,48 +443,38 @@ export function SharedScreen() {
 // ---------------------------------------------------------------------------------------------------------------
 // The GitHub App page (pool-wide problems and the pool name)
 
-export function GithubScreen() {
+export function GithubPanel() {
   const s = useStore();
   const problems = usePoolProblems().filter((p) => p.at?.some((x) => x.kind === 'pool'));
   const repos = allRepos(s).length;
   return (
-    <Page>
-      <Crumbs trail={[{ to: SHARED_PATH, label: 'Shared services' }]} />
-      <PageHeader
-        title="GitHub App"
-        lead={`The crsp App is installed on luis-mc and sees ${repos} repositories. ${problems.length ? `${problems.length} ${problems.length === 1 ? 'problem needs' : 'problems need'} you.` : 'Its webhook answers.'}`}
-      />
+    <>
       <ProblemsPane problems={problems} />
-      <Pane title="The App">
+      <Pane title="GitHub App">
         <FactGrid
           items={[
-            { name: 'Installed on', value: 'luis-mc' },
-            { name: 'Repositories it sees', value: String(repos) },
             {
-              name: 'Webhook',
+              name: 'App installed',
+              value: `The crsp App is installed on luis-mc and sees ${repos} repositories`,
+            },
+            {
+              name: 'Webhooks',
               value: problems.some((p) => p.id === 'webhook')
                 ? 'Not answered'
                 : 'Answers 200 in 41 ms',
             },
+            { name: 'Owners', value: 'luis-mc' },
             { name: 'Permissions', value: 'Read Actions, write workflow files' },
           ]}
         />
       </Pane>
-      <ActionBar
-        label="GitHub App"
-        primary={
-          <LinkButton kind="primary" to={SHARED_PATH}>
-            Back to Shared services
-          </LinkButton>
-        }
-      />
       <div id="pool-name">
         <PoolSummary
           s={s}
           runnerCount={MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0)}
         />
       </div>
-    </Page>
+    </>
   );
 }
 
@@ -710,7 +537,7 @@ export function RunnerScreen() {
           <>
             <p className="p-fold-line">
               Running{' '}
-              <Link className="ds-link" to={`/pool/now/jobs/${job.id}`}>
+              <Link className="ds-link" to={`/jobs/${job.id}`}>
                 {job.name}
               </Link>
               . Live log, last lines:
@@ -769,7 +596,7 @@ export function RunnerScreen() {
           label="Runner"
           primary={
             <LinkButton kind="primary" to={machineSetup(m.id)}>
-              Back to {m.name}
+              Open {m.name}
             </LinkButton>
           }
         />

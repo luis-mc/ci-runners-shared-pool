@@ -1,20 +1,19 @@
-// LOOK120: Pool > <visual>: the layout's own picture of the pool, fed by the simulated clock, one click from Now and
-// never on it. The page head says what it shows; the visual comes from `visuals/<layout>.tsx`.
+// LOOK120: the layout's own picture of the pool, fed by the simulated clock. LOOK198 (D303): it is a view of Runs and Jobs
+// (View: List, Timeline, <the layout's visual>), the same data as the lists, no longer a page of its own.
 import { useMemo } from 'react';
-import { Page, PageHeader } from '@crsp/ui';
 import { Freshness } from './parts';
 import { jobPath, machinePath, overviewOf, poolAt, runPath } from './pool';
 import { useSim } from './sim';
 import type { LayoutVisual } from './visuals';
 
-export function VisualScreen({ visual }: { visual: LayoutVisual }) {
+export function VisualBody({ visual }: { visual: LayoutVisual }) {
   const { t } = useSim();
   const pool = useMemo(() => poolAt(t), [t]);
   const data = useMemo(() => overviewOf(pool), [pool]);
   const V = visual.Component;
   return (
-    <Page>
-      <PageHeader title={visual.name} lead={visual.lead} />
+    <>
+      <p className="p-fold-line">{visual.lead}</p>
       <Freshness at={pool.clock} by="runner" />
       <V
         pool={pool}
@@ -23,6 +22,6 @@ export function VisualScreen({ visual }: { visual: LayoutVisual }) {
         runPath={runPath}
         machinePath={machinePath}
       />
-    </Page>
+    </>
   );
 }

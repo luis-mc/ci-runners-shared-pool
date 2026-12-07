@@ -183,7 +183,7 @@ export function TestsPane() {
       <p className="p-fold-line">
         Formats we read: JUnit XML, Go test JSON, Vitest and Playwright JSON reports. A
         job that writes none of them is not counted here. Flaky ones also show on{' '}
-        <Link className="ds-link" to="/pool/history?result=failed">
+        <Link className="ds-link" to="/jobs/history?result=failed">
           History
         </Link>
         .

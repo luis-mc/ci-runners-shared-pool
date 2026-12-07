@@ -27,10 +27,10 @@ import {
 } from './data';
 
 /** Where the routes of the prototype live. Run and Job are under Now, so the Now tab stays marked on them. */
-export const NOW_PATH = '/pool/now';
+export const NOW_PATH = '/runs';
 export const MACHINES_PATH = '/pool/machines';
-export const runPath = (id: number) => `${NOW_PATH}/runs/${id}`;
-export const jobPath = (id: number) => `${NOW_PATH}/jobs/${id}`;
+export const runPath = (id: number) => `/runs/${id}`;
+export const jobPath = (id: number) => `/jobs/${id}`;
 export const machinePath = (id: string) => `${MACHINES_PATH}/${id}`;
 
 /** The recording started at 07:53:32 local time on 04 Dec 2026. */

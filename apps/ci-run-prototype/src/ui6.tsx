@@ -12,17 +12,9 @@ import {
 } from '@crsp/ui';
 import { startService } from './store';
 
-/** The way back (D301): a sub-page shows one link to its parent, under the frame's place line. No `Area › Page` trail. */
-export function Crumbs({ trail }: { trail: readonly { to: string; label: string }[] }) {
-  const last = trail[trail.length - 1];
-  if (!last) return null;
-  return (
-    <nav aria-label="Back" className="p-crumbs">
-      <Link className="ds-link" to={last.to}>
-        ← Back to {last.label}
-      </Link>
-    </nav>
-  );
+/** CRSP715 (LOOK198): the frame's place line is the only breadcrumb; a page draws no trail and no back link. */
+export function Crumbs(_props: { trail: readonly { to: string; label: string }[] }) {
+  return null;
 }
 
 /** A line with a state word and the rest of the sentence. */

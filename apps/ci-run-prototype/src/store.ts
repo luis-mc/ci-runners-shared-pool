@@ -680,6 +680,7 @@ let prSeq = 30;
 export function addRepo(repo: string, how: 'pr' | 'self') {
   const n = how === 'pr' ? ++prSeq : undefined;
   set((s) => ({
+    flags: { ...s.flags, [`removed-${repo}`]: false },
     repos: {
       ...s.repos,
       [repo]: {
@@ -699,6 +700,22 @@ export function addRepo(repo: string, how: 'pr' | 'self') {
   if (how !== 'pr') return;
   const phases = ['branch', 'commit', 'opening', 'open'] as const;
   phases.forEach((p, i) => after(800 * (i + 1), () => setPr(repo, p)));
+}
+/** LOOK198 (D305): take a repository off the pool; its runs on GitHub-hosted runners stay as they are. */
+export function removeRepo(repo: string) {
+  set((s) => {
+    const r = s.repos[repo];
+    return {
+      flags: { ...s.flags, [`removed-${repo}`]: true },
+      ...(r ? { repos: { ...s.repos, [repo]: { ...r, added: false } } } : {}),
+    };
+  });
+  log({
+    kind: 'person',
+    who: 'luis-mc',
+    text: `luis-mc removed ${repo.replace(/^[^/]+\//, '')} from the pool.`,
+    code: `repo.remove repo=${repo} actor=luis-mc`,
+  });
 }
 function setPr(repo: string, phase: NonNullable<RepoPool['pr']>['phase']) {
   set((s) => {

@@ -11,9 +11,9 @@ export type Place =
   | { kind: 'runner'; machine: string; runner: string }
   | { kind: 'pool'; page: 'github' };
 
-export const REPOSITORIES_PATH = '/setup/repositories';
-export const POOL_PATH = '/setup/pool';
-export const SHARED_PATH = '/setup/shared';
+export const REPOSITORIES_PATH = '/pool/repositories';
+export const POOL_PATH = '/pool/configuration';
+export const SHARED_PATH = '/settings/shared';
 export const MACHINES_SETUP_PATH = `${POOL_PATH}/machines`;
 export const SIZES_PATH = `${POOL_PATH}/sizes`;
 export const CLOUD_PATH = `${SHARED_PATH}/cloud`;

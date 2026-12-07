@@ -1199,7 +1199,7 @@ export function Job7Screen() {
     ask.run(900, () => {
       if (job.wait === 'concurrency') return void nav(runUrl(8142));
       if (job.wait === 'drained') return void nav('/pool/machines/winbuild');
-      if (job.wait === 'no_runner') return void nav('/setup/pool');
+      if (job.wait === 'no_runner') return void nav('/pool/configuration');
       setSaid(w?.done ?? '');
     });
   const facts = [
@@ -1339,7 +1339,7 @@ export function Job7Screen() {
             </Button>
           ) : job.state === 'skipped' || job.state === 'queued' ? (
             <LinkButton kind="primary" to={runUrl(run.id)}>
-              Back to the run
+              Open the run
             </LinkButton>
           ) : (
             <Button kind="primary" onPress={() => setDialog('rerun')}>
@@ -1508,7 +1508,7 @@ export function Checks7Screen() {
             </LinkButton>
           ) : (
             <LinkButton kind="primary" to={NOW_PATH}>
-              Back to Now
+              Open Runs
             </LinkButton>
           )
         }

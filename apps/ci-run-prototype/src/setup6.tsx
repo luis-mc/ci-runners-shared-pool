@@ -52,7 +52,6 @@ import {
   problemsOn,
 } from './elements9';
 import {
-  MACHINES_SETUP_PATH,
   POOL_PATH,
   REPOSITORIES_PATH,
   SHARED_PATH,
@@ -94,7 +93,7 @@ import {
 } from './setup8';
 
 const MAX_RUNNERS = 8;
-export const machineSetupPath = (id: string) => `/setup/pool/machines/${id}`;
+export const machineSetupPath = (id: string) => `/pool/configuration/machines/${id}`;
 
 /** The state of a machine now: the clock's, unless the person fixed it in Doctor (a fix `m-<id>` or `drain-<id>`). */
 export function effState(m: MachineDef, t: number, s: Store): MachineState {
@@ -636,14 +635,6 @@ export function SizesScreen() {
       </div>
       <DemandPane />
       <MachineSlotLines />
-      <ActionBar
-        label="Sizes"
-        primary={
-          <LinkButton kind="primary" to={POOL_PATH}>
-            Back to Pool
-          </LinkButton>
-        }
-      />
     </Page>
   );
 }
@@ -810,11 +801,7 @@ export function AddMachineScreen() {
           </ul>
           {mine.phase === 'ready' ? (
             <p className="p-fold-line">
-              {mine.name} is in the pool with 2 runners.{' '}
-              <Link className="ds-link" to={POOL_PATH}>
-                Back to Pool
-              </Link>
-              .
+              {mine.name} is in the pool with 2 runners.
             </p>
           ) : null}
         </Pane>

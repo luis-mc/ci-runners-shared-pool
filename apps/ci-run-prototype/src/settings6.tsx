@@ -26,6 +26,7 @@ import {
   type SettingDef,
   type SettingGroup,
 } from './store';
+import { GithubPanel } from './elements9';
 import { Crumbs, RowList, type RowItem } from './ui6';
 
 const rowOf = (d: SettingDef, value: string): RowItem => ({
@@ -73,6 +74,7 @@ export function SettingsScreen() {
         title="Settings"
         lead="One list of values. Click one to change it on its own page."
       />
+      <GithubPanel />
       <div className="p-three">
         <Group group="Pool" values={settings} />
         <Group group="You" values={settings} />
@@ -207,7 +209,7 @@ export function SettingScreen() {
         }
         secondary={
           <Button onPress={() => void nav('/settings')}>
-            {phase === 'saved' ? 'Back to Settings' : 'Cancel'}
+            {phase === 'saved' ? 'Done' : 'Cancel'}
           </Button>
         }
         primary={

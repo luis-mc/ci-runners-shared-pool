@@ -1,6 +1,8 @@
 // The four screens of the CI-run path: Now (Pool's default), Run, Job and Machine. Each screen shows the answer
 // first, keeps at most one primary action, and folds the pool detail away (LOOK119 part 2, rules L1 to L8).
 import { Crumbs } from './ui6';
+import { JobExtras, RunExtras } from './reporting11';
+import { MachineExtras } from './pool11';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -211,7 +213,7 @@ export function NowScreen() {
       )}
       <p className="p-fold-line">
         Older jobs, with search and CSV export:{' '}
-        <Link className="ds-link" to="/pool/history">
+        <Link className="ds-link" to="/jobs/history">
           History
         </Link>
         .
@@ -447,6 +449,7 @@ export function RunScreen() {
           )
         }
       />
+      <RunExtras link={String(def.id)} />
     </Page>
   );
 }
@@ -733,6 +736,7 @@ export function JobScreen() {
           )
         }
       />
+      <JobExtras link={String(def.id)} />
     </Page>
   );
 }
@@ -885,6 +889,7 @@ export function MachineScreen() {
           state === 'online' ? 'online' : `${state}${win ? `: ${win.why}` : ''}`
         }
       />
+      <MachineExtras id={m.id} />
     </Page>
   );
 }

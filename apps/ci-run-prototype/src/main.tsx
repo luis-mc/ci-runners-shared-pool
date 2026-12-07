@@ -27,8 +27,7 @@ import '@crsp/ui/ui.css';
 import '@crsp/ui/radar-font.css';
 import '@crsp/ui/mission-font.css';
 import './proto.css';
-import { JobScreen, MachineScreen, NowScreen, RunScreen } from './screens';
-import { VisualScreen } from './visual';
+import { JobScreen, MachineScreen, RunScreen } from './screens';
 import {
   AddMachineScreen,
   AddRepoScreen,
@@ -37,20 +36,14 @@ import {
   RepoSetupScreen,
   SizesScreen,
 } from './setup6';
-import { HISTORY_PATH, HistoryScreen } from './history6';
-import { RUNS_PATH, RunsScreen } from './runs10';
 import { DoctorScreen, problemsAt } from './doctor6';
 import { HeaderNeeds, HeaderUpdate, ServiceBanner } from './ui6';
 import { DEMO_OPEN, demoOn } from './demo';
 import { serviceOf, useStore } from './store';
-import { MachinesScreen } from './machines8';
 import {
-  GithubScreen,
   NotFoundScreen,
-  PoolScreen,
   RepositoriesScreen,
   RunnerScreen,
-  SetupIndex,
   SharedScreen,
 } from './elements9';
 import { CloudScreen, RegistryScreen } from './setup8';
@@ -77,7 +70,23 @@ import { VISUALS } from './visuals';
 import { SimProvider, useSim } from './sim';
 import { clock, machinesOnline } from './data';
 import { applyChosenLook } from './look';
-import { MACHINES_PATH, NOW_PATH } from './pool';
+import {
+  JOBS_HISTORY,
+  JOBS_LIVE,
+  JobsHistoryScreen,
+  JobsLiveScreen,
+  REPOSITORIES_HISTORY,
+  REPOSITORIES_LIVE,
+  RUNNERS_PATH,
+  RUNS_HISTORY,
+  RUNS_LIVE,
+  RepositoriesHistoryScreen,
+  RepositoriesLiveScreen,
+  RunsHistoryScreen,
+  RunsLiveScreen,
+} from './reporting11';
+import { MachinesScreen, PoolConfigScreen, RunnerPageScreen, RunnersScreen } from './pool11';
+import { MACHINES_PATH } from './pool';
 import {
   CLOUD_PATH,
   GITHUB_PATH,
@@ -92,28 +101,31 @@ import {
 
 const LAYOUT = applyChosenLook();
 const VISUAL = VISUALS[LAYOUT.slug];
-const VISUAL_PATH = `/pool/${VISUAL.path}`;
+/** LOOK198 (D303 to D306): the menu in the order of relevance. Reporting: Repositories, Runs, Jobs (each Live and History).
+ * Management: Pool (Repositories, Pool configuration, Machines, Runners). Then Doctor, Analytics, Settings, Help.
+ * A page with `end` is current at its own address only, so Live is not marked on History. */
+type AreaPage = { to: string; label: string; end?: boolean };
+const livePages = (live: string, history: string): readonly AreaPage[] => [
+  { to: live, label: 'Live', end: true },
+  { to: history, label: 'History' },
+];
 
-/** Pool's pages: Now (Run and Job live under it), the layout's visual, Machines. Each tab marks its address and all
- * under it (the shared menu's route prefix match), so Now stays marked on a run or a job. */
-const POOL_PAGES = [
-  { to: NOW_PATH, label: 'Now' },
-  { to: HISTORY_PATH, label: 'History' },
-  { to: VISUAL_PATH, label: VISUAL.name },
-  { to: MACHINES_PATH, label: 'Machines' },
-] as const;
-
-/** LOOK155: Setup's three tabs. Every Setup address lives under one of them, so the tab row marks the right one. */
-const SETUP_PAGES = [
+const POOL_PAGES: readonly AreaPage[] = [
   { to: REPOSITORIES_PATH, label: 'Repositories' },
-  { to: POOL_PATH, label: 'Pool' },
-  { to: SHARED_PATH, label: 'Shared services' },
-] as const;
+  { to: POOL_PATH, label: 'Pool configuration' },
+  { to: MACHINES_PATH, label: 'Machines' },
+  { to: RUNNERS_PATH, label: 'Runners' },
+];
 
 const AREAS: readonly NavItem[] = [
-  { to: RUNS_PATH, label: 'Runs' },
-  { to: '/pool', label: 'Now', pages: POOL_PAGES },
-  { to: '/setup', label: 'Setup', pages: SETUP_PAGES },
+  {
+    to: REPOSITORIES_LIVE,
+    label: 'Repositories',
+    pages: livePages(REPOSITORIES_LIVE, REPOSITORIES_HISTORY),
+  },
+  { to: RUNS_LIVE, label: 'Runs', pages: livePages(RUNS_LIVE, RUNS_HISTORY) },
+  { to: JOBS_LIVE, label: 'Jobs', pages: livePages(JOBS_LIVE, JOBS_HISTORY) },
+  { to: '/pool', label: 'Pool', pages: POOL_PAGES },
   { to: '/doctor', label: 'Doctor' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/settings', label: 'Settings' },
@@ -157,43 +169,31 @@ function AreaMenu() {
   );
 }
 
-/** Pool's section row for a layout whose frame does not draw it: the shared `Tabs`, current by the same prefix match. */
-function PoolTabs() {
+/** The area's second row for a layout whose frame does not draw it: the shared `Tabs`, current by the address. */
+function AreaTabs() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   // A rail menu (Gate Board, Mission Control) lists the area's pages under the area itself.
   const rail = useMenuPlacement() === 'rail';
-  if (FRAME_DRAWS_PAGES || rail || !pathname.startsWith('/pool')) return null;
-  const current =
-    [...POOL_PAGES]
-      .filter((p) => pathname === p.to || pathname.startsWith(`${p.to}/`))
-      .sort((a, b) => b.to.length - a.to.length)[0]?.to ?? NOW_PATH;
-  return (
-    <Tabs
-      label="Pool sections"
-      section
-      tabs={POOL_PAGES.map((p) => ({ id: p.to, label: p.label }))}
-      current={current}
-      onChange={(to) => void navigate(to)}
-    />
+  if (FRAME_DRAWS_PAGES || rail) return null;
+  const area = AREAS.find(
+    (a) =>
+      a.pages &&
+      a.pages.some((p) => pathname === p.to || pathname.startsWith(`${p.to}/`)),
   );
-}
-
-/** Setup's tab row for a layout whose frame does not draw it: the shared `Tabs`, current by the address prefix. */
-function SetupTabs() {
-  const { pathname } = useLocation();
-  const navigate = useNavigate();
-  const rail = useMenuPlacement() === 'rail';
-  if (FRAME_DRAWS_PAGES || rail || !pathname.startsWith('/setup')) return null;
-  const current = SETUP_PAGES.find(
-    (p) => pathname === p.to || pathname.startsWith(`${p.to}/`),
-  )?.to;
-  if (!current) return null;
+  if (!area?.pages) return null;
+  const hit = [...area.pages]
+    .filter((p) =>
+      p.end ? pathname === p.to : pathname === p.to || pathname.startsWith(`${p.to}/`),
+    )
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  // A run or a job page belongs to the area's first page (Live).
+  const current = hit?.to ?? area.pages[0]?.to ?? '';
   return (
     <Tabs
-      label="Setup sections"
+      label={`${area.label} sections`}
       section
-      tabs={SETUP_PAGES.map((p) => ({ id: p.to, label: p.label }))}
+      tabs={area.pages.map((p) => ({ id: p.to, label: p.label }))}
       current={current}
       onChange={(to) => void navigate(to)}
     />
@@ -244,36 +244,37 @@ function Shell() {
     >
       <PresetOpen />
       <ServiceBanner service={serviceOf(store)} />
-      <PoolTabs />
-      <SetupTabs />
+      <AreaTabs />
       <Routes>
-        {/* Runs is the first screen: the root address opens it; /pool shows Now; every other unknown address answers Not found. */}
+        {/* LOOK198 (D303): Repositories is the first screen: the root address opens it. Every unknown address answers Not found. */}
         <Route
           path="/"
-          element={DEMO_OPEN ? <NowScreen /> : <Navigate to={RUNS_PATH} replace />}
+          element={DEMO_OPEN ? null : <Navigate to={REPOSITORIES_LIVE} replace />}
         />
-        <Route path="/pool" element={<NowScreen />} />
-        <Route path={NOW_PATH} element={<NowScreen />} />
-        <Route path={`${NOW_PATH}/runs/:id`} element={<RunScreen />} />
-        <Route path={`${NOW_PATH}/jobs/:id`} element={<JobScreen />} />
-        <Route path={RUNS_PATH} element={<RunsScreen />} />
-        <Route path={HISTORY_PATH} element={<HistoryScreen />} />
+        <Route path={REPOSITORIES_LIVE} element={<RepositoriesLiveScreen />} />
+        <Route path={REPOSITORIES_HISTORY} element={<RepositoriesHistoryScreen />} />
+        <Route path={RUNS_LIVE} element={<RunsLiveScreen visual={VISUAL} />} />
+        <Route path={RUNS_HISTORY} element={<RunsHistoryScreen />} />
+        <Route path={`${RUNS_LIVE}/:id`} element={<RunScreen />} />
+        <Route path={JOBS_LIVE} element={<JobsLiveScreen visual={VISUAL} />} />
+        <Route path={JOBS_HISTORY} element={<JobsHistoryScreen />} />
+        <Route path={`${JOBS_LIVE}/:id`} element={<JobScreen />} />
         {/* LOOK142: run and job pages with logs, checks, notices (runs7); ?preset=runfail|runlive|runwait|runok|checks. */}
         <Route path="/pool/runs7" element={<Runs7Entry />} />
         <Route path="/pool/runs7/notices" element={<Notices7Screen />} />
         <Route path="/pool/runs7/checks/:sha" element={<Checks7Screen />} />
         <Route path="/pool/runs7/:rid" element={<Run7Screen />} />
         <Route path="/pool/runs7/:rid/jobs/:jid" element={<Job7Screen />} />
-        <Route path={VISUAL_PATH} element={<VisualScreen visual={VISUAL} />} />
-        <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
-        <Route path={MACHINES_PATH} element={<MachinesScreen />} />
-        {/* LOOK122: Setup, Doctor, Analytics, Settings and Help, round 2 (setup6, doctor6, analytics6, settings6, help6). */}
-        {/* LOOK155: Setup has three tabs, each with its own addresses; an address that is gone answers Not found. */}
-        <Route path="/setup" element={<SetupIndex />} />
+        {/* LOOK198 (D305): Pool is the management area: Repositories, Pool configuration, Machines, Runners. */}
+        <Route path="/pool" element={<Navigate to={REPOSITORIES_PATH} replace />} />
         <Route path={REPOSITORIES_PATH} element={<RepositoriesScreen />} />
         <Route path={`${REPOSITORIES_PATH}/add`} element={<AddRepoScreen />} />
         <Route path={`${REPOSITORIES_PATH}/:owner/:name`} element={<RepoSetupScreen />} />
-        <Route path={POOL_PATH} element={<PoolScreen />} />
+        <Route path={POOL_PATH} element={<PoolConfigScreen />} />
+        <Route path={MACHINES_PATH} element={<MachinesScreen />} />
+        <Route path={`${MACHINES_PATH}/:id`} element={<MachineScreen />} />
+        <Route path={RUNNERS_PATH} element={<RunnersScreen />} />
+        <Route path={`${RUNNERS_PATH}/:machine/:runner`} element={<RunnerPageScreen />} />
         <Route path={SIZES_PATH} element={<SizesScreen />} />
         <Route path={`${MACHINES_SETUP_PATH}/add`} element={<AddMachineScreen />} />
         <Route path={`${MACHINES_SETUP_PATH}/:id`} element={<MachineSetupScreen />} />
@@ -281,11 +282,12 @@ function Shell() {
           path={`${MACHINES_SETUP_PATH}/:id/runners/:runner`}
           element={<RunnerScreen />}
         />
+        {/* LOOK198 (D306): Shared services and the GitHub App moved under Settings. */}
         <Route path={SHARED_PATH} element={<SharedScreen />} />
         <Route path={CLOUD_PATH} element={<CloudScreen />} />
         <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
         <Route path={IMAGES_PATH} element={<ImagesScreen />} />
-        <Route path={GITHUB_PATH} element={<GithubScreen />} />
+        <Route path={GITHUB_PATH} element={<SettingsScreen />} />
         <Route path="/doctor" element={<DoctorScreen />} />
         <Route path="/analytics" element={<AnalyticsScreen />} />
         <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />

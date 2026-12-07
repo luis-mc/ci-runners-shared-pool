@@ -96,7 +96,7 @@ export function median(values: readonly number[]): number {
 }
 
 export const jobSecs = (d: JobDef) => d.steps.reduce((s, x) => s + x.secs, 0);
-export const repoPath = (repo: string) => `/setup/repositories/${repo}`;
+export const repoPath = (repo: string) => `/pool/repositories/${repo}`;
 export const runsOnLine = (labels: readonly string[]) =>
   `runs-on: [self-hosted, ${labels.join(', ')}]`;
 
@@ -309,7 +309,7 @@ export function RepoSetupScreen() {
   const first = [...lines.values()][0];
   return (
     <Page>
-      <Crumbs trail={[{ to: '/setup/repositories', label: 'Repositories' }]} />
+      <Crumbs trail={[{ to: '/pool/repositories', label: 'Repositories' }]} />
       <PageHeader title={repoShort(repo)} lead={`${repo}: ${st.word}. ${st.missing}`} />
       <Live
         text={`Live. Checked against the machines that are online now (${clock(t)}).`}
@@ -1053,7 +1053,7 @@ const HOW: readonly { q: string; a: string; to: string; link: string; code?: str
       q: 'Make a workflow run on the pool',
       a: 'Turn the repository on in Setup, then put this line in the job. crsp checks that a machine has the labels.',
       code: 'runs-on: [self-hosted, crsp-pool, linux, x64]',
-      to: '/setup/repositories',
+      to: '/pool/repositories',
       link: 'Open Repositories',
     },
     {
@@ -1077,7 +1077,7 @@ const HOW: readonly { q: string; a: string; to: string; link: string; code?: str
     {
       q: 'Run macOS jobs',
       a: 'Add a Mac in Setup. crsp makes its VM runners; use the macos and arm64 labels.',
-      to: '/setup/pool/machines/add',
+      to: '/pool/configuration/machines/add',
       link: 'Open Add a machine',
     },
     {

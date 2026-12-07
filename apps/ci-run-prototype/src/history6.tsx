@@ -28,7 +28,7 @@ import { rand, seedOf } from './pages5';
 import { jobPath } from './pool';
 import { Crumbs } from './ui6';
 
-export const HISTORY_PATH = '/pool/history';
+export const HISTORY_PATH = '/jobs/history';
 
 type Result = 'passed' | 'failed' | 'cancelled';
 

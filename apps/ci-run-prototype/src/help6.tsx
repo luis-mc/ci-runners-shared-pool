@@ -227,7 +227,7 @@ const HOW: readonly How[] = [
       text: 'runs-on: [self-hosted, crsp-pool, linux, x64]',
     },
     extra: {
-      to: '/setup/repositories/add',
+      to: '/pool/repositories/add',
       label: 'Or let crsp change it with a pull request: Add a repository',
     },
   },
@@ -242,7 +242,7 @@ const HOW: readonly How[] = [
       label: 'Install on Linux',
       text: 'curl -fsSL https://crsp.local:8443/install.sh | sudo sh -s -- --join crsp-home --token CRSP-7Q4F-92KD',
     },
-    extra: { to: '/setup/pool/machines/add', label: 'Open Add a machine' },
+    extra: { to: '/pool/configuration/machines/add', label: 'Open Add a machine' },
   },
   {
     q: 'See why my job waits',

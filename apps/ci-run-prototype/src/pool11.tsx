@@ -1,0 +1,1076 @@
+// LOOK198 (D303, D305, D306): the Pool area, the management screens. Machines (overall metrics, defaults with "Apply to
+// all machines", the list with resource bars and each machine's runners, filters, setup issues), Runners (the same for
+// runners, and a full page per runner), Pool configuration (modes with mock data: AWS is not built) and the extras of
+// the machine page (history, recommendations). Shared parts only (CORE-1 to CORE-7); the data is demo data.
+import { useState, useSyncExternalStore } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  ActionBar,
+  Button,
+  Chips,
+  CheckRow,
+  ChoiceField,
+  Dialog,
+  FactGrid,
+  LinkButton,
+  Message,
+  Meter,
+  NumberField,
+  OrderList,
+  Page,
+  PageHeader,
+  Pane,
+  RowPressAction,
+  SelectField,
+  Spark,
+  StatGrid,
+  StatTile,
+  Status,
+  Table,
+  type Column,
+  type StatusKind,
+} from '@crsp/ui';
+import {
+  MACHINES,
+  clock,
+  dur,
+  machineById,
+  machineLoadAt,
+  machineStateAt,
+  runnerShort,
+  type MachineDef,
+  type RunnerDef,
+} from './data';
+import { ProblemsPane, machineProblems, usePoolProblems } from './elements9';
+import {
+  KIND_WORD,
+  OS_WORD,
+  SIZE_WORD,
+  backendKind,
+  isLiveJob,
+  jobItems,
+  jobsOnMachine,
+  kindOf,
+  metricsOf,
+  runnerOf,
+  sizeOf,
+  type JobItem,
+  type MachineKind,
+  type MachineSize,
+} from './ia11';
+import { Live } from './pages5';
+import { machineHealthAt, useStore } from './store';
+import { machineRows, type MachineRow } from './machines8';
+import { machinePath } from './pool';
+import { MACHINES_SETUP_PATH, machineSetup, runnerPath } from './places';
+import { RUNNERS_PATH, runnerPage } from './reporting11';
+import { useSim } from './sim';
+import { Bar } from './bars11';
+
+// ---------------------------------------------------------------------------------------------------------------
+// What the person changed in this session (defaults, pool configuration); a tiny store, so it survives a page change
+
+interface Memory {
+  /** Setting key -> default value. */
+  defaults: Record<string, string>;
+  /** Setting key -> machine id -> the value the machine has. */
+  machine: Record<string, Record<string, string>>;
+  /** The last "apply to all" sentence. */
+  said: string;
+  mode: PoolMode;
+  order: string[];
+  budget: number;
+  wait: number;
+  region: string;
+  maxInstances: number;
+  saved: boolean;
+}
+
+type PoolMode = 'mine' | 'aws' | 'github' | 'mix';
+
+/** The settings every machine has a default for (D306). The value of a machine starts as the demo machine's own. */
+interface DefaultDef {
+  key: string;
+  name: string;
+  help: string;
+  choices: readonly { value: string; label: string }[];
+  initial: string;
+  own: (m: MachineDef) => string;
+}
+
+export const DEFAULT_DEFS: readonly DefaultDef[] = [
+  {
+    key: 'cpu',
+    name: 'CPU budget',
+    help: 'The share of the CPU the jobs may use before crsp stops giving the machine new jobs.',
+    choices: [50, 60, 70, 80].map((n) => ({ value: String(n), label: `${n}%` })),
+    initial: '60',
+    own: (m) => String(m.cpuBudget),
+  },
+  {
+    key: 'mem',
+    name: 'Memory budget',
+    help: 'The share of the memory the jobs may use before crsp stops giving the machine new jobs.',
+    choices: [75, 85, 90].map((n) => ({ value: String(n), label: `${n}%` })),
+    initial: '85',
+    own: (m) => String(m.memoryBudget),
+  },
+  {
+    key: 'free',
+    name: 'Keep free on disk',
+    help: 'crsp cleans caches when less than this is free.',
+    choices: [10, 20, 50].map((n) => ({ value: String(n), label: `${n} GB` })),
+    initial: '20',
+    own: (m) => (m.id === 'linuxsrv' ? '50' : m.id === 'rpi5' ? '10' : '20'),
+  },
+  {
+    key: 'clean',
+    name: 'Clean the workspace',
+    help: 'When a runner wipes the folder a job worked in.',
+    choices: [
+      { value: 'every', label: 'After every job' },
+      { value: 'idle', label: 'When the runner is idle' },
+    ],
+    initial: 'every',
+    own: (m) => (m.id === 'macmini' ? 'idle' : 'every'),
+  },
+];
+
+const POOL_ITEMS = [
+  { id: 'mine', label: 'My machines' },
+  { id: 'aws', label: 'AWS' },
+  { id: 'github', label: 'GitHub-hosted runners' },
+];
+
+function initialMemory(): Memory {
+  return {
+    defaults: Object.fromEntries(DEFAULT_DEFS.map((d) => [d.key, d.initial])),
+    machine: Object.fromEntries(
+      DEFAULT_DEFS.map((d) => [d.key, Object.fromEntries(MACHINES.map((m) => [m.id, d.own(m)]))]),
+    ),
+    said: '',
+    mode: 'mine',
+    order: POOL_ITEMS.map((i) => i.id),
+    budget: 150,
+    wait: 5,
+    region: 'eu-west-1',
+    maxInstances: 4,
+    saved: false,
+  };
+}
+
+let memory: Memory = initialMemory();
+const listeners = new Set<() => void>();
+const patch = (p: Partial<Memory>) => {
+  memory = { ...memory, ...p };
+  for (const l of listeners) l();
+};
+const useMemory = (): Memory =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => memory,
+  );
+
+// ---------------------------------------------------------------------------------------------------------------
+// Default settings with "Apply to all machines" (D306)
+
+function DefaultSettings() {
+  const mem = useMemory();
+  const [ask, setAsk] = useState<DefaultDef | null>(null);
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+  const differing = (d: DefaultDef) =>
+    MACHINES.filter((m) => mem.machine[d.key]?.[m.id] !== mem.defaults[d.key]);
+  const apply = (d: DefaultDef, ids: readonly string[]) => {
+    const v = mem.defaults[d.key] ?? d.initial;
+    patch({
+      machine: {
+        ...mem.machine,
+        [d.key]: {
+          ...(mem.machine[d.key] ?? {}),
+          ...Object.fromEntries(ids.map((id) => [id, v])),
+        },
+      },
+      said: `${d.name} is now ${d.choices.find((c) => c.value === v)?.label ?? v} on ${ids.length} ${ids.length === 1 ? 'machine' : 'machines'}.`,
+    });
+  };
+  const press = (d: DefaultDef) => {
+    const diff = differing(d);
+    if (diff.length === 0) return apply(d, MACHINES.map((m) => m.id));
+    setTicked(new Set(diff.map((m) => m.id)));
+    setAsk(d);
+  };
+  const columns: Column<DefaultDef>[] = [
+    {
+      id: 'default',
+      header: 'Default for every machine',
+      grow: 2,
+      cell: (d) => (
+        <SelectField
+          label={d.name}
+          help={d.help}
+          value={mem.defaults[d.key] ?? d.initial}
+          onChange={(v) => patch({ defaults: { ...mem.defaults, [d.key]: v }, said: '' })}
+          choices={d.choices}
+        />
+      ),
+    },
+    {
+      id: 'same',
+      header: 'Machines with this value',
+      cell: (d) => `${MACHINES.length - differing(d).length} of ${MACHINES.length}`,
+      sort: (d) => MACHINES.length - differing(d).length,
+    },
+    {
+      id: 'apply',
+      header: 'Apply',
+      cell: (d) => (
+        <RowPressAction
+          label="Apply to all machines"
+          name={d.name}
+          press={{ onPress: () => press(d) }}
+        />
+      ),
+    },
+  ];
+  return (
+    <Pane title="Default settings" count={DEFAULT_DEFS.length}>
+      <p className="p-fold-line">
+        A machine keeps its own value until you apply the default. Apply asks first when
+        some machines differ.
+      </p>
+      {mem.said ? <Message tone="note">{mem.said}</Message> : null}
+      <Table
+        caption="Default settings of every machine"
+        columns={columns}
+        rows={DEFAULT_DEFS}
+        rowKey={(d) => d.key}
+      />
+      {ask ? (
+        <Dialog
+          title={`Apply ${ask.name} to all machines`}
+          onClose={() => setAsk(null)}
+          primary={{
+            label: `Overwrite ${ticked.size} ${ticked.size === 1 ? 'machine' : 'machines'}`,
+            kind: 'danger',
+            disabled: ticked.size === 0,
+            reason: 'Tick at least one machine.',
+            onPress: () => {
+              apply(
+                ask,
+                MACHINES.filter(
+                  (m) =>
+                    ticked.has(m.id) || mem.machine[ask.key]?.[m.id] === mem.defaults[ask.key],
+                ).map((m) => m.id),
+              );
+              setAsk(null);
+            },
+          }}
+        >
+          <p>
+            These machines have another value than the default{' '}
+            {ask.choices.find((c) => c.value === mem.defaults[ask.key])?.label}. Tick the ones
+            to overwrite; the others keep theirs.
+          </p>
+          {differing(ask).map((m) => (
+            <CheckRow
+              key={m.id}
+              label={m.name}
+              help={`Has ${ask.choices.find((c) => c.value === mem.machine[ask.key]?.[m.id])?.label ?? 'its own value'} now`}
+              checked={ticked.has(m.id)}
+              onChange={(on) =>
+                setTicked((old) => {
+                  const n = new Set(old);
+                  if (on) n.add(m.id);
+                  else n.delete(m.id);
+                  return n;
+                })
+              }
+            />
+          ))}
+        </Dialog>
+      ) : null}
+    </Pane>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Runners of a machine, as lines
+
+export interface RunnerRow {
+  m: MachineDef;
+  r: RunnerDef;
+  short: string;
+  state: 'busy' | 'idle' | 'offline' | 'draining';
+  kind: StatusKind;
+  job: JobItem | undefined;
+  cpu: number | undefined;
+  mem: number | undefined;
+  today: number;
+}
+
+const RUNNER_STATE: Record<RunnerRow['state'], { kind: StatusKind; word: string }> = {
+  busy: { kind: 'running', word: 'busy' },
+  idle: { kind: 'ok', word: 'idle' },
+  draining: { kind: 'waiting', word: 'finishing' },
+  offline: { kind: 'off', word: 'offline' },
+};
+
+export function runnerRows(t: number): RunnerRow[] {
+  const items = jobItems(t);
+  return MACHINES.flatMap((m) => {
+    const ms = machineStateAt(m, t);
+    return m.runners.map((r): RunnerRow => {
+      const short = runnerShort(r.name, m.id);
+      const job = items.find(
+        (i) => i.job.machine === m.id && i.job.runner === short && i.state === 'running',
+      );
+      const state: RunnerRow['state'] =
+        ms === 'offline' ? 'offline' : job ? 'busy' : ms === 'draining' ? 'draining' : 'idle';
+      const series = job ? metricsOf(job.job) : undefined;
+      return {
+        m,
+        r,
+        short,
+        state,
+        kind: RUNNER_STATE[state].kind,
+        job,
+        cpu:
+          state === 'offline'
+            ? undefined
+            : series
+              ? (series.cpuSeries[Math.floor(t / 6) % series.cpuSeries.length] ?? series.cpuAvg)
+              : 2,
+        mem: state === 'offline' ? undefined : series ? series.memPeak : 4,
+        today: items.filter((i) => i.job.machine === m.id && i.job.runner === short).length,
+      };
+    });
+  });
+}
+
+function runnerColumns(withMachine: boolean): Column<RunnerRow>[] {
+  return [
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (r) => <Status {...RUNNER_STATE[r.state]} />,
+      sort: (r) => r.state,
+      line: 1,
+    },
+    {
+      id: 'name',
+      header: 'Runner',
+      grow: 2,
+      cell: (r) => (
+        <Link className="ds-link" to={runnerPage(r.m.id, r.short)}>
+          {r.short}
+        </Link>
+      ),
+      sort: (r) => r.short,
+      line: 1,
+    },
+    ...(withMachine
+      ? [
+          {
+            id: 'machine',
+            header: 'Machine',
+            grow: 1,
+            cell: (r: RunnerRow) => (
+              <Link className="ds-link" to={machinePath(r.m.id)}>
+                {r.m.name}
+              </Link>
+            ),
+            sort: (r: RunnerRow) => r.m.name,
+            line: 2 as const,
+          },
+        ]
+      : []),
+    {
+      id: 'type',
+      header: 'Type',
+      cell: (r) => KIND_WORD[backendKind(r.r)],
+      secondary: true,
+    },
+    {
+      id: 'job',
+      header: 'Running',
+      grow: 2,
+      cell: (r) => r.job?.job.name ?? 'nothing',
+      line: 2,
+    },
+    {
+      id: 'cpu',
+      header: 'CPU',
+      cell: (r) => (r.cpu === undefined ? 'no data' : <Bar label={`CPU of ${r.short}`} value={r.cpu} />),
+      sort: (r) => r.cpu ?? -1,
+      secondary: true,
+    },
+    {
+      id: 'mem',
+      header: 'Memory',
+      cell: (r) =>
+        r.mem === undefined ? 'no data' : <Bar label={`Memory of ${r.short}`} value={r.mem} />,
+      sort: (r) => r.mem ?? -1,
+      secondary: true,
+    },
+    {
+      id: 'today',
+      header: 'Jobs today',
+      cell: (r) => String(r.today),
+      sort: (r) => r.today,
+      secondary: true,
+    },
+  ];
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Machines (D305)
+
+type Os = '' | MachineDef['os'];
+
+export function MachinesScreen() {
+  const { t } = useSim();
+  const s = useStore();
+  const nav = useNavigate();
+  const problems = usePoolProblems();
+  const [os, setOs] = useState<Os>('');
+  const [size, setSize] = useState<'' | MachineSize>('');
+  const [type, setType] = useState<'' | MachineKind>('');
+  const all = machineRows(t, s);
+  const rows = all.filter(
+    (r) =>
+      (!os || r.m.os === os) &&
+      (!size || sizeOf(r.m) === size) &&
+      (!type || kindOf(r.m) === type || r.m.runners.some((x) => backendKind(x) === type)),
+  );
+  const needs = all.filter((r) => r.kind !== 'ok').length;
+  const online = all.filter((r) => r.state === 'online').length;
+  const busy = all.reduce((n, r) => n + r.busy, 0);
+  const slots = all.reduce((n, r) => n + r.total, 0);
+  const live = all.filter((r) => r.cpu !== undefined);
+  const avg = (f: (r: MachineRow) => number | undefined) =>
+    live.length ? Math.round(live.reduce((n, r) => n + (f(r) ?? 0), 0) / live.length) : 0;
+  const issues = problems.filter((p) =>
+    p.at?.some((x) => x.kind === 'machine' || x.kind === 'runner'),
+  );
+  const runnersByMachine = (id: string) => runnerRows(t).filter((r) => r.m.id === id);
+  const cols: Column<MachineRow>[] = [
+    {
+      id: 'status',
+      header: 'Status',
+      cell: (r) => (
+        <Status
+          kind={r.kind}
+          word={r.problem && r.state === 'online' ? 'needs a look' : r.state}
+        />
+      ),
+      sort: (r) => (r.kind === 'ok' ? 1 : 0),
+      line: 1,
+    },
+    {
+      id: 'name',
+      header: 'Machine',
+      grow: 2,
+      cell: (r) => (
+        <Link className="ds-link" to={machinePath(r.m.id)}>
+          {r.m.name}
+        </Link>
+      ),
+      sort: (r) => r.m.name,
+      line: 1,
+    },
+    {
+      id: 'slots',
+      header: 'Slots busy',
+      cell: (r) => (
+        <Meter
+          label={`Slots busy on ${r.m.name}`}
+          value={r.busy}
+          max={r.total}
+          cells={r.total > 6 ? 6 : r.total}
+          text={`${r.busy} of ${r.total}`}
+          warnAt={101}
+        />
+      ),
+      sort: (r) => r.busy,
+      line: 1,
+    },
+    {
+      id: 'cpu',
+      header: 'CPU',
+      cell: (r) =>
+        r.cpu === undefined ? 'no data' : <Bar label={`CPU of ${r.m.name}`} value={r.cpu} />,
+      sort: (r) => r.cpu ?? -1,
+      secondary: true,
+    },
+    {
+      id: 'mem',
+      header: 'Memory',
+      cell: (r) =>
+        r.mem === undefined ? (
+          'no data'
+        ) : (
+          <Bar label={`Memory of ${r.m.name}`} value={r.mem} />
+        ),
+      sort: (r) => r.mem ?? -1,
+      secondary: true,
+    },
+    {
+      id: 'disk',
+      header: 'Disk used',
+      cell: (r) =>
+        r.diskUsed === undefined ? (
+          'no data'
+        ) : (
+          <Bar label={`Disk used on ${r.m.name}`} value={r.diskUsed} warnAt={80} />
+        ),
+      sort: (r) => r.diskUsed ?? -1,
+      secondary: true,
+    },
+    { id: 'system', header: 'System', cell: (r) => OS_WORD[r.m.os], secondary: true },
+    { id: 'version', header: 'Version', cell: (r) => r.version, secondary: true },
+    { id: 'seen', header: 'Last seen', cell: (r) => r.seen, line: 2 },
+  ];
+  return (
+    <Page>
+      <PageHeader
+        title="Machines"
+        lead={`${all.length} machines${needs ? `, ${needs} ${needs === 1 ? 'needs' : 'need'} a look` : ', all taking jobs'}. A name opens the machine; a row opens its runners.`}
+      />
+      <Live text={`Live. Load and state update as the machines report (${clock(t)}).`} />
+      <StatGrid>
+        <StatTile label="Machines online" value={`${online} of ${all.length}`} tone={online === all.length ? 'ok' : 'warn'} />
+        <StatTile label="Slots busy" value={`${busy} of ${slots}`} tone="info" />
+        <StatTile label="CPU on average" value={String(avg((r) => r.cpu))} unit="%" />
+        <StatTile label="Memory on average" value={String(avg((r) => r.mem))} unit="%" />
+        <StatTile
+          label="Disk used, the fullest"
+          value={String(Math.max(0, ...all.map((r) => r.diskUsed ?? 0)))}
+          unit="%"
+        />
+      </StatGrid>
+      <DefaultSettings />
+      <Pane title="All machines" count={rows.length}>
+        <Chips<Os>
+          label="System"
+          allLabel="Every system"
+          value={os}
+          onChange={setOs}
+          options={(['windows', 'macos', 'linux'] as const).map((o) => ({
+            value: o,
+            label: OS_WORD[o],
+          }))}
+        />
+        <Chips<'' | MachineSize>
+          label="Size"
+          allLabel="Every size"
+          value={size}
+          onChange={setSize}
+          options={(['small', 'medium', 'large'] as const).map((o) => ({
+            value: o,
+            label: SIZE_WORD[o],
+          }))}
+        />
+        <Chips<'' | MachineKind>
+          label="Type"
+          allLabel="Every type"
+          value={type}
+          onChange={setType}
+          options={(['docker', 'tart', 'host', 'native'] as const).map((o) => ({
+            value: o,
+            label: KIND_WORD[o],
+          }))}
+        />
+        {rows.length === 0 ? (
+          <Message tone="note">No machine matches. Choose Every system, size or type.</Message>
+        ) : (
+          <Table<MachineRow>
+            caption="Every machine of the pool, problems first"
+            columns={cols}
+            rows={rows}
+            rowKey={(r) => r.m.id}
+            rowLabel={(r) => r.m.name}
+            fold="lines"
+            detail={{
+              label: 'Runners',
+              rowOpen: true,
+              render: (r) => (
+                <Table<RunnerRow>
+                  caption={`Runners of ${r.m.name}`}
+                  columns={runnerColumns(false)}
+                  rows={runnersByMachine(r.m.id)}
+                  rowKey={(x) => x.r.name}
+                  rowLabel={(x) => x.short}
+                />
+              ),
+            }}
+          />
+        )}
+      </Pane>
+      <ProblemsPane
+        problems={issues}
+        title="Machine and runner setup issues"
+        emptyText="No machine or runner has a setup issue."
+      />
+      <ActionBar
+        label="Machines"
+        primary={
+          <Button kind="primary" onPress={() => void nav(`${MACHINES_SETUP_PATH}/add`)}>
+            Add a machine
+          </Button>
+        }
+      />
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Runners
+
+export function RunnersScreen() {
+  const { t } = useSim();
+  const rows = runnerRows(t);
+  const busy = rows.filter((r) => r.state === 'busy').length;
+  const idle = rows.filter((r) => r.state === 'idle').length;
+  const off = rows.filter((r) => r.state === 'offline' || r.state === 'draining').length;
+  const live = rows.filter((r) => r.cpu !== undefined);
+  const cpu = live.length ? Math.round(live.reduce((n, r) => n + (r.cpu ?? 0), 0) / live.length) : 0;
+  const [state, setState] = useState<'' | RunnerRow['state']>('');
+  const [machine, setMachine] = useState('');
+  const shown = rows.filter((r) => (!state || r.state === state) && (!machine || r.m.id === machine));
+  return (
+    <Page>
+      <PageHeader
+        title="Runners"
+        lead={`${rows.length} runners on ${MACHINES.length} machines. ${busy} busy, ${idle} idle${off ? `, ${off} not taking jobs` : ''}. A name opens the runner.`}
+      />
+      <Live text={`Live. State and load update as the runners report (${clock(t)}).`} />
+      <StatGrid>
+        <StatTile label="Runners" value={String(rows.length)} />
+        <StatTile label="Busy" value={`${busy} of ${rows.length}`} tone="info" />
+        <StatTile label="Idle" value={String(idle)} tone="ok" />
+        <StatTile label="Not taking jobs" value={String(off)} tone={off ? 'warn' : 'ok'} />
+        <StatTile label="CPU on average" value={String(cpu)} unit="%" />
+      </StatGrid>
+      <Pane title="All runners" count={shown.length}>
+        <Chips<'' | RunnerRow['state']>
+          label="State"
+          allLabel="Every state"
+          value={state}
+          onChange={setState}
+          options={(['busy', 'idle', 'draining', 'offline'] as const).map((o) => ({
+            value: o,
+            label: RUNNER_STATE[o].word,
+          }))}
+        />
+        <SelectField
+          label="Machine"
+          value={machine}
+          onChange={setMachine}
+          choices={[
+            { value: '', label: 'Every machine' },
+            ...MACHINES.map((m) => ({ value: m.id, label: m.name })),
+          ]}
+        />
+        <Table<RunnerRow>
+          caption="Every runner of the pool"
+          columns={runnerColumns(true)}
+          rows={shown}
+          rowKey={(r) => r.r.name}
+          rowLabel={(r) => `${r.short} on ${r.m.name}`}
+          fold="lines"
+        />
+      </Pane>
+    </Page>
+  );
+}
+
+/** What crsp would do to a machine or runner, from what it measured. */
+interface Advice {
+  key: string;
+  what: string;
+  why: string;
+  to?: string;
+  link?: string;
+}
+
+function adviceFor(jobs: readonly JobItem[], where: 'machine' | 'runner', m: MachineDef): Advice[] {
+  const done = jobs.filter((j) => !isLiveJob(j));
+  const failed = done.filter((j) => j.state === 'failed').length;
+  const wait = done.length ? done.reduce((n, j) => n + j.waited, 0) / done.length : 0;
+  const cpu = done.length ? done.reduce((n, j) => n + metricsOf(j.job).cpuAvg, 0) / done.length : 0;
+  const out: Advice[] = [];
+  if (wait > 20)
+    out.push({
+      key: 'wait',
+      what: where === 'machine' ? 'Add a runner' : 'Add a runner on this machine',
+      why: `Jobs wait ${dur(wait)} on average for a runner here.`,
+      to: machineSetup(m.id),
+      link: 'Open the machine setup',
+    });
+  if (failed >= 2)
+    out.push({
+      key: 'fail',
+      what: 'Look at the failed jobs',
+      why: `${failed} of the last ${done.length} jobs failed here.`,
+      to: '/jobs/history?result=failed',
+      link: 'Open failed jobs',
+    });
+  if (cpu > 60)
+    out.push({
+      key: 'cpu',
+      what: 'Lower the slots or move big jobs',
+      why: `Jobs use ${Math.round(cpu)}% of the CPU on average, above the ${m.cpuBudget}% budget.`,
+    });
+  if (done.length === 0)
+    out.push({
+      key: 'idle',
+      what: 'Remove it or give it work',
+      why: 'No job ran here in the recorded runs.',
+    });
+  if (out.length === 0)
+    out.push({
+      key: 'ok',
+      what: 'Nothing to change',
+      why: `Jobs wait ${dur(wait)} on average and ${failed} of ${done.length} failed.`,
+    });
+  return out;
+}
+
+function Recommendations({ items }: { items: readonly Advice[] }) {
+  const columns: Column<Advice>[] = [
+    { id: 'what', header: 'Recommendation', grow: 1, cell: (a) => a.what },
+    { id: 'why', header: 'Why', grow: 2, cell: (a) => a.why },
+    {
+      id: 'open',
+      header: 'Where',
+      cell: (a) =>
+        a.to ? (
+          <Link className="ds-link" to={a.to}>
+            {a.link}
+          </Link>
+        ) : (
+          ''
+        ),
+    },
+  ];
+  return (
+    <Table caption="Recommendations" columns={columns} rows={items} rowKey={(a) => a.key} />
+  );
+}
+
+function HistoryTable({ jobs }: { jobs: readonly JobItem[] }) {
+  const columns: Column<JobItem>[] = [
+    {
+      id: 'status',
+      header: 'Result',
+      cell: (j) => (
+        <Status
+          kind={j.state === 'failed' ? 'failed' : j.state === 'passed' ? 'ok' : j.state === 'running' ? 'running' : j.state === 'waiting' ? 'waiting' : 'off'}
+          word={j.state}
+        />
+      ),
+    },
+    {
+      id: 'job',
+      header: 'Job',
+      grow: 2,
+      cell: (j) => (
+        <Link className="ds-link" to={`/jobs/${j.job.link}?job=${j.job.id}`}>
+          {j.job.name}
+        </Link>
+      ),
+      title: (j) => j.job.name,
+    },
+    { id: 'run', header: 'Run', cell: (j) => `#${j.run.number}`, secondary: true },
+    { id: 'wait', header: 'Waited', cell: (j) => dur(j.waited), sort: (j) => j.waited },
+    { id: 'took', header: 'Took', cell: (j) => dur(j.ran), sort: (j) => j.ran },
+    {
+      id: 'cpu',
+      header: 'CPU',
+      cell: (j) => <Bar label={`CPU of ${j.job.name}`} value={metricsOf(j.job).cpuAvg} />,
+      secondary: true,
+    },
+  ];
+  return (
+    <Table
+      caption="Jobs that ran here, newest first"
+      columns={columns}
+      rows={jobs}
+      rowKey={(j) => j.job.id}
+    />
+  );
+}
+
+/** Under the machine page's own panes: its history and what crsp recommends. */
+export function MachineExtras({ id }: { id: string }) {
+  const { t } = useSim();
+  const m = machineById(id);
+  if (!m) return null;
+  const jobs = jobsOnMachine(jobItems(t), id).slice(0, 12);
+  const done = jobs.filter((j) => !isLiveJob(j));
+  const ok = done.filter((j) => j.state === 'passed').length;
+  return (
+    <>
+      <Pane title="History" count={jobs.length}>
+        <FactGrid
+          items={[
+            { name: 'Jobs in the recorded runs', value: String(jobs.length) },
+            { name: 'Passed', value: done.length ? `${ok} of ${done.length}` : 'no finished job' },
+            {
+              name: 'Waited on average',
+              value: done.length ? dur(done.reduce((n, j) => n + j.waited, 0) / done.length) : 'no data',
+            },
+          ]}
+        />
+        <HistoryTable jobs={jobs} />
+      </Pane>
+      <Pane title="Recommendations">
+        <Recommendations items={adviceFor(jobs, 'machine', m)} />
+      </Pane>
+      <ActionBar
+        label="Machine"
+        primary={
+          <LinkButton kind="primary" to={machineSetup(m.id)}>
+            Change {m.name}
+          </LinkButton>
+        }
+      />
+    </>
+  );
+}
+
+/** The full page of one runner: metrics, history, recommendations. */
+export function RunnerPageScreen() {
+  const { t } = useSim();
+  const s = useStore();
+  const { machine = '', runner = '' } = useParams();
+  const problems = usePoolProblems();
+  const m = machineById(machine);
+  const r = m ? runnerOf(m, runner) : undefined;
+  if (!m || !r)
+    return (
+      <Page>
+        <PageHeader title="Runner not found" lead="This runner is not on the pool." />
+        <Message tone="note">
+          Open <Link to={RUNNERS_PATH}>Runners</Link> to see every runner.
+        </Message>
+      </Page>
+    );
+  const row = runnerRows(t).find((x) => x.m.id === m.id && x.short === runner) as RunnerRow;
+  const jobs = jobsOnMachine(jobItems(t), m.id, runner).slice(0, 12);
+  const done = jobs.filter((j) => !isLiveJob(j));
+  const cpuSeries = jobs.flatMap((j) => metricsOf(j.job).cpuSeries).slice(0, 24);
+  const memSeries = jobs.map((j) => metricsOf(j.job).memPeak).reverse();
+  const health = machineHealthAt(m.id, t, s);
+  const load = machineLoadAt(m, t);
+  const mine = machineProblems(problems, m.id).filter((p) =>
+    p.at?.some((x) => x.kind === 'runner' && x.machine === m.id && x.runner === runner),
+  );
+  return (
+    <Page>
+      <PageHeader
+        title={`${runner} on ${m.name}`}
+        lead={`${KIND_WORD[backendKind(r)]}, labels ${r.labels.join(', ')}. ${r.note}.`}
+      />
+      <Live text={`Live. State and load update as the runner reports (${clock(t)}).`} />
+      <ProblemsPane problems={mine} />
+      <Pane title="Metrics">
+        <FactGrid
+          items={[
+            { name: 'Status', value: <Status {...RUNNER_STATE[row.state]} /> },
+            {
+              name: 'Running now',
+              value: row.job ? (
+                <Link className="ds-link" to={`/jobs/${row.job.job.link}?job=${row.job.job.id}`}>
+                  {row.job.job.name}
+                </Link>
+              ) : (
+                'nothing'
+              ),
+            },
+            {
+              name: 'Machine',
+              value: (
+                <Link className="ds-link" to={machinePath(m.id)}>
+                  {m.name}, {load.busy} of {m.slots} slots busy
+                </Link>
+              ),
+            },
+            { name: 'Agent version', value: health.agent ?? 'unknown' },
+            {
+              name: 'Passed',
+              value: done.length
+                ? `${done.filter((j) => j.state === 'passed').length} of ${done.length}`
+                : 'no finished job',
+            },
+            {
+              name: 'Waited on average',
+              value: done.length
+                ? dur(done.reduce((n, j) => n + j.waited, 0) / done.length)
+                : 'no data',
+            },
+          ]}
+        />
+        {row.cpu === undefined ? null : (
+          <>
+            <Bar label={`CPU of ${runner}`} value={row.cpu} />
+            <Bar label={`Memory of ${runner}`} value={row.mem ?? 0} />
+          </>
+        )}
+        {cpuSeries.length ? <Spark label="CPU over its jobs" values={cpuSeries} unit="%" /> : null}
+        {memSeries.length ? <Spark label="Memory peak of each job" values={memSeries} unit="%" /> : null}
+      </Pane>
+      <Pane title="History" count={jobs.length}>
+        {jobs.length ? (
+          <HistoryTable jobs={jobs} />
+        ) : (
+          <Message tone="note">No job ran on this runner in the recorded runs.</Message>
+        )}
+      </Pane>
+      <Pane title="Recommendations">
+        <Recommendations items={adviceFor(jobs, 'runner', m)} />
+      </Pane>
+      <ActionBar
+        label="Runner"
+        primary={
+          <LinkButton kind="primary" to={runnerPath(m.id, runner)}>
+            Change this runner
+          </LinkButton>
+        }
+      />
+    </Page>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Pool configuration (mock data: AWS is not built)
+
+const MODES: readonly { value: PoolMode; label: string; description: string }[] = [
+  { value: 'mine', label: 'Only my machines', description: 'Every job runs on a machine you own.' },
+  { value: 'aws', label: 'Only AWS', description: 'Every job runs on an AWS instance crsp starts and stops.' },
+  { value: 'github', label: 'Only GitHub runners', description: 'Every job runs on a GitHub-hosted runner.' },
+  { value: 'mix', label: 'Mix with priority order and budget', description: 'Jobs take the first source in your order that has room, until the budget is spent.' },
+];
+
+export function PoolConfigScreen() {
+  const mem = useMemory();
+  const spent = 62;
+  const uses = mem.mode === 'mix' || mem.mode === 'aws';
+  return (
+    <Page>
+      <PageHeader
+        title="Pool configuration"
+        lead="Where the jobs of your repositories run. These screens show mock data: AWS is not built yet, so nothing is created or charged."
+      />
+      <Pane title="Mode" count={4}>
+        <ChoiceField
+          label="Where jobs run"
+          value={mem.mode}
+          onChange={(v) => patch({ mode: v as PoolMode, saved: false })}
+          choices={MODES}
+        />
+      </Pane>
+      {mem.mode === 'mine' || mem.mode === 'mix' ? (
+        <Pane title="My machines">
+          <FactGrid
+            items={[
+              { name: 'Machines', value: `${MACHINES.length}` },
+              { name: 'Slots', value: `${MACHINES.reduce((n, m) => n + m.slots, 0)}` },
+              {
+                name: 'Manage',
+                value: (
+                  <Link className="ds-link" to="/pool/machines">
+                    Open Machines
+                  </Link>
+                ),
+              },
+            ]}
+          />
+        </Pane>
+      ) : null}
+      {uses ? (
+        <Pane title="AWS">
+          <Message tone="note">
+            AWS is not built yet. The values below are mock data; Save keeps them in this
+            session only.
+          </Message>
+          <SelectField
+            label="Region"
+            value={mem.region}
+            onChange={(v) => patch({ region: v, saved: false })}
+            choices={[
+              { value: 'eu-west-1', label: 'Europe (Ireland)' },
+              { value: 'eu-central-1', label: 'Europe (Frankfurt)' },
+              { value: 'us-east-1', label: 'US East (Virginia)' },
+            ]}
+          />
+          <NumberField
+            label="Most instances at once"
+            value={mem.maxInstances}
+            min={1}
+            max={20}
+            onChange={(v) => patch({ maxInstances: v, saved: false })}
+          />
+        </Pane>
+      ) : null}
+      {mem.mode === 'github' || mem.mode === 'mix' ? (
+        <Pane title="GitHub-hosted runners">
+          <FactGrid
+            items={[
+              { name: 'Label', value: 'ubuntu-latest' },
+              { name: 'Minutes used this month', value: '412 of 2,000 free' },
+            ]}
+          />
+        </Pane>
+      ) : null}
+      {mem.mode === 'mix' ? (
+        <Pane title="Priority order and budget">
+          <OrderList
+            label="Priority order of the sources"
+            items={POOL_ITEMS}
+            value={mem.order}
+            onChange={(v) => patch({ order: v, saved: false })}
+          />
+          <NumberField
+            label="Monthly budget"
+            unit="USD"
+            value={mem.budget}
+            min={0}
+            max={2000}
+            onChange={(v) => patch({ budget: v, saved: false })}
+            help="Paid sources stop taking jobs when this is spent."
+          />
+          <NumberField
+            label="Wait before a job moves to the next source"
+            unit="min"
+            value={mem.wait}
+            min={1}
+            max={60}
+            onChange={(v) => patch({ wait: v, saved: false })}
+          />
+          <Meter
+            label="Spent this month"
+            value={spent}
+            max={Math.max(1, mem.budget)}
+            text={`$${spent} of $${mem.budget}`}
+            cells={10}
+          />
+        </Pane>
+      ) : null}
+      <ActionBar
+        label="Pool configuration"
+        status={mem.saved ? 'Saved' : 'Not saved yet'}
+        primary={
+          <Button kind="primary" disabled={mem.saved} reason="Nothing changed" onPress={() => patch({ saved: true })}>
+            Save
+          </Button>
+        }
+      />
+    </Page>
+  );
+}
+
+export { runnerPage };
