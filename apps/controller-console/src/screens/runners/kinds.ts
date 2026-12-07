@@ -2,6 +2,7 @@
 // R5.92; owner decisions D93, D94(b)). Pure functions, so the words and the rules are tested without a screen.
 import type { Schemas } from '../../api/api';
 import type { Repository } from '../repositories/plans';
+import { readyAddress } from '../dependencies/ReadyDoor';
 
 type OS = Schemas['OS'];
 type Machine = Schemas['Machine'];
@@ -195,7 +196,10 @@ const ENGINE_BACKENDS: readonly string[] = ['docker', 'podman', 'nerdctl'];
 /** The words and the address of the real cause when an offline container runner sits on a machine that is online
  * but whose container engine does not answer (the agent reports no container OS). `undefined` for any other row. */
 export function engineCause(
-  r: Pick<Schemas['Runner'], 'state' | 'backend' | 'machine_id' | 'machine_name'>,
+  r: Pick<
+    Schemas['Runner'],
+    'state' | 'backend' | 'machine_id' | 'machine_name' | 'os' | 'kind'
+  >,
   machines: readonly Pick<Schemas['Machine'], 'id' | 'online' | 'container_os'>[],
 ): { words: string; to: string } | undefined {
   if (r.state !== 'offline' || !ENGINE_BACKENDS.includes(r.backend)) return undefined;
@@ -203,6 +207,7 @@ export function engineCause(
   if (!m || !m.online || m.container_os) return undefined;
   return {
     words: `The container engine on ${r.machine_name} does not answer.`,
-    to: `/setup/pool/machines/${r.machine_id}?setup=deps`,
+    // The runner's own system and kind go on to the wizard; Continue leads back to Runners (CRSP711).
+    to: readyAddress(r.machine_id, r.os, r.kind, '/setup/pool/runners'),
   };
 }

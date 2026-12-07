@@ -6,5 +6,6 @@ One entry per change, `- C<n>: what changed (file; source)`.
 
 - C2: components.md 8 Pane: a folded pane's summary keeps the native disclosure marker (the summary is `display: list-item`, not flex, which had hidden the marker so the fold read as plain text); no prop, token or word changed (components.md 8; CRSP704; UX-10, CORE-5)
 - C3: content.md Runs-on pull request words: the mode choice (Open a pull request / Show the change to copy), the copy-mode and Switch all words, Choose the pull request; the "is not yours" lines are removed; the code block label names the file (content.md; CRSP707)
+- C4: content.md Dependency setup words: the machine-page door note and its list of missing backends (content.md; CRSP711)
 
 <!-- - C3: what changed (file; source) -->
