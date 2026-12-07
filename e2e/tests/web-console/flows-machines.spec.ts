@@ -129,7 +129,7 @@ test('Agent recovery: the state is shown, Recover is locked while it runs, then 
   await expect(section.getByRole('button', { name: 'Recover' })).toBeDisabled();
 });
 
-test('Delete runners names each runner and its job, then deletes with the yes', async ({
+test('Remove runners names each runner and its job, then removes with the yes', async ({
   page,
 }) => {
   const mock = signedIn()
@@ -154,11 +154,11 @@ test('Delete runners names each runner and its job, then deletes with the yes', 
   await mock.install(page);
   await page.goto('/setup/pool/runners');
   await page.getByRole('checkbox', { name: 'Select crsp-linux-1' }).check();
-  await page.getByRole('button', { name: 'Delete 1 runner' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Delete these runners?' });
+  await page.getByRole('button', { name: 'Remove 1 runner' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Remove these runners?' });
   await expect(dialog).toContainText('Runner crsp-linux-1');
   await expect(dialog).toContainText('octo/app e2e');
-  await dialog.getByRole('button', { name: 'Delete' }).click();
+  await dialog.getByRole('button', { name: 'Remove' }).click();
   await expect.poll(() => mock.count('DELETE', '/api/v1/runners/r1')).toBe(1);
 });
 
