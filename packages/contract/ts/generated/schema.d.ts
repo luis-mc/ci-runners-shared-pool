@@ -3763,6 +3763,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{runId}/log-search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search the logs of every job of one run
+         * @description CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+         */
+        get: operations["searchRunLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/commits/{sha}": {
         parameters: {
             query?: never;
@@ -5642,6 +5662,49 @@ export interface components {
             /** @description Ask `from` with this to get the lines after these. Absent at the end. */
             next_from?: number;
             truncated?: boolean;
+        };
+        /** @description CRSP729. The hits of one search over the logs of a run. */
+        RunLogSearch: {
+            /** @description The text searched, trimmed. */
+            query: string;
+            /** @description In job order, then step, then line. At most 100. */
+            hits: components["schemas"]["RunLogHit"][];
+            /** @description A bound (hits in all, hits per job, time, or a log cut at the read limit) stopped the search. */
+            truncated: boolean;
+            /** @description Every job of the attempt and how its log was searched. */
+            jobs: components["schemas"]["RunLogSearchJob"][];
+        };
+        RunLogHit: {
+            /** Format: int64 */
+            job_id: number;
+            job_name: string;
+            step_number: number;
+            step_name: string;
+            /** @description The line number inside the step, as `getJobLog` numbers it. */
+            line: number;
+            /** @description The line, redacted. A very long line is cut to the part around the match (`line_cut`). */
+            text: string;
+            /** @description UTF-16 offset in `text` where the match starts. */
+            match_start: number;
+            /** @description UTF-16 offset in `text` where the match ends (exclusive). */
+            match_end: number;
+            line_cut?: boolean;
+        };
+        RunLogSearchJob: {
+            /** Format: int64 */
+            job_id: number;
+            job_name: string;
+            /**
+             * @description `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+             * @enum {string}
+             */
+            state: "searched" | "running" | "expired" | "failed" | "skipped";
+            /** @description Hits found in this job, at most 20. */
+            hits: number;
+            /** @description The job has more matching lines than the per-job cap. */
+            capped?: boolean;
+            /** @description The log was longer than the read limit; its end was not searched. */
+            log_cut?: boolean;
         };
         RunRerunRequest: {
             /**
@@ -17176,6 +17239,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunItem"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    searchRunLog: {
+        parameters: {
+            query?: {
+                /** @description The attempt; the newest when absent. */
+                attempt?: number;
+                /** @description The text to find, 1 to 200 characters after trimming spaces. Declared optional so the sign-in check comes before the check of the value; an absent or empty `q` answers 400. */
+                q?: string;
+            };
+            header?: never;
+            path: {
+                runId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The hits. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunLogSearch"];
+                };
+            };
+            /** @description The GitHub App lacks the optional permission this call needs (`error.code` is `needs_permission`); `grant` shows the steps to give it. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OptionalPermissionGrantError"];
                 };
             };
             default: components["responses"]["Error"];

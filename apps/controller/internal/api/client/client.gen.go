@@ -4607,6 +4607,33 @@ func (e RunItemState) Valid() bool {
 	}
 }
 
+// Defines values for RunLogSearchJobState.
+const (
+	RunLogSearchJobStateExpired  RunLogSearchJobState = "expired"
+	RunLogSearchJobStateFailed   RunLogSearchJobState = "failed"
+	RunLogSearchJobStateRunning  RunLogSearchJobState = "running"
+	RunLogSearchJobStateSearched RunLogSearchJobState = "searched"
+	RunLogSearchJobStateSkipped  RunLogSearchJobState = "skipped"
+)
+
+// Valid indicates whether the value is a known member of the RunLogSearchJobState enum.
+func (e RunLogSearchJobState) Valid() bool {
+	switch e {
+	case RunLogSearchJobStateExpired:
+		return true
+	case RunLogSearchJobStateFailed:
+		return true
+	case RunLogSearchJobStateRunning:
+		return true
+	case RunLogSearchJobStateSearched:
+		return true
+	case RunLogSearchJobStateSkipped:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunSavingChange.
 const (
 	MedianRun       RunSavingChange = "median_run"
@@ -12351,6 +12378,62 @@ type RunItemOverallState string
 // RunItemState defines model for RunItem.State.
 type RunItemState string
 
+// RunLogHit defines model for RunLogHit.
+type RunLogHit struct {
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// Line The line number inside the step, as `getJobLog` numbers it.
+	Line    int   `json:"line"`
+	LineCut *bool `json:"line_cut,omitempty"`
+
+	// MatchEnd UTF-16 offset in `text` where the match ends (exclusive).
+	MatchEnd int `json:"match_end"`
+
+	// MatchStart UTF-16 offset in `text` where the match starts.
+	MatchStart int    `json:"match_start"`
+	StepName   string `json:"step_name"`
+	StepNumber int    `json:"step_number"`
+
+	// Text The line, redacted. A very long line is cut to the part around the match (`line_cut`).
+	Text string `json:"text"`
+}
+
+// RunLogSearch CRSP729. The hits of one search over the logs of a run.
+type RunLogSearch struct {
+	// Hits In job order, then step, then line. At most 100.
+	Hits []RunLogHit `json:"hits"`
+
+	// Jobs Every job of the attempt and how its log was searched.
+	Jobs []RunLogSearchJob `json:"jobs"`
+
+	// Query The text searched, trimmed.
+	Query string `json:"query"`
+
+	// Truncated A bound (hits in all, hits per job, time, or a log cut at the read limit) stopped the search.
+	Truncated bool `json:"truncated"`
+}
+
+// RunLogSearchJob defines model for RunLogSearchJob.
+type RunLogSearchJob struct {
+	// Capped The job has more matching lines than the per-job cap.
+	Capped *bool `json:"capped,omitempty"`
+
+	// Hits Hits found in this job, at most 20.
+	Hits    int    `json:"hits"`
+	JobId   int64  `json:"job_id"`
+	JobName string `json:"job_name"`
+
+	// LogCut The log was longer than the read limit; its end was not searched.
+	LogCut *bool `json:"log_cut,omitempty"`
+
+	// State `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+	State RunLogSearchJobState `json:"state"`
+}
+
+// RunLogSearchJobState `searched` the log was searched; `running` the log is complete only after the job ends; `expired` GitHub no longer keeps it; `failed` GitHub or the read failed for this job; `skipped` the time limit or the total hit cap came before this job.
+type RunLogSearchJobState string
+
 // RunPage defines model for RunPage.
 type RunPage struct {
 	Items      []RunSummary `json:"items"`
@@ -14783,6 +14866,15 @@ type PreviewRunsOnPullRequestsParams struct {
 type GetRunParams struct {
 	// Attempt The attempt; the newest when absent.
 	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+}
+
+// SearchRunLogParams defines parameters for SearchRunLog.
+type SearchRunLogParams struct {
+	// Attempt The attempt; the newest when absent.
+	Attempt *int `form:"attempt,omitempty" json:"attempt,omitempty"`
+
+	// Q The text to find, 1 to 200 characters after trimming spaces. Declared optional so the sign-in check comes before the check of the value; an absent or empty `q` answers 400.
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
 // GetRunSavingsParams defines parameters for GetRunSavings.
@@ -17634,6 +17726,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
 	ForceCancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// SearchRunLog Search the logs of every job of one run
+	//
+	// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+	SearchRunLog(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RerunRunWithBody Re-run a run, its failed jobs or one job
 	//
@@ -23813,6 +23912,23 @@ func (c *Client) CancelRun(ctx context.Context, runId RunId, reqEditors ...Reque
 // Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
 func (c *Client) ForceCancelRun(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewForceCancelRunRequest(c.Server, runId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// SearchRunLog Search the logs of every job of one run
+//
+// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+//
+// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+func (c *Client) SearchRunLog(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSearchRunLogRequest(c.Server, runId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -36914,6 +37030,79 @@ func NewForceCancelRunRequest(server string, runId RunId) (*http.Request, error)
 	return req, nil
 }
 
+// NewSearchRunLogRequest constructs an http.Request for the SearchRunLog method
+func NewSearchRunLogRequest(server string, runId int64, params *SearchRunLogParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runId", runId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runs/%s/log-search", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Attempt != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "attempt", *params.Attempt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRerunRunRequest calls the generic RerunRun builder with application/json body
 func NewRerunRunRequest(server string, runId RunId, body RerunRunJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -42205,6 +42394,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/runs/{runId}/force-cancel (the `ForceCancelRun` operationId).
 	ForceCancelRunWithResponse(ctx context.Context, runId RunId, reqEditors ...RequestEditorFn) (*ForceCancelRunResponse, error)
+
+	// SearchRunLogWithResponse Search the logs of every job of one run
+	//
+	// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+	SearchRunLogWithResponse(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*SearchRunLogResponse, error)
 
 	// RerunRunWithBodyWithResponse Re-run a run, its failed jobs or one job
 	//
@@ -54940,6 +55138,61 @@ func (r ForceCancelRunResponse) ContentType() string {
 	return ""
 }
 
+type SearchRunLogResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunLogSearch
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *OptionalPermissionGrantError
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r SearchRunLogResponse) GetJSON200() *RunLogSearch {
+	return r.JSON200
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r SearchRunLogResponse) GetJSON409() *OptionalPermissionGrantError {
+	return r.JSON409
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r SearchRunLogResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r SearchRunLogResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r SearchRunLogResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r SearchRunLogResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r SearchRunLogResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type RerunRunResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -62539,6 +62792,21 @@ func (c *ClientWithResponses) ForceCancelRunWithResponse(ctx context.Context, ru
 		return nil, err
 	}
 	return ParseForceCancelRunResponse(rsp)
+}
+
+// SearchRunLogWithResponse Search the logs of every job of one run
+//
+// CRSP729. Finds the lines that hold `q` in the logs of all jobs of one run attempt (the newest when `attempt` is absent). Plain text, case-insensitive, not a pattern. Bounded: at most 100 hits in all and 20 per job, and a time limit; `truncated` is true when any bound stopped the search, so more lines may match. A hit gives the job, the step, the line number inside that step (the same number `getJobLog` gives) and the line text with the match range as UTF-16 offsets into `text`. Secrets are redacted like in `getJobLog`. A job that is running or whose log GitHub no longer keeps is listed in `jobs` with its state and is not searched. Needs `actions: read`, like `getJobLog`. Viewers may read.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/runs/{runId}/log-search (the `SearchRunLog` operationId).
+func (c *ClientWithResponses) SearchRunLogWithResponse(ctx context.Context, runId int64, params *SearchRunLogParams, reqEditors ...RequestEditorFn) (*SearchRunLogResponse, error) {
+	rsp, err := c.SearchRunLog(ctx, runId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSearchRunLogResponse(rsp)
 }
 
 // RerunRunWithBodyWithResponse Re-run a run, its failed jobs or one job
@@ -72103,6 +72371,46 @@ func ParseForceCancelRunResponse(rsp *http.Response) (*ForceCancelRunResponse, e
 			return nil, err
 		}
 		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest OptionalPermissionGrantError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseSearchRunLogResponse parses an HTTP response from a SearchRunLogWithResponse call
+func ParseSearchRunLogResponse(rsp *http.Response) (*SearchRunLogResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &SearchRunLogResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunLogSearch
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest OptionalPermissionGrantError
