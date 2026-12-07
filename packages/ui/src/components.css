@@ -6384,6 +6384,17 @@ a.ds-row-timeline__line {
   .ds-table[data-one-line] td[data-kind='grow']:not([data-wrap]):not(:has([data-long])) {
     white-space: nowrap;
   }
+  /* CRSP738: in every table, as in the one-line table (CRSP710), a status word, its reason and the button that opens
+     the full text stack in one column of the cell, so the row is taller by design and nothing runs into the next cell. */
+  .ds-table:not([data-one-line]) .ds-table__value:has(> [data-long]) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-space-1);
+  }
+  .ds-table:not([data-one-line]) .ds-table__value:has(> [data-long]) > * + [data-long] {
+    margin-inline-start: 0;
+  }
 }
 
 /* CRSP471: Live mark (99), Step board (97), Pool tree (98) and Detail pane (104). Colours come from --ds-* tokens

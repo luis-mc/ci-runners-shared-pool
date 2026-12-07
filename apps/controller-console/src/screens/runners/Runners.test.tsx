@@ -170,7 +170,10 @@ describe('Runners list', () => {
     expect(screen.getByText('lx-ephem')).toBeTruthy();
     expect(screen.queryByText('lx-persist')).toBeNull();
     expect(screen.getByText('2 filters on')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    // The Clear of the filters sits by "N filters on"; the toolbar's own Clear drops the ticks (UX-12).
+    const filtersOn = screen.getByText(/filters? on$/).parentElement;
+    if (!filtersOn) throw new Error('no filters-on line');
+    fireEvent.click(within(filtersOn).getByRole('button', { name: 'Clear' }));
     expect(screen.getByText('lx-persist')).toBeTruthy();
     expect(screen.getByText('win-ephem')).toBeTruthy();
   });

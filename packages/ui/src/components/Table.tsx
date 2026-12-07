@@ -432,7 +432,11 @@ export function Table<T>({
                       data-lead={(i === 0 && fold !== 'lines') || undefined}
                       data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
                       data-secondary={(i > 0 && c.secondary) || undefined}
-                      data-wrap={c.wrap ?? isFreeText(c.cell(row))}
+                      data-wrap={
+                        c.wrap ??
+                        // A grow column holds a name that may be long: it wraps so the table stays inside its box (UX-49).
+                        ((!oneLine && columnKind(c) === 'grow') || isFreeText(c.cell(row)) || undefined)
+                      }
                     >
                       <span className="ds-table__value">
                         {oneLine ? (
