@@ -79,9 +79,15 @@ export function RunActions(props: RunActionsProps) {
   const parts = useRunActionParts(props);
   return (
     <>
-      {parts.cancel}
-      {parts.force}
-      {parts.rerun}
+      {parts.cancel ? (
+        <Button {...parts.cancel.props}>{parts.cancel.label}</Button>
+      ) : null}
+      {parts.force ? (
+        <Button kind="stop" {...parts.force.props}>
+          {parts.force.label}
+        </Button>
+      ) : null}
+      {parts.rerun ? <Button {...parts.rerun.props}>{parts.rerun.label}</Button> : null}
       <ExternalButton
         href={
           job
@@ -121,43 +127,43 @@ function useRunActionParts({
     onChanged?.();
   };
   const cancelButton =
-    live && !cancel.hangs && !cancel.forced ? (
-      <Button
-        kind="primary"
-        disabled={!canChange || cancel.asked}
-        reason={!canChange ? whyNot : 'Cancel asked: waiting for GitHub'}
-        reasonQuiet={canChange}
-        onPress={() => setDialog('stop')}
-      >
-        {WORDS.cancelRun}
-      </Button>
-    ) : null;
+    live && !cancel.hangs && !cancel.forced
+      ? {
+          label: WORDS.cancelRun,
+          props: {
+            disabled: !canChange || cancel.asked,
+            reason: !canChange ? whyNot : 'Cancel asked: waiting for GitHub',
+            reasonQuiet: canChange,
+            onPress: () => setDialog('stop'),
+          },
+        }
+      : null;
   const forceButton =
-    live && (cancel.hangs || cancel.forced) ? (
-      <Button
-        kind="stop"
-        disabled={!canChange || cancel.forced}
-        reason={!canChange ? whyNot : 'Force cancel asked'}
-        reasonQuiet={canChange}
-        onPress={() => setDialog('force')}
-      >
-        {WORDS.forceCancel}
-      </Button>
-    ) : null;
-  const rerunButton = !live ? (
-    <Button
-      kind="primary"
-      disabled={!canChange}
-      reason={whyNot}
-      onPress={() => setDialog('rerun')}
-    >
-      {job
-        ? WORDS.rerunJob
-        : failed
-          ? `Re-run ${failed} failed ${failed === 1 ? 'job' : 'jobs'}`
-          : WORDS.rerunAll}
-    </Button>
-  ) : null;
+    live && (cancel.hangs || cancel.forced)
+      ? {
+          label: WORDS.forceCancel,
+          props: {
+            disabled: !canChange || cancel.forced,
+            reason: !canChange ? whyNot : 'Force cancel asked',
+            reasonQuiet: canChange,
+            onPress: () => setDialog('force'),
+          },
+        }
+      : null;
+  const rerunButton = !live
+    ? {
+        label: job
+          ? WORDS.rerunJob
+          : failed
+            ? `Re-run ${failed} failed ${failed === 1 ? 'job' : 'jobs'}`
+            : WORDS.rerunAll,
+        props: {
+          disabled: !canChange,
+          reason: whyNot,
+          onPress: () => setDialog('rerun'),
+        },
+      }
+    : null;
   const dialogs = (
     <>
       {dialog === 'rerun' ? (
@@ -185,6 +191,7 @@ function useRunActionParts({
       : '');
   return {
     cancel: cancelButton,
+    main: cancelButton ?? rerunButton,
     force: forceButton,
     rerun: rerunButton,
     dialogs,
@@ -228,9 +235,16 @@ export function RunActionBar({
         secondary={<ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton>}
         primary={
           <>
-            {parts.cancel}
-            {parts.force}
-            {parts.rerun}
+            {parts.main ? (
+              <Button kind="primary" {...parts.main.props}>
+                {parts.main.label}
+              </Button>
+            ) : null}
+            {parts.force ? (
+              <Button kind="stop" {...parts.force.props}>
+                {parts.force.label}
+              </Button>
+            ) : null}
           </>
         }
       />
