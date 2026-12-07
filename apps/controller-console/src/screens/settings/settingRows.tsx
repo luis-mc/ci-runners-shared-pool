@@ -286,7 +286,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
     aside: 'Change',
     fallback: 'Off, never',
-    to: '/setup/shared/cloud',
+    to: '/pool/shared/cloud',
     form: () => <OverflowSettings />,
   },
   {

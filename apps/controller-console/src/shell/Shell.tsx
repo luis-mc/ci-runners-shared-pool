@@ -601,7 +601,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <Message
         key="hosted-fallback"
         tone="needs-you"
-        action={<TextLink to="/setup/repositories">Open Repositories</TextLink>}
+        action={<TextLink to="/pool/repositories">Open Repositories</TextLink>}
       >
         {hosted === 1
           ? '1 repository runs on GitHub-hosted runners because no crsp machine is up.'

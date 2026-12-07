@@ -282,7 +282,7 @@ describe('Settings list columns and Look page (CRSP658)', () => {
   });
 
   it('opens Cloud overflow in Setup > Shared services', () => {
-    expect(SETTING_ROWS.find((r) => r.key === 'cloud')?.to).toBe('/setup/shared/cloud');
+    expect(SETTING_ROWS.find((r) => r.key === 'cloud')?.to).toBe('/pool/shared/cloud');
   });
 
   it('says the last change as the sentence of the newest person entry, asking for people only', async () => {
