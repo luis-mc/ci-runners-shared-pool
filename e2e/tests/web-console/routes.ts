@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export interface ConsoleRoute {
-  /** The route pattern, for example `/setup/repositories/:owner/:name`. */
+  /** The route pattern, for example `/pool/repositories/:owner/:name`. */
   pattern: string;
   /** A URL that opens it: the parameters are filled with the ids of the mocked data. */
   url: string;
@@ -24,6 +24,16 @@ const SAMPLE: Record<string, string> = {
   machineId: 'm1',
   // CRSP636: /settings/:key opens one setting of the prototype list (settingRows.tsx); an unknown key shows no page heading.
   key: 'memory',
+  runId: '100',
+  sha: 'a1b2c3d4e5f6',
+};
+// CRSP736: the CRSP routes name their id `:id` under /pool/machines, /pool/runners, /pool/shared/registry and /jobs;
+// the sample id is the one the mocked data holds there.
+const ID_AFTER: Record<string, string> = {
+  machines: 'm1',
+  runners: 'r1',
+  registry: 'img_docsv4',
+  jobs: '1',
 };
 export const NOT_FOUND_URL = '/no/such/page';
 
@@ -72,7 +82,15 @@ export function parseRoutes(source: string): ConsoleRoute[] {
     // /setup is the first-run page only with a first-run parameter (web-console 4.3a); without one it opens Setup.
     const url =
       '/' +
-      full.map((p) => (p.startsWith(':') ? (SAMPLE[p.slice(1)] ?? 'x') : p)).join('/') +
+      full
+        .map((p, k) =>
+          p.startsWith(':')
+            ? p === ':id'
+              ? (ID_AFTER[full[k - 1] ?? ''] ?? SAMPLE.id)
+              : (SAMPLE[p.slice(1)] ?? 'x')
+            : p,
+        )
+        .join('/') +
       (QUERY[full.join('/')] ?? '');
     out.push({
       pattern: '/' + full.join('/'),
