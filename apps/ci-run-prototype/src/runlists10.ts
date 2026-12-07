@@ -1,59 +1,65 @@
-// LOOK196: demo data of Pool > Runs: the runs on the pool that are running now and the latest 20 that finished.
-// Every run is a list of jobs on a time axis counted from the run's start: a job is queued at `queueSec`, a runner
-// takes it at `startSec` and it ends `durSec` later. A running run is a function of the simulated clock `t` (the
-// prototype's mock clock), so its bars grow. Demo data only, the same on every reload. crsp manages self-hosted
-// runners only, so every job names the pool machine and runner it ran on.
-import { JOBS, MACHINES, RUNS, runnerShort } from './data';
+// LOOK196 / LOOK212 (WP-M): the background feed of the demo: runs that run across the whole recording and the finished
+// history before it. They are made here as ordinary run and job RECORDS (`RunDef` / `JobDef`, the same records as
+// scenario.ts) on the same simulated clock: a history run ended at a negative second, a long run started before the
+// recording and ends after it. `model.ts` puts them beside the scenario runs; every list and every page reads them
+// from there (one model, `runAt` / `jobAt`), so a list row and the page it opens are the same record.
+// Ids: run 8 000 000 + n, job 9 000 000 + n (n in the order below; the LOOK207 page ids stay valid). `legacyId` is the
+// LOOK196 list id (`run-2731`, `r1-19`) that old addresses (`?run=`, `?job=`) still carry; the pages redirect it.
+// Demo data only, the same on every reload.
+import { MACHINES, runnerShort, type JobDef, type RunDef, type StepDef } from './data';
 import { rand, seedOf } from './pages5';
 
-export type JobResult = 'passed' | 'failed' | 'cancelled';
-export type RunResult = JobResult;
+/** The machine id of a job GitHub ran on its own hosted runner: it never used the pool. */
+export const GITHUB_HOSTED = 'github';
 
-export interface TJob {
-  id: string;
-  name: string;
-  /** The pool machine (`MACHINES` id) and the runner short name on it (`docker-3`). */
-  machine: string;
-  runner: string;
-  queueSec: number;
-  startSec: number;
-  durSec: number;
-  /** How a finished job ended; a live job has none and runs until the clock says otherwise. */
-  result?: JobResult | undefined;
-  /** The demo job page this bar opens. */
-  link: number;
-}
+const RUN_BASE = 8_000_000;
+const JOB_BASE = 9_000_000;
 
-export interface TRun {
-  id: string;
-  number: number;
-  workflow: string;
-  repo: string;
-  /** `ready PR #864`, `draft PR #865`, `push to main`. */
-  ref: string;
-  /** Second of the mock clock the run started (negative: before the recording). */
-  startT: number;
-  jobs: readonly TJob[];
-  /** The demo run page the row opens. */
-  link: number;
-  /** Past runs: how the run ended; running runs have none. */
-  result?: RunResult | undefined;
-}
+/** Where a job ran: the pool machine's name, or `GitHub-hosted`. */
+export const machineLabel = (id: string): string =>
+  id === GITHUB_HOSTED ? 'GitHub-hosted' : (MACHINES.find((m) => m.id === id)?.name ?? id);
 
 const REPO_OF = {
   moobable: 'luis-mc/moobable',
   pool: 'luis-mc/ci-runners-shared-pool',
   standards: 'luis-mc/dev-standards',
+  home: 'luis-mc/home-automation',
+  padevia: 'luis-mc/padevia',
+  lan: 'luis-mc/lan-link',
+  comics: 'luis-mc/comics-organizer',
+  finance: 'luis-mc/personal-finances-management',
+  spf: 'luis-mc/shared-product-framework',
 } as const;
-export const RUN_REPOS: readonly string[] = Object.values(REPO_OF);
 
-const realJobs = JOBS.filter((j) => !j.skipped);
-const jobLink = (n: number) =>
-  (realJobs[n % realJobs.length] as (typeof JOBS)[number]).id;
-const runLink = (n: number) => (RUNS[n % RUNS.length] as (typeof RUNS)[number]).id;
+// ------------------------------------------------------------------------------------------ the generator
 
-/** The machine id of a job GitHub ran on its own hosted runner: it never used the pool. */
-export const GITHUB_HOSTED = 'github';
+/** A job as the generator lays it out, in seconds from its run's start. */
+interface GJob {
+  key: string;
+  name: string;
+  machine: string;
+  /** The runner's short name (`docker-3`), `ubuntu-latest` on GitHub-hosted. */
+  runner: string;
+  queueSec: number;
+  startSec: number;
+  /** The job's full length (a failed job: up to its failure). */
+  durSec: number;
+  fails?: boolean;
+  /** Cancelled at this second of the run (in the queue when it is at or before `startSec`). */
+  cutSec?: number;
+}
+
+interface GRun {
+  key: string;
+  number: number;
+  workflow: string;
+  repo: string;
+  /** `ready PR #864`, `draft PR #865`, `push to main`, `tag v1.12.0`. */
+  ref: string;
+  /** Second of the clock the run started. */
+  startT: number;
+  jobs: GJob[];
+}
 
 /** A runner on a machine, by an index: `docker-3` on GameRoomPC. */
 function runnerOn(machineId: string, i: number): string {
@@ -64,7 +70,6 @@ function runnerOn(machineId: string, i: number): string {
 }
 
 interface Stage {
-  /** Job names of the stage, with the machine each takes. */
   jobs: readonly { name: string; machine: string; base: number }[];
 }
 
@@ -156,27 +161,63 @@ const STANDARDS: readonly Stage[] = [
   },
 ];
 
+// LOOK212: the other repositories of the scenario get a finished history too, so every repository's last runs are
+// records (no invented results).
+const HOME: readonly Stage[] = [{ jobs: [{ name: 'validate config', machine: 'rpi5', base: 60 }] }];
+const PADEVIA: readonly Stage[] = [
+  { jobs: [{ name: 'lint', machine: 'gameroompc', base: 50 }] },
+  {
+    jobs: [
+      { name: 'unit tests', machine: 'linuxsrv', base: 120 },
+      { name: 'e2e (chromium)', machine: 'gameroompc', base: 240 },
+    ],
+  },
+];
+const LAN: readonly Stage[] = [
+  {
+    jobs: [
+      { name: 'test (linux)', machine: 'linuxsrv', base: 90 },
+      { name: 'build (windows)', machine: 'winbuild', base: 180 },
+    ],
+  },
+];
+const COMICS: readonly Stage[] = [
+  { jobs: [{ name: 'swift build', machine: 'macmini', base: 150 }] },
+  { jobs: [{ name: 'integration tests', machine: 'linuxsrv', base: 200 }] },
+];
+const FINANCE: readonly Stage[] = [
+  {
+    jobs: [
+      { name: 'test', machine: 'linuxsrv', base: 140 },
+      { name: 'typecheck', machine: 'gameroompc', base: 60 },
+    ],
+  },
+  { jobs: [{ name: 'coverage gate', machine: 'linuxsrv', base: 30 }] },
+];
+const SPF: readonly Stage[] = [
+  {
+    jobs: [
+      { name: 'build storybook', machine: 'linuxsrv', base: 110 },
+      { name: 'unit tests', machine: 'gameroompc', base: 90 },
+    ],
+  },
+];
+
 const waitOf = (r: () => number, machine: string): number =>
   Math.round(
     r() *
       r() *
-      (machine === 'macmini'
-        ? 200
-        : machine === 'rpi5'
-          ? 90
-          : machine === GITHUB_HOSTED
-            ? 12
-            : 45),
+      (machine === 'macmini' ? 200 : machine === 'rpi5' ? 90 : machine === GITHUB_HOSTED ? 12 : 45),
   );
 
-/** Lays the stages out on the axis: a stage is queued when the one before it ended, then each job waits for a runner. */
+/** Lays the stages out on the run's axis: a stage is queued when the one before it ended, then each job waits. */
 function layout(
-  id: string,
+  key: string,
   stages: readonly Stage[],
   r: () => number,
   fail?: { name: string; at: number },
-): TJob[] {
-  const out: TJob[] = [];
+): GJob[] {
+  const out: GJob[] = [];
   let queue = 0;
   let n = 0;
   for (const stage of stages) {
@@ -187,263 +228,261 @@ function layout(
       const durSec = Math.round(j.base * (0.85 + r() * 0.3));
       const failed = fail?.name === j.name;
       out.push({
-        id: `${id}-${n}`,
+        key: `${key}-${n}`,
         name: j.name,
         machine: j.machine,
         runner: runnerOn(j.machine, n + Math.floor(r() * 5)),
         queueSec,
         startSec,
         durSec: failed ? Math.round(durSec * fail.at) : durSec,
-        result: failed ? 'failed' : 'passed',
-        link: jobLink(Number(id.replace(/\D/g, '')) + n),
+        ...(failed ? { fails: true } : {}),
       });
       n += 1;
-      stageEnd = Math.max(stageEnd, startSec + (out[out.length - 1] as TJob).durSec);
+      stageEnd = Math.max(stageEnd, startSec + (out[out.length - 1] as GJob).durSec);
     }
     queue = stageEnd;
   }
   return out;
 }
 
-/** A run that was cancelled at `cutSec`: jobs that had not started are dropped, those running end cancelled. */
-function cancelAt(jobs: readonly TJob[], cutSec: number): TJob[] {
-  return jobs
-    .filter((j) => j.queueSec < cutSec)
-    .map((j) =>
-      j.startSec >= cutSec
-        ? { ...j, startSec: cutSec, durSec: 0, result: 'cancelled' as const }
-        : j.startSec + j.durSec > cutSec
-          ? { ...j, durSec: cutSec - j.startSec, result: 'cancelled' as const }
-          : j,
-    );
-}
+const endSec = (jobs: readonly GJob[]): number =>
+  Math.max(...jobs.map((j) => (j.cutSec !== undefined ? Math.min(j.cutSec, j.startSec + j.durSec) : j.startSec + j.durSec)));
 
-export const runEndSec = (run: { jobs: readonly TJob[] }): number =>
-  Math.max(...run.jobs.map((j) => j.startSec + j.durSec));
+/** A run cancelled at `cut`: jobs not yet queued are dropped, the others are cut there (in the queue or mid-step). */
+const cancelAt = (jobs: readonly GJob[], cut: number): GJob[] =>
+  jobs
+    .filter((j) => j.queueSec < cut)
+    .map((j) => (j.startSec + j.durSec > cut ? { ...j, cutSec: cut } : j));
 
-// ---- Running now: three runs; their last jobs are live (no end), so each stays running for the whole recording.
+// ---- Running across the recording: four runs whose last jobs end after it.
 
-function live(id: string, r: () => number, stages: readonly Stage[], failName?: string) {
-  const jobs = layout(id, stages, r, failName ? { name: failName, at: 0.55 } : undefined);
-  return jobs;
-}
-
-function runningRuns(): TRun[] {
+function runningRuns(): GRun[] {
   const r = rand(seedOf('runs10-live'));
-  // Run 1: the moobable pull request. The build stage runs, two macOS jobs queue for the one Mac mini.
-  const a = live('r1', r, MOOBABLE_BIG.slice(0, 3));
-  const a2 = a.map((j, i) =>
-    i >= a.length - 6 ? { ...j, result: undefined, durSec: 2400 } : j,
-  );
-  // Run 2: the pool pull request, one job already failed (red), the others still run.
-  const b = live('r2', r, POOL.slice(0, 3), 'go test (agent, windows)');
-  const b2 = b.map((j) =>
-    j.name.startsWith('e2e') ? { ...j, result: undefined, durSec: 2400 } : j,
-  );
-  // Run 3: dev-standards on main: a short run whose last job waits for the Raspberry Pi.
-  const c = live('r3', r, STANDARDS);
+  const a = layout('r1', MOOBABLE_BIG.slice(0, 3), r);
+  const a2 = a.map((j, i) => (i >= a.length - 6 ? { ...j, durSec: 2400 } : j));
+  const b = layout('r2', POOL.slice(0, 3), r, { name: 'go test (agent, windows)', at: 0.55 });
+  const b2 = b.map((j) => (j.name.startsWith('e2e') ? { ...j, durSec: 2400 } : j));
+  const c = layout('r3', STANDARDS, r);
   const c2 = c.map((j) =>
     j.name === 'link check'
-      ? { ...j, startSec: j.queueSec + 600, result: undefined, durSec: 900 }
+      ? { ...j, startSec: j.queueSec + 600, durSec: 900 }
       : j.name === 'plugin tests'
-        ? { ...j, result: undefined, durSec: 2400 }
+        ? { ...j, durSec: 2400 }
         : j,
   );
   return [
+    { key: 'run-2731', number: 2731, workflow: 'CI', repo: REPO_OF.moobable, ref: 'ready PR #866', startT: -610, jobs: a2 },
+    { key: 'run-1894', number: 1894, workflow: 'CI', repo: REPO_OF.pool, ref: 'ready PR #864', startT: -430, jobs: b2 },
+    { key: 'run-512', number: 512, workflow: 'Docs check', repo: REPO_OF.standards, ref: 'push to main', startT: -150, jobs: c2 },
+    // LOOK209: a run whose two jobs wait for the one Mac mini the whole recording.
     {
-      id: 'run-2731',
-      number: 2731,
+      key: 'run-2732',
+      number: 2732,
       workflow: 'CI',
       repo: REPO_OF.moobable,
-      ref: 'ready PR #866',
-      startT: -610,
-      jobs: shift(a2, 0),
-      link: runLink(0),
-    },
-    {
-      id: 'run-1894',
-      number: 1894,
-      workflow: 'CI',
-      repo: REPO_OF.pool,
-      ref: 'ready PR #864',
-      startT: -430,
-      jobs: shift(b2, 0),
-      link: runLink(1),
-    },
-    {
-      id: 'run-512',
-      number: 512,
-      workflow: 'Docs check',
-      repo: REPO_OF.standards,
-      ref: 'push to main',
-      startT: -150,
-      jobs: shift(c2, 0),
-      link: runLink(2),
+      ref: 'draft PR #859',
+      startT: -45,
+      jobs: [
+        { key: 'r4-0', name: 'build (macos, arm64)', machine: 'macmini', runner: runnerOn('macmini', 0), queueSec: 2, startSec: 100000, durSec: 340 },
+        { key: 'r4-1', name: 'app smoke (macos)', machine: 'macmini', runner: runnerOn('macmini', 1), queueSec: 2, startSec: 100000, durSec: 180 },
+      ],
     },
   ];
 }
-const shift = (jobs: readonly TJob[], by: number): TJob[] =>
-  jobs.map((j) => ({ ...j, queueSec: j.queueSec + by, startSec: j.startSec + by }));
 
-export const RUNNING: readonly TRun[] = runningRuns();
+// ---- Finished: the history before the recording, newest first.
 
-// ---- How a job stands at the mock second t.
-
-export type JobStateAt = 'hidden' | 'waiting' | 'running' | JobResult;
-
-export interface JobAt {
-  job: TJob;
-  state: JobStateAt;
-  /** Seconds the job has waited so far, or waited in all. */
-  waited: number;
-  /** Seconds it has run so far, or ran in all. */
-  ran: number;
-  /** Where its bar ends on the axis (seconds from the run's start). */
-  endSec: number;
-}
-
-export function jobStateAt(job: TJob, ageSec: number): JobAt {
-  if (ageSec < job.queueSec)
-    return { job, state: 'hidden', waited: 0, ran: 0, endSec: 0 };
-  if (ageSec < job.startSec)
-    return {
-      job,
-      state: 'waiting',
-      waited: ageSec - job.queueSec,
-      ran: 0,
-      endSec: ageSec,
-    };
-  const end = job.startSec + job.durSec;
-  if (ageSec < end || job.result === undefined)
-    return {
-      job,
-      state: 'running',
-      waited: job.startSec - job.queueSec,
-      ran: ageSec - job.startSec,
-      endSec: ageSec,
-    };
-  return {
-    job,
-    state: job.result,
-    waited: job.startSec - job.queueSec,
-    ran: job.durSec,
-    endSec: end,
-  };
-}
-
-export type RunStateAt = 'waiting' | 'running' | 'failing' | RunResult;
-
-export function runStateAt(run: TRun, t: number): RunStateAt {
-  if (run.result) return run.result;
-  const age = t - run.startT;
-  const states = run.jobs.map((j) => jobStateAt(j, age).state);
-  if (states.some((s) => s === 'running')) {
-    return states.some((s) => s === 'failed') ? 'failing' : 'running';
-  }
-  return 'waiting';
-}
-
-// ---- Past runs: the latest 20 that finished, newest first.
-
-const WORKFLOWS: readonly {
+interface Workflow {
   repo: string;
   workflow: string;
   stages: readonly Stage[];
   refs: readonly string[];
   first: number;
-}[] = [
-  {
-    repo: REPO_OF.moobable,
-    workflow: 'CI',
-    stages: MOOBABLE_BIG,
-    refs: ['ready PR #866', 'ready PR #861', 'push to main', 'draft PR #859'],
-    first: 2690,
-  },
-  {
-    repo: REPO_OF.moobable,
-    workflow: 'Release',
-    stages: MOOBABLE,
-    refs: ['tag v1.12.0', 'tag v1.11.3'],
-    first: 188,
-  },
-  {
-    repo: REPO_OF.pool,
-    workflow: 'CI',
-    stages: POOL,
-    refs: ['ready PR #864', 'ready PR #862', 'push to main', 'draft PR #857'],
-    first: 1871,
-  },
-  {
-    repo: REPO_OF.standards,
-    workflow: 'Docs check',
-    stages: STANDARDS,
-    refs: ['push to main', 'ready PR #131', 'ready PR #129'],
-    first: 470,
-  },
+}
+
+const WORKFLOWS: readonly Workflow[] = [
+  { repo: REPO_OF.moobable, workflow: 'CI', stages: MOOBABLE_BIG, refs: ['ready PR #866', 'ready PR #861', 'push to main', 'draft PR #859'], first: 2690 },
+  { repo: REPO_OF.moobable, workflow: 'Release', stages: MOOBABLE, refs: ['tag v1.12.0', 'tag v1.11.3'], first: 188 },
+  { repo: REPO_OF.pool, workflow: 'CI', stages: POOL, refs: ['ready PR #864', 'ready PR #862', 'push to main', 'draft PR #857'], first: 1871 },
+  { repo: REPO_OF.standards, workflow: 'Docs check', stages: STANDARDS, refs: ['push to main', 'ready PR #131', 'ready PR #129'], first: 470 },
 ];
 
-function pastRuns(): TRun[] {
-  const r = rand(seedOf('runs10-past'));
+const MORE_WORKFLOWS: readonly Workflow[] = [
+  { repo: REPO_OF.home, workflow: 'Validate', stages: HOME, refs: ['ready PR #87', 'push to main'], first: 200 },
+  { repo: REPO_OF.padevia, workflow: 'CI', stages: PADEVIA, refs: ['ready PR #50', 'push to main'], first: 88 },
+  { repo: REPO_OF.lan, workflow: 'CI', stages: LAN, refs: ['ready PR #18', 'push to main'], first: 57 },
+  { repo: REPO_OF.comics, workflow: 'CI', stages: COMICS, refs: ['ready PR #43', 'push to main'], first: 124 },
+  { repo: REPO_OF.finance, workflow: 'CI', stages: FINANCE, refs: ['ready PR #31', 'push to main'], first: 50 },
+  { repo: REPO_OF.spf, workflow: 'CI', stages: SPF, refs: ['ready PR #77', 'push to main'], first: 195 },
+];
+
+function pastRuns(workflows: readonly Workflow[], seed: string, count: number, firstEnd: number, keyOf: (i: number) => string): GRun[] {
+  const r = rand(seedOf(seed));
   const counts = new Map<string, number>();
-  const runs: TRun[] = [];
+  const runs: GRun[] = [];
   // Newest first: each run ended a little before the one after it (a gap of 4 to 70 minutes).
-  let endT = -140;
-  for (let i = 0; i < 20; i += 1) {
-    const w = WORKFLOWS[Math.floor(r() * WORKFLOWS.length)] as (typeof WORKFLOWS)[number];
-    const key = `${w.repo}/${w.workflow}`;
-    const seen = counts.get(key) ?? 0;
-    counts.set(key, seen + 1);
+  let endT = firstEnd;
+  for (let i = 0; i < count; i += 1) {
+    const w = workflows[Math.floor(r() * workflows.length)] as Workflow;
+    const k = `${w.repo}/${w.workflow}`;
+    const seen = counts.get(k) ?? 0;
+    counts.set(k, seen + 1);
     const number = w.first + 20 - seen;
     const x = r();
-    const failName = x < 0.22 ? (w.stages[1]?.jobs[0]?.name ?? '') : '';
-    let jobs = layout(
-      `p${i}`,
-      w.stages,
-      r,
-      failName ? { name: failName, at: 0.6 } : undefined,
-    );
-    let result: RunResult = failName ? 'failed' : 'passed';
-    if (!failName && x > 0.88) {
-      const cut = Math.round(runEndSec({ jobs }) * (0.45 + r() * 0.2));
-      jobs = cancelAt(jobs, cut);
-      result = 'cancelled';
-    }
+    const failName = x < 0.22 ? ((w.stages[1] ?? w.stages[0])?.jobs[0]?.name ?? '') : '';
+    let jobs = layout(keyOf(i), w.stages, r, failName ? { name: failName, at: 0.6 } : undefined);
+    if (!failName && x > 0.88) jobs = cancelAt(jobs, Math.round(endSec(jobs) * (0.45 + r() * 0.2)));
     if (failName) {
       // Jobs of later stages never start after a failure (needs): drop what was queued after the failed job ended.
-      const failed = jobs.find((j) => j.name === failName) as TJob;
+      const failed = jobs.find((j) => j.name === failName) as GJob;
       const stop = failed.startSec + failed.durSec;
       jobs = jobs.filter((j) => j.queueSec < stop);
     }
-    const run: TRun = {
-      id: `run-${w.repo}-${number}`,
+    const run: GRun = {
+      key: `run-${w.repo}-${number}`,
       number,
       workflow: w.workflow,
       repo: w.repo,
       ref: w.refs[Math.floor(r() * w.refs.length)] as string,
       startT: 0,
       jobs,
-      link: runLink(i + 3),
-      result,
     };
-    run.startT = endT - runEndSec(run);
+    run.startT = endT - endSec(jobs);
     runs.push(run);
     endT = run.startT - (240 + Math.round(r() * 4000));
   }
   return runs;
 }
 
-export const PAST: readonly TRun[] = pastRuns();
+// ------------------------------------------------------------------------------------------ titles
 
-/** The runs that ended, newest first, as the Past runs list shows them. */
-export const endTOf = (run: TRun): number => run.startT + runEndSec(run);
+const PR_TITLES: Record<string, string> = {
+  'luis-mc/moobable#866': 'Fix cache key on Windows',
+  'luis-mc/moobable#861': 'Move image upload to a background queue',
+  'luis-mc/moobable#859': 'Try Node 24 on the macOS jobs',
+  'luis-mc/ci-runners-shared-pool#864': 'Runner pool: retry a lost job once',
+  'luis-mc/ci-runners-shared-pool#862': 'Show queue wait on the Jobs list',
+  'luis-mc/ci-runners-shared-pool#857': 'Agent: report disk use every minute',
+  'luis-mc/dev-standards#131': 'Lint rule for plain words in docs',
+  'luis-mc/dev-standards#129': 'Pin the docs checker to 2.32',
+  'luis-mc/home-automation#87': 'Porch light follows sunset',
+  'luis-mc/padevia#50': 'Bump vitest from 3.2 to 3.3',
+  'luis-mc/lan-link#18': 'Retry discovery after sleep',
+  'luis-mc/comics-organizer#43': 'Read series numbers from ComicInfo.xml',
+  'luis-mc/personal-finances-management#31': 'Budget view by month',
+  'luis-mc/shared-product-framework#77': 'Tokens: focus ring colour',
+};
+const PUSH_TITLES: Record<string, readonly string[]> = {
+  'luis-mc/moobable': ['Merge pull request #858 from luis-mc/fix-login', 'Bump vite to 7.2'],
+  'luis-mc/ci-runners-shared-pool': ['RELEASE-70: Cool Terminal themes', 'Fix flaky agent test'],
+  'luis-mc/dev-standards': ['Docs: fix broken links in the guide', 'Update the review checklist'],
+};
 
-/** The pool machines a run used, once each, in the order of its first job. */
-export function machinesOf(run: TRun): string[] {
-  return [...new Set(run.jobs.map((j) => j.machine))].map(machineLabel);
+/** The run's display title (PR title, commit message or release tag). */
+function titleOf(run: GRun): string {
+  const pr = /PR #(\d+)/.exec(run.ref);
+  if (pr) return PR_TITLES[`${run.repo}#${pr[1]}`] ?? `Pull request #${pr[1]}`;
+  if (run.ref.startsWith('tag ')) return `Release ${run.ref.slice(4)}`;
+  const push = PUSH_TITLES[run.repo];
+  return push ? (push[run.number % push.length] as string) : `Merge to main #${run.number}`;
 }
 
-/** Where a job ran: the pool machine's name, or `GitHub-hosted`. */
-export const machineLabel = (id: string): string =>
-  id === GITHUB_HOSTED
-    ? 'GitHub-hosted'
-    : (MACHINES.find((m) => m.id === id)?.name ?? id);
+// ------------------------------------------------------------------------------------------ records
+
+/** A short commit id that stays the same for the same run (FNV-1a of its key, 7 hex digits). */
+function shaOf(key: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i += 1) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 7);
+}
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+const MAIN_LOG = (name: string): string[] => [`Run ${name}`, 'compiling 214 files', 'tests: 118 passed, 0 failed'];
+
+/** The steps of a generated job: set up, check out, install, the job's own command, clean up. */
+function stepsOf(job: GJob, runner: string, sha: string): StepDef[] {
+  const total = Math.max(5, job.durSec);
+  const shares: readonly (readonly [string, number, readonly string[]])[] = [
+    ['Set up job', 0.05, ['Current runner version: 2.330.0', `Runner name: ${runner}`]],
+    ['Run actions/checkout@v5', 0.08, ['Fetching the repository', `HEAD is now at ${sha}`]],
+    ['Install dependencies', 0.22, ['Lockfile is up to date', 'Packages are up to date']],
+    [job.name, 0.55, MAIN_LOG(job.name)],
+    ['Complete job', 0.1, ['Cleaning up orphan processes']],
+  ];
+  let used = 0;
+  return shares.map(([name, share, log], i): StepDef => {
+    const last = i === shares.length - 1;
+    const secs = last ? Math.max(1, total - used) : Math.max(1, Math.round(total * share));
+    used += secs;
+    const main = i === 3;
+    if (main && job.fails)
+      return { name, secs, fail: true, log: [...log.slice(0, 2), 'Error: the command exited with code 1'] };
+    return { name, secs, log };
+  });
+}
+
+function records(groups: readonly GRun[]): { runs: RunDef[]; jobs: JobDef[] } {
+  const runs: RunDef[] = [];
+  const jobs: JobDef[] = [];
+  groups.forEach((g, ri) => {
+    const id = RUN_BASE + ri;
+    const title = titleOf(g);
+    const pr = /PR #(\d+)/.exec(g.ref);
+    const tag = g.ref.startsWith('tag ') ? g.ref.slice(4) : undefined;
+    const sha = shaOf(g.key);
+    const ids: number[] = [];
+    for (const j of g.jobs) {
+      const jid = JOB_BASE + jobs.length;
+      ids.push(jid);
+      const m = MACHINES.find((x) => x.id === j.machine);
+      const full = m?.runners.find((r) => runnerShort(r.name, j.machine) === j.runner);
+      const runner = full?.name ?? j.runner;
+      jobs.push({
+        id: jid,
+        name: j.name,
+        runId: id,
+        queuedAt: g.startT + j.queueSec,
+        startAt: g.startT + j.startSec,
+        machine: j.machine,
+        labels: m ? m.labels : ['ubuntu-latest'],
+        runner,
+        slot: full ? full.slot : 1,
+        ...(j.cutSec !== undefined ? { cancelAt: g.startT + j.cutSec } : {}),
+        steps: stepsOf(j, runner, sha),
+        legacyId: j.key,
+      });
+    }
+    runs.push({
+      id,
+      number: g.number,
+      title,
+      repo: g.repo,
+      ...(pr ? { pr: { number: Number(pr[1]), title } } : {}),
+      branch: pr ? slug(title) : (tag ?? 'main'),
+      event: pr ? 'pull_request' : 'push',
+      actor: 'luis-mc',
+      attempt: 1,
+      attempts: 1,
+      workflow: g.workflow,
+      workflowFile: `.github/workflows/${slug(g.workflow)}.yml`,
+      sha,
+      jobs: ids,
+      artifacts: [],
+      ref: g.ref,
+      legacyId: g.key,
+      ...(g.jobs.some((j) => j.cutSec !== undefined) ? { note: 'Cancelled by a newer push to the same branch.' } : {}),
+    });
+  });
+  return { runs, jobs };
+}
+
+const FEED = records([
+  ...runningRuns(),
+  ...pastRuns(WORKFLOWS, 'runs10-past', 20, -140, (i) => `p${i}`),
+  ...pastRuns(MORE_WORKFLOWS, 'look212-past', 16, -400, (i) => `q${i}`),
+]);
+
+/** The feed's run and job records (model.ts joins them with the scenario's). */
+export const FEED_RUNS: readonly RunDef[] = FEED.runs;
+export const FEED_JOBS: readonly JobDef[] = FEED.jobs;

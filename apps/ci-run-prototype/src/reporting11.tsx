@@ -6,28 +6,18 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Button,
   CappedList,
-  CardGrid,
-  Card,
-  Chips,
-  CodeBlock,
   DateTime,
   FactGrid,
-  ListToolbar,
   Message,
   Page,
   PageHeader,
   Pane,
-  STATUS_GLYPH,
-  SearchBar,
   Segmented,
-  SelectField,
   Spark,
   Status,
   Table,
-  Waterfall,
   type Column,
   type StatusKind,
-  type WaterfallRow,
 } from '@crsp/ui';
 import { clock, dur, repoShort, type RunDef, type RunView } from './data';
 import {
@@ -39,13 +29,11 @@ import {
   jobItems,
   lastTen,
   liveRunsOf,
-  logTail,
   matchesWhere,
   metricsOf,
   queuedJobsOf,
   runMetrics,
   runningJobsOf,
-  stepsOf,
   type JobItem,
 } from './ia11';
 import { allRepos } from './elements9';
@@ -65,10 +53,16 @@ import {
   runStateAt,
   type RunResult,
   type RunStateAt,
+  runLabel,
   type TRun,
 } from './runlists10';
 import { useSim } from './sim';
 import { useStore } from './store';
+import { FilterBar, useQueryFilters, type FilterDef } from './filterbar';
+import { RunPicker, RunsTimeline, usePickedRuns } from './runstimeline204';
+import { listJob, listJobAt, listRun } from './listmodel207';
+import { JobStepsTimeline } from './timeline207';
+import { EntityLink } from './crumbs207';
 import { VisualBody } from './visual';
 import type { LayoutVisual } from './visuals';
 
@@ -129,60 +123,90 @@ function ViewSwitch({
   );
 }
 
-/** The machine and runner filters of Runs and Jobs (D304); the runner list follows the machine. */
-function WhereFilters({
-  machine,
-  runner,
-  onMachine,
-  onRunner,
-}: {
-  machine: string;
-  runner: string;
-  onMachine: (v: string) => void;
-  onRunner: (v: string) => void;
-}) {
-  const runners = RUNNER_CHOICES.filter(
-    (r) => !machine || r.value.startsWith(`${machine}/`),
-  );
+/** LOOK210: Live and History are a switch inside the page (the shared Segmented, as the view switch), not menu pages.
+ * Each value keeps its own address (/runs, /runs/history). */
+function HistorySwitch({ live, history, now }: { live: string; history: string; now: 'live' | 'history' }) {
+  const navigate = useNavigate();
   return (
-    <>
-      <SelectField
-        label="Machine"
-        value={machine}
-        onChange={(v) => {
-          onMachine(v);
-          if (runner && v && !runner.startsWith(`${v}/`)) onRunner('');
-        }}
-        choices={[{ value: '', label: 'Every machine' }, ...MACHINE_CHOICES]}
-      />
-      <SelectField
-        label="Runner"
-        value={runner}
-        onChange={onRunner}
-        choices={[{ value: '', label: 'Every runner' }, ...runners]}
-      />
-    </>
+    <Segmented<'live' | 'history'>
+      label="Show"
+      allLabel={null}
+      value={now}
+      onChange={(v) => void navigate(v === 'history' ? history : live)}
+      options={[
+        { value: 'live', label: 'Live' },
+        { value: 'history', label: 'History' },
+      ]}
+    />
   );
 }
+
+/** LOOK204: the filters of Runs and Jobs as one compact FilterBar row. Each value lives in the address (`?machine=`);
+ * the runner list follows the machine, and choosing another machine drops a runner that is not on it (D304). */
+function useFilters(): [Record<string, string>, (id: string, v: string) => void] {
+  return useQueryFilters(['repo', 'machine', 'runner', 'result', 'state', 'q'], (n, id, v) => {
+    const runner = n.get('runner');
+    if (id === 'machine' && v && runner && !runner.startsWith(`${v}/`)) n.delete('runner');
+  });
+}
+
+function whereDefs(machine: string, runner: string): FilterDef[] {
+  return [
+    {
+      id: 'machine',
+      label: 'Machine',
+      value: machine,
+      allLabel: 'Every machine',
+      options: MACHINE_CHOICES,
+    },
+    {
+      id: 'runner',
+      label: 'Runner',
+      value: runner,
+      allLabel: 'Every runner',
+      options: RUNNER_CHOICES.filter((r) => !machine || r.value.startsWith(`${machine}/`)),
+    },
+  ];
+}
+
+const repoDef = (repo: string): FilterDef => ({
+  id: 'repo',
+  label: 'Repository',
+  value: repo,
+  allLabel: 'Every repository',
+  options: RUN_REPO_CHOICES.map((r) => ({ value: r, label: repoShort(r) })),
+});
 
 const RESULTS: readonly { value: RunResult; label: string }[] = [
   { value: 'passed', label: 'Passed' },
   { value: 'failed', label: 'Failed' },
+  { value: 'timed out', label: 'Timed out' },
   { value: 'cancelled', label: 'Cancelled' },
 ];
 
 const RUN_REPO_CHOICES = [...new Set(ALL_RUNS.map((r) => r.repo))];
 
+const resultDef = (result: string): FilterDef => ({
+  id: 'result',
+  label: 'Result',
+  kind: 'chips',
+  value: result,
+  allLabel: 'All',
+  options: RESULTS,
+});
+
 const markKind = (r: RunResult): StatusKind =>
-  r === 'passed' ? 'ok' : r === 'failed' ? 'failed' : 'off';
+  r === 'passed' ? 'ok' : r === 'failed' || r === 'timed out' ? 'failed' : 'off';
 
 /** The results of the last runs as marks: a glyph and, for a screen reader, the count in words (UX-58). */
 function Marks({ results }: { results: readonly RunResult[] }) {
   const passed = results.filter((r) => r === 'passed').length;
   const text = `${passed} of ${results.length} passed, newest first: ${results.join(', ')}`;
   return (
-    <span role="img" aria-label={text} title={text}>
-      {results.map((r) => STATUS_GLYPH[markKind(r)]).join(' ')}
+    <span className="p-marks" role="img" aria-label={text} title={text}>
+      {results.map((r, i) => (
+        <span key={i} className="p-mark" data-mark={markKind(r)} aria-hidden="true" />
+      ))}
     </span>
   );
 }
@@ -259,8 +283,11 @@ const REPO_STATE: Record<RepoRow['state'], { kind: StatusKind; word: string }> =
 export function RepositoriesLiveScreen() {
   const { t } = useSim();
   const s = useStore();
-  const [q, setQ] = useState('');
-  const [f, setF] = useState<'' | RepoRow['state']>('');
+  const [fv, setFv] = useFilters();
+  const q = fv.q ?? '';
+  const f = (fv.state ?? '') as '' | RepoRow['state'];
+  const setQ = (v: string) => setFv('q', v);
+  const setF = (v: string) => setFv('state', v);
   const rows = repoRows(allRepos(s), t);
   const shown = rows.filter(
     (r) => (!f || r.state === f) && r.name.toLowerCase().includes(q.trim().toLowerCase()),
@@ -331,26 +358,29 @@ export function RepositoriesLiveScreen() {
         title="Repositories"
         lead={`${active} ${active === 1 ? 'run is' : 'runs are'} active across ${rows.filter((r) => r.active).length} of ${rows.length} repositories, ${queued} ${queued === 1 ? 'job waits' : 'jobs wait'} for a runner.`}
       />
+      <HistorySwitch live={REPOSITORIES_LIVE} history={REPOSITORIES_HISTORY} now="live" />
       <Freshness at={clock(t)} by="runner" />
+      <FilterBar
+        label="Repositories"
+        search={{ value: q, onChange: setQ, label: 'Search repositories' }}
+        filters={[
+          {
+            id: 'status',
+            label: 'Status',
+            kind: 'chips',
+            allLabel: 'All',
+            value: f,
+            options: [
+              { value: 'active', label: 'Running' },
+              { value: 'queued', label: 'Queued' },
+              { value: 'idle', label: 'Idle' },
+            ],
+          },
+        ]}
+        onChange={(_id, v) => setF(v)}
+        count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+      />
       <Pane title="Repositories" count={shown.length}>
-        <ListToolbar
-          label="Repositories"
-          search={<SearchBar value={q} onChange={setQ} label="Search repositories" />}
-          filters={
-            <Chips
-              label="Status"
-              options={[
-                { value: 'active', label: 'Running' },
-                { value: 'queued', label: 'Queued' },
-                { value: 'idle', label: 'Idle' },
-              ]}
-              value={f}
-              onChange={setF}
-              allLabel="All"
-            />
-          }
-          count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
-        />
         <Table
           caption="Repositories with their active and queued runs and their last 10 runs"
           columns={columns}
@@ -373,13 +403,8 @@ function RepoRuns({ repo, t }: { repo: string; t: number }) {
   const live = liveRunsOf(repo, t);
   if (live.length === 0)
     return <Message tone="note">No run is queued or running in this repository.</Message>;
-  return (
-    <>
-      {live.map((r) => (
-        <RunTimeline key={r.id} run={r} t={t} />
-      ))}
-    </>
-  );
+  // LOOK207: the repository's live runs on one clock, each run a named group: the same RunsTimeline as Runs > Timeline.
+  return <RunsTimeline runs={live} t={t} />;
 }
 
 export function RepositoriesHistoryScreen() {
@@ -448,6 +473,7 @@ export function RepositoriesHistoryScreen() {
         title="Repositories history"
         lead="How each repository did over its last 10 finished runs. A name opens its finished runs."
       />
+      <HistorySwitch live={REPOSITORIES_LIVE} history={REPOSITORIES_HISTORY} now="history" />
       <Pane title="Repositories" count={rows.length}>
         <Table
           caption="Repositories with their finished runs"
@@ -505,22 +531,6 @@ function RunFacts({ run, t }: { run: TRun; t: number }) {
   );
 }
 
-/** The live log tail of the job that runs now (the one that started last). */
-function RunLog({ run, t }: { run: TRun; t: number }) {
-  const age = t - run.startT;
-  const now = run.jobs
-    .map((j) => jobStateAt(j, age))
-    .filter((a) => a.state === 'running' || a.state === 'failed')
-    .sort((a, b) => b.job.startSec - a.job.startSec)[0];
-  if (!now) return <Message tone="note">No job of this run has started yet.</Message>;
-  return (
-    <CodeBlock
-      label={`Log tail of ${now.job.name}`}
-      text={`${now.job.name} on ${machineLabel(now.job.machine)}\n${logTail(now.job, now.state, now.ran)}`}
-    />
-  );
-}
-
 /** The report of a finished run: one row per job with where it ran, its times and its load. */
 function RunReport({ run }: { run: TRun }) {
   const rows = run.jobs.map((job) => ({ job }));
@@ -550,12 +560,6 @@ function RunReport({ run }: { run: TRun }) {
     { id: 'runner', header: 'Runner', cell: (r) => runnerLink(r.job) },
     { id: 'wait', header: 'Waited', cell: (r) => dur(r.job.startSec - r.job.queueSec) },
     { id: 'took', header: 'Took', cell: (r) => dur(r.job.durSec) },
-    {
-      id: 'cpu',
-      header: 'CPU',
-      cell: (r) => <Bar label={`CPU of ${r.job.name}`} value={metricsOf(r.job).cpuAvg} />,
-      secondary: true,
-    },
     {
       id: 'mem',
       header: 'Memory',
@@ -591,17 +595,18 @@ function runColumns(t: number, history: boolean): Column<TRun>[] {
       grow: 2,
       cell: (r) => (
         <Link className="ds-link" to={runLink(r)}>
+          {r.title ? `${r.title} · ` : ''}
           {r.workflow} #{r.number}
         </Link>
       ),
-      title: (r) => `${r.workflow} #${r.number}`,
+      title: (r) => runLabel(r),
       line: 1,
     },
     {
       id: 'repo',
       header: 'Repository',
       grow: 2,
-      cell: (r) => repoShort(r.repo),
+      cell: (r) => <EntityLink e={{ kind: 'repo', repo: r.repo }} />,
       sort: (r) => r.repo,
       line: 2,
     },
@@ -622,22 +627,6 @@ function runColumns(t: number, history: boolean): Column<TRun>[] {
       line: 1,
     },
     {
-      id: 'cpu',
-      header: 'CPU',
-      cell: (r) => <Bar label={`CPU of run ${r.number}`} value={runMetrics(r).cpuAvg} />,
-      sort: (r) => runMetrics(r).cpuAvg,
-      secondary: true,
-    },
-    {
-      id: 'mem',
-      header: 'Memory',
-      cell: (r) => (
-        <Bar label={`Memory of run ${r.number}`} value={runMetrics(r).memPeak} />
-      ),
-      sort: (r) => runMetrics(r).memPeak,
-      secondary: true,
-    },
-    {
       id: 'when',
       header: history ? 'Ended' : 'Started',
       cell: (r) => <DateTime value={msAt(history ? endTOf(r) : r.startT)} />,
@@ -651,23 +640,24 @@ function runColumns(t: number, history: boolean): Column<TRun>[] {
 export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
   const { t } = useSim();
   const [view, setView] = useParam('view');
-  const [repo, setRepo] = useParam('repo');
-  const [machine, setMachine] = useParam('machine');
-  const [runner, setRunner] = useParam('runner');
+  const [f, setF] = useFilters();
   const running = runFilter(
     RUNNING.filter((r) => runStateAt(r, t) !== 'passed' && runStateAt(r, t) !== 'failed'),
-    repo,
-    machine,
-    runner,
+    f.repo ?? '',
+    f.machine ?? '',
+    f.runner ?? '',
   );
+  const [picked, setPicked] = usePickedRuns(running);
   const failedNow = running.filter((r) => runStateAt(r, t) === 'failing').length;
   const v: View = view === 'timeline' || view === 'visual' ? view : 'list';
+  const shown = running.filter((r) => picked.includes(r.id));
   return (
     <Page>
       <PageHeader
         title="Runs"
         lead={`${running.length} ${running.length === 1 ? 'run' : 'runs'} running now${failedNow ? `, ${failedNow} with a failed job` : ''}. Each shows the machine and runner every job took.`}
       />
+      <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="live" />
       <Freshness at={clock(t)} by="runner" />
       <ViewSwitch
         view={v}
@@ -678,36 +668,25 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
         <VisualBody visual={visual} />
       ) : (
         <>
-          <Pane title="Filters">
-            <SelectField
-              label="Repository"
-              value={repo}
-              onChange={setRepo}
-              choices={[
-                { value: '', label: 'Every repository' },
-                ...RUN_REPO_CHOICES.map((r) => ({ value: r, label: repoShort(r) })),
-              ]}
-            />
-            <WhereFilters
-              machine={machine}
-              runner={runner}
-              onMachine={setMachine}
-              onRunner={setRunner}
-            />
-          </Pane>
+          <FilterBar
+            label="Runs"
+            filters={[repoDef(f.repo ?? ''), ...whereDefs(f.machine ?? '', f.runner ?? '')]}
+            onChange={setF}
+            count={`${running.length} ${running.length === 1 ? 'run' : 'runs'}`}
+          />
           {running.length === 0 ? (
             <Message tone="note">
               No run is queued or running here. Change the filters to see more.
             </Message>
           ) : v === 'timeline' ? (
-            running.map((r) => (
-              <Pane
-                key={r.id}
-                title={`${r.workflow} #${r.number} in ${repoShort(r.repo)}`}
-              >
-                <RunTimeline run={r} t={t} />
-              </Pane>
-            ))
+            <Pane title="Timeline" count={shown.length}>
+              <RunPicker runs={running} picked={picked} onPick={setPicked} t={t} />
+              {shown.length === 0 ? (
+                <Message tone="note">No run is picked. Pick one or more runs above.</Message>
+              ) : (
+                <RunsTimeline runs={shown} t={t} />
+              )}
+            </Pane>
           ) : (
             <Table
               title="Running now"
@@ -715,17 +694,16 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
               columns={runColumns(t, false)}
               rows={running}
               rowKey={(r) => r.id}
-              rowLabel={(r) => `${r.workflow} #${r.number} in ${repoShort(r.repo)}`}
+              rowLabel={(r) => runLabel(r)}
               fold="lines"
               detail={{
                 label: 'Jobs',
                 rowOpen: true,
                 render: (r) => (
-                  <>
-                    <RunTimeline run={r} t={t} />
+                  <div className="p-detail207">
                     <RunFacts run={r} t={t} />
-                    <RunLog run={r} t={t} />
-                  </>
+                    <RunTimeline run={r} t={t} />
+                  </div>
                 ),
               }}
             />
@@ -738,15 +716,13 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
 
 export function RunsHistoryScreen() {
   const { t } = useSim();
-  const [result, setResult] = useParam('result');
-  const [repo, setRepo] = useParam('repo');
-  const [machine, setMachine] = useParam('machine');
-  const [runner, setRunner] = useParam('runner');
+  const [f, setF] = useFilters();
+  const result = f.result ?? '';
   const past = runFilter(
     PAST.filter((r) => !result || r.result === result),
-    repo,
-    machine,
-    runner,
+    f.repo ?? '',
+    f.machine ?? '',
+    f.runner ?? '',
   );
   return (
     <Page>
@@ -754,28 +730,18 @@ export function RunsHistoryScreen() {
         title="Runs history"
         lead={`The latest ${PAST.length} runs that finished, newest first. A row opens its job timeline, its metrics and its report.`}
       />
+      <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="history" />
+      <FilterBar
+        label="Finished runs"
+        filters={[
+          resultDef(result),
+          repoDef(f.repo ?? ''),
+          ...whereDefs(f.machine ?? '', f.runner ?? ''),
+        ]}
+        onChange={setF}
+        count={`${past.length} of ${PAST.length} runs`}
+      />
       <Pane title="Finished runs" count={past.length}>
-        <Segmented<RunResult>
-          label="Result"
-          value={result as RunResult | ''}
-          onChange={(v) => setResult(v)}
-          options={RESULTS}
-        />
-        <SelectField
-          label="Repository"
-          value={repo}
-          onChange={setRepo}
-          choices={[
-            { value: '', label: 'Every repository' },
-            ...RUN_REPO_CHOICES.map((r) => ({ value: r, label: repoShort(r) })),
-          ]}
-        />
-        <WhereFilters
-          machine={machine}
-          runner={runner}
-          onMachine={setMachine}
-          onRunner={setRunner}
-        />
         {past.length === 0 ? (
           <Message tone="note">
             No finished run matches. Choose All or another repository, machine or runner
@@ -787,17 +753,17 @@ export function RunsHistoryScreen() {
             columns={runColumns(t, true)}
             rows={past}
             rowKey={(r) => r.id}
-            rowLabel={(r) => `${r.workflow} #${r.number} in ${repoShort(r.repo)}`}
+            rowLabel={(r) => runLabel(r)}
             fold="lines"
             detail={{
               label: 'Jobs',
               rowOpen: true,
               render: (r) => (
-                <>
-                  <RunTimeline run={r} t={t} />
+                <div className="p-detail207">
                   <RunFacts run={r} t={t} />
+                  <RunTimeline run={r} t={t} />
                   <RunReport run={r} />
-                </>
+                </div>
               ),
             }}
           />
@@ -815,54 +781,17 @@ const JOB_KIND: Record<string, StatusKind> = {
   running: 'running',
   passed: 'ok',
   failed: 'failed',
+  'timed out': 'failed',
   cancelled: 'off',
 };
 
-/** The job on its own time axis: the wait for a runner, then its steps. */
-export function JobTimeline({ item, dense = false }: { item: JobItem; dense?: boolean }) {
-  const { job, state, waited, ran } = item;
-  const live = state === 'running' || state === 'waiting';
-  const waitEnd = state === 'waiting' ? waited : job.startSec - job.queueSec;
-  const rows: WaterfallRow[] = [
-    {
-      id: `${job.id}-queue`,
-      label: 'Waiting for a runner',
-      sublabel: `${job.runner} on ${machineLabel(job.machine)}`,
-      status: 'waiting',
-      startSec: 0,
-      endSec: waitEnd,
-      value: dur(waitEnd),
-      detail: `waited ${dur(waitEnd)} in the queue`,
-    },
-    ...stepsOf(job, ran, state).map((s, i, all): WaterfallRow => {
-      const last = i === all.length - 1;
-      const status: StatusKind = s.failed
-        ? 'failed'
-        : state === 'cancelled'
-          ? 'off'
-          : live && last
-            ? 'running'
-            : 'ok';
-      return {
-        id: `${job.id}-${i}`,
-        label: s.name,
-        status,
-        startSec: s.from,
-        endSec: s.to,
-        value: dur(s.to - s.from),
-        detail: `${status === 'running' ? 'running' : status === 'failed' ? 'failed after' : 'took'} ${dur(s.to - s.from)}`,
-      };
-    }),
-  ];
-  return (
-    <Waterfall
-      label={`Timeline of ${job.name}`}
-      rows={rows}
-      nowSec={live ? waitEnd + ran : undefined}
-      emptyText="This job has not started."
-      dense={dense}
-    />
-  );
+/** The job on its own time axis: the wait for a runner, then its steps (LOOK204: the shared RowTimeline). */
+export function JobTimeline({ item }: { item: JobItem; dense?: boolean }) {
+  // LOOK207: the same steps, times and words as the job page this row opens (listmodel207 makes both).
+  const { t } = useSim();
+  const lj = listJob(item.job.id);
+  if (!lj) return null;
+  return <JobStepsTimeline job={listJobAt(lj, t)} t={t} />;
 }
 
 /** Full metrics of one job. */
@@ -921,12 +850,17 @@ function jobColumns(t: number, history: boolean): Column<JobItem>[] {
       id: 'run',
       header: 'Run',
       grow: 1,
+      // LOOK207: the chain job -> run -> repository: the repository opens Runs filtered to it, the run its page.
       cell: (r) => (
-        <Link className="ds-link" to={runLink(r.run)}>
-          {repoShort(r.run.repo)} #{r.run.number}
-        </Link>
+        <>
+          <EntityLink e={{ kind: 'repo', repo: r.run.repo }} />{' '}
+          <Link className="ds-link" to={runLink(r.run)}>
+            #{r.run.number}
+            {r.run.title ? ` ${r.run.title}` : ''}
+          </Link>
+        </>
       ),
-      title: (r) => `${repoShort(r.run.repo)} #${r.run.number}`,
+      title: (r) => runLabel(r.run),
       line: 2,
     },
     { id: 'machine', header: 'Machine', cell: (r) => where(r.job), grow: 1, line: 2 },
@@ -944,25 +878,6 @@ function jobColumns(t: number, history: boolean): Column<JobItem>[] {
       cell: (r) => dur(r.ran),
       sort: (r) => r.ran,
       line: 1,
-    },
-    {
-      id: 'cpu',
-      header: 'CPU',
-      cell: (r) => {
-        const m = metricsOf(r.job);
-        return (
-          <Bar
-            label={`CPU of ${r.job.name}`}
-            value={
-              history || r.state === 'waiting'
-                ? m.cpuAvg
-                : (m.cpuSeries[Math.floor(t / 6) % m.cpuSeries.length] ?? m.cpuAvg)
-            }
-          />
-        );
-      },
-      sort: (r) => metricsOf(r.job).cpuAvg,
-      secondary: true,
     },
     {
       id: 'mem',
@@ -989,33 +904,16 @@ function jobColumns(t: number, history: boolean): Column<JobItem>[] {
   ];
 }
 
-/** Every active job on one time axis, grouped by its run (the timeline view of Jobs). */
-function ActiveJobsTimeline({ items }: { items: readonly JobItem[] }) {
-  const navigate = useNavigate();
-  const first = Math.min(...items.map((i) => i.run.startT));
-  const nav = (to: string) => () => void navigate(to);
-  const rows: WaterfallRow[] = items.map((i) => {
-    const off = i.run.startT - first;
-    const waitEnd = i.state === 'waiting' ? i.waited : i.job.startSec - i.job.queueSec;
-    return {
-      id: i.job.id,
-      label: i.job.name,
-      sublabel: `${i.job.runner} on ${machineLabel(i.job.machine)}`,
-      group: `${repoShort(i.run.repo)} #${i.run.number}`,
-      status: JOB_KIND[i.state] ?? 'off',
-      startSec: off + i.job.queueSec + (i.state === 'waiting' ? i.waited : waitEnd),
-      endSec: off + i.job.startSec + i.ran,
-      waitFromSec: off + i.job.queueSec,
-      value: dur(i.ran),
-      detail: `${i.state} ${dur(i.state === 'waiting' ? i.waited : i.ran)}`,
-      onOpen: nav(jobLink(i)),
-    };
-  });
+/** Every active job on one clock axis, grouped by its run: the same RunsTimeline as Runs > Live (LOOK204). */
+function ActiveJobsTimeline({ items, t }: { items: readonly JobItem[]; t: number }) {
+  const runs = [...new Map(items.map((i) => [i.run.id, i.run])).values()];
+  const ids = new Set(items.map((i) => i.job.id));
   return (
-    <Waterfall
+    <RunsTimeline
+      runs={runs}
+      t={t}
+      keep={(a) => ids.has(a.job.id)}
       label="Active jobs"
-      rows={rows}
-      nowSec={Math.max(...rows.map((r) => r.endSec))}
       emptyText="No job is active."
     />
   );
@@ -1024,10 +922,19 @@ function ActiveJobsTimeline({ items }: { items: readonly JobItem[] }) {
 export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
   const { t } = useSim();
   const [view, setView] = useParam('view');
-  const [machine, setMachine] = useParam('machine');
-  const [runner, setRunner] = useParam('runner');
+  const [f, setF] = useFilters();
+  const machine = f.machine ?? '';
+  const runner = f.runner ?? '';
+  const repo = f.repo ?? '';
+  const jobState = f.state ?? '';
   const items = jobItems(t)
-    .filter((j) => isLiveJob(j) && matchesWhere([j.job], machine, runner))
+    .filter(
+      (j) =>
+        isLiveJob(j) &&
+        (!jobState || j.state === jobState) &&
+        (!repo || j.run.repo === repo) &&
+        matchesWhere([j.job], machine, runner),
+    )
     .sort((a, b) => Number(b.state === 'running') - Number(a.state === 'running'));
   const running = items.filter((j) => j.state === 'running').length;
   const v: View = view === 'timeline' || view === 'visual' ? view : 'list';
@@ -1037,6 +944,7 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
         title="Jobs"
         lead={`${running} ${running === 1 ? 'job runs' : 'jobs run'} now and ${items.length - running} ${items.length - running === 1 ? 'waits' : 'wait'} for a runner. A job opens its own page.`}
       />
+      <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="live" />
       <Freshness at={clock(t)} by="runner" />
       <ViewSwitch
         view={v}
@@ -1047,21 +955,33 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
         <VisualBody visual={visual} />
       ) : (
         <>
-          <Pane title="Filters">
-            <WhereFilters
-              machine={machine}
-              runner={runner}
-              onMachine={setMachine}
-              onRunner={setRunner}
-            />
-          </Pane>
+          <FilterBar
+            label="Active jobs"
+            filters={[
+              {
+                id: 'state',
+                label: 'State',
+                kind: 'chips',
+                allLabel: 'All',
+                value: jobState,
+                options: [
+                  { value: 'running', label: 'Running' },
+                  { value: 'waiting', label: 'Waiting' },
+                ],
+              },
+              repoDef(repo),
+              ...whereDefs(machine, runner),
+            ]}
+            onChange={setF}
+            count={`${items.length} ${items.length === 1 ? 'job' : 'jobs'}`}
+          />
           {items.length === 0 ? (
             <Message tone="note">
               No job is active here. Change the filters to see more.
             </Message>
           ) : v === 'timeline' ? (
             <Pane title="Active jobs" count={items.length}>
-              <ActiveJobsTimeline items={items} />
+              <ActiveJobsTimeline items={items} t={t} />
             </Pane>
           ) : (
             <Table
@@ -1076,14 +996,10 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
                 label: 'Timeline',
                 rowOpen: true,
                 render: (r) => (
-                  <>
-                    <JobTimeline item={r} />
+                  <div className="p-detail207">
                     <JobFacts item={r} t={t} />
-                    <CodeBlock
-                      label={`Log tail of ${r.job.name}`}
-                      text={logTail(r.job, r.state, r.ran)}
-                    />
-                  </>
+                    <JobTimeline item={r} />
+                  </div>
                 ),
               }}
             />
@@ -1096,10 +1012,11 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
 
 export function JobsHistoryScreen() {
   const { t } = useSim();
-  const [result, setResult] = useParam('result');
-  const [repo, setRepo] = useParam('repo');
-  const [machine, setMachine] = useParam('machine');
-  const [runner, setRunner] = useParam('runner');
+  const [f, setF] = useFilters();
+  const result = f.result ?? '';
+  const repo = f.repo ?? '';
+  const machine = f.machine ?? '';
+  const runner = f.runner ?? '';
   const all = historyJobs(jobItems(t));
   const items = all
     .filter(
@@ -1115,28 +1032,14 @@ export function JobsHistoryScreen() {
         title="Jobs history"
         lead={`Jobs of the latest ${PAST.length} finished runs, newest first. A row opens the job timeline with its full metrics.`}
       />
+      <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="history" />
+      <FilterBar
+        label="Finished jobs"
+        filters={[resultDef(result), repoDef(repo), ...whereDefs(machine, runner)]}
+        onChange={setF}
+        count={`${items.length} ${items.length === 1 ? 'job' : 'jobs'}`}
+      />
       <Pane title="Finished jobs" count={items.length}>
-        <Segmented<RunResult>
-          label="Result"
-          value={result as RunResult | ''}
-          onChange={(v) => setResult(v)}
-          options={RESULTS}
-        />
-        <SelectField
-          label="Repository"
-          value={repo}
-          onChange={setRepo}
-          choices={[
-            { value: '', label: 'Every repository' },
-            ...RUN_REPO_CHOICES.map((r) => ({ value: r, label: repoShort(r) })),
-          ]}
-        />
-        <WhereFilters
-          machine={machine}
-          runner={runner}
-          onMachine={setMachine}
-          onRunner={setRunner}
-        />
         {items.length === 0 ? (
           <Message tone="note">
             No finished job matches. Choose All or another repository, machine or runner
@@ -1154,10 +1057,10 @@ export function JobsHistoryScreen() {
               label: 'Timeline',
               rowOpen: true,
               render: (r) => (
-                <>
-                  <JobTimeline item={r} />
+                <div className="p-detail207">
                   <JobFacts item={r} t={t} />
-                </>
+                  <JobTimeline item={r} />
+                </div>
               ),
             }}
           />
@@ -1174,20 +1077,12 @@ export function JobsHistoryScreen() {
 export function useTRun(link: string): TRun | undefined {
   const [p] = useSearchParams();
   const id = p.get('run');
+  // LOOK209: `?run=none` opens the run page on its own data, with no list record beside it (the States page).
+  if (id === 'none') return undefined;
   return (
     (id ? ALL_RUNS.find((r) => r.id === id) : undefined) ??
-    ALL_RUNS.find((r) => String(r.link) === link)
-  );
-}
-
-export function useJobItem(link: string): JobItem | undefined {
-  const { t } = useSim();
-  const [p] = useSearchParams();
-  const id = p.get('job');
-  const items = jobItems(t);
-  return (
-    (id ? items.find((i) => i.job.id === id) : undefined) ??
-    items.find((i) => String(i.job.link) === link)
+    // LOOK207: no more "the first list run whose demo link is this page": only the list run this page IS.
+    listRun(link)?.trun
   );
 }
 
@@ -1210,7 +1105,7 @@ function RunStrip({
   const state = run ? runStateAt(run, t) : view.state;
   const open = run
     ? run.result === undefined
-    : view.state === 'running' || view.state === 'waiting';
+    : view.state === 'running' || view.state === 'failing' || view.state === 'waiting';
   const elapsed = run ? age : view.elapsed;
   const names = run
     ? at.map((a) => a.state).filter((s) => s !== 'hidden')
@@ -1290,160 +1185,13 @@ function RunStrip({
   );
 }
 
-/** The jobs of a run as one table (queue wait, where, took, load as columns) beside the dense timeline and the log. */
-function RunJobsTable({ run, t }: { run: TRun; t: number }) {
-  const live = run.result === undefined;
-  const age = live ? t - run.startT : runEndSec(run);
-  const rows = run.jobs
-    .map((j) => jobStateAt(j, age))
-    .filter((a) => a.state !== 'hidden');
-  const columns: Column<(typeof rows)[number]>[] = [
-    {
-      id: 'status',
-      header: 'Status',
-      cell: (a) => <Status kind={JOB_KIND[a.state] ?? 'off'} word={a.state} />,
-      sort: (a) => a.state,
-    },
-    {
-      id: 'job',
-      header: 'Job',
-      grow: 2,
-      cell: (a) => (
-        <Link className="ds-link" to={`${jobPath(a.job.link)}?job=${a.job.id}`}>
-          {a.job.name}
-        </Link>
-      ),
-      title: (a) => a.job.name,
-      sort: (a) => a.job.name,
-    },
-    {
-      id: 'runner',
-      header: 'Runner',
-      grow: 1,
-      cell: (a) => runnerLink(a.job),
-      title: (a) => `${a.job.runner} on ${machineLabel(a.job.machine)}`,
-    },
-    {
-      id: 'wait',
-      header: 'Queue wait',
-      cell: (a) => dur(a.waited),
-      sort: (a) => a.waited,
-    },
-    {
-      id: 'took',
-      header: live ? 'Running for' : 'Took',
-      cell: (a) => dur(a.ran),
-      sort: (a) => a.ran,
-    },
-    {
-      id: 'cpu',
-      header: 'CPU',
-      cell: (a) => <Bar label={`CPU of ${a.job.name}`} value={metricsOf(a.job).cpuAvg} />,
-      sort: (a) => metricsOf(a.job).cpuAvg,
-      secondary: true,
-    },
-    {
-      id: 'mem',
-      header: 'Memory',
-      cell: (a) => (
-        <Bar label={`Memory of ${a.job.name}`} value={metricsOf(a.job).memPeak} />
-      ),
-      sort: (a) => metricsOf(a.job).memPeak,
-      secondary: true,
-    },
-  ];
-  return (
-    <Table
-      caption={`Jobs of ${run.workflow} #${run.number}`}
-      columns={columns}
-      rows={rows}
-      rowKey={(a) => a.job.id}
-    />
-  );
-}
-
-/** Under the run page's header: the facts strip, then the jobs table with the timeline and the live log beside it. */
-export function RunOverview({
-  def,
-  view,
-  link,
-}: {
-  def: RunDef;
-  view: RunView;
-  link: string;
-}) {
+/** The run's facts strip alone (LOOK201: the run page lists the jobs itself, beside the log). */
+export function RunFactsStrip({ def, view, link }: { def: RunDef; view: RunView; link: string }) {
   const { t } = useSim();
   const run = useTRun(link);
-  const live =
-    run !== undefined && run.result === undefined && runStateAt(run, t) !== 'passed';
   return (
-    <>
-      <Pane title="Run">
-        <RunStrip def={def} view={view} run={run} t={t} />
-      </Pane>
-      {run ? (
-        <CardGrid columns="split">
-          <Card title="Jobs" count={run.jobs.length}>
-            <RunJobsTable run={run} t={t} />
-          </Card>
-          <CardGrid columns={1}>
-            <Card title="Timeline">
-              <RunTimeline run={run} t={t} dense />
-            </Card>
-            {live ? (
-              <Card title="Live log tail">
-                <RunLog run={run} t={t} />
-              </Card>
-            ) : null}
-          </CardGrid>
-        </CardGrid>
-      ) : null}
-    </>
-  );
-}
-
-/** Beside the steps of the job page: its timeline, its load over time and its log (in this console, not on GitHub). */
-export function JobSide({ link }: { link: string }) {
-  const { t } = useSim();
-  const item = useJobItem(link);
-  if (!item) return null;
-  const m = metricsOf(item.job);
-  const live = isLiveJob(item);
-  const nowIdx = Math.floor(t / 6) % m.cpuSeries.length;
-  return (
-    <CardGrid columns={1}>
-      <Card title="Load">
-        <FactGrid
-          dense
-          items={[
-            {
-              name: live ? 'CPU now' : 'CPU on average',
-              value: (
-                <Bar
-                  label="CPU"
-                  value={live ? (m.cpuSeries[nowIdx] ?? m.cpuAvg) : m.cpuAvg}
-                />
-              ),
-            },
-            {
-              name: 'Memory at its peak',
-              value: <Bar label="Memory" value={m.memPeak} />,
-            },
-            { name: 'Disk written', value: `${m.diskIoMb} MB` },
-          ]}
-        />
-        <Spark label="CPU over the job" values={m.cpuSeries} unit="%" live={live} />
-        <Spark label="Memory over the job" values={m.memSeries} unit="%" live={live} />
-      </Card>
-      <Card title="Timeline">
-        <JobTimeline item={item} dense />
-      </Card>
-      <Card title={live ? 'Live log tail' : 'Log'}>
-        <CodeBlock
-          label={`Log of ${item.job.name}`}
-          text={logTail(item.job, item.state, item.ran)}
-        />
-      </Card>
-    </CardGrid>
+    <Pane title="Run">
+      <RunStrip def={def} view={view} run={run} t={t} />
+    </Pane>
   );
 }

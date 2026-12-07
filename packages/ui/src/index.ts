@@ -85,3 +85,12 @@ export * from './components/LayoutPicker';
 export * from './components/ThemeSwatch';
 export * from './components/TextSizeChoice';
 export * from './components/LookSettings';
+/* LOOK211: the shared parts promoted from the review prototype (row timeline, job log, filter bar, fold, setting row, meters). */
+export * from './components/ExpandAll';
+export * from './components/SettingRow';
+export * from './components/PercentMeter';
+export * from './components/TrendBars';
+export * from './components/FilterBar';
+export * from './components/RowTimeline';
+export * from './components/JobLog';
+export * from './components/RowDetail';

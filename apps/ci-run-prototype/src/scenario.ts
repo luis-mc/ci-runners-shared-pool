@@ -114,6 +114,8 @@ type Spec = {
   cancelAt?: number;
   failHint?: string;
   matrix?: string;
+  /** LOOK207: the failing step ran out its time limit (GitHub `timed_out`). */
+  timedOut?: boolean;
 };
 
 const run = (
@@ -292,6 +294,32 @@ export const NEW_RUNS: readonly RunDef[] = [
     workflowFile: '.github/workflows/ci.yml',
     sha: '9b4e2f7',
     jobs: [4301, 4302, 4303],
+  }),
+  // LOOK209: two runs for the States page. 1207 fails one job while another still runs (partly failed); 132 has a job
+  // that ran out its time limit (timed out).
+  run({
+    id: R(400001),
+    number: 1207,
+    title: 'Runner pool: retry a lost job once',
+    repo: 'luis-mc/ci-runners-shared-pool',
+    pr: { number: 747, title: 'Runner pool: retry a lost job once' },
+    branch: 'CRSP651-retry-lost-job',
+    workflow: 'CI',
+    workflowFile: '.github/workflows/ci.yml',
+    sha: '6d1b0c4',
+    jobs: [4401, 4402, 4403, 4404],
+  }),
+  run({
+    id: R(400002),
+    number: 132,
+    title: 'Import ZIP archives with nested folders',
+    repo: 'luis-mc/comics-organizer',
+    pr: { number: 46, title: 'Import ZIP archives with nested folders' },
+    branch: 'zip-nested-folders',
+    workflow: 'CI',
+    workflowFile: '.github/workflows/ci.yml',
+    sha: '2a7f9e3',
+    jobs: [4411, 4412],
   }),
 ];
 
@@ -582,7 +610,7 @@ const SPECS: readonly Spec[] = [
       ...pnpmNode(22),
       st('Lint', 11, ['> eslint .', '0 problems']),
       st('Unit tests', 48, FIN_FAIL, true),
-      st('Upload coverage', 4),
+      { name: 'Upload coverage', secs: 0, skip: true },
     ]),
   },
   {
@@ -814,6 +842,108 @@ const SPECS: readonly Spec[] = [
       ]),
     ]),
   },
+  // ---------------------------------------------------------------- LOOK209: ci-runners-shared-pool, partly failed
+  {
+    id: 4401,
+    name: 'lint',
+    runId: R(400001),
+    machine: 'linuxsrv',
+    labels: ['linux', 'x64'],
+    queuedAt: 700,
+    steps: body('linuxsrv', 'ci-runners-shared-pool', '6d1b0c4', 5, [
+      ...pnpmNode(14),
+      st('Lint', 18, ['> eslint .', '0 problems']),
+    ]),
+  },
+  {
+    id: 4402,
+    name: 'go test (controller)',
+    runId: R(400001),
+    machine: 'linuxsrv',
+    labels: ['linux', 'x64'],
+    queuedAt: 700,
+    failHint:
+      'The assertion compares a retry counter that the change resets too early: the code, not the runner. Likely.',
+    steps: body('linuxsrv', 'ci-runners-shared-pool', '6d1b0c4', 5, [
+      st('Set up Go 1.27', 8),
+      st('go vet', 24),
+      st('go test ./... (short)', 38, [
+        'ok  internal/assign  3.1s',
+        '--- FAIL: TestRetryLostJob (0.42s)',
+        '    retry_test.go:88: attempts = 2, want 1',
+        'FAIL  internal/scheduler  12.9s',
+        'Error: Process completed with exit code 1.',
+      ], true),
+      { name: 'Upload test report', secs: 0, skip: true },
+    ]),
+  },
+  {
+    id: 4403,
+    name: 'e2e (console)',
+    runId: R(400001),
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
+    queuedAt: 700,
+    steps: body('gameroompc', 'ci-runners-shared-pool', '6d1b0c4', 8, [
+      ...pnpmNode(20),
+      st(
+        'Playwright (console)',
+        600,
+        Array.from({ length: 300 }, (_, i) =>
+          i % 25 === 0
+            ? `Running specs ${i + 1} to ${i + 25} of 300 using 2 workers`
+            : `  ✓  ${i + 1} [console] › spec-${String(i + 1).padStart(3, '0')}.spec.ts (${300 + ((i * 37) % 900)}ms)`,
+        ),
+      ),
+      st('Upload playwright-report', 4),
+    ]),
+  },
+  {
+    id: 4404,
+    name: 'publish preview',
+    runId: R(400001),
+    machine: 'linuxsrv',
+    labels: ['linux', 'x64'],
+    needs: [4402],
+    needsText: 'go test (controller)',
+    steps: body('linuxsrv', 'ci-runners-shared-pool', '6d1b0c4', 5, [
+      st('Publish the preview', 22),
+    ]),
+  },
+  // ---------------------------------------------------------------- LOOK209: comics-organizer, a job that timed out
+  {
+    id: 4411,
+    name: 'integration tests',
+    runId: R(400002),
+    machine: 'linuxsrv',
+    labels: ['linux', 'x64'],
+    queuedAt: 560,
+    timedOut: true,
+    failHint:
+      'The step used its whole 4-minute limit (timeout-minutes: 4) while one test waited for a port that never opened: a stuck test, not the runner. Likely.',
+    steps: body('linuxsrv', 'comics-organizer', '2a7f9e3', 5, [
+      st('Set up Swift 6', 12),
+      st('swift test (integration, 4 min limit)', 240, [
+        'Test Suite IntegrationTests started',
+        '  ✓ testImportsFlatZip (0.8s)',
+        '  ✓ testImportsOneLevel (1.1s)',
+        '  … testImportsDeepFolders is still running',
+        '##[error]The action has timed out after 4 minutes.',
+        'Error: The operation was canceled: the job exceeded its time limit (timeout-minutes: 4).',
+      ], true),
+      { name: 'Upload test results', secs: 0, skip: true },
+    ]),
+  },
+  {
+    id: 4412,
+    name: 'package',
+    runId: R(400002),
+    machine: 'linuxsrv',
+    labels: ['linux', 'x64'],
+    needs: [4411],
+    needsText: 'integration tests',
+    steps: body('linuxsrv', 'comics-organizer', '2a7f9e3', 5, [st('Build the archive', 30)]),
+  },
 ];
 
 // ------------------------------------------------------------------------------------------ the scheduler
@@ -879,6 +1009,7 @@ export function schedule(
       queuedAt: q,
       ...(s.cancelAt !== undefined ? { cancelAt: s.cancelAt } : {}),
       ...(s.failHint ? { failHint: s.failHint } : {}),
+      ...(s.timedOut ? { timedOut: true } : {}),
       ...(s.matrix ? { matrix: s.matrix } : {}),
       ...(s.needsText ? { needsText: s.needsText } : {}),
     };

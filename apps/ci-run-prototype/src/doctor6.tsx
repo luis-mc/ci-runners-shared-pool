@@ -27,6 +27,7 @@ import {
   machineWindowAt,
   type MachineDef,
 } from './data';
+import { ExpandAll, useFold } from './parts';
 import { CHECK_GROUPS, serverChecks, webhookCheck, type ServerCheck } from './checks';
 import { demoOn, demoValue } from './demo';
 import { Live } from './pages5';
@@ -950,6 +951,7 @@ export function DoctorScreen() {
     ? `${problems.length} ${problems.length === 1 ? 'thing needs' : 'things need'} you. ${good.length} of ${checks.length} checks pass.`
     : `Nothing needs you. All ${checks.length} checks pass.`;
   const hook = checks.find((c) => c.id === 'webhook');
+  const fold = useFold(CHECK_GROUPS.filter((g) => good.some((c) => c.group === g)));
   return (
     <Page>
       <PageHeader title="Doctor" lead={lead} />
@@ -984,9 +986,18 @@ export function DoctorScreen() {
         title="Checks"
         count={checks.length}
         actions={
-          <Button busy={s.checking} busyLabel="Checking" onPress={runChecks}>
-            Run checks again
-          </Button>
+          <>
+            <ExpandAll
+              what="check groups"
+              allOpen={fold.allOpen}
+              allClosed={fold.allClosed}
+              onExpand={fold.expandAll}
+              onCollapse={fold.collapseAll}
+            />
+            <Button busy={s.checking} busyLabel="Checking" onPress={runChecks}>
+              Run checks again
+            </Button>
+          </>
         }
       >
         {bad.length ? (
@@ -1007,7 +1018,12 @@ export function DoctorScreen() {
           const mine = good.filter((c) => c.group === g);
           const bads = bad.filter((c) => c.group === g).length;
           return mine.length ? (
-            <details className="ds-details" key={g}>
+            <details
+              className="ds-details"
+              key={g}
+              open={fold.isOpen(g)}
+              onToggle={(e) => fold.set(g, e.currentTarget.open)}
+            >
               <summary>
                 {g}: {mine.length} pass{bads ? `, ${bads} with a problem above` : ''}
               </summary>

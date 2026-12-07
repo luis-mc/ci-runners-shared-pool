@@ -16,7 +16,6 @@ import {
   Page,
   PageHeader,
   Pane,
-  SelectField,
   Segmented,
   StatReadout,
   StatTile,
@@ -42,6 +41,7 @@ import {
 } from './data';
 import { demoValue } from './demo';
 import { HISTORY_PATH } from './history6';
+import { FilterBar } from './filterbar';
 import { GuardrailsPane, TestsPane } from './tests6';
 import { Live, jobSecs, median, p90, rand, seedOf, repoPath, runsOnLine } from './pages5';
 import { useSim } from './sim';
@@ -967,14 +967,18 @@ export function CompareScreen() {
         lead={`${repoShort(repo)}: ${info.words}, its jobs on crsp and on GitHub-hosted runners.`}
         trail
       />
-      <Pane title="Repository">
-        <SelectField
-          label="Repository"
-          value={repo}
-          onChange={setRepo}
-          choices={trends.map((x) => ({ value: x.repo, label: repoShort(x.repo) }))}
-        />
-      </Pane>
+      <FilterBar
+        label="Compare"
+        filters={[
+          {
+            id: 'repo',
+            label: 'Repository',
+            value: repo,
+            options: trends.map((x) => ({ value: x.repo, label: repoShort(x.repo) })),
+          },
+        ]}
+        onChange={(_id, v) => setRepo(v)}
+      />
       <div className="p-two">
         <Pane title="Run time">
           <p className="p-fold-line">

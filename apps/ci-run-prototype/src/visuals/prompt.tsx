@@ -43,21 +43,21 @@ function Session({ pool, jobPath, machinePath }: VisualProps) {
       tone: 'warn',
       label: 'Waiting',
       value: String(n('waiting')),
-      link: { label: 'Open the queue', to: '/pool/now' },
+      link: { label: 'Open the queue', to: '/runs' },
     },
     {
       id: 'passed',
       tone: 'ok',
       label: 'Passed',
       value: String(n('passed')),
-      link: { label: 'Open the runs', to: '/pool/now' },
+      link: { label: 'Open the runs', to: '/runs' },
     },
     {
       id: 'failed',
       tone: 'problem',
       label: 'Failed',
       value: String(n('failed')),
-      link: { label: 'Open the runs', to: '/pool/now' },
+      link: { label: 'Open the runs', to: '/runs' },
     },
   ];
   const waiting = pool.jobs.filter((j) => j.state === 'waiting');

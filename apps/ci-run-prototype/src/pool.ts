@@ -15,6 +15,7 @@ import type {
   ScreenMachine,
 } from '@crsp/ui';
 import {
+  isFailedState,
   JOBS,
   MACHINES,
   REPOS,
@@ -114,7 +115,7 @@ const FINISHED_WINDOW = 15 * 60;
 function lineOf(j: JobView): string {
   const n = j.steps.length;
   if (j.state === 'waiting') return j.waitText ?? 'Waits for a runner';
-  if (j.state === 'failed' && j.failedStep)
+  if (isFailedState(j.state) && j.failedStep)
     return `Failed at step ${j.failedStep.n} of ${n}: ${j.failedStep.name}`;
   if (j.state === 'passed') return `All ${n} steps passed`;
   if (j.current) return `Step ${j.current.n} of ${n}: ${j.current.name}`;
@@ -131,7 +132,8 @@ function simJob(j: JobView): SimJob | undefined {
   return {
     id: j.def.id,
     name: j.def.name,
-    state: j.state,
+    // LOOK207: the slot view has no word of its own for a time-out; it is a failure there.
+    state: j.state === 'timed out' ? 'failed' : j.state,
     repo: j.run.repo,
     runId: j.run.id,
     runNumber: j.run.number,
@@ -332,7 +334,7 @@ function timelineOf(p: SimPool): OverviewTimeline {
 export function overviewOf(p: SimPool): OverviewScreenData {
   const running = p.jobs.filter((j) => j.state === 'running');
   const waiting = p.jobs.filter((j) => j.state === 'waiting');
-  const finished = p.jobs.filter((j) => j.state === 'passed' || j.state === 'failed');
+  const finished = p.jobs.filter((j) => j.state === 'passed' || isFailedState(j.state));
   const lanes: OverviewLane[] = p.repos.map((name) => ({
     name,
     chips: p.jobs.filter((j) => j.repo === name).map(chipOf),

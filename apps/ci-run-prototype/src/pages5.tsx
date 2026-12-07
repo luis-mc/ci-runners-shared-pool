@@ -43,7 +43,7 @@ import {
   type JobDef,
   type MachineDef,
 } from './data';
-import { JobRow } from './parts';
+import { ExpandAll, JobRow, useFold } from './parts';
 import { machinePath, NOW_PATH } from './pool';
 import { useSim } from './sim';
 
@@ -1036,7 +1036,7 @@ const HOW: readonly { q: string; a: string; to: string; link: string; code?: str
     },
     {
       q: 'See why my job waits',
-      a: 'Pool > Now shows the reason on the job row: a busy Mac, memory, an offline machine.',
+      a: 'Pool > Runs shows the reason on the job row: a busy Mac, memory, an offline machine.',
       to: NOW_PATH,
       link: 'Open Now',
     },
@@ -1079,6 +1079,7 @@ const HOW: readonly { q: string; a: string; to: string; link: string; code?: str
   ];
 
 export function HelpScreen() {
+  const fold = useFold(HOW.map((h) => h.q));
   return (
     <Page>
       <PageHeader
@@ -1094,9 +1095,26 @@ export function HelpScreen() {
           'crsp shows each step live',
         ]}
       />
-      <Pane title="How do I" count={HOW.length}>
+      <Pane
+        title="How do I"
+        count={HOW.length}
+        actions={
+          <ExpandAll
+            what="answers"
+            allOpen={fold.allOpen}
+            allClosed={fold.allClosed}
+            onExpand={fold.expandAll}
+            onCollapse={fold.collapseAll}
+          />
+        }
+      >
         {HOW.map((h) => (
-          <details className="ds-details" key={h.q}>
+          <details
+            className="ds-details"
+            key={h.q}
+            open={fold.isOpen(h.q)}
+            onToggle={(e) => fold.set(h.q, e.currentTarget.open)}
+          >
             <summary>{h.q}</summary>
             <p className="p-fold-line">
               {h.a}{' '}

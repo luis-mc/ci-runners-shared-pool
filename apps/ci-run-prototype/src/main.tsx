@@ -13,6 +13,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import {
+  Breadcrumbs,
   Header,
   KeyHintsProvider,
   LayoutProvider,
@@ -28,6 +29,7 @@ import '@crsp/ui/radar-font.css';
 import '@crsp/ui/mission-font.css';
 import './proto.css';
 import { JobScreen, MachineScreen, RunScreen } from './screens';
+import { CrumbContext, type Crumb } from './crumbs207';
 import {
   AddMachineScreen,
   AddRepoScreen,
@@ -85,12 +87,8 @@ import {
   RunsHistoryScreen,
   RunsLiveScreen,
 } from './reporting11';
-import {
-  MachinesScreen,
-  PoolConfigScreen,
-  RunnerPageScreen,
-  RunnersScreen,
-} from './pool11';
+import { MachinesScreen, PoolConfigScreen, RunnersScreen } from './pool11';
+import { RunnerPageScreen } from './runner12';
 import { MACHINES_PATH } from './pool';
 import {
   CLOUD_PATH,
@@ -103,19 +101,25 @@ import {
   SHARED_PATH,
   SIZES_PATH,
 } from './places';
+import { RESEARCH_PATH, ResearchShell } from './research/research';
+import { OVERVIEW_PATH, OverviewScreen } from './overview205';
+import { STATES_PATH, StatesScreen } from './states209';
 
 const LAYOUT = applyChosenLook();
 const VISUAL = VISUALS[LAYOUT.slug];
-/** LOOK198 (D303 to D306): the menu in the order of relevance. Reporting: Repositories, Runs, Jobs (each Live and History).
- * Management: Pool (Repositories, Pool configuration, Machines, Runners). Then Doctor, Analytics, Settings, Help.
- * A page with `end` is current at its own address only, so Live is not marked on History. */
+/** LOOK210 (owner, 07 Dec): the menu has two levels. Pool is the reporting area (Repositories, Runs, Jobs, States); Live and
+ * History are a switch inside each page, not menu pages. Setup is the management area that was called Pool (Repositories,
+ * Pool configuration, Machines, Runners; its /pool/... addresses stay). A page with `end` is current at its own address only. */
 type AreaPage = { to: string; label: string; end?: boolean };
-const livePages = (live: string, history: string): readonly AreaPage[] => [
-  { to: live, label: 'Live', end: true },
-  { to: history, label: 'History' },
-];
 
 const POOL_PAGES: readonly AreaPage[] = [
+  { to: REPOSITORIES_LIVE, label: 'Repositories' },
+  { to: RUNS_LIVE, label: 'Runs' },
+  { to: JOBS_LIVE, label: 'Jobs' },
+  // LOOK209: every state of a run and a job with a real example.
+];
+
+const SETUP_PAGES: readonly AreaPage[] = [
   { to: REPOSITORIES_PATH, label: 'Repositories' },
   { to: POOL_PATH, label: 'Pool configuration' },
   { to: MACHINES_PATH, label: 'Machines' },
@@ -123,14 +127,11 @@ const POOL_PAGES: readonly AreaPage[] = [
 ];
 
 const AREAS: readonly NavItem[] = [
-  {
-    to: REPOSITORIES_LIVE,
-    label: 'Repositories',
-    pages: livePages(REPOSITORIES_LIVE, REPOSITORIES_HISTORY),
-  },
-  { to: RUNS_LIVE, label: 'Runs', pages: livePages(RUNS_LIVE, RUNS_HISTORY) },
-  { to: JOBS_LIVE, label: 'Jobs', pages: livePages(JOBS_LIVE, JOBS_HISTORY) },
-  { to: '/pool', label: 'Pool', pages: POOL_PAGES },
+  // LOOK205: the CRSP overview is the first area and the landing page.
+  { to: OVERVIEW_PATH, label: 'CRSP' },
+  // LOOK210: Pool lands on Runs (live).
+  { to: REPOSITORIES_LIVE, label: 'Pool', pages: POOL_PAGES },
+  { to: '/pool', label: 'Setup', pages: SETUP_PAGES },
   { to: '/doctor', label: 'Doctor' },
   { to: '/analytics', label: 'Analytics' },
   { to: '/settings', label: 'Settings' },
@@ -161,7 +162,11 @@ function AreaMenu() {
   useEffect(() => setOpen(false), [pathname]);
   const rail = useMenuPlacement() === 'rail';
   if (!narrow || rail) return <TopMenu items={AREAS} numberKeys={numberKeys === true} />;
-  const here = AREAS.find((a) => pathname.startsWith(a.to));
+  const here = AREAS.find(
+    (a) =>
+      pathname.startsWith(a.to) ||
+      (a.pages ?? []).some((p) => pathname === p.to || pathname.startsWith(`${p.to}/`)),
+  );
   return (
     <>
       <TopMenuButton
@@ -221,9 +226,14 @@ function Shell() {
   const store = useStore();
   const needs = problemsAt(t, store).length;
   const Frame = LAYOUT.Frame;
+  // LOOK207: the frame's one breadcrumb (CRSP715). A page hands its trail up (usePageCrumbs); the frame gets it as
+  // `place` (Bulletin draws it itself) and, for the other layouts, it is drawn once here with the shared Breadcrumbs.
+  const [crumbs, setCrumbs] = useState<readonly Crumb[] | null>(null);
+  const { pathname } = useLocation();
   return (
     <Frame
       areas={AREAS}
+      place={crumbs ? { trail: crumbs, path: pathname } : undefined}
       header={
         <Header
           product="CI Runners Shared Pool"
@@ -250,12 +260,15 @@ function Shell() {
       <PresetOpen />
       <ServiceBanner service={serviceOf(store)} />
       <AreaTabs />
+      {crumbs && LAYOUT.slug !== 'bulletin' ? <Breadcrumbs trail={crumbs} /> : null}
+      <CrumbContext.Provider value={setCrumbs}>
       <Routes>
-        {/* LOOK198 (D303): Repositories is the first screen: the root address opens it. Every unknown address answers Not found. */}
+        {/* LOOK205: the CRSP overview is the first screen (was LOOK198 D303: Repositories): the root address opens it. Every unknown address answers Not found. */}
         <Route
           path="/"
-          element={DEMO_OPEN ? null : <Navigate to={REPOSITORIES_LIVE} replace />}
+          element={DEMO_OPEN ? null : <Navigate to={OVERVIEW_PATH} replace />}
         />
+        <Route path={OVERVIEW_PATH} element={<OverviewScreen />} />
         <Route path={REPOSITORIES_LIVE} element={<RepositoriesLiveScreen />} />
         <Route path={REPOSITORIES_HISTORY} element={<RepositoriesHistoryScreen />} />
         <Route path={RUNS_LIVE} element={<RunsLiveScreen visual={VISUAL} />} />
@@ -270,7 +283,7 @@ function Shell() {
         <Route path="/pool/runs7/checks/:sha" element={<Checks7Screen />} />
         <Route path="/pool/runs7/:rid" element={<Run7Screen />} />
         <Route path="/pool/runs7/:rid/jobs/:jid" element={<Job7Screen />} />
-        {/* LOOK198 (D305): Pool is the management area: Repositories, Pool configuration, Machines, Runners. */}
+        {/* LOOK198 (D305), LOOK210: Setup (was Pool) is the management area: Repositories, Pool configuration, Machines, Runners. */}
         <Route path="/pool" element={<Navigate to={REPOSITORIES_PATH} replace />} />
         <Route path={REPOSITORIES_PATH} element={<RepositoriesScreen />} />
         <Route path={`${REPOSITORIES_PATH}/add`} element={<AddRepoScreen />} />
@@ -305,10 +318,42 @@ function Shell() {
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/settings/audit" element={<AuditScreen />} />
         <Route path="/settings/:key" element={<SettingScreen />} />
+        <Route path={STATES_PATH} element={<StatesScreen />} />
         <Route path="/help" element={<HelpScreen />} />
         <Route path="*" element={<NotFoundScreen />} />
       </Routes>
+      </CrumbContext.Provider>
     </Frame>
+  );
+}
+
+/** RES22: the Review app has two areas. Prototype is the crsp console mock (every route but /research); Research is
+ * the feature research with its own shell, outside the crsp frame. One thin row above everything switches. */
+function ReviewApp() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const research = pathname === RESEARCH_PATH || pathname.startsWith(`${RESEARCH_PATH}/`);
+  // Owner 07 Dec: the States examples are a review aid, so they sit in the Review bar as Examples, not in the crsp menu.
+  const examples = pathname === STATES_PATH;
+  return (
+    <>
+      <div className="rs-switch">
+        <span className="rs-switch__name">Review app</span>
+        <Tabs
+          label="Review app areas"
+          tabs={[
+            { id: 'prototype', label: 'Prototype' },
+            { id: 'research', label: 'Research' },
+            { id: 'examples', label: 'Examples' },
+          ]}
+          current={research ? 'research' : examples ? 'examples' : 'prototype'}
+          onChange={(id) =>
+            void navigate(id === 'research' ? RESEARCH_PATH : id === 'examples' ? STATES_PATH : '/')
+          }
+        />
+      </div>
+      {research ? <ResearchShell /> : <Shell />}
+    </>
   );
 }
 
@@ -321,7 +366,7 @@ createRoot(root).render(
         <KeyHintsProvider>
           <SimProvider>
             <Suspense fallback={null}>
-              <Shell />
+              <ReviewApp />
             </Suspense>
           </SimProvider>
         </KeyHintsProvider>

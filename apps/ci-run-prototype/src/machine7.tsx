@@ -8,20 +8,19 @@ import { machineSetup } from './places';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Button,
   FactGrid,
   Meter,
   Pane,
   Segmented,
   Table,
-  Timeline,
   type Column,
   type TimelineBarData,
   type TimelineRowData,
   type TimelineState,
 } from '@crsp/ui';
-import { END, JOBS, clock, dur, jobAt, type JobDef, type MachineDef } from './data';
+import { END, JOBS, clock, dur, isFailedState, jobAt, type JobDef, type MachineDef } from './data';
 import { jobPath, msAt } from './pool';
+import { RowTimeline, lanesToGroups } from './rowtimeline';
 import { STATS_BEFORE, type DemoVolume, type MachineHealth } from './store';
 
 const OS_NAME = { windows: 'Windows', macos: 'macOS', linux: 'Linux' } as const;
@@ -142,6 +141,7 @@ export function DisksPane({ h }: { h: MachineHealth }) {
     {
       id: 'disk',
       header: 'Disk',
+      wrap: true,
       cell: (r) => (
         <>
           {r.drive} — {r.roles}
@@ -166,6 +166,7 @@ export function DisksPane({ h }: { h: MachineHealth }) {
     {
       id: 'days',
       header: 'Days until full',
+      wrap: true,
       cell: (r) => (r.days === undefined ? 'free space is not falling' : String(r.days)),
     },
     {
@@ -410,7 +411,7 @@ export function StatsPane({ m, t }: { m: MachineDef; t: number }) {
   const jobs = JOBS.filter((d) => d.machine === m.id).map((d) => jobAt(d, t));
   const live = {
     ok: jobs.filter((j) => j.state === 'passed').length,
-    failed: jobs.filter((j) => j.state === 'failed').length,
+    failed: jobs.filter((j) => isFailedState(j.state)).length,
     cancelled: jobs.filter((j) => j.state === 'cancelled' && j.def.runner).length,
   };
   // The recording is a few minutes of a pool that ran for days: the earlier jobs of the window are demo numbers
@@ -433,13 +434,13 @@ export function StatsPane({ m, t }: { m: MachineDef; t: number }) {
     ['over_memory', 'Over memory'],
     ['stopped', 'Stopped by crsp'],
   ];
-  const failedNow = jobs.filter((j) => j.state === 'failed');
+  const failedNow = jobs.filter((j) => isFailedState(j.state));
   const last = failedNow.sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))[0];
   const top = new Map<string, number>();
   for (const j of failedNow) top.set(j.def.name, (top.get(j.def.name) ?? 0) + 1);
   const runnerRows = m.runners.map((r) => {
     const mine = jobs.filter((j) => j.def.runner === r.name);
-    const done = mine.filter((j) => j.state === 'passed' || j.state === 'failed');
+    const done = mine.filter((j) => j.state === 'passed' || isFailedState(j.state));
     const ok = done.filter((j) => j.state === 'passed').length;
     const avg = done.length
       ? done.reduce((a, j) => a + j.elapsed, 0) / done.length
@@ -482,7 +483,7 @@ export function StatsPane({ m, t }: { m: MachineDef; t: number }) {
       cell: (r) => (r.busy === undefined ? 'no jobs yet' : `${r.busy}%`),
     },
   ];
-  const avgAll = jobs.filter((j) => j.state === 'passed' || j.state === 'failed');
+  const avgAll = jobs.filter((j) => j.state === 'passed' || isFailedState(j.state));
   return (
     <Pane title="Job stats">
       <Segmented<Window>
@@ -588,36 +589,10 @@ function spansOf(m: MachineDef): Span[] {
 const EMPTY = 'No job ran, runs or waits on this machine in this recording.';
 
 export function JobsOverTimePane({ m, t }: { m: MachineDef; t: number }) {
-  const [slots, setSlots] = useState(false);
   const spans = spansOf(m);
   const nowMs = msAt(t);
   const fromMs = msAt(0) - 5 * 60_000;
   const toMs = msAt(END) + 5 * 60_000;
-
-  // The strip: how many slots are busy, over time. Cut where a job starts or ends and at now.
-  const cuts = [...new Set([...spans.flatMap((s) => [s.start, s.end]), t])].sort(
-    (a, b) => a - b,
-  );
-  const stripBars: TimelineBarData[] = [];
-  for (let i = 0; i < cuts.length - 1; i++) {
-    const a = cuts[i] as number;
-    const b = cuts[i + 1] as number;
-    const n = spans.filter((s) => s.start <= a && s.end >= b).length;
-    if (n === 0) continue;
-    const state: TimelineState = b <= t ? 'done' : a >= t ? 'forecast' : 'running';
-    stripBars.push({
-      id: `busy-${a}`,
-      rowKey: `${m.id}:busy`,
-      state,
-      label: `${n} busy`,
-      startMs: msAt(a),
-      endMs: msAt(b),
-      detail: `${n} of ${m.slots} slots busy, ${clock(a)} to ${clock(b)}${state === 'forecast' ? ' (forecast)' : ''}`,
-    });
-  }
-  const stripRows: TimelineRowData[] = [
-    { key: `${m.id}:busy`, label: 'busy slots', group: m.name },
-  ];
 
   // The grid: only slots that had or will have jobs.
   const used = [...new Set(spans.map((s) => s.def.slot))].sort((a, b) => a - b);
@@ -630,7 +605,7 @@ export function JobsOverTimePane({ m, t }: { m: MachineDef; t: number }) {
     const v = jobAt(s.def, t);
     const state: TimelineState =
       s.end <= t
-        ? v.state === 'failed'
+        ? isFailedState(v.state)
           ? 'failed'
           : 'done'
         : s.start <= t
@@ -659,41 +634,17 @@ export function JobsOverTimePane({ m, t }: { m: MachineDef; t: number }) {
   const now = spans.filter((s) => s.start <= t && s.end > t);
 
   return (
-    <Pane
-      title="Jobs over time"
-      actions={
-        <Button onPress={() => setSlots((x) => !x)}>
-          {slots ? 'Hide slots' : 'Show slots'}
-        </Button>
-      }
-    >
-      <p className="p-fold-line">
-        Past to the left, forecast to the right. Slots busy at the same time are one
-        strip; Show slots draws each slot that had or will have a job.
-      </p>
-      {slots ? (
-        <Timeline
-          label={`Slots of ${m.name}`}
-          rows={slotRows}
-          bars={slotBars}
-          nowMs={nowMs}
-          fromMs={fromMs}
-          toMs={toMs}
-          moreBefore={false}
-          emptyText={EMPTY}
-        />
-      ) : (
-        <Timeline
-          label={`Busy slots of ${m.name}`}
-          rows={stripRows}
-          bars={stripBars}
-          nowMs={nowMs}
-          fromMs={fromMs}
-          toMs={toMs}
-          moreBefore={false}
-          emptyText={EMPTY}
-        />
-      )}
+    <Pane title="Jobs over time">
+      <RowTimeline
+        label={`Jobs on the slots of ${m.name}`}
+        groups={lanesToGroups(slotRows, slotBars, nowMs)}
+        from={fromMs}
+        to={toMs}
+        now={nowMs}
+        tick={(x) => clock((x - msAt(0)) / 1000).slice(0, 5)}
+        emptyText={EMPTY}
+        legend="Past to the left, forecast to the right. Press a job to see it."
+      />
       <ul className="p-plain">
         <li>
           <b>Running now:</b>{' '}

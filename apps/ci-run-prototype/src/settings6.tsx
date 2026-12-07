@@ -80,9 +80,11 @@ export function SettingsScreen() {
         <Group group="You" values={settings} />
         <Group group="System" values={settings} />
       </div>
-      <Pane title="Advanced" count={adv.length}>
-        <RowList items={adv} />
-      </Pane>
+      <div className="p-adv">
+        <Pane title="Advanced" count={adv.length}>
+          <RowList items={adv} />
+        </Pane>
+      </div>
       <p className="p-fold-line">
         Last change: {last?.text ?? 'none yet'}{' '}
         <Link className="ds-link" to="/settings/audit">

@@ -247,8 +247,32 @@ export const MACHINES: readonly MachineDef[] = [
 
 export const MACHINE = MACHINES[0] as MachineDef;
 
+/** LOOK207: the place of a job GitHub ran on its own hosted runner (the lists' `github` machine). Never in MACHINES:
+ * it is not part of the pool; machineById answers it so a job page can name where such a job ran. */
+export const GITHUB_HOSTED_MACHINE: MachineDef = {
+  id: 'github',
+  name: 'GitHub-hosted',
+  os: 'linux',
+  osLabel: 'Ubuntu 24.04 (GitHub-hosted)',
+  arch: 'amd64',
+  host: 'GitHub-hosted runner, outside the pool',
+  hardware: 'GitHub standard runner, 4 cores',
+  cores: 4,
+  memoryGb: 16,
+  slots: 1,
+  memoryBudget: 100,
+  cpuBudget: 100,
+  backendText: 'GitHub-hosted',
+  labels: ['ubuntu-latest'],
+  runners: [],
+  base: { memory: 10, cpu: 5 },
+  perJob: { memory: 30, cpu: 40 },
+  phase: 0,
+  windows: [],
+};
+
 export function machineById(id: string): MachineDef | undefined {
-  return MACHINES.find((m) => m.id === id);
+  return MACHINES.find((m) => m.id === id) ?? (id === 'github' ? GITHUB_HOSTED_MACHINE : undefined);
 }
 
 export function machineWindowAt(m: MachineDef, t: number): MachineWindow | undefined {

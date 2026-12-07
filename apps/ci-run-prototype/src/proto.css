@@ -44,7 +44,6 @@
   overflow-wrap: anywhere;
 }
 .p-jobs,
-.p-steps,
 .p-plain {
   list-style: none;
   margin: 0;
@@ -85,11 +84,6 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.p-crumbs {
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-1);
-  overflow-wrap: anywhere;
-}
 .p-result {
   margin: 0;
   font-weight: var(--ds-weight-semibold);
@@ -99,50 +93,6 @@
   margin: var(--ds-space-1) 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-.p-step {
-  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.p-step__head {
-  display: grid;
-  grid-template-columns: 1.5em 2em minmax(0, 1fr) auto;
-  gap: var(--ds-space-2);
-  padding: var(--ds-space-1) 0;
-  align-items: baseline;
-}
-.p-step[data-state='pending'] .p-step__head {
-  color: var(--ds-color-text-inactive);
-}
-.p-step[data-state='running'] .p-step__glyph {
-  color: var(--ds-color-primary);
-}
-.p-step[data-state='passed'] .p-step__glyph {
-  color: var(--ds-color-done);
-}
-.p-step[data-state='failed'] .p-step__head {
-  color: var(--ds-color-problem);
-  font-weight: var(--ds-weight-semibold);
-}
-.p-step__n,
-.p-step__secs {
-  color: var(--ds-color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.p-step__name {
-  overflow-wrap: anywhere;
-}
-.p-log {
-  margin: 0 0 var(--ds-space-2);
-  padding: var(--ds-space-2) var(--ds-space-3);
-  background: var(--ds-color-page);
-  border: var(--ds-border-thin) solid var(--ds-color-border);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  font-size: var(--ds-size-1);
-}
-.p-log__line[data-error] {
-  color: var(--ds-color-problem);
-  font-weight: var(--ds-weight-semibold);
 }
 .p-meters {
   display: grid;
@@ -195,11 +145,6 @@
   align-items: start;
 }
 /* LOOK122: round 2 */
-.p-bar {
-  inline-size: 100%;
-  block-size: var(--ds-space-2);
-  accent-color: var(--ds-color-primary);
-}
 .p-three {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
@@ -266,13 +211,6 @@
 .p-flow__box[data-stop] {
   border-color: var(--ds-color-needs-you, var(--ds-color-border));
 }
-.p-cols {
-  columns: 3 14em;
-  column-gap: var(--ds-space-4, var(--ds-space-3));
-}
-.p-cols li {
-  break-inside: avoid;
-}
 .p-prob {
   padding: 0;
   border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
@@ -302,9 +240,8 @@
   overflow-wrap: anywhere;
   min-inline-size: 0;
 }
-.p-trend__head .ds-status {
+.p-trend__head > :not(.p-trend__name) {
   flex: none;
-  white-space: nowrap;
 }
 .p-trend__spark {
   display: block;
@@ -316,32 +253,6 @@
 .p-three > *,
 .p-two > * {
   min-inline-size: 0;
-}
-.p-three .ds-pane__body,
-.p-two .ds-pane__body {
-  overflow: hidden;
-  min-inline-size: 0;
-}
-.ds-bars__label,
-.ds-bars__value {
-  overflow-wrap: anywhere;
-}
-/* LOOK124: trend bars, same height and full row width at every range */
-.p-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  inline-size: 100%;
-  block-size: var(--ds-space-5, 2rem);
-  overflow: hidden;
-}
-.p-bars__bar {
-  flex: 1 1 0;
-  min-inline-size: 0;
-  background: var(--ds-color-done);
-}
-.p-bars[data-tone='needs'] .p-bars__bar {
-  background: var(--ds-color-needs-you);
 }
 
 /* LOOK142: the log viewer of the job page. Tokens only. */
@@ -441,4 +352,304 @@
 .p7-md ul {
   margin: 0;
   padding-inline-start: var(--ds-space-4);
+}
+
+.jl-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.jl-result {
+  display: block;
+  width: 100%;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jl-result__where {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.jl-result__line {
+  display: block;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.p-adv .p-rowlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+.p-marks {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: var(--ds-space-1);
+  align-items: center;
+  vertical-align: middle;
+}
+.p-mark {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--ds-space-2);
+  block-size: var(--ds-space-2);
+  border-radius: var(--ds-radius-1, 1px);
+  background: var(--ds-color-done);
+}
+.p-mark[data-mark='failed'] {
+  background: var(--ds-color-problem);
+}
+.p-mark[data-mark='off'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--ds-border-thin) var(--ds-color-text-muted);
+}
+
+/* RES22: the Research area (src/research/research.tsx). Existing tokens only. */
+.rs-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.rs-switch__name {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.rs-shell {
+  padding: var(--ds-space-3);
+}
+.rs-shell__head {
+  margin-bottom: var(--ds-space-2);
+}
+.rs-shell__title {
+  margin: 0;
+  font-weight: var(--ds-weight-semibold);
+}
+.rs-shell__lead {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.rs-shell__body {
+  margin-top: var(--ds-space-3);
+}
+.rs-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+  align-items: start;
+}
+.rs-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--ds-space-3);
+}
+.rs-shot {
+  margin: 0;
+  padding: var(--ds-space-2);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.rs-shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.rs-shot figcaption {
+  margin-top: var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+@media (max-width: 720px) {
+  .rs-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.p-runpick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-block-end: var(--ds-space-2);
+}
+.p-runpick__chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.p-runpick__name {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  max-inline-size: 32ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.p-runpick__meta {
+  font-size: var(--ds-size-1);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.p-runpick__chip[aria-pressed='false'][data-status='running'] .p-runpick__glyph {
+  color: var(--ds-color-primary);
+}
+.p-runpick__chip[aria-pressed='false'][data-status='waiting'] .p-runpick__glyph {
+  color: var(--ds-color-needs-you);
+}
+.p-runpick__chip[aria-pressed='false'][data-status='failed'] .p-runpick__glyph {
+  color: var(--ds-color-problem);
+}
+
+
+/* LOOK205: the CRSP overview (overview205.tsx). Six cards, three to a row on a wide screen (CardGrid columns 3); the
+   rows of a card are compact so the page fits about one screen at 1300 x 900. Tokens only. */
+.p-ov-open,
+.p-ov-line,
+.p-ov-nums {
+  margin: 0;
+  font-size: var(--ds-size-1);
+}
+.p-ov-line {
+  color: var(--ds-color-text-muted);
+}
+.p-ov-nums {
+  color: var(--ds-color-text-muted);
+}
+.p-ov-nums__n {
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-3);
+}
+.p-ov-rows {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ds-space-1) var(--ds-space-2);
+  margin: 0;
+  font-size: var(--ds-size-1);
+}
+.p-ov-rows__row {
+  display: contents;
+}
+.p-ov-rows dt {
+  color: var(--ds-color-text-muted);
+}
+.p-ov-rows dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.p-ov-list,
+.p-ov-machines {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+.p-ov-list li {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: var(--ds-space-2);
+  align-items: baseline;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--ds-size-1);
+}
+.p-ov-machine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--ds-space-2);
+  padding-block-end: var(--ds-space-1);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+  font-size: var(--ds-size-1);
+}
+.p-ov-machine:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+.p-ov-machine__head {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.p-ov-machine__bars {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ds-space-3);
+  color: var(--ds-color-text-muted);
+}
+
+
+/* LOOK207: the opened details of a list row (Runs, Jobs, History, a repository's runs) sit on the page's dark
+   surface, not on the selection fill; the selected row keeps the design-system selected style on its own line only.
+   Facts first, then the timeline, with a gap; the facts wrap (a one-line table must not keep them on one line).
+   The usage card lead, and a picked line of a RowTimeline (a step or a job that opens in the log below). Tokens only. */
+.ds-table__expanded td:has(.p-detail207) {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+}
+.p-detail207 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
+  padding-block: var(--ds-space-2);
+  white-space: normal;
+  min-inline-size: 0;
+}
+.p-use207 {
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.p-use207__lead {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.p-lead207 {
+  margin: 0 0 var(--ds-space-3);
+  color: var(--ds-color-text-muted);
+  overflow-wrap: anywhere;
+}
+.p-step207 {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+.p-step207 [aria-disabled='true'] {
+  color: var(--ds-color-text-inactive);
+}
+
+.p-three {
+  align-items: stretch;
+}
+
+/* LOOK207/LOOK211: the opened details of a list row. The page markup still names `p-detail207`; it becomes the shared
+   `RowDetail` part (ui `ds-row-detail`) when the page files are next edited, and this block is then deleted. */
+.p-detail207 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
+  padding-block: var(--ds-space-2);
+  white-space: normal;
+  min-inline-size: 0;
+}
+.ds-table__expanded > td:has(.p-detail207) {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
 }

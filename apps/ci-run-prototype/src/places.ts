@@ -85,11 +85,11 @@ export function placesOf(id: string): Place[] {
     case 'crsp-only':
       return [{ kind: 'runner', machine: 'linuxsrv', runner: 'docker-4' }];
     case 'rt-reg':
-      return [{ kind: 'runner', machine: 'gameroompc', runner: 'pool-7' }];
+      return [{ kind: 'runner', machine: 'gameroompc', runner: 'pool-6' }];
     case 'rt-rec':
-      return [{ kind: 'runner', machine: 'macmini', runner: 'tart-3' }];
+      return [{ kind: 'runner', machine: 'macmini', runner: 'tart-2' }];
     case 'rt-lab':
-      return [{ kind: 'runner', machine: 'rpi5', runner: 'pool-1' }];
+      return [{ kind: 'runner', machine: 'rpi5', runner: 'host-2' }];
     case 'perm-padevia':
       return [{ kind: 'repo', repo: 'luis-mc/padevia' }];
     // On GitHub only, or the whole pool: no machine owns them.

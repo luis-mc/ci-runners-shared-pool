@@ -2,6 +2,7 @@
 // answers that carry the actual steps and values inline, with a link only as an extra. One tab at a time keeps each
 // view to about one screen.
 import { Fragment } from 'react';
+import { ExpandAll, useFold } from './parts';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CodeBlock, Page, PageHeader, Pane, Steps, Tabs } from '@crsp/ui';
 import { JOBS, MACHINES, jobAt, machineStateAt } from './data';
@@ -301,10 +302,31 @@ const HOW: readonly How[] = [
 ];
 
 function Howto() {
+  const fold = useFold(
+    HOW.map((h) => h.q),
+    HOW.slice(0, 1).map((h) => h.q),
+  );
   return (
-    <Pane title="How do I" count={HOW.length}>
-      {HOW.map((h, i) => (
-        <details className="ds-details" key={h.q} open={i === 0}>
+    <Pane
+      title="How do I"
+      count={HOW.length}
+      actions={
+        <ExpandAll
+          what="answers"
+          allOpen={fold.allOpen}
+          allClosed={fold.allClosed}
+          onExpand={fold.expandAll}
+          onCollapse={fold.collapseAll}
+        />
+      }
+    >
+      {HOW.map((h) => (
+        <details
+          className="ds-details"
+          key={h.q}
+          open={fold.isOpen(h.q)}
+          onToggle={(e) => fold.set(h.q, e.currentTarget.open)}
+        >
           <summary>{h.q}</summary>
           <Steps label={h.q} steps={h.steps} />
           {h.code ? <CodeBlock label={h.code.label} text={h.code.text} /> : null}

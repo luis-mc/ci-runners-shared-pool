@@ -32,6 +32,8 @@ import {
   type MachineDef,
 } from './data';
 import { Live, runsOnLine } from './pages5';
+import { SettingRow, SettingRows } from './settingrow';
+import { usePoolDefault } from './pool11';
 import {
   machineHealthAt,
   flip,
@@ -74,13 +76,13 @@ export function troubleOf(s: Store): Trouble[] {
     {
       id: 'rt-reg',
       machineId: 'gameroompc',
-      name: 'pool-7',
+      name: 'pool-6',
       kind: 'failed',
       word: 'failed',
       reason: 'GitHub refused the registration: the one-time token had expired.',
       fix: 'Register again',
       busy: 'Registering',
-      audit: 'luis-mc registered runner pool-7 on GameRoomPC again.',
+      audit: 'luis-mc registered runner pool-6 on GameRoomPC again.',
     },
     {
       id: 'rt-gh',
@@ -96,26 +98,26 @@ export function troubleOf(s: Store): Trouble[] {
     {
       id: 'rt-rec',
       machineId: 'macmini',
-      name: 'tart-3',
+      name: 'tart-2',
       kind: 'record',
       word: 'offline',
       reason:
         'crsp has a record of it, but the machine no longer has the VM and GitHub has no runner.',
       fix: 'Remove',
       busy: 'Removing',
-      audit: 'luis-mc removed the record of runner tart-3 on Mac mini.',
+      audit: 'luis-mc removed the record of runner tart-2 on Mac mini.',
     },
     {
       id: 'rt-lab',
       machineId: 'rpi5',
-      name: 'pool-1',
+      name: 'host-2',
       kind: 'labels',
       word: 'wrong labels',
       reason: 'It has the labels linux and arm64 but no crsp-pool, so no job picks it.',
       fix: 'Replace',
       busy: 'Replacing',
       audit:
-        'luis-mc replaced runner pool-1 on Raspberry Pi 5 with one that has the right labels.',
+        'luis-mc replaced runner host-2 on Raspberry Pi 5 with one that has the right labels.',
     },
   ];
   return all.filter((x) => !s.fixed[x.id]);
@@ -365,6 +367,77 @@ export function MachineLimitsPane({ m }: { m: MachineDef }) {
   const [compact, setCompact] = useState('idle');
   const [saved, setSaved] = useState(false);
   const off = mine.filter((b) => !backends.includes(b));
+  const poolMem = Number(usePoolDefault('mem')?.value ?? 85);
+  const poolCpu = Number(usePoolDefault('cpu')?.value ?? 60);
+  const poolFree = Number(usePoolDefault('free')?.value ?? 20);
+  const limits = [
+    {
+      key: 'mem',
+      name: 'Memory budget',
+      help: 'The share of the memory the jobs may use before crsp stops giving the machine new jobs.',
+      unit: '%',
+      min: 30,
+      max: 95,
+      value: mem,
+      set: setMem,
+      def: poolMem,
+    },
+    {
+      key: 'cpu',
+      name: 'CPU budget',
+      help: 'The share of the CPU the jobs may use before crsp stops giving the machine new jobs.',
+      unit: '%',
+      min: 20,
+      max: 95,
+      value: cpu,
+      set: setCpu,
+      def: poolCpu,
+    },
+    {
+      key: 'free',
+      name: 'Keep free on disk',
+      help: 'crsp cleans caches when less than this is free.',
+      unit: 'GB',
+      min: 5,
+      max: 200,
+      value: keep,
+      set: setKeep,
+      def: poolFree,
+    },
+    {
+      key: 'slots',
+      name: 'Slots',
+      help: 'How many jobs run on the machine at once.',
+      unit: '',
+      min: 1,
+      max: 12,
+      value: slots,
+      set: setSlots,
+      def: 4,
+    },
+    {
+      key: 'finish',
+      name: 'Time to finish when draining',
+      help: 'How long a draining machine lets running jobs finish.',
+      unit: 'min',
+      min: 1,
+      max: 240,
+      value: finish,
+      set: setFinish,
+      def: 15,
+    },
+    {
+      key: 'hook',
+      name: 'Wait for the job-started hook',
+      help: 'How long a runner waits for GitHub to say the job started.',
+      unit: 's',
+      min: 10,
+      max: 600,
+      value: hook,
+      set: setHook,
+      def: 120,
+    },
+  ];
   return (
     <Pane title="Limits and schedule">
       {off.length ? (
@@ -375,74 +448,35 @@ export function MachineLimitsPane({ m }: { m: MachineDef }) {
           {off.length === 1 ? 'it' : 'them'} again.
         </Message>
       ) : null}
+      <SettingRows>
+        {limits.map((l) => (
+          <SettingRow
+            key={l.key}
+            name={l.name}
+            control={
+              <NumberField
+                label={l.name}
+                help={l.help}
+                unit={l.unit}
+                min={l.min}
+                max={l.max}
+                value={l.value}
+                onChange={(v) => {
+                  l.set(v);
+                  setSaved(false);
+                }}
+              />
+            }
+            defaultText={`${l.def}${l.unit === '%' ? '' : ' '}${l.unit}`}
+            same={l.value === l.def}
+            onUseDefault={() => {
+              l.set(l.def);
+              setSaved(false);
+            }}
+          />
+        ))}
+      </SettingRows>
       <div className="p-two">
-        <div>
-          <NumberField
-            label="Memory jobs may use"
-            unit="%"
-            min={30}
-            max={95}
-            value={mem}
-            onChange={(v) => {
-              setMem(v);
-              setSaved(false);
-            }}
-          />
-          <NumberField
-            label="CPU jobs may use"
-            unit="%"
-            min={20}
-            max={95}
-            value={cpu}
-            onChange={(v) => {
-              setCpu(v);
-              setSaved(false);
-            }}
-          />
-          <NumberField
-            label="Slots (jobs at once)"
-            min={1}
-            max={12}
-            value={slots}
-            onChange={(v) => {
-              setSlots(v);
-              setSaved(false);
-            }}
-          />
-          <NumberField
-            label="Time a draining machine gives jobs to finish"
-            unit="min"
-            min={1}
-            max={240}
-            value={finish}
-            onChange={(v) => {
-              setFinish(v);
-              setSaved(false);
-            }}
-          />
-          <NumberField
-            label="Wait for the job-started hook"
-            unit="s"
-            min={10}
-            max={600}
-            value={hook}
-            onChange={(v) => {
-              setHook(v);
-              setSaved(false);
-            }}
-          />
-          <NumberField
-            label="Free disk to keep"
-            unit="GB"
-            min={5}
-            max={200}
-            value={keep}
-            onChange={(v) => {
-              setKeep(v);
-              setSaved(false);
-            }}
-          />
-        </div>
         <div>
           <p className="p-fold-line">Allowed backends on {m.name}</p>
           {mine.map((b) => (

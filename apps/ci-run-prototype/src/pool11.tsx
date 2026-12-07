@@ -3,11 +3,10 @@
 // runners, and a full page per runner), Pool configuration (modes with mock data: AWS is not built) and the extras of
 // the machine page (history, recommendations). Shared parts only (CORE-1 to CORE-7); the data is demo data.
 import { useState, useSyncExternalStore } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ActionBar,
   Button,
-  Chips,
   CheckRow,
   ChoiceField,
   Dialog,
@@ -22,7 +21,6 @@ import {
   Pane,
   RowPressAction,
   SelectField,
-  Spark,
   StatGrid,
   StatTile,
   Status,
@@ -35,13 +33,13 @@ import {
   clock,
   dur,
   machineById,
-  machineLoadAt,
   machineStateAt,
+  repoShort,
   runnerShort,
   type MachineDef,
   type RunnerDef,
 } from './data';
-import { ProblemsPane, machineProblems, usePoolProblems } from './elements9';
+import { ProblemsPane, usePoolProblems } from './elements9';
 import {
   KIND_WORD,
   OS_WORD,
@@ -52,20 +50,20 @@ import {
   jobsOnMachine,
   kindOf,
   metricsOf,
-  runnerOf,
   sizeOf,
   type JobItem,
   type MachineKind,
   type MachineSize,
 } from './ia11';
 import { Live } from './pages5';
-import { machineHealthAt, useStore } from './store';
+import { useStore } from './store';
 import { machineRows, type MachineRow } from './machines8';
 import { machinePath } from './pool';
-import { MACHINES_SETUP_PATH, machineSetup, runnerPath } from './places';
-import { RUNNERS_PATH, runnerPage } from './reporting11';
+import { MACHINES_SETUP_PATH, machineSetup } from './places';
+import { runnerPage } from './reporting11';
 import { useSim } from './sim';
 import { Bar } from './bars11';
+import { FilterBar, useQueryFilters } from './filterbar';
 
 // ---------------------------------------------------------------------------------------------------------------
 // What the person changed in this session (defaults, pool configuration); a tiny store, so it survives a page change
@@ -79,7 +77,9 @@ interface Memory {
   said: string;
   mode: PoolMode;
   order: string[];
-  budget: number;
+  awsBudget: number;
+  ghBudget: number;
+  ghImages: string[];
   wait: number;
   region: string;
   maxInstances: number;
@@ -154,7 +154,9 @@ function initialMemory(): Memory {
     said: '',
     mode: 'mine',
     order: POOL_ITEMS.map((i) => i.id),
-    budget: 150,
+    awsBudget: 150,
+    ghBudget: 40,
+    ghImages: ['ubuntu-latest', 'windows-latest'],
     wait: 5,
     region: 'eu-west-1',
     maxInstances: 4,
@@ -176,6 +178,15 @@ const useMemory = (): Memory =>
     },
     () => memory,
   );
+
+/** The pool default of a setting (LOOK203): the machine page shows it beside the machine's own value. */
+export function usePoolDefault(key: string): { value: string; label: string } | null {
+  const mem = useMemory();
+  const d = DEFAULT_DEFS.find((x) => x.key === key);
+  if (!d) return null;
+  const value = mem.defaults[key] ?? d.initial;
+  return { value, label: d.choices.find((c) => c.value === value)?.label ?? value };
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Default settings with "Apply to all machines" (D306)
@@ -319,7 +330,10 @@ export interface RunnerRow {
   today: number;
 }
 
-const RUNNER_STATE: Record<RunnerRow['state'], { kind: StatusKind; word: string }> = {
+export const RUNNER_STATE: Record<
+  RunnerRow['state'],
+  { kind: StatusKind; word: string }
+> = {
   busy: { kind: 'running', word: 'busy' },
   idle: { kind: 'ok', word: 'idle' },
   draining: { kind: 'waiting', word: 'finishing' },
@@ -460,9 +474,10 @@ export function MachinesScreen() {
   const s = useStore();
   const nav = useNavigate();
   const problems = usePoolProblems();
-  const [os, setOs] = useState<Os>('');
-  const [size, setSize] = useState<'' | MachineSize>('');
-  const [type, setType] = useState<'' | MachineKind>('');
+  const [fv, setFv] = useQueryFilters(['os', 'size', 'type']);
+  const os = (fv.os ?? '') as Os;
+  const size = (fv.size ?? '') as '' | MachineSize;
+  const type = (fv.type ?? '') as '' | MachineKind;
   const all = machineRows(t, s);
   const rows = all.filter(
     (r) =>
@@ -585,37 +600,45 @@ export function MachinesScreen() {
         />
       </StatGrid>
       <DefaultSettings />
+      <FilterBar
+        label="All machines"
+        filters={[
+          {
+            id: 'os',
+            label: 'System',
+            kind: 'chips',
+            allLabel: 'Every system',
+            value: os,
+            options: (['windows', 'macos', 'linux'] as const).map((o) => ({
+              value: o,
+              label: OS_WORD[o],
+            })),
+          },
+          {
+            id: 'size',
+            label: 'Size',
+            allLabel: 'Every size',
+            value: size,
+            options: (['small', 'medium', 'large'] as const).map((o) => ({
+              value: o,
+              label: SIZE_WORD[o],
+            })),
+          },
+          {
+            id: 'type',
+            label: 'Type',
+            allLabel: 'Every type',
+            value: type,
+            options: (['docker', 'tart', 'host', 'native'] as const).map((o) => ({
+              value: o,
+              label: KIND_WORD[o],
+            })),
+          },
+        ]}
+        onChange={setFv}
+        count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+      />
       <Pane title="All machines" count={rows.length}>
-        <Chips<Os>
-          label="System"
-          allLabel="Every system"
-          value={os}
-          onChange={setOs}
-          options={(['windows', 'macos', 'linux'] as const).map((o) => ({
-            value: o,
-            label: OS_WORD[o],
-          }))}
-        />
-        <Chips<'' | MachineSize>
-          label="Size"
-          allLabel="Every size"
-          value={size}
-          onChange={setSize}
-          options={(['small', 'medium', 'large'] as const).map((o) => ({
-            value: o,
-            label: SIZE_WORD[o],
-          }))}
-        />
-        <Chips<'' | MachineKind>
-          label="Type"
-          allLabel="Every type"
-          value={type}
-          onChange={setType}
-          options={(['docker', 'tart', 'host', 'native'] as const).map((o) => ({
-            value: o,
-            label: KIND_WORD[o],
-          }))}
-        />
         {rows.length === 0 ? (
           <Message tone="note">
             No machine matches. Choose Every system, size or type.
@@ -674,8 +697,9 @@ export function RunnersScreen() {
   const cpu = live.length
     ? Math.round(live.reduce((n, r) => n + (r.cpu ?? 0), 0) / live.length)
     : 0;
-  const [state, setState] = useState<'' | RunnerRow['state']>('');
-  const [machine, setMachine] = useState('');
+  const [fv, setFv] = useQueryFilters(['state', 'machine']);
+  const state = (fv.state ?? '') as '' | RunnerRow['state'];
+  const machine = fv.machine ?? '';
   const shown = rows.filter(
     (r) => (!state || r.state === state) && (!machine || r.m.id === machine),
   );
@@ -697,26 +721,32 @@ export function RunnersScreen() {
         />
         <StatTile label="CPU on average" value={String(cpu)} unit="%" />
       </StatGrid>
+      <FilterBar
+        label="All runners"
+        filters={[
+          {
+            id: 'state',
+            label: 'State',
+            kind: 'chips',
+            allLabel: 'Every state',
+            value: state,
+            options: (['busy', 'idle', 'draining', 'offline'] as const).map((o) => ({
+              value: o,
+              label: RUNNER_STATE[o].word,
+            })),
+          },
+          {
+            id: 'machine',
+            label: 'Machine',
+            allLabel: 'Every machine',
+            value: machine,
+            options: MACHINES.map((m) => ({ value: m.id, label: m.name })),
+          },
+        ]}
+        onChange={setFv}
+        count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
+      />
       <Pane title="All runners" count={shown.length}>
-        <Chips<'' | RunnerRow['state']>
-          label="State"
-          allLabel="Every state"
-          value={state}
-          onChange={setState}
-          options={(['busy', 'idle', 'draining', 'offline'] as const).map((o) => ({
-            value: o,
-            label: RUNNER_STATE[o].word,
-          }))}
-        />
-        <SelectField
-          label="Machine"
-          value={machine}
-          onChange={setMachine}
-          choices={[
-            { value: '', label: 'Every machine' },
-            ...MACHINES.map((m) => ({ value: m.id, label: m.name })),
-          ]}
-        />
         <Table<RunnerRow>
           caption="Every runner of the pool"
           columns={runnerColumns(true)}
@@ -739,7 +769,7 @@ interface Advice {
   link?: string;
 }
 
-function adviceFor(
+export function adviceFor(
   jobs: readonly JobItem[],
   where: 'machine' | 'runner',
   m: MachineDef,
@@ -788,10 +818,10 @@ function adviceFor(
   return out;
 }
 
-function Recommendations({ items }: { items: readonly Advice[] }) {
+export function Recommendations({ items }: { items: readonly Advice[] }) {
   const columns: Column<Advice>[] = [
-    { id: 'what', header: 'Recommendation', grow: 1, cell: (a) => a.what },
-    { id: 'why', header: 'Why', grow: 2, cell: (a) => a.why },
+    { id: 'what', header: 'Recommendation', grow: 1, wrap: true, cell: (a) => a.what },
+    { id: 'why', header: 'Why', grow: 2, wrap: true, cell: (a) => a.why },
     {
       id: 'open',
       header: 'Where',
@@ -815,7 +845,7 @@ function Recommendations({ items }: { items: readonly Advice[] }) {
   );
 }
 
-function HistoryTable({ jobs }: { jobs: readonly JobItem[] }) {
+export function HistoryTable({ jobs }: { jobs: readonly JobItem[] }) {
   const columns: Column<JobItem>[] = [
     {
       id: 'status',
@@ -848,15 +878,18 @@ function HistoryTable({ jobs }: { jobs: readonly JobItem[] }) {
       ),
       title: (j) => j.job.name,
     },
-    { id: 'run', header: 'Run', cell: (j) => `#${j.run.number}`, secondary: true },
+    {
+      id: 'run',
+      header: 'Run',
+      cell: (j) => (
+        <Link className="ds-link" to={`/runs/${j.run.id}`}>
+          {repoShort(j.run.repo)} #{j.run.number} {j.run.title}
+        </Link>
+      ),
+      title: (j) => `${j.run.title} · ${repoShort(j.run.repo)} #${j.run.number}`,
+    },
     { id: 'wait', header: 'Waited', cell: (j) => dur(j.waited), sort: (j) => j.waited },
     { id: 'took', header: 'Took', cell: (j) => dur(j.ran), sort: (j) => j.ran },
-    {
-      id: 'cpu',
-      header: 'CPU',
-      cell: (j) => <Bar label={`CPU of ${j.job.name}`} value={metricsOf(j.job).cpuAvg} />,
-      secondary: true,
-    },
   ];
   return (
     <Table
@@ -869,7 +902,14 @@ function HistoryTable({ jobs }: { jobs: readonly JobItem[] }) {
 }
 
 /** Under the machine page's own panes: its history and what crsp recommends. */
-export function MachineExtras({ id }: { id: string }) {
+export function MachineExtras({
+  id,
+  part,
+}: {
+  id: string;
+  /** One part only (a tab of the machine page); no part = both with the action bar. */
+  part?: 'history' | 'advice';
+}) {
   const { t } = useSim();
   const m = machineById(id);
   if (!m) return null;
@@ -878,150 +918,43 @@ export function MachineExtras({ id }: { id: string }) {
   const ok = done.filter((j) => j.state === 'passed').length;
   return (
     <>
-      <Pane title="History" count={jobs.length}>
-        <FactGrid
-          dense
-          items={[
-            { name: 'Jobs in the recorded runs', value: String(jobs.length) },
-            {
-              name: 'Passed',
-              value: done.length ? `${ok} of ${done.length}` : 'no finished job',
-            },
-            {
-              name: 'Waited on average',
-              value: done.length
-                ? dur(done.reduce((n, j) => n + j.waited, 0) / done.length)
-                : 'no data',
-            },
-          ]}
-        />
-        <HistoryTable jobs={jobs} />
-      </Pane>
-      <Pane title="Recommendations">
-        <Recommendations items={adviceFor(jobs, 'machine', m)} />
-      </Pane>
-      <ActionBar
-        label="Machine"
-        primary={
-          <LinkButton kind="primary" to={machineSetup(m.id)}>
-            Change {m.name}
-          </LinkButton>
-        }
-      />
-    </>
-  );
-}
-
-/** The full page of one runner: metrics, history, recommendations. */
-export function RunnerPageScreen() {
-  const { t } = useSim();
-  const s = useStore();
-  const { machine = '', runner = '' } = useParams();
-  const problems = usePoolProblems();
-  const m = machineById(machine);
-  const r = m ? runnerOf(m, runner) : undefined;
-  if (!m || !r)
-    return (
-      <Page>
-        <PageHeader title="Runner not found" lead="This runner is not on the pool." />
-        <Message tone="note">
-          Open <Link to={RUNNERS_PATH}>Runners</Link> to see every runner.
-        </Message>
-      </Page>
-    );
-  const row = runnerRows(t).find(
-    (x) => x.m.id === m.id && x.short === runner,
-  ) as RunnerRow;
-  const jobs = jobsOnMachine(jobItems(t), m.id, runner).slice(0, 12);
-  const done = jobs.filter((j) => !isLiveJob(j));
-  const cpuSeries = jobs.flatMap((j) => metricsOf(j.job).cpuSeries).slice(0, 24);
-  const memSeries = jobs.map((j) => metricsOf(j.job).memPeak).reverse();
-  const health = machineHealthAt(m.id, t, s);
-  const load = machineLoadAt(m, t);
-  const mine = machineProblems(problems, m.id).filter((p) =>
-    p.at?.some((x) => x.kind === 'runner' && x.machine === m.id && x.runner === runner),
-  );
-  return (
-    <Page>
-      <PageHeader
-        title={`${runner} on ${m.name}`}
-        lead={`${KIND_WORD[backendKind(r)]}, labels ${r.labels.join(', ')}. ${r.note}.`}
-      />
-      <Live text={`Live. State and load update as the runner reports (${clock(t)}).`} />
-      <ProblemsPane problems={mine} />
-      <Pane title="Metrics">
-        <FactGrid
-          dense
-          items={[
-            { name: 'Status', value: <Status {...RUNNER_STATE[row.state]} /> },
-            {
-              name: 'Running now',
-              value: row.job ? (
-                <Link
-                  className="ds-link"
-                  to={`/jobs/${row.job.job.link}?job=${row.job.job.id}`}
-                >
-                  {row.job.job.name}
-                </Link>
-              ) : (
-                'nothing'
-              ),
-            },
-            {
-              name: 'Machine',
-              value: (
-                <Link className="ds-link" to={machinePath(m.id)}>
-                  {m.name}, {load.busy} of {m.slots} slots busy
-                </Link>
-              ),
-            },
-            { name: 'Agent version', value: health.agent ?? 'unknown' },
-            {
-              name: 'Passed',
-              value: done.length
-                ? `${done.filter((j) => j.state === 'passed').length} of ${done.length}`
-                : 'no finished job',
-            },
-            {
-              name: 'Waited on average',
-              value: done.length
-                ? dur(done.reduce((n, j) => n + j.waited, 0) / done.length)
-                : 'no data',
-            },
-          ]}
-        />
-        {row.cpu === undefined ? null : (
-          <>
-            <Bar label={`CPU of ${runner}`} value={row.cpu} />
-            <Bar label={`Memory of ${runner}`} value={row.mem ?? 0} />
-          </>
-        )}
-        {cpuSeries.length ? (
-          <Spark label="CPU over its jobs" values={cpuSeries} unit="%" />
-        ) : null}
-        {memSeries.length ? (
-          <Spark label="Memory peak of each job" values={memSeries} unit="%" />
-        ) : null}
-      </Pane>
-      <Pane title="History" count={jobs.length}>
-        {jobs.length ? (
+      {part === 'advice' ? null : (
+        <Pane title="History" count={jobs.length}>
+          <FactGrid
+            dense
+            items={[
+              { name: 'Jobs in the recorded runs', value: String(jobs.length) },
+              {
+                name: 'Passed',
+                value: done.length ? `${ok} of ${done.length}` : 'no finished job',
+              },
+              {
+                name: 'Waited on average',
+                value: done.length
+                  ? dur(done.reduce((n, j) => n + j.waited, 0) / done.length)
+                  : 'no data',
+              },
+            ]}
+          />
           <HistoryTable jobs={jobs} />
-        ) : (
-          <Message tone="note">No job ran on this runner in the recorded runs.</Message>
-        )}
-      </Pane>
-      <Pane title="Recommendations">
-        <Recommendations items={adviceFor(jobs, 'runner', m)} />
-      </Pane>
-      <ActionBar
-        label="Runner"
-        primary={
-          <LinkButton kind="primary" to={runnerPath(m.id, runner)}>
-            Change this runner
-          </LinkButton>
-        }
-      />
-    </Page>
+        </Pane>
+      )}
+      {part === 'history' ? null : (
+        <Pane title="Recommendations">
+          <Recommendations items={adviceFor(jobs, 'machine', m)} />
+        </Pane>
+      )}
+      {part ? null : (
+        <ActionBar
+          label="Machine"
+          primary={
+            <LinkButton kind="primary" to={machineSetup(m.id)}>
+              Change {m.name}
+            </LinkButton>
+          }
+        />
+      )}
+    </>
   );
 }
 
@@ -1046,11 +979,19 @@ const MODES: readonly { value: PoolMode; label: string; description: string }[] 
   },
   {
     value: 'mix',
-    label: 'Mix with priority order and budget',
+    label: 'Mix with priority order and budgets',
     description:
-      'Jobs take the first source in your order that has room, until the budget is spent.',
+      "Jobs take the first source in your order that has room, until that source's budget is spent.",
   },
 ];
+
+const GH_IMAGES = [
+  { id: 'ubuntu-latest', help: 'Linux, 4 cores' },
+  { id: 'windows-latest', help: 'Windows, 4 cores' },
+  { id: 'macos-latest', help: 'macOS, 3 cores' },
+  { id: 'ubuntu-latest-8-cores', help: 'Larger Linux, billed per minute' },
+  { id: 'windows-latest-8-cores', help: 'Larger Windows, billed per minute' },
+] as const;
 
 export function PoolConfigScreen() {
   const mem = useMemory();
@@ -1112,35 +1053,86 @@ export function PoolConfigScreen() {
             max={20}
             onChange={(v) => patch({ maxInstances: v, saved: false })}
           />
+          <NumberField
+            label="Monthly budget"
+            unit="USD"
+            value={mem.awsBudget}
+            min={0}
+            max={5000}
+            onChange={(v) => patch({ awsBudget: v, saved: false })}
+            help="When it is spent, jobs skip AWS and go to the next source in the order."
+          />
+          <Meter
+            label="Spent this month"
+            value={spent}
+            max={Math.max(1, mem.awsBudget)}
+            text={`$${spent} of $${mem.awsBudget}`}
+            cells={10}
+          />
         </Pane>
       ) : null}
       {mem.mode === 'github' || mem.mode === 'mix' ? (
         <Pane title="GitHub-hosted runners">
+          <Message tone="note">
+            GitHub bills the paid minutes, not crsp. crsp stops sending jobs to
+            GitHub-hosted runners when the paid limit is spent.
+          </Message>
+          {GH_IMAGES.map((i) => (
+            <CheckRow
+              key={i.id}
+              label={i.id}
+              help={i.help}
+              checked={mem.ghImages.includes(i.id)}
+              onChange={(on) =>
+                patch({
+                  ghImages: on
+                    ? [...mem.ghImages, i.id]
+                    : mem.ghImages.filter((x) => x !== i.id),
+                  saved: false,
+                })
+              }
+            />
+          ))}
+          <Meter
+            label="Free minutes used this month"
+            value={412}
+            max={2000}
+            text="412 of 2,000"
+            cells={10}
+          />
+          <NumberField
+            label="Paid limit"
+            unit="USD per month"
+            value={mem.ghBudget}
+            min={0}
+            max={5000}
+            onChange={(v) => patch({ ghBudget: v, saved: false })}
+            help="When it is spent, jobs skip GitHub-hosted runners and go to the next source."
+          />
+          <Meter
+            label="Paid spent this month"
+            value={9}
+            max={Math.max(1, mem.ghBudget)}
+            text={`$9 of $${mem.ghBudget}`}
+            cells={10}
+          />
           <FactGrid
             dense
             items={[
-              { name: 'Label', value: 'ubuntu-latest' },
-              { name: 'Minutes used this month', value: '412 of 2,000 free' },
+              { name: 'Linux minute counts as', value: '1x' },
+              { name: 'Windows minute counts as', value: '2x' },
+              { name: 'macOS minute counts as', value: '10x' },
             ]}
           />
         </Pane>
       ) : null}
       {mem.mode === 'mix' ? (
-        <Pane title="Priority order and budget">
+        <Pane title="Priority order">
           <OrderList
             label="Priority order of the sources"
             items={POOL_ITEMS}
             value={mem.order}
             onChange={(v) => patch({ order: v, saved: false })}
-          />
-          <NumberField
-            label="Monthly budget"
-            unit="USD"
-            value={mem.budget}
-            min={0}
-            max={2000}
-            onChange={(v) => patch({ budget: v, saved: false })}
-            help="Paid sources stop taking jobs when this is spent."
           />
           <NumberField
             label="Wait before a job moves to the next source"
@@ -1149,13 +1141,6 @@ export function PoolConfigScreen() {
             min={1}
             max={60}
             onChange={(v) => patch({ wait: v, saved: false })}
-          />
-          <Meter
-            label="Spent this month"
-            value={spent}
-            max={Math.max(1, mem.budget)}
-            text={`$${spent} of $${mem.budget}`}
-            cells={10}
           />
         </Pane>
       ) : null}

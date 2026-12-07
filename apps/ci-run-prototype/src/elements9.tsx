@@ -1,23 +1,21 @@
 // LOOK153: Setup = Repositories + Machines (runners live in a machine), every problem shown on its element. The hub,
 // the two lists, the runner page, the GitHub App page and Not found. Problems come from Doctor (`problemsAt`) and are
 // drawn by the one `ProblemRow`; a list row says "Needs you" and shows the same title. Demo data only.
+import { JobLogViewer } from './joblog12';
 import { useEffect, useState } from 'react';
+import { FilterBar, useQueryFilters } from './filterbar';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import {
   ActionBar,
   Button,
-  Chips,
   Dialog,
   RowPressAction,
-  CodeBlock,
   FactGrid,
   LinkButton,
-  ListToolbar,
   Message,
   Page,
   PageHeader,
   Pane,
-  SearchBar,
   Status,
   Table,
   type Column,
@@ -27,7 +25,6 @@ import {
   JOBS,
   MACHINES,
   REPOS,
-  clock,
   jobAt,
   machineLoadAt,
   repoShort,
@@ -156,8 +153,8 @@ export function NotFoundScreen() {
         lead="There is no page at this address in the prototype."
       />
       <Message tone="note">
-        Start from <Link to="/setup">Setup</Link>, <Link to="/doctor">Doctor</Link> or{' '}
-        <Link to="/pool/now">Now</Link>.
+        Start from <Link to="/pool">Setup</Link>, <Link to="/doctor">Doctor</Link> or{' '}
+        <Link to="/runs">Runs</Link>.
       </Message>
     </Page>
   );
@@ -233,8 +230,11 @@ export function RepositoriesScreen() {
   const { t } = useSim();
   const s = useStore();
   const problems = usePoolProblems();
-  const [q, setQ] = useState('');
-  const [f, setF] = useState<'' | 'needs' | 'using' | 'off'>('');
+  const [fv, setFv] = useQueryFilters(['q', 'state']);
+  const q = fv.q ?? '';
+  const f = (fv.state ?? '') as '' | 'needs' | 'using' | 'off';
+  const setQ = (v: string) => setFv('q', v);
+  const setF = (v: string) => setFv('state', v);
   const rows = repoRows(t, s, problems);
   const need = rows.filter((r) => r.problems.length).length;
   const [removing, setRemoving] = useState<RepoRow | null>(null);
@@ -300,21 +300,23 @@ export function RepositoriesScreen() {
         title="Repositories"
         lead={`${rows.length} repositories ${rows.length === 1 ? 'uses' : 'use'} the pool.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
       />
+      <FilterBar
+        label="Repositories"
+        search={{ value: q, onChange: setQ, label: 'Search repositories' }}
+        filters={[
+          {
+            id: 'state',
+            label: 'State',
+            kind: 'chips',
+            allLabel: 'All',
+            value: f,
+            options: REPO_FILTERS,
+          },
+        ]}
+        onChange={(_id, v) => setF(v)}
+        count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+      />
       <Pane title="Repositories" count={rows.length}>
-        <ListToolbar
-          label="Repositories"
-          search={<SearchBar value={q} onChange={setQ} label="Search repositories" />}
-          filters={
-            <Chips
-              label="State"
-              options={REPO_FILTERS}
-              value={f}
-              onChange={setF}
-              allLabel="All"
-            />
-          }
-          count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
-        />
         <Table
           caption="Repositories"
           columns={columns}
@@ -482,14 +484,6 @@ export function GithubPanel() {
 // ---------------------------------------------------------------------------------------------------------------
 // One runner
 
-const LOG_LINES = [
-  'npm ci',
-  'added 812 packages in 14s',
-  'vitest run',
-  '✓ src/import/dates.test.ts (12)',
-  '✓ src/import/parse.test.ts (31)',
-  '✓ src/ui/Table.test.tsx (44)',
-];
 
 export function RunnerScreen() {
   const { t } = useSim();
@@ -535,14 +529,10 @@ export function RunnerScreen() {
               <Link className="ds-link" to={`/jobs/${job.id}`}>
                 {job.name}
               </Link>
-              . Live log, last lines:
+              .
             </p>
-            <CodeBlock
-              label={`Live log of ${job.name}`}
-              text={LOG_LINES.map(
-                (l, i) => `${clock(t - (LOG_LINES.length - i) * 3)} ${l}`,
-              ).join('\n')}
-            />
+            {/* LOOK207: the one log viewer, the same as the job page (running step open, Follow on). */}
+            <JobLogViewer key={job.id} job={jobAt(job, t)} />
           </>
         ) : (
           <p className="p-fold-line">No job runs on it now.</p>

@@ -1,13 +1,15 @@
 // The few parts every screen of the CI-run path shares: the state word, one job row and one run block. A job row is
 // the same on Now, Run and Machine, so a job reads the same everywhere (CORE-1).
 import { Link } from 'react-router-dom';
-import { Status, type StatusKind } from '@crsp/ui';
+import { Button, Status, type StatusKind } from '@crsp/ui';
 import {
+  isFailedState,
   JOBS,
   clock,
   jobAt,
   machineById,
   dur,
+  repoShort,
   runnerShort,
   type JobState,
   type JobView,
@@ -23,6 +25,8 @@ const KIND: Record<JobState | RunState, StatusKind> = {
   running: 'running',
   passed: 'ok',
   failed: 'failed',
+  'timed out': 'failed',
+  failing: 'failed',
   skipped: 'off',
   cancelled: 'off',
   upcoming: 'off',
@@ -50,8 +54,8 @@ export function jobLine(j: JobView): string {
     return j.steps.some((s) => s.state === 'cancelled')
       ? `Cancelled at step ${(j.steps.find((s) => s.state === 'cancelled') as StepView).n} of ${n}`
       : 'Cancelled before a runner took it';
-  if (j.state === 'failed' && j.failedStep)
-    return `Failed at step ${j.failedStep.n} of ${n}: ${j.failedStep.name}`;
+  if (isFailedState(j.state) && j.failedStep)
+    return `${j.state === 'timed out' ? 'Timed out' : 'Failed'} at step ${j.failedStep.n} of ${n}: ${j.failedStep.name}`;
   if (j.state === 'passed') return `All ${n} steps passed`;
   if (j.current) return `Step ${j.current.n} of ${n}: ${j.current.name}`;
   return 'Starting';
@@ -105,10 +109,18 @@ export function JobRow({
         <Link className="ds-link p-job__name" to={jobPath(job.def.id)}>
           {job.def.name}
         </Link>
-        {showRun ? <span className="p-job__run"> in #{job.run.number}</span> : null}
+        {showRun ? (
+          <span className="p-job__run">
+            {' '}
+            in{' '}
+            <Link className="ds-link" to={`/runs/${job.run.id}`}>
+              {repoShort(job.run.repo)} #{job.run.number}
+            </Link>
+          </span>
+        ) : null}
         <span
           className="p-job__line"
-          data-tone={job.state === 'failed' ? 'problem' : undefined}
+          data-tone={isFailedState(job.state) ? 'problem' : undefined}
         >
           {jobLine(job)}
         </span>
@@ -122,7 +134,7 @@ export function JobRow({
           : job.def.runner &&
               (job.state === 'running' ||
                 job.state === 'passed' ||
-                job.state === 'failed' ||
+                isFailedState(job.state) ||
                 job.state === 'cancelled')
             ? onMachine
               ? pool
@@ -175,3 +187,6 @@ export function Freshness({ at, by }: { at: string; by: 'runner' | 'github' }) {
     </p>
   );
 }
+
+// LOOK211: ExpandAll and useFold moved into the shared UI (packages/ui). Re-export for one wave; deleted in wave 2.
+export { ExpandAll, useFold } from '@crsp/ui';

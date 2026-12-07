@@ -2,7 +2,8 @@
 // shared panes, then the jobs over time as the shared `Timeline` in the lanes form Mission asks for (one block of thin
 // slot lines per machine, the whole window fits the width). A bar opens its Job screen.
 import { useNavigate } from 'react-router-dom';
-import { Pane, Timeline, type TimelineBarData, type TimelineRowData } from '@crsp/ui';
+import { Pane, type TimelineBarData, type TimelineRowData } from '@crsp/ui';
+import { RowTimeline, lanesToGroups } from '../rowtimeline';
 import { Seg } from '../../../../packages/ui/src/layouts/mission/parts';
 import { msAt } from '../pool';
 import type { LayoutVisual, VisualProps } from './types';
@@ -58,15 +59,15 @@ function MissionVisual({ pool, jobPath, machinePath }: VisualProps) {
         </Pane>
       </div>
       <Pane title="Jobs over time">
-        <Timeline
+        <RowTimeline
           label="Jobs of the pool"
-          rows={rows}
-          bars={bars}
-          nowMs={pool.nowMs}
-          fromMs={pool.nowMs - 8 * 60_000}
-          toMs={pool.nowMs + 4 * 60_000}
-          moreBefore={false}
+          groups={lanesToGroups(rows, bars, pool.nowMs)}
+          from={pool.nowMs - 8 * 60_000}
+          to={pool.nowMs + 4 * 60_000}
+          now={pool.nowMs}
+          tick={(x) => new Date(x).toTimeString().slice(0, 5)}
           emptyText="No job runs or waits."
+          legend="Press a job to see it and open its page."
         />
       </Pane>
     </>

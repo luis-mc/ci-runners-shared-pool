@@ -1,5 +1,5 @@
 // LOOK140 (D217), LOOK198: the rows of the Machines table, one per machine: what each cell shows, from the clock and what
-// the machine reports. The screen itself is Pool > Machines (pool11.tsx).
+// the machine reports. The screen itself is Setup > Machines (pool11.tsx).
 import { type StatusKind } from '@crsp/ui';
 import {
   MACHINES,

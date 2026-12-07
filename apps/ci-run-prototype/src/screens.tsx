@@ -1,24 +1,28 @@
 // The four screens of the CI-run path: Now (Pool's default), Run, Job and Machine. Each screen shows the answer
 // first, keeps at most one primary action, and folds the pool detail away (LOOK119 part 2, rules L1 to L8).
-import { JobSide, RunOverview, useTRun } from './reporting11';
+import { RunFactsStrip, useTRun } from './reporting11';
+import { listJob, listJobAt, listRun, listRunAt } from './listmodel207';
+import { JobStepper, RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from './crumbs207';
+import { JobStepsTimeline, JobUsage, RunJobsTimeline, usageTitle } from './timeline207';
+import { runLabel } from './runlists10';
 import { MachineExtras } from './pool11';
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ActionBar,
   Button,
-  Card,
-  CardGrid,
   FactGrid,
   Message,
   Meter,
   Page,
   PageHeader,
   Pane,
+  SearchBar,
   StatReadout,
   StatTile,
 } from '@crsp/ui';
 import {
+  isFailedState,
   JOBS,
   MACHINES,
   RUNS,
@@ -58,6 +62,8 @@ import {
 import { NOW_PATH, jobPath } from './pool';
 import { machineHealthAt, useStore } from './store';
 import { Runs7Moments } from './runs7';
+import { JobLogViewer, Marked, type LogFocus } from './joblog12';
+import { buildJobLog, searchJobLog, type LogHit } from './joblog12data';
 import { SimMoments, useSim } from './sim';
 
 const FINISHED_WINDOW = 15 * 60;
@@ -81,7 +87,7 @@ function lastChange(t: number): { at: string; by: 'runner' | 'github' } {
   return { at: clock(best), by };
 }
 
-/** Pool > Now: what runs, what waits and why, what just finished. One list, the answer above the fold. */
+/** Pool > Runs: what runs, what waits and why, what just finished. One list, the answer above the fold. */
 export function NowScreen() {
   const { t } = useSim();
   const runs = allRuns(t);
@@ -89,9 +95,9 @@ export function NowScreen() {
   const running = jobs.filter((j) => j.state === 'running');
   const waiting = jobs.filter((j) => j.state === 'waiting');
   const failed = jobs.filter(
-    (j) => j.state === 'failed' && t - (j.endedAt ?? 0) < FINISHED_WINDOW,
+    (j) => isFailedState(j.state) && t - (j.endedAt ?? 0) < FINISHED_WINDOW,
   );
-  const open = runs.filter((r) => r.state === 'running' || r.state === 'waiting');
+  const open = runs.filter((r) => r.state === 'running' || r.state === 'failing' || r.state === 'waiting');
   const done = runs.filter(
     (r) =>
       (r.state === 'passed' || r.state === 'failed' || r.state === 'cancelled') &&
@@ -257,15 +263,13 @@ function useAsk(label: string): { busy: boolean; said: string; ask: () => void }
   };
 }
 
+/** LOOK207: what the linked lead (RunLead) does not say: the attempt. */
 function runMeta(r: RunView): string {
   const d = r.def;
-  const parts = [d.repo, `#${d.number}`];
-  if (d.pr) parts.push(`PR #${d.pr.number}`);
-  parts.push(d.branch);
+  const parts: string[] = [];
   if (d.attempt > 1)
     parts.push(`attempt ${d.attempt} of ${d.attempts}, re-run by ${d.actor}`);
   else if (d.attempts > 1) parts.push(`attempt 1 of ${d.attempts}, then re-run`);
-  else parts.push(`by ${d.actor}`);
   return parts.join(' · ');
 }
 
@@ -273,34 +277,32 @@ function runMeta(r: RunView): string {
 export function RunScreen() {
   const { t } = useSim();
   const { id } = useParams();
-  const def = RUNS.find((r) => String(r.id) === id) ?? (RUNS[0] as (typeof RUNS)[number]);
-  const run = runAt(def, t);
-  const fail = run.jobs.find((j) => j.state === 'failed');
-  const hasTRun = useTRun(String(def.id)) !== undefined;
+  const [q] = useSearchParams();
+  // LOOK207: a run opened from a list (`?run=run-2731`, or its page id) shows THAT run, not a demo run by modulo.
+  const lr = listRun(q.get('run')) ?? listRun(id);
+  const def = lr?.def ?? RUNS.find((r) => String(r.id) === id) ?? (RUNS[0] as (typeof RUNS)[number]);
+  const run = lr ? listRunAt(lr, t) : runAt(def, t);
+  usePageCrumbs(runCrumbs(def));
+  const fail = run.jobs.find((j) => isFailedState(j.state));
   const rerun = useAsk(
     'Re-run asked. GitHub queued attempt 5; it shows here in about a second.',
   );
   const cancel = useAsk(
     'Cancel asked. GitHub stops the run; the jobs show cancelled in about a second.',
   );
-  const open = run.state === 'running' || run.state === 'waiting';
+  const open = run.state === 'running' || run.state === 'failing' || run.state === 'waiting';
+  // LOOK204: the run reached from Runs or Jobs (`?run=`) is named title first, as in every list.
+  const trun = useTRun(String(def.id));
   return (
     <Page>
-      <PageHeader title={def.title} lead={runMeta(run)} />
+      <PageHeader title={trun ? runLabel(trun) : def.title} />
+      <RunLead run={def} extra={runMeta(run)} />
       {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
       {run.state === 'cancelled' && def.note ? (
         <Message tone="note">{def.note}</Message>
       ) : null}
-      <RunOverview def={def} view={run} link={String(def.id)} />
-      {hasTRun ? null : (
-        <Pane title="Jobs" count={run.jobs.length}>
-          <ul className="p-jobs">
-            {run.jobs.map((j) => (
-              <JobRow key={j.def.id} job={j} />
-            ))}
-          </ul>
-        </Pane>
-      )}
+      <RunFactsStrip def={def} view={run} link={String(def.id)} />
+      <RunLogs run={run} t={t} />
       <ActionBar
         status={
           rerun.said ||
@@ -352,6 +354,103 @@ export function RunScreen() {
   );
 }
 
+/** LOOK201: the run as GitHub shows it. Jobs on the left, the selected job's log on the right, one search for all logs. */
+function RunLogs({ run, t }: { run: RunView; t: number }) {
+  const [params, setParams] = useSearchParams();
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState(true);
+  const [focus, setFocus] = useState<LogFocus | undefined>(undefined);
+  const first = run.jobs.find((j) => isFailedState(j.state)) ?? run.jobs.find((j) => j.state === 'running') ?? run.jobs[0];
+  const wanted = run.jobs.find((j) => String(j.def.id) === params.get('job'));
+  const job = wanted ?? first;
+  const searching = q.trim().length >= 2;
+  const hits = useMemo(() => {
+    if (!searching) return [] as LogHit[];
+    return run.jobs
+      .filter((j) => !['skipped', 'upcoming', 'waiting'].includes(j.state))
+      .flatMap((j) => searchJobLog(buildJobLog(j), q));
+  }, [run, q, searching]);
+  const select = (id: number) => {
+    const next = new URLSearchParams(params);
+    next.set('job', String(id));
+    setParams(next, { replace: true });
+    setFocus(undefined);
+  };
+  const pick = (h: LogHit) => {
+    select(h.jobId);
+    setResults(false);
+    setFocus({ step: h.step, no: h.no, token: Date.now() });
+  };
+  if (!job) return null;
+  return (
+    <>
+    {/* LOOK207: the run's jobs on one clock, between the facts and the logs; a job line picks that job below. */}
+    <Pane title="Timeline" count={run.jobs.length}>
+      <RunJobsTimeline
+        run={run}
+        t={t}
+        picked={job.def.id}
+        onPick={(id) => {
+          select(id);
+          setResults(false);
+        }}
+      />
+    </Pane>
+    <div className="jl-run">
+      <SearchBar
+        value={q}
+        onChange={(v) => {
+          setQ(v);
+          setResults(true);
+        }}
+        label="Search all logs"
+        placeholder="Search the logs of every job in this run"
+      />
+      {/* LOOK207: no side list of jobs: the timeline above picks the job whose log shows here. */}
+      <div>
+          {searching && results ? (
+            hits.length ? (
+              <ul className="jl-results" aria-label="Search results">
+                {hits.slice(0, 100).map((h) => (
+                  <li key={`${h.jobId}-${h.step}-${h.no}`}>
+                    <button type="button" className="jl-result" onClick={() => pick(h)}>
+                      <span className="jl-result__where">
+                        {h.jobName} › {h.stepName} › line {h.no}
+                      </span>
+                      <span className="jl-result__line">
+                        <Marked text={h.text} query={q} />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="p-empty">No log line holds "{q.trim()}".</p>
+            )
+          ) : (
+            <>
+              {searching ? (
+                <p className="p-fold-line">
+                  {hits.length} {hits.length === 1 ? 'match' : 'matches'} in this run.{' '}
+                  <Button onPress={() => setResults(true)}>Back to results</Button>
+                </p>
+              ) : null}
+              <JobLogViewer
+                key={job.def.id}
+                job={job}
+                search="none"
+                highlight={searching ? q : ''}
+                focus={focus}
+                pageLink={jobPath(job.def.id)}
+              />
+            </>
+          )}
+      </div>
+    </div>
+    </>
+  );
+}
+
 function FailureNote({
   job,
   step,
@@ -378,117 +477,16 @@ function FailureNote({
   );
 }
 
-function StepRow({ s }: { s: StepView }) {
-  const open = s.state === 'running' || s.state === 'failed';
-  const glyph = {
-    pending: '·',
-    running: '▶',
-    passed: '✓',
-    failed: '✕',
-    skipped: '–',
-    cancelled: '⊘',
-  }[s.state];
-  return (
-    <li className="p-step" data-state={s.state}>
-      <div className="p-step__head">
-        <span className="p-step__glyph" aria-hidden="true">
-          {glyph}
-        </span>
-        <span className="p-step__n">{s.n}</span>
-        <span className="p-step__name">{s.name}</span>
-        <span className="p-step__secs">
-          {s.state === 'pending' ? '' : s.state === 'skipped' ? 'skipped' : dur(s.secs)}
-        </span>
-      </div>
-      {open && s.log.length ? (
-        <pre className="p-log" aria-label={`Last lines of ${s.name}`}>
-          {s.log.map((l, i) => (
-            <span
-              key={i}
-              className="p-log__line"
-              data-error={l.startsWith('Error') || undefined}
-            >
-              {l}
-              {'\n'}
-            </span>
-          ))}
-        </pre>
-      ) : null}
-    </li>
-  );
-}
-
-/** Passed steps fold into one line; the running or failed step is open; the next three show, the rest count. */
-function StepList({
-  main,
-  post,
-}: {
-  main: readonly StepView[];
-  post: readonly StepView[];
-}) {
-  const focus = main.findIndex((s) => s.state === 'running' || s.state === 'failed');
-  const all = [...main, ...post];
-  if (focus < 0) {
-    const passed = main.filter((s) => s.state === 'passed' || s.state === 'skipped');
-    if (passed.length === main.length)
-      return (
-        <details className="ds-details">
-          <summary>
-            All {main.length} steps passed ({dur(main.reduce((a, s) => a + s.secs, 0))})
-          </summary>
-          <ol className="p-steps">
-            {all.map((s) => (
-              <StepRow key={s.n} s={s} />
-            ))}
-          </ol>
-        </details>
-      );
-    return (
-      <ol className="p-steps">
-        {all.map((s) => (
-          <StepRow key={s.n} s={s} />
-        ))}
-      </ol>
-    );
-  }
-  const before = main.slice(0, focus);
-  const after = main.slice(focus + 1);
-  const next = after.slice(0, 3);
-  const rest = after.length - next.length;
-  return (
-    <>
-      {before.length ? (
-        <details className="ds-details">
-          <summary>
-            {before.length} steps passed ({dur(before.reduce((a, s) => a + s.secs, 0))})
-          </summary>
-          <ol className="p-steps">
-            {before.map((s) => (
-              <StepRow key={s.n} s={s} />
-            ))}
-          </ol>
-        </details>
-      ) : null}
-      <ol className="p-steps">
-        {[main[focus] as StepView, ...next, ...post].map((s) => (
-          <StepRow key={s.n} s={s} />
-        ))}
-      </ol>
-      {rest > 0 ? (
-        <p className="p-fold-line">
-          {rest} more {rest === 1 ? 'step' : 'steps'} after these.
-        </p>
-      ) : null}
-    </>
-  );
-}
-
 /** The job: its steps live, the running or failed step open with its last lines, re-run or cancel. */
 export function JobScreen() {
   const { t } = useSim();
   const { id } = useParams();
-  const def = JOBS.find((j) => String(j.id) === id) ?? (JOBS[2] as (typeof JOBS)[number]);
-  const job = jobAt(def, t);
+  const [q] = useSearchParams();
+  // LOOK207: a job opened from a list (`?job=r1-19`, or its page id) shows THAT job: name, run, runner, state, steps.
+  const lj = listJob(q.get('job')) ?? listJob(id);
+  const def = lj?.def ?? JOBS.find((j) => String(j.id) === id) ?? (JOBS[2] as (typeof JOBS)[number]);
+  const job = lj ? listJobAt(lj, t) : jobAt(def, t);
+  usePageCrumbs(jobCrumbs(job));
   const run = job.run;
   const rerun = useAsk(
     'Re-run asked. GitHub queued this job again; it shows here in about a second.',
@@ -496,25 +494,17 @@ export function JobScreen() {
   const cancel = useAsk(
     'Cancel asked. GitHub stops the run; this job shows cancelled in about a second.',
   );
-  const main = job.steps.filter(
-    (s) => !s.name.startsWith('Post ') && s.name !== 'Complete job',
-  );
-  const post = job.steps.filter(
-    (s) => s.name.startsWith('Post ') || s.name === 'Complete job',
-  );
-  const postShown = post.some((s) => s.state === 'running' || s.state === 'failed');
   const open =
     job.state === 'running' || job.state === 'waiting' || job.state === 'upcoming';
   const machine = machineById(def.machine) as MachineDef;
   const runner = runnerByName(def.runner);
   const startLoad = machineLoadAt(machine, Math.max(def.startAt - 1, def.queuedAt));
   const ran = Boolean(def.runner) && job.state !== 'waiting' && job.state !== 'upcoming';
+  const [stepFocus, setStepFocus] = useState<LogFocus | undefined>(undefined);
   return (
     <Page>
-      <PageHeader
-        title={def.name}
-        lead={`Job in ${run.repo} #${run.number}${run.pr ? `, PR #${run.pr.number}` : ''} · ${run.branch} · commit ${run.sha} · by ${run.actor}${def.matrix ? ` · matrix ${def.matrix}` : ''}`}
-      />
+      <PageHeader title={def.name} action={<JobStepper job={job} />} />
+      <RunLead run={run} job={job} />
       {job.failedStep ? <FailureNote job={job} step={job.failedStep} self /> : null}
       <Pane title="Job">
         <FactGrid
@@ -555,13 +545,20 @@ export function JobScreen() {
                 <>
                   {def.runner && ran ? (
                     <>
-                      {runnerShort(def.runner, def.machine)} ({backendWord(def.runner)},
-                      runner {def.slot} of {machine.runners.length}) on{' '}
+                      {runnerShort(def.runner, def.machine)}
+                      {machine.runners.length
+                        ? ` (${backendWord(def.runner)}, runner ${def.slot} of ${machine.runners.length})`
+                        : ''}{' '}
+                      on{' '}
                     </>
                   ) : null}
-                  <Link className="ds-link" to={`/pool/machines/${machine.id}`}>
-                    {machine.name}
-                  </Link>{' '}
+                  {machine.runners.length ? (
+                    <Link className="ds-link" to={`/pool/machines/${machine.id}`}>
+                      {machine.name}
+                    </Link>
+                  ) : (
+                    machine.name
+                  )}{' '}
                   ({machine.osLabel}, {machine.arch === 'arm64' ? 'arm64' : 'x64'})
                 </>
               ),
@@ -574,7 +571,15 @@ export function JobScreen() {
                   },
                   {
                     name: 'Machine load at start',
-                    value: `memory ${startLoad.memory}% of ${machine.memoryBudget}%, CPU ${startLoad.cpu}% of ${machine.cpuBudget}%`,
+                    // LOOK207: a level over the machine's limit says so plainly ("CPU 61%, over the 60% limit").
+                    value: [
+                      ['memory', startLoad.memory, machine.memoryBudget] as const,
+                      ['CPU', startLoad.cpu, machine.cpuBudget] as const,
+                    ]
+                      .map(([w, v, cap]) =>
+                        v > cap ? `${w} ${v}%, over the ${cap}% limit` : `${w} ${v}% of the ${cap}% limit`,
+                      )
+                      .join('; '),
                   },
                   { name: 'Runner prepared', value: runner?.note ?? 'clean' },
                 ]
@@ -604,23 +609,19 @@ export function JobScreen() {
           ]}
         />
       </Pane>
-      <CardGrid columns="split">
-        <Card title="Steps" count={job.steps.length}>
-          <StepList main={main} post={postShown ? post : []} />
-          {postShown ? null : (
-            <p className="p-fold-line">
-              {post.length} clean-up steps{' '}
-              {post.every((s) => s.state === 'passed')
-                ? 'passed'
-                : post.some((s) => s.state === 'pending')
-                  ? 'follow'
-                  : ''}
-              .
-            </p>
-          )}
-        </Card>
-        <JobSide link={String(def.id)} />
-      </CardGrid>
+      {/* LOOK207: facts, what the job used, ONE timeline of its steps, ONE log viewer; all from the same JobView. */}
+      <Pane title={usageTitle(job)}>
+        <JobUsage job={job} t={t} />
+      </Pane>
+      <Pane title="Timeline">
+        <JobStepsTimeline
+          job={job}
+          t={t}
+          picked={stepFocus?.step}
+          onStep={(n) => setStepFocus({ step: n, no: 1, token: Date.now() })}
+        />
+      </Pane>
+      <JobLogViewer key={def.id} job={job} focus={stepFocus} />
       <ActionBar
         status={
           rerun.said ||

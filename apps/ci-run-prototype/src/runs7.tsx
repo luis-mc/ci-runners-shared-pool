@@ -44,6 +44,7 @@ import {
 } from '@crsp/ui';
 import { JOBS, dur, jobAt } from './data';
 import { useSim } from './sim';
+import { ExpandAll } from './parts';
 import { NOW_PATH } from './pool';
 import {
   R7_CHECKS,
@@ -949,7 +950,7 @@ function StepLog({
   );
 }
 
-function LogViewer({ run, job }: { run: R7Run; job: R7Job }) {
+export function LogViewer({ run, job }: { run: { id: number }; job: R7Job }) {
   const [sp] = useSearchParams();
   const target = sp.get('line') ?? '';
   const tick = useTick();
@@ -976,6 +977,7 @@ function LogViewer({ run, job }: { run: R7Run; job: R7Job }) {
     return o;
   };
   const [open, setOpen] = useState<Record<number, boolean>>(initialOpen);
+  const [quietOpen, setQuietOpen] = useState(false);
   useEffect(() => {
     const t = target.split(':')[0];
     if (t) setOpen((o) => ({ ...o, [Number(t)]: true }));
@@ -1032,7 +1034,25 @@ function LogViewer({ run, job }: { run: R7Run; job: R7Job }) {
     );
   };
   return (
-    <Pane title="Steps and log" count={job.steps.length}>
+    <Pane
+      title="Steps and log"
+      count={job.steps.length}
+      actions={
+        <ExpandAll
+          what="steps"
+          allOpen={job.steps.every((s) => open[s.n]) && (quiet.length === 0 || quietOpen)}
+          allClosed={job.steps.every((s) => !open[s.n]) && !quietOpen}
+          onExpand={() => {
+            setOpen(Object.fromEntries(job.steps.map((s) => [s.n, true])));
+            setQuietOpen(true);
+          }}
+          onCollapse={() => {
+            setOpen({});
+            setQuietOpen(false);
+          }}
+        />
+      }
+    >
       <div className="p7-toolbar" role="search">
         <SearchBar
           value={q}
@@ -1065,7 +1085,11 @@ function LogViewer({ run, job }: { run: R7Run; job: R7Job }) {
       />
       {main.map(draw)}
       {quiet.length ? (
-        <details className="ds-details">
+        <details
+          className="ds-details"
+          open={quietOpen}
+          onToggle={(e) => setQuietOpen(e.currentTarget.open)}
+        >
           <summary>
             Set up and clean-up ({quiet.length} steps,{' '}
             {dur(quiet.reduce((a, x) => a + x.s.secs, 0))})

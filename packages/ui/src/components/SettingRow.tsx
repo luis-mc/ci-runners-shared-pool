@@ -1,0 +1,46 @@
+// LOOK211: one row pattern for a setting that has a pool default: the field with its name and one-line explanation on the
+// left, the pool default and "Same as default" or a "Use the default" button on the right (moved from the review prototype).
+import type { ReactNode } from 'react';
+import { Button } from './Button';
+import { Status } from './Status';
+
+export function SettingRows({ children }: { children: ReactNode }) {
+  return <div className="ds-setting-rows">{children}</div>;
+}
+
+export function SettingRow({
+  control,
+  name,
+  defaultText,
+  same,
+  onUseDefault,
+  scope = 'Pool default',
+}: {
+  /** The shared field (label, help and the control). */
+  control: ReactNode;
+  /** The setting's name, for the button's accessible name. */
+  name: string;
+  /** The default, as the person reads it: "85%", "20 GB". */
+  defaultText: string;
+  same: boolean;
+  onUseDefault: () => void;
+  scope?: string;
+}) {
+  return (
+    <div className="ds-setting-row">
+      <div className="ds-setting-row__main">{control}</div>
+      <div className="ds-setting-row__aside">
+        <span className="ds-setting-row__default">
+          {scope}: {defaultText}
+        </span>
+        {same ? (
+          <Status kind="ok" word="Same as default" />
+        ) : (
+          <Button title={`Use the default for ${name}`} onPress={onUseDefault}>
+            Use the default
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

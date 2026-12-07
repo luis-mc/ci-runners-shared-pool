@@ -94,7 +94,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     id: 'setup-pool',
     t: 310,
     flags: ['disk', 'docker'],
-    note: 'Setup > Pool with the machines that need you first, runners and slots, sizes, Add runners',
+    note: 'Setup > Pool configuration with the machines that need you first, runners and slots, sizes, Add runners',
     open: '/pool/configuration',
   },
   {
@@ -115,7 +115,7 @@ export const DEMO_PRESETS: readonly DemoPreset[] = [
     id: 'setup-sizes',
     t: 290,
     flags: [],
-    note: 'Setup > Pool > Sizes and backends',
+    note: 'Setup > Pool configuration > Sizes and backends',
     open: '/pool/configuration/sizes',
   },
   {

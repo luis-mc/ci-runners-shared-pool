@@ -2,7 +2,7 @@
 // Images and caches, Size and backends are real pages; adding a repository asks per repository how runs-on changes
 // (D172); a repository's page checks the crsp App's read permission live (D171).
 import { useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ActionBar,
   Button,
@@ -22,6 +22,7 @@ import {
   Status,
   Switch,
   Table,
+  Tabs,
   TextField,
   type Column,
   type StatusKind,
@@ -342,6 +343,7 @@ export function MachineSetupScreen() {
   const { t } = useSim();
   const s = useStore();
   const { id = '' } = useParams();
+  const [q, setQ] = useSearchParams();
   const problems = problemsAt(t, s);
   const m = MACHINES.find((x) => x.id === id);
   if (!m) return <NotFoundScreen />;
@@ -369,45 +371,57 @@ export function MachineSetupScreen() {
   const waits = jobs.filter((j) => j.state === 'waiting');
   const stopped = Boolean(s.flags[`stop-${m.id}`]);
   const nRunner = mine.length - own.length;
+  const tab = (MACHINE_TABS.find((x) => x.id === q.get('tab'))?.id ??
+    'overview') as string;
   return (
     <Page>
       <PageHeader
         title={m.name}
-        lead={`${m.host}. ${state === 'online' ? (stopped ? 'Stopped for new jobs.' : 'Takes jobs.') : `${state}${win ? `: ${win.why}` : ''}.`} ${rows.length} runners, ${m.slots} slots (${load.busy} busy).${own.length ? ` ${own.length} ${own.length === 1 ? 'problem' : 'problems'} on the machine.` : ''}${nRunner ? ` ${nRunner} on a runner.` : ''} Live at ${clock(t)}.`}
+        lead={`${m.host}. ${state === 'online' ? (stopped ? 'Stopped for new jobs.' : 'Takes jobs.') : `${state}${win ? `: ${win.why}` : ''}`}. ${rows.length} runners, ${m.slots} slots (${load.busy} busy), memory ${load.memory}%, CPU ${load.cpu}%.${own.length ? ` ${own.length} ${own.length === 1 ? 'problem' : 'problems'} on the machine.` : ''}${nRunner ? ` ${nRunner} on a runner.` : ''} Live at ${clock(t)}.`}
       />
       <ProblemsPane problems={mine} />
-      <MachineProblems m={m} state={state} s={s} t={t} />
-      <Pane title="Load now">
-        <div className="p-meters">
-          <Meter
-            label="Memory"
-            value={load.memory}
-            text={`${load.memory}% of ${m.memoryBudget}% budget`}
-            budget={m.memoryBudget}
-          />
-          <Meter
-            label="CPU"
-            value={load.cpu}
-            text={`${load.cpu}% of ${m.cpuBudget}% budget`}
-            budget={m.cpuBudget}
-          />
-          <Meter
-            label="Runners"
-            value={load.busy}
-            max={m.runners.length}
-            text={`Runners ${load.busy} of ${m.runners.length} busy`}
-          />
-        </div>
-        <MachineFactsPane
-          m={m}
-          h={health}
-          statusWord={
-            state === 'online' ? 'online' : `${state}${win ? `: ${win.why}` : ''}`
-          }
-        />
-      </Pane>
-      <CardGrid columns={2}>
-        <CardGrid columns={1}>
+      <Tabs
+        label={`${m.name} sections`}
+        tabs={MACHINE_TABS}
+        current={tab}
+        onChange={(id) => setQ(id === 'overview' ? {} : { tab: id }, { replace: true })}
+      />
+      {tab === 'overview' ? (
+        <>
+          <Pane title="Load now">
+            <div className="p-meters">
+              <Meter
+                label="Memory"
+                value={load.memory}
+                text={`${load.memory}% of ${m.memoryBudget}% budget`}
+                budget={m.memoryBudget}
+              />
+              <Meter
+                label="CPU"
+                value={load.cpu}
+                text={`${load.cpu}% of ${m.cpuBudget}% budget`}
+                budget={m.cpuBudget}
+              />
+              <Meter
+                label="Runners"
+                value={load.busy}
+                max={m.runners.length}
+                text={`Runners ${load.busy} of ${m.runners.length} busy`}
+              />
+            </div>
+            <MachineFactsPane
+              m={m}
+              h={health}
+              statusWord={
+                state === 'online' ? 'online' : `${state}${win ? `: ${win.why}` : ''}`
+              }
+            />
+          </Pane>
+          <StatsPane m={m} t={t} />
+        </>
+      ) : null}
+      {tab === 'runners' ? (
+        <CardGrid columns={2}>
           <Card title="Runners" count={rows.length + aside.length}>
             <ul className="p-plain">
               {rows.map((r) => (
@@ -438,6 +452,11 @@ export function MachineSetupScreen() {
               })}
             </ul>
           </Card>
+          <AddRunners m={m} count={rows.length} />
+        </CardGrid>
+      ) : null}
+      {tab === 'jobs' ? (
+        <>
           <Card title="Running and waiting here" count={here.length + waits.length}>
             {here.length + waits.length ? (
               <ul className="p-jobs">
@@ -453,29 +472,36 @@ export function MachineSetupScreen() {
               </p>
             )}
           </Card>
-        </CardGrid>
-        <CardGrid columns={1}>
-          <StatsPane m={m} t={t} />
-          <DisksPane h={health} />
-        </CardGrid>
-      </CardGrid>
-      <CardGrid columns={3}>
-        <MachineLimitsPane m={m} />
-        <CardGrid columns={1}>
+          <JobsOverTimePane m={m} t={t} />
+          <MachineExtras id={m.id} part="history" />
+        </>
+      ) : null}
+      {tab === 'settings' ? (
+        <CardGrid columns={2}>
+          <MachineLimitsPane m={m} />
           <MachineActionsPane m={m} s={s} />
-          <AddRunners m={m} count={rows.length} />
         </CardGrid>
-        <Pane title="Live now">
-          <p className="p-fold-line">
-            Live at {clock(t)}. Runner states change here as they happen.
-          </p>
-        </Pane>
-      </CardGrid>
-      <JobsOverTimePane m={m} t={t} />
-      <MachineExtras id={m.id} />
+      ) : null}
+      {tab === 'health' ? (
+        <>
+          <MachineProblems m={m} state={state} s={s} t={t} />
+          <CardGrid columns={2}>
+            <DisksPane h={health} />
+            <MachineExtras id={m.id} part="advice" />
+          </CardGrid>
+        </>
+      ) : null}
     </Page>
   );
 }
+
+const MACHINE_TABS = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'runners', label: 'Runners' },
+  { id: 'jobs', label: 'Jobs' },
+  { id: 'settings', label: 'Settings' },
+  { id: 'health', label: 'Health' },
+] as const;
 
 type Work = Record<string, 'busy' | 'done'>;
 

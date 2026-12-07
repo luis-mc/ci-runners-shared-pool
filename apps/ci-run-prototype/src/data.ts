@@ -18,6 +18,7 @@
 // The timeline runs from t = -25 to t = END (960). `pool.ts` draws the same data as `SimPool`; `sim.tsx` has the
 // named moments (`PRESETS`).
 
+import { formatDuration } from '@crsp/ui';
 import type { MachineDef } from './fleet';
 import { MACHINES, machineStateAt, runnerByName } from './fleet';
 import { NEW_RUNS, schedule } from './scenario';
@@ -26,7 +27,15 @@ export * from './fleet';
 export const END = 960;
 
 export type JobState =
-  'upcoming' | 'waiting' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
+  | 'upcoming'
+  | 'waiting'
+  | 'running'
+  | 'passed'
+  | 'failed'
+  /** LOOK207: GitHub's `timed_out` conclusion: the job ran out its `timeout-minutes`. */
+  | 'timed out'
+  | 'skipped'
+  | 'cancelled';
 export type StepState =
   'pending' | 'running' | 'passed' | 'failed' | 'skipped' | 'cancelled';
 
@@ -66,6 +75,10 @@ export interface JobDef {
   steps: readonly StepDef[];
   /** A job that never ran (skipped by an `if:`). */
   skipped?: boolean;
+  /** LOOK207: its failing step ran out the time limit; GitHub concludes it `timed_out`, not `failure`. */
+  timedOut?: boolean;
+  /** LOOK212: the LOOK196 list id of a feed job (`r1-19`), so an old `?job=` address still finds it. */
+  legacyId?: string;
 }
 
 export interface RunDef {
@@ -88,6 +101,10 @@ export interface RunDef {
   note?: string;
   /** The earlier attempt of this run (a re-run has its own run record here). */
   previousRunId?: number;
+  /** LOOK212: how the run was started, as the lists say it: `ready PR #866`, `push to main`, `tag v1.12.0`. */
+  ref?: string;
+  /** LOOK212: the LOOK196 list id of a feed run (`run-2731`), so an old `?run=` address still finds it. */
+  legacyId?: string;
 }
 
 const checkout = (s: number): StepDef => ({
@@ -458,8 +475,9 @@ function waitTextOf(def: JobDef, t: number): string {
     : why;
 }
 
-export function jobAt(def: JobDef, t: number): JobView {
-  const run = RUNS_BY_ID.get(def.runId) as RunDef;
+/** The job at second t. LOOK207: `runDef` gives the run of a job that is not in RUNS (a list job made truthful). */
+export function jobAt(def: JobDef, t: number, runDef?: RunDef): JobView {
+  const run = runDef ?? (RUNS_BY_ID.get(def.runId) as RunDef);
   const view = (state: JobState, extra: Partial<JobView> = {}): JobView => ({
     def,
     run,
@@ -473,7 +491,7 @@ export function jobAt(def: JobDef, t: number): JobView {
   if (def.skipped) return view('skipped');
   if (def.skipWhenFailed !== undefined) {
     const dep = jobAt(JOB_BY_ID.get(def.skipWhenFailed) as JobDef, t);
-    if (dep.state === 'failed' || dep.state === 'skipped') return view('skipped');
+    if (isFailedState(dep.state) || dep.state === 'skipped') return view('skipped');
   }
   const cancelAt = def.cancelAt;
   if (cancelAt !== undefined && t >= cancelAt && cancelAt <= def.startAt)
@@ -539,7 +557,15 @@ export function jobAt(def: JobDef, t: number): JobView {
   });
   const done = since >= total(def);
   const state: JobState =
-    cut !== undefined ? 'cancelled' : done ? (failed ? 'failed' : 'passed') : 'running';
+    cut !== undefined
+      ? 'cancelled'
+      : done
+        ? failed
+          ? def.timedOut
+            ? 'timed out'
+            : 'failed'
+          : 'passed'
+        : 'running';
   const sinceChange = done ? since - total(def) : since;
   return {
     def,
@@ -563,8 +589,12 @@ export function jobAt(def: JobDef, t: number): JobView {
   };
 }
 
+/** LOOK207: a failure in any form: `failed`, or `timed out` (GitHub's timed_out). */
+export const isFailedState = (s: string): boolean => s === 'failed' || s === 'timed out';
+
 export type RunState =
-  'upcoming' | 'waiting' | 'running' | 'passed' | 'failed' | 'cancelled';
+  /** LOOK207: `failing` is a run still going with a failed job, the word the lists use. */
+  'upcoming' | 'waiting' | 'running' | 'failing' | 'passed' | 'failed' | 'cancelled';
 
 export interface RunView {
   def: RunDef;
@@ -575,22 +605,27 @@ export interface RunView {
   endedAt?: number | undefined;
 }
 
-export function runAt(def: RunDef, t: number): RunView {
-  const jobs = def.jobs.map((id) => jobAt(JOB_BY_ID.get(id) as JobDef, t));
+/** The run at second t. LOOK207: `jobDefs` gives the jobs of a run that is not in RUNS (a list run made truthful). */
+export function runAt(def: RunDef, t: number, jobDefs?: readonly JobDef[]): RunView {
+  const jobs = jobDefs
+    ? jobDefs.map((j) => jobAt(j, t, def))
+    : def.jobs.map((id) => jobAt(JOB_BY_ID.get(id) as JobDef, t));
   const real = jobs.filter((j) => j.state !== 'skipped');
   const startAt = Math.min(...real.map((j) => j.def.queuedAt));
   const started = real.some((j) => j.state !== 'upcoming');
   const open = real.some(
     (j) => j.state === 'running' || j.state === 'waiting' || j.state === 'upcoming',
   );
-  const anyFail = real.some((j) => j.state === 'failed');
+  const anyFail = real.some((j) => j.state === 'failed' || j.state === 'timed out');
   const anyCancel = real.some((j) => j.state === 'cancelled');
   const state: RunState = !started
     ? 'upcoming'
     : open
       ? real.every((j) => j.state === 'waiting' || j.state === 'upcoming')
         ? 'waiting'
-        : 'running'
+        : anyFail
+          ? 'failing'
+          : 'running'
       : anyFail
         ? 'failed'
         : anyCancel
@@ -644,13 +679,8 @@ export function machinesOnline(t: number): {
   };
 }
 
-export function dur(secs: number): string {
-  const s = Math.max(0, Math.round(secs));
-  if (s < 60) return `${s} s`;
-  const m = Math.floor(s / 60);
-  const r = s % 60;
-  return r ? `${m} min ${r} s` : `${m} min`;
-}
+/** LOOK212: a duration in words is the shared `formatDuration` (it says hours: "1 h 15 min"). */
+export const dur = formatDuration;
 
 /** What kind of thing a runner is, in words. */
 export function backendWord(name: string): string {

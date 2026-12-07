@@ -11,7 +11,24 @@ export const STATUS_GLYPH: Record<StatusKind, string> = {
   off: '○',
 };
 
-export function Status({ kind, word }: { kind: StatusKind; word: string }) {
+export function Status({
+  kind,
+  word,
+  iconOnly = false,
+}: {
+  kind: StatusKind;
+  word: string;
+  /** Only the glyph is drawn (a dense step or timeline row); the word stays for screen readers and as the tooltip. */
+  iconOnly?: boolean | undefined;
+}) {
+  if (iconOnly)
+    return (
+      <span className="ds-status ds-status--icon" data-status={kind} role="img" aria-label={word} title={word}>
+        <span aria-hidden="true" className="ds-status__glyph">
+          {STATUS_GLYPH[kind]}
+        </span>
+      </span>
+    );
   return (
     <span className="ds-status" data-status={kind}>
       <span aria-hidden="true" className="ds-status__glyph">

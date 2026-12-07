@@ -41,7 +41,9 @@ export function placeOf(
   areas: readonly NavItem[],
   pathname: string,
 ): { area: NavItem | undefined; page: { to: string; label: string } | undefined } {
-  const area = areas.find((a) => isHere(pathname, a.to, a.end));
+  const area = areas.find((a) =>
+    isHere(pathname, a.to, a.end) || (a.pages ?? []).some((q) => isHere(pathname, q.to, q.end)),
+  );
   const page = [...(area?.pages ?? [])]
     .filter((p) => isHere(pathname, p.to, p.end))
     .sort((a, b) => b.to.length - a.to.length)[0];
