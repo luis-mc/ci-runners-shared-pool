@@ -20,7 +20,8 @@ import {
   Tabs,
   TopMenu,
   TextLink,
-  TopMenuButton,
+  PhoneMenu,
+  usePhone,
   useLayout,
   useMenuPlacement,
   type NavItem,
@@ -88,7 +89,7 @@ import {
   SHARED_SERVICES_PATH,
   UPDATES_PATH,
 } from './links';
-import { APP_VERSION } from './words';
+import { APP_VERSION, MENU_WORDS } from './words';
 import { SharedServicesScreen } from './shared213';
 import { AddRepoWizardScreen, RemoveRepoWizardScreen } from './wizards213';
 import { MachinesScreen, PoolConfigScreen, RunnersScreen } from './pool11';
@@ -158,42 +159,13 @@ const AREAS: readonly NavItem[] = [
 /** The layouts whose frame draws the area's pages as its own second menu row (as `useFrameDrawsPages` in the console). */
 const FRAME_DRAWS_PAGES = LAYOUT.slug === 'radar' || LAYOUT.slug === 'prompt';
 
-function useNarrow(): boolean {
-  const q = '(max-width: 720px)';
-  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const on = () => setNarrow(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return narrow;
-}
-
-/** The areas, as the console's `AreaMenu`: a row, one Menu button on a phone, the rail where the layout asks for it. */
+/** The areas, as the console's `AreaMenu`: a row, the shared phone menu on a phone, the rail where the layout asks for it. */
 function AreaMenu() {
   const { numberKeys } = useLayout();
-  const narrow = useNarrow();
-  const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const phone = usePhone();
   const rail = useMenuPlacement() === 'rail';
-  if (!narrow || rail) return <TopMenu items={AREAS} numberKeys={numberKeys === true} />;
-  const here = AREAS.find(
-    (a) =>
-      pathname.startsWith(a.to) ||
-      (a.pages ?? []).some((p) => pathname === p.to || pathname.startsWith(`${p.to}/`)),
-  );
-  return (
-    <>
-      <TopMenuButton
-        open={open}
-        here={here?.label ?? 'Areas'}
-        onToggle={() => setOpen((o) => !o)}
-      />
-      {open ? <TopMenu items={AREAS} numberKeys={numberKeys === true} /> : null}
-    </>
-  );
+  if (!phone || rail) return <TopMenu items={AREAS} numberKeys={numberKeys === true} />;
+  return <PhoneMenu items={AREAS} words={MENU_WORDS} />;
 }
 
 /** The area's second row for a layout whose frame does not draw it: the shared `Tabs`, current by the address. */
@@ -202,7 +174,9 @@ function AreaTabs() {
   const navigate = useNavigate();
   // A rail menu (Gate Board, Mission Control) lists the area's pages under the area itself.
   const rail = useMenuPlacement() === 'rail';
-  if (FRAME_DRAWS_PAGES || rail) return null;
+  // On a phone the shared phone menu draws this row under its button.
+  const phone = usePhone();
+  if (FRAME_DRAWS_PAGES || rail || phone) return null;
   const area = AREAS.find(
     (a) =>
       a.pages &&

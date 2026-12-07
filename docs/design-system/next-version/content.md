@@ -3112,3 +3112,16 @@ Review prototype only (D328; owner decisions D350, D357, D358, 07 Dec). Source o
 | Time sheet | Hours · Minutes · Hour up · Hour down · Minute up · Minute down |
 | Doctor, under Passing | {n} suggestions could save {m} min a week (one line, opens Analytics > Suggestions; 1 suggestion could save {m} min a week; hidden when there are none) |
 | Removed | Hosted fallback (GitHub App > Settings; Setup > Pool configuration > Mode owns where jobs overflow, D357) |
+
+## Phone menu words, LOOK219
+
+Review prototype only (D328; owner feedback 07 Dec, 393 px). Source of truth: `apps/ci-run-prototype/src/words.ts` (`MENU_WORDS`); the shared defaults are `DEFAULT_PHONE_MENU_WORDS` in `Shell.tsx`.
+
+| Where | Words |
+|---|---|
+| Menu button (phone) | Menu: {here} (the open area) |
+| Sheet title | Menu |
+| Sheet close button | Close (the title bar has the shared cross as well) |
+| Sheet, foot | Commands · the app version |
+| Page row under the button | {area} sections (the tab list's name for a screen reader) |
+| Area with pages | the area's name, the pages under it; a `+` or `-` mark (hidden from speech) |

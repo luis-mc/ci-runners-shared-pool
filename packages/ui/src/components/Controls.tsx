@@ -234,6 +234,7 @@ export function Tabs({
   current,
   onChange,
   section = false,
+  scroll = false,
 }: {
   label: string;
   /** `tone: 'problem'` (LOOK216): a tab that holds problems (Issues with a count above 0) shows the problem sign and
@@ -243,10 +244,44 @@ export function Tabs({
   onChange: (id: string) => void;
   /** The row is the area's sections: a frame that has a place for it (`FrameExtras.sectionSlot`) draws it there. */
   section?: boolean | undefined;
+  /** On a phone the row stays one line and scrolls sideways (LOOK219); a faded edge says there is more on that side. */
+  scroll?: boolean | undefined;
 }) {
   const { sectionSlot } = useFrameExtras();
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState('');
+  useEffect(() => {
+    const el = ref.current;
+    if (!scroll || !el) return;
+    const sees = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setMore([start ? 'start' : '', end ? 'end' : ''].filter(Boolean).join(' '));
+    };
+    // The selected tab is in view when the row is drawn.
+    const tab = el.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (tab && tab.offsetLeft + tab.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollLeft = tab.offsetLeft + tab.offsetWidth - el.clientWidth;
+    }
+    sees();
+    el.addEventListener('scroll', sees, { passive: true });
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sees);
+    watch?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', sees);
+      watch?.disconnect();
+    };
+  }, [scroll, current, tabs.length]);
   const row = (
-    <div className="ds-tabs" role="tablist" aria-label={label} data-layout-group>
+    <div
+      ref={ref}
+      className="ds-tabs"
+      role="tablist"
+      aria-label={label}
+      data-layout-group
+      data-scroll={scroll || undefined}
+      data-more={more || undefined}
+    >
       {tabs.map((t) => (
         <button
           key={t.id}
