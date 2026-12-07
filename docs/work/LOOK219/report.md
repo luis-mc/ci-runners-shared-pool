@@ -5,7 +5,7 @@ Branch `LOOK219-mobile-lists-menu`, draft PR to `LOOK145-prototype-review`. Revi
 ## Status
 - [x] Step zero: setup, branch from LOOK218 (READY)
 - [ ] 1 Folded rows: one phone card layout in shared Table
-- [ ] 2 Phone menu in shared Shell + inner-page tab row
+- [x] 2 Phone menu in shared Shell + inner-page tab row
 - [ ] 4 Repository detail tabs
 - [ ] 4b Add runners from Runners page (one AddRunners)
 - [ ] 4c NameField (D356)
