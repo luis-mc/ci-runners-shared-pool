@@ -109,3 +109,8 @@ Top of Settings: one line `Pool values live in Setup: Pool configuration, Machin
 - Shared `fold="lines"` limit at phone (more than 3 line-2 cells spill), noted in item 1; not changed.
 - Hosted fallback stays on GitHub App > Settings; it overlaps Pool configuration > Mode (GitHub runners). Owner call whether it moves.
 - Console port of the two-column TimePicker (component 36) waits for the console round.
+
+## CI (head d7f34187)
+
+- CI ok, website ok. dev-standards: the G1 failure (stale decisions.md) was this PR's. My local luismc-docs 2.32.1 was older than the CI pin 2.38.0 (`db9a623`). Fixed by regenerating with the pin.
+- dev-standards still red on `scripts/design/action-bar.test.ts`. This is already on the base: `LOOK145-prototype-review` has 8 prototype primaries outside ActionBar and none in the known list, and LOOK215 and LOOK217 fail the same way. This branch adds none (7 left; setup8 7 to 4, analytics6 1 to 0). A draft comment is in `pr-comment-draft.md`. The fix belongs on the base and is the owner's call.
