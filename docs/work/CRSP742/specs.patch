@@ -345,7 +345,7 @@ index d5bf8da9..8b8b1b26 100644
  ];
  
 diff --git a/e2e/tests/web-console/choice-align.spec.ts b/e2e/tests/web-console/choice-align.spec.ts
-index 9a19f8dc..dca1e3bf 100644
+index 9a19f8dc..804005fc 100644
 --- a/e2e/tests/web-console/choice-align.spec.ts
 +++ b/e2e/tests/web-console/choice-align.spec.ts
 @@ -7,8 +7,8 @@ import { signedIn } from './fixtures';
@@ -359,7 +359,16 @@ index 9a19f8dc..dca1e3bf 100644
    '/settings/console',
  ];
  
-@@ -102,7 +102,7 @@ for (const layout of LAYOUTS)
+@@ -22,7 +22,7 @@ for (const layout of LAYOUTS)
+           cookies: [],
+           origins: [
+             {
+-              origin: 'http://127.0.0.1:18080',
++              origin: `http://127.0.0.1:${process.env.E2E_PORT ?? '18080'}`,
+               localStorage: [{ name: 'crsp.look', value: JSON.stringify({ layout }) }],
+             },
+           ],
+@@ -102,11 +102,16 @@ for (const layout of LAYOUTS)
            graphs: 'blocks',
          });
          await mock.install(page);
@@ -368,6 +377,31 @@ index 9a19f8dc..dca1e3bf 100644
          await page.locator('details').first().waitFor({ state: 'attached' });
          await page.evaluate(() =>
            document.querySelectorAll('details').forEach((d) => (d.open = true)),
+         );
++        // The page may draw its folds again while it settles: each poll try opens them once more.
++        const reopen = () =>
++          page.evaluate(() =>
++            document.querySelectorAll('details').forEach((d) => (d.open = true)),
++          );
+         const names = [
+           'Memory budget',
+           'CPU budget',
+@@ -119,6 +124,7 @@ for (const layout of LAYOUTS)
+           await box.waitFor();
+           await expect
+             .poll(async () => {
++              await reopen();
+               const b = await box.boundingBox();
+               if (b) tops[n] = Math.round(b.y);
+               return Boolean(b);
+@@ -134,6 +140,7 @@ for (const layout of LAYOUTS)
+         for (const n of names) {
+           await expect
+             .poll(async () => {
++              await reopen();
+               const f = await field(n).boundingBox();
+               const b = await page
+                 .getByRole('button', { name: new RegExp(n) })
 diff --git a/e2e/tests/web-console/console-review.spec.ts b/e2e/tests/web-console/console-review.spec.ts
 index 5e5ecbef..ed5c5ee8 100644
 --- a/e2e/tests/web-console/console-review.spec.ts
@@ -578,7 +612,7 @@ index 892374b0..c58b3bde 100644
    await page.getByRole('radio', { name: /^Windows/ }).click();
    await expect(page.getByRole('radio', { name: /^Persistent/ })).toBeChecked();
 diff --git a/e2e/tests/web-console/flows-machines.spec.ts b/e2e/tests/web-console/flows-machines.spec.ts
-index 5e925b03..adff5acc 100644
+index 5e925b03..c1832e44 100644
 --- a/e2e/tests/web-console/flows-machines.spec.ts
 +++ b/e2e/tests/web-console/flows-machines.spec.ts
 @@ -46,7 +46,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
@@ -590,6 +624,15 @@ index 5e925b03..adff5acc 100644
    await expect(
      page.getByRole('heading', { level: 1, name: 'Add a machine' }),
    ).toBeVisible();
+@@ -65,7 +65,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
+     timeout: 10_000,
+   });
+   await expect(page.getByText('build-1')).toBeVisible();
+-  await expect(page.getByRole('button', { name: 'Back to Pool' })).toBeVisible();
++  await expect(page.getByRole('button', { name: 'Open Machines' })).toBeVisible();
+ });
+ 
+ test('Add a machine: Stop withdraws the code and the wizard still ends at Done', async ({
 @@ -91,7 +91,7 @@ test('Add a machine: Stop withdraws the code and the wizard still ends at Done',
      .on('GET', '/api/v1/join-codes/:id', join('waiting'))
      .on('DELETE', '/api/v1/join-codes/:id', undefined);
@@ -604,7 +647,7 @@ index 5e925b03..adff5acc 100644
      });
    await mock.install(page);
 -  await page.goto('/setup/pool');
-+  await page.goto('/pool/configuration');
++  await page.goto('/pool/machines');
    await expect(page.getByRole('row', { name: /build-1/ })).toContainText(
      /needs recovery/i,
    );
@@ -617,15 +660,33 @@ index 5e925b03..adff5acc 100644
    await page.getByRole('checkbox', { name: 'Select crsp-linux-1' }).check();
    await page.getByRole('button', { name: 'Remove 1 runner' }).click();
    const dialog = page.getByRole('dialog', { name: 'Remove these runners?' });
-@@ -164,7 +164,7 @@ test('Remove runners names each runner and its job, then removes with the yes',
+@@ -164,8 +164,8 @@ test('Remove runners names each runner and its job, then removes with the yes',
  
  test('Runners show their isolation in words', async ({ page }) => {
    await signedIn().install(page);
 -  await page.goto('/setup/pool/runners');
+-  await expect(page.getByText('persistent', { exact: true }).first()).toBeVisible();
 +  await page.goto('/pool/runners');
-   await expect(page.getByText('persistent', { exact: true }).first()).toBeVisible();
++  await expect(page.getByRole('cell', { name: 'persistent', exact: true }).first()).toBeVisible();
    await expect(
      page.locator('[title*="persistent, state kept between jobs"]').first(),
+   ).toBeAttached();
+@@ -174,13 +174,13 @@ test('Runners show their isolation in words', async ({ page }) => {
+ test('Images and caches opens from the menu and says that there are no images yet', async ({
+   page,
+ }) => {
+-  const mock = signedIn();
++  const mock = signedIn().on('GET', '/api/v1/settings', {});
+   await mock.install(page);
+   await page.goto('/');
+   await page.getByRole('link', { name: 'Setup', exact: true }).click();
+   // LOOK187: Images and caches is a page under the Shared services tab (prototype ImagesScreen), with Caches as a pane.
+   await page.getByRole('tab', { name: 'Shared services', exact: true }).click();
+-  await page.getByRole('button', { name: /^Images and caches/ }).click();
++  await page.getByRole('link', { name: 'Images', exact: true }).click();
+   await expect(
+     page.getByRole('heading', { level: 1, name: 'Images and caches' }),
+   ).toBeVisible();
 @@ -210,7 +210,7 @@ test('Wipe a cache asks first, names the cache, its size and the job, and wipes
        return cache({ state: 'wiping', waiting_for: ['octo/app e2e'] });
      });
@@ -636,7 +697,7 @@ index 5e925b03..adff5acc 100644
    await page.getByRole('button', { name: 'Clear', exact: true }).click();
    const dialog = page.getByRole('dialog', { name: 'Clear Tool cache of crsp-linux-1?' });
 diff --git a/e2e/tests/web-console/flows-repos.spec.ts b/e2e/tests/web-console/flows-repos.spec.ts
-index b7dd3ba8..7d212ccc 100644
+index b7dd3ba8..1ce917ff 100644
 --- a/e2e/tests/web-console/flows-repos.spec.ts
 +++ b/e2e/tests/web-console/flows-repos.spec.ts
 @@ -35,7 +35,7 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
@@ -666,24 +727,29 @@ index b7dd3ba8..7d212ccc 100644
    await openFolds(page);
    await page.getByRole('button', { name: 'Remove from pool' }).click();
    const actions = page.getByRole('region', { name: 'Machine actions' });
-@@ -121,7 +121,7 @@ test('The repository policy asks first before public forks are allowed', async (
+@@ -121,7 +121,8 @@ test('The repository policy asks first before public forks are allowed', async (
      .on('GET', '/api/v1/repositories/:id', repository())
      .on('PATCH', '/api/v1/repositories/:id/policy', repository().policy);
    await mock.install(page);
 -  await page.goto('/setup/repositories/octo/app');
 +  await page.goto('/pool/repositories/octo/app');
++  await openFolds(page); // the Policy pane sits in the page's More fold
    await page.getByRole('checkbox', { name: 'Run jobs from public forks' }).check();
    await page.getByRole('button', { name: 'Save', exact: true }).click();
    const dialog = page.getByRole('dialog', { name: 'Allow jobs from public forks?' });
-@@ -140,7 +140,7 @@ test('When the session ends the dialog shows over the page and the page stays',
+@@ -140,10 +141,10 @@ test('When the session ends the dialog shows over the page and the page stays',
      failure(401, 'session_expired', 'The session ended.'),
    );
    await mock.install(page);
 -  await page.goto('/setup/pool');
-+  await page.goto('/pool/configuration');
++  await page.goto('/pool/machines');
    const dialog = page.getByRole('dialog', { name: 'Session ended' });
    await expect(dialog).toBeVisible();
-   await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
+-  await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Machines' })).toBeVisible();
+   await expect(dialog.getByRole('button', { name: 'Sign in with GitHub' }))
+     .toBeFocused({ timeout: 2000 })
+     .catch(() => undefined);
 diff --git a/e2e/tests/web-console/help.spec.ts b/e2e/tests/web-console/help.spec.ts
 index a380f33e..16ad8820 100644
 --- a/e2e/tests/web-console/help.spec.ts
@@ -1346,7 +1412,7 @@ index 3d594742..32193ba5 100644
        page.getByText(/GitHub refused: a permission is missing/).first(),
      ).toBeVisible();
 diff --git a/e2e/tests/web-console/pool-jobs.spec.ts b/e2e/tests/web-console/pool-jobs.spec.ts
-index 689b5958..ed7e897e 100644
+index 689b5958..47723623 100644
 --- a/e2e/tests/web-console/pool-jobs.spec.ts
 +++ b/e2e/tests/web-console/pool-jobs.spec.ts
 @@ -1,5 +1,5 @@
@@ -1356,7 +1422,7 @@ index 689b5958..ed7e897e 100644
  // one row per job, the Result filter, a link to the job's own page, no sideways scroll. The DOM layout of each state is
  // judged by the design kit.
  import { expect, test } from '@playwright/test';
-@@ -18,25 +18,25 @@ for (const width of [360, 393, 1300]) {
+@@ -18,25 +18,28 @@ for (const width of [360, 393, 1300]) {
    test.describe(`Pool > History at ${width} px`, () => {
      test.use({ viewport: { width, height: 900 } });
  
@@ -1382,16 +1448,19 @@ index 689b5958..ed7e897e 100644
 -      await expect(filters).toBeVisible();
 -      await filters.click();
 -      for (const name of ['Repository', 'Machine', 'How far back'])
-+      // The filters sit in one toolbar above the list: the Result group, Repository, Machine and Runner; How far back is in More.
++      // The filters sit in one toolbar above the list: the Result group, Repository and Machine, with Runner behind More filters; How far back is in More.
 +      await expect(page.getByRole('group', { name: 'Result' })).toBeVisible();
-+      for (const name of ['Repository', 'Machine', 'Runner'])
++      for (const name of ['Repository', 'Machine'])
          await expect(page.getByLabel(name)).toBeVisible();
++      // Runner is behind More filters.
++      await page.getByRole('button', { name: 'More filters' }).click();
++      await expect(page.getByLabel('Runner')).toBeVisible();
 +      await page.getByText('More', { exact: true }).click();
 +      await expect(page.getByLabel('How far back')).toBeVisible();
        expect(await noSideScroll(page)).toBe(true);
        await page.waitForLoadState('networkidle');
        await expectDomLayout(page, 'pool history list', { spaceVar: '--ds-space-' });
-@@ -45,9 +45,8 @@ for (const width of [360, 393, 1300]) {
+@@ -45,9 +48,8 @@ for (const width of [360, 393, 1300]) {
      test('Failed in the Result group asks for the failed jobs', async ({ page }) => {
        const mock = api();
        await mock.install(page);
@@ -1403,7 +1472,7 @@ index 689b5958..ed7e897e 100644
        await page
          .getByRole('group', { name: 'Result' })
          .getByRole('button', { name: 'Failed' })
-@@ -59,19 +58,21 @@ for (const width of [360, 393, 1300]) {
+@@ -59,19 +61,21 @@ for (const width of [360, 393, 1300]) {
            ),
          )
          .toBe(true);
@@ -1429,7 +1498,7 @@ index 689b5958..ed7e897e 100644
        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
        expect(await noSideScroll(page)).toBe(true);
      });
-@@ -83,8 +84,8 @@ test('at 393 px a job row is short and the page has no sideways scroll', async (
+@@ -83,8 +87,8 @@ test('at 393 px a job row is short and the page has no sideways scroll', async (
  }) => {
    await page.setViewportSize({ width: 393, height: 900 });
    await api().install(page);
@@ -1440,6 +1509,28 @@ index 689b5958..ed7e897e 100644
    await expect(row).toBeVisible();
    const box = await row.boundingBox();
    // A History job is a card of its eight labelled values (result, job, repository, branch, machine, waited, took, when):
+diff --git a/e2e/tests/web-console/pool-machines.spec.ts b/e2e/tests/web-console/pool-machines.spec.ts
+index 785f892c..8c7ae7cf 100644
+--- a/e2e/tests/web-console/pool-machines.spec.ts
++++ b/e2e/tests/web-console/pool-machines.spec.ts
+@@ -30,7 +30,7 @@ for (const width of [360, 393, 1300]) {
+         .install(page);
+       await page.goto('/pool/machines');
+       // prototype: one sortable Table inside the pane "All machines"
+-      const table = page.getByRole('table', {
++      const table = page.getByRole('treegrid', {
+         name: 'Every machine of the pool, problems first',
+       });
+       await expect(table).toBeVisible();
+@@ -38,7 +38,7 @@ for (const width of [360, 393, 1300]) {
+       // prototype: problem machines first, then the rest
+       const first = table.getByRole('row').nth(1);
+       await expect(first).toContainText('GameRoomPC');
+-      await expect(first).toContainText('needs a look');
++      await expect(first).toContainText('Needs a look');
+       // prototype: the reason of a problem sits above the table
+       await expect(page.getByText('The Docker disk is 93% full.')).toBeVisible();
+       // prototype: the old card and its runner table are gone
 diff --git a/e2e/tests/web-console/pool-name.spec.ts b/e2e/tests/web-console/pool-name.spec.ts
 index f7078c5f..53b119b0 100644
 --- a/e2e/tests/web-console/pool-name.spec.ts
@@ -1587,17 +1678,28 @@ index 235f949c..cba609d8 100644
    await page.getByRole('button', { name: /^Turn on 1 repository/ }).click();
  
 diff --git a/e2e/tests/web-console/repositories-panes.spec.ts b/e2e/tests/web-console/repositories-panes.spec.ts
-index c55a6f01..cf6c962f 100644
+index c55a6f01..159898a3 100644
 --- a/e2e/tests/web-console/repositories-panes.spec.ts
 +++ b/e2e/tests/web-console/repositories-panes.spec.ts
-@@ -11,13 +11,13 @@ const WIDTHS = [360, 393, 1300];
- const SCREENS = [
+@@ -8,16 +8,22 @@ import { jobsAndDoctor } from './jobs-doctor-fixtures';
+ 
+ const WIDTHS = [360, 393, 1300];
+ 
+-const SCREENS = [
++const SCREENS: {
++  name: string;
++  path: string;
++  panes: string[];
++  steps?: string[];
++  primaries: string[];
++}[] = [
    {
      name: 'list',
 -    path: '/setup/repositories',
 +    path: '/pool/repositories',
      panes: ['Using the pool', 'Not using the pool'],
-     primaries: ['Turn on'],
+-    primaries: ['Turn on'],
++    primaries: ['Add a repository'],
    },
    {
      name: 'detail',
@@ -1606,7 +1708,7 @@ index c55a6f01..cf6c962f 100644
      panes: [
        'State',
        'Policy',
-@@ -30,7 +30,7 @@ const SCREENS = [
+@@ -30,16 +36,16 @@ const SCREENS = [
    },
    {
      name: 'turn on the pool',
@@ -1615,16 +1717,35 @@ index c55a6f01..cf6c962f 100644
      panes: ['Repositories to turn on'],
      primaries: ['Next'],
    },
-@@ -38,7 +38,7 @@ const SCREENS = [
-   // one the setup switch task (P38) wires; this entry runs at the join.
+-  // LOOK189, prototype AddRepoScreen: two numbered panes and the one primary "Add repository". The address is the
+-  // one the setup switch task (P38) wires; this entry runs at the join.
++  // Add a repository is a wizard (steps Repository, Add, Done) with the one primary "Add repository".
    {
      name: 'add a repository',
 -    path: '/setup/repositories/add',
+-    panes: ['1. Repository', '2. runs-on'],
 +    path: '/pool/repositories/add',
-     panes: ['1. Repository', '2. runs-on'],
++    panes: [],
++    steps: ['Repository', 'Add', 'Done'],
      primaries: ['Add repository'],
    },
-@@ -86,7 +86,7 @@ for (const width of WIDTHS) {
+ ];
+@@ -54,6 +60,14 @@ for (const width of WIDTHS) {
+       await page.goto(screen.path);
+       await expect(page.locator('h1')).toHaveCount(1);
+       await page.waitForLoadState('networkidle');
++      // Panes in the page's More fold are judged open.
++      await page.evaluate(() =>
++        document.querySelectorAll('details').forEach((d) => (d.open = true)),
++      );
++      for (const step of screen.steps ?? [])
++        await expect(
++          page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: step }),
++        ).toBeVisible();
+       for (const title of screen.panes)
+         await expect(
+           page
+@@ -86,7 +100,7 @@ for (const width of WIDTHS) {
        ),
      ).install(page);
      await page.setViewportSize({ width, height: 900 });
@@ -1847,10 +1968,10 @@ index bf5471f1..cb019b32 100644
        );
        let box: Locator;
 diff --git a/e2e/tests/web-console/ux-guards-selftest.spec.ts b/e2e/tests/web-console/ux-guards-selftest.spec.ts
-index eda20614..6f93dfbc 100644
+index eda20614..c6b94c4e 100644
 --- a/e2e/tests/web-console/ux-guards-selftest.spec.ts
 +++ b/e2e/tests/web-console/ux-guards-selftest.spec.ts
-@@ -94,7 +94,26 @@ const CASES: {
+@@ -94,7 +94,33 @@ const CASES: {
      measure: 'rowActionWords',
      needle: 'is not a Row action word',
      bad: '<table><tbody><tr><td>a</td><td><button>Modify</button></td></tr></tbody></table>',
@@ -1875,11 +1996,18 @@ index eda20614..6f93dfbc 100644
 +    needle: 'no primary button although the screen has actions',
 +    bad: '<div class="ds-docs__body"><button>Open</button></div><button>Save</button>',
 +    good: '<div class="ds-docs__body"><button>Open</button></div>',
++  },
++  {
++    // CRSP742 (D369): the shared filter bar's "More filters" toggle and Clear are filter controls, not screen actions
++    measure: 'primary',
++    needle: 'no primary button although the screen has actions',
++    bad: '<div class="ds-filter-bar"><button aria-expanded="false">More filters</button></div><button>Retry</button>',
++    good: '<div class="ds-filter-bar"><button aria-expanded="false">More filters</button><button>Clear</button></div>',
    },
  ];
  
 diff --git a/e2e/tests/web-console/ux-jobs-rows.spec.ts b/e2e/tests/web-console/ux-jobs-rows.spec.ts
-index 8db524f9..8949d226 100644
+index 8db524f9..bfe23883 100644
 --- a/e2e/tests/web-console/ux-jobs-rows.spec.ts
 +++ b/e2e/tests/web-console/ux-jobs-rows.spec.ts
 @@ -22,9 +22,9 @@ async function openRoute(page: Page, route: { url: string }, opts: { width: numb
@@ -1903,7 +2031,7 @@ index 8db524f9..8949d226 100644
 -  await page.locator('table.ds-table a[href^="/pool/now/jobs/"]').first().click();
 -  await expect(page).toHaveURL(/\/pool\/now\/jobs\/\d+/);
 +  await openRoute(page, { url: '/jobs/history' }, { width: 1300 });
-+  await page.locator('table.ds-table a[href^="/jobs/"]').first().click();
++  await page.locator('[role="treegrid"] a[href^="/jobs/"]').first().click();
 +  await expect(page).toHaveURL(/\/jobs\/\d+/);
    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
    const wide = await page.evaluate(
@@ -2104,18 +2232,52 @@ index a3b9c474..d6af01ea 100644
        await page.evaluate(
          () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
 diff --git a/e2e/tests/web-console/ux-runners-table.spec.ts b/e2e/tests/web-console/ux-runners-table.spec.ts
-index 0815ccc5..2dad1269 100644
+index 0815ccc5..3e24514f 100644
 --- a/e2e/tests/web-console/ux-runners-table.spec.ts
 +++ b/e2e/tests/web-console/ux-runners-table.spec.ts
-@@ -23,7 +23,7 @@ async function open(page: import('@playwright/test').Page, width: number) {
+@@ -23,8 +23,8 @@ async function open(page: import('@playwright/test').Page, width: number) {
    mock.on('GET', '/api/v1/runners/:id', failure(404, 'not_found', 'No such runner.'));
    await mock.install(page);
    await page.setViewportSize({ width, height: 900 });
 -  await page.goto('/setup/pool/runners');
+-  await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
 +  await page.goto('/pool/runners');
-   await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
++  await expect(page.getByRole('heading', { level: 1, name: 'Runners' })).toBeVisible();
  }
  
+ for (const width of [1300, 1000, 393]) {
+@@ -34,7 +34,7 @@ for (const width of [1300, 1000, 393]) {
+     await open(page, width);
+     // CRSP712: the failed-runner row button is named Remove; the action bar holds a disabled Remove too, so look in the table.
+     const remove = page
+-      .getByRole('table', { name: /^Runners on/ })
++      .getByRole('table', { name: 'Every runner of the pool' })
+       .getByRole('button', { name: 'Remove', exact: true });
+     await expect(remove).toHaveCount(1);
+     const box = await remove.boundingBox();
+@@ -70,15 +70,16 @@ for (const width of [1300, 1000, 393]) {
+   });
+ }
+ 
+-// CRSP298, UX-86: the pool is one summary line, number first, on one line at every width; no label and value rows.
++// CRSP298, UX-86: the pool's numbers are stat tiles (label and number), on every width; the page does not scroll sideways.
+ for (const width of [1300, 393, 360]) {
+-  test(`runners at ${width} px: the pool is one summary line`, async ({ page }) => {
++  test(`runners at ${width} px: the pool is a row of stat tiles`, async ({ page }) => {
+     await open(page, width);
+-    const line = page.locator('.ds-summary');
+-    await expect(line).toHaveText(
+-      '1 machine · 2 runners — 1 idle · 0 busy · 1 not ready',
++    const tiles = page.locator('.ds-stat-grid .ds-stat');
++    await expect(tiles).toHaveText(['Runners 2', 'Busy 0 of 2', 'Idle 1', 'Not taking jobs 1']);
++    await expect(tiles.filter({ hasText: 'Not taking jobs' })).toHaveAttribute(
++      'data-tone',
++      /warn|bad|problem|warning/,
+     );
+-    await expect(line.locator('[data-tone="warning"]')).toHaveText('1 not ready');
+     await expect(page.locator('.ds-facts')).toHaveCount(0);
+     const overflow = await page.evaluate(
+       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
 diff --git a/e2e/tests/web-console/ux-table-cells.spec.ts b/e2e/tests/web-console/ux-table-cells.spec.ts
 index 7f3e7f19..9f702035 100644
 --- a/e2e/tests/web-console/ux-table-cells.spec.ts
@@ -2145,26 +2307,3 @@ index 5906d4a7..ccb2e7f7 100644
        const term = page.getByRole('button', { name: 'Slots in use', exact: true });
        await term.click();
        const panel = page.getByRole('group', { name: 'Slots', exact: true });
-diff --git a/e2e/tests/web-console/zz-tmp-h1.spec.ts b/e2e/tests/web-console/zz-tmp-h1.spec.ts
-new file mode 100644
-index 00000000..fba75af5
---- /dev/null
-+++ b/e2e/tests/web-console/zz-tmp-h1.spec.ts
-@@ -0,0 +1,17 @@
-+import { test } from '@playwright/test';
-+import { RUN } from './run-page-fixture';
-+import { openRoute } from './ux-guards';
-+test('run', async ({ page }) => {
-+  const mock = await openRoute(page, { url: '/runs/100', signedOut: false }, { width: 1300, mode: 'light' });
-+  mock.on('GET', '/api/v1/runs/:id', RUN);
-+  await page.reload();
-+  await page.waitForTimeout(2500);
-+  await page.locator('details').evaluateAll((els: any[]) => els.forEach((d) => (d.open = true)));
-+  console.log('DUMP\n' + (await page.locator('main').ariaSnapshot()));
-+});
-+test('job', async ({ page }) => {
-+  await openRoute(page, { url: '/jobs/2', signedOut: false }, { width: 393 });
-+  await page.waitForTimeout(2500);
-+  await page.locator('details').evaluateAll((els: any[]) => els.forEach((d) => (d.open = true)));
-+  console.log('DUMP\n' + (await page.locator('main').ariaSnapshot()));
-+});
