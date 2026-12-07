@@ -30,6 +30,7 @@ type RunnersService interface {
 	StartRemove(ctx context.Context, finish func(context.Context) error)
 	UpdateSettings(ctx context.Context, runnerID string, keepDependencies *bool, actor string) (runners.View, error)
 	RequestClearCache(ctx context.Context, runnerID, actor string) (runners.View, error)
+	RequestCleanNow(ctx context.Context, runnerID, actor string) (runners.View, error)
 	ReregisterRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
 	StartRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
 	PauseRunner(ctx context.Context, runnerID, actor string) (runners.View, error)
@@ -152,6 +153,14 @@ func toGenRunner(v runners.View) gen.Runner {
 	if v.CanReregister {
 		yes := true
 		out.CanReregister = &yes
+	}
+	if v.CanCleanUp {
+		yes := true
+		out.CanCleanup = &yes
+	}
+	if v.CleanupPending {
+		yes := true
+		out.CleanupPending = &yes
 	}
 	if v.CanStart {
 		yes := true

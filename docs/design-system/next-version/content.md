@@ -633,6 +633,7 @@ The words of a runner whose registration GitHub deleted (runners R5.152, R5.153)
 | (crsp {version}) | Ends a failed reason that crsp wrote when it tried by itself: the release that tried. That release does not try again by itself; a newer one tries once. |
 | registering this runner again failed | The reason the pool container keeps for a runner whose register again failed after its old files were removed; it shows as not registered until it is registered again. |
 | Register again | The row action (Runners) of a managed runner that is not registered, failed with a lost registration or a set-up that did not finish, or whose pool registration failed, and on its page. Admin only (busy word: Registering). |
+| Could not clean up. {why} | Problem message under the list or the page when Clean up now is refused or fails. |
 | Could not register again. {why} | Problem message under the list or the page when the press is refused or fails. |
 | Start | The row action (Runners) of a managed runner whose service is stopped, and on its page next to the reason. Admin only (busy word: Starting). |
 | Could not start. {why} | Problem message under the list or the page when the start is refused or fails. {why} is the reason the runner service gave, for example that it started and stopped again at once (runners R5.156, R5.157). |
@@ -1380,6 +1381,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Delete | Row action of a failed runner (Runners): deletes it after a question and does not open a page. A press, not a link. Admin only (the question card owns the busy word: Deleting). |
 | Start | Row action of a managed runner whose service is stopped (Runners). A press. Admin only (busy word: Starting). |
 | Register again | Row action of a managed runner that is not registered (Runners). A press. Admin only (busy word: Registering). |
+| Clean up now | Row action of a persistent runner that needs clean-up (Runners), and on its page next to the reason. A press. Admin only (busy word: Cleaning up). |
 | Edit | Row action of a user (Settings, Access): opens the change of its role. A press, not a link. Admin only. |
 | Replace | Row action of an unmanaged runner (Runners): replaces it with one the pool manages, after a question. A press. Admin only (busy word: Replacing). |
 | Delete registration | Row action of an offline managed runner (Runners): deletes its registration on GitHub, after a question. A press. Admin only (busy word: Deleting). |

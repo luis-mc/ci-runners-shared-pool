@@ -12393,12 +12393,18 @@ type Runner struct {
 	Arch    Arch        `json:"arch"`
 	Backend BackendName `json:"backend"`
 
+	// CanCleanup True when the runner needs clean-up and the Runners page offers Clean up now (runners R5.91, CRSP717).
+	CanCleanup *bool `json:"can_cleanup,omitempty"`
+
 	// CanReregister True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153).
 	CanReregister *bool `json:"can_reregister,omitempty"`
 
 	// CanStart True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157).
-	CanStart  *bool      `json:"can_start,omitempty"`
-	CreatedAt *time.Time `json:"created_at,omitempty"`
+	CanStart *bool `json:"can_start,omitempty"`
+
+	// CleanupPending True from a Clean up now until the agent reports the result (CRSP717).
+	CleanupPending *bool      `json:"cleanup_pending,omitempty"`
+	CreatedAt      *time.Time `json:"created_at,omitempty"`
 
 	// CurrentJob One job attempt (observability R5.7, R5.8).
 	CurrentJob *Job `json:"current_job,omitempty"`
@@ -15683,6 +15689,9 @@ type ServerInterface interface {
 	// GetRunner One runner
 	// (GET /api/v1/runners/{runnerId})
 	GetRunner(w http.ResponseWriter, r *http.Request, runnerId RunnerId)
+	// CleanUpRunnerNow Clean up a persistent runner now
+	// (POST /api/v1/runners/{runnerId}/cleanup)
+	CleanUpRunnerNow(w http.ResponseWriter, r *http.Request, runnerId RunnerId)
 	// ClearRunnerCache Clear a persistent runner's dependency cache now
 	// (POST /api/v1/runners/{runnerId}/clear-cache)
 	ClearRunnerCache(w http.ResponseWriter, r *http.Request, runnerId RunnerId)
@@ -22902,6 +22911,32 @@ func (siw *ServerInterfaceWrapper) GetRunner(w http.ResponseWriter, r *http.Requ
 	handler.ServeHTTP(w, r)
 }
 
+// CleanUpRunnerNow operation middleware
+func (siw *ServerInterfaceWrapper) CleanUpRunnerNow(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runnerId" -------------
+	var runnerId RunnerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runnerId", r.PathValue("runnerId"), &runnerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runnerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.CleanUpRunnerNow(w, r, runnerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ClearRunnerCache operation middleware
 func (siw *ServerInterfaceWrapper) ClearRunnerCache(w http.ResponseWriter, r *http.Request) {
 
@@ -25228,6 +25263,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runners/{runnerId}", wrapper.GetRunner)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/runners/{runnerId}/settings", wrapper.UpdateRunnerSettings)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/clear-cache", wrapper.ClearRunnerCache)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/cleanup", wrapper.CleanUpRunnerNow)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/reregister", wrapper.ReregisterRunner)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/start", wrapper.StartRunner)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/pause", wrapper.PauseRunner)
@@ -34519,6 +34555,45 @@ func (response GetRunnerdefaultJSONResponse) VisitGetRunnerResponse(w http.Respo
 	return err
 }
 
+type CleanUpRunnerNowRequestObject struct {
+	RunnerId RunnerId `json:"runnerId"`
+}
+
+type CleanUpRunnerNowResponseObject interface {
+	VisitCleanUpRunnerNowResponse(w http.ResponseWriter) error
+}
+
+type CleanUpRunnerNow202JSONResponse Runner
+
+func (response CleanUpRunnerNow202JSONResponse) VisitCleanUpRunnerNowResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CleanUpRunnerNowdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response CleanUpRunnerNowdefaultJSONResponse) VisitCleanUpRunnerNowResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type ClearRunnerCacheRequestObject struct {
 	RunnerId RunnerId `json:"runnerId"`
 }
@@ -38411,6 +38486,9 @@ type StrictServerInterface interface {
 	// GetRunner One runner
 	// (GET /api/v1/runners/{runnerId})
 	GetRunner(ctx context.Context, request GetRunnerRequestObject) (GetRunnerResponseObject, error)
+	// CleanUpRunnerNow Clean up a persistent runner now
+	// (POST /api/v1/runners/{runnerId}/cleanup)
+	CleanUpRunnerNow(ctx context.Context, request CleanUpRunnerNowRequestObject) (CleanUpRunnerNowResponseObject, error)
 	// ClearRunnerCache Clear a persistent runner's dependency cache now
 	// (POST /api/v1/runners/{runnerId}/clear-cache)
 	ClearRunnerCache(ctx context.Context, request ClearRunnerCacheRequestObject) (ClearRunnerCacheResponseObject, error)
@@ -44919,6 +44997,32 @@ func (sh *strictHandler) GetRunner(w http.ResponseWriter, r *http.Request, runne
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetRunnerResponseObject); ok {
 		if err := validResponse.VisitGetRunnerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// CleanUpRunnerNow operation middleware
+func (sh *strictHandler) CleanUpRunnerNow(w http.ResponseWriter, r *http.Request, runnerId RunnerId) {
+	var request CleanUpRunnerNowRequestObject
+
+	request.RunnerId = runnerId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.CleanUpRunnerNow(ctx, request.(CleanUpRunnerNowRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "CleanUpRunnerNow")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(CleanUpRunnerNowResponseObject); ok {
+		if err := validResponse.VisitCleanUpRunnerNowResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

@@ -503,9 +503,11 @@ const RemoveFailedPrefix = "could not be deleted: "
 
 func poolViewBase(p Record, kids []View, names map[int64]string, machine string) View {
 	v := View{Record: p, State: Idle, Reason: poolIdleReason(p.Kind), MachineName: machine, Registrations: len(kids)}
+	v.CanCleanUp = p.UncleanReason != "" && p.KeepsState()
 	for _, k := range kids {
 		v.CanReregister = v.CanReregister || k.CanReregister
 		v.CanStart = v.CanStart || k.CanStart
+		v.CleanupPending = v.CleanupPending || k.CleanupPending
 	}
 	switch {
 	case p.State == Draining || p.State == Removing:

@@ -3409,6 +3409,9 @@ type RunnerCleanStatus struct {
 	DependencyCacheBytes int64                  `protobuf:"varint,3,opt,name=dependency_cache_bytes,json=dependencyCacheBytes,proto3" json:"dependency_cache_bytes,omitempty"`
 	// Plain words naming what stays; empty when the runner is clean.
 	UncleanReason string `protobuf:"bytes,4,opt,name=unclean_reason,json=uncleanReason,proto3" json:"unclean_reason,omitempty"`
+	// cleaned_now is set on the report that follows a Clean up now: it ends the
+	// controller's pending flag (CRSP717).
+	CleanedNow    bool `protobuf:"varint,5,opt,name=cleaned_now,json=cleanedNow,proto3" json:"cleaned_now,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3471,6 +3474,13 @@ func (x *RunnerCleanStatus) GetUncleanReason() string {
 	return ""
 }
 
+func (x *RunnerCleanStatus) GetCleanedNow() bool {
+	if x != nil {
+		return x.CleanedNow
+	}
+	return false
+}
+
 // RunnerHygiene is the controller's answer to a RunnerClean for one runner: the
 // setting Keep downloaded dependencies and, when clear_cache is set, a Clear now
 // the agent carries out when the runner is idle.
@@ -3480,8 +3490,12 @@ type RunnerHygiene struct {
 	ServiceName      string                 `protobuf:"bytes,2,opt,name=service_name,json=serviceName,proto3" json:"service_name,omitempty"`
 	KeepDependencies bool                   `protobuf:"varint,3,opt,name=keep_dependencies,json=keepDependencies,proto3" json:"keep_dependencies,omitempty"`
 	ClearCache       bool                   `protobuf:"varint,4,opt,name=clear_cache,json=clearCache,proto3" json:"clear_cache,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// clean_now asks the agent to run the job clean-up of the runner now, when it
+	// is idle: end what the last job left running, remove its files with retries,
+	// and report the result in a RunnerClean (CRSP717).
+	CleanNow      bool `protobuf:"varint,5,opt,name=clean_now,json=cleanNow,proto3" json:"clean_now,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RunnerHygiene) Reset() {
@@ -3538,6 +3552,13 @@ func (x *RunnerHygiene) GetKeepDependencies() bool {
 func (x *RunnerHygiene) GetClearCache() bool {
 	if x != nil {
 		return x.ClearCache
+	}
+	return false
+}
+
+func (x *RunnerHygiene) GetCleanNow() bool {
+	if x != nil {
+		return x.CleanNow
 	}
 	return false
 }
@@ -12153,20 +12174,23 @@ const file_agent_v1_agent_proto_rawDesc = "" +
 	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\"D\n" +
 	"\vRunnerClean\x125\n" +
-	"\arunners\x18\x01 \x03(\v2\x1b.agent.v1.RunnerCleanStatusR\arunners\"\xb4\x01\n" +
+	"\arunners\x18\x01 \x03(\v2\x1b.agent.v1.RunnerCleanStatusR\arunners\"\xd5\x01\n" +
 	"\x11RunnerCleanStatus\x12\x1f\n" +
 	"\vrunner_name\x18\x01 \x01(\tR\n" +
 	"runnerName\x12!\n" +
 	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x124\n" +
 	"\x16dependency_cache_bytes\x18\x03 \x01(\x03R\x14dependencyCacheBytes\x12%\n" +
-	"\x0eunclean_reason\x18\x04 \x01(\tR\runcleanReason\"\xa1\x01\n" +
+	"\x0eunclean_reason\x18\x04 \x01(\tR\runcleanReason\x12\x1f\n" +
+	"\vcleaned_now\x18\x05 \x01(\bR\n" +
+	"cleanedNow\"\xbe\x01\n" +
 	"\rRunnerHygiene\x12\x1f\n" +
 	"\vrunner_name\x18\x01 \x01(\tR\n" +
 	"runnerName\x12!\n" +
 	"\fservice_name\x18\x02 \x01(\tR\vserviceName\x12+\n" +
 	"\x11keep_dependencies\x18\x03 \x01(\bR\x10keepDependencies\x12\x1f\n" +
 	"\vclear_cache\x18\x04 \x01(\bR\n" +
-	"clearCache\"\xe0\x01\n" +
+	"clearCache\x12\x1b\n" +
+	"\tclean_now\x18\x05 \x01(\bR\bcleanNow\"\xe0\x01\n" +
 	"\fRemoveRunner\x12\x1d\n" +
 	"\n" +
 	"command_id\x18\x01 \x01(\tR\tcommandId\x12\x1b\n" +

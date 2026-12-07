@@ -346,6 +346,23 @@ describe('Runners list', () => {
     }
   });
 
+  // CRSP717, UX-72: an unclean runner offers Clean up now on its row; the press asks the cleanup action.
+  it('offers Clean up now on an unclean runner and posts the cleanup action', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/runners', {
+        items: [runner({ unclean_reason: 'left C:\\work\\x', can_cleanup: true })],
+      })
+      .on('POST', '/api/v1/runners/:id/cleanup', runner({ cleanup_pending: true }));
+    renderApp(api, '/setup/pool/runners');
+    const table = await screen.findByRole('table', { name: 'Runners on box' });
+    fireEvent.click(within(table).getByRole('button', { name: 'Clean up now' }));
+    await waitFor(() =>
+      expect(
+        api.calls.some((c) => c.method === 'POST' && c.path.endsWith('/cleanup')),
+      ).toBe(true),
+    );
+  });
+
   it('draws the Name column as a fit column, so a name never breaks at its hyphen (CRSP495)', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', {

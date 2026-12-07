@@ -12,13 +12,19 @@ import (
 // The agent calls it every 30 seconds in its own goroutine, never inside a
 // Sample (R6.6).
 func (s *Sampler) Refresh() {
+	// One Refresh at a time: a slow one (WSL that does not answer) is never
+	// joined by the next tick's (CRSP714).
+	if !s.refreshing.TryLock() {
+		return
+	}
+	defer s.refreshing.Unlock()
 	e := extras{at: s.p.Now()}
 	switch s.p.GOOS() {
 	case "windows":
-		e.wsBytes, e.privBytes = WSLVMParts(s.p)
-		cont := ContainerUse(s.p)
+		e.wsBytes, e.privBytes = WSLVMParts(limitedProbe{Probe: s.p, limit: DockerLimit})
+		cont, note := s.windowsContainers()
 		e.containers = int64(cont.Pool + cont.Other)
-		e.dockerNote = cont.Note
+		e.dockerNote = note
 		e.ownBytes = ownUse(s.p)
 	case "darwin":
 		if res, ok := s.p.Run([]string{"top", "-l", "2", "-n", "0", "-s", "1"}); ok && res.Code == 0 {
@@ -35,6 +41,23 @@ func (s *Sampler) Refresh() {
 	s.mu.Lock()
 	s.extras = e
 	s.mu.Unlock()
+}
+
+// windowsContainers reads the containers of a Windows machine under the Docker
+// guard: one read in flight, a hard limit per call and a growing wait while
+// Docker does not answer. While it does not, the note says so and the last
+// containers figure is not repeated (CRSP714).
+func (s *Sampler) windowsContainers() (Containers, string) {
+	now := s.p.Now()
+	if !s.docker.begin(now) {
+		return Containers{}, DockerNote
+	}
+	cont := ContainerUse(limitedProbe{Probe: s.p, limit: DockerLimit})
+	s.docker.end(s.p.Now(), cont.Note == "")
+	if cont.Note != "" {
+		return Containers{}, DockerNote
+	}
+	return cont, ""
 }
 
 // WSLVMParts reads the working set and private bytes of vmmem and vmmemWSL

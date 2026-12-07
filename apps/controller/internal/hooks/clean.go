@@ -62,6 +62,15 @@ type Cleaner struct {
 	Sleep func(time.Duration)
 	Now   func() time.Time
 	Log   func(string)
+	// ByAgent is set when the agent runs the clean-up for the owner (Clean up
+	// now, CRSP717) and not the runner's own hook. The agent is another account
+	// than the runner's, so a process is a leftover only when its program or its
+	// working folder lies in the runner's _work folder, or when it descends from
+	// a Runner.Worker of this runner's folder; the account rule is off unless
+	// RunnerAccount names the runner's account. Processes of other runners and
+	// of the owner are never touched.
+	ByAgent       bool
+	RunnerAccount string
 }
 
 // CleanResult is what one clean-up did.
@@ -109,7 +118,48 @@ func (c *Cleaner) now() time.Time {
 	return time.Now()
 }
 
-func (c *Cleaner) rootOrUnknown() bool { return c.Self == "" || c.Self == "0" }
+func (c *Cleaner) rootOrUnknown() bool {
+	if c.ByAgent {
+		return false
+	}
+	return c.Self == "" || c.Self == "0"
+}
+
+// ownerMatches is true for a process of the runner's account.
+func (c *Cleaner) ownerMatches(owner string) bool {
+	if c.ByAgent {
+		return c.RunnerAccount != "" && owner == c.RunnerAccount
+	}
+	return owner == c.Self
+}
+
+// workerDescendants are the pids that descend from a Runner.Worker whose
+// program lies in this runner's folder: what the job started.
+func workerDescendants(runnerFolder string, all []ProcInfo) map[int64]bool {
+	kids := map[int64][]int64{}
+	for _, p := range all {
+		kids[p.PPID] = append(kids[p.PPID], p.PID)
+	}
+	out := map[int64]bool{}
+	var walk func(pid int64, depth int)
+	walk = func(pid int64, depth int) {
+		if depth > 64 {
+			return
+		}
+		for _, k := range kids[pid] {
+			if !out[k] {
+				out[k] = true
+				walk(k, depth+1)
+			}
+		}
+	}
+	for _, p := range all {
+		if strings.TrimSuffix(strings.ToLower(p.Name), ".exe") == "runner.worker" && underFolder(p.Path, runnerFolder) {
+			walk(p.PID, 0)
+		}
+	}
+	return out
+}
 
 // Enabled is true when this hook runs for a persistent runner of the product:
 // the runner's .env names its folder. A hook run by hand never cleans.
@@ -196,12 +246,25 @@ func (c *Cleaner) holders(work string, all []ProcInfo) []ProcInfo {
 		pid = p.PPID
 	}
 	var out []ProcInfo
+	var tree map[int64]bool
+	if c.ByAgent {
+		tree = workerDescendants(filepath.Dir(work), all)
+		// The runner's account is the one its own listener runs as.
+		if c.RunnerAccount == "" {
+			for _, p := range all {
+				if strings.TrimSuffix(strings.ToLower(p.Name), ".exe") == "runner.listener" && underFolder(p.Path, filepath.Dir(work)) {
+					c.RunnerAccount = p.Owner
+					break
+				}
+			}
+		}
+	}
 	for _, p := range all {
 		name := strings.TrimSuffix(strings.ToLower(p.Name), ".exe")
 		if keep[p.PID] || runnerProcessNames[name] {
 			continue
 		}
-		if p.Owner == c.Self || underFolder(p.Path, work) {
+		if c.ownerMatches(p.Owner) || underFolder(p.Path, work) || underFolder(p.Cwd, work) || tree[p.PID] {
 			out = append(out, p)
 		}
 	}

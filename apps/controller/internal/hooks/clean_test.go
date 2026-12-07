@@ -371,3 +371,78 @@ func TestCleanNamesTheProcessThatHoldsTheFiles(t *testing.T) {
 		t.Errorf("only %d waits: the removal must be tried several times first", waits)
 	}
 }
+
+// CRSP717: the agent's clean-up (ByAgent) ends what descends from this runner's
+// Runner.Worker, what runs from or in its _work folder, and nothing else: not
+// the agent's own account, not another runner, not the owner's processes.
+func TestCleanByAgentEndsOnlyThisRunnersLeftovers(t *testing.T) {
+	r := newRunner(t, true)
+	c := r.cleaner(hooks.PhaseCompleted)
+	c.ByAgent, c.Self, c.Pid = true, "S-SYSTEM", 50
+	worker := filepath.Join(r.folder, "bin", "Runner.Worker.exe")
+	listener := filepath.Join(r.folder, "bin", "Runner.Listener.exe")
+	otherWorker := filepath.Join(r.folder, "..", "other", "bin", "Runner.Worker.exe")
+	inWork := filepath.Join(r.work, "comics-organizer", "node.exe")
+	ended := map[int64]bool{}
+	c.Procs = func() ([]hooks.ProcInfo, error) {
+		all := []hooks.ProcInfo{
+			{PID: 50, PPID: 4, Owner: "S-SYSTEM", Name: "crsp.exe"},
+			{PID: 100, PPID: 4, Owner: "S-RUNNER", Name: "Runner.Listener.exe", Path: listener},
+			{PID: 110, PPID: 100, Owner: "S-RUNNER", Name: "Runner.Worker.exe", Path: worker},
+			{PID: 120, PPID: 110, Owner: "S-RUNNER", Name: "cmd.exe"},              // job child
+			{PID: 121, PPID: 120, Owner: "S-RUNNER", Name: "npm.exe"},              // grandchild
+			{PID: 130, PPID: 99, Owner: "S-RUNNER", Name: "orphan.exe"},            // runner account, parent gone
+			{PID: 140, PPID: 99, Owner: "S-OTHER", Name: "tool.exe", Path: inWork}, // program in _work
+			{PID: 200, PPID: 4, Owner: "S-OTHER2", Name: "Runner.Worker.exe", Path: otherWorker},
+			{PID: 210, PPID: 200, Owner: "S-OTHER2", Name: "node.exe"},  // another runner's job
+			{PID: 300, PPID: 4, Owner: "S-OWNER", Name: "chrome.exe"},   // the owner's
+			{PID: 310, PPID: 4, Owner: "S-SYSTEM", Name: "svchost.exe"}, // the agent's account
+		}
+		var live []hooks.ProcInfo
+		for _, p := range all {
+			if !ended[p.PID] {
+				live = append(live, p)
+			}
+		}
+		return live, nil
+	}
+	c.End = func(pid int64) error { ended[pid] = true; return nil }
+	c.Clean()
+	for _, pid := range []int64{120, 121, 130, 140} {
+		if !ended[pid] {
+			t.Errorf("process %d must end", pid)
+		}
+	}
+	for _, pid := range []int64{50, 100, 110, 200, 210, 300, 310} {
+		if ended[pid] {
+			t.Errorf("process %d must not end", pid)
+		}
+	}
+}
+
+// CRSP717: a leftover whose working folder is under _work is found too.
+func TestCleanByAgentFindsLeftoverByWorkingFolder(t *testing.T) {
+	r := newRunner(t, true)
+	c := r.cleaner(hooks.PhaseCompleted)
+	c.ByAgent, c.Self, c.Pid = true, "0", 50
+	ended := map[int64]bool{}
+	c.Procs = func() ([]hooks.ProcInfo, error) {
+		all := []hooks.ProcInfo{
+			{PID: 50, PPID: 1, Owner: "0", Name: "crsp"},
+			{PID: 700, PPID: 1, Owner: "5", Name: "node", Cwd: filepath.Join(r.work, "app")},
+			{PID: 710, PPID: 1, Owner: "5", Name: "node", Cwd: "/home/owner"},
+		}
+		var live []hooks.ProcInfo
+		for _, p := range all {
+			if !ended[p.PID] {
+				live = append(live, p)
+			}
+		}
+		return live, nil
+	}
+	c.End = func(pid int64) error { ended[pid] = true; return nil }
+	c.Clean()
+	if !ended[700] || ended[710] || ended[50] {
+		t.Errorf("ended = %v", ended)
+	}
+}
