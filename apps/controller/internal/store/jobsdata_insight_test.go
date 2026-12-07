@@ -100,16 +100,17 @@ func TestRepositoryActivityUsesIndexes(t *testing.T) {
 		`SELECT count(*) FROM jobs WHERE state = 'done' AND completed_at >= 'x' GROUP BY repository_id`,
 		`SELECT count(*) FROM jobs WHERE state IN ('queued', 'running') GROUP BY repository_id, run_id, run_attempt`,
 	} {
-		rows, err := s.rdb.QueryContext(context.Background(), "EXPLAIN QUERY PLAN "+q)
-		must(t, err)
 		var plan string
-		for rows.Next() {
+		err := s.eachRow(context.Background(), "EXPLAIN QUERY PLAN "+q, nil, func(sc scanner) error {
 			var id, parent, unused int
 			var detail string
-			must(t, rows.Scan(&id, &parent, &unused, &detail))
+			if err := sc.Scan(&id, &parent, &unused, &detail); err != nil {
+				return err
+			}
 			plan += detail + "; "
-		}
-		_ = rows.Close()
+			return nil
+		})
+		must(t, err)
 		if !strings.Contains(plan, "INDEX") {
 			t.Errorf("no index for %q: %s", q, plan)
 		}
