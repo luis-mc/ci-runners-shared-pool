@@ -18,13 +18,7 @@ import {
   type Column,
   type StatusKind,
 } from '@crsp/ui';
-import {
-  MACHINES,
-  REPOS,
-  repoShort,
-  runnerShort,
-  type MachineDef,
-} from './data';
+import { MACHINES, REPOS, repoShort, runnerShort, type MachineDef } from './data';
 import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import { repoJobs } from './pages5';
 import {
