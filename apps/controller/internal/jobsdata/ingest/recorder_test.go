@@ -475,3 +475,38 @@ func TestOnJobCompletedCallsOnceAtDone(t *testing.T) {
 		t.Fatalf("calls = %d, want 1", calls)
 	}
 }
+
+type usageStore struct {
+	*fakeStore
+	usage map[int64]jobsdata.JobUsage
+}
+
+func (u *usageStore) SetJobUsage(_ context.Context, id int64, x jobsdata.JobUsage) error {
+	u.usage[id] = x
+	return nil
+}
+
+// CRSP728: the machine load a slot fact carries goes to the usage store, also for facts that waited for their job.
+func TestFactsCarryTheLoadAtStartToTheUsageStore(t *testing.T) {
+	st := &usageStore{fakeStore: newStore(), usage: map[int64]jobsdata.JobUsage{}}
+	r := New(Config{Writer: st, Reader: st, Now: func() time.Time { return t0 },
+		Repos: func(_ context.Context, name string) (int64, bool) { return 7, name == "luis-mc/app" }})
+	ctx := context.Background()
+	cpu := 40.0
+	load := &jobsdata.LoadAtStart{CPUPct: &cpu, At: t0}
+	ref := Ref{Repository: "luis-mc/app", RunID: 100, Attempt: 1, Job: "test", RunnerName: "crsp-1"}
+	if err := r.OnJobFacts(ctx, ref, jobsdata.Facts{MachineID: "m1", Load: load}); err != nil {
+		t.Fatal(err)
+	}
+	j := ghJob(1, "in_progress")
+	j.RunnerName = "crsp-1"
+	_ = r.OnJob(ctx, j)
+	if u, ok := st.usage[1]; !ok || u.Load == nil || *u.Load.CPUPct != 40 {
+		t.Fatalf("usage %+v", st.usage)
+	}
+	// A fact with no load writes no usage row.
+	_ = r.OnJobFacts(ctx, Ref{JobID: 55}, jobsdata.Facts{Isolation: "container"})
+	if _, ok := st.usage[55]; ok {
+		t.Fatal("usage written without a load")
+	}
+}

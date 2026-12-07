@@ -3355,6 +3355,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{jobId}/usage-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What crsp recorded about a job beyond GitHub's own facts
+         * @description CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+         */
+        get: operations["getJobUsageFacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{jobId}/log": {
         parameters: {
             query?: never;
@@ -3675,6 +3695,26 @@ export interface paths {
          * @description OPS34 D2, D12. One row per day, repository and job type, kept 400 days. Oldest day first.
          */
         get: operations["listJobSummaries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What each repository is doing now and how its last runs ended
+         * @description CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+         */
+        get: operations["getRepositoryActivity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -8788,6 +8828,68 @@ export interface components {
             completed_at?: string;
             /** @description The run on GitHub. */
             link: string;
+        };
+        RepositoryActivityList: {
+            items: components["schemas"]["RepositoryActivity"][];
+            window_hours: number;
+            /** @description Repositories that have runs */
+            total: number;
+            truncated: boolean;
+            /** Format: date-time */
+            generated_at: string;
+        };
+        /** @description CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left. */
+        RepositoryActivity: {
+            /** Format: int64 */
+            repository_id: number;
+            /** @description owner/name */
+            repository: string;
+            /** @enum {string} */
+            state: "active" | "waiting" | "idle";
+            runs_active: number;
+            runs_waiting: number;
+            jobs_running: number;
+            jobs_waiting: number;
+            /** @description Jobs that finished in the window. */
+            jobs_finished: number;
+            /** @description Of those */
+            jobs_failed: number;
+            /** @description The results of the last 10 finished runs, newest first. */
+            last_runs: components["schemas"]["RepositoryLastRun"][];
+            /** @description Share of `last_runs` that passed, 0 to 1; absent when there is none. */
+            pass_rate?: number;
+        };
+        RepositoryLastRun: {
+            /** Format: int64 */
+            run_id: number;
+            attempt: number;
+            result: components["schemas"]["JobResult"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        JobUsageFacts: {
+            /** Format: int64 */
+            job_id: number;
+            /**
+             * Format: int64
+             * @description What the job wrote to disk over its run, as the agent counted it when the job ended.
+             */
+            disk_written_bytes?: number;
+            machine_load_at_start?: components["schemas"]["MachineLoadAtStart"];
+            runner_prepared?: components["schemas"]["RunnerPrepared"];
+        };
+        /** @description How loaded the machine was when the job took its slot, in percent of the machine. */
+        MachineLoadAtStart: {
+            /** Format: date-time */
+            at: string;
+            cpu_pct?: number;
+            memory_pct?: number;
+        };
+        /** @description `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner). */
+        RunnerPrepared: {
+            seconds?: number;
+            /** @enum {string} */
+            kind?: "fresh" | "reused";
         };
         RunPage: {
             items: components["schemas"]["RunSummary"][];
@@ -16455,6 +16557,29 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getJobUsageFacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: components["parameters"]["JobId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded facts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobUsageFacts"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     getJobLog: {
         parameters: {
             query?: {
@@ -16964,6 +17089,34 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getRepositoryActivity: {
+        parameters: {
+            query?: {
+                /** @description How far back finished jobs count; 24 when absent, 1 to 168. */
+                window_hours?: number;
+                /** @description Only this repository. */
+                repository_id?: number;
+                /** @description At most this many repositories; 100 when absent, 1 to 200. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The activity. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryActivityList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     listRuns: {
         parameters: {
             query?: {
@@ -16973,6 +17126,12 @@ export interface operations {
                 branch?: components["parameters"]["JobBranchFilter"];
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
+                /** @description CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull request title, actor, repository, workflow name, branch or head commit (case-insensitive). */
+                q?: string;
+                /** @description CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive. */
+                workflow?: string;
+                /** @description CRSP728. The login that started the run, exact, case-insensitive. */
+                actor?: string;
                 /** @description Opaque cursor from the previous page's `next_cursor`. */
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Page size of the Jobs section; 25 when absent, at most 100. */

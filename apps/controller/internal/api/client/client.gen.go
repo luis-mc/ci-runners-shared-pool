@@ -3872,6 +3872,27 @@ func (e RepositoryActionsSettingsState) Valid() bool {
 	}
 }
 
+// Defines values for RepositoryActivityState.
+const (
+	RepositoryActivityStateActive  RepositoryActivityState = "active"
+	RepositoryActivityStateIdle    RepositoryActivityState = "idle"
+	RepositoryActivityStateWaiting RepositoryActivityState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryActivityState enum.
+func (e RepositoryActivityState) Valid() bool {
+	switch e {
+	case RepositoryActivityStateActive:
+		return true
+	case RepositoryActivityStateIdle:
+		return true
+	case RepositoryActivityStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepositoryNeedAction.
 const (
 	RepositoryNeedActionAddLayer        RepositoryNeedAction = "add_layer"
@@ -4850,6 +4871,24 @@ func (e RunnerLeftoverKind) Valid() bool {
 	case Folder:
 		return true
 	case Service:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerPreparedKind.
+const (
+	Fresh  RunnerPreparedKind = "fresh"
+	Reused RunnerPreparedKind = "reused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerPreparedKind enum.
+func (e RunnerPreparedKind) Valid() bool {
+	switch e {
+	case Fresh:
+		return true
+	case Reused:
 		return true
 	default:
 		return false
@@ -9628,6 +9667,19 @@ type JobTimer struct {
 // JobTimerState defines model for JobTimer.State.
 type JobTimerState string
 
+// JobUsageFacts defines model for JobUsageFacts.
+type JobUsageFacts struct {
+	// DiskWrittenBytes What the job wrote to disk over its run, as the agent counted it when the job ended.
+	DiskWrittenBytes *int64 `json:"disk_written_bytes,omitempty"`
+	JobId            int64  `json:"job_id"`
+
+	// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+	MachineLoadAtStart *MachineLoadAtStart `json:"machine_load_at_start,omitempty"`
+
+	// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+	RunnerPrepared *RunnerPrepared `json:"runner_prepared,omitempty"`
+}
+
 // JoinCode defines model for JoinCode.
 type JoinCode struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -10093,6 +10145,13 @@ type MachineLimits struct {
 // MachineList defines model for MachineList.
 type MachineList struct {
 	Items []Machine `json:"items"`
+}
+
+// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+type MachineLoadAtStart struct {
+	At        time.Time `json:"at"`
+	CpuPct    *float32  `json:"cpu_pct,omitempty"`
+	MemoryPct *float32  `json:"memory_pct,omitempty"`
 }
 
 // MachineMode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
@@ -11655,6 +11714,44 @@ type RepositoryActionsSettingsOrgPolicy string
 // RepositoryActionsSettingsState defines model for RepositoryActionsSettings.State.
 type RepositoryActionsSettingsState string
 
+// RepositoryActivity CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left.
+type RepositoryActivity struct {
+	// JobsFailed Of those
+	JobsFailed int `json:"jobs_failed"`
+
+	// JobsFinished Jobs that finished in the window.
+	JobsFinished int `json:"jobs_finished"`
+	JobsRunning  int `json:"jobs_running"`
+	JobsWaiting  int `json:"jobs_waiting"`
+
+	// LastRuns The results of the last 10 finished runs, newest first.
+	LastRuns []RepositoryLastRun `json:"last_runs"`
+
+	// PassRate Share of `last_runs` that passed, 0 to 1; absent when there is none.
+	PassRate *float32 `json:"pass_rate,omitempty"`
+
+	// Repository owner/name
+	Repository   string                  `json:"repository"`
+	RepositoryId int64                   `json:"repository_id"`
+	RunsActive   int                     `json:"runs_active"`
+	RunsWaiting  int                     `json:"runs_waiting"`
+	State        RepositoryActivityState `json:"state"`
+}
+
+// RepositoryActivityState defines model for RepositoryActivity.State.
+type RepositoryActivityState string
+
+// RepositoryActivityList defines model for RepositoryActivityList.
+type RepositoryActivityList struct {
+	GeneratedAt time.Time            `json:"generated_at"`
+	Items       []RepositoryActivity `json:"items"`
+
+	// Total Repositories that have runs
+	Total       int  `json:"total"`
+	Truncated   bool `json:"truncated"`
+	WindowHours int  `json:"window_hours"`
+}
+
 // RepositoryImageProfile defines model for RepositoryImageProfile.
 type RepositoryImageProfile struct {
 	// Choices The profiles the repository can pick.
@@ -11669,6 +11766,14 @@ type RepositoryImageProfile struct {
 type RepositoryImageProfileUpdate struct {
 	// ProfileId A profile id, or empty to remove the choice.
 	ProfileId string `json:"profile_id"`
+}
+
+// RepositoryLastRun defines model for RepositoryLastRun.
+type RepositoryLastRun struct {
+	Attempt   int       `json:"attempt"`
+	CreatedAt time.Time `json:"created_at"`
+	Result    JobResult `json:"result"`
+	RunId     int64     `json:"run_id"`
 }
 
 // RepositoryNeed defines model for RepositoryNeed.
@@ -12569,6 +12674,15 @@ type RunnerLeftoverKind string
 type RunnerList struct {
 	Items []Runner `json:"items"`
 }
+
+// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+type RunnerPrepared struct {
+	Kind    *RunnerPreparedKind `json:"kind,omitempty"`
+	Seconds *int                `json:"seconds,omitempty"`
+}
+
+// RunnerPreparedKind defines model for RunnerPrepared.Kind.
+type RunnerPreparedKind string
 
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
@@ -14567,6 +14681,18 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// GetRepositoryActivityParams defines parameters for GetRepositoryActivity.
+type GetRepositoryActivityParams struct {
+	// WindowHours How far back finished jobs count; 24 when absent, 1 to 168.
+	WindowHours *int `form:"window_hours,omitempty" json:"window_hours,omitempty"`
+
+	// RepositoryId Only this repository.
+	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+
+	// Limit At most this many repositories; 100 when absent, 1 to 200.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetRepositoryNeedsParams defines parameters for GetRepositoryNeeds.
 type GetRepositoryNeedsParams struct {
 	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
@@ -14628,6 +14754,15 @@ type ListRunsParams struct {
 	Branch       *JobBranchFilter     `form:"branch,omitempty" json:"branch,omitempty"`
 	From         *From                `form:"from,omitempty" json:"from,omitempty"`
 	To           *To                  `form:"to,omitempty" json:"to,omitempty"`
+
+	// Q CRSP728. Free text, at most 200 characters. Every word must appear in the run's title, pull request title, actor, repository, workflow name, branch or head commit (case-insensitive).
+	Q *string `form:"q,omitempty" json:"q,omitempty"`
+
+	// Workflow CRSP728. The workflow's name as GitHub shows it, exact, case-insensitive.
+	Workflow *string `form:"workflow,omitempty" json:"workflow,omitempty"`
+
+	// Actor CRSP728. The login that started the run, exact, case-insensitive.
+	Actor *string `form:"actor,omitempty" json:"actor,omitempty"`
 
 	// Cursor Opaque cursor from the previous page's `next_cursor`.
 	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -16083,6 +16218,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 	StopJobNow(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+	//
+	// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+	GetJobUsageFacts(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CreateJoinCodeWithBody Make a one-time join code and the install commands
 	//
 	// machines R5.3 to R5.6 (M1 by owner decision). The code shows once, in this answer only. A new code makes the old unused one invalid.
@@ -16935,6 +17077,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 	RemoveCrsp(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRepositoryActivity What each repository is doing now and how its last runs ended
+	//
+	// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+	//
+	// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+	GetRepositoryActivity(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRepository One repository with its policy and variable status
 	//
@@ -20447,6 +20596,23 @@ func (c *Client) StopJobNow(ctx context.Context, jobId JobId, reqEditors ...Requ
 	return c.Client.Do(req)
 }
 
+// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+//
+// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+//
+// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+func (c *Client) GetJobUsageFacts(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetJobUsageFactsRequest(c.Server, jobId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CreateJoinCodeWithBody Make a one-time join code and the install commands
 //
 // machines R5.3 to R5.6 (M1 by owner decision). The code shows once, in this answer only. A new code makes the old unused one invalid.
@@ -22380,6 +22546,23 @@ func (c *Client) RemoveCrspWithBody(ctx context.Context, contentType string, bod
 // Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 func (c *Client) RemoveCrsp(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveCrspRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRepositoryActivity What each repository is doing now and how its last runs ended
+//
+// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+//
+// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+func (c *Client) GetRepositoryActivity(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryActivityRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -30666,6 +30849,40 @@ func NewStopJobNowRequest(server string, jobId JobId) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetJobUsageFactsRequest constructs an http.Request for the GetJobUsageFacts method
+func NewGetJobUsageFactsRequest(server string, jobId JobId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/jobs/%s/usage-facts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewCreateJoinCodeRequest calls the generic CreateJoinCode builder with application/json body
 func NewCreateJoinCodeRequest(server string, body CreateJoinCodeJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -34184,6 +34401,84 @@ func NewRemoveCrspRequestWithBody(server string, contentType string, body io.Rea
 	return req, nil
 }
 
+// NewGetRepositoryActivityRequest constructs an http.Request for the GetRepositoryActivity method
+func NewGetRepositoryActivityRequest(server string, params *GetRepositoryActivityParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/activity")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.WindowHours != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "window_hours", *params.WindowHours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.RepositoryId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "repository_id", *params.RepositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetRepositoryRequest constructs an http.Request for the GetRepository method
 func NewGetRepositoryRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
 	var err error
@@ -36204,6 +36499,42 @@ func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, e
 		if params.To != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "date-time"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Workflow != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "workflow", *params.Workflow, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Actor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "actor", *params.Actor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -40264,6 +40595,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 	StopJobNowWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*StopJobNowResponse, error)
 
+	// GetJobUsageFactsWithResponse What crsp recorded about a job beyond GitHub's own facts
+	//
+	// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+	GetJobUsageFactsWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*GetJobUsageFactsResponse, error)
+
 	// CreateJoinCodeWithBodyWithResponse Make a one-time join code and the install commands
 	//
 	// machines R5.3 to R5.6 (M1 by owner decision). The code shows once, in this answer only. A new code makes the old unused one invalid.
@@ -41230,6 +41570,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 	RemoveCrspWithResponse(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveCrspResponse, error)
+
+	// GetRepositoryActivityWithResponse What each repository is doing now and how its last runs ended
+	//
+	// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+	GetRepositoryActivityWithResponse(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*GetRepositoryActivityResponse, error)
 
 	// GetRepositoryWithResponse One repository with its policy and variable status
 	//
@@ -47935,6 +48284,54 @@ func (r StopJobNowResponse) ContentType() string {
 	return ""
 }
 
+type GetJobUsageFactsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *JobUsageFacts
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetJobUsageFactsResponse) GetJSON200() *JobUsageFacts {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetJobUsageFactsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetJobUsageFactsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetJobUsageFactsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetJobUsageFactsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetJobUsageFactsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CreateJoinCodeResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -51869,6 +52266,54 @@ func (r RemoveCrspResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r RemoveCrspResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetRepositoryActivityResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryActivityList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositoryActivityResponse) GetJSON200() *RepositoryActivityList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositoryActivityResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositoryActivityResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositoryActivityResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositoryActivityResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositoryActivityResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59399,6 +59844,21 @@ func (c *ClientWithResponses) StopJobNowWithResponse(ctx context.Context, jobId 
 	return ParseStopJobNowResponse(rsp)
 }
 
+// GetJobUsageFactsWithResponse What crsp recorded about a job beyond GitHub's own facts
+//
+// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+func (c *ClientWithResponses) GetJobUsageFactsWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*GetJobUsageFactsResponse, error) {
+	rsp, err := c.GetJobUsageFacts(ctx, jobId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetJobUsageFactsResponse(rsp)
+}
+
 // CreateJoinCodeWithBodyWithResponse Make a one-time join code and the install commands
 //
 // machines R5.3 to R5.6 (M1 by owner decision). The code shows once, in this answer only. A new code makes the old unused one invalid.
@@ -61018,6 +61478,21 @@ func (c *ClientWithResponses) RemoveCrspWithResponse(ctx context.Context, body R
 		return nil, err
 	}
 	return ParseRemoveCrspResponse(rsp)
+}
+
+// GetRepositoryActivityWithResponse What each repository is doing now and how its last runs ended
+//
+// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+func (c *ClientWithResponses) GetRepositoryActivityWithResponse(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*GetRepositoryActivityResponse, error) {
+	rsp, err := c.GetRepositoryActivity(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositoryActivityResponse(rsp)
 }
 
 // GetRepositoryWithResponse One repository with its policy and variable status
@@ -67037,6 +67512,39 @@ func ParseStopJobNowResponse(rsp *http.Response) (*StopJobNowResponse, error) {
 	return response, nil
 }
 
+// ParseGetJobUsageFactsResponse parses an HTTP response from a GetJobUsageFactsWithResponse call
+func ParseGetJobUsageFactsResponse(rsp *http.Response) (*GetJobUsageFactsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetJobUsageFactsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest JobUsageFacts
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseCreateJoinCodeResponse parses an HTTP response from a CreateJoinCodeWithResponse call
 func ParseCreateJoinCodeResponse(rsp *http.Response) (*CreateJoinCodeResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -69750,6 +70258,39 @@ func ParseRemoveCrspResponse(rsp *http.Response) (*RemoveCrspResponse, error) {
 	switch {
 	case rsp.StatusCode == 202:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRepositoryActivityResponse parses an HTTP response from a GetRepositoryActivityWithResponse call
+func ParseGetRepositoryActivityResponse(rsp *http.Response) (*GetRepositoryActivityResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositoryActivityResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryActivityList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

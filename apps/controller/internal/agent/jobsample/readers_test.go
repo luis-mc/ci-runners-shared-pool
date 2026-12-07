@@ -140,3 +140,33 @@ func TestCollectorPicksJobObject(t *testing.T) {
 		t.Fatalf("%+v", snd.calls)
 	}
 }
+
+// CRSP728: the bytes a job wrote are the sum of wbytes over the devices of io.stat (cgroup) or the Job Object's
+// WriteTransferCount; a missing file leaves 0, which the controller reads as not measured.
+func TestDiskWrittenBytes(t *testing.T) {
+	ctx := context.Background()
+	files := map[string]string{
+		"/cg/cpu.stat": "usage_usec 0\n", "/cg/memory.current": "1",
+		"/cg/io.stat": "8:0 rbytes=100 wbytes=1000 rios=1 wios=2 dbytes=0 dios=0\n259:1 rbytes=1 wbytes=234 rios=0 wios=0\n",
+	}
+	cs := NewCgroupSampler(fakeFS(files))
+	tg := Target{RunnerID: "r", CgroupPath: "/cg", JobID: 1}
+	if s, _, _ := cs.Sample(ctx, tg, t0); s.DiskWrittenBytes != 1234 {
+		t.Fatalf("cgroup disk written %d, want 1234", s.DiskWrittenBytes)
+	}
+	delete(files, "/cg/io.stat")
+	if s, _, _ := cs.Sample(ctx, tg, t0); !s.Known || s.DiskWrittenBytes != 0 {
+		t.Fatalf("no io.stat: %+v", s)
+	}
+	f := &fakeJobs{c: JobCounters{PeakMemory: 1, WriteBytes: 777}}
+	js := NewJobObjectSampler(f)
+	if s, _, _ := js.Sample(ctx, Target{RunnerID: "r", JobObject: "j"}, t0); s.DiskWrittenBytes != 777 {
+		t.Fatalf("job object disk written %d", s.DiskWrittenBytes)
+	}
+}
+
+func TestSumKeyIgnoresOtherKeysAndBadValues(t *testing.T) {
+	if n := sumKey([]byte("8:0 wbytes=5 wios=9 xwbytes=7\n8:1 wbytes=oops\n8:2 wbytes=-3\n"), "wbytes"); n != 5 {
+		t.Fatalf("sum %d, want 5", n)
+	}
+}
