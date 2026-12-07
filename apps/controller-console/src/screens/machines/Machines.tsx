@@ -254,6 +254,22 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
             onChange={setState}
           />
         }
+        selection={
+          rows.length > 0 ? (
+            <>
+              <Button onPress={() => bulk.pick(rows.map((m) => m.id))}>
+                {`Select all ${rows.length}`}
+              </Button>
+              <Button
+                onPress={() => bulk.pick([])}
+                disabled={bulk.picked.size === 0}
+                title="Nothing is selected."
+              >
+                Clear
+              </Button>
+            </>
+          ) : undefined
+        }
         count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
       />
     );

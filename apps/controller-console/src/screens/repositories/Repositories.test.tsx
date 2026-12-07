@@ -64,7 +64,12 @@ describe('Repositories list', () => {
       /selected$/,
     ).parentElement as HTMLElement;
     expect(within(bar).getByRole('button', { name: 'Repair 1' })).toBeTruthy();
-    expect(within(needs).queryByRole('button')).toBeNull();
+    // The bar owns Repair; the pane has only the selection buttons of UX-12.
+    expect(
+      within(needs)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Select all 1', 'Clear']);
     const not = screen.getByRole('region', { name: /^Not using the pool/ });
     expect(
       within(not).getByRole<HTMLButtonElement>('button', { name: 'Turn on' }).disabled,

@@ -3,7 +3,7 @@
 // three answers or fewer, then "2 filters on" and Clear, then the count. It wraps only when the row does not fit
 // (360 and 393 px). No pane around it: it is one control row high. Built from shared parts (ListToolbar, SearchBar,
 // Chips, Button, ds-input); the console can port it as is. Styles: `ds-filter-bar` in components.css.
-import { useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from './Button';
 import { Chips, ListToolbar, SearchBar } from './Controls';
@@ -30,6 +30,10 @@ export interface FilterDef {
    * and always a box when the answers are long words ("Medium (16 to 63 GB)"). */
   kind?: 'select' | 'chips' | undefined;
 }
+
+/** CRSP742 (UX-11): a bar with more filters than this keeps the first ones in the row and folds the rest behind
+ * "More filters". Every list uses the same number. */
+export const FILTERS_IN_ROW = 3;
 
 export interface FilterBarProps {
   /** The name of the list it filters, for screen readers: "Runs". */
@@ -158,6 +162,33 @@ export function FilterBar({
   count,
   extra,
 }: FilterBarProps) {
+  const [open, setOpen] = useState(false);
+  const panel = useId();
+  const inRow =
+    filters.length > FILTERS_IN_ROW ? filters.slice(0, FILTERS_IN_ROW) : filters;
+  const folded = filters.length > FILTERS_IN_ROW ? filters.slice(FILTERS_IN_ROW) : [];
+  const foldedOn = folded.filter((f) => f.value && f.allLabel !== undefined).length;
+  const renderFilter = (f: FilterDef) =>
+    f.kind === 'chips' ? (
+      <span key={f.id} className="ds-filter" data-on={f.value ? true : undefined}>
+        <span className="ds-filter__name" aria-hidden="true">
+          {f.label}
+        </span>
+        <Chips<string>
+          label={f.label}
+          value={f.value}
+          allLabel={f.allLabel}
+          options={f.options.map((o) =>
+            o.count === undefined
+              ? { value: o.value, label: o.label }
+              : { value: o.value, label: o.label, count: o.count },
+          )}
+          onChange={(v) => onChange(f.id, v)}
+        />
+      </span>
+    ) : (
+      <Select key={f.id} f={f} onChange={(v) => onChange(f.id, v)} />
+    );
   const optional = filters.filter((f) => f.allLabel !== undefined);
   const on = optional.filter((f) => f.value).length + (search?.value ? 1 : 0);
   const clear = () => {
@@ -181,32 +212,12 @@ export function FilterBar({
         }
         filters={
           <>
-            {filters.map((f) =>
-              f.kind === 'chips' ? (
-                <span
-                  key={f.id}
-                  className="ds-filter"
-                  data-on={f.value ? true : undefined}
-                >
-                  <span className="ds-filter__name" aria-hidden="true">
-                    {f.label}
-                  </span>
-                  <Chips<string>
-                    label={f.label}
-                    value={f.value}
-                    allLabel={f.allLabel}
-                    options={f.options.map((o) =>
-                      o.count === undefined
-                        ? { value: o.value, label: o.label }
-                        : { value: o.value, label: o.label, count: o.count },
-                    )}
-                    onChange={(v) => onChange(f.id, v)}
-                  />
-                </span>
-              ) : (
-                <Select key={f.id} f={f} onChange={(v) => onChange(f.id, v)} />
-              ),
-            )}
+            {inRow.map(renderFilter)}
+            {folded.length > 0 ? (
+              <Button expanded={open} controls={panel} onPress={() => setOpen(!open)}>
+                {foldedOn > 0 ? `More filters · ${foldedOn}` : 'More filters'}
+              </Button>
+            ) : null}
             {extra}
           </>
         }
@@ -222,6 +233,16 @@ export function FilterBar({
         }
         count={count}
       />
+      {folded.length > 0 && open ? (
+        <div
+          id={panel}
+          className="ds-filter-bar__folded"
+          role="group"
+          aria-label="More filters"
+        >
+          {folded.map(renderFilter)}
+        </div>
+      ) : null}
     </div>
   );
 }

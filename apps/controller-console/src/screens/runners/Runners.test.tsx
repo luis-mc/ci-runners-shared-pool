@@ -158,7 +158,12 @@ describe('Runners list', () => {
     });
     renderApp(api, '/pool/runners');
     await screen.findByRole('table', { name: 'Every runner of the pool' });
-    for (const name of ['System', 'Isolation', 'Kind', 'Size', 'Machine', 'State'])
+    // D369 (UX-11): State, Machine and System are in the one row; Isolation, Kind and Size are behind More filters.
+    for (const name of ['System', 'Machine', 'State'])
+      expect(screen.getByRole('combobox', { name })).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: 'Kind' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'More filters' }));
+    for (const name of ['Isolation', 'Kind', 'Size'])
       expect(screen.getByRole('combobox', { name })).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: 'System' }), {
       target: { value: 'linux' },
@@ -170,6 +175,8 @@ describe('Runners list', () => {
     expect(screen.getByText('lx-ephem')).toBeTruthy();
     expect(screen.queryByText('lx-persist')).toBeNull();
     expect(screen.getByText('2 filters on')).toBeTruthy();
+    // Only Kind is folded and set: the fold button says so.
+    expect(screen.getByRole('button', { name: 'More filters · 1' })).toBeTruthy();
     // The Clear of the filters sits by "N filters on"; the toolbar's own Clear drops the ticks (UX-12).
     const filtersOn = screen.getByText(/filters? on$/).parentElement;
     if (!filtersOn) throw new Error('no filters-on line');
@@ -213,6 +220,7 @@ describe('Runners list', () => {
     });
     renderApp(api, '/pool/runners');
     await screen.findByRole('table', { name: 'Every runner of the pool' });
+    fireEvent.click(screen.getByRole('button', { name: 'More filters' }));
     fireEvent.change(screen.getByRole('combobox', { name: 'Isolation' }), {
       target: { value: 'container' },
     });

@@ -101,10 +101,12 @@ describe('SearchTable', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
   });
 
-  it('Down and j move from the box through the button to the rows', async () => {
+  it('Down from the box goes straight to the first row (D370); Up reaches the button; j and k walk the rows', async () => {
     const user = userEvent.setup();
     render(<Harness />);
     await user.keyboard('{ArrowDown}');
+    expect(document.activeElement).toBe(rows()[0]);
+    await user.keyboard('k');
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Show details' }),
     );

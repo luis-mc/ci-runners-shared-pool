@@ -5944,6 +5944,14 @@ a.ds-stat:focus-visible {
   color: var(--ds-color-primary);
   white-space: nowrap;
 }
+/* CRSP742 (UX-11): the filters folded behind "More filters" open on a row of their own under the toolbar. */
+.ds-filter-bar__folded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  padding-block-start: var(--ds-space-2);
+}
 .ds-row-timeline {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

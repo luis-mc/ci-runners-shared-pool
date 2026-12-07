@@ -4109,6 +4109,7 @@ Setup > Repositories, the Add and Remove repository wizards, the repository page
 | Runners; Search runners; All runners | Title of the list, its search box and its pane. The lead and the four tiles (Runners, Busy, Idle, Not taking jobs) carry no load bar. |
 | Every state, Every machine, Any system, Any isolation, Any kind, Any size | The boxes of the filter bar. |
 | Select all N, Clear | The selection buttons in the filter bar (UX-12). |
+| More filters; More filters · n | The button of the filter bar that opens the filters after the third (Isolation, Kind, Size on Runners). n is how many of them are set; with none set the word stands alone. The group of folded filters is named More filters (CRSP742). |
 | Now, Last 10 jobs, Setup, Recommendations | The panes of the runner page. Recommendations is hidden when the controller has none. |
 | nothing, none, Open the log | Empty values of the Now pane and its log link. |
 | No job ran on this runner yet. | The note of Last 10 jobs. |
