@@ -614,6 +614,12 @@ function signedInBase(user: unknown): Mock {
         default_job_slots: 2,
         drain_timeout_minutes: 30,
       })
+      // CRSP738: Shared services (RELEASE-129) reads the pool name; every signed-in screen answers it as first setup left it.
+      .on('GET', '/api/v1/pool/name', {
+        name: 'crsp-home',
+        source: 'default',
+        env_override: false,
+      })
       .on('GET', '/api/v1/settings/queue', {
         order: ['priority', 'event_class', 'fair_share', 'queued_at'],
         fair_share: true,

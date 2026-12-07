@@ -108,7 +108,7 @@ function JobsHistory({ reload }: { reload: () => void }) {
             />
             <Pane title="Finished jobs" count={rows.length}>
               {rows.length === 0 ? (
-                <Message tone="note">{WORDS.noFinishedJob}</Message>
+                <Message tone="note" dismissible={false}>{WORDS.noFinishedJob}</Message>
               ) : (
                 <Table
                   caption="Finished jobs"

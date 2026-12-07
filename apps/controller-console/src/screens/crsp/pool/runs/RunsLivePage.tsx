@@ -40,7 +40,7 @@ function PickedTimeline({ running, t }: { running: readonly RunView[]; t: number
     <Pane title="Timeline" count={shown.length}>
       <RunPicker runs={running} picked={picked} onPick={setPicked} />
       {shown.length === 0 ? (
-        <Message tone="note">{WORDS.noPickedRun}</Message>
+        <Message tone="note" dismissible={false}>{WORDS.noPickedRun}</Message>
       ) : withJobs.state === 'ready' ? (
         <RunsTimeline runs={withJobs.data} t={t} />
       ) : withJobs.state === 'failed' ? (

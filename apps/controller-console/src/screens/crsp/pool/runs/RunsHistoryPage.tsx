@@ -75,7 +75,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
               />
               <Pane title="Finished runs" count={past.length}>
                 {past.length === 0 ? (
-                  <Message tone="note">{WORDS.noFinishedRun}</Message>
+                  <Message tone="note" dismissible={false}>{WORDS.noFinishedRun}</Message>
                 ) : (
                   <Table
                     caption="Finished runs"
