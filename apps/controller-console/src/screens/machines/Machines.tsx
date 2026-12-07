@@ -321,6 +321,20 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
             onChange={setState}
           />
         }
+        selection={
+          <>
+            <Button onPress={() => setPicked(new Set(rows.map((m) => m.id)))}>
+              {`Select all ${rows.length}`}
+            </Button>
+            <Button
+              onPress={() => setPicked(new Set())}
+              disabled={picked.size === 0}
+              title="Nothing is selected."
+            >
+              Clear
+            </Button>
+          </>
+        }
         count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
       />
     );
