@@ -147,9 +147,17 @@ const RegistryPage = onDemand(() => loadWizards().then((m) => m.RegistryPage), {
 const GithubPage = onDemand(() => loadWizards().then((m) => m.GithubPage), {
   heading: 'GitHub App',
 });
-const AddRepositoryPage = onDemand(() => loadWizards().then((m) => m.AddRepositoryPage), {
-  heading: 'Add a repository',
-});
+const AddRepositoryPage = later(
+  () => import('./setup/repositories/AddRepositoryPage').then((m) => m.AddRepositoryPage),
+  { heading: 'Add a repository' },
+);
+const RemoveRepositoryPage = later(
+  () =>
+    import('./setup/repositories/RemoveRepositoryPage').then(
+      (m) => m.RemoveRepositoryPage,
+    ),
+  { heading: 'Remove a repository' },
+);
 const AddMachinePage = onDemand(() => loadWizards().then((m) => m.AddMachinePage), {
   heading: 'Add a machine',
 });
@@ -203,6 +211,10 @@ export const crspRoutes = (
     <Route path="pool/repositories/change" element={<ChangePoolPage />} />
     <Route path="pool/repositories/turn-on" element={<TurnOnPoolPage />} />
     <Route path="pool/repositories/:owner/:name" element={<RepositoryPage />} />
+    <Route
+      path="pool/repositories/:owner/:name/remove"
+      element={<RemoveRepositoryPage />}
+    />
     <Route path="pool/configuration" element={<PoolConfigurationPage />} />
     <Route path="pool/configuration/sizes" element={<SizesPage />} />
     <Route path="pool/machines" element={<MachinesPage />} />

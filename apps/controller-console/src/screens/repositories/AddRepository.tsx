@@ -31,7 +31,7 @@ type Result = Schemas['RunsOnPullRequestResult'];
 type Preview = Schemas['RunsOnPullRequestPreview'];
 export type How = 'pr' | 'self';
 
-export const REPOSITORIES_PATH = '/setup/repositories';
+export const REPOSITORIES_PATH = '/pool/repositories';
 
 /** The two ways to change runs-on (content.md, Add a repository words). */
 export const HOW_CHOICES = [
