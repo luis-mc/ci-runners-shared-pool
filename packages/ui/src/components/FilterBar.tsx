@@ -7,7 +7,14 @@
 // on ("Filters · 2") and the count, then the values that are on as small chips that each remove their filter. The
 // button opens the controls in place (a disclosure: aria-expanded, focus moves in and back, Escape closes) with Clear
 // all and Done. Folded by default; the open state outlives a data refresh (and a remount of the same list) until reload.
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from './Button';
 import { Chips, ListToolbar, SearchBar } from './Controls';
@@ -169,7 +176,10 @@ function SearchSlot({ search }: Pick<FilterBarProps, 'search'>) {
   ) : null;
 }
 
-function FilterControls({ filters, onChange }: Pick<FilterBarProps, 'filters' | 'onChange'>) {
+function FilterControls({
+  filters,
+  onChange,
+}: Pick<FilterBarProps, 'filters' | 'onChange'>) {
   return (
     <>
       {filters.map((f) =>
@@ -263,7 +273,8 @@ function PhoneFilterBar(props: FilterBarProps) {
   };
   const fixed = filters.filter((f) => f.allLabel === undefined && f.value);
   const chips = optional.filter((f) => f.value);
-  const showChips = !open && (chips.length > 0 || fixed.length > 0 || Boolean(search?.value));
+  const showChips =
+    !open && (chips.length > 0 || fixed.length > 0 || Boolean(search?.value));
   return (
     <div className="ds-filter-bar" data-phone data-open={open || undefined}>
       <div
@@ -346,7 +357,15 @@ function PhoneFilterBar(props: FilterBarProps) {
 }
 
 /** One filter that is on, as a small chip that turns it off. */
-function RemoveChip({ text, name, onPress }: { text: string; name: string; onPress: () => void }) {
+function RemoveChip({
+  text,
+  name,
+  onPress,
+}: {
+  text: string;
+  name: string;
+  onPress: () => void;
+}) {
   return (
     <button
       type="button"

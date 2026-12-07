@@ -92,9 +92,9 @@ describe('FilterBar on a phone', () => {
     act(() => screen.getByRole('button', { name: 'Clear all' }).click());
     expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy();
     act(() => screen.getByRole('button', { name: 'Done' }).click());
-    expect(screen.getByRole('button', { name: 'Filters' }).getAttribute('aria-expanded')).toBe(
-      'false',
-    );
+    expect(
+      screen.getByRole('button', { name: 'Filters' }).getAttribute('aria-expanded'),
+    ).toBe('false');
   });
 
   it('stays open when the data refreshes', () => {
@@ -102,9 +102,9 @@ describe('FilterBar on a phone', () => {
     act(() => screen.getByRole('button', { name: 'Filters' }).click());
     rerender(<Jobs tick={1} />);
     expect(screen.getByText('13 jobs')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Filters' }).getAttribute('aria-expanded')).toBe(
-      'true',
-    );
+    expect(
+      screen.getByRole('button', { name: 'Filters' }).getAttribute('aria-expanded'),
+    ).toBe('true');
     act(() => screen.getByRole('button', { name: 'Done' }).click());
   });
 });
