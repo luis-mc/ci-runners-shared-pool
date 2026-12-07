@@ -1720,3 +1720,18 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Anatomy and looks:** a Disclosure (`details` and its summary) whose body is the named region; closed by default. The fold is the outer element, so a closed More section is a fold of the page like any Disclosure, not a page section outside a pane (Look Option B; CRSP738).
 - **States:** closed, open. The page passes the content and draws loading, empty and failed around it.
 - **Keyboard and screen reader:** the summary is a real button; the region it opens is named "More" (CORE-5). The panes in the open body keep the page's section gap (`--ds-space-6`) between them (CRSP738, UX-69).
+
+## 137. Docs layout
+
+- **Status:** proposed (LOOK214, prototype Help as a documentation site; ported to the console by CRSP740, owner decision 07 Dec 2026), built in `packages/ui`; the owner approves this entry. (The prototype branch numbered it 109; 109 is the row list here.)
+- **Used for:** a page that holds many topics to read, each at its own address: Help. A tree of topics with a search box at the left, one topic in the middle, Previous and Next under it. A page may also pass the topic's own headings; they then show as On this page at the right from 1300 px. Help passes none, so its topic takes the full width.
+- **When not:** a short list of pages with a numbered menu (component 76, Side menu); a search over a flat list of results (component 38, Search list); a marketing site (component 91, Doc search).
+- **Anatomy:** a search box (the shared search bar) over groups of topic links (a small-caps group title, then the links); the topic (the page's header, then the text in the prose style of component 90); Previous and Next links, each with its small-caps word above the topic's name. With a list of headings: On this page (a small-caps title and a list of anchor links); the aside exists only then.
+- **Looks:** the links are those of component 76 (`.ds-sidemenu__link`). The tree is 16 rem wide; the gaps are `--ds-space-4` and `--ds-space-5`. A rule (`--ds-border-thin`, `--ds-color-divider`) stands over Previous and Next. The three-column grid at 1300 px applies only when the aside exists (`.ds-docs:has(> .ds-docs__aside)`). No new token.
+- **States:** the open topic is marked with `aria-current="page"`; the search box filters as you type and says *Nothing matches* when it finds nothing; hover, focus and visited links take tokens in every state (UX-85).
+- **Keyboard and screen reader:** the tree is a `nav` named by the site; each group is a section named by its title; the links are a list. Typing filters the tree (title and keywords, every word must match); Enter opens the first topic, clears the box and closes the tree on a phone. A new topic starts at its top; an address with a heading scrolls to it.
+- **Narrow screens:** under 900 px the tree is behind a Topics button (`aria-expanded`, `aria-controls`). From 900 px the tree is always shown at the left. At 360 and 393 px the page never scrolls sideways (UX-16, UX-107).
+- **Props:** `label`, `groups` (`{ title, items: { to, label, keywords? }[] }[]`), `searchLabel`, `words`, `header`, `onThisPage` (optional), `prev`, `next`, children. Props only: a page passes data, never classes or `style=`.
+- **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
+- **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
+- **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button, no aside without a list); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.
