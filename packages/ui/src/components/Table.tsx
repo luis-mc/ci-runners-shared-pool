@@ -435,7 +435,9 @@ export function Table<T>({
                       data-wrap={
                         c.wrap ??
                         // A grow column holds a name that may be long: it wraps so the table stays inside its box (UX-49).
-                        ((!oneLine && columnKind(c) === 'grow') || isFreeText(c.cell(row)) || undefined)
+                        ((!oneLine && columnKind(c) === 'grow') ||
+                          isFreeText(c.cell(row)) ||
+                          undefined)
                       }
                     >
                       <span className="ds-table__value">
