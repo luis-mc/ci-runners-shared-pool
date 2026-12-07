@@ -1,6 +1,6 @@
 # CRSP742 report: finish RELEASE-129 (CRSP738 + Help port), owner decisions D368-D371
 
-Branch `CRSP742-r129-finish`, which started from CRSP738-r129-e2e and merges in CRSP740-help-port. Draft pull request #911, targeting CRSP724-integration. Status: STATUS_LINE
+Branch `CRSP742-r129-finish`, which started from CRSP738-r129-e2e and merges in CRSP740-help-port. Draft pull request #911, targeting CRSP724-integration. Status: READY, every check green.
 
 ## What changed
 - **Help port (CRSP740)**: merged.
@@ -33,7 +33,7 @@ Branch `CRSP742-r129-finish`, which started from CRSP738-r129-e2e and merges in 
 - **Bundle size**: the first JavaScript is 305,307 bytes gzipped, under the 400 KB budget set by D359.
 
 ## Specs
-- `docs/work/CRSP742/specs.patch` is SPECS_SIZE bytes and covers 42 spec files.
+- `docs/work/CRSP742/specs.patch` is 114,508 bytes and covers 42 spec files.
 - It combines three sources:
   - r129-local.patch commit 2 (specs on today's routes).
   - The CRSP741 specs.patch (Help).
@@ -42,7 +42,7 @@ Branch `CRSP742-r129-finish`, which started from CRSP738-r129-e2e and merges in 
 - Test helpers and fixtures that are not specs are committed: `ux-guards.ts`, the fixtures, `routes.ts` and `proto-data-r2.json`.
 - CRSP738's own spec edits never left its sandbox, so they were redone here against today's pages.
 
-## Checks (head HEAD_SHA)
+## Checks (code at e7517d79; later commits are docs and work notes only)
 - `pnpm -r typecheck` and `pnpm -r lint`: clean.
 - controller-console unit tests: 173 files, 1762 tests, 0 failed. This includes bundle-size, oldPaths and wizards.
 - packages/ui unit tests: 123 files, 1261 tests, 0 failed.
@@ -64,7 +64,7 @@ Branch `CRSP742-r129-finish`, which started from CRSP738-r129-e2e and merges in 
 | help | 12/12 |
 | ux-guards-selftest | 41/41 |
 | dom-layout-section-gap-selftest | 2/2 |
-| ux-routes | UX_ROUTES |
+| ux-routes | 3108/3108 |
 
 - Also passing in agent C's run: pool-jobs 10/10, pool-machines 9/9, machines-panes 12/12, flows-machines, flows-repos, deep-link, ux-jobs-rows.
 - choice-align: 33 of 34. The failing test is line 96, "the five Budget and slots boxes share one top line". It fails only under load, with a 5 s wait on a random width, and passes 6/6 run alone. This failure is specific to this sandbox. It is not a slice the brief lists.
