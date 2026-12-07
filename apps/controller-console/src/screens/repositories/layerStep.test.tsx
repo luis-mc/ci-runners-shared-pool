@@ -74,7 +74,7 @@ const addBody = (api: MockApi) => api.calls.find((c) => c.path === ADD)?.body;
 describe('a Needs row for a layer', () => {
   it('shows Add browsers layer with its line, and the server problem in Why', async () => {
     const api = base(() => needsOf(layerNeed(layer())));
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     expect(within(table).getByText('Browsers for Playwright layer')).toBeTruthy();
     expect(
@@ -95,7 +95,7 @@ describe('a Needs row for a layer', () => {
       );
       return { outcome: 'adding', mode: 'offer', needs: now };
     });
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     fireEvent.click(await screen.findByRole('button', { name: 'Add browsers layer' }));
     expect(
       await screen.findByText('Adding browsers layer: 1 of 3 runners restarted.'),
@@ -117,7 +117,7 @@ describe('a Needs row for a layer', () => {
         layerNeed(layer({ state: 'adding', runners_restarted: 5, runners_total: 13 })),
       ),
     );
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     expect(
       within(table).getByText('Adding browsers layer: 5 of 13 runners restarted.'),
@@ -143,7 +143,7 @@ describe('a Needs row for a layer', () => {
       ),
     );
     const api = base(() => now);
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     expect(within(table).getByText('Getting ready')).toBeTruthy();
     expect(
@@ -174,7 +174,7 @@ describe('a Needs row for a layer', () => {
         layerNeed(layer({ state: 'adding', runners_restarted: 0, runners_total: 2 })),
       ),
     });
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     fireEvent.click(
       await screen.findByRole('button', { name: 'Always add what jobs need' }),
     );
@@ -189,7 +189,7 @@ describe('a Needs row for a layer', () => {
       mode: 'offer',
       needs: needsOf(off),
     });
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     expect(await screen.findByText(LAYER_WORDS.underImage)).toBeTruthy();
     fireEvent.click(
       screen.getByRole('button', { name: 'Rebuild the image with browsers layer' }),
@@ -207,7 +207,7 @@ describe('a Needs row for a layer', () => {
       mode: 'offer',
       needs: off,
     });
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     fireEvent.click(await screen.findByRole('button', { name: 'Add browsers layer' }));
     expect(
       await screen.findByText(
@@ -225,7 +225,7 @@ describe('a Needs row for a layer', () => {
         ),
       ),
     );
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     expect(
       await screen.findByText(
         'Browsers layer is in place, but the launch check failed: chromium exited with code 127. Press Try again, or rebuild the image from Setup, Size and backends.',
@@ -240,7 +240,7 @@ describe('a Needs row for a layer', () => {
     const api = base(() =>
       needsOf(layerNeed(layer({ route: 'image', state: 'waits_idle' }))),
     );
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     expect(await screen.findByText(LAYER_WORDS.waitsIdle)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Rebuild the image/ })).toBeNull();
   });

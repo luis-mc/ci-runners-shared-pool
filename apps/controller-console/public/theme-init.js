@@ -61,7 +61,7 @@
     rec.textSize = Number(get('crsp.text-size'));
   }
 
-  var layout = LAYOUTS.indexOf(rec.layout) >= 0 ? rec.layout : 'bulletin';
+  var layout = LAYOUTS.indexOf(rec.layout) >= 0 ? rec.layout : 'radar';
   var theme = rec.theme;
   var known =
     COLOUR.indexOf(theme) >= 0 ||

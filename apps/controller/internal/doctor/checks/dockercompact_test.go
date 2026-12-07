@@ -31,7 +31,7 @@ func TestDockerCompactNeedsAdminRights(t *testing.T) {
 		t.Fatalf("findings %+v", fs)
 	}
 	w := got["noadmin"]
-	if w.Severity != doctor.Warn || !strings.Contains(w.Detail, "236.0 GiB") || w.Fix.Link != "/machines/noadmin" || !strings.Contains(w.Fix.Command, "--docker-compact off") {
+	if w.Severity != doctor.Warn || !strings.Contains(w.Detail, "236.0 GiB") || w.Fix.Link != "/pool/machines/noadmin" || !strings.Contains(w.Fix.Command, "--docker-compact off") {
 		t.Fatalf("warning %+v", w)
 	}
 	if got["admin"].Severity != doctor.OK {

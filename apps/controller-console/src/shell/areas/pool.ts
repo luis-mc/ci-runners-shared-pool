@@ -1,19 +1,15 @@
-// The nav item of the Now area and its pages (the tabs of `poolTabs`). One module per area (LOOK129). The visual page
-// takes the name and address of the active layout (Q-N4), so the pages are a function of the layout.
+// The nav item of Pool and its pages (CRSP724, prototype LOOK210): the reporting area. It opens on Repositories; Runs
+// and Jobs are Pool too (`areaHere`). Live and History are a switch inside each page, not menu pages; the layout's visual
+// is a view of Runs and Jobs. One module per area (LOOK129).
 import type { NavItem } from '@crsp/ui';
-import { VISUALS } from '@crsp/ui/visuals';
+import { JOBS_LIVE, REPOSITORIES_LIVE, RUNS_LIVE } from '../../screens/crsp/common/paths';
 
-type Slug = keyof typeof VISUALS;
-
-export const poolArea: NavItem = { to: '/pool', label: 'Now' };
-
-/** The pages of the area: Now, History, the layout's visual and Machines. */
-export function poolPages(slug: Slug): NonNullable<NavItem['pages']> {
-  const visual = VISUALS[slug];
-  return [
-    { to: '/pool/now', label: 'Now' },
-    { to: '/pool/history', label: 'History' },
-    { to: `/pool/${visual.path}`, label: visual.name },
-    { to: '/pool/machines', label: 'Machines' },
-  ];
-}
+export const poolArea: NavItem = {
+  to: REPOSITORIES_LIVE,
+  label: 'Pool',
+  pages: [
+    { to: REPOSITORIES_LIVE, label: 'Repositories' },
+    { to: RUNS_LIVE, label: 'Runs' },
+    { to: JOBS_LIVE, label: 'Jobs' },
+  ],
+};

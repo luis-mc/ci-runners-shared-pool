@@ -188,3 +188,24 @@ func TestRunStopsOnClose(t *testing.T) {
 	c.Run(context.Background(), ticks) // returns because ticks closed
 	_ = fmt.Sprint(snd)
 }
+
+// CRSP728: the final outcome carries the largest disk count the readers gave.
+func TestCollectorNotesDiskWritten(t *testing.T) {
+	ctx := context.Background()
+	fs := map[string]string{"/cg/cpu.stat": "usage_usec 0\n", "/cg/memory.current": "1", "/cg/io.stat": "8:0 wbytes=100\n"}
+	snd := &diskSender{}
+	c := &Collector{Cgroup: NewCgroupSampler(fakeFS(fs)), Sender: snd}
+	tg := Target{RunnerID: "r", CgroupPath: "/cg"}
+	c.Start(tg, t0)
+	c.Tick(ctx, t0.Add(TreeInterval))
+	fs["/cg/io.stat"] = "8:0 wbytes=900\n"
+	c.Finish(ctx, tg, t0.Add(7*time.Second), false)
+	if snd.out.DiskWrittenBytes != 900 {
+		t.Fatalf("outcome %+v", snd.out)
+	}
+}
+
+type diskSender struct{ out Outcome }
+
+func (n *diskSender) Send(context.Context, Target, Source, []Sample, bool, string) error { return nil }
+func (n *diskSender) NoteOutcome(_ Target, o Outcome)                                    { n.out = o }

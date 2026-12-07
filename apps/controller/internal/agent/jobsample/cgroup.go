@@ -77,6 +77,9 @@ func (c *CgroupSampler) Sample(ctx context.Context, t Target, now time.Time) (Sa
 			s.MemPeakBytes = peak
 		}
 	}
+	if raw, err := c.Read(t.CgroupPath + "/io.stat"); err == nil {
+		s.DiskWrittenBytes = sumKey(raw, "wbytes")
+	}
 	if raw, err := c.Read(t.CgroupPath + "/memory.events"); err == nil {
 		if kills, ok := fieldInt(raw, "oom_kill"); ok {
 			c.mu.Lock()
@@ -90,6 +93,23 @@ func (c *CgroupSampler) Sample(ctx context.Context, t Target, now time.Time) (Sa
 		}
 	}
 	return s, "", nil
+}
+
+// sumKey adds the value of "name=<int>" over every line of a cgroup io.stat file (one line per device).
+func sumKey(data []byte, name string) int64 {
+	var total int64
+	for _, line := range bytes.Split(data, []byte{0x0a}) {
+		for _, f := range bytes.Fields(line) {
+			k, v, ok := bytes.Cut(f, []byte("="))
+			if !ok || string(k) != name {
+				continue
+			}
+			if n, err := strconv.ParseInt(string(v), 10, 64); err == nil && n > 0 {
+				total += n
+			}
+		}
+	}
+	return total
 }
 
 // Forget drops the state of a job that ended.

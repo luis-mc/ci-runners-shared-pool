@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/update"
 	"os/exec"
 	"runtime"
@@ -27,8 +28,8 @@ type UpdateChecker interface {
 // Review steps of the console, opened through a one-time link. The question
 // (the yes) is asked there, never in the tray (tray R5.15, R5.18; decision T2).
 const (
-	ReviewUpdatePath  = "/settings/updates/review?kind=update"
-	ReviewRestartPath = "/settings/updates/review?kind=restart"
+	ReviewUpdatePath  = consolepath.SettingsUpdates + "/review?kind=update"
+	ReviewRestartPath = consolepath.SettingsUpdates + "/review?kind=restart"
 )
 
 // Notifier shows one desktop notice (Problem tone: what failed, why, what next).

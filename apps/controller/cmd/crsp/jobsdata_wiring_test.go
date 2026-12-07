@@ -14,6 +14,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata/ingest"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
 )
@@ -231,5 +232,45 @@ func TestJobOnAnotherRunnerGetsNoMachine(t *testing.T) {
 	w.Close()
 	if len(st.facts) != 0 {
 		t.Fatalf("facts %+v", st.facts)
+	}
+}
+
+type fakeLoads map[string]machines.Load
+
+func (f fakeLoads) CurrentLoad(id string) (machines.Load, bool) { l, ok := f[id]; return l, ok }
+
+// CRSP728: the fact that says a job took its slot carries the machine's load at that moment; a fact without a slot,
+// a machine with no load and a load with nothing known carry none.
+func TestSlotFactCarriesTheMachineLoad(t *testing.T) {
+	st := newRecordingStore()
+	w := testWiring(t, st)
+	w.runners = oneRunner{}
+	w.loads = fakeLoads{"m1": {CPUPct: 42, CPUKnown: true, MemoryPct: 61, MemoryKnown: false}, "m2": {}}
+	slot := time.Date(2026, 11, 18, 9, 0, 0, 0, time.UTC)
+	w.fact(scheduler.JobRef{Repository: "luis-mc/app", RunID: 7, RunAttempt: 1, Job: "test", RunnerName: "crsp-1"},
+		jobsdata.Facts{MachineID: "m1", SlotAt: slot})
+	w.fact(scheduler.JobRef{Repository: "luis-mc/app", RunID: 8, RunAttempt: 1, Job: "test", RunnerName: "crsp-1"},
+		jobsdata.Facts{MachineID: "m1", WaitReason: "free_slot"})
+	w.fact(scheduler.JobRef{Repository: "luis-mc/app", RunID: 9, RunAttempt: 1, Job: "test", RunnerName: "crsp-1"},
+		jobsdata.Facts{MachineID: "m2", SlotAt: slot})
+	w.Job(github.Job{ID: 42, RunID: 7, RunAttempt: 1, Repository: "luis-mc/app", Workflow: "CI", Name: "test", Status: "in_progress", RunnerName: "crsp-1", HeadSHA: "a"})
+	w.Job(github.Job{ID: 43, RunID: 8, RunAttempt: 1, Repository: "luis-mc/app", Workflow: "CI", Name: "test", Status: "in_progress", RunnerName: "crsp-1", HeadSHA: "b"})
+	w.Job(github.Job{ID: 44, RunID: 9, RunAttempt: 1, Repository: "luis-mc/app", Workflow: "CI", Name: "test", Status: "in_progress", RunnerName: "crsp-1", HeadSHA: "c"})
+	w.Close()
+	var got *jobsdata.LoadAtStart
+	for _, f := range st.facts[42] {
+		if f.Load != nil {
+			got = f.Load
+		}
+	}
+	if got == nil || got.CPUPct == nil || *got.CPUPct != 42 || got.MemoryPct != nil || !got.At.Equal(slot) {
+		t.Fatalf("load %+v", got)
+	}
+	for _, id := range []int64{43, 44} {
+		for _, f := range st.facts[id] {
+			if f.Load != nil {
+				t.Errorf("job %d must carry no load: %+v", id, f.Load)
+			}
+		}
 	}
 }

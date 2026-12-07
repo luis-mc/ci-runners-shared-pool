@@ -3913,3 +3913,182 @@ The words of pausing and removing a machine or a runner from the lists. A word o
 | It is not idle or busy now. | Why Pause is off on a runner page when the runner is not idle or busy. |
 | Could not pause or resume. {why} | Problem message over the lists when a Pause or Resume fails. |
 | {n} runner(s) failed. The State column says why. Press Register again on its row, or press Remove on it, then add runners again. / Press Register again on a row that offers it. Press Remove on any other one, then add runners again. / Press Remove on a row, then add runners again. | The banner over Runners when a runner failed: it names the press each failed row really offers (CRSP712; it said "tick it and press Delete", a button that showed only after a tick). |
+
+## CRSP, Pool and Setup words (CRSP724)
+
+The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup** (Repositories, Pool configuration, Machines, Runners, Shared services), Doctor, Analytics, Settings, Help. Each page keeps what has no place on the screen in one collapsed section at its end, **More**. In Pool configuration only "Only my machines" works; the other modes say **Not built yet**.
+
+| Key | Word |
+| --- | --- |
+| `wait` | Waiting for a runner |
+| `notStarted` | not started |
+| `notQueued` | not queued yet |
+| `skipped` | skipped |
+| `queueWait` | Queue wait |
+| `queueWaitAll` | Queue wait in all |
+| `waited` | Waited |
+| `runningFor` | Running for |
+| `took` | Took |
+| `result` | Result |
+| `ranOn` | Ran on |
+| `needs` | Needs |
+| `jobs` | Jobs |
+| `machines` | Machines |
+| `started` | Started |
+| `ended` | Ended |
+| `queued` | Queued |
+| `finished` | Finished |
+| `run` | Run |
+| `job` | Job |
+| `repo` | Repository |
+| `ref` | Branch or PR |
+| `machine` | Machine |
+| `runner` | Runner |
+| `status` | Status |
+| `cpuNow` | CPU now |
+| `cpuAvg` | CPU on average |
+| `memPeak` | Memory at its peak |
+| `disk` | Disk written |
+| `usageTitle` | What this job used |
+| `usageLead` | Measured on the runner while the job ran. Not the whole machine. |
+| `usageEmpty` | Shown once the job starts on a runner. |
+| `stepLegend` | Press a step to open its log below. |
+| `jobLegend` | Press a job to open its log below. |
+| `lineLegend` | Press a job to see its details. |
+| `noStepYet` | The job has not started: no step has a time yet. |
+| `noJobYet` | No job is queued yet. |
+| `cancelRun` | Cancel run |
+| `cancelling` | Cancelling |
+| `forceCancel` | Force cancel |
+| `rerunFailed` | Re-run failed jobs |
+| `rerunAll` | Re-run all jobs |
+| `rerunJob` | Re-run this job |
+| `asking` | Asking GitHub |
+| `onGitHub` | See it on GitHub |
+| `everyJobPassed` | Every job passed |
+| `noLiveRun` | No run is waiting or running here. Change the filters to see more. |
+| `noRepoRun` | No run is waiting or running in this repository. |
+| `noLiveJob` | No job is waiting or running here. Change the filters to see more. |
+| `noFinishedRun` | No finished run matches. Choose All or another repository, machine or runner to see them. |
+| `noFinishedJob` | No finished job matches. Choose All or another repository, machine or runner to see them. |
+| `noPickedRun` | No run is picked. Pick one or more runs above. |
+| `more` | More |
+| `moreLead` | Everything else crsp keeps for this page. |
+| `notBuilt` | Not built yet |
+
+The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
+
+## Pool lists and overview words (CRSP732)
+
+| Key | Word |
+| --- | --- |
+| `overviewLead` | What runs, what waits and what needs you. |
+| `overviewOpen` | A card opens its page. |
+| `cardRunsNow` | Runs now |
+| `cardJobsNow` | Jobs now |
+| `cardWarnings` | Warnings and errors |
+| `warnNone` | Nothing needs you now. |
+| `runnersAllWell` | Every runner takes jobs. |
+| `repoUsing` | using the pool |
+| `repoNeeds` | need you |
+| `repoOff` | not using the pool |
+| `topRuns` | Most runs, last 24 hours |
+| `noRunDay` | No run in the last 24 hours. |
+| `passed24` | Passed, last 24 h |
+| `longestWait` | Longest wait now |
+| `waitP50` | Typical wait (p50) |
+| `waitP95` | Slow end (p95) |
+| `activeTrend` | Active, last 2 h |
+| `jobsTrend` | Running, last 30 min |
+| `repositoriesHistory` | Repositories history |
+| `runsHistory` | Runs history |
+| `jobsHistory` | Jobs history |
+| `howFarBack` | How far back |
+| `searchJobs` | Search jobs |
+| `activeRuns` | Active runs |
+| `waitingJobs` | Waiting jobs |
+| `last10Runs` | Last 10 runs |
+
+## Run page and job page words (CRSP733)
+
+The words of `crsp/common/runPageWords.ts`; the others of these two pages are in the table above (`words.ts`).
+
+| Key | Word |
+| --- | --- |
+| `prevJob`, `nextJob` | ‹ Prev job, Next job ›: the two steps beside the job's title; the line after them says (2 of 3). |
+| `otherJobs` | Other jobs of this run: the name of that navigation for a screen reader. |
+| `timeline` | Timeline: the title of the pane with the run's jobs on one clock, and of the pane with the job's steps. |
+| `searchLogs`, `searchLogsPlaceholder` | Search all logs; Search the logs of every job in this run. Drawn only when the controller can search the logs of a whole run. |
+| `searchResults`, `backToResults` | Search results (the name of the results table); Back to results. |
+| `noLogLine` | No log line holds "{text}". |
+| `matches` | {n} match in this run. / {n} matches in this run. |
+| `moreTitle`, `moreRun`, `moreJob` | More; and the line inside it: Why it waits, what went wrong, annotations, artifacts, attempts, follow-ups and the checks of this commit. / Why it waits, the job card, CPU and memory, and the debug session. |
+| `attemptOf` | attempt {n} of {m}, re-run by {actor}; attempt 1 of {m}, then re-run. |
+| `failedAt` | at step {n}, {step name}. The failure line reads: {job} failed at step 3, Unit tests. {first error line} |
+| `timedOut`, `failed`, `thisJob` | timed out; failed; This job (the failure line on the job page). |
+| `checksOfCommit`, `githubRunId` | Checks of this commit; GitHub run id (facts in More). |
+| Only an admin can do this. | The reason beside Cancel run, Force cancel and Re-run for a viewer (the buttons are disabled, never left out). |
+| Force cancel appears only when the run is still open 8 seconds after Cancel run was asked. | The rule of the two buttons; the line the bar then says: The run has not stopped 8 s after the cancel. Force cancel stops its runners now. |
+
+
+## Setup repositories words (CRSP734)
+
+Setup > Repositories, the Add and Remove repository wizards, the repository page head, and Pool configuration. The keys are those of `SETUP_WORDS` in `screens/crsp/setup/repositories/words.ts`.
+
+| Key | Word |
+| --- | --- |
+| `addTitle` | Add a repository |
+| `addLead` | crsp opens a pull request that points its workflows at the pool. You merge it. |
+| `addRepo` | Repository |
+| `addStart` | Add repository |
+| `addNone` | Every repository the crsp App sees is on the pool. |
+| `addGuide` | Pick the repository. Nothing changes until you press Add. |
+| `addDone` | is on the pool. |
+| `addMissing` | Missing one? |
+| `removeTitle` | Remove a repository |
+| `removeLead` | Its jobs stop using your machines. You merge the pull request that puts its workflows back. |
+| `removeStart` | Remove repository |
+| `removeFacts` | Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. |
+| `removeGuide` | Nothing changes until you press Remove. |
+| `removeDone` | is off the pool. |
+| `removeNotOn` | This repository is not on the pool. |
+| `stoppedNote` | Stopped. What finished stays; Continue picks up where it stopped. |
+| `failedNote` | Nothing else was changed. Try again runs the work again. |
+| `pausedNote` | Lost touch with crsp. Continue reads the work again. |
+| `reloadNote` | Finished earlier. This is what the log kept. |
+| `cancel` | Cancel |
+| `back` | Back to repositories |
+| `continue` | Continue |
+| `logEmpty` | No log yet: nothing has started. |
+| `planStep` | Plan the change |
+| `planLine` | Reading the repository and planning what changes. |
+| `noPr` | The pull request is not part of this log. Open it from the repository page. |
+| `listTitle` | Repositories |
+| `search` | Search repositories |
+| `stateNeeds` | Needs you |
+| `stateUsing` | Using the pool |
+| `stateOff` | Not using the pool |
+| `fix` | Fix |
+| `turnOn` | Turn on |
+| `remove` | Remove |
+| `runs` | Its runs |
+| `runsNow` | Runs now |
+| `runsDone` | finished runs |
+| `installMore` | Install the App on more |
+| `poolTitle` | Pool configuration |
+| `poolLead` | Where the jobs of your repositories run. |
+| `poolMode` | Where jobs run |
+| `poolMine` | Only my machines |
+| `poolMineLine` | Every job runs on a machine you own. |
+| `poolAws` | Only AWS |
+| `poolAwsLine` | Every job runs on an AWS instance crsp starts and stops. |
+| `poolGh` | Only GitHub runners |
+| `poolGhLine` | Every job runs on a GitHub-hosted runner. |
+| `poolMix` | Mix with priority order and budgets |
+| `poolMixLine` | Jobs take the first source in your order that has room, until that source's budget is spent. |
+| `poolPane` | My machines |
+| `poolNothing` | Nothing to save |
+| `poolNoChange` | Nothing changed |
+| `poolMore` | More about the pool |
+| `poolRunners` | Every runner of the pool, with its state, and how to delete or replace one |
+| `poolSizes` | The job sizes, what each machine allows and what the pool is asked for |

@@ -1709,3 +1709,13 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Component 110 (Trend bars):** `TREND_BARS` is the prototype's name of `BAR_COUNT`.
 - **Type scale tokens:** `--ds-size-row`, `--ds-size-code`, `--ds-size-caption`, `--ds-row-block` (tokens.md).
 - **Superseded on CRSP, Pool and Setup pages, kept for Analytics and Settings:** 50 Waterfall, 77 Slot timeline, 119 State word, job row and run block, 121 Step list, 123 Log viewer (replaced by 129, 130).
+- **Text link:** `external` makes the link open an address on another site (GitHub) in a new tab, with the mark ↗ and the words "(opens in a new tab)" for a screen reader.
+- **Chips (component 12):** `ChipsMulti` takes several choices at once (the runs on a timeline): a chip is pressed while its value is in `values`; the first chip, with `allLabel`, presses all or none.
+
+## 136. More section
+
+- **Status:** proposed (CRSP724); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the one collapsed "More" section at the end of a CRSP, Pool or Setup page. It holds the features the new layout has no place for, so nothing shipped is lost.
+- **Anatomy and looks:** the shared Disclosure in a named region; closed by default.
+- **States:** closed, open. The page passes the content and draws loading, empty and failed around it.
+- **Keyboard and screen reader:** the summary is a real button; the region is named "More" (CORE-5).

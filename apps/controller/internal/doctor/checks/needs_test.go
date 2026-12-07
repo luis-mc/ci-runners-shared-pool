@@ -35,7 +35,7 @@ func TestWorkflowLabelsUsesNeeds(t *testing.T) {
 	if strings.Contains(f.Detail, "lint") {
 		t.Errorf("a GitHub-hosted job is not a missing runner: %q", f.Detail)
 	}
-	if f.Fix.Link != "/setup/repos/o/r#needs" {
+	if f.Fix.Link != "/pool/repositories/o/r#needs" {
 		t.Errorf("link = %q, want the needs pane", f.Fix.Link)
 	}
 
@@ -47,7 +47,7 @@ func TestWorkflowLabelsUsesNeeds(t *testing.T) {
 	// Never scanned: the check reads the workflows itself, and still links to the pane.
 	SetNeedsSource(fakeNeeds{})
 	f = only(t, run(t, env, "workflow.labels"), "workflow.labels")
-	if f.Severity != doctor.Fail || !strings.Contains(f.Detail, "ci.yml:7 (job literal)") || f.Fix.Link != "/setup/repos/o/r#needs" {
+	if f.Severity != doctor.Fail || !strings.Contains(f.Detail, "ci.yml:7 (job literal)") || f.Fix.Link != "/pool/repositories/o/r#needs" {
 		t.Fatalf("not scanned: %+v", f)
 	}
 }

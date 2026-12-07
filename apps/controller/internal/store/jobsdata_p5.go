@@ -81,9 +81,12 @@ func saveProgress(ctx context.Context, tx *sql.Tx, jobID int64, steps []jobsdata
 	return err
 }
 
-// pruneP5 drops the progress and meta rows whose job or run is gone.
+// pruneP5 drops the progress, usage and meta rows whose job or run is gone.
 func pruneP5(ctx context.Context, tx *sql.Tx) error {
 	if _, err := tx.ExecContext(ctx, `DELETE FROM job_progress WHERE job_id NOT IN (SELECT id FROM jobs)`); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM job_usage WHERE job_id NOT IN (SELECT id FROM jobs)`); err != nil {
 		return err
 	}
 	_, err := tx.ExecContext(ctx, `DELETE FROM run_meta WHERE NOT EXISTS

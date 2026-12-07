@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
@@ -129,7 +130,11 @@ func (s *server) ListRuns(ctx context.Context, req gen.ListRunsRequestObject) (g
 	if msg != "" {
 		return fail(http.StatusBadRequest, CodeBadRequest, msg)
 	}
-	f := jobsdata.RunFilter{State: jf.State, Result: jf.Result, RepositoryID: jf.RepositoryID, Branch: jf.Branch, From: jf.From, To: jf.To, After: after, Limit: limit}
+	meta, msg := runMetaFilter(p.Q, p.Workflow, p.Actor)
+	if msg != "" {
+		return fail(http.StatusBadRequest, CodeBadRequest, msg)
+	}
+	f := jobsdata.RunFilter{FilterMeta: meta, State: jf.State, Result: jf.Result, RepositoryID: jf.RepositoryID, Branch: jf.Branch, From: jf.From, To: jf.To, After: after, Limit: limit}
 	rows, total, err := s.opts.JobsData.ListRuns(ctx, f)
 	if err != nil {
 		s.opts.Logger.Error("list runs", "err", err)
@@ -240,4 +245,28 @@ func (s *server) GetRun(ctx context.Context, req gen.GetRunRequestObject) (gen.G
 		Title: sum.Title, Actor: sum.Actor, PullRequestTitle: ptr(d.PullRequestTitle),
 		Jobs: v.Jobs, Edges: v.Edges, CriticalPath: v.CriticalPath, Eta: v.Eta, Graph: v.Graph,
 	}), nil
+}
+
+const maxRunWordLen = 200
+
+// runMetaFilter reads the CRSP728 text filters of the runs list: free text, workflow and actor, trimmed. A value
+// longer than the limit is refused, so a request cannot ask the store to scan for an unbounded pattern.
+func runMetaFilter(q, workflow, actor *string) (jobsdata.FilterMeta, string) {
+	var m jobsdata.FilterMeta
+	for _, x := range []struct {
+		in  *string
+		out *string
+		max int
+		nm  string
+	}{{q, &m.Q, maxRunWordLen, "q"}, {workflow, &m.WorkflowName, maxRunWordLen, "workflow"}, {actor, &m.Actor, 100, "actor"}} {
+		if x.in == nil {
+			continue
+		}
+		v := strings.TrimSpace(*x.in)
+		if len(v) > x.max {
+			return m, x.nm + " must be at most " + strconv.Itoa(x.max) + " characters"
+		}
+		*x.out = v
+	}
+	return m, ""
 }

@@ -47,11 +47,11 @@ export function waitAction(
   const blocking = job.wait_detail?.blocking_run_id;
   const to =
     id === 'concurrency' && blocking
-      ? `/pool/now/runs/${blocking}`
+      ? `/runs/${blocking}`
       : id === 'no_runner'
-        ? '/setup/pool/runners'
+        ? '/pool/runners'
         : id === 'drained' && job.machine_id
           ? `/pool/machines/${job.machine_id}`
-          : `/pool/now/runs/${job.run_id}?attempt=${job.run_attempt}`;
+          : `/runs/${job.run_id}?attempt=${job.run_attempt}`;
   return { label: w.next, press: () => go(to) };
 }

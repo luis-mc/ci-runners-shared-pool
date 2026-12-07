@@ -109,7 +109,23 @@ export function LinkButton({
 }
 
 /** A link inside text that goes to a page. Information, not an action (UX-8). */
-export function TextLink({ to, children }: { to: string; children: ReactNode }) {
+export function TextLink({
+  to,
+  children,
+  external = false,
+}: {
+  to: string;
+  children: ReactNode;
+  /** CRSP724: `to` is an address on another site (GitHub): it opens in a new tab, marked as such for a screen reader. */
+  external?: boolean | undefined;
+}) {
+  if (external)
+    return (
+      <a className="ds-link" href={to} target="_blank" rel="noopener noreferrer">
+        {children}
+        <span aria-label=" (opens in a new tab)"> ↗</span>
+      </a>
+    );
   return (
     <Link to={to} className="ds-link">
       {children}

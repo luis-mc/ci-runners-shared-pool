@@ -7,6 +7,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 )
 
 // The update page opens in a small app-style window: a Chromium-family browser
@@ -14,7 +16,7 @@ import (
 // OS finds the browser; no browser falls back to the default one.
 
 // UpdatePath is the console page that asks for the yes and shows the progress.
-const UpdatePath = "/update"
+const UpdatePath = consolepath.Update
 
 // AppWindowSize is the size of the update window, width,height.
 const AppWindowSize = "520,420"
