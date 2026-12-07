@@ -269,7 +269,9 @@ export function HScroll({
         role="region"
         aria-label={label}
         aria-describedby={describedBy}
-        tabIndex={0}
+        // A keyboard stop only while it scrolls or the part handles keys itself (the timeline): an area that fits is
+        // plain content, so Down and j walk from a button straight to the rows of a table.
+        tabIndex={scrolls || onKeyDown ? 0 : undefined}
         onWheel={() => onUserScroll?.()}
         onTouchMove={() => onUserScroll?.()}
         onScroll={(e) => {
