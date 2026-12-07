@@ -94,7 +94,7 @@ describe('Table selected row', () => {
     );
     expect(trs.some((r) => r.hasAttribute('data-selected'))).toBe(false);
     expect(trs.some((r) => r.hasAttribute('aria-selected'))).toBe(false);
-    const boxes = screen.getAllByRole('checkbox') as HTMLInputElement[];
+    const boxes = screen.getAllByRole<HTMLInputElement>('checkbox');
     expect(boxes.map((x) => x.checked)).toEqual([false, true]);
   });
 
