@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/agent/backends.go", "apps/controller/internal/agent/engine.go", "apps/controller/internal/doctor/checks/engine.go", "apps/controller/internal/backend/container/**", "apps/controller/internal/machines/**", "apps/controller-console/src/screens/runners/**", "apps/controller-console/src/screens/setup/**", "apps/controller-console/src/screens/dependencies/**", "apps/controller/internal/depstore/**", "apps/controller/internal/depsetup/**"]
 design_system: [CORE-1, CORE-3, CORE-4, CORE-5, CORE-6, UX-5, UX-6, UX-9, UX-13, UX-26, UX-29, UX-30, UX-38, UX-42, UX-54, UX-62, "components 4, 16, 18, 19, 26, 39, 48"]
-last_verified: 2026-12-06
+last_verified: 2026-12-07
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -151,7 +151,7 @@ IDs `DEP1` and up. Milestone is a proposal.
 
 **DEP12** (M2) — **Per target machine.** The agent on the target does the install. For the controller's own machine it runs there. For a remote machine with a connected agent it is a command over the agent link. For a machine joined over SSH, before an agent runs, the install is offered after join, not during. An offline machine is not offered an install (4).
 
-**DEP13** (M2) — **One flow, three doors.** Setup (first machine), Add machine (after join) and Add runners (at the machine or type choice) open the same wizard; coming back continues the original step with the choices kept.
+**DEP13** (M2) — **One flow, three doors.** Setup (first machine), Add machine (after join) and Add runners (at the machine or type choice) open the same wizard; coming back continues the original step with the choices kept. The machine's own page (`/setup/pool/machines/:id`) is a fourth door (CRSP711): when a backend its runners need, or any backend that runs Linux, is missing, not running or not usable, a Needs you note names what and its button "Get this machine ready" opens the wizard with the system and kind of the runner that needs it (Linux, ephemeral when no runner does) and `return` to the machine page; nothing is shown when all is usable or the machine is offline. "Fix the engine" on a runner row carries the runner's own system and kind the same way.
 
 **DEP14** (M1) — **Doctor links to it.** `machine.engine` keeps its text fix and adds a link "Get this machine ready" to the wizard. The doctor still only reads (`machine.engine` today never changes an engine); the change is by the wizard.
 

@@ -74,6 +74,13 @@ describe('Pane (component 8)', () => {
     ).toBe('open');
   });
 
+  it('fold: the summary keeps its disclosure marker (flex or grid would drop it; CRSP704)', () => {
+    const rule = block('.ds-pane__fold > summary');
+    expect(rule).toMatch(/display:\s*list-item/);
+    expect(rule).not.toMatch(/display:\s*(flex|grid|block|inline)/);
+    expect(css).not.toMatch(/\.ds-pane__fold[^{]*summary[^{]*\{[^}]*list-style:\s*none/);
+  });
+
   it('fold: open on first draw when asked', () => {
     render(
       <Pane title="Old jobs" fold={{ summary: 'x', open: true }}>

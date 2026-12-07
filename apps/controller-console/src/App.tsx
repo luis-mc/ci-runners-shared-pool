@@ -15,7 +15,7 @@ import { Suspense, useEffect, type ReactNode } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { ApiProvider } from './api/api';
 import { SignInPage, NoAccess } from './auth/SignIn';
-import { SessionProvider, useSession } from './auth/session';
+import { SessionProvider, rememberReturnPath, useSession } from './auth/session';
 import { LiveProvider } from './live/LiveProvider';
 import type { EventSourceFactory } from './live/store';
 import { AppShell } from './shell/Shell';
@@ -71,7 +71,8 @@ function Gate({ factory }: { factory: EventSourceFactory | undefined }) {
         </Page>
       </main>
     );
-  if (s.status === 'signed-out')
+  if (s.status === 'signed-out') {
+    rememberReturnPath(location.pathname + location.search);
     return (
       <Navigate
         to="/sign-in"
@@ -79,6 +80,7 @@ function Gate({ factory }: { factory: EventSourceFactory | undefined }) {
         state={{ from: location.pathname + location.search }}
       />
     );
+  }
   if (s.status === 'no-access')
     return <NoAccess login={s.login} onSignOut={() => void session.signOut()} />;
   if (s.status === 'failed')
@@ -124,7 +126,8 @@ function CompactGate() {
         </Page>
       </main>
     );
-  if (s.status === 'signed-out')
+  if (s.status === 'signed-out') {
+    rememberReturnPath(location.pathname + location.search);
     return (
       <Navigate
         to="/sign-in"
@@ -132,6 +135,7 @@ function CompactGate() {
         state={{ from: location.pathname + location.search }}
       />
     );
+  }
   if (s.status === 'no-access')
     return <NoAccess login={s.login} onSignOut={() => void session.signOut()} />;
   if (s.status === 'failed')

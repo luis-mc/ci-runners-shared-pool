@@ -730,14 +730,18 @@ The words of the pane *Switch to crsp runners* on the Repositories list and on a
 | Lead, all | crsp opens one pull request on each repository with the pool on. It changes each routed runs-on line to its own runner label. You review and merge it; crsp never merges. |
 | Action | Switch to crsp runners (one repository), Switch all to crsp runners (all); busy: Reading the workflows |
 | Open | Open the pull request (one), Open the pull requests (several); busy: Opening |
-| Preview line | {n} file changes in {repository}. / {n} files change in {repository}. / Nothing to change in {repository}. / {repository} is not yours, so crsp opens no pull request there. / Could not read {repository}. {reason} |
-| Code block label | Change in {repository} |
+| Preview line | {n} file changes in {repository}. / {n} files change in {repository}. / Nothing to change in {repository}. / Could not read {repository}. {reason} |
+| Code block label | Change in {repository}: {file} / Change to copy in {repository}: {file} (copy mode) |
 | Skipped | Not changed (runs-on is not on one line): {jobs} |
 | No repository | No repository has the pool on. |
-| Done | Pull request opened on {repository}. / A pull request is already open on {repository}. / Nothing to change in {repository}. / {repository} is not yours, so crsp opens no pull request there. |
+| Done | Pull request opened on {repository}. / A pull request is already open on {repository}. / Nothing to change in {repository}. / the reason the controller sent, as a needs-you message, never Done (CRSP707) |
 | Nothing to switch (LOOK117) | All jobs run on crsp. (a quiet line on a repository's page, in place of the pane, when no runs-on line is on a GitHub-hosted runner) |
 | Link | Open on GitHub |
 | Failure | Could not read the change. {reason} / Could not open the pull request. {reason} |
+| Mode choice (CRSP707) | How the change reaches {repository} (label); Open a pull request / Show the change to copy (the two choices) |
+| Copy mode | This repository is set to show the change to copy by hand. Choose the pull request first. (one repository, a needs-you message) / {n} of {m} repositories show the change to copy, so Switch all opens no pull request on them: {repositories}. (all) |
+| Choose | Choose the pull request / Choose the pull request for {n} repositories; busy: Saving |
+| Mode failure | Could not save the choice. {reason} |
 | Permission missing (CRSP640) | crsp needs permission to change workflow files. Give the GitHub App Workflows, Contents and Pull requests at write, and accept them on the installation. (a needs-you message with the grant guide beside it; Open the pull request is off with the reason *crsp needs permission to change workflow files*; the guide's own words are the grant words) |
 
 ## First machine words
@@ -2085,6 +2089,15 @@ The words of the wizard "Get this machine ready" and of its doors. Built from th
 | Continue, Continue where you were, Open the machine | Primary of Done (back to the task, or the machine page). |
 | No container engine answers on {machine}. Linux runners need one. | Door note on Add machine and Setup. |
 | {machine} cannot run Linux containers yet. | Door note on Add runners. |
+
+**Machine page door (CRSP711).** Words on the machine's own page, built from the shared Message and LinkButton; `{machine}` is the machine's name, `{backends}` a list such as "WSL2 is missing, Docker is not running".
+
+| Word | Where |
+|---|---|
+| {machine} is not ready to run its runners: {backends}. | Needs you note at the top of the machine page when a backend its runners need, or any backend that runs Linux, is missing or not running. |
+| WSL2 is missing / Docker is not running | One part of that list: missing when the machine does not have the backend, not running when it has it and it does not answer (Docker, Podman, nerdctl, WSL2, Hyper-V, KVM, Tart, Firecracker). |
+| No container engine answers on {machine}. Linux runners need one. | The same note when the machine lists no backend that runs Linux. |
+| Get this machine ready | The button of the note (the existing word). |
 
 ## Rollout words
 

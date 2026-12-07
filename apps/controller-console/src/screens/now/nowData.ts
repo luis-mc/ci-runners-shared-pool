@@ -201,21 +201,47 @@ export function buildNow(
   };
 }
 
+/** The most the API allows in one page of jobs (1 to 100); a bigger limit is a 400. */
+export const JOBS_PAGE_LIMIT = 100;
+/** Pages read for the finished window; a pool this busy shows its newest 500 finished jobs. */
+const FINISHED_MAX_PAGES = 5;
+
+/** The jobs that finished since `from`, newest first: pages of 100, following the cursor until it ends. */
+export async function readFinishedJobs(
+  client: ReturnType<typeof useClient>,
+  from: string,
+  signal?: AbortSignal,
+): Promise<Job[]> {
+  const items: Job[] = [];
+  let cursor: string | undefined;
+  for (let page = 0; page < FINISHED_MAX_PAGES; page++) {
+    const got = await unwrap(
+      client.GET('/api/v1/jobs', {
+        params: {
+          query: {
+            state: 'done',
+            from,
+            limit: JOBS_PAGE_LIMIT,
+            ...(cursor ? { cursor } : {}),
+          },
+        },
+        ...(signal ? { signal } : {}),
+      }),
+    );
+    items.push(...got.items);
+    cursor = got.next_cursor ?? undefined;
+    if (!cursor || got.items.length === 0) break;
+  }
+  return items;
+}
+
 /** The jobs that finished in the last 15 minutes: one read, again when a job event arrives. */
 export function useFinishedJobs(now: number): Loaded<Job[]> {
   const client = useClient();
   const v = useVersion('jobs');
   const { result } = useLoad(
-    async (signal) => {
-      const from = new Date(now - FINISHED_WINDOW_MS).toISOString();
-      const page = await unwrap(
-        client.GET('/api/v1/jobs', {
-          params: { query: { state: 'done', from, limit: 200 } },
-          signal,
-        }),
-      );
-      return page.items;
-    },
+    (signal) =>
+      readFinishedJobs(client, new Date(now - FINISHED_WINDOW_MS).toISOString(), signal),
     // The window moves with the clock, the read follows the events (not every second).
     [],
     [v],

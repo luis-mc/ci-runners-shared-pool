@@ -548,7 +548,8 @@ func (s *server) PreviewRunsOnPullRequests(ctx context.Context, req gen.PreviewR
 			files = append(files, gen.RunsOnPullRequestFile{Path: f.Path, Changes: f.Changes, Diff: f.Diff})
 		}
 		out.Items = append(out.Items, gen.RunsOnPullRequestPreview{RepositoryId: v.RepositoryID, FullName: v.FullName,
-			State: gen.RunsOnPullRequestPreviewState(v.State), Files: files, Diff: v.Diff, Skipped: nonNil(v.Skipped), Message: optStr(v.Message)})
+			State: gen.RunsOnPullRequestPreviewState(v.State), Files: files, Diff: v.Diff, Skipped: nonNil(v.Skipped), Message: optStr(v.Message),
+			Mode: gen.RunsOnChangeMode(v.Mode)})
 	}
 	return gen.PreviewRunsOnPullRequests200JSONResponse(out), nil
 }

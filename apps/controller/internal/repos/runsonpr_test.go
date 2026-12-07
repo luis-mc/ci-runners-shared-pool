@@ -164,12 +164,24 @@ func TestRunsOnPRCopyModeBadTargetAndOff(t *testing.T) {
 		t.Fatal(err)
 	}
 	out, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
-	if err != nil || out[0].State != PRNotOwned || out[0].Message == "" || len(f.opened) != 0 {
+	if err != nil || out[0].State != PRNeedsMode || out[0].Message != NeedsModeMessage || len(f.opened) != 0 {
 		t.Fatalf("%v %+v", err, out)
 	}
 	pv, _ := e.svc.PreviewRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
-	if pv[0].State != PRPreviewChange {
+	if pv[0].State != PRPreviewChange || pv[0].Mode != RunsOnChangeCopy || len(pv[0].Files) == 0 || pv[0].Diff == "" {
 		t.Errorf("%+v", pv)
+	}
+	// Choosing the pull request lets the same call open it (CRSP707).
+	if _, err := e.svc.SetRunsOnChange(ctx, adminP, 100, RunsOnChangePR); err != nil {
+		t.Fatal(err)
+	}
+	out, err = e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
+	if err != nil || out[0].State != PROpened || len(f.opened) != 1 {
+		t.Fatalf("%v %+v", err, out)
+	}
+	pv, _ = e.svc.PreviewRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100})
+	if pv[0].Mode != RunsOnChangePR {
+		t.Errorf("mode %+v", pv)
 	}
 	if _, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{}); !errors.As(err, new(*auth.InvalidError)) {
 		t.Errorf("no target: %v", err)

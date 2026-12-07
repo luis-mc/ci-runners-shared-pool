@@ -42,10 +42,21 @@ export function placeOf(
   pathname: string,
 ): { area: NavItem | undefined; page: { to: string; label: string } | undefined } {
   const area = areas.find((a) => isHere(pathname, a.to, a.end));
-  const page = [...(area?.pages ?? [])]
-    .filter((p) => isHere(pathname, p.to, p.end))
-    .sort((a, b) => b.to.length - a.to.length)[0];
+  const page =
+    [...(area?.pages ?? [])]
+      .filter((p) => isHere(pathname, p.to, p.end))
+      .sort((a, b) => b.to.length - a.to.length)[0] ??
+    // The console opens on `/`: the home area has no page of that address, its first page is where `/` leads (CRSP704).
+    (pathname === '/' && area ? area.pages?.[0] : undefined);
   return { area, page };
+}
+
+/** The words of the place, "Area > Page"; a page named as its area ("Now" in "Now") is said once (CRSP704). */
+export function placeWords(area: string | undefined, page: string | undefined): string {
+  const names = [area, page].filter((n): n is string => Boolean(n));
+  return names
+    .filter((n, i) => i === 0 || n.toLowerCase() !== names[i - 1]!.toLowerCase())
+    .join(' > ');
 }
 
 function isTyping(t: EventTarget | null): boolean {
@@ -220,7 +231,7 @@ function Top({
   const panel = useId();
   useEffect(() => setOpen(false), [pathname]);
   const { area, page } = placeOf(areas, pathname);
-  const words = [area?.label, page?.label].filter(Boolean).join(' > ');
+  const words = placeWords(area?.label, page?.label);
   const sub = (area?.pages ?? []).map((p) => ({
     to: p.to,
     label: p.label,

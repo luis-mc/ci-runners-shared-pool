@@ -1,12 +1,32 @@
 import { describe, expect, it } from 'vitest';
+import { createApiClient } from '@crsp/contract';
 import { job } from '../../testing/jobsData';
-import { machine, overview } from '../../testing/mock';
-import { buildNow, jobState } from './nowData';
+import { apiError, machine, overview, signedIn, type MockApi } from '../../testing/mock';
+import { buildNow, jobState, readFinishedJobs } from './nowData';
 
 const NOW = Date.parse('2026-11-18T09:10:00Z');
 const ended = (minAgo: number) => new Date(NOW - minAgo * 60000).toISOString();
 
 describe('buildNow', () => {
+  it('says why a waiting job cannot be placed when no runner has its label (CRSP704)', () => {
+    const queued = job({
+      id: 9,
+      state: 'queued',
+      result: undefined,
+      run_id: 30,
+      wait_reason: 'no_runner_with_labels',
+      wait_text: 'pool-main',
+    });
+    const d = buildNow(
+      overview({ queued: [queued], queued_count: 1 }),
+      [],
+      NOW,
+      NOW,
+      undefined,
+    );
+    expect(d.open[0]!.jobs[0]!.line).toContain('No runner has the label pool-main');
+  });
+
   it('is idle with nothing open and no recent failure, and counts free slots', () => {
     const d = buildNow(overview(), [], NOW, NOW, undefined);
     expect(d.idle).toBe(true);
@@ -71,5 +91,34 @@ describe('buildNow', () => {
     expect(d.done).toHaveLength(8);
     expect(d.shownDone).toHaveLength(6);
     expect(d.recent).toHaveLength(3);
+  });
+});
+
+describe('readFinishedJobs (CRSP704)', () => {
+  const asClient = (api: MockApi) =>
+    createApiClient('http://controller.test', api.fetch as typeof fetch);
+
+  it('asks for at most 100 a page (the API refuses more) and follows the cursor', async () => {
+    const all = Array.from({ length: 130 }, (_, i) =>
+      job({ id: i + 1, result: 'failure' }),
+    );
+    const api = signedIn().on('GET', '/api/v1/jobs', (c) => {
+      const limit = Number(c.query.get('limit'));
+      if (!(limit >= 1 && limit <= 100))
+        return apiError(400, 'bad_request', 'limit must be 1 to 100');
+      const start = Number(c.query.get('cursor') ?? 0);
+      const items = all.slice(start, start + limit);
+      return {
+        items,
+        total: all.length,
+        ...(start + limit < all.length ? { next_cursor: String(start + limit) } : {}),
+        stale: {},
+      };
+    });
+    const got = await readFinishedJobs(asClient(api), new Date(NOW).toISOString());
+    expect(got).toHaveLength(130);
+    const calls = api.calls.filter((c) => c.path === '/api/v1/jobs');
+    expect(calls.map((c) => c.query.get('limit'))).toEqual(['100', '100']);
+    expect(calls[1]!.query.get('cursor')).toBe('100');
   });
 });
