@@ -442,7 +442,7 @@ export function problemsAt(t: number, s: Store): Problem[] {
         'Only 8 GB are free on /var/lib/docker. Below 5 GB crsp stops taking new jobs there.',
       fix: {
         id: 'disk',
-        label: 'Clean up Linux server',
+        label: 'Clean up disk',
         busyLabel: 'Cleaning up',
         does: 'Removes caches older than 7 days, stopped containers and unused images. Never volumes.',
         ms: 2600,
@@ -549,7 +549,7 @@ export function problemsAt(t: number, s: Store): Problem[] {
       detail: x.reason,
       fix: {
         id: x.id,
-        label: x.fix,
+        label: `${x.fix.split(' ')[0] ?? x.fix} ${x.name}`,
         busyLabel: x.busy,
         ms: 1600,
         audit: x.audit,
@@ -610,7 +610,7 @@ export function problemsAt(t: number, s: Store): Problem[] {
         'The record says it sits on Linux server, but GitHub has no such runner. crsp waits for it for jobs that never start.',
       fix: {
         id: 'crsp-only',
-        label: 'Delete docker-4 record',
+        label: 'Delete docker-4',
         busyLabel: 'Deleting',
         does: 'Deletes the crsp record only. The machine and its other runners are not touched.',
         ms: 1600,
@@ -979,13 +979,6 @@ export function ProblemTable({
   };
   const cols: Column<Problem>[] = [
     {
-      id: 'level',
-      header: W.severity,
-      cell: (p) => <Status kind={p.kind} word={p.word} iconOnly />,
-      sort: (p) => (p.kind === 'failed' ? 0 : 1),
-      line: 1,
-    },
-    {
       id: 'what',
       header: W.what,
       grow: 4,
@@ -993,10 +986,12 @@ export function ProblemTable({
         const at = p.at?.[0];
         return (
           <span id={`problem-${p.id}`}>
+            <Status kind={p.kind} word={p.word} iconOnly />{' '}
             {at ? <TextLink to={objectPath(at)}>{p.obj}</TextLink> : p.obj} {p.what}
           </span>
         );
       },
+      sort: (p) => (p.kind === 'failed' ? 0 : 1),
       line: 1,
     },
   ];
@@ -1161,8 +1156,7 @@ export function DoctorScreen() {
         <Message tone="done">{W.leftoverDone(LEFTOVER_COUNT)}</Message>
       ) : null}
       {noRun ? (
-        <Message tone="note">
-          {W.noRun}{' '}
+        <p className="p-fold-line">
           <Button
             kind="primary"
             busy={s.checking}
@@ -1173,12 +1167,8 @@ export function DoctorScreen() {
           >
             {W.runFirst}
           </Button>
-        </Message>
-      ) : problems.length === 0 ? (
-        <p className="p-fold-line">
-          <Status kind="ok" word={W.nothing} />
         </p>
-      ) : (
+      ) : problems.length === 0 ? null : (
         <Pane title={W.toFix} count={problems.length} tone="problem">
           <ProblemTable
             problems={problems}

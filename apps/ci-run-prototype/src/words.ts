@@ -163,7 +163,6 @@ export const DOCTOR_WORDS = {
   safe: (n: number) => `${n} safe to fix at once.`,
   status: (fix: number, pass: number) =>
     fix ? `${fix} to fix, ${pass} pass` : `Nothing to fix, ${pass} pass`,
-  nothing: 'Nothing to fix.',
   passing: 'Passing',
   groupPass: (group: string, n: number) => `${group} ${n} pass`,
   runAgain: 'Run checks again',
@@ -187,7 +186,7 @@ export const DOCTOR_WORDS = {
   ready: 'Get this machine ready',
   cause: 'Caused by',
   help: 'Help',
-  viewer: 'Viewers cannot fix. Ask an admin.',
+  viewer: 'Admins only.',
   confirmCancel: 'Cancel',
   lastCheck: 'Last full check',
   more: 'More',
