@@ -333,12 +333,6 @@ html.layout-bulletin {
 .layout-bulletin .ds-page {
   gap: var(--ds-space-6);
 }
-.layout-bulletin .bulletin-trail {
-  margin-block-end: var(--ds-space-4);
-}
-.layout-bulletin .ds-main:has(.ds-page .ds-breadcrumbs) .bulletin-trail {
-  display: none;
-}
 .layout-bulletin .ds-breadcrumbs__list {
   gap: var(--ds-space-1) var(--ds-space-3);
 }
