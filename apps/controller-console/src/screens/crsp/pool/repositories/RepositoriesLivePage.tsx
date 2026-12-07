@@ -35,7 +35,9 @@ function RepoRuns({ repo }: { repo: string }) {
     <Load result={live} what="the runs of this repository" reload={() => undefined}>
       {(p) =>
         p.rows.length === 0 ? (
-          <Message tone="note" dismissible={false}>{WORDS.noRepoRun}</Message>
+          <Message tone="note" dismissible={false}>
+            {WORDS.noRepoRun}
+          </Message>
         ) : (
           <RepoRunsTimeline runs={p.rows} repo={repo} />
         )

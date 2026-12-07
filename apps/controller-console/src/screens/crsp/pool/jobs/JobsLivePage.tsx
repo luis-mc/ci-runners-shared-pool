@@ -139,7 +139,9 @@ function JobsLive({ reload }: { reload: () => void }) {
                     count={plural(items.length, 'job', 'jobs')}
                   />
                   {items.length === 0 ? (
-                    <Message tone="note" dismissible={false}>{WORDS.noLiveJob}</Message>
+                    <Message tone="note" dismissible={false}>
+                      {WORDS.noLiveJob}
+                    </Message>
                   ) : view === 'timeline' ? (
                     <Pane title="Active jobs" count={items.length}>
                       <ActiveJobsTimeline items={items} t={t} />
