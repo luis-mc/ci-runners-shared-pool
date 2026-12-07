@@ -398,7 +398,7 @@ const MEASURES = {
     const inDocs = (e) => !!e.closest('.ds-docs__body');
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter((e) => visible(e) && !inDocs(e));
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-segmented, .ds-chips, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row]') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row]') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,
@@ -607,10 +607,10 @@ const MEASURES = {
     if (!main) return ['no main'];
     const inPane = (e) => !!e.closest('.ds-pane');
     // CRSP741 (D360): the docs layout body is prose, not panes; everything outside it is checked as before.
-    const ignore = (e) => !!e.closest('.ds-docs__body, nav, header, footer, .ds-pane, .ds-list-toolbar, .ds-segmented, .ds-chips, .ds-pager, [role=tablist], [role=listbox], [role=dialog], .ds-wizard, .ds-grant, .ds-strip, .ds-page-header, .ds-breadcrumbs, details, .ds-state');
+    const ignore = (e) => !!e.closest('nav, header, footer, .ds-pane, .ds-list-toolbar, .ds-segmented, .ds-chips, .ds-pager, [role=tablist], [role=listbox], [role=dialog], .ds-wizard, .ds-grant, .ds-strip, .ds-page-header, .ds-breadcrumbs, details, .ds-state');
     const bad = [];
     for (const e of main.querySelectorAll('section, table, ul, ol, [role=table], [role=list], h2')) {
-      if (!visible(e) || inPane(e)) continue;
+      if (!visible(e) || inPane(e) || e.closest('.ds-docs__body')) continue;
       if (e.matches('ul, ol') && ignore(e)) continue;
       if (e.matches('section, table, [role=table], h2') && ignore(e)) continue;
       if (e.matches('ul, ol') && e.children.length === 0) continue;

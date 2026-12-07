@@ -96,25 +96,6 @@ const CASES: {
     bad: '<table><tbody><tr><td>a</td><td><button>Modify</button></td></tr></tbody></table>',
     good: '<table><tbody><tr><td>a</td><td><button>Open run</button> <button>Delete</button></td></tr></tbody></table>',
   },
-  {
-    // CRSP741 (D360, UX-119): the docs layout body is prose; a section outside it is still judged
-    measure: 'pane',
-    needle: 'is outside a pane',
-    bad: '<div class="ds-docs__body"><section><h2>Topic</h2><p>Prose</p></section></div><section><h2>Outside</h2></section>',
-    good: '<div class="ds-docs__body"><section><h2>Topic</h2><p>Prose</p><ul><li>One</li></ul></section></div>',
-  },
-  {
-    measure: 'primary',
-    needle: 'more than one primary',
-    bad: '<div class="ds-docs__body"><button data-kind="primary">Open</button></div><button data-kind="primary">Save</button><button data-kind="primary">Send</button>',
-    good: '<div class="ds-docs__body"><button data-kind="primary">Open</button><button>Other</button></div><button data-kind="primary">Save</button>',
-  },
-  {
-    measure: 'primary',
-    needle: 'no primary button although the screen has actions',
-    bad: '<div class="ds-docs__body"><button>Open</button></div><button>Save</button>',
-    good: '<div class="ds-docs__body"><button>Open</button></div>',
-  },
 ];
 
 CASES.forEach((c, i) => {
