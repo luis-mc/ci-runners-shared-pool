@@ -1,5 +1,12 @@
 # CRSP724 WP0 report
 
+## Owner updates (read first)
+- D326: the console default layout is Radar for new users (done: DEFAULT_LAYOUT_SLUG, theme-init.js, tests). Other layouts stay selectable.
+- D327: load bars (CPU, Memory, Disk) only on the Setup > Machines list; never on Repositories, Runs, Jobs or Runners lists.
+- CRSP728 APIs are ready on branch CRSP728-insight-apis (draft PR #889), joined after the WP0 marker: `GET /api/v1/repositories/activity` (getRepositoryActivity, RepositoryActivityList), `GET /api/v1/runs` with q/workflow/actor, `GET /api/v1/jobs/{jobId}/usage-facts` (getJobUsageFacts, JobUsageFacts; absent fact = hide the row). The seams in model/seams.ts name them; after the join only the seam bodies change. Do not merge that branch yourself.
+- CRSP731 owns apps/controller link strings, serverLinks.ts and oldPaths.test.ts: leave them.
+- Page files under crsp/{overview,pool,setup} are small stubs or interim wrappers of the old screens; the cloud agents own them.
+
 Status: READY (contract ready; app-level typecheck, build, ui tests green. Old unit tests listed below are red on purpose until WP-D).
 
 ## What is in

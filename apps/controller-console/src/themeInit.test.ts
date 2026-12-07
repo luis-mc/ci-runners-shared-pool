@@ -30,9 +30,9 @@ function boot(saved: Record<string, string> = {}): void {
 describe('theme-init.js', () => {
   beforeEach(() => window.localStorage.clear());
 
-  it('opens in the Bulletin layout, with nothing saved (CRSP558)', () => {
+  it('opens in the Radar layout, with nothing saved (CRSP558)', () => {
     boot();
-    expect(root.getAttribute('data-layout')).toBe('bulletin');
+    expect(root.getAttribute('data-layout')).toBe('radar');
   });
 
   it('keeps a saved Terminal layout (CRSP558)', () => {
@@ -130,7 +130,7 @@ describe('theme-init.js', () => {
           graphs: 'lines',
         }),
       );
-      expect(root.getAttribute('data-layout')).toBe('bulletin');
+      expect(root.getAttribute('data-layout')).toBe('radar');
       expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
       expect(root.getAttribute('data-theme')).toBe('dark');
       expect(root.hasAttribute('data-text-size')).toBe(false);
@@ -139,7 +139,7 @@ describe('theme-init.js', () => {
 
     it('falls back to the defaults when the mirror is not readable', () => {
       boot({ 'crsp.look': '{not json' });
-      expect(root.getAttribute('data-layout')).toBe('bulletin');
+      expect(root.getAttribute('data-layout')).toBe('radar');
       expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
       expect(root.getAttribute('data-theme')).toBe('dark');
     });

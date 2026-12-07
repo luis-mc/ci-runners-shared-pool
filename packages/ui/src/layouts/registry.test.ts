@@ -28,11 +28,11 @@ function goList(name: string): string[] {
 }
 
 describe('layout slugs', () => {
-  it('are the 10, Terminal first, Bulletin the default (CRSP558)', () => {
+  it('are the 10, Terminal first, Radar the default (D326)', () => {
     expect(LAYOUT_SLUGS).toHaveLength(10);
     expect(new Set(LAYOUT_SLUGS).size).toBe(10);
     expect(LAYOUT_SLUGS[0]).toBe('current');
-    expect(DEFAULT_LAYOUT_SLUG).toBe('bulletin');
+    expect(DEFAULT_LAYOUT_SLUG).toBe('radar');
   });
 
   it('match the server list, in the same order', () => {
@@ -76,11 +76,11 @@ describe('registry', () => {
     expect(LAYOUTS).not.toContain(TEST_LAYOUT);
   });
 
-  it('falls back to Bulletin for an unknown or missing slug, and keeps a chosen one', () => {
+  it('falls back to Radar for an unknown or missing slug, and keeps a chosen one', () => {
     expect(layoutOf('current').slug).toBe('current');
-    expect(layoutOf('nope').slug).toBe('bulletin');
-    expect(layoutOf(undefined).slug).toBe('bulletin');
-    expect(layoutOf(42).slug).toBe('bulletin');
+    expect(layoutOf('nope').slug).toBe('radar');
+    expect(layoutOf(undefined).slug).toBe('radar');
+    expect(layoutOf(42).slug).toBe('radar');
     expect(layoutOf('neon').slug).toBe('neon');
     expect(layoutOf('radar').slug).toBe('radar');
   });
@@ -89,10 +89,10 @@ describe('registry', () => {
     expect(LAYOUT_SLUGS).toHaveLength(10);
     for (const gone of ['classic', 'tree', 'pulse', 'ledger', 'greenhouse', 'poolmap']) {
       expect(isLayoutSlug(gone)).toBe(false);
-      expect(layoutOf(gone).slug).toBe('bulletin');
+      expect(layoutOf(gone).slug).toBe('radar');
       const look = resolveLook({ layout: gone, theme: `${gone}-default` });
-      expect(look.layout.slug).toBe('bulletin');
-      expect(look.themeId).toBe('bulletin-default');
+      expect(look.layout.slug).toBe('radar');
+      expect(look.themeId).toBe('radar-default');
     }
   });
 });
@@ -101,8 +101,8 @@ describe('resolveLook', () => {
   it('gives the contract defaults with no record', () => {
     for (const none of [undefined, null, {}]) {
       const look = resolveLook(none);
-      expect(look.layout.slug).toBe('bulletin');
-      expect(look.themeId).toBe('bulletin-default');
+      expect(look.layout.slug).toBe('radar');
+      expect(look.themeId).toBe('radar-default');
       expect(look.mode).toBe('system');
       expect(look.textSize).toBe(100);
       expect(look.graphs).toBe('blocks');
@@ -131,8 +131,8 @@ describe('resolveLook', () => {
       textSize: 75,
       graphs: 'lines',
     });
-    expect(look.layout.slug).toBe('bulletin');
-    expect(look.themeId).toBe('bulletin-default');
+    expect(look.layout.slug).toBe('radar');
+    expect(look.themeId).toBe('radar-default');
     expect(look.mode).toBe('system');
     expect(look.textSize).toBe(100);
     expect(look.graphs).toBe('blocks');
