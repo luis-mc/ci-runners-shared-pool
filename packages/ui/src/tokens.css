@@ -19,7 +19,9 @@
   --ds-size-row: var(--ds-size-3);
   --ds-size-code: var(--ds-size-1);
   --ds-size-caption: var(--ds-size-1);
-  --ds-row-block: calc(var(--ds-size-4) * var(--ds-line-height-tight) + 2 * var(--ds-space-1));
+  --ds-row-block: calc(
+    var(--ds-size-4) * var(--ds-line-height-tight) + 2 * var(--ds-space-1)
+  );
   --ds-line-height: 1.5;
   --ds-line-height-tight: 1.25;
   --ds-weight-regular: 400;

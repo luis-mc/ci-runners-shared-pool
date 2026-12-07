@@ -58,20 +58,27 @@ export const WORDS = {
   noLiveRun: 'No run is waiting or running here. Change the filters to see more.',
   noRepoRun: 'No run is waiting or running in this repository.',
   noLiveJob: 'No job is waiting or running here. Change the filters to see more.',
-  noFinishedRun: 'No finished run matches. Choose All or another repository, machine or runner to see them.',
-  noFinishedJob: 'No finished job matches. Choose All or another repository, machine or runner to see them.',
+  noFinishedRun:
+    'No finished run matches. Choose All or another repository, machine or runner to see them.',
+  noFinishedJob:
+    'No finished job matches. Choose All or another repository, machine or runner to see them.',
   noPickedRun: 'No run is picked. Pick one or more runs above.',
 } as const;
 
 /** How the run was started: `ready PR #866`, `push to main`. */
 export const refOf = (run: RunDef): string =>
-  run.ref ?? (run.pr ? `PR #${run.pr.number}` : `${run.event === 'push' ? 'push' : run.event} to ${run.branch}`);
+  run.ref ??
+  (run.pr
+    ? `PR #${run.pr.number}`
+    : `${run.event === 'push' ? 'push' : run.event} to ${run.branch}`);
 
 /** A run in words, title first: "Fix cache key on Windows · CI #2731 · moobable". */
-export const runLabel = (run: RunDef): string => `${run.title} · ${run.workflow} #${run.number} · ${repoShort(run.repo)}`;
+export const runLabel = (run: RunDef): string =>
+  `${run.title} · ${run.workflow} #${run.number} · ${repoShort(run.repo)}`;
 
 /** A run in a breadcrumb or a link inside a job: "#2731 Fix cache key on Windows". */
-export const runWord = (run: Pick<RunDef, 'number' | 'title'>): string => `#${run.number} ${run.title}`;
+export const runWord = (run: Pick<RunDef, 'number' | 'title'>): string =>
+  `#${run.number} ${run.title}`;
 
 /** The time of a job in words, for a list cell or a timeline line: "waits 40 s", "not queued yet", "4 min 12 s". */
 export function jobTimeWord(j: JobView): string {
@@ -94,7 +101,16 @@ export function noLogWord(job: JobView): string | undefined {
 
 /** "2 running, 1 waiting, 3 passed": the jobs of a run by state, in a fixed order. */
 export function jobCounts(jobs: readonly JobView[]): string {
-  const order = ['running', 'waiting', 'upcoming', 'failed', 'timed out', 'passed', 'cancelled', 'skipped'] as const;
+  const order = [
+    'running',
+    'waiting',
+    'upcoming',
+    'failed',
+    'timed out',
+    'passed',
+    'cancelled',
+    'skipped',
+  ] as const;
   const word = { upcoming: 'not queued yet' } as Record<string, string>;
   return order
     .map((s) => [s, jobs.filter((j) => j.state === s).length] as const)
@@ -108,22 +124,26 @@ export const APP_VERSION = 'v0.1.71';
 export const SETUP_WORDS = {
   versionTitle: 'App version. Opens Settings, Updates.',
   addTitle: 'Add a repository',
-  addLead: 'crsp opens a pull request that points its workflows at the pool. You merge it.',
+  addLead:
+    'crsp opens a pull request that points its workflows at the pool. You merge it.',
   addRepo: 'Repository',
   addStart: 'Add repository',
   addNone: 'Every repository the crsp App sees is on the pool.',
   addGuide: 'Pick the repository. Nothing changes until you press Add.',
   addDone: 'is on the pool.',
   removeTitle: 'Remove a repository',
-  removeLead: 'Its jobs stop using your machines. You merge the pull request that puts its workflows back.',
+  removeLead:
+    'Its jobs stop using your machines. You merge the pull request that puts its workflows back.',
   removeStart: 'Remove repository',
-  removeFacts: '1 job runs now and finishes first. The pool keeps its other repositories.',
+  removeFacts:
+    '1 job runs now and finishes first. The pool keeps its other repositories.',
   removeGuide: 'Nothing changes until you press Remove.',
   removeDone: 'is off the pool.',
   stoppedNote: 'Stopped. What finished stays; Continue picks up where it stopped.',
   failedNote: 'Nothing else was changed. Try again runs the failed step again.',
   pausedAdd: 'Waiting for you to merge the pull request on GitHub.',
-  pausedRemove: 'Waiting for 1 running job to end. New jobs already go to GitHub-hosted runners.',
+  pausedRemove:
+    'Waiting for 1 running job to end. New jobs already go to GitHub-hosted runners.',
   reloadNote: 'Finished earlier. This is what the log kept.',
   cancel: 'Cancel',
   back: 'Back to repositories',

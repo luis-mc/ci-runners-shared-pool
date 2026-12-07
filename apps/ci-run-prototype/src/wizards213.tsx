@@ -49,7 +49,11 @@ const addSteps = (repo: string): readonly OpStep[] => [
   {
     name: 'Check access',
     secs: 2,
-    lines: [`GET /repos/${repo}`, 'The crsp App is installed on this repository.', 'Permission: write workflow files. OK.'],
+    lines: [
+      `GET /repos/${repo}`,
+      'The crsp App is installed on this repository.',
+      'Permission: write workflow files. OK.',
+    ],
     error: 'The crsp App cannot read this repository: GitHub answered 404.',
   },
   {
@@ -72,7 +76,10 @@ const addSteps = (repo: string): readonly OpStep[] => [
     name: 'Wait for merge',
     secs: 0,
     waits: true,
-    lines: ['Waiting for the pull request to be merged.', 'Merged by luis-mc. Jobs of this repository use the pool.'],
+    lines: [
+      'Waiting for the pull request to be merged.',
+      'Merged by luis-mc. Jobs of this repository use the pool.',
+    ],
     error: 'The pull request was closed without a merge.',
   },
 ];
@@ -88,24 +95,35 @@ const removeSteps = (repo: string): readonly OpStep[] => [
     name: 'Let running jobs finish',
     secs: 0,
     waits: true,
-    lines: ['New jobs go to GitHub-hosted runners from now on.', 'Waiting for 1 running job to end.', 'No job runs on the pool now.'],
+    lines: [
+      'New jobs go to GitHub-hosted runners from now on.',
+      'Waiting for 1 running job to end.',
+      'No job runs on the pool now.',
+    ],
     error: 'A job did not end in 10 minutes.',
   },
   {
     name: 'Take off the pool',
     secs: 2,
-    lines: ['Repository removed from the pool list.', 'Its runners keep serving other repositories.'],
+    lines: [
+      'Repository removed from the pool list.',
+      'Its runners keep serving other repositories.',
+    ],
     error: 'The controller did not answer. Nothing was changed.',
   },
   {
     name: 'Open pull request',
     secs: 2,
-    lines: ['ci.yml line 14: runs-on: [self-hosted, crsp-pool, linux] -> runs-on: ubuntu-latest', 'Pull request opened: "Run on GitHub-hosted runners".'],
+    lines: [
+      'ci.yml line 14: runs-on: [self-hosted, crsp-pool, linux] -> runs-on: ubuntu-latest',
+      'Pull request opened: "Run on GitHub-hosted runners".',
+    ],
     error: 'GitHub answered 403: the crsp App cannot open pull requests here.',
   },
 ];
 
-const stepsOf = (kind: OpKind, repo: string) => (kind === 'add' ? addSteps(repo) : removeSteps(repo));
+const stepsOf = (kind: OpKind, repo: string) =>
+  kind === 'add' ? addSteps(repo) : removeSteps(repo);
 
 interface OpState {
   phase: OpPhase;
@@ -164,30 +182,87 @@ function logOf(kind: OpKind, repo: string, s: OpState): JobLogStepData[] {
     const mk = (texts: readonly string[], errorAt?: number) => {
       const items = texts.map((text, k) => {
         tick += 1;
-        const kindOf = errorAt === k ? ('error' as const) : text.startsWith('Stopped') ? ('warning' as const) : ('plain' as const);
-        return { type: 'line' as const, line: { no: k + 1, ts: ts(tick), kind: kindOf, text } };
+        const kindOf =
+          errorAt === k
+            ? ('error' as const)
+            : text.startsWith('Stopped')
+              ? ('warning' as const)
+              : ('plain' as const);
+        return {
+          type: 'line' as const,
+          line: { no: k + 1, ts: ts(tick), kind: kindOf, text },
+        };
       });
-      return { items, lineCount: items.length, ...(errorAt !== undefined ? { errorNo: errorAt + 1 } : {}) };
+      return {
+        items,
+        lineCount: items.length,
+        ...(errorAt !== undefined ? { errorNo: errorAt + 1 } : {}),
+      };
     };
     const base = { n: i + 1, name: st.name };
     if (s.phase === 'first-run' || i > s.at)
-      return { ...base, kind: 'off', stateWord: 'not started', time: 'not started', items: [], lineCount: 0 };
+      return {
+        ...base,
+        kind: 'off',
+        stateWord: 'not started',
+        time: 'not started',
+        items: [],
+        lineCount: 0,
+      };
     if (i < s.at || s.at >= stepsOf(kind, repo).length)
-      return { ...base, kind: 'ok', stateWord: 'passed', time: st.waits ? 'on you' : `${st.secs} s`, ...mk(st.lines) };
+      return {
+        ...base,
+        kind: 'ok',
+        stateWord: 'passed',
+        time: st.waits ? 'on you' : `${st.secs} s`,
+        ...mk(st.lines),
+      };
     // The step at `at`.
     if (s.phase === 'failed')
-      return { ...base, kind: 'failed', stateWord: 'failed', time: 'failed', ...mk([...st.lines.slice(0, -1), st.error], st.lines.length - 1) };
+      return {
+        ...base,
+        kind: 'failed',
+        stateWord: 'failed',
+        time: 'failed',
+        ...mk([...st.lines.slice(0, -1), st.error], st.lines.length - 1),
+      };
     if (s.phase === 'stopped')
-      return { ...base, kind: 'off', stateWord: 'stopped', time: 'stopped', ...mk([...st.lines.slice(0, 1), 'Stopped by you before this step went on.']) };
+      return {
+        ...base,
+        kind: 'off',
+        stateWord: 'stopped',
+        time: 'stopped',
+        ...mk([...st.lines.slice(0, 1), 'Stopped by you before this step went on.']),
+      };
     if (s.phase === 'paused')
-      return { ...base, kind: 'waiting', stateWord: 'waiting', time: 'waiting', ...mk(st.lines.slice(0, st.waits ? 1 : -1)) };
-    return { ...base, kind: 'running', stateWord: 'running', time: 'running', ...mk(st.lines.slice(0, -1)) };
+      return {
+        ...base,
+        kind: 'waiting',
+        stateWord: 'waiting',
+        time: 'waiting',
+        ...mk(st.lines.slice(0, st.waits ? 1 : -1)),
+      };
+    return {
+      ...base,
+      kind: 'running',
+      stateWord: 'running',
+      time: 'running',
+      ...mk(st.lines.slice(0, -1)),
+    };
   });
 }
 
 const phaseOf = (p: OpPhase): WizardPhase => p;
 
-function OpWizard({ kind, repo, initial }: { kind: OpKind; repo: string; initial: OpPhase }) {
+function OpWizard({
+  kind,
+  repo,
+  initial,
+}: {
+  kind: OpKind;
+  repo: string;
+  initial: OpPhase;
+}) {
   const nav = useNavigate();
   const [search] = useSearchParams();
   const held = search.get('pause') === '1';
@@ -203,12 +278,20 @@ function OpWizard({ kind, repo, initial }: { kind: OpKind; repo: string; initial
     if (st.phase !== 'running' || held) return undefined;
     const step = steps[st.at];
     if (!step) return undefined;
-    const id = window.setTimeout(() => {
-      if (st.stopping) return setSt({ phase: 'stopped', at: st.at, stopping: false });
-      const next = st.at + 1;
-      if (next >= steps.length) return setSt({ phase: 'done', at: next, stopping: false });
-      setSt({ phase: steps[next]?.waits ? 'paused' : 'running', at: next, stopping: false });
-    }, Math.max(step.secs, 1) * 700);
+    const id = window.setTimeout(
+      () => {
+        if (st.stopping) return setSt({ phase: 'stopped', at: st.at, stopping: false });
+        const next = st.at + 1;
+        if (next >= steps.length)
+          return setSt({ phase: 'done', at: next, stopping: false });
+        setSt({
+          phase: steps[next]?.waits ? 'paused' : 'running',
+          at: next,
+          stopping: false,
+        });
+      },
+      Math.max(step.secs, 1) * 700,
+    );
     return () => window.clearTimeout(id);
   }, [st, steps, held]);
 
@@ -223,7 +306,9 @@ function OpWizard({ kind, repo, initial }: { kind: OpKind; repo: string; initial
   const first = st.phase === 'first-run';
   const w = kind === 'add';
   const log = logOf(kind, pick, st);
-  const name = w ? `Add ${repoShort(pick)} to the pool` : `Remove ${repoShort(pick)} from the pool`;
+  const name = w
+    ? `Add ${repoShort(pick)} to the pool`
+    : `Remove ${repoShort(pick)} from the pool`;
   const stepWord = (i: number) => steps[i]?.name ?? '';
   const canStop = st.phase === 'running' && !steps[st.at]?.waits;
   const unavailable = w && free.length === 0;
@@ -238,12 +323,18 @@ function OpWizard({ kind, repo, initial }: { kind: OpKind; repo: string; initial
       {...(st.phase === 'failed' ? { failedAt: 1 } : {})}
       guide={first ? (w ? W.addGuide : W.removeGuide) : undefined}
       stateNote={st.phase === 'done-after-reload' ? W.reloadNote : undefined}
-      progress={{ text: `${stepWord(st.at)}: ${st.at + 1} of ${steps.length}`, value: st.at, max: steps.length }}
+      progress={{
+        text: `${stepWord(st.at)}: ${st.at + 1} of ${steps.length}`,
+        value: st.at,
+        max: steps.length,
+      }}
       canStop={canStop}
       stopping={st.stopping}
       onStop={() => setSt({ ...st, stopping: true })}
       backLabel={first ? W.cancel : undefined}
-      onBack={() => (first ? void nav(REPOSITORIES_PATH) : setSt(stateAt(kind, 'first-run')))}
+      onBack={() =>
+        first ? void nav(REPOSITORIES_PATH) : setSt(stateAt(kind, 'first-run'))
+      }
       primary={{
         label: w ? W.addStart : W.removeStart,
         busyLabel: w ? 'Adding' : 'Removing',
@@ -256,7 +347,12 @@ function OpWizard({ kind, repo, initial }: { kind: OpKind; repo: string; initial
         onPress: () => {
           const next = st.phase === 'paused' ? st.at + 1 : st.at;
           if (next >= steps.length) setSt({ phase: 'done', at: next, stopping: false });
-          else setSt({ phase: steps[next]?.waits ? 'paused' : 'running', at: next, stopping: false });
+          else
+            setSt({
+              phase: steps[next]?.waits ? 'paused' : 'running',
+              at: next,
+              stopping: false,
+            });
         },
       }}
       onTryAgain={() => setSt({ phase: 'running', at: st.at, stopping: false })}
@@ -279,9 +375,19 @@ function OpWizard({ kind, repo, initial }: { kind: OpKind; repo: string; initial
         )
       ) : (
         <>
-          {st.phase === 'paused' ? <Message tone="note" dismissible={false}>{w ? W.pausedAdd : W.pausedRemove}</Message> : null}
-          {st.phase === 'stopped' ? <Message tone="note" dismissible={false}>{W.stoppedNote}</Message> : null}
-          {st.phase === 'failed' ? <Message tone="problem">{W.failedNote}</Message> : null}
+          {st.phase === 'paused' ? (
+            <Message tone="note" dismissible={false}>
+              {w ? W.pausedAdd : W.pausedRemove}
+            </Message>
+          ) : null}
+          {st.phase === 'stopped' ? (
+            <Message tone="note" dismissible={false}>
+              {W.stoppedNote}
+            </Message>
+          ) : null}
+          {st.phase === 'failed' ? (
+            <Message tone="problem">{W.failedNote}</Message>
+          ) : null}
           {st.phase === 'done' || st.phase === 'done-after-reload' ? (
             <Message tone="done" dismissible={false}>
               {repoShort(pick)} {w ? W.addDone : W.removeDone}
@@ -303,7 +409,8 @@ function OpWizard({ kind, repo, initial }: { kind: OpKind; repo: string; initial
   );
 }
 
-const asPhase = (v: string | null): OpPhase => WIZARD_PHASES.find((p) => p === v) ?? 'first-run';
+const asPhase = (v: string | null): OpPhase =>
+  WIZARD_PHASES.find((p) => p === v) ?? 'first-run';
 
 export function AddRepoWizardScreen() {
   const [search] = useSearchParams();
@@ -313,7 +420,12 @@ export function AddRepoWizardScreen() {
   return (
     <Page>
       <PageHeader title={W.addTitle} lead={W.addLead} />
-      <OpWizard key={`${search.get('wizard') ?? ''}${repo}`} kind="add" repo={repo} initial={asPhase(search.get('wizard'))} />
+      <OpWizard
+        key={`${search.get('wizard') ?? ''}${repo}`}
+        kind="add"
+        repo={repo}
+        initial={asPhase(search.get('wizard'))}
+      />
     </Page>
   );
 }
@@ -325,7 +437,12 @@ export function RemoveRepoWizardScreen() {
   return (
     <Page>
       <PageHeader title={`${W.removeTitle}: ${repoShort(repo)}`} lead={W.removeLead} />
-      <OpWizard key={`${search.get('wizard') ?? ''}${repo}`} kind="remove" repo={repo} initial={asPhase(search.get('wizard'))} />
+      <OpWizard
+        key={`${search.get('wizard') ?? ''}${repo}`}
+        kind="remove"
+        repo={repo}
+        initial={asPhase(search.get('wizard'))}
+      />
     </Page>
   );
 }

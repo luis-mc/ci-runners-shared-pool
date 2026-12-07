@@ -36,7 +36,12 @@ export interface FilterBarProps {
   filters: readonly FilterDef[];
   onChange: (id: string, value: string) => void;
   search?:
-    | { value: string; onChange: (v: string) => void; label: string; placeholder?: string }
+    | {
+        value: string;
+        onChange: (v: string) => void;
+        label: string;
+        placeholder?: string;
+      }
     | undefined;
   /** A short count at the end: "12 runs". */
   count?: string | undefined;
@@ -94,7 +99,14 @@ function Select({ f, onChange }: { f: FilterDef; onChange: (v: string) => void }
   );
 }
 
-export function FilterBar({ label, filters, onChange, search, count, extra }: FilterBarProps) {
+export function FilterBar({
+  label,
+  filters,
+  onChange,
+  search,
+  count,
+  extra,
+}: FilterBarProps) {
   const optional = filters.filter((f) => f.allLabel !== undefined);
   const on = optional.filter((f) => f.value).length + (search?.value ? 1 : 0);
   const clear = () => {

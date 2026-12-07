@@ -23,7 +23,13 @@ export function Status({
 }) {
   if (iconOnly)
     return (
-      <span className="ds-status ds-status--icon" data-status={kind} role="img" aria-label={word} title={word}>
+      <span
+        className="ds-status ds-status--icon"
+        data-status={kind}
+        role="img"
+        aria-label={word}
+        title={word}
+      >
         <span aria-hidden="true" className="ds-status__glyph">
           {STATUS_GLYPH[kind]}
         </span>

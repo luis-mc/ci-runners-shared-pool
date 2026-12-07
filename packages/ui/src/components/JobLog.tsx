@@ -4,7 +4,14 @@
 // red, warnings amber, a timestamps switch. A failed step opens at its error line; a running step tails live. The lines
 // flow with the page (no inner scrollbar, long lines wrap); Follow scrolls the page to the last line until you scroll up.
 // Data in, words in: the part knows no job model. The app builds `JobLogStepData[]` from its own job (`joblog12.tsx`).
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './Button';
 import { SearchBar } from './Controls';
@@ -25,7 +32,8 @@ export interface JobLogGroup {
   head: JobLogLine;
   lines: readonly JobLogLine[];
 }
-export type JobLogItem = { type: 'line'; line: JobLogLine } | { type: 'group'; group: JobLogGroup };
+export type JobLogItem =
+  { type: 'line'; line: JobLogLine } | { type: 'group'; group: JobLogGroup };
 export interface JobLogStepData {
   n: number;
   name: string;
@@ -101,7 +109,9 @@ export function JobLog({
   const [copied, setCopied] = useState('');
   const [cur, setCur] = useState(0);
   const [scroll, setScroll] = useState<JobLogFocus | undefined>(
-    failed?.errorNo !== undefined ? { step: failed.n, no: failed.errorNo, token: 0 } : undefined,
+    failed?.errorNo !== undefined
+      ? { step: failed.n, no: failed.errorNo, token: 0 }
+      : undefined,
   );
   const query = search === 'own' ? own : highlight;
   const hits = useMemo(
@@ -221,7 +231,8 @@ export function JobLog({
   const groupKeys = foldable.flatMap((s) =>
     s.items.flatMap((it) => (it.type === 'group' ? [`${s.n}:${it.group.id}`] : [])),
   );
-  const allOpen = foldable.every((s) => open.has(s.n)) && groupKeys.every((k) => groups.has(k));
+  const allOpen =
+    foldable.every((s) => open.has(s.n)) && groupKeys.every((k) => groups.has(k));
   const allClosed = open.size === 0 && groups.size === 0;
   const expandAll = () => {
     setOpen(new Set(foldable.map((s) => s.n)));
@@ -260,7 +271,11 @@ export function JobLog({
                   {hits.length ? `${cur + 1} of ${hits.length}` : 'no match'}
                 </span>
               ) : null}
-              <Button onPress={() => go(-1)} disabled={!hits.length} title="Previous match">
+              <Button
+                onPress={() => go(-1)}
+                disabled={!hits.length}
+                title="Previous match"
+              >
                 Prev
               </Button>
               <Button onPress={() => go(1)} disabled={!hits.length} title="Next match">
@@ -296,7 +311,9 @@ export function JobLog({
               onCollapse={collapseAll}
             />
           ) : null}
-          {running ? <CheckRow label="Follow" checked={follow} onChange={setFollow} /> : null}
+          {running ? (
+            <CheckRow label="Follow" checked={follow} onChange={setFollow} />
+          ) : null}
         </div>
       </header>
       {!hasLines ? (
@@ -352,7 +369,9 @@ function logText(steps: readonly JobLogStepData[]): string {
     .flatMap((s) => [
       `## ${s.name}`,
       ...s.items.flatMap((it) =>
-        it.type === 'line' ? [it.line.text] : [it.group.head.text, ...it.group.lines.map((l) => l.text)],
+        it.type === 'line'
+          ? [it.line.text]
+          : [it.group.head.text, ...it.group.lines.map((l) => l.text)],
       ),
     ])
     .join('\n');
@@ -391,7 +410,11 @@ function StepRow({
   const canOpen = step.lineCount > 0;
   const bodyId = `jl-body-${jobId}-${step.n}`;
   return (
-    <li className="ds-job-log__step" data-kind={step.kind} data-open={open && canOpen ? '' : undefined}>
+    <li
+      className="ds-job-log__step"
+      data-kind={step.kind}
+      data-open={open && canOpen ? '' : undefined}
+    >
       <button
         type="button"
         className="ds-job-log__step-head"
@@ -521,7 +544,11 @@ function Line({
       data-current={current ? '' : undefined}
       data-in-group={inGroup ? '' : undefined}
     >
-      <a className="ds-job-log__no" href={`#step:${step}:${line.no}`} aria-label={`Line ${line.no}`}>
+      <a
+        className="ds-job-log__no"
+        href={`#step:${step}:${line.no}`}
+        aria-label={`Line ${line.no}`}
+      >
         {line.no}
       </a>
       {stamps ? <span className="ds-job-log__ts">{line.ts}</span> : null}

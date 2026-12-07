@@ -13,7 +13,10 @@ import { defineConfig, type Plugin } from 'vite';
  *   POST /__research/state  -> { "by": "owner" | "orchestrator", "features": { "<featureId>": { "status"?, "task"?, "prototypePath"? } } }
  * A POST changes one or many features in one write (temp file, then rename). A status change adds a history line.
  */
-const STATE_FILE = resolve(dirname(fileURLToPath(import.meta.url)), 'research-state.json');
+const STATE_FILE = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  'research-state.json',
+);
 const STATUSES = [
   'chosen',
   'prototype-designing',
@@ -52,7 +55,8 @@ const text = (v: unknown): string | null | undefined =>
   v === null ? null : typeof v === 'string' ? v : undefined;
 
 function applyPatch(body: unknown): ResearchState {
-  if (typeof body !== 'object' || body === null) throw new Error('The body is not a JSON object.');
+  if (typeof body !== 'object' || body === null)
+    throw new Error('The body is not a JSON object.');
   const { by, features } = body as { by?: unknown; features?: unknown };
   if (by !== 'owner' && by !== 'orchestrator')
     throw new Error('"by" is "owner" or "orchestrator".');
@@ -61,7 +65,8 @@ function applyPatch(body: unknown): ResearchState {
   const state = readState();
   const at = new Date().toISOString();
   for (const [id, raw] of Object.entries(features as Record<string, unknown>)) {
-    if (typeof raw !== 'object' || raw === null) throw new Error(`"${id}" is not an object.`);
+    if (typeof raw !== 'object' || raw === null)
+      throw new Error(`"${id}" is not an object.`);
     const patch = raw as { status?: unknown; task?: unknown; prototypePath?: unknown };
     const old = state.features[id];
     const status = patch.status === undefined ? old?.status : patch.status;
@@ -129,6 +134,8 @@ function researchState(): Plugin {
 // RES22: the one exception is the Research area's own state file, served by the dev server (above).
 export default defineConfig({
   plugins: [react(), researchState()],
-  server: { watch: { ignored: ['**/research-state.json', '**/research-state.json.*.tmp'] } },
+  server: {
+    watch: { ignored: ['**/research-state.json', '**/research-state.json.*.tmp'] },
+  },
   build: { outDir: 'dist', emptyOutDir: true },
 });

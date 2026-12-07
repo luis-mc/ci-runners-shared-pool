@@ -290,267 +290,272 @@ export function Table<T>({
   const table = (
     <HScroll label={`${caption}, scroll sideways`}>
       <div className="ds-table-frame">
-      <table
-        className="ds-table"
-        data-one-line={oneLine || undefined}
-        data-fold={fold}
-        data-compact={(oneLine && compact) || undefined}
-      >
-        <caption className="ds-visually-hidden">{caption}</caption>
-        <thead>
-          <tr>
-            {onToggle ? <th scope="col" className="ds-table__pick" /> : null}
-            {columns.map((c) => (
-              <th
-                key={c.id}
-                scope="col"
-                data-kind={oneLine ? columnKind(c) : undefined}
-                style={weightStyle(c, oneLine)}
-                aria-sort={
-                  sortBy?.id === c.id
-                    ? sortBy.dir === 1
-                      ? 'ascending'
-                      : 'descending'
-                    : undefined
-                }
-              >
-                {c.sort ? (
-                  <button
-                    type="button"
-                    className="ds-table__sort"
-                    onClick={() =>
-                      setSortBy((s) =>
-                        s?.id === c.id
-                          ? { id: c.id, dir: s.dir === 1 ? -1 : 1 }
-                          : { id: c.id, dir: 1 },
-                      )
-                    }
-                  >
-                    {c.header}
-                    {sortBy?.id === c.id ? (sortBy.dir === 1 ? ' ▲' : ' ▼') : ''}
-                  </button>
-                ) : (
-                  c.header
-                )}
-              </th>
-            ))}
-            {(detail && !detail.rowOpen) || action ? (
-              <th
-                scope="col"
-                className="ds-table__action"
-                data-wide={(action?.wide && !detail) || undefined}
-              >
-                <span className="ds-visually-hidden">
-                  {detail?.label ?? action?.label}
-                </span>
-              </th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((row) => {
-            const key = rowKey(row);
-            const regionId = `${base}-${key.replace(/\s+/g, '_')}`;
-            let expandedText: string | undefined;
-            const isOpen = open.has(key);
-            return (
-              <Fragment key={key}>
-                <tr
-                  data-list-row
-                  data-selected={selected?.has(key) || undefined}
-                  data-found={found?.has(key) || undefined}
-                  data-inactive={inactive?.(row) || undefined}
-                  aria-current={current === key ? 'true' : undefined}
-                  tabIndex={0}
-                  aria-expanded={detail?.rowOpen ? isOpen : undefined}
-                  aria-controls={detail?.rowOpen ? regionId : undefined}
-                  aria-label={
-                    detail?.rowOpen && rowLabel
-                      ? `${detail.label}: ${rowLabel(row)}`
+        <table
+          className="ds-table"
+          data-one-line={oneLine || undefined}
+          data-fold={fold}
+          data-compact={(oneLine && compact) || undefined}
+        >
+          <caption className="ds-visually-hidden">{caption}</caption>
+          <thead>
+            <tr>
+              {onToggle ? <th scope="col" className="ds-table__pick" /> : null}
+              {columns.map((c) => (
+                <th
+                  key={c.id}
+                  scope="col"
+                  data-kind={oneLine ? columnKind(c) : undefined}
+                  style={weightStyle(c, oneLine)}
+                  aria-sort={
+                    sortBy?.id === c.id
+                      ? sortBy.dir === 1
+                        ? 'ascending'
+                        : 'descending'
                       : undefined
-                  }
-                  onClick={
-                    detail?.rowOpen
-                      ? (e) => {
-                          // a link or button inside the row does its own thing
-                          if (!(e.target as HTMLElement).closest('a, button'))
-                            toggleOpen(key);
-                        }
-                      : onSelect || onPick
-                        ? () => {
-                            onSelect?.(row);
-                            onPick?.(row);
-                          }
-                        : undefined
-                  }
-                  onFocus={
-                    onSelect
-                      ? (e) => {
-                          if (e.target === e.currentTarget) onSelect(row);
-                        }
-                      : undefined
-                  }
-                  onDoubleClick={onOpen ? () => onOpen(row) : undefined}
-                  onKeyDown={
-                    detail?.rowOpen
-                      ? (e) => {
-                          if (
-                            (e.key === 'Enter' || e.key === ' ') &&
-                            e.target === e.currentTarget
-                          ) {
-                            e.preventDefault();
-                            toggleOpen(key);
-                          }
-                        }
-                      : onOpen
-                        ? (e) => {
-                            if (e.key === 'Enter' && e.target === e.currentTarget)
-                              onOpen(row);
-                          }
-                        : undefined
                   }
                 >
-                  {onToggle ? (
-                    <td className="ds-table__pick">
-                      <input
-                        type="checkbox"
-                        className="ds-checkbox"
-                        checked={selected?.has(key) ?? false}
-                        aria-label={toggleLabel ? toggleLabel(row) : key}
-                        onChange={() => onToggle(key)}
-                      />
-                    </td>
-                  ) : null}
-                  {columns.map((c, i) => (
-                    <td
-                      key={c.id}
-                      data-label={c.header}
-                      data-kind={oneLine ? columnKind(c) : undefined}
-                      style={weightStyle(c, oneLine)}
-                      data-lead={(i === 0 && fold !== 'lines') || undefined}
-                      data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
-                      data-secondary={(i > 0 && c.secondary) || undefined}
-                      data-wrap={c.wrap ?? isFreeText(c.cell(row))}
+                  {c.sort ? (
+                    <button
+                      type="button"
+                      className="ds-table__sort"
+                      onClick={() =>
+                        setSortBy((s) =>
+                          s?.id === c.id
+                            ? { id: c.id, dir: s.dir === 1 ? -1 : 1 }
+                            : { id: c.id, dir: 1 },
+                        )
+                      }
                     >
-                      <span className="ds-table__value">
-                        {oneLine ? (
-                          <span className="ds-table__text" title={cellTitle(c, row)}>
-                            {c.middle ? (
-                              <ShortText text={c.middle(row)} max={MIDDLE_MAX} />
-                            ) : (
-                              c.cell(row)
-                            )}
-                          </span>
-                        ) : (
-                          c.cell(row)
-                        )}
-                        {(() => {
-                          const long = c.long?.(row);
-                          if (!long) return null;
-                          const shown = long.short ?? summarize(long.full);
-                          const needsButton =
-                            long.full.length > LONG_AT || shown !== long.full;
-                          if (needsButton) expandedText = long.full;
-                          return (
-                            <>
-                              <span
-                                data-long
-                                className={needsButton ? 'ds-table__clip' : undefined}
-                              >
-                                {needsButton ? shown : long.full}
-                              </span>
-                              {needsButton ? (
-                                <Button
-                                  onPress={() => toggleOpen(key)}
-                                  expanded={isOpen}
-                                  controls={regionId}
-                                >
-                                  {expandLabel}
-                                </Button>
-                              ) : null}
-                            </>
-                          );
-                        })()}
-                      </span>
-                    </td>
-                  ))}
-                  {detail && !detail.rowOpen ? (
-                    <td data-label={detail.label} className="ds-table__action">
-                      <Button
-                        onPress={() => toggleOpen(key)}
-                        expanded={isOpen}
-                        controls={regionId}
+                      {c.header}
+                      {sortBy?.id === c.id ? (sortBy.dir === 1 ? ' ▲' : ' ▼') : ''}
+                    </button>
+                  ) : (
+                    c.header
+                  )}
+                </th>
+              ))}
+              {(detail && !detail.rowOpen) || action ? (
+                <th
+                  scope="col"
+                  className="ds-table__action"
+                  data-wide={(action?.wide && !detail) || undefined}
+                >
+                  <span className="ds-visually-hidden">
+                    {detail?.label ?? action?.label}
+                  </span>
+                </th>
+              ) : null}
+            </tr>
+          </thead>
+          <tbody>
+            {sorted.map((row) => {
+              const key = rowKey(row);
+              const regionId = `${base}-${key.replace(/\s+/g, '_')}`;
+              let expandedText: string | undefined;
+              const isOpen = open.has(key);
+              return (
+                <Fragment key={key}>
+                  <tr
+                    data-list-row
+                    data-selected={selected?.has(key) || undefined}
+                    data-found={found?.has(key) || undefined}
+                    data-inactive={inactive?.(row) || undefined}
+                    aria-current={current === key ? 'true' : undefined}
+                    tabIndex={0}
+                    aria-expanded={detail?.rowOpen ? isOpen : undefined}
+                    aria-controls={detail?.rowOpen ? regionId : undefined}
+                    aria-label={
+                      detail?.rowOpen && rowLabel
+                        ? `${detail.label}: ${rowLabel(row)}`
+                        : undefined
+                    }
+                    onClick={
+                      detail?.rowOpen
+                        ? (e) => {
+                            // a link or button inside the row does its own thing
+                            if (!(e.target as HTMLElement).closest('a, button'))
+                              toggleOpen(key);
+                          }
+                        : onSelect || onPick
+                          ? () => {
+                              onSelect?.(row);
+                              onPick?.(row);
+                            }
+                          : undefined
+                    }
+                    onFocus={
+                      onSelect
+                        ? (e) => {
+                            if (e.target === e.currentTarget) onSelect(row);
+                          }
+                        : undefined
+                    }
+                    onDoubleClick={onOpen ? () => onOpen(row) : undefined}
+                    onKeyDown={
+                      detail?.rowOpen
+                        ? (e) => {
+                            if (
+                              (e.key === 'Enter' || e.key === ' ') &&
+                              e.target === e.currentTarget
+                            ) {
+                              e.preventDefault();
+                              toggleOpen(key);
+                            }
+                          }
+                        : onOpen
+                          ? (e) => {
+                              if (e.key === 'Enter' && e.target === e.currentTarget)
+                                onOpen(row);
+                            }
+                          : undefined
+                    }
+                  >
+                    {onToggle ? (
+                      <td className="ds-table__pick">
+                        <input
+                          type="checkbox"
+                          className="ds-checkbox"
+                          checked={selected?.has(key) ?? false}
+                          aria-label={toggleLabel ? toggleLabel(row) : key}
+                          onChange={() => onToggle(key)}
+                        />
+                      </td>
+                    ) : null}
+                    {columns.map((c, i) => (
+                      <td
+                        key={c.id}
+                        data-label={c.header}
+                        data-kind={oneLine ? columnKind(c) : undefined}
+                        style={weightStyle(c, oneLine)}
+                        data-lead={(i === 0 && fold !== 'lines') || undefined}
+                        data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
+                        data-secondary={(i > 0 && c.secondary) || undefined}
+                        data-wrap={c.wrap ?? isFreeText(c.cell(row))}
                       >
-                        {detail.label}
-                      </Button>
-                    </td>
-                  ) : null}
-                  {action ? (
-                    <td className="ds-table__action" data-wide={action.wide || undefined}>
-                      {(() => {
-                        const to = action.to?.(row);
-                        if (to) {
-                          return (
-                            <RowAction
-                              to={to}
+                        <span className="ds-table__value">
+                          {oneLine ? (
+                            <span className="ds-table__text" title={cellTitle(c, row)}>
+                              {c.middle ? (
+                                <ShortText text={c.middle(row)} max={MIDDLE_MAX} />
+                              ) : (
+                                c.cell(row)
+                              )}
+                            </span>
+                          ) : (
+                            c.cell(row)
+                          )}
+                          {(() => {
+                            const long = c.long?.(row);
+                            if (!long) return null;
+                            const shown = long.short ?? summarize(long.full);
+                            const needsButton =
+                              long.full.length > LONG_AT || shown !== long.full;
+                            if (needsButton) expandedText = long.full;
+                            return (
+                              <>
+                                <span
+                                  data-long
+                                  className={needsButton ? 'ds-table__clip' : undefined}
+                                >
+                                  {needsButton ? shown : long.full}
+                                </span>
+                                {needsButton ? (
+                                  <Button
+                                    onPress={() => toggleOpen(key)}
+                                    expanded={isOpen}
+                                    controls={regionId}
+                                  >
+                                    {expandLabel}
+                                  </Button>
+                                ) : null}
+                              </>
+                            );
+                          })()}
+                        </span>
+                      </td>
+                    ))}
+                    {detail && !detail.rowOpen ? (
+                      <td data-label={detail.label} className="ds-table__action">
+                        <Button
+                          onPress={() => toggleOpen(key)}
+                          expanded={isOpen}
+                          controls={regionId}
+                        >
+                          {detail.label}
+                        </Button>
+                      </td>
+                    ) : null}
+                    {action ? (
+                      <td
+                        className="ds-table__action"
+                        data-wide={action.wide || undefined}
+                      >
+                        {(() => {
+                          const to = action.to?.(row);
+                          if (to) {
+                            return (
+                              <RowAction
+                                to={to}
+                                label={action.label}
+                                name={action.name(row)}
+                              />
+                            );
+                          }
+                          const press = action.press?.(row);
+                          return press ? (
+                            <RowPressAction
+                              press={press}
                               label={action.label}
                               name={action.name(row)}
                             />
-                          );
+                          ) : null;
+                        })()}
+                      </td>
+                    ) : null}
+                  </tr>
+                  {isOpen && detail ? (
+                    <tr className="ds-table__expanded">
+                      <td
+                        colSpan={
+                          columns.length +
+                          ((detail && !detail.rowOpen) || action ? 1 : 0) +
+                          (onToggle ? 1 : 0)
                         }
-                        const press = action.press?.(row);
-                        return press ? (
-                          <RowPressAction
-                            press={press}
-                            label={action.label}
-                            name={action.name(row)}
-                          />
-                        ) : null;
-                      })()}
-                    </td>
+                      >
+                        <div
+                          id={regionId}
+                          role="region"
+                          aria-label={
+                            rowLabel ? `${detail.label}: ${rowLabel(row)}` : detail.label
+                          }
+                        >
+                          {detail.render(row)}
+                        </div>
+                      </td>
+                    </tr>
                   ) : null}
-                </tr>
-                {isOpen && detail ? (
-                  <tr className="ds-table__expanded">
-                    <td
-                      colSpan={
-                        columns.length +
-                        ((detail && !detail.rowOpen) || action ? 1 : 0) +
-                        (onToggle ? 1 : 0)
-                      }
-                    >
-                      <div
-                        id={regionId}
-                        role="region"
-                        aria-label={
-                          rowLabel ? `${detail.label}: ${rowLabel(row)}` : detail.label
-                        }
+                  {isOpen && !detail && expandedText !== undefined ? (
+                    <tr className="ds-table__expanded">
+                      <td
+                        colSpan={columns.length + (action ? 1 : 0) + (onToggle ? 1 : 0)}
                       >
-                        {detail.render(row)}
-                      </div>
-                    </td>
-                  </tr>
-                ) : null}
-                {isOpen && !detail && expandedText !== undefined ? (
-                  <tr className="ds-table__expanded">
-                    <td colSpan={columns.length + (action ? 1 : 0) + (onToggle ? 1 : 0)}>
-                      <div
-                        id={regionId}
-                        role="region"
-                        aria-label={
-                          rowLabel ? `${expandLabel}: ${rowLabel(row)}` : expandLabel
-                        }
-                      >
-                        {expandedText}
-                      </div>
-                    </td>
-                  </tr>
-                ) : null}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
+                        <div
+                          id={regionId}
+                          role="region"
+                          aria-label={
+                            rowLabel ? `${expandLabel}: ${rowLabel(row)}` : expandLabel
+                          }
+                        >
+                          {expandedText}
+                        </div>
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
     </HScroll>
   );
