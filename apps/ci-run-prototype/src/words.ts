@@ -462,6 +462,7 @@ export const SERVICES_B_WORDS = {
   appSees: 'App can see it',
   actionsRead: 'Actions read',
   permsOkShort: 'ok',
+  jobsArrive: 'Jobs arrive by',
   reposReadOnly:
     'What the GitHub App sees of each repository. Turn the pool on or off and set its rules on the repository page.',
   access: 'Access',
@@ -591,7 +592,6 @@ export const SERVICES_B_WORDS = {
   price: 'Price',
   profile: 'Profile',
   profilePerRepo: 'Image profile per repository',
-  publicRepos: 'Public repositories',
   raiseTo: 'Raise to',
   ranOn: 'Ran on',
   rate: 'rate budget used',

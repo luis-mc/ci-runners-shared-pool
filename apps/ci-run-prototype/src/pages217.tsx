@@ -66,6 +66,7 @@ import {
   sentNow,
   setCacheBudget,
   setGh,
+  setPolling,
   setNever,
   setProfileFor,
   setRule,
@@ -685,18 +686,23 @@ function GhSettingsTab({ s, v, t }: { s: Store; v: SvcStore; t: number }) {
         <FactGrid
           dense
           items={[
-            { name: W.publicRepos, value: g.publicRepos ? W.on : W.off },
+            { name: W.jobsArrive, value: v.polling ? W.polling : W.webhooks },
             { name: W.hostedFallback, value: g.hostedFallback ? W.on : W.off },
             { name: W.runsOnHow, value: g.runsOn === 'pr' ? W.byPr : W.byCopy },
           ]}
         />
       ) : (
         <SettingRows>
-          <SwitchRow
-            label={W.publicRepos}
-            on={g.publicRepos}
-            def={GH_DEFAULTS.publicRepos}
-            onChange={(x) => setGh('publicRepos', x)}
+          <PickRow
+            label={W.jobsArrive}
+            value={v.polling ? 'polling' : 'webhooks'}
+            def="webhooks"
+            defText={W.webhooks}
+            choices={[
+              { value: 'webhooks', label: W.webhooks },
+              { value: 'polling', label: W.polling },
+            ]}
+            onChange={(x) => setPolling(x === 'polling')}
           />
           <SwitchRow
             label={W.hostedFallback}

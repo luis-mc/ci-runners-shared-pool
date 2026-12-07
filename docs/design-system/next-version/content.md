@@ -3094,6 +3094,7 @@ Review prototype only (D328; owner decisions D346 to D349, 07 Dec). Source of tr
 |---|---|
 | Images page (`/pool/shared/images`) | Images · Builds · Profiles · Caches · Mirror · Retention · Scans · Settings; a row's build: building, step {n} of {m} · build failed · built {when} |
 | GitHub App > Repositories | What the GitHub App sees of each repository. Turn the pool on or off and set its rules on the repository page. · App can see it · Permissions · ok · missing: Actions read · Last delivery · runs-on variables set |
+| GitHub App > Settings | Jobs arrive by · webhooks · polling, up to 15 s late (Public repositories left this tab: it lives in Pool configuration only) |
 | Settings, top line | Pool values live in Setup: Pool configuration, Machines > Default settings, Agent installers and GitHub App. |
 | Setup > Machines | Agent installers (opens Add a machine on its installer files) |
 | Time picker | Hours · Minutes · Hour up · Hour down · Minute up · Minute down · {label}, hours and minutes |

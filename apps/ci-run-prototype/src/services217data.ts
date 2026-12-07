@@ -114,13 +114,11 @@ export interface Sent {
 }
 
 export interface GhSettings {
-  publicRepos: boolean;
   hostedFallback: boolean;
   runsOn: 'pr' | 'copy';
   poolName: string;
 }
 export const GH_DEFAULTS: GhSettings = {
-  publicRepos: false,
   hostedFallback: false,
   runsOn: 'pr',
   poolName: 'crsp-home',
@@ -624,6 +622,19 @@ export function switchToWebhooks() {
     () => ({ polling: false }),
     'switched back to webhooks; GitHub answered 200.',
     'github.webhook mode=webhook',
+  );
+}
+/** LOOK218: how jobs reach crsp, set on the GitHub App's Settings tab: webhooks, or polling (up to 15 s late). */
+export function setPolling(on: boolean) {
+  if (VIEWER || state.polling === on) return;
+  if (!on) {
+    switchToWebhooks();
+    return;
+  }
+  change(
+    () => ({ polling: true }),
+    'switched to polling; jobs may arrive up to 15 s late.',
+    'github.webhook mode=polling',
   );
 }
 export function addPerson(login: string, role: 'admin' | 'viewer') {
