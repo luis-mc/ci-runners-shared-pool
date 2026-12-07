@@ -1540,6 +1540,13 @@ body {
 .ds-table[data-grouped] tr[data-row='item'] td[data-role='name'] {
   padding-inline-start: var(--ds-space-6);
 }
+/* The name column takes the free width and wraps at spaces, so the table never scrolls sideways (UX-49). */
+.ds-table[data-grouped] td[data-grow] {
+  inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  min-inline-size: var(--ds-cell-grow-min);
+}
 .ds-table[data-grouped] td:not([data-role]):not(.ds-table__action) {
   color: var(--ds-color-text-muted);
 }
@@ -1550,6 +1557,10 @@ body {
 }
 .ds-table[data-grouped] tr[data-row='item'] td {
   border-block-end-style: dotted;
+}
+/* The phone's line 2 (one cell with every fact); a wide screen shows each fact in its own column. */
+.ds-table[data-grouped] td[data-facts] {
+  display: none;
 }
 /* Phone (<= 699 px): a row is a card of at most two lines. Line 1: the mark, the name (one line, ellipsis), the key
    number at the right end and, on a group row, its open/close button. Line 2: the facts, muted, ' · ' between them.
@@ -1578,6 +1589,9 @@ body {
   .ds-table[data-grouped] tbody tr[data-row='item'] {
     padding-inline-start: var(--ds-space-5);
     border-block-end-style: dotted;
+  }
+  .ds-table[data-grouped] tr[data-row='item'] td[data-role='name'] {
+    padding-inline-start: 0;
   }
   /* The break between line 1 and line 2. */
   .ds-table[data-grouped] tbody tr::after {
@@ -1609,6 +1623,8 @@ body {
   }
   .ds-table[data-grouped] td[data-slot='name'] {
     flex: 1 1 0;
+    inline-size: auto;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -1622,25 +1638,33 @@ body {
     text-align: end;
     color: var(--ds-color-text);
   }
+  /* The open/close button ends line 2, as wide as its words; the facts before it shrink with an ellipsis. */
   .ds-table[data-grouped] td.ds-table__action[data-toggle] {
     display: block;
-    order: 1;
+    order: 4;
     flex: 0 0 auto;
+    inline-size: auto;
+    margin-inline-start: auto;
     padding: 0;
   }
+  .ds-table[data-grouped] td.ds-table__action .ds-button-wrap {
+    display: inline-flex;
+  }
+  .ds-table[data-grouped] td.ds-table__action .ds-button {
+    inline-size: auto;
+  }
   .ds-table[data-grouped] td[data-line='2'] {
+    display: none;
+  }
+  .ds-table[data-grouped] td[data-facts] {
+    display: block;
     order: 3;
-    flex: 0 1 auto;
+    flex: 1 1 0;
     min-inline-size: 0;
-    max-inline-size: 100%;
     font-size: var(--ds-size-1);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .ds-table[data-grouped] td[data-line='2'] ~ td[data-line='2']::before {
-    content: '\00b7';
-    margin-inline-end: var(--ds-space-1);
   }
   .ds-table[data-grouped] .ds-status__word {
     position: absolute;

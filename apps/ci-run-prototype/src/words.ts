@@ -34,6 +34,7 @@ export const WORDS = {
   // LOOK220 (D361): the lists grouped by run: one column holds the run and, indented under it, its jobs.
   runAndJob: 'Run and job',
   time: 'Time',
+  noRunner: 'no runner',
   cpuNow: 'CPU now',
   cpuAvg: 'CPU on average',
   memPeak: 'Memory at its peak',

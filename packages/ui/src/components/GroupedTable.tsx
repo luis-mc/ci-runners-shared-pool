@@ -50,6 +50,8 @@ export interface GroupColumn<G, T> {
   end?: true | undefined;
   /** A text column that takes the free width (a name, a repository). */
   grow?: true | undefined;
+  /** Free text (a reason) that wraps in its cell instead of staying on one line. */
+  wrap?: true | undefined;
 }
 
 const isEmpty = (n: ReactNode): boolean =>
@@ -127,7 +129,8 @@ export function GroupedTable<G, T>({
     which: 'group' | 'item',
     one: boolean,
   ): ReactNode {
-    return columns.map((c) => {
+    const facts: ReactNode[] = [];
+    const tds = columns.map((c) => {
       const line = which === 'group' ? c.groupLine : c.itemLine;
       let node: ReactNode;
       if (c.role === 'status') {
@@ -144,6 +147,7 @@ export function GroupedTable<G, T>({
         node = fn ? (fn as unknown as (r: R) => ReactNode)(row) : null;
       }
       const empty = isEmpty(node);
+      if (line === 2 && !empty) facts.push(node);
       const slot =
         c.role === 'status'
           ? 'mark'
@@ -159,12 +163,26 @@ export function GroupedTable<G, T>({
           data-line={empty ? undefined : (line ?? (c.role ? 1 : undefined))}
           data-slot={empty ? undefined : slot}
           data-grow={c.grow || undefined}
+          data-wrap={c.wrap || undefined}
           data-end={c.end || undefined}
         >
           {node}
         </td>
       );
     });
+    // Phone line 2: the facts in one cell, ' · ' between them, cut with an ellipsis (each fact keeps its own column on
+    // a wide screen, where this cell is not drawn). The row's label already says them to a screen reader.
+    tds.push(
+      <td key="facts" data-facts aria-hidden="true">
+        {facts.map((f, i) => (
+          <Fragment key={i}>
+            {i ? ' · ' : ''}
+            {f}
+          </Fragment>
+        ))}
+      </td>,
+    );
+    return tds;
   }
 
   const table = (

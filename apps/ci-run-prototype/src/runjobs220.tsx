@@ -1,11 +1,11 @@
 // LOOK220 (D361): every list of jobs and runs is ONE grouped list: the jobs under their run (the shared GroupedTable).
 // Jobs (Live, History, Issues), Runs (Live, History) and the jobs of a machine and of a runner use it. The run row
 // shows its state mark, its repository (own column), its title · workflow #n (the one link), how it started, its
-// machines, its time and its start; the job rows under it show their mark, name (the one link), machine, runner and
+// time and its start; the job rows under it show their mark, name (the one link), machine, runner and
 // time. A whole row opens its page. The data passes in; the part draws the rows, the folding and the open/close.
-import { CappedList, DateTime, GroupedTable, type GroupColumn } from '@crsp/ui';
+import { DateTime, GroupedTable, type GroupColumn } from '@crsp/ui';
 import { dur, repoShort } from './data';
-import { machineLabel, machinesOfRun, runAt, type JobItem, type RunView } from './model';
+import { machineLabel, runAt, type JobItem, type RunView } from './model';
 import { msAt } from './pool';
 import { jobStatus, runStatus } from './states';
 import { jobPath, runPath } from './links';
@@ -17,7 +17,7 @@ const jobTime = (j: JobItem): string =>
 const jobStart = (j: JobItem): number => j.view.def.startAt ?? j.view.def.queuedAt;
 
 const where = (j: JobItem): string =>
-  j.job.runner ? `on ${machineLabel(j.job.machine)} ${j.job.runner}` : 'no runner yet';
+  j.job.runner ? `on ${machineLabel(j.job.machine)} ${j.job.runner}` : WORDS.noRunner;
 
 /** Which time the lists show: a live list the running time, a history list the time it took. */
 export type TimeKind = 'live' | 'history' | 'mixed';
@@ -41,14 +41,13 @@ function columns(time: TimeKind, why: boolean): GroupColumn<RunView, JobItem>[] 
     {
       id: 'machine',
       header: WORDS.machine,
-      group: (r) => <CappedList items={machinesOfRun(r).map((m) => m.name)} />,
       item: (j) => (j.job.runner ? machineLabel(j.job.machine) : ''),
       itemLine: 2,
     },
     {
       id: 'runner',
       header: WORDS.runner,
-      item: (j) => j.job.runner || WORDS.wait,
+      item: (j) => j.job.runner || (j.state === 'waiting' ? WORDS.wait : WORDS.noRunner),
       itemLine: 2,
     },
     ...(why
@@ -57,6 +56,7 @@ function columns(time: TimeKind, why: boolean): GroupColumn<RunView, JobItem>[] 
             id: 'why',
             header: WORDS.wait,
             item: (j: JobItem) => j.view.waitText ?? '',
+            wrap: true as const,
           },
         ]
       : []),
