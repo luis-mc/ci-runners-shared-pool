@@ -259,7 +259,7 @@ Owner decisions of 2026-11-18 (RES15 review). Web screens: `web-console` section
 
 **R5.31** — (M1) At the next start, the controller finds crash files it has not reported, shows one Problem notice in the console and hands them to the doctor. An agent's crash files go to the controller when it reconnects.
 
-### Metrics export (CRSP262, gap G2 of the runs-on study)
+### Metrics export (CRSP262)
 
 **R5.70** — **Off by default, local by default.** Nothing is served and nothing is sent until the owner turns it on in Settings. The Prometheus page listens on `127.0.0.1` unless the owner chooses *Let other computers read the page*, and then on every address of this PC. The port is 9464 unless changed (1024 to 65535). A change applies at once, with no restart, and writes one audit row (`metrics.changed`) that names what switched and never the key.
 
