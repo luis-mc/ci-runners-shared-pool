@@ -91,9 +91,9 @@ describe('Table sort marks (LOOK223)', () => {
     );
   });
   it('gives the whole head cell to the button, the mark faded in the muted colour', () => {
-    expect(block('.ds-table th[data-sortable] {')).toContain('padding: 0');
-    expect(block('.ds-table th[data-sortable] > .ds-table__sort {')).toContain(
-      'inline-size: 100%',
+    expect(block('.ds-table th[data-sortable] {')).toContain('position: relative');
+    expect(block('.ds-table th[data-sortable] > .ds-table__sort::before {')).toContain(
+      'inset: 0',
     );
     expect(block('.ds-table__sort-mark {')).toContain('var(--ds-color-text-muted)');
     expect(block('.ds-table-sort {')).toContain('display: none');

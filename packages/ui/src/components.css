@@ -1359,22 +1359,33 @@ body {
   min-inline-size: var(--ds-target-min);
   cursor: pointer;
 }
-/* LOOK223 (D366): a sortable column always shows its mark. The whole head cell is the button: the cell gives its
-   padding to the button, which fills it. The column the rows are sorted by shows a solid ▲ or ▼; every other sortable
-   column a faded ↕ in the muted colour, at full strength on hover and focus. A column that does not sort shows none. */
+/* LOOK223 (D366): a sortable column always shows its mark. The whole head cell is the button: the cell keeps its own
+   padding (so the head lines up with its cells in every layout) and the button's ::before covers the whole cell, so a
+   press, the hover and the focus ring are the cell's. The column the rows are sorted by shows a solid ▲ or ▼; every
+   other sortable column a faded ↕ in the muted colour, at full strength on hover and focus. A column that does not
+   sort shows none. */
 .ds-table th[data-sortable] {
-  padding: 0;
+  position: relative;
 }
 .ds-table th[data-sortable] > .ds-table__sort {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1);
-  inline-size: 100%;
-  padding: var(--ds-space-3);
+  padding: 0;
+  min-inline-size: 0;
   text-align: start;
 }
-.ds-table th[data-sortable][data-end] > .ds-table__sort {
-  justify-content: flex-end;
+.ds-table th[data-sortable] > .ds-table__sort::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.ds-table th[data-sortable] > .ds-table__sort:focus-visible {
+  outline: none;
+}
+.ds-table th[data-sortable] > .ds-table__sort:focus-visible::before {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: calc(var(--ds-border-medium) * -1);
 }
 .ds-table__sort-mark {
   flex: none;
@@ -3934,9 +3945,6 @@ button.ds-jobgraph__node:hover {
   }
   .ds-table[data-one-line] .ds-table__sort {
     padding-inline: 0;
-  }
-  .ds-table[data-one-line] th[data-sortable] > .ds-table__sort {
-    padding-inline: var(--ds-space-2);
   }
   .ds-table[data-one-line] th[data-kind='fit'],
   .ds-table[data-one-line] td[data-kind='fit'] {
