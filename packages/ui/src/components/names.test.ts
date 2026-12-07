@@ -14,7 +14,7 @@ import { NAME_THEMES, NAME_WORDS } from './nameWords';
 describe('name words', () => {
   it('each theme has about 30 short, lowercase, ASCII, distinct words that are valid runner names', () => {
     for (const theme of NAME_THEMES.filter((t) => t !== 'default')) {
-      const words = NAME_WORDS[theme as keyof typeof NAME_WORDS];
+      const words = NAME_WORDS[theme];
       expect(words.length, theme).toBeGreaterThanOrEqual(28);
       expect(new Set(words).size, theme).toBe(words.length);
       for (const w of words) {
