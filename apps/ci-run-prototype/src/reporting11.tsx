@@ -12,9 +12,9 @@ import {
   PageControls,
   PageHeader,
   Pane,
-  Segmented,
   Status,
   Table,
+  Tabs,
   TextLink,
   type Column,
 } from '@crsp/ui';
@@ -114,16 +114,18 @@ function ViewSwitch({
   visual: LayoutVisual;
 }) {
   return (
-    <Segmented<View>
+    <Tabs
       label="View"
-      allLabel={null}
-      value={view}
-      onChange={(v) => onChange(v || 'list')}
-      options={[
-        { value: 'list', label: 'List' },
-        { value: 'timeline', label: 'Timeline' },
-        ...(visual.views ?? [{ value: 'visual', label: visual.name }]),
+      tabs={[
+        { id: 'list', label: 'List' },
+        { id: 'timeline', label: 'Timeline' },
+        ...(visual.views ?? [{ value: 'visual', label: visual.name }]).map((x) => ({
+          id: x.value,
+          label: x.label,
+        })),
       ]}
+      current={view}
+      onChange={(v) => onChange(v || 'list')}
     />
   );
 }

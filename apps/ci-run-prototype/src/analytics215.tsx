@@ -25,6 +25,7 @@ import {
   Status,
   Steps,
   Table,
+  Tabs,
   TextLink,
   TrendBars,
   TrendChart,
@@ -677,22 +678,20 @@ export function SavingsScreen() {
       <PageHeader
         title={W.savings}
         lead={`Against GitHub-hosted runners, ${info.words}.`}
-      />
-      <AnalyticsFilters
-        label={W.savings}
-        filters={[
-          {
-            id: 'view',
-            label: W.view,
-            kind: 'chips',
-            value: view,
-            options: [
-              { value: 'repo', label: W.byRepo },
-              { value: 'machine', label: W.byMachine },
-            ],
-          },
-        ]}
-        onChange={setFv}
+        controls={
+          <>
+            <Tabs
+              label={W.view}
+              tabs={[
+                { id: 'repo', label: W.byRepo },
+                { id: 'machine', label: W.byMachine },
+              ]}
+              current={view}
+              onChange={(v) => setFv('view', v === 'machine' ? 'machine' : '')}
+            />
+            <AnalyticsFilters label={W.savings} />
+          </>
+        }
       />
       {isEmpty() ? (
         <EmptyHistory />

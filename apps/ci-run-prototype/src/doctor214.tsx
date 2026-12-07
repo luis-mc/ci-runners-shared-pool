@@ -20,7 +20,7 @@ import {
   Page,
   PageHeader,
   Pane,
-  Segmented,
+  Tabs,
   Status,
   Steps,
   Table,
@@ -307,16 +307,15 @@ function DockerSteps() {
   };
   return (
     <div>
-      <Segmented<OsId>
+      <Tabs
         label="System of the machine"
-        allLabel={null}
-        value={os}
-        onChange={(v) => v && setOs(v)}
-        options={[
-          { value: 'windows', label: 'Windows' },
-          { value: 'macos', label: 'macOS' },
-          { value: 'linux', label: 'Linux' },
+        tabs={[
+          { id: 'windows', label: 'Windows' },
+          { id: 'macos', label: 'macOS' },
+          { id: 'linux', label: 'Linux' },
         ]}
+        current={os}
+        onChange={(v) => setOs(v as OsId)}
       />
       <Steps label="Start Docker by hand" steps={body[os].steps} />
       <CodeBlock label="Command to copy" text={body[os].code} />
