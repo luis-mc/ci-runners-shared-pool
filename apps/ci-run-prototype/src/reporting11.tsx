@@ -12,9 +12,9 @@ import {
   PageControls,
   PageHeader,
   Pane,
-  Segmented,
   Status,
   Table,
+  Tabs,
   TextLink,
   type Column,
 } from '@crsp/ui';
@@ -111,21 +111,21 @@ function ViewSwitch({
   visual: LayoutVisual;
 }) {
   return (
-    <Segmented<View>
+    <Tabs
       label="View"
-      allLabel={null}
-      value={view}
-      onChange={(v) => onChange(v || 'list')}
-      options={[
-        { value: 'list', label: 'List' },
-        { value: 'timeline', label: 'Timeline' },
-        { value: 'visual', label: visual.name },
+      tabs={[
+        { id: 'list', label: 'List' },
+        { id: 'timeline', label: 'Timeline' },
+        { id: 'visual', label: visual.name },
       ]}
+      current={view}
+      onChange={(v) => onChange(v === 'timeline' || v === 'visual' ? v : 'list')}
     />
   );
 }
 
-/** LOOK210: Live and History are a switch inside the page; each value keeps its own address. */
+/** LOOK210: Live and History are a switch inside the page; each value keeps its own address. LOOK225 (D372): a view
+ * switch is the inner tab row (`Tabs`), compact in the control row. */
 function HistorySwitch({
   live,
   history,
@@ -137,15 +137,14 @@ function HistorySwitch({
 }) {
   const navigate = useNavigate();
   return (
-    <Segmented<'live' | 'history'>
+    <Tabs
       label="Show"
-      allLabel={null}
-      value={now}
-      onChange={(v) => void navigate(v === 'history' ? history : live)}
-      options={[
-        { value: 'live', label: 'Live' },
-        { value: 'history', label: 'History' },
+      tabs={[
+        { id: 'live', label: 'Live' },
+        { id: 'history', label: 'History' },
       ]}
+      current={now}
+      onChange={(v) => void navigate(v === 'history' ? history : live)}
     />
   );
 }

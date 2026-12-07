@@ -9,7 +9,7 @@ import {
   FactGrid,
   Meter,
   Pane,
-  Segmented,
+  Tabs,
   Table,
   type Column,
   type TimelineBarData,
@@ -475,15 +475,14 @@ export function StatsPane({ m, t }: { m: MachineDef; t: number }) {
   const avgAll = jobs.filter((j) => j.state === 'passed' || isFailedState(j.state));
   return (
     <Pane title="Job stats">
-      <Segmented<Window>
+      <Tabs
         label="Job stats window"
-        allLabel={null}
-        value={win}
-        onChange={(v) => v && setWin(v)}
-        options={[
-          { value: '24h', label: '24 h' },
-          { value: '7d', label: '7 days' },
+        tabs={[
+          { id: '24h', label: '24 h' },
+          { id: '7d', label: '7 days' },
         ]}
+        current={win}
+        onChange={(v) => setWin(v as Window)}
       />
       <p className="p-fold-line">
         Jobs that finished in {win === '24h' ? 'the last 24 hours' : 'the last 7 days'}.

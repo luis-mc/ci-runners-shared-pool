@@ -31,7 +31,7 @@ import {
   PageHeader,
   Pane,
   SearchBar,
-  Segmented,
+  Tabs,
   SelectField,
   Status,
   Table,
@@ -1059,15 +1059,14 @@ export function LogViewer({ run, job }: { run: { id: number }; job: R7Job }) {
           label="Search all steps"
           placeholder="error, timeout, a file name"
         />
-        <Segmented
+        <Tabs
           label="What the search shows"
-          allLabel={null}
-          value={mode}
-          onChange={(v) => setMode(v === '' ? 'highlight' : v)}
-          options={[
-            { value: 'highlight', label: 'Mark matches' },
-            { value: 'only', label: 'Only matching lines' },
+          tabs={[
+            { id: 'highlight', label: 'Mark matches' },
+            { id: 'only', label: 'Only matching lines' },
           ]}
+          current={mode}
+          onChange={(v) => setMode(v === 'only' ? 'only' : 'highlight')}
         />
       </div>
       <p className="p-fold-line" aria-live="polite">
