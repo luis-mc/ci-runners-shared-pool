@@ -333,6 +333,17 @@ export function domLayoutSource(
         while (ca.parentElement !== lca) ca = ca.parentElement;
         const kids = Array.from(lca.children).filter(visible);
         if (kids.indexOf(cb) - kids.indexOf(ca) !== 1) continue;
+        // CRSP742: inside those blocks nothing visible may sit between them either (the summary of an open More
+        // section stands between the last pane above it and the first pane in it): a is the last visible block of
+        // ca, b the first visible block of cb, at every level.
+        const edge = (from, to, first) => {
+          for (let e = from; e !== to; e = e.parentElement) {
+            const sibs = Array.from(e.parentElement.children).filter(visible);
+            if (sibs.indexOf(e) !== (first ? 0 : sibs.length - 1)) return false;
+          }
+          return true;
+        };
+        if (!edge(a, ca, false) || !edge(b, cb, true)) continue;
         const gap = rb.top - ra.bottom;
         if (Math.abs(gap - want) > 1) add('section-gap', 'the panes ' + label(a) + ' and ' + label(b) + ' are ' + Math.round(gap) + ' px apart, not the section gap ' + want + ' px (' + cfg.sectionGapVar + ')');
       }
