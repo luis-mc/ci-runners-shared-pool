@@ -382,6 +382,8 @@ The controller serves the packages of the release it was built from at `GET /api
 
 **R5.93** (built, LOOK160) — **Wait longer and Try to reach it again.** `POST /api/v1/machines/{id}/drain/extend` (admin) moves the end of a waiting drain later by the machine's drain timeout; it answers 409 when no drain waits and never stops a job. `POST /api/v1/machines/{id}/reach` (admin) asks the machine to answer now through its open agent link, else through a peer when one is wired; `accepted` is true only when the ask went out. Each writes one audit row (`machine.drain.extend`, `machine.reach`). Reconnecting through another machine stays a Doctor fix (Q-M5).
 
+**R5.94** (CRSP712; R5.30 to R5.34, R5.40, runners R5.208; owner request 07 Dec 2026) — **Pause is the drain; Remove waits for jobs; the controller's own machine is never offered either.** The machine Pause is the existing drain (R5.30): state `drained`, shown as "paused" and "Not taking jobs" in every list; running jobs finish; Resume (R5.34) undoes it. No second mechanism exists. Remove (R5.40) drains first, then removes the machine's runners at GitHub and on the machine, revokes the key and writes audit rows (`machine.drain`, `machine.drained`, `machine.resume`, `machine.remove`, `machine.key.revoke`). The console and the CLI never offer Pause or Remove for the machine with `is_controller`; the API keeps its behaviour for it (CRSP496, R5.90).
+
 ## 6. Non-functional requirements
 
 **R6.1** (M1) — The agent link uses TLS 1.3 only. A connection without a valid pinned certificate and a valid machine key is refused. The same server also serves `/dep-files/<id>` (GET, HEAD): the dependency files the controller keeps for machines without internet. It hands out only a file whose SHA-256 matched its pin; the machine checks it again (dependency-setup DEP15, CRSP278).
@@ -590,6 +592,7 @@ A row marked built has its test. A row marked planned has no test yet; its path 
 | R5.89 | apps/controller-console/src/screens/machines/Machines.test.tsx (Wait longer button) | built (CRSP419) |
 | R5.90 | apps/controller/internal/machines/thispc_test.go; apps/controller/cmd/crsp/remove_wiring_test.go TestRemoveNeverUninstallsTheControllersOwnMachine; apps/controller/internal/api/thispc_api_test.go; apps/controller-console/src/screens/machines/MachineLeavePool.test.tsx; apps/controller-console/src/screens/machines/AddMachine.test.tsx (Add this PC) | built (CRSP496) |
 | R5.91 | `apps/controller/internal/agent/fix_actions_test.go` TestStartEngineLinux, TestStartEngineMacColimaAndApp, TestStartEngineWindowsServiceAndDesktop, TestCleanDiskEveryOS, TestPeerReconnectWakeThenRestart, TestPeerReconnectWithoutApprovedPathReportsAndFallsBack, TestNetworkFactsPerOS; `apps/controller/internal/agentlink/fixes_test.go` TestFixActionsRoundTrip, TestFixOldAgentGetsNothing; `apps/controller/internal/machines/factchange_test.go` TestNetworkFactsStoredButNoAuditRow | built (CRSP609) |
+| R5.94 | `apps/controller/internal/machines/audit_test.go` TestEveryChangeIsAudited; `apps/controller/internal/cli/cmd_pause_test.go` TestMachinePauseIsDrainAndListsPaused, TestControllerMachineIsNeverPausedOrRemoved, TestMachineRemoveWaitsAndNamesJobs |
 
 ## 10. Decisions
 
