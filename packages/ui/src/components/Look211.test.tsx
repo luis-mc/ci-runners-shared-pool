@@ -15,23 +15,55 @@ import { TrendBars } from './TrendBars';
 afterEach(cleanup);
 const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
 const rule = (selector: string): string => {
-  const at = css.indexOf(`
+  const at =
+    css.indexOf(`
 ${selector} {`) + 1;
   expect(at, selector).toBeGreaterThan(0);
   return css.slice(at, css.indexOf('}', at));
 };
 
-const line = (no: number, text: string) => ({ no, ts: '00:00:0' + no, kind: 'plain' as const, text });
+const line = (no: number, text: string) => ({
+  no,
+  ts: '00:00:0' + no,
+  kind: 'plain' as const,
+  text,
+});
 const steps: JobLogStepData[] = [
-  { n: 1, name: 'Set up job', kind: 'ok', stateWord: 'passed', time: '1 s', lineCount: 1, items: [{ type: 'line', line: line(1, 'hello') }] },
-  { n: 2, name: 'Run tests', kind: 'failed', stateWord: 'failed', time: '12 s', lineCount: 1, errorNo: 1, items: [{ type: 'line', line: line(1, 'boom') }] },
+  {
+    n: 1,
+    name: 'Set up job',
+    kind: 'ok',
+    stateWord: 'passed',
+    time: '1 s',
+    lineCount: 1,
+    items: [{ type: 'line', line: line(1, 'hello') }],
+  },
+  {
+    n: 2,
+    name: 'Run tests',
+    kind: 'failed',
+    stateWord: 'failed',
+    time: '12 s',
+    lineCount: 1,
+    errorNo: 1,
+    items: [{ type: 'line', line: line(1, 'boom') }],
+  },
 ];
 
 describe('shared job log', () => {
   it('opens the failed step and draws its lines in the page flow', () => {
     render(
       <MemoryRouter>
-        <JobLog jobId={1} name="build" kind="failed" stateWord="failed" sub="failed in 13 s" steps={steps} emptyText="none" search="none" />
+        <JobLog
+          jobId={1}
+          name="build"
+          kind="failed"
+          stateWord="failed"
+          sub="failed in 13 s"
+          steps={steps}
+          emptyText="none"
+          search="none"
+        />
       </MemoryRouter>,
     );
     expect(screen.getByText('boom')).toBeTruthy();
@@ -46,9 +78,15 @@ describe('shared job log', () => {
     expect(lines).toMatch(/font-size: var\(--ds-size-code\)/);
     expect(rule('.ds-job-log__text')).toMatch(/pre-wrap/);
     expect(rule('.ds-job-log__step-head')).toMatch(/font-size: var\(--ds-size-row\)/);
-    expect(rule('.ds-job-log__step-head')).toMatch(/min-block-size: var\(--ds-row-block\)/);
-    expect(css).toMatch(/\n\.ds-row-timeline__line \{[^}]*font-size: var\(--ds-size-row\)/);
-    expect(css).toMatch(/\n\.ds-row-timeline__line \{[^}]*min-block-size: var\(--ds-row-block\)/);
+    expect(rule('.ds-job-log__step-head')).toMatch(
+      /min-block-size: var\(--ds-row-block\)/,
+    );
+    expect(css).toMatch(
+      /\n\.ds-row-timeline__line \{[^}]*font-size: var\(--ds-size-row\)/,
+    );
+    expect(css).toMatch(
+      /\n\.ds-row-timeline__line \{[^}]*min-block-size: var\(--ds-row-block\)/,
+    );
     expect(rule('.ds-row-timeline__value')).toMatch(/font-size: var\(--ds-size-row\)/);
     expect(rule('.ds-row-timeline__legend')).toMatch(/--ds-size-caption/);
   });
@@ -62,7 +100,22 @@ describe('shared row timeline', () => {
           label="Jobs"
           emptyText="none"
           tick={(x) => `+${x}`}
-          groups={[{ id: 'g', items: [{ id: 'a', label: 'build', status: 'ok', start: 0, end: 10, value: '10 s', words: 'build passed' }] }]}
+          groups={[
+            {
+              id: 'g',
+              items: [
+                {
+                  id: 'a',
+                  label: 'build',
+                  status: 'ok',
+                  start: 0,
+                  end: 10,
+                  value: '10 s',
+                  words: 'build passed',
+                },
+              ],
+            },
+          ]}
         />
       </MemoryRouter>,
     );
@@ -77,8 +130,12 @@ describe('small shared parts', () => {
     expect(screen.getByRole('img', { name: 'passed' })).toBeTruthy();
   });
   it('expand all disables the button with nothing to do', () => {
-    render(<ExpandAll allOpen allClosed={false} onExpand={() => {}} onCollapse={() => {}} />);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: /Expand all/ }).disabled).toBe(true);
+    render(
+      <ExpandAll allOpen allClosed={false} onExpand={() => {}} onCollapse={() => {}} />,
+    );
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: /Expand all/ }).disabled,
+    ).toBe(true);
   });
   it('the percent meter says its number in words', () => {
     render(<PercentMeter label="CPU" value={42} />);

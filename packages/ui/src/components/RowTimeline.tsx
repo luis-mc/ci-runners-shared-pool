@@ -95,7 +95,8 @@ export function RowTimeline({
   const all = groups.flatMap((g) => g.items);
   const titled = groups.filter((g) => g.title);
   if (all.length === 0) return <Message tone="note">{emptyText}</Message>;
-  const lo = from ?? Math.min(...all.map((i) => Math.min(i.waitFrom ?? i.start, i.start)));
+  const lo =
+    from ?? Math.min(...all.map((i) => Math.min(i.waitFrom ?? i.start, i.start)));
   const last = Math.max(...all.map((i) => i.end), now ?? -Infinity);
   // A little room after the last end so a live bar's tip stays readable.
   const hi = to ?? lo + (last - lo) * 1.04;
@@ -107,7 +108,12 @@ export function RowTimeline({
     .filter((x) => nowP === undefined || Math.abs(((x - lo) / span) * 100 - nowP) > 12);
   const root: Css = nowP === undefined ? {} : { '--ds-rt-now': pct(now as number) };
   return (
-    <div className="ds-row-timeline" style={root} data-dense={dense || undefined} data-now={nowP !== undefined || undefined}>
+    <div
+      className="ds-row-timeline"
+      style={root}
+      data-dense={dense || undefined}
+      data-now={nowP !== undefined || undefined}
+    >
       <div className="ds-row-timeline__axis" aria-hidden="true">
         <span />
         <span className="ds-row-timeline__ticks">
@@ -169,15 +175,21 @@ export function RowTimeline({
                   aria-expanded={!isFolded}
                   title={g.title}
                   onClick={() =>
-                    setFolded(isFolded ? folded.filter((id) => id !== g.id) : [...folded, g.id])
+                    setFolded(
+                      isFolded ? folded.filter((id) => id !== g.id) : [...folded, g.id],
+                    )
                   }
                 >
                   <span className="ds-row-timeline__fold" aria-hidden="true">
                     {isFolded ? '▸' : '▾'}
                   </span>
-                  {g.status ? <Status kind={g.status} word={g.statusWord ?? g.status} /> : null}
+                  {g.status ? (
+                    <Status kind={g.status} word={g.statusWord ?? g.status} />
+                  ) : null}
                   <span className="ds-row-timeline__runname">{g.title}</span>
-                  {g.meta ? <span className="ds-row-timeline__runmeta">{g.meta}</span> : null}
+                  {g.meta ? (
+                    <span className="ds-row-timeline__runmeta">{g.meta}</span>
+                  ) : null}
                 </button>
               ) : null}
               {lines}
@@ -188,7 +200,8 @@ export function RowTimeline({
       <p className="ds-row-timeline__legend">
         Hatched: waiting. Solid: running or done. Red: failed.
         {all.some((i) => i.forecast) ? ' Dashed: forecast.' : ''}
-        {now === undefined ? '' : ` Dashed line: now (${tick(now)}).`} {legend ?? 'Press a line to see its details.'}
+        {now === undefined ? '' : ` Dashed line: now (${tick(now)}).`}{' '}
+        {legend ?? 'Press a line to see its details.'}
       </p>
     </div>
   );
@@ -231,24 +244,23 @@ function Line({
             aria-label={it.words}
             title={it.words}
             onClick={(e) => {
-              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+                return;
               e.preventDefault();
               it.onPress?.();
             }}
           >
-          <span className="ds-row-timeline__name">
-            <span className="ds-row-timeline__glyph" aria-hidden="true">
-              {STATUS_GLYPH[it.status]}
+            <span className="ds-row-timeline__name">
+              <span className="ds-row-timeline__glyph" aria-hidden="true">
+                {STATUS_GLYPH[it.status]}
+              </span>
+              <span className="ds-row-timeline__label">{it.label}</span>
             </span>
-            <span className="ds-row-timeline__label">{it.label}</span>
-          </span>
-          <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
-            {hasWait ? (
-              <span className="ds-row-timeline__wait" />
-            ) : null}
-            {it.waiting ? null : <span className="ds-row-timeline__bar" />}
-          </span>
-          <span className="ds-row-timeline__value">{it.value}</span>
+            <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
+              {hasWait ? <span className="ds-row-timeline__wait" /> : null}
+              {it.waiting ? null : <span className="ds-row-timeline__bar" />}
+            </span>
+            <span className="ds-row-timeline__value">{it.value}</span>
           </Link>
         ) : (
           <button
@@ -268,9 +280,7 @@ function Line({
               <span className="ds-row-timeline__label">{it.label}</span>
             </span>
             <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
-              {hasWait ? (
-                <span className="ds-row-timeline__wait" />
-              ) : null}
+              {hasWait ? <span className="ds-row-timeline__wait" /> : null}
               {it.waiting ? null : <span className="ds-row-timeline__bar" />}
             </span>
             <span className="ds-row-timeline__value">{it.value}</span>
@@ -308,7 +318,12 @@ const LANE_STATUS: Record<TimelineState, StatusKind> = {
   done: 'ok',
   failed: 'failed',
 };
-const LANE_WAITING: readonly TimelineState[] = ['waiting_runner', 'waiting_room', 'no_runner_fits', 'timer_ran_out'];
+const LANE_WAITING: readonly TimelineState[] = [
+  'waiting_runner',
+  'waiting_room',
+  'no_runner_fits',
+  'timer_ran_out',
+];
 
 /** The slot-timeline data (rows of slots, bars of jobs, epoch ms) as RowTimeline groups: one group per slot row
  * ("GameRoomPC · slot 2"), its jobs one line each in time order. Rows without a job are left out. */
@@ -337,7 +352,9 @@ export function lanesToGroups(
             end,
             waiting,
             forecast: b.state === 'forecast',
-            value: formatDuration(Math.round(((waiting ? end - (from ?? end) : end - start)) / 1000)),
+            value: formatDuration(
+              Math.round((waiting ? end - (from ?? end) : end - start) / 1000),
+            ),
             words: b.detail,
             onOpen: b.onOpen,
           };
