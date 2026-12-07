@@ -42,12 +42,21 @@ for (const layout of LAYOUTS)
           await page.goto(url);
           await page.locator('.ds-choice__row').first().waitFor({ state: 'attached' });
           // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
-          await page.evaluate(() =>
-            document.querySelectorAll('details').forEach((d) => (d.open = true)),
-          );
-          await page.locator('.ds-choice__row').first().waitFor();
-          const bad = await page.evaluate(() =>
-            Array.from(
+          // A fold can mount after the first box (a list that loads late), so the folds are opened again on every try
+          // until the first box shows, and once more in the measuring step itself.
+          await expect
+            .poll(() =>
+              page.evaluate(() => {
+                document.querySelectorAll('details').forEach((d) => (d.open = true));
+                return (
+                  document.querySelector('.ds-choice__row')?.checkVisibility() ?? false
+                );
+              }),
+            )
+            .toBe(true);
+          const bad = await page.evaluate(() => {
+            document.querySelectorAll('details').forEach((d) => (d.open = true));
+            return Array.from(
               document.querySelectorAll<HTMLElement>(
                 '.ds-choice__row:not([data-card]):not([data-structured])',
               ),
@@ -79,8 +88,8 @@ for (const layout of LAYOUTS)
               return first && Math.abs(drawn - edge) > 1
                 ? [`${row.textContent?.trim().slice(0, 30)}: box ${drawn} text ${edge}`]
                 : [];
-            }),
-          );
+            });
+          });
           expect(bad).toEqual([]);
         });
 
