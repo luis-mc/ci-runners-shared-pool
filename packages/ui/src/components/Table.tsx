@@ -543,7 +543,7 @@ export function Table<T>({
   // so it scrolls inside its own box (the shared HScroll: no native bar, a text track under it), never the page.
   // At phone width it folds to a stack and the track draws nothing.
   const boxed = oneLine ? (
-    <HScroll label={`${caption}, scroll sideways`}>{table}</HScroll>
+    <HScroll label="Table columns, scroll sideways">{table}</HScroll>
   ) : (
     table
   );

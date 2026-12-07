@@ -46,7 +46,7 @@ for (const width of [360, 393, 1300, 1850] as const) {
                 `${c.dataset.label ?? i} overlaps ${cells[j]!.dataset.label ?? j}`,
               );
           }
-          for (const d of Array.from(c.querySelectorAll('*')) as HTMLElement[]) {
+          for (const d of Array.from(c.querySelectorAll<HTMLElement>('*'))) {
             const r = d.getBoundingClientRect();
             if (
               r.width > 0 &&
