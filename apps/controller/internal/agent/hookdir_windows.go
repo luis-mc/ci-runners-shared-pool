@@ -3,6 +3,7 @@
 package agent
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -27,12 +28,12 @@ func prepareHookDir(dir string) (func(), error) {
 		return func() {}, nil
 	}
 	lock := hooks.SocketLockCommand(dir)
-	if out, err := exec.Command(lock[0], lock[1:]...).CombinedOutput(); err != nil { //nolint:gosec // fixed icacls call
+	if out, err := exec.CommandContext(context.Background(), lock[0], lock[1:]...).CombinedOutput(); err != nil { //nolint:gosec // fixed icacls call
 		return nil, fmt.Errorf("lock %s: %w: %s", dir, err, out)
 	}
 	grant := func() bool {
 		g := hooks.SocketGroupCommand(dir, runners.RunnersGroup)
-		return exec.Command(g[0], g[1:]...).Run() == nil //nolint:gosec // fixed icacls call
+		return exec.CommandContext(context.Background(), g[0], g[1:]...).Run() == nil //nolint:gosec // fixed icacls call
 	}
 	quit := make(chan struct{})
 	if !grant() {

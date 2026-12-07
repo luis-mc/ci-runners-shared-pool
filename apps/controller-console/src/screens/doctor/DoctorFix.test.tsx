@@ -109,7 +109,8 @@ const containerDns = (): Finding =>
     check: 'machine.container.dns',
     severity: 'warn',
     title: 'Containers on GameRoomPC cannot resolve static.rust-lang.org',
-    detail: 'The resolver of crsp-persistent-pool gets no answer for static.rust-lang.org.',
+    detail:
+      'The resolver of crsp-persistent-pool gets no answer for static.rust-lang.org.',
     finding_id: 'machine.container.dns:m1',
     action: { id: 'fix_container_dns', label: 'Fix container DNS' },
     manual: [],
@@ -140,7 +141,9 @@ describe('Container DNS fix (CRSP719)', () => {
     const busy = await screen.findByRole<HTMLButtonElement>('button', { name: 'Fixing' });
     expect(busy.disabled).toBe(true);
     expect(
-      await screen.findByText('crsp-persistent-pool was made again with working resolvers'),
+      await screen.findByText(
+        'crsp-persistent-pool was made again with working resolvers',
+      ),
     ).toBeTruthy();
   });
 });
