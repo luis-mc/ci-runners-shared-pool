@@ -65,9 +65,10 @@ describe('Table', () => {
       screen.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort'),
     ).toBe('ascending');
   });
-  it('keeps the reverse-video cursor row', () => {
-    const b = block('.ds-table tr[data-list-row]:focus,');
-    expect(b).toContain('background: var(--ds-color-primary)');
+  it('draws no fill on a focused row, only the focus ring (LOOK216)', () => {
+    const b = block('.ds-table tr[data-list-row]:focus-visible {');
+    expect(b).toContain('outline:');
+    expect(b).not.toContain('background');
   });
   it('draws inside a pane when given a title', () => {
     render(
