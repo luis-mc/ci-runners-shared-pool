@@ -114,7 +114,7 @@ export function serverChecks(): ServerCheck[] {
     fact: 'matches the App',
   });
 
-  // Repositories: variables, labels, fallback, per repo.
+  // Repositories: variables, labels, per repo.
   for (const repo of REPOS) {
     const name = repoShort(repo);
     add({
@@ -129,13 +129,6 @@ export function serverChecks(): ServerCheck[] {
       group: 'Repositories',
       name: `${name}: every runs-on line has a runner`,
       fact: 'all labels matched',
-      target: repo,
-    });
-    add({
-      id: `fallback-${name}`,
-      group: 'Repositories',
-      name: `${name}: hosted fallback`,
-      fact: name === 'moobable' ? 'on after 30 min' : 'off',
       target: repo,
     });
     add({

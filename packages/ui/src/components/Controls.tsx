@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { NumberKeypad } from '../pickers/NumberKeypad';
 import { commitValue } from '../pickers/number-keypad-logic';
 import { Button } from './Button';
-import { Dialog } from './Dialog';
+import { PickerSheet } from './PickerSheet';
 import { HScroll } from './HScroll';
 import { CaretInput } from './CaretInput';
 import { ChangedMark } from './Fields';
@@ -420,19 +420,14 @@ export function NumberField({
         </span>
       </button>
       {open ? (
-        <Dialog
+        <PickerSheet
           title={label}
-          size="keypad"
-          onClose={() => setOpen(false)}
-          initialFocus="first"
-          primary={{
-            label: 'Done',
-            onPress: () => {
-              const r = commitValue(buffer, { min, max, decimals });
-              if (r.ok) commit(r.value);
-            },
-            disabled: !commitValue(buffer, { min, max, decimals }).ok,
+          onCancel={() => setOpen(false)}
+          onDone={() => {
+            const r = commitValue(buffer, { min, max, decimals });
+            if (r.ok) commit(r.value);
           }}
+          doneDisabled={!commitValue(buffer, { min, max, decimals }).ok}
         >
           <NumberKeypad
             embedded
@@ -446,7 +441,7 @@ export function NumberField({
             onDone={commit}
             onCancel={() => setOpen(false)}
           />
-        </Dialog>
+        </PickerSheet>
       ) : null}
     </div>
   );

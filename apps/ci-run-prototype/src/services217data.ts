@@ -114,12 +114,10 @@ export interface Sent {
 }
 
 export interface GhSettings {
-  hostedFallback: boolean;
   runsOn: 'pr' | 'copy';
   poolName: string;
 }
 export const GH_DEFAULTS: GhSettings = {
-  hostedFallback: false,
   runsOn: 'pr',
   poolName: 'crsp-home',
 };

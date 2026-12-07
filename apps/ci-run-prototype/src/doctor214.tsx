@@ -24,6 +24,7 @@ import {
   Status,
   Steps,
   Table,
+  Text,
   TextLink,
   type Column,
   type StatusKind,
@@ -40,6 +41,7 @@ import {
 } from './data';
 import { CHECK_GROUPS, serverChecks, webhookCheck, type ServerCheck } from './checks';
 import { demoOn, demoValue } from './demo';
+import { SUGGESTIONS_PATH, openSuggestions } from './analytics215';
 import { Live } from './pages5';
 import { ReadyWizard } from './ready6';
 import { effState } from './setup6';
@@ -1145,6 +1147,7 @@ export function DoctorScreen() {
   const viewer = isViewer();
   const [ready, setReady] = useState(() => demoValue('ready') !== '');
   const noRun = demoOn('norun') && !s.checkedAt;
+  const suggested = openSuggestions(s);
   const problems = noRun ? [] : problemsAt(t, s);
   const checks = allChecks(t, s, problems);
   const pass = checks.filter((c) => c.ok);
@@ -1215,6 +1218,13 @@ export function DoctorScreen() {
               </Disclosure>
             ) : null;
           })}
+          {suggested.count > 0 ? (
+            <Text tone="muted">
+              <TextLink to={SUGGESTIONS_PATH}>
+                {W.suggestionsLine(suggested.count, suggested.minutes)}
+              </TextLink>
+            </Text>
+          ) : null}
         </Pane>
       )}
       <MoreSection title={W.more}>
