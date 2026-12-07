@@ -231,3 +231,75 @@ func TestJobUsageRoundTripAndMerge(t *testing.T) {
 		t.Fatal("the usage of a live job must stay")
 	}
 }
+
+func TestPoolFactsReadsLoadWaitsAndIdleRunners(t *testing.T) {
+	s := jobsDB(t)
+	ctx := context.Background()
+	now := at(60 * 24 * 10)
+	ex := func(q string, args ...any) {
+		t.Helper()
+		if _, err := s.db.ExecContext(ctx, q, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ex(`INSERT INTO machines (id, name, os, arch, online, last_seen_at) VALUES ('m1', 'alpha', 'linux', 'x64', 1, ?)`, fmtTime(now))
+	ex(`INSERT INTO machines (id, name, os, arch, online, last_seen_at) VALUES ('m2', 'beta', 'linux', 'x64', 0, ?)`, fmtTime(now.Add(-time.Hour)))
+	ex(`INSERT INTO machines (id, name, os, arch, online, removed_at) VALUES ('m3', 'gone', 'linux', 'x64', 0, ?)`, fmtTime(now))
+	// m1: 10 samples in the window, 4 busy by CPU, 1 by memory; one older sample outside it.
+	since := now.Add(-24 * time.Hour)
+	for i := 0; i < 10; i++ {
+		cpu, mem := 10.0, 10.0
+		switch {
+		case i < 4:
+			cpu = 90
+		case i == 4:
+			mem = 95
+		}
+		ex(`INSERT INTO machine_load (machine_id, sampled_at, memory_pct, cpu_pct) VALUES ('m1', ?, ?, ?)`, fmtTime(since.Add(time.Duration(i+1)*time.Minute)), mem, cpu)
+	}
+	ex(`INSERT INTO machine_load (machine_id, sampled_at, memory_pct, cpu_pct) VALUES ('m1', ?, 99, 99)`, fmtTime(since.Add(-time.Minute)))
+
+	// Waits: two finished jobs of o/r (30 s and 90 s), one unfinished, one finished before the window.
+	mk := func(id int64, created time.Time, wait int, state jobsdata.State, res jobsdata.Result) {
+		j := mkJob(id, "build", state, res, created, wait, 10)
+		j.QueuedAt = created
+		must(t, s.UpsertJob(ctx, j))
+	}
+	mk(1, now.Add(-3*time.Hour), 30, jobsdata.Done, jobsdata.Success)
+	mk(2, now.Add(-2*time.Hour), 90, jobsdata.Done, jobsdata.Success)
+	mk(3, now.Add(-time.Hour), 0, jobsdata.Queued, "")
+	mk(4, now.Add(-72*time.Hour), 500, jobsdata.Done, jobsdata.Success)
+
+	// Runners: an old idle persistent one that ran job 1 earlier; an old idle one that never ran; a busy one; an ephemeral one.
+	old := fmtTime(now.Add(-30 * 24 * time.Hour))
+	run := func(id, name, kind, state string) {
+		ex(`INSERT INTO runners (id, name, machine_id, os, arch, kind, backend, isolation, scope_kind, state, created_at)
+			VALUES (?, ?, 'm1', 'linux', 'x64', ?, 'host', 'persistent', 'organization', ?, ?)`, id, name, kind, state, old)
+	}
+	run("r1", "ran-once", "persistent", "idle")
+	run("r2", "never", "persistent", "idle")
+	run("r3", "busy", "persistent", "busy")
+	run("r4", "eph", "ephemeral", "idle")
+	ex(`UPDATE jobs SET runner_name = 'ran-once', machine_id = 'm1' WHERE id = 1`)
+
+	f, err := s.PoolFacts(ctx, jobsdata.PoolFactsQuery{Now: now, LoadSince: since, BusyCPUPct: 85, BusyMemPct: 90,
+		WaitSince: now.Add(-24 * time.Hour), RunnerIdleBefore: now.Add(-3 * 24 * time.Hour)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(f.Machines) != 2 || f.Machines[0].ID != "m1" || f.Machines[0].Samples != 10 || f.Machines[0].BusySamples != 5 || !f.Machines[0].Online {
+		t.Fatalf("machines %+v", f.Machines)
+	}
+	if f.Machines[1].ID != "m2" || f.Machines[1].Online || f.Machines[1].LastSeen.IsZero() || f.Machines[1].Samples != 0 {
+		t.Fatalf("offline machine %+v", f.Machines[1])
+	}
+	if len(f.Waits) != 1 || f.Waits[0].Repository != "o/r" || len(f.Waits[0].Waits) != 2 {
+		t.Fatalf("waits %+v", f.Waits)
+	}
+	if w := f.Waits[0].Waits; (w[0] != 30 || w[1] != 90) && (w[0] != 90 || w[1] != 30) {
+		t.Fatalf("wait seconds %v", w)
+	}
+	if len(f.Runners) != 2 || f.Runners[0].Name != "never" || !f.Runners[0].LastJob.IsZero() || f.Runners[1].Name != "ran-once" || f.Runners[1].LastJob.IsZero() || f.Runners[1].MachineName != "alpha" {
+		t.Fatalf("runners %+v", f.Runners)
+	}
+}
