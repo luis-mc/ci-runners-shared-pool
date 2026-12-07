@@ -21,3 +21,4 @@ One entry per change, `- C<n>: what changed (file; source)`.
 <!-- - C3: what changed (file; source) -->
 
 - C11: components 129 to 135 (Row timeline, Job log, Filter bar, Expand all, Setting row, Percent meter, Row detail) added; Status `iconOnly`, Table `found` and `wrap`, Fact grid `dense`, Card grid `columns`, Stat readout, area-current top menu amended; 50, 77, 119, 121, 123 superseded on the CRSP, Pool and Setup pages; type scale tokens `--ds-size-row`, `--ds-size-code`, `--ds-size-caption`, `--ds-row-block` (components.md, tokens.md; CRSP724; CORE-3, CORE-5)
+- C12: component 136 (More section) added; Text link `external`, Chips `ChipsMulti` and Select field `compact` amended (components.md; CRSP724; CORE-3, CORE-5)

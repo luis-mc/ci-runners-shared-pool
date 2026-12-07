@@ -1,0 +1,126 @@
+// CRSP724 WP0 (prototype LOOK212 `words.ts`): the fixed words of the CRSP, Pool and Setup pages, in one place. Every word
+// here is in `docs/design-system/next-version/content.md` ("CRSP, Pool and Setup words"); a new word is added to both.
+import { dur, repoShort } from './format';
+import type { JobView, RunDef } from './model/types';
+
+export const WORDS = {
+  // States and times of a job and a step.
+  wait: 'Waiting for a runner',
+  notStarted: 'not started',
+  notQueued: 'not queued yet',
+  skipped: 'skipped',
+  // Fact and column names.
+  queueWait: 'Queue wait',
+  queueWaitAll: 'Queue wait in all',
+  waited: 'Waited',
+  runningFor: 'Running for',
+  took: 'Took',
+  result: 'Result',
+  ranOn: 'Ran on',
+  needs: 'Needs',
+  jobs: 'Jobs',
+  machines: 'Machines',
+  started: 'Started',
+  ended: 'Ended',
+  queued: 'Queued',
+  finished: 'Finished',
+  run: 'Run',
+  job: 'Job',
+  repo: 'Repository',
+  ref: 'Branch or PR',
+  machine: 'Machine',
+  runner: 'Runner',
+  status: 'Status',
+  cpuNow: 'CPU now',
+  cpuAvg: 'CPU on average',
+  memPeak: 'Memory at its peak',
+  disk: 'Disk written',
+  // What a job used (per job only: a run spreads over machines).
+  usageTitle: 'What this job used',
+  usageLead: 'Measured on the runner while the job ran. Not the whole machine.',
+  usageEmpty: 'Shown once the job starts on a runner.',
+  // Timelines.
+  stepLegend: 'Press a step to open its log below.',
+  jobLegend: 'Press a job to open its log below.',
+  lineLegend: 'Press a job to see its details.',
+  noStepYet: 'The job has not started: no step has a time yet.',
+  noJobYet: 'No job is queued yet.',
+  // Actions.
+  cancelRun: 'Cancel run',
+  cancelling: 'Cancelling',
+  forceCancel: 'Force cancel',
+  rerunFailed: 'Re-run failed jobs',
+  rerunAll: 'Re-run all jobs',
+  rerunJob: 'Re-run this job',
+  asking: 'Asking GitHub',
+  onGitHub: 'See it on GitHub',
+  everyJobPassed: 'Every job passed',
+  // Empty lists.
+  noLiveRun: 'No run is waiting or running here. Change the filters to see more.',
+  noRepoRun: 'No run is waiting or running in this repository.',
+  noLiveJob: 'No job is waiting or running here. Change the filters to see more.',
+  noFinishedRun:
+    'No finished run matches. Choose All or another repository, machine or runner to see them.',
+  noFinishedJob:
+    'No finished job matches. Choose All or another repository, machine or runner to see them.',
+  noPickedRun: 'No run is picked. Pick one or more runs above.',
+  // The one collapsed section at the end of a page that holds what the screen has no place for (CRSP724).
+  more: 'More',
+  moreLead: 'Everything else crsp keeps for this page.',
+  // Pool configuration: only "Only my machines" works (CRSP724).
+  notBuilt: 'Not built yet',
+} as const;
+
+/** How the run was started: `ready PR #866`, `push to main`. */
+export const refOf = (run: RunDef): string =>
+  run.ref ??
+  (run.pr
+    ? `PR #${run.pr.number}`
+    : `${run.event === 'push' ? 'push' : run.event} to ${run.branch}`);
+
+/** A run in words, title first: "Fix cache key on Windows · CI #2731 · moobable". */
+export const runLabel = (run: RunDef): string =>
+  `${run.title} · ${run.workflow} #${run.number} · ${repoShort(run.repo)}`;
+
+/** A run in a breadcrumb or a link inside a job: "#2731 Fix cache key on Windows". */
+export const runWord = (run: Pick<RunDef, 'number' | 'title'>): string =>
+  `#${run.number} ${run.title}`;
+
+/** The time of a job in words, for a list cell or a timeline line: "waits 40 s", "not queued yet", "4 min 12 s". */
+export function jobTimeWord(j: JobView): string {
+  if (j.state === 'upcoming') return WORDS.notQueued;
+  if (j.state === 'skipped') return WORDS.skipped;
+  if (j.state === 'waiting') return `waits ${dur(j.waited)}`;
+  if (j.state === 'cancelled' && !j.elapsed) return 'cancelled in the queue';
+  return dur(j.elapsed);
+}
+
+/** A job that never reached a runner says so in the log area. */
+export function noLogWord(job: JobView): string | undefined {
+  if (job.state === 'upcoming') return 'No log yet: the job is not queued yet.';
+  if (job.state === 'waiting') return 'No log yet: the job waits for a runner.';
+  if (job.state === 'skipped') return 'No log: the job was skipped.';
+  if (job.state === 'cancelled' && !job.steps.some((s) => s.state !== 'pending'))
+    return 'No log: the job was cancelled before a runner took it.';
+  return undefined;
+}
+
+/** "2 running, 1 waiting, 3 passed": the jobs of a run by state, in a fixed order. */
+export function jobCounts(jobs: readonly JobView[]): string {
+  const order = [
+    'running',
+    'waiting',
+    'upcoming',
+    'failed',
+    'timed out',
+    'passed',
+    'cancelled',
+    'skipped',
+  ] as const;
+  const word = { upcoming: 'not queued yet' } as Record<string, string>;
+  return order
+    .map((s) => [s, jobs.filter((j) => j.state === s).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([s, n]) => `${n} ${word[s] ?? s}`)
+    .join(', ');
+}

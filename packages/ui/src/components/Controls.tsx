@@ -228,6 +228,57 @@ export function Chips<T extends string>({
   );
 }
 
+/**
+ * CRSP724: chips that take several choices (the runs on a timeline). Each chip is pressed while its value is in `values`;
+ * the first chip, when `allLabel` is set, presses every option or none.
+ */
+export function ChipsMulti<T extends string>({
+  label,
+  options,
+  values,
+  onChange,
+  allLabel,
+}: {
+  label: string;
+  options: readonly { value: T; label: ReactNode; title?: string | undefined }[];
+  values: readonly T[];
+  onChange: (values: readonly T[]) => void;
+  allLabel?: ReactNode;
+}) {
+  const all = options.length > 0 && options.every((o) => values.includes(o.value));
+  return (
+    <div className="ds-chips" role="group" aria-label={label} data-layout-group>
+      {allLabel ? (
+        <button
+          type="button"
+          className="ds-chip"
+          aria-pressed={all}
+          onClick={() => onChange(all ? [] : options.map((o) => o.value))}
+        >
+          {allLabel}
+        </button>
+      ) : null}
+      {options.map((o) => {
+        const on = values.includes(o.value);
+        return (
+          <button
+            key={o.value}
+            type="button"
+            className="ds-chip"
+            aria-pressed={on}
+            title={o.title}
+            onClick={() =>
+              onChange(on ? values.filter((v) => v !== o.value) : [...values, o.value])
+            }
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export function Tabs({
   label,
   tabs,

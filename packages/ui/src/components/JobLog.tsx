@@ -163,6 +163,11 @@ export function JobLog({
     }
   }, [failed?.n]);
 
+  // CRSP724: the lines of a failed step arrive after the step opened (they are read when it opens): go to its error line then.
+  useEffect(() => {
+    if (failed?.errorNo !== undefined) reveal(failed.n, failed.errorNo, Date.now());
+  }, [failed?.errorNo]);
+
   // The page asked for a line (a result of the run search).
   useEffect(() => {
     if (focus) reveal(focus.step, focus.no, focus.token);

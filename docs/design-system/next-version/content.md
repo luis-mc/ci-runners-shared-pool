@@ -3913,3 +3913,67 @@ The words of pausing and removing a machine or a runner from the lists. A word o
 | It is not idle or busy now. | Why Pause is off on a runner page when the runner is not idle or busy. |
 | Could not pause or resume. {why} | Problem message over the lists when a Pause or Resume fails. |
 | {n} runner(s) failed. The State column says why. Press Register again on its row, or press Remove on it, then add runners again. / Press Register again on a row that offers it. Press Remove on any other one, then add runners again. / Press Remove on a row, then add runners again. | The banner over Runners when a runner failed: it names the press each failed row really offers (CRSP712; it said "tick it and press Delete", a button that showed only after a tick). |
+
+## CRSP, Pool and Setup words (CRSP724)
+
+The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup** (Repositories, Pool configuration, Machines, Runners, Shared services), Doctor, Analytics, Settings, Help. Each page keeps what has no place on the screen in one collapsed section at its end, **More**. In Pool configuration only "Only my machines" works; the other modes say **Not built yet**.
+
+| Key | Word |
+| --- | --- |
+| `wait` | Waiting for a runner |
+| `notStarted` | not started |
+| `notQueued` | not queued yet |
+| `skipped` | skipped |
+| `queueWait` | Queue wait |
+| `queueWaitAll` | Queue wait in all |
+| `waited` | Waited |
+| `runningFor` | Running for |
+| `took` | Took |
+| `result` | Result |
+| `ranOn` | Ran on |
+| `needs` | Needs |
+| `jobs` | Jobs |
+| `machines` | Machines |
+| `started` | Started |
+| `ended` | Ended |
+| `queued` | Queued |
+| `finished` | Finished |
+| `run` | Run |
+| `job` | Job |
+| `repo` | Repository |
+| `ref` | Branch or PR |
+| `machine` | Machine |
+| `runner` | Runner |
+| `status` | Status |
+| `cpuNow` | CPU now |
+| `cpuAvg` | CPU on average |
+| `memPeak` | Memory at its peak |
+| `disk` | Disk written |
+| `usageTitle` | What this job used |
+| `usageLead` | Measured on the runner while the job ran. Not the whole machine. |
+| `usageEmpty` | Shown once the job starts on a runner. |
+| `stepLegend` | Press a step to open its log below. |
+| `jobLegend` | Press a job to open its log below. |
+| `lineLegend` | Press a job to see its details. |
+| `noStepYet` | The job has not started: no step has a time yet. |
+| `noJobYet` | No job is queued yet. |
+| `cancelRun` | Cancel run |
+| `cancelling` | Cancelling |
+| `forceCancel` | Force cancel |
+| `rerunFailed` | Re-run failed jobs |
+| `rerunAll` | Re-run all jobs |
+| `rerunJob` | Re-run this job |
+| `asking` | Asking GitHub |
+| `onGitHub` | See it on GitHub |
+| `everyJobPassed` | Every job passed |
+| `noLiveRun` | No run is waiting or running here. Change the filters to see more. |
+| `noRepoRun` | No run is waiting or running in this repository. |
+| `noLiveJob` | No job is waiting or running here. Change the filters to see more. |
+| `noFinishedRun` | No finished run matches. Choose All or another repository, machine or runner to see them. |
+| `noFinishedJob` | No finished job matches. Choose All or another repository, machine or runner to see them. |
+| `noPickedRun` | No run is picked. Pick one or more runs above. |
+| `more` | More |
+| `moreLead` | Everything else crsp keeps for this page. |
+| `notBuilt` | Not built yet |
+
+The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
