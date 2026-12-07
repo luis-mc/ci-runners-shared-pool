@@ -158,7 +158,7 @@ export function DisksPane({ h }: { h: MachineHealth }) {
           max={r.sizeGb}
           warnAt={85}
           badAt={92}
-          text={`${gb(r.freeGb)} free (${Math.round((r.freeGb / r.sizeGb) * 100)}%)`}
+          text={`${gb(r.freeGb)} free`}
         />
       ),
     },

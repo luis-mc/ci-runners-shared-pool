@@ -819,13 +819,13 @@ export function MachineScreen() {
         <Meter
           label="Memory"
           value={load.memory}
-          text={`Memory ${load.memory}% of the ${m.memoryBudget}% budget`}
+          text={`${load.memory}% of ${m.memoryBudget}% budget`}
           budget={m.memoryBudget}
         />
         <Meter
           label="CPU"
           value={load.cpu}
-          text={`CPU ${load.cpu}% of the ${m.cpuBudget}% budget`}
+          text={`${load.cpu}% of ${m.cpuBudget}% budget`}
           budget={m.cpuBudget}
         />
         <Meter
