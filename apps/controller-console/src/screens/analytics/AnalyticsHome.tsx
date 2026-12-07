@@ -152,7 +152,7 @@ function Tiles({ days }: { days: RangeDays }) {
         label={W.poolBusy}
         tone={pct !== undefined && pct >= 85 ? 'warn' : 'ok'}
         {...(pct === undefined ? {} : { value: String(pct), unit: '%' })}
-        to="/pool/now"
+        to="/overview"
         linkName={W.openNow}
         {...(pct === undefined
           ? { note: 'No machine is online.' }

@@ -107,6 +107,9 @@ export function MissionFrame({
                             >
                               Commands <kbd className="ds-kbd">{h.paletteHint}</kbd>
                             </button>
+                            {h.version ? (
+                              <span className="ds-header__version">{h.version}</span>
+                            ) : null}
                             <span className="ds-header__login">{h.menu}</span>
                           </div>
                         </div>

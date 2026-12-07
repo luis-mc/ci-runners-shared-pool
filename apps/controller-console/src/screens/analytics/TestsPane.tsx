@@ -159,7 +159,7 @@ export function TestsBody({ views }: { views: TestViews }) {
         );
       })}
       <p>
-        {TEST_FORMATS_LINE} <TextLink to="/pool/history?result=failed">History</TextLink>.
+        {TEST_FORMATS_LINE} <TextLink to="/runs/history?result=failed">History</TextLink>.
       </p>
     </>
   );

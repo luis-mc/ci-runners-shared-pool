@@ -1,5 +1,5 @@
 // LOOK187 (prototype `ImagesScreen`, `ImageProblems`, `ImageFolds`): one page, no tab row; what needs you first,
-// Images beside Caches, then four folds. The route is wired at the Setup switch (LOOK192): /setup/shared/images.
+// Images beside Caches, then four folds. The route is wired at the Setup switch (LOOK192): /pool/shared/images.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
@@ -72,7 +72,7 @@ const api = (images: Schemas['Image'][], caches: Schemas['Cache'][] = []) =>
 
 describe('Images and caches page', () => {
   it('is one page with no tab row and the four folds', async () => {
-    renderApp(api([image()], [cache()]), '/setup/shared/images');
+    renderApp(api([image()], [cache()]), '/pool/shared/images');
     await screen.findByRole('heading', { name: 'Images and caches', level: 1 });
     expect(screen.queryByRole('tab', { name: 'Caches' })).toBeNull();
     expect(screen.queryByRole('tab', { name: 'Registry' })).toBeNull();
@@ -84,7 +84,7 @@ describe('Images and caches page', () => {
   it('groups images by system with the prototype row words', async () => {
     renderApp(
       api([image(), image({ id: 'i2', os: 'macos', machine_id: 'm1' })]),
-      '/setup/shared/images',
+      '/pool/shared/images',
     );
     const linux = await screen.findByRole('heading', { name: /^Linux/ });
     expect(linux).toBeTruthy();
@@ -96,7 +96,7 @@ describe('Images and caches page', () => {
   it('puts a failed build first, with the old image still used, and Build again', async () => {
     renderApp(
       api([image({ state: 'failed', error: 'the download timed out' })]),
-      '/setup/shared/images',
+      '/pool/shared/images',
     );
     const needs = await screen.findByRole('heading', { name: /Needs you/ });
     expect(needs).toBeTruthy();
@@ -111,7 +111,7 @@ describe('Images and caches page', () => {
         { kind: 'cache', id: 'c1', text: 'Tool cache of crsp-linux-1, 3.2 GB' },
       ]),
     );
-    renderApp(a, '/setup/shared/images');
+    renderApp(a, '/pool/shared/images');
     fireEvent.click(await screen.findByRole('button', { name: 'Clear' }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Clear Tool cache of crsp-linux-1?',

@@ -189,7 +189,7 @@ The page refreshes by itself once on the next move to another page after the not
 
 - Areas, in order: `Now`, `Setup`, `Doctor`, `Analytics`, `Settings`, `Help`. Pool pages: `Now`, `History`, the layout's visual (its registry name), `Machines`.
 - Status line: `{n} of {m} machines online.` or `{n} of {m} machines online, {k} draining.` (`machine` when m is 1; `no machines` when none).
-- Update line: `v{current}, up to date.`, `v{x} is ready.`, `v{x} is ready, installs tonight {HH:MM}.`, `Updating to v{x}.`, `The update to v{x} did not finish.`, with the link `Updates`.
+- Top bar version (CRSP708): the app version `v{current}` at the top right, a link to Settings > Updates. The top bar has no live-updates line; a paused stream shows the banner `Live updates paused.` A version that waits for a yes, an update that runs and a failed update show in the banner below the bar, not in the top bar.
 - Needs you: the count links to `/doctor` in every layout. Service banner button: `Start it`.
 - Queue analysis page (`/analytics/queue`): title `Queue analysis`. Machines page: title `Machines`.
 

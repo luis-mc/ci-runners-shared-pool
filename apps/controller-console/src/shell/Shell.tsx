@@ -19,10 +19,8 @@ import {
   TopMenuButton,
   UserMenu,
   useLayout,
-  formatAgo,
   formatDateTime,
   useMenuPlacement,
-  useNow,
   formatTime,
   type ActivityJob,
   type FramePlace,
@@ -43,7 +41,8 @@ import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdate } from './UpdateBannerHost';
-import { UpdateLine } from './UpdateLine';
+import { VersionLink } from './VersionLink';
+import { BUILD_VERSION } from './buildVersion';
 import { useNewBuild } from './useNewBuild';
 import {
   useLiveSelect,
@@ -279,23 +278,6 @@ function PoolStatus() {
     <Status
       kind="ok"
       word={`${online} of ${machines.length} ${machines.length === 1 ? 'machine' : 'machines'} online${draining > 0 ? `, ${draining} draining` : ''}.`}
-    />
-  );
-}
-
-function LiveState() {
-  // Only a paused stream shows its age, so a live one does not render again for every event (CRSP290).
-  const live = useLiveSelect((s) => ({
-    status: s.status,
-    lastEventAt: s.status === 'paused' ? s.lastEventAt : undefined,
-  }));
-  const now = useNow();
-  if (live.status === 'live') return <Status kind="ok" word="live updates" />;
-  if (live.status === 'connecting') return <Status kind="waiting" word="connecting" />;
-  return (
-    <Status
-      kind="waiting"
-      word={`updates paused${live.lastEventAt ? `, data from ${formatAgo(live.lastEventAt, now)}` : ''}`}
     />
   );
 }
@@ -601,7 +583,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <Message
         key="hosted-fallback"
         tone="needs-you"
-        action={<TextLink to="/setup/repositories">Open Repositories</TextLink>}
+        action={<TextLink to="/pool/repositories">Open Repositories</TextLink>}
       >
         {hosted === 1
           ? '1 repository runs on GitHub-hosted runners because no crsp machine is up.'
@@ -635,11 +617,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
             <Header
               product="CI Runners Shared Pool"
               status={<PoolStatus />}
-              live={
-                <>
-                  <LiveState /> <UpdateLine status={update.status} />
-                </>
-              }
+              version={<VersionLink version={update.status?.current ?? BUILD_VERSION} />}
               {...(needs ? { needs: <NeedsYou count={needs} /> } : {})}
               asOf={<DataAsOfDate />}
               role={user.role}

@@ -42,8 +42,8 @@ import { cacheName, imageTitle } from './labels';
 type Image = Schemas['Image'];
 type Cache = Schemas['Cache'];
 
-export const SHARED_PATH = '/setup/shared';
-export const REGISTRY_PATH = '/setup/shared/registry';
+export const SHARED_PATH = '/pool/shared';
+export const REGISTRY_PATH = '/pool/shared/registry';
 
 const SYSTEMS: readonly { os: Image['os']; name: string }[] = [
   { os: 'linux', name: 'Linux' },

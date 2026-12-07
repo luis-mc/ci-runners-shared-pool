@@ -358,7 +358,7 @@ export function FindingRow({
   } else if (f.check === 'runner.logon' && f.severity === 'fail' && link) {
     actions = (
       <StartRunnerService
-        machineId={consoleAddress(f.fix.link ?? '').slice('/setup/pool/machines/'.length)}
+        machineId={consoleAddress(f.fix.link ?? '').slice('/pool/machines/'.length)}
         admin={admin}
         why={why}
       />

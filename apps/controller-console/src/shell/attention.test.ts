@@ -45,12 +45,12 @@ describe('attentionOf', () => {
       [
         `build-linux-03 is offline since ${formatDateTime(seen)}. Open it to bring it back.`,
         'Open',
-        '/setup/pool/machines/m3',
+        '/pool/machines/m3',
       ],
       [
         'octo/infra waits for a runner with the label pool-infra. Open the repository to fix its runs-on variable.',
         'Open',
-        '/setup/repositories',
+        '/pool/repositories',
       ],
     ]);
   });

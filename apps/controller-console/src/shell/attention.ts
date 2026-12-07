@@ -40,7 +40,7 @@ export function attentionOf(
         id: `offline:${m.id}`,
         text: ATTENTION_WORDS.offline(m.name, formatDateTime(m.last_seen_at)),
         action: ATTENTION_WORDS.open,
-        to: `/setup/pool/machines/${m.id}`,
+        to: `/pool/machines/${m.id}`,
       });
   const seen = new Set<string>();
   for (const j of queued) {
@@ -50,7 +50,7 @@ export function attentionOf(
       id: `labels:${j.repository}`,
       text: ATTENTION_WORDS.labels(j.repository, (j.labels ?? []).join(', ')),
       action: ATTENTION_WORDS.open,
-      to: '/setup/repositories',
+      to: '/pool/repositories',
     });
   }
   if (items.length === 0) return undefined;

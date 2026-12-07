@@ -439,6 +439,7 @@ export function Header({
   menu,
   asOf,
   role,
+  version,
 }: {
   product: string;
   status?: ReactNode | undefined;
@@ -452,6 +453,8 @@ export function Header({
   asOf?: ReactNode | undefined;
   /** The signed-in user's role, beside the login; shown where the frame asks (`FrameExtras`). */
   role?: string | undefined;
+  /** The app version at the top right, as a link to Settings > Updates (CRSP708). */
+  version?: ReactNode | undefined;
 }) {
   const { headerFacts } = useFrameExtras();
   return (
@@ -476,6 +479,7 @@ export function Header({
             Commands <kbd className="ds-kbd">{paletteHint}</kbd>
           </button>
           <span className="ds-header__login">
+            {version ? <span className="ds-header__version">{version}</span> : null}
             {menu}
             {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
           </span>

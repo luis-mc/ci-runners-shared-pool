@@ -267,6 +267,7 @@ function Top({
           >
             Commands <kbd className="ds-kbd">{head.paletteHint}</kbd>
           </button>
+          {head.version ? <span className="radar-version">{head.version}</span> : null}
           <span className="radar-login">{head.menu}</span>
         </span>
       </div>

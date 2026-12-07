@@ -24,7 +24,7 @@ export function RunningTable({
     {
       id: 'job',
       header: 'Job',
-      cell: (j) => <TextLink to={`/pool/now/jobs/${j.id}`}>{j.job_name}</TextLink>,
+      cell: (j) => <TextLink to={`/jobs/${j.id}`}>{j.job_name}</TextLink>,
     },
     { id: 'where', header: 'Machine and runner', cell: (j) => placeWords(j) },
     {

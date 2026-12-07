@@ -90,6 +90,7 @@ export function GatesFrame({
                         {h ? (
                           <div className="gates-rail__foot">
                             <span className="gates-rail__user">{h.menu}</span>
+                            {h.version ? <span>{h.version}</span> : null}
                             <button
                               type="button"
                               className="ds-button ds-header__commands"

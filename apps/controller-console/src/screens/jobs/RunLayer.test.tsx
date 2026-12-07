@@ -1,6 +1,6 @@
-// CRSP522: a run whose job waits for a pool layer says so and has the same button as the Needs row; the All list
+// CRSP522 (CRSP736: in the More section of the run page): a run whose job waits for a pool layer says so and has the same button as the Needs row; the All list
 // shows the wait reason in words.
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { job, jobsApi, runItem } from '../../testing/jobsData';
@@ -48,7 +48,10 @@ describe('Run page, a job waits for a layer', () => {
         },
       },
     );
-    renderApp(api, '/pool/now/runs/100');
+    renderApp(api, '/runs/100');
+    // The wait lives in the folded More section of the run page.
+    const more = await screen.findByRole('region', { name: 'More' });
+    fireEvent.click(within(more).getByText('More'));
     expect(
       (await screen.findAllByText('Waits for: browsers layer')).length,
     ).toBeGreaterThan(0);

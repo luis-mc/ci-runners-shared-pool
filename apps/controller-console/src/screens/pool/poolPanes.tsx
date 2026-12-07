@@ -58,7 +58,7 @@ export function TimerAlert({ running }: { running: readonly Job[] }) {
           key={t.job_id}
           tone="problem"
           action={
-            <TextLink to={`/pool/now/jobs/${t.job_id}`}>
+            <TextLink to={`/jobs/${t.job_id}`}>
               {`Open ${running.find((j) => j.id === t.job_id)?.job_name ?? 'the job'}`}
             </TextLink>
           }
@@ -95,9 +95,7 @@ export function UntrackedBusyNotice({ runners }: { runners: readonly Untracked[]
     <Message
       tone="needs-you"
       action={
-        <TextLink
-          to={one ? `/setup/pool/runners/${first.runner_id}` : '/setup/pool/runners'}
-        >
+        <TextLink to={one ? `/pool/runners/${first.runner_id}` : '/pool/runners'}>
           {one
             ? 'Look at the runner in Setup > Pool'
             : 'Look at the runners in Setup > Pool'}

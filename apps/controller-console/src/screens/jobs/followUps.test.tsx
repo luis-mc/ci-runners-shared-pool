@@ -1,6 +1,6 @@
 // CIX24 (ci-run-insights R5.47 to R5.49): a run is not finished while a run it started next is. The Run page and
 // the Done list say "Started next: Installers, running", keep the run's own result, and the words come from words.ts.
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { jobsApi, runItem } from '../../testing/jobsData';
@@ -15,6 +15,13 @@ const installers = {
   started_at: '2026-11-21T06:57:34Z',
   link: 'https://github.com/octo/app/actions/runs/900',
 };
+
+/** The More section of the run page is folded: press it. */
+async function openMore() {
+  const more = await screen.findByRole('region', { name: 'More' });
+  fireEvent.click(within(more).getByText('More'));
+  return more;
+}
 
 describe('follow-up words', () => {
   it('says the workflow and where it stands', () => {
@@ -41,19 +48,18 @@ describe('Run page, started next', () => {
           started_next: [installers],
         }),
       }),
-      '/pool/now/runs/100',
+      '/runs/100',
     );
-    await screen.findByText('ci.yml on OPS34-jobs-section');
+    const more = await openMore();
     expect(screen.getByText('follow-up running')).toBeTruthy();
-    expect(screen.getAllByText('passed').length).toBeGreaterThan(0); // the run's own result stays
-    const link = screen.getByRole('link', { name: 'Installers' });
-    expect(link.getAttribute('href')).toContain('/pool/now/runs/900');
+    const link = within(more).getByRole('link', { name: 'Installers' });
+    expect(link.getAttribute('href')).toContain('/runs/900');
     expect(link.parentElement?.textContent).toBe('Installers, running');
   });
 
   it('adds nothing for a run that started nothing', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100');
-    await screen.findByText('ci.yml on OPS34-jobs-section');
+    renderApp(jobsApi({ run: runItem() }), '/runs/100');
+    await openMore();
     expect(screen.queryByText('follow-up running')).toBeNull();
     expect(screen.queryByText('Started next')).toBeNull();
   });

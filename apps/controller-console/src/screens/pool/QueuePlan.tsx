@@ -201,9 +201,7 @@ function QueueDetail({ j, readAt }: { j: Job; readAt: number }) {
         {placeWords(j) === 'none yet' ? 'No machine yet.' : `Plan: ${placeWords(j)}.`}
       </Text>
       <Text mono>{j.labels.join(', ')}</Text>
-      <TextLink
-        to={`/pool/now/jobs/${j.id}`}
-      >{`Open ${j.job_name} in Pool > Jobs`}</TextLink>
+      <TextLink to={`/jobs/${j.id}`}>{`Open ${j.job_name} in Pool > Jobs`}</TextLink>
       {j.html_url ? (
         <ExternalButton href={j.html_url}>Open on GitHub</ExternalButton>
       ) : null}
@@ -235,7 +233,7 @@ function ReservationPane({ queue, readAt }: { queue: readonly Job[]; readAt: num
           {waitWords(held)}. {startsAbout(held.queue_eta, readAt)}.
         </Text>
         <TextLink
-          to={`/pool/now/jobs/${held.id}`}
+          to={`/jobs/${held.id}`}
         >{`Open ${held.job_name} in Pool > Jobs`}</TextLink>
         <ReservationCharts />
       </Stack>

@@ -59,14 +59,14 @@ export function boardLanes(
         step,
         tone: chipTone(j, step),
         title: j.job_name,
-        to: `/pool/now/jobs/${j.id}`,
+        to: `/jobs/${j.id}`,
       };
     });
     return {
       name,
       chips,
       finished: finishedBy.get(name) ?? 0,
-      to: mine[0] ? `/pool/now/jobs/${mine[0].id}` : '/pool/history',
+      to: mine[0] ? `/jobs/${mine[0].id}` : '/jobs/history',
     };
   });
 }
@@ -196,7 +196,7 @@ export function needsYouList(
       severity: 'needs-you',
       text: `${j.repository} waits for a runner with the ${labels.includes(',') ? 'labels' : 'label'} ${labels}. Open the repository to fix its runs-on variable.`,
       action: 'Open',
-      to: `/setup/repositories/${j.repository}`,
+      to: `/pool/repositories/${j.repository}`,
     });
   }
   return out;
@@ -242,7 +242,7 @@ export function timelineView(page: Schemas['Timeline'], nowMs: number): Overview
       startMs: Date.parse(b.start),
       endMs: ms(b.end),
       waitFromMs: ms(b.wait_from),
-      to: b.job_id === undefined ? undefined : `/pool/now/jobs/${b.job_id}`,
+      to: b.job_id === undefined ? undefined : `/jobs/${b.job_id}`,
     })),
     fromMs: Date.parse(page.from),
     toMs: Date.parse(page.to),

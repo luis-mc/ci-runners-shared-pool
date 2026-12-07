@@ -9,22 +9,24 @@ afterEach(cleanup);
 
 describe('old addresses', () => {
   it.each([
-    '/jobs',
-    '/jobs/done',
-    '/jobs/live',
-    '/jobs/insights',
-    '/repositories',
     '/shared-pool',
     '/machines',
     '/runners',
-    '/pool/runners',
     '/pool/images',
+    // (/jobs/done, /jobs/live, /jobs/insights and /repositories are routes of the new console: a job id and the repositories list.)
     // LOOK176 (Q-X2, owner 05 Dec): the old Pool addresses answer Not found too, run and job links included.
     '/pool/live',
     '/pool/queue',
     '/pool/jobs',
     '/pool/jobs/12',
     '/pool/runs/12',
+    // CRSP736: the Pool tabs of the old console (Now, History) and Setup answer Not found as well.
+    '/pool/now',
+    '/pool/history',
+    '/pool/now/runs/12',
+    '/pool/now/jobs/12',
+    '/setup/repositories',
+    '/setup/pool/runners',
   ])('%s is not a page', async (path) => {
     renderApp(jobsApi(), path);
     expect(await screen.findByText('This page does not exist.')).toBeTruthy();
@@ -33,14 +35,15 @@ describe('old addresses', () => {
 
 describe('new addresses', () => {
   it.each([
-    ['/', 'Now'],
-    ['/pool', 'Now'],
-    ['/pool/now', 'Now'],
-    ['/pool/history', 'History'],
+    ['/', 'CRSP'],
+    ['/overview', 'CRSP'],
+    ['/runs', 'Runs'],
+    ['/jobs', 'Jobs'],
+    ['/pool/repositories', 'Repositories'],
     ['/pool/machines', 'Machines'],
+    ['/pool/runners', 'Runners'],
     ['/analytics/queue', 'Queue analysis'],
     ['/analytics', 'Analytics'],
-    ['/setup/repositories', 'Setup'],
   ])('%s opens its screen', async (path, title) => {
     renderApp(jobsApi(), path);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();

@@ -7,7 +7,7 @@ type Trend = Schemas['InsightTrendRepository'];
 type Causes = Schemas['InsightFailureCauses'];
 type WaitRow = Schemas['WaitSplitRow'];
 
-export const HISTORY = '/pool/history';
+export const HISTORY = '/jobs/history';
 /** A repository is shown as moved when it changed by this many percent or has flaky failures. */
 export const MOVED_PERCENT = 5;
 export const SLOWER_WAITING_OVER = 8;
@@ -21,7 +21,7 @@ export const HOME_WORDS = {
   passRate: 'Pass rate',
   poolBusy: 'Pool busy',
   seeFailed: 'See the failed jobs',
-  openNow: 'Open Now',
+  openNow: 'Open the overview',
   liveLine: (clock: string) =>
     `Today's numbers include every job up to ${clock}; they move as jobs finish.`,
   labelsFold: (n: number) => `Waits by runner label: ${n} ${n === 1 ? 'set' : 'sets'}`,

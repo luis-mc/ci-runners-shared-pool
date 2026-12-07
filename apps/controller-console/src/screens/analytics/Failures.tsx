@@ -49,7 +49,7 @@ export function rankFailures(items: readonly Item[]): Item[] {
 
 /** The jobs list behind a bar: this repository, failed (the console's History filters). */
 export function failedRunsLink(i: Item): string {
-  return `/pool/history?${new URLSearchParams({ q: i.repository, result: 'failed' }).toString()}`;
+  return `/runs/history?${new URLSearchParams({ q: i.repository, result: 'failed' }).toString()}`;
 }
 
 const shortName = (repository: string): string =>
@@ -103,10 +103,7 @@ export function Failures() {
                 <ActionBar
                   label="Open the latest failed run"
                   primary={
-                    <LinkButton
-                      kind="primary"
-                      to={`/pool/now/runs/${worst.latest_failed_run_id}`}
-                    >
+                    <LinkButton kind="primary" to={`/runs/${worst.latest_failed_run_id}`}>
                       {W.openLatest}
                     </LinkButton>
                   }

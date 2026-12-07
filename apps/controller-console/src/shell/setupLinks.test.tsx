@@ -1,5 +1,5 @@
-// CRSP706: "Open Runners" on the Setup overview went to /setup/runners, an address that does not exist. Every
-// address the console names under /setup must open a screen, so no link can point at a removed address again.
+// CRSP706, CRSP736: "Open Runners" on the Setup overview once went to an address that does not exist. Every address the
+// console names under /pool, /runs and /jobs must open a screen, so no link can point at a removed address again.
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { consoleAddress } from '../screens/doctor/serverLinks';
@@ -13,7 +13,7 @@ const sources = import.meta.glob<string>('../**/*.{ts,tsx}', {
   eager: true,
 });
 
-/** Every `/setup/...` address written as a plain string in a source file (not a test, not the table of old addresses). */
+/** Every `/pool/...`, `/runs/...` and `/jobs/...` address written as a plain string in a source file (not a test, not the table of old addresses). */
 function setupAddresses(): string[] {
   const found = new Set<string>();
   for (const [file, text] of Object.entries(sources)) {
@@ -21,7 +21,7 @@ function setupAddresses(): string[] {
     // Comments name the removed addresses on purpose.
     const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     for (const m of code.matchAll(
-      /['"`](\/setup\/[a-z0-9/-]*[a-z0-9])(?:[?#][^'"`]*)?['"`]/g,
+      /['"`](\/(?:pool|runs|jobs)\/[a-z0-9/-]*[a-z0-9])(?:[?#][^'"`]*)?['"`]/g,
     )) {
       const path = m[1] as string;
       // An address with a variable part is checked in its own screen's tests.
@@ -35,8 +35,8 @@ describe('every Setup address the console links to opens a screen', () => {
   const addresses = setupAddresses();
 
   it('finds the addresses (the scan itself works)', () => {
-    expect(addresses).toContain('/setup/pool/runners');
-    expect(addresses).toContain('/setup/repositories');
+    expect(addresses).toContain('/pool/runners');
+    expect(addresses).toContain('/pool/repositories');
   });
 
   it.each(addresses)('%s is a route', async (path) => {
@@ -67,7 +67,7 @@ describe('every address the controller sends opens a screen', () => {
   const all = [...sent].filter((p) => !p.endsWith('/')).sort();
 
   it('finds the links (the scan itself works)', () => {
-    expect(all).toContain('/setup/pool/runners');
+    expect(all).toContain('/settings/updates');
   });
 
   it.each(all)('%s is a route', async (path) => {

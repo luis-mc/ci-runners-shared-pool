@@ -7,13 +7,12 @@ afterEach(cleanup);
 
 describe('Registry page', () => {
   it('shows the place line, the lead and the failed state in words', async () => {
-    renderApp(signedIn(), '/setup/shared/registry');
+    renderApp(signedIn(), '/pool/shared/registry');
     await screen.findByRole('heading', { name: 'Image registry', level: 1 });
-    expect(
-      within(await screen.findByRole('navigation', { name: 'You are here' })).getByText(
-        'Registry',
-      ),
-    ).toBeTruthy();
+    const place = within(await screen.findByRole('navigation', { name: 'You are here' }));
+    expect(place.getByRole('link', { name: 'Shared services' })).toBeTruthy();
+    // The last step comes from the address segment (no page words for it yet, see the report).
+    expect(place.getByText('registry')).toBeTruthy();
     expect(
       await screen.findByText(/a pull comes from your own network first/),
     ).toBeTruthy();

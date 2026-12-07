@@ -41,13 +41,19 @@ const session: Schemas['DebugSession'] = {
   recorded: true,
 };
 
+/** The Debug access card lives in the folded More section of the job page: press it. */
+async function openMore() {
+  const more = await screen.findByRole('region', { name: 'More' });
+  fireEvent.click(within(more).getByText('More'));
+}
+
 function render(debug: JobDebug) {
   const api = jobsApi({ detail: jobDetail({ state: 'running' }) }).on(
     'GET',
     '/api/v1/jobs/:jobId/debug',
     debug,
   );
-  renderApp(api, '/pool/now/jobs/12');
+  renderApp(api, '/jobs/12');
   return api;
 }
 
@@ -59,6 +65,7 @@ describe('Debug access card', () => {
         why_not: 'Debug access is off for this repository.',
       }),
     );
+    await openMore();
     const region = await screen.findByRole('region', { name: 'Debug access' });
     expect(await within(region).findByText(SEES)).toBeTruthy();
     const button = within(region).getByRole('button', { name: /Open debug session/ });
@@ -82,6 +89,7 @@ describe('Debug access card', () => {
         idle_min: 10,
       }),
     ).on('POST', '/api/v1/jobs/:jobId/debug-sessions', session);
+    await openMore();
     expect(
       await screen.findByText(
         /ends after 30 min, or after 10 min/,
@@ -110,12 +118,14 @@ describe('Debug access card', () => {
         warnings: ['This runner keeps files between jobs.', 'Not run on a real Mac yet.'],
       }),
     );
+    await openMore();
     expect(await screen.findByText('This runner keeps files between jobs.')).toBeTruthy();
     expect(screen.getByText('Not run on a real Mac yet.')).toBeTruthy();
   });
 
   it('offers Extend and End on an open session; End asks first (R5.19, R5.26)', async () => {
     render(card({ open_session: session, sessions: [session] }));
+    await openMore();
     const region = await screen.findByRole('region', { name: 'Debug access' });
     expect(await within(region).findAllByText('admin1')).toBeTruthy();
     expect(within(region).getByRole('button', { name: /Extend/ })).toBeTruthy();

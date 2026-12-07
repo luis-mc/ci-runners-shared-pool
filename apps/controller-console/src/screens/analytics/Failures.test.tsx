@@ -44,7 +44,7 @@ describe('Run failures', () => {
       screen
         .getByRole('button', { name: 'Open the latest failed run' })
         .getAttribute('href'),
-    ).toBe('/pool/now/runs/8141');
+    ).toBe('/runs/8141');
   });
 
   it('says how many failures were flaky and draws the flake rate', async () => {
@@ -99,7 +99,7 @@ describe('Run failures', () => {
   it('links a bar to the failed runs of that repository in the range', () => {
     expect(rankFailures(answer.items).map((i) => i.workflow)).toEqual(['deploy', 'ci']);
     expect(failedRunsLink(answer.items[0]!)).toBe(
-      '/pool/history?q=octo%2Fapp&result=failed',
+      '/runs/history?q=octo%2Fapp&result=failed',
     );
   });
 });

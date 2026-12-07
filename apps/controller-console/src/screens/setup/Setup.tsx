@@ -862,7 +862,7 @@ export function FirstMachineDone() {
           machine={m}
           os="linux"
           kind="ephemeral"
-          back="/setup/pool"
+          back="/pool/configuration"
           words={`No container engine answers on ${m.name}. Linux runners need one.`}
         />
       ))}
@@ -883,5 +883,5 @@ const FIRST_RUN_PARAMS = ['code', 'step', 'app', 'app_url', 'error', 'wizard'] a
 export function SetupEntry() {
   const [params] = useSearchParams();
   if (FIRST_RUN_PARAMS.some((k) => params.has(k))) return <SetupPage />;
-  return <Navigate to="/setup/repositories" replace />;
+  return <Navigate to="/pool/repositories" replace />;
 }

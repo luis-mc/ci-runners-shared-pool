@@ -74,8 +74,8 @@ export function recommendationTitle(r: Recommendation): string {
 /** Where the Open button of a recommendation goes. */
 export function recommendationTo(r: Recommendation): string {
   if (r.rule === 'over_budget' || r.rule === 'dangling')
-    return '/setup/shared/registry/budgets';
-  return r.image_id ? `/setup/shared/registry/${r.image_id}` : '/setup/shared/registry';
+    return '/pool/shared/registry/budgets';
+  return r.image_id ? `/pool/shared/registry/${r.image_id}` : '/pool/shared/registry';
 }
 
 export const decidedBy = (r: Recommendation): string =>

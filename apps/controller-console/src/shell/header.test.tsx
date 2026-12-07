@@ -1,4 +1,4 @@
-// LOOK176: the header (status, update line, Needs you) and the Pool tabs per layout.
+// LOOK176, CRSP708: the header (status, version link, Needs you).
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../testing/mock';
@@ -33,30 +33,24 @@ describe('header', () => {
     expect(await screen.findByText('2 of 2 machines online, 1 draining.')).toBeTruthy();
   });
 
-  it('shows the update line with a link to Updates', async () => {
+  it('shows the app version at the top right, linked to Settings > Updates (CRSP708)', async () => {
     renderApp(api(), '/');
-    expect(await screen.findByText('v1.4.0, up to date.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Updates' }).getAttribute('href')).toBe(
-      '/settings/updates',
-    );
+    const link = await screen.findByRole('link', { name: 'v1.4.0' });
+    expect(link.getAttribute('href')).toBe('/settings/updates');
+    expect(
+      within(screen.getAllByRole('banner')[0] as HTMLElement).getByText('v1.4.0'),
+    ).toBeTruthy();
+  });
+
+  it('has no live-updates line in the top bar (CRSP708)', async () => {
+    renderApp(api(), '/');
+    await screen.findByText('2 of 2 machines online, 1 draining.');
+    expect(screen.queryByText('live updates')).toBeNull();
+    expect(screen.queryByText(/up to date/)).toBeNull();
   });
 });
 
-describe('Pool tabs', () => {
-  it.each([
-    ['current', 'Steps'],
-    ['bulletin', 'Pool map'],
-  ])('%s names its visual tab %s', async (layout, name) => {
-    renderApp(api(), '/pool/history', { layout });
-    const tabs = await screen.findByRole('tablist', { name: 'Pool pages' });
-    expect(within(tabs).getByRole('tab', { name })).toBeTruthy();
-  });
-
-  it.each(['/', '/pool', '/pool/now'])('%s opens Now', async (from) => {
-    renderApp(api(), from, { layout: 'current' });
-    expect(await screen.findByRole('tab', { name: 'Now', selected: true })).toBeTruthy();
-  });
-
+describe('Queue analysis page', () => {
   it('opens Queue analysis at /analytics/queue', async () => {
     renderApp(api(), '/analytics/queue');
     expect(await screen.findByRole('heading', { name: 'Queue analysis' })).toBeTruthy();

@@ -69,7 +69,7 @@ const api = (h: Schemas['CacheHub']) =>
 
 describe('Cache hub', () => {
   it('shows the hit rate, the one budget, a card per kind and warmth by repository', async () => {
-    renderApp(api(hub()), '/setup/shared/images');
+    renderApp(api(hub()), '/pool/shared/images');
     expect(await screen.findByRole('region', { name: 'Shared cache' })).toBeTruthy();
     expect(screen.getByText('One budget')).toBeTruthy();
     for (const title of [
@@ -98,7 +98,7 @@ describe('Cache hub', () => {
         body = call.body;
         return { ...h.settings, package_proxy: true };
       }),
-      '/setup/shared/images',
+      '/pool/shared/images',
     );
     const pkg = await screen.findByRole('region', { name: 'Package proxy' });
     fireEvent.click(within(pkg).getByRole('switch'));
@@ -123,7 +123,7 @@ describe('Cache hub', () => {
           { kind: 'cache', id: 'mirror:git_all', text: 'git mirror o/r, 4.0 GB' },
         ]);
       }),
-      '/setup/shared/images',
+      '/pool/shared/images',
     );
     const git = await screen.findByRole('region', { name: 'Repository mirrors' });
     fireEvent.click(within(git).getByRole('button', { name: 'Wipe' }));
@@ -141,7 +141,7 @@ describe('Cache hub', () => {
         .on('GET', '/api/v1/images', { items: [] })
         .on('GET', '/api/v1/caches', { items: [] })
         .on('GET', '/api/v1/caches/hub', hub()),
-      '/setup/shared/images',
+      '/pool/shared/images',
     );
     const git = await screen.findByRole('region', { name: 'Repository mirrors' });
     expect(

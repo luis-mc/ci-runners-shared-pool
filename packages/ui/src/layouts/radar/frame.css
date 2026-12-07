@@ -49,6 +49,10 @@
 .layout-radar .radar-login {
   display: inline-flex;
 }
+.layout-radar .radar-version {
+  display: inline-flex;
+  align-items: center;
+}
 
 /* the areas and the sub-pages: a row each, the open one underlined and tinted */
 .layout-radar .radar-menu {

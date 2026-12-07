@@ -47,7 +47,7 @@ export function PoolNameSection() {
           {
             name: 'Rename',
             value: admin ? (
-              <TextLink to="/setup/shared/github/rename">Rename the pool</TextLink>
+              <TextLink to="/pool/shared/github/rename">Rename the pool</TextLink>
             ) : (
               <Button disabled reason={session.whyNot('admin')}>
                 Rename the pool

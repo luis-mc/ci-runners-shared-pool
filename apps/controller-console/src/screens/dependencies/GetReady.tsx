@@ -755,7 +755,7 @@ const emptyJob: DepJob = {
   log: [],
 };
 
-/** The page: /setup/pool/machines/:id/ready?os=linux&kind=persistent&job=...&return=/setup/pool/runners/add */
+/** The page: /pool/machines/:id/ready?os=linux&kind=persistent&job=...&return=/pool/runners/add */
 export function GetReadyPage() {
   const { id = '' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -781,7 +781,7 @@ export function GetReadyPage() {
   const back = params.get('return');
   const target =
     back && back.startsWith('/') && !back.startsWith('//') ? back : undefined;
-  const leave = () => void navigate(target ?? `/setup/pool/machines/${id}`);
+  const leave = () => void navigate(target ?? `/pool/machines/${id}`);
   return (
     <Page>
       <PageHeader title="Get this machine ready" />
@@ -793,7 +793,7 @@ export function GetReadyPage() {
         jobId={params.get('job') ?? undefined}
         onDone={leave}
         doneLabel={target ? 'Continue where you were' : 'Open the machine'}
-        onUseAnother={() => void navigate('/setup/pool')}
+        onUseAnother={() => void navigate('/pool/configuration')}
         onLeave={leave}
         onJob={(j) => {
           const next = new URLSearchParams(params);

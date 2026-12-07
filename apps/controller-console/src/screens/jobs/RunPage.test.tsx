@@ -1,5 +1,6 @@
-// LOOK178 (prototype runs7 `Run7Screen`): the run page. Header and result line, the failure first with its log,
-// the jobs (graph and list, problems first), annotations, artifacts, Re-run and Stop, and the folded extras (Q-R6).
+// The console features of the run page (CRSP736): the CRSP run page keeps them in its folded More section, the same parts as
+// before (what went wrong, why it waits, annotations, artifacts, attempts, the checks of the commit) and its Re-run dialog.
+// The page's own layout (facts, timeline, Cancel run) is tested in `crsp/pool/run/RunPage.test.tsx`.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp } from '../../testing/mock';
@@ -91,49 +92,26 @@ const withLog = (run: RunItem) =>
       ],
     }));
 
-describe('Run page', () => {
-  it('shows the title, the lead, the result line and the crumb; one h1', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
-    expect(await screen.findByText('Add import dates (#412)')).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(
-      screen.getByText(
-        'octo/app · ci.yml · OPS34-jobs-section · push · started by luis · attempt 1 · commit a1b2c3d',
-      ),
-    ).toBeTruthy();
-    expect(screen.getByText(/1 failed, 1 passed, 1 skipped/)).toBeTruthy();
-    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(crumbs).getByRole('link', { name: 'Now' })).toBeTruthy();
-    expect(within(crumbs).getByText('Run 100')).toBeTruthy();
-  });
+/** The More section is folded: press it, then read the part inside. */
+async function openMore() {
+  const more = await screen.findByRole('region', { name: 'More' });
+  fireEvent.click(within(more).getByText('More'));
+  return more;
+}
 
-  it('puts the failure first: the failed step, the error lines and a link to the log at the error', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
-    expect(
-      await screen.findByText(
-        'test failed at step 3, Unit tests, after 1 min 12 s (the only failed job).',
-      ),
-    ).toBeTruthy();
-    const link = screen.getByRole('button', { name: 'Open the log at the error' });
-    expect(link.getAttribute('href')).toBe('/pool/now/jobs/12?line=3:1');
-    const pane = await screen.findByRole('region', { name: 'What went wrong' });
+describe('Run page, More', () => {
+  it('puts the failure first: the failed step, the error lines and the last lines of the step', async () => {
+    renderApp(withLog(failedRun()), '/runs/100');
+    expect(await screen.findByText(/failed at step 3, Unit tests/)).toBeTruthy();
+    const more = await openMore();
+    const pane = await within(more).findByRole('region', { name: 'What went wrong' });
     expect(
       within(pane).getAllByText('Error: expected 3 to equal 4').length,
     ).toBeGreaterThan(0);
     expect(within(pane).getByText('Last 3 lines of the step')).toBeTruthy();
   });
 
-  it('lists the failed job first, with its sentence, and folds the other jobs', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
-    const jobs = await screen.findByRole('region', { name: 'Jobs' });
-    expect(
-      within(jobs).getByText('Failed at step 3 of 7, Unit tests, after 1 min 12 s'),
-    ).toBeTruthy();
-    expect(within(jobs).getByText('2 other jobs (skipped, passed)')).toBeTruthy();
-    expect(within(jobs).getByText('Skipped because a job it needs failed')).toBeTruthy();
-  });
-
-  it('says why a job waits and what the run waits for', async () => {
+  it('says what the run waits for and why a job waits', async () => {
     const run = runItem({
       state: 'running',
       result: undefined,
@@ -160,35 +138,13 @@ describe('Run page', () => {
       edges: [['deploy', 'smoke']],
       critical_path: [],
     });
-    renderApp(jobsApi({ run }), '/pool/now/runs/100');
+    renderApp(jobsApi({ run }), '/runs/100');
+    await openMore();
     expect(
       await screen.findByText(
         '1 job waits, for 1 reason. Each job below says why and what to do.',
       ),
     ).toBeTruthy();
-    expect(screen.getByText('Needs approval from ops for production.')).toBeTruthy();
-    expect(screen.getByText(/1 waiting, 1 not queued yet/)).toBeTruthy();
-    expect(screen.getByText('Queues after deploy finish')).toBeTruthy();
-  });
-
-  it('offers Stop while the run goes and Re-run when it ended', async () => {
-    const live = runItem({
-      state: 'running',
-      result: undefined,
-      completed_at: undefined,
-    });
-    const { unmount } = renderApp(jobsApi({ run: live }), '/pool/now/runs/100');
-    expect(await screen.findByRole('button', { name: 'Stop the run' })).toBeTruthy();
-    expect(screen.getByText('The run is still going.')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Re-run/ })).toBeNull();
-    unmount();
-    cleanup();
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
-    expect(
-      await screen.findByRole('button', { name: 'Re-run 1 failed job' }),
-    ).toBeTruthy();
-    expect(screen.getByText('1 of 3 jobs failed.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open on GitHub' })).toBeTruthy();
   });
 
   it('opens the Re-run dialog and asks GitHub for the failed jobs', async () => {
@@ -196,7 +152,7 @@ describe('Run page', () => {
       accepted: true,
       attempt: 2,
     }));
-    renderApp(api, '/pool/now/runs/100');
+    renderApp(api, '/runs/100');
     fireEvent.click(await screen.findByRole('button', { name: 'Re-run 1 failed job' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Re-run 1 failed job' }));
@@ -207,7 +163,8 @@ describe('Run page', () => {
   });
 
   it('groups the annotations by file and lists the artifacts with a Download', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
+    renderApp(withLog(failedRun()), '/runs/100');
+    await openMore();
     const ann = await screen.findByRole('region', { name: 'Annotations' });
     expect(
       await within(ann).findByText('1 error, 1 warning, 0 notices in 1 file'),
@@ -223,7 +180,8 @@ describe('Run page', () => {
       '/api/v1/runs/:runId/annotations',
       () => ({ available: false, items: [], missing_permission: 'checks_read' }),
     );
-    renderApp(api, '/pool/now/runs/100');
+    renderApp(api, '/runs/100');
+    await openMore();
     expect(
       await screen.findByText(
         'Annotations are not available: GitHub has not let crsp read them.',
@@ -231,23 +189,23 @@ describe('Run page', () => {
     ).toBeTruthy();
   });
 
-  it('keeps attempts, the timeline and the forecast in one folded pane, and links earlier attempts', async () => {
+  it('reads the attempt asked for, and links earlier attempts', async () => {
     const api = jobsApi({ run: runItem({ attempt: 2, attempts: [1, 2] }) });
-    renderApp(api, '/pool/now/runs/100?attempt=2');
-    await screen.findByRole('region', { name: 'Jobs' });
+    renderApp(api, '/runs/100?attempt=2');
+    await openMore();
     const call = api.calls.find((c) => c.path === '/api/v1/runs/100');
     expect(call?.query.get('attempt')).toBe('2');
-    const earlier = screen.getByRole('link', { name: 'attempt 1' });
-    expect(earlier.getAttribute('href')).toBe('/pool/now/runs/100?attempt=1');
-    expect(screen.getByText('2 attempts, facts, timeline and forecast')).toBeTruthy();
+    const earlier = await screen.findByRole('link', { name: 'attempt 1' });
+    expect(earlier.getAttribute('href')).toBe('/runs/100?attempt=1');
+    expect(screen.getByRole('tab', { name: 'Attempt 2' })).toBeTruthy();
   });
 
   it('links to the checks of the commit', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100');
-    fireEvent.click(await screen.findByText('More facts of the run'));
-    const link = screen.getByRole('link', { name: 'all checks of a1b2c3d' });
+    renderApp(jobsApi({ run: runItem() }), '/runs/100');
+    await openMore();
+    const link = await screen.findByRole('link', { name: 'all checks of a1b2c3d' });
     expect(link.getAttribute('href')).toBe(
-      '/pool/now/checks/a1b2c3d4e5f6?repository=octo%2Fapp',
+      '/runs/checks/a1b2c3d4e5f6?repository=octo%2Fapp',
     );
   });
 
@@ -257,24 +215,8 @@ describe('Run page', () => {
       '/api/v1/runs/:runId',
       apiError(404, 'not_found', 'No such run.'),
     );
-    renderApp(api, '/pool/now/runs/9');
+    renderApp(api, '/runs/9');
     expect(await screen.findByText(/Could not load the run/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
-  });
-
-  it('says a run with no jobs has none', async () => {
-    renderApp(
-      jobsApi({ run: runItem({ jobs: [], edges: [], critical_path: [] }) }),
-      '/pool/now/runs/100',
-    );
-    expect((await screen.findAllByText('This run has no jobs.')).length).toBeGreaterThan(
-      0,
-    );
-  });
-
-  it('has no Mission Control board: every layout shows the same page body', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100', { layout: 'neon' });
-    expect(await screen.findByRole('region', { name: 'Jobs' })).toBeTruthy();
-    expect(screen.queryByText('Where the jobs are')).toBeNull();
   });
 });

@@ -8,7 +8,7 @@ import { useSession } from '../../auth/session';
 import { Load } from '../common';
 import { completeTargets, OverflowForm, waitWords } from '../settings/Overflow';
 
-export const CLOUD_PATH = '/setup/shared/cloud';
+export const CLOUD_PATH = '/pool/shared/cloud';
 
 export function CloudOverflowPage() {
   const client = useClient();

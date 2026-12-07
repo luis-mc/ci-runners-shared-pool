@@ -1,6 +1,6 @@
 // CRSP724 WP0: the addresses of the CRSP, Pool and Setup pages, with no React in the file (the shell's area lists and
 // the Doctor links read them too). `links.tsx` re-exports everything here and adds the link parts. The old addresses
-// (`/pool/now/...`, `/setup/...`) are gone and answer Not found (no redirects, owner decision).
+// (the old Now, History and Setup addresses) are gone and answer Not found (no redirects, owner decision).
 
 export const OVERVIEW_PATH = '/overview';
 

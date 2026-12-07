@@ -282,7 +282,7 @@ describe('First run banner (R5.15)', () => {
 
   it('is gone when every wizard is done', async () => {
     renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'Now' });
+    await screen.findByRole('heading', { name: 'CRSP', level: 1 });
     await waitFor(() =>
       expect(screen.queryByText(/First run is not finished\./)).toBeNull(),
     );
@@ -341,7 +341,7 @@ describe('First run banner (R5.15)', () => {
         ),
       ).toBeTruthy();
       const link = screen.getByRole('button', { name: 'Get this machine ready' });
-      expect(link.getAttribute('href')).toContain('/setup/pool/machines/m2/ready');
+      expect(link.getAttribute('href')).toContain('/pool/machines/m2/ready');
       // An offline machine is not offered an install (DEP12).
       expect(screen.queryByText(/old-pc/)).toBeNull();
     });

@@ -431,7 +431,7 @@ export function PoolNameWizard({
         : {
             donePrimary: {
               label: 'Open Setup',
-              onPress: () => void navigate('/setup/shared/github'),
+              onPress: () => void navigate('/pool/shared/github'),
             },
           })}
     >

@@ -50,7 +50,7 @@ const failed = (over: Partial<JobDetail> = {}) =>
     ...over,
   });
 
-const open = (detail: JobDetail, log: unknown = LOG, path = '/pool/now/jobs/12') =>
+const open = (detail: JobDetail, log: unknown = LOG, path = '/jobs/12') =>
   renderApp(
     jobsApi({ detail, run: runItem() }).on(
       'GET',
@@ -84,7 +84,7 @@ describe('Job page', () => {
       (await screen.findAllByText(/Error: expected 3 got 4/)).length,
     ).toBeGreaterThan(1);
     const link = screen.getByRole('button', { name: 'Show the error in the log' });
-    expect(link.getAttribute('href')).toBe('/pool/now/jobs/12?line=2:3');
+    expect(link.getAttribute('href')).toBe('/jobs/12?line=2:3');
   });
 
   it('draws the log of every step with its failed step open', async () => {
@@ -154,11 +154,7 @@ describe('Job page', () => {
       wait_detail: { concurrency_group: 'deploy', blocking_run_id: 8142 },
     });
     press({ wait_reason: 'machine_drained', machine_id: 'winbuild' });
-    expect(go).toEqual([
-      '/setup/pool/runners',
-      '/pool/now/runs/8142',
-      '/pool/machines/winbuild',
-    ]);
+    expect(go).toEqual(['/setup/pool/runners', '/runs/8142', '/pool/machines/winbuild']);
   });
 
   it('opens GitHub for an approval and says so', () => {
@@ -217,7 +213,7 @@ describe('Job page', () => {
           cpu_peak_cores: 0.5,
           memory_peak_bytes: 1_000_000_000,
         }),
-      '/pool/now/jobs/12',
+      '/jobs/12',
     );
     expect(await screen.findByText(/Fits medium better\./)).toBeTruthy();
   });

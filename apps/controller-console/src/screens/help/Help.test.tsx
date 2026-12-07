@@ -132,8 +132,8 @@ describe('Help (LOOK132)', () => {
       );
       return fold?.querySelector('a')?.getAttribute('href');
     };
-    expect(href('See why my job waits')).toBe('/pool/now');
-    expect(href('See why my job failed')).toBe('/pool/now');
+    expect(href('See why my job waits')).toBe('/overview');
+    expect(href('See why my job failed')).toBe('/overview');
     expect(href('Give CI less of my PC')).toBe('/settings/cpu');
   });
 
@@ -189,7 +189,7 @@ describe('Help (LOOK132)', () => {
     ).toBeTruthy();
     expect(
       within(fold).getByRole('link', { name: 'Open Add a machine' }).getAttribute('href'),
-    ).toBe('/setup/pool/machines/add');
+    ).toBe('/pool/machines/add');
     expect(within(fold).queryByRole('button', { name: 'Copy' })).toBeNull();
     expect(screen.queryByText(/install\.sh/)).toBeNull();
   });
@@ -233,7 +233,7 @@ describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
   it('opens a short answer with a link to its Help section and closes with Escape', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines/:id', machine()),
-      '/setup/pool/machines/m1',
+      '/pool/machines/m1',
     );
     const ask = await screen.findByRole('button', { name: 'Slots in use' });
     expect(ask.getAttribute('aria-expanded')).toBe('false');

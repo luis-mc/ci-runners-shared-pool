@@ -1,6 +1,6 @@
-// LOOK192 (owner choice D300): Setup has three tabs, Repositories, Pool and Shared services. `/setup` opens the first, every
-// Setup address lives under one tab, and an address that is gone answers Not found (no redirects).
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+// Setup's pages live under /pool (CRSP724); the tab row of the old Setup is gone. The GitHub App page keeps its test here,
+// and every address of the old Setup answers Not found (no redirects). The new pages have their own tests under crsp/.
+import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../../testing/mock';
 
@@ -16,73 +16,11 @@ const api = () =>
       stale: { stale: false },
     });
 
-describe('the three Setup tabs', () => {
-  it('opens the Repositories tab from /setup', async () => {
-    renderApp(api(), '/setup');
-    expect(
-      await screen.findByRole('tab', { name: 'Repositories', selected: true }),
-    ).toBeTruthy();
-    expect(
-      screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent),
-    ).toEqual(['Setup']);
-  });
-
-  it('draws the three tabs, in order, and moves between them with the keyboard', async () => {
-    renderApp(api(), '/setup/repositories');
-    const tabs = await screen.findByRole('tablist', { name: 'Setup sections' });
-    expect(
-      within(tabs)
-        .getAllByRole('tab')
-        .map((t) => t.textContent),
-    ).toEqual(['Repositories', 'Pool', 'Shared services']);
-    const first = within(tabs).getByRole('tab', { name: 'Repositories' });
-    first.focus();
-    fireEvent.keyDown(first, { key: 'ArrowRight' });
-    expect(await screen.findByRole('tab', { name: 'Pool', selected: true })).toBeTruthy();
-    await waitFor(() =>
-      expect(document.activeElement).toBe(
-        within(screen.getByRole('tablist', { name: 'Setup sections' })).getByRole('tab', {
-          name: 'Pool',
-        }),
-      ),
-    );
-    fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'End' });
-    expect(
-      await screen.findByRole('tab', { name: 'Shared services', selected: true }),
-    ).toBeTruthy();
-  });
-
-  it.each([
-    ['/setup/pool', 'Pool'],
-    ['/setup/pool/runners', 'Pool'],
-    ['/setup/shared', 'Shared services'],
-  ])('%s is under the %s tab', async (path, tab) => {
-    renderApp(api(), path);
-    expect(await screen.findByRole('tab', { name: tab, selected: true })).toBeTruthy();
-  });
-
-  it('shows the machines and the ways to the runners and sizes on Pool', async () => {
-    renderApp(api(), '/setup/pool');
-    expect(await screen.findByRole('table', { name: 'Machines' })).toBeTruthy();
-    expect(screen.getByText('Sizes and backends')).toBeTruthy();
-    expect(screen.getByText('Runners')).toBeTruthy();
-  });
-
-  it('lists the four shared services on Shared services', async () => {
-    renderApp(api(), '/setup/shared');
-    for (const title of [
-      'Cloud overflow',
-      'Image registry',
-      'Images and caches',
-      'GitHub App',
-    ])
-      expect(await screen.findByText(title)).toBeTruthy();
-  });
-
+describe('the Setup pages', () => {
   it('opens the GitHub App page with the pool name and the way to rename it', async () => {
     renderApp(
       api().on('GET', '/api/v1/pool/name', { name: 'home' }),
-      '/setup/shared/github',
+      '/pool/shared/github',
     );
     expect(
       await screen.findByRole('heading', { level: 1, name: 'GitHub App' }),
@@ -93,6 +31,12 @@ describe('the three Setup tabs', () => {
 
 describe('the old Setup addresses', () => {
   it.each([
+    '/setup/pool',
+    '/setup/pool/runners',
+    '/setup/shared',
+    '/setup/repositories',
+    '/pool/now',
+    '/pool/history',
     '/setup/summary',
     '/setup/machines',
     '/setup/machines/add',
