@@ -136,9 +136,7 @@ function scanCell(i: RegImage) {
 }
 
 /** What needs the owner first: a failed scan, a critical finding, a budget near full, an update that waits for a yes. */
-function needs(
-  s: RegStore,
-): {
+function needs(s: RegStore): {
   id: string;
   tone: 'problem' | 'needs-you';
   text: string;
