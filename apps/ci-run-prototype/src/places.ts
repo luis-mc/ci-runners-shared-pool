@@ -13,7 +13,9 @@ export type Place =
 
 export const REPOSITORIES_PATH = '/pool/repositories';
 export const POOL_PATH = '/pool/configuration';
-export const SHARED_PATH = '/settings/shared';
+// LOOK217 (D306): shared services live under Setup only; the old /settings/shared/* addresses redirect (main.tsx).
+export const SHARED_PATH = '/pool/shared';
+export const OLD_SHARED_PATH = '/settings/shared';
 export const MACHINES_SETUP_PATH = `${POOL_PATH}/machines`;
 export const SIZES_PATH = `${POOL_PATH}/sizes`;
 export const CLOUD_PATH = `${SHARED_PATH}/cloud`;

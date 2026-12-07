@@ -47,7 +47,8 @@ import {
   RepositoriesScreen,
   RunnerScreen,
 } from './elements9';
-import { CloudScreen, RegistryScreen } from './setup8';
+import { CloudScreen } from './setup8';
+import { OldSharedRedirect, RegistryScreen } from './services217';
 import {
   AnalyticsScreen,
   ChartsScreen,
@@ -100,7 +101,7 @@ import {
   POOL_PATH,
   REGISTRY_PATH,
   REPOSITORIES_PATH,
-  SHARED_PATH,
+  OLD_SHARED_PATH,
   SIZES_PATH,
 } from './places';
 import { RESEARCH_PATH, ResearchShell } from './research/research';
@@ -300,9 +301,11 @@ function Shell() {
           path={`${MACHINES_SETUP_PATH}/:id/runners/:runner`}
           element={<RunnerScreen />}
         />
-        {/* LOOK198 (D306): Shared services and the GitHub App moved under Settings. */}
+        {/* LOOK217 (D306): the shared services live under Setup only; the old Settings addresses redirect. */}
         <Route path={SHARED_SERVICES_PATH} element={<SharedServicesScreen />} />
-        <Route path={SHARED_PATH} element={<Navigate to={SHARED_SERVICES_PATH} replace />} />
+        <Route path={OLD_SHARED_PATH} element={<OldSharedRedirect />} />
+        <Route path={`${OLD_SHARED_PATH}/:service`} element={<OldSharedRedirect />} />
+        <Route path="/settings/github" element={<Navigate to={GITHUB_PATH} replace />} />
         <Route path={CLOUD_PATH} element={<CloudScreen />} />
         <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
         <Route path={IMAGES_PATH} element={<ImagesScreen />} />
