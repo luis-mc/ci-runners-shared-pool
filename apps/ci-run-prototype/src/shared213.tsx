@@ -2,7 +2,8 @@
 // the console's page, kept simple: one table, a state and a line for each service, a link to its page. Mock data.
 import { Page, PageHeader, Status, Table, TextLink, type Column, type StatusKind } from '@crsp/ui';
 import { CLOUD_PATH, GITHUB_PATH, IMAGES_PATH, REGISTRY_PATH } from './places';
-import { SHARED_WORDS as W } from './words';
+import { SETTINGS_WORDS, SHARED_WORDS as W } from './words';
+import { GithubPanel } from './elements9';
 
 interface Service {
   id: string;
@@ -31,6 +32,16 @@ export function SharedServicesScreen() {
     <Page>
       <PageHeader title={W.title} lead={W.lead} />
       <Table caption={W.title} columns={COLUMNS} rows={SERVICES} rowKey={(r) => r.id} />
+    </Page>
+  );
+}
+
+/** LOOK215 (D306): the GitHub App page of Shared services, its one place (it left the top of Settings). */
+export function GithubAppScreen() {
+  return (
+    <Page>
+      <PageHeader title={SETTINGS_WORDS.githubTitle} lead={SETTINGS_WORDS.githubLead} />
+      <GithubPanel />
     </Page>
   );
 }

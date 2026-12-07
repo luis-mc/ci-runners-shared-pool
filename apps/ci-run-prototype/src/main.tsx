@@ -57,7 +57,7 @@ import {
   SuggestionScreen,
   SuggestionsScreen,
 } from './analytics6';
-import { AuditScreen, SettingScreen, SettingsScreen } from './settings6';
+import { AuditScreen, SettingsScreen } from './settings215';
 import { HelpScreen } from './help6';
 import {
   Checks7Screen,
@@ -87,7 +87,7 @@ import {
 } from './reporting11';
 import { SHARED_SERVICES_PATH, UPDATES_PATH } from './links';
 import { APP_VERSION } from './words';
-import { SharedServicesScreen } from './shared213';
+import { GithubAppScreen, SharedServicesScreen } from './shared213';
 import { AddRepoWizardScreen, RemoveRepoWizardScreen } from './wizards213';
 import { MachinesScreen, PoolConfigScreen, RunnersScreen } from './pool11';
 import { RunnerPageScreen } from './runner12';
@@ -300,13 +300,13 @@ function Shell() {
           path={`${MACHINES_SETUP_PATH}/:id/runners/:runner`}
           element={<RunnerScreen />}
         />
-        {/* LOOK198 (D306): Shared services and the GitHub App moved under Settings. */}
+        {/* LOOK198 (D306), LOOK215: Shared services and the GitHub App live under Setup > Shared services. */}
         <Route path={SHARED_SERVICES_PATH} element={<SharedServicesScreen />} />
         <Route path={SHARED_PATH} element={<Navigate to={SHARED_SERVICES_PATH} replace />} />
         <Route path={CLOUD_PATH} element={<CloudScreen />} />
         <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
         <Route path={IMAGES_PATH} element={<ImagesScreen />} />
-        <Route path={GITHUB_PATH} element={<SettingsScreen />} />
+        <Route path={GITHUB_PATH} element={<GithubAppScreen />} />
         <Route path="/doctor" element={<DoctorScreen />} />
         <Route path="/analytics" element={<AnalyticsScreen />} />
         <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />
@@ -318,7 +318,8 @@ function Shell() {
         <Route path="/analytics/failures" element={<Failures7Screen />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/settings/audit" element={<AuditScreen />} />
-        <Route path="/settings/:key" element={<SettingScreen />} />
+        <Route path={UPDATES_PATH} element={<SettingsScreen />} />
+        <Route path="/settings/:key" element={<SettingsScreen />} />
         <Route path={STATES_PATH} element={<StatesScreen />} />
         <Route path="/help" element={<HelpScreen />} />
         <Route path="*" element={<NotFoundScreen />} />

@@ -24,7 +24,10 @@ import {
   StatGrid,
   StatTile,
   Status,
+  SettingRow,
+  SettingRows,
   Table,
+  TextField,
   type Column,
   type StatusKind,
 } from '@crsp/ui';
@@ -56,13 +59,15 @@ import {
   type MachineSize,
 } from './ia11';
 import { Live } from './pages5';
-import { useStore } from './store';
 import { machineRows, type MachineRow } from './machines8';
 import { machinePath } from './pool';
 import { MACHINES_SETUP_PATH, machineSetup } from './places';
 import { runnerPage } from './reporting11';
 import { useSim } from './sim';
 import { Bar } from './bars11';
+import { SETTING_DEFS, renamePool, useStore } from './store';
+import { SettingLine, isViewer } from './settings215';
+import { SETTINGS_WORDS as SW } from './words';
 import { FilterBar, useQueryFilters } from './filterbar';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -993,6 +998,46 @@ const GH_IMAGES = [
   { id: 'windows-latest-8-cores', help: 'Larger Windows, billed per minute' },
 ] as const;
 
+/** LOOK215 (owner, 07 Dec): the pool-wide values that left Settings, as SettingRows; each lives here only. */
+function PoolSettingsPane() {
+  const s = useStore();
+  const [name, setName] = useState(s.poolName);
+  const defs = SETTING_DEFS.filter((d) => d.group === 'Setup' && d.key !== 'cloud');
+  return (
+    <Pane title={SW.poolTitle} count={defs.length + 1}>
+      <SettingRows>
+        <SettingRow
+          name={SW.poolName}
+          scope={SW.scope}
+          defaultText="crsp-home"
+          same={s.poolName === 'crsp-home'}
+          locked={isViewer() ? SW.viewer : undefined}
+          onUseDefault={() => {
+            renamePool('crsp-home');
+            setName('crsp-home');
+          }}
+          control={
+            <>
+              <TextField label={SW.poolName} value={name} onChange={setName} width="short" readOnly={isViewer()} />
+              <Button
+                disabled={isViewer() || name.trim() === s.poolName || !name.trim()}
+                reason={isViewer() ? SW.viewer : SW.renameReason}
+                reasonQuiet
+                onPress={() => renamePool(name)}
+              >
+                {SW.rename}
+              </Button>
+            </>
+          }
+        />
+        {defs.map((d) => (
+          <SettingLine key={d.key} d={d} values={s.settings} />
+        ))}
+      </SettingRows>
+    </Pane>
+  );
+}
+
 export function PoolConfigScreen() {
   const mem = useMemory();
   const spent = 62;
@@ -1003,6 +1048,7 @@ export function PoolConfigScreen() {
         title="Pool configuration"
         lead="Where the jobs of your repositories run. These screens show mock data: AWS is not built yet, so nothing is created or charged."
       />
+      <PoolSettingsPane />
       <Pane title="Mode" count={4}>
         <ChoiceField
           label="Where jobs run"
