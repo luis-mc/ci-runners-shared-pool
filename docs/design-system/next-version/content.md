@@ -3977,3 +3977,34 @@ The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup*
 | `notBuilt` | Not built yet |
 
 The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
+
+## Pool lists and overview words (CRSP732)
+
+| Key | Word |
+| --- | --- |
+| `overviewLead` | What runs, what waits and what needs you. |
+| `overviewOpen` | A card opens its page. |
+| `cardRunsNow` | Runs now |
+| `cardJobsNow` | Jobs now |
+| `cardWarnings` | Warnings and errors |
+| `warnNone` | Nothing needs you now. |
+| `runnersAllWell` | Every runner takes jobs. |
+| `repoUsing` | using the pool |
+| `repoNeeds` | need you |
+| `repoOff` | not using the pool |
+| `topRuns` | Most runs, last 24 hours |
+| `noRunDay` | No run in the last 24 hours. |
+| `passed24` | Passed, last 24 h |
+| `longestWait` | Longest wait now |
+| `waitP50` | Typical wait (p50) |
+| `waitP95` | Slow end (p95) |
+| `activeTrend` | Active, last 2 h |
+| `jobsTrend` | Running, last 30 min |
+| `repositoriesHistory` | Repositories history |
+| `runsHistory` | Runs history |
+| `jobsHistory` | Jobs history |
+| `howFarBack` | How far back |
+| `searchJobs` | Search jobs |
+| `activeRuns` | Active runs |
+| `waitingJobs` | Waiting jobs |
+| `last10Runs` | Last 10 runs |
