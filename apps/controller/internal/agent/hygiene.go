@@ -103,8 +103,15 @@ func CleanStatuses(ctx context.Context, src CacheSource, fsys runnercache.FS) []
 	return out
 }
 
-func (l *link) reportClean(ctx context.Context) {
+func (l *link) reportClean(ctx context.Context) { l.reportCleanFor(ctx, "") }
+
+// reportCleanFor reports every runner; the one named cleaned says it was just
+// cleaned by Clean up now, which ends the pending flag at the controller.
+func (l *link) reportCleanFor(ctx context.Context, cleaned string) {
 	st := CleanStatuses(ctx, l.cfg.Caches, l.cfg.cacheFS())
+	for _, s := range st {
+		s.CleanedNow = cleaned != "" && s.RunnerName == cleaned
+	}
 	if len(st) == 0 {
 		return
 	}
@@ -134,6 +141,9 @@ func (l *link) applyHygiene(ctx context.Context, m *agentv1.RunnerHygiene) {
 	if folder == "" {
 		l.applyContainerHygiene(ctx, m)
 		return
+	}
+	if m.GetCleanNow() {
+		l.cleanNow(ctx, m.GetRunnerName(), folder)
 	}
 	if hygiene.ReadKeep(sysFS{}, folder) != m.GetKeepDependencies() {
 		if err := hygiene.WriteKeep(sysFS{}, folder, m.GetKeepDependencies()); err != nil {

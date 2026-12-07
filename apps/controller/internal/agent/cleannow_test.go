@@ -1,0 +1,64 @@
+package agent
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/hooks"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/hygiene"
+)
+
+// CRSP717: a RunnerHygiene with clean_now makes the agent run the clean-up of
+// that runner once, then report with cleaned_now set.
+func TestCleanNowRunsTheCleanerAndReports(t *testing.T) {
+	folder := t.TempDir()
+	if err := hygiene.WriteKeep(sysFS{}, folder, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(folder, ".env"), []byte(hygiene.EnvRunnerDir+"="+folder+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	ran := make(chan string, 4)
+	s := &sent{}
+	cfg := Config{
+		Caches:         fixedRunners{{Name: "r1", Folder: folder}},
+		DrainPollEvery: time.Millisecond,
+		CleanRunner: func(f string) hooks.CleanResult {
+			ran <- f
+			return hooks.CleanResult{}
+		},
+	}
+	cfg.Gate = NewGate(nil)
+	cfg.defaults()
+	l := &link{cfg: cfg, out: s.out, facts: &agentv1.Facts{Os: "linux"}}
+	m := &agentv1.RunnerHygiene{RunnerName: "r1", KeepDependencies: true, CleanNow: true}
+	l.applyHygiene(context.Background(), m)
+	l.applyHygiene(context.Background(), m) // a second answer while one runs starts no second clean-up
+	select {
+	case got := <-ran:
+		if got != folder {
+			t.Fatalf("cleaned %s", got)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the clean-up did not run")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		s.mu.Lock()
+		for _, msg := range s.msgs {
+			for _, r := range msg.GetRunnerClean().GetRunners() {
+				if r.GetRunnerName() == "r1" && r.GetCleanedNow() {
+					s.mu.Unlock()
+					return
+				}
+			}
+		}
+		s.mu.Unlock()
+		time.Sleep(5 * time.Millisecond)
+	}
+	t.Fatal("no report with cleaned_now")
+}

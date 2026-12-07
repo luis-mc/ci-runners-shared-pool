@@ -331,3 +331,33 @@ func TestReportCleanFoldsRegistrationsIntoThePoolRunner(t *testing.T) {
 		t.Error("the registrations were not flagged")
 	}
 }
+
+// CRSP717: Clean up now raises a flag the agent reads; the report after the
+// clean-up ends it and sets the unclean reason it carries.
+func TestCleanNowFlagEndsWithTheCleanReport(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(kindMachine("linux", "", true))
+	rec := addPersistent(t, r)
+	if err := r.svc.ReportClean(ctx, "m1", rec.Name, 0, "left C:/work/x"); err != nil {
+		t.Fatal(err)
+	}
+	v, err := r.svc.RequestCleanNow(ctx, rec.ID, "luis")
+	if err != nil || !v.CanCleanUp || !v.CleanupPending {
+		t.Fatalf("request: %+v %v", v, err)
+	}
+	if !r.svc.CleanNowPending("m1", rec.Name) {
+		t.Fatal("not pending")
+	}
+	if err := r.svc.ReportClean(ctx, "m1", rec.Name, 0, ""); err != nil {
+		t.Fatal(err)
+	}
+	if r.svc.CleanNowPending("m1", rec.Name) {
+		t.Error("still pending after the report")
+	}
+	if got := r.svc.Unclean(ctx, "m1", rec.Name); got != "" {
+		t.Errorf("unclean = %q", got)
+	}
+	if !r.au.has("runner.clean_now") {
+		t.Errorf("no audit line: %v", r.au.entries)
+	}
+}

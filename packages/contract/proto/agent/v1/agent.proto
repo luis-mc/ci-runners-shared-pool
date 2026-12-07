@@ -422,6 +422,9 @@ message RunnerCleanStatus {
   int64 dependency_cache_bytes = 3;
   // Plain words naming what stays; empty when the runner is clean.
   string unclean_reason = 4;
+  // cleaned_now is set on the report that follows a Clean up now: it ends the
+  // controller's pending flag (CRSP717).
+  bool cleaned_now = 5;
 }
 
 // RunnerHygiene is the controller's answer to a RunnerClean for one runner: the
@@ -432,6 +435,10 @@ message RunnerHygiene {
   string service_name = 2;
   bool keep_dependencies = 3;
   bool clear_cache = 4;
+  // clean_now asks the agent to run the job clean-up of the runner now, when it
+  // is idle: end what the last job left running, remove its files with retries,
+  // and report the result in a RunnerClean (CRSP717).
+  bool clean_now = 5;
 }
 
 // RemoveRunner removes a runner after a drain. The idle check runs right

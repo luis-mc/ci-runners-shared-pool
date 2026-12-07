@@ -130,6 +130,7 @@ type Service struct {
 
 	hygMu        sync.Mutex      // guards clearPending
 	clearPending map[string]bool // machine|runner name -> a cache clear was asked
+	cleanNow     map[string]bool // machine|runner name -> a Clean up now was asked (CRSP717)
 
 	legacyMu    sync.Mutex     // guards legacyTries
 	legacyTries map[string]int // runner id -> failed tries to remove a light runner left by an older version

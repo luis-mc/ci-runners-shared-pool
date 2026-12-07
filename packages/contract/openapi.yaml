@@ -3655,6 +3655,29 @@ paths:
                 $ref: '#/components/schemas/Runner'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/runners/{runnerId}/cleanup:
+    post:
+      operationId: cleanUpRunnerNow
+      tags: [runners]
+      summary: Clean up a persistent runner now
+      description: >-
+        runners R5.91, CRSP717. Ends the processes the last job left running,
+        removes its files with retries and reports which process still holds
+        them. Runs when the runner is idle; a runner with a job waits for the
+        job to end. Answers 202; the result is the runner's unclean_reason.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunnerId'
+      responses:
+        '202':
+          description: Cleaning now, or after the running job.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Runner'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/runners/{runnerId}/reregister:
     post:
       operationId: reregisterRunner
@@ -13330,6 +13353,16 @@ components:
         reason:
           type: string
           description: Why the runner is in a state that is not idle or busy (UX-19). Absent when there is nothing to say.
+        can_cleanup:
+          type: boolean
+          description: >-
+            True when the runner needs clean-up and the Runners page offers
+            Clean up now (runners R5.91, CRSP717).
+        cleanup_pending:
+          type: boolean
+          description: >-
+            True from a Clean up now until the agent reports the result
+            (CRSP717).
         can_reregister:
           type: boolean
           description: >-

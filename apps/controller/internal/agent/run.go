@@ -1,6 +1,8 @@
 package agent
 
 import (
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/hooks"
+
 	"context"
 	"errors"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent/health"
@@ -161,7 +163,10 @@ type Config struct {
 	RedetectEvery  time.Duration // 10 min
 	SampleEvery    time.Duration // 5 s
 	DrainPollEvery time.Duration // 2 s
-	CacheEvery     time.Duration // 5 min
+	// CleanRunner runs the job clean-up of the runner in folder (Clean up now,
+	// CRSP717); nil is the real one (hooks.Cleaner in agent mode).
+	CleanRunner func(folder string) hooks.CleanResult
+	CacheEvery  time.Duration // 5 min
 	// PolicyEvery is how often the agent checks the power source and the pause
 	// timer; 0 takes 5 s (machines R5.62).
 	PolicyEvery time.Duration

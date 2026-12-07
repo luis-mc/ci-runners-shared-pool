@@ -87,7 +87,8 @@ func procFS(root string) ([]Proc, error) {
 		if err != nil {
 			continue
 		}
-		res = append(res, Proc{PID: pid, PPID: ppid, Owner: owner(info), Name: string(b[i+1 : j])})
+		cwd, _ := os.Readlink(filepath.Join(root, e.Name(), "cwd"))
+		res = append(res, Proc{PID: pid, PPID: ppid, Owner: owner(info), Name: string(b[i+1 : j]), Cwd: cwd})
 	}
 	return res, nil
 }

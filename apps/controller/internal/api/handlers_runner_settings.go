@@ -66,3 +66,17 @@ func (s *server) ClearRunnerCache(ctx context.Context, req gen.ClearRunnerCacheR
 	}
 	return gen.ClearRunnerCache202JSONResponse(toGenRunner(v)), nil
 }
+
+// CleanUpRunnerNow implements POST /api/v1/runners/{runnerId}/cleanup (runners R5.91, CRSP717).
+// The answer is 202: an idle runner cleans now, a runner with a job cleans after the job.
+func (s *server) CleanUpRunnerNow(ctx context.Context, req gen.CleanUpRunnerNowRequestObject) (gen.CleanUpRunnerNowResponseObject, error) {
+	if s.opts.Runners == nil {
+		return gen.CleanUpRunnerNowdefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
+	}
+	v, err := s.opts.Runners.RequestCleanNow(ctx, req.RunnerId, actorFrom(ctx))
+	if err != nil {
+		code, body := runnerFail(err)
+		return gen.CleanUpRunnerNowdefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.CleanUpRunnerNow202JSONResponse(toGenRunner(v)), nil
+}
