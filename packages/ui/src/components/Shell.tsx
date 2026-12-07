@@ -1,9 +1,18 @@
 // The frame of every signed-in screen (web-console spec 4.0): header, top menu (component 2), banner slot,
 // activity strip (component 27) and the page. Landmarks: header, nav, main (UX-17).
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
+import { Tabs } from './Controls';
+import { Dialog } from './Dialog';
 import { useFrameExtras } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
@@ -277,6 +286,211 @@ function RailMenu({
         })}
       </ul>
     </nav>
+  );
+}
+
+/** The width under which a frame draws the phone menu (`PhoneMenu`). The same break the layouts' phone rules use. */
+export const PHONE_QUERY = '(max-width: 699px)';
+
+/** True while the window is phone-wide. A window with no `matchMedia` (a test, a server) is never a phone. */
+export function usePhone(): boolean {
+  const read = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(PHONE_QUERY).matches;
+  const [phone, setPhone] = useState(read);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const m = window.matchMedia(PHONE_QUERY);
+    const on = () => setPhone(m.matches);
+    on();
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return phone;
+}
+
+export interface PhoneMenuWords {
+  /** The button that opens the sheet; `{here}` is the open area. */
+  open: string;
+  /** The sheet's title. */
+  title: string;
+  /** The sheet's own close button (the title bar has a cross as well). */
+  close: string;
+  /** The Commands button in the sheet. */
+  commands: string;
+  /** The label of the page row under the button; `{area}` is the open area. */
+  pages: string;
+}
+
+export const DEFAULT_PHONE_MENU_WORDS: PhoneMenuWords = {
+  open: 'Menu: {here}',
+  title: 'Menu',
+  close: 'Close',
+  commands: 'Commands',
+  pages: '{area} sections',
+};
+
+/** The page of an area that the address is in: the longest matching address wins; a page the menu does not list (a run, a job) belongs to the first. */
+function pageHere(pathname: string, area: NavItem | undefined): string {
+  const pages = area?.pages ?? [];
+  const hit = [...pages]
+    .filter((p) => isHere(pathname, p.to, p.end))
+    .sort((a, b) => b.to.length - a.to.length)[0];
+  return hit?.to ?? pages[0]?.to ?? '';
+}
+
+/**
+ * The menu of a phone (LOOK219, component 2). One Menu button names the open area; under it the area's pages are one
+ * row of tabs that scrolls sideways, so Runs and Jobs need no menu. The button opens one sheet (the shared `Dialog`:
+ * focus goes in and is kept in, Escape closes, focus returns to the button) where every area is listed with its pages
+ * under it: the open area is open and marked, the others open in place, one at a time, so any page is two presses
+ * away and the sheet never closes to change area. Commands and a `footer` (the app version) stay in the sheet. The
+ * data is `NavItem[]` (`pages` are the inner pages); the page passes data only.
+ */
+export function PhoneMenu({
+  items,
+  label = 'Areas',
+  words,
+  onCommands,
+  footer,
+}: {
+  items: readonly NavItem[];
+  label?: string;
+  words?: Partial<PhoneMenuWords> | undefined;
+  /** Shown as a Commands button in the sheet; pressed, the sheet closes first. */
+  onCommands?: (() => void) | undefined;
+  /** What else stays in the sheet, for example the version of the app. */
+  footer?: ReactNode;
+}) {
+  const w = { ...DEFAULT_PHONE_MENU_WORDS, ...words };
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const here = items.find((i) => areaHere(pathname, i));
+  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState<string | undefined>(here?.to);
+  const sheet = useId();
+  useEffect(() => setOpen(false), [pathname]);
+  // The sheet always opens on the current area.
+  useEffect(() => {
+    if (open) setOpened(here?.to);
+  }, [open, here?.to]);
+  const close = () => setOpen(false);
+  return (
+    <>
+      <div className="ds-topmenu__toggle ds-band" data-frame-band data-menu-toggle>
+        <Button
+          onPress={() => setOpen(true)}
+          expanded={open}
+          controls={open ? sheet : undefined}
+        >
+          {w.open.replace('{here}', here?.label ?? label)}
+        </Button>
+      </div>
+      {here?.pages && here.pages.length > 0 ? (
+        <div className="ds-band" data-frame-band>
+          <Tabs
+            label={w.pages.replace('{area}', here.label)}
+            scroll
+            tabs={here.pages.map((p) => ({ id: p.to, label: p.label }))}
+            current={pageHere(pathname, here)}
+            onChange={(to) => void navigate(to)}
+          />
+        </div>
+      ) : null}
+      {open ? (
+        <Dialog
+          title={w.title}
+          size="menu"
+          cancelLabel={w.close}
+          onClose={close}
+          initialFocus="first"
+        >
+          <nav
+            id={sheet}
+            className="ds-phonemenu"
+            aria-label={label}
+            onClick={(e) => {
+              // A link to the page you are on changes no address, so the sheet is closed by the press itself.
+              if ((e.target as HTMLElement).closest('a')) close();
+            }}
+          >
+            <ul className="ds-phonemenu__list">
+              {items.map((i) => {
+                const current = i === here;
+                const pages = i.pages ?? [];
+                const id = `${sheet}-${i.to}`;
+                return (
+                  <li
+                    key={i.to}
+                    className="ds-phonemenu__area"
+                    data-current={current || undefined}
+                  >
+                    {pages.length === 0 ? (
+                      <AreaLink item={i}>{i.label}</AreaLink>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className="ds-phonemenu__head"
+                          aria-expanded={opened === i.to}
+                          aria-controls={id}
+                          {...(current ? { 'aria-current': true } : {})}
+                          onClick={() =>
+                            setOpened((o) => (o === i.to ? undefined : i.to))
+                          }
+                        >
+                          <span>{i.label}</span>
+                          <span className="ds-phonemenu__mark" aria-hidden="true">
+                            {opened === i.to ? '−' : '+'}
+                          </span>
+                        </button>
+                        <ul
+                          id={id}
+                          className="ds-topmenu__pages"
+                          aria-label={i.label}
+                          hidden={opened !== i.to}
+                        >
+                          {pages.map((p) => (
+                            <li key={p.to}>
+                              <NavLink
+                                to={p.to}
+                                {...(p.end ? { end: true } : {})}
+                                className="ds-topmenu__sublink"
+                                {...(current && pageHere(pathname, i) === p.to
+                                  ? { 'aria-current': 'page' as const }
+                                  : {})}
+                              >
+                                {p.label}
+                              </NavLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {onCommands || footer ? (
+              <div className="ds-phonemenu__foot">
+                {onCommands ? (
+                  <Button
+                    onPress={() => {
+                      close();
+                      window.setTimeout(onCommands, 0);
+                    }}
+                  >
+                    {w.commands}
+                  </Button>
+                ) : null}
+                {footer}
+              </div>
+            ) : null}
+          </nav>
+        </Dialog>
+      ) : null}
+    </>
   );
 }
 

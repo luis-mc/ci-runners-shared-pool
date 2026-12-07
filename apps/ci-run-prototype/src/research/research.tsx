@@ -4,8 +4,16 @@
 // live in `research-state.json` at the app root, read and written through the dev server (`/__research/state`),
 // so the orchestrator can change a status and this page shows it within 10 seconds. Shared parts only.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
+import {
+  ActionBar,
   Button,
   Chips,
   Cluster,
@@ -156,28 +164,32 @@ function useResearchState() {
   }, [load]);
 
   /** Sets one status on many features in one write. `what` names the button that is busy. */
-  const setStatus = useCallback(async (ids: readonly string[], status: string, what: string) => {
-    if (ids.length === 0) return;
-    setBusy(what);
-    try {
-      const r = await fetch(STATE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          by: 'owner',
-          features: Object.fromEntries(ids.map((id) => [id, { status }])),
-        }),
-      });
-      const body = (await r.json()) as StateFile & { error?: string };
-      if (!r.ok) throw new Error(body.error ?? `The state address answered ${r.status}.`);
-      setState(body);
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(null);
-    }
-  }, []);
+  const setStatus = useCallback(
+    async (ids: readonly string[], status: string, what: string) => {
+      if (ids.length === 0) return;
+      setBusy(what);
+      try {
+        const r = await fetch(STATE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            by: 'owner',
+            features: Object.fromEntries(ids.map((id) => [id, { status }])),
+          }),
+        });
+        const body = (await r.json()) as StateFile & { error?: string };
+        if (!r.ok)
+          throw new Error(body.error ?? `The state address answered ${r.status}.`);
+        setState(body);
+        setError(null);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [],
+  );
 
   return { state, error, busy, setStatus };
 }
@@ -192,8 +204,8 @@ function StateError({ error }: { error: string | null }) {
   if (!error) return null;
   return (
     <Message tone="problem">
-      The choices file could not be read or saved: {error} The catalogue still shows; choices need
-      the prototype's own dev server.
+      The choices file could not be read or saved: {error} The catalogue still shows;
+      choices need the prototype's own dev server.
     </Message>
   );
 }
@@ -203,8 +215,9 @@ function Running() {
   if (DATA.complete) return null;
   return (
     <Message tone="note" dismissible={false}>
-      The research is still running: {DATA.progress.read} of {DATA.progress.total} pages read,{' '}
-      {DATA.features.length} features so far. This page fills in as the data is written.
+      The research is still running: {DATA.progress.read} of {DATA.progress.total} pages
+      read, {DATA.features.length} features so far. This page fills in as the data is
+      written.
     </Message>
   );
 }
@@ -216,7 +229,12 @@ const coded = (text: string) =>
 function linkWords(url: string, service?: Service): string {
   try {
     const u = new URL(url);
-    const own = u.hostname === 'docs.avrea.com' ? 'phoenix' : u.hostname === 'runs-on.com' ? 'wolverine' : null;
+    const own =
+      u.hostname === 'docs.avrea.com'
+        ? 'phoenix'
+        : u.hostname === 'runs-on.com'
+          ? 'wolverine'
+          : null;
     const s = service ?? own;
     const path = coded(u.pathname === '/' ? '/' : u.pathname.replace(/\/$/, ''));
     return own && s ? `${SERVICE[s]}: ${path}` : coded(`${u.hostname}${path}`);
@@ -243,7 +261,10 @@ function EvidenceLine({ evidence }: { evidence: readonly Evidence[] }) {
   return (
     <>
       {evidence
-        .map((e) => `${e.spec}${e.requirements.length ? ` (${e.requirements.join(', ')})` : ''}`)
+        .map(
+          (e) =>
+            `${e.spec}${e.requirements.length ? ` (${e.requirements.join(', ')})` : ''}`,
+        )
         .join('; ')}
     </>
   );
@@ -284,11 +305,17 @@ export function CatalogueScreen() {
     (skip === 'who' || !who || f.who === who) &&
     (skip === 'crsp' || !crsp || f.crsp.status === crsp) &&
     words.every((w) =>
-      `${f.name} ${f.area} ${f.description} ${f.crsp.gap} ${f.crsp.note}`.toLowerCase().includes(w),
+      `${f.name} ${f.area} ${f.description} ${f.crsp.gap} ${f.crsp.note}`
+        .toLowerCase()
+        .includes(w),
     );
   const shown = DATA.features.filter((f) => matches(f));
-  const areaCount = count(DATA.features.filter((f) => matches(f, 'area')).map((f) => f.area));
-  const whoCount = count(DATA.features.filter((f) => matches(f, 'who')).map((f) => f.who));
+  const areaCount = count(
+    DATA.features.filter((f) => matches(f, 'area')).map((f) => f.area),
+  );
+  const whoCount = count(
+    DATA.features.filter((f) => matches(f, 'who')).map((f) => f.who),
+  );
   const crspCount = count(
     DATA.features.filter((f) => matches(f, 'crsp')).map((f) => f.crsp.status),
   );
@@ -296,8 +323,12 @@ export function CatalogueScreen() {
   const isChosen = (id: string) => stepOf(state, id) !== null;
   const pick = (ids: readonly string[]) => setPicked((p) => new Set([...p, ...ids]));
   const toChoose = [...picked].filter((id) => BY_ID.has(id) && !isChosen(id));
-  const missingShown = shown.filter((f) => f.crsp.status === 'missing' && !isChosen(f.id));
-  const partialShown = shown.filter((f) => f.crsp.status === 'partial' && !isChosen(f.id));
+  const missingShown = shown.filter(
+    (f) => f.crsp.status === 'missing' && !isChosen(f.id),
+  );
+  const partialShown = shown.filter(
+    (f) => f.crsp.status === 'partial' && !isChosen(f.id),
+  );
 
   const all = DATA.features;
   const n = (test: (f: Feature) => boolean) => all.filter(test).length;
@@ -325,7 +356,9 @@ export function CatalogueScreen() {
     {
       id: 'crsp',
       header: 'crsp',
-      cell: (f) => <Status kind={CRSP[f.crsp.status].kind} word={CRSP[f.crsp.status].word} />,
+      cell: (f) => (
+        <Status kind={CRSP[f.crsp.status].kind} word={CRSP[f.crsp.status].word} />
+      ),
       sort: (f) => ['missing', 'partial', 'has', 'na'].indexOf(f.crsp.status),
     },
     {
@@ -404,7 +437,10 @@ export function CatalogueScreen() {
       <PageHeader
         title="Feature catalogue"
         lead="Every feature of Phoenix and Wolverine, and whether crsp has it. Pick features and choose them for implementation."
-        action={
+        hint={`${picked.size} picked`}
+      />
+      <ActionBar
+        primary={
           <Button
             kind="primary"
             disabled={toChoose.length === 0}
@@ -413,7 +449,9 @@ export function CatalogueScreen() {
             busy={busy === 'choose'}
             busyLabel="Choosing"
             onPress={() => {
-              void setStatus(toChoose, 'chosen', 'choose').then(() => setPicked(new Set()));
+              void setStatus(toChoose, 'chosen', 'choose').then(() =>
+                setPicked(new Set()),
+              );
             }}
           >
             {toChoose.length > 0
@@ -421,7 +459,6 @@ export function CatalogueScreen() {
               : 'Choose for implementation'}
           </Button>
         }
-        hint={`${picked.size} picked`}
       />
       <StateError error={error} />
       <Running />
@@ -434,8 +471,16 @@ export function CatalogueScreen() {
         ]}
         states={[
           { count: n((f) => f.crsp.status === 'has'), word: 'crsp has' },
-          { count: n((f) => f.crsp.status === 'partial'), word: 'partial', tone: 'warning' },
-          { count: n((f) => f.crsp.status === 'missing'), word: 'missing', tone: 'danger' },
+          {
+            count: n((f) => f.crsp.status === 'partial'),
+            word: 'partial',
+            tone: 'warning',
+          },
+          {
+            count: n((f) => f.crsp.status === 'missing'),
+            word: 'missing',
+            tone: 'danger',
+          },
           { count: n((f) => f.crsp.status === 'na'), word: 'not applicable' },
         ]}
       />
@@ -492,7 +537,9 @@ export function CatalogueScreen() {
             <Cluster gap="tight">
               <Button
                 disabled={shown.length === 0}
-                onPress={() => pick(shown.filter((f) => !isChosen(f.id)).map((f) => f.id))}
+                onPress={() =>
+                  pick(shown.filter((f) => !isChosen(f.id)).map((f) => f.id))
+                }
               >
                 {`Pick all shown (${shown.filter((f) => !isChosen(f.id)).length})`}
               </Button>
@@ -636,7 +683,10 @@ export function FeatureScreen() {
       <PageHeader
         title={f.name}
         lead={f.description}
-        action={
+        hint={step ? step.label : 'Not chosen'}
+      />
+      <ActionBar
+        primary={
           step ? (
             <LinkButton to={CHOSEN_PATH}>Open Chosen for implementation</LinkButton>
           ) : (
@@ -650,7 +700,6 @@ export function FeatureScreen() {
             </Button>
           )
         }
-        hint={step ? step.label : 'Not chosen'}
       />
       <StateError error={error} />
       <FactGrid
@@ -660,7 +709,9 @@ export function FeatureScreen() {
           { name: 'Who has it', value: WHO[f.who] },
           {
             name: 'crsp',
-            value: <Status kind={CRSP[f.crsp.status].kind} word={CRSP[f.crsp.status].word} />,
+            value: (
+              <Status kind={CRSP[f.crsp.status].kind} word={CRSP[f.crsp.status].word} />
+            ),
           },
           {
             name: 'Chosen',
@@ -674,7 +725,10 @@ export function FeatureScreen() {
           items={[
             { name: 'What crsp does today', value: f.crsp.note },
             { name: 'Gap', value: f.crsp.gap },
-            { name: 'Evidence (spec, requirement)', value: <EvidenceLine evidence={f.crsp.evidence} /> },
+            {
+              name: 'Evidence (spec, requirement)',
+              value: <EvidenceLine evidence={f.crsp.evidence} />,
+            },
           ]}
         />
       </Pane>
@@ -687,8 +741,12 @@ export function FeatureScreen() {
       </Pane>
       <Cluster>
         <LinkButton to={CATALOGUE_PATH}>Back to the catalogue</LinkButton>
-        {prev ? <LinkButton to={`${CATALOGUE_PATH}/${prev.id}`}>Previous feature</LinkButton> : null}
-        {next ? <LinkButton to={`${CATALOGUE_PATH}/${next.id}`}>Next feature</LinkButton> : null}
+        {prev ? (
+          <LinkButton to={`${CATALOGUE_PATH}/${prev.id}`}>Previous feature</LinkButton>
+        ) : null}
+        {next ? (
+          <LinkButton to={`${CATALOGUE_PATH}/${next.id}`}>Next feature</LinkButton>
+        ) : null}
       </Cluster>
     </Page>
   );
@@ -723,7 +781,8 @@ export function ChosenScreen() {
   const counts = count(rows.map((r) => r.step.id));
   const shown = filter ? rows.filter((r) => r.step.id === filter) : rows;
   const sel = rows.filter((r) => picked.has(r.feature.id));
-  const ids = (step: StepId) => sel.filter((r) => r.step.id === step).map((r) => r.feature.id);
+  const ids = (step: StepId) =>
+    sel.filter((r) => r.step.id === step).map((r) => r.feature.id);
   const done = (p: Promise<void>) => void p.then(() => setPicked(new Set()));
 
   const columns: Column<ChosenRow>[] = [
@@ -735,7 +794,12 @@ export function ChosenScreen() {
       ),
       sort: (r) => r.feature.name.toLowerCase(),
     },
-    { id: 'area', header: 'Area', cell: (r) => r.feature.area, sort: (r) => r.feature.area },
+    {
+      id: 'area',
+      header: 'Area',
+      cell: (r) => r.feature.area,
+      sort: (r) => r.feature.area,
+    },
     {
       id: 'crsp',
       header: 'crsp',
@@ -834,10 +898,11 @@ export function ChosenScreen() {
           }))}
         />
         <Text tone="muted">
-          Your buttons: Send to prototype (Chosen to Prototype being designed), Approve prototype
-          (Prototype ready to Approved for implementation) and Unchoose. The orchestrator sets
-          Prototype ready, In implementation, Built and Live, and adds the task and the prototype
-          link. This page reads the file again every 10 seconds.
+          Your buttons: Send to prototype (Chosen to Prototype being designed), Approve
+          prototype (Prototype ready to Approved for implementation) and Unchoose. The
+          orchestrator sets Prototype ready, In implementation, Built and Live, and adds
+          the task and the prototype link. This page reads the file again every 10
+          seconds.
         </Text>
       </Pane>
       {state && rows.length === 0 ? (
@@ -861,19 +926,12 @@ export function ChosenScreen() {
                   Clear picks
                 </Button>
                 <Button
-                  kind="primary"
-                  disabled={ids('chosen').length === 0}
-                  busy={busy === 'send'}
-                  busyLabel="Sending"
-                  onPress={() => done(setStatus(ids('chosen'), 'prototype-designing', 'send'))}
-                >
-                  {`Send to prototype (${ids('chosen').length})`}
-                </Button>
-                <Button
                   disabled={ids('prototype-ready').length === 0}
                   busy={busy === 'approve'}
                   busyLabel="Approving"
-                  onPress={() => done(setStatus(ids('prototype-ready'), 'approved', 'approve'))}
+                  onPress={() =>
+                    done(setStatus(ids('prototype-ready'), 'approved', 'approve'))
+                  }
                 >
                   {`Approve prototype (${ids('prototype-ready').length})`}
                 </Button>
@@ -925,6 +983,21 @@ export function ChosenScreen() {
               ),
             }}
           />
+          <ActionBar
+            primary={
+              <Button
+                kind="primary"
+                disabled={ids('chosen').length === 0}
+                busy={busy === 'send'}
+                busyLabel="Sending"
+                onPress={() =>
+                  done(setStatus(ids('chosen'), 'prototype-designing', 'send'))
+                }
+              >
+                {`Send to prototype (${ids('chosen').length})`}
+              </Button>
+            }
+          />
         </Pane>
       )}
     </Page>
@@ -940,9 +1013,19 @@ export function StrengthsScreen() {
     words.every((w) => `${s.name} ${s.area} ${s.summary}`.toLowerCase().includes(w)),
   );
   const columns: Column<Strength>[] = [
-    { id: 'name', header: 'crsp feature', cell: (s) => s.name, sort: (s) => s.name.toLowerCase() },
+    {
+      id: 'name',
+      header: 'crsp feature',
+      cell: (s) => s.name,
+      sort: (s) => s.name.toLowerCase(),
+    },
     { id: 'area', header: 'Area', cell: (s) => s.area, sort: (s) => s.area },
-    { id: 'what', header: 'What it does', cell: (s) => s.summary, long: (s) => ({ full: s.summary }) },
+    {
+      id: 'what',
+      header: 'What it does',
+      cell: (s) => s.summary,
+      long: (s) => ({ full: s.summary }),
+    },
     {
       id: 'evidence',
       header: 'Spec, requirement',
@@ -959,7 +1042,9 @@ export function StrengthsScreen() {
       <Pane title="crsp only" count={shown.length}>
         <ListToolbar
           label="Strengths"
-          search={<SearchBar value={query} onChange={setQuery} label="Search strengths" />}
+          search={
+            <SearchBar value={query} onChange={setQuery} label="Search strengths" />
+          }
         />
         {shown.length === 0 ? (
           <Empty title="No strength matches the search." />
@@ -995,14 +1080,24 @@ export function SourcesScreen() {
   }, []);
   type Row = (typeof rows)[number];
   const columns: Column<Row>[] = [
-    { id: 'service', header: 'Service', cell: (p) => SERVICE[p.service], sort: (p) => p.service },
+    {
+      id: 'service',
+      header: 'Service',
+      cell: (p) => SERVICE[p.service],
+      sort: (p) => p.service,
+    },
     {
       id: 'page',
       header: 'Page',
       cell: (p) => <Ext href={p.url}>{linkWords(p.url, p.service)}</Ext>,
       sort: (p) => p.url,
     },
-    { id: 'note', header: 'What it covers', cell: (p) => coded(p.note), long: (p) => ({ full: coded(p.note) }) },
+    {
+      id: 'note',
+      header: 'What it covers',
+      cell: (p) => coded(p.note),
+      long: (p) => ({ full: coded(p.note) }),
+    },
     {
       id: 'features',
       header: 'Features from it',
@@ -1015,7 +1110,11 @@ export function SourcesScreen() {
       <PageHeader
         title="Pages read"
         lead={`The documentation pages behind the catalogue, read on ${DATA.generated}. Links open the real page so a claim can be checked.`}
-        action={<Button onPress={() => void navigate(CATALOGUE_PATH)}>Open the catalogue</Button>}
+        action={
+          <Button onPress={() => void navigate(CATALOGUE_PATH)}>
+            Open the catalogue
+          </Button>
+        }
       />
       {DATA.notDone.length > 0 ? (
         <Pane title="Not done" count={DATA.notDone.length}>
@@ -1072,8 +1171,9 @@ export function ResearchShell() {
       <header className="rs-shell__head">
         <p className="rs-shell__title">Research: Phoenix and Wolverine vs crsp</p>
         <p className="rs-shell__lead">
-          {DATA.features.length} features from {DATA.pages.phoenix.length + DATA.pages.wolverine.length}{' '}
-          documentation pages, read on {DATA.generated}.
+          {DATA.features.length} features from{' '}
+          {DATA.pages.phoenix.length + DATA.pages.wolverine.length} documentation pages,
+          read on {DATA.generated}.
         </p>
       </header>
       <Tabs
@@ -1084,7 +1184,10 @@ export function ResearchShell() {
       />
       <main className="rs-shell__body">
         <Routes>
-          <Route path={RESEARCH_PATH} element={<Navigate to={CATALOGUE_PATH} replace />} />
+          <Route
+            path={RESEARCH_PATH}
+            element={<Navigate to={CATALOGUE_PATH} replace />}
+          />
           <Route path={CATALOGUE_PATH} element={<CatalogueScreen />} />
           <Route path={`${CATALOGUE_PATH}/:id`} element={<FeatureScreen />} />
           <Route path={CHOSEN_PATH} element={<ChosenScreen />} />

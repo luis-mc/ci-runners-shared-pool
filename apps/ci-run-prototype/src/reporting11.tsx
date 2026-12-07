@@ -6,9 +6,7 @@
 // on the job page.
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  CappedList,
   DateTime,
-  FactGrid,
   Message,
   Page,
   PageHeader,
@@ -16,6 +14,7 @@ import {
   Segmented,
   Status,
   Table,
+  TextLink,
   type Column,
 } from '@crsp/ui';
 import { clock, dur, repoShort } from './data';
@@ -30,7 +29,6 @@ import {
   lastRuns,
   liveRuns,
   liveRunsOf,
-  machinesOfRun,
   matchesWhere,
   queuedJobsOf,
   runAt,
@@ -43,33 +41,32 @@ import { allRepos } from './elements9';
 import { Bar } from './bars11';
 import { Freshness } from './parts';
 import { msAt } from './pool';
-import { jobStatus, repoStatus, runStatus, type RepoState } from './states';
-import { jobFacts, runFacts } from './facts';
+import { repoStatus, runStatus, type RepoState } from './states';
 import {
   JOBS_HISTORY,
+  JOBS_ISSUES,
   JOBS_LIVE,
-  JobLink,
-  MachineLink,
   REPOSITORIES_HISTORY,
   REPOSITORIES_LIVE,
   RUNS_HISTORY,
   RUNS_LIVE,
   RepoLink,
-  RunLink,
-  RunnerLink,
+  listPath,
   runnerPath,
 } from './links';
-import { WORDS, refOf, runLabel } from './words';
+import { TAB_WORDS, WORDS, issuesLabel } from './words';
+import { PageTabs, usePageTab, type PageTab } from './pagetabs';
 import { useSim } from './sim';
 import { useStore } from './store';
 import { FilterBar, useQueryFilters, type FilterDef } from './filterbar';
 import { RunPicker, RunsTimeline, usePickedRuns } from './runstimeline204';
-import { JobStepsTimeline } from './timeline207';
 import { VisualBody } from './visual';
 import type { LayoutVisual } from './visuals';
+import { JobsByRun, RunJobsTable } from './runjobs220';
 
 export {
   JOBS_HISTORY,
+  JOBS_ISSUES,
   JOBS_LIVE,
   REPOSITORIES_HISTORY,
   REPOSITORIES_LIVE,
@@ -103,7 +100,15 @@ function useParam(name: string): [string, (v: string) => void] {
 
 type View = 'list' | 'timeline' | 'visual';
 
-function ViewSwitch({ view, onChange, visual }: { view: View; onChange: (v: View) => void; visual: LayoutVisual }) {
+function ViewSwitch({
+  view,
+  onChange,
+  visual,
+}: {
+  view: View;
+  onChange: (v: View) => void;
+  visual: LayoutVisual;
+}) {
   return (
     <Segmented<View>
       label="View"
@@ -120,7 +125,15 @@ function ViewSwitch({ view, onChange, visual }: { view: View; onChange: (v: View
 }
 
 /** LOOK210: Live and History are a switch inside the page; each value keeps its own address. */
-function HistorySwitch({ live, history, now }: { live: string; history: string; now: 'live' | 'history' }) {
+function HistorySwitch({
+  live,
+  history,
+  now,
+}: {
+  live: string;
+  history: string;
+  now: 'live' | 'history';
+}) {
   const navigate = useNavigate();
   return (
     <Segmented<'live' | 'history'>
@@ -138,21 +151,33 @@ function HistorySwitch({ live, history, now }: { live: string; history: string; 
 
 /** The filters of Runs and Jobs in the address; choosing another machine drops a runner that is not on it (D304). */
 function useFilters(): [Record<string, string>, (id: string, v: string) => void] {
-  return useQueryFilters(['repo', 'machine', 'runner', 'result', 'state', 'q'], (n, id, v) => {
-    const runner = n.get('runner');
-    if (id === 'machine' && v && runner && !runner.startsWith(`${v}/`)) n.delete('runner');
-  });
+  return useQueryFilters(
+    ['repo', 'machine', 'runner', 'result', 'state', 'q'],
+    (n, id, v) => {
+      const runner = n.get('runner');
+      if (id === 'machine' && v && runner && !runner.startsWith(`${v}/`))
+        n.delete('runner');
+    },
+  );
 }
 
 function whereDefs(machine: string, runner: string): FilterDef[] {
   return [
-    { id: 'machine', label: WORDS.machine, value: machine, allLabel: 'Every machine', options: MACHINE_CHOICES },
+    {
+      id: 'machine',
+      label: WORDS.machine,
+      value: machine,
+      allLabel: 'Every machine',
+      options: MACHINE_CHOICES,
+    },
     {
       id: 'runner',
       label: WORDS.runner,
       value: runner,
       allLabel: 'Every runner',
-      options: RUNNER_CHOICES.filter((r) => !machine || r.value.startsWith(`${machine}/`)),
+      options: RUNNER_CHOICES.filter(
+        (r) => !machine || r.value.startsWith(`${machine}/`),
+      ),
     },
   ];
 }
@@ -187,14 +212,21 @@ function Marks({ runs }: { runs: readonly RunView[] }) {
   return (
     <span className="p-marks" role="img" aria-label={text} title={text}>
       {runs.map((r) => (
-        <span key={r.def.id} className="p-mark" data-mark={runStatus(r.state).kind} aria-hidden="true" />
+        <span
+          key={r.def.id}
+          className="p-mark"
+          data-mark={runStatus(r.state).kind}
+          aria-hidden="true"
+        />
       ))}
     </span>
   );
 }
 
 const passRate = (runs: readonly RunView[]) =>
-  Math.round((runs.filter((r) => r.state === 'passed').length / Math.max(1, runs.length)) * 100);
+  Math.round(
+    (runs.filter((r) => r.state === 'passed').length / Math.max(1, runs.length)) * 100,
+  );
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -221,10 +253,17 @@ function repoRows(repos: readonly string[], t: number): RepoRow[] {
         active,
         queued,
         last: lastRuns(repo, t),
-        state: active ? (queued && !runningJobsOf(repo, t) ? 'waiting' : 'active') : 'idle',
+        state: active
+          ? queued && !runningJobsOf(repo, t)
+            ? 'waiting'
+            : 'active'
+          : 'idle',
       };
     })
-    .sort((a, b) => b.active - a.active || b.queued - a.queued || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        b.active - a.active || b.queued - a.queued || a.name.localeCompare(b.name),
+    );
 }
 
 export function RepositoriesLiveScreen() {
@@ -234,11 +273,19 @@ export function RepositoriesLiveScreen() {
   const q = fv.q ?? '';
   const f = (fv.state ?? '') as '' | RepoState;
   const rows = repoRows(allRepos(s), t);
-  const shown = rows.filter((r) => (!f || r.state === f) && r.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = rows.filter(
+    (r) => (!f || r.state === f) && r.name.toLowerCase().includes(q.trim().toLowerCase()),
+  );
   const active = rows.reduce((n, r) => n + r.active, 0);
   const queued = rows.reduce((n, r) => n + r.queued, 0);
   const columns: Column<RepoRow>[] = [
-    { id: 'state', header: WORDS.status, cell: (r) => <Status {...repoStatus(r.state)} />, sort: (r) => r.state, line: 1 },
+    {
+      id: 'state',
+      header: WORDS.status,
+      cell: (r) => <Status {...repoStatus(r.state)} />,
+      sort: (r) => r.state,
+      line: 1,
+    },
     {
       id: 'name',
       header: WORDS.repo,
@@ -248,8 +295,20 @@ export function RepositoriesLiveScreen() {
       title: (r) => r.repo,
       line: 1,
     },
-    { id: 'active', header: 'Active runs', cell: (r) => String(r.active), sort: (r) => r.active, line: 2 },
-    { id: 'queued', header: 'Waiting jobs', cell: (r) => String(r.queued), sort: (r) => r.queued, line: 2 },
+    {
+      id: 'active',
+      header: 'Active runs',
+      cell: (r) => String(r.active),
+      sort: (r) => r.active,
+      line: 2,
+    },
+    {
+      id: 'queued',
+      header: 'Waiting jobs',
+      cell: (r) => String(r.queued),
+      sort: (r) => r.queued,
+      line: 2,
+    },
     {
       id: 'last',
       header: 'Last 10 runs',
@@ -262,7 +321,11 @@ export function RepositoriesLiveScreen() {
       header: 'Passed',
       cell: (r) =>
         r.last.length ? (
-          <Bar label={`Passed of the last ${r.last.length} runs of ${r.name}`} value={passRate(r.last)} warnAt={101} />
+          <Bar
+            label={`Passed of the last ${r.last.length} runs of ${r.name}`}
+            value={passRate(r.last)}
+            warnAt={101}
+          />
         ) : (
           'no run yet'
         ),
@@ -279,7 +342,11 @@ export function RepositoriesLiveScreen() {
       <Freshness at={clock(t)} by="runner" />
       <FilterBar
         label="Repositories"
-        search={{ value: q, onChange: (v) => setFv('q', v), label: 'Search repositories' }}
+        search={{
+          value: q,
+          onChange: (v) => setFv('q', v),
+          label: 'Search repositories',
+        }}
         filters={[
           {
             id: 'state',
@@ -305,7 +372,11 @@ export function RepositoriesLiveScreen() {
           rowKey={(r) => r.repo}
           rowLabel={(r) => r.name}
           fold="lines"
-          detail={{ label: 'Runs', rowOpen: true, render: (r) => <RepoRuns repo={r.repo} t={t} /> }}
+          detail={{
+            label: 'Runs',
+            rowOpen: true,
+            render: (r) => <RepoRuns repo={r.repo} t={t} />,
+          }}
         />
       </Pane>
     </Page>
@@ -337,7 +408,11 @@ export function RepositoriesHistoryScreen() {
       header: 'Passed',
       cell: (r) =>
         r.last.length ? (
-          <Bar label={`Passed of the last ${r.last.length} runs of ${r.name}`} value={passRate(r.last)} warnAt={101} />
+          <Bar
+            label={`Passed of the last ${r.last.length} runs of ${r.name}`}
+            value={passRate(r.last)}
+            warnAt={101}
+          />
         ) : (
           'no run yet'
         ),
@@ -348,13 +423,20 @@ export function RepositoriesHistoryScreen() {
       id: 'took',
       header: 'Average run',
       cell: (r) =>
-        r.last.length ? dur(r.last.reduce((n, x) => n + x.elapsed, 0) / r.last.length) : 'no run yet',
+        r.last.length
+          ? dur(r.last.reduce((n, x) => n + x.elapsed, 0) / r.last.length)
+          : 'no run yet',
       line: 2,
     },
     {
       id: 'when',
       header: 'Last run ended',
-      cell: (r) => (r.last[0]?.endedAt !== undefined ? <DateTime value={msAt(r.last[0].endedAt)} /> : 'never'),
+      cell: (r) =>
+        r.last[0]?.endedAt !== undefined ? (
+          <DateTime value={msAt(r.last[0].endedAt)} />
+        ) : (
+          'never'
+        ),
       line: 2,
     },
   ];
@@ -364,7 +446,11 @@ export function RepositoriesHistoryScreen() {
         title="Repositories history"
         lead="How each repository did over its last 10 finished runs. A name opens its finished runs."
       />
-      <HistorySwitch live={REPOSITORIES_LIVE} history={REPOSITORIES_HISTORY} now="history" />
+      <HistorySwitch
+        live={REPOSITORIES_LIVE}
+        history={REPOSITORIES_HISTORY}
+        now="history"
+      />
       <Pane title="Repositories" count={rows.length}>
         <Table
           caption="Repositories with their finished runs"
@@ -382,75 +468,23 @@ export function RepositoriesHistoryScreen() {
 // ---------------------------------------------------------------------------------------------------------------
 // Runs (D303): Live and History
 
-const runFilter = (runs: readonly RunView[], repo: string, machine: string, runner: string): RunView[] =>
-  runs.filter((r) => (!repo || r.def.repo === repo) && (!machine && !runner ? true : matchesWhere(whereOfRun(r), machine, runner)));
-
-const machineNames = (r: RunView) => machinesOfRun(r).map((m) => m.name);
-
-function runColumns(history: boolean): Column<RunView>[] {
-  return [
-    {
-      id: 'status',
-      header: WORDS.status,
-      cell: (r) => <Status {...runStatus(r.state)} />,
-      sort: (r) => r.state,
-      line: 1,
-    },
-    {
-      id: 'run',
-      header: WORDS.run,
-      grow: 2,
-      cell: (r) => (
-        <RunLink run={r.def}>
-          {r.def.title} · {r.def.workflow} #{r.def.number}
-        </RunLink>
-      ),
-      title: (r) => runLabel(r.def),
-      line: 1,
-    },
-    {
-      id: 'repo',
-      header: WORDS.repo,
-      grow: 2,
-      cell: (r) => <RepoLink repo={r.def.repo} history={history} />,
-      sort: (r) => r.def.repo,
-      line: 2,
-    },
-    { id: 'ref', header: WORDS.ref, cell: (r) => refOf(r.def), grow: 1, line: 2 },
-    {
-      id: 'machines',
-      header: WORDS.machines,
-      cell: (r) => <CappedList items={machineNames(r)} />,
-      title: (r) => machineNames(r).join(', '),
-      grow: 1,
-      secondary: true,
-    },
-    {
-      id: 'time',
-      header: history ? WORDS.took : WORDS.runningFor,
-      cell: (r) => dur(r.elapsed),
-      sort: (r) => r.elapsed,
-      line: 1,
-    },
-    {
-      id: 'when',
-      header: history ? WORDS.ended : WORDS.started,
-      cell: (r) => <DateTime value={msAt(history ? (r.endedAt ?? r.startAt) : r.startAt)} />,
-      sort: (r) => (history ? (r.endedAt ?? 0) : r.startAt),
-      line: 2,
-    },
-  ];
-}
-
-/** The detail under a run row: the run's facts (what the columns do not show) and its jobs on its own clock. */
-function RunDetail({ run, t }: { run: RunView; t: number }) {
-  return (
-    <div className="p-detail207">
-      <FactGrid dense items={runFacts(run, 'row')} />
-      <RunsTimeline runs={[run]} t={t} />
-    </div>
+const runFilter = (
+  runs: readonly RunView[],
+  repo: string,
+  machine: string,
+  runner: string,
+): RunView[] =>
+  runs.filter(
+    (r) =>
+      (!repo || r.def.repo === repo) &&
+      (!machine && !runner ? true : matchesWhere(whereOfRun(r), machine, runner)),
   );
-}
+
+/** Every listed job of these runs (the rows a run opens to). */
+const jobsOf = (runs: readonly RunView[], t: number): JobItem[] => {
+  const ids = new Set(runs.map((r) => r.def.id));
+  return jobItems(t).filter((j) => ids.has(j.run.id));
+};
 
 export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
   const { t } = useSim();
@@ -470,14 +504,21 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
       />
       <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="live" />
       <Freshness at={clock(t)} by="runner" />
-      <ViewSwitch view={v} onChange={(x) => setView(x === 'list' ? '' : x)} visual={visual} />
+      <ViewSwitch
+        view={v}
+        onChange={(x) => setView(x === 'list' ? '' : x)}
+        visual={visual}
+      />
       {v === 'visual' ? (
         <VisualBody visual={visual} />
       ) : (
         <>
           <FilterBar
             label="Runs"
-            filters={[repoDef(f.repo ?? ''), ...whereDefs(f.machine ?? '', f.runner ?? '')]}
+            filters={[
+              repoDef(f.repo ?? ''),
+              ...whereDefs(f.machine ?? '', f.runner ?? ''),
+            ]}
             onChange={setF}
             count={plural(running.length, 'run', 'runs')}
           />
@@ -493,15 +534,13 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
               )}
             </Pane>
           ) : (
-            <Table
+            <RunJobsTable
               title="Going now"
               caption="Runs that wait or run now"
-              columns={runColumns(false)}
-              rows={running}
-              rowKey={(r) => String(r.def.id)}
-              rowLabel={(r) => runLabel(r.def)}
-              fold="lines"
-              detail={{ label: WORDS.jobs, rowOpen: true, render: (r) => <RunDetail run={r} t={t} /> }}
+              runs={running}
+              jobs={jobsOf(running, t)}
+              time="live"
+              closed
             />
           )}
         </>
@@ -530,7 +569,11 @@ export function RunsHistoryScreen() {
       <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="history" />
       <FilterBar
         label="Finished runs"
-        filters={[resultDef(result, false), repoDef(f.repo ?? ''), ...whereDefs(f.machine ?? '', f.runner ?? '')]}
+        filters={[
+          resultDef(result, false),
+          repoDef(f.repo ?? ''),
+          ...whereDefs(f.machine ?? '', f.runner ?? ''),
+        ]}
         onChange={setF}
         count={`${past.length} of ${all.length} runs`}
       />
@@ -538,14 +581,12 @@ export function RunsHistoryScreen() {
         {past.length === 0 ? (
           <Message tone="note">{WORDS.noFinishedRun}</Message>
         ) : (
-          <Table
+          <RunJobsTable
             caption="Finished runs"
-            columns={runColumns(true)}
-            rows={past}
-            rowKey={(r) => String(r.def.id)}
-            rowLabel={(r) => runLabel(r.def)}
-            fold="lines"
-            detail={{ label: WORDS.jobs, rowOpen: true, render: (r) => <RunDetail run={r} t={t} /> }}
+            runs={past}
+            jobs={jobsOf(past, t)}
+            time="history"
+            closed
           />
         )}
       </Pane>
@@ -555,67 +596,6 @@ export function RunsHistoryScreen() {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Jobs (D303): Live and History
-
-/** The one job list's columns (Jobs live and history). No CPU or memory (owner, 07 Dec): those are on the job page. */
-function jobColumns(history: boolean): Column<JobItem>[] {
-  return [
-    {
-      id: 'status',
-      header: WORDS.status,
-      cell: (r) => <Status {...jobStatus(r.state)} />,
-      sort: (r) => r.state,
-      line: 1,
-    },
-    {
-      id: 'job',
-      header: WORDS.job,
-      grow: 2,
-      cell: (r) => <JobLink job={{ id: r.id, name: r.job.name }} />,
-      title: (r) => r.job.name,
-      sort: (r) => r.job.name,
-      line: 1,
-    },
-    {
-      id: 'run',
-      header: WORDS.run,
-      grow: 1,
-      // LOOK207: the chain job -> run -> repository: the repository opens Runs filtered to it, the run its page.
-      cell: (r) => (
-        <>
-          <RepoLink repo={r.run.repo} history={history} /> <RunLink run={r.run} job={r.id} />
-        </>
-      ),
-      title: (r) => runLabel(r.run),
-      line: 2,
-    },
-    { id: 'machine', header: WORDS.machine, cell: (r) => <MachineLink id={r.job.machine} />, grow: 1, line: 2 },
-    {
-      id: 'runner',
-      header: WORDS.runner,
-      cell: (r) => <RunnerLink machine={r.job.machine} runner={r.job.runner} />,
-      line: 2,
-    },
-    { id: 'wait', header: WORDS.waited, cell: (r) => dur(r.waited), sort: (r) => r.waited, secondary: true },
-    {
-      id: 'time',
-      header: history ? WORDS.took : WORDS.runningFor,
-      cell: (r) => (r.state === 'waiting' ? 'not started' : dur(r.ran)),
-      sort: (r) => r.ran,
-      line: 1,
-    },
-  ];
-}
-
-/** The detail under a job row: what the columns do not show, and the job's steps on its clock (the job page's own). */
-function JobDetail({ item, t }: { item: JobItem; t: number }) {
-  const facts = jobFacts(item.view, 'row');
-  return (
-    <div className="p-detail207">
-      {facts.length ? <FactGrid dense items={facts} /> : null}
-      <JobStepsTimeline job={item.view} t={t} />
-    </div>
-  );
-}
 
 /** Every active job on one clock axis, grouped by its run: the same RunsTimeline as Runs > Timeline (LOOK204). */
 function ActiveJobsTimeline({ items, t }: { items: readonly JobItem[]; t: number }) {
@@ -632,8 +612,7 @@ function ActiveJobsTimeline({ items, t }: { items: readonly JobItem[]; t: number
   );
 }
 
-export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
-  const { t } = useSim();
+function JobsLive({ visual, t }: { visual: LayoutVisual; t: number }) {
   const [view, setView] = useParam('view');
   const [f, setF] = useFilters();
   const machine = f.machine ?? '';
@@ -649,17 +628,14 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
         (!machine && !runner ? true : matchesWhere([j.job], machine, runner)),
     )
     .sort((a, b) => Number(b.state === 'running') - Number(a.state === 'running'));
-  const running = items.filter((j) => j.state === 'running').length;
   const v: View = view === 'timeline' || view === 'visual' ? view : 'list';
   return (
-    <Page>
-      <PageHeader
-        title="Jobs"
-        lead={`${running} ${running === 1 ? 'job runs' : 'jobs run'} now and ${items.length - running} ${items.length - running === 1 ? 'waits' : 'wait'} for a runner. A job opens its own page.`}
+    <>
+      <ViewSwitch
+        view={v}
+        onChange={(x) => setView(x === 'list' ? '' : x)}
+        visual={visual}
       />
-      <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="live" />
-      <Freshness at={clock(t)} by="runner" />
-      <ViewSwitch view={v} onChange={(x) => setView(x === 'list' ? '' : x)} visual={visual} />
       {v === 'visual' ? (
         <VisualBody visual={visual} />
       ) : (
@@ -691,25 +667,21 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
               <ActiveJobsTimeline items={items} t={t} />
             </Pane>
           ) : (
-            <Table
+            <JobsByRun
               title="Active jobs"
-              caption="Jobs that run or wait now"
-              columns={jobColumns(false)}
-              rows={items}
-              rowKey={(r) => r.job.id}
-              rowLabel={(r) => r.job.name}
-              fold="lines"
-              detail={{ label: 'Timeline', rowOpen: true, render: (r) => <JobDetail item={r} t={t} /> }}
+              caption="Jobs that run or wait now, under their runs"
+              jobs={items}
+              t={t}
+              time="live"
             />
           )}
         </>
       )}
-    </Page>
+    </>
   );
 }
 
-export function JobsHistoryScreen() {
-  const { t } = useSim();
+function JobsHistory({ t }: { t: number }) {
   const [f, setF] = useFilters();
   const result = f.result ?? '';
   const repo = f.repo ?? '';
@@ -725,33 +697,114 @@ export function JobsHistoryScreen() {
     )
     .slice(0, 80);
   return (
-    <Page>
-      <PageHeader
-        title="Jobs history"
-        lead={`The latest jobs that finished, newest first (${all.length} in all, the newest 80 shown). A row opens its steps on its clock.`}
-      />
-      <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="history" />
+    <>
       <FilterBar
         label="Finished jobs"
         filters={[resultDef(result, true), repoDef(repo), ...whereDefs(machine, runner)]}
         onChange={setF}
-        count={plural(items.length, 'job', 'jobs')}
+        count={`${plural(items.length, 'job', 'jobs')}, newest first, of ${all.length}`}
       />
       <Pane title="Finished jobs" count={items.length}>
         {items.length === 0 ? (
           <Message tone="note">{WORDS.noFinishedJob}</Message>
         ) : (
-          <Table
-            caption="Finished jobs"
-            columns={jobColumns(true)}
-            rows={items}
-            rowKey={(r) => r.job.id}
-            rowLabel={(r) => r.job.name}
-            fold="lines"
-            detail={{ label: 'Timeline', rowOpen: true, render: (r) => <JobDetail item={r} t={t} /> }}
+          <JobsByRun
+            caption="Finished jobs, under their runs"
+            jobs={items}
+            t={t}
+            time="history"
           />
         )}
       </Pane>
+    </>
+  );
+}
+
+/** LOOK216: a waiting job is stuck when no free slot will take it (no runner has its labels, its machine drains, it
+ * asks for more memory than a machine has); the free_slot wait is the normal queue. */
+const isStuck = (j: JobItem): boolean =>
+  j.state === 'waiting' &&
+  !!j.view.def.waitReason &&
+  j.view.def.waitReason !== 'free_slot';
+const FAILED_WINDOW = 3600;
+const failedRecently = (j: JobItem, t: number): boolean =>
+  (j.state === 'failed' || j.state === 'timed out') && j.at >= t - FAILED_WINDOW;
+
+/** The Jobs Issues tab: stuck jobs first (they need the owner), then the jobs that failed in the last hour. */
+function JobsIssues({
+  stuck,
+  failed,
+  t,
+}: {
+  stuck: readonly JobItem[];
+  failed: readonly JobItem[];
+  t: number;
+}) {
+  return (
+    <>
+      <Pane
+        title={TAB_WORDS.stuck}
+        count={stuck.length}
+        tone={stuck.length ? 'problem' : undefined}
+      >
+        {stuck.length === 0 ? (
+          <Message tone="note">{TAB_WORDS.stuckEmpty}</Message>
+        ) : (
+          <JobsByRun caption={TAB_WORDS.stuck} jobs={stuck} t={t} time="live" why />
+        )}
+      </Pane>
+      <Pane
+        title={TAB_WORDS.failedHour}
+        count={failed.length}
+        tone={failed.length ? 'problem' : undefined}
+      >
+        {failed.length === 0 ? (
+          <Message tone="note">{TAB_WORDS.failedHourEmpty}</Message>
+        ) : (
+          <JobsByRun caption={TAB_WORDS.failedHour} jobs={failed} t={t} time="history" />
+        )}
+        <TextLink to={listPath(JOBS_HISTORY, { result: 'failed' })}>
+          {TAB_WORDS.allFailed}
+        </TextLink>
+      </Pane>
+    </>
+  );
+}
+
+/** LOOK216 (owner, 07 Dec): Jobs is one page with tabs, as Machines: Live (running and waiting), History (finished,
+ * with its filters) and Issues (stuck jobs and the failures of the last hour; problem tone above 0). Each tab has its
+ * own address (/jobs, /jobs/history, /jobs/issues); no stat cards. */
+export function JobsScreen({ visual }: { visual: LayoutVisual }) {
+  const { t } = useSim();
+  const all = jobItems(t);
+  const live = all.filter(isLiveJob);
+  const running = live.filter((j) => j.state === 'running').length;
+  const stuck = live.filter(isStuck);
+  const failed = all.filter((j) => failedRecently(j, t)).sort((a, b) => b.at - a.at);
+  const issues = stuck.length + failed.length;
+  const tabs: PageTab[] = [
+    { id: 'live', label: TAB_WORDS.live, to: JOBS_LIVE },
+    { id: 'history', label: TAB_WORDS.history, to: JOBS_HISTORY },
+    {
+      id: 'issues',
+      label: issuesLabel(issues),
+      to: JOBS_ISSUES,
+      tone: issues ? 'problem' : undefined,
+    },
+  ];
+  const tab = usePageTab(tabs);
+  const waiting = live.length - running;
+  return (
+    <Page>
+      <PageHeader
+        title="Jobs"
+        lead={`${stuck.length ? `${plural(stuck.length, 'job is', 'jobs are')} stuck. ` : ''}${running} ${running === 1 ? 'job runs' : 'jobs run'} now and ${waiting} ${waiting === 1 ? 'waits' : 'wait'} for a runner.`}
+      />
+      <Freshness at={clock(t)} by="runner" />
+      <PageTabs label="Jobs sections" tabs={tabs} />
+      {tab === 'live' ? <JobsLive visual={visual} t={t} /> : null}
+      {tab === 'history' ? <JobsHistory t={t} /> : null}
+      {tab === 'issues' ? <JobsIssues stuck={stuck} failed={failed} t={t} /> : null}
     </Page>
   );
 }

@@ -3043,3 +3043,107 @@ Owner feedback 07 Dec (prototype only). Resource pages show all their data and s
 | Approve here / Approve the deployment here | The next step of a job that waits for a fork approval or a reviewer, done from crsp. |
 | See it on GitHub | The second way to see a run or a job; never the only one. |
 
+
+## Settings and Analytics words, LOOK215
+
+Review prototype only (D328); the console takes them when the screens are ported. Source of truth for the prototype: `apps/ci-run-prototype/src/words.ts` (`SETTINGS_WORDS`, `ANALYTICS_WORDS`).
+
+| Where | Words |
+|---|---|
+| Settings sections | Appearance and sign-in · Updates · Notices and history · Advanced |
+| Settings lead | App-wide settings. A change saves at once. Pool and machine values are in Setup. |
+| Setting row | Default: {value} · Same as default · Use the default |
+| Viewer | Only an admin changes settings. · You are a viewer: you can look, an admin changes settings. |
+| Updates | Installed · Available · up to date · Update now · Updating |
+| Advanced actions | Back up now · Backing up · Export config |
+| New settings | Viewers · Sign-in address · Backups · CLI tokens end after · Metrics address · Tray links |
+| Audit log | Who changed what, newest first. · When · Who · What · From · People · crsp and machines · No change matches. Choose All or clear the search. |
+| Pool configuration | Pool · Pool name · Rename · Type a new name. |
+| GitHub App | How crsp talks to GitHub. Webhooks and the App key. |
+| Analytics tabs | Overview · Suggestions · Savings · Compare · Charts · Run elsewhere · Run failures |
+| Analytics numbers | Could save · Saved · Pass rate · Pool busy · Waiting now |
+| Analytics panes | Slower · Waiting why · Runner or code · More |
+| Suggestions | Saves · Confidence · Action · open · applied · hidden · Applying · Hide 7 days · Show again · Measured · Why · Now · After · First seen · Nothing to save: every suggestion is applied or hidden. |
+| Savings | By repository · By machine · View · Rates: Linux $0.008, Windows $0.016, macOS $0.08 a minute. Public repositories count minutes, not money. |
+| Compare | On crsp · GitHub-hosted · Would cost |
+| Run elsewhere | Ran on · Cost · Reason · no crsp label · Cloud overflow · not on the pool · Move to the pool · Keep on the pool · Opening a pull request · moved · Every job of the range ran on the pool. |
+| Empty | No finished job yet. Analytics fills in as jobs finish. |
+
+## List page tabs words, LOOK216
+
+Owner feedback 07 Dec (prototype). Setup > Machines, Setup > Runners and Pool > Jobs are one page each with tabs; each tab has its own address. No stat cards: the rows hold the numbers and the page lead is the one summary.
+
+| Word | Where |
+|---|---|
+| List | The first tab of Machines (`/pool/machines`) and Runners (`/pool/runners`): the filters and the table. |
+| Default settings | The second tab of Machines (`/pool/machines/defaults`). |
+| Issues N | The last tab of Machines, Runners and Jobs (`/pool/machines/issues`, `/pool/runners/issues`, `/jobs/issues`); with N above 0 it has the problem sign and colour. |
+| Live / History | The first two tabs of Jobs (`/jobs`, `/jobs/history`). |
+| Stuck jobs | A pane of Jobs > Issues: waiting jobs no free slot will take (no runner has the labels, the machine drains, too little memory). |
+| No job is stuck. Every waiting job waits for a free slot. | Stuck jobs, empty. |
+| Failed in the last hour | A pane of Jobs > Issues: failed and timed-out jobs of the last hour. |
+| No job failed or timed out in the last hour. | Failed in the last hour, empty. |
+| Every failed job | The link from Jobs > Issues to History filtered to failed. |
+| Runner setup issues / No runner has a setup issue. | Runners > Issues, and its empty text. |
+
+## Images, GitHub App and time words, LOOK218
+
+Review prototype only (D328; owner decisions D346 to D349, 07 Dec). Source of truth for the prototype: `apps/ci-run-prototype/src/words.ts` (`REGISTRY_WORDS`, `SERVICES_B_WORDS`, `SETTINGS_WORDS`, `TIME_WORDS`).
+
+| Where | Words |
+|---|---|
+| Images page (`/pool/shared/images`) | Images · Builds · Profiles · Caches · Mirror · Retention · Scans · Settings; a row's build: building, step {n} of {m} · build failed · built {when} |
+| GitHub App > Repositories | What the GitHub App sees of each repository. Turn the pool on or off and set its rules on the repository page. · App can see it · Permissions · ok · missing: Actions read · Last delivery · runs-on variables set |
+| GitHub App > Settings | Jobs arrive by · webhooks · polling, up to 15 s late (Public repositories left this tab: it lives in Pool configuration only) |
+| Settings, top line | Pool values live in Setup: Pool configuration, Machines > Default settings, Agent installers and GitHub App. |
+| Setup > Machines | Agent installers (opens Add a machine on its installer files) |
+| Time picker | Hours · Minutes · Hour up · Hour down · Minute up · Minute down · {label}, hours and minutes |
+| Time picker labels | From · Until (Update window) · At (Backups) · Cleanup time (Images > Settings) |
+| Backups | Daily, keep 7 · Daily, keep 30 · Off · Daily {HH:MM}, keep {n} |
+| Removed | Update channel · Stable · Beta (D348) · Policy · 2 parallel jobs, normal priority, fork pull requests off (D347) |
+
+## Picker sheet and Doctor words, LOOK219
+
+Review prototype only (D328; owner decisions D350, D357, D358, 07 Dec). Source of truth for the prototype: `apps/ci-run-prototype/src/words.ts` (`DOCTOR_WORDS`, `TIME_WORDS`); the sheet's own labels are in `packages/ui/src/pickers/TimeSheet.tsx`.
+
+| Where | Words |
+|---|---|
+| Picker sheet (phone, every picker) | the setting's name as the title · the big value (04:00) · Cancel · Done · Hide (the close x) |
+| Time sheet | Hours · Minutes · Hour up · Hour down · Minute up · Minute down |
+| Doctor, under Passing | {n} suggestions could save {m} min a week (one line, opens Analytics > Suggestions; 1 suggestion could save {m} min a week; hidden when there are none) |
+| Removed | Hosted fallback (GitHub App > Settings; Setup > Pool configuration > Mode owns where jobs overflow, D357) |
+
+## Phone menu words, LOOK219
+
+Review prototype only (D328; owner feedback 07 Dec, 393 px). Source of truth: `apps/ci-run-prototype/src/words.ts` (`MENU_WORDS`); the shared defaults are `DEFAULT_PHONE_MENU_WORDS` in `Shell.tsx`.
+
+| Where | Words |
+|---|---|
+| Menu button (phone) | Menu: {here} (the open area) |
+| Sheet title | Menu |
+| Sheet close button | Close (the title bar has the shared cross as well) |
+| Sheet, foot | Commands · the app version |
+| Page row under the button | {area} sections (the tab list's name for a screen reader) |
+| Area with pages | the area's name, the pages under it; a `+` or `-` mark (hidden from speech) |
+
+## Name suggestions, repository tabs and Add runners words, LOOK219
+
+Review prototype only (D328, D356). Source of truth: `apps/ci-run-prototype/src/words.ts` (`NAME_FIELD_WORDS`, `ADD_RUNNER_WORDS`, `MACHINE_NAME_WORDS`) and `packages/ui/src/components/NameField.tsx`.
+
+| Where | Words |
+|---|---|
+| Name field | Names from · Default · Comics · Manga · Fruits · Vegetables · Colours · New name · Default name · Pick Comics, Manga, Fruits, Vegetables or Colours first. · It is the default name now. · A runner name has letters, digits, - and _ only. It will be called {name}. · That name is taken in the pool. It will be called {name}. · Names: {list}. |
+| Add a machine | Name · How the machine is called in crsp. The default is the name of the computer. |
+| Add runners | Add runners · Pick the machine, how many runners and what to call them. crsp makes them, signs them in and keeps them clean after each job. · Machine · Full: it has the most runners it can take. · room for {n} more · {n} slots · How many runners · Size · Type · Name of the runner · Name of the first runner · How the runner is called in crsp. · Open the machine · No runner yet. Add the first one so jobs can run. · Create {n} runner(s) |
+| Repository page | Overview · runs-on · Rules · Runners · Advice {n} · All {n} checks pass · {n} of 6 checks need a look · Who runs its jobs · Limits and image · Cloud overflow for this repository · Save rules |
+
+## Grouped lists words, LOOK220
+
+Review prototype only (D328, D361). Source of truth: `apps/ci-run-prototype/src/words.ts` (`WORDS.runAndJob`, `WORDS.time`, `jobCount`) and `packages/ui/src/components/GroupedTable.tsx`.
+
+| Where | Words |
+|---|---|
+| Column heads | Run and job · Time (a list of live and finished jobs; a live list says Running for, a finished one Took) |
+| Count button of a run | 1 job · {n} jobs |
+| Runner of a job that no runner took | Waiting for a runner (it waits) · no runner (it ended without one) |
+| Row spoken name | {job}, {state}, {time}, on {machine} {runner} · {title} · {workflow} #{n} · {repository}, {state}, {time}, {how it started} |

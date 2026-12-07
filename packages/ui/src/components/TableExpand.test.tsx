@@ -54,7 +54,7 @@ describe('Table expanded row', () => {
     expect(screen.getAllByRole('button', { name: 'Full error' })).toHaveLength(1);
     expect(screen.getByText('reset folder owner').className).toBe('ds-table__clip');
     expect(screen.getByText('stopped').className).toBe('');
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('region', { name: /Full error/ })).toBeNull();
   });
 
   it('opens the full text in a full-width row; aria-expanded and aria-controls follow', () => {
@@ -71,7 +71,7 @@ describe('Table expanded row', () => {
     expect(cell?.closest('tr')?.className).toBe('ds-table__expanded');
     expect(cell?.closest('tr')?.hasAttribute('data-list-row')).toBe(false);
     fireEvent.click(button);
-    expect(screen.queryByRole('region')).toBeNull();
+    expect(screen.queryByRole('region', { name: /Full error/ })).toBeNull();
     expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
