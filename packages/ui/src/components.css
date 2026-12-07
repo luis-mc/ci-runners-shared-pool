@@ -2553,6 +2553,10 @@ legend > .ds-field__changed {
   gap: var(--ds-space-3);
   padding-block-start: var(--ds-space-2);
 }
+/* CRSP738: the More section holds whole panes; they keep the page's section gap (UX-69), as outside the fold. */
+.ds-more > .ds-disclosure__body {
+  gap: var(--ds-space-6);
+}
 .ds-choice__row[data-aside] {
   justify-content: space-between;
 }

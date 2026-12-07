@@ -1718,4 +1718,4 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Used for:** the one collapsed "More" section at the end of a CRSP, Pool or Setup page. It holds the features the new layout has no place for, so nothing shipped is lost.
 - **Anatomy and looks:** a Disclosure (`details` and its summary) whose body is the named region; closed by default. The fold is the outer element, so a closed More section is a fold of the page like any Disclosure, not a page section outside a pane (Look Option B; CRSP738).
 - **States:** closed, open. The page passes the content and draws loading, empty and failed around it.
-- **Keyboard and screen reader:** the summary is a real button; the region it opens is named "More" (CORE-5).
+- **Keyboard and screen reader:** the summary is a real button; the region it opens is named "More" (CORE-5). The panes in the open body keep the page's section gap (`--ds-space-6`) between them (CRSP738, UX-69).
