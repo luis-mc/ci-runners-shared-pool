@@ -114,7 +114,7 @@ export function RunJobsTable({
       }
       onOpen={(r) => void navigate(runPath(r.def.id))}
       fold="lines"
-      sortFirst={NEWEST}
+      sortStart={NEWEST}
     />
   );
 }
@@ -227,7 +227,7 @@ export function JobsByRun({
       rowLabel={(j) => `${j.job.name}, ${jobStatus(j.state).word}, ${jobTime(j)}`}
       onOpen={(j) => void navigate(jobPath(j.id))}
       fold="lines"
-      sortFirst={NEWEST}
+      sortStart={NEWEST}
     />
   );
 }
