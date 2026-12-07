@@ -1,0 +1,147 @@
+  1) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /repositories ───────────────────────────
+  2) e2e\tests\design-layout.spec.ts:324:3 › layout: now ──────────────────────────────────────────
+  3) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /runs ───────────────────────────────────
+  4) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /runs/history ───────────────────────────
+  5) e2e\tests\design-layout.spec.ts:324:3 › layout: now with sizes, a queue and labels ───────────
+  6) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /runs/:runId ────────────────────────────
+  7) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /jobs ───────────────────────────────────
+  8) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /jobs/history ───────────────────────────
+  9) e2e\tests\design-layout.spec.ts:324:3 › layout: repositories ─────────────────────────────────
+  10) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /jobs/:id ──────────────────────────────
+  11) e2e\tests\design-layout.spec.ts:324:3 › layout: repositories with a public row while the setting is off 
+  12) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /pool/repositories/change ──────────────
+  13) e2e\tests\design-layout.spec.ts:324:3 › layout: repository policy ───────────────────────────
+  14) e2e\tests\web-console\deep-link.spec.ts:5:1 › a signed-out visitor is sent to sign-in and the deep link is kept 
+  15) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /pool/machines ─────────────────────────
+  16) e2e\tests\design-layout.spec.ts:324:3 › layout: setup summary ───────────────────────────────
+  17) e2e\tests\web-console\deep-link.spec.ts:41:1 › an unknown path shows not found with a link to the overview 
+  18) e2e\tests\design-layout.spec.ts:324:3 › layout: machines ────────────────────────────────────
+  19) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y dark: /pool/runners/:id ──────────────────────
+  20) e2e\tests\web-console\flows-machines.spec.ts:22:1 › Add a machine: Review, Joining with a one-time code, then Done with the machine 
+  21) e2e\tests\design-layout.spec.ts:324:3 › layout: runners ─────────────────────────────────────
+  22) e2e\tests\web-console\flows-machines.spec.ts:103:1 › Agent recovery: the state is shown, Recover is locked while it runs, then the result is shown 
+  23) e2e\tests\design-layout.spec.ts:324:3 › layout: pool now ────────────────────────────────────
+  24) e2e\tests\web-console\flows-machines.spec.ts:165:1 › Runners show their isolation in words ──
+  25) e2e\tests\design-layout.spec.ts:324:3 › layout: pool visual ─────────────────────────────────
+  26) e2e\tests\web-console\flows-repos.spec.ts:117:1 › The repository policy asks first before public forks are allowed 
+  27) e2e\tests\web-console\flows-repos.spec.ts:134:1 › When the session ends the dialog shows over the page and the page stays 
+  28) e2e\tests\web-console\flows-machines.spec.ts:174:1 › Images and caches opens from the menu and says that there are no images yet 
+  29) e2e\tests\web-console\help.spec.ts:24:1 › Help is the sixth item of the menu and shows the four tabs of the prototype 
+  30) e2e\tests\design-layout.spec.ts:404:3 › machine header: action at the end, same height in both states at 1300 px 
+        1) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Machine facts' })
+        2) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Facts' }).nth(1)
+        3) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Facts' }).nth(2)
+  31) e2e\tests\web-console\jobs-doctor.spec.ts:15:1 › Now: a waiting job says why it waits; History: Passed lists finished jobs 
+  32) e2e\tests\design-layout.spec.ts:404:3 › machine header: action at the end, same height in both states at 393 px 
+        1) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Machine facts' })
+        2) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Facts' }).nth(1)
+        3) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Facts' }).nth(2)
+  33) e2e\tests\design-layout.spec.ts:404:3 › machine header: action at the end, same height in both states at 360 px 
+        1) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Machine facts' })
+        2) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Facts' }).nth(1)
+        3) <h2 class="ds-pane__title">…</h2> aka getByRole('heading', { name: 'Facts' }).nth(2)
+  34) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /repositories ─────────────────────────
+  35) e2e\tests\design-layout.spec.ts:460:3 › list toolbar is one row at 1300 px: /pool/configuration 
+  36) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /runs ─────────────────────────────────
+  37) e2e\tests\design-layout.spec.ts:460:3 › list toolbar is one row at 1300 px: /pool/runners ───
+  38) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /runs/history ─────────────────────────
+  39) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /runs/:runId ──────────────────────────
+  40) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /jobs ─────────────────────────────────
+  41) e2e\tests\design-layout.spec.ts:515:3 › the areas are one Menu button at 360 px ─────────────
+  42) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /jobs/history ─────────────────────────
+  43) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /jobs/:id ─────────────────────────────
+  44) e2e\tests\design-layout.spec.ts:515:3 › the areas are one Menu button at 393 px ─────────────
+  45) e2e\tests\design-layout.spec.ts:532:1 › setup done: one primary, Open the overview, and no terminal words 
+  46) e2e\tests\web-console\help.spec.ts:73:1 › the term Slots in use opens a short answer that links to its place in Help 
+  47) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 1300 px: /pool/repositories 
+  48) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /pool/machines ────────────────────────
+  49) e2e\tests\web-console\jobs-doctor.spec.ts:52:1 › History: the range asks for a from date, and Export asks for the same list 
+  50) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 393 px: /pool/repositories 
+  51) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 360 px: /pool/repositories 
+  52) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 1300 px: /pool/configuration 
+  53) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 393 px: /pool/configuration 
+  54) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 360 px: /pool/configuration 
+  55) e2e\tests\web-console\jobs-doctor.spec.ts:95:1 › History: an empty pool says so ─────────────
+  56) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 1300 px: /pool/shared 
+  57) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 393 px: /pool/shared 
+  58) e2e\tests\design-layout.spec.ts:568:5 › tab row, title gap and left edges at 360 px: /pool/shared 
+  59) e2e\tests\web-console\a11y.spec.ts:57:5 › a11y light: /pool/runners/:id ─────────────────────
+  60) e2e\tests\web-console\jobs-doctor.spec.ts:196:1 › History: the list starts with focus in the search box and the search narrows it 
+  61) e2e\tests\web-console\keyboard.spec.ts:5:1 › Ctrl+K opens the palette, finds an area and goes to it 
+  62) e2e\tests\web-console\jobs-doctor.spec.ts:216:1 › History: Down, Up, j and k move from the search box through the filters to the rows 
+  63) e2e\tests\web-console\keyboard.spec.ts:19:1 › the palette lists a command only to a role that may use it 
+  64) e2e\tests\web-console\jobs-doctor.spec.ts:243:1 › Pool and Analytics: the tabs are in one order 
+  65) e2e\tests\web-console\help.spec.ts:87:1 › Escape closes the term answer ─────────────────────
+  66) e2e\tests\web-console\keyboard.spec.ts:34:1 › ? lists the shortcuts and Escape closes the list 
+  67) e2e\tests\web-console\jobs-doctor.spec.ts:281:1 › Job page: a failed job shows the failed step first and links to its error line 
+  68) e2e\tests\web-console\machine-restart-gate.spec.ts:42:1 › the machine page has Gate maximum wait, saved by the one Save 
+  69) e2e\tests\web-console\keyboard.spec.ts:44:1 › / goes to the search bar, and nothing fires while typing in it 
+  70) e2e\tests\web-console\jobs-doctor.spec.ts:325:1 › Job page: a running job says the log is ready when the job ends and offers Stop the run 
+  71) e2e\tests\web-console\machines-panes.spec.ts:10:5 › machines at 360 px › the list is one pane titled Machines, with one primary 
+  72) e2e\tests\web-console\keyboard.spec.ts:57:1 › Down and j move through the page to a row, Up and k come back, Enter opens the row 
+  73) e2e\tests\web-console\jobs-doctor.spec.ts:348:1 › Job page: a job that waits for approval says why and has the one next action 
+  74) e2e\tests\web-console\keyboard.spec.ts:83:1 › the palette opens with focus in its search box and Down moves into the results 
+  75) e2e\tests\web-console\machines-panes.spec.ts:10:5 › machines at 393 px › the list is one pane titled Machines, with one primary 
+  76) e2e\tests\web-console\machines-panes.spec.ts:10:5 › machines at 1300 px › the list is one pane titled Machines, with one primary 
+  77) e2e\tests\web-console\pool-jobs.spec.ts:21:5 › Pool > History at 360 px › opens on the list of jobs, one row per job, with the filters folded 
+  78) e2e\tests\web-console\pool-machines.spec.ts:18:5 › machine health at 360 px › one table of every machine, problems first, with a needs a look line (machines8 MachinesScreen) 
+  79) e2e\tests\web-console\pool-machines.spec.ts:18:5 › machine health at 393 px › one table of every machine, problems first, with a needs a look line (machines8 MachinesScreen) 
+  80) e2e\tests\web-console\pool-machines.spec.ts:18:5 › machine health at 1300 px › one table of every machine, problems first, with a needs a look line (machines8 MachinesScreen) 
+  81) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › list: panes, one primary, no overflow at 360 px 
+  82) e2e\tests\web-console\pool-jobs.spec.ts:45:5 › Pool > History at 360 px › Failed in the Result group asks for the failed jobs 
+  83) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › detail: panes, one primary, no overflow at 360 px 
+  84) e2e\tests\web-console\pool-jobs.spec.ts:21:5 › Pool > History at 393 px › opens on the list of jobs, one row per job, with the filters folded 
+  85) e2e\tests\web-console\pool-setup-row-links.spec.ts:5:1 › a Pool setup row opens its repository page; an unmet need links to #needs 
+  86) e2e\tests\web-console\repository-job-database.spec.ts:10:1 › The rule A database for each job saves and the page says Saved. 
+  87) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › add a repository: panes, one primary, no overflow at 360 px 
+  88) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners with rows at 360 px: h1, pane, one primary, layout, axe 
+  89) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › list: panes, one primary, no overflow at 393 px 
+  90) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners empty at 360 px: h1, pane, one primary, layout, axe 
+  91) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › detail: panes, one primary, no overflow at 393 px 
+  92) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners failed at 360 px: h1, pane, one primary, layout, axe 
+  93) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › add a repository: panes, one primary, no overflow at 393 px 
+  94) e2e\tests\web-console\pool-jobs.spec.ts:45:5 › Pool > History at 393 px › Failed in the Result group asks for the failed jobs 
+  95) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners with rows at 393 px: h1, pane, one primary, layout, axe 
+  96) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › list: panes, one primary, no overflow at 1300 px 
+  97) e2e\tests\web-console\repository-job-database.spec.ts:33:1 › A failed save says so, and Cancel puts the rule back 
+  98) e2e\tests\web-console\pool-jobs.spec.ts:21:5 › Pool > History at 1300 px › opens on the list of jobs, one row per job, with the filters folded 
+  99) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners empty at 393 px: h1, pane, one primary, layout, axe 
+  100) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › detail: panes, one primary, no overflow at 1300 px 
+  101) e2e\tests\web-console\runners-table-layout.spec.ts:10:3 › runners table at 360 px: no overlap, no page overflow, reason under the state word 
+  102) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners failed at 393 px: h1, pane, one primary, layout, axe 
+  103) e2e\tests\web-console\runners-table-layout.spec.ts:10:3 › runners table at 393 px: no overlap, no page overflow, reason under the state word 
+  104) e2e\tests\web-console\repositories-panes.spec.ts:49:5 › add a repository: panes, one primary, no overflow at 1300 px 
+  105) e2e\tests\web-console\runners-table-layout.spec.ts:10:3 › runners table at 1300 px: no overlap, no page overflow, reason under the state word 
+  106) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners with rows at 1300 px: h1, pane, one primary, layout, axe 
+  107) e2e\tests\web-console\runners-table-layout.spec.ts:10:3 › runners table at 1850 px: no overlap, no page overflow, reason under the state word 
+  108) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners empty at 1300 px: h1, pane, one primary, layout, axe 
+  109) e2e\tests\web-console\pool-jobs.spec.ts:45:5 › Pool > History at 1300 px › Failed in the Result group asks for the failed jobs 
+  110) e2e\tests\web-console\runners-images-doctor.spec.ts:95:5 › runners failed at 1300 px: h1, pane, one primary, layout, axe 
+  111) e2e\tests\web-console\ux-jobs-rows.spec.ts:105:3 › rows of Machines are one line with one set of words 
+  112) e2e\tests\web-console\runners-images-doctor.spec.ts:136:1 › runners: Select all N and Clear sit in the toolbar inside the pane (UX-12) 
+  113) e2e\tests\web-console\ux-jobs-rows.spec.ts:110:3 › rows of Machines at 1220 px have no fit cell cut and no sideways scroll 
+  114) e2e\tests\web-console\ux-caret.spec.ts:57:1 › Machines search: the block caret follows the text and goes on blur 
+  115) e2e\tests\web-console\ux-pool-size.spec.ts:60:5 › pool size block at 360 px (dark) ─────────
+  116) e2e\tests\web-console\ux-pool-size.spec.ts:60:5 › pool size block at 393 px (dark) ─────────
+  117) e2e\tests\web-console\ux-pool-size.spec.ts:60:5 › pool size block at 1300 px (dark) ────────
+  118) e2e\tests\web-console\ux-pool-size.spec.ts:60:5 › pool size block at 360 px (light) ────────
+  119) e2e\tests\web-console\ux-pool-size.spec.ts:60:5 › pool size block at 393 px (light) ────────
+  120) e2e\tests\web-console\ux-caret.spec.ts:74:1 › the block is steady under reduced motion and blinks otherwise 
+  121) e2e\tests\web-console\ux-run-page.spec.ts:11:5 › run page at 393 px, dark: the Jobs pane, no sideways scroll 
+  122) e2e\tests\web-console\ux-pool-size.spec.ts:60:5 › pool size block at 1300 px (light) ───────
+  123) e2e\tests\web-console\ux-table-cells.spec.ts:107:3 › no clipped text in History with long values 
+  124) e2e\tests\web-console\ux-runners-table.spec.ts:31:3 › runners at 1300 px: Remove does not wrap and the state has a space 
+  125) e2e\tests\web-console\ux-table-cells.spec.ts:107:3 › no clipped text in Runners with long values 
+  126) e2e\tests\web-console\ux-runners-table.spec.ts:31:3 › runners at 1000 px: Remove does not wrap and the state has a space 
+  127) e2e\tests\web-console\ux-runners-table.spec.ts:31:3 › runners at 393 px: Remove does not wrap and the state has a space 
+  128) e2e\tests\web-console\ux-runners-table.spec.ts:75:3 › runners at 1300 px: the pool is one summary line 
+  129) e2e\tests\web-console\ux-runners-table.spec.ts:75:3 › runners at 393 px: the pool is one summary line 
+  130) e2e\tests\web-console\ux-run-page.spec.ts:11:5 › run page at 393 px, light: the Jobs pane, no sideways scroll 
+  131) e2e\tests\web-console\ux-runners-table.spec.ts:75:3 › runners at 360 px: the pool is one summary line 
+  132) e2e\tests\web-console\ux-term-help.spec.ts:72:5 › term help on the machine pages at 360 px › the term opens its answer by press and by keyboard, and Escape closes it 
+  133) e2e\tests\web-console\ux-run-page.spec.ts:11:5 › run page at 1300 px, dark: the Jobs pane, no sideways scroll 
+  134) e2e\tests\web-console\ux-term-help.spec.ts:72:5 › term help on the machine pages at 393 px › the term opens its answer by press and by keyboard, and Escape closes it 
+  135) e2e\tests\web-console\ux-run-page.spec.ts:11:5 › run page at 1300 px, light: the Jobs pane, no sideways scroll 
+  136) e2e\tests\web-console\ux-term-help.spec.ts:72:5 › term help on the machine pages at 1300 px › the term opens its answer by press and by keyboard, and Escape closes it 
+  137) e2e\tests\web-console\ux-run-page.spec.ts:70:3 › job page at 393 px: the job card and the log do not scroll the page sideways 
+  138) e2e\tests\web-console\ux-run-page.spec.ts:70:3 › job page at 1300 px: the job card and the log do not scroll the page sideways 

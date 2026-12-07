@@ -1,0 +1,11 @@
+```delivery
+task: CRSP619 Fix it adapter: Start engine, Clean disk, Reconnect wired to the agent + hardening from security review CRSP617 findings 3-6 + image prune age
+branch: CRSP619-fixit-adapter off origin/CRSP605-integration
+eta: 02:00 UTC
+```
+STEP ZERO: `git fetch origin CRSP590-work-notes CRSP605-integration main && git show origin/CRSP590-work-notes:docs/work/agent-common.md` and follow it. Push the branch and open the DRAFT PR before the work (base: CRSP605-integration). Keep docs/work/<TASK>-report.md on the branch current.
+Rules: repo is PUBLIC (no security detail beyond what the code needs); never --no-verify; never touch .gitleaksignore/.gitleaks.toml; no AI attribution; never force-push. Feature spec update + `docs_fold.py note` change note for behaviour changes. Checks for what you touch: go vet/test, console typecheck/lint/vitest, e2e for touched flows if cheap, docs_check.py --strict, pre-push hook. UI work: AGENTS.md design-system checklist, CORE-1..7, shared parts only, no app CSS, words in content.
+Final message: READY or NOT READY, head sha, PR number, what changed, tests run.
+On CRSP605-integration the Doctor fix engine exists (CRSP608/CRSP609, fixes from CRSP618), but the agent actions are not wired, so the Fix it buttons stay hidden. Wire them: StartEngine, CleanDisk, Reconnect-via-another-machine, fixed allowlist only, admin role, only for a finding of the latest check (<=1 h, same kind/check/subject, else 409), one audit row per fix, manual fallback shown when crsp cannot fix (Windows Docker Desktop).
+Hardening (security review findings 3-6): (3) clean-disk paths: never follow symlinks/junctions, stay inside the allowed roots; (4) at most one running fix per machine; (5) the fix result is tied to the machine and finding it was asked for (no cross-machine result); (6) reconnect peer target: only a machine of this pool on the same network, chosen by crsp, never a caller-given address. Plus: image prune removes only crsp images older than the configured age (state the default).
+Tests for each guard (negative cases first). Then show the Fix it buttons. Note in the report that an Opus security review follows; list every guard with its test name.

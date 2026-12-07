@@ -1,0 +1,10 @@
+# CRSP669: RELEASE-112 CI red on 506a558b (fix forward)
+
+STEP ZERO: `git fetch origin CRSP590-work-notes && git show origin/CRSP590-work-notes:docs/work/agent-common.md` and follow its setup (Node 24, GOTOOLCHAIN=go1.27.4, golangci-lint v2.15.0 built with go1.27.4, gitleaks, `git config core.hooksPath .githooks`, `git fetch --unshallow`). Docs tools: dev-standards pinned db9a623.
+
+Work directly on `CRSP666-integration` (RELEASE-112 join of CRSP663, CRSP664, CRSP665, CRSP667; PR #804). Push commits on top (fast-forward, never force). CI run 47536597777 failed:
+1. vitest `apps/controller-console/src/screens/jobs/RunPage.test.tsx` "draws the jobs as a graph from the workflow file and marks a matrix as expanding at run time": cannot find /expands at run time/.
+2. vitest `apps/controller-console/src/screens/repositories/Repositories.owners.test.tsx` "ticks rows of one group and turns the bar action into a count".
+3. e2e `e2e/tests/web-console/jobs-doctor.spec.ts:80` "Doctor: findings by area, then Run checks again is busy until the run ends": locator.click timeout (likely CRSP665 Doctor auto-run on open / shell AutoDoctor: page starts a run by itself so the button state differs; the mock's POST /api/v1/doctor/runs count also changes).
+Find the cause of each (likely CRSP665 shell changes: header runners-ready, AutoDoctor, TopFinding requests consuming mocks, or extra GET calls). Fix product code so the owner behaviour of CRSP665 stays AND the existing tests' intent holds; change a test only when the product behaviour is deliberately new (CRSP665 Doctor auto-run on open), and then update the e2e spec to assert the new behaviour (name CRSP665 in a comment), never weaken it. Run the full console vitest and the affected e2e specs locally (`pnpm --filter e2e exec playwright test <spec>` per the repo e2e guide). Never --no-verify, never touch .gitleaksignore/.gitleaks.toml, no AI attribution, no docs/work file. Rebuild generated docs if any doc changes; docs_check --strict 0/0.
+Final message: READY or NOT READY, head sha, cause and fix of each failure, tests run.

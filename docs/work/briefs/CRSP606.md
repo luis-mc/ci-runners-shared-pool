@@ -1,0 +1,6 @@
+```delivery
+task: CRSP606 (port T8, RELEASE-107)
+branch: CRSP606-runner-pause-drain
+```
+STEP ZERO: `git fetch origin CRSP590-work-notes main LOOK119-ci-run-prototype CRSP601-integration && git show origin/CRSP590-work-notes:docs/work/agent-common.md && git show origin/CRSP590-work-notes:docs/work/port-common.md` and follow both (toolchain, gitleaks, golangci-lint, hooks). Base: origin/CRSP601-integration (RELEASE-106: shared parts, route split, API contract with 501 stubs, audit sentences, analytics range); if it does not exist yet, stop and report. Branch off it, push, open a DRAFT PR into main before the work, push after each step.
+Runner pause, resume and drain: POST /runners/{id}/pause, /resume, /drain. Pause = the runner takes no new job (ListenerControl off), resume = on again, drain = finish the current job then stop taking jobs. Use the agent's existing DrainRunner/StopRunner/ListenerControl; state visible in the runners list. Admin role, one audit row each. Implement the 501 stubs CRSP602 added for your endpoints (do not change the contract shape without saying why in the PR). Go tests for your packages only (-race). Add a spec note with docs_fold.py note on the feature spec you change. No UI.

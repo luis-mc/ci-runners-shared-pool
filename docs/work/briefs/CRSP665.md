@@ -1,0 +1,14 @@
+# CRSP665: the console tells the truth when no runner can take a job
+
+STEP ZERO: `git fetch origin CRSP590-work-notes && git show origin/CRSP590-work-notes:docs/work/agent-common.md` and follow its setup (Node 24, GOTOOLCHAIN=go1.27.4, golangci-lint v2.15.0 built with go1.27.4, gitleaks, `git config core.hooksPath .githooks`, `git fetch --unshallow`).
+
+Base: branch off `origin/CRSP624-integration` (RELEASE-110, merging soon; v0.1.65 is installed on the owner PC). Push the branch first, open a DRAFT PR into main, push after every step. Real-use evidence from the owner PC (05 Dec 14:00-14:12 UTC) is below; reproduce in tests with fakes (never call real GitHub). Change behaviour => update the feature spec + `docs_fold.py note`; UI words in `docs/design-system/next-version/content.md` + CHANGES line; rebuild generated docs with dev-standards pinned db9a623; `docs_check.py --strict` 0/0. e2e: change no e2e file; list in the final message every e2e assertion your change breaks (file:line, new expectation). Tests: go test -race on touched packages, vitest on touched packages, tsc, eslint, golangci-lint. Never --no-verify, never force-push, never touch .gitleaksignore/.gitleaks.toml, no AI attribution, no docs/work file in the PR. Repo is public: no security detail.
+Final message: READY or NOT READY, head sha, root cause found (with file:line), what changed, tests run, e2e change list.
+
+Evidence (console 0.1.65, Docker engine hung, 0 of 3 runners usable):
+1. Header says "✓ 1 of 1 machine online" with no warning while no runner is usable. Header must show the problem (e.g. "0 of 3 runners ready" / Needs you count) linking to the fix.
+2. Doctor opened with "No checks have run yet. Use Run checks" although the pool could run nothing; Overview shows nothing either. Run checks automatically (on open when stale, and in the background on a state change like engine down), and show the top finding on Overview.
+3. Doctor finding "The container engine is not usable on GameRoomPC" Open leads to Setup > Machine > Get this machine ready: step 1 Look stays empty with "Reading the machine" and Try again forever, because the agent's docker probe hangs when the engine hangs. Give the probe a deadline and show "the engine does not answer" with its fix (Start engine / restart Docker Desktop steps), never an empty step.
+4. Setup > Runners banner: "Remove a failed runner with Remove, then add runners again." but the row offers only "Register again" (and in RELEASE-110 the button is Delete). The banner must name the real row action.
+5. Linux runners show only "GitHub reports it offline"; the real cause (machine engine down) is only on Doctor. Show the cause on the runner row with a link to the fix.
+Follow the design system (shared parts, content words, no app CSS; AGENTS.md checklist).
