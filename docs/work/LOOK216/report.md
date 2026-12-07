@@ -54,3 +54,5 @@ Failing test: `scripts/design/action-bar.test.ts` "no new primary outside the ac
 prototype files this branch does not touch (analytics6, research, runs7, screens, setup6, setup8, ui6). So the red is
 inherited from LOOK145-prototype-review, not from LOOK216. Fix belongs on the base (move those primaries into
 ActionBar, or the owner decides on the list); I did not add entries to the known list (rule).
+- Own CI fix: 88afea15 failed docs_check G1 (decisions.md stale): generated docs were built with dev-standards
+  7f582c8 (2.32.1, from the common notes); CI pins db9a623 (2.38.0). Rebuilt with db9a623; docs_check --strict 0/0.
