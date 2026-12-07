@@ -5878,6 +5878,8 @@ a.ds-stat:focus-visible {
 }
 .ds-filter-bar__chip {
   flex: 0 1 auto;
+  padding-inline: var(--ds-space-3);
+  font-size: var(--ds-size-1);
   max-inline-size: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
