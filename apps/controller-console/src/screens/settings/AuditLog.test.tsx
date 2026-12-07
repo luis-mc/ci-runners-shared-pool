@@ -74,13 +74,14 @@ describe('Audit log', () => {
           },
     );
 
-  it('prototype: trail "Settings › Audit log" with one Back link, title and lead', async () => {
+  it('prototype: the one frame trail "Settings › Audit log", no Back link, title and lead', async () => {
     renderApp(api(), '/settings/audit');
     await screen.findByRole('list', { name: 'Audit log' });
     expect(screen.getByRole('heading', { name: 'Audit log' })).toBeTruthy();
     const trail = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(trail).getByRole('link', { name: 'Settings' })).toBeTruthy();
-    expect(within(trail).getByRole('link', { name: '← Back to Settings' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Back to Settings/ })).toBeNull();
+    expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(1);
     expect(
       screen.getByText(
         "What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask.",

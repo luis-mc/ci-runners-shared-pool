@@ -1,7 +1,6 @@
 // Setup > Size and backends (D24, LOOK31): one row per machine with its job slots and the backends it allows.
 // The size wizard and the policy stay on the machine's own page; this page is the pool-wide view with a way in.
 import {
-  Breadcrumbs,
   ClampText,
   Empty,
   LinkButton,
@@ -185,10 +184,6 @@ export function SizePage() {
   ];
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/setup/pool', label: 'Pool' }, { label: 'Sizes and backends' }]}
-        back="← Back to {name}"
-      />
       <PageHeader
         title="Sizes and backends"
         lead="How many jobs each machine runs at once, and how it isolates them."

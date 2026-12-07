@@ -1033,6 +1033,11 @@ body {
   background: var(--ds-color-text);
 }
 
+/* the frame's one breadcrumb over the page (CRSP715) */
+.ds-frame-crumb {
+  margin-block-end: var(--ds-space-4);
+}
+
 /* states */
 .ds-state {
   display: grid;

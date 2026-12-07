@@ -3,7 +3,6 @@
 // removal needs its own yes. The page passes data only; the step, lock and busy state are the wizard's.
 import {
   BulletList,
-  Breadcrumbs,
   CheckRow,
   ExportButton,
   FileField,
@@ -255,9 +254,6 @@ function ConfigApplyWizard() {
 export function ConfigApplyPage() {
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/settings', label: 'Settings' }, { label: 'Apply a config file' }]}
-      />
       <PageHeader title="Apply a config file" />
       <ConfigApplyWizard />
     </Page>

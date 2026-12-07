@@ -1,4 +1,4 @@
-// LOOK173: the Analytics frame: crumbs on a sub-page, the range bar on every page, no tab row.
+// LOOK173: the Analytics frame: no page crumb, the range bar on every page, no tab row.
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -48,11 +48,10 @@ describe('AnalyticsLayout', () => {
     expect(screen.queryByRole('navigation', { name: 'You are here' })).toBeNull();
     expect(screen.getByText('landing body')).toBeTruthy();
   });
-  it('shows crumbs and a Back link on a sub-page, with the same range bar', () => {
+  it('draws no crumb and no Back link on a sub-page (the frame has the one), with the same range bar', () => {
     show('/analytics/savings?days=7');
-    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
-    expect(crumbs.textContent).toContain('Savings');
-    expect(screen.getByRole('link', { name: '← Back to Analytics' })).toBeTruthy();
+    expect(screen.queryByRole('navigation', { name: 'You are here' })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Back to Analytics/ })).toBeNull();
     expect(
       screen.getByRole('button', { name: '7 days' }).getAttribute('aria-pressed'),
     ).toBe('true');

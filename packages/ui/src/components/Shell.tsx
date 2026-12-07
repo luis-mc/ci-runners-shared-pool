@@ -514,6 +514,8 @@ export interface FrameProps {
    * draws its own place bar or breadcrumb reads it (Bulletin); the others leave it unused, so it changes nothing.
    */
   place?: FramePlace | undefined;
+  /** The layout draws the place as its own band (Radar, Prompt, Bulletin): the frame then adds no breadcrumb over the page (CRSP715). */
+  placeInBand?: boolean | undefined;
   /** What needs the owner, for a layout that draws its own status banner (CRSP509, Mission Control). The Terminal
    * frame ignores it. */
   attention?: FrameAttention | undefined;

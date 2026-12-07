@@ -1,7 +1,6 @@
 // One image (LOOK12, owner decision LOOK D23): its layers as a plain checklist, one primary action, and a folded
 // part for what is inside. Saving the layers also asks for the rebuild.
 import {
-  Breadcrumbs,
   Button,
   CheckRow,
   Disclosure,
@@ -51,12 +50,6 @@ export function ImageDetail() {
     : undefined;
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/shared/images', label: '‹ Images' },
-          { label: machine ?? 'Image' },
-        ]}
-      />
       {ready ? null : (
         <PageHeader title="Image" lead="One image: its layers and what is inside." />
       )}

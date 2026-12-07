@@ -4,7 +4,6 @@
 // the person copies. The route element is exported here; the release's switch task wires the address.
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   ChoiceField,
   CodeBlock,
@@ -196,13 +195,6 @@ export function AddRepositoryPage() {
 
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: REPOSITORIES_PATH, label: 'Repositories' },
-          { label: 'Add a repository' },
-        ]}
-        back="Back to {name}"
-      />
       <PageHeader
         title="Add a repository"
         lead="Pick the repository, then choose who changes its runs-on line. crsp checks the rest for you."

@@ -4,7 +4,6 @@
 // The page reads the job and passes data to the shared parts; the dialogs are the run page's (P19).
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   ExternalButton,
   FactGrid,
@@ -150,13 +149,6 @@ function JobBody({ j }: { j: JobDetail }) {
   const errTo = errorLine(j.steps, lines) ?? '';
   return (
     <Stack>
-      <Breadcrumbs
-        trail={[
-          { to: '/pool/now', label: 'Now' },
-          { to: runTo, label: `#${j.run_id} ${j.run_title ?? j.workflow ?? 'Run'}` },
-          { label: j.job_name },
-        ]}
-      />
       <PageHeader title={j.job_name} lead={leadLine(j)} />
       <Text>
         <Status kind={s.kind} word={s.word} /> {jobLine(j)}

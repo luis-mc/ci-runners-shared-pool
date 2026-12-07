@@ -88,10 +88,11 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
 });
 
 describe('One setting alone (settings6.tsx SettingScreen)', () => {
-  it('has the trail with one Back link, the why as the lead, and the facts Now and After Save', async () => {
+  it('has the one frame trail and no Back link, the why as the lead, and the facts Now and After Save', async () => {
     renderApp(api(), '/settings/memory');
     await screen.findByRole('heading', { name: 'Memory jobs may use', level: 1 });
-    expect(screen.getByRole('link', { name: '← Back to Settings' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /Back to Settings/ })).toBeNull();
+    expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(1);
     expect(screen.getByText(/The share of each machine's memory/)).toBeTruthy();
     expect(screen.getAllByText('Now').length).toBeGreaterThan(0);
     expect(screen.getByText('After Save')).toBeTruthy();

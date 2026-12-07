@@ -5,7 +5,6 @@ import {
   Button,
   CheckRow,
   Cluster,
-  Breadcrumbs,
   Empty,
   ErrorSummary,
   Facts,
@@ -535,13 +534,6 @@ export function RepositoryDetail() {
   }, [owner, name, v]);
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/repositories', label: 'Repositories' },
-          // The name is the page title; the trail says where the page is, once (CRSP514).
-          { label: 'Repository' },
-        ]}
-      />
       {result.state === 'loading' ||
       (result.state === 'failed' && result.data === undefined) ? (
         <PageHeader title={`${owner}/${name}`} />

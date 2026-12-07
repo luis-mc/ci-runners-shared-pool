@@ -17,6 +17,7 @@ import {
   type RefObject,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { PlaceTrail } from '../../components/FrameCrumb';
 import {
   Frame,
   Header,
@@ -220,10 +221,12 @@ function Top({
   head,
   areas,
   commands,
+  place,
 }: {
   head: HeaderProps;
   areas: readonly NavItem[];
   commands: FrameProps['commands'];
+  place: FrameProps['place'];
 }) {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -284,7 +287,14 @@ function Top({
             <span aria-hidden="true" className="radar-sign">
               ❯
             </span>{' '}
-            <span>crsp</span> {words ? <b>{words}</b> : null}{' '}
+            <span>crsp</span>{' '}
+            {place && place.trail.length > 0 ? (
+              <b>
+                <PlaceTrail place={place} />
+              </b>
+            ) : words ? (
+              <b>{words}</b>
+            ) : null}{' '}
             <code className="radar-dim">{pathname}</code>
           </span>
           {commands ? <CommandLine commands={commands} fieldRef={field} /> : null}
@@ -312,7 +322,8 @@ export function RadarFrame(props: FrameProps) {
   return (
     <Frame
       {...rest}
-      header={<Top head={head} areas={areas} commands={commands} />}
+      placeInBand
+      header={<Top head={head} areas={areas} commands={commands} place={rest.place} />}
       menu={null}
       hints={foot}
     />
