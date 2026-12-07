@@ -398,7 +398,7 @@ const MEASURES = {
     const inDocs = (e) => !!e.closest('.ds-docs__body');
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter((e) => visible(e) && !inDocs(e));
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row]') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row]') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export interface ConsoleRoute {
-  /** The route pattern, for example `/setup/repositories/:owner/:name`. */
+  /** The route pattern, for example `/pool/repositories/:owner/:name`. */
   pattern: string;
   /** A URL that opens it: the parameters are filled with the ids of the mocked data. */
   url: string;
