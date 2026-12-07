@@ -2675,7 +2675,7 @@ The words of what a repository needs: the status of each repository in Pool setu
 | Status of a repository's needs | ready; needs a runner; needs a fix; runs on GitHub only; not scanned |
 | Fact on the repository page | Jobs can run |
 | Pane title | What this repository needs |
-| Scan line | Scanned {time ago}.; Not scanned yet. |
+| Scan line | Checked {time ago}.; Not checked yet. |
 | Scan button, busy word | Scan again; Scanning |
 | Scan failed | Could not scan. {why} |
 | Scan error from the server | The last scan could not read the workflow files. {error} |
@@ -2734,6 +2734,8 @@ The words of the Needs step of Turn on the pool (between Turning on and Done), o
 | What now?, a repository that waits for a fix (CRSP512) | {repository} waits for a fix before its jobs can start. A push now gives a run that never starts.; {repository} waits for {n} fixes before ... |
 | State pane, a variable a need names (CRSP512) | {variable}: wrong; ok. Variables: wrong variable when one of them is wrong |
 | Switch to crsp runners, when a need asks for it (Needs you) (CRSP512) | The workflows of this repository name runner labels in runs-on, so the pool cannot send their jobs to your runners. Switch to crsp runners to change those lines. |
+| Switch to crsp runners, what the next pull request does (CRSP709) | The next pull request changes: {the server sentence of each need the pull request fixes} |
+| Switch to crsp runners, what the user fixes in crsp (CRSP709) | The pull request does not fix these. You fix them in crsp, not in the repository: {need}: {next step} |
 | Cost table link on a repository's page (CRSP512) | Open the cost table (it opens Size and backends) |
 | Cost table on Size and backends, load failure noun (CRSP512) | the cost table |
 | Repository insight panes without a service (CRSP512; no Try again) | CI checks are not collected by this controller yet.; Guardrails are not collected by this controller yet.; Job slot advice is not made by this controller yet. |

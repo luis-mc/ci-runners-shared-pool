@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
@@ -235,5 +236,76 @@ func TestRunsOnPRPollCatchesAMissedWebhook(t *testing.T) { // CRSP607
 	}
 	if st, _ = e.store.GetRunsOn(ctx, 100); st.PR.State != PRStateClosed || st.PR.Phases[3].Done || st.PR.Phases[3].Message == "" {
 		t.Errorf("closed: %+v", st.PR)
+	}
+}
+
+// CRSP709: when the switch pull request crsp opened is merged (event or poll) or
+// closed, the needs of that repository are read again at once, with no press of
+// Scan again; a pull request that is none of ours changes nothing.
+func TestRunsOnPRMergeRescansNeeds(t *testing.T) {
+	const hosted = "name: ci\non: push\njobs:\n  unit:\n    runs-on: ubuntu-latest\n    steps:\n      - run: go test ./...\n"
+	const routed = "name: ci\non: push\njobs:\n  unit:\n    runs-on: [self-hosted, linux]\n    steps:\n      - run: go test ./...\n"
+	e, _ := runsOnEnv(t, map[string][]byte{"ci.yml": []byte(routedWorkflow)})
+	ctx := context.Background()
+	const path = ".github/workflows/ci.yml"
+	e.fake.SetWorkflow("alice/web", path, hosted)
+	if err := e.svc.ScanNeeds(ctx, 100); err != nil {
+		t.Fatal(err)
+	}
+	hostedNeeds := func() bool {
+		rep, err := e.svc.Needs(ctx, 100)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, r := range rep.Results {
+			if r.Action == "change_workflow" {
+				return true
+			}
+		}
+		return false
+	}
+	if !hostedNeeds() {
+		t.Fatal("setup: the hosted job should ask for the switch")
+	}
+	if _, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100}); err != nil {
+		t.Fatal(err)
+	}
+	// The pull request is merged on GitHub: the file changes there.
+	e.fake.SetWorkflow("alice/web", path, routed)
+	// Somebody else's pull request: no rescan, the page still shows the old needs.
+	_ = e.svc.PullRequestEvent(ctx, github.PullRequestEvent{Repository: "alice/web", Number: 99, Closed: true, Merged: true})
+	if !hostedNeeds() {
+		t.Fatal("a foreign pull request caused a rescan")
+	}
+	before, _ := e.svc.Needs(ctx, 100)
+	e.advance(2 * time.Minute)
+	if err := e.svc.PullRequestEvent(ctx, github.PullRequestEvent{Repository: "alice/web", Number: 7, Closed: true, Merged: true}); err != nil {
+		t.Fatal(err)
+	}
+	if hostedNeeds() {
+		t.Error("the merged switch pull request did not rescan: the old needs stay")
+	}
+	after, _ := e.svc.Needs(ctx, 100)
+	if !after.ScannedAt.After(before.ScannedAt) {
+		t.Errorf("scanned_at did not move: %v then %v", before.ScannedAt, after.ScannedAt)
+	}
+}
+
+func TestRunsOnPRClosedAndPollRescanNeeds(t *testing.T) {
+	e, _ := runsOnEnv(t, map[string][]byte{"ci.yml": []byte(routedWorkflow)})
+	ctx := context.Background()
+	e.fake.SetWorkflow("alice/web", ".github/workflows/ci.yml", routedWorkflow)
+	if _, err := e.svc.OpenRunsOnPR(ctx, adminP, RunsOnPRTarget{RepositoryID: 100}); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := e.store.GetNeeds(ctx, 100); ok {
+		t.Fatal("setup: nothing scanned yet")
+	}
+	// Closed without a merge: crsp still reads the repository again.
+	if err := e.svc.PullRequestEvent(ctx, github.PullRequestEvent{Repository: "alice/web", Number: 7, Closed: true}); err != nil {
+		t.Fatal(err)
+	}
+	if rec, ok, _ := e.store.GetNeeds(ctx, 100); !ok || rec.ScannedAt.IsZero() {
+		t.Errorf("a closed pull request did not rescan: %+v", rec)
 	}
 }

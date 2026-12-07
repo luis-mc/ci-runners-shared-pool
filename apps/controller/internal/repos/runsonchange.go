@@ -388,6 +388,13 @@ func (s *Service) setPRState(ctx context.Context, r Repository, st RunsOnSetting
 	}
 	s.cfg.Audit.Audit(ctx, System, "runs_on_pr."+state, "repository", r.FullName,
 		fmt.Sprintf("pull request #%d is %s", st.PR.Number, state))
+	if state == PRStateMerged || state == PRStateClosed {
+		// The workflow files changed (or crsp's PR was dropped): the stored needs are
+		// stale now, so read them again at once instead of waiting for Scan (CRSP709).
+		// A failed read is stored with the record and shown on the page; the state
+		// change above stands.
+		_ = s.ScanNeeds(ctx, r.ID)
+	}
 	return nil
 }
 

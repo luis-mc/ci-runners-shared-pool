@@ -1,3 +1,3 @@
 # CRSP709 report
 
-Status: started. Plan: rescan needs when a runs-on PR crsp opened is merged/closed (poll + webhook); Switch pane says which part the next PR does vs runner fault; show "checked N min ago".
+Done: setPRState (merged/closed, event and poll) calls ScanNeeds; needs pane reads every 30 s, says "Checked N ago"; Switch pane lists what the next PR changes vs what is fixed in crsp. Docs + notes. Tests green.
