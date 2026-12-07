@@ -49,8 +49,8 @@ import {
   samePlace,
   type Place,
 } from './places';
-import { effState, repoState6, runnersOf } from './setup6';
-import { PoolSummary, hasProblem } from './setup8';
+import { effState, repoState6 } from './setup6';
+import { hasProblem } from './setup8';
 import { useSim } from './sim';
 import { setRunnerPhase, useStore, type Store } from './store';
 import { RowList } from './ui6';
@@ -452,19 +452,12 @@ export function GithubPanel() {
           ]}
         />
       </Pane>
-      <div id="pool-name">
-        <PoolSummary
-          s={s}
-          runnerCount={MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0)}
-        />
-      </div>
     </>
   );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // One runner
-
 
 export function RunnerScreen() {
   const { t } = useSim();

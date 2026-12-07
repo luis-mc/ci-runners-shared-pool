@@ -26,7 +26,9 @@ export const RANGES: readonly {
 // ---------------------------------------------------------------------------------------------------------------
 // Settings (D168)
 
-export type SettingGroup = 'Pool' | 'You' | 'System' | 'Advanced';
+/** LOOK215 (owner, 07 Dec): the four sections of Settings; `Setup` settings live in Setup, one place each. */
+export type SettingGroup =
+  'Appearance and sign-in' | 'Updates' | 'Notices and history' | 'Advanced' | 'Setup';
 export type SettingField =
   | { t: 'number'; unit: string; min: number; max: number }
   | {
@@ -59,28 +61,8 @@ function def(d: Omit<SettingDef, 'show'> & { show?: (v: string) => string }): Se
 
 export const SETTING_DEFS: readonly SettingDef[] = [
   def({
-    key: 'memory',
-    group: 'Pool',
-    name: 'Memory jobs may use',
-    why: "The share of each machine's memory that CI jobs may fill. At the limit, new jobs wait for a job to end.",
-    effect: 'New jobs start only while a machine is under this share.',
-    field: { t: 'number', unit: '%', min: 30, max: 95 },
-    value: '85',
-    show: pct,
-  }),
-  def({
-    key: 'cpu',
-    group: 'Pool',
-    name: 'CPU jobs may use',
-    why: "The share of each machine's processor that CI jobs may use. At the limit, new jobs wait.",
-    effect: 'Takes effect for the next job that starts; jobs already running keep going.',
-    field: { t: 'number', unit: '%', min: 20, max: 95 },
-    value: '60',
-    show: pct,
-  }),
-  def({
     key: 'public',
-    group: 'Pool',
+    group: 'Setup',
     name: 'Public repositories',
     why: 'Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on.',
     effect: 'Public repositories may or may not send jobs to the pool.',
@@ -94,7 +76,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'look',
-    group: 'You',
+    group: 'Appearance and sign-in',
     name: 'Look',
     why: 'The colours of this console on this computer.',
     effect: 'The console changes at once for you only.',
@@ -110,7 +92,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'signin',
-    group: 'You',
+    group: 'Appearance and sign-in',
     name: 'Stay signed in',
     why: 'How long this browser stays signed in before crsp asks for your sign-in again.',
     effect: 'Applies from your next sign-in.',
@@ -127,7 +109,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'updates',
-    group: 'System',
+    group: 'Updates',
     name: 'Update window',
     why: 'When crsp installs a new version. It waits for running jobs to end first.',
     effect: 'The next version installs inside this window.',
@@ -154,7 +136,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'notify',
-    group: 'System',
+    group: 'Notices and history',
     name: 'Notices',
     why: 'Where a failed job or an offline machine is told to you.',
     effect: 'Notices go to the place you pick.',
@@ -170,7 +152,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'history',
-    group: 'System',
+    group: 'Notices and history',
     name: 'Keep job history',
     why: 'How many days of finished jobs crsp keeps. Older jobs are removed; Analytics cannot reach back further.',
     effect: 'Jobs older than this are removed in the next nightly clean-up.',
@@ -180,7 +162,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'users',
-    group: 'System',
+    group: 'Appearance and sign-in',
     name: 'Users',
     why: 'Who may open this console. One person per line, a GitHub login each.',
     effect: 'Only these people can sign in.',
@@ -196,7 +178,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'timeout',
-    group: 'Advanced',
+    group: 'Setup',
     name: 'Job timeout',
     why: 'A job that runs longer than this is stopped, so a stuck job cannot hold a slot for ever.',
     effect: 'Applies to jobs that start after you save.',
@@ -206,7 +188,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'logs',
-    group: 'Advanced',
+    group: 'Notices and history',
     name: 'Log retention',
     why: 'How long the full log of a job is kept. The summary line stays as long as the job history.',
     effect: 'Older logs are removed in the next clean-up.',
@@ -216,7 +198,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'order',
-    group: 'Advanced',
+    group: 'Setup',
     name: 'Queue order',
     why: 'Which waiting job gets the next free slot when several wait.',
     effect: 'Applies to the jobs that wait from now on.',
@@ -244,7 +226,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'cloud',
-    group: 'Advanced',
+    group: 'Setup',
     name: 'Cloud overflow',
     why: 'When a job waits very long, crsp can let GitHub-hosted runners take it (this costs money per minute). Off keeps every job on your machines.',
     effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
@@ -276,7 +258,7 @@ export const SETTING_DEFS: readonly SettingDef[] = [
   }),
   def({
     key: 'channel',
-    group: 'Advanced',
+    group: 'Updates',
     name: 'Update channel',
     why: 'Stable gets a version after it has run elsewhere for a week. Beta gets it first and may have rough edges.',
     effect: 'You see versions of this channel in Updates.',
@@ -288,7 +270,90 @@ export const SETTING_DEFS: readonly SettingDef[] = [
       ],
     },
     value: 'stable',
-    show: (v) => (v === 'beta' ? 'Beta, v0.1.29-beta.2' : 'Stable, v0.1.28 up to date'),
+    show: (v) => (v === 'beta' ? 'Beta' : 'Stable'),
+  }),
+  def({
+    key: 'viewers',
+    group: 'Appearance and sign-in',
+    name: 'Viewers',
+    why: 'People who may look but not change anything.',
+    effect: 'These people can sign in and look.',
+    field: {
+      t: 'text',
+      mono: true,
+      hint: 'sam-t',
+      pattern: /^([A-Za-z0-9-]+(, ?[A-Za-z0-9-]+)*)?$/,
+      error: 'Use GitHub logins separated by commas, for example sam-t.',
+    },
+    value: 'sam-t',
+    show: (v) => (v.trim() ? v : 'none'),
+  }),
+  def({
+    key: 'address',
+    group: 'Appearance and sign-in',
+    name: 'Sign-in address',
+    why: 'The address people open to sign in.',
+    effect: 'Sign-in links use this address.',
+    field: {
+      t: 'text',
+      mono: true,
+      hint: 'crsp.home.lan',
+      pattern: /^[a-z0-9.-]+$/,
+      error: 'Use a host name, for example crsp.home.lan.',
+    },
+    value: 'crsp.home.lan',
+  }),
+  def({
+    key: 'backup',
+    group: 'Advanced',
+    name: 'Backups',
+    why: 'A copy of the settings and history, made every night.',
+    effect: 'The next backup follows this choice.',
+    field: {
+      t: 'choice',
+      options: [
+        { value: '7', label: 'Daily 03:00, keep 7' },
+        { value: '30', label: 'Daily 03:00, keep 30' },
+        { value: 'off', label: 'Off' },
+      ],
+    },
+    value: '7',
+  }),
+  def({
+    key: 'tokens',
+    group: 'Advanced',
+    name: 'CLI tokens end after',
+    why: 'How long a new token for the crsp command line works.',
+    effect: 'New tokens end after this time.',
+    field: {
+      t: 'choice',
+      options: [
+        { value: '30', label: '30 days' },
+        { value: '90', label: '90 days' },
+        { value: '365', label: '1 year' },
+      ],
+    },
+    value: '90',
+  }),
+  def({
+    key: 'metrics',
+    group: 'Advanced',
+    name: 'Metrics address',
+    why: 'A Prometheus address with the pool numbers.',
+    effect: 'The address answers or stops answering.',
+    field: { t: 'switch', on: 'On', off: 'Off' },
+    value: 'off',
+    show: (v) => (v === 'on' ? 'On' : 'Off'),
+  }),
+  def({
+    key: 'tray',
+    group: 'Advanced',
+    name: 'Tray links',
+    why: 'The tray icon menu links to this console.',
+    effect: 'The tray menu shows or hides its links.',
+    field: { t: 'switch', on: 'On', off: 'Off' },
+    value: 'on',
+    show: (v) => (v === 'on' ? 'On' : 'Off'),
   }),
 ];
 

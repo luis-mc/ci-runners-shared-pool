@@ -3043,3 +3043,28 @@ Owner feedback 07 Dec (prototype only). Resource pages show all their data and s
 | Approve here / Approve the deployment here | The next step of a job that waits for a fork approval or a reviewer, done from crsp. |
 | See it on GitHub | The second way to see a run or a job; never the only one. |
 
+
+## Settings and Analytics words, LOOK215
+
+Review prototype only (D328); the console takes them when the screens are ported. Source of truth for the prototype: `apps/ci-run-prototype/src/words.ts` (`SETTINGS_WORDS`, `ANALYTICS_WORDS`).
+
+| Where | Words |
+|---|---|
+| Settings sections | Appearance and sign-in · Updates · Notices and history · Advanced |
+| Settings lead | App-wide settings. A change saves at once. Pool and machine values are in Setup. |
+| Setting row | Default: {value} · Same as default · Use the default |
+| Viewer | Only an admin changes settings. · You are a viewer: you can look, an admin changes settings. |
+| Updates | Installed · Available · up to date · Update now · Updating |
+| Advanced actions | Back up now · Backing up · Export config |
+| New settings | Viewers · Sign-in address · Backups · CLI tokens end after · Metrics address · Tray links |
+| Audit log | Who changed what, newest first. · When · Who · What · From · People · crsp and machines · No change matches. Choose All or clear the search. |
+| Pool configuration | Pool · Pool name · Rename · Type a new name. |
+| GitHub App | How crsp talks to GitHub. Webhooks and the App key. |
+| Analytics tabs | Overview · Suggestions · Savings · Compare · Charts · Run elsewhere · Run failures |
+| Analytics numbers | Could save · Saved · Pass rate · Pool busy · Waiting now |
+| Analytics panes | Slower · Waiting why · Runner or code · More |
+| Suggestions | Saves · Confidence · Action · open · applied · hidden · Applying · Hide 7 days · Show again · Measured · Why · Now · After · First seen · Nothing to save: every suggestion is applied or hidden. |
+| Savings | By repository · By machine · View · Rates: Linux $0.008, Windows $0.016, macOS $0.08 a minute. Public repositories count minutes, not money. |
+| Compare | On crsp · GitHub-hosted · Would cost |
+| Run elsewhere | Ran on · Cost · Reason · no crsp label · Cloud overflow · not on the pool · Move to the pool · Keep on the pool · Opening a pull request · moved · Every job of the range ran on the pool. |
+| Empty | No finished job yet. Analytics fills in as jobs finish. |

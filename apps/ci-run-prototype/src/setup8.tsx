@@ -38,7 +38,6 @@ import {
   machineHealthAt,
   flip,
   log,
-  renamePool,
   runFix,
   saveSetting,
   SETTING_DEFS,
@@ -1191,44 +1190,6 @@ export function MachineSlotLines() {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Pool summary and Cloud overflow
-
-export function PoolSummary({ s, runnerCount }: { s: Store; runnerCount: number }) {
-  const [name, setName] = useState(s.poolName);
-  const persistent = MACHINES.flatMap((m) => m.runners).filter(
-    (r) => r.backend === 'host' || r.backend === 'native',
-  ).length;
-  return (
-    <Pane title={`Pool ${s.poolName}`}>
-      <FactGrid
-        dense
-        items={[
-          { name: 'Name', value: s.poolName },
-          {
-            name: 'Ephemeral runners',
-            value: `${runnerCount - persistent} (containers and VMs, new for each job)`,
-          },
-          {
-            name: 'Persistent runners',
-            value: `${persistent} (host and Windows services)`,
-          },
-          {
-            name: 'GitHub',
-            value: 'Connected as luis-mc; the crsp App sees 11 repositories',
-          },
-        ]}
-      />
-      <TextField label="Pool name" value={name} onChange={setName} width="short" />
-      <Button
-        disabled={name.trim() === s.poolName || !name.trim()}
-        reason="Type a new name."
-        reasonQuiet
-        onPress={() => renamePool(name)}
-      >
-        Rename
-      </Button>
-    </Pane>
-  );
-}
 
 export function CloudScreen() {
   const s = useStore();
