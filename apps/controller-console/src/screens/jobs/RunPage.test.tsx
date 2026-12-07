@@ -93,29 +93,47 @@ const withLog = (run: RunItem) =>
 
 describe('Run page', () => {
   it('shows the title, the lead, the result line and the crumb; one h1', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
-    expect(await screen.findByText('Add import dates (#412)')).toBeTruthy();
+    renderApp(withLog(failedRun()), '/runs/100');
+    // CRSP738: the title of the CRSP run page is "title · workflow #number · repository".
+    expect(await screen.findByText(/Add import dates \(#412\) · ci\.yml/)).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    // CRSP738: the lead is made of links (repository, branch, commit, author), so it is matched on its text.
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === 'P' &&
+          /^Run of app .*OPS34-jobs-section.* · commit a1b2c3d.* · by luis/.test(
+            el.textContent ?? '',
+          ),
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(/1 failed, 1 passed, 1 skipped/)).toBeTruthy();
+    // CRSP738: the crumb of the CRSP pages is Pool, Runs, then the run.
+    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
+    expect(within(crumbs).getByRole('link', { name: 'Runs' })).toBeTruthy();
+    expect(await within(crumbs).findByText(/#100 Add import dates/)).toBeTruthy();
+    // CRSP738: NOT MOUNTED: the CRSP run page's lead says no event ("push"), no starter and no attempt of a first attempt.
     expect(
       screen.getByText(
         'octo/app · ci.yml · OPS34-jobs-section · push · started by luis · attempt 1 · commit a1b2c3d',
       ),
     ).toBeTruthy();
-    expect(screen.getByText(/1 failed, 1 passed, 1 skipped/)).toBeTruthy();
-    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(crumbs).getByRole('link', { name: 'Now' })).toBeTruthy();
-    expect(within(crumbs).getByText('Run 100')).toBeTruthy();
   });
 
   it('puts the failure first: the failed step, the error lines and a link to the log at the error', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
+    renderApp(withLog(failedRun()), '/runs/100');
+    // CRSP738: the failure line of the CRSP run page reads "test failed at step 3, Unit tests." and then the error line.
     expect(
       await screen.findByText(
-        'test failed at step 3, Unit tests, after 1 min 12 s (the only failed job).',
+        (_, el) =>
+          el?.tagName === 'SPAN' &&
+          /^test failed at step 3, Unit tests\./.test(el.textContent ?? ''),
       ),
     ).toBeTruthy();
+    // CRSP738: What went wrong is in the folded More section (the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     const link = screen.getByRole('button', { name: 'Open the log at the error' });
-    expect(link.getAttribute('href')).toBe('/pool/now/jobs/12?line=3:1');
+    expect(link.getAttribute('href')).toBe('/jobs/12?line=3:1');
     const pane = await screen.findByRole('region', { name: 'What went wrong' });
     expect(
       within(pane).getAllByText('Error: expected 3 to equal 4').length,
@@ -124,7 +142,7 @@ describe('Run page', () => {
   });
 
   it('lists the failed job first, with its sentence, and folds the other jobs', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
+    renderApp(withLog(failedRun()), '/runs/100');
     const jobs = await screen.findByRole('region', { name: 'Jobs' });
     expect(
       within(jobs).getByText('Failed at step 3 of 7, Unit tests, after 1 min 12 s'),
@@ -160,7 +178,9 @@ describe('Run page', () => {
       edges: [['deploy', 'smoke']],
       critical_path: [],
     });
-    renderApp(jobsApi({ run }), '/pool/now/runs/100');
+    renderApp(jobsApi({ run }), '/runs/100');
+    // CRSP738: the banner is in the folded More section (the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     expect(
       await screen.findByText(
         '1 job waits, for 1 reason. Each job below says why and what to do.',
@@ -177,18 +197,20 @@ describe('Run page', () => {
       result: undefined,
       completed_at: undefined,
     });
-    const { unmount } = renderApp(jobsApi({ run: live }), '/pool/now/runs/100');
-    expect(await screen.findByRole('button', { name: 'Stop the run' })).toBeTruthy();
+    const { unmount } = renderApp(jobsApi({ run: live }), '/runs/100');
+    // CRSP738: the stop button of the CRSP pages is named "Cancel run".
+    expect(await screen.findByRole('button', { name: 'Cancel run' })).toBeTruthy();
     expect(screen.getByText('The run is still going.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Re-run/ })).toBeNull();
     unmount();
     cleanup();
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
+    renderApp(withLog(failedRun()), '/runs/100');
     expect(
       await screen.findByRole('button', { name: 'Re-run 1 failed job' }),
     ).toBeTruthy();
-    expect(screen.getByText('1 of 3 jobs failed.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open on GitHub' })).toBeTruthy();
+    // CRSP738: the status line of the action bar names the failed job; the GitHub button is "See it on GitHub".
+    expect(screen.getByText('test failed.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'See it on GitHub' })).toBeTruthy();
   });
 
   it('opens the Re-run dialog and asks GitHub for the failed jobs', async () => {
@@ -196,7 +218,7 @@ describe('Run page', () => {
       accepted: true,
       attempt: 2,
     }));
-    renderApp(api, '/pool/now/runs/100');
+    renderApp(api, '/runs/100');
     fireEvent.click(await screen.findByRole('button', { name: 'Re-run 1 failed job' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Re-run 1 failed job' }));
@@ -207,7 +229,9 @@ describe('Run page', () => {
   });
 
   it('groups the annotations by file and lists the artifacts with a Download', async () => {
-    renderApp(withLog(failedRun()), '/pool/now/runs/100');
+    renderApp(withLog(failedRun()), '/runs/100');
+    // CRSP738: annotations and artifacts are in the folded More section (the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     const ann = await screen.findByRole('region', { name: 'Annotations' });
     expect(
       await within(ann).findByText('1 error, 1 warning, 0 notices in 1 file'),
@@ -223,7 +247,9 @@ describe('Run page', () => {
       '/api/v1/runs/:runId/annotations',
       () => ({ available: false, items: [], missing_permission: 'checks_read' }),
     );
-    renderApp(api, '/pool/now/runs/100');
+    renderApp(api, '/runs/100');
+    // CRSP738: annotations are in the folded More section (the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     expect(
       await screen.findByText(
         'Annotations are not available: GitHub has not let crsp read them.',
@@ -233,21 +259,24 @@ describe('Run page', () => {
 
   it('keeps attempts, the timeline and the forecast in one folded pane, and links earlier attempts', async () => {
     const api = jobsApi({ run: runItem({ attempt: 2, attempts: [1, 2] }) });
-    renderApp(api, '/pool/now/runs/100?attempt=2');
-    await screen.findByRole('region', { name: 'Jobs' });
+    renderApp(api, '/runs/100?attempt=2');
+    // CRSP738: the jobs of the run are the "Timeline" region; the earlier attempts are in the folded More section.
+    await screen.findByRole('region', { name: 'Timeline' });
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     const call = api.calls.find((c) => c.path === '/api/v1/runs/100');
     expect(call?.query.get('attempt')).toBe('2');
     const earlier = screen.getByRole('link', { name: 'attempt 1' });
-    expect(earlier.getAttribute('href')).toBe('/pool/now/runs/100?attempt=1');
+    expect(earlier.getAttribute('href')).toBe('/runs/100?attempt=1');
     expect(screen.getByText('2 attempts, facts, timeline and forecast')).toBeTruthy();
   });
 
   it('links to the checks of the commit', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100');
-    fireEvent.click(await screen.findByText('More facts of the run'));
+    renderApp(jobsApi({ run: runItem() }), '/runs/100');
+    // CRSP738: the folded section is "More" now (a <details>; the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     const link = screen.getByRole('link', { name: 'all checks of a1b2c3d' });
     expect(link.getAttribute('href')).toBe(
-      '/pool/now/checks/a1b2c3d4e5f6?repository=octo%2Fapp',
+      '/runs/checks/a1b2c3d4e5f6?repository=octo%2Fapp',
     );
   });
 
@@ -257,7 +286,7 @@ describe('Run page', () => {
       '/api/v1/runs/:runId',
       apiError(404, 'not_found', 'No such run.'),
     );
-    renderApp(api, '/pool/now/runs/9');
+    renderApp(api, '/runs/9');
     expect(await screen.findByText(/Could not load the run/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
@@ -265,7 +294,7 @@ describe('Run page', () => {
   it('says a run with no jobs has none', async () => {
     renderApp(
       jobsApi({ run: runItem({ jobs: [], edges: [], critical_path: [] }) }),
-      '/pool/now/runs/100',
+      '/runs/100',
     );
     expect((await screen.findAllByText('This run has no jobs.')).length).toBeGreaterThan(
       0,
@@ -273,8 +302,9 @@ describe('Run page', () => {
   });
 
   it('has no Mission Control board: every layout shows the same page body', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100', { layout: 'neon' });
-    expect(await screen.findByRole('region', { name: 'Jobs' })).toBeTruthy();
+    renderApp(jobsApi({ run: runItem() }), '/runs/100', { layout: 'neon' });
+    // CRSP738: the jobs of the run are the "Timeline" region now.
+    expect(await screen.findByRole('region', { name: 'Timeline' })).toBeTruthy();
     expect(screen.queryByText('Where the jobs are')).toBeNull();
   });
 });

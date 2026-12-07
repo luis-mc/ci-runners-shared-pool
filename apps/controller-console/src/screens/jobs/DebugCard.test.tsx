@@ -47,7 +47,8 @@ function render(debug: JobDebug) {
     '/api/v1/jobs/:jobId/debug',
     debug,
   );
-  renderApp(api, '/pool/now/jobs/12');
+  // CRSP738: the run and job pages are /runs/:id and /jobs/:id (serverLinks.ts OLD_TO_NEW).
+  renderApp(api, '/jobs/12');
   return api;
 }
 

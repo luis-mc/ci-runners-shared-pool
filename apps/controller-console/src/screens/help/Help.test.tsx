@@ -233,7 +233,8 @@ describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
   it('opens a short answer with a link to its Help section and closes with Escape', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines/:id', machine()),
-      '/setup/pool/machines/m1',
+      // CRSP738: Machines live under /pool (serverLinks.ts OLD_TO_NEW: /setup/pool/machines to /pool/machines).
+      '/pool/machines/m1',
     );
     const ask = await screen.findByRole('button', { name: 'Slots in use' });
     expect(ask.getAttribute('aria-expanded')).toBe('false');

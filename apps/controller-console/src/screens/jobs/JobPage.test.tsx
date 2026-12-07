@@ -50,13 +50,14 @@ const failed = (over: Partial<JobDetail> = {}) =>
     ...over,
   });
 
-const open = (detail: JobDetail, log: unknown = LOG, path = '/pool/now/jobs/12') =>
+const open = (
+  detail: JobDetail,
+  log: unknown = LOG,
+  path = '/jobs/12',
+  run = runItem(),
+) =>
   renderApp(
-    jobsApi({ detail, run: runItem() }).on(
-      'GET',
-      '/api/v1/jobs/:jobId/log',
-      log as never,
-    ),
+    jobsApi({ detail, run }).on('GET', '/api/v1/jobs/:jobId/log', log as never),
     path,
   );
 
@@ -64,12 +65,18 @@ describe('Job page', () => {
   it('names the job, says where it ran and shows the job card', async () => {
     open(jobDetail());
     expect(await screen.findByRole('heading', { level: 1, name: 'test' })).toBeTruthy();
+    // CRSP738: the line under the title is made of links (repository, run, branch, commit), so it is matched on its text.
+    // It names the repository by its short name and the run by its number and workflow.
+    const lead = (re: RegExp) =>
+      screen.getByText((_, el) => el?.tagName === 'P' && re.test(el.textContent ?? ''));
     expect(
-      screen.getByText(
-        /Job in octo\/app · ci\.yml · OPS34-jobs-section · commit a1b2c3d · attempt 1/,
-      ),
+      lead(/^Job in app #100 ci\.yml · OPS34-jobs-section.*· commit a1b2c3d/),
     ).toBeTruthy();
-    const card = screen.getByRole('region', { name: 'Job card' });
+    // CRSP738: NOT MOUNTED: the CRSP job page does not say "attempt 1" of a first attempt (only "Earlier attempt" of a later one).
+    expect(lead(/attempt 1/)).toBeTruthy();
+    // CRSP738: the job card is the body of the folded More section (a <details>; the summary opens it).
+    fireEvent.click(screen.getByText('More', { selector: 'summary' }));
+    const card = screen.getByRole('region', { name: 'More' });
     expect(within(card).getByText('Runs on')).toBeTruthy();
     expect(within(card).getByText(/build-1/)).toBeTruthy();
     expect(within(card).getByText('Start to end')).toBeTruthy();
@@ -84,27 +91,33 @@ describe('Job page', () => {
       (await screen.findAllByText(/Error: expected 3 got 4/)).length,
     ).toBeGreaterThan(1);
     const link = screen.getByRole('button', { name: 'Show the error in the log' });
-    expect(link.getAttribute('href')).toBe('/pool/now/jobs/12?line=2:3');
+    expect(link.getAttribute('href')).toBe('/jobs/12?line=2:3');
   });
 
   it('draws the log of every step with its failed step open', async () => {
     open(failed());
-    expect(await screen.findByRole('region', { name: 'Steps and log' })).toBeTruthy();
+    // CRSP738: the steps of the job are the "Timeline" region of the CRSP job page; the log opens beneath it.
+    expect(await screen.findByRole('region', { name: 'Timeline' })).toBeTruthy();
     expect(await screen.findByText('2 tests failed')).toBeTruthy();
   });
 
   it('says the log is ready when the job ends while it runs (Q-X6)', async () => {
-    open(jobDetail({ state: 'running', result: undefined }), {
-      available: false,
-      reason: 'running',
-      steps: [],
-      lines: [],
-    });
+    // CRSP738: Cancel run shows while the RUN goes, so the run of this job is running too.
+    open(
+      jobDetail({ state: 'running', result: undefined }),
+      {
+        available: false,
+        reason: 'running',
+        steps: [],
+        lines: [],
+      },
+      '/jobs/12',
+      runItem({ state: 'running', result: undefined, completed_at: undefined }),
+    );
     expect(await screen.findByText('The log is ready when the job ends.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Stop the run' })).toBeTruthy();
-    expect(
-      screen.getByText('Steps and the log update as the runner reports them.'),
-    ).toBeTruthy();
+    // CRSP738: the action bar of the CRSP pages says "Cancel run" and "Steps update as the runner reports them."
+    expect(screen.getByRole('button', { name: 'Cancel run' })).toBeTruthy();
+    expect(screen.getByText('Steps update as the runner reports them.')).toBeTruthy();
   });
 
   it('offers Re-run this job after the job ended and opens the dialog on this job', async () => {
@@ -115,7 +128,8 @@ describe('Job page', () => {
 
   it('opens the job on GitHub', async () => {
     open(jobDetail());
-    const a = await screen.findByRole('button', { name: 'Open on GitHub' });
+    // CRSP738: the GitHub button of the CRSP pages is named "See it on GitHub".
+    const a = await screen.findByRole('button', { name: 'See it on GitHub' });
     expect(a.getAttribute('href')).toBe(
       'https://github.com/octo/app/actions/runs/100/job/1',
     );
@@ -131,6 +145,8 @@ describe('Job page', () => {
         completed_at: undefined,
       }),
     );
+    // CRSP738: why it waits and its one next action are in the folded More section (the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     const why = await screen.findByRole('region', { name: 'Why it waits' });
     expect(within(why).getByText('Waits for approval')).toBeTruthy();
     expect(within(why).getByText('Approve on GitHub')).toBeTruthy();
@@ -155,8 +171,9 @@ describe('Job page', () => {
     });
     press({ wait_reason: 'machine_drained', machine_id: 'winbuild' });
     expect(go).toEqual([
-      '/setup/pool/runners',
-      '/pool/now/runs/8142',
+      // CRSP738: Setup lives under /pool (serverLinks OLD_TO_NEW: /setup/... to /pool/...).
+      '/pool/runners',
+      '/runs/8142',
       '/pool/machines/winbuild',
     ]);
   });
@@ -194,6 +211,8 @@ describe('Job page', () => {
         needs: ['build', 'lint'],
       }),
     );
+    // CRSP738: the note is in the folded More section (the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     expect(
       await screen.findByText('Not queued yet. It queues when build and lint finish.'),
     ).toBeTruthy();
@@ -217,7 +236,7 @@ describe('Job page', () => {
           cpu_peak_cores: 0.5,
           memory_peak_bytes: 1_000_000_000,
         }),
-      '/pool/now/jobs/12',
+      '/jobs/12',
     );
     expect(await screen.findByText(/Fits medium better\./)).toBeTruthy();
   });
