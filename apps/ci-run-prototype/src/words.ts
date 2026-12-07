@@ -777,3 +777,110 @@ export const MACHINE_NAME_WORDS = {
   name: 'Name',
   help: 'How the machine is called in crsp. The default is the name of the computer.',
 } as const;
+
+/** LOOK229 (D379): the Remove runner and Remove machine wizards opened by Remove on the one action bar. */
+export const REMOVE_WORDS = {
+  stepChoose: 'Choose',
+  stepReview: 'Review',
+  stepRemoving: 'Removing',
+  stepDone: 'Done',
+  next: 'Next',
+  cancel: 'Cancel',
+  runnerTitle: (runner: string) => `Remove ${runner}`,
+  runnerLead: (machine: string) =>
+    `The runner leaves the pool and GitHub. ${machine} and its other runners stay.`,
+  machineTitle: (machine: string) => `Remove ${machine}`,
+  machineLead:
+    'Every runner of the machine leaves the pool and GitHub. Its job history stays.',
+  chooseGuide: 'Pick what happens. Nothing changes until you press Remove on Review.',
+  reviewGuide: 'This is what Remove does.',
+  jobNow: (job: string, runner: string, ran: string) =>
+    `${job} runs on ${runner} now, for ${ran}.`,
+  noJob: (what: string) => `No job runs on ${what} now.`,
+  jobsNow: (n: number, machine: string) =>
+    `${n} ${n === 1 ? 'job runs' : 'jobs run'} on ${machine} now:`,
+  jobChoice: (n: number) => (n === 1 ? 'Its running job' : 'Its running jobs'),
+  jobWait: (n: number) => (n === 1 ? 'Wait for it to finish' : 'Wait for them to finish'),
+  jobWaitDetail: 'Removing starts when the last one ends. New jobs go to other runners.',
+  jobStop: 'Stop now',
+  jobStopDetail: 'GitHub marks a stopped job cancelled. Run it again from GitHub.',
+  crspChoice: (machine: string) => `crsp on ${machine}`,
+  uninstall: 'Uninstall crsp from the machine',
+  uninstallDetail: 'Removes the crsp service, its folders and its settings.',
+  forget: 'Only forget it',
+  forgetDetail: 'crsp stays installed and stopped. Add a machine brings it back.',
+  offline: (machine: string) => `${machine} is offline: crsp can only forget it.`,
+  diskChoice: 'Images and caches',
+  keep: 'Keep them',
+  keepDetail: (gb: string) => `${gb} stays on the disk.`,
+  remove: (gb: string) => `Delete them, frees ${gb}`,
+  removeDetail: (images: string, tools: string, work: string) =>
+    `Runner images ${images}, tool cache ${tools}, work folders ${work}.`,
+  // Review
+  rDeregister: (runner: string) => `${runner} is deregistered from GitHub.`,
+  rContainer: {
+    docker: 'Its job container is removed.',
+    tart: 'Its VM clone is removed.',
+    host: 'Its runner service and work folder are removed.',
+    native: 'Its runner service and work folder are removed.',
+  },
+  rSlot: (machine: string, left: number) =>
+    `Its slot on ${machine} is free: ${left} ${left === 1 ? 'runner takes' : 'runners take'} jobs there after.`,
+  rWaitJob: (job: string) => `${job} finishes first.`,
+  rStopJob: (job: string) => `${job} is stopped now.`,
+  rBack: 'Add runners brings it back.',
+  mDeregister: (n: number, names: string) =>
+    `${n} ${n === 1 ? 'runner is' : 'runners are'} deregistered from GitHub: ${names}.`,
+  mSlots: (slots: number, left: number) =>
+    `${slots} slots leave the pool; ${left} stay on your other machines.`,
+  mWaitJobs: 'Running jobs finish first.',
+  mStopJobs: (n: number) =>
+    `${n} running ${n === 1 ? 'job is' : 'jobs are'} stopped now.`,
+  mUninstall: (machine: string) => `crsp is uninstalled from ${machine}.`,
+  mForget: (machine: string) =>
+    `crsp stays installed on ${machine}, stopped. Add a machine brings it back.`,
+  mKeep: (gb: string) => `Images and caches stay (${gb}).`,
+  mDelete: (gb: string) => `Images and caches are deleted (${gb}).`,
+  mStays: 'What stays: the job history, logs and analytics of the machine.',
+  startRunner: (runner: string) => `Remove ${runner}`,
+  startMachine: (machine: string) => `Remove ${machine}`,
+  busy: 'Removing',
+  // Work steps
+  wWait: (n: number) =>
+    n === 1 ? 'Let the running job finish' : 'Let the running jobs finish',
+  wStop: (n: number) => (n === 1 ? 'Stop the running job' : 'Stop the running jobs'),
+  wDeregister: (runner: string) => `Deregister ${runner}`,
+  wContainer: {
+    docker: 'Remove the container',
+    tart: 'Remove the VM clone',
+    host: 'Remove the runner service',
+    native: 'Remove the runner service',
+  },
+  wSlot: 'Free the slot',
+  wUninstall: 'Uninstall crsp',
+  wForget: 'Stop crsp on the machine',
+  wDisk: 'Delete images and caches',
+  wPool: 'Take it off the pool',
+  line: (step: string, n: number, of: number) => `${step}: ${n} of ${of}`,
+  noStop: 'This last step cannot stop.',
+  // End states
+  paused: (what: string) =>
+    `Waiting for ${what} to end. Removing goes on by itself when it does.`,
+  pausedJob: 'the running job',
+  pausedJobs: 'the running jobs',
+  stopNow: 'Stop the job now',
+  stopped: 'Stopped. What finished stays; Continue picks up where it stopped.',
+  failedRunner:
+    'GitHub did not answer (503). The runner is still registered; nothing else was changed.',
+  failedMachine: (machine: string) =>
+    `${machine} stopped answering while crsp was uninstalled. Its runners are off GitHub; Try again finishes the rest.`,
+  continue: 'Continue',
+  doneRunner: (runner: string, machine: string) =>
+    `${runner} is removed: off GitHub, its slot on ${machine} is free.`,
+  doneMachine: (machine: string, n: number) =>
+    `${machine} is removed: ${n} ${n === 1 ? 'runner' : 'runners'} off GitHub, its slots are off the pool.`,
+  reloadNote: 'Finished earlier. This is what the log kept.',
+  backRunners: 'Back to runners',
+  backMachines: 'Back to machines',
+  logEmpty: 'Nothing has started.',
+} as const;

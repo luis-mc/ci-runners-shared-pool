@@ -31,6 +31,7 @@ import { machineProblems, usePoolProblems } from './elements9';
 import { ProblemsPane } from './doctor214';
 import { Live } from './pages5';
 import { machinePath } from './pool';
+import { runnerPath } from './places';
 import { ObjectActions } from './objectactions';
 import { setupCrumbs, usePageCrumbs } from './crumbs207';
 import { RUNNERS_PATH } from './reporting11';
@@ -516,7 +517,7 @@ export function RunnerPageScreen() {
         }
         removeBusy={phase === 'removing'}
         removed={phase === 'removed'}
-        onRemove={() => setRunnerPhase(r.name, 'removing')}
+        removePath={`${runnerPath(m.id, runner)}/remove`}
         lockedReason={row.state === 'offline' ? `${runner} is offline.` : undefined}
       />
     </Page>

@@ -61,7 +61,7 @@ import {
   problemsOn,
 } from './elements9';
 import { REPOSITORIES_PATH, runnerPath, type Place } from './places';
-import { MACHINES_PATH as MACHINES_LIST_PATH } from './links';
+import { MACHINES_PATH as MACHINES_LIST_PATH, machinePath } from './links';
 import { setupCrumbs, usePageCrumbs } from './crumbs207';
 import { useSim } from './sim';
 import { ObjectActions } from './objectactions';
@@ -678,14 +678,7 @@ export function MachineSetupScreen() {
         }
         removeBusy={Boolean(s.busy[`gone-${m.id}`])}
         removed={Boolean(s.flags[`gone-${m.id}`])}
-        onRemove={() =>
-          flip(`gone-${m.id}`, true, 1600, {
-            kind: 'person',
-            who: 'luis-mc',
-            text: `luis-mc removed ${m.name} from the pool.`,
-            code: `machine.remove machine=${m.id} actor=luis-mc`,
-          })
-        }
+        removePath={`${machinePath(m.id)}/remove`}
         lockedReason={state === 'offline' ? `${m.name} is offline.` : undefined}
       />
     </Page>

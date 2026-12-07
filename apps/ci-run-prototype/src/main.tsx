@@ -97,6 +97,7 @@ import { SharedServicesScreen } from './shared213';
 import { AddRepoWizardScreen, RemoveRepoWizardScreen } from './wizards213';
 import { MachinesScreen, PoolConfigScreen, RunnersScreen } from './pool11';
 import { RunnerPageScreen } from './runner12';
+import { RemoveMachineScreen, RemoveRunnerScreen } from './removewizards229';
 import { MACHINES_PATH } from './pool';
 import {
   CLOUD_PATH,
@@ -297,12 +298,18 @@ function Shell() {
           <Route path={MACHINES_DEFAULTS_PATH} element={<MachinesScreen />} />
           <Route path={MACHINES_ISSUES_PATH} element={<MachinesScreen />} />
           <Route path={`${MACHINES_PATH}/:id`} element={<MachineSetupScreen />} />
+          {/* LOOK229 (D379): Remove on a machine or runner page opens its wizard at its own address. */}
+          <Route path={`${MACHINES_PATH}/:id/remove`} element={<RemoveMachineScreen />} />
           <Route path={RUNNERS_PATH} element={<RunnersScreen />} />
           <Route path={RUNNERS_ISSUES_PATH} element={<RunnersScreen />} />
           <Route path={RUNNERS_ADD_PATH} element={<AddRunnersScreen />} />
           <Route
             path={`${RUNNERS_PATH}/:machine/:runner`}
             element={<RunnerPageScreen />}
+          />
+          <Route
+            path={`${RUNNERS_PATH}/:machine/:runner/remove`}
+            element={<RemoveRunnerScreen />}
           />
           <Route path={SIZES_PATH} element={<SizesScreen />} />
           <Route path={`${MACHINES_SETUP_PATH}/add`} element={<AddMachineScreen />} />
