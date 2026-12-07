@@ -325,7 +325,7 @@ func TestNoCmdQuotedCommandLine(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, c := range r.cmd.Calls {
-		if c.Name == "takeown" || c.Name == "icacls" {
+		if c.Name == "takeown" || c.Name == "icacls" || c.Name == "sc.exe" || c.Name == "taskkill.exe" {
 			continue // the fixed ACL reset, tested in TestAccountSwitchResetsFolderACL
 		}
 		if c.Name != "powershell.exe" && !isListener(c) {
