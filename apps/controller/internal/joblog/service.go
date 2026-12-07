@@ -153,41 +153,53 @@ func (s *Service) init() {
 // Get answers one request. A running job answers available=false with reason "running" and the steps seen
 // so far (Q-X6 option b). The log is read from GitHub once per job and attempt and kept in the cache.
 func (s *Service) Get(ctx context.Context, jobID int64, q Query) (Result, error) {
+	e, res, err := s.open(ctx, jobID)
+	if err != nil || e == nil {
+		return res, err
+	}
+	return s.page(e, q), nil
+}
+
+// open finds the parsed log of a job. It returns the entry when the log is there; otherwise the entry is nil
+// and the Result tells why (running, expired).
+func (s *Service) open(ctx context.Context, jobID int64) (*cacheEntry, Result, error) {
 	s.init()
 	d, ok, err := s.Data.GetJob(ctx, jobID)
 	if err != nil {
-		return Result{}, err
+		return nil, Result{}, err
 	}
 	if !ok {
-		return Result{}, ErrNotFound
+		return nil, Result{}, ErrNotFound
 	}
 	j := d.Job
 	owner, name, ok := strings.Cut(j.Repository, "/")
 	if !ok || owner == "" || name == "" {
-		return Result{}, ErrNotServed
+		return nil, Result{}, ErrNotServed
 	}
 	inst, err := s.Installation(ctx, j.RepositoryID)
 	if err != nil || inst == 0 {
-		return Result{}, ErrNotServed
+		return nil, Result{}, ErrNotServed
 	}
 	if err := s.checkGrant(ctx, inst); err != nil {
-		return Result{}, err
+		return nil, Result{}, err
 	}
 	key := cacheKey{JobID: j.ID, Attempt: j.Attempt}
 	if j.State != jobsdata.Done {
-		return s.running(ctx, inst, owner, name, j)
+		res, err := s.running(ctx, inst, owner, name, j)
+		return nil, res, err
 	}
 	e, ok := s.cache.get(key)
 	if !ok {
 		e, err = s.load(ctx, inst, owner, name, key)
 		if errors.Is(err, github.ErrGone) {
-			return s.gone(ctx, inst, owner, name, j.ID)
+			res, err := s.gone(ctx, inst, owner, name, j.ID)
+			return nil, res, err
 		}
 		if err != nil {
-			return Result{}, s.mapGitHubError(ctx, inst, err)
+			return nil, Result{}, s.mapGitHubError(ctx, inst, err)
 		}
 	}
-	return s.page(e, q), nil
+	return e, Result{}, nil
 }
 
 // running answers for a job that has not ended: the steps GitHub knows, no lines.
