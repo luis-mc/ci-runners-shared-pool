@@ -19,6 +19,7 @@ import {
   LayoutProvider,
   Tabs,
   TopMenu,
+  TextLink,
   TopMenuButton,
   useLayout,
   useMenuPlacement,
@@ -32,21 +33,19 @@ import { JobScreen, MachineScreen, RunScreen } from './screens';
 import { CrumbContext, type Crumb } from './crumbs207';
 import {
   AddMachineScreen,
-  AddRepoScreen,
   ImagesScreen,
   MachineSetupScreen,
   RepoSetupScreen,
   SizesScreen,
 } from './setup6';
-import { DoctorScreen, problemsAt } from './doctor6';
-import { HeaderNeeds, HeaderUpdate, ServiceBanner } from './ui6';
-import { DEMO_OPEN, demoOn } from './demo';
+import { DoctorScreen } from './doctor6';
+import { ServiceBanner } from './ui6';
+import { DEMO_OPEN } from './demo';
 import { serviceOf, useStore } from './store';
 import {
   NotFoundScreen,
   RepositoriesScreen,
   RunnerScreen,
-  SharedScreen,
 } from './elements9';
 import { CloudScreen, RegistryScreen } from './setup8';
 import {
@@ -69,8 +68,7 @@ import {
   Runs7Entry,
 } from './runs7';
 import { VISUALS } from './visuals';
-import { SimProvider, useSim } from './sim';
-import { clock, machinesOnline } from './data';
+import { SimProvider } from './sim';
 import { applyChosenLook } from './look';
 import {
   JOBS_HISTORY,
@@ -87,6 +85,10 @@ import {
   RunsHistoryScreen,
   RunsLiveScreen,
 } from './reporting11';
+import { SHARED_SERVICES_PATH, UPDATES_PATH } from './links';
+import { APP_VERSION } from './words';
+import { SharedServicesScreen } from './shared213';
+import { AddRepoWizardScreen, RemoveRepoWizardScreen } from './wizards213';
 import { MachinesScreen, PoolConfigScreen, RunnersScreen } from './pool11';
 import { RunnerPageScreen } from './runner12';
 import { MACHINES_PATH } from './pool';
@@ -124,6 +126,8 @@ const SETUP_PAGES: readonly AreaPage[] = [
   { to: POOL_PATH, label: 'Pool configuration' },
   { to: MACHINES_PATH, label: 'Machines' },
   { to: RUNNERS_PATH, label: 'Runners' },
+  // LOOK213 (D324): Shared services is Setup's fifth tab.
+  { to: SHARED_SERVICES_PATH, label: 'Shared services' },
 ];
 
 const AREAS: readonly NavItem[] = [
@@ -221,10 +225,7 @@ function PresetOpen() {
 }
 
 function Shell() {
-  const { t } = useSim();
-  const on = machinesOnline(t);
   const store = useStore();
-  const needs = problemsAt(t, store).length;
   const Frame = LAYOUT.Frame;
   // LOOK207: the frame's one breadcrumb (CRSP715). A page hands its trail up (usePageCrumbs); the frame gets it as
   // `place` (Bulletin draws it itself) and, for the other layouts, it is drawn once here with the shared Breadcrumbs.
@@ -237,14 +238,12 @@ function Shell() {
       header={
         <Header
           product="CI Runners Shared Pool"
-          status={
-            <>
-              {`${on.online} of ${on.all} machines online${on.draining ? `, ${on.draining} draining` : ''}. `}
-              <HeaderUpdate ready={demoOn('update')} />
-            </>
+          // LOOK213 (owner, 07 Dec): the strip is gone; the app version sits top right and opens Settings, Updates.
+          menu={
+            <TextLink to={UPDATES_PATH}>
+              {APP_VERSION}
+            </TextLink>
           }
-          live={`✓ live, ${clock(t)}`}
-          needs={<HeaderNeeds count={needs} />}
           paletteHint="Ctrl+K"
           onPalette={() => undefined}
         />
@@ -286,7 +285,8 @@ function Shell() {
         {/* LOOK198 (D305), LOOK210: Setup (was Pool) is the management area: Repositories, Pool configuration, Machines, Runners. */}
         <Route path="/pool" element={<Navigate to={REPOSITORIES_PATH} replace />} />
         <Route path={REPOSITORIES_PATH} element={<RepositoriesScreen />} />
-        <Route path={`${REPOSITORIES_PATH}/add`} element={<AddRepoScreen />} />
+        <Route path={`${REPOSITORIES_PATH}/add`} element={<AddRepoWizardScreen />} />
+        <Route path={`${REPOSITORIES_PATH}/:owner/:name/remove`} element={<RemoveRepoWizardScreen />} />
         <Route path={`${REPOSITORIES_PATH}/:owner/:name`} element={<RepoSetupScreen />} />
         <Route path={POOL_PATH} element={<PoolConfigScreen />} />
         <Route path={MACHINES_PATH} element={<MachinesScreen />} />
@@ -301,7 +301,8 @@ function Shell() {
           element={<RunnerScreen />}
         />
         {/* LOOK198 (D306): Shared services and the GitHub App moved under Settings. */}
-        <Route path={SHARED_PATH} element={<SharedScreen />} />
+        <Route path={SHARED_SERVICES_PATH} element={<SharedServicesScreen />} />
+        <Route path={SHARED_PATH} element={<Navigate to={SHARED_SERVICES_PATH} replace />} />
         <Route path={CLOUD_PATH} element={<CloudScreen />} />
         <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
         <Route path={IMAGES_PATH} element={<ImagesScreen />} />

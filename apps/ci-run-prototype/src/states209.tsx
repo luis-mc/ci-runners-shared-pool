@@ -4,11 +4,12 @@
 // LOOK212: the examples are records of the ONE model (model.ts): a plain page id and the second `t` where the state
 // holds; the glyph and word come from states.ts, the paths from links.tsx.
 import { Link } from 'react-router-dom';
-import { Page, PageHeader, Status, Table, type Column } from '@crsp/ui';
+import { Page, PageHeader, Pane, Status, Table, type Column, type StatusKind } from '@crsp/ui';
 import { useSim } from './sim';
 import type { JobState, RunState } from './model';
 import { jobStatus, runStatus } from './states';
-import { JOBS_HISTORY, JOBS_LIVE, RUNS_HISTORY, RUNS_LIVE, jobPath, listPath, runPath, withQuery } from './links';
+import { WIZARD_PHASES, type OpPhase } from './wizards213';
+import { JOBS_HISTORY, JOBS_LIVE, RUNS_HISTORY, RUNS_LIVE, jobPath, listPath, repoAddPath, repoRemovePath, runPath, withQuery } from './links';
 
 export const STATES_PATH = '/states';
 
@@ -173,6 +174,53 @@ export const STATE_ROWS: readonly StateRow[] = [
   },
 ];
 
+// LOOK213: the setup wizards, each in every state it can be in (the shared Wizard's phases the setup wizards use).
+interface WizardRow {
+  id: string;
+  wizard: 'Add a repository' | 'Remove a repository';
+  state: OpPhase;
+  to: string;
+  look: string;
+}
+const WIZARD_STATE: Record<OpPhase, { kind: StatusKind; word: string }> = {
+  'first-run': { kind: 'off', word: 'first run' },
+  running: { kind: 'running', word: 'running' },
+  paused: { kind: 'waiting', word: 'paused' },
+  stopped: { kind: 'off', word: 'stopped' },
+  failed: { kind: 'failed', word: 'failed' },
+  done: { kind: 'ok', word: 'done' },
+  'done-after-reload': { kind: 'ok', word: 'done after reload' },
+};
+const WIZARD_LOOK: Record<'add' | 'remove', Record<OpPhase, string>> = {
+  add: {
+    'first-run': 'One field; later steps cannot be pressed; Add is the one primary.',
+    running: 'Add is busy and says so; Stop shows; the log fills step by step.',
+    paused: 'The pull request waits for you; the log says so and I merged it goes on.',
+    stopped: 'The step that stopped is marked; Continue picks up there.',
+    failed: 'The failed step is red and open at its error; Try again repeats it.',
+    done: 'Every log step is green; Open the repository is the next action.',
+    'done-after-reload': 'The same result and log, with a note that it finished earlier.',
+  },
+  remove: {
+    'first-run': 'One sentence of facts; Remove is the one primary; Cancel leaves.',
+    running: 'Remove is busy and says so; Stop shows during the steps that can stop.',
+    paused: 'Waits for a running job to end; Check again goes on.',
+    stopped: 'The step that stopped is marked; Continue picks up there.',
+    failed: 'The failed step is red and open at its error; Try again repeats it.',
+    done: 'Every log step is green; Back to repositories is the next action.',
+    'done-after-reload': 'The same result and log, with a note that it finished earlier.',
+  },
+};
+const WIZARD_ROWS: readonly WizardRow[] = (['add', 'remove'] as const).flatMap((k) =>
+  WIZARD_PHASES.map((p) => ({
+    id: `${k}-${p}`,
+    wizard: k === 'add' ? ('Add a repository' as const) : ('Remove a repository' as const),
+    state: p,
+    to: withQuery(k === 'add' ? repoAddPath(p) : repoRemovePath('luis-mc/padevia', p), { pause: 1 }),
+    look: WIZARD_LOOK[k][p],
+  })),
+);
+
 const statusOf = (r: StateRow) =>
   r.kind === 'Run' ? runStatus(r.state as RunState) : jobStatus(r.state as JobState);
 
@@ -211,6 +259,21 @@ export function StatesScreen() {
         ),
     },
   ];
+  const wizardColumns: Column<WizardRow>[] = [
+    { id: 'wizard', header: 'Wizard', cell: (r) => r.wizard, sort: (r) => r.wizard },
+    { id: 'state', header: 'State', cell: (r) => <Status {...WIZARD_STATE[r.state]} /> },
+    {
+      id: 'example',
+      header: 'Example',
+      grow: 2,
+      cell: (r) => (
+        <Link className="ds-link" to={r.to}>
+          {r.wizard}, {WIZARD_STATE[r.state].word}
+        </Link>
+      ),
+    },
+    { id: 'look', header: 'What to look at', grow: 3, cell: (r) => r.look },
+  ];
   return (
     <Page>
       <PageHeader
@@ -223,6 +286,14 @@ export function StatesScreen() {
         rows={STATE_ROWS}
         rowKey={(r) => r.id}
       />
+      <Pane title="Setup wizards" count={WIZARD_ROWS.length}>
+        <Table
+          caption="States of the setup wizards"
+          columns={wizardColumns}
+          rows={WIZARD_ROWS}
+          rowKey={(r) => r.id}
+        />
+      </Pane>
     </Page>
   );
 }

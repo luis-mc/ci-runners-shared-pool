@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import { TextLink } from '@crsp/ui';
 import { GITHUB_HOSTED, machineLabel, repoShort, runnerShort } from './data';
+import { REPOSITORIES_PATH } from './places';
 
 // ------------------------------------------------------------------------------------------ paths
 
@@ -17,6 +18,15 @@ export const REPOSITORIES_LIVE = '/repositories';
 export const REPOSITORIES_HISTORY = '/repositories/history';
 export const MACHINES_PATH = '/pool/machines';
 export const RUNNERS_PATH = '/pool/runners';
+/** Settings > Updates: the app version in the frame's top right opens it. */
+export const UPDATES_PATH = '/settings/updates';
+/** LOOK213: Setup's fifth tab, after Runners. */
+export const SHARED_SERVICES_PATH = '/pool/shared';
+/** LOOK213: the setup wizards. `phase` opens a wizard in one of its states (the Examples page). */
+export const repoAddPath = (phase?: string, repo?: string) =>
+  withQuery(`${REPOSITORIES_PATH}/add`, { wizard: phase, repo });
+export const repoRemovePath = (repo: string, phase?: string) =>
+  withQuery(`${REPOSITORIES_PATH}/${repo}/remove`, { wizard: phase });
 
 /** Adds `?name=value` pairs (empty values left out) to a path. */
 export function withQuery(path: string, q: Record<string, string | number | undefined>): string {

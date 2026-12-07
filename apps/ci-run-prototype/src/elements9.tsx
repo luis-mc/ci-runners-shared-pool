@@ -4,11 +4,11 @@
 import { JobLogViewer } from './joblog12';
 import { useEffect, useState } from 'react';
 import { FilterBar, useQueryFilters } from './filterbar';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { repoRemovePath } from './links';
 import {
   ActionBar,
   Button,
-  Dialog,
   RowPressAction,
   FactGrid,
   LinkButton,
@@ -52,7 +52,7 @@ import {
 import { effState, repoState6, runnersOf } from './setup6';
 import { PoolSummary, hasProblem } from './setup8';
 import { useSim } from './sim';
-import { removeRepo, setRunnerPhase, useStore, type Store } from './store';
+import { setRunnerPhase, useStore, type Store } from './store';
 import { RowList } from './ui6';
 import { demoValue } from './demo';
 
@@ -237,7 +237,7 @@ export function RepositoriesScreen() {
   const setF = (v: string) => setFv('state', v);
   const rows = repoRows(t, s, problems);
   const need = rows.filter((r) => r.problems.length).length;
-  const [removing, setRemoving] = useState<RepoRow | null>(null);
+  const nav = useNavigate();
   const shown = rows.filter(
     (r) =>
       (!f || r.filter === f) && r.name.toLowerCase().includes(q.trim().toLowerCase()),
@@ -289,7 +289,7 @@ export function RepositoriesScreen() {
         <RowPressAction
           label="Remove"
           name={r.name}
-          press={{ onPress: () => setRemoving(r), kind: 'danger' }}
+          press={{ onPress: () => void nav(repoRemovePath(r.repo)), kind: 'danger' }}
         />
       ),
     },
@@ -329,25 +329,6 @@ export function RepositoriesScreen() {
         title="Repository issues"
         emptyText="No repository has an issue."
       />
-      {removing ? (
-        <Dialog
-          title={`Remove ${removing.name} from the pool`}
-          onClose={() => setRemoving(null)}
-          primary={{
-            label: 'Remove',
-            kind: 'danger',
-            onPress: () => {
-              removeRepo(removing.repo);
-              setRemoving(null);
-            },
-          }}
-        >
-          <p>
-            Its jobs stop using your machines. Its workflow files stay as they are; you
-            can add the repository again later.
-          </p>
-        </Dialog>
-      ) : null}
       <ActionBar
         label="Repositories"
         primary={

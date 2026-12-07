@@ -102,3 +102,42 @@ export function jobCounts(jobs: readonly JobView[]): string {
     .map(([s, n]) => `${n} ${word[s] ?? s}`)
     .join(', ');
 }
+
+/** LOOK213: the frame's top right, the Setup wizards and the Shared services tab. */
+export const APP_VERSION = 'v0.1.71';
+export const SETUP_WORDS = {
+  versionTitle: 'App version. Opens Settings, Updates.',
+  addTitle: 'Add a repository',
+  addLead: 'crsp opens a pull request that points its workflows at the pool. You merge it.',
+  addRepo: 'Repository',
+  addStart: 'Add repository',
+  addNone: 'Every repository the crsp App sees is on the pool.',
+  addGuide: 'Pick the repository. Nothing changes until you press Add.',
+  addDone: 'is on the pool.',
+  removeTitle: 'Remove a repository',
+  removeLead: 'Its jobs stop using your machines. You merge the pull request that puts its workflows back.',
+  removeStart: 'Remove repository',
+  removeFacts: '1 job runs now and finishes first. The pool keeps its other repositories.',
+  removeGuide: 'Nothing changes until you press Remove.',
+  removeDone: 'is off the pool.',
+  stoppedNote: 'Stopped. What finished stays; Continue picks up where it stopped.',
+  failedNote: 'Nothing else was changed. Try again runs the failed step again.',
+  pausedAdd: 'Waiting for you to merge the pull request on GitHub.',
+  pausedRemove: 'Waiting for 1 running job to end. New jobs already go to GitHub-hosted runners.',
+  reloadNote: 'Finished earlier. This is what the log kept.',
+  cancel: 'Cancel',
+  back: 'Back to repositories',
+  continue: 'Continue',
+  checkAgain: 'Check again',
+  merged: 'I merged it',
+  logEmpty: 'No log yet: nothing has started.',
+} as const;
+
+/** LOOK213: the Shared services tab of Setup. */
+export const SHARED_WORDS = {
+  title: 'Shared services',
+  lead: 'What every machine and repository uses. Nothing needs you.',
+  service: 'Service',
+  state: 'State',
+  line: 'Now',
+} as const;
