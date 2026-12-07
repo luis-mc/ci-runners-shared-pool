@@ -15,6 +15,8 @@ export interface VisualProps {
   jobPath: (id: number) => string;
   runPath: (id: number) => string;
   machinePath: (id: string) => string;
+  /** LOOK227: which of the visual's `views` the page picked (its value). */
+  view?: string | undefined;
 }
 
 export interface LayoutVisual {
@@ -26,5 +28,7 @@ export interface LayoutVisual {
   lead: string;
   /** Set when the layout has no visual of its own and this is the plainest fitting form: why. */
   plain?: string | undefined;
+  /** LOOK227 (D374): more than one picture; each is its own entry of the page's view switch (value, label). The first is the default. */
+  views?: readonly { value: string; label: string }[] | undefined;
   Component: ComponentType<VisualProps>;
 }

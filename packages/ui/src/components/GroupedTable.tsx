@@ -1,4 +1,5 @@
-// LOOK220 (D361): rows grouped under a header row (jobs under their run). ONE part for every list of jobs and runs: a
+// LOOK220 (D361); LOOK227 (owner 07 Dec): the open/close control leads the run row, job rows are compact under a guide line.
+// LOOK220: rows grouped under a header row (jobs under their run). ONE part for every list of jobs and runs: a
 // real table at desktop width (the group's facts and the item's facts in their own columns, item rows indented under
 // their group row), and at phone width (<= 699 px) a card of at most two lines per row:
 //   line 1  the state mark, the name (the row's ONE link, in the text colour, cut with an ellipsis) and the key number
@@ -135,7 +136,7 @@ export function GroupedTable<G, T>({
       let node: ReactNode;
       if (c.role === 'status') {
         const s = kind.status(row);
-        node = <Status kind={s.kind} word={s.word} iconOnly={one} />;
+        node = <Status kind={s.kind} word={s.word} iconOnly={one || which === 'item'} />;
       } else if (c.role === 'name') {
         node = (
           <Link className="ds-link" to={kind.to(row)} title={kind.name(row)}>
@@ -192,6 +193,9 @@ export function GroupedTable<G, T>({
           <caption className="ds-visually-hidden">{caption}</caption>
           <thead>
             <tr>
+              <th scope="col" className="ds-table__action" data-toggle>
+                <span className="ds-visually-hidden">{countLabel(2)}</span>
+              </th>
               {columns.map((c) => (
                 <th
                   key={c.id}
@@ -206,9 +210,6 @@ export function GroupedTable<G, T>({
                   )}
                 </th>
               ))}
-              <th scope="col" className="ds-table__action">
-                <span className="ds-visually-hidden">{countLabel(2)}</span>
-              </th>
             </tr>
           </thead>
           <tbody>
@@ -226,7 +227,6 @@ export function GroupedTable<G, T>({
                     aria-label={group.label(g)}
                     {...rowProps(group.to(g))}
                   >
-                    {cells(g, group, 'group', groupOne)}
                     <td className="ds-table__action" data-toggle>
                       {rows.length ? (
                         <Button
@@ -234,11 +234,13 @@ export function GroupedTable<G, T>({
                           expanded={isOpen}
                           controls={isOpen ? ids.join(' ') : undefined}
                         >
+                          <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>{' '}
                           {countLabel(rows.length)}
                           <span className="ds-visually-hidden">: {group.name(g)}</span>
                         </Button>
                       ) : null}
                     </td>
+                    {cells(g, group, 'group', groupOne)}
                   </tr>
                   {isOpen
                     ? rows.map((r, i) => (
@@ -249,8 +251,8 @@ export function GroupedTable<G, T>({
                           aria-label={item.label(r)}
                           {...rowProps(item.to(r))}
                         >
-                          {cells(r, item, 'item', itemOne)}
                           <td className="ds-table__action" data-empty />
+                          {cells(r, item, 'item', itemOne)}
                         </tr>
                       ))
                     : null}

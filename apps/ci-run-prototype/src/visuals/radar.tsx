@@ -6,7 +6,7 @@ import { buildOrbit } from '../../../../packages/ui/src/layouts/radar/orbitData'
 import { Workspace } from '../../../../packages/ui/src/layouts/radar/Workspace';
 import type { LayoutVisual, VisualProps } from './types';
 
-function RadarVisual({ data }: VisualProps) {
+function RadarVisual({ data, view }: VisualProps) {
   const model = useMemo(() => buildOrbit(data), [data]);
   const n = model.machines.length;
   return (
@@ -14,6 +14,7 @@ function RadarVisual({ data }: VisualProps) {
       model={model}
       product="crsp"
       centre={`${n} ${n === 1 ? 'machine' : 'machines'}`}
+      view={view === 'tree' ? 'tree' : view === 'table' ? 'table' : 'map'}
     />
   );
 }
@@ -21,6 +22,11 @@ function RadarVisual({ data }: VisualProps) {
 export const visual: LayoutVisual = {
   name: 'Radar',
   path: 'radar',
+  views: [
+    { value: 'visual', label: 'Radar' },
+    { value: 'tree', label: 'Tree' },
+    { value: 'table', label: 'Table' },
+  ],
   lead: 'The pool as a radar: machines and their slots on the inner ring, repositories on the rim, a waiting job on the ring of the gate that stops it. Pick a node, then Open.',
   Component: RadarVisual,
 };

@@ -127,7 +127,7 @@ describe('GroupedTable', () => {
       screen.getByRole('row', { name: 'build, running, 1 min, on GameRoomPC pool-1' }),
     ).toBeTruthy();
     // The repository is its own column on the group row, plain text.
-    const repo = rows[0]!.querySelectorAll('td')[1]!;
+    const repo = rows[0]!.querySelectorAll('td:not([data-toggle]):not([data-empty])')[1]!;
     expect(repo.textContent).toBe('moobable');
     expect(repo.querySelector('a')).toBeNull();
   });

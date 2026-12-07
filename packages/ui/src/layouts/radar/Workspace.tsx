@@ -431,16 +431,20 @@ export function Workspace({
   product,
   centre,
   savedMinutes,
+  view: fixedView,
 }: {
   model: OrbitModel;
   product: string;
   centre: string;
+  /** LOOK227 (D374): the page picks Map, Tree or Table in its own view switch; the workspace then draws no switch and no Pause. */
+  view?: View | undefined;
   /** The minutes saved today, drawn at the end of the control row; left out while not loaded. */
   savedMinutes?: number | undefined;
 }) {
   const pause = usePausable(live);
-  const model = pause.shown;
-  const [view, setView] = useState<View>(initialView);
+  const model = fixedView ? live : pause.shown;
+  const [ownView, setView] = useState<View>(initialView);
+  const view = fixedView ?? ownView;
   const [gate, setGate] = useState<GateId | null>(null);
   // Preselect the waiting job that needs the owner (a job no runner fits), as the prototype does; not on a phone.
   const [sel, setSel] = useState<string | null>(() => {
@@ -461,12 +465,13 @@ export function Workspace({
       )
         return;
       if (e.key === 'Escape') setSel(null);
+      if (fixedView) return;
       if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey)
         toggleRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [fixedView]);
 
   const chosen = sel ? describeNode(model, sel) : undefined;
   // The prototype's order: the state and the reason first, then the facts.
@@ -492,6 +497,7 @@ export function Workspace({
   return (
     <section className="rdr-ws" aria-label={WORDS.title} data-view={view}>
       <div className="rdr-ws__main">
+        {fixedView ? null : (
         <div className="rdr-controls">
           <Segmented<View>
             label={WORDS.view.label}
@@ -545,6 +551,7 @@ export function Workspace({
             </span>
           ) : null}
         </div>
+        )}
         <div className="rdr-stage">{main}</div>
         <GateStrip model={model} gate={gate} onGate={setGate} />
       </div>

@@ -1637,7 +1637,35 @@ body {
   white-space: nowrap;
 }
 .ds-table[data-grouped] tr[data-row='item'] td {
-  border-block-end-style: dotted;
+  border-block-end: 0;
+  padding-block: var(--ds-space-1);
+}
+/* LOOK227: a run row is a band that starts its group; its jobs sit under it on a guide line, compact, with no repeats. */
+.ds-table[data-grouped] tr[data-row='group'] td {
+  border-block-start: 1px solid var(--ds-color-border);
+  font-weight: var(--ds-weight-bold);
+}
+.ds-table[data-grouped] tr[data-row='item'] td[data-role='name'] {
+  border-inline-start: 1px solid var(--ds-color-border);
+}
+.ds-table[data-grouped] td[data-toggle],
+.ds-table[data-grouped] th[data-toggle] {
+  inline-size: 1%;
+  white-space: nowrap;
+  padding-inline-end: var(--ds-space-2);
+}
+.ds-table[data-grouped] td[data-toggle] .ds-button {
+  min-block-size: 0;
+  padding: 0 var(--ds-space-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--ds-color-text-muted);
+  font-weight: var(--ds-weight-regular);
+}
+.ds-table[data-grouped] td[data-toggle] .ds-button:hover,
+.ds-table[data-grouped] td[data-toggle] .ds-button:focus-visible {
+  color: var(--ds-color-text);
+  border-color: var(--ds-color-border);
 }
 /* The phone's line 2 (one cell with every fact); a wide screen shows each fact in its own column. */
 .ds-table[data-grouped] td[data-facts] {
