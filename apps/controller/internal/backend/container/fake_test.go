@@ -27,6 +27,11 @@ type fakeDocker struct {
 	busyChecks  int
 	failBuild   string
 	failRunTag  string // `run` of this image fails
+	// dnsBroken: the engine's resolver fails for these names; a probe through --dns servers in
+	// dnsWorks (any one of them) answers for every name. probes records each probe's servers.
+	dnsBroken   []string
+	dnsWorks    map[string]bool
+	probes      [][]string
 	failStart   string
 	failNetwork string
 	wineLine    string // `wine --version` prints wine-<line>; empty: wine is not there
@@ -271,6 +276,28 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 }
 
 func (f *fakeDocker) run(a []string, stdin string) sys.Result {
+	if i := slices.Index(a, "--entrypoint"); i >= 0 && i+1 < len(a) && a[i+1] == "getent" {
+		var servers []string
+		for j, x := range a {
+			if x == "--dns" && j+1 < len(a) {
+				servers = append(servers, a[j+1])
+			}
+		}
+		name := a[len(a)-1]
+		if len(servers) > 0 && name == DNSProbeNames[0] {
+			f.probes = append(f.probes, servers)
+		}
+		works := len(servers) == 0
+		for _, sv := range servers {
+			if f.dnsWorks[sv] {
+				works = true
+			}
+		}
+		if slices.Contains(f.dnsBroken, name) && (len(servers) == 0 || !works) {
+			return sys.Result{ExitCode: 2}
+		}
+		return sys.Result{Stdout: "93.184.216.34 STREAM " + name + "\n"}
+	}
 	for _, x := range a { // the engine refuses an empty image like this
 		if x == "" {
 			return fail1("docker: invalid reference format\nRun 'docker run --help' for more information")

@@ -40,6 +40,9 @@ type PersistentSpec struct {
 	CPUSet   string
 	// UID is the pool's persistent uid (runners R5.72); 0 means JobUID.
 	UID int
+	// DNS are the resolvers the container is made with when the engine's own
+	// failed the probe (CRSP719); none keeps the engine's.
+	DNS []string
 }
 
 // PersistentRunArgs builds the `docker run` arguments of the persistent pool
@@ -65,6 +68,7 @@ func PersistentRunArgs(p PersistentSpec) ([]string, error) {
 		"--label", LabelPersistent + "=1",
 		"--label", LabelImage + "=" + p.ImageKey,
 	}
+	a = append(a, DNSArgs(p.DNS)...)
 	a = append(a, workTmpfsArgs(false, uid)...)
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {
@@ -244,7 +248,8 @@ func (b *Backend) ensurePersistentPool(ctx context.Context, r backend.RunnerSpec
 		if _, err := b.ownVolumes(ctx, tag, uid, nil); err != nil {
 			return nil, err
 		}
-		args, err := PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.limitsFor(r), UID: uid})
+		args, err := PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.limitsFor(r), UID: uid,
+			DNS: b.ProbeDNS(ctx, tag).Servers})
 		if err != nil {
 			return nil, err
 		}

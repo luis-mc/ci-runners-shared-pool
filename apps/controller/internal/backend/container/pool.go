@@ -90,6 +90,9 @@ type PoolSpec struct {
 	// Isolation is the container isolation mode (runners R5.65); empty is
 	// process isolation, the engine default.
 	Isolation Isolation
+	// DNS are the resolvers the container is made with when the engine's own
+	// failed the probe (CRSP719); none keeps the engine's.
+	DNS []string
 }
 
 var nameRe = regexp.MustCompile(`[^a-z0-9]+`)
@@ -130,6 +133,7 @@ func RunArgs(p PoolSpec) ([]string, error) {
 		"--label", LabelImage + "=" + p.ImageKey,
 	}
 	a = append(a, IsolationArgs(p.Isolation)...)
+	a = append(a, DNSArgs(p.DNS)...)
 	a = append(a, workTmpfsArgs(p.Lane != nil, uid)...)
 	a = append(a, ResourceArgs(p.Limits.MemoryMB, p.CPUSet)...)
 	if p.Limits.CPUs > 0 {

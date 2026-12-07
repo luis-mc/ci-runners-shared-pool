@@ -139,6 +139,9 @@ type Config struct {
 	DiskFloorMB       int64
 	DiskBudgetPercent int
 	KeepImages        int
+	// DNS says which resolvers a pool container gets when the engine's own
+	// fails for a probe name (CRSP719).
+	DNS DNSConfig
 }
 
 // Backend is the container backend. One pool container per repository holds
@@ -440,6 +443,7 @@ func (b *Backend) ensurePool(ctx context.Context, p PoolSpec) error {
 	if err := b.pin(&p); err != nil {
 		return err
 	}
+	p.DNS = b.ProbeDNS(ctx, p.ImageTag).Servers
 	args, err := RunArgs(p)
 	if err != nil {
 		b.unpin(name)
