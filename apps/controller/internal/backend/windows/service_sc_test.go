@@ -12,16 +12,16 @@ import (
 
 // fakeSC answers sc.exe from a small model of one Windows service.
 type fakeSC struct {
-	exists bool
-	state          int // 1 stopped, 4 running
-	stopsAfter     int // queries before a stop shows stopped; -1 never
-	stopQueries    int
-	goneAfter      int // queries after delete before it leaves; -1 never
-	goneQueries    int
-	stopped        bool
-	deleted        bool
-	display, path  string
-	calls          []string
+	exists        bool
+	state         int // 1 stopped, 4 running
+	stopsAfter    int // queries before a stop shows stopped; -1 never
+	stopQueries   int
+	goneAfter     int // queries after delete before it leaves; -1 never
+	goneQueries   int
+	stopped       bool
+	deleted       bool
+	display, path string
+	calls         []string
 }
 
 func (f *fakeSC) Run(_ context.Context, c sys.Command) (sys.Result, error) {
