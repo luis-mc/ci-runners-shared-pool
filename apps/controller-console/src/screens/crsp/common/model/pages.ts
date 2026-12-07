@@ -6,7 +6,10 @@
 import { useMemo } from 'react';
 import type { Schemas } from '../../../../api/api';
 import type { Loaded } from '../../../../api/hooks';
-import { useJobDetail, useRun } from '../../../jobs/api';
+import { unwrap, useClient } from '../../../../api/api';
+import { useLoad } from '../../../../api/hooks';
+import { useVersion } from '../../../../live/LiveProvider';
+import { useJobDetail, useRun, useTick } from '../../../jobs/api';
 import { diskWrittenOf, loadAtStartOf, runnerPreparedOf } from './seams';
 import { jobItemOf, jobViewOf, runViewOfItem } from './map';
 import { mapLoaded, useNowSeconds } from './hooks';
@@ -34,11 +37,57 @@ export function useRunPage(
   return { result: mapped, reload };
 }
 
+/** The run record of a job's page; asks nothing while the job is not loaded (its run id is not known yet). */
+function useRunRecord(
+  runId: number | undefined,
+  attempt: number | undefined,
+): Loaded<RunItem> {
+  const client = useClient();
+  const v = useVersion('jobs');
+  const tick = useTick();
+  return useLoad(
+    (signal) =>
+      runId === undefined
+        ? new Promise<RunItem>(() => undefined)
+        : unwrap(
+            client.GET('/api/v1/runs/{runId}', {
+              params: { path: { runId }, query: attempt ? { attempt } : {} },
+              signal,
+            }),
+          ),
+    [runId, attempt],
+    [v, tick],
+  ).result;
+}
+
+/** The run of a job when the run record is not here (yet): the job alone, so the actions still know the run's id. */
+function runOfJobAlone(job: JobView): RunView {
+  const j = job.state;
+  const state: RunView['state'] =
+    j === 'running'
+      ? 'running'
+      : j === 'waiting' || j === 'upcoming'
+        ? 'waiting'
+        : j === 'failed' || j === 'timed out'
+          ? 'failed'
+          : j === 'cancelled'
+            ? 'cancelled'
+            : 'passed';
+  return {
+    def: { ...job.run, jobs: [job.def.id] },
+    jobs: [job],
+    state,
+    elapsed: job.elapsed,
+    startAt: job.def.queuedAt,
+    ...(job.endedAt !== undefined ? { endedAt: job.endedAt } : {}),
+  };
+}
+
 export interface JobPageData {
   raw: JobDetail;
   view: JobView;
   /** The run the job belongs to, with all its jobs (the Prev job and Next job steps and the Cancel run action). */
-  run: RunView | undefined;
+  run: RunView;
   runRaw: RunItem | undefined;
 }
 
@@ -52,9 +101,8 @@ export function useJobPage(jobId: number): {
   const runId = detail.result.state === 'ready' ? detail.result.data.run_id : undefined;
   const attempt =
     detail.result.state === 'ready' ? detail.result.data.run_attempt : undefined;
-  const run = useRun(runId ?? 0, attempt, true);
-  const runReady =
-    runId !== undefined && run.result.state === 'ready' ? run.result.data : undefined;
+  const run = useRunRecord(runId, attempt);
+  const runReady = run.state === 'ready' ? run.data : undefined;
   const result = useMemo(
     () =>
       mapLoaded(detail.result, (raw: JobDetail): JobPageData => {
@@ -69,7 +117,7 @@ export function useJobPage(jobId: number): {
           ...(prepared ? { runnerPrepared: prepared } : {}),
           ...(disk !== undefined ? { diskWrittenMb: disk } : {}),
         };
-        return { raw, view, run: runView, runRaw: runReady };
+        return { raw, view, run: runView ?? runOfJobAlone(view), runRaw: runReady };
       }),
     [detail.result, runReady, Math.floor(now / 2)],
   );
