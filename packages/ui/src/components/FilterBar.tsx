@@ -3,7 +3,7 @@
 // three answers or fewer, then "2 filters on" and Clear, then the count. It wraps only when the row does not fit
 // (360 and 393 px). No pane around it: it is one control row high. Built from shared parts (ListToolbar, SearchBar,
 // Chips, Button, ds-input); the console can port it as is. Styles: `ds-filter-bar` in components.css.
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from './Button';
 import { Chips, ListToolbar, SearchBar } from './Controls';
@@ -59,19 +59,24 @@ export function useQueryFilters(
   also?: (next: URLSearchParams, id: string, value: string) => void,
 ): [Record<string, string>, (id: string, value: string) => void] {
   const [p, setP] = useSearchParams();
+  // CRSP738: two changes before the next render (a fast typist) must both land. The address of the last render can be
+  // a change behind, so each change starts from the one it sent last until a render shows the address again.
+  const shown = useRef(p);
+  const sent = useRef<URLSearchParams | null>(null);
+  if (shown.current !== p) {
+    shown.current = p;
+    sent.current = null;
+  }
   const values: Record<string, string> = {};
   for (const id of ids) values[id] = p.get(id) ?? '';
-  const set = (id: string, value: string) =>
-    setP(
-      (old) => {
-        const n = new URLSearchParams(old);
-        if (value) n.set(id, value);
-        else n.delete(id);
-        also?.(n, id, value);
-        return n;
-      },
-      { replace: true },
-    );
+  const set = (id: string, value: string) => {
+    const n = new URLSearchParams(sent.current ?? shown.current);
+    if (value) n.set(id, value);
+    else n.delete(id);
+    also?.(n, id, value);
+    sent.current = n;
+    setP(n, { replace: true });
+  };
   return [values, set];
 }
 

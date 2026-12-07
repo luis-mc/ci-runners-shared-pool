@@ -7,3 +7,4 @@ The More section of the run and job pages is a fold whose body is the named regi
 The Machines and Runners lists start their toolbar with Select all N and Clear (UX-12), and the overview's running-jobs spark sits in its own fact grid so the card stays inside the page at 1300 px.
 Doctor's Start the runner service reads the machine from the address of today, and /pool draws the Setup section tabs.
 An open row keeps a hyphenated token on one line, a table's long name wraps inside its pane, and a status with its reason and Full error stacks in one column.
+A search box of a list keeps every key of a fast typist: two changes before the next render both reach the address.

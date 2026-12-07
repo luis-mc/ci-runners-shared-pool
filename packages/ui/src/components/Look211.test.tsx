@@ -78,14 +78,15 @@ describe('shared job log', () => {
     expect(lines).toMatch(/font-size: var\(--ds-size-code\)/);
     expect(rule('.ds-job-log__text')).toMatch(/pre-wrap/);
     expect(rule('.ds-job-log__step-head')).toMatch(/font-size: var\(--ds-size-row\)/);
+    // CRSP738 (next-version C20): the dense row is at least the touch target high.
     expect(rule('.ds-job-log__step-head')).toMatch(
-      /min-block-size: var\(--ds-row-block\)/,
+      /min-block-size: max\(var\(--ds-row-block\), var\(--ds-target-min\)\)/,
     );
     expect(css).toMatch(
       /\n\.ds-row-timeline__line \{[^}]*font-size: var\(--ds-size-row\)/,
     );
     expect(css).toMatch(
-      /\n\.ds-row-timeline__line \{[^}]*min-block-size: var\(--ds-row-block\)/,
+      /\n\.ds-row-timeline__line \{[^}]*min-block-size: max\(var\(--ds-row-block\), var\(--ds-target-min\)\)/,
     );
     expect(rule('.ds-row-timeline__value')).toMatch(/font-size: var\(--ds-size-row\)/);
     expect(rule('.ds-row-timeline__legend')).toMatch(/--ds-size-caption/);
