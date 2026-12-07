@@ -52,7 +52,7 @@ import {
   SavingsScreen,
   SuggestionScreen,
   SuggestionsScreen,
-} from './analytics6';
+} from './analytics215';
 import { AuditScreen, SettingsScreen } from './settings215';
 import { HelpScreen } from './help6';
 import {
@@ -126,6 +126,16 @@ const SETUP_PAGES: readonly AreaPage[] = [
   { to: SHARED_SERVICES_PATH, label: 'Shared services' },
 ];
 
+const ANALYTICS_PAGES: readonly AreaPage[] = [
+  { to: '/analytics', label: 'Overview', end: true },
+  { to: '/analytics/suggestions', label: 'Suggestions' },
+  { to: '/analytics/savings', label: 'Savings' },
+  { to: '/analytics/compare', label: 'Compare' },
+  { to: '/analytics/charts', label: 'Charts' },
+  { to: '/analytics/elsewhere', label: 'Run elsewhere' },
+  { to: '/analytics/failures', label: 'Run failures' },
+];
+
 const AREAS: readonly NavItem[] = [
   // LOOK205: the CRSP overview is the first area and the landing page.
   { to: OVERVIEW_PATH, label: 'CRSP' },
@@ -133,7 +143,8 @@ const AREAS: readonly NavItem[] = [
   { to: REPOSITORIES_LIVE, label: 'Pool', pages: POOL_PAGES },
   { to: '/pool', label: 'Setup', pages: SETUP_PAGES },
   { to: '/doctor', label: 'Doctor' },
-  { to: '/analytics', label: 'Analytics' },
+  // LOOK215: Analytics has its pages as a second row, as Pool and Setup.
+  { to: '/analytics', label: 'Analytics', pages: ANALYTICS_PAGES },
   { to: '/settings', label: 'Settings' },
   { to: '/help', label: 'Help' },
 ];
