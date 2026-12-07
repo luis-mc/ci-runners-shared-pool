@@ -78,7 +78,9 @@ export function useServiceCrumbs(service: string): void {
 /** The old address of a service page (/settings/shared/<service>) opens its page under Setup. */
 export function OldSharedRedirect() {
   const { service = '' } = useParams();
-  return <Navigate to={service ? `${SHARED_PATH}/${service}` : SHARED_SERVICES_PATH} replace />;
+  return (
+    <Navigate to={service ? `${SHARED_PATH}/${service}` : SHARED_SERVICES_PATH} replace />
+  );
 }
 
 /** The tab of a page with tabs, kept in `?tab=` so a link and a reload open the same tab. */
@@ -110,31 +112,52 @@ const STATE_KIND: Record<RegImage['state'], StatusKind> = {
   staged: 'waiting',
   refused: 'failed',
 };
-const SEV_KIND: Record<Sev, StatusKind> = { critical: 'failed', high: 'failed', medium: 'waiting', low: 'off' };
+const SEV_KIND: Record<Sev, StatusKind> = {
+  critical: 'failed',
+  high: 'failed',
+  medium: 'waiting',
+  low: 'off',
+};
 const SEVS: readonly Sev[] = ['critical', 'high', 'medium', 'low'];
 
 const gb = (n: number) => `${n.toFixed(1)} GB`;
 /** `crsp/custom/luis-mc-moobable/node22` -> `moobable/node22`; `crsp/std/linux-base` -> `linux-base`. */
-const shortName = (name: string) => name.replace(/^crsp\/std\//, '').replace(/^crsp\/custom\/[^-]+-[^-]+-/, '');
+const shortName = (name: string) =>
+  name.replace(/^crsp\/std\//, '').replace(/^crsp\/custom\/[^-]+-[^-]+-/, '');
 
 function scanCell(i: RegImage) {
   if (i.scan === 'failed') return <Status kind="failed" word="scan failed" />;
   if (i.scan === 'pending') return <Status kind="waiting" word="not scanned yet" />;
   if (i.scan === 'running') return <Status kind="running" word="scanning" />;
   const worst = SEVS.find((s) => i.vulns[s] > 0);
-  if (!worst || worst === 'low') return <Status kind="ok" word={worst ? `${i.vulns.low} low` : 'clean'} />;
+  if (!worst || worst === 'low')
+    return <Status kind="ok" word={worst ? `${i.vulns.low} low` : 'clean'} />;
   return <Status kind={SEV_KIND[worst]} word={`${i.vulns[worst]} ${worst}`} />;
 }
 
 /** What needs the owner first: a failed scan, a critical finding, a budget near full, an update that waits for a yes. */
-function needs(s: RegStore): { id: string; tone: 'problem' | 'needs-you'; text: string; act?: { label: string; busy: string; on: () => void; busyKey: string } | { tab: Tab; label: string } }[] {
+function needs(
+  s: RegStore,
+): {
+  id: string;
+  tone: 'problem' | 'needs-you';
+  text: string;
+  act?:
+    | { label: string; busy: string; on: () => void; busyKey: string }
+    | { tab: Tab; label: string };
+}[] {
   const out: ReturnType<typeof needs> = [];
   for (const i of s.images.filter((x) => x.scan === 'failed'))
     out.push({
       id: `scan-${i.id}`,
       tone: 'problem',
       text: `Scan failed: ${i.name}:${keyShort(i.tag)}. ${i.scanWhy ?? ''}`,
-      act: { label: W.scanAgain, busy: W.scanning, on: () => scanAgain(i.id), busyKey: `scan-${i.id}` },
+      act: {
+        label: W.scanAgain,
+        busy: W.scanning,
+        on: () => scanAgain(i.id),
+        busyKey: `scan-${i.id}`,
+      },
     });
   const crit = s.vulns.filter((v) => v.sev === 'critical');
   if (crit.length)
@@ -162,7 +185,12 @@ function needs(s: RegStore): { id: string; tone: 'problem' | 'needs-you'; text: 
         id: `upd-${i.id}`,
         tone: 'needs-you',
         text: `${repoShort(i.repos[0] ?? i.name)} has a new image ${keyShort(next.tag)} (${next.note ?? 'stack changed'}). Its runners stay on ${keyShort(i.tag)} until you say yes.`,
-        act: { label: W.replace, busy: W.replacing, on: () => replaceImage(i.id), busyKey: `replace-${i.id}` },
+        act: {
+          label: W.replace,
+          busy: W.replacing,
+          on: () => replaceImage(i.id),
+          busyKey: `replace-${i.id}`,
+        },
       });
   }
   return out;
@@ -190,7 +218,11 @@ export function RegistryScreen() {
           tone={n.tone}
           action={
             n.act && 'tab' in n.act ? (
-              <Button onPress={() => setTab(n.act && 'tab' in n.act ? n.act.tab : 'images')}>{n.act.label}</Button>
+              <Button
+                onPress={() => setTab(n.act && 'tab' in n.act ? n.act.tab : 'images')}
+              >
+                {n.act.label}
+              </Button>
             ) : n.act ? (
               <Button
                 kind="primary"
@@ -229,7 +261,12 @@ export function RegistryScreen() {
 const LAYER_COLS: Column<Layer>[] = [
   { id: 'd', header: W.layer, cell: (l) => <code>{l.digest}</code> },
   { id: 'f', header: W.from, cell: (l) => l.from },
-  { id: 's', header: W.size, cell: (l) => (l.mb >= 1000 ? gb(l.mb / 1000) : `${l.mb} MB`), sort: (l) => l.mb },
+  {
+    id: 's',
+    header: W.size,
+    cell: (l) => (l.mb >= 1000 ? gb(l.mb / 1000) : `${l.mb} MB`),
+    sort: (l) => l.mb,
+  },
   { id: 'n', header: W.sharedBy, cell: (l) => String(l.shared), sort: (l) => l.shared },
 ];
 
@@ -246,17 +283,36 @@ function ImageDetail({ i, s }: { i: RegImage; s: RegStore }) {
           { name: W.unique, value: gb(i.uniqueGb) },
           { name: 'Profile', value: `${i.profile}, ${i.arch}, ${i.kind}` },
           { name: W.state, value: i.note ? `${i.state}: ${i.note}` : i.state },
-          { name: 'Repositories', value: i.repos.length ? i.repos.map(repoShort).join(', ') : 'none' },
+          {
+            name: 'Repositories',
+            value: i.repos.length ? i.repos.map(repoShort).join(', ') : 'none',
+          },
           { name: 'Jobs', value: i.jobs.length ? i.jobs.join(', ') : 'none' },
           { name: W.machines, value: String(i.inUse) },
-          { name: W.sbom, value: i.packages ? `${i.packages} ${W.packages.toLowerCase()}: ${i.sbomTop.join(', ')}` : 'not scanned yet' },
+          {
+            name: W.sbom,
+            value: i.packages
+              ? `${i.packages} ${W.packages.toLowerCase()}: ${i.sbomTop.join(', ')}`
+              : 'not scanned yet',
+          },
           {
             name: 'Vulnerabilities',
-            value: i.scan === 'done' ? SEVS.map((x) => `${i.vulns[x]} ${x}`).join(', ') : i.scan === 'failed' ? `scan failed: ${i.scanWhy ?? ''}` : 'not scanned yet',
+            value:
+              i.scan === 'done'
+                ? SEVS.map((x) => `${i.vulns[x]} ${x}`).join(', ')
+                : i.scan === 'failed'
+                  ? `scan failed: ${i.scanWhy ?? ''}`
+                  : 'not scanned yet',
           },
         ]}
       />
-      <Table caption={`${W.layers}: ${i.name}`} columns={LAYER_COLS} rows={i.layers} rowKey={(l) => l.digest} compact />
+      <Table
+        caption={`${W.layers}: ${i.name}`}
+        columns={LAYER_COLS}
+        rows={i.layers}
+        rowKey={(l) => l.digest}
+        compact
+      />
       <span>
         <Button
           busy={i.scan === 'running'}
@@ -295,7 +351,12 @@ function ImageDetail({ i, s }: { i: RegImage; s: RegStore }) {
             dense
             items={[
               { name: W.image, value: `${i.name}:${keyShort(i.tag)}` },
-              { name: 'Repositories', value: i.repos.length ? `${i.repos.map(repoShort).join(', ')}: the next job builds it again` : 'none' },
+              {
+                name: 'Repositories',
+                value: i.repos.length
+                  ? `${i.repos.map(repoShort).join(', ')}: the next job builds it again`
+                  : 'none',
+              },
               { name: 'Frees', value: `${gb(i.uniqueGb)} at the next cleanup` },
             ]}
           />
@@ -307,14 +368,58 @@ function ImageDetail({ i, s }: { i: RegImage; s: RegStore }) {
 
 function ImagesTab({ s, t }: { s: RegStore; t: number }) {
   const cols: Column<RegImage>[] = [
-    { id: 'name', header: W.image, grow: 3, cell: (i) => shortName(i.name), title: (i) => i.name, sort: (i) => i.name, line: 1 },
-    { id: 'key', header: W.tags, cell: (i) => <code>{`${keyShort(i.tag)} ${i.arch}`}</code>, sort: (i) => i.tag, line: 1 },
-    { id: 'state', header: W.state, cell: (i) => <Status kind={STATE_KIND[i.state]} word={i.state} />, sort: (i) => i.state, line: 2 },
+    {
+      id: 'name',
+      header: W.image,
+      grow: 3,
+      cell: (i) => shortName(i.name),
+      title: (i) => i.name,
+      sort: (i) => i.name,
+      line: 1,
+    },
+    {
+      id: 'key',
+      header: W.tags,
+      cell: (i) => <code>{`${keyShort(i.tag)} ${i.arch}`}</code>,
+      sort: (i) => i.tag,
+      line: 1,
+    },
+    {
+      id: 'state',
+      header: W.state,
+      cell: (i) => <Status kind={STATE_KIND[i.state]} word={i.state} />,
+      sort: (i) => i.state,
+      line: 2,
+    },
     { id: 'size', header: W.size, cell: (i) => gb(i.gb), sort: (i) => i.gb, line: 2 },
-    { id: 'last', header: W.lastPull, cell: (i) => agoWord(i.lastPull, t), sort: (i) => i.lastPull ?? 1e9, secondary: true },
-    { id: 'pulls', header: W.pulls, cell: (i) => String(i.pulls7), sort: (i) => i.pulls7, secondary: true },
-    { id: 'used', header: W.usedBy, grow: 2, cell: (i) => (i.repos.length ? i.repos.map(repoShort).join(', ') : '—'), secondary: true },
-    { id: 'scan', header: W.scan, cell: scanCell, sort: (i) => (i.scan === 'failed' ? -1 : -i.vulns.critical * 100 - i.vulns.high), line: 2 },
+    {
+      id: 'last',
+      header: W.lastPull,
+      cell: (i) => agoWord(i.lastPull, t),
+      sort: (i) => i.lastPull ?? 1e9,
+      secondary: true,
+    },
+    {
+      id: 'pulls',
+      header: W.pulls,
+      cell: (i) => String(i.pulls7),
+      sort: (i) => i.pulls7,
+      secondary: true,
+    },
+    {
+      id: 'used',
+      header: W.usedBy,
+      grow: 2,
+      cell: (i) => (i.repos.length ? i.repos.map(repoShort).join(', ') : '—'),
+      secondary: true,
+    },
+    {
+      id: 'scan',
+      header: W.scan,
+      cell: scanCell,
+      sort: (i) => (i.scan === 'failed' ? -1 : -i.vulns.critical * 100 - i.vulns.high),
+      line: 2,
+    },
   ];
   if (!s.images.length) return <p className="p-empty">{W.noImages}</p>;
   return (
@@ -361,12 +466,28 @@ function ImagesTab({ s, t }: { s: RegStore; t: number }) {
 function MirrorTab({ s }: { s: RegStore }) {
   const on = s.upstreams.filter((u) => u.on);
   const pulls = on.reduce((n, u) => n + u.pulls7, 0);
-  const hit = pulls ? Math.round(on.reduce((n, u) => n + u.hit * u.pulls7, 0) / pulls) : 0;
+  const hit = pulls
+    ? Math.round(on.reduce((n, u) => n + u.hit * u.pulls7, 0) / pulls)
+    : 0;
   const cols: Column<Upstream>[] = [
     { id: 'h', header: W.upstream, cell: (u) => u.host, sort: (u) => u.host },
-    { id: 'o', header: W.state, cell: (u) => <Status kind={u.on && s.mirrorOn ? 'ok' : 'off'} word={u.on && s.mirrorOn ? 'mirrored' : 'off'} /> },
+    {
+      id: 'o',
+      header: W.state,
+      cell: (u) => (
+        <Status
+          kind={u.on && s.mirrorOn ? 'ok' : 'off'}
+          word={u.on && s.mirrorOn ? 'mirrored' : 'off'}
+        />
+      ),
+    },
     { id: 'c', header: W.cached, cell: (u) => gb(u.gb), sort: (u) => u.gb },
-    { id: 'r', header: W.hitRate, cell: (u) => (u.pulls7 ? `${u.hit}%` : '—'), sort: (u) => u.hit },
+    {
+      id: 'r',
+      header: W.hitRate,
+      cell: (u) => (u.pulls7 ? `${u.hit}%` : '—'),
+      sort: (u) => u.hit,
+    },
     { id: 'p', header: W.pulls, cell: (u) => String(u.pulls7), sort: (u) => u.pulls7 },
     { id: 's', header: W.saved, cell: (u) => gb(u.savedGb), sort: (u) => u.savedGb },
     {
@@ -377,7 +498,9 @@ function MirrorTab({ s }: { s: RegStore }) {
           label={u.host}
           on={u.on}
           busy={Boolean(s.busy[`up-${u.host}`])}
-          disabledReason={VIEWER ? S.viewer : !s.mirrorOn ? 'The mirror is off.' : undefined}
+          disabledReason={
+            VIEWER ? S.viewer : !s.mirrorOn ? 'The mirror is off.' : undefined
+          }
           onChange={(v) => setUpstream(u.host, v)}
         />
       ),
@@ -388,9 +511,15 @@ function MirrorTab({ s }: { s: RegStore }) {
       <FactGrid
         dense
         items={[
-          { name: W.mirrorOn, value: s.mirrorOn ? 'on' : 'off: engines pull from upstream' },
+          {
+            name: W.mirrorOn,
+            value: s.mirrorOn ? 'on' : 'off: engines pull from upstream',
+          },
           { name: W.hitRate, value: pulls ? `${hit}%` : '—' },
-          { name: W.cached, value: `${gb(s.upstreams.reduce((n, u) => n + u.gb, 0))} of ${s.settings.mirrorBudget} GB` },
+          {
+            name: W.cached,
+            value: `${gb(s.upstreams.reduce((n, u) => n + u.gb, 0))} of ${s.settings.mirrorBudget} GB`,
+          },
           { name: W.saved, value: gb(on.reduce((n, u) => n + u.savedGb, 0)) },
         ]}
       />
@@ -412,7 +541,12 @@ function MirrorTab({ s }: { s: RegStore }) {
           onUseDefault={() => setMirror(true)}
         />
       </SettingRows>
-      <Table caption={W.upstream} columns={cols} rows={s.upstreams} rowKey={(u) => u.host} />
+      <Table
+        caption={W.upstream}
+        columns={cols}
+        rows={s.upstreams}
+        rowKey={(u) => u.host}
+      />
     </>
   );
 }
@@ -420,14 +554,38 @@ function MirrorTab({ s }: { s: RegStore }) {
 // ---------------------------------------------------------------------------------------------------------------
 // Retention
 
-function NumRow({ k, label, unit, min, max, error }: { k: keyof RegSettings; label: string; unit: string; min: number; max: number; error?: string | undefined }) {
+function NumRow({
+  k,
+  label,
+  unit,
+  min,
+  max,
+  error,
+}: {
+  k: keyof RegSettings;
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  error?: string | undefined;
+}) {
   const s = useRegistry();
   const val = s.settings[k] as number;
   const def = REG_DEFAULTS[k] as number;
   return (
     <SettingRow
       name={label}
-      control={<NumberField label={label} value={val} unit={unit} min={min} max={max} error={error} onChange={(n) => setRegSetting(k, n)} />}
+      control={
+        <NumberField
+          label={label}
+          value={val}
+          unit={unit}
+          min={min}
+          max={max}
+          error={error}
+          onChange={(n) => setRegSetting(k, n)}
+        />
+      }
       scope={W.defaultScope}
       defaultText={`${def} ${unit}`}
       same={val === def}
@@ -436,23 +594,46 @@ function NumRow({ k, label, unit, min, max, error }: { k: keyof RegSettings; lab
   );
 }
 
-function ReadOnlySettings({ s, keys }: { s: RegStore; keys: readonly [keyof RegSettings, string][] }) {
-  return <FactGrid dense items={keys.map(([k, name]) => ({ name, value: String(s.settings[k]) }))} />;
+function ReadOnlySettings({
+  s,
+  keys,
+}: {
+  s: RegStore;
+  keys: readonly [keyof RegSettings, string][];
+}) {
+  return (
+    <FactGrid
+      dense
+      items={keys.map(([k, name]) => ({ name, value: String(s.settings[k]) }))}
+    />
+  );
 }
 
 function RetentionTab({ s }: { s: RegStore }) {
   const plan = nextClean(s);
   const most = FREE_DISK_GB / 2;
-  const over = s.settings.stdBudget + s.settings.customBudget > most ? `${W.tooHigh}: at most ${most} GB.` : undefined;
+  const over =
+    s.settings.stdBudget + s.settings.customBudget > most
+      ? `${W.tooHigh}: at most ${most} GB.`
+      : undefined;
   return (
     <>
       <FactGrid
         dense
         items={[
-          { name: 'Standard', value: `${gb(usedGb(s, 'standard'))} of ${s.settings.stdBudget} GB` },
-          { name: 'Custom', value: `${gb(usedGb(s, 'custom'))} of ${s.settings.customBudget} GB` },
+          {
+            name: 'Standard',
+            value: `${gb(usedGb(s, 'standard'))} of ${s.settings.stdBudget} GB`,
+          },
+          {
+            name: 'Custom',
+            value: `${gb(usedGb(s, 'custom'))} of ${s.settings.customBudget} GB`,
+          },
           { name: W.lastClean, value: s.cleaned },
-          { name: 'Next cleanup', value: `${s.settings.cleanupDay} ${s.settings.cleanupTime}` },
+          {
+            name: 'Next cleanup',
+            value: `${s.settings.cleanupDay} ${s.settings.cleanupTime}`,
+          },
         ]}
       />
       {VIEWER ? (
@@ -469,20 +650,49 @@ function RetentionTab({ s }: { s: RegStore }) {
         />
       ) : (
         <SettingRows>
-          <NumRow k="stdBudget" label={W.budgetStd} unit="GB" min={5} max={most} error={over} />
-          <NumRow k="customBudget" label={W.budgetCustom} unit="GB" min={5} max={most} error={over} />
+          <NumRow
+            k="stdBudget"
+            label={W.budgetStd}
+            unit="GB"
+            min={5}
+            max={most}
+            error={over}
+          />
+          <NumRow
+            k="customBudget"
+            label={W.budgetCustom}
+            unit="GB"
+            min={5}
+            max={most}
+            error={over}
+          />
           <NumRow k="unusedDays" label={W.unusedDays} unit="days" min={1} max={365} />
           <NumRow k="keepOldDays" label={W.keepOldDays} unit="days" min={0} max={90} />
           <NumRow k="variantDays" label={W.variantDays} unit="days" min={1} max={90} />
-          <NumRow k="variantUnusedDays" label={W.variantUnused} unit="days" min={1} max={90} />
+          <NumRow
+            k="variantUnusedDays"
+            label={W.variantUnused}
+            unit="days"
+            min={1}
+            max={90}
+          />
         </SettingRows>
       )}
       <Pane title={W.alone} count={plan.alone.length}>
         <Table
           caption={W.alone}
           columns={[
-            { id: 'w', header: W.image, grow: 3, cell: (x: { what: string; gb: number }) => x.what },
-            { id: 'g', header: W.size, cell: (x: { what: string; gb: number }) => gb(x.gb) },
+            {
+              id: 'w',
+              header: W.image,
+              grow: 3,
+              cell: (x: { what: string; gb: number }) => x.what,
+            },
+            {
+              id: 'g',
+              header: W.size,
+              cell: (x: { what: string; gb: number }) => gb(x.gb),
+            },
           ]}
           rows={plan.alone}
           rowKey={(x) => x.what}
@@ -494,8 +704,20 @@ function RetentionTab({ s }: { s: RegStore }) {
           <Table
             caption={W.ask}
             columns={[
-              { id: 'n', header: W.image, grow: 3, cell: (i: RegImage) => `${i.name}:${keyShort(i.tag)}` },
-              { id: 'w', header: 'Why', cell: (i: RegImage) => (i.lastPull === null ? 'never pulled, no repository' : 'no repository uses it') },
+              {
+                id: 'n',
+                header: W.image,
+                grow: 3,
+                cell: (i: RegImage) => `${i.name}:${keyShort(i.tag)}`,
+              },
+              {
+                id: 'w',
+                header: 'Why',
+                cell: (i: RegImage) =>
+                  i.lastPull === null
+                    ? 'never pulled, no repository'
+                    : 'no repository uses it',
+              },
               { id: 'g', header: W.size, cell: (i: RegImage) => gb(i.uniqueGb) },
             ]}
             rows={plan.ask}
@@ -507,7 +729,14 @@ function RetentionTab({ s }: { s: RegStore }) {
         )}
       </Pane>
       <span>
-        <Button kind="primary" busy={Boolean(s.busy.clean)} busyLabel={W.cleaning} disabled={VIEWER} reason={S.viewer} onPress={cleanUpNow}>
+        <Button
+          kind="primary"
+          busy={Boolean(s.busy.clean)}
+          busyLabel={W.cleaning}
+          disabled={VIEWER}
+          reason={S.viewer}
+          onPress={cleanUpNow}
+        >
           {W.cleanNow}
         </Button>
       </span>
@@ -524,14 +753,34 @@ function ScansTab({ s }: { s: RegStore }) {
     return i ? `${shortName(i.name)}:${keyShort(i.tag)}` : id;
   };
   const cols: Column<Vuln>[] = [
-    { id: 's', header: W.severity, cell: (v) => <Status kind={SEV_KIND[v.sev]} word={v.sev} />, sort: (v) => SEVS.indexOf(v.sev), line: 1 },
-    { id: 'i', header: W.vuln, cell: (v) => <code>{v.id}</code>, sort: (v) => v.id, line: 1 },
+    {
+      id: 's',
+      header: W.severity,
+      cell: (v) => <Status kind={SEV_KIND[v.sev]} word={v.sev} />,
+      sort: (v) => SEVS.indexOf(v.sev),
+      line: 1,
+    },
+    {
+      id: 'i',
+      header: W.vuln,
+      cell: (v) => <code>{v.id}</code>,
+      sort: (v) => v.id,
+      line: 1,
+    },
     { id: 'p', header: W.pkg, cell: (v) => `${v.pkg} ${v.have}`, line: 2 },
     { id: 'f', header: W.fixed, cell: (v) => v.fixed, line: 2 },
-    { id: 'm', header: W.inImages, grow: 3, cell: (v) => v.images.map(name).join(', '), secondary: true },
+    {
+      id: 'm',
+      header: W.inImages,
+      grow: 3,
+      cell: (v) => v.images.map(name).join(', '),
+      secondary: true,
+    },
   ];
   const failed = s.images.filter((i) => i.scan === 'failed').length;
-  const pending = s.images.filter((i) => i.scan === 'pending' || i.scan === 'running').length;
+  const pending = s.images.filter(
+    (i) => i.scan === 'pending' || i.scan === 'running',
+  ).length;
   return (
     <>
       <FactGrid
@@ -544,7 +793,13 @@ function ScansTab({ s }: { s: RegStore }) {
         ]}
       />
       {s.vulns.length ? (
-        <Table caption={W.tabScans} columns={cols} rows={s.vulns} rowKey={(v) => v.id} fold="lines" />
+        <Table
+          caption={W.tabScans}
+          columns={cols}
+          rows={s.vulns}
+          rowKey={(v) => v.id}
+          fold="lines"
+        />
       ) : (
         <p className="p-empty">{W.noVulns}</p>
       )}
@@ -556,11 +811,31 @@ function ScansTab({ s }: { s: RegStore }) {
 // Settings
 
 const FOLDERS = ['<data_dir>/registry', '/srv/crsp/registry', 'D:\\crsp\\registry'];
-const MIRROR_FOLDERS = ['<data_dir>/registry-mirror', '/srv/crsp/registry-mirror', 'D:\\crsp\\registry-mirror'];
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const MIRROR_FOLDERS = [
+  '<data_dir>/registry-mirror',
+  '/srv/crsp/registry-mirror',
+  'D:\\crsp\\registry-mirror',
+];
+const DAYS = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
 const TIMES = ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00', '22:00', '23:00'];
 
-function ChoiceRow({ k, label, choices }: { k: keyof RegSettings; label: string; choices: readonly string[] }) {
+function ChoiceRow({
+  k,
+  label,
+  choices,
+}: {
+  k: keyof RegSettings;
+  label: string;
+  choices: readonly string[];
+}) {
   const s = useRegistry();
   const val = String(s.settings[k]);
   const def = String(REG_DEFAULTS[k]);
@@ -592,7 +867,11 @@ function SettingsTab({ s }: { s: RegStore }) {
           { name: 'Software', value: REG_SOFTWARE },
           { name: 'Address', value: `${REG_ADDRESS}, private network only` },
           { name: 'TLS', value: 'Controller CA, fingerprint pinned; on 5 of 5 machines' },
-          { name: 'Access', value: 'Machine tokens, 10 min; pull all, push own staging only; people use the console' },
+          {
+            name: 'Access',
+            value:
+              'Machine tokens, 10 min; pull all, push own staging only; people use the console',
+          },
           { name: 'Pinning', value: 'Pull by digest; tags never change' },
           { name: 'Telemetry', value: 'none' },
         ]}
@@ -615,7 +894,13 @@ function SettingsTab({ s }: { s: RegStore }) {
           <ChoiceRow k="cleanupDay" label={W.cleanupDay} choices={DAYS} />
           <ChoiceRow k="cleanupTime" label={W.cleanupTime} choices={TIMES} />
           <ChoiceRow k="mirrorFolder" label={W.mirrorFolder} choices={MIRROR_FOLDERS} />
-          <NumRow k="mirrorBudget" label={W.mirrorBudget} unit="GB" min={1} max={FREE_DISK_GB / 2} />
+          <NumRow
+            k="mirrorBudget"
+            label={W.mirrorBudget}
+            unit="GB"
+            min={1}
+            max={FREE_DISK_GB / 2}
+          />
           <NumRow k="recheckMin" label={W.recheck} unit="min" min={1} max={10080} />
         </SettingRows>
       )}
