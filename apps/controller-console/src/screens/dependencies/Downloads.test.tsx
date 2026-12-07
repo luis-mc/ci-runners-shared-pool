@@ -50,7 +50,7 @@ describe('Downloads tab (DEP15)', () => {
           error: 'The download from desktop.docker.com failed: no route to host',
         }),
       ]),
-      '/setup/shared/images?tab=downloads',
+      '/pool/shared/images?tab=downloads',
     );
     expect(await screen.findByText('Not downloaded yet')).toBeTruthy();
     expect(screen.getByText('Ready, imported by you')).toBeTruthy();
@@ -64,7 +64,7 @@ describe('Downloads tab (DEP15)', () => {
     const api = list([entry()]).on('POST', '/api/v1/dependencies/store/:id/fetch', () =>
       entry({ state: 'ready', stored_bytes: 600_000_000 }),
     );
-    renderApp(api, '/setup/shared/images?tab=downloads');
+    renderApp(api, '/pool/shared/images?tab=downloads');
     fireEvent.click(await screen.findByRole('button', { name: 'Download now' }));
     await waitFor(() =>
       expect(
@@ -76,7 +76,7 @@ describe('Downloads tab (DEP15)', () => {
   it('shows why a download cannot start', async () => {
     renderApp(
       list([entry({ pinned: false, can_fetch: false, state: 'not_pinned' })]),
-      '/setup/shared/images?tab=downloads',
+      '/pool/shared/images?tab=downloads',
     );
     expect(await screen.findByText('Cannot be checked in this release')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Download now' })).toBeNull();
@@ -90,7 +90,7 @@ describe('Downloads tab (DEP15)', () => {
         'The file does not have the SHA-256 this release lists for it, so it was not kept.',
       ),
     );
-    renderApp(api, '/setup/shared/images?tab=downloads');
+    renderApp(api, '/pool/shared/images?tab=downloads');
     fireEvent.click(await screen.findByRole('button', { name: 'Import a file' }));
     const input = screen.getByLabelText<HTMLInputElement>('File you downloaded');
     expect(
@@ -102,7 +102,7 @@ describe('Downloads tab (DEP15)', () => {
   });
 
   it('gives a viewer the facts and no buttons', async () => {
-    renderApp(list([entry()], viewer), '/setup/shared/images?tab=downloads');
+    renderApp(list([entry()], viewer), '/pool/shared/images?tab=downloads');
     expect(await screen.findByText('Not downloaded yet')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Download now' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Import a file' })).toBeNull();

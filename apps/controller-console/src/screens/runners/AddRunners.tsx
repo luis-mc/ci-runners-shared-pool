@@ -116,7 +116,7 @@ export function AddRunnersWizard() {
   // Opened from the Needs step of Turn on the pool (CRSP506): Done goes back there, where the needs are read again.
   const askedReturn = params.get('return');
   const returnTo =
-    askedReturn && /^\/setup\/[A-Za-z0-9_./#?=&-]*$/.test(askedReturn)
+    askedReturn && /^\/(?:pool|setup)\/[A-Za-z0-9_./#?=&-]*$/.test(askedReturn)
       ? askedReturn
       : undefined;
 
@@ -484,7 +484,7 @@ export function AddRunnersWizard() {
         {machines.length === 0 ? (
           <Message
             tone="needs-you"
-            action={<LinkButton to="/setup/pool/machines/add">Add a machine</LinkButton>}
+            action={<LinkButton to="/pool/machines/add">Add a machine</LinkButton>}
           >
             Add a machine first. Runners live on a machine.
           </Message>
@@ -521,14 +521,14 @@ export function AddRunnersWizard() {
             machine={picked}
             os={os}
             kind={choice.kind}
-            back={`/setup/pool/runners/add?${new URLSearchParams({ machine: picked.id, os, kind: choice.kind, count: String(count) }).toString()}`}
+            back={`/pool/runners/add?${new URLSearchParams({ machine: picked.id, os, kind: choice.kind, count: String(count) }).toString()}`}
           />
         ) : null}
         {picked && containerOff ? (
           <Message
             tone="needs-you"
             action={
-              <LinkButton to={`/setup/pool/machines/${picked.id}`}>
+              <LinkButton to={`/pool/machines/${picked.id}`}>
                 Allow it on the machine
               </LinkButton>
             }
@@ -553,7 +553,7 @@ export function AddRunnersWizard() {
           <Message
             tone="note"
             action={
-              <LinkButton to={`/setup/pool/machines/${picked.id}`}>
+              <LinkButton to={`/pool/machines/${picked.id}`}>
                 Allow it on the machine
               </LinkButton>
             }
@@ -759,7 +759,7 @@ export function AddRunnersWizard() {
       donePrimary={
         returnTo
           ? { label: 'Back to Turn on the pool', onPress: () => void navigate(returnTo) }
-          : { label: 'Open Runners', onPress: () => void navigate('/setup/pool/runners') }
+          : { label: 'Open Runners', onPress: () => void navigate('/pool/runners') }
       }
     >
       <Section

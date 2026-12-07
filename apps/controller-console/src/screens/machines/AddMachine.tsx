@@ -759,7 +759,7 @@ export function AddMachineWizard({ onDone }: Props) {
         ? {}
         : {
             donePrimary: {
-              label: 'Back to Pool',
+              label: 'Open Machines',
               onPress: () => void navigate('/pool/machines'),
             },
           })}
@@ -791,7 +791,7 @@ export function AddMachinePage() {
     <Page>
       <PageHeader
         title="Add a machine"
-        lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Pool."
+        lead="Run one command on the computer. It joins the pool, crsp makes its runners and the machine shows up in Setup."
       />
       <Pane title="New machine">
         <AddMachineWizard />

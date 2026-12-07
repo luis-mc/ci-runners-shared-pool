@@ -307,7 +307,7 @@ function RunnerBody({
                 {
                   name: 'Machine',
                   value: (
-                    <TextLink to={`/setup/pool/machines/${r.machine_id}`}>
+                    <TextLink to={`/pool/machines/${r.machine_id}`}>
                       {r.machine_name}
                     </TextLink>
                   ),
@@ -411,7 +411,7 @@ function RunnerBody({
             {
               name: 'Machine',
               value: (
-                <TextLink to={`/setup/pool/machines/${r.machine_id}`}>
+                <TextLink to={`/pool/machines/${r.machine_id}`}>
                   {r.machine_name}
                 </TextLink>
               ),

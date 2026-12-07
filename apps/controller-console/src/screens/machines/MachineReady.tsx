@@ -96,7 +96,7 @@ export function MachineReady({ m }: { m: Machine }) {
       machine={m}
       os={need.os}
       kind={need.kind}
-      back={`/setup/pool/machines/${m.id}`}
+      back={`/pool/machines/${m.id}`}
       words={need.words}
     />
   );

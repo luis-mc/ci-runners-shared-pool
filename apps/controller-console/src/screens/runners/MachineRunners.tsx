@@ -1,6 +1,6 @@
 // Runners of one machine, on the machine's setup page (LOOK185, prototype `RunnersScreen` row and `AddRunners` pane).
 // The list rows pause, drain or remove a runner; Add runners is one inline form with a real Review inside the pane
-// (Q-S1). The runner page `/setup/pool/runners/:id` stays for what the row does not hold (Q-S9).
+// (Q-S1). The runner page `/pool/runners/:id` stays for what the row does not hold (Q-S9).
 import {
   BulletList,
   Button,
@@ -333,7 +333,7 @@ function columns(): Column<Runner>[] {
       header: 'Runner',
       cell: (r) => (
         <Stack gap="tight">
-          <TextLink to={`/setup/pool/runners/${r.id}`}>{r.name}</TextLink>
+          <TextLink to={`/pool/runners/${r.id}`}>{r.name}</TextLink>
           <Text tone="muted">
             {r.reason ? `${runnerLine(r)} ${r.reason}` : runnerLine(r)}
           </Text>
@@ -345,7 +345,7 @@ function columns(): Column<Runner>[] {
       id: 'act',
       header: 'Actions',
       // The row opens the runner's own page; Pause, Drain and Remove are there (design system, Row action words: Open).
-      cell: (r) => <LinkButton to={`/setup/pool/runners/${r.id}`}>Open</LinkButton>,
+      cell: (r) => <LinkButton to={`/pool/runners/${r.id}`}>Open</LinkButton>,
     },
   ];
 }
@@ -395,7 +395,7 @@ export function MachineRunners({ m }: { m: Machine }) {
                 <Text tone="muted">
                   Open a runner to pause it, drain it or remove it.
                 </Text>
-                <LinkButton to={`/setup/pool/runners?machine=${m.id}`}>
+                <LinkButton to={`/pool/runners?machine=${m.id}`}>
                   See this machine&apos;s runners
                 </LinkButton>
               </Pane>

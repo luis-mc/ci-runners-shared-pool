@@ -10,7 +10,7 @@ describe('CRSP518 shared parts on the screens', () => {
   it('Add a machine: System and How the machine joins are chip radio groups', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines', { items: [] }),
-      '/setup/pool/machines/add',
+      '/pool/machines/add',
     );
     for (const name of ['System of the new machine', 'How the machine joins']) {
       const group = await screen.findByRole('group', { name });
@@ -30,9 +30,10 @@ describe('CRSP518 shared parts on the screens', () => {
       signedIn()
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/machines/:id', machine()),
-      '/setup/pool/machines/m1',
+      '/pool/machines/m1',
     );
-    const pane = await screen.findByRole('region', { name: 'Facts' });
+    const panes = await screen.findAllByRole('region', { name: 'Facts' });
+    const pane = panes[0]!;
     const grid = pane.querySelector('dl.ds-fact-grid');
     expect(grid).not.toBeNull();
     const names = Array.from(grid!.querySelectorAll('dt')).map((d) => d.textContent);

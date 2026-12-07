@@ -901,7 +901,7 @@ describe('Add runners: Linux on a Windows machine (OPS27)', () => {
         .length,
     ).toBeGreaterThan(0);
     const link = screen.getByRole('button', { name: 'Allow it on the machine' });
-    expect(link.getAttribute('href')).toBe('/setup/pool/machines/m2');
+    expect(link.getAttribute('href')).toBe('/pool/machines/m2');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(
       true,
     );
