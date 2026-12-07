@@ -679,11 +679,16 @@ export function setRunnerPhase(name: string, phase: RunnerPhase) {
 }
 
 let runnerSeq = 7;
-export function addRunners(machineId: string, count: number, labels: readonly string[]) {
-  const made: AddedRunner[] = Array.from({ length: count }, () => {
+export function addRunners(
+  machineId: string,
+  count: number,
+  labels: readonly string[],
+  names: readonly string[] = [],
+) {
+  const made: AddedRunner[] = Array.from({ length: count }, (_, i) => {
     runnerSeq += 1;
     return {
-      name: `${machineId}-pool-${runnerSeq}-r${1298241000 + runnerSeq * 17}`,
+      name: `${names[i] ?? `${machineId}-pool-${runnerSeq}`}-r${1298241000 + runnerSeq * 17}`,
       machineId,
       labels,
       phase: 'creating' as const,

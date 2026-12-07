@@ -1,7 +1,7 @@
 // LOOK122: Setup, round 2. Setup > Machines > a machine shows its runners and how they are made and managed; Runners,
 // Images and caches, Size and backends are real pages; adding a repository asks per repository how runs-on changes
 // (D172); a repository's page checks the crsp App's read permission live (D171).
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ActionBar,
@@ -12,6 +12,7 @@ import {
   ChoiceField,
   CheckRow,
   ExternalButton,
+  NameField,
   CodeBlock,
   FactGrid,
   LinkButton,
@@ -25,6 +26,10 @@ import {
   Table,
   Tabs,
   TextField,
+  checkName,
+  defaultMachineName,
+  defaultRunnerBase,
+  uniqueNames,
   type Column,
   type StatusKind,
 } from '@crsp/ui';
@@ -57,6 +62,7 @@ import {
 } from './elements9';
 import { REPOSITORIES_PATH, runnerPath, type Place } from './places';
 import { useSim } from './sim';
+import { ADD_RUNNER_WORDS, MACHINE_NAME_WORDS, NAME_FIELD_WORDS } from './words';
 import {
   addMachine,
   addRepo,
@@ -256,16 +262,87 @@ function RunnerRow({
 }
 
 type Count = '1' | '2' | '3' | '4';
+type Size = 'small' | 'medium' | 'large';
 
+const TYPE_WORD: Record<string, string> = {
+  container: 'docker',
+  'tart-vm': 'tart',
+  host: 'host',
+  native: 'native',
+};
+
+/** The runner names that exist in the pool, without the GitHub number at the end: a new name must differ. */
+function runnerNamesTaken(s: Store): string[] {
+  return [
+    ...MACHINES.flatMap((m) => m.runners.map((r) => r.name)),
+    ...s.added.map((r) => r.name),
+  ].map((n) => n.replace(/-r\d+$/, ''));
+}
+
+/** Room for more runners on a machine: it takes at most MAX_RUNNERS. */
+const roomOn = (m: MachineDef, s: Store) =>
+  Math.max(0, MAX_RUNNERS - runnersOf(m, s).length);
+
+/**
+ * The one Add runners part (LOOK219, 4b): on a machine's page it is fixed to that machine (`m`); on the Runners page
+ * it starts with the machine picker, machines that can take more runners first. Then the count, the size, the name
+ * (shared NameField, D356) and the labels.
+ */
 export function AddRunners({
+  m: fixed,
+  embedded = false,
+  first,
+}: {
+  /** The machine of the page; without it the person picks one. */
+  m?: MachineDef;
+  /** Inside a page that has its own bar: the Add button sits in the pane. */
+  embedded?: boolean;
+  /** The machine to start on (an address names it). */
+  first?: string | undefined;
+}) {
+  const s = useStore();
+  const order = [...MACHINES].sort(
+    (a, b) =>
+      Number(roomOn(b, s) > 0) - Number(roomOn(a, s) > 0) || roomOn(b, s) - roomOn(a, s),
+  );
+  const [pick, setPick] = useState<string>(
+    (MACHINES.find((x) => x.id === first) ?? order[0])?.id ?? '',
+  );
+  const m = fixed ?? MACHINES.find((x) => x.id === pick) ?? (order[0] as MachineDef);
+  return (
+    <>
+      {fixed ? null : (
+        <Pane title={`1. ${ADD_RUNNER_WORDS.machine}`}>
+          <ChoiceField
+            label={ADD_RUNNER_WORDS.machine}
+            value={m.id}
+            onChange={setPick}
+            choices={order.map((x) => ({
+              value: x.id,
+              label: x.name,
+              description: `${x.osLabel}, ${ADD_RUNNER_WORDS.roomOn(roomOn(x, s))}, ${ADD_RUNNER_WORDS.slotsOn(x.slots)}.`,
+              ...(roomOn(x, s) === 0
+                ? { disabledReason: ADD_RUNNER_WORDS.machineFull }
+                : {}),
+            }))}
+          />
+        </Pane>
+      )}
+      <AddRunnersForm key={m.id} m={m} embedded={embedded} step={fixed ? '' : '2. '} />
+    </>
+  );
+}
+
+function AddRunnersForm({
   m,
-  count,
-  head,
+  embedded,
+  step,
 }: {
   m: MachineDef;
-  count: number;
-  head?: ReactNode;
+  embedded: boolean;
+  step: string;
 }) {
+  const s = useStore();
   const all = [
     ...new Set([
       ...m.runners.flatMap((r) => r.labels),
@@ -273,58 +350,145 @@ export function AddRunners({
     ]),
   ];
   const base = m.runners[0]?.labels ?? [];
+  const types = [...new Set(m.runners.map((r) => TYPE_WORD[r.backend] ?? 'docker'))];
   const [n, setN] = useState<Count>('1');
+  const [size, setSize] = useState<Size>('medium');
+  const [type, setType] = useState<string>(types[0] ?? 'docker');
   const [labels, setLabels] = useState<readonly string[]>(base);
-  const room = MAX_RUNNERS - count;
+  const [name, setName] = useState('');
+  const [made, setMade] = useState<readonly string[]>([]);
+  const room = roomOn(m, s);
   const over = Number(n) > room;
+  const taken = runnerNamesTaken(s);
+  const stem = defaultRunnerBase(m.name, m.os, type, size);
+  const defaults = uniqueNames(stem, Number(n), taken, true);
+  const typed = checkName(name, taken, true);
+  const names =
+    name === defaults[0] || typed.empty
+      ? defaults
+      : uniqueNames(typed.name, Number(n), taken, false);
+  const sizeLabel = size === 'medium' ? [] : [`size-${size}`];
+  const mine = s.added.filter((r) => made.includes(r.name.replace(/-r\d+$/, '')));
   return (
-    <Pane title="Add runners">
-      {head}
-      <p className="p-fold-line">
-        Room for {Math.max(room, 0)} more on {m.name}.
-      </p>
-      <Segmented<Count>
-        label="How many runners"
-        allLabel={null}
-        value={n}
-        onChange={(v) => v && setN(v)}
-        options={[
-          { value: '1', label: '1 runner' },
-          { value: '2', label: '2 runners' },
-          { value: '3', label: '3 runners' },
-          { value: '4', label: '4 runners' },
-        ]}
-      />
-      {all.map((l) => (
-        <CheckRow
-          key={l}
-          label={l}
-          checked={labels.includes(l)}
-          onChange={(on) =>
-            setLabels(on ? [...labels, l] : labels.filter((x) => x !== l))
-          }
-          help={l === 'gpu' ? 'Only jobs that ask for gpu use it.' : undefined}
+    <>
+      <Pane title={`${step}${ADD_RUNNER_WORDS.title}`}>
+        <p className="p-fold-line">
+          Room for {room} more on {m.name}. A machine takes at most {MAX_RUNNERS} runners;
+          its {m.slots} slots decide how many jobs run at once.
+        </p>
+        <Segmented<Count>
+          label={ADD_RUNNER_WORDS.count}
+          allLabel={null}
+          value={n}
+          onChange={(v) => v && setN(v)}
+          options={[
+            { value: '1', label: '1 runner' },
+            { value: '2', label: '2 runners' },
+            { value: '3', label: '3 runners' },
+            { value: '4', label: '4 runners' },
+          ]}
         />
-      ))}
-      <p className="p-fold-line">
-        crsp makes the runner, registers it with GitHub and keeps it clean after each job.
-        A machine takes at most {MAX_RUNNERS} runners; its {m.slots} slots decide how many
-        jobs run at once.
-      </p>
-      <Button
-        disabled={over || labels.length === 0}
-        reason={
-          over
-            ? `Only ${Math.max(room, 0)} more fit on this machine.`
-            : labels.length === 0
-              ? 'Pick at least one label.'
-              : undefined
+        <Segmented<Size>
+          label={ADD_RUNNER_WORDS.size}
+          allLabel={null}
+          value={size}
+          onChange={(v) => v && setSize(v)}
+          options={[
+            { value: 'small', label: 'Small' },
+            { value: 'medium', label: 'Medium' },
+            { value: 'large', label: 'Large' },
+          ]}
+        />
+        {types.length > 1 ? (
+          <Segmented<string>
+            label={ADD_RUNNER_WORDS.type}
+            allLabel={null}
+            value={type}
+            onChange={(v) => v && setType(v)}
+            options={types.map((x) => ({ value: x, label: x }))}
+          />
+        ) : null}
+        <NameField
+          label={Number(n) === 1 ? ADD_RUNNER_WORDS.nameOne : ADD_RUNNER_WORDS.nameFirst}
+          help={ADD_RUNNER_WORDS.nameHelp}
+          value={name}
+          onChange={setName}
+          defaultName={defaults[0] ?? stem}
+          taken={taken}
+          strict
+          preview={names}
+          labels={NAME_FIELD_WORDS}
+        />
+        {all.map((l) => (
+          <CheckRow
+            key={l}
+            label={l}
+            checked={labels.includes(l)}
+            onChange={(on) =>
+              setLabels(on ? [...labels, l] : labels.filter((x) => x !== l))
+            }
+            help={l === 'gpu' ? 'Only jobs that ask for gpu use it.' : undefined}
+          />
+        ))}
+        {mine.length ? (
+          <ul className="p-plain" aria-live="polite">
+            {mine.map((r) => (
+              <li key={r.name}>
+                <Status
+                  kind={r.phase === 'online' ? 'ok' : 'waiting'}
+                  word={PHASE[r.phase].word}
+                />{' '}
+                {runnerShort(r.name, m.id)}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {mine.length ? (
+          <p className="p-fold-line">
+            <Link className="ds-link" to={machineSetupPath(m.id)}>
+              {ADD_RUNNER_WORDS.seeIt}
+            </Link>
+          </p>
+        ) : null}
+      </Pane>
+      <ActionBar
+        label={ADD_RUNNER_WORDS.title}
+        sticky={!embedded}
+        status={`${names.length} ${names.length === 1 ? 'runner' : 'runners'} on ${m.name}`}
+        primary={
+          <Button
+            kind="primary"
+            disabled={over || labels.length === 0 || typed.empty}
+            reason={
+              over
+                ? `Only ${room} more fit on this machine.`
+                : labels.length === 0
+                  ? 'Pick at least one label.'
+                  : typed.empty
+                    ? 'Give the runner a name.'
+                    : undefined
+            }
+            onPress={() => {
+              addRunners(m.id, Number(n), [...labels, ...sizeLabel], names);
+              setMade(names.map((x) => x));
+            }}
+          >
+            {`Create ${n} runner${n === '1' ? '' : 's'}`}
+          </Button>
         }
-        onPress={() => addRunners(m.id, Number(n), labels)}
-      >
-        {`Create ${n} runner${n === '1' ? '' : 's'}`}
-      </Button>
-    </Pane>
+      />
+    </>
+  );
+}
+
+/** Setup > Runners > Add runners: the shared part with the machine picker first. */
+export function AddRunnersScreen() {
+  const [q] = useSearchParams();
+  return (
+    <Page>
+      <PageHeader title={ADD_RUNNER_WORDS.title} lead={ADD_RUNNER_WORDS.lead} />
+      <AddRunners first={q.get('machine') ?? undefined} />
+    </Page>
   );
 }
 
@@ -442,7 +606,7 @@ export function MachineSetupScreen() {
               })}
             </ul>
           </Card>
-          <AddRunners m={m} count={rows.length} />
+          <AddRunners m={m} embedded />
         </CardGrid>
       ) : null}
       {tab === 'jobs' ? (
@@ -581,7 +745,18 @@ export function AddMachineScreen() {
   const [user, setUser] = useState('luis');
   const [trust, setTrust] = useState(false);
   const [os, setOs] = useState<Os>('linux');
-  const [name, setName] = useState('Studio Mac');
+  const [typedName, setName] = useState('');
+  // The computer reports its own name when the way to it is known: over SSH its host, This PC its own name.
+  const computer =
+    way === 'ssh' ? host.split('.')[0] : way === 'thispc' ? 'Studio Mac' : undefined;
+  // The machine just added is not a clash with itself.
+  const pending = s.machinesAdded.find((x) => x.name === typedName.trim());
+  const takenNames = [
+    ...MACHINES.map((x) => x.name),
+    ...s.machinesAdded.filter((x) => x !== pending).map((x) => x.name),
+  ];
+  const defaultName = defaultMachineName(os, computer, takenNames);
+  const name = checkName(typedName, takenNames, false).name || defaultName;
   const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'newmachine';
   const mine = s.machinesAdded.find((m) => m.id === id);
   const cmd = {
@@ -613,12 +788,14 @@ export function AddMachineScreen() {
             { value: 'windows', label: 'Windows' },
           ]}
         />
-        <TextField
-          label="Name"
-          value={name}
+        <NameField
+          label={MACHINE_NAME_WORDS.name}
+          help={MACHINE_NAME_WORDS.help}
+          value={typedName}
           onChange={setName}
-          help="How the machine is called in crsp."
-          width="short"
+          defaultName={defaultName}
+          taken={takenNames}
+          labels={NAME_FIELD_WORDS}
         />
       </Pane>
       <Pane title="2. How to add it">

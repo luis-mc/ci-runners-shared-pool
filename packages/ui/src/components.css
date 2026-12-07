@@ -1935,6 +1935,17 @@ legend > .ds-field__changed {
   background: var(--ds-color-primary);
   border-color: var(--ds-color-primary);
 }
+/* NameField (LOOK219, D356): the name box, the theme choice and the two buttons stack with one gap. */
+.ds-name-field {
+  display: grid;
+  gap: var(--ds-space-3);
+  max-inline-size: 100%;
+}
+.ds-name-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+}
 .ds-chips {
   display: flex;
   flex-wrap: wrap;

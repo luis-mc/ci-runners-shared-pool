@@ -1,5 +1,6 @@
 // LOOK212 (WP-B): the words of the run and job path, in one place (LOOK208 2.5; WP-D copies them into content.md).
 // Folds LOOK207's WORDS207 and the words the lists, the run page and the job page wrote each their own way.
+import { DEFAULT_NAME_FIELD_LABELS, type NameFieldLabels } from '@crsp/ui';
 import { dur, repoShort, type JobView, type RunDef } from './data';
 
 export const WORDS = {
@@ -676,4 +677,36 @@ export const TIME_WORDS = {
   from: 'From',
   until: 'Until',
   backupAt: 'At',
+} as const;
+
+/** LOOK219 (D356): the words of the name suggestions, for the shared NameField part (Add a machine, Add runners). */
+export const NAME_FIELD_WORDS: NameFieldLabels = { ...DEFAULT_NAME_FIELD_LABELS };
+
+/** LOOK219 (4b): Add runners, on the Runners page and on a machine's page. */
+export const ADD_RUNNER_WORDS = {
+  title: 'Add runners',
+  lead: 'Pick the machine, how many runners and what to call them. crsp makes them, signs them in and keeps them clean after each job.',
+  machine: 'Machine',
+  machineFull: 'Full: it has the most runners it can take.',
+  roomOn: (room: number) => `room for ${room} more`,
+  slotsOn: (slots: number) => `${slots} slots`,
+  count: 'How many runners',
+  size: 'Size',
+  type: 'Type',
+  name: 'Name',
+  nameHelp: 'How the runner is called in crsp.',
+  nameFirst: 'Name of the first runner',
+  nameOne: 'Name of the runner',
+  labels: 'Labels',
+  created: 'Created',
+  seeIt: 'Open the machine',
+  empty: 'No runner yet. Add the first one so jobs can run.',
+  add: 'Add runners',
+  back: 'Back to runners',
+} as const;
+
+/** LOOK219 (4c): the name of a new machine. */
+export const MACHINE_NAME_WORDS = {
+  name: 'Name',
+  help: 'How the machine is called in crsp. The default is the name of the computer.',
 } as const;
