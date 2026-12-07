@@ -3,7 +3,7 @@
 // three answers or fewer, then "2 filters on" and Clear, then the count. It wraps only when the row does not fit
 // (360 and 393 px). No pane around it: it is one control row high. Built from shared parts (ListToolbar, SearchBar,
 // Chips, Button, ds-input); the console can port it as is. Styles: `ds-filter-bar` in components.css.
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Button } from './Button';
 import { Chips, ListToolbar, SearchBar } from './Controls';
@@ -80,6 +80,47 @@ export function useQueryFilters(
   return [values, set];
 }
 
+/**
+ * CRSP738: the search box holds what was typed itself. A page keeps the search in the address (`useQueryFilters`),
+ * which changes a render or more later; a box drawn only from it is put back between two fast keys and loses letters.
+ * A value the page passes is taken when it is not one the box sent itself: a Clear, Back or a link.
+ */
+function KeptSearch({
+  value,
+  onChange,
+  label,
+  placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+  placeholder?: string | undefined;
+}) {
+  const [text, setText] = useState(value);
+  const [sent, setSent] = useState<readonly string[]>([]);
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    const mine = sent.indexOf(value);
+    if (mine === -1) {
+      setText(value);
+      setSent([]);
+    } else setSent(sent.slice(mine + 1));
+  }
+  return (
+    <SearchBar
+      value={text}
+      onChange={(v) => {
+        setText(v);
+        setSent((old) => [...old, v]);
+        onChange(v);
+      }}
+      label={label}
+      placeholder={placeholder}
+    />
+  );
+}
+
 function Select({ f, onChange }: { f: FilterDef; onChange: (v: string) => void }) {
   const choices = [
     ...(f.allLabel === undefined ? [] : [{ value: '', label: f.allLabel }]),
@@ -124,7 +165,7 @@ export function FilterBar({
         label={label}
         search={
           search ? (
-            <SearchBar
+            <KeptSearch
               value={search.value}
               onChange={search.onChange}
               label={search.label}

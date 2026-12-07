@@ -1329,6 +1329,11 @@ body {
 .ds-table__pick {
   inline-size: var(--ds-target-min);
 }
+/* CRSP738: the tick box is a block in its cell, so no text baseline gap makes a ticked list's row taller than a button
+   plus the cell padding (UX-72). */
+.ds-table__pick .ds-checkbox {
+  display: block;
+}
 /* Long free text in a cell: its short form (a few words, never cut by CSS); its button opens the full text in a full-width row (LOOK19). */
 .ds-table__clip {
   display: block;
