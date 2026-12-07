@@ -23,13 +23,20 @@ import {
   Switch,
   Table,
   TextField,
-  TimePicker,
+  TextLink,
   useQueryFilters,
   type Column,
 } from '@crsp/ui';
 import { demoOn } from './demo';
-import { POOL_PATH, MACHINES_SETUP_PATH, CLOUD_PATH } from './places';
-import { MACHINES_PATH, UPDATES_PATH } from './links';
+import { TimePicker } from './timepicker218';
+import {
+  POOL_PATH,
+  MACHINES_SETUP_PATH,
+  CLOUD_PATH,
+  GITHUB_PATH,
+  INSTALLERS_PATH,
+} from './places';
+import { MACHINES_DEFAULTS_PATH, UPDATES_PATH } from './links';
 import {
   SETTING_DEFS,
   log,
@@ -40,7 +47,7 @@ import {
   type SettingDef,
   type SettingGroup,
 } from './store';
-import { APP_VERSION, SETTINGS_WORDS as W } from './words';
+import { APP_VERSION, SETTINGS_WORDS as W, TIME_WORDS as TW } from './words';
 
 export const SETTINGS_PATH = '/settings';
 export const AUDIT_PATH = '/settings/audit';
@@ -65,8 +72,8 @@ const SECTIONS: readonly Section[] = [
 
 /** Settings that moved to Setup: an old `/settings/<key>` address opens their one place. */
 const MOVED: Record<string, string> = {
-  memory: MACHINES_PATH,
-  cpu: MACHINES_PATH,
+  memory: MACHINES_DEFAULTS_PATH,
+  cpu: MACHINES_DEFAULTS_PATH,
   public: POOL_PATH,
   timeout: POOL_PATH,
   order: POOL_PATH,
@@ -156,6 +163,15 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
         onChange={(x) => saveSetting(d.key, x)}
       />
     );
+  if (d.key === 'backup')
+    return (
+      <BackupField
+        label={d.name}
+        value={v.value}
+        choices={f.options}
+        onChange={(x) => saveSetting(d.key, x)}
+      />
+    );
   return (
     <SelectField
       label={d.name}
@@ -163,6 +179,35 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
       choices={f.options.map((o) => ({ value: o.value, label: o.label }))}
       onChange={(x) => saveSetting(d.key, x)}
     />
+  );
+}
+
+/** LOOK218 (D349): a daily backup shows its time with the one TimePicker; Off has none. */
+function BackupField(p: {
+  label: string;
+  value: string;
+  choices: readonly { value: string; label: string }[];
+  onChange: (v: string) => void;
+}) {
+  const m = /^(7|30) (\d\d:\d\d)$/.exec(p.value);
+  const keep = m?.[1] ?? (p.value === 'off' ? 'off' : '7');
+  const at = m?.[2] ?? '03:00';
+  return (
+    <>
+      <SelectField
+        label={p.label}
+        value={keep}
+        choices={p.choices.map((o) => ({ value: o.value, label: o.label }))}
+        onChange={(c) => p.onChange(c === 'off' ? 'off' : `${c} ${at}`)}
+      />
+      {keep === 'off' ? null : (
+        <TimePicker
+          label={TW.backupAt}
+          value={at}
+          onChange={(x) => p.onChange(`${keep} ${x}`)}
+        />
+      )}
+    </>
   );
 }
 
@@ -192,15 +237,13 @@ function UpdateWindowField(p: {
       {choice === 'night' ? (
         <>
           <TimePicker
-            label="From"
+            label={TW.from}
             value={from}
-            step={30}
             onChange={(x) => p.onChange(night(x, until))}
           />
           <TimePicker
-            label="Until"
+            label={TW.until}
             value={until}
-            step={30}
             onChange={(x) => p.onChange(night(from, x))}
           />
           {from === until ? (
@@ -220,10 +263,13 @@ export function SettingLine({
   values: Record<string, string>;
 }) {
   const saved = values[d.key] ?? d.value;
+  // A typed field starts again from a new saved value; a field that saves at once keeps its place, so a picker
+  // keeps focus while its arrows or keys change the value (LOOK218).
+  const typed = d.field.t === 'number' || d.field.t === 'text';
   return (
     <SettingRow
       name={d.name}
-      control={<Control key={saved} d={d} saved={saved} />}
+      control={<Control key={typed ? saved : d.key} d={d} saved={saved} />}
       scope={W.scope}
       defaultText={d.show(d.value)}
       same={saved === d.value}
@@ -389,6 +435,13 @@ export function SettingsScreen() {
   return (
     <Page>
       <PageHeader title={W.title} lead={lead} />
+      {/* LOOK218: one line naming where the values that left Settings live now. */}
+      <p className="p-fold-line">
+        {W.movedLead} <TextLink to={POOL_PATH}>{W.movedPool}</TextLink>,{' '}
+        <TextLink to={MACHINES_DEFAULTS_PATH}>{W.movedDefaults}</TextLink>,{' '}
+        <TextLink to={INSTALLERS_PATH}>{W.movedInstallers}</TextLink> {W.and}{' '}
+        <TextLink to={GITHUB_PATH}>{W.githubTitle}</TextLink>.
+      </p>
       {isViewer() ? <Message tone="note">{W.viewerNote}</Message> : null}
       <CardGrid columns={2}>
         {SECTIONS.map((sec, i) => (

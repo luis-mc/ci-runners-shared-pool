@@ -20,6 +20,7 @@ import {
   type Column,
   type StatusKind,
 } from '@crsp/ui';
+import { TimePicker } from './timepicker218';
 import { usePageCrumbs } from './crumbs207';
 import { repoShort } from './data';
 import { SHARED_SERVICES_PATH } from './links';
@@ -789,7 +790,6 @@ const DAYS = [
   'Saturday',
   'Sunday',
 ];
-const TIMES = ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00', '22:00', '23:00'];
 
 function ChoiceRow({
   k,
@@ -818,6 +818,30 @@ function ChoiceRow({
       defaultText={def}
       same={val === def}
       onUseDefault={() => setRegSetting(k, def as never)}
+    />
+  );
+}
+
+/** The cleanup time of day, set with the one shared TimePicker (D349). */
+function TimeRow({ k, label }: { k: 'cleanupTime'; label: string }) {
+  const s = useRegistry();
+  const val = s.settings[k];
+  const def = REG_DEFAULTS[k];
+  return (
+    <SettingRow
+      name={label}
+      control={
+        <TimePicker
+          label={label}
+          hideLabel
+          value={val}
+          onChange={(x) => setRegSetting(k, x)}
+        />
+      }
+      scope={W.defaultScope}
+      defaultText={def}
+      same={val === def}
+      onUseDefault={() => setRegSetting(k, def)}
     />
   );
 }
@@ -856,7 +880,7 @@ export function SettingsTab({ s }: { s: RegStore }) {
         <SettingRows>
           <ChoiceRow k="folder" label={W.folder} choices={FOLDERS} />
           <ChoiceRow k="cleanupDay" label={W.cleanupDay} choices={DAYS} />
-          <ChoiceRow k="cleanupTime" label={W.cleanupTime} choices={TIMES} />
+          <TimeRow k="cleanupTime" label={W.cleanupTime} />
           <ChoiceRow k="mirrorFolder" label={W.mirrorFolder} choices={MIRROR_FOLDERS} />
           <NumRow
             k="mirrorBudget"

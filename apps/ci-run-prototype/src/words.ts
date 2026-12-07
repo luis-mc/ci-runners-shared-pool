@@ -288,6 +288,13 @@ export const SETTINGS_WORDS = {
   githubTitle: 'GitHub App',
   githubLead: 'How crsp talks to GitHub. Webhooks and the App key.',
   replaceKey: 'Replace the App key',
+  // LOOK218: the line at the top of Settings naming where the moved values live.
+  movedLead: 'Pool values live in Setup:',
+  movedPool: 'Pool configuration',
+  movedDefaults: 'Machines > Default settings',
+  movedInstallers: 'Agent installers',
+  and: 'and',
+  installers: 'Agent installers',
 } as const;
 
 /** LOOK215: Analytics and its sub-pages. */
@@ -451,6 +458,12 @@ export const SERVICES_B_WORDS = {
   registry: 'registry',
   pulling: 'pulling',
   to: 'to',
+  // LOOK218 (D347): the read-only Repositories tab of the GitHub App page.
+  appSees: 'App can see it',
+  actionsRead: 'Actions read',
+  permsOkShort: 'ok',
+  reposReadOnly:
+    'What the GitHub App sees of each repository. Turn the pool on or off and set its rules on the repository page.',
   access: 'Access',
   add: 'Add',
   addPerson: 'Add a person',
@@ -572,8 +585,6 @@ export const SERVICES_B_WORDS = {
   permission: 'Permission',
   permissions: 'Permissions',
   permsOk: 'OK',
-  policy: 'Policy',
-  policyText: '2 parallel jobs, normal priority, fork pull requests off',
   polling: 'polling, up to 15 s late',
   pool: 'Pool',
   poolName: 'Pool name',
@@ -662,4 +673,7 @@ export const TIME_WORDS = {
   up: 'up',
   down: 'down',
   groupTail: 'hours and minutes',
+  from: 'From',
+  until: 'Until',
+  backupAt: 'At',
 } as const;

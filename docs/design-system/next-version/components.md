@@ -434,6 +434,19 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 
 "Hours", "Minutes", "Seconds", "More {unit}", "Fewer {unit}", "Morning or afternoon", "Quick picks", "{n} hours", "{n} minutes", "{n} seconds". The AM and PM words come from the locale. `design_system.py components` adds each word that is not there yet to the Component words table of content.md. A project changes the others there and passes them through the `labels` prop.
 
+### Two-column form (LOOK218, owner decision D349)
+
+The review prototype draws every time of day with one part in this form; the console takes it when the screens are ported, and until then the one-box form above stays the console's.
+
+- **Looks.** The field name, then two labelled columns, Hours and Minutes, with a colon between them. Each column is its name (small, muted), an up arrow, the value in the mono font in a box of `--ds-target-min`, and a down arrow. Two pickers on one line (From, Until) keep `--ds-space-2` between them. It fits one SettingRow line at 1300 px; under 600 px each picker is its own line with its name above.
+- **Steps.** Hours 00 to 23 by 1; minutes in jumps of `step` (5 by default: 00, 05 ... 55). Both wrap; the minutes never carry into the hour. A value off the step goes to the next or previous jump.
+- **List.** Pressing or focusing a value opens a short list of its choices (24 hours, or 12 minute jumps) under it; the current one is selected and in view. Picking closes the list and keeps focus on the value. A press outside, Tab, Escape or Enter closes it.
+- **Keyboard.** On a value: Up and Down step it, Home and End go to the first or last choice, digits type it (two digits make the value; a first digit that cannot start a pair, 3 to 9 for hours and 6 to 9 for minutes, is the whole value), Enter or Space opens or closes the list, Escape closes it.
+- **Assistive tech.** The group is named `{label}, hours and minutes` (_From, hours and minutes_). Each value is a `spinbutton` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax`, `aria-valuetext` and `aria-haspopup="listbox"`; the list is a `listbox` of `option`s. The arrows are the shared Button, in the tab order, named _Hour up_, _Hour down_, _Minute up_, _Minute down_.
+- **Value.** `HH:MM`, 24-hour (UX-18).
+- **Source (prototype).** `apps/ci-run-prototype/src/timepicker218.tsx`, styles `.p-time` in `proto.css` (tokens only). Used by Settings > Update window (From, Until), Settings > Backups (At) and Images > Settings > Cleanup time.
+- **Rules:** UX-56, UX-16, UX-17, UX-18, UX-20, UX-43; CORE-1, CORE-3, CORE-5.
+
 <!-- luismc-docs component: number-keypad -->
 
 ## 37. Number keypad

@@ -3085,3 +3085,18 @@ Owner feedback 07 Dec (prototype). Setup > Machines, Setup > Runners and Pool > 
 | No job failed or timed out in the last hour. | Failed in the last hour, empty. |
 | Every failed job | The link from Jobs > Issues to History filtered to failed. |
 | Runner setup issues / No runner has a setup issue. | Runners > Issues, and its empty text. |
+
+## Images, GitHub App and time words, LOOK218
+
+Review prototype only (D328; owner decisions D346 to D349, 07 Dec). Source of truth for the prototype: `apps/ci-run-prototype/src/words.ts` (`REGISTRY_WORDS`, `SERVICES_B_WORDS`, `SETTINGS_WORDS`, `TIME_WORDS`).
+
+| Where | Words |
+|---|---|
+| Images page (`/pool/shared/images`) | Images · Builds · Profiles · Caches · Mirror · Retention · Scans · Settings; a row's build: building, step {n} of {m} · build failed · built {when} |
+| GitHub App > Repositories | What the GitHub App sees of each repository. Turn the pool on or off and set its rules on the repository page. · App can see it · Permissions · ok · missing: Actions read · Last delivery · runs-on variables set |
+| Settings, top line | Pool values live in Setup: Pool configuration, Machines > Default settings, Agent installers and GitHub App. |
+| Setup > Machines | Agent installers (opens Add a machine on its installer files) |
+| Time picker | Hours · Minutes · Hour up · Hour down · Minute up · Minute down · {label}, hours and minutes |
+| Time picker labels | From · Until (Update window) · At (Backups) · Cleanup time (Images > Settings) |
+| Backups | Daily, keep 7 · Daily, keep 30 · Off · Daily {HH:MM}, keep {n} |
+| Removed | Update channel · Stable · Beta (D348) · Policy · 2 parallel jobs, normal priority, fork pull requests off (D347) |

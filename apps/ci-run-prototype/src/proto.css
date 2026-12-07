@@ -658,10 +658,14 @@
   display: inline-grid;
   grid-template-columns: auto auto auto auto;
   align-items: center;
-  column-gap: var(--ds-space-2);
+  column-gap: var(--ds-space-1);
 }
 .p-time__label {
   font-weight: var(--ds-weight-bold);
+}
+/* Two pickers on one line (From, Until) keep a space between them. */
+.p-time + .p-time {
+  margin-inline-start: var(--ds-space-2);
 }
 .p-time__col {
   position: relative;
@@ -739,6 +743,15 @@
 @media (max-width: 599px) {
   .p-time {
     grid-template-columns: auto auto auto;
+  }
+  /* At phone width each picker is its own line, its label above. */
+  .p-time {
+    display: grid;
+    inline-size: max-content;
+  }
+  .p-time + .p-time {
+    margin-inline-start: 0;
+    margin-block-start: var(--ds-space-2);
   }
   .p-time__label {
     grid-column: 1 / -1;
