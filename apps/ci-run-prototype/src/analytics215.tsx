@@ -4,7 +4,7 @@
 // filter, one store value for every page), StatGrid, Table with row detail and FactGrid. Charts use the shared
 // TrendChart, Heatmap, BarList and TrendBars. No load bars here (D327: Setup > Machines only). Values follow the
 // simulated clock; nothing has a refresh button. Demo: `?show=viewer`, `?show=analytics-empty` (a new pool).
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   BarList,

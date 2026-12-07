@@ -49,7 +49,7 @@ import {
   samePlace,
   type Place,
 } from './places';
-import { effState, repoState6, runnersOf } from './setup6';
+import { effState, repoState6 } from './setup6';
 import { hasProblem } from './setup8';
 import { useSim } from './sim';
 import { setRunnerPhase, useStore, type Store } from './store';
