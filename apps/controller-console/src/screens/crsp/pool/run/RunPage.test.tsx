@@ -133,9 +133,9 @@ describe('Run page (CRSP733)', () => {
       github_signin: { state: 'active', expires_at: '2026-11-17T18:30:00Z' },
     });
     renderApp(api, '/runs/100');
-    const cancel = (await screen.findByRole('button', {
+    const cancel = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Cancel run',
-    })) as HTMLButtonElement;
+    });
     await waitFor(() =>
       expect(cancel.disabled || cancel.getAttribute('aria-disabled') === 'true').toBe(
         true,
