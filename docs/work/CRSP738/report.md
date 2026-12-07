@@ -31,3 +31,30 @@ Class: (a) product bug fixed in the one shared part, (b) spec or unit test on an
 | Doctor.test.tsx Start button | (a) | FixIt sliced the machine id with the old `/setup/pool/machines/` prefix after `consoleAddress` had mapped it to `/pool/machines/`; now slices `MACHINES_PATH/`. |
 | Shell, header, setupLinks, Setup, SetupTabs tests | (a)+(b) | `areaHere` knows an area's own address, so `/pool` draws the Setup tabs; the tests use the menu and addresses of today. |
 | ~40 unit test files (images, registry, machines, queue, first run, jobs, insights, help, settings, Doctor, MachinesPage, Runners) | (b) | Old `/setup/...` and `/pool/now/...` addresses to the addresses of today; rowOpen tables are `treegrid` (CRSP737); Runners test presses the filters' Clear. |
+| Runners list Type cell (agent 3) | (a) | The Type tag carries the isolation words as hover text, so the list keeps one meaning per cell. |
+| Registry pages (agent 2) | (a) | PullingStep, RegistryBudgetsPage, RegistryImagePage, RegistryPage, RegistryReplacePage, RegistryTab and words.ts link `/pool/shared/...`, not `/setup/shared/...`. |
+| ux-caret, fast typing in a list search | (a) | FilterBar `KeptSearch` keeps local text; `useQueryFilters` starts each change from the one it sent last. Typing `asd` gives `?q=asd`. |
+| ux-pool-size panes in an open More | (a) | `.ds-more > .ds-disclosure__body` keeps the page's section gap; C23. |
+| Tick box row height (UX-72) | (a) | `.ds-table__pick .ds-checkbox { display: block }`: a ticked list's row is one button high. |
+| help.spec How do I links, settings-no-dead-bar, hosted notice | (a) | Help.tsx, settingRows.tsx and Shell.tsx link `/pool/repositories`, `/pool/machines/add`, `/pool/shared/cloud`, `/overview`. |
+| a11y `/runs/:runId`, `/jobs/:id` (dark, light) | (a) | RowTimeline: the line's name starts with its visible label and time, then its words, and a space separates the label from the value (axe label-content-name-mismatch, WCAG 2.5.3); C24. |
+| design-layout tab row title gap (`/pool/repositories`, `/pool/configuration`, `/pool/shared` x 3 widths) | (a) | `.ds-tabs[data-section]` margin is `--ds-space-6`, the page gap of UX-69 (was `--ds-space-5`); C24. |
+| ux-text-size `/` at 130 % and 360 px | (a) | A block Spark is as wide as its characters, at most its box, and goes on onto a second line; C24. A clip was tried first and failed the clipped-text check, so it was dropped. |
+| design-layout screens, setup, machines, runners, pool visual, repository policy, machine header, list toolbar, area menu | (b) | Ready h1 is `CRSP`; each page waits for its own h1; `/pool/steps` is gone so the visual is checked on `/runs`; the Policy pane is in the More fold; the machine header measures Facts from the pane before it (the Jobs over time pane height varies between loads with the same data); the menu has 7 links. |
+| deep-link, keyboard, perf (62, 77), help menu, ux-term-help, ux-keyboard registry, choice-align | (b) | Today's addresses and h1; the term button is in the machine page's More fold; Tab steps past the one-line table scroll box (CRSP710); choice-align reopens the folds on each poll try. |
+| machines, runners, jobs, run page, queue, repositories, registry specs (agents 2 and 3) | (b) | Today's routes and words; rowOpen tables are `treegrid`. |
+
+## Owner decisions (left red, not changed)
+- Unit: `bundle-size.test.ts`, first JavaScript 296 140 B gzip against 278 000. It was already over at the integration head (295 966); this branch adds 174 B. The test's comment marks the budget as the owner's.
+- Unit: JobPage.test (5) and RunPage.test (6) assert the old job and run page sentences ("Failed at step 2 of 2…", "Stop the run", a Jobs pane on the run page). redirects.test (3): `/jobs/done`, `/jobs/live` and `/jobs/insights` now match the `jobs/:id` route. Owner: keep the new pages or bring the sentences and redirects back.
+- e2e: `design-layout` list toolbar is one row at 1300 px on `/pool/runners`. Six filters (State, Machine, System, Isolation, Kind, Size) plus Select all, Clear and the count wrap to two rows (UX-11). Owner: allow two rows, or fold the filters.
+- e2e: `keyboard.spec` line 60. ArrowDown from the search reaches the native System `<select>` on `/pool/machines`, which owns Up and Down and changes the filter (`?os=windows`, …), so the walk never reaches a row. Owner: the walk goes round a select (Navigation.tsx), or the System filter becomes chips.
+- e2e: `perf.spec` line 97 waits for the "See why" Queued count from the live snapshot's `queued_count`. No mounted screen reads that field any more (only the unmounted `screens/now` and `screens/pool`). Owner: name the live-driven number on the home page the test should watch.
+- e2e: old job and run page words ("Failed at step 2 of 2…", "Stop the run", the Jobs pane on the run page); the Runners summary line replaced by stat tiles (ux-runners-table); "add a repository" is now a wizard (repositories-panes); jobs-doctor History search not autofocused (UX-35 against components.md line 757); ux-pool-size section gap across the More summary (dom-layout measures the neighbour across the closed summary, and I may not edit the check); the MachineRunners table design.
+
+## Left for the join
+- 36 files still link old addresses (`attention.ts`, `screens/pool/*`, `screens/setup/*` among them; most are unmounted). The `oldPaths.test.ts` guard is `it.skip` until the join turns it on.
+
+## Sandbox notes
+- `choice-align.spec.ts` hard-codes origin `127.0.0.1:18080`; on another port its Bulletin storage does not apply. It also failed about 1 in 3 under load (load average about 4, 5 s predicate timeout).
+- `internal/api` Go tests are flaky under load in this sandbox; they pass on rerun.
