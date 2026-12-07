@@ -27,6 +27,7 @@ export * from './components/Progress';
 export * from './components/State';
 export * from './components/Table';
 export * from './components/GroupedTable';
+export * from './components/TableSort';
 export * from './components/TimeAxis';
 export * from './components/Export';
 export * from './components/Fields';

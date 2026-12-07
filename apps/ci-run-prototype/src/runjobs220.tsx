@@ -30,13 +30,21 @@ function columns(time: TimeKind, why: boolean): GroupColumn<RunView, JobItem>[] 
       header: WORDS.repo,
       group: (r) => repoShort(r.def.repo),
       groupLine: 2,
+      sort: (r) => repoShort(r.def.repo).toLowerCase(),
     },
-    { id: 'name', header: WORDS.runAndJob, role: 'name', grow: true },
+    {
+      id: 'name',
+      header: WORDS.runAndJob,
+      role: 'name',
+      grow: true,
+      sort: (r) => r.def.title.toLowerCase(),
+    },
     {
       id: 'ref',
       header: WORDS.ref,
       group: (r) => refOf(r.def),
       groupLine: 2,
+      sort: (r) => refOf(r.def).toLowerCase(),
     },
     {
       id: 'machine',
@@ -69,12 +77,14 @@ function columns(time: TimeKind, why: boolean): GroupColumn<RunView, JobItem>[] 
       groupLine: 1,
       itemLine: 1,
       end: true,
+      sort: (r) => r.elapsed,
     },
     {
       id: 'started',
       header: WORDS.started,
       group: (r) => <DateTime value={msAt(r.startAt)} />,
       groupLine: 2,
+      sort: (r) => r.startAt,
     },
   ];
 }
@@ -123,6 +133,7 @@ export function RunJobsTable({
       items={(r) => of.get(r.def.id) ?? []}
       open={!closed}
       countLabel={jobCount}
+      sortStart={{ id: 'started', dir: -1 }}
       group={{
         key: (r) => String(r.def.id),
         status: (r) => runStatus(r.state),

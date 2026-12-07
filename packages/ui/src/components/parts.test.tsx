@@ -59,7 +59,7 @@ describe('Table', () => {
     render(
       <Table caption="Machines" columns={columns} rows={rows} rowKey={(r) => r.id} />,
     );
-    act(() => screen.getByRole('button', { name: 'Name' }).click());
+    act(() => screen.getByRole('button', { name: 'Sort by Name' }).click());
     expect(screen.getAllByRole('cell')[0]?.textContent).toBe('amy');
     expect(
       screen.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort'),

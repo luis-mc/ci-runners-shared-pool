@@ -1359,6 +1359,55 @@ body {
   min-inline-size: var(--ds-target-min);
   cursor: pointer;
 }
+/* LOOK223 (D366): a sortable column always shows its mark. The whole head cell is the button: the cell gives its
+   padding to the button, which fills it. The column the rows are sorted by shows a solid ▲ or ▼; every other sortable
+   column a faded ↕ in the muted colour, at full strength on hover and focus. A column that does not sort shows none. */
+.ds-table th[data-sortable] {
+  padding: 0;
+}
+.ds-table th[data-sortable] > .ds-table__sort {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  inline-size: 100%;
+  padding: var(--ds-space-3);
+  text-align: start;
+}
+.ds-table th[data-sortable][data-end] > .ds-table__sort {
+  justify-content: flex-end;
+}
+.ds-table__sort-mark {
+  flex: none;
+  color: var(--ds-color-text-muted);
+  font-weight: var(--ds-weight-regular);
+}
+.ds-table__sort-mark[data-active] {
+  color: inherit;
+  font-weight: var(--ds-weight-bold);
+}
+.ds-table__sort:hover .ds-table__sort-mark,
+.ds-table__sort:focus-visible .ds-table__sort-mark {
+  color: inherit;
+}
+/* The phone sort (LOOK223): only where the head row is hidden and the rows fold (a table under 600 px, a grouped
+   table under 700 px). */
+.ds-table-sort {
+  display: none;
+}
+@media (max-width: 599px) {
+  .ds-table-sort {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-end: var(--ds-space-2);
+  }
+}
+@media (max-width: 699px) {
+  .ds-table-sort[data-fold='grouped'] {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-end: var(--ds-space-2);
+  }
+}
 /* LOOK216 (owner, 07 Dec): a row has no selected or cursor fill. Two row looks stay:
    open: a row whose details are open (aria-expanded): a primary bar on its start edge, on the page surface.
    found: a row that matches a search (data-found): the amber tint with its own text colour.
@@ -3885,6 +3934,9 @@ button.ds-jobgraph__node:hover {
   }
   .ds-table[data-one-line] .ds-table__sort {
     padding-inline: 0;
+  }
+  .ds-table[data-one-line] th[data-sortable] > .ds-table__sort {
+    padding-inline: var(--ds-space-2);
   }
   .ds-table[data-one-line] th[data-kind='fit'],
   .ds-table[data-one-line] td[data-kind='fit'] {

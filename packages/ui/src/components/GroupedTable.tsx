@@ -21,6 +21,14 @@ import { HScroll } from './HScroll';
 import { useKeyHints } from './KeyHints';
 import { Pane } from './Pane';
 import { Status, type StatusKind } from './Status';
+import {
+  SortControl,
+  SortHead,
+  sortCellProps,
+  sortRows,
+  type SortState,
+  type TableSortWords,
+} from './TableSort';
 
 /** What one kind of row (the group row, the item row) is: its state, its name, its page and its spoken name. */
 export interface GroupRowKind<R> {
@@ -52,6 +60,11 @@ export interface GroupColumn<G, T> {
   grow?: true | undefined;
   /** Free text (a reason) that wraps in its cell instead of staying on one line. */
   wrap?: true | undefined;
+  /**
+   * A sort value of a group (LOOK223): the column sorts the groups by it, the item rows keep their order under their
+   * group. A column without one does not sort and shows no mark.
+   */
+  sort?: ((g: G) => string | number) | undefined;
 }
 
 const isEmpty = (n: ReactNode): boolean =>
@@ -73,6 +86,8 @@ export function GroupedTable<G, T>({
   item,
   countLabel,
   open: openFirst = true,
+  sortStart,
+  sortWords,
 }: {
   caption: string;
   /** Draws the table inside a pane with this title and the group count. */
@@ -88,6 +103,10 @@ export function GroupedTable<G, T>({
   countLabel: (n: number) => string;
   /** Groups start open (a live list) or closed (a list of runs). */
   open?: boolean | undefined;
+  /** The sort the groups already have (newest start first): its head shows ▲ or ▼. */
+  sortStart?: SortState | undefined;
+  /** The words of the sort; the shared defaults are content.md's (LOOK223). */
+  sortWords?: TableSortWords | undefined;
 }) {
   const base = useId();
   const navigate = useNavigate();
@@ -107,6 +126,10 @@ export function GroupedTable<G, T>({
         ]
       : [],
   );
+  const [sortBy, setSortBy] = useState<SortState | null>(sortStart ?? null);
+  const sortable = columns.filter((c) => c.sort);
+  const sortCol = columns.find((c) => c.id === sortBy?.id);
+  const shown = sortBy ? sortRows(groups, sortCol?.sort, sortBy.dir) : groups;
   const allItems = groups.flatMap((g) => items(g));
   const groupOne = oneState(groups, group);
   const itemOne = oneState(allItems, item);
@@ -186,81 +209,101 @@ export function GroupedTable<G, T>({
   }
 
   const table = (
-    <HScroll label={`${caption}, scroll sideways`}>
-      <div className="ds-table-frame">
-        <table className="ds-table" data-grouped>
-          <caption className="ds-visually-hidden">{caption}</caption>
-          <thead>
-            <tr>
-              {columns.map((c) => (
-                <th
-                  key={c.id}
-                  scope="col"
-                  data-role={c.role}
-                  data-end={c.end || undefined}
-                >
-                  {c.role === 'status' ? (
-                    <span className="ds-visually-hidden">{c.header}</span>
-                  ) : (
-                    c.header
-                  )}
-                </th>
-              ))}
-              <th scope="col" className="ds-table__action">
-                <span className="ds-visually-hidden">{countLabel(2)}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {groups.map((g) => {
-              const key = group.key(g);
-              const rows = items(g);
-              const isOpen = openFirst !== flipped.has(key);
-              const ids = rows.map((r) =>
-                `${base}-${key}-${item.key(r)}`.replace(/\s+/g, '_'),
-              );
-              return (
-                <Fragment key={key}>
-                  <tr
-                    data-row="group"
-                    aria-label={group.label(g)}
-                    {...rowProps(group.to(g))}
+    <>
+      {sortable.length > 0 && groups.length > 1 ? (
+        <SortControl
+          columns={sortable}
+          sort={sortBy}
+          onSort={setSortBy}
+          fold="grouped"
+          words={sortWords}
+        />
+      ) : null}
+      <HScroll label={`${caption}, scroll sideways`}>
+        <div className="ds-table-frame">
+          <table className="ds-table" data-grouped>
+            <caption className="ds-visually-hidden">{caption}</caption>
+            <thead>
+              <tr>
+                {columns.map((c) => (
+                  <th
+                    key={c.id}
+                    scope="col"
+                    data-role={c.role}
+                    data-end={c.end || undefined}
+                    {...sortCellProps(Boolean(c.sort), c.id, sortBy)}
                   >
-                    {cells(g, group, 'group', groupOne)}
-                    <td className="ds-table__action" data-toggle>
-                      {rows.length ? (
-                        <Button
-                          onPress={() => flip(key)}
-                          expanded={isOpen}
-                          controls={isOpen ? ids.join(' ') : undefined}
-                        >
-                          {countLabel(rows.length)}
-                          <span className="ds-visually-hidden">: {group.name(g)}</span>
-                        </Button>
-                      ) : null}
-                    </td>
-                  </tr>
-                  {isOpen
-                    ? rows.map((r, i) => (
-                        <tr
-                          key={item.key(r)}
-                          id={ids[i]}
-                          data-row="item"
-                          aria-label={item.label(r)}
-                          {...rowProps(item.to(r))}
-                        >
-                          {cells(r, item, 'item', itemOne)}
-                          <td className="ds-table__action" data-empty />
-                        </tr>
-                      ))
-                    : null}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </HScroll>
+                    {c.sort ? (
+                      <SortHead
+                        header={c.header}
+                        id={c.id}
+                        sort={sortBy}
+                        onSort={setSortBy}
+                        words={sortWords}
+                      />
+                    ) : c.role === 'status' ? (
+                      <span className="ds-visually-hidden">{c.header}</span>
+                    ) : (
+                      c.header
+                    )}
+                  </th>
+                ))}
+                <th scope="col" className="ds-table__action">
+                  <span className="ds-visually-hidden">{countLabel(2)}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((g) => {
+                const key = group.key(g);
+                const rows = items(g);
+                const isOpen = openFirst !== flipped.has(key);
+                const ids = rows.map((r) =>
+                  `${base}-${key}-${item.key(r)}`.replace(/\s+/g, '_'),
+                );
+                return (
+                  <Fragment key={key}>
+                    <tr
+                      data-row="group"
+                      aria-label={group.label(g)}
+                      {...rowProps(group.to(g))}
+                    >
+                      {cells(g, group, 'group', groupOne)}
+                      <td className="ds-table__action" data-toggle>
+                        {rows.length ? (
+                          <Button
+                            onPress={() => flip(key)}
+                            expanded={isOpen}
+                            controls={isOpen ? ids.join(' ') : undefined}
+                          >
+                            {countLabel(rows.length)}
+                            <span className="ds-visually-hidden">: {group.name(g)}</span>
+                          </Button>
+                        ) : null}
+                      </td>
+                    </tr>
+                    {isOpen
+                      ? rows.map((r, i) => (
+                          <tr
+                            key={item.key(r)}
+                            id={ids[i]}
+                            data-row="item"
+                            aria-label={item.label(r)}
+                            {...rowProps(item.to(r))}
+                          >
+                            {cells(r, item, 'item', itemOne)}
+                            <td className="ds-table__action" data-empty />
+                          </tr>
+                        ))
+                      : null}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </HScroll>
+    </>
   );
   return title ? (
     <Pane title={title} count={groups.length}>
