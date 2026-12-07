@@ -120,7 +120,8 @@ describe('shared row timeline', () => {
         />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'build passed' }));
+    // CRSP738: the name starts with the visible label and value, then the words (WCAG 2.5.3).
+    fireEvent.click(screen.getByRole('button', { name: 'build 10 s. build passed' }));
     expect(screen.getAllByText('build passed').length).toBeGreaterThan(0);
   });
 });

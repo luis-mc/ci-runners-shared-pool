@@ -15,6 +15,12 @@ import { Message } from './Message';
 import { STATUS_GLYPH, Status, type StatusKind } from './Status';
 import type { TimelineBarData, TimelineRowData, TimelineState } from './Timeline.types';
 
+/** The name of a line starts with what it shows (its label and value), then its words, so the spoken name
+ * contains the visible text (WCAG 2.5.3, axe label-content-name-mismatch). */
+function lineName(it: { label: string; value: string; words: string }): string {
+  return `${it.label} ${it.value}. ${it.words}`;
+}
+
 export interface TLItem {
   id: string;
   label: string;
@@ -241,7 +247,7 @@ function Line({
             className="ds-row-timeline__line"
             to={it.to}
             aria-current={it.selected ? 'true' : undefined}
-            aria-label={it.words}
+            aria-label={lineName(it)}
             title={it.words}
             onClick={(e) => {
               if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
@@ -269,7 +275,7 @@ function Line({
             aria-expanded={it.onPress ? undefined : open}
             aria-controls={open && !it.onPress ? detailId : undefined}
             aria-current={it.selected ? 'true' : undefined}
-            aria-label={it.words}
+            aria-label={lineName(it)}
             title={it.words}
             onClick={it.onPress ?? onToggle}
           >

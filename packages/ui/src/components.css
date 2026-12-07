@@ -2032,7 +2032,7 @@ legend > .ds-field__changed {
 }
 /* The area's section row drawn above the page (no frame slot for it): the page starts one page gap under it (UX-69). */
 .ds-tabs[data-section] {
-  margin-block-end: var(--ds-space-5);
+  margin-block-end: var(--ds-space-6);
 }
 .ds-chip {
   flex: none;
@@ -4551,6 +4551,19 @@ a.ds-stat:focus-visible {
   white-space: pre;
   letter-spacing: 0;
   color: var(--ds-color-done);
+}
+/* A spark never makes the page scroll sideways: when its row is wider than its box (a long spark at 130 % text on a
+   phone), the oldest values give way at the start and the newest stay; the full range is in its name. */
+.ds-spark:has(> .ds-spark__blocks) {
+  max-inline-size: 100%;
+  overflow: hidden;
+  direction: rtl;
+  vertical-align: bottom;
+}
+.ds-spark__blocks,
+.ds-spark__dots {
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .ds-spark[data-tone='note'] {
   color: var(--ds-color-note);

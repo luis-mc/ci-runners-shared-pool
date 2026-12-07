@@ -882,6 +882,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 - **Used for:** a trend of a few numbers in one row (runner minutes saved, pass rate, run history), drawn with the eight-level block characters `▁▂▃▄▅▆▇█`, scaled between the lowest and the highest value.
 - **Looks:** one row of characters in a tone colour (`ok`, `note`, `needs`, `problem`, `quiet`). It is a picture with a text alternative: first, last, lowest and highest value with the unit. It never carries a meaning alone (CORE-5). `Sparkline` (component 53) keeps its SVG form; the Spark is the Terminal form for a table cell or a panel line.
+- **Narrow boxes:** a Spark never widens its box or the page: when its row is wider than the box (a long spark at 130 % text on a phone), the oldest values give way at the start and the newest stay; the text alternative keeps the whole range (UX-49; CRSP738).
 - **Dotted graphs:** in *Cool Terminal (dotted graphs)* (`data-graphs=dotted`) the same eight levels are drawn with braille dots `⢀⣀⣄⣤⣦⣶⣷⣿` (`sparkDots`); the words and the text alternative do not change.
 - **Source:** `packages/ui/src/components/Spark.tsx` (`Spark`: `label`, `values`, `tone`, `unit`; `sparkChars`, `sparkDots`), `packages/ui/src/components.css` (`ds-spark`).
 - **Rules:** UX-17, UX-58, CORE-5.
@@ -1613,7 +1614,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Used for:** the one timeline of rows on a clock: runs on a clock, the jobs of a run, the steps of a job. A row has a wait segment (hatched), a bar, a forecast bracket and a now line; a row opens a detail or is picked. Supersedes 50 (Waterfall) and 77 (Slot timeline) on the CRSP, Pool and Setup pages; those stay for Analytics.
 - **Anatomy and looks:** rows on one shared time axis; the label on the left, the bar on the clock; the detail of an opened row sits under it (component 135). A row that opens something is at least the touch target high (UX-16; CRSP738), and a Job log step head (130) is the same height.
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
-- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5). A line's name starts with what it shows, its label and its time, then its words (`test-1 4 min 30 s. test-1: passed, queued 09:00, …`), so the spoken name holds the visible text (WCAG 2.5.3; CRSP738); the hover text is the words.
 - **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
 - **Props:** `label`, `groups` (`TLGroup` of `TLItem`), `from?`, `to?`, `now?`, `tick`, `emptyText`, `legend?`, `dense?`; `lanesToGroups` turns slot lanes into groups.
 - **Source:** `packages/ui/src/components/RowTimeline.tsx`, `components.css` (`.ds-row-timeline`, `.ds-mrt`)
