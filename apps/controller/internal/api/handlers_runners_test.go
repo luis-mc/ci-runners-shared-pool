@@ -21,6 +21,7 @@ type fakeRunners struct {
 	refuse        string
 	removed       bool
 	cleared       []string
+	cleanedNow    []string
 	started       []string
 	runnerStarted []string
 	reregistered  []string
@@ -421,4 +422,19 @@ func (f *fakeRunners) ResumeRunner(_ context.Context, id, actor string) (runners
 }
 func (f *fakeRunners) DrainRunner(_ context.Context, id, actor string) (runners.View, error) {
 	return f.hold(id, actor, "drain")
+}
+
+func (f *fakeRunners) RequestCleanNow(_ context.Context, id, actor string) (runners.View, error) {
+	r, ok := f.recs[id]
+	if !ok {
+		return runners.View{}, runners.ErrNotFound
+	}
+	if r.Kind != "persistent" {
+		return runners.View{}, &runners.RefusalError{Reason: "runner " + r.Name + " is ephemeral"}
+	}
+	f.lastActor = actor
+	f.cleanedNow = append(f.cleanedNow, id)
+	v := f.view(r)
+	v.CanCleanUp, v.CleanupPending = true, true
+	return v, nil
 }

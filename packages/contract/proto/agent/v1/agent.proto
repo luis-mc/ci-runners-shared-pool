@@ -195,6 +195,9 @@ message SessionResponse {
     StartEngine start_engine = 38;
     CleanDisk clean_disk = 39;
     PeerReconnect peer_reconnect = 40;
+    // CRSP719: make the pool containers again with working DNS. The controller
+    // sends it only when the machine's report says `container_dns_fix`.
+    FixContainerDns fix_container_dns = 41;
   }
 }
 
@@ -422,6 +425,9 @@ message RunnerCleanStatus {
   int64 dependency_cache_bytes = 3;
   // Plain words naming what stays; empty when the runner is clean.
   string unclean_reason = 4;
+  // cleaned_now is set on the report that follows a Clean up now: it ends the
+  // controller's pending flag (CRSP717).
+  bool cleaned_now = 5;
 }
 
 // RunnerHygiene is the controller's answer to a RunnerClean for one runner: the
@@ -432,6 +438,10 @@ message RunnerHygiene {
   string service_name = 2;
   bool keep_dependencies = 3;
   bool clear_cache = 4;
+  // clean_now asks the agent to run the job clean-up of the runner now, when it
+  // is idle: end what the last job left running, remove its files with retries,
+  // and report the result in a RunnerClean (CRSP717).
+  bool clean_now = 5;
 }
 
 // RemoveRunner removes a runner after a drain. The idle check runs right
@@ -985,6 +995,35 @@ message MachineReport {
   // The machines this agent may restart through the OS service manager, set by
   // an admin on this machine (the pre-approved paths of PeerReconnect).
   repeated string peer_restart_targets = 21;
+  // True when this agent understands FixContainerDns (CRSP719).
+  bool container_dns_fix = 22;
+  // What the pool containers resolve (CRSP719). Unset by an older agent.
+  ContainerDnsReport container_dns = 23;
+}
+
+// ContainerDnsReport is the resolver state of each running pool container of a
+// machine, probed from inside it with a CNAME-chain name and a blob host.
+message ContainerDnsReport {
+  // False when the probe could not run (no engine), so pools is not known.
+  bool known = 1;
+  repeated PoolDnsReport pools = 2;
+}
+
+message PoolDnsReport {
+  string pool = 1;
+  bool persistent = 2;
+  // The probe names the container's resolver does not answer.
+  repeated string failing = 3;
+  // The resolvers the container was made with; empty is the engine's own.
+  repeated string servers = 4;
+}
+
+// FixContainerDns makes each pool container whose resolver fails a probe name
+// again, with resolvers that work (the host's own first, then public ones). It
+// never touches a container with a job running. The agent answers with one
+// FixResult.
+message FixContainerDns {
+  string command_id = 1;
 }
 
 // ---------------------------------------------------------------- runner leftovers (OPS33)

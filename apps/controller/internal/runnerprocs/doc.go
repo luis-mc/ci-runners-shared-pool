@@ -16,4 +16,7 @@ type Proc struct {
 	// Path is the program file of the process, "" when unknown (Windows fills
 	// it; a job's leftover is found by it when its owner is not the runner's).
 	Path string
+	// Cwd is the working folder of the process, "" when unknown (Linux fills it
+	// from /proc; it finds a job leftover whose program lies elsewhere).
+	Cwd string
 }

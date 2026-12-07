@@ -29,6 +29,9 @@ type Report struct {
 	CPUPct        float64
 	CPUKnown      bool
 	UnknownReason string
+	// DockerNote is "Docker cannot be read" while Windows Docker does not answer
+	// (CRSP714); the console shows it as the reason of the container figure.
+	DockerNote string
 	// WSLVMBytes is the WSL VM's memory: the larger of the vmmem working set
 	// and its private bytes, and at least what its containers use (R5.17).
 	WSLVMBytes int64
@@ -69,6 +72,9 @@ type Sampler struct {
 	cgPrev    cgSample
 	cgPrevSet bool
 	use       HostUse
+
+	refreshing sync.Mutex // one Refresh at a time
+	docker     dockerGuard
 }
 
 type extras struct {
@@ -214,9 +220,15 @@ func (s *Sampler) decide(now time.Time, cg cgSample) Report {
 	if s.p.GOOS() == "windows" {
 		rep.WSLVMBytes = wslVM(s.extras.wsBytes, s.extras.privBytes, s.extras.containers)
 		rep.ContainersBytes = s.extras.containers
+		if s.extras.dockerNote != "" {
+			rep.DockerNote = s.extras.dockerNote
+		}
 	}
 	st := s.use.Stats(now)
 	rep.HostUseReady, rep.HostUseP95Bytes, rep.HostUseSpan = st.Ready, st.P95Bytes, st.Span
+	if rep.DockerNote != "" && rep.MemoryKnown && rep.CPUKnown {
+		rep.UnknownReason = rep.DockerNote
+	}
 	switch {
 	case !rep.MemoryKnown:
 		rep.UnknownReason = "memory cannot be measured on this machine"

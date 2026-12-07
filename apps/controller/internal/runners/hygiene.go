@@ -55,6 +55,7 @@ func (s *Service) ReportClean(ctx context.Context, machineID, runnerName string,
 		return err
 	}
 	s.setClearPending(machineID, runnerName, false)
+	s.setCleanNow(machineID, runnerName, false)
 	switch {
 	case r.UncleanReason == "" && uncleanReason != "":
 		s.audit(ctx, hygieneActor, "runner.unclean", machineID, r.ID, uncleanReason)

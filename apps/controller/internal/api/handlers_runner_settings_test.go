@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
@@ -123,5 +124,25 @@ func TestStartRunner(t *testing.T) {
 	}
 	if toGenRunner(runners.View{Record: runners.Record{ID: "r1"}, State: runners.Idle}).CanStart != nil {
 		t.Fatal("absent when there is nothing to offer")
+	}
+}
+
+// CRSP717: POST cleanup answers 202 with the runner, flagged as waiting for the
+// clean-up, and refuses an ephemeral runner.
+func TestCleanUpRunnerNow(t *testing.T) {
+	f := sample()
+	mux := runnersMux(f)
+	rec := do(mux, http.MethodPost, "/api/v1/runners/r1/cleanup", "")
+	if rec.Code != http.StatusAccepted || len(f.cleanedNow) != 1 || f.cleanedNow[0] != "r1" {
+		t.Fatalf("status %d asked %v: %s", rec.Code, f.cleanedNow, rec.Body)
+	}
+	if !strings.Contains(rec.Body.String(), `"cleanup_pending":true`) || !strings.Contains(rec.Body.String(), `"can_cleanup":true`) {
+		t.Errorf("body lacks the flags: %s", rec.Body)
+	}
+	e := f.recs["r1"]
+	e.Kind = "ephemeral"
+	f.recs["r1"] = e
+	if rec := do(mux, http.MethodPost, "/api/v1/runners/r1/cleanup", ""); rec.Code < 400 || rec.Code >= 500 {
+		t.Fatalf("ephemeral: %d", rec.Code)
 	}
 }

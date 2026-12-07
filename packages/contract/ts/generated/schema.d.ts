@@ -2413,6 +2413,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runners/{runnerId}/cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Clean up a persistent runner now
+         * @description runners R5.91, CRSP717. Ends the processes the last job left running, removes its files with retries and reports which process still holds them. Runs when the runner is idle; a runner with a job waits for the job to end. Answers 202; the result is the runner's unclean_reason.
+         */
+        post: operations["cleanUpRunnerNow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runners/{runnerId}/reregister": {
         parameters: {
             query?: never;
@@ -8374,6 +8394,10 @@ export interface components {
             machine_name: string;
             /** @description Why the runner is in a state that is not idle or busy (UX-19). Absent when there is nothing to say. */
             reason?: string;
+            /** @description True when the runner needs clean-up and the Runners page offers Clean up now (runners R5.91, CRSP717). */
+            can_cleanup?: boolean;
+            /** @description True from a Clean up now until the agent reports the result (CRSP717). */
+            cleanup_pending?: boolean;
             /** @description True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153). */
             can_reregister?: boolean;
             /** @description True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). */
@@ -9389,10 +9413,10 @@ export interface components {
             finding_id?: string;
             /** @description The things the finding lists, for example the runner leftovers of a machine (doctor R5.48). */
             items?: components["schemas"]["RunnerLeftover"][];
-            /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
+            /** @description The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. */
             action?: {
                 /** @enum {string} */
-                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job" | "send_test_webhook";
+                id: "remove_runner_leftovers" | "remove_github_runner" | "remove_runner_record" | "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook";
                 label: string;
                 args?: components["schemas"]["RegistrationActionArgs"];
             };
@@ -9425,7 +9449,7 @@ export interface components {
         DoctorFixRequest: {
             finding_id: string;
             /** @enum {string} */
-            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "clean_disk" | "rerun_job" | "send_test_webhook";
+            action_id: "resume_machine" | "restart_agent" | "reconnect_via_peer" | "start_engine" | "fix_container_dns" | "clean_disk" | "rerun_job" | "send_test_webhook";
             /** @default false */
             confirm: boolean;
         };
@@ -15080,6 +15104,29 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Clearing now, or after the running job. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Runner"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    cleanUpRunnerNow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cleaning now, or after the running job. */
             202: {
                 headers: {
                     [name: string]: unknown;

@@ -633,6 +633,7 @@ The words of a runner whose registration GitHub deleted (runners R5.152, R5.153)
 | (crsp {version}) | Ends a failed reason that crsp wrote when it tried by itself: the release that tried. That release does not try again by itself; a newer one tries once. |
 | registering this runner again failed | The reason the pool container keeps for a runner whose register again failed after its old files were removed; it shows as not registered until it is registered again. |
 | Register again | The row action (Runners) of a managed runner that is not registered, failed with a lost registration or a set-up that did not finish, or whose pool registration failed, and on its page. Admin only (busy word: Registering). |
+| Could not clean up. {why} | Problem message under the list or the page when Clean up now is refused or fails. |
 | Could not register again. {why} | Problem message under the list or the page when the press is refused or fails. |
 | Start | The row action (Runners) of a managed runner whose service is stopped, and on its page next to the reason. Admin only (busy word: Starting). |
 | Could not start. {why} | Problem message under the list or the page when the start is refused or fails. {why} is the reason the runner service gave, for example that it started and stopped again at once (runners R5.156, R5.157). |
@@ -1380,6 +1381,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Delete | Row action of a failed runner (Runners): deletes it after a question and does not open a page. A press, not a link. Admin only (the question card owns the busy word: Deleting). |
 | Start | Row action of a managed runner whose service is stopped (Runners). A press. Admin only (busy word: Starting). |
 | Register again | Row action of a managed runner that is not registered (Runners). A press. Admin only (busy word: Registering). |
+| Clean up now | Row action of a persistent runner that needs clean-up (Runners), and on its page next to the reason. A press. Admin only (busy word: Cleaning up). |
 | Edit | Row action of a user (Settings, Access): opens the change of its role. A press, not a link. Admin only. |
 | Replace | Row action of an unmanaged runner (Runners): replaces it with one the pool manages, after a question. A press. Admin only (busy word: Replacing). |
 | Delete registration | Row action of an offline managed runner (Runners): deletes its registration on GitHub, after a question. A press. Admin only (busy word: Deleting). |
@@ -3206,6 +3208,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | A machine that restarts or drains | Stop draining | Resuming |
 | A machine that is offline and reachable | Reconnect it | Reconnecting |
 | Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
+| Containers cannot resolve names (Container DNS) | Fix container DNS (the agent action Fix container DNS) | Fixing |
 | A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
 | A flaky test | Re-run the failed job | Re-running |
 | A machine crsp cannot reach | I did this, check again | Checking |
@@ -3237,8 +3240,8 @@ The words the console draws that are not in the tables above (`apps/controller-c
 | Checks pane, fold per area | {area}: {n} pass; {area}: {n} pass, {m} with a problem above (areas are the server's: Machines, Backends, Runners, GitHub registration, Repository variables, Workflow labels, Controller) |
 | Checks pane, fold, none pass | No check passes yet. |
 | Checks pane button | Run checks (before the first run), Run checks again; busy word Checking; secondary, never the primary of the page |
-| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
-| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
+| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker), Fixing (Fix container DNS), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
+| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / make the pool containers again with working DNS. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
 | Ask first (a fix that removes something) | pane title {button}?; lead crsp will {what it does}. This cannot be undone.; line Nothing is done until you say yes.; buttons {button} (danger) and Cancel; busy line {busy word}. This can take a minute. |
 | Result of a fix | the message the fix returned, as a done or a problem message under the row |
 | Details fold | Details; What crsp saw: {detail}; Target: {name}; Needs an administrator: yes, the person who signs in on that machine. / Needs an administrator: no, crsp does it with its own access.; the command to copy |

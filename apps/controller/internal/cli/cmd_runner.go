@@ -79,6 +79,8 @@ func cmdRunner() *command {
 				run:   func(c *call, args []string) error { return c.runnerClearCache(args) }},
 			{name: "reregister", summary: "register a runner again when GitHub deleted its registration", args: "NAME",
 				run: func(c *call, args []string) error { return c.runnerReregister(args) }},
+			{name: "cleanup", summary: "clean up a persistent runner now: end leftover processes and remove job files", args: "NAME",
+				run: func(c *call, args []string) error { return c.runnerCleanup(args) }},
 			{name: "start", summary: "start the service of a stopped runner", args: "NAME",
 				run: func(c *call, args []string) error { return c.runnerStart(args) }},
 			{name: "env", summary: "show the merged environment of a runner (sensitive values masked)", args: "NAME",
@@ -214,6 +216,35 @@ func (c *call) runnerReregister(args []string) error {
 		return output.JSON(c.env.Stdout, r.JSON200)
 	}
 	_, _ = fmt.Fprintf(c.env.Stderr, "Runner %s is registered again.\n", run.Name)
+	return nil
+}
+
+// runnerCleanup asks the controller to clean up a persistent runner now
+// (runners R5.91, CRSP717). It answers 202; the result is the runner's
+// unclean_reason.
+func (c *call) runnerCleanup(args []string) error {
+	if len(args) != 1 {
+		return fail(ExitUsage, "Usage: crsp runner cleanup NAME")
+	}
+	s, err := c.open()
+	if err != nil {
+		return err
+	}
+	run, err := c.findRunner(s, args[0])
+	if err != nil {
+		return err
+	}
+	r, err := s.client.CleanUpRunnerNowWithResponse(c.env.Context, run.Id)
+	if err != nil {
+		return s.transport(err)
+	}
+	if err := apiError(r.StatusCode(), r.Body); err != nil {
+		return err
+	}
+	if c.g.json && r.JSON202 != nil {
+		return output.JSON(c.env.Stdout, r.JSON202)
+	}
+	_, _ = fmt.Fprintf(c.env.Stderr, "Runner %s is cleaning up now, or after its running job.\n", run.Name)
 	return nil
 }
 
