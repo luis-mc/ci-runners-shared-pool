@@ -42,6 +42,8 @@ export interface FilterBarProps {
         onChange: (v: string) => void;
         label: string;
         placeholder?: string;
+        /** Focus starts in the box when the page opens (component 67: the first act on a list is to search). */
+        autoFocus?: boolean;
       }
     | undefined;
   /** A short count at the end: "12 runs". */
@@ -90,11 +92,13 @@ function KeptSearch({
   onChange,
   label,
   placeholder,
+  autoFocus = false,
 }: {
   value: string;
   onChange: (v: string) => void;
   label: string;
   placeholder?: string | undefined;
+  autoFocus?: boolean | undefined;
 }) {
   const [text, setText] = useState(value);
   const [sent, setSent] = useState<readonly string[]>([]);
@@ -117,6 +121,7 @@ function KeptSearch({
       }}
       label={label}
       placeholder={placeholder}
+      autoFocus={autoFocus}
     />
   );
 }
@@ -170,6 +175,7 @@ export function FilterBar({
               onChange={search.onChange}
               label={search.label}
               placeholder={search.placeholder}
+              autoFocus={search.autoFocus}
             />
           ) : undefined
         }

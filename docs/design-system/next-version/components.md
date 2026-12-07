@@ -1642,7 +1642,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
 - **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
 - **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
-- **Props:** `label`, `filters` (`FilterDef`: `id`, `label`, `value`, `options`, `allLabel?`, `kind?`), `onChange`, `search?`, `count?`, `extra?`.
+- **Props:** `label`, `filters` (`FilterDef`: `id`, `label`, `value`, `options`, `allLabel?`, `kind?`), `onChange`, `search?` (`value`, `onChange`, `label`, `placeholder?`, `autoFocus?`: focus starts in the box, as component 67 says for a list whose first act is to search; Jobs history uses it), `count?`, `extra?`.
 - **Source:** `packages/ui/src/components/FilterBar.tsx`, `components.css` (`.ds-filter-bar`, `.ds-filter`)
 - **Rules:** CORE-3, CORE-5, UX-49, UX-72.
 - **Guard:** `packages/ui/src/components/Look211.test.tsx`

@@ -97,6 +97,8 @@ function JobsHistory({ reload }: { reload: () => void }) {
                 onChange: (v) => setF('q', v),
                 label: 'Search jobs',
                 placeholder: 'Search, or repo: job: branch: machine: result: label:',
+                // Component 67: focus starts in the search box when the list opens.
+                autoFocus: true,
               }}
               filters={[
                 resultDef(f.result ?? '', true),
