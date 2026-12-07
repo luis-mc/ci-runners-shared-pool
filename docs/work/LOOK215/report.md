@@ -29,3 +29,8 @@ Status: READY for owner review (prototype). Branch LOOK215-analytics-settings, d
 - Pool-wide memory/CPU defaults stay on Setup > Machines (where LOOK203 put them), not moved to Pool configuration.
 - A TrendBars sparkline does not draw inside a Table cell, so Slower shows Change and Median, not a trend; Compare shows the trend in its FactGrid.
 - e2e specs: none added.
+
+## CI (checks job)
+- Red on every head of PR #899, including the start commit 9c1df46 (base LOOK145-prototype-review plus one markdown file): `scripts/design/action-bar.test.ts` lists primaries outside the ActionBar in research.tsx, runs7.tsx, screens.tsx, setup6.tsx, setup8.tsx, ui6.tsx (base code, not this task).
+- This branch added one (settings215 Update now as primary); fixed in the next commit, the button is now default and the Updates pane tone marks the need.
+- Draft PR comment (not posted, owner rule: comments stay drafts): docs/work/LOOK215/pr-comment-draft.md

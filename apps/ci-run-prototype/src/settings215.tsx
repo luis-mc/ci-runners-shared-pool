@@ -264,7 +264,7 @@ function UpdatesAction() {
   const busy = Boolean(s.busy.update);
   return (
     <Button
-      kind={ready ? 'primary' : 'default'}
+      kind="default"
       busy={busy}
       busyLabel={W.updating}
       disabled={isViewer() || (!ready && !busy)}
