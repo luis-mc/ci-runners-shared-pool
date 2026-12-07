@@ -1149,43 +1149,51 @@ export function RepoSetupScreen() {
           <RepairRow repo={repo} s={s} />
         </Pane>
       </div>
-      <Pane title="runs-on: who changes it">
-        <ChoiceField
-          label="Who changes runs-on in this repository"
-          value={how}
-          onChange={(v) => setHowLocal(v as 'pr' | 'self')}
-          choices={HOW_CHOICES}
+      <CardGrid columns={3}>
+        <CardGrid columns={1}>
+          <Pane title="runs-on: who changes it">
+            <ChoiceField
+              label="Who changes runs-on in this repository"
+              value={how}
+              onChange={(v) => setHowLocal(v as 'pr' | 'self')}
+              choices={HOW_CHOICES}
+            />
+            <p className="p-fold-line">
+              <Button
+                disabled={how === mode}
+                reason="Nothing changed yet."
+                reasonQuiet
+                onPress={() => setHow(repo, how)}
+              >
+                Save
+              </Button>{' '}
+              {mode === 'pr' && !saved?.pr ? (
+                <Button kind="primary" onPress={() => openPrFor(repo)}>
+                  Open the pull request now
+                </Button>
+              ) : null}
+            </p>
+            {mode === 'pr' ? <PrProgress repo={repo} /> : <SelfEdit repo={repo} />}
+          </Pane>
+          <DetectedImageRow labels={allLabels.length ? allLabels : ['linux']} />
+        </CardGrid>
+        <RepoRulesPane repo={repo} />
+        <CardGrid columns={1}>
+          <RunnersItUses repo={repo} t={t} s={s} />
+          <RepoCloudRow repo={repo} />
+          <WorkflowAdvice repo={repo} />
+        </CardGrid>
+      </CardGrid>
+      <CardGrid columns={2}>
+        <RolloutAndSizes
+          jobsSeen={jobs.length}
+          lines={[...lines.values()].map((l) => ({
+            ...l,
+            served: servedBy(l.labels).length > 0,
+          }))}
         />
-        <p className="p-fold-line">
-          <Button
-            disabled={how === mode}
-            reason="Nothing changed yet."
-            reasonQuiet
-            onPress={() => setHow(repo, how)}
-          >
-            Save
-          </Button>{' '}
-          {mode === 'pr' && !saved?.pr ? (
-            <Button kind="primary" onPress={() => openPrFor(repo)}>
-              Open the pull request now
-            </Button>
-          ) : null}
-        </p>
-        {mode === 'pr' ? <PrProgress repo={repo} /> : <SelfEdit repo={repo} />}
-      </Pane>
-      <DetectedImageRow labels={allLabels.length ? allLabels : ['linux']} />
-      <RepoCloudRow repo={repo} />
-      <RunnersItUses repo={repo} t={t} s={s} />
-      <RepoRulesPane repo={repo} />
-      <WorkflowAdvice repo={repo} />
-      <RolloutAndSizes
-        jobsSeen={jobs.length}
-        lines={[...lines.values()].map((l) => ({
-          ...l,
-          served: servedBy(l.labels).length > 0,
-        }))}
-      />
-      {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
+        {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
+      </CardGrid>
       <Pane title="Its last jobs" count={jobs.length}>
         <ul className="p-jobs">
           {jobs.slice(-5).map((j) => (
