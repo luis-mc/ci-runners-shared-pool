@@ -163,7 +163,7 @@ describe('Doctor screen', () => {
     expect(within(needs).getByText('build-2 is offline')).toBeTruthy();
     expect(
       within(needs).getByRole('link', { name: 'Open octo/app' }).getAttribute('href'),
-    ).toBe('/setup/pool');
+    ).toBe('/pool/configuration');
     // Details fold: what crsp saw, the target, whether an administrator is needed and the fix command.
     expect(within(needs).getAllByText('Details').length).toBe(2);
     expect(within(needs).getByText(/Needs an administrator: yes/)).toBeTruthy();
@@ -513,11 +513,12 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
   ];
 
   it('openTarget uses the fix link, else the page of the area', () => {
+    // The page of the area is its address since the CRSP port (RELEASE-129).
     expect(openTarget({ check: 'machine.online', fix: { text: 'x' } })).toBe(
-      '/setup/pool',
+      '/pool/machines',
     );
     expect(openTarget({ check: 'repo.var', fix: { text: 'x' } })).toBe(
-      '/setup/repositories',
+      '/pool/repositories',
     );
     expect(openTarget({ check: 'zzz.q', fix: { text: 'x' } })).toBe('/doctor');
   });

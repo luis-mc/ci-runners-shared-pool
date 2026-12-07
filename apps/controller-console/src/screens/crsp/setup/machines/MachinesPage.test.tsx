@@ -1,4 +1,5 @@
 // CRSP735: the Setup machines list (prototype look) with the console's bulk actions kept (CRSP712).
+// CRSP738: a Table with rowOpen rows is a treegrid (CRSP737, aria-expanded on its rows), so the list is found by that role.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn, viewer } from '../../../../testing/mock';
@@ -32,7 +33,7 @@ describe('Setup machines list', () => {
       ]),
       '/pool/machines',
     );
-    const table = await screen.findByRole('table', {
+    const table = await screen.findByRole('treegrid', {
       name: 'Every machine of the pool, problems first',
     });
     const heads = within(table)
@@ -55,7 +56,7 @@ describe('Setup machines list', () => {
 
   it('searches and filters, and says how many are hidden', async () => {
     renderApp(list(), '/pool/machines');
-    await screen.findByRole('table', { name: /Every machine/ });
+    await screen.findByRole('treegrid', { name: /Every machine/ });
     fireEvent.change(screen.getByRole('textbox', { name: 'Search machines' }), {
       target: { value: 'zzz' },
     });
@@ -75,7 +76,7 @@ describe('Setup machines list', () => {
       }),
       '/pool/machines',
     );
-    await screen.findByRole('table', { name: /Every machine/ });
+    await screen.findByRole('treegrid', { name: /Every machine/ });
     const bar = screen.getByRole('region', { name: 'Actions' });
     const add = within(bar).getByRole<HTMLButtonElement>('button', {
       name: 'Add a machine',
@@ -89,12 +90,12 @@ describe('Setup machines list', () => {
   it('shows Pause, Resume and Remove disabled until rows are ticked, and pauses the ticked machine', async () => {
     const api = list();
     renderApp(api, '/pool/machines');
-    await screen.findByRole('table', { name: /Every machine/ });
+    await screen.findByRole('treegrid', { name: /Every machine/ });
     const bar = screen.getByRole('region', { name: 'Actions' });
     expect(
       within(bar).getByRole<HTMLButtonElement>('button', { name: 'Pause' }).disabled,
     ).toBe(true);
-    expect(within(screen.getByRole('table')).getByText('Paused')).toBeTruthy();
+    expect(within(screen.getByRole('treegrid')).getByText('Paused')).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select build-1' }));
     fireEvent.click(within(bar).getByRole('button', { name: 'Pause 1 machine' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(1));
@@ -105,7 +106,7 @@ describe('Setup machines list', () => {
       list([machine({ id: 'm3', name: 'the-pc', is_controller: true })]),
       '/pool/machines',
     );
-    await screen.findByRole('table', { name: /Every machine/ });
+    await screen.findByRole('treegrid', { name: /Every machine/ });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select the-pc' }));
     expect(screen.getByText(/the-pc is the controller machine/)).toBeTruthy();
     const bar = screen.getByRole('region', { name: 'Actions' });
