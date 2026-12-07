@@ -35,3 +35,4 @@ Status: READY for owner review (prototype). Branch LOOK215-analytics-settings, d
 - This branch added one (settings215 Update now as primary); fixed in the next commit, the button is now default and the Updates pane tone marks the need.
 - Draft PR comment (not posted, owner rule: comments stay drafts): docs/work/LOOK215/pr-comment-draft.md
 - Second `checks` failure (dev-standards job, 4007adc3): docs_check G1, decisions.md stale. Cause: local docs tool 7f582c8 vs CI-pinned dev-standards db9a623. Rebuilt with db9a623 in 771763cb; docs_check --strict 0/0.
+- Third: DS4 (next-version review-visuals stale; local check skips it on task branches, CI on the merge ref does not). Rebuilt with pinned design_system.py visuals next-version.
