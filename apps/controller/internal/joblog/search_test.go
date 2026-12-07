@@ -117,9 +117,8 @@ func TestSearchStopsWhenContextEnds(t *testing.T) {
 	if _, err := svc.Search(context.Background(), 7, SearchQuery{Text: "zzz", MaxHits: 5}); err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), time.Nanosecond)
+	ctx, cancel := context.WithDeadline(context.Background(), time.Now().Add(-time.Second))
 	defer cancel()
-	time.Sleep(time.Millisecond)
 	// open() may fail on the dead context first; either way the search ends with a context error.
 	if _, err := svc.Search(ctx, 7, SearchQuery{Text: "zzz", MaxHits: 5}); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("want deadline, got %v", err)
