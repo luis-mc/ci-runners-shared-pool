@@ -9,9 +9,11 @@ import {
   type Column,
   type StatusKind,
 } from '@crsp/ui';
-import { CLOUD_PATH, GITHUB_PATH, IMAGES_PATH, REGISTRY_PATH } from './places';
+import { CLOUD_PATH, GITHUB_PATH, IMAGES_PATH } from './places';
 import { SHARED_WORDS as W } from './words';
-import { pullsToday, useRegistry, usedGb } from './registry217';
+import { useRegistry } from './registry217';
+import { useServices } from './services217data';
+import { gb, imagesSummary } from './images218';
 import { useSim } from './sim';
 
 interface Service {
@@ -33,19 +35,11 @@ const SERVICES: readonly Service[] = [
     to: GITHUB_PATH,
   },
   {
-    id: 'registry',
-    name: 'Image registry',
-    kind: 'ok',
-    word: 'working',
-    line: 'Mirror on, 8.4 GB of 20 GB used, 118 pulls today.',
-    to: REGISTRY_PATH,
-  },
-  {
     id: 'images',
     name: 'Images',
     kind: 'ok',
     word: 'up to date',
-    line: 'Base images current, 14 GB of cached layers.',
+    line: '',
     to: IMAGES_PATH,
   },
   {
@@ -75,16 +69,30 @@ const COLUMNS: Column<Service>[] = [
 ];
 
 export function SharedServicesScreen() {
-  // LOOK217: the registry row reads the registry model, so its figures match the registry page.
+  // LOOK218 (D346): one Images row; it reads the same summary as the Images page's status line.
   const reg = useRegistry();
+  const v = useServices();
   const { t } = useSim();
-  const used = (usedGb(reg, 'standard') + usedGb(reg, 'custom')).toFixed(1);
-  const budget = reg.settings.stdBudget + reg.settings.customBudget;
+  const im = imagesSummary(reg, v, t);
   const rows = SERVICES.map((r) =>
-    r.id === 'registry'
+    r.id === 'images'
       ? {
           ...r,
-          line: `Mirror ${reg.mirrorOn ? 'on' : 'off'}, ${used} GB of ${budget} GB used, ${pullsToday(reg, t)} pulls today.`,
+          kind: (im.failed
+            ? 'failed'
+            : im.waiting
+              ? 'waiting'
+              : im.running
+                ? 'running'
+                : 'ok') as StatusKind,
+          word: im.failed
+            ? 'needs you'
+            : im.waiting
+              ? 'waits for you'
+              : im.running
+                ? 'building'
+                : 'up to date',
+          line: `${im.ok} of ${im.all} images up to date, registry ${gb(im.regUsed)} of ${im.regBudget} GB, caches ${gb(im.cacheUsed)} of ${im.cacheBudget} GB${im.running ? `, building ${im.running.image}` : ''}.`,
         }
       : r,
   );

@@ -33,11 +33,6 @@ import {
 import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import { repoJobs } from './pages5';
 import {
-  CLOUD_PATH,
-  GITHUB_PATH,
-  IMAGES_PATH,
-  POOL_PATH,
-  REGISTRY_PATH,
   REPOSITORIES_PATH,
   machineSetup,
   placePath,
@@ -51,7 +46,6 @@ import { effState, repoState6 } from './setup6';
 import { hasProblem } from './setup8';
 import { useSim } from './sim';
 import { setRunnerPhase, useStore, type Store } from './store';
-import { RowList } from './ui6';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Problems of an element
@@ -291,74 +285,6 @@ export function machineProblems(problems: readonly Problem[], id: string): Probl
         (x.kind === 'machine' && x.id === id) ||
         (x.kind === 'runner' && x.machine === id),
     ),
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Setup index and the Shared services tab
-
-export function SharedScreen() {
-  const s = useStore();
-  const problems = usePoolProblems();
-  const pool = problems.filter((p) => p.at?.some((x) => x.kind === 'pool'));
-  const cloud = s.settings.cloud ?? 'off';
-  return (
-    <Page>
-      <PageHeader
-        title="Shared services"
-        lead={`What every machine and repository uses. ${pool.length ? `${pool.length} ${pool.length === 1 ? 'problem needs' : 'problems need'} you.` : 'Nothing needs you.'}`}
-      />
-      <Pane title="Shared services" count={4}>
-        <RowList
-          items={[
-            {
-              key: 'c',
-              title: 'Cloud connectors',
-              line:
-                cloud === 'off'
-                  ? 'Off: every job stays on your machines'
-                  : `After ${cloud} minutes of waiting; AWS is coming`,
-              to: CLOUD_PATH,
-            },
-            {
-              key: 'r',
-              title: 'Image registry',
-              line: 'Mirror on, 8.4 GB of 20 GB, 118 pulls today',
-              to: REGISTRY_PATH,
-            },
-            {
-              key: 'i',
-              title: 'Images',
-              line: 'Base images up to date, cached images and layers, 14 GB of caches',
-              to: IMAGES_PATH,
-            },
-            {
-              key: 'g',
-              title: 'GitHub App',
-              line: pool.length
-                ? `Needs you: ${pool[0]?.title}${pool.length > 1 ? ` and ${pool.length - 1} more` : ''}`
-                : 'Installed on luis-mc, the webhook answers',
-              to: GITHUB_PATH,
-            },
-          ]}
-        />
-      </Pane>
-      <ActionBar
-        label="Shared services"
-        primary={
-          <LinkButton
-            kind="primary"
-            to={
-              pool[0]
-                ? placePath({ kind: 'pool', page: 'github' }, pool[0].id)
-                : GITHUB_PATH
-            }
-          >
-            {pool.length ? 'Fix the GitHub App' : 'Open the GitHub App'}
-          </LinkButton>
-        }
-      />
-    </Page>
   );
 }
 

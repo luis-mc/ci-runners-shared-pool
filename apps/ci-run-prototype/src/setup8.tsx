@@ -6,9 +6,7 @@ import { Link } from 'react-router-dom';
 import {
   Button,
   CheckRow,
-  ActionBar,
   ChoiceField,
-  FactGrid,
   Message,
   NumberField,
   Page,
@@ -45,7 +43,7 @@ import {
   type Store,
 } from './store';
 import { useSim } from './sim';
-import { CLOUD_PATH, IMAGES_PATH, SHARED_PATH } from './places';
+import { CLOUD_PATH, IMAGES_PATH } from './places';
 
 /** Demo trouble is switched on by a preset (`?problem=runners`, `image`, `repooff`), as the machine problems are. */
 export const hasProblem = (k: string) =>
@@ -530,12 +528,12 @@ export function groupLine(names: readonly string[]): string {
 
 export const DETECT = (labels: readonly string[]) =>
   labels.includes('macos')
-    ? { name: 'macos15-xcode16 (Tart VM)', layers: 'macOS 15, Xcode 16' }
+    ? { name: 'macos15-xcode16 (Tart VM, kept on the Mac)', layers: 'macOS 15, Xcode 16' }
     : labels.includes('windows')
       ? { name: 'Windows host', layers: 'MSBuild 17, Windows SDK 10.0.26100' }
       : {
-          name: 'crsp-linux:24.04',
-          layers: 'Ubuntu 24.04, Node 22, pnpm, Go 1.24, Docker CLI',
+          name: 'crsp/std/linux-base',
+          layers: 'Ubuntu 24.04, Node 22, pnpm, Go 1.27, Docker CLI',
         };
 
 export function RepoOffPane({
@@ -919,184 +917,7 @@ export function RolloutAndSizes({
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Images and caches
-
-export function ImageProblems({ s }: { s: Store }) {
-  if (!hasProblem('image') || s.fixed['img-mac']) return null;
-  return (
-    <Pane title="Needs you" count={1} tone="problem">
-      <ul className="p-plain">
-        <li className="p-row">
-          <span className="p-row__main">
-            <Status kind="failed" word="build failed" /> <b>macos15-xcode16 (Tart VM)</b>
-            <span className="p-sub">
-              The build on Mac mini stopped at 08:01: the Xcode download timed out. The
-              last good image, from 5 days ago, is still used.
-            </span>
-          </span>
-          <span className="p-row__act">
-            <Button
-              kind="primary"
-              busy={Boolean(s.busy['img-mac'])}
-              busyLabel="Building"
-              onPress={() =>
-                runFix('img-mac', 2200, {
-                  kind: 'person',
-                  who: 'luis-mc',
-                  text: 'luis-mc built the macOS image again.',
-                  code: 'image.build image=macos15-xcode16',
-                })
-              }
-            >
-              Build again
-            </Button>
-          </span>
-        </li>
-      </ul>
-    </Pane>
-  );
-}
-
-export function ImageFolds() {
-  const [kinds, setKinds] = useState({ pnpm: true, go: true, docker: true });
-  const [imp, setImp] = useState<'idle' | 'busy' | 'done'>('idle');
-  const [repo, setRepo] = useState('luis-mc/moobable');
-  const [pk, setPk] = useState('');
-  const [pkSaved, setPkSaved] = useState('');
-  const go = (set: (v: 'busy' | 'done') => void) => {
-    set('busy');
-    window.setTimeout(() => set('done'), 1600);
-  };
-  return (
-    <>
-      <Pane title="Image for each repository">
-        <ChoiceField
-          label="Repository"
-          value={repo}
-          onChange={setRepo}
-          choices={[
-            'luis-mc/moobable',
-            'luis-mc/ci-runners-shared-pool',
-            'luis-mc/personal-finances-management',
-            'luis-mc/home-automation',
-          ].map((r) => ({ value: r, label: repoShort(r) }))}
-        />
-        <p className="p-fold-line">
-          Detected:{' '}
-          {DETECT(repo.includes('home-automation') ? ['linux'] : ['linux']).layers}. Add
-          packages only when a job needs one the workflows do not install.
-        </p>
-        <TextField
-          label="Extra packages"
-          value={pk}
-          onChange={setPk}
-          help="System packages, space apart, for example ffmpeg imagemagick."
-        />
-        <Button
-          kind="primary"
-          disabled={pk === pkSaved}
-          reason="Nothing changed yet."
-          reasonQuiet
-          onPress={() => {
-            setPkSaved(pk);
-            person(
-              `luis-mc set the extra packages of ${repoShort(repo)} to ${pk || 'none'}.`,
-              `image.packages repo=${repo} packages=${pk}`,
-            );
-          }}
-        >
-          Save packages
-        </Button>
-      </Pane>
-      <Pane title="Cache use">
-        <FactGrid
-          dense
-          items={[
-            { name: 'Hit rate, 7 days', value: '87%' },
-            { name: 'Shared budget', value: '14 GB of 60 GB' },
-            {
-              name: 'Warm repositories',
-              value: 'moobable, finance, ci-runners-shared-pool',
-            },
-            { name: 'Cold repositories', value: 'home-automation (no cache yet)' },
-          ]}
-        />
-        <Switch
-          label="pnpm store"
-          on={kinds.pnpm}
-          onChange={(v) => setKinds((k) => ({ ...k, pnpm: v }))}
-        />
-        <Switch
-          label="Go build cache"
-          on={kinds.go}
-          onChange={(v) => setKinds((k) => ({ ...k, go: v }))}
-        />
-        <Switch
-          label="Docker layers"
-          on={kinds.docker}
-          onChange={(v) => setKinds((k) => ({ ...k, docker: v }))}
-        />
-      </Pane>
-      <Pane title="Downloads">
-        <ul className="p-plain">
-          <li>actions-runner-linux-x64-2.330.0.tar.gz, 187 MB</li>
-          <li>actions-runner-osx-arm64-2.330.0.tar.gz, 191 MB</li>
-          <li>actions-runner-win-x64-2.330.0.zip, 203 MB</li>
-        </ul>
-        <Button
-          busy={imp === 'busy'}
-          busyLabel="Importing"
-          onPress={() => go((v) => setImp(v))}
-        >
-          {imp === 'done' ? 'Imported just now' : 'Import from a folder'}
-        </Button>
-      </Pane>
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // Size and backends
-
-/** Setup > Shared services > Image registry. */
-export function RegistryScreen() {
-  const [freed, setFreed] = useState<'idle' | 'busy' | 'done'>('idle');
-  return (
-    <Page>
-      <PageHeader
-        title="Image registry"
-        lead="The pool keeps a mirror of the images jobs pull, so a pull comes from your own network first."
-      />
-      <Pane title="Mirror">
-        <FactGrid
-          dense
-          items={[
-            { name: 'Mirror', value: 'On: pulls come from the pool first' },
-            { name: 'Budget', value: '8.4 GB of 20 GB' },
-            { name: 'Pulls today', value: '118, 112 from the mirror' },
-            { name: 'Space freed', value: 'About 12 GB of pulls a day' },
-          ]}
-        />
-      </Pane>
-      <ActionBar
-        label="Image registry"
-        primary={
-          <Button
-            kind="primary"
-            busy={freed === 'busy'}
-            busyLabel="Cleaning"
-            onPress={() => {
-              setFreed('busy');
-              window.setTimeout(() => setFreed('done'), 1600);
-            }}
-          >
-            {freed === 'done' ? 'Cleaned just now' : 'Clean the registry'}
-          </Button>
-        }
-      />
-    </Page>
-  );
-}
 
 export function DemandPane() {
   const { t } = useSim();

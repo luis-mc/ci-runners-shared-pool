@@ -422,7 +422,7 @@ export function RunnerPageScreen() {
                 name: 'Image',
                 value:
                   kind === 'docker'
-                    ? 'crsp-linux:24.04, layers node22, go1.24'
+                    ? 'crsp/std/linux-base, layers node22, go1.27'
                     : kind === 'tart'
                       ? 'macos15-xcode16, layer xcode16.2'
                       : `${OS_WORD[m.os]} host, no image`,

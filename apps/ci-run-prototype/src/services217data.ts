@@ -56,7 +56,9 @@ export interface Token {
 }
 export interface Build {
   id: string;
+  /** The registry name of the image it builds (registry217 `RegImage.name`): one name for one image everywhere. */
   image: string;
+  arch: 'amd64' | 'arm64';
   profile: string;
   machine: string;
   reason: string;
@@ -211,8 +213,9 @@ const TOKENS: readonly Token[] = [
 const BUILDS: readonly Build[] = [
   {
     id: 'b-linux',
-    image: 'crsp-linux:24.04',
-    profile: 'std-linux-amd64',
+    image: 'crsp/std/linux-base',
+    arch: 'amd64',
+    profile: 'linux-base',
     machine: 'GameRoomPC',
     reason: 'base_changed',
     state: 'running',
@@ -236,10 +239,11 @@ const BUILDS: readonly Build[] = [
     ],
   },
   {
-    id: 'b-mac',
-    image: 'macos15-xcode16 (Tart VM)',
-    profile: 'std-macos-arm64',
-    machine: 'Mac mini',
+    id: 'b-rust',
+    image: 'crsp/std/rust-cross',
+    arch: 'amd64',
+    profile: 'rust-cross',
+    machine: 'Linux server',
     reason: IM_PROBLEM ? 'stale_image' : 'toolchain_changed',
     state: IM_PROBLEM ? 'failed' : 'done',
     of: 7,
@@ -248,31 +252,32 @@ const BUILDS: readonly Build[] = [
     failure: IM_PROBLEM ? 'download_timeout' : undefined,
     at: IM_PROBLEM ? 3 : undefined,
     why: IM_PROBLEM
-      ? 'The Xcode download timed out at step 3 of 7. The last good image, from 5 days ago, is still used.'
+      ? 'The LLVM download timed out at step 3 of 7. The last good image, from 5 days ago, is still used.'
       : undefined,
     when: IM_PROBLEM ? 'today 08:01' : '5 d ago',
     steps: [
-      'Clone the base VM',
-      'Boot',
-      'Download Xcode',
-      'Install Xcode',
-      'Install toolchains',
-      'Shut down',
-      'Save the image',
+      'Pull base',
+      'Add layers',
+      'Download LLVM',
+      'Install Rust',
+      'Install cargo-xwin',
+      'Scan',
+      'Push to the registry',
     ],
     tail: IM_PROBLEM
       ? [
-          'step 3/7 Download Xcode',
-          'fetching 9.1 GB',
-          'received 4.2 GB',
+          '#3 [3/7] RUN fetch-llvm 19',
+          'fetching 2.1 GB',
+          'received 0.9 GB',
           'no data for 300 s',
           'error: download timed out',
         ]
-      : ['step 7/7 Save the image', 'image saved', 'build done'],
+      : ['#7 pushing layers', '#7 pushed 4 of 4', 'build done'],
   },
   {
     id: 'b-node',
     image: 'crsp/custom/luis-mc-moobable/node22',
+    arch: 'amd64',
     profile: 'moobable/node22',
     machine: 'Linux server',
     reason: 'not_in_registry',
@@ -285,9 +290,10 @@ const BUILDS: readonly Build[] = [
     tail: ['#5 pushing layers', '#5 pushed 3 of 3', 'build done'],
   },
   {
-    id: 'b-go',
-    image: 'crsp/custom/luis-mc-padevia/go124',
-    profile: 'padevia/go124',
+    id: 'b-py',
+    image: 'crsp/custom/luis-mc-personal-finances-management/python312',
+    arch: 'amd64',
+    profile: 'finance/python312',
     machine: 'Linux server',
     reason: 'profile_changed',
     state: 'done',
@@ -295,7 +301,13 @@ const BUILDS: readonly Build[] = [
     secs: 351,
     typical: 330,
     when: '4 d ago',
-    steps: ['Pull base', 'Add layers', 'Install Go 1.24', 'Scan', 'Push to the registry'],
+    steps: [
+      'Pull base',
+      'Add layers',
+      'Install Python 3.12',
+      'Scan',
+      'Push to the registry',
+    ],
     tail: ['#5 pushing layers', '#5 pushed 3 of 3', 'build done'],
   },
 ];
@@ -306,6 +318,7 @@ function manyBuilds(): Build[] {
     out.push({
       id: `b-old-${i}`,
       image: `crsp/custom/luis-mc-app${i % 6}/node${20 + (i % 3) * 2}`,
+      arch: 'amd64',
       profile: `app${i % 6}/node${20 + (i % 3) * 2}`,
       machine: i % 2 ? 'Linux server' : 'GameRoomPC',
       reason: i % 4 ? 'not_in_registry' : 'base_changed',
@@ -323,39 +336,39 @@ function manyBuilds(): Build[] {
 export const PROFILES: readonly Profile[] = [
   {
     id: 'p-linux',
-    name: 'std-linux-amd64',
+    name: 'linux-base',
     base: 'ubuntu 24.04',
     layers: ['base', 'docker'],
-    toolchains: ['Node 22', 'pnpm 10', 'Go 1.24'],
+    toolchains: ['Node 22', 'pnpm 10', 'Go 1.27'],
     labels: ['self-hosted', 'linux', 'x64', 'docker'],
-    repos: ['luis-mc/padevia', 'luis-mc/lan-link'],
+    repos: ['luis-mc/home-automation', 'luis-mc/ci-runners-shared-pool'],
   },
   {
-    id: 'p-mac',
-    name: 'std-macos-arm64',
-    base: 'macos 15',
-    layers: ['xcode'],
-    toolchains: ['Xcode 16'],
-    labels: ['self-hosted', 'macos', 'arm64'],
-    repos: ['luis-mc/moobable'],
+    id: 'p-rust',
+    name: 'rust-cross',
+    base: 'linux-base',
+    layers: ['llvm'],
+    toolchains: ['Rust 1.91', 'LLVM 19', 'cargo-xwin 0.18'],
+    labels: ['self-hosted', 'linux', 'x64'],
+    repos: ['luis-mc/ci-runners-shared-pool'],
   },
   {
     id: 'p-node',
     name: 'moobable/node22',
-    base: 'std-linux-amd64',
-    layers: ['llvm'],
+    base: 'linux-base',
+    layers: [],
     toolchains: ['Node 22'],
     labels: ['self-hosted', 'linux', 'x64'],
     repos: ['luis-mc/moobable'],
   },
   {
-    id: 'p-go',
-    name: 'padevia/go124',
-    base: 'std-linux-amd64',
+    id: 'p-py',
+    name: 'finance/python312',
+    base: 'linux-base',
     layers: [],
-    toolchains: ['Go 1.24'],
+    toolchains: ['Python 3.12', 'uv 0.9'],
     labels: ['self-hosted', 'linux', 'x64'],
-    repos: ['luis-mc/padevia'],
+    repos: ['luis-mc/personal-finances-management'],
   },
 ];
 

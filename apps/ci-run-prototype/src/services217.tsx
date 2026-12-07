@@ -1,6 +1,6 @@
 // LOOK217 (owner, 07 Dec; D306): the shared services live under Setup only. Each service page is /pool/shared/<service>,
 // under the Setup tab with Shared services lit, its crumb Setup > Shared services > <service>. The old /settings/shared/*
-// addresses redirect here. The Image registry page is the product's registry (docs/features/registry/spec.md): a status
+// addresses redirect here. The registry parts (docs/features/registry/spec.md) are tabs of the one Images page (D346): a status
 // line, then tabs Images, Mirror, Retention, Scans, Settings, each with its real data and actions. Shared parts only.
 import { useState } from 'react';
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
@@ -8,10 +8,7 @@ import {
   Button,
   Dialog,
   FactGrid,
-  Message,
   NumberField,
-  Page,
-  PageHeader,
   Pane,
   RowDetail,
   SelectField,
@@ -20,16 +17,14 @@ import {
   Status,
   Switch,
   Table,
-  Tabs,
   type Column,
   type StatusKind,
 } from '@crsp/ui';
 import { usePageCrumbs } from './crumbs207';
-import { Live } from './pages5';
-import { useSim } from './sim';
-import { clock, repoShort } from './data';
+import { repoShort } from './data';
 import { SHARED_SERVICES_PATH } from './links';
-import { SHARED_PATH } from './places';
+import { IMAGES_PATH, SHARED_PATH } from './places';
+import { gb, shortName, type ImageRow } from './images218';
 import {
   FREE_DISK_GB,
   REG_ADDRESS,
@@ -42,8 +37,6 @@ import {
   deleteImage,
   keyShort,
   nextClean,
-  pullNow,
-  pullsToday,
   replaceImage,
   rollBack,
   scanAgain,
@@ -93,17 +86,10 @@ export function useTab<T extends string>(tabs: readonly T[]): [T, (id: string) =
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Image registry
+// The registry tabs of the Images page (D346)
 
-const TABS = ['images', 'mirror', 'retention', 'scans', 'settings'] as const;
-type Tab = (typeof TABS)[number];
-const TAB_LABEL: Record<Tab, string> = {
-  images: W.tabImages,
-  mirror: W.tabMirror,
-  retention: W.tabRetention,
-  scans: W.tabScans,
-  settings: W.tabSettings,
-};
+/** The registry's tabs on the Images page (D346). */
+export type RegTab = 'images' | 'mirror' | 'retention' | 'scans' | 'settings';
 
 const STATE_KIND: Record<RegImage['state'], StatusKind> = {
   current: 'ok',
@@ -120,11 +106,6 @@ const SEV_KIND: Record<Sev, StatusKind> = {
 };
 const SEVS: readonly Sev[] = ['critical', 'high', 'medium', 'low'];
 
-const gb = (n: number) => `${n.toFixed(1)} GB`;
-/** `crsp/custom/luis-mc-moobable/node22` -> `moobable/node22`; `crsp/std/linux-base` -> `linux-base`. */
-const shortName = (name: string) =>
-  name.replace(/^crsp\/std\//, '').replace(/^crsp\/custom\/[^-]+-[^-]+-/, '');
-
 function scanCell(i: RegImage) {
   if (i.scan === 'failed') return <Status kind="failed" word="scan failed" />;
   if (i.scan === 'pending') return <Status kind="waiting" word="not scanned yet" />;
@@ -136,15 +117,16 @@ function scanCell(i: RegImage) {
 }
 
 /** What needs the owner first: a failed scan, a critical finding, a budget near full, an update that waits for a yes. */
-function needs(s: RegStore): {
+/** What needs the owner in the stored images; the Images page shows each once, above its tabs. */
+export function registryNeeds(s: RegStore): {
   id: string;
   tone: 'problem' | 'needs-you';
   text: string;
   act?:
     | { label: string; busy: string; on: () => void; busyKey: string }
-    | { tab: Tab; label: string };
+    | { tab: RegTab; label: string };
 }[] {
-  const out: ReturnType<typeof needs> = [];
+  const out: ReturnType<typeof registryNeeds> = [];
   for (const i of s.images.filter((x) => x.scan === 'failed'))
     out.push({
       id: `scan-${i.id}`,
@@ -194,62 +176,12 @@ function needs(s: RegStore): {
   return out;
 }
 
-export function RegistryScreen() {
-  useServiceCrumbs(W.title);
-  const s = useRegistry();
-  const { t } = useSim();
-  const [tab, setTab] = useTab(TABS);
-  const used = usedGb(s, 'standard') + usedGb(s, 'custom');
-  const budget = s.settings.stdBudget + s.settings.customBudget;
-  const lead = needs(s);
-  const word = s.busy.clean ? W.readOnly : lead.length ? W.needsYou : W.working;
-  const pull = pullNow(s, t);
-  return (
-    <Page>
-      <PageHeader title={W.title} />
-      <Live
-        text={`${word} · ${gb(used)} of ${budget} GB · ${REG_SOFTWARE} · ${REG_ADDRESS} · ${pullsToday(s, t)} pulls today${pull ? ` · pulling ${pull.image.profile} to ${pull.machine}, ${pull.done} of ${pull.of} GB` : ''} (${clock(t)})`}
-      />
-      {lead.map((n) => (
-        <Message
-          key={n.id}
-          tone={n.tone}
-          action={
-            n.act && 'tab' in n.act ? (
-              <Button
-                onPress={() => setTab(n.act && 'tab' in n.act ? n.act.tab : 'images')}
-              >
-                {n.act.label}
-              </Button>
-            ) : n.act ? (
-              <Button
-                busy={Boolean(s.busy[n.act.busyKey])}
-                busyLabel={n.act.busy}
-                disabled={VIEWER}
-                reason={S.viewer}
-                onPress={n.act.on}
-              >
-                {n.act.label}
-              </Button>
-            ) : undefined
-          }
-        >
-          {n.text}
-        </Message>
-      ))}
-      <Tabs
-        label={`${W.title} ${S.tabs}`}
-        tabs={TABS.map((id) => ({ id, label: TAB_LABEL[id] }))}
-        current={tab}
-        onChange={setTab}
-      />
-      {tab === 'images' ? <ImagesTab s={s} t={t} /> : null}
-      {tab === 'mirror' ? <MirrorTab s={s} /> : null}
-      {tab === 'retention' ? <RetentionTab s={s} /> : null}
-      {tab === 'scans' ? <ScansTab s={s} /> : null}
-      {tab === 'settings' ? <SettingsTab s={s} /> : null}
-    </Page>
-  );
+/** D346: the Image registry page became the Images page. Its old address opens Images on the same tab (Images,
+ * Mirror, Retention, Scans and Settings keep their names) with the rest of the query kept. */
+export function RegistryRedirect() {
+  const [q] = useSearchParams();
+  const rest = q.toString();
+  return <Navigate to={`${IMAGES_PATH}${rest ? `?${rest}` : ''}`} replace />;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -363,8 +295,26 @@ function ImageDetail({ i, s }: { i: RegImage; s: RegStore }) {
   );
 }
 
-function ImagesTab({ s, t }: { s: RegStore; t: number }) {
-  const cols: Column<RegImage>[] = [
+/** The build of an image version, folded into its row (D346): building now, failed, or when it was last built. */
+function buildCell(i: ImageRow) {
+  const b = i.build;
+  if (!b) return '—';
+  if (b.kind === 'running')
+    return <Status kind="running" word={`${W.building} ${b.step} ${W.of} ${b.of}`} />;
+  if (b.kind === 'failed') return <Status kind="failed" word={W.buildFailed} />;
+  return `${W.built} ${b.build.when}`;
+}
+
+export function ImagesTab({
+  s,
+  rows,
+  t,
+}: {
+  s: RegStore;
+  rows: readonly ImageRow[];
+  t: number;
+}) {
+  const cols: Column<ImageRow>[] = [
     {
       id: 'name',
       header: W.image,
@@ -388,20 +338,23 @@ function ImagesTab({ s, t }: { s: RegStore; t: number }) {
       sort: (i) => i.state,
       line: 2,
     },
-    { id: 'size', header: W.size, cell: (i) => gb(i.gb), sort: (i) => i.gb, line: 2 },
     {
-      id: 'last',
-      header: W.lastPull,
-      cell: (i) => agoWord(i.lastPull, t),
-      sort: (i) => i.lastPull ?? 1e9,
+      id: 'size',
+      header: W.size,
+      cell: (i) => gb(i.gb),
+      sort: (i) => i.gb,
       secondary: true,
     },
     {
       id: 'pulls',
       header: W.pulls,
-      cell: (i) => String(i.pulls7),
+      cell: (i) =>
+        i.lastPull === null
+          ? `${i.pulls7}`
+          : `${i.pulls7}, ${W.last} ${agoWord(i.lastPull, t)}`,
       sort: (i) => i.pulls7,
       secondary: true,
+      wrap: true,
     },
     {
       id: 'used',
@@ -411,6 +364,21 @@ function ImagesTab({ s, t }: { s: RegStore; t: number }) {
       secondary: true,
     },
     {
+      id: 'build',
+      header: W.build,
+      cell: buildCell,
+      wrap: true,
+      sort: (i) =>
+        i.build?.kind === 'failed'
+          ? 0
+          : i.build?.kind === 'running'
+            ? 1
+            : i.build
+              ? 2
+              : 3,
+      line: 2,
+    },
+    {
       id: 'scan',
       header: W.scan,
       cell: scanCell,
@@ -418,12 +386,12 @@ function ImagesTab({ s, t }: { s: RegStore; t: number }) {
       line: 2,
     },
   ];
-  if (!s.images.length) return <p className="p-empty">{W.noImages}</p>;
+  if (!rows.length) return <p className="p-empty">{W.noImages}</p>;
   return (
     <Table
       caption={W.tabImages}
       columns={cols}
-      rows={s.images}
+      rows={rows}
       rowKey={(i) => i.id}
       fold="lines"
       rowLabel={(i) => `${i.name} ${keyShort(i.tag)}`}
@@ -460,7 +428,7 @@ function ImagesTab({ s, t }: { s: RegStore; t: number }) {
 // ---------------------------------------------------------------------------------------------------------------
 // Mirror
 
-function MirrorTab({ s }: { s: RegStore }) {
+export function MirrorTab({ s }: { s: RegStore }) {
   const on = s.upstreams.filter((u) => u.on);
   const pulls = on.reduce((n, u) => n + u.pulls7, 0);
   const hit = pulls
@@ -606,7 +574,7 @@ function ReadOnlySettings({
   );
 }
 
-function RetentionTab({ s }: { s: RegStore }) {
+export function RetentionTab({ s }: { s: RegStore }) {
   const plan = nextClean(s);
   const most = FREE_DISK_GB / 2;
   const over =
@@ -743,7 +711,7 @@ function RetentionTab({ s }: { s: RegStore }) {
 // ---------------------------------------------------------------------------------------------------------------
 // Scans
 
-function ScansTab({ s }: { s: RegStore }) {
+export function ScansTab({ s }: { s: RegStore }) {
   const name = (id: string) => {
     const i = s.images.find((x) => x.id === id);
     return i ? `${shortName(i.name)}:${keyShort(i.tag)}` : id;
@@ -854,7 +822,7 @@ function ChoiceRow({
   );
 }
 
-function SettingsTab({ s }: { s: RegStore }) {
+export function SettingsTab({ s }: { s: RegStore }) {
   return (
     <>
       <FactGrid

@@ -42,8 +42,8 @@ import { ServiceBanner } from './ui6';
 import { DEMO_OPEN } from './demo';
 import { serviceOf, useStore } from './store';
 import { NotFoundScreen, RepositoriesScreen, RunnerScreen } from './elements9';
-import { OldSharedRedirect, RegistryScreen } from './services217';
-import { CloudPageScreen, GithubAppScreen, ImagesPageScreen } from './pages217';
+import { OldSharedRedirect, RegistryRedirect } from './services217';
+import { CloudPageScreen, GithubAppScreen, ImagesScreen } from './pages217';
 import {
   AnalyticsScreen,
   ChartsScreen,
@@ -333,8 +333,8 @@ function Shell() {
             element={<Navigate to={GITHUB_PATH} replace />}
           />
           <Route path={CLOUD_PATH} element={<CloudPageScreen />} />
-          <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
-          <Route path={IMAGES_PATH} element={<ImagesPageScreen />} />
+          <Route path={REGISTRY_PATH} element={<RegistryRedirect />} />
+          <Route path={IMAGES_PATH} element={<ImagesScreen />} />
           <Route path={GITHUB_PATH} element={<GithubAppScreen />} />
           <Route path="/doctor" element={<DoctorScreen />} />
           <Route path="/analytics" element={<AnalyticsScreen />} />

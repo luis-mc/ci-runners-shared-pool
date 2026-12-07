@@ -22,7 +22,6 @@ import {
   Table,
   Tabs,
   TextField,
-  TextLink,
   type Column,
   type StatusKind,
 } from '@crsp/ui';
@@ -30,10 +29,20 @@ import { clock, repoShort } from './data';
 import { allRepos, repoIsOff, usePoolProblems } from './elements9';
 import { ProblemsPane } from './doctor214';
 import { Live } from './pages5';
-import { REGISTRY_PATH } from './places';
 import { SETTING_DEFS, runFix, saveSetting, useStore, type Store } from './store';
 import { useSim } from './sim';
-import { useServiceCrumbs, useTab } from './services217';
+import {
+  ImagesTab,
+  MirrorTab,
+  RetentionTab,
+  ScansTab,
+  SettingsTab,
+  registryNeeds,
+  useServiceCrumbs,
+  useTab,
+} from './services217';
+import { pullNow, useRegistry } from './registry217';
+import { gb, imageRows, imagesSummary } from './images218';
 import {
   CACHE_BUDGET_DEFAULT,
   CLOUD_DEFAULTS,
@@ -76,12 +85,11 @@ import {
   type SvcStore,
   type Token,
 } from './services217data';
-import { SERVICES_B_WORDS as W, SERVICE_WORDS as S } from './words';
+import { REGISTRY_WORDS as R, SERVICES_B_WORDS as W, SERVICE_WORDS as S } from './words';
 
 const lock = { disabled: VIEWER, reason: S.viewer } as const;
 const locked = VIEWER ? S.viewer : undefined;
 const usd = (n: number) => `$${n.toFixed(2)}`;
-const gb = (n: number) => `${n.toFixed(1)} GB`;
 const num = (n: number) => n.toLocaleString('en-US');
 const dur = (secs: number) =>
   secs < 60
@@ -755,13 +763,29 @@ function GhSettingsTab({ s, v, t }: { s: Store; v: SvcStore; t: number }) {
 // ===============================================================================================================
 // Images
 
-const IM_TABS = ['builds', 'profiles', 'caches', 'downloads'] as const;
+// D346: one Images page. The stored image versions (the registry) and their builds are one list; the registry's
+// Mirror, Retention, Scans and Settings and the builds' Builds, Profiles and Caches are its tabs. Downloads (the
+// offline packages) sit under Mirror: both are what crsp fetches from outside.
+const IM_TABS = [
+  'images',
+  'builds',
+  'profiles',
+  'caches',
+  'mirror',
+  'retention',
+  'scans',
+  'settings',
+] as const;
 type ImTab = (typeof IM_TABS)[number];
 const IM_TAB_LABEL: Record<ImTab, string> = {
+  images: R.tabImages,
   builds: W.tabBuilds,
   profiles: W.tabProfiles,
   caches: W.tabCaches,
-  downloads: W.tabDownloads,
+  mirror: R.tabMirror,
+  retention: R.tabRetention,
+  scans: R.tabScans,
+  settings: R.tabSettings,
 };
 const BUILD_KIND: Record<Build['state'], StatusKind> = {
   done: 'ok',
@@ -769,22 +793,27 @@ const BUILD_KIND: Record<Build['state'], StatusKind> = {
   failed: 'failed',
 };
 
-export function ImagesPageScreen() {
+export function ImagesScreen() {
   useServiceCrumbs(W.imagesTitle);
   const v = useServices();
+  const r = useRegistry();
   const { t } = useSim();
   const [tab, setTab] = useTab(IM_TABS);
+  const rows = imageRows(r, v, t);
+  const sum = imagesSummary(r, v, t);
   const failed = v.builds.filter((b) => b.state === 'failed');
-  const running = v.builds.find((b) => b.state === 'running');
-  const hits = v.caches.reduce((n, c) => n + c.hits, 0);
-  const misses = v.caches.reduce((n, c) => n + c.misses, 0);
-  const word = failed.length ? W.needsYou : W.working;
-  const step = running ? stepNow(running, t) : null;
+  const lead = registryNeeds(r);
+  const word = r.busy.clean
+    ? R.readOnly
+    : failed.length || lead.length
+      ? W.needsYou
+      : W.working;
+  const pull = pullNow(r, t);
   return (
     <Page>
       <PageHeader title={W.imagesTitle} />
       <Live
-        text={`${word} · ${PROFILES.length - failed.length} ${W.imagesUpToDate} · ${W.hitRate} ${pct(hits, misses)} · ${gb(cacheUsedGb(v))} ${W.of} ${v.cacheBudget} GB ${W.caches}${running && step ? ` · ${W.buildRunning}: ${running.image} ${W.step.toLowerCase()} ${step.step} ${W.of} ${running.of}` : ''} (${clock(t)})`}
+        text={`${word} · ${sum.ok} ${W.of} ${sum.all} ${W.imagesUpToDate} · ${W.registry} ${gb(sum.regUsed)} ${W.of} ${sum.regBudget} GB · ${W.caches} ${gb(sum.cacheUsed)} ${W.of} ${sum.cacheBudget} GB${sum.running ? ` · ${W.buildRunning}: ${sum.running.image} ${W.step.toLowerCase()} ${sum.running.step} ${W.of} ${sum.running.of}` : ''}${pull ? ` · ${W.pulling} ${pull.image.profile} ${W.to} ${pull.machine}, ${pull.done} ${W.of} ${pull.of} GB` : ''} (${clock(t)})`}
       />
       {failed.map((b) => (
         <Need
@@ -796,16 +825,51 @@ export function ImagesPageScreen() {
           onPress={() => buildAgain(b.id)}
         />
       ))}
+      {lead.map((n) => (
+        <Message
+          key={n.id}
+          tone={n.tone}
+          action={
+            n.act && 'tab' in n.act ? (
+              <Button
+                onPress={() => setTab(n.act && 'tab' in n.act ? n.act.tab : 'images')}
+              >
+                {n.act.label}
+              </Button>
+            ) : n.act ? (
+              <Button
+                busy={Boolean(r.busy[n.act.busyKey])}
+                busyLabel={n.act.busy}
+                {...lock}
+                onPress={n.act.on}
+              >
+                {n.act.label}
+              </Button>
+            ) : undefined
+          }
+        >
+          {n.text}
+        </Message>
+      ))}
       <Tabs
         label={`${W.imagesTitle} ${S.tabs}`}
         tabs={IM_TABS.map((id) => ({ id, label: IM_TAB_LABEL[id] }))}
         current={tab}
         onChange={setTab}
       />
+      {tab === 'images' ? <ImagesTab s={r} rows={rows} t={t} /> : null}
       {tab === 'builds' ? <BuildsTab v={v} t={t} /> : null}
       {tab === 'profiles' ? <ProfilesTab v={v} /> : null}
       {tab === 'caches' ? <CachesTab v={v} /> : null}
-      {tab === 'downloads' ? <DownloadsTab v={v} /> : null}
+      {tab === 'mirror' ? (
+        <>
+          <MirrorTab s={r} />
+          <DownloadsTab v={v} />
+        </>
+      ) : null}
+      {tab === 'retention' ? <RetentionTab s={r} /> : null}
+      {tab === 'scans' ? <ScansTab s={r} /> : null}
+      {tab === 'settings' ? <SettingsTab s={r} /> : null}
     </Page>
   );
 }
@@ -833,10 +897,6 @@ function BuildDetail({ b, v }: { b: Build; v: SvcStore }) {
           { name: W.machine, value: b.machine },
           { name: W.reason, value: <code>{b.reason}</code> },
           { name: W.failureClass, value: b.failure ? <code>{b.failure}</code> : W.none },
-          {
-            name: W.inRegistry,
-            value: <TextLink to={REGISTRY_PATH}>{W.openRegistry}</TextLink>,
-          },
         ]}
       />
       <Table
@@ -1029,10 +1089,6 @@ function ProfilesTab({ v }: { v: SvcStore }) {
                   { name: W.toolchains, value: p.toolchains.join(', ') },
                   { name: W.labels, value: p.labels.join(', ') },
                   { name: W.usedBy, value: p.repos.map(repoShort).join(', ') },
-                  {
-                    name: W.inRegistry,
-                    value: <TextLink to={REGISTRY_PATH}>{W.openRegistry}</TextLink>,
-                  },
                 ]}
               />
             </RowDetail>

@@ -383,7 +383,6 @@ export const REGISTRY_WORDS = {
   state: 'State',
   size: 'Size',
   unique: 'Only here',
-  lastPull: 'Last pulled',
   pulls: 'Pulls, 7 d',
   usedBy: 'Used by',
   scan: 'Scan',
@@ -438,9 +437,20 @@ export const REGISTRY_WORDS = {
   lastClean: 'Last cleanup',
   defaultScope: 'Default',
   tooHigh: 'Both budgets together stay under half the free disk',
+  // LOOK218 (D346): the build of an image version, folded into its row on the Images page.
+  build: 'Build',
+  building: 'building, step',
+  of: 'of',
+  buildFailed: 'build failed',
+  built: 'built',
+  last: 'last',
 } as const;
 
 export const SERVICES_B_WORDS = {
+  // LOOK218 (D346): the status line of the one Images page.
+  registry: 'registry',
+  pulling: 'pulling',
+  to: 'to',
   access: 'Access',
   add: 'Add',
   addPerson: 'Add a person',
@@ -513,7 +523,6 @@ export const SERVICES_B_WORDS = {
   import: 'Import',
   imported: 'imported',
   importing: 'Importing',
-  inRegistry: 'In the registry',
   installation: 'Installation',
   installedOn: 'installed on',
   isMissing: 'is missing',
@@ -559,7 +568,6 @@ export const SERVICES_B_WORDS = {
   of: 'of',
   off: 'off',
   on: 'on',
-  openRegistry: 'Open Image registry',
   perMinute: 'per minute',
   permission: 'Permission',
   permissions: 'Permissions',
@@ -643,4 +651,15 @@ export const SERVICES_B_WORDS = {
   wiping: 'Wiping',
   working: 'working',
   yes: 'yes',
+} as const;
+
+/** LOOK218 (D349): the one time-of-day picker of the prototype (timepicker218.tsx, component 36 next-version). */
+export const TIME_WORDS = {
+  hours: 'Hours',
+  minutes: 'Minutes',
+  hour: 'Hour',
+  minute: 'Minute',
+  up: 'up',
+  down: 'down',
+  groupTail: 'hours and minutes',
 } as const;
