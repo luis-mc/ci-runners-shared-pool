@@ -6,9 +6,7 @@ type: explanation
 
 One line per study: title, date, status, link. New studies go in their own folder here.
 
-| Study | Date | Status | Link |
-|---|---|---|---|
-| runs-on.com versus CRSP (CRSP246) | 2026-11-25 | Done. Updated by CRSP250 with facts read from runs-on.com | [study](runs-on-vs-crsp/study.md), [reading page](runs-on-vs-crsp/index.html) |
+No current study.
 
 ## Earlier studies (not moved)
 

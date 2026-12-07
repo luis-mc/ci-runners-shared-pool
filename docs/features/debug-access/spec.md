@@ -14,7 +14,7 @@ code:
   - apps/controller/cmd/crsp/debug_wiring.go
   - apps/controller-console/src/screens/jobs/DebugCard.tsx
 design_system: [CORE-1, CORE-3, CORE-5, UX-4, UX-9, UX-13, UX-17, UX-58, "components 15, 18", content debug-access-words]
-last_verified: 2026-11-27
+last_verified: 2026-12-07
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -22,7 +22,7 @@ generator: luismc-docs 2.6.1
 
 The top half (sections 1 to 4) is for every reader. The bottom half (5 to 11) is for engineers.
 
-**BUILDING (CRSP266 approved, CRSP331 built the controller core).** The policy, the session record, the limits, the audit rows, the repository and pool settings, the API and the console Debug access card are built. No agent can enter a job's environment yet (R5.32 has no backend implementation), so the controller refuses every open with "This machine cannot open debug sessions yet." and writes a refused audit row. The terminal, the agent side, hold failed jobs, notifications and `crsp debug` follow (section 11). Rows in section 10 without "planned:" are built and tested. Source: study `docs/studies/runs-on-vs-crsp/study.md`, gap G4 (runs-on offers controlled SSH and AWS SSM sessions into a job machine; CRSP can only join machines over SSH, CRSP123).
+**BUILDING (CRSP266 approved, CRSP331 built the controller core).** The policy, the session record, the limits, the audit rows, the repository and pool settings, the API and the console Debug access card are built. No agent can enter a job's environment yet (R5.32 has no backend implementation), so the controller refuses every open with "This machine cannot open debug sessions yet." and writes a refused audit row. The terminal, the agent side, hold failed jobs, notifications and `crsp debug` follow (section 11). Rows in section 10 without "planned:" are built and tested. Source: CRSP266 (CRSP can only join machines over SSH, CRSP123).
 
 **macOS is not run on a real Mac yet.** The macOS rows of this spec are written from Apple's documented behaviour and the macOS backend specs (runners R5.23, R5.29). They are tested with fakes only until a real Mac runs them (section 8, Q6). Windows and Linux rows are proven on real machines when built.
 
@@ -30,11 +30,11 @@ Related: [runners](../runners/spec.md) (backends R5.8, what a job can reach R5.8
 
 ## 1. In one paragraph
 
-When a job fails and the log is not enough, an admin opens a **debug session** on that job from the web console: a terminal in the browser, inside the job's own container or VM, with the job's files in front of them. Nothing is open by default. A repository must be switched on first, a session ends by itself after a set time, every session is written to the audit log with who, when and why, and the shell never gets the job's secrets or any other job's data. A `crsp debug` command does the same from a terminal. A failed job can be held for a few minutes so the shell can look at what it left behind. This closes the runs-on advantage "SSH or SSM into a job machine".
+When a job fails and the log is not enough, an admin opens a **debug session** on that job from the web console: a terminal in the browser, inside the job's own container or VM, with the job's files in front of them. Nothing is open by default. A repository must be switched on first, a session ends by itself after a set time, every session is written to the audit log with who, when and why, and the shell never gets the job's secrets or any other job's data. A `crsp debug` command does the same from a terminal. A failed job can be held for a few minutes so the shell can look at what it left behind.
 
 ## 2. Why
 
-**Problem.** A job fails only on the pool: a missing library, a wrong path, a display, a disk. The user reads the log, edits the workflow, pushes, waits and repeats. Each round costs a full run. runs-on lets the user open a shell in the job; CRSP today shows the log only.
+**Problem.** A job fails only on the pool: a missing library, a wrong path, a display, a disk. The user reads the log, edits the workflow, pushes, waits and repeats. Each round costs a full run. CRSP today shows the log only.
 
 **Users.**
 
@@ -268,7 +268,7 @@ flowchart LR
 
 - **Q1.** Who may open: admins and owner (proposed), or owner only by default? R5.2 allows narrowing per repository.
 - **Q2.** Native `ssh` client (R5.31) in the first release, or console terminal first and `crsp debug ssh` later? Proposed: console and `crsp debug open` first.
-- **Q3.** Hold failed jobs (study option B) in the first release? It is the biggest safety win for the least risk; proposed yes, default off.
+- **Q3.** Hold failed jobs (option B) in the first release? It is the biggest safety win for the least risk; proposed yes, default off.
 - **Q4.** Transcript default on with redaction, 30 days (proposed). A transcript can still catch a secret the user prints. Keep metadata only, or keep the transcript?
 - **Q5.** Shared repository container (R5.7): refuse while another job of the repo runs in it (proposed), or open anyway with a warning?
 - **Q6.** macOS: ship the spec and fakes now (proposed), or keep macOS out of the first release until a real Mac runs the tests?
