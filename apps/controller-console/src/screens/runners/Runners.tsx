@@ -172,6 +172,14 @@ export function RunnersList() {
     const t = setInterval(reload, LEAVING_POLL_MS);
     return () => clearInterval(t);
   }, [leaving, reload]);
+  // A Clean up now waits for the agent; the row is read again until the result is in (CRSP717).
+  const cleaningNow =
+    result.state === 'ready' && result.data.items.some((r) => r.cleanup_pending);
+  useEffect(() => {
+    if (!cleaningNow) return;
+    const t = setInterval(reload, LEAVING_POLL_MS);
+    return () => clearInterval(t);
+  }, [cleaningNow, reload]);
   const machines = useMachines().result;
   const machineList = machines.state === 'ready' ? machines.data.items : [];
   const [q, setQ] = useState('');
@@ -257,6 +265,22 @@ export function RunnersList() {
       reload();
     } finally {
       setAgainId(undefined);
+    }
+  });
+
+  // runners R5.91, CRSP717: Clean up now, for a runner the clean-up of its last job left unclean.
+  const [cleanId, setCleanId] = useState<string | undefined>(undefined);
+  const cleanNow = useCommand(async (id: string) => {
+    setCleanId(id);
+    try {
+      await unwrap(
+        client.POST('/api/v1/runners/{runnerId}/cleanup', {
+          params: { path: { runnerId: id } },
+        }),
+      );
+      reload();
+    } finally {
+      setCleanId(undefined);
     }
   });
 
@@ -400,6 +424,15 @@ export function RunnersList() {
         disabled: !admin || start.busy,
         reason: why,
       };
+    if (r.can_cleanup || r.cleanup_pending)
+      return {
+        label: 'Clean up now',
+        onPress: () => void cleanNow.run(r.id),
+        busy: (cleanNow.busy && cleanId === r.id) || r.cleanup_pending === true,
+        busyLabel: 'Cleaning up',
+        disabled: !admin || cleanNow.busy,
+        reason: why,
+      };
     if (r.state === 'failed')
       return {
         label: 'Delete',
@@ -471,6 +504,9 @@ export function RunnersList() {
               ) : null}
               {start.error ? (
                 <Message tone="problem">{`Could not start. ${start.error}`}</Message>
+              ) : null}
+              {cleanNow.error ? (
+                <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
               ) : null}
               {data.items.some((r) => r.state === 'failed') ? (
                 <Message

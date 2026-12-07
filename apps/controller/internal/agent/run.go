@@ -1,6 +1,8 @@
 package agent
 
 import (
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/hooks"
+
 	"context"
 	"errors"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agent/health"
@@ -161,7 +163,10 @@ type Config struct {
 	RedetectEvery  time.Duration // 10 min
 	SampleEvery    time.Duration // 5 s
 	DrainPollEvery time.Duration // 2 s
-	CacheEvery     time.Duration // 5 min
+	// CleanRunner runs the job clean-up of the runner in folder (Clean up now,
+	// CRSP717); nil is the real one (hooks.Cleaner in agent mode).
+	CleanRunner func(folder string) hooks.CleanResult
+	CacheEvery  time.Duration // 5 min
 	// PolicyEvery is how often the agent checks the power source and the pause
 	// timer; 0 takes 5 s (machines R5.62).
 	PolicyEvery time.Duration
@@ -434,6 +439,8 @@ func loadToProto(r load.Report, slots int) *agentv1.LoadReport {
 }
 
 type link struct {
+	// dns is the last probe of the pool containers' resolver (CRSP719).
+	dns    dnsCache
 	cfg    Config
 	stream *connect.BidiStreamForClient[agentv1.SessionRequest, agentv1.SessionResponse]
 	sendMu sync.Mutex
@@ -747,6 +754,8 @@ func (l *link) handle(ctx context.Context, msg *agentv1.SessionResponse) error {
 		l.spawn(func() { l.imageAction(ctx, m.ImageAction) })
 	case *agentv1.SessionResponse_StartEngine:
 		l.spawn(func() { l.startEngine(ctx, m.StartEngine) })
+	case *agentv1.SessionResponse_FixContainerDns:
+		l.spawn(func() { l.fixContainerDNS(ctx, m.FixContainerDns) })
 	case *agentv1.SessionResponse_CleanDisk:
 		l.spawn(func() { l.cleanDisk(ctx, m.CleanDisk) })
 	case *agentv1.SessionResponse_PeerReconnect:

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/agentlink"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/fixes"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -16,6 +17,7 @@ import (
 type fakeFixLink struct {
 	out      agentlink.FixOutcome
 	err      error
+	noDNS    bool
 	canPeer  map[string]bool
 	restart  map[string]bool
 	calls    []string
@@ -33,6 +35,11 @@ func (f *fakeFixLink) wait() {
 func (f *fakeFixLink) StartEngine(_ context.Context, id string) (agentlink.FixOutcome, error) {
 	f.calls = append(f.calls, "engine "+id)
 	f.wait()
+	return f.out, f.err
+}
+func (f *fakeFixLink) CanFixContainerDNS(string) bool { return !f.noDNS }
+func (f *fakeFixLink) FixContainerDNS(_ context.Context, id string) (agentlink.FixOutcome, error) {
+	f.calls = append(f.calls, "dns "+id)
 	return f.out, f.err
 }
 func (f *fakeFixLink) CleanDisk(_ context.Context, id string, _ ...agentv1.CleanTarget) (agentlink.FixOutcome, error) {
@@ -209,5 +216,31 @@ func TestFixItButtonsShowWithAnAgentLink(t *testing.T) {
 		if !with.Supports(id) || without.Supports(id) {
 			t.Errorf("%s: with=%v without=%v", id, with.Supports(id), without.Supports(id))
 		}
+	}
+}
+
+// CRSP719: the Container DNS fix goes to the agent, is refused for an old agent, and shows its button only when the agent has it.
+func TestContainerDNSFix(t *testing.T) {
+	l := &fakeFixLink{out: agentlink.FixOutcome{Done: true}}
+	a := &agentFixes{link: l}
+	if err := a.FixContainerDNS(context.Background(), "me", "pc"); err != nil || len(l.calls) != 1 || l.calls[0] != "dns pc" {
+		t.Fatalf("%v %v", err, l.calls)
+	}
+	l.out, l.err = agentlink.FixOutcome{}, agentlink.ErrAgentCannotFixDNS
+	if err := a.FixContainerDNS(context.Background(), "me", "pc"); !errors.Is(err, fixes.ErrNotSupported) {
+		t.Fatalf("old agent: %v", err)
+	}
+	l.err, l.out = nil, agentlink.FixOutcome{Reason: "a job is running in crsp-persistent-pool; nothing was stopped"}
+	if err := a.FixContainerDNS(context.Background(), "me", "pc"); err == nil || !strings.Contains(err.Error(), "nothing was stopped") {
+		t.Fatalf("a busy pool must say so: %v", err)
+	}
+	with := fixBackend{agentActions: a}
+	f := doctor.Finding{Subject: doctor.Subject{Kind: "machine", ID: "pc"}}
+	if !with.CanFix(fixes.FixContainerDNS, f) || (fixBackend{}).Supports(fixes.FixContainerDNS) {
+		t.Fatal("the button needs an agent link")
+	}
+	l.noDNS = true
+	if with.CanFix(fixes.FixContainerDNS, f) {
+		t.Fatal("an agent without the fix gets no button")
 	}
 }

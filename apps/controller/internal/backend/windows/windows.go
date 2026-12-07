@@ -526,6 +526,12 @@ var ErrServiceStuck = errors.New("old service still marked for deletion")
 // crsp's own is stopped, deleted and waited for, another program's stops the
 // add with a plain sentence and is never deleted (R5.202).
 func (b *Backend) clearOldService(ctx context.Context, env map[string]string) error {
+	// First crsp's own service of this runner goes by sc.exe: stop, wait for
+	// stopped, delete, wait for gone (CRSP716). The scripts below stay as the
+	// second line for the display-name case.
+	if err := b.removeOwnServiceSC(ctx, env["CRSP_SERVICE"]); err != nil {
+		return err
+	}
 	svcEnv := map[string]string{"CRSP_SERVICE": env["CRSP_SERVICE"], "CRSP_ROOT": b.cfg.Root}
 	// A service of crsp's own with this runner's display name under another
 	// service name (the repository was renamed) blocks the new one too: Windows

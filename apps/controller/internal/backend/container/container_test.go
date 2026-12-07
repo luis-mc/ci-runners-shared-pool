@@ -32,6 +32,7 @@ func newRig(t *testing.T, mod ...func(*Config)) *rig {
 	r := &rig{t: t, f: newFake()}
 	cfg := Config{Dockerfile: "images/linux-base/Dockerfile", BuildContext: ".", BaseName: "ubuntu-24.04",
 		Limits: Limits{MemoryMB: 8192, CPUs: 4}, Pins: map[string]string{"runner": "2.330.0"}}
+	cfg.DNS.Off = true // the DNS probe is its own test (dns_test.go); it adds `docker run` calls
 	for _, m := range mod {
 		m(&cfg)
 	}

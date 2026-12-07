@@ -315,6 +315,7 @@ type HygieneSink interface {
 	ReportClean(ctx context.Context, machineID, runnerName string, cacheBytes int64, uncleanReason string) error
 	KeepDependencies(ctx context.Context, machineID, runnerName string) bool
 	ClearCachePending(machineID, runnerName string) bool
+	CleanNowPending(machineID, runnerName string) bool
 }
 
 // onRunnerClean records what the agent read from each runner folder and answers
@@ -332,13 +333,14 @@ func (l *Link) onRunnerClean(machineID string, rc *agentv1.RunnerClean) {
 		pending := l.Hygiene.ClearCachePending(machineID, name)
 		// A report taken while a Clear now waits does not end it: the agent has
 		// not cleared yet.
-		if !pending {
+		if st.GetCleanedNow() || (!pending && !l.Hygiene.CleanNowPending(machineID, name)) {
 			_ = l.Hygiene.ReportClean(ctx, machineID, name, st.GetDependencyCacheBytes(), st.GetUncleanReason())
 		}
 		_ = l.Sender.Send(machineID, &agentv1.SessionResponse{Message: &agentv1.SessionResponse_RunnerHygiene{RunnerHygiene: &agentv1.RunnerHygiene{
 			RunnerName: name, ServiceName: st.GetServiceName(),
 			KeepDependencies: l.Hygiene.KeepDependencies(ctx, machineID, name),
 			ClearCache:       l.Hygiene.ClearCachePending(machineID, name),
+			CleanNow:         l.Hygiene.CleanNowPending(machineID, name),
 		}}})
 	}
 }

@@ -125,12 +125,14 @@ func (b *Backend) refresh(ctx context.Context, pool, owner, repo string, spec ba
 // poolArgs gives the `docker run` arguments of a pool on an image. A job pool
 // is pinned to its CPUs first; the persistent pool keeps the caps of its last
 // start.
-func (b *Backend) poolArgs(owner, repo, pool string, uid int, tag, key string) ([]string, error) {
+func (b *Backend) poolArgs(ctx context.Context, owner, repo, pool string, uid int, tag, key string) ([]string, error) {
+	// The resolver is probed again whenever the container is made again (CRSP719).
+	dns := b.ProbeDNS(ctx, tag).Servers
 	if IsPersistentPool(pool) {
-		return PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.rec.limitsOr(b.cfg.Limits), UID: uid})
+		return PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.rec.limitsOr(b.cfg.Limits), UID: uid, DNS: dns})
 	}
 	nu := PoolSpec{Owner: owner, Repo: repo, Limits: b.cfg.Limits, KVM: b.cfg.KVM, CrspHostPath: b.cfg.CrspHostPath, UID: uid,
-		ImageTag: tag, ImageKey: key}
+		ImageTag: tag, ImageKey: key, DNS: dns}
 	if err := b.pin(&nu); err != nil {
 		return nil, err
 	}
@@ -181,7 +183,7 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 		}
 	}
 	newKey := keyOf(newTag)
-	args, err := b.poolArgs(owner, repo, pool, uid, newTag, newKey)
+	args, err := b.poolArgs(ctx, owner, repo, pool, uid, newTag, newKey)
 	if err == nil {
 		err = b.step(ctx, "pool create", args, "")
 	}
@@ -195,7 +197,7 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 		return nil
 	}
 	// The new container did not start. Put the old image back.
-	oargs, oerr := b.poolArgs(owner, repo, pool, uid, ImageTag(oldKey), oldKey)
+	oargs, oerr := b.poolArgs(ctx, owner, repo, pool, uid, ImageTag(oldKey), oldKey)
 	if oerr == nil {
 		oerr = b.step(ctx, "pool create", oargs, "")
 	}

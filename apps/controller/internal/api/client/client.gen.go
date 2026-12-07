@@ -992,6 +992,7 @@ func (e DockerCompactMode) Valid() bool {
 // Defines values for DoctorFindingActionId.
 const (
 	DoctorFindingActionIdCleanDisk             DoctorFindingActionId = "clean_disk"
+	DoctorFindingActionIdFixContainerDns       DoctorFindingActionId = "fix_container_dns"
 	DoctorFindingActionIdReconnectViaPeer      DoctorFindingActionId = "reconnect_via_peer"
 	DoctorFindingActionIdRemoveGithubRunner    DoctorFindingActionId = "remove_github_runner"
 	DoctorFindingActionIdRemoveRunnerLeftovers DoctorFindingActionId = "remove_runner_leftovers"
@@ -1007,6 +1008,8 @@ const (
 func (e DoctorFindingActionId) Valid() bool {
 	switch e {
 	case DoctorFindingActionIdCleanDisk:
+		return true
+	case DoctorFindingActionIdFixContainerDns:
 		return true
 	case DoctorFindingActionIdReconnectViaPeer:
 		return true
@@ -1034,6 +1037,7 @@ func (e DoctorFindingActionId) Valid() bool {
 // Defines values for DoctorFixRequestActionId.
 const (
 	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
+	DoctorFixRequestActionIdFixContainerDns  DoctorFixRequestActionId = "fix_container_dns"
 	DoctorFixRequestActionIdReconnectViaPeer DoctorFixRequestActionId = "reconnect_via_peer"
 	DoctorFixRequestActionIdRerunJob         DoctorFixRequestActionId = "rerun_job"
 	DoctorFixRequestActionIdRestartAgent     DoctorFixRequestActionId = "restart_agent"
@@ -1046,6 +1050,8 @@ const (
 func (e DoctorFixRequestActionId) Valid() bool {
 	switch e {
 	case DoctorFixRequestActionIdCleanDisk:
+		return true
+	case DoctorFixRequestActionIdFixContainerDns:
 		return true
 	case DoctorFixRequestActionIdReconnectViaPeer:
 		return true
@@ -7869,7 +7875,7 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
@@ -12394,12 +12400,18 @@ type Runner struct {
 	Arch    Arch        `json:"arch"`
 	Backend BackendName `json:"backend"`
 
+	// CanCleanup True when the runner needs clean-up and the Runners page offers Clean up now (runners R5.91, CRSP717).
+	CanCleanup *bool `json:"can_cleanup,omitempty"`
+
 	// CanReregister True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153).
 	CanReregister *bool `json:"can_reregister,omitempty"`
 
 	// CanStart True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157).
-	CanStart  *bool      `json:"can_start,omitempty"`
-	CreatedAt *time.Time `json:"created_at,omitempty"`
+	CanStart *bool `json:"can_start,omitempty"`
+
+	// CleanupPending True from a Clean up now until the agent reports the result (CRSP717).
+	CleanupPending *bool      `json:"cleanup_pending,omitempty"`
+	CreatedAt      *time.Time `json:"created_at,omitempty"`
 
 	// CurrentJob One job attempt (observability R5.7, R5.8).
 	CurrentJob *Job `json:"current_job,omitempty"`
@@ -17304,6 +17316,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/runners/{runnerId} (the `GetRunner` operationId).
 	GetRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CleanUpRunnerNow Clean up a persistent runner now
+	//
+	// runners R5.91, CRSP717. Ends the processes the last job left running, removes its files with retries and reports which process still holds them. Runs when the runner is idle; a runner with a job waits for the job to end. Answers 202; the result is the runner's unclean_reason.
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/cleanup (the `CleanUpRunnerNow` operationId).
+	CleanUpRunnerNow(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ClearRunnerCache Clear a persistent runner's dependency cache now
 	//
@@ -23212,6 +23231,23 @@ func (c *Client) DeleteRunner(ctx context.Context, runnerId RunnerId, params *De
 // Corresponds with GET /api/v1/runners/{runnerId} (the `GetRunner` operationId).
 func (c *Client) GetRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetRunnerRequest(c.Server, runnerId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CleanUpRunnerNow Clean up a persistent runner now
+//
+// runners R5.91, CRSP717. Ends the processes the last job left running, removes its files with retries and reports which process still holds them. Runs when the runner is idle; a runner with a job waits for the job to end. Answers 202; the result is the runner's unclean_reason.
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/cleanup (the `CleanUpRunnerNow` operationId).
+func (c *Client) CleanUpRunnerNow(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCleanUpRunnerNowRequest(c.Server, runnerId)
 	if err != nil {
 		return nil, err
 	}
@@ -35602,6 +35638,40 @@ func NewGetRunnerRequest(server string, runnerId RunnerId) (*http.Request, error
 	return req, nil
 }
 
+// NewCleanUpRunnerNowRequest constructs an http.Request for the CleanUpRunnerNow method
+func NewCleanUpRunnerNowRequest(server string, runnerId RunnerId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runnerId", runnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runners/%s/cleanup", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewClearRunnerCacheRequest constructs an http.Request for the ClearRunnerCache method
 func NewClearRunnerCacheRequest(server string, runnerId RunnerId) (*http.Request, error) {
 	var err error
@@ -41579,6 +41649,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/runners/{runnerId} (the `GetRunner` operationId).
 	GetRunnerWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*GetRunnerResponse, error)
+
+	// CleanUpRunnerNowWithResponse Clean up a persistent runner now
+	//
+	// runners R5.91, CRSP717. Ends the processes the last job left running, removes its files with retries and reports which process still holds them. Runs when the runner is idle; a runner with a job waits for the job to end. Answers 202; the result is the runner's unclean_reason.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/cleanup (the `CleanUpRunnerNow` operationId).
+	CleanUpRunnerNowWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*CleanUpRunnerNowResponse, error)
 
 	// ClearRunnerCacheWithResponse Clear a persistent runner's dependency cache now
 	//
@@ -53380,6 +53459,54 @@ func (r GetRunnerResponse) ContentType() string {
 	return ""
 }
 
+type CleanUpRunnerNowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *Runner
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r CleanUpRunnerNowResponse) GetJSON202() *Runner {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r CleanUpRunnerNowResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CleanUpRunnerNowResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CleanUpRunnerNowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CleanUpRunnerNowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CleanUpRunnerNowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ClearRunnerCacheResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -61592,6 +61719,21 @@ func (c *ClientWithResponses) GetRunnerWithResponse(ctx context.Context, runnerI
 		return nil, err
 	}
 	return ParseGetRunnerResponse(rsp)
+}
+
+// CleanUpRunnerNowWithResponse Clean up a persistent runner now
+//
+// runners R5.91, CRSP717. Ends the processes the last job left running, removes its files with retries and reports which process still holds them. Runs when the runner is idle; a runner with a job waits for the job to end. Answers 202; the result is the runner's unclean_reason.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/cleanup (the `CleanUpRunnerNow` operationId).
+func (c *ClientWithResponses) CleanUpRunnerNowWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*CleanUpRunnerNowResponse, error) {
+	rsp, err := c.CleanUpRunnerNow(ctx, runnerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCleanUpRunnerNowResponse(rsp)
 }
 
 // ClearRunnerCacheWithResponse Clear a persistent runner's dependency cache now
@@ -70697,6 +70839,39 @@ func ParseGetRunnerResponse(rsp *http.Response) (*GetRunnerResponse, error) {
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCleanUpRunnerNowResponse parses an HTTP response from a CleanUpRunnerNowWithResponse call
+func ParseCleanUpRunnerNowResponse(rsp *http.Response) (*CleanUpRunnerNowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CleanUpRunnerNowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest Runner
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

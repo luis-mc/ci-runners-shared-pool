@@ -272,6 +272,9 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 				Version: version, Logger: logger.With("component", "local-agent"), Caches: agentCacheSource(), DiskFloorGiB: diskFloorFor(cfg),
 				Images: agentImageSource(), Redactor: secretRedactor, Sampler: sampler, Gate: gate,
 			}
+			// The runner hooks of this computer's own runners call this agent: without a
+			// socket a controller-only install refuses every job-started and job-completed call (CRSP720).
+			acfg.HookSocket, acfg.JobDBFor = agentHookSocket(), agentJobDBFor
 			// The controller's own machine heals its runner services too: a stopped
 			// one (a boot before crsp could give the list right) starts again (R5.182).
 			if h, ok := agentRunners(agentDir).(backend.ServiceHealer); ok {

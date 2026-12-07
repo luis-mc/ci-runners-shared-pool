@@ -101,6 +101,10 @@ type View struct {
 	// CanStart is true when the Runners page offers Start: the service of a
 	// persistent runner is stopped (runners R5.157).
 	CanStart bool
+	// CanCleanUp is true when the runner needs clean-up (the last clean-up left
+	// something) and CleanupPending while a Clean up now waits for the agent
+	// (CRSP717).
+	CanCleanUp, CleanupPending bool
 	// need is what this registration needs (a hidden registration of a pool
 	// runner only); poolView folds it into the pool runner's state.
 	need RegNeed
@@ -167,7 +171,9 @@ func (s *Service) withPool(ctx context.Context, recs []Record, hideKids, live bo
 	machineNames := s.machineNames(ctx, parents)
 	for _, p := range parents {
 		machine := machineNames[p.MachineID]
-		out = append(out, poolView(p, s.views(ctx, kids[p.ID], live), names, machine))
+		pv := poolView(p, s.views(ctx, kids[p.ID], live), names, machine)
+		pv.CleanupPending = pv.CleanupPending || s.CleanNowPending(p.MachineID, p.Name)
+		out = append(out, pv)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
 	return out
@@ -266,7 +272,8 @@ func (s *Service) views(ctx context.Context, recs []Record, live bool) []View {
 			why = "needs clean-up, takes no new job: " + r.UncleanReason
 		}
 		v := View{Record: r, State: state, Reason: why, MachineName: names[r.MachineID],
-			CanReregister: CanReregister(r, state, why), CanStart: CanStart(r, state)}
+			CanReregister: CanReregister(r, state, why), CanStart: CanStart(r, state),
+			CanCleanUp: r.UncleanReason != "" && r.KeepsState(), CleanupPending: s.CleanNowPending(r.MachineID, r.Name)}
 		if IsRegistration(r) {
 			// The one answer to "what does it need": Register again and the
 			// pool runner's state follow it (CRSP639).

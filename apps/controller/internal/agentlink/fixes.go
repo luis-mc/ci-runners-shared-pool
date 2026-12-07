@@ -18,6 +18,8 @@ import (
 const (
 	StartEngineTimeout = 3 * time.Minute
 	CleanDiskTimeout   = 30 * time.Minute
+	// FixContainerDNSTimeout covers the probes of a broken resolver (20 s a name) and the new container.
+	FixContainerDNSTimeout = 10 * time.Minute
 	// ReconnectTimeout covers the peer's own wait for the host (at most 10 minutes) plus the restart.
 	ReconnectTimeout = 12 * time.Minute
 )
@@ -52,6 +54,25 @@ func outcomeOf(r *agentv1.FixResult) FixOutcome {
 func (l *Link) CanFixEngine(machineID string) bool {
 	rep, ok := l.Reports()[machineID]
 	return ok && rep.GetEngineActions()
+}
+
+// CanFixContainerDNS says the machine's agent understands FixContainerDns (CRSP719).
+func (l *Link) CanFixContainerDNS(machineID string) bool {
+	rep, ok := l.Reports()[machineID]
+	return ok && rep.GetContainerDnsFix()
+}
+
+// ErrAgentCannotFixDNS: the agent is older than the fix.
+var ErrAgentCannotFixDNS = errors.New("the agent of this machine cannot fix container DNS yet, update it")
+
+// FixContainerDNS asks the agent to make its pool containers again with working DNS.
+func (l *Link) FixContainerDNS(ctx context.Context, machineID string) (FixOutcome, error) {
+	if !l.CanFixContainerDNS(machineID) {
+		return FixOutcome{}, ErrAgentCannotFixDNS
+	}
+	return l.fixCall(ctx, machineID, FixContainerDNSTimeout, func(id string) *agentv1.SessionResponse {
+		return &agentv1.SessionResponse{Message: &agentv1.SessionResponse_FixContainerDns{FixContainerDns: &agentv1.FixContainerDns{CommandId: id}}}
+	})
 }
 
 // CanBePeer says the machine's agent understands PeerReconnect.

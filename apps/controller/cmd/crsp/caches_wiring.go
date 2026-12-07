@@ -195,3 +195,29 @@ func (c containerRunners) DeleteUnusedImages(ctx context.Context) ([]string, err
 	}
 	return p.DeleteUnusedImages(ctx)
 }
+
+// dnsContainer is the container backend's way to read and fix the resolver of its pools (CRSP719).
+type dnsContainer interface {
+	PoolsDNS(ctx context.Context) ([]container.PoolDNS, error)
+	FixPoolDNS(ctx context.Context) ([]container.DNSFix, error)
+}
+
+var _ agent.ContainerDNSRunner = containerRunners{}
+
+// PoolsDNS implements agent.ContainerDNSRunner.
+func (c containerRunners) PoolsDNS(ctx context.Context) ([]container.PoolDNS, error) {
+	p, ok := c.b.(dnsContainer)
+	if !ok {
+		return nil, errors.New("this machine's container backend cannot probe its resolver")
+	}
+	return p.PoolsDNS(ctx)
+}
+
+// FixPoolDNS implements agent.ContainerDNSRunner.
+func (c containerRunners) FixPoolDNS(ctx context.Context) ([]container.DNSFix, error) {
+	p, ok := c.b.(dnsContainer)
+	if !ok {
+		return nil, errors.New("this machine's container backend cannot fix its resolver")
+	}
+	return p.FixPoolDNS(ctx)
+}

@@ -104,6 +104,50 @@ describe('fix words', () => {
   });
 });
 
+const containerDns = (): Finding =>
+  problem({
+    check: 'machine.container.dns',
+    severity: 'warn',
+    title: 'Containers on GameRoomPC cannot resolve static.rust-lang.org',
+    detail:
+      'The resolver of crsp-persistent-pool gets no answer for static.rust-lang.org.',
+    finding_id: 'machine.container.dns:m1',
+    action: { id: 'fix_container_dns', label: 'Fix container DNS' },
+    manual: [],
+  });
+
+describe('Container DNS fix (CRSP719)', () => {
+  it('is a fix of the engine that does not ask first and says what crsp will do', async () => {
+    expect(canFix(containerDns())).toBe(true);
+    expect(asksFirst(containerDns())).toBe(false);
+    renderApp(setup([containerDns()]), '/doctor');
+    const needs = await screen.findByRole('region', { name: 'Needs you' });
+    expect(within(needs).getByRole('button', { name: 'Fix container DNS' })).toBeTruthy();
+    expect(
+      within(needs).getByText(
+        'Fix it: crsp will make the pool containers again with working DNS.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('says Fixing while it runs and shows the message of the fix', async () => {
+    const api = setup([containerDns()])
+      .on('POST', FIXES, () => ({ ...done(), state: 'running' }))
+      .on('GET', `${FIXES}/fx1`, () =>
+        done('crsp-persistent-pool was made again with working resolvers'),
+      );
+    renderApp(api, '/doctor');
+    fireEvent.click(await screen.findByRole('button', { name: 'Fix container DNS' }));
+    const busy = await screen.findByRole<HTMLButtonElement>('button', { name: 'Fixing' });
+    expect(busy.disabled).toBe(true);
+    expect(
+      await screen.findByText(
+        'crsp-persistent-pool was made again with working resolvers',
+      ),
+    ).toBeTruthy();
+  });
+});
+
 describe('Fix it first (UX-116)', () => {
   it('shows a primary Fix it that says what crsp will do, with the manual fold closed', async () => {
     renderApp(setup([problem()]), '/doctor');
