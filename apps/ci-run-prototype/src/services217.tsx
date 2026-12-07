@@ -331,6 +331,7 @@ export function ImagesTab({
       cell: (i) => <code>{`${keyShort(i.tag)} ${i.arch}`}</code>,
       sort: (i) => i.tag,
       line: 1,
+      end: true,
     },
     {
       id: 'state',

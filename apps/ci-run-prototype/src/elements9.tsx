@@ -189,23 +189,33 @@ export function RepositoriesScreen() {
       ),
       sort: (r) => r.name,
       grow: 2,
+      line: 1,
     },
     {
       id: 'state',
       header: 'State',
       cell: (r) => <Status kind={r.kind} word={r.word} />,
       sort: (r) => r.word,
+      line: 1,
     },
-    { id: 'runs', header: 'Runs on', cell: (r) => r.runsOn, sort: (r) => r.runsOn },
+    {
+      id: 'runs',
+      header: 'Runs on',
+      cell: (r) => r.runsOn,
+      sort: (r) => r.runsOn,
+      line: 2,
+    },
     {
       id: 'jobs',
       header: 'Jobs today',
       cell: (r) => String(r.jobs),
       sort: (r) => r.jobs,
+      secondary: true,
     },
     {
       id: 'action',
       header: 'Action',
+      line: 3,
       cell: (r) =>
         r.problems[0] ? (
           <LinkButton to={placePath({ kind: 'repo', repo: r.repo }, r.problems[0].id)}>
@@ -218,6 +228,7 @@ export function RepositoriesScreen() {
     {
       id: 'remove',
       header: 'Remove',
+      line: 3,
       cell: (r) => (
         <RowPressAction
           label="Remove"
@@ -255,6 +266,7 @@ export function RepositoriesScreen() {
           columns={columns}
           rows={shown}
           rowKey={(r) => r.repo}
+          fold="lines"
         />
       </Pane>
       <ProblemsPane
