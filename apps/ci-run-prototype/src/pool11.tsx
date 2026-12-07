@@ -35,7 +35,6 @@ import {
   dur,
   machineById,
   machineStateAt,
-  repoShort,
   runnerShort,
   type MachineDef,
   type RunnerDef,
@@ -63,6 +62,7 @@ import { machinePath } from './pool';
 import { INSTALLERS_PATH, MACHINES_SETUP_PATH, machineSetup } from './places';
 import { runnerPage } from './reporting11';
 import { useSim } from './sim';
+import { JobsByRun } from './runjobs220';
 import { Bar } from './bars11';
 import { SETTING_DEFS, renamePool, useStore } from './store';
 import { SettingLine, isViewer } from './settings215';
@@ -888,58 +888,15 @@ export function Recommendations({ items }: { items: readonly Advice[] }) {
   );
 }
 
+/** LOOK220 (D361): the jobs of a machine or a runner, newest first, under their runs (the one grouped list). */
 export function HistoryTable({ jobs }: { jobs: readonly JobItem[] }) {
-  const columns: Column<JobItem>[] = [
-    {
-      id: 'status',
-      header: 'Result',
-      cell: (j) => (
-        <Status
-          kind={
-            j.state === 'failed'
-              ? 'failed'
-              : j.state === 'passed'
-                ? 'ok'
-                : j.state === 'running'
-                  ? 'running'
-                  : j.state === 'waiting'
-                    ? 'waiting'
-                    : 'off'
-          }
-          word={j.state}
-        />
-      ),
-    },
-    {
-      id: 'job',
-      header: 'Job',
-      grow: 2,
-      cell: (j) => (
-        <Link className="ds-link" to={`/jobs/${j.job.link}?job=${j.job.id}`}>
-          {j.job.name}
-        </Link>
-      ),
-      title: (j) => j.job.name,
-    },
-    {
-      id: 'run',
-      header: 'Run',
-      cell: (j) => (
-        <Link className="ds-link" to={`/runs/${j.run.id}`}>
-          {repoShort(j.run.repo)} #{j.run.number} {j.run.title}
-        </Link>
-      ),
-      title: (j) => `${j.run.title} · ${repoShort(j.run.repo)} #${j.run.number}`,
-    },
-    { id: 'wait', header: 'Waited', cell: (j) => dur(j.waited), sort: (j) => j.waited },
-    { id: 'took', header: 'Took', cell: (j) => dur(j.ran), sort: (j) => j.ran },
-  ];
+  const { t } = useSim();
   return (
-    <Table
-      caption="Jobs that ran here, newest first"
-      columns={columns}
-      rows={jobs}
-      rowKey={(j) => j.job.id}
+    <JobsByRun
+      caption="Jobs that ran here, under their runs, newest first"
+      jobs={jobs}
+      t={t}
+      time="mixed"
     />
   );
 }

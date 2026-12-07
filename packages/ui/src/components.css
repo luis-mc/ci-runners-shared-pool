@@ -1524,6 +1524,133 @@ body {
     inline-size: auto;
   }
 }
+/* LOOK220 (D361): GroupedTable, rows grouped under a header row (jobs under their run). The whole row is the target and
+   holds one link, its name, in the text colour; the other facts are muted plain text; colour is for the state only.
+   Desktop: a real table, the group row on the surface, its items indented under it. */
+.ds-table[data-grouped] tbody tr {
+  cursor: pointer;
+}
+.ds-table[data-grouped] tr[data-row='group'] {
+  background: var(--ds-color-surface);
+}
+.ds-table[data-grouped] td[data-role='name'] .ds-link {
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+}
+.ds-table[data-grouped] tr[data-row='item'] td[data-role='name'] {
+  padding-inline-start: var(--ds-space-6);
+}
+.ds-table[data-grouped] td:not([data-role]):not(.ds-table__action) {
+  color: var(--ds-color-text-muted);
+}
+.ds-table[data-grouped] td[data-end],
+.ds-table[data-grouped] th[data-end] {
+  text-align: end;
+  white-space: nowrap;
+}
+.ds-table[data-grouped] tr[data-row='item'] td {
+  border-block-end-style: dotted;
+}
+/* Phone (<= 699 px): a row is a card of at most two lines. Line 1: the mark, the name (one line, ellipsis), the key
+   number at the right end and, on a group row, its open/close button. Line 2: the facts, muted, ' · ' between them.
+   No state word on screen (the glyph and colour carry it; the word stays for a screen reader). */
+@media (max-width: 699px) {
+  .ds-table[data-grouped] thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ds-table[data-grouped],
+  .ds-table[data-grouped] tbody {
+    display: block;
+  }
+  .ds-table[data-grouped] tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--ds-space-2);
+    row-gap: 0;
+    padding: var(--ds-space-2) 0;
+    border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+  }
+  .ds-table[data-grouped] tbody tr[data-row='item'] {
+    padding-inline-start: var(--ds-space-5);
+    border-block-end-style: dotted;
+  }
+  /* The break between line 1 and line 2. */
+  .ds-table[data-grouped] tbody tr::after {
+    content: '';
+    order: 2;
+    flex: 0 0 100%;
+    block-size: 0;
+  }
+  .ds-table[data-grouped] td {
+    display: block;
+    border: 0;
+    padding: 0;
+    min-inline-size: 0;
+  }
+  .ds-table[data-grouped] td::before {
+    content: none;
+  }
+  .ds-table[data-grouped] td:not([data-line]),
+  .ds-table[data-grouped] td.ds-table__action[data-empty] {
+    display: none;
+  }
+  .ds-table[data-grouped] td[data-line='1'] {
+    order: 1;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .ds-table[data-grouped] td[data-slot='mark'] {
+    order: 0;
+  }
+  .ds-table[data-grouped] td[data-slot='name'] {
+    flex: 1 1 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ds-table[data-grouped] td[data-slot='name'] .ds-link {
+    display: inline;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .ds-table[data-grouped] td[data-slot='end'] {
+    margin-inline-start: auto;
+    text-align: end;
+    color: var(--ds-color-text);
+  }
+  .ds-table[data-grouped] td.ds-table__action[data-toggle] {
+    display: block;
+    order: 1;
+    flex: 0 0 auto;
+    padding: 0;
+  }
+  .ds-table[data-grouped] td[data-line='2'] {
+    order: 3;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: var(--ds-size-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ds-table[data-grouped] td[data-line='2'] ~ td[data-line='2']::before {
+    content: '\00b7';
+    margin-inline-end: var(--ds-space-1);
+  }
+  .ds-table[data-grouped] .ds-status__word {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 /* A row that opens its details by itself (detail.rowOpen) shows it can be pressed. */
 .ds-table tr[aria-expanded] {
   cursor: pointer;

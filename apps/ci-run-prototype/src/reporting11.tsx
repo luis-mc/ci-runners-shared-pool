@@ -6,9 +6,7 @@
 // on the job page.
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  CappedList,
   DateTime,
-  FactGrid,
   Message,
   Page,
   PageHeader,
@@ -31,7 +29,6 @@ import {
   lastRuns,
   liveRuns,
   liveRunsOf,
-  machinesOfRun,
   matchesWhere,
   queuedJobsOf,
   runAt,
@@ -44,33 +41,28 @@ import { allRepos } from './elements9';
 import { Bar } from './bars11';
 import { Freshness } from './parts';
 import { msAt } from './pool';
-import { jobStatus, repoStatus, runStatus, type RepoState } from './states';
-import { jobFacts, runFacts } from './facts';
+import { repoStatus, runStatus, type RepoState } from './states';
 import {
   JOBS_HISTORY,
   JOBS_ISSUES,
   JOBS_LIVE,
-  JobLink,
-  MachineLink,
   REPOSITORIES_HISTORY,
   REPOSITORIES_LIVE,
   RUNS_HISTORY,
   RUNS_LIVE,
   RepoLink,
-  RunLink,
-  RunnerLink,
   listPath,
   runnerPath,
 } from './links';
-import { TAB_WORDS, WORDS, issuesLabel, refOf, runLabel } from './words';
+import { TAB_WORDS, WORDS, issuesLabel } from './words';
 import { PageTabs, usePageTab, type PageTab } from './pagetabs';
 import { useSim } from './sim';
 import { useStore } from './store';
 import { FilterBar, useQueryFilters, type FilterDef } from './filterbar';
 import { RunPicker, RunsTimeline, usePickedRuns } from './runstimeline204';
-import { JobStepsTimeline } from './timeline207';
 import { VisualBody } from './visual';
 import type { LayoutVisual } from './visuals';
+import { JobsByRun, RunJobsTable } from './runjobs220';
 
 export {
   JOBS_HISTORY,
@@ -488,75 +480,11 @@ const runFilter = (
       (!machine && !runner ? true : matchesWhere(whereOfRun(r), machine, runner)),
   );
 
-const machineNames = (r: RunView) => machinesOfRun(r).map((m) => m.name);
-
-function runColumns(history: boolean): Column<RunView>[] {
-  return [
-    {
-      id: 'status',
-      header: WORDS.status,
-      cell: (r) => <Status {...runStatus(r.state)} />,
-      sort: (r) => r.state,
-      line: 1,
-    },
-    {
-      id: 'run',
-      header: WORDS.run,
-      grow: 2,
-      cell: (r) => (
-        <RunLink run={r.def}>
-          {r.def.title} · {r.def.workflow} #{r.def.number}
-        </RunLink>
-      ),
-      title: (r) => runLabel(r.def),
-      line: 1,
-    },
-    {
-      id: 'repo',
-      header: WORDS.repo,
-      grow: 2,
-      cell: (r) => <RepoLink repo={r.def.repo} history={history} />,
-      sort: (r) => r.def.repo,
-      line: 2,
-    },
-    { id: 'ref', header: WORDS.ref, cell: (r) => refOf(r.def), grow: 1, line: 2 },
-    {
-      id: 'machines',
-      header: WORDS.machines,
-      cell: (r) => <CappedList items={machineNames(r)} />,
-      title: (r) => machineNames(r).join(', '),
-      grow: 1,
-      secondary: true,
-    },
-    {
-      id: 'time',
-      header: history ? WORDS.took : WORDS.runningFor,
-      cell: (r) => dur(r.elapsed),
-      sort: (r) => r.elapsed,
-      line: 1,
-      end: true,
-    },
-    {
-      id: 'when',
-      header: history ? WORDS.ended : WORDS.started,
-      cell: (r) => (
-        <DateTime value={msAt(history ? (r.endedAt ?? r.startAt) : r.startAt)} />
-      ),
-      sort: (r) => (history ? (r.endedAt ?? 0) : r.startAt),
-      line: 2,
-    },
-  ];
-}
-
-/** The detail under a run row: the run's facts (what the columns do not show) and its jobs on its own clock. */
-function RunDetail({ run, t }: { run: RunView; t: number }) {
-  return (
-    <div className="p-detail207">
-      <FactGrid dense items={runFacts(run, 'row')} />
-      <RunsTimeline runs={[run]} t={t} />
-    </div>
-  );
-}
+/** Every listed job of these runs (the rows a run opens to). */
+const jobsOf = (runs: readonly RunView[], t: number): JobItem[] => {
+  const ids = new Set(runs.map((r) => r.def.id));
+  return jobItems(t).filter((j) => ids.has(j.run.id));
+};
 
 export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
   const { t } = useSim();
@@ -606,19 +534,13 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
               )}
             </Pane>
           ) : (
-            <Table
+            <RunJobsTable
               title="Going now"
               caption="Runs that wait or run now"
-              columns={runColumns(false)}
-              rows={running}
-              rowKey={(r) => String(r.def.id)}
-              rowLabel={(r) => runLabel(r.def)}
-              fold="lines"
-              detail={{
-                label: WORDS.jobs,
-                rowOpen: true,
-                render: (r) => <RunDetail run={r} t={t} />,
-              }}
+              runs={running}
+              jobs={jobsOf(running, t)}
+              time="live"
+              closed
             />
           )}
         </>
@@ -659,18 +581,12 @@ export function RunsHistoryScreen() {
         {past.length === 0 ? (
           <Message tone="note">{WORDS.noFinishedRun}</Message>
         ) : (
-          <Table
+          <RunJobsTable
             caption="Finished runs"
-            columns={runColumns(true)}
-            rows={past}
-            rowKey={(r) => String(r.def.id)}
-            rowLabel={(r) => runLabel(r.def)}
-            fold="lines"
-            detail={{
-              label: WORDS.jobs,
-              rowOpen: true,
-              render: (r) => <RunDetail run={r} t={t} />,
-            }}
+            runs={past}
+            jobs={jobsOf(past, t)}
+            time="history"
+            closed
           />
         )}
       </Pane>
@@ -680,81 +596,6 @@ export function RunsHistoryScreen() {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Jobs (D303): Live and History
-
-/** The one job list's columns (Jobs live and history). No CPU or memory (owner, 07 Dec): those are on the job page. */
-function jobColumns(history: boolean): Column<JobItem>[] {
-  return [
-    {
-      id: 'status',
-      header: WORDS.status,
-      cell: (r) => <Status {...jobStatus(r.state)} />,
-      sort: (r) => r.state,
-      line: 1,
-    },
-    {
-      id: 'job',
-      header: WORDS.job,
-      grow: 2,
-      cell: (r) => <JobLink job={{ id: r.id, name: r.job.name }} />,
-      title: (r) => r.job.name,
-      sort: (r) => r.job.name,
-      line: 1,
-    },
-    {
-      id: 'run',
-      header: WORDS.run,
-      grow: 1,
-      // LOOK207: the chain job -> run -> repository: the repository opens Runs filtered to it, the run its page.
-      cell: (r) => (
-        <>
-          <RepoLink repo={r.run.repo} history={history} />{' '}
-          <RunLink run={r.run} job={r.id} />
-        </>
-      ),
-      title: (r) => runLabel(r.run),
-      line: 3,
-    },
-    {
-      id: 'machine',
-      header: WORDS.machine,
-      cell: (r) => <MachineLink id={r.job.machine} />,
-      grow: 1,
-      line: 2,
-    },
-    {
-      id: 'runner',
-      header: WORDS.runner,
-      cell: (r) => <RunnerLink machine={r.job.machine} runner={r.job.runner} />,
-      line: 2,
-    },
-    {
-      id: 'wait',
-      header: WORDS.waited,
-      cell: (r) => dur(r.waited),
-      sort: (r) => r.waited,
-      secondary: true,
-    },
-    {
-      id: 'time',
-      header: history ? WORDS.took : WORDS.runningFor,
-      cell: (r) => (r.state === 'waiting' ? 'not started' : dur(r.ran)),
-      sort: (r) => r.ran,
-      line: 1,
-      end: true,
-    },
-  ];
-}
-
-/** The detail under a job row: what the columns do not show, and the job's steps on its clock (the job page's own). */
-function JobDetail({ item, t }: { item: JobItem; t: number }) {
-  const facts = jobFacts(item.view, 'row');
-  return (
-    <div className="p-detail207">
-      {facts.length ? <FactGrid dense items={facts} /> : null}
-      <JobStepsTimeline job={item.view} t={t} />
-    </div>
-  );
-}
 
 /** Every active job on one clock axis, grouped by its run: the same RunsTimeline as Runs > Timeline (LOOK204). */
 function ActiveJobsTimeline({ items, t }: { items: readonly JobItem[]; t: number }) {
@@ -826,19 +667,12 @@ function JobsLive({ visual, t }: { visual: LayoutVisual; t: number }) {
               <ActiveJobsTimeline items={items} t={t} />
             </Pane>
           ) : (
-            <Table
+            <JobsByRun
               title="Active jobs"
-              caption="Jobs that run or wait now"
-              columns={jobColumns(false)}
-              rows={items}
-              rowKey={(r) => r.job.id}
-              rowLabel={(r) => r.job.name}
-              fold="lines"
-              detail={{
-                label: 'Timeline',
-                rowOpen: true,
-                render: (r) => <JobDetail item={r} t={t} />,
-              }}
+              caption="Jobs that run or wait now, under their runs"
+              jobs={items}
+              t={t}
+              time="live"
             />
           )}
         </>
@@ -874,18 +708,11 @@ function JobsHistory({ t }: { t: number }) {
         {items.length === 0 ? (
           <Message tone="note">{WORDS.noFinishedJob}</Message>
         ) : (
-          <Table
-            caption="Finished jobs"
-            columns={jobColumns(true)}
-            rows={items}
-            rowKey={(r) => r.job.id}
-            rowLabel={(r) => r.job.name}
-            fold="lines"
-            detail={{
-              label: 'Timeline',
-              rowOpen: true,
-              render: (r) => <JobDetail item={r} t={t} />,
-            }}
+          <JobsByRun
+            caption="Finished jobs, under their runs"
+            jobs={items}
+            t={t}
+            time="history"
           />
         )}
       </Pane>
@@ -923,28 +750,7 @@ function JobsIssues({
         {stuck.length === 0 ? (
           <Message tone="note">{TAB_WORDS.stuckEmpty}</Message>
         ) : (
-          <Table
-            caption={TAB_WORDS.stuck}
-            columns={[
-              ...jobColumns(false),
-              {
-                id: 'why',
-                header: WORDS.wait,
-                cell: (r) => r.view.waitText ?? WORDS.wait,
-                grow: 2,
-                secondary: true,
-              },
-            ]}
-            rows={stuck}
-            rowKey={(r) => r.job.id}
-            rowLabel={(r) => r.job.name}
-            fold="lines"
-            detail={{
-              label: 'Timeline',
-              rowOpen: true,
-              render: (r) => <JobDetail item={r} t={t} />,
-            }}
-          />
+          <JobsByRun caption={TAB_WORDS.stuck} jobs={stuck} t={t} time="live" why />
         )}
       </Pane>
       <Pane
@@ -955,19 +761,7 @@ function JobsIssues({
         {failed.length === 0 ? (
           <Message tone="note">{TAB_WORDS.failedHourEmpty}</Message>
         ) : (
-          <Table
-            caption={TAB_WORDS.failedHour}
-            columns={jobColumns(true)}
-            rows={failed}
-            rowKey={(r) => r.job.id}
-            rowLabel={(r) => r.job.name}
-            fold="lines"
-            detail={{
-              label: 'Timeline',
-              rowOpen: true,
-              render: (r) => <JobDetail item={r} t={t} />,
-            }}
-          />
+          <JobsByRun caption={TAB_WORDS.failedHour} jobs={failed} t={t} time="history" />
         )}
         <TextLink to={listPath(JOBS_HISTORY, { result: 'failed' })}>
           {TAB_WORDS.allFailed}
