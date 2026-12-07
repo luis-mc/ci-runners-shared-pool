@@ -47,3 +47,10 @@ Branch LOOK216-machines-jobs-tabs, draft PR #900 to LOOK145-prototype-review.
 ## Left
 - Owner eye check: the tab row reads as one frame with its siblings; Jobs > Issues at 360 px folds the job rows as
   the Live list does (pre-existing column fold).
+
+## CI (draft comment, not posted: repo rule keeps comments as files)
+`checks` is red on every head of PR #900, from the first one (6c09c17, start note only: base + one docs/work file).
+Failing test: `scripts/design/action-bar.test.ts` "no new primary outside the action bar": 8 entries, all in
+prototype files this branch does not touch (analytics6, research, runs7, screens, setup6, setup8, ui6). So the red is
+inherited from LOOK145-prototype-review, not from LOOK216. Fix belongs on the base (move those primaries into
+ActionBar, or the owner decides on the list); I did not add entries to the known list (rule).
