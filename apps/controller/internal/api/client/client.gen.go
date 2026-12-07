@@ -3872,6 +3872,27 @@ func (e RepositoryActionsSettingsState) Valid() bool {
 	}
 }
 
+// Defines values for RepositoryActivityState.
+const (
+	RepositoryActivityStateActive  RepositoryActivityState = "active"
+	RepositoryActivityStateIdle    RepositoryActivityState = "idle"
+	RepositoryActivityStateWaiting RepositoryActivityState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryActivityState enum.
+func (e RepositoryActivityState) Valid() bool {
+	switch e {
+	case RepositoryActivityStateActive:
+		return true
+	case RepositoryActivityStateIdle:
+		return true
+	case RepositoryActivityStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepositoryNeedAction.
 const (
 	RepositoryNeedActionAddLayer        RepositoryNeedAction = "add_layer"
@@ -11655,6 +11676,44 @@ type RepositoryActionsSettingsOrgPolicy string
 // RepositoryActionsSettingsState defines model for RepositoryActionsSettings.State.
 type RepositoryActionsSettingsState string
 
+// RepositoryActivity CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left.
+type RepositoryActivity struct {
+	// JobsFailed Of those
+	JobsFailed int `json:"jobs_failed"`
+
+	// JobsFinished Jobs that finished in the window.
+	JobsFinished int `json:"jobs_finished"`
+	JobsRunning  int `json:"jobs_running"`
+	JobsWaiting  int `json:"jobs_waiting"`
+
+	// LastRuns The results of the last 10 finished runs, newest first.
+	LastRuns []RepositoryLastRun `json:"last_runs"`
+
+	// PassRate Share of `last_runs` that passed, 0 to 1; absent when there is none.
+	PassRate *float32 `json:"pass_rate,omitempty"`
+
+	// Repository owner/name
+	Repository   string                  `json:"repository"`
+	RepositoryId int64                   `json:"repository_id"`
+	RunsActive   int                     `json:"runs_active"`
+	RunsWaiting  int                     `json:"runs_waiting"`
+	State        RepositoryActivityState `json:"state"`
+}
+
+// RepositoryActivityState defines model for RepositoryActivity.State.
+type RepositoryActivityState string
+
+// RepositoryActivityList defines model for RepositoryActivityList.
+type RepositoryActivityList struct {
+	GeneratedAt time.Time            `json:"generated_at"`
+	Items       []RepositoryActivity `json:"items"`
+
+	// Total Repositories that have runs
+	Total       int  `json:"total"`
+	Truncated   bool `json:"truncated"`
+	WindowHours int  `json:"window_hours"`
+}
+
 // RepositoryImageProfile defines model for RepositoryImageProfile.
 type RepositoryImageProfile struct {
 	// Choices The profiles the repository can pick.
@@ -11669,6 +11728,14 @@ type RepositoryImageProfile struct {
 type RepositoryImageProfileUpdate struct {
 	// ProfileId A profile id, or empty to remove the choice.
 	ProfileId string `json:"profile_id"`
+}
+
+// RepositoryLastRun defines model for RepositoryLastRun.
+type RepositoryLastRun struct {
+	Attempt   int       `json:"attempt"`
+	CreatedAt time.Time `json:"created_at"`
+	Result    JobResult `json:"result"`
+	RunId     int64     `json:"run_id"`
 }
 
 // RepositoryNeed defines model for RepositoryNeed.
@@ -14567,6 +14634,18 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// GetRepositoryActivityParams defines parameters for GetRepositoryActivity.
+type GetRepositoryActivityParams struct {
+	// WindowHours How far back finished jobs count; 24 when absent, 1 to 168.
+	WindowHours *int `form:"window_hours,omitempty" json:"window_hours,omitempty"`
+
+	// RepositoryId Only this repository.
+	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+
+	// Limit At most this many repositories; 100 when absent, 1 to 200.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetRepositoryNeedsParams defines parameters for GetRepositoryNeeds.
 type GetRepositoryNeedsParams struct {
 	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
@@ -16935,6 +17014,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 	RemoveCrsp(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRepositoryActivity What each repository is doing now and how its last runs ended
+	//
+	// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+	//
+	// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+	GetRepositoryActivity(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRepository One repository with its policy and variable status
 	//
@@ -22380,6 +22466,23 @@ func (c *Client) RemoveCrspWithBody(ctx context.Context, contentType string, bod
 // Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 func (c *Client) RemoveCrsp(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewRemoveCrspRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRepositoryActivity What each repository is doing now and how its last runs ended
+//
+// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+//
+// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+func (c *Client) GetRepositoryActivity(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRepositoryActivityRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -34184,6 +34287,84 @@ func NewRemoveCrspRequestWithBody(server string, contentType string, body io.Rea
 	return req, nil
 }
 
+// NewGetRepositoryActivityRequest constructs an http.Request for the GetRepositoryActivity method
+func NewGetRepositoryActivityRequest(server string, params *GetRepositoryActivityParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/repositories/activity")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.WindowHours != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "window_hours", *params.WindowHours, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.RepositoryId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "repository_id", *params.RepositoryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetRepositoryRequest constructs an http.Request for the GetRepository method
 func NewGetRepositoryRequest(server string, repositoryId RepositoryId) (*http.Request, error) {
 	var err error
@@ -41230,6 +41411,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/remove (the `RemoveCrsp` operationId).
 	RemoveCrspWithResponse(ctx context.Context, body RemoveCrspJSONRequestBody, reqEditors ...RequestEditorFn) (*RemoveCrspResponse, error)
+
+	// GetRepositoryActivityWithResponse What each repository is doing now and how its last runs ended
+	//
+	// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+	GetRepositoryActivityWithResponse(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*GetRepositoryActivityResponse, error)
 
 	// GetRepositoryWithResponse One repository with its policy and variable status
 	//
@@ -51875,6 +52065,54 @@ func (r RemoveCrspResponse) ContentType() string {
 	return ""
 }
 
+type GetRepositoryActivityResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RepositoryActivityList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRepositoryActivityResponse) GetJSON200() *RepositoryActivityList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRepositoryActivityResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRepositoryActivityResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRepositoryActivityResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRepositoryActivityResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRepositoryActivityResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetRepositoryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -61020,6 +61258,21 @@ func (c *ClientWithResponses) RemoveCrspWithResponse(ctx context.Context, body R
 	return ParseRemoveCrspResponse(rsp)
 }
 
+// GetRepositoryActivityWithResponse What each repository is doing now and how its last runs ended
+//
+// CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/repositories/activity (the `GetRepositoryActivity` operationId).
+func (c *ClientWithResponses) GetRepositoryActivityWithResponse(ctx context.Context, params *GetRepositoryActivityParams, reqEditors ...RequestEditorFn) (*GetRepositoryActivityResponse, error) {
+	rsp, err := c.GetRepositoryActivity(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRepositoryActivityResponse(rsp)
+}
+
 // GetRepositoryWithResponse One repository with its policy and variable status
 //
 // github-integration R5.18, R5.25 and R5.28.
@@ -69750,6 +70003,39 @@ func ParseRemoveCrspResponse(rsp *http.Response) (*RemoveCrspResponse, error) {
 	switch {
 	case rsp.StatusCode == 202:
 		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRepositoryActivityResponse parses an HTTP response from a GetRepositoryActivityWithResponse call
+func ParseGetRepositoryActivityResponse(rsp *http.Response) (*GetRepositoryActivityResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRepositoryActivityResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RepositoryActivityList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

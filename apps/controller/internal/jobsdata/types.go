@@ -218,6 +218,8 @@ type RunFilter struct {
 	RepositoryID int64
 	Branch       string
 	From, To     time.Time // on created_at
+	// FilterMeta narrows by free text, workflow name and actor (CRSP728).
+	FilterMeta
 	// After is the sort key of the last run of the previous page (see RunPage.NextAfter).
 	After int64
 	Limit int

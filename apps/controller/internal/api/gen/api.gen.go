@@ -3871,6 +3871,27 @@ func (e RepositoryActionsSettingsState) Valid() bool {
 	}
 }
 
+// Defines values for RepositoryActivityState.
+const (
+	RepositoryActivityStateActive  RepositoryActivityState = "active"
+	RepositoryActivityStateIdle    RepositoryActivityState = "idle"
+	RepositoryActivityStateWaiting RepositoryActivityState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the RepositoryActivityState enum.
+func (e RepositoryActivityState) Valid() bool {
+	switch e {
+	case RepositoryActivityStateActive:
+		return true
+	case RepositoryActivityStateIdle:
+		return true
+	case RepositoryActivityStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RepositoryNeedAction.
 const (
 	RepositoryNeedActionAddLayer        RepositoryNeedAction = "add_layer"
@@ -11654,6 +11675,44 @@ type RepositoryActionsSettingsOrgPolicy string
 // RepositoryActionsSettingsState defines model for RepositoryActionsSettings.State.
 type RepositoryActionsSettingsState string
 
+// RepositoryActivity CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left.
+type RepositoryActivity struct {
+	// JobsFailed Of those
+	JobsFailed int `json:"jobs_failed"`
+
+	// JobsFinished Jobs that finished in the window.
+	JobsFinished int `json:"jobs_finished"`
+	JobsRunning  int `json:"jobs_running"`
+	JobsWaiting  int `json:"jobs_waiting"`
+
+	// LastRuns The results of the last 10 finished runs, newest first.
+	LastRuns []RepositoryLastRun `json:"last_runs"`
+
+	// PassRate Share of `last_runs` that passed, 0 to 1; absent when there is none.
+	PassRate *float32 `json:"pass_rate,omitempty"`
+
+	// Repository owner/name
+	Repository   string                  `json:"repository"`
+	RepositoryId int64                   `json:"repository_id"`
+	RunsActive   int                     `json:"runs_active"`
+	RunsWaiting  int                     `json:"runs_waiting"`
+	State        RepositoryActivityState `json:"state"`
+}
+
+// RepositoryActivityState defines model for RepositoryActivity.State.
+type RepositoryActivityState string
+
+// RepositoryActivityList defines model for RepositoryActivityList.
+type RepositoryActivityList struct {
+	GeneratedAt time.Time            `json:"generated_at"`
+	Items       []RepositoryActivity `json:"items"`
+
+	// Total Repositories that have runs
+	Total       int  `json:"total"`
+	Truncated   bool `json:"truncated"`
+	WindowHours int  `json:"window_hours"`
+}
+
 // RepositoryImageProfile defines model for RepositoryImageProfile.
 type RepositoryImageProfile struct {
 	// Choices The profiles the repository can pick.
@@ -11668,6 +11727,14 @@ type RepositoryImageProfile struct {
 type RepositoryImageProfileUpdate struct {
 	// ProfileId A profile id, or empty to remove the choice.
 	ProfileId string `json:"profile_id"`
+}
+
+// RepositoryLastRun defines model for RepositoryLastRun.
+type RepositoryLastRun struct {
+	Attempt   int       `json:"attempt"`
+	CreatedAt time.Time `json:"created_at"`
+	Result    JobResult `json:"result"`
+	RunId     int64     `json:"run_id"`
 }
 
 // RepositoryNeed defines model for RepositoryNeed.
@@ -14566,6 +14633,18 @@ type ListRegistryPullsParams struct {
 	MachineId *string `form:"machine_id,omitempty" json:"machine_id,omitempty"`
 }
 
+// GetRepositoryActivityParams defines parameters for GetRepositoryActivity.
+type GetRepositoryActivityParams struct {
+	// WindowHours How far back finished jobs count; 24 when absent, 1 to 168.
+	WindowHours *int `form:"window_hours,omitempty" json:"window_hours,omitempty"`
+
+	// RepositoryId Only this repository.
+	RepositoryId *int64 `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+
+	// Limit At most this many repositories; 100 when absent, 1 to 200.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // GetRepositoryNeedsParams defines parameters for GetRepositoryNeeds.
 type GetRepositoryNeedsParams struct {
 	// AsOn CRSP630. True judges the repository as if its pool were on (the turn-on Review): the pool's runners count and the variables crsp sets are taken as set. Omitted or false tells the truth as it stands; for a repository whose pool is off, a need the pool would serve says to turn the pool on.
@@ -15596,6 +15675,9 @@ type ServerInterface interface {
 	// RemoveCrsp Remove crsp from a machine, keeping or deleting its data
 	// (POST /api/v1/remove)
 	RemoveCrsp(w http.ResponseWriter, r *http.Request)
+	// GetRepositoryActivity What each repository is doing now and how its last runs ended
+	// (GET /api/v1/repositories/activity)
+	GetRepositoryActivity(w http.ResponseWriter, r *http.Request, params GetRepositoryActivityParams)
 	// GetRepository One repository with its policy and variable status
 	// (GET /api/v1/repositories/{repositoryId})
 	GetRepository(w http.ResponseWriter, r *http.Request, repositoryId RepositoryId)
@@ -21979,6 +22061,65 @@ func (siw *ServerInterfaceWrapper) RemoveCrsp(w http.ResponseWriter, r *http.Req
 	handler.ServeHTTP(w, r)
 }
 
+// GetRepositoryActivity operation middleware
+func (siw *ServerInterfaceWrapper) GetRepositoryActivity(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetRepositoryActivityParams
+
+	// ------------- Optional query parameter "window_hours" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "window_hours", r.URL.Query(), &params.WindowHours, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "window_hours"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "window_hours", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "repository_id" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "repository_id", r.URL.Query(), &params.RepositoryId, runtime.BindQueryParameterOptions{Type: "integer", Format: "int64"})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "repository_id"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "repository_id", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRepositoryActivity(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetRepository operation middleware
 func (siw *ServerInterfaceWrapper) GetRepository(w http.ResponseWriter, r *http.Request) {
 
@@ -25343,6 +25484,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/groups", wrapper.ListJobGroups)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/stats", wrapper.GetJobStats)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/summaries", wrapper.ListJobSummaries)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/activity", wrapper.GetRepositoryActivity)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs", wrapper.ListRuns)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}", wrapper.GetRun)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/commits/{sha}", wrapper.GetCommitView)
@@ -33258,6 +33400,45 @@ func (response RemoveCrspdefaultJSONResponse) VisitRemoveCrspResponse(w http.Res
 	return err
 }
 
+type GetRepositoryActivityRequestObject struct {
+	Params GetRepositoryActivityParams
+}
+
+type GetRepositoryActivityResponseObject interface {
+	VisitGetRepositoryActivityResponse(w http.ResponseWriter) error
+}
+
+type GetRepositoryActivity200JSONResponse RepositoryActivityList
+
+func (response GetRepositoryActivity200JSONResponse) VisitGetRepositoryActivityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRepositoryActivitydefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRepositoryActivitydefaultJSONResponse) VisitGetRepositoryActivityResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetRepositoryRequestObject struct {
 	RepositoryId RepositoryId `json:"repositoryId"`
 }
@@ -38393,6 +38574,9 @@ type StrictServerInterface interface {
 	// RemoveCrsp Remove crsp from a machine, keeping or deleting its data
 	// (POST /api/v1/remove)
 	RemoveCrsp(ctx context.Context, request RemoveCrspRequestObject) (RemoveCrspResponseObject, error)
+	// GetRepositoryActivity What each repository is doing now and how its last runs ended
+	// (GET /api/v1/repositories/activity)
+	GetRepositoryActivity(ctx context.Context, request GetRepositoryActivityRequestObject) (GetRepositoryActivityResponseObject, error)
 	// GetRepository One repository with its policy and variable status
 	// (GET /api/v1/repositories/{repositoryId})
 	GetRepository(ctx context.Context, request GetRepositoryRequestObject) (GetRepositoryResponseObject, error)
@@ -44046,6 +44230,32 @@ func (sh *strictHandler) RemoveCrsp(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(RemoveCrspResponseObject); ok {
 		if err := validResponse.VisitRemoveCrspResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRepositoryActivity operation middleware
+func (sh *strictHandler) GetRepositoryActivity(w http.ResponseWriter, r *http.Request, params GetRepositoryActivityParams) {
+	var request GetRepositoryActivityRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRepositoryActivity(ctx, request.(GetRepositoryActivityRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRepositoryActivity")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRepositoryActivityResponseObject); ok {
+		if err := validResponse.VisitGetRepositoryActivityResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

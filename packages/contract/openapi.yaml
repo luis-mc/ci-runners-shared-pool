@@ -5585,6 +5585,56 @@ paths:
                 $ref: '#/components/schemas/JobSummaryList'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/repositories/activity:
+    get:
+      operationId: getRepositoryActivity
+      x-cli: none
+      x-cli-reason: 'A console screen of the port (CRSP728); the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: What each repository is doing now and how its last runs ended
+      description: >-
+        CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that
+        finished in the window and how many of them failed, and the results of its last 10 finished runs (newest
+        first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at
+        most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list
+        refetches it when a job event arrives on the event stream.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - name: window_hours
+          in: query
+          required: false
+          description: How far back finished jobs count; 24 when absent, 1 to 168.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 168
+            default: 24
+        - name: repository_id
+          in: query
+          required: false
+          description: Only this repository.
+          schema:
+            type: integer
+            format: int64
+        - name: limit
+          in: query
+          required: false
+          description: At most this many repositories; 100 when absent, 1 to 200.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 100
+      responses:
+        '200':
+          description: The activity.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryActivityList'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/runs:
     get:
       operationId: listRuns
@@ -14009,6 +14059,51 @@ components:
         link:
           type: string
           description: The run on GitHub.
+    RepositoryActivityList:
+      type: object
+      required: [items, window_hours, total, truncated, generated_at]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositoryActivity'
+        window_hours: { type: integer }
+        total: { type: integer, description: Repositories that have runs, before `limit`. }
+        truncated: { type: boolean }
+        generated_at: { type: string, format: date-time }
+    RepositoryActivity:
+      type: object
+      description: >-
+        CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs,
+        else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left.
+      required:
+        [repository_id, repository, state, runs_active, runs_waiting, jobs_running, jobs_waiting, jobs_finished, jobs_failed, last_runs]
+      properties:
+        repository_id: { type: integer, format: int64 }
+        repository: { type: string, description: 'owner/name' }
+        state: { type: string, enum: [active, waiting, idle] }
+        runs_active: { type: integer }
+        runs_waiting: { type: integer }
+        jobs_running: { type: integer }
+        jobs_waiting: { type: integer }
+        jobs_finished: { type: integer, description: Jobs that finished in the window. }
+        jobs_failed: { type: integer, description: Of those, failed, timed out or lost. }
+        last_runs:
+          type: array
+          description: The results of the last 10 finished runs, newest first.
+          items:
+            $ref: '#/components/schemas/RepositoryLastRun'
+        pass_rate:
+          type: number
+          description: Share of `last_runs` that passed, 0 to 1; absent when there is none.
+    RepositoryLastRun:
+      type: object
+      required: [run_id, attempt, result, created_at]
+      properties:
+        run_id: { type: integer, format: int64 }
+        attempt: { type: integer }
+        result: { $ref: '#/components/schemas/JobResult' }
+        created_at: { type: string, format: date-time }
     RunPage:
       type: object
       required: [items, total, stale]

@@ -3683,6 +3683,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What each repository is doing now and how its last runs ended
+         * @description CRSP728. One row per repository that has runs: the runs and jobs running and waiting now, the jobs that finished in the window and how many of them failed, and the results of its last 10 finished runs (newest first) with the pass rate. Read from the jobs and runs tables by index, one small read per repository, at most `limit` repositories (busiest first); `truncated` says more repositories had runs. A console list refetches it when a job event arrives on the event stream.
+         */
+        get: operations["getRepositoryActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs": {
         parameters: {
             query?: never;
@@ -8788,6 +8808,44 @@ export interface components {
             completed_at?: string;
             /** @description The run on GitHub. */
             link: string;
+        };
+        RepositoryActivityList: {
+            items: components["schemas"]["RepositoryActivity"][];
+            window_hours: number;
+            /** @description Repositories that have runs */
+            total: number;
+            truncated: boolean;
+            /** Format: date-time */
+            generated_at: string;
+        };
+        /** @description CRSP728. `state` is `active` when a job of the repository runs, `waiting` when jobs wait and none runs, else `idle`. A run is active when one of its jobs runs and waiting when only queued jobs are left. */
+        RepositoryActivity: {
+            /** Format: int64 */
+            repository_id: number;
+            /** @description owner/name */
+            repository: string;
+            /** @enum {string} */
+            state: "active" | "waiting" | "idle";
+            runs_active: number;
+            runs_waiting: number;
+            jobs_running: number;
+            jobs_waiting: number;
+            /** @description Jobs that finished in the window. */
+            jobs_finished: number;
+            /** @description Of those */
+            jobs_failed: number;
+            /** @description The results of the last 10 finished runs, newest first. */
+            last_runs: components["schemas"]["RepositoryLastRun"][];
+            /** @description Share of `last_runs` that passed, 0 to 1; absent when there is none. */
+            pass_rate?: number;
+        };
+        RepositoryLastRun: {
+            /** Format: int64 */
+            run_id: number;
+            attempt: number;
+            result: components["schemas"]["JobResult"];
+            /** Format: date-time */
+            created_at: string;
         };
         RunPage: {
             items: components["schemas"]["RunSummary"][];
@@ -16959,6 +17017,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobSummaryList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRepositoryActivity: {
+        parameters: {
+            query?: {
+                /** @description How far back finished jobs count; 24 when absent, 1 to 168. */
+                window_hours?: number;
+                /** @description Only this repository. */
+                repository_id?: number;
+                /** @description At most this many repositories; 100 when absent, 1 to 200. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The activity. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepositoryActivityList"];
                 };
             };
             default: components["responses"]["Error"];
