@@ -1,2 +1,0 @@
-# CRSP711 report
-Machine page (/setup/pool/machines/:id) shows a Needs you note + "Get this machine ready" when a backend its runners need, or any Linux-capable backend, is missing/not running. Return address = machine page. "Fix the engine" and the ?setup=deps redirect now carry os/kind. Tests: MachineReady.test.tsx, truth.test.ts. Docs: dependency-setup + web-console notes, next-version content C2.
