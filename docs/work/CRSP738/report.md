@@ -1,4 +1,4 @@
-# CRSP738 report (work in progress)
+# CRSP738 report: NOT READY
 
 Continues CRSP737 (branch CRSP737-r129-e2e) to make the RELEASE-129 e2e suite green, then push the join CRSP724-integration.
 
@@ -45,6 +45,7 @@ Class: (a) product bug fixed in the one shared part, (b) spec or unit test on an
 | machines, runners, jobs, run page, queue, repositories, registry specs (agents 2 and 3) | (b) | Today's routes and words; rowOpen tables are `treegrid`. |
 | ux-routes pane `/pool/shared` (data) | (a) | SharedServicesPage: the table is drawn in its Shared services pane (content.md names that pane). |
 | ux-routes h1 `/pool/repositories/change` (loading) | (a) | The route's onDemand has a heading from `?to` (Turn on, Turn off, Repair the pool); the names moved to the import-free `wizardName.ts` so the first JS does not take the plan modules. |
+| machines-panes list pane (360, 393, 1300 px) | (b) | The list is Pool > Machines: the All machines pane holds the treegrid, the search is in the filter bar above it; still one pane, one primary, no sideways scroll. |
 
 ## Owner decisions (left red, not changed)
 - Unit: `bundle-size.test.ts`, first JavaScript 296 140 B gzip against 278 000. It was already over at the integration head (295 966); this branch adds 174 B. The test's comment marks the budget as the owner's.
@@ -60,3 +61,17 @@ Class: (a) product bug fixed in the one shared part, (b) spec or unit test on an
 ## Sandbox notes
 - `choice-align.spec.ts` hard-codes origin `127.0.0.1:18080`; on another port its Bulletin storage does not apply. It also failed about 1 in 3 under load (load average about 4, 5 s predicate timeout).
 - `internal/api` Go tests are flaky under load in this sandbox; they pass on rerun.
+
+## Final state (2026-12-07, Europe/Lisbon)
+- Full e2e run on Linux, 18:47 to 19:23 WET, binary from 8ce81a63: 4400 passed, 29 failed, 1 skipped (of 4430).
+- Fixed after that run: ux-routes `/pool/shared` pane and `/pool/repositories/change` loading h1 (731 passed in the ux-routes slice), machines-panes (12 passed). That leaves 23 failing e2e tests:
+  - ux-pool-size (6), ux-run-page (4), ux-runners-table (3), repositories-panes (3), jobs-doctor (4: History focus x2, old job page words x2), design-layout runners toolbar (1), keyboard Down walk into a select (1), perf live event (1): owner decisions above.
+  - choice-align Bulletin at 360 px (1): sandbox load flake (passes alone; 5 s predicate under load average about 4).
+- Unit (`pnpm --filter controller-console test`): 1826 passed, 15 failed, 1 skipped: bundle-size (1), JobPage (5), RunPage (6), redirects (3), all owner decisions above. UI package: 1245 of 1245.
+- `pnpm -r typecheck` and `pnpm -r lint`: green. docs_check: 0 errors, 0 warnings.
+- `branch_gate.py --base-ref origin/CRSP724-integration --keep-going`: FAIL.
+  - setup, secret-scan, change-notes, guards, lint, typecheck, lint-windows and lint-web pass.
+  - unit fails on one Go test: `images` TestSupervisorRestartsARunnerOnlyWhenIdle ("runner not started again"). It fails the same way on the CRSP724-integration head 8544fe1d in this sandbox, and this branch changes no Go. Class (c), sandbox.
+  - e2e fails at `playwright install`: the sandbox network blocks the FFmpeg download (cdn.playwright.dev, playwright.download.prss.microsoft.com). Class (c).
+  - The gate could not publish its record (git push of the record refused, HTTP 403).
+- So the spec commit stays local (the e2e push gate needs a passed record) and CRSP724-integration was NOT pushed; its head stays 8544fe1d.
