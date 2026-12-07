@@ -11,8 +11,10 @@
 //
 // Old addresses: `runRec` / `jobRec` also take the LOOK196 list ids (`run-2731`, `r1-19`) so a page can redirect them.
 import {
+  GITHUB_HOSTED,
   JOBS as SCENARIO_JOBS,
   MACHINES,
+  machineLabel,
   RUNS as SCENARIO_RUNS,
   jobAt as jobStateOf,
   runAt as runStateOf,
@@ -25,8 +27,8 @@ import {
   type RunView,
   type StepView,
 } from './data';
-import { FEED_JOBS, FEED_RUNS, GITHUB_HOSTED, machineLabel } from './runlists10';
-import { rand, seedOf } from './pages5';
+import { FEED_JOBS, FEED_RUNS } from './runlists10';
+import { demoRand as rand, demoSeed as seedOf } from './fleet';
 
 export type { JobDef, JobState, JobView, RunDef, RunState, RunView, StepView };
 export { GITHUB_HOSTED, machineLabel };

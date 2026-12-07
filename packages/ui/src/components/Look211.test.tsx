@@ -15,8 +15,9 @@ import { TrendBars } from './TrendBars';
 afterEach(cleanup);
 const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
 const rule = (selector: string): string => {
-  const at = css.lastIndexOf(`${selector} {`);
-  expect(at, selector).toBeGreaterThan(-1);
+  const at = css.indexOf(`
+${selector} {`) + 1;
+  expect(at, selector).toBeGreaterThan(0);
   return css.slice(at, css.indexOf('}', at));
 };
 
@@ -46,8 +47,8 @@ describe('shared job log', () => {
     expect(rule('.ds-job-log__text')).toMatch(/pre-wrap/);
     expect(rule('.ds-job-log__step-head')).toMatch(/font-size: var\(--ds-size-row\)/);
     expect(rule('.ds-job-log__step-head')).toMatch(/min-block-size: var\(--ds-row-block\)/);
-    expect(rule('.ds-row-timeline__line')).toMatch(/font-size: var\(--ds-size-row\)/);
-    expect(rule('.ds-row-timeline__line')).toMatch(/min-block-size: var\(--ds-row-block\)/);
+    expect(css).toMatch(/\n\.ds-row-timeline__line \{[^}]*font-size: var\(--ds-size-row\)/);
+    expect(css).toMatch(/\n\.ds-row-timeline__line \{[^}]*min-block-size: var\(--ds-row-block\)/);
     expect(rule('.ds-row-timeline__value')).toMatch(/font-size: var\(--ds-size-row\)/);
     expect(rule('.ds-row-timeline__legend')).toMatch(/--ds-size-caption/);
   });
@@ -77,7 +78,7 @@ describe('small shared parts', () => {
   });
   it('expand all disables the button with nothing to do', () => {
     render(<ExpandAll allOpen allClosed={false} onExpand={() => {}} onCollapse={() => {}} />);
-    expect((screen.getByRole('button', { name: /Expand all/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /Expand all/ }).disabled).toBe(true);
   });
   it('the percent meter says its number in words', () => {
     render(<PercentMeter label="CPU" value={42} />);
@@ -92,9 +93,9 @@ describe('small shared parts', () => {
 describe('row states', () => {
   it('a found row carries data-found and the fill of an open row is scoped to the details cell', () => {
     const { container } = render(
-      <Table
+      <Table<{ id: string }>
         caption="Rows"
-        columns={[{ id: 'n', header: 'Name', cell: (r: { id: string }) => r.id }]}
+        columns={[{ id: 'n', header: 'Name', cell: (r) => r.id }]}
         rows={[{ id: 'a' }, { id: 'b' }]}
         rowKey={(r) => r.id}
         found={new Set(['b'])}

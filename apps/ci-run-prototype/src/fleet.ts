@@ -271,6 +271,12 @@ export const GITHUB_HOSTED_MACHINE: MachineDef = {
   windows: [],
 };
 
+/** LOOK212: the machine id of a job GitHub ran on its own hosted runner (never part of the pool). */
+export const GITHUB_HOSTED = 'github';
+
+/** Where a job ran: the pool machine's name, or `GitHub-hosted`. */
+export const machineLabel = (id: string): string => machineById(id)?.name ?? id;
+
 export function machineById(id: string): MachineDef | undefined {
   return MACHINES.find((m) => m.id === id) ?? (id === 'github' ? GITHUB_HOSTED_MACHINE : undefined);
 }
@@ -306,4 +312,21 @@ export function runnerByName(name: string): RunnerDef | undefined {
     if (r) return r;
   }
   return undefined;
+}
+
+/** LOOK212: a small deterministic random source for the demo records (the same numbers as pages5 `rand`, kept here so
+ * the model files import no prototype page; WP-C1 can point pages5's copy at this one). */
+export function demoRand(seed: number): () => number {
+  let s = seed >>> 0 || 1;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+/** The seed of a text (FNV-1a), for `demoRand`. */
+export function demoSeed(text: string): number {
+  let h = 2166136261;
+  for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
 }

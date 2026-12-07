@@ -28,11 +28,9 @@ import {
 } from './data';
 
 /** Where the routes of the prototype live. Run and Job are under Now, so the Now tab stays marked on them. */
-export const NOW_PATH = '/runs';
-export const MACHINES_PATH = '/pool/machines';
-export const runPath = (id: number) => `/runs/${id}`;
-export const jobPath = (id: number) => `/jobs/${id}`;
-export const machinePath = (id: string) => `${MACHINES_PATH}/${id}`;
+// LOOK212: the paths are built in links.tsx only; re-exported here for the pages that import them from pool.ts.
+export { MACHINES_PATH, RUNS_LIVE as NOW_PATH, jobPath, machinePath, runPath } from './links';
+import { jobPath, machinePath } from './links';
 
 /** The recording started at 07:53:32 local time on 04 Dec 2026. */
 const BASE_MS = new Date(2026, 11, 4, 7, 53, 32).getTime();

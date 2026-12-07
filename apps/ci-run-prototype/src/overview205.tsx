@@ -20,33 +20,41 @@ import {
   type StatusKind,
 } from '@crsp/ui';
 import { clock, dur, machineById, repoShort } from './data';
+import {
+  finishedRuns,
+  isLiveJob,
+  jobItems,
+  jobsRunningAt,
+  liveRuns,
+  liveRunsOf,
+  queuedJobsOf,
+  runsActiveAt,
+  runsAt,
+} from './model';
+import { runStatus } from './states';
+import { runLabel } from './words';
 import { problemsAt, type Problem } from './doctor6';
 import { allRepos, problemsOn, repoIsOff } from './elements9';
-import { ALL_RUNS, isLiveJob, jobItems, liveRunsOf, queuedJobsOf } from './ia11';
 import { machineRows } from './machines8';
 import { Live } from './pages5';
 import { Bar } from './bars11';
 import { demoOn } from './demo';
 import { placePath, REPOSITORIES_PATH, runnerOfMachine, type Place } from './places';
-import { MACHINES_PATH, jobPath, machinePath, runPath } from './pool';
 import { RUNNER_STATE, runnerRows } from './pool11';
 import {
+  JOBS_HISTORY,
   JOBS_LIVE,
+  JobLink,
+  MACHINES_PATH,
+  MachineLink,
   REPOSITORIES_LIVE,
   RUNNERS_PATH,
   RUNS_HISTORY,
   RUNS_LIVE,
-} from './reporting11';
-import { KIND } from './runs10';
-import {
-  PAST,
-  RUNNING,
-  endTOf,
-  jobStateAt,
-  runLabel,
-  runStateAt,
-  type TRun,
-} from './runlists10';
+  RunLink,
+  listPath,
+  repoRunsPath,
+} from './links';
 import { useSim } from './sim';
 import { useStore, type Store } from './store';
 
@@ -58,28 +66,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 // ---------------------------------------------------------------------------------------------------------------
 // Data: the same helpers the Repositories, Runs, Jobs, Machines, Runners and Doctor pages use
 
-/** Runs that are live now, as Pool > Runs (Live) counts them. */
-const liveRuns = (t: number) =>
-  RUNNING.filter((r) => runStateAt(r, t) !== 'passed' && runStateAt(r, t) !== 'failed');
-
-/** How many runs were active at a clock second (started and not yet ended). */
-function runsActiveAt(at: number, t: number): number {
-  return ALL_RUNS.filter((r) => {
-    if (r.startT > at || r.startT > t) return false;
-    const end = r.result === undefined ? Infinity : endTOf(r);
-    return at < end;
-  }).length;
-}
-
-/** How many jobs ran at a clock second, over every run. */
-function jobsRunningAt(at: number, t: number): number {
-  let n = 0;
-  for (const r of ALL_RUNS) {
-    if (r.startT > at || r.startT > t) continue;
-    for (const j of r.jobs) if (jobStateAt(j, at - r.startT).state === 'running') n += 1;
-  }
-  return n;
-}
+// LOOK212: every count comes from the ONE model (model.ts) at t, the same records the lists and pages draw.
 
 /** The value at a share of the sorted list (nearest rank). */
 function percentile(values: readonly number[], p: number): number {
@@ -98,8 +85,6 @@ function fixPath(at: Place, id: string): string {
   }
   return placePath(at, id);
 }
-
-const runLink = (r: TRun) => `${runPath(r.link)}?run=${r.id}`;
 
 /** Worst first: a failure, then something waiting, then a note. */
 const SEVERITY: Record<StatusKind, number> = {
@@ -214,14 +199,13 @@ function RepositoriesCard({
     { key: 'needs', kind: 'failed' as const, word: 'need you', count: needs.length },
     { key: 'off', kind: 'off' as const, word: 'not using the pool', count: off.length },
   ].filter((i) => i.count > 0);
-  const day = PAST.filter((r) => endTOf(r) >= t - DAY && endTOf(r) <= t);
-  const passed = day.filter((r) => r.result === 'passed').length;
+  const day = finishedRuns(t).filter((r) => (r.endedAt ?? 0) >= t - DAY);
+  const passed = day.filter((r) => r.state === 'passed').length;
   const rate = day.length ? Math.round((passed / day.length) * 100) : 0;
   const active = repos.reduce((n, r) => n + liveRunsOf(r, t).length, 0);
   const queued = repos.reduce((n, r) => n + queuedJobsOf(r, t), 0);
   const counts = new Map<string, number>();
-  for (const r of [...day, ...RUNNING.filter((x) => x.startT <= t)])
-    counts.set(r.repo, (counts.get(r.repo) ?? 0) + 1);
+  for (const r of [...day, ...liveRuns(t)]) counts.set(r.def.repo, (counts.get(r.def.repo) ?? 0) + 1);
   const top = [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 3)
@@ -231,7 +215,7 @@ function RepositoriesCard({
       value: n,
       text: plural(n, 'run', 'runs'),
       linkName: `Open the runs of ${repoShort(repo)}`,
-      to: `${RUNS_HISTORY}?repo=${repo}`,
+      to: repoRunsPath(repo, true),
     }));
   return (
     <Card
@@ -288,18 +272,14 @@ function RepositoriesCard({
 
 function RunsCard({ t }: { t: number }) {
   const live = liveRuns(t);
-  const running = live.filter(
-    (r) => runStateAt(r, t) === 'running' || runStateAt(r, t) === 'failing',
-  );
-  const failing = live.filter((r) => runStateAt(r, t) === 'failing').length;
-  const queued = live.filter((r) => runStateAt(r, t) === 'waiting').length;
-  const failedHour = PAST.filter(
-    (r) => r.result === 'failed' && endTOf(r) >= t - 3600 && endTOf(r) <= t,
-  ).length;
+  const running = live.filter((r) => r.state === 'running' || r.state === 'failing');
+  const failing = live.filter((r) => r.state === 'failing').length;
+  const queued = live.filter((r) => r.state === 'waiting').length;
+  const failedHour = finishedRuns(t).filter((r) => r.state === 'failed' && (r.endedAt ?? 0) >= t - 3600).length;
   // Runs active every 5 minutes over the last 2 hours, oldest first.
-  const trend = Array.from({ length: 24 }, (_, i) => runsActiveAt(t - (23 - i) * 300, t));
-  const newest = [...RUNNING.filter((r) => r.startT <= t), ...PAST]
-    .sort((a, b) => b.startT - a.startT)
+  const trend = Array.from({ length: 24 }, (_, i) => runsActiveAt(t - (23 - i) * 300));
+  const newest = runsAt(t)
+    .sort((a, b) => b.startAt - a.startAt)
     .slice(0, 3);
   return (
     <Card
@@ -310,7 +290,7 @@ function RunsCard({ t }: { t: number }) {
         <OpenLinks
           links={[
             { to: RUNS_LIVE, text: 'Open Runs' },
-            { to: `${RUNS_HISTORY}?result=failed`, text: 'Failed runs' },
+            { to: listPath(RUNS_HISTORY, { result: 'failed' }), text: 'Failed runs' },
           ]}
         />
       }
@@ -319,7 +299,7 @@ function RunsCard({ t }: { t: number }) {
         items={[
           { n: running.length, word: 'running' },
           ...(failing ? [{ n: failing, word: 'failing' }] : []),
-          { n: queued, word: 'queued' },
+          { n: queued, word: 'waiting' },
           { n: failedHour + failing, word: 'failed, last hour' },
         ]}
       />
@@ -338,17 +318,11 @@ function RunsCard({ t }: { t: number }) {
         ]}
       />
       <ul className="p-ov-list" aria-label="Newest runs">
-        {newest.map((r) => {
-          const st = runStateAt(r, t);
-          return (
-            <li key={r.id}>
-              <Status kind={KIND[st]} word={st} />{' '}
-              <Link className="ds-link" to={runLink(r)} title={runLabel(r)}>
-                {runLabel(r)}
-              </Link>
-            </li>
-          );
-        })}
+        {newest.map((r) => (
+          <li key={r.def.id}>
+            <Status {...runStatus(r.state)} /> <RunLink run={r.def}>{runLabel(r.def)}</RunLink>
+          </li>
+        ))}
       </ul>
     </Card>
   );
@@ -365,7 +339,7 @@ function JobsCard({ t }: { t: number }) {
   const p95 = percentile(waits, 95);
   const scale = Math.max(p95, 60);
   // Jobs running each minute over the last 30 minutes, oldest first.
-  const trend = Array.from({ length: 30 }, (_, i) => jobsRunningAt(t - (29 - i) * 60, t));
+  const trend = Array.from({ length: 30 }, (_, i) => jobsRunningAt(t - (29 - i) * 60));
   return (
     <Card
       title="Jobs now"
@@ -375,8 +349,8 @@ function JobsCard({ t }: { t: number }) {
         <OpenLinks
           links={[
             { to: JOBS_LIVE, text: 'Open Jobs' },
-            ...(waiting.length ? [{ to: `${JOBS_LIVE}?state=waiting`, text: 'Waiting jobs' }] : []),
-            { to: `${JOBS_LIVE}/history`, text: 'Finished jobs' },
+            ...(waiting.length ? [{ to: listPath(JOBS_LIVE, { state: 'waiting' }), text: 'Waiting jobs' }] : []),
+            { to: JOBS_HISTORY, text: 'Finished jobs' },
           ]}
         />
       }
@@ -392,12 +366,9 @@ function JobsCard({ t }: { t: number }) {
           {
             name: 'Longest wait now',
             value: longest ? (
-              <Link
-                className="ds-link"
-                to={`${jobPath(longest.job.link)}?job=${longest.job.id}`}
-              >
+              <JobLink job={{ id: longest.id, name: longest.job.name }}>
                 {dur(longest.waited)}, {longest.job.name}
-              </Link>
+              </JobLink>
             ) : (
               'nothing waits'
             ),
@@ -463,9 +434,7 @@ function MachinesCard({ t, s }: { t: number; s: Store }) {
         {rows.map((r) => (
           <li key={r.m.id} className="p-ov-machine">
             <span className="p-ov-machine__head">
-              <Link className="ds-link" to={machinePath(r.m.id)}>
-                {r.m.name}
-              </Link>{' '}
+              <MachineLink id={r.m.id}>{r.m.name}</MachineLink>{' '}
               <Status
                 kind={r.kind}
                 word={r.problem && r.state === 'online' ? 'needs a look' : r.state}
@@ -539,7 +508,7 @@ function RunnersCard({ t, problems }: { t: number; problems: Problem[] }) {
         <OpenLinks
           links={[
             { to: RUNNERS_PATH, text: 'Open Runners' },
-            ...(offline.size ? [{ to: `${RUNNERS_PATH}?state=offline`, text: 'Offline runners' }] : []),
+            ...(offline.size ? [{ to: listPath(RUNNERS_PATH, { state: 'offline' }), text: 'Offline runners' }] : []),
           ]}
         />
       }
@@ -565,7 +534,7 @@ function RunnersCard({ t, problems }: { t: number; problems: Problem[] }) {
           {[...offline.values()].map((m) => (
             <li key={m.id}>
               <Status kind="off" word="not taking jobs" />{' '}
-              <Link className="ds-link" to={`${RUNNERS_PATH}?machine=${m.id}`}>
+              <Link className="ds-link" to={listPath(RUNNERS_PATH, { machine: m.id })}>
                 {plural(m.n, 'runner', 'runners')} on {m.name}
               </Link>
             </li>

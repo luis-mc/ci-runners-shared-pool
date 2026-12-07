@@ -365,7 +365,7 @@ function rawStep(s: StepView, c: Ctx): string[] {
   else if (setupAction(name, c)) out = setupAction(name, c) ?? [];
   else {
     const body = cmd ? runGroup(cmd) : [];
-    const pad = s.state === 'running' ? Math.floor(s.secs * 3) : Math.min(40, s.secs * 2);
+    const pad = s.state === 'running' ? Math.min(120, Math.floor(s.secs * 3)) : Math.min(40, s.secs * 2);
     const padding = Array.from({ length: pad }, (_, i) => padLine(cmd, name, i)).filter(
       (l): l is string => l !== undefined,
     );

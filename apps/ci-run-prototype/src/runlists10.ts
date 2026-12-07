@@ -6,18 +6,11 @@
 // Ids: run 8 000 000 + n, job 9 000 000 + n (n in the order below; the LOOK207 page ids stay valid). `legacyId` is the
 // LOOK196 list id (`run-2731`, `r1-19`) that old addresses (`?run=`, `?job=`) still carry; the pages redirect it.
 // Demo data only, the same on every reload.
-import { MACHINES, runnerShort, type JobDef, type RunDef, type StepDef } from './data';
-import { rand, seedOf } from './pages5';
-
-/** The machine id of a job GitHub ran on its own hosted runner: it never used the pool. */
-export const GITHUB_HOSTED = 'github';
+import { GITHUB_HOSTED, MACHINES, runnerShort, type JobDef, type RunDef, type StepDef } from './data';
+import { demoRand as rand, demoSeed as seedOf } from './fleet';
 
 const RUN_BASE = 8_000_000;
 const JOB_BASE = 9_000_000;
-
-/** Where a job ran: the pool machine's name, or `GitHub-hosted`. */
-export const machineLabel = (id: string): string =>
-  id === GITHUB_HOSTED ? 'GitHub-hosted' : (MACHINES.find((m) => m.id === id)?.name ?? id);
 
 const REPO_OF = {
   moobable: 'luis-mc/moobable',
@@ -401,7 +394,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const MAIN_LOG = (name: string): string[] => [`Run ${name}`, 'compiling 214 files', 'tests: 118 passed, 0 failed'];
 
 /** The steps of a generated job: set up, check out, install, the job's own command, clean up. */
-function stepsOf(job: GJob, runner: string, sha: string): StepDef[] {
+function stepsFor(job: GJob, runner: string, sha: string): StepDef[] {
   const total = Math.max(5, job.durSec);
   const shares: readonly (readonly [string, number, readonly string[]])[] = [
     ['Set up job', 0.05, ['Current runner version: 2.330.0', `Runner name: ${runner}`]],
@@ -449,7 +442,7 @@ function records(groups: readonly GRun[]): { runs: RunDef[]; jobs: JobDef[] } {
         runner,
         slot: full ? full.slot : 1,
         ...(j.cutSec !== undefined ? { cancelAt: g.startT + j.cutSec } : {}),
-        steps: stepsOf(j, runner, sha),
+        steps: stepsFor(j, runner, sha),
         legacyId: j.key,
       });
     }

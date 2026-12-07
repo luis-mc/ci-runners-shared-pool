@@ -1,7 +1,7 @@
 // The few parts every screen of the CI-run path shares: the state word, one job row and one run block. A job row is
 // the same on Now, Run and Machine, so a job reads the same everywhere (CORE-1).
 import { Link } from 'react-router-dom';
-import { Button, Status, type StatusKind } from '@crsp/ui';
+import { Status, type StatusKind } from '@crsp/ui';
 import {
   isFailedState,
   JOBS,

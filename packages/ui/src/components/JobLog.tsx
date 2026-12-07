@@ -158,7 +158,7 @@ export function JobLog({
   useEffect(() => {
     if (!scroll) return;
     const el = document.getElementById(`jl-${jobId}-${scroll.step}-${scroll.no}`);
-    if (el) el.scrollIntoView({ block: 'center' });
+    el?.scrollIntoView?.({ block: 'center' });
   }, [scroll, jobId]);
 
   // Follow: the page, not a box inside it, scrolls to the last line of the running step while new lines arrive. Any
@@ -166,7 +166,7 @@ export function JobLog({
   const runningLines = running?.lineCount ?? 0;
   const followNow = follow && running !== undefined && open.has(running.n);
   useEffect(() => {
-    if (followNow) lastLine.current?.scrollIntoView({ block: 'end' });
+    if (followNow) lastLine.current?.scrollIntoView?.({ block: 'end' });
   }, [followNow, runningLines]);
   useEffect(() => {
     if (!followNow) return;
