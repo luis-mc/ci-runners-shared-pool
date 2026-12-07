@@ -5,17 +5,19 @@ import (
 	"strings"
 )
 
-// WindowsSocketDir is the folder of the hook socket on Windows. It is its own
-// folder beside the crsp data folder, not inside it: the data folder belongs to
-// SYSTEM and Administrators, and a runner account must not need any right on it
-// to reach the socket (CRSP720). Windows checks the rights of the socket file and
-// its own folder only; the folders above are passed through.
+// WindowsSocketDir is the folder of the hook socket on Windows: a subfolder
+// "hook" of the crsp data folder, so crsp keeps one data folder that uninstall
+// removes (lifecycle LC-33, CRSP718). The subfolder has its own rights (below),
+// cut off from the data folder. A runner account has no right on the data
+// folder itself; Windows checks the rights of the socket file and its own
+// folder, and passes through the folders above through the bypass
+// traverse-checking privilege that every account holds by default (CRSP720).
 func WindowsSocketDir(getenv func(string) string) string {
 	pd := strings.TrimSpace(getenv("PROGRAMDATA"))
 	if pd == "" {
 		pd = `C:\ProgramData`
 	}
-	return filepath.Join(pd, "crsp-hook")
+	return filepath.Join(pd, "crsp", "hook")
 }
 
 // Well-known SIDs: SYSTEM and the Administrators group.

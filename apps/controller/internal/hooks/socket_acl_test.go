@@ -1,23 +1,26 @@
 package hooks
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 )
 
-func TestDefaultSocketWindowsIsOutsideTheDataFolder(t *testing.T) {
+func TestDefaultSocketWindowsIsOneDataFolder(t *testing.T) {
 	env := func(k string) string {
 		if k == "PROGRAMDATA" {
 			return `D:\PD`
 		}
 		return ""
 	}
-	got := defaultSocket("windows", env)
-	if !strings.HasSuffix(strings.ReplaceAll(got, "/", `\`), `crsp-hook\agent.sock`) || !strings.Contains(got, `D:`) {
+	got := strings.ReplaceAll(defaultSocket("windows", env), "/", `\`)
+	if got != `D:\PD\crsp\hook\agent.sock` {
 		t.Fatalf("socket = %q", got)
 	}
-	if strings.Contains(got, `PD`+string(rune(92))+`crsp`+string(rune(92))) {
-		t.Fatalf("socket %q is inside the crsp data folder", got)
+	// LC-33: no second crsp* folder beside the data folder.
+	dir := WindowsSocketDir(env)
+	if filepath.Base(filepath.Dir(dir)) != "crsp" || filepath.Base(filepath.Dir(filepath.Dir(dir))) != "PD" {
+		t.Fatalf("socket dir %q is not inside the one crsp data folder", dir)
 	}
 	if d := WindowsSocketDir(func(string) string { return "" }); !strings.HasPrefix(d, `C:\ProgramData`) {
 		t.Fatalf("fallback dir = %q", d)
@@ -28,7 +31,7 @@ func TestDefaultSocketWindowsIsOutsideTheDataFolder(t *testing.T) {
 }
 
 func TestSocketACLCommands(t *testing.T) {
-	lock := strings.Join(SocketLockCommand(`C:\ProgramData\crsp-hook`), " ")
+	lock := strings.Join(SocketLockCommand(`C:\ProgramData\crsp\hook`), " ")
 	for _, want := range []string{"/inheritance:r", "S-1-5-18:(OI)(CI)F", "S-1-5-32-544:(OI)(CI)F"} {
 		if !strings.Contains(lock, want) {
 			t.Errorf("lock %q lacks %q", lock, want)
@@ -37,7 +40,7 @@ func TestSocketACLCommands(t *testing.T) {
 	if strings.Contains(lock, "crsp-runners") {
 		t.Error("the lock step must not name the runner group")
 	}
-	grp := strings.Join(SocketGroupCommand(`C:\ProgramData\crsp-hook`, "crsp-runners"), " ")
+	grp := strings.Join(SocketGroupCommand(`C:\ProgramData\crsp\hook`, "crsp-runners"), " ")
 	if !strings.Contains(grp, "crsp-runners:(OI)(CI)M") || strings.Contains(grp, `\crsp `) {
 		t.Errorf("group grant = %q", grp)
 	}
