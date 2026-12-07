@@ -52,8 +52,12 @@ const jobLink = (n: number) =>
   (realJobs[n % realJobs.length] as (typeof JOBS)[number]).id;
 const runLink = (n: number) => (RUNS[n % RUNS.length] as (typeof RUNS)[number]).id;
 
+/** The machine id of a job GitHub ran on its own hosted runner: it never used the pool. */
+export const GITHUB_HOSTED = 'github';
+
 /** A runner on a machine, by an index: `docker-3` on GameRoomPC. */
 function runnerOn(machineId: string, i: number): string {
+  if (machineId === GITHUB_HOSTED) return 'ubuntu-latest';
   const m = MACHINES.find((x) => x.id === machineId);
   const r = m?.runners[i % (m.runners.length || 1)];
   return r ? runnerShort(r.name, machineId) : 'pool-1';
@@ -85,7 +89,7 @@ const MOOBABLE: readonly Stage[] = [
       { name: 'app smoke (macos)', machine: 'macmini', base: 180 },
     ],
   },
-  { jobs: [{ name: 'release notes', machine: 'linuxsrv', base: 35 }] },
+  { jobs: [{ name: 'release notes', machine: GITHUB_HOSTED, base: 35 }] },
 ];
 
 const MOOBABLE_BIG: readonly Stage[] = [
@@ -114,7 +118,7 @@ const MOOBABLE_BIG: readonly Stage[] = [
       { name: 'app smoke (macos)', machine: 'macmini', base: 180 },
     ],
   },
-  { jobs: [{ name: 'release notes', machine: 'linuxsrv', base: 35 }] },
+  { jobs: [{ name: 'release notes', machine: GITHUB_HOSTED, base: 35 }] },
 ];
 
 const POOL: readonly Stage[] = [
@@ -147,13 +151,23 @@ const STANDARDS: readonly Stage[] = [
       { name: 'link check', machine: 'rpi5', base: 75 },
       { name: 'plugin tests', machine: 'gameroompc', base: 110 },
       { name: 'schema check', machine: 'linuxsrv', base: 50 },
-      { name: 'markdown lint', machine: 'rpi5', base: 35 },
+      { name: 'markdown lint', machine: GITHUB_HOSTED, base: 35 },
     ],
   },
 ];
 
 const waitOf = (r: () => number, machine: string): number =>
-  Math.round(r() * r() * (machine === 'macmini' ? 200 : machine === 'rpi5' ? 90 : 45));
+  Math.round(
+    r() *
+      r() *
+      (machine === 'macmini'
+        ? 200
+        : machine === 'rpi5'
+          ? 90
+          : machine === GITHUB_HOSTED
+            ? 12
+            : 45),
+  );
 
 /** Lays the stages out on the axis: a stage is queued when the one before it ended, then each job waits for a runner. */
 function layout(
@@ -425,7 +439,11 @@ export const endTOf = (run: TRun): number => run.startT + runEndSec(run);
 
 /** The pool machines a run used, once each, in the order of its first job. */
 export function machinesOf(run: TRun): string[] {
-  return [...new Set(run.jobs.map((j) => j.machine))].map(
-    (id) => MACHINES.find((m) => m.id === id)?.name ?? id,
-  );
+  return [...new Set(run.jobs.map((j) => j.machine))].map(machineLabel);
 }
+
+/** Where a job ran: the pool machine's name, or `GitHub-hosted`. */
+export const machineLabel = (id: string): string =>
+  id === GITHUB_HOSTED
+    ? 'GitHub-hosted'
+    : (MACHINES.find((m) => m.id === id)?.name ?? id);

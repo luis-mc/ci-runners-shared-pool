@@ -4,7 +4,14 @@
 // Demo data only; it never calls a controller.
 import { StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import {
   Header,
   KeyHintsProvider,
@@ -91,7 +98,6 @@ const VISUAL_PATH = `/pool/${VISUAL.path}`;
  * under it (the shared menu's route prefix match), so Now stays marked on a run or a job. */
 const POOL_PAGES = [
   { to: NOW_PATH, label: 'Now' },
-  { to: RUNS_PATH, label: 'Runs' },
   { to: HISTORY_PATH, label: 'History' },
   { to: VISUAL_PATH, label: VISUAL.name },
   { to: MACHINES_PATH, label: 'Machines' },
@@ -105,6 +111,7 @@ const SETUP_PAGES = [
 ] as const;
 
 const AREAS: readonly NavItem[] = [
+  { to: RUNS_PATH, label: 'Runs' },
   { to: '/pool', label: 'Now', pages: POOL_PAGES },
   { to: '/setup', label: 'Setup', pages: SETUP_PAGES },
   { to: '/doctor', label: 'Doctor' },
@@ -240,8 +247,11 @@ function Shell() {
       <PoolTabs />
       <SetupTabs />
       <Routes>
-        {/* The address of the area (the top menu's Now) shows Now; every other unknown address answers Not found. */}
-        <Route path="/" element={<NowScreen />} />
+        {/* Runs is the first screen: the root address opens it; /pool shows Now; every other unknown address answers Not found. */}
+        <Route
+          path="/"
+          element={DEMO_OPEN ? <NowScreen /> : <Navigate to={RUNS_PATH} replace />}
+        />
         <Route path="/pool" element={<NowScreen />} />
         <Route path={NOW_PATH} element={<NowScreen />} />
         <Route path={`${NOW_PATH}/runs/:id`} element={<RunScreen />} />

@@ -1,4 +1,4 @@
-// LOOK196: Pool > Runs. Two lists of CI runs on the pool: Running now (every run with a job queued or running, live on
+// LOOK196/LOOK197: Runs, the console's first screen (D302). Two lists of CI runs on the pool: Running now (every run with a job queued or running, live on
 // the mock clock) and Past runs (the latest 20 that finished, newest first, filtered by result and repository). A row
 // opens in place to the run's job timeline (the shared Waterfall); the run's name opens the run page and a job bar opens
 // the job page. One layout, shared parts only (CORE-1 to CORE-7); the demo data is in runlists10.ts.
@@ -20,18 +20,19 @@ import {
   type StatusKind,
   type WaterfallRow,
 } from '@crsp/ui';
-import { MACHINES, dur, repoShort } from './data';
+import { dur, repoShort } from './data';
 import { jobPath, msAt, runPath } from './pool';
 import { Freshness } from './parts';
 import { useSim } from './sim';
 import { clock } from './data';
-import { Crumbs } from './ui6';
 import {
   PAST,
   RUNNING,
   RUN_REPOS,
+  GITHUB_HOSTED,
   endTOf,
   jobStateAt,
+  machineLabel,
   machinesOf,
   runEndSec,
   runStateAt,
@@ -41,7 +42,7 @@ import {
   type TRun,
 } from './runlists10';
 
-export const RUNS_PATH = '/pool/runs';
+export const RUNS_PATH = '/runs';
 
 const KIND: Record<RunStateAt, StatusKind> = {
   waiting: 'waiting',
@@ -52,7 +53,7 @@ const KIND: Record<RunStateAt, StatusKind> = {
   cancelled: 'off',
 };
 
-const machineName = (id: string) => MACHINES.find((m) => m.id === id)?.name ?? id;
+const machineName = machineLabel;
 
 /** One job as a bar: queue wait light, run solid, red when it failed, a forecast bracket while it runs. */
 function waterfallRow(a: JobAt, nav: (to: string) => void): WaterfallRow | null {
@@ -72,14 +73,14 @@ function waterfallRow(a: JobAt, nav: (to: string) => void): WaterfallRow | null 
   const forecastEnd = Math.max(j.startSec + typical(j.name), a.endSec + 30);
   const detail =
     a.state === 'waiting'
-      ? `waiting ${dur(a.waited)} for a runner on ${machineName(j.machine)}`
+      ? `waiting ${dur(a.waited)} in the queue for ${j.machine === GITHUB_HOSTED ? 'a GitHub-hosted runner' : `a runner on ${machineName(j.machine)}`}`
       : a.state === 'running'
         ? `running ${dur(a.ran)}, waited ${dur(a.waited)}; forecast ${dur(forecastEnd * 0.92 - j.startSec)} to ${dur(forecastEnd * 1.08 - j.startSec)}`
         : `${a.state} after ${dur(a.ran)}, waited ${dur(a.waited)}`;
   return {
     id: j.id,
     label: j.name,
-    sublabel: `${j.runner} on ${machineName(j.machine)}`,
+    sublabel: `${j.machine === GITHUB_HOSTED ? 'GitHub-hosted' : `${j.runner} on ${machineName(j.machine)}`}, queue ${dur(a.state === 'waiting' ? a.waited : j.startSec - j.queueSec)}`,
     status,
     startSec,
     endSec: a.endSec,
@@ -202,7 +203,6 @@ export function RunsScreen() {
 
   return (
     <Page>
-      <Crumbs trail={[{ to: '/pool/now', label: 'Now' }]} />
       <PageHeader
         title="Runs"
         lead={`${running.length} ${running.length === 1 ? 'run' : 'runs'} running now${failedNow ? `, ${failedNow} with a failed job` : ''}. The latest ${PAST.length} that finished are below.`}

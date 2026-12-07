@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: [apps/controller/cmd/crsp/**, apps/controller/internal/cli/**]
 design_system: [content action-vocabulary, content message-wording, content dates-times-numbers]
-last_verified: 2026-12-03
+last_verified: 2026-12-07
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -17,7 +17,7 @@ generator: luismc-docs 2.6.1
 
 The top half (sections 1 to 4) is for every reader. The bottom half (5 to 12) is for engineers.
 
-The binary is built in part. Built: `controller`, `agent` (`run`, `join`, `install`), `tray`, `version`, sign-in, contexts, repositories, machines, runners, jobs, `doctor`, `backup` and `restore`, `update`, `uninstall` and `completion`. Built by CRSP259: `config export|plan|apply` and `config import --dry-run`. Not built: the items in section 11. On a Mac, `crsp agent` also gives the agent a counter of macOS VMs for its machine report (machines R5.14, CRSP114); it adds no command.
+The binary is built in part. Built: `controller`, `agent` (`run`, `join`, `install`), `tray`, `version`, sign-in, contexts, repositories, machines, runners, jobs, `doctor`, `backup` and `restore`, `update`, `uninstall` and `completion`. Built by CRSP259: `config export|plan|apply` and `config import --dry-run`. Not built: the items in section 11. On a Mac, `crsp agent` also gives the agent a counter of macOS VMs for its machine report (machines R5.14, CRSP114); it adds no command. The same processes carry the image work of RELEASE-101 (IMG6 to IMG9): the container backend rebuilds the pool image aside and swaps it once no job runs (checked every 10 minutes), and the agent link carries the Images page's rebuild and delete requests. Layers from job needs move to Automatic once on update. None of this adds a command or flag.
 
 The controller and the agent write their logs through a redacting handler (`apps/controller/internal/logging`, github-integration R6.3), so no token, PEM block or stored secret value reaches a log line.
 

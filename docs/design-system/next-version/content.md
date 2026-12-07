@@ -2976,11 +2976,11 @@ Setup stays one main section and draws three tabs with the shared tab row: Repos
 
 ## Runs lists words, LOOK196
 
-Now > Runs (`/pool/runs`) holds two lists of CI runs on the pool: Running now (every run with a job queued or running, live) and Past runs (the latest 20 that finished, newest first). A row opens in place to the run's jobs on one time axis; the run name opens the run page and a job bar opens the job page. Prototype only.
+Runs (`/runs`, D302, LOOK197) is the first area of the console and the screen that opens at `/`. It holds two lists of CI runs on the pool: Running now (every run with a job queued or running, live) and Past runs (the latest 20 that finished, newest first). A row opens in place to the run's jobs on one time axis; the run name opens the run page and a job bar opens the job page. Prototype only.
 
 | Word | Where |
 |---|---|
-| Runs | The tab (Now area) and the page title. |
+| Runs | The first item of the main menu and the page title. |
 | Running now | The title of the first list: runs with a job queued or running. |
 | Past runs | The title of the second list, with the count that matches the filters. |
 | running / waiting / failing / passed / failed / cancelled | The status of a run. _failing_ is a run that still runs and has a failed job. |
@@ -2988,7 +2988,9 @@ Now > Runs (`/pool/runs`) holds two lists of CI runs on the pool: Running now (e
 | Machines | The pool machines the run's jobs use, as a short list with a count. |
 | Elapsed / Started | Columns of Running now. |
 | Took / Ended | Columns of Past runs. |
-| Jobs | The word of the row that opens the run's jobs; each job bar says its runner and machine, `waits {time}` while queued and its duration at the right. |
+| Jobs | The word of the row that opens the run's jobs; each job bar says where it ran, `{runner} on {machine}` or `GitHub-hosted`, then `queue {time}`; it says `waits {time}` while queued and its duration at the right. |
+| GitHub-hosted | Where a job ran when GitHub ran it on its own runner, not on a pool machine; also in the Machines column. |
+| waiting {time} in the queue for a runner on {machine} / a GitHub-hosted runner | The detail of a queued job bar. |
 | Result: All, Passed, Failed, Cancelled / Every repository | The filters of Past runs. |
 | No run is queued or running on the pool. | Running now when it is empty. |
 | No finished run matches. Choose All or another repository to see them. | Past runs when the filters match nothing. |
