@@ -20,7 +20,8 @@ import {
   Tabs,
   TopMenu,
   TextLink,
-  TopMenuButton,
+  PhoneMenu,
+  usePhone,
   useLayout,
   useMenuPlacement,
   type NavItem,
@@ -33,21 +34,18 @@ import { JobScreen, MachineScreen, RunScreen } from './screens';
 import { CrumbContext, type Crumb } from './crumbs207';
 import {
   AddMachineScreen,
-  ImagesScreen,
+  AddRunnersScreen,
   MachineSetupScreen,
   RepoSetupScreen,
   SizesScreen,
 } from './setup6';
-import { DoctorScreen } from './doctor6';
+import { DoctorScreen } from './doctor214';
 import { ServiceBanner } from './ui6';
 import { DEMO_OPEN } from './demo';
 import { serviceOf, useStore } from './store';
-import {
-  NotFoundScreen,
-  RepositoriesScreen,
-  RunnerScreen,
-} from './elements9';
-import { CloudScreen, RegistryScreen } from './setup8';
+import { NotFoundScreen, RepositoriesScreen, RunnerScreen } from './elements9';
+import { OldSharedRedirect, RegistryRedirect } from './services217';
+import { CloudPageScreen, GithubAppScreen, ImagesScreen } from './pages217';
 import {
   AnalyticsScreen,
   ChartsScreen,
@@ -56,9 +54,9 @@ import {
   SavingsScreen,
   SuggestionScreen,
   SuggestionsScreen,
-} from './analytics6';
-import { AuditScreen, SettingScreen, SettingsScreen } from './settings6';
-import { HelpScreen } from './help6';
+} from './analytics215';
+import { AuditScreen, SettingsScreen } from './settings215';
+import { HelpScreen } from './help214';
 import {
   Checks7Screen,
   Failures7Screen,
@@ -72,9 +70,9 @@ import { SimProvider } from './sim';
 import { applyChosenLook } from './look';
 import {
   JOBS_HISTORY,
+  JOBS_ISSUES,
   JOBS_LIVE,
-  JobsHistoryScreen,
-  JobsLiveScreen,
+  JobsScreen,
   REPOSITORIES_HISTORY,
   REPOSITORIES_LIVE,
   RUNNERS_PATH,
@@ -85,8 +83,15 @@ import {
   RunsHistoryScreen,
   RunsLiveScreen,
 } from './reporting11';
-import { SHARED_SERVICES_PATH, UPDATES_PATH } from './links';
-import { APP_VERSION } from './words';
+import {
+  MACHINES_DEFAULTS_PATH,
+  MACHINES_ISSUES_PATH,
+  RUNNERS_ADD_PATH,
+  RUNNERS_ISSUES_PATH,
+  SHARED_SERVICES_PATH,
+  UPDATES_PATH,
+} from './links';
+import { APP_VERSION, MENU_WORDS } from './words';
 import { SharedServicesScreen } from './shared213';
 import { AddRepoWizardScreen, RemoveRepoWizardScreen } from './wizards213';
 import { MachinesScreen, PoolConfigScreen, RunnersScreen } from './pool11';
@@ -100,7 +105,7 @@ import {
   POOL_PATH,
   REGISTRY_PATH,
   REPOSITORIES_PATH,
-  SHARED_PATH,
+  OLD_SHARED_PATH,
   SIZES_PATH,
 } from './places';
 import { RESEARCH_PATH, ResearchShell } from './research/research';
@@ -130,6 +135,16 @@ const SETUP_PAGES: readonly AreaPage[] = [
   { to: SHARED_SERVICES_PATH, label: 'Shared services' },
 ];
 
+const ANALYTICS_PAGES: readonly AreaPage[] = [
+  { to: '/analytics', label: 'Overview', end: true },
+  { to: '/analytics/suggestions', label: 'Suggestions' },
+  { to: '/analytics/savings', label: 'Savings' },
+  { to: '/analytics/compare', label: 'Compare' },
+  { to: '/analytics/charts', label: 'Charts' },
+  { to: '/analytics/elsewhere', label: 'Run elsewhere' },
+  { to: '/analytics/failures', label: 'Run failures' },
+];
+
 const AREAS: readonly NavItem[] = [
   // LOOK205: the CRSP overview is the first area and the landing page.
   { to: OVERVIEW_PATH, label: 'CRSP' },
@@ -137,7 +152,8 @@ const AREAS: readonly NavItem[] = [
   { to: REPOSITORIES_LIVE, label: 'Pool', pages: POOL_PAGES },
   { to: '/pool', label: 'Setup', pages: SETUP_PAGES },
   { to: '/doctor', label: 'Doctor' },
-  { to: '/analytics', label: 'Analytics' },
+  // LOOK215: Analytics has its pages as a second row, as Pool and Setup.
+  { to: '/analytics', label: 'Analytics', pages: ANALYTICS_PAGES },
   { to: '/settings', label: 'Settings' },
   { to: '/help', label: 'Help' },
 ];
@@ -145,42 +161,13 @@ const AREAS: readonly NavItem[] = [
 /** The layouts whose frame draws the area's pages as its own second menu row (as `useFrameDrawsPages` in the console). */
 const FRAME_DRAWS_PAGES = LAYOUT.slug === 'radar' || LAYOUT.slug === 'prompt';
 
-function useNarrow(): boolean {
-  const q = '(max-width: 720px)';
-  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
-  useEffect(() => {
-    const m = window.matchMedia(q);
-    const on = () => setNarrow(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return narrow;
-}
-
-/** The areas, as the console's `AreaMenu`: a row, one Menu button on a phone, the rail where the layout asks for it. */
+/** The areas, as the console's `AreaMenu`: a row, the shared phone menu on a phone, the rail where the layout asks for it. */
 function AreaMenu() {
   const { numberKeys } = useLayout();
-  const narrow = useNarrow();
-  const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  const phone = usePhone();
   const rail = useMenuPlacement() === 'rail';
-  if (!narrow || rail) return <TopMenu items={AREAS} numberKeys={numberKeys === true} />;
-  const here = AREAS.find(
-    (a) =>
-      pathname.startsWith(a.to) ||
-      (a.pages ?? []).some((p) => pathname === p.to || pathname.startsWith(`${p.to}/`)),
-  );
-  return (
-    <>
-      <TopMenuButton
-        open={open}
-        here={here?.label ?? 'Areas'}
-        onToggle={() => setOpen((o) => !o)}
-      />
-      {open ? <TopMenu items={AREAS} numberKeys={numberKeys === true} /> : null}
-    </>
-  );
+  if (!phone || rail) return <TopMenu items={AREAS} numberKeys={numberKeys === true} />;
+  return <PhoneMenu items={AREAS} words={MENU_WORDS} />;
 }
 
 /** The area's second row for a layout whose frame does not draw it: the shared `Tabs`, current by the address. */
@@ -189,7 +176,9 @@ function AreaTabs() {
   const navigate = useNavigate();
   // A rail menu (Gate Board, Mission Control) lists the area's pages under the area itself.
   const rail = useMenuPlacement() === 'rail';
-  if (FRAME_DRAWS_PAGES || rail) return null;
+  // On a phone the shared phone menu draws this row under its button.
+  const phone = usePhone();
+  if (FRAME_DRAWS_PAGES || rail || phone) return null;
   const area = AREAS.find(
     (a) =>
       a.pages &&
@@ -239,11 +228,7 @@ function Shell() {
         <Header
           product="CI Runners Shared Pool"
           // LOOK213 (owner, 07 Dec): the strip is gone; the app version sits top right and opens Settings, Updates.
-          menu={
-            <TextLink to={UPDATES_PATH}>
-              {APP_VERSION}
-            </TextLink>
-          }
+          menu={<TextLink to={UPDATES_PATH}>{APP_VERSION}</TextLink>}
           paletteHint="Ctrl+K"
           onPalette={() => undefined}
         />
@@ -261,68 +246,91 @@ function Shell() {
       <AreaTabs />
       {crumbs && LAYOUT.slug !== 'bulletin' ? <Breadcrumbs trail={crumbs} /> : null}
       <CrumbContext.Provider value={setCrumbs}>
-      <Routes>
-        {/* LOOK205: the CRSP overview is the first screen (was LOOK198 D303: Repositories): the root address opens it. Every unknown address answers Not found. */}
-        <Route
-          path="/"
-          element={DEMO_OPEN ? null : <Navigate to={OVERVIEW_PATH} replace />}
-        />
-        <Route path={OVERVIEW_PATH} element={<OverviewScreen />} />
-        <Route path={REPOSITORIES_LIVE} element={<RepositoriesLiveScreen />} />
-        <Route path={REPOSITORIES_HISTORY} element={<RepositoriesHistoryScreen />} />
-        <Route path={RUNS_LIVE} element={<RunsLiveScreen visual={VISUAL} />} />
-        <Route path={RUNS_HISTORY} element={<RunsHistoryScreen />} />
-        <Route path={`${RUNS_LIVE}/:id`} element={<RunScreen />} />
-        <Route path={JOBS_LIVE} element={<JobsLiveScreen visual={VISUAL} />} />
-        <Route path={JOBS_HISTORY} element={<JobsHistoryScreen />} />
-        <Route path={`${JOBS_LIVE}/:id`} element={<JobScreen />} />
-        {/* LOOK142: run and job pages with logs, checks, notices (runs7); ?preset=runfail|runlive|runwait|runok|checks. */}
-        <Route path="/pool/runs7" element={<Runs7Entry />} />
-        <Route path="/pool/runs7/notices" element={<Notices7Screen />} />
-        <Route path="/pool/runs7/checks/:sha" element={<Checks7Screen />} />
-        <Route path="/pool/runs7/:rid" element={<Run7Screen />} />
-        <Route path="/pool/runs7/:rid/jobs/:jid" element={<Job7Screen />} />
-        {/* LOOK198 (D305), LOOK210: Setup (was Pool) is the management area: Repositories, Pool configuration, Machines, Runners. */}
-        <Route path="/pool" element={<Navigate to={REPOSITORIES_PATH} replace />} />
-        <Route path={REPOSITORIES_PATH} element={<RepositoriesScreen />} />
-        <Route path={`${REPOSITORIES_PATH}/add`} element={<AddRepoWizardScreen />} />
-        <Route path={`${REPOSITORIES_PATH}/:owner/:name/remove`} element={<RemoveRepoWizardScreen />} />
-        <Route path={`${REPOSITORIES_PATH}/:owner/:name`} element={<RepoSetupScreen />} />
-        <Route path={POOL_PATH} element={<PoolConfigScreen />} />
-        <Route path={MACHINES_PATH} element={<MachinesScreen />} />
-        <Route path={`${MACHINES_PATH}/:id`} element={<MachineSetupScreen />} />
-        <Route path={RUNNERS_PATH} element={<RunnersScreen />} />
-        <Route path={`${RUNNERS_PATH}/:machine/:runner`} element={<RunnerPageScreen />} />
-        <Route path={SIZES_PATH} element={<SizesScreen />} />
-        <Route path={`${MACHINES_SETUP_PATH}/add`} element={<AddMachineScreen />} />
-        <Route path={`${MACHINES_SETUP_PATH}/:id`} element={<MachineSetupScreen />} />
-        <Route
-          path={`${MACHINES_SETUP_PATH}/:id/runners/:runner`}
-          element={<RunnerScreen />}
-        />
-        {/* LOOK198 (D306): Shared services and the GitHub App moved under Settings. */}
-        <Route path={SHARED_SERVICES_PATH} element={<SharedServicesScreen />} />
-        <Route path={SHARED_PATH} element={<Navigate to={SHARED_SERVICES_PATH} replace />} />
-        <Route path={CLOUD_PATH} element={<CloudScreen />} />
-        <Route path={REGISTRY_PATH} element={<RegistryScreen />} />
-        <Route path={IMAGES_PATH} element={<ImagesScreen />} />
-        <Route path={GITHUB_PATH} element={<SettingsScreen />} />
-        <Route path="/doctor" element={<DoctorScreen />} />
-        <Route path="/analytics" element={<AnalyticsScreen />} />
-        <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />
-        <Route path="/analytics/suggestions/:id" element={<SuggestionScreen />} />
-        <Route path="/analytics/savings" element={<SavingsScreen />} />
-        <Route path="/analytics/compare" element={<CompareScreen />} />
-        <Route path="/analytics/charts" element={<ChartsScreen />} />
-        <Route path="/analytics/elsewhere" element={<ElsewhereScreen />} />
-        <Route path="/analytics/failures" element={<Failures7Screen />} />
-        <Route path="/settings" element={<SettingsScreen />} />
-        <Route path="/settings/audit" element={<AuditScreen />} />
-        <Route path="/settings/:key" element={<SettingScreen />} />
-        <Route path={STATES_PATH} element={<StatesScreen />} />
-        <Route path="/help" element={<HelpScreen />} />
-        <Route path="*" element={<NotFoundScreen />} />
-      </Routes>
+        <Routes>
+          {/* LOOK205: the CRSP overview is the first screen (was LOOK198 D303: Repositories): the root address opens it. Every unknown address answers Not found. */}
+          <Route
+            path="/"
+            element={DEMO_OPEN ? null : <Navigate to={OVERVIEW_PATH} replace />}
+          />
+          <Route path={OVERVIEW_PATH} element={<OverviewScreen />} />
+          <Route path={REPOSITORIES_LIVE} element={<RepositoriesLiveScreen />} />
+          <Route path={REPOSITORIES_HISTORY} element={<RepositoriesHistoryScreen />} />
+          <Route path={RUNS_LIVE} element={<RunsLiveScreen visual={VISUAL} />} />
+          <Route path={RUNS_HISTORY} element={<RunsHistoryScreen />} />
+          <Route path={`${RUNS_LIVE}/:id`} element={<RunScreen />} />
+          {/* LOOK216: Jobs is one page with tabs, each at its own address (Live, History, Issues). */}
+          <Route path={JOBS_LIVE} element={<JobsScreen visual={VISUAL} />} />
+          <Route path={JOBS_HISTORY} element={<JobsScreen visual={VISUAL} />} />
+          <Route path={JOBS_ISSUES} element={<JobsScreen visual={VISUAL} />} />
+          <Route path={`${JOBS_LIVE}/:id`} element={<JobScreen />} />
+          {/* LOOK142: run and job pages with logs, checks, notices (runs7); ?preset=runfail|runlive|runwait|runok|checks. */}
+          <Route path="/pool/runs7" element={<Runs7Entry />} />
+          <Route path="/pool/runs7/notices" element={<Notices7Screen />} />
+          <Route path="/pool/runs7/checks/:sha" element={<Checks7Screen />} />
+          <Route path="/pool/runs7/:rid" element={<Run7Screen />} />
+          <Route path="/pool/runs7/:rid/jobs/:jid" element={<Job7Screen />} />
+          {/* LOOK198 (D305), LOOK210: Setup (was Pool) is the management area: Repositories, Pool configuration, Machines, Runners. */}
+          <Route path="/pool" element={<Navigate to={REPOSITORIES_PATH} replace />} />
+          <Route path={REPOSITORIES_PATH} element={<RepositoriesScreen />} />
+          <Route path={`${REPOSITORIES_PATH}/add`} element={<AddRepoWizardScreen />} />
+          <Route
+            path={`${REPOSITORIES_PATH}/:owner/:name/remove`}
+            element={<RemoveRepoWizardScreen />}
+          />
+          <Route
+            path={`${REPOSITORIES_PATH}/:owner/:name`}
+            element={<RepoSetupScreen />}
+          />
+          <Route path={POOL_PATH} element={<PoolConfigScreen />} />
+          {/* LOOK216: Machines and Runners have tabs, each at its own address (List, Default settings, Issues). */}
+          <Route path={MACHINES_PATH} element={<MachinesScreen />} />
+          <Route path={MACHINES_DEFAULTS_PATH} element={<MachinesScreen />} />
+          <Route path={MACHINES_ISSUES_PATH} element={<MachinesScreen />} />
+          <Route path={`${MACHINES_PATH}/:id`} element={<MachineSetupScreen />} />
+          <Route path={RUNNERS_PATH} element={<RunnersScreen />} />
+          <Route path={RUNNERS_ISSUES_PATH} element={<RunnersScreen />} />
+          <Route path={RUNNERS_ADD_PATH} element={<AddRunnersScreen />} />
+          <Route
+            path={`${RUNNERS_PATH}/:machine/:runner`}
+            element={<RunnerPageScreen />}
+          />
+          <Route path={SIZES_PATH} element={<SizesScreen />} />
+          <Route path={`${MACHINES_SETUP_PATH}/add`} element={<AddMachineScreen />} />
+          <Route path={`${MACHINES_SETUP_PATH}/:id`} element={<MachineSetupScreen />} />
+          <Route
+            path={`${MACHINES_SETUP_PATH}/:id/runners/:runner`}
+            element={<RunnerScreen />}
+          />
+          {/* LOOK217 (D306): the shared services live under Setup only; the old Settings addresses redirect. */}
+          <Route path={SHARED_SERVICES_PATH} element={<SharedServicesScreen />} />
+          <Route path={OLD_SHARED_PATH} element={<OldSharedRedirect />} />
+          <Route path={`${OLD_SHARED_PATH}/:service`} element={<OldSharedRedirect />} />
+          <Route
+            path="/settings/github"
+            element={<Navigate to={GITHUB_PATH} replace />}
+          />
+          <Route path={CLOUD_PATH} element={<CloudPageScreen />} />
+          <Route path={REGISTRY_PATH} element={<RegistryRedirect />} />
+          <Route path={IMAGES_PATH} element={<ImagesScreen />} />
+          <Route path={GITHUB_PATH} element={<GithubAppScreen />} />
+          <Route path="/doctor" element={<DoctorScreen />} />
+          <Route path="/analytics" element={<AnalyticsScreen />} />
+          <Route path="/analytics/suggestions" element={<SuggestionsScreen />} />
+          <Route path="/analytics/suggestions/:id" element={<SuggestionScreen />} />
+          <Route path="/analytics/savings" element={<SavingsScreen />} />
+          <Route path="/analytics/compare" element={<CompareScreen />} />
+          <Route path="/analytics/charts" element={<ChartsScreen />} />
+          <Route path="/analytics/elsewhere" element={<ElsewhereScreen />} />
+          <Route path="/analytics/failures" element={<Failures7Screen />} />
+          <Route path="/settings" element={<SettingsScreen />} />
+          <Route path="/settings/audit" element={<AuditScreen />} />
+          <Route path={UPDATES_PATH} element={<SettingsScreen />} />
+          <Route path="/settings/:key" element={<SettingsScreen />} />
+          <Route path={STATES_PATH} element={<StatesScreen />} />
+          <Route path="/help" element={<HelpScreen />} />
+          <Route path="/help/:topic" element={<HelpScreen />} />
+          <Route path="*" element={<NotFoundScreen />} />
+        </Routes>
       </CrumbContext.Provider>
     </Frame>
   );
@@ -349,7 +357,9 @@ function ReviewApp() {
           ]}
           current={research ? 'research' : examples ? 'examples' : 'prototype'}
           onChange={(id) =>
-            void navigate(id === 'research' ? RESEARCH_PATH : id === 'examples' ? STATES_PATH : '/')
+            void navigate(
+              id === 'research' ? RESEARCH_PATH : id === 'examples' ? STATES_PATH : '/',
+            )
           }
         />
       </div>

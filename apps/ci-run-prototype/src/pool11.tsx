@@ -21,10 +21,11 @@ import {
   Pane,
   RowPressAction,
   SelectField,
-  StatGrid,
-  StatTile,
   Status,
+  SettingRow,
+  SettingRows,
   Table,
+  TextField,
   type Column,
   type StatusKind,
 } from '@crsp/ui';
@@ -39,7 +40,8 @@ import {
   type MachineDef,
   type RunnerDef,
 } from './data';
-import { ProblemsPane, usePoolProblems } from './elements9';
+import { usePoolProblems } from './elements9';
+import { ProblemsPane } from './doctor214';
 import {
   KIND_WORD,
   OS_WORD,
@@ -56,14 +58,27 @@ import {
   type MachineSize,
 } from './ia11';
 import { Live } from './pages5';
-import { useStore } from './store';
 import { machineRows, type MachineRow } from './machines8';
 import { machinePath } from './pool';
-import { MACHINES_SETUP_PATH, machineSetup } from './places';
+import { INSTALLERS_PATH, MACHINES_SETUP_PATH, machineSetup } from './places';
 import { runnerPage } from './reporting11';
 import { useSim } from './sim';
 import { Bar } from './bars11';
+import { SETTING_DEFS, renamePool, useStore } from './store';
+import { SettingLine, isViewer } from './settings215';
+import { SETTINGS_WORDS as SW } from './words';
 import { FilterBar, useQueryFilters } from './filterbar';
+import {
+  MACHINES_DEFAULTS_PATH,
+  MACHINES_ISSUES_PATH,
+  MACHINES_PATH,
+  RUNNERS_ADD_PATH,
+  RUNNERS_ISSUES_PATH,
+  RUNNERS_PATH,
+} from './links';
+import { PageTabs, usePageTab, type PageTab } from './pagetabs';
+import { ADD_RUNNER_WORDS, TAB_WORDS, TOP_WORDS, issuesLabel } from './words';
+import { fact } from './parts';
 
 // ---------------------------------------------------------------------------------------------------------------
 // What the person changed in this session (defaults, pool configuration); a tiny store, so it survives a page change
@@ -486,12 +501,6 @@ export function MachinesScreen() {
       (!type || kindOf(r.m) === type || r.m.runners.some((x) => backendKind(x) === type)),
   );
   const needs = all.filter((r) => r.kind !== 'ok').length;
-  const online = all.filter((r) => r.state === 'online').length;
-  const busy = all.reduce((n, r) => n + r.busy, 0);
-  const slots = all.reduce((n, r) => n + r.total, 0);
-  const live = all.filter((r) => r.cpu !== undefined);
-  const avg = (f: (r: MachineRow) => number | undefined) =>
-    live.length ? Math.round(live.reduce((n, r) => n + (f(r) ?? 0), 0) / live.length) : 0;
   const issues = problems.filter((p) =>
     p.at?.some((x) => x.kind === 'machine' || x.kind === 'runner'),
   );
@@ -577,109 +586,125 @@ export function MachinesScreen() {
     { id: 'version', header: 'Version', cell: (r) => r.version, secondary: true },
     { id: 'seen', header: 'Last seen', cell: (r) => r.seen, line: 2 },
   ];
+  // LOOK216 (owner, 07 Dec): three tabs, each at its own address; no stat cards (the rows hold the numbers).
+  const tabs: PageTab[] = [
+    { id: 'list', label: TAB_WORDS.list, to: MACHINES_PATH },
+    { id: 'defaults', label: TAB_WORDS.defaults, to: MACHINES_DEFAULTS_PATH },
+    {
+      id: 'issues',
+      label: issuesLabel(issues.length),
+      to: MACHINES_ISSUES_PATH,
+      tone: issues.length ? 'problem' : undefined,
+    },
+  ];
+  const tab = usePageTab(tabs);
   return (
     <Page>
       <PageHeader
         title="Machines"
-        lead={`${all.length} machines${needs ? `, ${needs} ${needs === 1 ? 'needs' : 'need'} a look` : ', all taking jobs'}. A name opens the machine; a row opens its runners.`}
-      />
-      <Live text={`Live. Load and state update as the machines report (${clock(t)}).`} />
-      <StatGrid>
-        <StatTile
-          label="Machines online"
-          value={`${online} of ${all.length}`}
-          tone={online === all.length ? 'ok' : 'warn'}
-        />
-        <StatTile label="Slots busy" value={`${busy} of ${slots}`} tone="info" />
-        <StatTile label="CPU on average" value={String(avg((r) => r.cpu))} unit="%" />
-        <StatTile label="Memory on average" value={String(avg((r) => r.mem))} unit="%" />
-        <StatTile
-          label="Disk used, the fullest"
-          value={String(Math.max(0, ...all.map((r) => r.diskUsed ?? 0)))}
-          unit="%"
-        />
-      </StatGrid>
-      <DefaultSettings />
-      <FilterBar
-        label="All machines"
-        filters={[
-          {
-            id: 'os',
-            label: 'System',
-            kind: 'chips',
-            allLabel: 'Every system',
-            value: os,
-            options: (['windows', 'macos', 'linux'] as const).map((o) => ({
-              value: o,
-              label: OS_WORD[o],
-            })),
-          },
-          {
-            id: 'size',
-            label: 'Size',
-            allLabel: 'Every size',
-            value: size,
-            options: (['small', 'medium', 'large'] as const).map((o) => ({
-              value: o,
-              label: SIZE_WORD[o],
-            })),
-          },
-          {
-            id: 'type',
-            label: 'Type',
-            allLabel: 'Every type',
-            value: type,
-            options: (['docker', 'tart', 'host', 'native'] as const).map((o) => ({
-              value: o,
-              label: KIND_WORD[o],
-            })),
-          },
+        facts={[
+          fact(all.length, TOP_WORDS.machines),
+          fact(needs, TOP_WORDS.needLook, 'warning'),
         ]}
-        onChange={setFv}
-        count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+        live={{
+          at: clock(t),
+          text: `Live. Load and state update as the machines report (${clock(t)}).`,
+        }}
       />
-      <Pane title="All machines" count={rows.length}>
-        {rows.length === 0 ? (
-          <Message tone="note">
-            No machine matches. Choose Every system, size or type.
-          </Message>
-        ) : (
-          <Table<MachineRow>
-            caption="Every machine of the pool, problems first"
-            columns={cols}
-            rows={rows}
-            rowKey={(r) => r.m.id}
-            rowLabel={(r) => r.m.name}
-            fold="lines"
-            detail={{
-              label: 'Runners',
-              rowOpen: true,
-              render: (r) => (
-                <Table<RunnerRow>
-                  caption={`Runners of ${r.m.name}`}
-                  columns={runnerColumns(false)}
-                  rows={runnersByMachine(r.m.id)}
-                  rowKey={(x) => x.r.name}
-                  rowLabel={(x) => x.short}
-                />
-              ),
-            }}
+      <PageTabs label="Machines sections" tabs={tabs} />
+      {tab === 'defaults' ? <DefaultSettings /> : null}
+      {tab === 'issues' ? (
+        <ProblemsPane
+          problems={issues}
+          title="Machine and runner setup issues"
+          emptyText="No machine or runner has a setup issue."
+        />
+      ) : null}
+      {tab === 'list' ? (
+        <>
+          <FilterBar
+            label="All machines"
+            filters={[
+              {
+                id: 'os',
+                label: 'System',
+                kind: 'chips',
+                allLabel: 'Every system',
+                value: os,
+                options: (['windows', 'macos', 'linux'] as const).map((o) => ({
+                  value: o,
+                  label: OS_WORD[o],
+                })),
+              },
+              {
+                id: 'size',
+                label: 'Size',
+                allLabel: 'Every size',
+                value: size,
+                options: (['small', 'medium', 'large'] as const).map((o) => ({
+                  value: o,
+                  label: SIZE_WORD[o],
+                })),
+              },
+              {
+                id: 'type',
+                label: 'Type',
+                allLabel: 'Every type',
+                value: type,
+                options: (['docker', 'tart', 'host', 'native'] as const).map((o) => ({
+                  value: o,
+                  label: KIND_WORD[o],
+                })),
+              },
+            ]}
+            onChange={setFv}
+            count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
           />
-        )}
-      </Pane>
-      <ProblemsPane
-        problems={issues}
-        title="Machine and runner setup issues"
-        emptyText="No machine or runner has a setup issue."
-      />
-      <ActionBar
-        label="Machines"
-        primary={
-          <Button kind="primary" onPress={() => void nav(`${MACHINES_SETUP_PATH}/add`)}>
-            Add a machine
-          </Button>
-        }
-      />
+          <Pane title="All machines" count={rows.length}>
+            {rows.length === 0 ? (
+              <Message tone="note">
+                No machine matches. Choose Every system, size or type.
+              </Message>
+            ) : (
+              <Table<MachineRow>
+                caption="Every machine of the pool, problems first"
+                columns={cols}
+                rows={rows}
+                rowKey={(r) => r.m.id}
+                rowLabel={(r) => r.m.name}
+                fold="lines"
+                detail={{
+                  label: 'Runners',
+                  rowOpen: true,
+                  render: (r) => (
+                    <Table<RunnerRow>
+                      caption={`Runners of ${r.m.name}`}
+                      columns={runnerColumns(false)}
+                      rows={runnersByMachine(r.m.id)}
+                      rowKey={(x) => x.r.name}
+                      rowLabel={(x) => x.short}
+                    />
+                  ),
+                }}
+              />
+            )}
+          </Pane>
+          <ActionBar
+            label="Machines"
+            primary={
+              <Button
+                kind="primary"
+                onPress={() => void nav(`${MACHINES_SETUP_PATH}/add`)}
+              >
+                Add a machine
+              </Button>
+            }
+            secondary={
+              <Button onPress={() => void nav(INSTALLERS_PATH)}>{SW.installers}</Button>
+            }
+          />
+        </>
+      ) : null}
     </Page>
   );
 }
@@ -689,14 +714,24 @@ export function MachinesScreen() {
 
 export function RunnersScreen() {
   const { t } = useSim();
+  const nav = useNavigate();
   const rows = runnerRows(t);
+  const problems = usePoolProblems();
   const busy = rows.filter((r) => r.state === 'busy').length;
   const idle = rows.filter((r) => r.state === 'idle').length;
   const off = rows.filter((r) => r.state === 'offline' || r.state === 'draining').length;
-  const live = rows.filter((r) => r.cpu !== undefined);
-  const cpu = live.length
-    ? Math.round(live.reduce((n, r) => n + (r.cpu ?? 0), 0) / live.length)
-    : 0;
+  // LOOK216: the runner problems (a runner's own setup); a machine's problems stay on Machines > Issues.
+  const issues = problems.filter((p) => p.at?.some((x) => x.kind === 'runner'));
+  const tabs: PageTab[] = [
+    { id: 'list', label: TAB_WORDS.list, to: RUNNERS_PATH },
+    {
+      id: 'issues',
+      label: issuesLabel(issues.length),
+      to: RUNNERS_ISSUES_PATH,
+      tone: issues.length ? 'problem' : undefined,
+    },
+  ];
+  const tab = usePageTab(tabs);
   const [fv, setFv] = useQueryFilters(['state', 'machine']);
   const state = (fv.state ?? '') as '' | RunnerRow['state'];
   const machine = fv.machine ?? '';
@@ -707,55 +742,78 @@ export function RunnersScreen() {
     <Page>
       <PageHeader
         title="Runners"
-        lead={`${rows.length} runners on ${MACHINES.length} machines. ${busy} busy, ${idle} idle${off ? `, ${off} not taking jobs` : ''}. A name opens the runner.`}
-      />
-      <Live text={`Live. State and load update as the runners report (${clock(t)}).`} />
-      <StatGrid>
-        <StatTile label="Runners" value={String(rows.length)} />
-        <StatTile label="Busy" value={`${busy} of ${rows.length}`} tone="info" />
-        <StatTile label="Idle" value={String(idle)} tone="ok" />
-        <StatTile
-          label="Not taking jobs"
-          value={String(off)}
-          tone={off ? 'warn' : 'ok'}
-        />
-        <StatTile label="CPU on average" value={String(cpu)} unit="%" />
-      </StatGrid>
-      <FilterBar
-        label="All runners"
-        filters={[
-          {
-            id: 'state',
-            label: 'State',
-            kind: 'chips',
-            allLabel: 'Every state',
-            value: state,
-            options: (['busy', 'idle', 'draining', 'offline'] as const).map((o) => ({
-              value: o,
-              label: RUNNER_STATE[o].word,
-            })),
-          },
-          {
-            id: 'machine',
-            label: 'Machine',
-            allLabel: 'Every machine',
-            value: machine,
-            options: MACHINES.map((m) => ({ value: m.id, label: m.name })),
-          },
+        facts={[
+          fact(rows.length, TOP_WORDS.runners),
+          fact(busy, TOP_WORDS.busy),
+          fact(idle, TOP_WORDS.idle),
+          ...(off ? [fact(off, TOP_WORDS.notTaking, 'warning')] : []),
         ]}
-        onChange={setFv}
-        count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
+        live={{
+          at: clock(t),
+          text: `Live. State and load update as the runners report (${clock(t)}).`,
+        }}
       />
-      <Pane title="All runners" count={shown.length}>
-        <Table<RunnerRow>
-          caption="Every runner of the pool"
-          columns={runnerColumns(true)}
-          rows={shown}
-          rowKey={(r) => r.r.name}
-          rowLabel={(r) => `${r.short} on ${r.m.name}`}
-          fold="lines"
+      <PageTabs label="Runners sections" tabs={tabs} />
+      {tab === 'issues' ? (
+        <ProblemsPane
+          problems={issues}
+          title={TAB_WORDS.runnerIssues}
+          emptyText={TAB_WORDS.runnerIssuesEmpty}
         />
-      </Pane>
+      ) : (
+        <>
+          <FilterBar
+            label="All runners"
+            filters={[
+              {
+                id: 'state',
+                label: 'State',
+                kind: 'chips',
+                allLabel: 'Every state',
+                value: state,
+                options: (['busy', 'idle', 'draining', 'offline'] as const).map((o) => ({
+                  value: o,
+                  label: RUNNER_STATE[o].word,
+                })),
+              },
+              {
+                id: 'machine',
+                label: 'Machine',
+                allLabel: 'Every machine',
+                value: machine,
+                options: MACHINES.map((m) => ({ value: m.id, label: m.name })),
+              },
+            ]}
+            onChange={setFv}
+            count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
+          />
+          <Pane title="All runners" count={shown.length}>
+            {rows.length === 0 ? (
+              <Message tone="note">
+                {ADD_RUNNER_WORDS.empty}{' '}
+                <LinkButton to={RUNNERS_ADD_PATH}>{ADD_RUNNER_WORDS.add}</LinkButton>
+              </Message>
+            ) : (
+              <Table<RunnerRow>
+                caption="Every runner of the pool"
+                columns={runnerColumns(true)}
+                rows={shown}
+                rowKey={(r) => r.r.name}
+                rowLabel={(r) => `${r.short} on ${r.m.name}`}
+                fold="lines"
+              />
+            )}
+          </Pane>
+          <ActionBar
+            label="Runners"
+            primary={
+              <Button kind="primary" onPress={() => void nav(RUNNERS_ADD_PATH)}>
+                {ADD_RUNNER_WORDS.add}
+              </Button>
+            }
+          />
+        </>
+      )}
     </Page>
   );
 }
@@ -993,6 +1051,52 @@ const GH_IMAGES = [
   { id: 'windows-latest-8-cores', help: 'Larger Windows, billed per minute' },
 ] as const;
 
+/** LOOK215 (owner, 07 Dec): the pool-wide values that left Settings, as SettingRows; each lives here only. */
+function PoolSettingsPane() {
+  const s = useStore();
+  const [name, setName] = useState(s.poolName);
+  const defs = SETTING_DEFS.filter((d) => d.group === 'Setup' && d.key !== 'cloud');
+  return (
+    <Pane title={SW.poolTitle} count={defs.length + 1}>
+      <SettingRows>
+        <SettingRow
+          name={SW.poolName}
+          scope={SW.scope}
+          defaultText="crsp-home"
+          same={s.poolName === 'crsp-home'}
+          locked={isViewer() ? SW.viewer : undefined}
+          onUseDefault={() => {
+            renamePool('crsp-home');
+            setName('crsp-home');
+          }}
+          control={
+            <>
+              <TextField
+                label={SW.poolName}
+                value={name}
+                onChange={setName}
+                width="short"
+                readOnly={isViewer()}
+              />
+              <Button
+                disabled={isViewer() || name.trim() === s.poolName || !name.trim()}
+                reason={isViewer() ? SW.viewer : SW.renameReason}
+                reasonQuiet
+                onPress={() => renamePool(name)}
+              >
+                {SW.rename}
+              </Button>
+            </>
+          }
+        />
+        {defs.map((d) => (
+          <SettingLine key={d.key} d={d} values={s.settings} />
+        ))}
+      </SettingRows>
+    </Pane>
+  );
+}
+
 export function PoolConfigScreen() {
   const mem = useMemory();
   const spent = 62;
@@ -1003,6 +1107,7 @@ export function PoolConfigScreen() {
         title="Pool configuration"
         lead="Where the jobs of your repositories run. These screens show mock data: AWS is not built yet, so nothing is created or charged."
       />
+      <PoolSettingsPane />
       <Pane title="Mode" count={4}>
         <ChoiceField
           label="Where jobs run"

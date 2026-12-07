@@ -21,7 +21,8 @@ import {
   Frame,
   Header,
   TopMenu,
-  TopMenuButton,
+  PhoneMenu,
+  usePhone,
   type FrameCommand,
   type FrameProps,
   type NavItem,
@@ -219,10 +220,8 @@ function Top({
   commands: FrameProps['commands'];
 }) {
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const phone = usePhone();
   const field = useRef<HTMLInputElement>(null);
-  const panel = useId();
-  useEffect(() => setOpen(false), [pathname]);
   const { area, page } = placeOf(areas, pathname);
   const words = [area?.label, page?.label].filter(Boolean).join(' > ');
   const sub = (area?.pages ?? []).map((p) => ({
@@ -257,32 +256,39 @@ function Top({
         </span>
       </div>
       <div className="radar-menu">
-        <TopMenuButton
-          open={open}
-          here={area?.label ?? 'Areas'}
-          onToggle={() => setOpen((o) => !o)}
-        />
-        <div id={panel} className="radar-menu__panel" data-open={open ? 'true' : 'false'}>
-          <TopMenu items={areas} />
-          {sub.length > 0 ? (
-            <div className="radar-submenu">
-              <TopMenu items={sub} label={`${area?.label ?? ''} sections`} />
-            </div>
-          ) : null}
-        </div>
+        {phone ? (
+          <PhoneMenu
+            items={areas}
+            footer={head.menu}
+            onCommands={() => (commands ? field.current?.focus() : head.onPalette())}
+          />
+        ) : (
+          <div className="radar-menu__panel">
+            <TopMenu items={areas} />
+            {sub.length > 0 ? (
+              <div className="radar-submenu">
+                <TopMenu items={sub} label={`${area?.label ?? ''} sections`} />
+              </div>
+            ) : null}
+          </div>
+        )}
       </div>
-      <div className="radar-prompt">
-        <div className="radar-prompt__row ds-band" data-frame-band>
-          <span className="radar-prompt__place">
-            <span aria-hidden="true" className="radar-sign">
-              ❯
-            </span>{' '}
-            <span>crsp</span> {words ? <b>{words}</b> : null}{' '}
-            <code className="radar-dim">{pathname}</code>
-          </span>
-          {commands ? <CommandLine commands={commands} fieldRef={field} /> : null}
+      {/* LOOK222 (D363): the prompt line names the place the menu and its section row already mark, so it is drawn only
+          with its command field; a detail page's trail is the shared breadcrumb over the page. */}
+      {commands ? (
+        <div className="radar-prompt">
+          <div className="radar-prompt__row ds-band" data-frame-band>
+            <span className="radar-prompt__place">
+              <span aria-hidden="true" className="radar-sign">
+                ❯
+              </span>{' '}
+              <span>crsp</span> {words ? <b>{words}</b> : null}{' '}
+              <code className="radar-dim">{pathname}</code>
+            </span>
+            <CommandLine commands={commands} fieldRef={field} />
+          </div>
         </div>
-      </div>
+      ) : null}
     </header>
   );
 }

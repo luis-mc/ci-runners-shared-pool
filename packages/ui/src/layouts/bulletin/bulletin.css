@@ -1195,3 +1195,14 @@ html.layout-bulletin {
     flex: 1 1 100%;
   }
 }
+
+/* LOOK214: the docs layout (component 109) takes the layout's own link colour; the primary colour is too dark here. */
+.layout-bulletin .ds-docs .ds-prose a,
+.layout-bulletin .ds-docs .ds-prose a:visited,
+.layout-bulletin .ds-docs__toc-link,
+.layout-bulletin .ds-docs__toc-link:visited,
+.layout-bulletin .ds-docs__pager-link,
+.layout-bulletin .ds-docs__pager-link:visited,
+.layout-bulletin .ds-docs .ds-prose h2 {
+  color: var(--bulletin-link);
+}

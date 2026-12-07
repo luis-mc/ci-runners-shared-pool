@@ -1,7 +1,7 @@
 // LOOK122: Setup, round 2. Setup > Machines > a machine shows its runners and how they are made and managed; Runners,
 // Images and caches, Size and backends are real pages; adding a repository asks per repository how runs-on changes
 // (D172); a repository's page checks the crsp App's read permission live (D171).
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ActionBar,
@@ -11,6 +11,8 @@ import {
   Meter,
   ChoiceField,
   CheckRow,
+  ExternalButton,
+  NameField,
   CodeBlock,
   FactGrid,
   LinkButton,
@@ -24,6 +26,10 @@ import {
   Table,
   Tabs,
   TextField,
+  checkName,
+  defaultMachineName,
+  defaultRunnerBase,
+  uniqueNames,
   type Column,
   type StatusKind,
 } from '@crsp/ui';
@@ -45,29 +51,24 @@ import {
 } from './data';
 import { Live, repoJobs, repoPath, repoStateAt, runsOnLine } from './pages5';
 import { JobRow } from './parts';
-import { machinePath } from './pool';
-import { problemsAt, type Problem } from './doctor6';
+import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import {
   NotFoundScreen,
-  ProblemsPane,
   RunnersItUses,
+  WORKFLOW_ADVICE,
   WorkflowAdvice,
   machineProblems,
   problemsOn,
 } from './elements9';
-import {
-  POOL_PATH,
-  REPOSITORIES_PATH,
-  SHARED_PATH,
-  runnerPath,
-  type Place,
-} from './places';
+import { REPOSITORIES_PATH, runnerPath, type Place } from './places';
+import { MACHINES_PATH as MACHINES_LIST_PATH } from './links';
+import { setupCrumbs, usePageCrumbs } from './crumbs207';
 import { useSim } from './sim';
+import { ADD_RUNNER_WORDS, MACHINE_NAME_WORDS, NAME_FIELD_WORDS } from './words';
 import {
   addMachine,
   addRepo,
   addRunners,
-  flip,
   mergePr,
   openPrFor,
   setHow,
@@ -81,19 +82,16 @@ import { MachineExtras } from './pool11';
 import { machineHealthAt } from './store';
 import {
   DemandPane,
-  DetectedImageRow,
-  ImageFolds,
-  ImageProblems,
   LiveExtras,
   MachineActionsPane,
   MachineLimitsPane,
   MachineProblems,
   MachineSlotLines,
   RepairRow,
-  RepoCloudRow,
   RepoOffPane,
   RepoRulesPane,
-  RolloutAndSizes,
+  JobSizesPane,
+  RolloutPane,
   StuckPane,
   hasProblem,
 } from './setup8';
@@ -266,16 +264,87 @@ function RunnerRow({
 }
 
 type Count = '1' | '2' | '3' | '4';
+type Size = 'small' | 'medium' | 'large';
 
+const TYPE_WORD: Record<string, string> = {
+  container: 'docker',
+  'tart-vm': 'tart',
+  host: 'host',
+  native: 'native',
+};
+
+/** The runner names that exist in the pool, without the GitHub number at the end: a new name must differ. */
+function runnerNamesTaken(s: Store): string[] {
+  return [
+    ...MACHINES.flatMap((m) => m.runners.map((r) => r.name)),
+    ...s.added.map((r) => r.name),
+  ].map((n) => n.replace(/-r\d+$/, ''));
+}
+
+/** Room for more runners on a machine: it takes at most MAX_RUNNERS. */
+const roomOn = (m: MachineDef, s: Store) =>
+  Math.max(0, MAX_RUNNERS - runnersOf(m, s).length);
+
+/**
+ * The one Add runners part (LOOK219, 4b): on a machine's page it is fixed to that machine (`m`); on the Runners page
+ * it starts with the machine picker, machines that can take more runners first. Then the count, the size, the name
+ * (shared NameField, D356) and the labels.
+ */
 export function AddRunners({
+  m: fixed,
+  embedded = false,
+  first,
+}: {
+  /** The machine of the page; without it the person picks one. */
+  m?: MachineDef;
+  /** Inside a page that has its own bar: the Add button sits in the pane. */
+  embedded?: boolean;
+  /** The machine to start on (an address names it). */
+  first?: string | undefined;
+}) {
+  const s = useStore();
+  const order = [...MACHINES].sort(
+    (a, b) =>
+      Number(roomOn(b, s) > 0) - Number(roomOn(a, s) > 0) || roomOn(b, s) - roomOn(a, s),
+  );
+  const [pick, setPick] = useState<string>(
+    (MACHINES.find((x) => x.id === first) ?? order[0])?.id ?? '',
+  );
+  const m = fixed ?? MACHINES.find((x) => x.id === pick) ?? (order[0] as MachineDef);
+  return (
+    <>
+      {fixed ? null : (
+        <Pane title={`1. ${ADD_RUNNER_WORDS.machine}`}>
+          <ChoiceField
+            label={ADD_RUNNER_WORDS.machine}
+            value={m.id}
+            onChange={setPick}
+            choices={order.map((x) => ({
+              value: x.id,
+              label: x.name,
+              description: `${x.osLabel}, ${ADD_RUNNER_WORDS.roomOn(roomOn(x, s))}, ${ADD_RUNNER_WORDS.slotsOn(x.slots)}.`,
+              ...(roomOn(x, s) === 0
+                ? { disabledReason: ADD_RUNNER_WORDS.machineFull }
+                : {}),
+            }))}
+          />
+        </Pane>
+      )}
+      <AddRunnersForm key={m.id} m={m} embedded={embedded} step={fixed ? '' : '2. '} />
+    </>
+  );
+}
+
+function AddRunnersForm({
   m,
-  count,
-  head,
+  embedded,
+  step,
 }: {
   m: MachineDef;
-  count: number;
-  head?: ReactNode;
+  embedded: boolean;
+  step: string;
 }) {
+  const s = useStore();
   const all = [
     ...new Set([
       ...m.runners.flatMap((r) => r.labels),
@@ -283,58 +352,145 @@ export function AddRunners({
     ]),
   ];
   const base = m.runners[0]?.labels ?? [];
+  const types = [...new Set(m.runners.map((r) => TYPE_WORD[r.backend] ?? 'docker'))];
   const [n, setN] = useState<Count>('1');
+  const [size, setSize] = useState<Size>('medium');
+  const [type, setType] = useState<string>(types[0] ?? 'docker');
   const [labels, setLabels] = useState<readonly string[]>(base);
-  const room = MAX_RUNNERS - count;
+  const [name, setName] = useState('');
+  const [made, setMade] = useState<readonly string[]>([]);
+  const room = roomOn(m, s);
   const over = Number(n) > room;
+  const taken = runnerNamesTaken(s);
+  const stem = defaultRunnerBase(m.name, m.os, type, size);
+  const defaults = uniqueNames(stem, Number(n), taken, true);
+  const typed = checkName(name, taken, true);
+  const names =
+    name === defaults[0] || typed.empty
+      ? defaults
+      : uniqueNames(typed.name, Number(n), taken, false);
+  const sizeLabel = size === 'medium' ? [] : [`size-${size}`];
+  const mine = s.added.filter((r) => made.includes(r.name.replace(/-r\d+$/, '')));
   return (
-    <Pane title="Add runners">
-      {head}
-      <p className="p-fold-line">
-        Room for {Math.max(room, 0)} more on {m.name}.
-      </p>
-      <Segmented<Count>
-        label="How many runners"
-        allLabel={null}
-        value={n}
-        onChange={(v) => v && setN(v)}
-        options={[
-          { value: '1', label: '1 runner' },
-          { value: '2', label: '2 runners' },
-          { value: '3', label: '3 runners' },
-          { value: '4', label: '4 runners' },
-        ]}
-      />
-      {all.map((l) => (
-        <CheckRow
-          key={l}
-          label={l}
-          checked={labels.includes(l)}
-          onChange={(on) =>
-            setLabels(on ? [...labels, l] : labels.filter((x) => x !== l))
-          }
-          help={l === 'gpu' ? 'Only jobs that ask for gpu use it.' : undefined}
+    <>
+      <Pane title={`${step}${ADD_RUNNER_WORDS.title}`}>
+        <p className="p-fold-line">
+          Room for {room} more on {m.name}. A machine takes at most {MAX_RUNNERS} runners;
+          its {m.slots} slots decide how many jobs run at once.
+        </p>
+        <Segmented<Count>
+          label={ADD_RUNNER_WORDS.count}
+          allLabel={null}
+          value={n}
+          onChange={(v) => v && setN(v)}
+          options={[
+            { value: '1', label: '1 runner' },
+            { value: '2', label: '2 runners' },
+            { value: '3', label: '3 runners' },
+            { value: '4', label: '4 runners' },
+          ]}
         />
-      ))}
-      <p className="p-fold-line">
-        crsp makes the runner, registers it with GitHub and keeps it clean after each job.
-        A machine takes at most {MAX_RUNNERS} runners; its {m.slots} slots decide how many
-        jobs run at once.
-      </p>
-      <Button
-        disabled={over || labels.length === 0}
-        reason={
-          over
-            ? `Only ${Math.max(room, 0)} more fit on this machine.`
-            : labels.length === 0
-              ? 'Pick at least one label.'
-              : undefined
+        <Segmented<Size>
+          label={ADD_RUNNER_WORDS.size}
+          allLabel={null}
+          value={size}
+          onChange={(v) => v && setSize(v)}
+          options={[
+            { value: 'small', label: 'Small' },
+            { value: 'medium', label: 'Medium' },
+            { value: 'large', label: 'Large' },
+          ]}
+        />
+        {types.length > 1 ? (
+          <Segmented<string>
+            label={ADD_RUNNER_WORDS.type}
+            allLabel={null}
+            value={type}
+            onChange={(v) => v && setType(v)}
+            options={types.map((x) => ({ value: x, label: x }))}
+          />
+        ) : null}
+        <NameField
+          label={Number(n) === 1 ? ADD_RUNNER_WORDS.nameOne : ADD_RUNNER_WORDS.nameFirst}
+          help={ADD_RUNNER_WORDS.nameHelp}
+          value={name}
+          onChange={setName}
+          defaultName={defaults[0] ?? stem}
+          taken={taken}
+          strict
+          preview={names}
+          labels={NAME_FIELD_WORDS}
+        />
+        {all.map((l) => (
+          <CheckRow
+            key={l}
+            label={l}
+            checked={labels.includes(l)}
+            onChange={(on) =>
+              setLabels(on ? [...labels, l] : labels.filter((x) => x !== l))
+            }
+            help={l === 'gpu' ? 'Only jobs that ask for gpu use it.' : undefined}
+          />
+        ))}
+        {mine.length ? (
+          <ul className="p-plain" aria-live="polite">
+            {mine.map((r) => (
+              <li key={r.name}>
+                <Status
+                  kind={r.phase === 'online' ? 'ok' : 'waiting'}
+                  word={PHASE[r.phase].word}
+                />{' '}
+                {runnerShort(r.name, m.id)}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {mine.length ? (
+          <p className="p-fold-line">
+            <Link className="ds-link" to={machineSetupPath(m.id)}>
+              {ADD_RUNNER_WORDS.seeIt}
+            </Link>
+          </p>
+        ) : null}
+      </Pane>
+      <ActionBar
+        label={ADD_RUNNER_WORDS.title}
+        sticky={!embedded}
+        status={`${names.length} ${names.length === 1 ? 'runner' : 'runners'} on ${m.name}`}
+        primary={
+          <Button
+            kind="primary"
+            disabled={over || labels.length === 0 || typed.empty}
+            reason={
+              over
+                ? `Only ${room} more fit on this machine.`
+                : labels.length === 0
+                  ? 'Pick at least one label.'
+                  : typed.empty
+                    ? 'Give the runner a name.'
+                    : undefined
+            }
+            onPress={() => {
+              addRunners(m.id, Number(n), [...labels, ...sizeLabel], names);
+              setMade(names.map((x) => x));
+            }}
+          >
+            {`Create ${n} runner${n === '1' ? '' : 's'}`}
+          </Button>
         }
-        onPress={() => addRunners(m.id, Number(n), labels)}
-      >
-        {`Create ${n} runner${n === '1' ? '' : 's'}`}
-      </Button>
-    </Pane>
+      />
+    </>
+  );
+}
+
+/** Setup > Runners > Add runners: the shared part with the machine picker first. */
+export function AddRunnersScreen() {
+  const [q] = useSearchParams();
+  return (
+    <Page>
+      <PageHeader title={ADD_RUNNER_WORDS.title} lead={ADD_RUNNER_WORDS.lead} />
+      <AddRunners first={q.get('machine') ?? undefined} />
+    </Page>
   );
 }
 
@@ -346,6 +502,7 @@ export function MachineSetupScreen() {
   const [q, setQ] = useSearchParams();
   const problems = problemsAt(t, s);
   const m = MACHINES.find((x) => x.id === id);
+  usePageCrumbs(m ? setupCrumbs('Machines', MACHINES_LIST_PATH, m.name) : null);
   if (!m) return <NotFoundScreen />;
   const rows = runnersOf(m, s);
   const state = effState(m, t, s);
@@ -452,7 +609,7 @@ export function MachineSetupScreen() {
               })}
             </ul>
           </Card>
-          <AddRunners m={m} count={rows.length} />
+          <AddRunners m={m} embedded />
         </CardGrid>
       ) : null}
       {tab === 'jobs' ? (
@@ -502,120 +659,6 @@ const MACHINE_TABS = [
   { id: 'settings', label: 'Settings' },
   { id: 'health', label: 'Health' },
 ] as const;
-
-type Work = Record<string, 'busy' | 'done'>;
-
-/** Setup > Images and caches. */
-export function ImagesScreen() {
-  const s = useStore();
-  const [built, setBuilt] = useState<Work>({});
-  const [cleared, setCleared] = useState<Work>({});
-  const run = (set: (f: (x: Work) => Work) => void, key: string) => {
-    set((x) => ({ ...x, [key]: 'busy' }));
-    window.setTimeout(() => set((x) => ({ ...x, [key]: 'done' })), 1800);
-  };
-  const images = [
-    {
-      key: 'linux',
-      name: 'crsp-linux:24.04',
-      note: 'Ubuntu 24.04 with Node 22, pnpm, Go 1.24, Docker CLI. Used by GameRoomPC and Linux server.',
-      size: '3.1 GB',
-      age: '2 days ago',
-    },
-    {
-      key: 'mac',
-      name: 'macos15-xcode16 (Tart VM)',
-      note: 'macOS 15 with Xcode 16. Every macOS job gets a fresh clone. Used by Mac mini.',
-      size: '41 GB',
-      age: '5 days ago',
-    },
-  ];
-  const caches = [
-    {
-      key: 'pnpm',
-      name: 'pnpm store',
-      size: '6.2 GB',
-      note: 'Shared by every Node job on a machine.',
-    },
-    {
-      key: 'go',
-      name: 'Go build cache',
-      size: '3.4 GB',
-      note: 'Makes Go test jobs start warm.',
-    },
-    {
-      key: 'docker',
-      name: 'Docker layers',
-      size: '4.4 GB',
-      note: 'Layers of crsp-linux and job images.',
-    },
-  ];
-  return (
-    <Page>
-      <PageHeader
-        title="Images and caches"
-        lead="One image per system, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now."
-      />
-      <ImageProblems s={s} />
-      <div className="p-two">
-        <Pane title="Images" count={images.length}>
-          <ul className="p-plain">
-            {images.map((i) => (
-              <li key={i.key} className="p-row">
-                <span className="p-row__main">
-                  <Status kind="ok" word="up to date" /> <b>{i.name}</b>
-                  <span className="p-sub">
-                    {i.note} {i.size}, built{' '}
-                    {built[i.key] === 'done' ? 'just now' : i.age}.
-                  </span>
-                </span>
-                <span className="p-row__act">
-                  <Button
-                    busy={built[i.key] === 'busy'}
-                    busyLabel="Rebuilding"
-                    onPress={() => run(setBuilt, i.key)}
-                  >
-                    Rebuild now
-                  </Button>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="p-fold-line">
-            crsp found these layers in your workflows: Node 22, pnpm, Go 1.24, Xcode 16,
-            MSBuild. It rebuilds when one changes.
-          </p>
-        </Pane>
-        <Pane title="Caches" count={caches.length}>
-          <ul className="p-plain">
-            {caches.map((c) => (
-              <li key={c.key} className="p-row">
-                <span className="p-row__main">
-                  <b>{c.name}</b>: {cleared[c.key] === 'done' ? '0 GB' : c.size}
-                  <span className="p-sub">{c.note}</span>
-                </span>
-                <span className="p-row__act">
-                  <Button
-                    busy={cleared[c.key] === 'busy'}
-                    busyLabel="Clearing"
-                    onPress={() => run(setCleared, c.key)}
-                  >
-                    Clear
-                  </Button>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="p-fold-line">
-            14 GB of 60 GB. crsp clears the oldest entries by itself when a machine runs
-            low on disk.
-          </p>
-        </Pane>
-      </div>
-      <ImageFolds />
-    </Page>
-  );
-}
 
 /** Setup > Size and backends. */
 export function SizesScreen() {
@@ -697,12 +740,26 @@ type Way = 'command' | 'thispc' | 'ssh' | 'installer';
 export function AddMachineScreen() {
   const s = useStore();
   const { t } = useSim();
-  const [way, setWay] = useState<Way>('command');
+  const [q] = useSearchParams();
+  const [way, setWay] = useState<Way>(
+    q.get('way') === 'installer' ? 'installer' : 'command',
+  );
   const [host, setHost] = useState('studio-mac.local');
   const [user, setUser] = useState('luis');
   const [trust, setTrust] = useState(false);
   const [os, setOs] = useState<Os>('linux');
-  const [name, setName] = useState('Studio Mac');
+  const [typedName, setName] = useState('');
+  // The computer reports its own name when the way to it is known: over SSH its host, This PC its own name.
+  const computer =
+    way === 'ssh' ? host.split('.')[0] : way === 'thispc' ? 'Studio Mac' : undefined;
+  // The machine just added is not a clash with itself.
+  const pending = s.machinesAdded.find((x) => x.name === typedName.trim());
+  const takenNames = [
+    ...MACHINES.map((x) => x.name),
+    ...s.machinesAdded.filter((x) => x !== pending).map((x) => x.name),
+  ];
+  const defaultName = defaultMachineName(os, computer, takenNames);
+  const name = checkName(typedName, takenNames, false).name || defaultName;
   const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'newmachine';
   const mine = s.machinesAdded.find((m) => m.id === id);
   const cmd = {
@@ -734,12 +791,14 @@ export function AddMachineScreen() {
             { value: 'windows', label: 'Windows' },
           ]}
         />
-        <TextField
-          label="Name"
-          value={name}
+        <NameField
+          label={MACHINE_NAME_WORDS.name}
+          help={MACHINE_NAME_WORDS.help}
+          value={typedName}
           onChange={setName}
-          help="How the machine is called in crsp."
-          width="short"
+          defaultName={defaultName}
+          taken={takenNames}
+          labels={NAME_FIELD_WORDS}
         />
       </Pane>
       <Pane title="2. How to add it">
@@ -807,21 +866,26 @@ export function AddMachineScreen() {
             , copy it to the machine and open it. It carries the join code.
           </p>
         ) : null}
-        <Button
-          kind="primary"
-          disabled={Boolean(mine) || (way === 'ssh' && !trust)}
-          reason={mine ? 'It is joining.' : 'Check the host key first.'}
-          busy={mine?.phase === 'waiting'}
-          busyLabel="Waiting for the machine"
-          onPress={() => addMachine(id, name || 'New machine', os)}
-        >
-          {way === 'command' || way === 'installer'
-            ? 'I ran it'
-            : way === 'thispc'
-              ? 'Add this PC'
-              : 'Connect and install'}
-        </Button>
       </Pane>
+      <ActionBar
+        label="Add a machine"
+        primary={
+          <Button
+            kind="primary"
+            disabled={Boolean(mine) || (way === 'ssh' && !trust)}
+            reason={mine ? 'It is joining.' : 'Check the host key first.'}
+            busy={mine?.phase === 'waiting'}
+            busyLabel="Waiting for the machine"
+            onPress={() => addMachine(id, name || 'New machine', os)}
+          >
+            {way === 'command' || way === 'installer'
+              ? 'I ran it'
+              : way === 'thispc'
+                ? 'Add this PC'
+                : 'Connect and install'}
+          </Button>
+        }
+      />
       {mine ? (
         <Pane title="3. The machine joins">
           <ul className="p-plain">
@@ -897,27 +961,35 @@ function PrProgress({ repo }: { repo: string }) {
             : `Pull request #${pr.n} "Run CI on the crsp pool" is open. Its change: runs-on: ubuntu-latest becomes ${runsOnLine(NEW_LABELS)}.`}
         </Message>
       ) : null}
-      {opened && pr.phase !== 'merged' ? (
-        <p className="p-fold-line">
-          <Button
-            kind="primary"
-            busy={pr.phase === 'merging'}
-            busyLabel="Merging"
-            onPress={() => mergePr(repo)}
-          >
-            Merge it from here
-          </Button>{' '}
-          <a
-            className="ds-link"
-            href={`https://github.com/${repo}/pull/${pr.n}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Or review it on GitHub
-          </a>
-        </p>
-      ) : null}
     </div>
+  );
+}
+
+/** The one primary of a screen whose pull request is open: merge it from here (UX-71). Nothing while it is merged. */
+function PrMergeBar({ repo }: { repo: string }) {
+  const s = useStore();
+  const pr = s.repos[repo]?.pr;
+  if (!pr || !['open', 'merging'].includes(pr.phase)) return null;
+  return (
+    <ActionBar
+      label="Pull request"
+      status={`Pull request #${pr.n} is open`}
+      secondary={
+        <ExternalButton href={`https://github.com/${repo}/pull/${pr.n}`}>
+          Or review it on GitHub
+        </ExternalButton>
+      }
+      primary={
+        <Button
+          kind="primary"
+          busy={pr.phase === 'merging'}
+          busyLabel="Merging"
+          onPress={() => mergePr(repo)}
+        >
+          Merge it from here
+        </Button>
+      }
+    />
   );
 }
 
@@ -972,7 +1044,10 @@ export function AddRepoScreen() {
       {done ? (
         <Pane title={`${repoShort(done.repo)} is on the pool`}>
           {done.how === 'pr' ? (
-            <PrProgress repo={done.repo} />
+            <>
+              <PrProgress repo={done.repo} />
+              <PrMergeBar repo={done.repo} />
+            </>
           ) : (
             <SelfEdit repo={done.repo} />
           )}
@@ -1046,8 +1121,10 @@ export function AddRepoScreen() {
 export function RepoSetupScreen() {
   const { t } = useSim();
   const s = useStore();
+  const [q, setQ] = useSearchParams();
   const { owner = '', name = '' } = useParams();
   const repo = `${owner}/${name}`;
+  usePageCrumbs(setupCrumbs('Repositories', REPOSITORIES_PATH, repoShort(repo)));
   const st = repoState6(repo, t, s);
   const runs = RUNS.filter((r) => r.repo === repo);
   const jobs = repoJobs(repo, t);
@@ -1082,6 +1159,23 @@ export function RepoSetupScreen() {
     s.flags[`off-${repo}`] ?? (hasProblem('repooff') && repoShort(repo) === 'lan-link');
   const stuck = [...lines.values()].filter((l) => servedBy(l.labels).length === 0).length;
   const allLabels = [...lines.values()].flatMap((l) => l.labels);
+  const tab = (REPO_TAB_IDS.find((x) => x === q.get('tab')) ?? 'overview') as RepoTab;
+  const checks = [lacksPerm, st.kind === 'failed', lacksPerm].filter(Boolean).length;
+  const served = [...lines.values()].map((l) => ({
+    ...l,
+    served: servedBy(l.labels).length > 0,
+  }));
+  const tabs = [
+    {
+      id: 'overview',
+      label: 'Overview',
+      tone: mineProblems.length || off || checks ? ('problem' as const) : undefined,
+    },
+    { id: 'runs-on', label: 'runs-on', tone: stuck ? ('problem' as const) : undefined },
+    { id: 'rules', label: 'Rules' },
+    { id: 'runners', label: 'Runners' },
+    { id: 'advice', label: `Advice ${WORKFLOW_ADVICE.length}` },
+  ];
   return (
     <Page>
       <PageHeader
@@ -1100,83 +1194,113 @@ export function RepoSetupScreen() {
       <Live
         text={`Live. Checked against the machines that are online now (${clock(t)}).`}
       />
-      <div className="p-two">
-        <Pane title="Where its jobs go" count={lines.size}>
-          {lines.size === 0 ? (
-            <p className="p-fold-line">No job has asked for the pool yet.</p>
-          ) : null}
-          <ul className="p-plain">
-            {[...lines.values()].map((l) => {
-              const who = servedBy(l.labels);
-              return (
-                <li key={`${l.file}${l.labels.join()}`}>
+      <Tabs
+        label={`${repoShort(repo)} sections`}
+        tabs={tabs}
+        current={tab}
+        onChange={(id) => setQ(id === 'overview' ? {} : { tab: id }, { replace: true })}
+      />
+      {tab === 'overview' ? (
+        <CardGrid columns={2}>
+          <CardGrid columns={1}>
+            <Pane title="Where its jobs go" count={lines.size}>
+              {lines.size === 0 ? (
+                <p className="p-fold-line">No job has asked for the pool yet.</p>
+              ) : null}
+              <ul className="p-plain">
+                {[...lines.values()].map((l) => {
+                  const who = servedBy(l.labels);
+                  return (
+                    <li key={`${l.file}${l.labels.join()}`}>
+                      <Status
+                        kind={who.length ? 'ok' : 'failed'}
+                        word={who.length ? 'served' : 'no runner'}
+                      />{' '}
+                      <code>{runsOnLine(l.labels)}</code> in{' '}
+                      {l.file.replace('.github/workflows/', '')} (
+                      {l.jobs.slice(0, 3).join(', ')}
+                      {l.jobs.length > 3 ? `, ${l.jobs.length - 3} more` : ''}).{' '}
+                      <span className="p-job__where">
+                        {who.length
+                          ? `Runs on ${who.join(' or ')}.`
+                          : 'No online machine has these labels: bring one back or change the line.'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Pane>
+            <RolloutPane jobsSeen={jobs.length} lines={served} />
+          </CardGrid>
+          <CardGrid columns={1}>
+            <Pane
+              title="Checked live by crsp"
+              count={6}
+              fold={{
+                summary: checks
+                  ? `${checks} of 6 checks need a look`
+                  : 'All 6 checks pass',
+                open: checks > 0,
+              }}
+            >
+              <ul className="p-plain">
+                <li>
                   <Status
-                    kind={who.length ? 'ok' : 'failed'}
-                    word={who.length ? 'served' : 'no runner'}
+                    kind={lacksPerm ? 'failed' : 'ok'}
+                    word={lacksPerm ? 'problem' : 'ok'}
                   />{' '}
-                  <code>{runsOnLine(l.labels)}</code> in{' '}
-                  {l.file.replace('.github/workflows/', '')} (
-                  {l.jobs.slice(0, 3).join(', ')}
-                  {l.jobs.length > 3 ? `, ${l.jobs.length - 3} more` : ''}).{' '}
-                  <span className="p-job__where">
-                    {who.length
-                      ? `Runs on ${who.join(' or ')}.`
-                      : 'No online machine has these labels: bring one back or change the line.'}
-                  </span>
+                  <b>
+                    Actions settings:{' '}
+                    {lacksPerm
+                      ? 'crsp cannot read them'
+                      : s.perm[repo] === 'asking'
+                        ? 'checking'
+                        : 'ok'}
+                    .
+                  </b>{' '}
+                  {lacksPerm ? (
+                    <>
+                      The crsp App has no "Actions: read" permission on this repository.
+                      The problem and its Fix are under Needs you above.
+                    </>
+                  ) : (
+                    'Self-hosted runners are allowed; the crsp App can read them.'
+                  )}
                 </li>
-              );
-            })}
-          </ul>
-        </Pane>
-        <Pane title="Checked live by crsp" count={6}>
-          <ul className="p-plain">
-            <li>
-              <Status
-                kind={lacksPerm ? 'failed' : 'ok'}
-                word={lacksPerm ? 'problem' : 'ok'}
-              />{' '}
-              <b>
-                Actions settings:{' '}
-                {lacksPerm
-                  ? 'crsp cannot read them'
-                  : s.perm[repo] === 'asking'
-                    ? 'checking'
-                    : 'ok'}
-                .
-              </b>{' '}
-              {lacksPerm ? (
-                <>
-                  The crsp App has no "Actions: read" permission on this repository. The
-                  problem and its Fix are under Needs you above.
-                </>
-              ) : (
-                'Self-hosted runners are allowed; the crsp App can read them.'
-              )}
-            </li>
-            <li>
-              <Status kind="ok" word="ok" /> The crsp GitHub App is installed on this
-              repository.
-            </li>
-            <li>
-              <Status
-                kind={st.kind === 'failed' ? 'failed' : 'ok'}
-                word={st.kind === 'failed' ? 'problem' : 'ok'}
-              />{' '}
-              Its workflows ask for labels the pool knows.
-            </li>
-            <li>
-              <Status kind="ok" word="ok" /> Fork pull requests do not run on the pool.
-            </li>
-            <LiveExtras repo={repo} polling={lacksPerm} t={t} />
-          </ul>
-          <p className="p-fold-line">
-            Last checked {stamp}; crsp checks again every 10 seconds.
-          </p>
-          <RepairRow repo={repo} s={s} />
-        </Pane>
-      </div>
-      <CardGrid columns={3}>
-        <CardGrid columns={1}>
+                <li>
+                  <Status kind="ok" word="ok" /> The crsp GitHub App is installed on this
+                  repository.
+                </li>
+                <li>
+                  <Status
+                    kind={st.kind === 'failed' ? 'failed' : 'ok'}
+                    word={st.kind === 'failed' ? 'problem' : 'ok'}
+                  />{' '}
+                  Its workflows ask for labels the pool knows.
+                </li>
+                <li>
+                  <Status kind="ok" word="ok" /> Fork pull requests do not run on the
+                  pool.
+                </li>
+                <LiveExtras repo={repo} polling={lacksPerm} t={t} />
+              </ul>
+              <p className="p-fold-line">
+                Last checked {stamp}; crsp checks again every 10 seconds.
+              </p>
+            </Pane>
+            <RepairRow repo={repo} s={s} />
+            <Pane title="Its last jobs" count={jobs.length}>
+              <ul className="p-jobs">
+                {jobs.slice(-3).map((j) => (
+                  <JobRow key={j.def.id} job={j} showRun />
+                ))}
+              </ul>
+            </Pane>
+          </CardGrid>
+        </CardGrid>
+      ) : null}
+      {tab === 'runs-on' ? (
+        <CardGrid columns={2}>
           <Pane title="runs-on: who changes it">
             <ChoiceField
               label="Who changes runs-on in this repository"
@@ -1184,49 +1308,40 @@ export function RepoSetupScreen() {
               onChange={(v) => setHowLocal(v as 'pr' | 'self')}
               choices={HOW_CHOICES}
             />
-            <p className="p-fold-line">
-              <Button
-                disabled={how === mode}
-                reason="Nothing changed yet."
-                reasonQuiet
-                onPress={() => setHow(repo, how)}
-              >
-                Save
-              </Button>{' '}
-              {mode === 'pr' && !saved?.pr ? (
-                <Button kind="primary" onPress={() => openPrFor(repo)}>
-                  Open the pull request now
-                </Button>
-              ) : null}
-            </p>
             {mode === 'pr' ? <PrProgress repo={repo} /> : <SelfEdit repo={repo} />}
           </Pane>
-          <DetectedImageRow labels={allLabels.length ? allLabels : ['linux']} />
+          <JobSizesPane lines={served} />
         </CardGrid>
-        <RepoRulesPane repo={repo} />
-        <CardGrid columns={1}>
-          <RunnersItUses repo={repo} t={t} s={s} />
-          <RepoCloudRow repo={repo} />
-          <WorkflowAdvice repo={repo} />
-        </CardGrid>
-      </CardGrid>
-      <CardGrid columns={2}>
-        <RolloutAndSizes
-          jobsSeen={jobs.length}
-          lines={[...lines.values()].map((l) => ({
-            ...l,
-            served: servedBy(l.labels).length > 0,
-          }))}
+      ) : null}
+      {tab === 'runs-on' && how !== mode ? (
+        <ActionBar
+          label="runs-on"
+          primary={
+            <Button kind="primary" onPress={() => setHow(repo, how)}>
+              Save
+            </Button>
+          }
         />
-        {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
-      </CardGrid>
-      <Pane title="Its last jobs" count={jobs.length}>
-        <ul className="p-jobs">
-          {jobs.slice(-5).map((j) => (
-            <JobRow key={j.def.id} job={j} showRun />
-          ))}
-        </ul>
-      </Pane>
+      ) : null}
+      {tab === 'runs-on' && how === mode && mode === 'pr' && !saved?.pr ? (
+        <ActionBar
+          label="runs-on"
+          primary={
+            <Button kind="primary" onPress={() => openPrFor(repo)}>
+              Open the pull request now
+            </Button>
+          }
+        />
+      ) : null}
+      {tab === 'runs-on' && how === mode ? <PrMergeBar repo={repo} /> : null}
+      {tab === 'rules' ? (
+        <>
+          <RepoRulesPane repo={repo} labels={allLabels.length ? allLabels : ['linux']} />
+          {off ? null : <RepoOffPane repo={repo} off={false} why="" />}
+        </>
+      ) : null}
+      {tab === 'runners' ? <RunnersItUses repo={repo} t={t} s={s} /> : null}
+      {tab === 'advice' ? <WorkflowAdvice repo={repo} /> : null}
       <FactGrid
         dense
         items={[
@@ -1237,3 +1352,6 @@ export function RepoSetupScreen() {
     </Page>
   );
 }
+
+const REPO_TAB_IDS = ['overview', 'runs-on', 'rules', 'runners', 'advice'] as const;
+type RepoTab = (typeof REPO_TAB_IDS)[number];

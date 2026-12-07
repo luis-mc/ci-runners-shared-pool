@@ -534,6 +534,87 @@ body {
     inline-size: 100%;
   }
 }
+/* LOOK222 (D363, D364): the compact page top. One title line (the title, the counts as muted ` · ` facts, the live dot
+   with the time of the last change), then one control row (the segmented choices, the filter part, the result count
+   at the end) that wraps on a phone. */
+.ds-page-header[data-compact] {
+  row-gap: var(--ds-space-3);
+}
+.ds-page-header__line {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+.ds-page-header__facts {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+.ds-page-header__live {
+  display: inline-flex;
+}
+.ds-page-header__live-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  min-block-size: var(--ds-target-min);
+  padding: 0;
+  font: inherit;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+  background: none;
+  border: 0;
+  cursor: help;
+}
+.ds-page-header__live-mark:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-page-header__live-dot {
+  color: var(--ds-color-done);
+}
+.ds-page-header__live-text {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  z-index: 5;
+  inline-size: max-content;
+  max-inline-size: min(36rem, 100%);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-3);
+}
+.ds-page-header > .ds-page-controls {
+  flex: 1 1 100%;
+}
+.ds-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  min-inline-size: 0;
+}
+.ds-page-controls > .ds-filter-bar {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.ds-page-controls .ds-segmented__option {
+  padding-inline: var(--ds-space-2);
+}
+.ds-page-controls__count {
+  margin-inline-start: auto;
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .ds-page-header__live-word {
+    display: none;
+  }
+}
 .ds-breadcrumbs__list {
   display: flex;
   flex-wrap: wrap;
@@ -1278,11 +1359,10 @@ body {
   min-inline-size: var(--ds-target-min);
   cursor: pointer;
 }
-/* LOOK211: four row states, each its own look, so none is read as another.
-   cursor: the row under the cursor (j and k, a click or Tab): reverse video, the primary fill (below).
-   ticked: a row the user has ticked (data-selected): the selection fill, text colour kept.
+/* LOOK216 (owner, 07 Dec): a row has no selected or cursor fill. Two row looks stay:
    open: a row whose details are open (aria-expanded): a primary bar on its start edge, on the page surface.
-   found: a row that matches a search (data-found): the amber tint with its own text colour. */
+   found: a row that matches a search (data-found): the amber tint with its own text colour.
+   Keyboard focus on a row is the focus ring only (UX-57); a ticked row shows its ticked box, not a fill. */
 .ds-table tr[aria-expanded='true'] {
   background: var(--ds-color-surface);
   box-shadow: inset var(--ds-border-thick) 0 0 var(--ds-color-primary);
@@ -1291,23 +1371,9 @@ body {
   background: var(--ds-color-needs-you-tint);
   color: var(--ds-color-on-needs-you-tint);
 }
-.ds-table tr[data-selected] {
-  background: var(--ds-color-selection);
-}
-.ds-table tr[data-list-row]:focus,
-.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
-.ds-table tr[data-active] {
-  background: var(--ds-color-primary);
-  color: var(--ds-color-on-primary);
-}
-.ds-table tr[data-list-row]:focus a,
-.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)) a,
-.ds-table tr[data-active] a,
-.ds-table tr[data-list-row]:focus .ds-table__sort,
-.ds-table tr[data-list-row]:focus td,
-.ds-table tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)) td,
-.ds-table tr[data-active] td {
-  color: inherit;
+.ds-table tr[data-list-row]:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: calc(var(--ds-border-medium) * -1);
 }
 .ds-table tr[data-inactive] td,
 .ds-table tr[data-inactive] a {
@@ -1325,22 +1391,6 @@ body {
   max-inline-size: 40ch;
   overflow-wrap: anywhere;
   color: var(--ds-color-text-muted);
-}
-.ds-table tr[data-list-row]:focus .ds-table__clip,
-.ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  .ds-table__clip,
-.ds-table tr[data-active] .ds-table__clip {
-  color: inherit;
-}
-/* A status word keeps its meaning in its word and sign, so on the reverse-video row it takes the row's own text
-   colour: a problem red on the primary fill cannot be read (OPS87). */
-.ds-table tr[data-list-row]:focus .ds-status,
-.ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  .ds-status,
-.ds-table tr[data-active] .ds-status {
-  color: inherit;
 }
 .ds-table__expanded > td {
   background: var(--ds-color-selection);
@@ -1439,35 +1489,120 @@ body {
     padding-block: var(--ds-space-2);
   }
 }
-/* fold="lines" (CRSP391): at phone width a row is two lines, not a stack of "name value" pairs. The cells marked line 1
-   sit side by side on the first line (the name takes the free width, the status its own width), the cells marked line 2
-   on the second, muted. A long value wraps; nothing is cut. A column marked secondary is left out, as in every table. */
+/* fold="lines" (CRSP391, LOOK219): at phone width a row is one compact card, read top to bottom, and no cell has a grid
+   column of its own:
+   line 1  the status mark, the name (takes the free width and wraps at spaces), the key number at the right end, and the
+           open-details button after it;
+   line 2  the facts as one muted line separated by ' · '; a fact is never broken inside a word, a long one is cut with an
+           ellipsis (free text, marked wrap, wraps instead);
+   line 3  longer text, muted, wrapped (a cell that is a button sits on this line too);
+   last    the row action, as wide as its button.
+   Which line a column is on comes from Column.line / Column.end, with the defaults of foldPlan (Table.tsx). A column marked
+   secondary is left out, as in every table. The breaks between the lines are the ::after of the row. */
 @media (max-width: 599px) {
-  .ds-table[data-fold='lines'] tbody tr {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
     column-gap: var(--ds-space-3);
     row-gap: var(--ds-space-1);
   }
+  /* A link in the card is a word in a line of text, not a 44 px box: the row is the large target, the line stays short. */
+  .ds-table[data-fold='lines'] td .ds-link {
+    display: inline;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::before,
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::after {
+    content: '';
+    flex: 0 0 100%;
+    block-size: 0;
+    margin-block-start: calc(var(--ds-space-1) * -1);
+  }
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::after {
+    order: 2;
+  }
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::before {
+    order: 4;
+  }
   .ds-table[data-fold='lines'] td {
     display: block;
+    min-inline-size: 0;
   }
   .ds-table[data-fold='lines'] td::before {
     content: none;
   }
-  .ds-table[data-fold='lines'] td[data-line='1']:first-of-type {
-    font-weight: var(--ds-weight-bold);
-  }
-  .ds-table[data-fold='lines'] td[data-secondary] {
+  .ds-table[data-fold='lines'] td[data-secondary],
+  .ds-table[data-fold='lines'] td[data-empty] {
     display: none;
   }
   .ds-table[data-fold='lines'] td[data-line='1'] {
-    grid-row: 1;
+    order: 1;
+    flex: 0 0 auto;
+    align-self: center;
+  }
+  .ds-table[data-fold='lines'] td[data-slot='mark'] {
+    order: 0;
+  }
+  .ds-table[data-fold='lines'] td[data-slot='name'] {
+    flex: 1 1 0;
+    font-weight: var(--ds-weight-bold);
+  }
+  .ds-table[data-fold='lines'] td[data-slot='end'] {
+    margin-inline-start: auto;
+    text-align: end;
+    white-space: nowrap;
   }
   .ds-table[data-fold='lines'] td[data-line='2'] {
-    grid-row: 2;
+    order: 3;
+    flex: 0 1 auto;
+    max-inline-size: 100%;
     font-size: var(--ds-size-1);
     color: var(--ds-color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ds-table[data-fold='lines'] td[data-line='2'][data-wrap='true'] {
+    white-space: normal;
+    overflow: visible;
+  }
+  .ds-table[data-fold='lines'] td[data-line='2'] ~ td[data-line='2']::before {
+    content: '\00b7';
+    margin-inline-end: var(--ds-space-1);
+  }
+  .ds-table[data-fold='lines'] td[data-line='2'] .ds-table__value,
+  .ds-table[data-fold='lines'] td[data-line='2'] a {
+    overflow-wrap: normal;
+  }
+  .ds-table[data-fold='lines'] td[data-line='3'] {
+    order: 5;
+    flex: 0 1 auto;
+    max-inline-size: 100%;
+    font-size: var(--ds-size-1);
+    color: var(--ds-color-text-muted);
+  }
+  /* The detail toggle stays on line 1, after the key number. The row action is the last line, as wide as its button
+     (LOOK218: a fixed width let a long label spill out of the row). */
+  .ds-table[data-fold='lines'] td.ds-table__action,
+  .ds-table[data-fold='lines'] td.ds-table__action[data-wide] {
+    order: 6;
+    flex: 0 0 100%;
+    inline-size: auto;
+    padding-block-start: 0;
+  }
+  .ds-table[data-fold='lines'] td.ds-table__action[data-toggle] {
+    order: 1;
+    flex: 0 0 auto;
+    align-self: center;
+    inline-size: max-content;
+  }
+  .ds-table[data-fold='lines'] td.ds-table__action .ds-button-wrap {
+    display: inline-flex;
+  }
+  .ds-table[data-fold='lines'] td.ds-table__action .ds-button {
+    inline-size: auto;
   }
 }
 /* A row that opens its details by itself (detail.rowOpen) shows it can be pressed. */
@@ -1960,6 +2095,17 @@ legend > .ds-field__changed {
   background: var(--ds-color-primary);
   border-color: var(--ds-color-primary);
 }
+/* NameField (LOOK219, D356): the name box, the theme choice and the two buttons stack with one gap. */
+.ds-name-field {
+  display: grid;
+  gap: var(--ds-space-3);
+  max-inline-size: 100%;
+}
+.ds-name-field__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3);
+}
 .ds-chips {
   display: flex;
   flex-wrap: wrap;
@@ -2013,6 +2159,54 @@ legend > .ds-field__changed {
   color: var(--ds-color-primary);
   border-block-end-width: var(--ds-border-thick);
   border-block-end-color: var(--ds-color-primary);
+}
+/* LOOK219: on a phone a row that asks for it (`scroll`) stays one line and scrolls sideways, with no bar; the faded
+   edge says there is more on that side (the `data-more` words are start and end). */
+@media (max-width: 699px) {
+  .ds-tabs[data-scroll] {
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ds-tabs[data-scroll]::-webkit-scrollbar {
+    display: none;
+  }
+  .ds-tabs[data-scroll] .ds-tab {
+    flex: none;
+    white-space: nowrap;
+  }
+  .ds-tabs[data-scroll][data-more~='end'] {
+    mask-image: linear-gradient(
+      to right,
+      var(--ds-color-text) calc(100% - var(--ds-space-7)),
+      transparent
+    );
+  }
+  .ds-tabs[data-scroll][data-more~='start'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--ds-color-text) var(--ds-space-7)
+    );
+  }
+  .ds-tabs[data-scroll][data-more~='start'][data-more~='end'] {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--ds-color-text) var(--ds-space-7),
+      var(--ds-color-text) calc(100% - var(--ds-space-7)),
+      transparent
+    );
+  }
+}
+/* LOOK216: a tab that holds problems: the problem sign and colour (the count is in its label). */
+.ds-tab[data-tone='problem'] {
+  color: var(--ds-color-problem);
+}
+.ds-tab[data-tone='problem'][aria-selected='true'] {
+  border-block-end-color: var(--ds-color-problem);
 }
 
 /* overlay */
@@ -3497,12 +3691,14 @@ button.ds-jobgraph__node:hover {
   margin-inline-start: var(--ds-space-2);
 }
 
-/* The row action column (components 15 and 57, UX-72): a fixed width from a token, the label on one line. */
+/* The row action column (components 15 and 57, UX-72): at least the token width, the label on one line. LOOK218: the
+   column is never capped: a label longer than the token ("I did this, check again") widens the column to its button,
+   every button of the column takes that one width, and the text column gives up the space (it wraps). A cap let the
+   button spill out of its cell and the table scroll sideways. */
 .ds-table th.ds-table__action,
 .ds-table td.ds-table__action {
   inline-size: var(--ds-row-action-width);
   min-inline-size: var(--ds-row-action-width);
-  max-inline-size: var(--ds-row-action-width);
   white-space: nowrap;
 }
 /* A table whose row actions have different long words (Register again, Delete registration) asks for the wide column. */
@@ -3510,7 +3706,6 @@ button.ds-jobgraph__node:hover {
 .ds-table td.ds-table__action[data-wide] {
   inline-size: var(--ds-row-action-width-wide);
   min-inline-size: var(--ds-row-action-width-wide);
-  max-inline-size: var(--ds-row-action-width-wide);
 }
 .ds-table td.ds-table__action .ds-button-wrap {
   display: flex;
@@ -3667,7 +3862,8 @@ button.ds-jobgraph__node:hover {
 }
 /* At phone width the action is the last line of the card, full width, in the same place in every card. */
 @media (max-width: 599px) {
-  .ds-table td.ds-table__action {
+  .ds-table td.ds-table__action,
+  .ds-table td.ds-table__action[data-wide] {
     display: block;
     inline-size: auto;
     padding-block-start: var(--ds-space-2);
@@ -4489,39 +4685,6 @@ a.ds-stat:focus-visible {
 .ds-spark[data-tone='quiet'] {
   color: var(--ds-color-text-muted);
 }
-/* Selected row: the selection tint and a 2 px primary inset on the left edge (instead of the reverse-video fill). */
-[data-theme-name='terminal'] .ds-table tr[data-selected],
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
-[data-theme-name='terminal'] .ds-table tr[data-active] {
-  background: var(--ds-color-selection);
-  color: var(--ds-color-text);
-}
-[data-theme-name='terminal'] .ds-table tr[data-selected] > :first-child,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus > :first-child,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  > :first-child,
-[data-theme-name='terminal'] .ds-table tr[data-active] > :first-child {
-  box-shadow: inset 2px 0 var(--ds-color-primary);
-}
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus a,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  a,
-[data-theme-name='terminal'] .ds-table tr[data-active] a,
-[data-theme-name='terminal'] .ds-table tr[data-list-row]:focus td,
-[data-theme-name='terminal']
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  td,
-[data-theme-name='terminal'] .ds-table tr[data-active] td {
-  color: var(--ds-color-text);
-}
 /* Button, tag and chip: flat, one pixel, the border carries the tone. */
 [data-theme-name='terminal'] .ds-button,
 [data-theme-name='terminal'] .ds-tag {
@@ -5294,41 +5457,6 @@ a.ds-stat:focus-visible {
   .ds-segs__cell:nth-child(n + 11) {
   --ds-seg-on: var(--ds-look-grad-end);
 }
-/* The selected row: the selection band, with the hi colour as its edge. */
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-selected]
-  > :first-child,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus
-  > :first-child,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  > :first-child,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-active]
-  > :first-child {
-  box-shadow: inset 3px 0 var(--ds-look-hi);
-}
 
 /* ---------------------------------------------------------------------------------------------------------------
    Round 2 (CRSP397): colour by meaning. Labels are muted, values are bold and coloured by kind, zeros are lowlit,
@@ -5699,72 +5827,6 @@ a.ds-stat:focus-visible {
   font-weight: 700;
   font-size: inherit;
 }
-/* Selected and focused rows: a full-width band, bright text, the highlight edge. */
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-selected],
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus)),
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-active] {
-  background: var(--ds-color-selection);
-  color: var(--look-bright);
-}
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-selected]
-  td,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus
-  td,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-list-row]:focus-within:not(:has(.ds-table__pick input:focus))
-  td,
-[data-theme-name='terminal']:is(
-    [data-pal='btop'],
-    [data-pal='dracula'],
-    [data-pal='mocha']
-  )
-  .ds-table
-  tr[data-active]
-  td {
-  color: var(--look-bright);
-}
 /* A header status word and a tag keep their tone. */
 [data-theme-name='terminal']:is(
     [data-pal='btop'],
@@ -5792,7 +5854,7 @@ a.ds-stat:focus-visible {
 .ds-trend-bars {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: var(--ds-seg-gap);
   inline-size: 100%;
   block-size: var(--ds-space-5, 2rem);
   overflow: hidden;
@@ -7082,6 +7144,81 @@ a.ds-row-timeline__line {
   }
 }
 
+/* LOOK219: the phone menu sheet (component 2, `PhoneMenu`): the shared Dialog at the full height of the window, every
+   area a row with its pages under it, the open area marked as the top menu marks it. Tokens only. */
+.ds-dialog[data-size='menu'] {
+  inline-size: min(100%, 26.25rem);
+}
+@media (max-width: 40rem) {
+  .ds-overlay:has(> .ds-dialog[data-size='menu']) {
+    place-items: stretch;
+    padding: var(--ds-space-0);
+  }
+  .ds-dialog[data-size='menu'] {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 0;
+  }
+}
+.ds-phonemenu {
+  display: grid;
+  gap: var(--ds-space-3);
+}
+.ds-phonemenu__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-phonemenu__area {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.ds-phonemenu [hidden] {
+  display: none;
+}
+.ds-phonemenu__head,
+.ds-phonemenu__area > .ds-topmenu__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-block-size: var(--ds-target-min);
+  padding-inline: var(--ds-space-2);
+  font: inherit;
+  font-weight: var(--ds-weight-bold);
+  color: var(--ds-color-text);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-inline-start: var(--ds-border-thick) solid transparent;
+  cursor: pointer;
+}
+.ds-phonemenu__area > .ds-topmenu__link {
+  justify-content: flex-start;
+}
+.ds-phonemenu__head:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-phonemenu__head[aria-current='true'],
+.ds-phonemenu__area > .ds-topmenu__link[aria-current='page'] {
+  color: var(--ds-color-primary);
+  border-inline-start-color: var(--ds-color-primary);
+}
+.ds-phonemenu__mark {
+  font-family: var(--ds-font-mono);
+}
+.ds-phonemenu .ds-topmenu__pages {
+  padding-block-end: var(--ds-space-2);
+}
+.ds-phonemenu__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
 /* CRSP474: wizard steps variants, progress list and picture (component 4), the text form of the slot timeline
    (component 77) and the inline command palette (component 38). Tokens only; no colour or size of its own. */
 .ds-wizard[data-steps-variant='list'] .ds-steps,
@@ -7696,4 +7833,147 @@ fieldset.ds-chips {
 .ds-fact-grid__value {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* Component 109: docs layout. Tokens only; the tree is hidden behind a Topics button under 900 px, On this page moves to
+   the right at 1300 px. */
+.ds-docs {
+  display: grid;
+  gap: var(--ds-space-5);
+  min-inline-size: 0;
+}
+.ds-docs__side {
+  display: grid;
+  gap: var(--ds-space-3);
+  align-content: start;
+  min-inline-size: 0;
+}
+.ds-docs__nav {
+  display: none;
+  gap: var(--ds-space-4);
+  min-inline-size: 0;
+}
+.ds-docs__nav[data-open] {
+  display: grid;
+}
+.ds-docs__nav .ds-search {
+  max-inline-size: none;
+}
+.ds-docs__group {
+  display: grid;
+  gap: var(--ds-space-1);
+}
+.ds-docs__group-title {
+  margin: 0;
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  color: var(--ds-color-text-muted);
+}
+.ds-docs__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-docs__main {
+  display: grid;
+  gap: var(--ds-space-5);
+  align-content: start;
+  min-inline-size: 0;
+}
+.ds-docs__body {
+  min-inline-size: 0;
+}
+.ds-docs__aside {
+  display: none;
+}
+.ds-docs__toc {
+  display: grid;
+  gap: var(--ds-space-1);
+}
+.ds-docs__toc-title {
+  margin: 0;
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  color: var(--ds-color-text-muted);
+}
+.ds-docs__toc-list {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-docs__toc-link {
+  color: var(--ds-color-primary);
+  overflow-wrap: anywhere;
+}
+.ds-docs__toc-link:visited {
+  color: var(--ds-color-primary);
+}
+.ds-docs__toc-link:hover {
+  color: var(--ds-color-text);
+}
+.ds-docs__toc-link:focus-visible {
+  color: var(--ds-color-primary);
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-docs__pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+  padding-block-start: var(--ds-space-4);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.ds-docs__pager-link {
+  display: grid;
+  gap: var(--ds-space-1);
+  min-block-size: var(--ds-target-min);
+  color: var(--ds-color-primary);
+  overflow-wrap: anywhere;
+}
+.ds-docs__pager-link:visited {
+  color: var(--ds-color-primary);
+}
+.ds-docs__pager-link:hover {
+  color: var(--ds-color-text);
+}
+.ds-docs__pager-link:focus-visible {
+  color: var(--ds-color-primary);
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: var(--ds-border-medium);
+}
+.ds-docs__pager-link[data-way='next'] {
+  grid-column: 2;
+  text-align: end;
+}
+.ds-docs__pager-way {
+  font-size: var(--ds-size-2);
+  font-variant-caps: small-caps;
+  color: var(--ds-color-text-muted);
+}
+@media (min-width: 900px) {
+  .ds-docs {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .ds-docs__menu-button {
+    display: none;
+  }
+  .ds-docs__nav {
+    display: grid;
+  }
+}
+@media (min-width: 1300px) {
+  .ds-docs {
+    grid-template-columns: 16rem minmax(0, 1fr) 13rem;
+  }
+  .ds-docs__aside {
+    display: block;
+  }
+  .ds-docs__toc-narrow {
+    display: none;
+  }
 }

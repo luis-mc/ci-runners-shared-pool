@@ -109,13 +109,38 @@ describe('Radar frame: the top block', () => {
     const prompt = document.querySelector('.radar-prompt__place');
     expect(prompt?.textContent).toBe('❯ crsp Setup > Machines /setup/machines');
   });
-  it('toggles the phone menu with one button that says where you are', () => {
+  it('leaves the prompt line out without a command field: the menu and its section row name the place (LOOK222)', () => {
+    frame('/setup/machines', { commands: undefined });
+    expect(document.querySelector('.radar-prompt')).toBeNull();
+    const sub = screen.getByRole('navigation', { name: 'Setup sections' });
+    expect(sub.querySelector('[aria-current="page"]')?.textContent).toBe('Machines');
+  });
+  it('draws the wide menu on a wide window and the phone menu button on a phone', () => {
     frame('/setup/machines');
-    const panel = document.querySelector('.radar-menu__panel');
-    expect(panel?.getAttribute('data-open')).toBe('false');
-    fireEvent.click(screen.getByRole('button', { name: 'Menu: Setup' }));
-    expect(panel?.getAttribute('data-open')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Close the menu' })).toBeTruthy();
+    expect(document.querySelector('.radar-menu__panel')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Menu: Setup' })).toBeNull();
+    cleanup();
+    const was = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    window.matchMedia = ((q: string) => ({
+      matches: true,
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+    try {
+      frame('/setup/machines');
+      expect(document.querySelector('.radar-menu__panel')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Menu: Setup' }));
+      // The sheet lists every area, and keeps Commands and the account link (the app version) in it.
+      const sheet = screen.getByRole('dialog', { name: 'Menu' });
+      expect(sheet.textContent).toContain('Overview');
+      expect(sheet.textContent).toContain('Pool');
+      expect(sheet.textContent).toContain('Commands');
+      expect(sheet.textContent).toContain('octo');
+    } finally {
+      if (was) Object.defineProperty(window, 'matchMedia', was);
+      else Reflect.deleteProperty(window, 'matchMedia');
+    }
   });
 });
 

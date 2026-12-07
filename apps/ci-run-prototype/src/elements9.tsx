@@ -1,10 +1,9 @@
 // LOOK153: Setup = Repositories + Machines (runners live in a machine), every problem shown on its element. The hub,
 // the two lists, the runner page, the GitHub App page and Not found. Problems come from Doctor (`problemsAt`) and are
-// drawn by the one `ProblemRow`; a list row says "Needs you" and shows the same title. Demo data only.
+// drawn by the one `ProblemTable` (doctor214, LOOK214); a list row says "Needs you" and shows the same title. Demo data only.
 import { JobLogViewer } from './joblog12';
-import { useEffect, useState } from 'react';
 import { FilterBar, useQueryFilters } from './filterbar';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { repoRemovePath } from './links';
 import {
   ActionBar,
@@ -31,15 +30,9 @@ import {
   runnerShort,
   type MachineDef,
 } from './data';
-import { LeftoverPane, ProblemRow, problemsAt, type Problem } from './doctor6';
+import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import { repoJobs } from './pages5';
-import { ReadyWizard } from './ready6';
 import {
-  CLOUD_PATH,
-  GITHUB_PATH,
-  IMAGES_PATH,
-  POOL_PATH,
-  REGISTRY_PATH,
   REPOSITORIES_PATH,
   machineSetup,
   placePath,
@@ -49,12 +42,12 @@ import {
   samePlace,
   type Place,
 } from './places';
-import { effState, repoState6, runnersOf } from './setup6';
-import { PoolSummary, hasProblem } from './setup8';
+import { effState, repoState6 } from './setup6';
+import { hasProblem } from './setup8';
 import { useSim } from './sim';
 import { setRunnerPhase, useStore, type Store } from './store';
-import { RowList } from './ui6';
-import { demoValue } from './demo';
+import { TOP_WORDS } from './words';
+import { fact } from './parts';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Problems of an element
@@ -70,65 +63,7 @@ export function usePoolProblems(): Problem[] {
 export const problemsOn = (problems: readonly Problem[], at: Place): Problem[] =>
   problems.filter((p) => p.at?.some((x) => samePlace(x, at)));
 
-/** The machine behind a problem that shows on a repository, to link it. */
-const causeOf = (p: Problem, repo: string): Place | undefined => {
-  const hit = p.at?.find((x) => x.kind === 'repo' && x.repo === repo);
-  return hit?.kind === 'repo' && hit.via ? { kind: 'machine', id: hit.via } : undefined;
-};
-
-/** The "Needs you" pane of an element page: its problems with the same rows as Doctor; nothing when there are none.
- * A link ending in `#problem-<id>` scrolls to the problem. */
-export function ProblemsPane({
-  problems,
-  repo,
-  title = 'Needs you',
-  emptyText,
-}: {
-  problems: readonly Problem[];
-  repo?: string | undefined;
-  /** LOOK198: the pane's title; the Pool lists call it "Repository issues" and "Machine and runner setup issues". */
-  title?: string | undefined;
-  /** With it, an empty list still shows the pane and says this. */
-  emptyText?: string | undefined;
-}) {
-  const s = useStore();
-  const { hash } = useLocation();
-  const [ready, setReady] = useState(() => demoValue('ready') !== '');
-  const ids = problems.map((p) => p.id).join();
-  useEffect(() => {
-    if (hash.startsWith('#problem-'))
-      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
-  }, [hash, ids]);
-  if (problems.length === 0)
-    return emptyText ? (
-      <Pane title={title} count={0}>
-        <Message tone="note">{emptyText}</Message>
-      </Pane>
-    ) : null;
-  return (
-    <>
-      <Pane title={title} count={problems.length} tone="problem">
-        <ul className="p-plain">
-          {problems.map((p) => (
-            <ProblemRow
-              key={p.id}
-              p={p}
-              s={s}
-              onReady={() => setReady(true)}
-              cause={repo ? causeOf(p, repo) : undefined}
-            />
-          ))}
-        </ul>
-      </Pane>
-      {ready && !s.fixed.docker && problems.some((p) => p.id === 'docker') ? (
-        <ReadyWizard onClose={() => setReady(false)} />
-      ) : null}
-      {s.leftover.phase !== 'idle' && problems.some((p) => p.id === 'leftovers') ? (
-        <LeftoverPane s={s} />
-      ) : null}
-    </>
-  );
-}
+// LOOK214: the problems of an element are drawn by doctor214 `ProblemsPane` (the one `ProblemTable`).
 
 /** The mark of a row with a problem: the element's state word and the title of its first problem under the name. */
 function NeedsMark({ problems }: { problems: readonly Problem[] }) {
@@ -256,23 +191,33 @@ export function RepositoriesScreen() {
       ),
       sort: (r) => r.name,
       grow: 2,
+      line: 1,
     },
     {
       id: 'state',
       header: 'State',
       cell: (r) => <Status kind={r.kind} word={r.word} />,
       sort: (r) => r.word,
+      line: 1,
     },
-    { id: 'runs', header: 'Runs on', cell: (r) => r.runsOn, sort: (r) => r.runsOn },
+    {
+      id: 'runs',
+      header: 'Runs on',
+      cell: (r) => r.runsOn,
+      sort: (r) => r.runsOn,
+      line: 2,
+    },
     {
       id: 'jobs',
       header: 'Jobs today',
       cell: (r) => String(r.jobs),
       sort: (r) => r.jobs,
+      secondary: true,
     },
     {
       id: 'action',
       header: 'Action',
+      line: 3,
       cell: (r) =>
         r.problems[0] ? (
           <LinkButton to={placePath({ kind: 'repo', repo: r.repo }, r.problems[0].id)}>
@@ -285,6 +230,7 @@ export function RepositoriesScreen() {
     {
       id: 'remove',
       header: 'Remove',
+      line: 3,
       cell: (r) => (
         <RowPressAction
           label="Remove"
@@ -298,23 +244,28 @@ export function RepositoriesScreen() {
     <Page>
       <PageHeader
         title="Repositories"
-        lead={`${rows.length} repositories ${rows.length === 1 ? 'uses' : 'use'} the pool.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
-      />
-      <FilterBar
-        label="Repositories"
-        search={{ value: q, onChange: setQ, label: 'Search repositories' }}
-        filters={[
-          {
-            id: 'state',
-            label: 'State',
-            kind: 'chips',
-            allLabel: 'All',
-            value: f,
-            options: REPO_FILTERS,
-          },
+        facts={[
+          fact(rows.length, TOP_WORDS.repositories),
+          fact(need, TOP_WORDS.needYou, 'warning'),
         ]}
-        onChange={(_id, v) => setF(v)}
-        count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+        controls={
+          <FilterBar
+            label="Repositories"
+            search={{ value: q, onChange: setQ, label: 'Search repositories' }}
+            filters={[
+              {
+                id: 'state',
+                label: 'State',
+                kind: 'chips',
+                allLabel: 'All',
+                value: f,
+                options: REPO_FILTERS,
+              },
+            ]}
+            onChange={(_id, v) => setF(v)}
+            count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+          />
+        }
       />
       <Pane title="Repositories" count={rows.length}>
         <Table
@@ -322,6 +273,7 @@ export function RepositoriesScreen() {
           columns={columns}
           rows={shown}
           rowKey={(r) => r.repo}
+          fold="lines"
         />
       </Pane>
       <ProblemsPane
@@ -356,74 +308,6 @@ export function machineProblems(problems: readonly Problem[], id: string): Probl
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Setup index and the Shared services tab
-
-export function SharedScreen() {
-  const s = useStore();
-  const problems = usePoolProblems();
-  const pool = problems.filter((p) => p.at?.some((x) => x.kind === 'pool'));
-  const cloud = s.settings.cloud ?? 'off';
-  return (
-    <Page>
-      <PageHeader
-        title="Shared services"
-        lead={`What every machine and repository uses. ${pool.length ? `${pool.length} ${pool.length === 1 ? 'problem needs' : 'problems need'} you.` : 'Nothing needs you.'}`}
-      />
-      <Pane title="Shared services" count={4}>
-        <RowList
-          items={[
-            {
-              key: 'c',
-              title: 'Cloud connectors',
-              line:
-                cloud === 'off'
-                  ? 'Off: every job stays on your machines'
-                  : `After ${cloud} minutes of waiting; AWS is coming`,
-              to: CLOUD_PATH,
-            },
-            {
-              key: 'r',
-              title: 'Image registry',
-              line: 'Mirror on, 8.4 GB of 20 GB, 118 pulls today',
-              to: REGISTRY_PATH,
-            },
-            {
-              key: 'i',
-              title: 'Images',
-              line: 'Base images up to date, cached images and layers, 14 GB of caches',
-              to: IMAGES_PATH,
-            },
-            {
-              key: 'g',
-              title: 'GitHub App',
-              line: pool.length
-                ? `Needs you: ${pool[0]?.title}${pool.length > 1 ? ` and ${pool.length - 1} more` : ''}`
-                : 'Installed on luis-mc, the webhook answers',
-              to: GITHUB_PATH,
-            },
-          ]}
-        />
-      </Pane>
-      <ActionBar
-        label="Shared services"
-        primary={
-          <LinkButton
-            kind="primary"
-            to={
-              pool[0]
-                ? placePath({ kind: 'pool', page: 'github' }, pool[0].id)
-                : GITHUB_PATH
-            }
-          >
-            {pool.length ? 'Fix the GitHub App' : 'Open the GitHub App'}
-          </LinkButton>
-        }
-      />
-    </Page>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------
 // The GitHub App page (pool-wide problems and the pool name)
 
 export function GithubPanel() {
@@ -452,19 +336,12 @@ export function GithubPanel() {
           ]}
         />
       </Pane>
-      <div id="pool-name">
-        <PoolSummary
-          s={s}
-          runnerCount={MACHINES.reduce((n, m) => n + runnersOf(m, s).length, 0)}
-        />
-      </div>
     </>
   );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // One runner
-
 
 export function RunnerScreen() {
   const { t } = useSim();
@@ -639,22 +516,26 @@ export function RunnersItUses({ repo, t, s }: { repo: string; t: number; s: Stor
   );
 }
 
-/** Advice on the workflow files: never Needs you (D75); folded. */
+/** The advice lines of a workflow (never Needs you, D75). */
+export const WORKFLOW_ADVICE = [
+  [
+    'workflow.timeout',
+    'The job build has no timeout-minutes; a stuck job holds a slot for 6 hours.',
+  ],
+  [
+    'workflow.cache',
+    'A cache step for node_modules is missing in ci.yml; installs take 14 s each run.',
+  ],
+  [
+    'workflow.step_order',
+    'Slow end-to-end steps run before the fast lint step in ci.yml.',
+  ],
+] as const;
+
+/** Advice on the workflow files: never Needs you (D75). */
 export function WorkflowAdvice({ repo }: { repo: string }) {
-  const lines = [
-    [
-      'workflow.timeout',
-      'The job build has no timeout-minutes; a stuck job holds a slot for 6 hours.',
-    ],
-    [
-      'workflow.cache',
-      'A cache step for node_modules is missing in ci.yml; installs take 14 s each run.',
-    ],
-    [
-      'workflow.step_order',
-      'Slow end-to-end steps run before the fast lint step in ci.yml.',
-    ],
-  ] as const;
+  void repo;
+  const lines = WORKFLOW_ADVICE;
   return (
     <Pane title="Workflow advice" count={lines.length}>
       <ul className="p-plain">

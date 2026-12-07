@@ -5,7 +5,11 @@
 // Keyboard (WAI-ARIA APG spinbutton): Up/Down step and wrap, Page Up/Down take a bigger step, Home/End go to the
 // lowest or highest value, digits type the number and move on, ":" or Right/Left move between segments,
 // Backspace starts a segment over, Enter is Done, Escape cancels.
+// At phone width (hours and minutes) the line shows the value on one button that opens the one PickerSheet with
+// Hours and Minutes columns (UX-100); the value is applied only on Done.
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { usePickerSheet } from '../components/PickerSheet';
+import { TimeSheet } from './TimeSheet';
 import {
   dayPeriods,
   formatTime,
@@ -105,6 +109,8 @@ export function TimePicker({
   const [am, pm] = dayPeriods(locale);
   const isPm = parts.h >= 12;
   const labelId = `${id}-label`;
+  const phone = usePickerSheet() && units === 'hm';
+  const [sheet, setSheet] = useState(false);
 
   const set = (next: TimeParts) => {
     const v = formatTime(next, units);
@@ -205,6 +211,39 @@ export function TimePicker({
   };
   const less = stepper('down');
   const more = stepper('up');
+
+  if (phone) {
+    return (
+      <div className="ds-timepicker">
+        <div className="ds-timepicker__line" role="group" aria-labelledby={labelId}>
+          <span id={labelId} className="ds-timepicker__label">
+            {label}
+          </span>
+          <button
+            type="button"
+            className="ds-button ds-picker-sheet__trigger"
+            aria-haspopup="dialog"
+            onClick={() => setSheet(true)}
+          >
+            {value === null && unset !== undefined ? unset : current}
+          </button>
+        </div>
+        {sheet ? (
+          <TimeSheet
+            title={label}
+            value={current}
+            step={step}
+            onCancel={() => setSheet(false)}
+            onDone={(v) => {
+              setSheet(false);
+              if (v !== current) onChange(v);
+              onDone?.(v);
+            }}
+          />
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="ds-timepicker" onKeyDown={onRootKey}>

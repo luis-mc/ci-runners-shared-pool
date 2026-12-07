@@ -6,6 +6,7 @@
 @import './pickers/date-picker.css';
 @import './pickers/time-picker.css';
 @import './pickers/number-keypad.css';
+@import './pickers/picker-sheet.css';
 @import './components.css';
 @import './layouts/classic/classic.tokens.css';
 @import './layouts/classic/classic.css';

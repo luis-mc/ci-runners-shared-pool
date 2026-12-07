@@ -19,7 +19,7 @@ import {
   type StateStripItem,
   type StatusKind,
 } from '@crsp/ui';
-import { clock, dur, machineById, repoShort } from './data';
+import { clock, dur, repoShort } from './data';
 import {
   finishedRuns,
   isLiveJob,
@@ -32,14 +32,14 @@ import {
   runsAt,
 } from './model';
 import { runStatus } from './states';
-import { runLabel } from './words';
-import { problemsAt, type Problem } from './doctor6';
+import { TOP_WORDS, runLabel } from './words';
+import { objectPath, problemsAt, type Problem } from './doctor214';
 import { allRepos, problemsOn, repoIsOff } from './elements9';
 import { machineRows } from './machines8';
-import { Live } from './pages5';
+import { fact } from './parts';
 import { Bar } from './bars11';
 import { demoOn } from './demo';
-import { placePath, REPOSITORIES_PATH, runnerOfMachine, type Place } from './places';
+import { REPOSITORIES_PATH } from './places';
 import { RUNNER_STATE, runnerRows } from './pool11';
 import {
   JOBS_HISTORY,
@@ -75,17 +75,6 @@ function percentile(values: readonly number[], p: number): number {
   return s[Math.min(s.length - 1, Math.max(0, Math.ceil((p / 100) * s.length) - 1))] ?? 0;
 }
 
-/** Where a finding is fixed. A runner the demo pool does not list has no page of its own (its address answers Not
- * found), so it opens its machine's page at the problem instead. */
-function fixPath(at: Place, id: string): string {
-  if (at.kind === 'runner') {
-    const m = machineById(at.machine);
-    if (!m || !runnerOfMachine(m, at.runner))
-      return placePath({ kind: 'machine', id: at.machine }, id);
-  }
-  return placePath(at, id);
-}
-
 /** Worst first: a failure, then something waiting, then a note. */
 const SEVERITY: Record<StatusKind, number> = {
   failed: 0,
@@ -115,7 +104,7 @@ function warningsOf(problems: readonly Problem[]): Warning[] {
       word: p.word,
       title: p.title,
       where: at ? 'Opens where you fix it' : 'Opens Doctor',
-      to: at ? fixPath(at, p.id) : `/doctor#problem-${p.id}`,
+      to: at ? objectPath(at, p.id) : `/doctor#problem-${p.id}`,
     };
   });
   if (demoOn('update'))
@@ -205,7 +194,8 @@ function RepositoriesCard({
   const active = repos.reduce((n, r) => n + liveRunsOf(r, t).length, 0);
   const queued = repos.reduce((n, r) => n + queuedJobsOf(r, t), 0);
   const counts = new Map<string, number>();
-  for (const r of [...day, ...liveRuns(t)]) counts.set(r.def.repo, (counts.get(r.def.repo) ?? 0) + 1);
+  for (const r of [...day, ...liveRuns(t)])
+    counts.set(r.def.repo, (counts.get(r.def.repo) ?? 0) + 1);
   const top = [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .slice(0, 3)
@@ -275,7 +265,9 @@ function RunsCard({ t }: { t: number }) {
   const running = live.filter((r) => r.state === 'running' || r.state === 'failing');
   const failing = live.filter((r) => r.state === 'failing').length;
   const queued = live.filter((r) => r.state === 'waiting').length;
-  const failedHour = finishedRuns(t).filter((r) => r.state === 'failed' && (r.endedAt ?? 0) >= t - 3600).length;
+  const failedHour = finishedRuns(t).filter(
+    (r) => r.state === 'failed' && (r.endedAt ?? 0) >= t - 3600,
+  ).length;
   // Runs active every 5 minutes over the last 2 hours, oldest first.
   const trend = Array.from({ length: 24 }, (_, i) => runsActiveAt(t - (23 - i) * 300));
   const newest = runsAt(t)
@@ -320,7 +312,8 @@ function RunsCard({ t }: { t: number }) {
       <ul className="p-ov-list" aria-label="Newest runs">
         {newest.map((r) => (
           <li key={r.def.id}>
-            <Status {...runStatus(r.state)} /> <RunLink run={r.def}>{runLabel(r.def)}</RunLink>
+            <Status {...runStatus(r.state)} />{' '}
+            <RunLink run={r.def}>{runLabel(r.def)}</RunLink>
           </li>
         ))}
       </ul>
@@ -349,7 +342,9 @@ function JobsCard({ t }: { t: number }) {
         <OpenLinks
           links={[
             { to: JOBS_LIVE, text: 'Open Jobs' },
-            ...(waiting.length ? [{ to: listPath(JOBS_LIVE, { state: 'waiting' }), text: 'Waiting jobs' }] : []),
+            ...(waiting.length
+              ? [{ to: listPath(JOBS_LIVE, { state: 'waiting' }), text: 'Waiting jobs' }]
+              : []),
             { to: JOBS_HISTORY, text: 'Finished jobs' },
           ]}
         />
@@ -508,7 +503,14 @@ function RunnersCard({ t, problems }: { t: number; problems: Problem[] }) {
         <OpenLinks
           links={[
             { to: RUNNERS_PATH, text: 'Open Runners' },
-            ...(offline.size ? [{ to: listPath(RUNNERS_PATH, { state: 'offline' }), text: 'Offline runners' }] : []),
+            ...(offline.size
+              ? [
+                  {
+                    to: listPath(RUNNERS_PATH, { state: 'offline' }),
+                    text: 'Offline runners',
+                  },
+                ]
+              : []),
           ]}
         />
       }
@@ -525,7 +527,7 @@ function RunnersCard({ t, problems }: { t: number; problems: Problem[] }) {
             return (
               <li key={p.id}>
                 <Status kind="failed" word="failed" />{' '}
-                <Link className="ds-link" to={at ? fixPath(at, p.id) : '/doctor'}>
+                <Link className="ds-link" to={at ? objectPath(at, p.id) : '/doctor'}>
                   {p.title}
                 </Link>
               </li>
@@ -611,14 +613,16 @@ export function OverviewScreen() {
     <Page>
       <PageHeader
         title="CRSP"
-        lead={`${plural(runs, 'run', 'runs')} and ${plural(jobs, 'job', 'jobs')} active on ${online} of ${machines.length} machines online. ${
-          problems.length
-            ? `${plural(problems.length, 'thing needs', 'things need')} you.`
-            : 'Nothing needs you.'
-        } A card opens its page.`}
-      />
-      <Live
-        text={`Live. Every card updates as the runners and machines report (${clock(t)}).`}
+        facts={[
+          fact(runs, TOP_WORDS.runsActive),
+          fact(jobs, TOP_WORDS.jobsActive),
+          fact(online, TOP_WORDS.machinesOnline),
+          fact(problems.length, TOP_WORDS.needYou, 'warning'),
+        ]}
+        live={{
+          at: clock(t),
+          text: `Live. Every card updates as the runners and machines report (${clock(t)}).`,
+        }}
       />
       <CardGrid columns={3}>
         <RepositoriesCard t={t} s={s} problems={problems} />
