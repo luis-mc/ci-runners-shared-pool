@@ -16,7 +16,7 @@ import {
   TextLink,
   formatSize,
 } from '@crsp/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -53,7 +53,31 @@ export function uncleanText(reason: string): string {
 
 export const TEMP_LINE = 'Temporary files of each job are always removed.';
 
+/** What the new page (crsp/setup/runners/RunnerPage) gets to place: the runner, the notes that need the person, the
+ * "Keep downloaded dependencies" setting as one control, and the console's own sections for the More section. */
+export interface RunnerParts {
+  r: Runner;
+  reload: () => void;
+  admin: boolean;
+  why: string | undefined;
+  problems: ReactNode;
+  /** The CheckRow of the dependency setting, with its Saved and error notes (a persistent runner only). */
+  keepControl: ReactNode;
+  /** The value of the dependency setting as shown now, and a save of it. */
+  keeps: boolean;
+  saveKeeps: (next: boolean) => void;
+  rest: ReactNode;
+}
+
 export function RunnerPage() {
+  return <RunnerDetail />;
+}
+
+export function RunnerDetail({
+  compose,
+}: {
+  compose?: ((p: RunnerParts) => ReactNode) | undefined;
+}) {
   const { id = '' } = useParams();
   const client = useClient();
   const v = useVersion('runners');
@@ -64,6 +88,18 @@ export function RunnerPage() {
       ),
     [id, v],
   );
+  if (compose)
+    return (
+      <Page>
+        {result.state === 'ready' ||
+        (result.state === 'failed' && result.data !== undefined) ? null : (
+          <PageHeader title="Runner" />
+        )}
+        <Load result={result} what="the runner" reload={reload}>
+          {(r) => <RunnerBody r={r} onChanged={reload} compose={compose} />}
+        </Load>
+      </Page>
+    );
   return (
     <Page>
       {result.state === 'ready' ||
@@ -77,7 +113,15 @@ export function RunnerPage() {
   );
 }
 
-function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
+function RunnerBody({
+  r,
+  onChanged,
+  compose,
+}: {
+  r: Runner;
+  onChanged: () => void;
+  compose?: ((p: RunnerParts) => ReactNode) | undefined;
+}) {
   const client = useClient();
   const session = useSession();
   const admin = session.can('admin');
@@ -162,10 +206,8 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
     onChanged();
   });
 
-  return (
-    <Stack>
-      <PageHeader title={r.name} />
-      <RunnerJobs runner={r.name} />
+  const problems = (
+    <>
       {r.unclean_reason ? (
         <Message
           tone="problem"
@@ -229,6 +271,138 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
       {start.error ? (
         <Message tone="problem">{`Could not start. ${start.error}`}</Message>
       ) : null}
+    </>
+  );
+  const keepControl = (
+    <Stack>
+      <CheckRow
+        label="Keep downloaded dependencies"
+        checked={keeps}
+        onChange={(next) => void save.run(next)}
+        {...(!admin ? { disabledReason: why } : {})}
+      />
+      {justSaved && !save.busy && !save.error ? (
+        <Message tone="done">Saved</Message>
+      ) : null}
+      {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
+    </Stack>
+  );
+  if (compose)
+    return compose({
+      r,
+      reload: onChanged,
+      admin,
+      why,
+      problems,
+      keepControl,
+      keeps,
+      saveKeeps: (next) => void save.run(next),
+      rest: (
+        <Stack>
+          <Section title="Runner">
+            <FactGrid
+              items={[
+                { name: 'Type', value: KIND_NAMES[r.kind] },
+                { name: 'State', value: r.state },
+                {
+                  name: 'Machine',
+                  value: (
+                    <TextLink to={`/pool/machines/${r.machine_id}`}>
+                      {r.machine_name}
+                    </TextLink>
+                  ),
+                },
+                { name: 'System', value: `${r.os} ${r.arch}` },
+                { name: 'Labels', value: r.labels.join(', ') },
+                ...(r.created_at
+                  ? [{ name: 'Created', value: <DateTime value={r.created_at} /> }]
+                  : []),
+              ]}
+            />
+          </Section>
+          <Section title="Runner actions">
+            <Stack>
+              <Text tone="muted">
+                Pause stops new jobs and keeps the runner. Drain lets its job finish, then
+                stops. Remove deletes it from the machine and GitHub; crsp can make it
+                again.
+              </Text>
+              <RunnerActions r={r} admin={admin} why={why} onChanged={onChanged} />
+            </Stack>
+          </Section>
+          {gate && gateRow ? (
+            <Section title={GATE_SECTION}>
+              <Stack>
+                {!gate.enforce ? (
+                  <Message tone="note">{GATE_OBSERVE_NOTE}</Message>
+                ) : null}
+                <FactGrid
+                  items={[
+                    { name: 'Listener', value: listenerText(gateRow) },
+                    {
+                      name: 'Weekly wake-up',
+                      value: <DateTime value={gateRow.next_wake} />,
+                    },
+                    { name: 'Jobs waiting', value: waitingText(gateRow) },
+                  ]}
+                />
+                <Text tone="muted">{GATE_WAKE_HELP}</Text>
+              </Stack>
+            </Section>
+          ) : null}
+          {persistent ? (
+            <Section title="Dependencies">
+              <Stack>
+                <Text>
+                  {keeps
+                    ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
+                    : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
+                </Text>
+                <Facts
+                  items={[
+                    {
+                      name: 'Dependency cache size',
+                      value:
+                        r.dependency_cache_bytes === undefined
+                          ? 'Not measured yet'
+                          : formatSize(r.dependency_cache_bytes),
+                    },
+                  ]}
+                />
+                {/* UX-4: the page's one primary sits in the sticky action bar (CRSP654 removed Save). */}
+                <ActionBar
+                  primary={
+                    <Button
+                      kind="primary"
+                      onPress={() => void clear.run()}
+                      busy={clear.busy}
+                      busyLabel="Clearing"
+                      disabled={!admin}
+                      reason={why}
+                    >
+                      Clear now
+                    </Button>
+                  }
+                />
+                {r.state === 'busy' ? (
+                  <Text tone="muted">
+                    A job is running. Clearing waits for it to finish.
+                  </Text>
+                ) : null}
+                {clear.error ? (
+                  <Message tone="problem">Could not clear. {clear.error}</Message>
+                ) : null}
+              </Stack>
+            </Section>
+          ) : null}
+        </Stack>
+      ),
+    });
+  return (
+    <Stack>
+      <PageHeader title={r.name} />
+      <RunnerJobs runner={r.name} />
+      {problems}
       <Section title="Runner">
         <FactGrid
           items={[
@@ -237,7 +411,7 @@ function RunnerBody({ r, onChanged }: { r: Runner; onChanged: () => void }) {
             {
               name: 'Machine',
               value: (
-                <TextLink to={`/setup/pool/machines/${r.machine_id}`}>
+                <TextLink to={`/pool/machines/${r.machine_id}`}>
                   {r.machine_name}
                 </TextLink>
               ),
