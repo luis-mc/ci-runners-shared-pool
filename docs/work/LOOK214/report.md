@@ -52,3 +52,5 @@ Branch LOOK214-doctor-help (from origin/LOOK145-prototype-review). Draft PR #898
   LOOK145-prototype-review already (red on the start-note commit 15228855: analytics6, research, runs7, screens, setup6,
   setup8, ui6). The one doctor214 added (no-run Run checks) is fixed; setup8 drops from 7 to 6 (dead TroubleRows gone).
   The rest is not this task's; left for the owner (no known-list entry added).
+- 15:18 UTC: dev-standards `checks` on 57b6922a failed with DS4 (next-version review gallery stale after component 109). Rebuilt with `design_system.py visuals next-version` at the CI pin db9a623; head 2e0a5606.
+- Note for the owner: CI pins dev-standards db9a623, agent-common names 7f582c8; the two give different generated docs. Build generated docs with db9a623.
