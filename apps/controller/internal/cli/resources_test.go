@@ -142,7 +142,7 @@ func TestWaitsForJobsAndTimeout(t *testing.T) {
 		writeJSON(w, 200, change("waiting", job))
 	})
 	code, _, errOut := f.run("machine", "drain", "build-01", "--yes")
-	if code != 0 || !strings.Contains(errOut, "Waiting for 1 jobs to end on build-01") || !strings.Contains(errOut, "drained") {
+	if code != 0 || !strings.Contains(errOut, "Waiting for 1 jobs to end on build-01") || !strings.Contains(errOut, "paused") {
 		t.Fatalf("%d %q", code, errOut)
 	}
 }

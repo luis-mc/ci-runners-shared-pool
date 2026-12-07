@@ -1282,7 +1282,7 @@ export interface paths {
         put?: never;
         /**
          * Stop new jobs on a machine; running jobs finish
-         * @description machines R5.30 to R5.33.
+         * @description machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
          */
         post: operations["drainMachine"];
         delete?: never;
@@ -2484,7 +2484,7 @@ export interface paths {
         put?: never;
         /**
          * Pause a runner
-         * @description runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+         * @description runners R5.4. The runner stays registered and takes no new job; a running job finishes. State `paused`. One audit row. `crsp runner pause`.
          */
         post: operations["pauseRunner"];
         delete?: never;
@@ -2504,7 +2504,7 @@ export interface paths {
         put?: never;
         /**
          * Resume a paused runner
-         * @description runners (Part 4 port). A paused runner takes jobs again. One audit row.
+         * @description runners R5.4. A paused runner takes jobs again. One audit row. `crsp runner resume`.
          */
         post: operations["resumeRunner"];
         delete?: never;
