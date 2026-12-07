@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "8d4becef79a5297a0e5a569f82db5d6cc8b35bf2305e63c2a7ca5b3048031ad7",
+  "state": "success",
+  "sha": "163062341b2e938f6444cd3e718d628145b13107",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-07T08:56:12Z",
+  "copied_from": "CRSP718-integration"
+}
