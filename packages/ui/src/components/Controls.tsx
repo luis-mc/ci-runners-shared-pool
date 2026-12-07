@@ -1,5 +1,12 @@
 // Tabs (3), filter chips and the one chip (12, LOOK226), search bar (21), code block with Copy, number field with the keypad (37).
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { NumberKeypad } from '../pickers/NumberKeypad';
 import { commitValue } from '../pickers/number-keypad-logic';
@@ -315,7 +322,12 @@ export function ChipRow({
   });
 
   return (
-    <div className="ds-chips ds-chip-row" role="group" aria-label={label} data-layout-group>
+    <div
+      className="ds-chips ds-chip-row"
+      role="group"
+      aria-label={label}
+      data-layout-group
+    >
       {lead ? <span className="ds-chip-row__lead">{lead}</span> : null}
       <div className="ds-chip-row__area" ref={area}>
         {scroll && over ? (

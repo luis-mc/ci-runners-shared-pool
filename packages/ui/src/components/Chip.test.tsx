@@ -7,7 +7,9 @@ import { Chip, ChipRow, chipLines } from './Controls';
 
 const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
 const block = (sel: string) =>
-  new RegExp(`(?:^|\\n)${sel.replace(/[.[\]'()*]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+  new RegExp(`(?:^|\\n)${sel.replace(/[.[\]'()*]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(
+    css,
+  )?.[1] ?? '';
 
 afterEach(cleanup);
 
@@ -37,8 +39,12 @@ describe('Chip (LOOK226)', () => {
     const b = screen.getByRole('button', { name: whole });
     expect(b.getAttribute('title')).toBe(whole);
     expect(b.hasAttribute('data-clip')).toBe(true);
-    expect(block('.ds-chip[data-clip] .ds-chip__text')).toMatch(/max-inline-size:\s*28ch/);
-    expect(block('.ds-chip[data-clip] .ds-chip__text')).toMatch(/text-overflow:\s*ellipsis/);
+    expect(block('.ds-chip[data-clip] .ds-chip__text')).toMatch(
+      /max-inline-size:\s*28ch/,
+    );
+    expect(block('.ds-chip[data-clip] .ds-chip__text')).toMatch(
+      /text-overflow:\s*ellipsis/,
+    );
   });
 
   it('a chip that only acts has no pressed state and a muted ×', () => {
@@ -54,7 +60,9 @@ describe('Chip (LOOK226)', () => {
 
   it('is compact with a 44 px hit area, and on is an outline with accent words, never a fill', () => {
     const chip = block('.ds-chip');
-    expect(chip).toMatch(/min-block-size:\s*calc\(var\(--ds-space-5\) \+ var\(--ds-space-1\)\)/);
+    expect(chip).toMatch(
+      /min-block-size:\s*calc\(var\(--ds-space-5\) \+ var\(--ds-space-1\)\)/,
+    );
     expect(chip).toMatch(/padding-inline:\s*var\(--ds-space-2\)/);
     expect(chip).toMatch(/white-space:\s*nowrap/);
     expect(block('.ds-chip::after')).toMatch(/--ds-target-min/);

@@ -17,7 +17,9 @@ import { WORDS, jobTimeWord, runLabel } from './words';
 const DEFAULT_PICK = 6;
 
 /** The runs picked in the address (`?runs=a,b`; `none` for none); without it, the most recent DEFAULT_PICK runs. */
-export function usePickedRuns(runs: readonly RunView[]): [readonly number[], (ids: readonly number[]) => void] {
+export function usePickedRuns(
+  runs: readonly RunView[],
+): [readonly number[], (ids: readonly number[]) => void] {
   const [p, setP] = useSearchParams();
   const raw = p.get('runs');
   const byRecent = [...runs].sort((a, b) => b.startAt - a.startAt);
@@ -35,7 +37,8 @@ export function usePickedRuns(runs: readonly RunView[]): [readonly number[], (id
     setP(
       (old) => {
         const n = new URLSearchParams(old);
-        if (ids.length === dflt.length && ids.every((id) => dflt.includes(id))) n.delete('runs');
+        if (ids.length === dflt.length && ids.every((id) => dflt.includes(id)))
+          n.delete('runs');
         else n.set('runs', ids.length ? ids.join(',') : 'none');
         return n;
       },
@@ -44,7 +47,10 @@ export function usePickedRuns(runs: readonly RunView[]): [readonly number[], (id
   return [picked, set];
 }
 
-const done = (r: RunView) => r.jobs.filter((j) => j.state !== 'running' && j.state !== 'waiting' && j.state !== 'upcoming').length;
+const done = (r: RunView) =>
+  r.jobs.filter(
+    (j) => j.state !== 'running' && j.state !== 'waiting' && j.state !== 'upcoming',
+  ).length;
 
 /** The run picker of Runs > Timeline: one chip per active run, pressed while it is on the timeline. LOOK226 (D373):
  *  the shared compact `Chip` in a `ChipRow` that scrolls sideways past two lines (one on a phone); a long title ends in
@@ -82,7 +88,9 @@ export function RunPicker({
             tip={whole}
             mark={<Status kind={st.kind} word={st.word} iconOnly />}
             meta={`${done(r)}/${r.jobs.length} · ${dur(r.elapsed)}`}
-            onPress={() => onPick(on ? picked.filter((id) => id !== r.def.id) : [...picked, r.def.id])}
+            onPress={() =>
+              onPick(on ? picked.filter((id) => id !== r.def.id) : [...picked, r.def.id])
+            }
           >
             {label}
           </Chip>
@@ -99,7 +107,8 @@ export const onClock = (j: JobView) => j.state !== 'upcoming' && j.state !== 'sk
 
 /** The job never left the queue (it waits, or was cancelled there). */
 const inQueue = (j: JobView) =>
-  j.state === 'waiting' || (j.state === 'cancelled' && j.endedAt !== undefined && j.endedAt <= j.def.startAt);
+  j.state === 'waiting' ||
+  (j.state === 'cancelled' && j.endedAt !== undefined && j.endedAt <= j.def.startAt);
 
 /** The second the job's wait for a runner ended (now while it still waits). */
 export function waitEnd(j: JobView, t: number): number {
@@ -109,7 +118,12 @@ export function waitEnd(j: JobView, t: number): number {
 }
 
 /** One job as a line on the clock. */
-function jobLine(j: JobView, t: number, onPick?: (id: number) => void, picked?: number): TLItem {
+function jobLine(
+  j: JobView,
+  t: number,
+  onPick?: (id: number) => void,
+  picked?: number,
+): TLItem {
   const timed = onClock(j);
   const we = waitEnd(j, t);
   const q = inQueue(j);
@@ -119,7 +133,12 @@ function jobLine(j: JobView, t: number, onPick?: (id: number) => void, picked?: 
     label: j.def.name,
     status: st.kind,
     ...(timed
-      ? { waitFrom: j.def.queuedAt, start: we, end: q ? we : j.def.startAt + j.elapsed, waiting: q }
+      ? {
+          waitFrom: j.def.queuedAt,
+          start: we,
+          end: q ? we : j.def.startAt + j.elapsed,
+          waiting: q,
+        }
       : NOWHERE),
     value: jobTimeWord(j),
     words: `${j.def.name}: ${st.word}${timed ? `, queued ${clock(j.def.queuedAt)}, waited ${dur(we - j.def.queuedAt)}${q ? '' : `, ran ${dur(j.elapsed)}`}` : ''}.`,
@@ -134,7 +153,11 @@ function jobLine(j: JobView, t: number, onPick?: (id: number) => void, picked?: 
 function counts(jobs: readonly JobView[]): string {
   const n = (s: JobView['state']) => jobs.filter((j) => j.state === s).length;
   const fin = jobs.length - n('running') - n('waiting');
-  return [n('running') ? `${n('running')} running` : '', n('waiting') ? `${n('waiting')} waiting` : '', fin ? `${fin} done` : '']
+  return [
+    n('running') ? `${n('running')} running` : '',
+    n('waiting') ? `${n('waiting')} waiting` : '',
+    fin ? `${fin} done` : '',
+  ]
     .filter(Boolean)
     .join(', ');
 }
@@ -161,13 +184,19 @@ export function RunsTimeline({
 }) {
   const one = runs.length === 1 ? runs[0] : undefined;
   if (one) {
-    const open = one.state === 'running' || one.state === 'failing' || one.state === 'waiting';
+    const open =
+      one.state === 'running' || one.state === 'failing' || one.state === 'waiting';
     const from = one.startAt;
     const jobs = keep ? one.jobs.filter(keep) : one.jobs;
     return (
       <RowTimeline
         label={label ?? `Jobs of ${one.def.title}`}
-        groups={[{ id: String(one.def.id), items: jobs.map((j) => jobLine(j, t, onPick, picked)) }]}
+        groups={[
+          {
+            id: String(one.def.id),
+            items: jobs.map((j) => jobLine(j, t, onPick, picked)),
+          },
+        ]}
         from={from}
         now={open ? t : undefined}
         tick={(x) => (x <= from ? '0 s' : `+${dur(x - from)}`)}
