@@ -25,7 +25,10 @@ Reference: `words`; `settings` (built from `SETTING_DEFS`, each linked to `/sett
 
 ## Checks run
 
-See the final message of the agent for results (typecheck, build, tests, prettier, docs check, render check).
+- `pnpm --filter ci-run-prototype typecheck`, `build`: green. `pnpm --filter @crsp/ui typecheck`, `lint`: green. Prettier check on every touched file: green.
+- `@crsp/ui` tests: DocsLayout (8) and link-frame (UX-85) green. Four other tests fail in the full run (SearchTable x2, TableExpand x2: a table HScroll wrapper); they are in files this task did not touch and I did not confirm them on the base branch.
+- `docs_index.py build` and `docs_check.py --strict`: 0 errors, 0 warnings. Pre-push hook (guards, golangci-lint, prettier, typecheck, lint): passed.
+- Render check with Playwright at 360, 393, 1300 px: no horizontal scroll, no console errors.
 
 ## Screenshots
 
