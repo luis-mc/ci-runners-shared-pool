@@ -45,29 +45,20 @@ import {
 } from './data';
 import { Live, repoJobs, repoPath, repoStateAt, runsOnLine } from './pages5';
 import { JobRow } from './parts';
-import { machinePath } from './pool';
-import { problemsAt, type Problem } from './doctor6';
+import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import {
   NotFoundScreen,
-  ProblemsPane,
   RunnersItUses,
   WorkflowAdvice,
   machineProblems,
   problemsOn,
 } from './elements9';
-import {
-  POOL_PATH,
-  REPOSITORIES_PATH,
-  SHARED_PATH,
-  runnerPath,
-  type Place,
-} from './places';
+import { REPOSITORIES_PATH, runnerPath, type Place } from './places';
 import { useSim } from './sim';
 import {
   addMachine,
   addRepo,
   addRunners,
-  flip,
   mergePr,
   openPrFor,
   setHow,
@@ -82,8 +73,6 @@ import { machineHealthAt } from './store';
 import {
   DemandPane,
   DetectedImageRow,
-  ImageFolds,
-  ImageProblems,
   LiveExtras,
   MachineActionsPane,
   MachineLimitsPane,
@@ -503,120 +492,6 @@ const MACHINE_TABS = [
   { id: 'health', label: 'Health' },
 ] as const;
 
-type Work = Record<string, 'busy' | 'done'>;
-
-/** Setup > Images and caches. */
-export function ImagesScreen() {
-  const s = useStore();
-  const [built, setBuilt] = useState<Work>({});
-  const [cleared, setCleared] = useState<Work>({});
-  const run = (set: (f: (x: Work) => Work) => void, key: string) => {
-    set((x) => ({ ...x, [key]: 'busy' }));
-    window.setTimeout(() => set((x) => ({ ...x, [key]: 'done' })), 1800);
-  };
-  const images = [
-    {
-      key: 'linux',
-      name: 'crsp-linux:24.04',
-      note: 'Ubuntu 24.04 with Node 22, pnpm, Go 1.24, Docker CLI. Used by GameRoomPC and Linux server.',
-      size: '3.1 GB',
-      age: '2 days ago',
-    },
-    {
-      key: 'mac',
-      name: 'macos15-xcode16 (Tart VM)',
-      note: 'macOS 15 with Xcode 16. Every macOS job gets a fresh clone. Used by Mac mini.',
-      size: '41 GB',
-      age: '5 days ago',
-    },
-  ];
-  const caches = [
-    {
-      key: 'pnpm',
-      name: 'pnpm store',
-      size: '6.2 GB',
-      note: 'Shared by every Node job on a machine.',
-    },
-    {
-      key: 'go',
-      name: 'Go build cache',
-      size: '3.4 GB',
-      note: 'Makes Go test jobs start warm.',
-    },
-    {
-      key: 'docker',
-      name: 'Docker layers',
-      size: '4.4 GB',
-      note: 'Layers of crsp-linux and job images.',
-    },
-  ];
-  return (
-    <Page>
-      <PageHeader
-        title="Images and caches"
-        lead="One image per system, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now."
-      />
-      <ImageProblems s={s} />
-      <div className="p-two">
-        <Pane title="Images" count={images.length}>
-          <ul className="p-plain">
-            {images.map((i) => (
-              <li key={i.key} className="p-row">
-                <span className="p-row__main">
-                  <Status kind="ok" word="up to date" /> <b>{i.name}</b>
-                  <span className="p-sub">
-                    {i.note} {i.size}, built{' '}
-                    {built[i.key] === 'done' ? 'just now' : i.age}.
-                  </span>
-                </span>
-                <span className="p-row__act">
-                  <Button
-                    busy={built[i.key] === 'busy'}
-                    busyLabel="Rebuilding"
-                    onPress={() => run(setBuilt, i.key)}
-                  >
-                    Rebuild now
-                  </Button>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="p-fold-line">
-            crsp found these layers in your workflows: Node 22, pnpm, Go 1.24, Xcode 16,
-            MSBuild. It rebuilds when one changes.
-          </p>
-        </Pane>
-        <Pane title="Caches" count={caches.length}>
-          <ul className="p-plain">
-            {caches.map((c) => (
-              <li key={c.key} className="p-row">
-                <span className="p-row__main">
-                  <b>{c.name}</b>: {cleared[c.key] === 'done' ? '0 GB' : c.size}
-                  <span className="p-sub">{c.note}</span>
-                </span>
-                <span className="p-row__act">
-                  <Button
-                    busy={cleared[c.key] === 'busy'}
-                    busyLabel="Clearing"
-                    onPress={() => run(setCleared, c.key)}
-                  >
-                    Clear
-                  </Button>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="p-fold-line">
-            14 GB of 60 GB. crsp clears the oldest entries by itself when a machine runs
-            low on disk.
-          </p>
-        </Pane>
-      </div>
-      <ImageFolds />
-    </Page>
-  );
-}
-
 /** Setup > Size and backends. */
 export function SizesScreen() {
   const [on, setOn] = useState({ docker: true, tart: true, host: true, native: true });
@@ -697,7 +572,10 @@ type Way = 'command' | 'thispc' | 'ssh' | 'installer';
 export function AddMachineScreen() {
   const s = useStore();
   const { t } = useSim();
-  const [way, setWay] = useState<Way>('command');
+  const [q] = useSearchParams();
+  const [way, setWay] = useState<Way>(
+    q.get('way') === 'installer' ? 'installer' : 'command',
+  );
   const [host, setHost] = useState('studio-mac.local');
   const [user, setUser] = useState('luis');
   const [trust, setTrust] = useState(false);

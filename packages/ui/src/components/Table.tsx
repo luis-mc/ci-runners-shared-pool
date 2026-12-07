@@ -59,6 +59,14 @@ function isFreeText(node: ReactNode): true | undefined {
 
 export type ColumnKind = 'fit' | 'grow';
 
+/**
+ * LOOK218: in a table that is not one line, a column given a `grow` share is the text column: it wraps when the row
+ * actions or the pane leave it less room, so the table never scrolls sideways (UX-49).
+ */
+function textWraps<T>(c: Pick<Column<T>, 'grow'>, oneLine: boolean): true | undefined {
+  return !oneLine && c.grow !== undefined ? true : undefined;
+}
+
 /** The kind of a column: its own, else `grow` for long text and `fit` for everything else. */
 export function columnKind<T>(c: Pick<Column<T>, 'kind' | 'long' | 'grow'>): ColumnKind {
   return c.kind ?? (c.long || c.grow !== undefined ? 'grow' : 'fit');
@@ -212,7 +220,7 @@ export function Table<T>({
   rows: readonly T[];
   rowKey: (row: T) => string;
   onOpen?: ((row: T) => void) | undefined;
-  /** Keys of the chosen rows, with `onToggle` to change one (a choice list). */
+  /** Keys of the ticked rows, with `onToggle` to change one (a choice list): the box shows it, the row has no fill (LOOK216). */
   selected?: ReadonlySet<string> | undefined;
   /** LOOK211: keys of the rows that match a search (the fourth row state, beside cursor, ticked and open). */
   found?: ReadonlySet<string> | undefined;
@@ -357,7 +365,6 @@ export function Table<T>({
                 <Fragment key={key}>
                   <tr
                     data-list-row
-                    data-selected={selected?.has(key) || undefined}
                     data-found={found?.has(key) || undefined}
                     data-inactive={inactive?.(row) || undefined}
                     aria-current={current === key ? 'true' : undefined}
@@ -430,7 +437,9 @@ export function Table<T>({
                         data-lead={(i === 0 && fold !== 'lines') || undefined}
                         data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
                         data-secondary={(i > 0 && c.secondary) || undefined}
-                        data-wrap={c.wrap ?? isFreeText(c.cell(row))}
+                        data-wrap={
+                          c.wrap ?? textWraps(c, oneLine) ?? isFreeText(c.cell(row))
+                        }
                       >
                         <span className="ds-table__value">
                           {oneLine ? (
