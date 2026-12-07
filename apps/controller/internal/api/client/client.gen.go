@@ -5034,6 +5034,7 @@ func (e RunsOnPullRequestPreviewState) Valid() bool {
 const (
 	RunsOnPullRequestResultStateError           RunsOnPullRequestResultState = "error"
 	RunsOnPullRequestResultStateExisting        RunsOnPullRequestResultState = "existing"
+	RunsOnPullRequestResultStateNeedsMode       RunsOnPullRequestResultState = "needs_mode"
 	RunsOnPullRequestResultStateNotOwned        RunsOnPullRequestResultState = "not_owned"
 	RunsOnPullRequestResultStateNothingToChange RunsOnPullRequestResultState = "nothing_to_change"
 	RunsOnPullRequestResultStateOpened          RunsOnPullRequestResultState = "opened"
@@ -5045,6 +5046,8 @@ func (e RunsOnPullRequestResultState) Valid() bool {
 	case RunsOnPullRequestResultStateError:
 		return true
 	case RunsOnPullRequestResultStateExisting:
+		return true
+	case RunsOnPullRequestResultStateNeedsMode:
 		return true
 	case RunsOnPullRequestResultStateNotOwned:
 		return true
@@ -12649,16 +12652,19 @@ type RunsOnPullRequestPhaseId string
 // RunsOnPullRequestPreview defines model for RunsOnPullRequestPreview.
 type RunsOnPullRequestPreview struct {
 	// Diff The whole change as a unified diff.
-	Diff         string                        `json:"diff"`
-	Files        []RunsOnPullRequestFile       `json:"files"`
-	FullName     string                        `json:"full_name"`
-	Message      *string                       `json:"message,omitempty"`
-	RepositoryId int64                         `json:"repository_id"`
-	Skipped      []string                      `json:"skipped"`
-	State        RunsOnPullRequestPreviewState `json:"state"`
+	Diff         string                  `json:"diff"`
+	Files        []RunsOnPullRequestFile `json:"files"`
+	FullName     string                  `json:"full_name"`
+	Message      *string                 `json:"message,omitempty"`
+	Mode         RunsOnChangeMode        `json:"mode"`
+	RepositoryId int64                   `json:"repository_id"`
+	Skipped      []string                `json:"skipped"`
+
+	// State `not_owned` is kept for old clients and is never sent (CRSP707).
+	State RunsOnPullRequestPreviewState `json:"state"`
 }
 
-// RunsOnPullRequestPreviewState defines model for RunsOnPullRequestPreview.State.
+// RunsOnPullRequestPreviewState `not_owned` is kept for old clients and is never sent (CRSP707).
 type RunsOnPullRequestPreviewState string
 
 // RunsOnPullRequestPreviewList defines model for RunsOnPullRequestPreviewList.
@@ -12673,13 +12679,15 @@ type RunsOnPullRequestResult struct {
 	Number   *int    `json:"number,omitempty"`
 
 	// Pr The runs-on pull request of a repository in `pr` mode.
-	Pr           *RunsOnPullRequestState      `json:"pr,omitempty"`
-	RepositoryId int64                        `json:"repository_id"`
-	State        RunsOnPullRequestResultState `json:"state"`
-	Url          *string                      `json:"url,omitempty"`
+	Pr           *RunsOnPullRequestState `json:"pr,omitempty"`
+	RepositoryId int64                   `json:"repository_id"`
+
+	// State `needs_mode` (CRSP707): the repository is in `copy` mode, so no pull request opens until the pull request is chosen (PUT runs-on-change); `message` says so. `not_owned` is kept for old clients and is never sent.
+	State RunsOnPullRequestResultState `json:"state"`
+	Url   *string                      `json:"url,omitempty"`
 }
 
-// RunsOnPullRequestResultState defines model for RunsOnPullRequestResult.State.
+// RunsOnPullRequestResultState `needs_mode` (CRSP707): the repository is in `copy` mode, so no pull request opens until the pull request is chosen (PUT runs-on-change); `message` says so. `not_owned` is kept for old clients and is never sent.
 type RunsOnPullRequestResultState string
 
 // RunsOnPullRequestResultList defines model for RunsOnPullRequestResultList.

@@ -1,7 +1,16 @@
 // Switch to crsp runners (github-integration R5.113, web-console R5.110). One pane on a repository's page and one on
 // the Repositories list. It shows the files and the diff of the runs-on change, opens the pull request only when
 // the owner presses the button, then links to it. Nothing here merges, and nothing opens a pull request by itself.
-import { Button, CodeBlock, ExternalButton, Message, Pane, Stack, Text } from '@crsp/ui';
+import {
+  Button,
+  ChoiceChips,
+  CodeBlock,
+  ExternalButton,
+  Message,
+  Pane,
+  Stack,
+  Text,
+} from '@crsp/ui';
 import { useEffect, useState } from 'react';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -10,6 +19,15 @@ import { GrantGuide } from '../GrantGuide';
 
 type Preview = Schemas['RunsOnPullRequestPreview'];
 type Result = Schemas['RunsOnPullRequestResult'];
+type Mode = Schemas['RunsOnChangeMode'];
+
+/** The two ways the change reaches a repository (content.md, Runs-on pull request words, CRSP707). */
+const MODE_CHOICES = [
+  { value: 'pr', label: 'Open a pull request' },
+  { value: 'copy', label: 'Show the change to copy' },
+] as const;
+const COPY_MODE_WORDS =
+  'This repository is set to show the change to copy by hand. Choose the pull request first.';
 
 /** The permissions the pull request needs; it edits files under .github/workflows (CRSP640). */
 const NEEDS = ['workflows_write', 'contents_write', 'pull_requests_write'] as const;
@@ -24,7 +42,7 @@ export function previewLine(p: Preview): string {
     case 'nothing_to_change':
       return `Nothing to change in ${p.full_name}.`;
     case 'not_owned':
-      return `${p.full_name} is not yours, so crsp opens no pull request there.`;
+      return `crsp opens no pull request on ${p.full_name}. ${p.message ?? ''}`.trim();
     default:
       return `Could not read ${p.full_name}. ${p.message ?? ''}`.trim();
   }
@@ -39,8 +57,9 @@ export function resultLine(r: Result): string {
       return `A pull request is already open on ${r.full_name}.`;
     case 'nothing_to_change':
       return `Nothing to change in ${r.full_name}.`;
+    case 'needs_mode':
     case 'not_owned':
-      return `${r.full_name} is not yours, so crsp opens no pull request there.`;
+      return r.message || COPY_MODE_WORDS;
     default:
       return `Could not open the pull request on ${r.full_name}. ${r.message ?? ''}`.trim();
   }
@@ -71,6 +90,22 @@ export function RunsOnPrPane({
       }),
     );
     setPreviews(r.items);
+  });
+  // The mode of each repository as the owner last chose it; the preview says the stored one (CRSP707).
+  const [modes, setModes] = useState<Record<number, Mode>>({});
+  const modeOf = (p: Preview): Mode => modes[p.repository_id] ?? p.mode;
+  const choose = useCommand(async (picks: readonly number[], mode: Mode) => {
+    const done: Record<number, Mode> = {};
+    for (const id of picks) {
+      await unwrap(
+        client.PUT('/api/v1/repositories/{repositoryId}/runs-on-change', {
+          params: { path: { repositoryId: id } },
+          body: { runs_on_change: mode },
+        }),
+      );
+      done[id] = mode;
+      setModes((m) => ({ ...m, ...done }));
+    }
   });
   // The grant is read before the press, so a missing permission is said first (UX-38).
   const [refused, setRefused] = useState(false);
@@ -142,7 +177,9 @@ export function RunsOnPrPane({
   );
   const grantRead = grant.result.state === 'ready' ? grant.result.data : undefined;
   const lacking = refused || (grantRead !== undefined && !grantRead.ready);
-  const busy = preview.busy || open.busy;
+  const copying = changing.filter((p) => modeOf(p) === 'copy');
+  const openable = changing.filter((p) => modeOf(p) === 'pr');
+  const busy = preview.busy || open.busy || choose.busy;
   const action = all ? 'Switch all to crsp runners' : 'Switch to crsp runners';
 
   if (probe === 'reading') return null;
@@ -187,6 +224,22 @@ export function RunsOnPrPane({
               <Stack key={p.repository_id}>
                 <Text>{previewLine(p)}</Text>
                 {p.state === 'change' ? (
+                  <ChoiceChips
+                    label={`How the change reaches ${p.full_name}`}
+                    value={modeOf(p)}
+                    choices={MODE_CHOICES}
+                    onChange={(v) => void choose.run([p.repository_id], v as Mode)}
+                  />
+                ) : null}
+                {p.state === 'change' && p.files.length > 0 ? (
+                  p.files.map((f) => (
+                    <CodeBlock
+                      key={f.path}
+                      text={f.diff}
+                      label={`${modeOf(p) === 'copy' ? 'Change to copy' : 'Change'} in ${p.full_name}: ${f.path}`}
+                    />
+                  ))
+                ) : p.state === 'change' ? (
                   <CodeBlock text={p.diff} label={`Change in ${p.full_name}`} />
                 ) : null}
                 {p.skipped.length > 0 ? (
@@ -196,7 +249,35 @@ export function RunsOnPrPane({
                 ) : null}
               </Stack>
             ))}
-            {changing.length > 0 ? (
+            {copying.length > 0 ? (
+              <Stack>
+                <Message tone="needs-you">
+                  {all
+                    ? `${copying.length} of ${changing.length} ${changing.length === 1 ? 'repository shows' : 'repositories show'} the change to copy, so Switch all opens no pull request ${copying.length === 1 ? 'there' : 'on them'}: ${copying.map((p) => p.full_name).join(', ')}.`
+                    : COPY_MODE_WORDS}
+                </Message>
+                <Button
+                  onPress={() =>
+                    void choose.run(
+                      copying.map((p) => p.repository_id),
+                      'pr',
+                    )
+                  }
+                  busy={choose.busy}
+                  busyLabel="Saving"
+                  disabled={busy || why !== undefined}
+                  reason={why}
+                >
+                  {copying.length === 1
+                    ? 'Choose the pull request'
+                    : `Choose the pull request for ${copying.length} repositories`}
+                </Button>
+              </Stack>
+            ) : null}
+            {choose.error ? (
+              <Message tone="problem">Could not save the choice. {choose.error}</Message>
+            ) : null}
+            {openable.length > 0 ? (
               <Button
                 onPress={() => void open.run()}
                 busy={open.busy}
@@ -206,12 +287,12 @@ export function RunsOnPrPane({
                   ? { reason: 'crsp needs permission to change workflow files' }
                   : {})}
               >
-                {changing.length === 1
+                {openable.length === 1
                   ? 'Open the pull request'
                   : 'Open the pull requests'}
               </Button>
             ) : null}
-            {changing.length > 0 && lacking ? (
+            {openable.length > 0 && lacking ? (
               <Stack>
                 <Message tone="needs-you">{NEEDS_WORDS}</Message>
                 <GrantGuide
@@ -233,7 +314,13 @@ export function RunsOnPrPane({
           ? results.map((r) => (
               <Message
                 key={r.repository_id}
-                tone={r.state === 'error' ? 'problem' : 'done'}
+                tone={
+                  r.state === 'error'
+                    ? 'problem'
+                    : r.state === 'needs_mode' || r.state === 'not_owned'
+                      ? 'needs-you'
+                      : 'done'
+                }
                 action={
                   r.url ? (
                     <ExternalButton href={r.url}>Open on GitHub</ExternalButton>

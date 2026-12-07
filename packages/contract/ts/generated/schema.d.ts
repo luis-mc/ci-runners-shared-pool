@@ -7471,8 +7471,12 @@ export interface components {
             /** Format: int64 */
             repository_id: number;
             full_name: string;
-            /** @enum {string} */
+            /**
+             * @description `not_owned` is kept for old clients and is never sent (CRSP707).
+             * @enum {string}
+             */
             state: "change" | "nothing_to_change" | "not_owned" | "error";
+            mode: components["schemas"]["RunsOnChangeMode"];
             files: components["schemas"]["RunsOnPullRequestFile"][];
             /** @description The whole change as a unified diff. */
             diff: string;
@@ -7492,8 +7496,11 @@ export interface components {
             /** Format: int64 */
             repository_id: number;
             full_name: string;
-            /** @enum {string} */
-            state: "opened" | "existing" | "nothing_to_change" | "not_owned" | "error";
+            /**
+             * @description `needs_mode` (CRSP707): the repository is in `copy` mode, so no pull request opens until the pull request is chosen (PUT runs-on-change); `message` says so. `not_owned` is kept for old clients and is never sent.
+             * @enum {string}
+             */
+            state: "opened" | "existing" | "nothing_to_change" | "not_owned" | "needs_mode" | "error";
             pr?: components["schemas"]["RunsOnPullRequestState"];
             number?: number;
             url?: string;
