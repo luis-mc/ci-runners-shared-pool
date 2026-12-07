@@ -376,7 +376,9 @@ export class Mock {
           return route.fulfill({
             json: {
               state: 'up_to_date',
-              current: '1.4.0',
+              // CRSP723: unknown on purpose. A page stamped with its build version (CI) would see a different
+              // number as a new build and reload on its first move, which destroys the test's page.
+              current: '',
               available: null,
               required: false,
               policy: 'automatic_when_idle',
