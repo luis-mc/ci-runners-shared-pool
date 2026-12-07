@@ -7354,22 +7354,112 @@ a.ds-row-timeline__line {
   }
 }
 
-/* LOOK219: the phone menu sheet (component 2, `PhoneMenu`): the shared Dialog at the full height of the window, every
-   area a row with its pages under it, the open area marked as the top menu marks it. Tokens only. */
-.ds-dialog[data-size='menu'] {
-  inline-size: min(100%, 26.25rem);
+/* LOOK224 (D367): the phone menu (component 2, `PhoneMenu`) is a tab bar fixed to the foot of the window, as in a
+   phone app: one slot per area, an icon over a short label, 44 px at least, the open area marked by `aria-current`
+   (primary text and a bar along its top edge). It clears the home bar (`env(safe-area-inset-bottom)`). While it is
+   on screen `--ds-tabbar-space` is its height: the page leaves that room at its foot, and the action bar, the key-hint
+   bar and the bottom panels sit above it. A dialog or sheet (z dialog) and a toast (z toast) sit above it. Tokens only. */
+:root:has(.ds-tabbar) {
+  --ds-tabbar-space: calc(
+    var(--ds-target-min) + var(--ds-space-4) + env(safe-area-inset-bottom)
+  );
 }
-@media (max-width: 40rem) {
-  .ds-overlay:has(> .ds-dialog[data-size='menu']) {
-    place-items: stretch;
-    padding: var(--ds-space-0);
-  }
-  .ds-dialog[data-size='menu'] {
-    inline-size: 100%;
-    block-size: 100%;
-    border-radius: 0;
+body:has(.ds-tabbar) {
+  padding-block-end: var(--ds-tabbar-space);
+}
+.ds-tabbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--ds-z-menu);
+  padding-block-end: env(safe-area-inset-bottom);
+  background: var(--ds-color-surface);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-tabbar__list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ds-tabbar__tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-1);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: var(--ds-target-min);
+  min-block-size: calc(var(--ds-target-min) + var(--ds-space-4));
+  padding: var(--ds-space-1);
+  font: inherit;
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text-muted);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-block-start: var(--ds-border-thick) solid transparent;
+  cursor: pointer;
+}
+.ds-tabbar__tab:visited {
+  color: var(--ds-color-text-muted);
+}
+.ds-tabbar__tab[aria-current],
+.ds-tabbar__tab[aria-current]:visited {
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+  border-block-start-color: var(--ds-color-primary);
+}
+.ds-tabbar__tab:focus-visible {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  outline-offset: calc(-1 * var(--ds-border-medium));
+}
+.ds-tabbar__label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-icon {
+  flex: none;
+  inline-size: var(--ds-icon-size);
+  block-size: var(--ds-icon-size);
+}
+.ds-icon[data-size='nav'] {
+  inline-size: calc(var(--ds-icon-size) * 1.375);
+  block-size: calc(var(--ds-icon-size) * 1.375);
+}
+.ds-icon__knob {
+  fill: var(--ds-color-surface);
+}
+/* What sits at the foot of the window rides above the bar. */
+.ds-keyhints {
+  inset-block-end: var(--ds-tabbar-space, 0px);
+}
+.ds-action-bar {
+  inset-block-end: calc(var(--ds-keyhints-height, 0px) + var(--ds-tabbar-space, 0px));
+}
+.ds-action-bar[data-dock='foot'] {
+  inset-block-end: calc(
+    var(--ds-foot-height, var(--ds-keyhints-height, 0px)) + var(--ds-tabbar-space, 0px)
+  );
+}
+@media (max-width: 700px) {
+  .ds-search-table .ds-side,
+  .ds-detail {
+    inset-block-end: var(--ds-tabbar-space, 0px);
   }
 }
+@media (max-width: 600px) {
+  .ds-termhelp__panel {
+    inset-block-end: var(--ds-tabbar-space, 0px);
+  }
+}
+
+/* The More sheet of the tab bar (the shared PickerSheet): the other areas, one row each, then Commands and the version. */
 .ds-phonemenu {
   display: grid;
   gap: var(--ds-space-3);
@@ -7383,44 +7473,22 @@ a.ds-row-timeline__line {
 .ds-phonemenu__area {
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
-.ds-phonemenu [hidden] {
-  display: none;
-}
-.ds-phonemenu__head,
 .ds-phonemenu__area > .ds-topmenu__link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   inline-size: 100%;
   box-sizing: border-box;
   min-block-size: var(--ds-target-min);
   padding-inline: var(--ds-space-2);
-  font: inherit;
   font-weight: var(--ds-weight-bold);
   color: var(--ds-color-text);
-  text-align: start;
-  background: none;
-  border: 0;
+  border-block-end: 0;
   border-inline-start: var(--ds-border-thick) solid transparent;
-  cursor: pointer;
 }
-.ds-phonemenu__area > .ds-topmenu__link {
-  justify-content: flex-start;
-}
-.ds-phonemenu__head:focus-visible {
-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
-  outline-offset: var(--ds-border-medium);
-}
-.ds-phonemenu__head[aria-current='true'],
 .ds-phonemenu__area > .ds-topmenu__link[aria-current='page'] {
   color: var(--ds-color-primary);
   border-inline-start-color: var(--ds-color-primary);
-}
-.ds-phonemenu__mark {
-  font-family: var(--ds-font-mono);
-}
-.ds-phonemenu .ds-topmenu__pages {
-  padding-block-end: var(--ds-space-2);
 }
 .ds-phonemenu__foot {
   display: flex;

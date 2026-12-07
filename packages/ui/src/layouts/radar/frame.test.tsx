@@ -1,6 +1,13 @@
 // CRSP508: the Radar frame is the prototype's frame (concept 14): brand mark and product, the real main menu with the
 // sub-menu of the current area, the prompt line with its command field, the page, and the foot line.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -115,10 +122,10 @@ describe('Radar frame: the top block', () => {
     const sub = screen.getByRole('navigation', { name: 'Setup sections' });
     expect(sub.querySelector('[aria-current="page"]')?.textContent).toBe('Machines');
   });
-  it('draws the wide menu on a wide window and the phone menu button on a phone', () => {
+  it('draws the wide menu on a wide window and the phone tab bar on a phone', () => {
     frame('/setup/machines');
     expect(document.querySelector('.radar-menu__panel')).not.toBeNull();
-    expect(screen.queryByRole('button', { name: 'Menu: Setup' })).toBeNull();
+    expect(document.querySelector('[data-tabbar]')).toBeNull();
     cleanup();
     const was = Object.getOwnPropertyDescriptor(window, 'matchMedia');
     window.matchMedia = ((q: string) => ({
@@ -130,11 +137,14 @@ describe('Radar frame: the top block', () => {
     try {
       frame('/setup/machines');
       expect(document.querySelector('.radar-menu__panel')).toBeNull();
-      fireEvent.click(screen.getByRole('button', { name: 'Menu: Setup' }));
-      // The sheet lists every area, and keeps Commands and the account link (the app version) in it.
-      const sheet = screen.getByRole('dialog', { name: 'Menu' });
-      expect(sheet.textContent).toContain('Overview');
-      expect(sheet.textContent).toContain('Pool');
+      // LOOK224 (D367): the areas are the bottom tab bar, the open one marked.
+      const bar = screen.getByRole('navigation', { name: 'Areas' });
+      expect(
+        within(bar).getByRole('link', { name: 'Setup' }).getAttribute('aria-current'),
+      ).toBe('page');
+      fireEvent.click(within(bar).getByRole('button', { name: 'More' }));
+      // More keeps Commands and the account link (the app version) in its sheet.
+      const sheet = screen.getByRole('dialog', { name: 'More' });
       expect(sheet.textContent).toContain('Commands');
       expect(sheet.textContent).toContain('octo');
     } finally {

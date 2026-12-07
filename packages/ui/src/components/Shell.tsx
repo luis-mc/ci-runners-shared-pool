@@ -12,12 +12,13 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
 import { Tabs } from './Controls';
-import { Dialog } from './Dialog';
+import { Icon, type IconName } from './Icon';
 import { useFrameExtras } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
 import { formatTime } from './format';
 import { usePopoverDismiss } from './Popover';
+import { PickerSheet } from './PickerSheet';
 import { Progress } from './Progress';
 import { Status } from './Status';
 
@@ -27,6 +28,8 @@ export interface NavItem {
   end?: boolean | undefined;
   /** A small mark before the label (a glyph; decoration, the label carries the meaning). */
   glyph?: string | undefined;
+  /** The area's icon in the phone tab bar, from the shared set (LOOK224); an area without one shows a dot. */
+  icon?: IconName | undefined;
   /** The sub-pages of this area. The rail menu shows them under the area while it is the current one. */
   pages?: readonly { to: string; label: string; end?: boolean | undefined }[] | undefined;
 }
@@ -289,7 +292,7 @@ function RailMenu({
   );
 }
 
-/** The width under which a frame draws the phone menu (`PhoneMenu`). The same break the layouts' phone rules use. */
+/** The width under which a frame draws the phone menu (`PhoneMenu`, the bottom tab bar). The same break the layouts' phone rules use. */
 export const PHONE_QUERY = '(max-width: 699px)';
 
 /** True while the window is phone-wide. A window with no `matchMedia` (a test, a server) is never a phone. */
@@ -311,25 +314,28 @@ export function usePhone(): boolean {
 }
 
 export interface PhoneMenuWords {
-  /** The button that opens the sheet; `{here}` is the open area. */
-  open: string;
-  /** The sheet's title. */
+  /** The last slot of the tab bar, which opens the sheet of the other areas. */
+  more: string;
+  /** The title of that sheet. */
   title: string;
   /** The sheet's own close button (the title bar has a cross as well). */
   close: string;
   /** The Commands button in the sheet. */
   commands: string;
-  /** The label of the page row under the button; `{area}` is the open area. */
+  /** The label of the page row at the top of the page; `{area}` is the open area. */
   pages: string;
 }
 
 export const DEFAULT_PHONE_MENU_WORDS: PhoneMenuWords = {
-  open: 'Menu: {here}',
-  title: 'Menu',
+  more: 'More',
+  title: 'More',
   close: 'Close',
   commands: 'Commands',
   pages: '{area} sections',
 };
+
+/** How many areas the phone tab bar shows before its More slot: four areas and More are five slots (LOOK224, D367). */
+export const PHONE_TAB_SLOTS = 4;
 
 /** The page of an area that the address is in: the longest matching address wins; a page the menu does not list (a run, a job) belongs to the first. */
 function pageHere(pathname: string, area: NavItem | undefined): string {
@@ -341,12 +347,15 @@ function pageHere(pathname: string, area: NavItem | undefined): string {
 }
 
 /**
- * The menu of a phone (LOOK219, component 2). One Menu button names the open area; under it the area's pages are one
- * row of tabs that scrolls sideways, so Runs and Jobs need no menu. The button opens one sheet (the shared `Dialog`:
- * focus goes in and is kept in, Escape closes, focus returns to the button) where every area is listed with its pages
- * under it: the open area is open and marked, the others open in place, one at a time, so any page is two presses
- * away and the sheet never closes to change area. Commands and a `footer` (the app version) stay in the sheet. The
- * data is `NavItem[]` (`pages` are the inner pages); the page passes data only.
+ * The menu of a phone (LOOK224, owner decision D367; component 2). The areas are a tab bar fixed to the foot of the
+ * window, always on screen as in a phone app: each slot an icon from the shared set and a short label, 44 px at least,
+ * the open area marked by `aria-current`. The first `slots` areas have a slot each; the rest are behind a last More
+ * slot that opens the shared `PickerSheet` (a bottom sheet: focus goes in and stays in, Escape closes, focus returns to
+ * More) listing them, with Commands and a `footer` (the app version) under them. While the open page is one of those,
+ * More is marked. The open area's pages are one row of tabs at the top of the page that scrolls sideways (LOOK219), so
+ * switching Runs and Jobs needs no menu. The page leaves room at its foot for the bar (`--ds-tabbar-space`), and the
+ * action bar, the key-hint bar and the bottom panels sit above it. The data is `NavItem[]` (`icon`, `pages`); the page
+ * passes data only.
  */
 export function PhoneMenu({
   items,
@@ -354,39 +363,35 @@ export function PhoneMenu({
   words,
   onCommands,
   footer,
+  slots = PHONE_TAB_SLOTS,
 }: {
   items: readonly NavItem[];
   label?: string;
   words?: Partial<PhoneMenuWords> | undefined;
-  /** Shown as a Commands button in the sheet; pressed, the sheet closes first. */
+  /** Shown as a Commands button in the More sheet; pressed, the sheet closes first. */
   onCommands?: (() => void) | undefined;
-  /** What else stays in the sheet, for example the version of the app. */
+  /** What else stays in the More sheet, for example the version of the app. */
   footer?: ReactNode;
+  /** How many areas get a slot of their own before More. With no Commands, no footer and one area more at most, there is no More. */
+  slots?: number | undefined;
 }) {
   const w = { ...DEFAULT_PHONE_MENU_WORDS, ...words };
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const here = items.find((i) => areaHere(pathname, i));
   const [open, setOpen] = useState(false);
-  const [opened, setOpened] = useState<string | undefined>(here?.to);
   const sheet = useId();
   useEffect(() => setOpen(false), [pathname]);
-  // The sheet always opens on the current area.
-  useEffect(() => {
-    if (open) setOpened(here?.to);
-  }, [open, here?.to]);
+  // Commands and the footer live in the More sheet, so with them More is always there; without them, five areas or
+  // fewer fill the bar and there is no More.
+  const extras = onCommands !== undefined || (footer !== undefined && footer !== null);
+  const fits = !extras && items.length <= slots + 1;
+  const shown = fits ? items : items.slice(0, slots);
+  const rest = fits ? [] : items.slice(slots);
+  const moreHere = here !== undefined && rest.includes(here);
   const close = () => setOpen(false);
   return (
     <>
-      <div className="ds-topmenu__toggle ds-band" data-frame-band data-menu-toggle>
-        <Button
-          onPress={() => setOpen(true)}
-          expanded={open}
-          controls={open ? sheet : undefined}
-        >
-          {w.open.replace('{here}', here?.label ?? label)}
-        </Button>
-      </div>
       {here?.pages && here.pages.length > 0 ? (
         <div className="ds-band" data-frame-band>
           <Tabs
@@ -398,79 +403,59 @@ export function PhoneMenu({
           />
         </div>
       ) : null}
+      <nav className="ds-tabbar" aria-label={label} data-tabbar>
+        <ul className="ds-tabbar__list">
+          {shown.map((i) => (
+            <li key={i.to}>
+              <Link
+                to={i.to}
+                className="ds-tabbar__tab"
+                {...(i === here ? { 'aria-current': 'page' as const } : {})}
+              >
+                <Icon name={i.icon ?? 'dot'} size="nav" />
+                <span className="ds-tabbar__label">{i.label}</span>
+              </Link>
+            </li>
+          ))}
+          {!fits ? (
+            <li>
+              <button
+                type="button"
+                className="ds-tabbar__tab"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                aria-controls={open ? sheet : undefined}
+                {...(moreHere ? { 'aria-current': true } : {})}
+                onClick={() => setOpen(true)}
+              >
+                <Icon name="more" size="nav" />
+                <span className="ds-tabbar__label">{w.more}</span>
+              </button>
+            </li>
+          ) : null}
+        </ul>
+      </nav>
       {open ? (
-        <Dialog
-          title={w.title}
-          size="menu"
-          cancelLabel={w.close}
-          onClose={close}
-          initialFocus="first"
-        >
+        <PickerSheet title={w.title} onCancel={close} cancelLabel={w.close}>
           <nav
             id={sheet}
             className="ds-phonemenu"
-            aria-label={label}
+            aria-label={w.more}
             onClick={(e) => {
               // A link to the page you are on changes no address, so the sheet is closed by the press itself.
               if ((e.target as HTMLElement).closest('a')) close();
             }}
           >
             <ul className="ds-phonemenu__list">
-              {items.map((i) => {
-                const current = i === here;
-                const pages = i.pages ?? [];
-                const id = `${sheet}-${i.to}`;
-                return (
-                  <li
-                    key={i.to}
-                    className="ds-phonemenu__area"
-                    data-current={current || undefined}
-                  >
-                    {pages.length === 0 ? (
-                      <AreaLink item={i}>{i.label}</AreaLink>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          className="ds-phonemenu__head"
-                          aria-expanded={opened === i.to}
-                          aria-controls={id}
-                          {...(current ? { 'aria-current': true } : {})}
-                          onClick={() =>
-                            setOpened((o) => (o === i.to ? undefined : i.to))
-                          }
-                        >
-                          <span>{i.label}</span>
-                          <span className="ds-phonemenu__mark" aria-hidden="true">
-                            {opened === i.to ? '−' : '+'}
-                          </span>
-                        </button>
-                        <ul
-                          id={id}
-                          className="ds-topmenu__pages"
-                          aria-label={i.label}
-                          hidden={opened !== i.to}
-                        >
-                          {pages.map((p) => (
-                            <li key={p.to}>
-                              <NavLink
-                                to={p.to}
-                                {...(p.end ? { end: true } : {})}
-                                className="ds-topmenu__sublink"
-                                {...(current && pageHere(pathname, i) === p.to
-                                  ? { 'aria-current': 'page' as const }
-                                  : {})}
-                              >
-                                {p.label}
-                              </NavLink>
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </li>
-                );
-              })}
+              {rest.map((i) => (
+                <li
+                  key={i.to}
+                  className="ds-phonemenu__area"
+                  data-current={i === here || undefined}
+                >
+                  <AreaLink item={i}>{i.label}</AreaLink>
+                </li>
+              ))}
             </ul>
             {onCommands || footer ? (
               <div className="ds-phonemenu__foot">
@@ -488,7 +473,7 @@ export function PhoneMenu({
               </div>
             ) : null}
           </nav>
-        </Dialog>
+        </PickerSheet>
       ) : null}
     </>
   );
