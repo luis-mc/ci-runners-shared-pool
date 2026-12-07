@@ -18,6 +18,13 @@ export const REPOSITORIES_LIVE = '/repositories';
 export const REPOSITORIES_HISTORY = '/repositories/history';
 export const MACHINES_PATH = '/pool/machines';
 export const RUNNERS_PATH = '/pool/runners';
+/** LOOK219 (4b): Setup > Runners > Add runners (the shared AddRunners part, machine picker first). */
+export const RUNNERS_ADD_PATH = `${RUNNERS_PATH}/add`;
+/** LOOK216 (owner, 07 Dec): Machines, Runners and Jobs have tabs; each tab has its own address so a link opens it. */
+export const MACHINES_DEFAULTS_PATH = `${MACHINES_PATH}/defaults`;
+export const MACHINES_ISSUES_PATH = `${MACHINES_PATH}/issues`;
+export const RUNNERS_ISSUES_PATH = `${RUNNERS_PATH}/issues`;
+export const JOBS_ISSUES = '/jobs/issues';
 /** Settings > Updates: the app version in the frame's top right opens it. */
 export const UPDATES_PATH = '/settings/updates';
 /** LOOK213: Setup's fifth tab, after Runners. */
@@ -29,15 +36,20 @@ export const repoRemovePath = (repo: string, phase?: string) =>
   withQuery(`${REPOSITORIES_PATH}/${repo}/remove`, { wizard: phase });
 
 /** Adds `?name=value` pairs (empty values left out) to a path. */
-export function withQuery(path: string, q: Record<string, string | number | undefined>): string {
+export function withQuery(
+  path: string,
+  q: Record<string, string | number | undefined>,
+): string {
   const p = new URLSearchParams();
-  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== '') p.set(k, String(v));
+  for (const [k, v] of Object.entries(q))
+    if (v !== undefined && v !== '') p.set(k, String(v));
   const s = p.toString();
   return s ? `${path}${path.includes('?') ? '&' : '?'}${s}` : path;
 }
 
 /** The run page; `job` picks that job's log on it. */
-export const runPath = (id: number, job?: number) => withQuery(`${RUNS_LIVE}/${id}`, { job });
+export const runPath = (id: number, job?: number) =>
+  withQuery(`${RUNS_LIVE}/${id}`, { job });
 export const jobPath = (id: number) => `${JOBS_LIVE}/${id}`;
 export const machinePath = (id: string) => `${MACHINES_PATH}/${id}`;
 /** The runner page by the runner's short name (`pool-2`) or its full name. */
@@ -47,7 +59,8 @@ export const runnerPath = (machine: string, runner: string) =>
 export const repoRunsPath = (repo: string, history = false) =>
   withQuery(history ? RUNS_HISTORY : RUNS_LIVE, { repo });
 /** A list filtered by one value: `/jobs?state=waiting`. */
-export const listPath = (list: string, q: Record<string, string | undefined>) => withQuery(list, q);
+export const listPath = (list: string, q: Record<string, string | undefined>) =>
+  withQuery(list, q);
 
 // ------------------------------------------------------------------------------------------ links
 
@@ -61,10 +74,20 @@ export function RunLink({
   job?: number | undefined;
   children?: ReactNode;
 }) {
-  return <TextLink to={runPath(run.id, job)}>{children ?? `#${run.number} ${run.title}`}</TextLink>;
+  return (
+    <TextLink to={runPath(run.id, job)}>
+      {children ?? `#${run.number} ${run.title}`}
+    </TextLink>
+  );
 }
 
-export function JobLink({ job, children }: { job: { id: number; name: string }; children?: ReactNode }) {
+export function JobLink({
+  job,
+  children,
+}: {
+  job: { id: number; name: string };
+  children?: ReactNode;
+}) {
   return <TextLink to={jobPath(job.id)}>{children ?? job.name}</TextLink>;
 }
 
@@ -106,7 +129,8 @@ export function GitHubLink({ href, children }: { href: string; children: ReactNo
 }
 
 const gh = (repo: string) => `https://github.com/${repo}`;
-export const githubRunHref = (repo: string, runId: number) => `${gh(repo)}/actions/runs/${runId}`;
+export const githubRunHref = (repo: string, runId: number) =>
+  `${gh(repo)}/actions/runs/${runId}`;
 export const githubJobHref = (repo: string, runId: number, jobId: number) =>
   `${gh(repo)}/actions/runs/${runId}/job/${jobId}`;
 

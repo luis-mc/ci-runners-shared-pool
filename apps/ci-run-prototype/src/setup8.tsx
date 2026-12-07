@@ -4,11 +4,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Button,
-  CheckRow,
   ActionBar,
+  Button,
+  CardGrid,
+  CheckRow,
   ChoiceField,
-  FactGrid,
   Message,
   NumberField,
   Page,
@@ -38,7 +38,6 @@ import {
   machineHealthAt,
   flip,
   log,
-  renamePool,
   runFix,
   saveSetting,
   SETTING_DEFS,
@@ -46,7 +45,7 @@ import {
   type Store,
 } from './store';
 import { useSim } from './sim';
-import { CLOUD_PATH, IMAGES_PATH, SHARED_PATH } from './places';
+import { CLOUD_PATH, IMAGES_PATH } from './places';
 
 /** Demo trouble is switched on by a preset (`?problem=runners`, `image`, `repooff`), as the machine problems are. */
 export const hasProblem = (k: string) =>
@@ -121,43 +120,6 @@ export function troubleOf(s: Store): Trouble[] {
     },
   ];
   return all.filter((x) => !s.fixed[x.id]);
-}
-
-export function TroubleRows({ items, s }: { items: readonly Trouble[]; s: Store }) {
-  return (
-    <ul className="p-plain">
-      {items.map((x) => {
-        const m = MACHINES.find((y) => y.id === x.machineId);
-        return (
-          <li key={x.id} className="p-row">
-            <span className="p-row__main">
-              <Status kind="failed" word={x.word} /> <b>{x.name}</b>
-              <span className="p-sub">
-                {m?.name}. {x.reason}
-              </span>
-            </span>
-            <span className="p-row__act">
-              <Button
-                kind="primary"
-                busy={Boolean(s.busy[x.id])}
-                busyLabel={x.busy}
-                onPress={() =>
-                  runFix(x.id, 1500, {
-                    kind: 'person',
-                    who: 'luis-mc',
-                    text: x.audit,
-                    code: `runner.fix id=${x.id} actor=luis-mc`,
-                  })
-                }
-              >
-                {x.fix}
-              </Button>
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -537,23 +499,26 @@ export function MachineLimitsPane({ m }: { m: MachineDef }) {
           ) : null}
         </div>
       </div>
-      <p className="p-fold-line">
-        <Button
-          kind="primary"
-          disabled={saved}
-          reason="Nothing changed yet."
-          reasonQuiet
-          onPress={() => {
-            setSaved(true);
-            person(
-              `luis-mc changed the limits of ${m.name}.`,
-              `machine.limits machine=${m.id} mem=${mem} cpu=${cpu} slots=${slots}`,
-            );
-          }}
-        >
-          Save limits
-        </Button>
-      </p>
+      <ActionBar
+        label="Machine limits"
+        primary={
+          <Button
+            kind="primary"
+            disabled={saved}
+            reason="Nothing changed yet."
+            reasonQuiet
+            onPress={() => {
+              setSaved(true);
+              person(
+                `luis-mc changed the limits of ${m.name}.`,
+                `machine.limits machine=${m.id} mem=${mem} cpu=${cpu} slots=${slots}`,
+              );
+            }}
+          >
+            Save limits
+          </Button>
+        }
+      />
     </Pane>
   );
 }
@@ -568,12 +533,12 @@ export function groupLine(names: readonly string[]): string {
 
 export const DETECT = (labels: readonly string[]) =>
   labels.includes('macos')
-    ? { name: 'macos15-xcode16 (Tart VM)', layers: 'macOS 15, Xcode 16' }
+    ? { name: 'macos15-xcode16 (Tart VM, kept on the Mac)', layers: 'macOS 15, Xcode 16' }
     : labels.includes('windows')
       ? { name: 'Windows host', layers: 'MSBuild 17, Windows SDK 10.0.26100' }
       : {
-          name: 'crsp-linux:24.04',
-          layers: 'Ubuntu 24.04, Node 22, pnpm, Go 1.24, Docker CLI',
+          name: 'crsp/std/linux-base',
+          layers: 'Ubuntu 24.04, Node 22, pnpm, Go 1.27, Docker CLI',
         };
 
 export function RepoOffPane({
@@ -595,7 +560,6 @@ export function RepoOffPane({
           {repoShort(repo)} is off the pool. {why} Its jobs run on GitHub-hosted runners
           until you turn it on.{' '}
           <Button
-            kind="primary"
             busy={Boolean(s.busy[key])}
             busyLabel="Turning on"
             onPress={() =>
@@ -647,73 +611,27 @@ export function RepoOffPane({
   );
 }
 
-export function RepoCloudRow({ repo }: { repo: string }) {
+/**
+ * The Rules tab of a repository: one form, one Save (LOOK219). Who runs its jobs, how many at once, the Cloud overflow
+ * exception and the detected image with its override link. The pool settings live in Setup; only exceptions are here.
+ */
+export function RepoRulesPane({
+  repo,
+  labels: seen,
+}: {
+  repo: string;
+  /** The labels its workflows ask for: they decide the detected image. */
+  labels: readonly string[];
+}) {
   const s = useStore();
   const pool = s.settings.cloud ?? 'off';
-  const [v, setV] = useState('follow');
-  const [saved, setSaved] = useState('follow');
-  return (
-    <Pane title="Cloud connectors">
-      <p className="p-fold-line">
-        The pool setting is{' '}
-        {pool === 'off' ? 'off' : `on, after ${pool} minutes of waiting`}.{' '}
-        <Link className="ds-link" to={CLOUD_PATH}>
-          Change it in Setup
-        </Link>
-        . Here you only set an exception for {repoShort(repo)}.
-      </p>
-      <Segmented<string>
-        label="Exception for this repository"
-        allLabel={null}
-        value={v}
-        onChange={(x) => x && setV(x)}
-        options={[
-          { value: 'follow', label: 'Follow the pool' },
-          { value: 'never', label: 'Never overflow' },
-          { value: 'allow', label: 'Always allow' },
-        ]}
-      />
-      <p className="p-fold-line">
-        <Button
-          disabled={v === saved}
-          reason="Nothing changed yet."
-          reasonQuiet
-          onPress={() => {
-            setSaved(v);
-            person(
-              `luis-mc set the Cloud overflow exception of ${repoShort(repo)} to ${v}.`,
-              `repo.cloud repo=${repo} value=${v}`,
-            );
-          }}
-        >
-          Save
-        </Button>
-      </p>
-    </Pane>
-  );
-}
-
-export function DetectedImageRow({ labels }: { labels: readonly string[] }) {
-  const d = DETECT(labels);
-  return (
-    <p className="p-fold-line">
-      <b>Detected image:</b> {d.name}, with {d.layers}. Found in the workflows; crsp keeps
-      it up to date.{' '}
-      <Link className="ds-link" to={IMAGES_PATH}>
-        Override it in Setup &gt; Images
-      </Link>
-      .
-    </p>
-  );
-}
-
-export function RepoRulesPane({ repo }: { repo: string }) {
   const [type, setType] = useState('pool');
   const [forks, setForks] = useState(false);
   const [labels, setLabels] = useState('crsp-pool, linux, x64');
   const [group, setGroup] = useState('crsp-pool');
   const [max, setMax] = useState(6);
   const [prio, setPrio] = useState('normal');
+  const [cloud, setCloud] = useState('follow');
   const [saved, setSaved] = useState(true);
   const ch =
     <T,>(f: (v: T) => void) =>
@@ -721,82 +639,123 @@ export function RepoRulesPane({ repo }: { repo: string }) {
       f(v);
       setSaved(false);
     };
+  const d = DETECT(seen);
   return (
-    <Pane title="Rules">
-      <ChoiceField
-        label="Runner type"
-        value={type}
-        onChange={ch(setType)}
-        choices={[
-          { value: 'pool', label: 'Your machines (the pool)' },
-          {
-            value: 'hosted',
-            label: 'GitHub-hosted runners',
-            description: 'Costs money per minute; the pool does not serve it.',
-          },
-        ]}
+    <>
+      <CardGrid columns={2}>
+        <Pane title="Who runs its jobs">
+          <ChoiceField
+            label="Runner type"
+            value={type}
+            onChange={ch(setType)}
+            choices={[
+              { value: 'pool', label: 'Your machines (the pool)' },
+              {
+                value: 'hosted',
+                label: 'GitHub-hosted runners',
+                description: 'Costs money per minute; the pool does not serve it.',
+              },
+            ]}
+          />
+          <Switch
+            label="Run pull requests from public forks"
+            on={forks}
+            onChange={ch(setForks)}
+          />
+          <p className="p-fold-line">
+            {forks
+              ? 'Code from strangers can run on your machines.'
+              : 'Off: fork pull requests do not run on the pool.'}
+          </p>
+          <TextField
+            label="Labels"
+            value={labels}
+            onChange={ch(setLabels)}
+            help="The labels runs-on asks for after self-hosted."
+          />
+          <TextField
+            label="Runner group"
+            value={group}
+            onChange={ch(setGroup)}
+            width="short"
+          />
+        </Pane>
+        <Pane title="Limits and image">
+          <NumberField
+            label="Most jobs at once"
+            min={1}
+            max={12}
+            value={max}
+            onChange={ch(setMax)}
+          />
+          <ChoiceField
+            label="Priority in the queue"
+            value={prio}
+            onChange={ch(setPrio)}
+            choices={[
+              {
+                value: 'high',
+                label: 'High',
+                description: 'Its jobs start before others.',
+              },
+              { value: 'normal', label: 'Normal' },
+              {
+                value: 'low',
+                label: 'Low',
+                description: 'Its jobs start when nothing else waits.',
+              },
+            ]}
+          />
+          <Segmented<string>
+            label="Cloud overflow for this repository"
+            allLabel={null}
+            value={cloud}
+            onChange={(x) => x && ch(setCloud)(x)}
+            options={[
+              { value: 'follow', label: 'Follow the pool' },
+              { value: 'never', label: 'Never overflow' },
+              { value: 'allow', label: 'Always allow' },
+            ]}
+          />
+          <p className="p-fold-line">
+            The pool setting is{' '}
+            {pool === 'off' ? 'off' : `on, after ${pool} minutes of waiting`}.{' '}
+            <Link className="ds-link" to={CLOUD_PATH}>
+              Change it in Setup
+            </Link>
+            .
+          </p>
+          <p className="p-fold-line">
+            <b>Detected image:</b> {d.name}, with {d.layers}. Found in the workflows; crsp
+            keeps it up to date.{' '}
+            <Link className="ds-link" to={IMAGES_PATH}>
+              Override it in Setup &gt; Images
+            </Link>
+            .
+          </p>
+        </Pane>
+      </CardGrid>
+      <ActionBar
+        label="Rules"
+        primary={
+          <Button
+            kind="primary"
+            disabled={saved}
+            reason="Nothing changed yet."
+            reasonQuiet
+            onPress={() => {
+              setSaved(true);
+              person(
+                `luis-mc changed the rules of ${repoShort(repo)}.`,
+                `repo.rules repo=${repo} max=${max} priority=${prio} cloud=${cloud}`,
+              );
+            }}
+          >
+            Save rules
+          </Button>
+        }
       />
-      <Switch
-        label="Run pull requests from public forks"
-        on={forks}
-        onChange={ch(setForks)}
-      />
-      <p className="p-fold-line">
-        {forks
-          ? 'Code from strangers can run on your machines.'
-          : 'Off: fork pull requests do not run on the pool.'}
-      </p>
-      <TextField
-        label="Labels"
-        value={labels}
-        onChange={ch(setLabels)}
-        help="The labels runs-on asks for after self-hosted."
-      />
-      <TextField
-        label="Runner group"
-        value={group}
-        onChange={ch(setGroup)}
-        width="short"
-      />
-      <NumberField
-        label="Most jobs at once"
-        min={1}
-        max={12}
-        value={max}
-        onChange={ch(setMax)}
-      />
-      <ChoiceField
-        label="Priority in the queue"
-        value={prio}
-        onChange={ch(setPrio)}
-        choices={[
-          { value: 'high', label: 'High', description: 'Its jobs start before others.' },
-          { value: 'normal', label: 'Normal' },
-          {
-            value: 'low',
-            label: 'Low',
-            description: 'Its jobs start when nothing else waits.',
-          },
-        ]}
-      />
-      <p className="p-fold-line">
-        <Button
-          kind="primary"
-          disabled={saved}
-          reason="Nothing changed yet."
-          reasonQuiet
-          onPress={() => {
-            setSaved(true);
-            person(
-              `luis-mc changed the rules of ${repoShort(repo)}.`,
-              `repo.rules repo=${repo} max=${max} priority=${prio}`,
-            );
-          }}
-        >
-          Save rules
-        </Button>
-      </p>
-    </Pane>
+    </>
   );
 }
 
@@ -893,16 +852,18 @@ export function StuckPane({ repo, stuck, s }: { repo: string; stuck: number; s: 
   );
 }
 
-export function RolloutAndSizes({
+interface SizeLine {
+  file: string;
+  labels: readonly string[];
+  jobs: string[];
+  served: boolean;
+}
+
+export function RolloutPane({
   lines,
   jobsSeen,
 }: {
-  lines: readonly {
-    file: string;
-    labels: readonly string[];
-    jobs: string[];
-    served: boolean;
-  }[];
+  lines: readonly SizeLine[];
   jobsSeen: number;
 }) {
   const steps = [
@@ -914,7 +875,21 @@ export function RolloutAndSizes({
     },
     { done: jobsSeen > 0, text: 'A job has run on the pool.' },
   ];
-  const at = steps.filter((x) => x.done).length;
+  return (
+    <Pane title="Rollout">
+      <ul className="p-plain">
+        {steps.map((x) => (
+          <li key={x.text}>
+            <Status kind={x.done ? 'ok' : 'off'} word={x.done ? 'done' : 'next'} />{' '}
+            {x.text}
+          </li>
+        ))}
+      </ul>
+    </Pane>
+  );
+}
+
+export function JobSizesPane({ lines }: { lines: readonly SizeLine[] }) {
   type Row = { job: string; file: string; size: string };
   const rows: Row[] = lines.flatMap((l) =>
     l.jobs.map((j) => ({
@@ -929,212 +904,23 @@ export function RolloutAndSizes({
     { id: 'size', header: 'Size', cell: (r) => <code>{r.size}</code> },
   ];
   return (
-    <>
-      <Pane title="Rollout">
-        <ul className="p-plain">
-          {steps.map((x) => (
-            <li key={x.text}>
-              <Status kind={x.done ? 'ok' : 'off'} word={x.done ? 'done' : 'next'} />{' '}
-              {x.text}
-            </li>
-          ))}
-        </ul>
-      </Pane>
-      <Pane title="Job sizes" count={rows.length}>
-        {rows.length ? (
-          <Table<Row>
-            caption="Job sizes"
-            columns={cols}
-            rows={rows}
-            rowKey={(r) => `${r.file}${r.job}`}
-          />
-        ) : (
-          <p className="p-empty">No job asks for the pool yet.</p>
-        )}
-      </Pane>
-    </>
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// Images and caches
-
-export function ImageProblems({ s }: { s: Store }) {
-  if (!hasProblem('image') || s.fixed['img-mac']) return null;
-  return (
-    <Pane title="Needs you" count={1} tone="problem">
-      <ul className="p-plain">
-        <li className="p-row">
-          <span className="p-row__main">
-            <Status kind="failed" word="build failed" /> <b>macos15-xcode16 (Tart VM)</b>
-            <span className="p-sub">
-              The build on Mac mini stopped at 08:01: the Xcode download timed out. The
-              last good image, from 5 days ago, is still used.
-            </span>
-          </span>
-          <span className="p-row__act">
-            <Button
-              kind="primary"
-              busy={Boolean(s.busy['img-mac'])}
-              busyLabel="Building"
-              onPress={() =>
-                runFix('img-mac', 2200, {
-                  kind: 'person',
-                  who: 'luis-mc',
-                  text: 'luis-mc built the macOS image again.',
-                  code: 'image.build image=macos15-xcode16',
-                })
-              }
-            >
-              Build again
-            </Button>
-          </span>
-        </li>
-      </ul>
+    <Pane title="Job sizes" count={rows.length}>
+      {rows.length ? (
+        <Table<Row>
+          caption="Job sizes"
+          columns={cols}
+          rows={rows}
+          rowKey={(r) => `${r.file}${r.job}`}
+        />
+      ) : (
+        <p className="p-empty">No job asks for the pool yet.</p>
+      )}
     </Pane>
-  );
-}
-
-export function ImageFolds() {
-  const [kinds, setKinds] = useState({ pnpm: true, go: true, docker: true });
-  const [imp, setImp] = useState<'idle' | 'busy' | 'done'>('idle');
-  const [repo, setRepo] = useState('luis-mc/moobable');
-  const [pk, setPk] = useState('');
-  const [pkSaved, setPkSaved] = useState('');
-  const go = (set: (v: 'busy' | 'done') => void) => {
-    set('busy');
-    window.setTimeout(() => set('done'), 1600);
-  };
-  return (
-    <>
-      <Pane title="Image for each repository">
-        <ChoiceField
-          label="Repository"
-          value={repo}
-          onChange={setRepo}
-          choices={[
-            'luis-mc/moobable',
-            'luis-mc/ci-runners-shared-pool',
-            'luis-mc/personal-finances-management',
-            'luis-mc/home-automation',
-          ].map((r) => ({ value: r, label: repoShort(r) }))}
-        />
-        <p className="p-fold-line">
-          Detected:{' '}
-          {DETECT(repo.includes('home-automation') ? ['linux'] : ['linux']).layers}. Add
-          packages only when a job needs one the workflows do not install.
-        </p>
-        <TextField
-          label="Extra packages"
-          value={pk}
-          onChange={setPk}
-          help="System packages, space apart, for example ffmpeg imagemagick."
-        />
-        <Button
-          kind="primary"
-          disabled={pk === pkSaved}
-          reason="Nothing changed yet."
-          reasonQuiet
-          onPress={() => {
-            setPkSaved(pk);
-            person(
-              `luis-mc set the extra packages of ${repoShort(repo)} to ${pk || 'none'}.`,
-              `image.packages repo=${repo} packages=${pk}`,
-            );
-          }}
-        >
-          Save packages
-        </Button>
-      </Pane>
-      <Pane title="Cache use">
-        <FactGrid
-          dense
-          items={[
-            { name: 'Hit rate, 7 days', value: '87%' },
-            { name: 'Shared budget', value: '14 GB of 60 GB' },
-            {
-              name: 'Warm repositories',
-              value: 'moobable, finance, ci-runners-shared-pool',
-            },
-            { name: 'Cold repositories', value: 'home-automation (no cache yet)' },
-          ]}
-        />
-        <Switch
-          label="pnpm store"
-          on={kinds.pnpm}
-          onChange={(v) => setKinds((k) => ({ ...k, pnpm: v }))}
-        />
-        <Switch
-          label="Go build cache"
-          on={kinds.go}
-          onChange={(v) => setKinds((k) => ({ ...k, go: v }))}
-        />
-        <Switch
-          label="Docker layers"
-          on={kinds.docker}
-          onChange={(v) => setKinds((k) => ({ ...k, docker: v }))}
-        />
-      </Pane>
-      <Pane title="Downloads">
-        <ul className="p-plain">
-          <li>actions-runner-linux-x64-2.330.0.tar.gz, 187 MB</li>
-          <li>actions-runner-osx-arm64-2.330.0.tar.gz, 191 MB</li>
-          <li>actions-runner-win-x64-2.330.0.zip, 203 MB</li>
-        </ul>
-        <Button
-          busy={imp === 'busy'}
-          busyLabel="Importing"
-          onPress={() => go((v) => setImp(v))}
-        >
-          {imp === 'done' ? 'Imported just now' : 'Import from a folder'}
-        </Button>
-      </Pane>
-    </>
   );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Size and backends
-
-/** Setup > Shared services > Image registry. */
-export function RegistryScreen() {
-  const [freed, setFreed] = useState<'idle' | 'busy' | 'done'>('idle');
-  return (
-    <Page>
-      <PageHeader
-        title="Image registry"
-        lead="The pool keeps a mirror of the images jobs pull, so a pull comes from your own network first."
-      />
-      <Pane title="Mirror">
-        <FactGrid
-          dense
-          items={[
-            { name: 'Mirror', value: 'On: pulls come from the pool first' },
-            { name: 'Budget', value: '8.4 GB of 20 GB' },
-            { name: 'Pulls today', value: '118, 112 from the mirror' },
-            { name: 'Space freed', value: 'About 12 GB of pulls a day' },
-          ]}
-        />
-      </Pane>
-      <ActionBar
-        label="Image registry"
-        primary={
-          <Button
-            kind="primary"
-            busy={freed === 'busy'}
-            busyLabel="Cleaning"
-            onPress={() => {
-              setFreed('busy');
-              window.setTimeout(() => setFreed('done'), 1600);
-            }}
-          >
-            {freed === 'done' ? 'Cleaned just now' : 'Clean the registry'}
-          </Button>
-        }
-      />
-    </Page>
-  );
-}
 
 export function DemandPane() {
   const { t } = useSim();
@@ -1192,44 +978,6 @@ export function MachineSlotLines() {
 // ---------------------------------------------------------------------------------------------------------------
 // Pool summary and Cloud overflow
 
-export function PoolSummary({ s, runnerCount }: { s: Store; runnerCount: number }) {
-  const [name, setName] = useState(s.poolName);
-  const persistent = MACHINES.flatMap((m) => m.runners).filter(
-    (r) => r.backend === 'host' || r.backend === 'native',
-  ).length;
-  return (
-    <Pane title={`Pool ${s.poolName}`}>
-      <FactGrid
-        dense
-        items={[
-          { name: 'Name', value: s.poolName },
-          {
-            name: 'Ephemeral runners',
-            value: `${runnerCount - persistent} (containers and VMs, new for each job)`,
-          },
-          {
-            name: 'Persistent runners',
-            value: `${persistent} (host and Windows services)`,
-          },
-          {
-            name: 'GitHub',
-            value: 'Connected as luis-mc; the crsp App sees 11 repositories',
-          },
-        ]}
-      />
-      <TextField label="Pool name" value={name} onChange={setName} width="short" />
-      <Button
-        disabled={name.trim() === s.poolName || !name.trim()}
-        reason="Type a new name."
-        reasonQuiet
-        onPress={() => renamePool(name)}
-      >
-        Rename
-      </Button>
-    </Pane>
-  );
-}
-
 export function CloudScreen() {
   const s = useStore();
   const d = SETTING_DEFS.find((x) => x.key === 'cloud');
@@ -1274,17 +1022,20 @@ export function CloudScreen() {
           ]}
         />
       </Pane>
-      <p className="p-fold-line">
-        <Button
-          kind="primary"
-          disabled={v === saved}
-          reason="Nothing changed yet."
-          reasonQuiet
-          onPress={() => saveSetting('cloud', v)}
-        >
-          Save
-        </Button>
-      </p>
+      <ActionBar
+        label="Cloud overflow"
+        primary={
+          <Button
+            kind="primary"
+            disabled={v === saved}
+            reason="Nothing changed yet."
+            reasonQuiet
+            onPress={() => saveSetting('cloud', v)}
+          >
+            Save
+          </Button>
+        }
+      />
     </Page>
   );
 }

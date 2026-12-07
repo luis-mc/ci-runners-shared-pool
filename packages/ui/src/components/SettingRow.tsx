@@ -15,6 +15,7 @@ export function SettingRow({
   same,
   onUseDefault,
   scope = 'Pool default',
+  locked,
 }: {
   /** The shared field (label, help and the control). */
   control: ReactNode;
@@ -25,6 +26,8 @@ export function SettingRow({
   same: boolean;
   onUseDefault: () => void;
   scope?: string;
+  /** LOOK215: why the person cannot change it (a viewer): "Use the default" is disabled and says so (UX-38). */
+  locked?: string | undefined;
 }) {
   return (
     <div className="ds-setting-row">
@@ -36,7 +39,13 @@ export function SettingRow({
         {same ? (
           <Status kind="ok" word="Same as default" />
         ) : (
-          <Button title={`Use the default for ${name}`} onPress={onUseDefault}>
+          <Button
+            title={`Use the default for ${name}`}
+            disabled={Boolean(locked)}
+            reason={locked}
+            reasonQuiet
+            onPress={onUseDefault}
+          >
             Use the default
           </Button>
         )}

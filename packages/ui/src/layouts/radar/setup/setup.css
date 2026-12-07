@@ -241,8 +241,7 @@
 .layout-radar .rdr-split__list .ds-table td .ds-table__text .ds-link:focus-visible {
   text-decoration: underline;
 }
-.layout-radar .rdr-split__list .ds-table tbody tr:hover,
-.layout-radar .rdr-split__list .ds-table tbody tr:focus-within {
+.layout-radar .rdr-split__list .ds-table tbody tr:hover {
   background: color-mix(in srgb, var(--ds-color-primary) 9%, transparent);
 }
 .layout-radar .ds-action-bar {

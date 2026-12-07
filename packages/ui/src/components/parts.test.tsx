@@ -65,9 +65,10 @@ describe('Table', () => {
       screen.getByRole('columnheader', { name: /Name/ }).getAttribute('aria-sort'),
     ).toBe('ascending');
   });
-  it('keeps the reverse-video cursor row', () => {
-    const b = block('.ds-table tr[data-list-row]:focus,');
-    expect(b).toContain('background: var(--ds-color-primary)');
+  it('draws no fill on a focused row, only the focus ring (LOOK216)', () => {
+    const b = block('.ds-table tr[data-list-row]:focus-visible {');
+    expect(b).toContain('outline:');
+    expect(b).not.toContain('background');
   });
   it('draws inside a pane when given a title', () => {
     render(
@@ -309,6 +310,11 @@ describe('RowAction and the one-line table (UX-72)', () => {
     expect(block('.ds-table td.ds-table__action .ds-button {')).toContain(
       'white-space: nowrap',
     );
+  });
+  it('never caps the action column, so a long label widens it instead of spilling out (LOOK218)', () => {
+    expect(
+      block('.ds-table th.ds-table__action,\n.ds-table td.ds-table__action {'),
+    ).not.toContain('max-inline-size');
   });
   it('short date: 18 Nov 13:28', async () => {
     const { formatShortDateTime } = await import('./format');

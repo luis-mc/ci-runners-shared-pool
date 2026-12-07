@@ -231,7 +231,6 @@ function RerunDialog({
         label,
         busy: ask.busy,
         busyLabel: 'Asking GitHub',
-        kind: 'primary',
         disabled: scope === 'failed' && failed.length === 0,
         reason: 'No job failed',
         onPress: () =>
@@ -1217,6 +1216,7 @@ export function Job7Screen() {
   const sizeName = job.use?.label ?? job.size;
   const size = SIZES.find((s) => s.label === sizeName) ?? SIZES[1];
   const w = job.wait ? R7_WAITS[job.wait] : undefined;
+  const wait = job.state === 'waiting' ? w : undefined;
   const nextWait = () =>
     ask.run(900, () => {
       if (job.wait === 'concurrency') return void nav(runUrl(8142));
@@ -1330,36 +1330,27 @@ export function Job7Screen() {
           </ExternalButton>
         }
         primary={
-          job.state === 'waiting' && w ? (
-            w.external ? (
-              <ExternalButton
-                kind="primary"
-                href={`https://github.com/${run.repo}/actions/runs/${run.id}`}
-                onOpen={() => setSaid(w.done)}
-              >
-                {w.next}
-              </ExternalButton>
-            ) : (
-              <Button
-                kind="primary"
-                busy={ask.busy}
-                busyLabel="Opening"
-                onPress={nextWait}
-              >
-                {w.next}
-              </Button>
-            )
-          ) : live ? (
+          wait?.external ? (
+            <ExternalButton
+              href={`https://github.com/${run.repo}/actions/runs/${run.id}`}
+              onOpen={() => setSaid(wait.done)}
+            >
+              {wait.next}
+            </ExternalButton>
+          ) : !wait && live ? (
             <Button kind="stop" onPress={() => setDialog('stop')}>
               Stop the run
             </Button>
-          ) : job.state === 'skipped' || job.state === 'queued' ? (
-            <LinkButton kind="primary" to={runUrl(run.id)}>
-              Open the run
-            </LinkButton>
+          ) : !wait && (job.state === 'skipped' || job.state === 'queued') ? (
+            <LinkButton to={runUrl(run.id)}>Open the run</LinkButton>
           ) : (
-            <Button kind="primary" onPress={() => setDialog('rerun')}>
-              {job.state === 'failed' ? 'Re-run this job' : 'Re-run this job'}
+            <Button
+              kind="primary"
+              busy={wait ? ask.busy : false}
+              busyLabel="Opening"
+              onPress={wait ? nextWait : () => setDialog('rerun')}
+            >
+              {wait ? wait.next : 'Re-run this job'}
             </Button>
           )
         }
@@ -1514,18 +1505,16 @@ export function Checks7Screen() {
           </ExternalButton>
         }
         primary={
-          bad ? (
-            <LinkButton
-              kind="primary"
-              to={errorLink(run, run.jobs.find((j) => j.id === bad.job) as R7Job)}
-            >
-              Open the failed step
-            </LinkButton>
-          ) : (
-            <LinkButton kind="primary" to={NOW_PATH}>
-              Open Runs
-            </LinkButton>
-          )
+          <LinkButton
+            kind="primary"
+            to={
+              bad
+                ? errorLink(run, run.jobs.find((j) => j.id === bad.job) as R7Job)
+                : NOW_PATH
+            }
+          >
+            {bad ? 'Open the failed step' : 'Open Runs'}
+          </LinkButton>
         }
       />
     </Page>

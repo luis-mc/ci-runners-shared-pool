@@ -29,7 +29,8 @@ import {
   metricsOf,
   runnerOf,
 } from './ia11';
-import { ProblemsPane, machineProblems, usePoolProblems } from './elements9';
+import { machineProblems, usePoolProblems } from './elements9';
+import { ProblemsPane } from './doctor214';
 import { Live } from './pages5';
 import { machinePath } from './pool';
 import { runnerPath } from './places';
@@ -372,9 +373,7 @@ export function RunnerPageScreen() {
                       },
                       {
                         name: 'Disk',
-                        value: (
-                          <Bar label={`Disk of ${runner}`} value={30 + (h % 40)} />
-                        ),
+                        value: <Bar label={`Disk of ${runner}`} value={30 + (h % 40)} />,
                       },
                     ]),
                 ...(cpuSeries.length
@@ -382,11 +381,7 @@ export function RunnerPageScreen() {
                       {
                         name: 'CPU, last 30 min',
                         value: (
-                          <Spark
-                            label="CPU over its jobs"
-                            values={cpuSeries}
-                            unit="%"
-                          />
+                          <Spark label="CPU over its jobs" values={cpuSeries} unit="%" />
                         ),
                       },
                     ]
@@ -427,7 +422,7 @@ export function RunnerPageScreen() {
                 name: 'Image',
                 value:
                   kind === 'docker'
-                    ? 'crsp-linux:24.04, layers node22, go1.24'
+                    ? 'crsp/std/linux-base, layers node22, go1.27'
                     : kind === 'tart'
                       ? 'macos15-xcode16, layer xcode16.2'
                       : `${OS_WORD[m.os]} host, no image`,
