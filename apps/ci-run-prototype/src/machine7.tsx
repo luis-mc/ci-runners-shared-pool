@@ -3,8 +3,6 @@
 // 3 Disks in one table, disks on the same drive in one row. 4 Jobs over time: one busy-slots strip, the jobs running
 // now and next, and Show slots for the per-slot grid. Shared parts only; every word is in content.md ("Machine page
 // words, LOOK137"). Prototype only: the data is demo data from store.ts.
-import { machineProblems, usePoolProblems } from './elements9';
-import { machineSetup } from './places';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -18,7 +16,16 @@ import {
   type TimelineRowData,
   type TimelineState,
 } from '@crsp/ui';
-import { END, JOBS, clock, dur, isFailedState, jobAt, type JobDef, type MachineDef } from './data';
+import {
+  END,
+  JOBS,
+  clock,
+  dur,
+  isFailedState,
+  jobAt,
+  type JobDef,
+  type MachineDef,
+} from './data';
 import { jobPath, msAt } from './pool';
 import { RowTimeline, lanesToGroups } from './rowtimeline';
 import { STATS_BEFORE, type DemoVolume, type MachineHealth } from './store';
@@ -112,24 +119,6 @@ export function problemsOf(m: MachineDef, h: MachineHealth): Problem[] {
   if (h.github && !h.github.ok)
     out.push({ key: 'github', reason: `${m.name} cannot reach GitHub.` });
   return out;
-}
-
-/** LOOK153: a problem has one home, its element's page in Setup (CORE-1). The live view says how many and links there. */
-export function ProblemsPane({ m, h }: { m: MachineDef; h: MachineHealth }) {
-  const mine = machineProblems(usePoolProblems(), m.id);
-  const n = mine.length + problemsOf(m, h).length;
-  return (
-    <Pane title="Problems" count={n}>
-      <p className="p-fold-line">
-        {n === 0
-          ? `Nothing on ${m.name} needs you.`
-          : `${n} ${n === 1 ? 'problem' : 'problems'} on ${m.name}.`}{' '}
-        <Link className="ds-link" to={machineSetup(m.id)}>
-          {n === 0 ? `Open ${m.name} in Setup` : 'Fix it in Setup'}
-        </Link>
-      </p>
-    </Pane>
-  );
 }
 
 // ---------------------------------------------------------------------------------------------------------------
