@@ -534,6 +534,7 @@ function runColumns(history: boolean): Column<RunView>[] {
       cell: (r) => dur(r.elapsed),
       sort: (r) => r.elapsed,
       line: 1,
+      end: true,
     },
     {
       id: 'when',
@@ -711,7 +712,7 @@ function jobColumns(history: boolean): Column<JobItem>[] {
         </>
       ),
       title: (r) => runLabel(r.run),
-      line: 2,
+      line: 3,
     },
     {
       id: 'machine',
@@ -739,6 +740,7 @@ function jobColumns(history: boolean): Column<JobItem>[] {
       cell: (r) => (r.state === 'waiting' ? 'not started' : dur(r.ran)),
       sort: (r) => r.ran,
       line: 1,
+      end: true,
     },
   ];
 }
