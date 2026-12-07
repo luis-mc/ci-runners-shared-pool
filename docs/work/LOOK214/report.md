@@ -23,8 +23,29 @@ Branch LOOK214-doctor-help (from origin/LOOK145-prototype-review). Draft PR #898
   viewer, healthy, no run, bulletin layout, machine page, repository page, Machines page. No horizontal scroll, no
   console errors.
 
-## In progress
-- Help (docs-site layout) on LOOK214-help-wip, merged here when green.
+## Help (joined from LOOK214-help-wip)
+- New shared part `DocsLayout` (packages/ui, component 109, CSS `.ds-docs*` tokens only, 8 vitest tests): topic tree in
+  groups, search that filters as you type, On this page at the right from 1300 px, Previous/Next, Topics menu on phone.
+- `help214.tsx` + `helptopics214.tsx`: 32 topics at `/help/<topic>` (Getting started 4, Concepts 5, Guides 19 incl. one
+  per Doctor fix, Reference 4: Words, Settings, Ports, CLI). `/help` opens `/help/what`; unknown topic shows the nav and
+  a message. help6.tsx deleted. Details in help-report.md.
+- Doctor row expand links to its guide (`helpPath(fixTopicOf(id))`); fix commands now real `crsp` commands
+  (reconnect / webhook test had no real command and are left out).
+- Removed dead second implementations: elements9 ProblemsPane, setup8 TroubleRows, machine7 ProblemsPane.
+
+## Checks (final)
+- ci-run-prototype typecheck and build green (no lint or test script in the package).
+- @crsp/ui: DocsLayout tests green; full run has 4 failures (SearchTable x2, TableExpand x2) that fail the same on
+  origin/LOOK145-prototype-review (checked in a clean worktree).
+- docs_check --strict: 0 errors, 0 warnings.
+- Renders (Playwright, 360/393/1300, no horizontal scroll, no console errors): Doctor normal, many, expanded, running
+  fix, confirm, viewer, healthy, no run, bulletin layout; machine, repository, Machines pages; Help index, concept, fix
+  topic, unknown, search, settings, Topics menu, bulletin and classic layouts; Doctor row -> /help/fix-docker.
+
+## Left / open for the owner
+- CI `checks` red on base entries of scripts/design/action-bar.test.ts (see CI above).
+- Help topic tree is not sticky (scrolls away on long pages).
+- Real CLI has no `machine reconnect` or `webhook test`; the console's Doctor uses server-supplied commands.
 
 ## CI
 - `checks` job red: `scripts/design/action-bar.test.ts` lists primaries outside the ActionBar. 8 entries are on the base

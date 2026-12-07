@@ -1,6 +1,6 @@
 // LOOK153: Setup = Repositories + Machines (runners live in a machine), every problem shown on its element. The hub,
 // the two lists, the runner page, the GitHub App page and Not found. Problems come from Doctor (`problemsAt`) and are
-// drawn by the one `ProblemRow`; a list row says "Needs you" and shows the same title. Demo data only.
+// drawn by the one `ProblemTable` (doctor214, LOOK214); a list row says "Needs you" and shows the same title. Demo data only.
 import { JobLogViewer } from './joblog12';
 import { FilterBar, useQueryFilters } from './filterbar';
 import { Link, useNavigate, useParams } from 'react-router-dom';
