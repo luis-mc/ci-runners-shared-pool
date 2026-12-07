@@ -3206,6 +3206,7 @@ Every fix has the button `Fix it` (UX-116). The label says what crsp will do, in
 | A machine that restarts or drains | Stop draining | Resuming |
 | A machine that is offline and reachable | Reconnect it | Reconnecting |
 | Docker is not running | Start Docker (the agent action Start engine) | Starting Docker |
+| Containers cannot resolve names (Container DNS) | Fix container DNS (the agent action Fix container DNS) | Fixing |
 | A disk that is nearly full | Clean up now (the agent action Clean disk) | Cleaning up |
 | A flaky test | Re-run the failed job | Re-running |
 | A machine crsp cannot reach | I did this, check again | Checking |
@@ -3237,8 +3238,8 @@ The words the console draws that are not in the tables above (`apps/controller-c
 | Checks pane, fold per area | {area}: {n} pass; {area}: {n} pass, {m} with a problem above (areas are the server's: Machines, Backends, Runners, GitHub registration, Repository variables, Workflow labels, Controller) |
 | Checks pane, fold, none pass | No check passes yet. |
 | Checks pane button | Run checks (before the first run), Run checks again; busy word Checking; secondary, never the primary of the page |
-| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
-| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
+| Busy words of Fix it | Resuming (Stop draining), Reconnecting (Reconnect it), Starting (Start Docker), Fixing (Fix container DNS), Cleaning up (Clean up now), Restarting (Restart the agent), Sending (Send a test delivery) |
+| What crsp will do | Fix it: crsp will let the machine take jobs again. / reconnect it through another machine. / start the container engine. / make the pool containers again with working DNS. / remove unused images and the build cache, never volumes. / restart the agent. / ask GitHub for a test delivery. |
 | Ask first (a fix that removes something) | pane title {button}?; lead crsp will {what it does}. This cannot be undone.; line Nothing is done until you say yes.; buttons {button} (danger) and Cancel; busy line {busy word}. This can take a minute. |
 | Result of a fix | the message the fix returned, as a done or a problem message under the row |
 | Details fold | Details; What crsp saw: {detail}; Target: {name}; Needs an administrator: yes, the person who signs in on that machine. / Needs an administrator: no, crsp does it with its own access.; the command to copy |

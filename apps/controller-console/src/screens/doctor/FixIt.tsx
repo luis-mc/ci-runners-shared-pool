@@ -67,6 +67,7 @@ export function problemWord(f: Finding): {
     case 'remove_runner_leftovers':
       return { kind: s.kind, word: 'left over' };
     case 'start_engine':
+    case 'fix_container_dns':
     case 'clean_disk':
     case 'restart_agent':
     case 'send_test_webhook':

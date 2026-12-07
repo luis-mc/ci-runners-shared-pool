@@ -33,6 +33,11 @@ export const FIX_WORDS: Partial<Record<string, FixWords>> = {
     does: 'start the container engine',
     asksFirst: false,
   },
+  fix_container_dns: {
+    busyLabel: 'Fixing',
+    does: 'make the pool containers again with working DNS',
+    asksFirst: false,
+  },
   clean_disk: {
     busyLabel: 'Cleaning up',
     does: 'remove unused images and the build cache, never volumes',
