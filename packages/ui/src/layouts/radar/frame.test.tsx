@@ -114,7 +114,7 @@ describe('Radar frame: the top block', () => {
     expect(document.querySelector('.radar-menu__panel')).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Menu: Setup' })).toBeNull();
     cleanup();
-    const was = window.matchMedia;
+    const was = Object.getOwnPropertyDescriptor(window, 'matchMedia');
     window.matchMedia = ((q: string) => ({
       matches: true,
       media: q,
@@ -132,7 +132,8 @@ describe('Radar frame: the top block', () => {
       expect(sheet.textContent).toContain('Commands');
       expect(sheet.textContent).toContain('octo');
     } finally {
-      window.matchMedia = was;
+      if (was) Object.defineProperty(window, 'matchMedia', was);
+      else Reflect.deleteProperty(window, 'matchMedia');
     }
   });
 });
