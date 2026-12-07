@@ -1,13 +1,14 @@
 /**
  * LOOK128 (owner D191): the parity table holds the scope of a release and nothing else.
- *  - Radar: every page x every preset at 1300 and 393 px; Terminal and Bulletin: the default preset; smoke: all 16
- *    layouts at 1300 px;
+ *  - Radar: every page x every preset at 1300 and 393 px; Terminal and Bulletin: the default preset; smoke: all
+ *    layouts at 1300 px; since CRSP736 only Radar is enabled (`ENABLED_SCOPES`, owner);
  *  - every prototype address carries `pause=1` and a fixed clock (a preset, or `t=`);
  *  - the pages are the ones the owner named, at the prototype's addresses.
  */
 import { describe, expect, it } from 'vitest';
 import {
   DOCTOR_PRESETS,
+  ENABLED_SCOPES,
   LAYOUT_SLUGS,
   PAGES,
   PRESET_T,
@@ -69,15 +70,32 @@ describe('parity table', () => {
     expect(new Set(smoke.map((e) => e.width))).toEqual(new Set([1300]));
   });
 
-  it('covers the pages of the owner brief at the prototype addresses', () => {
+  it('compares Radar only for now', () => {
+    expect(ENABLED_SCOPES).toEqual(['radar']);
+    expect(new Set(allEntries().map((e) => e.layout))).toEqual(new Set(['radar']));
+  });
+
+  it('covers the pages of the CRSP724 port at the new addresses, with no old address', () => {
     const paths = PAGES.map((p) => p.path);
     for (const want of [
-      '/setup/repositories',
-      '/setup/pool/sizes',
-      '/setup/repositories/add',
-      '/setup/pool/runners',
-      '/setup/shared/images',
-      '/setup/pool/machines/add',
+      '/overview',
+      '/repositories',
+      '/repositories/history',
+      '/runs',
+      '/runs?view=timeline',
+      '/runs?view=visual',
+      '/runs/history',
+      '/jobs',
+      '/jobs?view=timeline',
+      '/jobs/history',
+      '/pool/repositories',
+      '/pool/repositories/add',
+      '/pool/configuration',
+      '/pool/configuration/sizes',
+      '/pool/machines',
+      '/pool/machines/add',
+      '/pool/runners',
+      '/pool/shared',
       '/doctor',
       '/analytics',
       '/analytics/suggestions',
@@ -93,20 +111,31 @@ describe('parity table', () => {
       '/help?tab=words',
     ])
       expect(paths, want).toContain(want);
-    // By design the prototype sends /setup to its first tab; the console's /setup is that landing (CRSP696).
-    const setup = PAGES.find((p) => p.id === 'setup');
-    expect(setup?.path).toBe('/setup/repositories');
-    expect(setup?.consolePath).toBe('/setup');
-    expect(paths).not.toContain('/setup');
+    // The old console addresses are gone: no page opens `/setup/*`, `/pool/now/*` or `/pool/history`.
+    for (const p of PAGES) {
+      expect(p.consolePath ?? p.path, p.id).not.toMatch(
+        /^\/(setup\/|pool\/now|pool\/history)/,
+      );
+    }
+    // The run and job pages and one machine, one repository and one runner page exist.
+    expect(PAGES.some((p) => /^\/runs\/\d+$/.test(p.path))).toBe(true);
+    expect(PAGES.some((p) => /^\/jobs\/\d+$/.test(p.path))).toBe(true);
     expect(
       PAGES.some(
-        (p) =>
-          /^\/setup\/pool\/machines\/[^/]+$/.test(p.path) && !p.path.endsWith('/add'),
+        (p) => /^\/pool\/machines\/[^/]+$/.test(p.path) && !p.path.endsWith('/add'),
       ),
     ).toBe(true);
-    expect(PAGES.some((p) => /^\/setup\/repositories\/[^/]+\/[^/]+$/.test(p.path))).toBe(
+    expect(PAGES.some((p) => /^\/pool\/repositories\/[^/]+\/[^/]+$/.test(p.path))).toBe(
       true,
     );
+    // The runner page is by id in the console; the shared services sit under Setup's fifth tab.
+    expect(PAGES.find((p) => p.id === 'setup-runner')?.consolePath).toBe(
+      '/pool/runners/r1',
+    );
+    for (const id of ['images', 'registry', 'cloud', 'github'])
+      expect(PAGES.find((p) => p.id === `setup-${id}`)?.consolePath).toBe(
+        `/pool/shared/${id}`,
+      );
     expect(PAGES.filter((p) => p.area === 'settings')).toHaveLength(4);
     expect(PAGES.filter((p) => p.area === 'help')).toHaveLength(4);
   });

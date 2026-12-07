@@ -66,9 +66,9 @@ jobs:
       - name: Serve both builds
         run: |
           set -eu
-          (cd "$RUNNER_TEMP/proto" && nohup pnpm --filter ci-run-prototype exec vite preview --host 127.0.0.1 --port 5290 --strictPort > "$RUNNER_TEMP/proto.log" 2>&1 &)
+          (cd "$RUNNER_TEMP/proto" && nohup pnpm --filter ci-run-prototype exec vite preview --host 127.0.0.1 --port 5291 --strictPort > "$RUNNER_TEMP/proto.log" 2>&1 &)
           (nohup pnpm --filter controller-console exec vite preview --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/console.log" 2>&1 &)
-          for url in http://127.0.0.1:5290/ http://127.0.0.1:4173/; do
+          for url in http://127.0.0.1:5291/ http://127.0.0.1:4173/; do
             for _ in $(seq 1 30); do
               curl -fsS -o /dev/null "$url" && break
               sleep 1

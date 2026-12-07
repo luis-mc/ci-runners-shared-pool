@@ -1,12 +1,14 @@
-// LOOK128 (port T3): the parity table. One entry is one screenshot pair: the same page, preset, layout and width in the
-// review prototype (LOOK145 `073bf500`, branch `LOOK145-prototype-review`, owner Q-X1) and in the console, side by side. The prototype's own addresses are the
-// addresses on both sides (owner decision 04 Dec 2026: no redirects), except the run, job, checks and notices pages,
-// which the prototype keeps under `/pool/runs7` and the console under `/pool/now` and `/notices` (`consolePath`). The scope per release is owner D191:
-//   radar     every page x every preset at 1300 and 393 px (the full matrix); the Analytics pages x 3 ranges on the
-//             default preset, since their series follow the range and not the pool
-//   terminal  every page, default preset, 1300 and 393 px (layout `current`)
-//   bulletin  every page, default preset, 1300 and 393 px
-//   smoke     10 layouts, one page (Setup), default preset, 1300 px
+// LOOK128 (port T3), CRSP736 (port CRSP724): the parity table. One entry is one screenshot pair: the same page, preset,
+// layout and width in the prototype (the local review prototype, branch `LOOK145-prototype-review`, served on
+// 127.0.0.1:5291) and in the console, side by side. Since the port the two have one address table (owner: no redirects),
+// so a page has one path; `consolePath` names the few that differ (the prototype's `/pool/runs7` checks and notices, the
+// runner page by id, and the shared services, which the prototype keeps under `/settings/shared` and the console under
+// Setup's fifth tab `/pool/shared`). Radar is the only layout compared for now (owner); `ENABLED_SCOPES` turns the
+// others back on:
+//   radar     every page x every preset at 1300 and 393 px; the Analytics pages x 3 ranges on the default preset
+//   terminal  every page, default preset, 1300 and 393 px (layout `current`)   [off]
+//   bulletin  every page, default preset, 1300 and 393 px                      [off]
+//   smoke     10 layouts, one page (the overview), default preset, 1300 px    [off]
 // Always the prototype's `pause=1` and a fixed clock `t` (a preset names its own; the default is `t=30`).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -69,14 +71,19 @@ export const NOW_PRESETS = [
   'macqueue',
   'flaky',
 ] as const;
-export type PresetId = (typeof MATRIX_PRESETS)[number] | (typeof NOW_PRESETS)[number];
+/** The presets of the run and job pages: the prototype's failing run (`?preset=failure`). */
+export const RUN_PRESETS = ['failure'] as const;
+export type PresetId =
+  | (typeof MATRIX_PRESETS)[number]
+  | (typeof NOW_PRESETS)[number]
+  | (typeof RUN_PRESETS)[number];
 
 export type RangeId = '24h' | '7d' | '14d' | '30d' | '90d';
 /** The ranges the Analytics pages are compared in (owner D191). */
 export const RANGES: readonly RangeId[] = ['24h', '14d', '90d'];
 
 export type Area =
-  'pool' | 'run' | 'setup' | 'doctor' | 'analytics' | 'settings' | 'help';
+  'crsp' | 'pool' | 'run' | 'setup' | 'doctor' | 'analytics' | 'settings' | 'help';
 
 /** What a page needs done after it opens, in both apps, before the screenshot. */
 export type Step =
@@ -106,112 +113,123 @@ export interface PageDef {
 const SETTING_PAGE = 'memory';
 const ADVANCED_PAGE = data.settings.find((s) => s.group === 'Advanced')?.key ?? 'port';
 const REPO = 'luis-mc/moobable';
-/** The path of each layout's own visual page (`visuals/<slug>.tsx`, `path`); the three plain layouts share `steps`. */
-const VISUAL_PATH: Record<LayoutSlug, string> = {
-  current: 'steps',
-  neon: 'steps',
-  phosphor: 'steps',
-  radar: 'radar',
-  bulletin: 'map',
-  gates: 'gates',
-  mission: 'telemetry',
-  pixel: 'yard',
-  prompt: 'session',
-  sheet: 'worksheet',
-};
 const MACHINE = data.fleet[0]?.id ?? 'gameroompc';
+/** The prototype's demo run and job (data.ts: the first run of the scenario and its first job). */
+const RUN = 46929866464;
+const JOB = 1000;
+/** The prototype's first runner: `<machine>/<runner name>`; the runner name is `<machine>-pool-1-r<runner id>`. */
+const RUNNER_PROTO = 'gameroompc/gameroompc-pool-1-r1298238811';
 
 export const PAGES: readonly PageDef[] = [
-  // Pool: Now, History, the layout's visual page, Machines, a machine (LOOK145 `/pool/*`)
-  { id: 'now', area: 'pool', path: '/pool/now', presets: NOW_PRESETS },
-  { id: 'history', area: 'pool', path: '/pool/history' },
+  // CRSP: the overview (the prototype's `/` opens it)
+  { id: 'overview', area: 'crsp', path: '/overview', presets: NOW_PRESETS },
+  // Pool: Repositories, Runs and Jobs, each live and finished; Runs and Jobs also as Timeline and as the layout's visual page
+  { id: 'repositories-live', area: 'pool', path: '/repositories' },
+  { id: 'repositories-history', area: 'pool', path: '/repositories/history' },
+  { id: 'runs-live', area: 'pool', path: '/runs', presets: NOW_PRESETS },
+  { id: 'runs-timeline', area: 'pool', path: '/runs?view=timeline' },
+  { id: 'runs-visual', area: 'pool', path: '/runs?view=visual' },
+  { id: 'runs-history', area: 'pool', path: '/runs/history' },
+  { id: 'jobs-live', area: 'pool', path: '/jobs', presets: NOW_PRESETS },
+  { id: 'jobs-timeline', area: 'pool', path: '/jobs?view=timeline' },
+  { id: 'jobs-history', area: 'pool', path: '/jobs/history' },
+  // The run and job pages: the demo run and job of the prototype, then the same pages under its failing and waiting presets
+  { id: 'run', area: 'run', path: `/runs/${RUN}`, consolePath: `/runs/${RUN}` },
   {
-    id: 'visual',
-    area: 'pool',
-    path: '/pool/steps',
-    pathFor: (l) => `/pool/${VISUAL_PATH[l]}`,
+    id: 'run-failure',
+    area: 'run',
+    path: `/runs/${RUN}`,
+    presets: RUN_PRESETS,
+    radarOnly: true,
   },
-  { id: 'machines', area: 'pool', path: '/pool/machines' },
-  { id: 'machine', area: 'pool', path: `/pool/machines/${MACHINE}` },
+  { id: 'job', area: 'run', path: `/jobs/${JOB}`, consolePath: `/jobs/${JOB}` },
   {
-    id: 'machine-offline',
-    area: 'pool',
+    id: 'job-failure',
+    area: 'run',
+    path: `/jobs/${JOB}`,
+    presets: RUN_PRESETS,
+    radarOnly: true,
+  },
+  // Checks of a commit and the notices: the prototype keeps them under `/pool/runs7`, the console at `/runs/checks` and `/notices`
+  {
+    id: 'checks',
+    area: 'run',
+    path: '/pool/runs7/checks/3fa91c2',
+    consolePath: '/runs/checks/3fa91c2',
+  },
+  { id: 'notices', area: 'run', path: '/pool/runs7/notices', consolePath: '/notices' },
+  { id: 'analytics-failures', area: 'analytics', path: '/analytics/failures' },
+  // Setup: Repositories (`/pool` opens it), Pool configuration, Machines, Runners, Shared services (fifth tab)
+  { id: 'setup-repositories', area: 'setup', path: '/pool/repositories' },
+  { id: 'setup-add-repo', area: 'setup', path: '/pool/repositories/add' },
+  { id: 'setup-repo', area: 'setup', path: `/pool/repositories/${REPO}` },
+  { id: 'setup-configuration', area: 'setup', path: '/pool/configuration' },
+  { id: 'setup-sizes', area: 'setup', path: '/pool/configuration/sizes' },
+  { id: 'setup-machines', area: 'setup', path: '/pool/machines' },
+  { id: 'setup-machine', area: 'setup', path: `/pool/machines/${MACHINE}` },
+  { id: 'setup-add-machine', area: 'setup', path: '/pool/machines/add' },
+  {
+    id: 'setup-machine-offline',
+    area: 'setup',
     path: '/pool/machines/rpi5',
     presets: ['offline'],
     radarOnly: true,
   },
   {
-    id: 'machine-docker',
-    area: 'pool',
+    id: 'setup-machine-docker',
+    area: 'setup',
     path: '/pool/machines/gameroompc',
     presets: ['docker'],
     radarOnly: true,
   },
   {
-    id: 'machine-disk',
-    area: 'pool',
+    id: 'setup-machine-disk',
+    area: 'setup',
     path: '/pool/machines/linuxsrv',
     presets: ['disk'],
     radarOnly: true,
   },
   {
-    id: 'machine-draining',
-    area: 'pool',
+    id: 'setup-machine-draining',
+    area: 'setup',
     path: '/pool/machines/winbuild',
     presets: ['draining'],
     radarOnly: true,
   },
-  // Run, job, commit checks and notices: the prototype's `/pool/runs7/*` (runs 8141 to 8144 and commit 3fa91c2 are
-  // the demo ones its `?preset=runfail|runlive|runwait|runok|checks` open), the console's addresses (owner 04 Dec)
+  { id: 'setup-runners', area: 'setup', path: '/pool/runners' },
+  // The prototype's runner page is `/pool/runners/<machine>/<runner name>`; the console's is by the runner's id
   {
-    id: 'run-runfail',
-    area: 'run',
-    path: '/pool/runs7/8141',
-    consolePath: '/pool/now/runs/8141',
+    id: 'setup-runner',
+    area: 'setup',
+    path: `/pool/runners/${RUNNER_PROTO}`,
+    consolePath: '/pool/runners/r1',
+  },
+  { id: 'setup-shared', area: 'setup', path: '/pool/shared' },
+  // The prototype keeps the shared services' pages under `/settings/shared`; the console under Setup's fifth tab
+  {
+    id: 'setup-images',
+    area: 'setup',
+    path: '/settings/shared/images',
+    consolePath: '/pool/shared/images',
   },
   {
-    id: 'run-runlive',
-    area: 'run',
-    path: '/pool/runs7/8142/jobs/e2e',
-    consolePath: '/pool/now/jobs/e2e',
+    id: 'setup-registry',
+    area: 'setup',
+    path: '/settings/shared/registry',
+    consolePath: '/pool/shared/registry',
   },
   {
-    id: 'run-runwait',
-    area: 'run',
-    path: '/pool/runs7/8143',
-    consolePath: '/pool/now/runs/8143',
+    id: 'setup-cloud',
+    area: 'setup',
+    path: '/settings/shared/cloud',
+    consolePath: '/pool/shared/cloud',
   },
   {
-    id: 'run-runok',
-    area: 'run',
-    path: '/pool/runs7/8144',
-    consolePath: '/pool/now/runs/8144',
+    id: 'setup-github',
+    area: 'setup',
+    path: '/settings/shared/github',
+    consolePath: '/pool/shared/github',
   },
-  {
-    id: 'job-runfail',
-    area: 'run',
-    path: '/pool/runs7/8141/jobs/e2e',
-    consolePath: '/pool/now/jobs/e2e',
-  },
-  {
-    id: 'checks',
-    area: 'run',
-    path: '/pool/runs7/checks/3fa91c2',
-    consolePath: '/pool/now/checks/3fa91c2',
-  },
-  { id: 'notices', area: 'run', path: '/pool/runs7/notices', consolePath: '/notices' },
-  { id: 'analytics-failures', area: 'analytics', path: '/analytics/failures' },
-  // Setup and its pages
-  // The prototype sends /setup to its first tab, Repositories; the console's /setup is that landing.
-  { id: 'setup', area: 'setup', path: '/setup/repositories', consolePath: '/setup' },
-  { id: 'setup-machine', area: 'setup', path: `/setup/pool/machines/${MACHINE}` },
-  { id: 'setup-add-machine', area: 'setup', path: '/setup/pool/machines/add' },
-  { id: 'setup-runners', area: 'setup', path: '/setup/pool/runners' },
-  { id: 'setup-images', area: 'setup', path: '/setup/shared/images' },
-  { id: 'setup-sizes', area: 'setup', path: '/setup/pool/sizes' },
-  { id: 'setup-cloud', area: 'setup', path: '/setup/shared/cloud' },
-  { id: 'setup-add-repo', area: 'setup', path: '/setup/repositories/add' },
-  { id: 'setup-repo', area: 'setup', path: `/setup/repositories/${REPO}` },
   // Doctor: the presets show the problems; the leftovers confirmation is the page after one press
   { id: 'doctor', area: 'doctor', path: '/doctor' },
   {
@@ -275,6 +293,8 @@ export const PAGES: readonly PageDef[] = [
 ];
 
 export type Scope = 'radar' | 'terminal' | 'bulletin' | 'smoke';
+/** The scopes a run compares when `PARITY_SCOPE` is not set: Radar only (owner, CRSP724). */
+export const ENABLED_SCOPES: readonly Scope[] = ['radar'];
 
 export interface ParityEntry {
   /** A file-name safe key: page, layout, preset, range, width. */
@@ -338,9 +358,9 @@ function entry(
 export function entries(scope: Scope): ParityEntry[] {
   const out: ParityEntry[] = [];
   if (scope === 'smoke') {
-    // The smoke page is Setup unless a run names another (the page a task touches): PARITY_SMOKE_PAGE=settings-audit.
+    // The smoke page is the overview unless a run names another (the page a task touches): PARITY_SMOKE_PAGE=settings-audit.
     const page = PAGES.find(
-      (p) => p.id === (process.env.PARITY_SMOKE_PAGE ?? 'setup'),
+      (p) => p.id === (process.env.PARITY_SMOKE_PAGE ?? 'overview'),
     ) as PageDef;
     for (const layout of LAYOUT_SLUGS)
       out.push(entry(page, layout, 'default', null, WIDTHS[0], scope));
@@ -363,7 +383,7 @@ export function entries(scope: Scope): ParityEntry[] {
   return out;
 }
 
-/** All scopes, each entry once (the Terminal and Bulletin pairs differ from Radar by layout). */
+/** The enabled scopes, each entry once (the Terminal and Bulletin pairs differ from Radar by layout). */
 export function allEntries(): ParityEntry[] {
-  return (['radar', 'terminal', 'bulletin', 'smoke'] as const).flatMap(entries);
+  return ENABLED_SCOPES.flatMap(entries);
 }

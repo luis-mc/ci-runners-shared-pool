@@ -3,9 +3,9 @@
 // file; `report.ts` then builds the side-by-side page and the difference list. A console page that does not exist
 // yet is "missing", not failed. Run it with Playwright: `pnpm exec playwright test -c scripts/design/parity/playwright.config.ts`
 // (the workflow `parity.yml` does), or let `e2e/tests/web-console/parity.spec.ts` call `registerParity`.
-//   PARITY_PROTO_URL    the served prototype        (default http://127.0.0.1:5290)
+//   PARITY_PROTO_URL    the served prototype        (default http://127.0.0.1:5291)
 //   PARITY_CONSOLE_URL  the served console build    (default http://127.0.0.1:4173)
-//   PARITY_SCOPE        radar,terminal,bulletin,smoke (default all)
+//   PARITY_SCOPE        radar,terminal,bulletin,smoke (default radar)
 //   PARITY_PAGES        a regular expression on the page id (default every page)
 //   PARITY_SIDES        `both` or `proto` (the prototype alone proves its side)
 //   PARITY_OUT          the output folder (default parity-out)
@@ -13,12 +13,19 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page, TestType } from '@playwright/test';
 import { signedIn } from '../../../e2e/tests/web-console/fixtures';
+import { crspInsights } from '../../../e2e/tests/web-console/crsp-fixtures';
 import { insightsApi } from '../../../e2e/tests/web-console/insights-fixtures';
 import { jobsAndDoctor } from '../../../e2e/tests/web-console/jobs-doctor-fixtures';
 import { protoData } from '../../../e2e/tests/web-console/proto-data';
 import { protoDataR2 } from '../../../e2e/tests/web-console/proto-data-r2';
 import { installReview, reviewApi } from '../../../e2e/tests/web-console/review-fixtures';
-import { entries, type ParityEntry, type Scope, type Step } from './presets';
+import {
+  ENABLED_SCOPES,
+  entries,
+  type ParityEntry,
+  type Scope,
+  type Step,
+} from './presets';
 
 export type PairStatus = 'ok' | 'missing' | 'proto-failed' | 'console-failed';
 
@@ -41,12 +48,12 @@ export interface PairResult {
 
 const env = (k: string, d: string) => process.env[k] ?? d;
 export const OUT = env('PARITY_OUT', 'parity-out');
-const PROTO = env('PARITY_PROTO_URL', 'http://127.0.0.1:5290');
+const PROTO = env('PARITY_PROTO_URL', 'http://127.0.0.1:5291');
 const CONSOLE = env('PARITY_CONSOLE_URL', 'http://127.0.0.1:4173');
 const SIDES = env('PARITY_SIDES', 'both');
 
 export function selected(): ParityEntry[] {
-  const scopes = env('PARITY_SCOPE', 'radar,terminal,bulletin,smoke')
+  const scopes = env('PARITY_SCOPE', ENABLED_SCOPES.join(','))
     .split(',')
     .map((s) => s.trim()) as Scope[];
   const pages = new RegExp(env('PARITY_PAGES', '.'));
@@ -113,7 +120,7 @@ async function openProto(page: Page, e: ParityEntry): Promise<void> {
 
 /** The console with the prototype's pool, settings, audit log, Doctor problems and Analytics series answered by mocks. */
 async function openConsole(page: Page, e: ParityEntry): Promise<'ok' | 'missing'> {
-  const mock = reviewApi(insightsApi(jobsAndDoctor(signedIn())));
+  const mock = crspInsights(reviewApi(insightsApi(jobsAndDoctor(signedIn()))));
   protoData(mock);
   protoDataR2(mock, { preset: e.preset, range: e.range ?? '14d' });
   mock.on('GET', '/api/v1/me/preferences', {
