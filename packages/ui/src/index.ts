@@ -95,3 +95,4 @@ export * from './components/RowTimeline';
 export * from './components/JobLog';
 export * from './components/RowDetail';
 export * from './components/MoreSection';
+export * from './components/DocsLayout';

@@ -54,7 +54,7 @@ import {
   SuggestionsScreen,
 } from './analytics6';
 import { AuditScreen, SettingScreen, SettingsScreen } from './settings6';
-import { HelpScreen } from './help6';
+import { HelpScreen } from './help214';
 import {
   Checks7Screen,
   Failures7Screen,
@@ -325,6 +325,7 @@ function Shell() {
           <Route path="/settings/:key" element={<SettingScreen />} />
           <Route path={STATES_PATH} element={<StatesScreen />} />
           <Route path="/help" element={<HelpScreen />} />
+          <Route path="/help/:topic" element={<HelpScreen />} />
           <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </CrumbContext.Provider>

@@ -65,6 +65,7 @@ import {
 } from './store';
 import { Bar } from './bars11';
 import { DOCTOR_WORDS as W } from './words';
+import { fixTopicOf, helpPath } from './help214';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Leftovers (D170)
@@ -241,7 +242,8 @@ interface Fix {
 /** The Details fold of a problem: what crsp looked at, the command, and whether it needs an administrator. */
 interface Info {
   target: string;
-  command: string;
+  /** The crsp or system command for the fix, where one exists. */
+  command?: string;
   admin: boolean;
   detail: string;
 }
@@ -683,25 +685,25 @@ const INFO: Record<string, Info> = {
   },
   'mac-queue': {
     target: 'Mac mini, Tart VM slots',
-    command: 'crsp machine add --os macos',
+    command: 'crsp machine join-file --os macos',
     admin: false,
     detail: 'Two VMs at a time is an Apple limit, not a crsp setting.',
   },
   leftovers: {
     target: '3 machines, 11 services and 11 folders',
-    command: 'crsp runner cleanup --old-install',
+    command: 'crsp machine leftovers gameroompc',
     admin: true,
     detail: 'Services and folders made by an older install, with no runner behind them.',
   },
   'gh-only': {
     target: 'GitHub runner list of luis-mc, runner old-win-9',
-    command: 'crsp runner delete-github old-win-9',
+    command: 'crsp runner delete-offline',
     admin: false,
     detail: 'GitHub shows it offline since 27 Nov; crsp has no machine or record for it.',
   },
   'crsp-only': {
     target: 'crsp record docker-4 on Linux server',
-    command: 'crsp runner delete-record docker-4',
+    command: 'crsp runner remove docker-4',
     admin: false,
     detail: 'The registration was removed on GitHub; the record stayed.',
   },
@@ -713,7 +715,6 @@ const INFO: Record<string, Info> = {
   },
   webhook: {
     target: 'GitHub App webhook of luis-mc',
-    command: 'crsp webhook test --redeliver last-2',
     admin: false,
     detail: 'The last 2 deliveries got no answer within 10 s.',
   },
@@ -734,10 +735,9 @@ function infoOf(p: Problem): Info | undefined {
       }
     : {
         target: m.name,
-        command:
-          m.id === 'rpi5'
-            ? "ssh pi@rpi5.local 'sudo systemctl restart crsp-agent'"
-            : `crsp machine reconnect ${m.id}`,
+        ...(m.id === 'rpi5'
+          ? { command: "ssh pi@rpi5.local 'sudo systemctl restart crsp-agent'" }
+          : {}),
         admin: m.id === 'rpi5',
         detail: 'No heartbeat from the agent of this machine.',
       };
@@ -889,6 +889,7 @@ function FixDetail({
   onReady?: (() => void) | undefined;
 }) {
   const confirm = p.outside?.confirm;
+  const topic = fixTopicOf(p.id);
   const items: { name: string; value: ReactNode }[] = [
     { name: W.why, value: p.detail },
     ...(p.fix ? [{ name: W.does, value: p.fix.does }] : []),
@@ -898,6 +899,9 @@ function FixDetail({
           { name: W.target, value: p.info.target },
           { name: W.admin, value: p.info.admin ? W.adminYes : W.adminNo },
         ]
+      : []),
+    ...(topic
+      ? [{ name: W.help, value: <TextLink to={helpPath(topic)}>{W.guide}</TextLink> }]
       : []),
     ...(cause
       ? [
@@ -911,7 +915,7 @@ function FixDetail({
   return (
     <>
       <FactGrid items={items} dense />
-      {p.info ? (
+      {p.info?.command ? (
         <CodeBlock label={`${W.command}: ${p.obj}`} text={p.info.command} />
       ) : null}
       {p.ready && onReady && !s.fixed.docker ? (
