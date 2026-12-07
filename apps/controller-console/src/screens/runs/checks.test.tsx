@@ -87,15 +87,15 @@ describe('checks words', () => {
       'octo/app · pull request #42 · feature/retry-loop · commit a1b2c3d',
     );
     const [bad, ext] = [data().items[1] as CommitCheck, data().items[3] as CommitCheck];
-    expect(checkLink(bad)).toBe('/pool/now/jobs/77');
+    expect(checkLink(bad)).toBe('/jobs/77');
     expect(checkLink(check({ name: bad.name, state: 'failed', run_id: 8141 }))).toBe(
-      '/pool/now/runs/8141',
+      '/runs/8141',
     );
     expect(checkLink(ext)).toBeUndefined();
   });
 });
 
-function show(api: MockApi, path = '/pool/now/checks/a1b2c3d4e5f6') {
+function show(api: MockApi, path = '/runs/checks/a1b2c3d4e5f6') {
   const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
   return render(
     <MemoryRouter initialEntries={[path]}>
@@ -132,7 +132,7 @@ describe('Checks page', () => {
     expect(within(rows[1] as HTMLElement).getByText('test (node 24)')).toBeTruthy();
     expect(
       screen.getAllByRole('link', { name: 'test (node 24)' })[0]?.getAttribute('href'),
-    ).toBe('/pool/now/jobs/77');
+    ).toBe('/jobs/77');
     // An outside check is plain text.
     expect(screen.queryByRole('link', { name: 'vercel' })).toBeNull();
     expect(screen.getByText('4 checks, 1 failed.')).toBeTruthy();

@@ -113,6 +113,14 @@ export function stepsOf(j: JobDetail | undefined, now: number): StepView[] {
   });
 }
 
+/** A job of a run record has no steps, only the one that failed (`failed_step`): enough for the failure line. */
+function failedStepOf(j: Job | JobDetail): StepView | undefined {
+  const f = 'failed_step' in j ? j.failed_step : undefined;
+  return f
+    ? { n: f.number, name: f.name, state: 'failed', secs: f.seconds ?? 0 }
+    : undefined;
+}
+
 /** The job at `now`. `run` is the run it belongs to (a list row passes the summary's def). */
 export function jobViewOf(j: Job | JobDetail, run: RunDef, now: number): JobView {
   const def = jobDefOf(j);
@@ -148,7 +156,7 @@ export function jobViewOf(j: Job | JobDetail, run: RunDef, now: number): JobView
     elapsed,
     steps,
     current: steps.find((s) => s.state === 'running'),
-    failedStep: steps.find((s) => s.state === 'failed'),
+    failedStep: steps.find((s) => s.state === 'failed') ?? failedStepOf(j),
     seen: j.steps_source === 'rest' ? 'github' : 'runner',
     endedAt,
   };

@@ -24,3 +24,4 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C12: component 136 (More section) added; Text link `external`, Chips `ChipsMulti` and Select field `compact` amended (components.md; CRSP724; CORE-3, CORE-5)
 
 - C13: content.md Pool lists and overview words: the six overview cards, the live and history list words, How far back, Search jobs, Active runs, Waiting jobs, Last 10 runs (content.md; CRSP732)
+- C14: content.md: the words of the run page and the job page that `words.ts` does not have (Prev job, Next job, Timeline, Search all logs, Search results, the failure line, the attempt line, the More lines, the viewer's reason, the Force cancel rule) (content.md; CRSP733; CORE-5, CORE-6)

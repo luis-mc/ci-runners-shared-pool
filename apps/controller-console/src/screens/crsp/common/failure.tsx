@@ -1,0 +1,75 @@
+// CRSP733 WP-B: the failure line of the run page and the job page: "build failed at step 4, Run tests. Error: ...". The
+// error line is the first `##[error]` line of the failed step (else its last line), read from the log API one step at a
+// time; when the log cannot be read the line says only where it failed.
+import { Code, Message } from '@crsp/ui';
+import { unwrap, useClient } from '../../../api/api';
+import { useLoad } from '../../../api/hooks';
+import { JobLink } from './links';
+import type { JobView, StepView } from './model/types';
+import { RUN_WORDS } from './runPageWords';
+
+/** The text of an error line without GitHub's mark. */
+const plain = (t: string): string => t.replace(/^##\[[a-z]+\]/, '').trim();
+
+/** The first error line of a step, or its last line; undefined while loading or when the log is not there. */
+export function useErrorLine(
+  jobId: number,
+  step: number | undefined,
+): string | undefined {
+  const client = useClient();
+  const { result } = useLoad(
+    async (signal) => {
+      if (step === undefined) return '';
+      try {
+        const log = await unwrap(
+          client.GET('/api/v1/jobs/{jobId}/log', {
+            params: { path: { jobId }, query: { step } },
+            signal,
+          }),
+        );
+        const lines = log.lines;
+        const bad = lines.find(
+          (l) => l.kind === 'error' || l.text.startsWith('##[error]'),
+        );
+        const text = bad?.text ?? lines[lines.length - 1]?.text ?? '';
+        return plain(text);
+      } catch {
+        return '';
+      }
+    },
+    [jobId, step],
+    [],
+  );
+  return result.state === 'ready' && result.data ? result.data : undefined;
+}
+
+/** "build failed at step 4, Run tests. Error: ..." as a problem message. `self`: the job page says "This job". */
+export function FailureNote({
+  job,
+  step,
+  self = false,
+}: {
+  job: JobView;
+  step: StepView;
+  self?: boolean;
+}) {
+  const err = useErrorLine(job.def.id, step.n);
+  return (
+    <Message tone="problem">
+      {self ? (
+        RUN_WORDS.thisJob
+      ) : (
+        <JobLink job={{ id: job.def.id, name: job.def.name }} />
+      )}{' '}
+      {job.state === 'timed out' ? RUN_WORDS.timedOut : RUN_WORDS.failed}{' '}
+      {RUN_WORDS.failedAt(step.n, step.name)}
+      {err ? (
+        <>
+          {' '}
+          <Code>{err}</Code>
+        </>
+      ) : null}
+      {job.def.failHint ? ` ${job.def.failHint}` : ''}
+    </Message>
+  );
+}
