@@ -437,7 +437,9 @@ export function Table<T>({
                         data-lead={(i === 0 && fold !== 'lines') || undefined}
                         data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
                         data-secondary={(i > 0 && c.secondary) || undefined}
-                        data-wrap={c.wrap ?? textWraps(c, oneLine) ?? isFreeText(c.cell(row))}
+                        data-wrap={
+                          c.wrap ?? textWraps(c, oneLine) ?? isFreeText(c.cell(row))
+                        }
                       >
                         <span className="ds-table__value">
                           {oneLine ? (
