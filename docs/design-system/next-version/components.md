@@ -1298,3 +1298,19 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/StateStrip.tsx` (`StateStrip`, `stateTally`), `packages/ui/src/components.css` (`ds-state-strip`). A page passes data only.
 - **Rules:** UX-58, CORE-1, CORE-3.
 - **Guard:** `packages/ui/src/components/StateStrip.test.tsx`.
+
+## 109. Docs layout
+
+- **Status:** proposed (LOOK214, owner request 07 Dec 2026: Help should read like a documentation site), built in `packages/ui`; the owner approves this entry.
+- **Used for:** a page that holds many topics to read, each at its own address: Help. A tree of topics with a search box at the left, one topic in the middle, the topic's own headings at the right, Previous and Next under it. Every layout and screen can use it; it is not layout-local.
+- **When not:** a short list of pages with a numbered menu (component 76, Side menu); a search over a flat list of results (component 38, Search list); a marketing site (component 91, Doc search).
+- **Anatomy:** a search box (the shared search bar) over groups of topic links (a small-caps group title, then the links); the topic (the page's header, then the text in the prose style of component 90); On this page (a small-caps title and a list of anchor links); Previous and Next links, each with its small-caps word above the topic's name.
+- **Looks:** the links are those of component 76 (`.ds-sidemenu__link`, the open one bold, in the accent colour and with an accent bar at its start). The tree is 16 rem wide, On this page 13 rem; the gaps are `--ds-space-4` and `--ds-space-5`. A rule (`--ds-border-thin`, `--ds-color-divider`) stands over Previous and Next. No new token.
+- **States:** the open topic is marked with `aria-current="page"` and the bar (two marks, never colour alone, UX-17); the search box shows what it finds as you type and a line "Nothing matches" when it finds nothing; hover, focus and visited links take tokens in every state (UX-85).
+- **Keyboard and screen reader:** the tree is a `nav` named by the site; each group is a section named by its title; the links are a list. Typing in the box filters the tree (title and keywords, every word typed must match); Enter opens the first topic, clears the box and closes the tree on a phone. On this page and Previous and Next are `nav`s with their own names. A new topic starts at its top; an address with a heading scrolls to it.
+- **Narrow screens:** under 900 px the tree is behind a Topics button (`aria-expanded`, `aria-controls`) and the topic fills the width; On this page sits under the title. From 900 px the tree is always shown at the left; from 1300 px On this page moves to the right. At 360 and 393 px the page never scrolls sideways (UX-16, UX-107).
+- **Props:** `label`, `groups` (`{ title, items: { to, label, keywords? }[] }[]`), `searchLabel`, `words` (Topics, On this page, Previous, Next, Nothing matches), `header`, `onThisPage` (`{ id, label }[]`), `prev`, `next` (`{ to, label }`), children. Props only: a page passes data, never classes or `style=`.
+- **Layouts:** a layout may set the link colour of the part under its root class (the Bulletin layout does); it keeps the tree, the order and the words (UX-105).
+- **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
+- **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
+- **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.

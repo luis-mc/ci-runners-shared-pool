@@ -123,43 +123,6 @@ export function troubleOf(s: Store): Trouble[] {
   return all.filter((x) => !s.fixed[x.id]);
 }
 
-export function TroubleRows({ items, s }: { items: readonly Trouble[]; s: Store }) {
-  return (
-    <ul className="p-plain">
-      {items.map((x) => {
-        const m = MACHINES.find((y) => y.id === x.machineId);
-        return (
-          <li key={x.id} className="p-row">
-            <span className="p-row__main">
-              <Status kind="failed" word={x.word} /> <b>{x.name}</b>
-              <span className="p-sub">
-                {m?.name}. {x.reason}
-              </span>
-            </span>
-            <span className="p-row__act">
-              <Button
-                kind="primary"
-                busy={Boolean(s.busy[x.id])}
-                busyLabel={x.busy}
-                onPress={() =>
-                  runFix(x.id, 1500, {
-                    kind: 'person',
-                    who: 'luis-mc',
-                    text: x.audit,
-                    code: `runner.fix id=${x.id} actor=luis-mc`,
-                  })
-                }
-              >
-                {x.fix}
-              </Button>
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 // ---------------------------------------------------------------------------------------------------------------
 // Machine page: problems first, then folded actions and limits
 
