@@ -25,7 +25,11 @@ const api = () =>
     .on('GET', '/api/v1/update/status', update)
     .on('GET', '/api/v1/machines', {
       items: [machine({ id: 'm1' }), machine({ id: 'm2', state: 'draining' })],
-    });
+    })
+    // CRSP738: the Pool pages read the live lists of runs and jobs.
+    .on('GET', '/api/v1/runs', { items: [] })
+    .on('GET', '/api/v1/jobs', { items: [] })
+    .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
 
 describe('header', () => {
   it('says how many machines are online and draining', async () => {
@@ -42,19 +46,24 @@ describe('header', () => {
   });
 });
 
-describe('Pool tabs', () => {
+// CRSP738: the Pool tab row (Now, History, the layout's visual, Machines) is gone. Today each Pool page (Runs, Jobs,
+// Repositories) has a Live and History switch ("Show"), and Runs has a "View" switch that names the layout's visual.
+describe('Pool pages', () => {
   it.each([
     ['current', 'Steps'],
     ['bulletin', 'Pool map'],
-  ])('%s names its visual tab %s', async (layout, name) => {
-    renderApp(api(), '/pool/history', { layout });
-    const tabs = await screen.findByRole('tablist', { name: 'Pool pages' });
-    expect(within(tabs).getByRole('tab', { name })).toBeTruthy();
+  ])('%s names its visual view %s', async (layout, name) => {
+    renderApp(api(), '/runs', { layout });
+    const views = await screen.findByRole('group', { name: 'View' });
+    expect(within(views).getByRole('button', { name })).toBeTruthy();
   });
 
-  it.each(['/', '/pool', '/pool/now'])('%s opens Now', async (from) => {
+  it.each(['/runs', '/jobs', '/repositories'])('%s opens Live', async (from) => {
     renderApp(api(), from, { layout: 'current' });
-    expect(await screen.findByRole('tab', { name: 'Now', selected: true })).toBeTruthy();
+    const show = await screen.findByRole('group', { name: 'Show' });
+    expect(
+      within(show).getByRole('button', { name: 'Live', pressed: true }),
+    ).toBeTruthy();
   });
 
   it('opens Queue analysis at /analytics/queue', async () => {

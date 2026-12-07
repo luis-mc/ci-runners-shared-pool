@@ -13,7 +13,11 @@ export function areaHere(
   pathname: string,
   areas: readonly NavItem[],
 ): NavItem | undefined {
-  return areas.find((a) => (a.pages ?? []).some((p) => isAt(pathname, p.to, p.end)));
+  return (
+    areas.find((a) => (a.pages ?? []).some((p) => isAt(pathname, p.to, p.end))) ??
+    // CRSP738: an area's own address (`/pool`, Setup's first page) is in the area although no page has that address.
+    areas.find((a) => a.pages !== undefined && pathname === a.to)
+  );
 }
 
 /** The page of the area the address is in: the longest address wins. */
