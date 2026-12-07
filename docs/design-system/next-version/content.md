@@ -2996,3 +2996,35 @@ Runs (`/runs`, D302, LOOK197) is the first area of the console and the screen th
 | No finished run matches. Choose All or another repository to see them. | Past runs when the filters match nothing. |
 | No job is queued yet. | The jobs of a run before any job is queued. |
 
+
+## Information architecture words, LOOK198
+
+Owner decisions D303 to D306 (prototype only). The main menu reads in order of relevance: Repositories, Runs, Jobs (reporting, each with Live and History), then Pool (management: Repositories, Pool configuration, Machines, Runners), Doctor, Analytics, Settings, Help. `/` opens Repositories. The frame's place line is the only breadcrumb: a page draws no trail and no Back link (CRSP715). The layout's own visual (Radar, Timeline, Board cards and so on) is a view of Runs and Jobs, no longer a page.
+
+| Word | Where |
+|---|---|
+| Repositories | The first menu item (reporting) and a Pool page (management). |
+| Live / History | The two pages of Repositories, Runs and Jobs. |
+| running / queued / idle | The status of a repository: it has an active run, only queued jobs, or nothing. |
+| Active runs / Queued jobs / Last 10 runs / Passed | Columns of the Repositories list; the last 10 runs are marks (a glyph and, for a screen reader, the count in words). |
+| View: List, Timeline, {layout visual name} | The view switch of Runs Live and Jobs Live: the same data as a list, a timeline or the layout's visual. |
+| Machine / Runner: Every machine, Every runner | The filters of Runs and Jobs; the runner list follows the machine. |
+| Runs history / Jobs history / Repositories history | The titles of the History pages. |
+| Timeline of the jobs / Job timeline / Live log tail / Metrics / Report | Panes of a run page and a job page: where each job ran, the log tail of a live job, its load and, once finished, its report. |
+| Waiting for a runner | The first bar of a job timeline. |
+| Active jobs / Finished jobs | Titles of the Jobs lists. |
+| Pool configuration | A Pool page: Where jobs run, with the modes Only my machines, Only AWS, Only GitHub runners, Mix with priority order and budget. |
+| AWS is not built yet. The values below are mock data; Save keeps them in this session only. | The note of the AWS pane. |
+| Priority order of the sources / Monthly budget / Wait before a job moves to the next source / Spent this month | The fields of the Mix mode. |
+| Machines online / Slots busy / CPU on average / Memory on average / Disk used, the fullest | The overall metrics of Machines. |
+| Default settings / Default for every machine / Machines with this value / Apply to all machines | The defaults of every machine; Apply to all machines asks first when some machines differ. |
+| Apply {setting} to all machines / Overwrite {n} machines | The dialog that lists the machines that differ, a tick each; the unticked keep their value. |
+| CPU budget / Memory budget / Keep free on disk / Clean the workspace | The default settings. |
+| System / Size / Type: Every system, Every size, Every type | The filters of the Machines list; sizes are Small (under 16 GB), Medium (16 to 63 GB), Large (64 GB and more). |
+| Slots busy `n of m` | The Machines column, with a small bar. |
+| Machine and runner setup issues / Repository issues | The lists of problems from Doctor on Machines and on the Pool Repositories page. |
+| No machine or runner has a setup issue. / No repository has an issue. | Those lists when empty. |
+| Runners / All runners / Not taking jobs / Jobs today / Running | The Runners page and its columns. |
+| History / Recommendations / Recommendation / Why / Where | Panes and columns of the machine page and the runner page. |
+| Remove / Remove {repository} from the pool | The row action and dialog of Pool > Repositories. |
+| GitHub App / App installed / Webhooks / Owners | The panel of Settings (moved from Shared services). |
