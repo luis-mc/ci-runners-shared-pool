@@ -6012,7 +6012,8 @@ a.ds-stat:focus-visible {
   inline-size: 100%;
   box-sizing: border-box;
   padding: var(--ds-space-1) var(--ds-space-2);
-  min-block-size: var(--ds-row-block);
+  /* The row is the control that opens the job: one row high, never under the touch target (UX-16; CRSP738). */
+  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
   font: inherit;
   font-size: var(--ds-size-row);
   text-align: start;
@@ -6217,7 +6218,7 @@ a.ds-row-timeline__line {
   gap: var(--ds-space-2);
   box-sizing: border-box;
   align-items: center;
-  min-block-size: var(--ds-row-block);
+  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
   width: 100%;
   padding: var(--ds-space-1) var(--ds-space-2);
   border: 0;

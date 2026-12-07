@@ -1611,7 +1611,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 
 - **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
 - **Used for:** the one timeline of rows on a clock: runs on a clock, the jobs of a run, the steps of a job. A row has a wait segment (hatched), a bar, a forecast bracket and a now line; a row opens a detail or is picked. Supersedes 50 (Waterfall) and 77 (Slot timeline) on the CRSP, Pool and Setup pages; those stay for Analytics.
-- **Anatomy and looks:** rows on one shared time axis; the label on the left, the bar on the clock; the detail of an opened row sits under it (component 135).
+- **Anatomy and looks:** rows on one shared time axis; the label on the left, the bar on the clock; the detail of an opened row sits under it (component 135). A row that opens something is at least the touch target high (UX-16; CRSP738), and a Job log step head (130) is the same height.
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
 - **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
 - **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
