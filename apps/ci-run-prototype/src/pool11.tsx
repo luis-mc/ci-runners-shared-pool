@@ -77,7 +77,8 @@ import {
   RUNNERS_PATH,
 } from './links';
 import { PageTabs, usePageTab, type PageTab } from './pagetabs';
-import { ADD_RUNNER_WORDS, TAB_WORDS, issuesLabel } from './words';
+import { ADD_RUNNER_WORDS, TAB_WORDS, TOP_WORDS, issuesLabel } from './words';
+import { fact } from './parts';
 
 // ---------------------------------------------------------------------------------------------------------------
 // What the person changed in this session (defaults, pool configuration); a tiny store, so it survives a page change
@@ -601,9 +602,15 @@ export function MachinesScreen() {
     <Page>
       <PageHeader
         title="Machines"
-        lead={`${all.length} machines${needs ? `, ${needs} ${needs === 1 ? 'needs' : 'need'} a look` : ', all taking jobs'}${issues.length ? `, ${issues.length} setup ${issues.length === 1 ? 'issue' : 'issues'}` : ''}.`}
+        facts={[
+          fact(all.length, TOP_WORDS.machines),
+          fact(needs, TOP_WORDS.needLook, 'warning'),
+        ]}
+        live={{
+          at: clock(t),
+          text: `Live. Load and state update as the machines report (${clock(t)}).`,
+        }}
       />
-      <Live text={`Live. Load and state update as the machines report (${clock(t)}).`} />
       <PageTabs label="Machines sections" tabs={tabs} />
       {tab === 'defaults' ? <DefaultSettings /> : null}
       {tab === 'issues' ? (
@@ -735,9 +742,17 @@ export function RunnersScreen() {
     <Page>
       <PageHeader
         title="Runners"
-        lead={`${rows.length} runners on ${MACHINES.length} machines. ${busy} busy, ${idle} idle${off ? `, ${off} not taking jobs` : ''}${issues.length ? `, ${issues.length} setup ${issues.length === 1 ? 'issue' : 'issues'}` : ''}.`}
+        facts={[
+          fact(rows.length, TOP_WORDS.runners),
+          fact(busy, TOP_WORDS.busy),
+          fact(idle, TOP_WORDS.idle),
+          ...(off ? [fact(off, TOP_WORDS.notTaking, 'warning')] : []),
+        ]}
+        live={{
+          at: clock(t),
+          text: `Live. State and load update as the runners report (${clock(t)}).`,
+        }}
       />
-      <Live text={`Live. State and load update as the runners report (${clock(t)}).`} />
       <PageTabs label="Runners sections" tabs={tabs} />
       {tab === 'issues' ? (
         <ProblemsPane

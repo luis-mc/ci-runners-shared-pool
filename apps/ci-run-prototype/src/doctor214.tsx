@@ -42,7 +42,7 @@ import {
 import { CHECK_GROUPS, serverChecks, webhookCheck, type ServerCheck } from './checks';
 import { demoOn, demoValue } from './demo';
 import { SUGGESTIONS_PATH, openSuggestions } from './analytics215';
-import { Live } from './pages5';
+import { fact } from './parts';
 import { ReadyWizard } from './ready6';
 import { effState } from './setup6';
 import {
@@ -66,7 +66,7 @@ import {
   type Store,
 } from './store';
 import { Bar } from './bars11';
-import { DOCTOR_WORDS as W } from './words';
+import { DOCTOR_WORDS as W, TOP_WORDS } from './words';
 import { fixTopicOf, helpPath } from './help214';
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1155,9 +1155,25 @@ export function DoctorScreen() {
   const busy = problems.filter((p) => p.fix && s.busy[p.fix.id]).length;
   return (
     <Page>
-      <PageHeader title={W.title} />
-      <Live
-        text={noRun ? W.noRun : `${W.status(problems.length, pass.length)} · ${clock(t)}`}
+      <PageHeader
+        title={W.title}
+        lead={noRun ? W.noRun : undefined}
+        facts={
+          noRun
+            ? undefined
+            : [
+                fact(problems.length, TOP_WORDS.toFix, 'danger'),
+                fact(pass.length, TOP_WORDS.pass),
+              ]
+        }
+        live={
+          noRun
+            ? undefined
+            : {
+                at: clock(t),
+                text: `${W.status(problems.length, pass.length)} · ${clock(t)}`,
+              }
+        }
       />
       {s.leftover.phase === 'gone' ? (
         <Message tone="done">{W.leftoverDone(LEFTOVER_COUNT)}</Message>

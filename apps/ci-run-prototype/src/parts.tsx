@@ -1,7 +1,7 @@
 // The few parts every screen of the CI-run path shares: the state word, one job row and one run block. A job row is
 // the same on Now, Run and Machine, so a job reads the same everywhere (CORE-1).
 import { Link } from 'react-router-dom';
-import { Status, type StatusKind } from '@crsp/ui';
+import { Status, type PageLive, type StatusKind, type SummaryItem } from '@crsp/ui';
 import {
   isFailedState,
   JOBS,
@@ -171,6 +171,24 @@ export function RunBlock({ run, only }: { run: RunView; only?: readonly JobView[
     </section>
   );
 }
+
+/** LOOK222 (D363): one count fact of a page's title line; `tone` only on a count that means a state. */
+export function fact(
+  count: number,
+  word: string | readonly [string, string],
+  tone?: SummaryItem['tone'],
+): SummaryItem {
+  const [one, many] = typeof word === 'string' ? [word, word] : word;
+  return { count, word: one, plural: many, tone };
+}
+
+/** LOOK222 (D364): the live dot of a page top, from the sentence the live line said. */
+export function freshLive(at: string, by: 'runner' | 'github'): PageLive {
+  return { at, text: freshText(at, by) };
+}
+
+const freshText = (at: string, by: 'runner' | 'github'): string =>
+  `Live. Last change ${at}, ${by === 'runner' ? 'from the runner (GitHub confirms in a few seconds)' : 'confirmed by GitHub'}.`;
 
 /** How fresh the screen is and who told crsp: the runner at once, GitHub a few seconds later. */
 export function Freshness({ at, by }: { at: string; by: 'runner' | 'github' }) {

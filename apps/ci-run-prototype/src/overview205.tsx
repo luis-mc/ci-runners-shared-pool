@@ -32,11 +32,11 @@ import {
   runsAt,
 } from './model';
 import { runStatus } from './states';
-import { runLabel } from './words';
+import { TOP_WORDS, runLabel } from './words';
 import { objectPath, problemsAt, type Problem } from './doctor214';
 import { allRepos, problemsOn, repoIsOff } from './elements9';
 import { machineRows } from './machines8';
-import { Live } from './pages5';
+import { fact } from './parts';
 import { Bar } from './bars11';
 import { demoOn } from './demo';
 import { REPOSITORIES_PATH } from './places';
@@ -613,14 +613,16 @@ export function OverviewScreen() {
     <Page>
       <PageHeader
         title="CRSP"
-        lead={`${plural(runs, 'run', 'runs')} and ${plural(jobs, 'job', 'jobs')} active on ${online} of ${machines.length} machines online. ${
-          problems.length
-            ? `${plural(problems.length, 'thing needs', 'things need')} you.`
-            : 'Nothing needs you.'
-        } A card opens its page.`}
-      />
-      <Live
-        text={`Live. Every card updates as the runners and machines report (${clock(t)}).`}
+        facts={[
+          fact(runs, TOP_WORDS.runsActive),
+          fact(jobs, TOP_WORDS.jobsActive),
+          fact(online, TOP_WORDS.machinesOnline),
+          fact(problems.length, TOP_WORDS.needYou, 'warning'),
+        ]}
+        live={{
+          at: clock(t),
+          text: `Live. Every card updates as the runners and machines report (${clock(t)}).`,
+        }}
       />
       <CardGrid columns={3}>
         <RepositoriesCard t={t} s={s} problems={problems} />

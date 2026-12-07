@@ -46,6 +46,8 @@ import { effState, repoState6 } from './setup6';
 import { hasProblem } from './setup8';
 import { useSim } from './sim';
 import { setRunnerPhase, useStore, type Store } from './store';
+import { TOP_WORDS } from './words';
+import { fact } from './parts';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Problems of an element
@@ -242,23 +244,28 @@ export function RepositoriesScreen() {
     <Page>
       <PageHeader
         title="Repositories"
-        lead={`${rows.length} repositories ${rows.length === 1 ? 'uses' : 'use'} the pool.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
-      />
-      <FilterBar
-        label="Repositories"
-        search={{ value: q, onChange: setQ, label: 'Search repositories' }}
-        filters={[
-          {
-            id: 'state',
-            label: 'State',
-            kind: 'chips',
-            allLabel: 'All',
-            value: f,
-            options: REPO_FILTERS,
-          },
+        facts={[
+          fact(rows.length, TOP_WORDS.repositories),
+          fact(need, TOP_WORDS.needYou, 'warning'),
         ]}
-        onChange={(_id, v) => setF(v)}
-        count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+        controls={
+          <FilterBar
+            label="Repositories"
+            search={{ value: q, onChange: setQ, label: 'Search repositories' }}
+            filters={[
+              {
+                id: 'state',
+                label: 'State',
+                kind: 'chips',
+                allLabel: 'All',
+                value: f,
+                options: REPO_FILTERS,
+              },
+            ]}
+            onChange={(_id, v) => setF(v)}
+            count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+          />
+        }
       />
       <Pane title="Repositories" count={rows.length}>
         <Table

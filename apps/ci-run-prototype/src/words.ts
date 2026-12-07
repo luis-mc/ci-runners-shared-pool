@@ -149,6 +149,37 @@ export const TAB_WORDS = {
   runnerIssuesEmpty: 'No runner has a setup issue.',
 } as const;
 
+/** LOOK222 (D363): the count facts on a page's title line ("11 going · 1 waiting · 1 failed"): each the word after a
+ * number, one form or [one, many]. */
+export const TOP_WORDS = {
+  going: 'going',
+  waiting: 'waiting',
+  failed: 'failed',
+  running: 'running',
+  stuck: 'stuck',
+  finished: 'finished',
+  busy: 'busy',
+  idle: 'idle',
+  notTaking: 'not taking jobs',
+  needLook: ['needs a look', 'need a look'],
+  runsGoing: ['run going', 'runs going'],
+  jobsWaiting: ['job waiting', 'jobs waiting'],
+  repositories: ['repository', 'repositories'],
+  machines: ['machine', 'machines'],
+  runners: ['runner', 'runners'],
+  setupIssues: ['setup issue', 'setup issues'],
+  problems: ['problem', 'problems'],
+  ok: 'ok',
+  toFix: 'to fix',
+  pass: 'pass',
+  runsActive: ['run active', 'runs active'],
+  jobsActive: ['job active', 'jobs active'],
+  machinesOnline: ['machine online', 'machines online'],
+  needYou: ['needs you', 'need you'],
+  changesToMake: ['change to make', 'changes to make'],
+  permsMissing: ['permission missing', 'permissions missing'],
+} as const;
+
 /** The label of an Issues tab: the word and its count. */
 export const issuesLabel = (n: number): string => `${TAB_WORDS.issues} ${n}`;
 

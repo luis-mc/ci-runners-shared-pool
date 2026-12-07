@@ -61,6 +61,8 @@ import {
   problemsOn,
 } from './elements9';
 import { REPOSITORIES_PATH, runnerPath, type Place } from './places';
+import { MACHINES_PATH as MACHINES_LIST_PATH } from './links';
+import { setupCrumbs, usePageCrumbs } from './crumbs207';
 import { useSim } from './sim';
 import { ADD_RUNNER_WORDS, MACHINE_NAME_WORDS, NAME_FIELD_WORDS } from './words';
 import {
@@ -500,6 +502,7 @@ export function MachineSetupScreen() {
   const [q, setQ] = useSearchParams();
   const problems = problemsAt(t, s);
   const m = MACHINES.find((x) => x.id === id);
+  usePageCrumbs(m ? setupCrumbs('Machines', MACHINES_LIST_PATH, m.name) : null);
   if (!m) return <NotFoundScreen />;
   const rows = runnersOf(m, s);
   const state = effState(m, t, s);
@@ -1121,6 +1124,7 @@ export function RepoSetupScreen() {
   const [q, setQ] = useSearchParams();
   const { owner = '', name = '' } = useParams();
   const repo = `${owner}/${name}`;
+  usePageCrumbs(setupCrumbs('Repositories', REPOSITORIES_PATH, repoShort(repo)));
   const st = repoState6(repo, t, s);
   const runs = RUNS.filter((r) => r.repo === repo);
   const jobs = repoJobs(repo, t);

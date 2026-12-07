@@ -9,6 +9,7 @@ import {
   DateTime,
   Message,
   Page,
+  PageControls,
   PageHeader,
   Pane,
   Segmented,
@@ -39,7 +40,7 @@ import {
 } from './model';
 import { allRepos } from './elements9';
 import { Bar } from './bars11';
-import { Freshness } from './parts';
+import { fact, freshLive } from './parts';
 import { msAt } from './pool';
 import { repoStatus, runStatus, type RepoState } from './states';
 import {
@@ -54,7 +55,7 @@ import {
   listPath,
   runnerPath,
 } from './links';
-import { TAB_WORDS, WORDS, issuesLabel } from './words';
+import { TAB_WORDS, TOP_WORDS, WORDS, issuesLabel, refOf, runLabel } from './words';
 import { PageTabs, usePageTab, type PageTab } from './pagetabs';
 import { useSim } from './sim';
 import { useStore } from './store';
@@ -336,33 +337,44 @@ export function RepositoriesLiveScreen() {
     <Page>
       <PageHeader
         title="Repositories"
-        lead={`${active} ${active === 1 ? 'run is' : 'runs are'} active across ${rows.filter((r) => r.active).length} of ${rows.length} repositories, ${queued} ${queued === 1 ? 'job waits' : 'jobs wait'} for a runner.`}
-      />
-      <HistorySwitch live={REPOSITORIES_LIVE} history={REPOSITORIES_HISTORY} now="live" />
-      <Freshness at={clock(t)} by="runner" />
-      <FilterBar
-        label="Repositories"
-        search={{
-          value: q,
-          onChange: (v) => setFv('q', v),
-          label: 'Search repositories',
-        }}
-        filters={[
-          {
-            id: 'state',
-            label: WORDS.status,
-            kind: 'chips',
-            allLabel: 'All',
-            value: f,
-            options: [
-              { value: 'active', label: 'Running' },
-              { value: 'waiting', label: 'Waiting' },
-              { value: 'idle', label: 'Idle' },
-            ],
-          },
+        facts={[
+          fact(active, TOP_WORDS.runsGoing),
+          fact(queued, TOP_WORDS.jobsWaiting, 'warning'),
         ]}
-        onChange={(_id, v) => setFv('state', v)}
-        count={plural(shown.length, 'repository', 'repositories')}
+        live={freshLive(clock(t), 'runner')}
+        controls={
+          <>
+            <HistorySwitch
+              live={REPOSITORIES_LIVE}
+              history={REPOSITORIES_HISTORY}
+              now="live"
+            />
+            <FilterBar
+              label="Repositories"
+              search={{
+                value: q,
+                onChange: (v) => setFv('q', v),
+                label: 'Search repositories',
+              }}
+              filters={[
+                {
+                  id: 'state',
+                  label: WORDS.status,
+                  kind: 'chips',
+                  allLabel: 'All',
+                  value: f,
+                  options: [
+                    { value: 'active', label: 'Running' },
+                    { value: 'waiting', label: 'Waiting' },
+                    { value: 'idle', label: 'Idle' },
+                  ],
+                },
+              ]}
+              onChange={(_id, v) => setFv('state', v)}
+              count={plural(shown.length, 'repository', 'repositories')}
+            />
+          </>
+        }
       />
       <Pane title="Repositories" count={shown.length}>
         <Table
@@ -444,12 +456,14 @@ export function RepositoriesHistoryScreen() {
     <Page>
       <PageHeader
         title="Repositories history"
-        lead="How each repository did over its last 10 finished runs. A name opens its finished runs."
-      />
-      <HistorySwitch
-        live={REPOSITORIES_LIVE}
-        history={REPOSITORIES_HISTORY}
-        now="history"
+        facts={[fact(rows.length, TOP_WORDS.repositories)]}
+        controls={
+          <HistorySwitch
+            live={REPOSITORIES_LIVE}
+            history={REPOSITORIES_HISTORY}
+            now="history"
+          />
+        }
       />
       <Pane title="Repositories" count={rows.length}>
         <Table
@@ -500,28 +514,38 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
     <Page>
       <PageHeader
         title="Runs"
-        lead={`${plural(running.length, 'run', 'runs')} going now${waiting ? `, ${waiting} waiting for a runner` : ''}${failing ? `, ${failing} with a failed job` : ''}. Each shows the machine and runner every job took.`}
-      />
-      <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="live" />
-      <Freshness at={clock(t)} by="runner" />
-      <ViewSwitch
-        view={v}
-        onChange={(x) => setView(x === 'list' ? '' : x)}
-        visual={visual}
+        facts={[
+          fact(running.length, TOP_WORDS.going),
+          fact(waiting, TOP_WORDS.waiting, 'warning'),
+          fact(failing, TOP_WORDS.failed, 'danger'),
+        ]}
+        live={freshLive(clock(t), 'runner')}
+        controls={
+          <>
+            <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="live" />
+            <ViewSwitch
+              view={v}
+              onChange={(x) => setView(x === 'list' ? '' : x)}
+              visual={visual}
+            />
+            {v === 'visual' ? null : (
+              <FilterBar
+                label="Runs"
+                filters={[
+                  repoDef(f.repo ?? ''),
+                  ...whereDefs(f.machine ?? '', f.runner ?? ''),
+                ]}
+                onChange={setF}
+                count={plural(running.length, 'run', 'runs')}
+              />
+            )}
+          </>
+        }
       />
       {v === 'visual' ? (
         <VisualBody visual={visual} />
       ) : (
         <>
-          <FilterBar
-            label="Runs"
-            filters={[
-              repoDef(f.repo ?? ''),
-              ...whereDefs(f.machine ?? '', f.runner ?? ''),
-            ]}
-            onChange={setF}
-            count={plural(running.length, 'run', 'runs')}
-          />
           {running.length === 0 ? (
             <Message tone="note">{WORDS.noLiveRun}</Message>
           ) : v === 'timeline' ? (
@@ -564,18 +588,29 @@ export function RunsHistoryScreen() {
     <Page>
       <PageHeader
         title="Runs history"
-        lead={`The ${all.length} runs that finished, newest first. A row opens its facts and its jobs on its clock.`}
-      />
-      <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="history" />
-      <FilterBar
-        label="Finished runs"
-        filters={[
-          resultDef(result, false),
-          repoDef(f.repo ?? ''),
-          ...whereDefs(f.machine ?? '', f.runner ?? ''),
+        facts={[
+          fact(all.length, TOP_WORDS.finished),
+          fact(
+            all.filter((r) => r.state === 'failed').length,
+            TOP_WORDS.failed,
+            'danger',
+          ),
         ]}
-        onChange={setF}
-        count={`${past.length} of ${all.length} runs`}
+        controls={
+          <>
+            <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="history" />
+            <FilterBar
+              label="Finished runs"
+              filters={[
+                resultDef(result, false),
+                repoDef(f.repo ?? ''),
+                ...whereDefs(f.machine ?? '', f.runner ?? ''),
+              ]}
+              onChange={setF}
+              count={`${past.length} of ${all.length} runs`}
+            />
+          </>
+        }
       />
       <Pane title="Finished runs" count={past.length}>
         {past.length === 0 ? (
@@ -631,15 +666,13 @@ function JobsLive({ visual, t }: { visual: LayoutVisual; t: number }) {
   const v: View = view === 'timeline' || view === 'visual' ? view : 'list';
   return (
     <>
-      <ViewSwitch
-        view={v}
-        onChange={(x) => setView(x === 'list' ? '' : x)}
-        visual={visual}
-      />
-      {v === 'visual' ? (
-        <VisualBody visual={visual} />
-      ) : (
-        <>
+      <PageControls>
+        <ViewSwitch
+          view={v}
+          onChange={(x) => setView(x === 'list' ? '' : x)}
+          visual={visual}
+        />
+        {v === 'visual' ? null : (
           <FilterBar
             label="Active jobs"
             filters={[
@@ -660,6 +693,12 @@ function JobsLive({ visual, t }: { visual: LayoutVisual; t: number }) {
             onChange={setF}
             count={plural(items.length, 'job', 'jobs')}
           />
+        )}
+      </PageControls>
+      {v === 'visual' ? (
+        <VisualBody visual={visual} />
+      ) : (
+        <>
           {items.length === 0 ? (
             <Message tone="note">{WORDS.noLiveJob}</Message>
           ) : v === 'timeline' ? (
@@ -798,9 +837,13 @@ export function JobsScreen({ visual }: { visual: LayoutVisual }) {
     <Page>
       <PageHeader
         title="Jobs"
-        lead={`${stuck.length ? `${plural(stuck.length, 'job is', 'jobs are')} stuck. ` : ''}${running} ${running === 1 ? 'job runs' : 'jobs run'} now and ${waiting} ${waiting === 1 ? 'waits' : 'wait'} for a runner.`}
+        facts={[
+          fact(running, TOP_WORDS.running),
+          fact(waiting, TOP_WORDS.waiting, 'warning'),
+          ...(stuck.length ? [fact(stuck.length, TOP_WORDS.stuck, 'danger')] : []),
+        ]}
+        live={freshLive(clock(t), 'runner')}
       />
-      <Freshness at={clock(t)} by="runner" />
       <PageTabs label="Jobs sections" tabs={tabs} />
       {tab === 'live' ? <JobsLive visual={visual} t={t} /> : null}
       {tab === 'history' ? <JobsHistory t={t} /> : null}

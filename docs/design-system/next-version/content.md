@@ -3160,3 +3160,14 @@ Review prototype only (D328, D361). Source of truth: `apps/ci-run-prototype/src/
 | Count button of a run | 1 job · {n} jobs |
 | Runner of a job that no runner took | Waiting for a runner (it waits) · no runner (it ended without one) |
 | Row spoken name | {job}, {state}, {time}, on {machine} {runner} · {title} · {workflow} #{n} · {repository}, {state}, {time}, {how it started} |
+## Page top words, LOOK222
+
+Review prototype only (D328; owner decisions D363, D364, 07 Dec). Source of truth: `apps/ci-run-prototype/src/words.ts` (`TOP_WORDS`); the shared default of the live word is `LIVE_WORDS.live` (`packages/ui` Live.tsx). A count fact is the number, then the word; one form for one, the other for more (`fact` in `parts.tsx`). The long summary sentences that stood under the titles moved to the Help topic *Live and history* (section *The top of a page*).
+
+| Where | Words |
+|---|---|
+| Title line facts, Pool | {n} going · {n} waiting · {n} failed (Runs) · {n} finished · {n} failed (Runs history) · {n} running · {n} waiting · {n} stuck (Jobs) · {n} run(s) going · {n} job(s) waiting (Repositories) · {n} repository / repositories (Repositories history) |
+| Title line facts, Setup | {n} repository / repositories · {n} needs you / need you (Repositories) · {n} machine(s) · {n} needs a look / need a look (Machines) · {n} runner(s) · {n} busy · {n} idle · {n} not taking jobs (Runners) · {n} repository / repositories · {n} permission(s) missing (GitHub App) · {n} of {all} images up to date · {n} failed (Images) |
+| Title line facts, other areas | {n} run(s) active · {n} job(s) active · {n} machine(s) online · {n} needs you / need you (CRSP) · {n} to fix · {n} pass (Doctor) · {n} change(s) to make · {n} job(s) waiting (Analytics) |
+| Live dot | live {time} on a wide screen, the dot and {time} on a phone; its name, tooltip and the line a press shows are the page's live sentence (Live. Last change {time}, from the runner (GitHub confirms in a few seconds).) |
+| Help, Live and history | The top of a page · Next to the title are the counts of the page: what runs, what waits and what failed. A count in colour is one that needs a look. · The dot after them is live, with the time of the last change. Point at it, or press it, to read where that change came from. · Under the title is one row: the Live and History switch, the view (List, Timeline or the picture), then the filters, and the number of rows they leave. |
