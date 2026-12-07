@@ -43,7 +43,7 @@ const pane = async () =>
 describe('Switch to crsp runners', () => {
   it('on the list: shows the diff first and opens nothing', async () => {
     const api = world().on('GET', '/api/v1/runs-on-pr', { items: [change] });
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -66,7 +66,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/runs-on-pr', { items: [change] })
       .on('POST', '/api/v1/runs-on-pr', () => new Promise((r) => (release = r)));
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -91,7 +91,7 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', { items: [change] })
       .on('POST', '/api/v1/runs-on-pr', { items: [{ ...opened, state: 'existing' }] });
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     const p = await pane();
     fireEvent.click(within(p).getByRole('button', { name: 'Switch to crsp runners' }));
     fireEvent.click(
@@ -117,7 +117,7 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/runs-on-pr', {
         items: [{ ...change, state: 'nothing_to_change', files: [], diff: '' }],
       });
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     expect(await screen.findByText('All jobs run on crsp.')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Switch to crsp runners' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Switch to crsp runners' })).toBeNull();
@@ -128,7 +128,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', { items: [change] });
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     const p = await pane();
     expect(
       within(p).getByRole('button', { name: 'Switch to crsp runners' }),
@@ -140,7 +140,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', apiError(502, 'github', 'GitHub did not answer'));
-    renderApp(api, '/setup/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app');
     const p = await pane();
     expect(
       within(p).getByRole('button', { name: 'Switch to crsp runners' }),
@@ -151,7 +151,7 @@ describe('Switch to crsp runners', () => {
     const api = world().on('GET', '/api/v1/runs-on-pr', {
       items: [{ ...change, state: 'nothing_to_change', files: [], diff: '' }],
     });
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -168,7 +168,7 @@ describe('Switch to crsp runners', () => {
         '/api/v1/runs-on-pr',
         apiError(403, 'forbidden', 'you do not have admin rights on octo/app in GitHub'),
       );
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -203,7 +203,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/runs-on-pr', { items: [change] })
       .on('GET', '/api/v1/github/grant', grantOf(false));
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -226,7 +226,7 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/runs-on-pr', { items: [change] })
       .on('GET', '/api/v1/github/grant', grantOf(true))
       .on('POST', '/api/v1/runs-on-pr', { items: [opened] });
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -251,7 +251,7 @@ describe('Switch to crsp runners', () => {
         '/api/v1/runs-on-pr',
         apiError(409, 'needs_permission', 'The GitHub App needs an optional permission'),
       );
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -277,7 +277,7 @@ describe('Switch to crsp runners', () => {
 
   it('copy mode: shows the diff to copy, says so, and offers the pull request instead of opening', async () => {
     const api = world().on('GET', '/api/v1/runs-on-pr', { items: [copyChange] });
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -303,7 +303,7 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/runs-on-pr', { items: [copyChange] })
       .on('PUT', '/api/v1/repositories/:id/runs-on-change', repository({ pool_on: true }))
       .on('POST', '/api/v1/runs-on-pr', { items: [opened] });
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -327,7 +327,7 @@ describe('Switch to crsp runners', () => {
         '/api/v1/repositories/:id/runs-on-change',
         repository({ pool_on: true }),
       );
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -355,7 +355,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/runs-on-pr', { items: [change] })
       .on('POST', '/api/v1/runs-on-pr', { items: [needsMode] });
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const p = await pane();
     fireEvent.click(
       within(p).getByRole('button', { name: 'Switch all to crsp runners' }),
@@ -369,7 +369,7 @@ describe('Switch to crsp runners', () => {
   });
 
   it('is disabled for a viewer and says why (UX-38)', async () => {
-    renderApp(world(signedIn(viewer)), '/setup/repositories');
+    renderApp(world(signedIn(viewer)), '/pool/repositories');
     const p = await pane();
     expect(
       within(p).getByRole<HTMLButtonElement>('button', {

@@ -40,7 +40,7 @@ describe('repository page', () => {
   }
 
   it('shows the title once, and the frame trail names the repository once', async () => {
-    renderApp(page(), '/setup/repositories/octo/app');
+    renderApp(page(), '/pool/repositories/octo/app');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'octo/app' }),
     ).toBeTruthy();
@@ -50,7 +50,7 @@ describe('repository page', () => {
   });
 
   it('puts What this repository needs before State', async () => {
-    renderApp(page(), '/setup/repositories/octo/app');
+    renderApp(page(), '/pool/repositories/octo/app');
     const needs = (
       await screen.findByRole('heading', { name: 'What this repository needs' })
     ).closest('.ds-pane') as HTMLElement;
@@ -61,7 +61,7 @@ describe('repository page', () => {
   });
 
   it('never says variables ok next to needs a fix', async () => {
-    renderApp(page(), '/setup/repositories/octo/app');
+    renderApp(page(), '/pool/repositories/octo/app');
     const state = (await screen.findByRole('heading', { name: 'State' })).closest(
       '.ds-pane',
     ) as HTMLElement;
@@ -96,7 +96,7 @@ describe('pool list bar', () => {
       ],
       stale: { stale: false },
     });
-    renderApp(api, '/setup/repositories');
+    renderApp(api, '/pool/repositories');
     const using = await screen.findByRole('region', { name: /^Using the pool/ });
     expect(screen.getByText('Nothing selected')).toBeTruthy();
     fireEvent.click(within(using).getByRole('checkbox', { name: /^octo\/live/ }));
