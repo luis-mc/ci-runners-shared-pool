@@ -2,6 +2,8 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -192,4 +194,68 @@ func runMetaConds(m jobsdata.FilterMeta) []runCond {
 		out = append(out, runCond{"(" + strings.Join(parts, " OR ") + ")", args})
 	}
 	return out
+}
+
+var (
+	_ jobsdata.UsageWriter = (*JobsStore)(nil)
+	_ jobsdata.UsageReader = (*JobsStore)(nil)
+)
+
+// SetJobUsage implements jobsdata.UsageWriter: a field that is nil keeps what is stored.
+func (s *JobsStore) SetJobUsage(ctx context.Context, jobID int64, u jobsdata.JobUsage) error {
+	return s.setJobUsage(ctx, jobID, u)
+}
+
+func (s *Store) setJobUsage(ctx context.Context, jobID int64, u jobsdata.JobUsage) error {
+	var cpu, mem *float64
+	var at string
+	if u.Load != nil {
+		cpu, mem, at = u.Load.CPUPct, u.Load.MemoryPct, fmtTimeOpt(u.Load.At)
+	}
+	// The load is the load at the first slot: a later write for the same job (a retried slot) keeps the first.
+	_, err := s.db.ExecContext(ctx, `INSERT INTO job_usage (job_id, load_cpu_pct, load_memory_pct, load_at, disk_written_bytes, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?)
+		ON CONFLICT (job_id) DO UPDATE SET
+			load_cpu_pct = CASE WHEN job_usage.load_at = '' THEN excluded.load_cpu_pct ELSE job_usage.load_cpu_pct END,
+			load_memory_pct = CASE WHEN job_usage.load_at = '' THEN excluded.load_memory_pct ELSE job_usage.load_memory_pct END,
+			load_at = CASE WHEN job_usage.load_at = '' THEN excluded.load_at ELSE job_usage.load_at END,
+			disk_written_bytes = COALESCE(excluded.disk_written_bytes, job_usage.disk_written_bytes),
+			updated_at = excluded.updated_at`,
+		jobID, cpu, mem, at, u.DiskWrittenBytes, fmtTime(time.Now()))
+	if err != nil {
+		return fmt.Errorf("set job usage: %w", err)
+	}
+	return nil
+}
+
+// GetJobUsage implements jobsdata.UsageReader.
+func (s *JobsStore) GetJobUsage(ctx context.Context, jobID int64) (jobsdata.JobUsage, bool, error) {
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	var u jobsdata.JobUsage
+	var cpu, mem sql.NullFloat64
+	var disk sql.NullInt64
+	var at string
+	err := s.rdb.QueryRowContext(ctx, `SELECT load_cpu_pct, load_memory_pct, load_at, disk_written_bytes FROM job_usage WHERE job_id = ?`, jobID).
+		Scan(&cpu, &mem, &at, &disk)
+	if errors.Is(err, sql.ErrNoRows) {
+		return u, false, nil
+	}
+	if err != nil {
+		return u, false, fmt.Errorf("get job usage: %w", err)
+	}
+	if at != "" || cpu.Valid || mem.Valid {
+		l := &jobsdata.LoadAtStart{At: parseTimeOpt(at)}
+		if cpu.Valid {
+			l.CPUPct = &cpu.Float64
+		}
+		if mem.Valid {
+			l.MemoryPct = &mem.Float64
+		}
+		u.Load = l
+	}
+	if disk.Valid {
+		u.DiskWrittenBytes = &disk.Int64
+	}
+	return u, true, nil
 }

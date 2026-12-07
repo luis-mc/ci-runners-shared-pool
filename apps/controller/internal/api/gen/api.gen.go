@@ -4876,6 +4876,24 @@ func (e RunnerLeftoverKind) Valid() bool {
 	}
 }
 
+// Defines values for RunnerPreparedKind.
+const (
+	Fresh  RunnerPreparedKind = "fresh"
+	Reused RunnerPreparedKind = "reused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerPreparedKind enum.
+func (e RunnerPreparedKind) Valid() bool {
+	switch e {
+	case Fresh:
+		return true
+	case Reused:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerRefCache.
 const (
 	RunnerRefCacheCold RunnerRefCache = "cold"
@@ -9648,6 +9666,19 @@ type JobTimer struct {
 // JobTimerState defines model for JobTimer.State.
 type JobTimerState string
 
+// JobUsageFacts defines model for JobUsageFacts.
+type JobUsageFacts struct {
+	// DiskWrittenBytes What the job wrote to disk over its run, as the agent counted it when the job ended.
+	DiskWrittenBytes *int64 `json:"disk_written_bytes,omitempty"`
+	JobId            int64  `json:"job_id"`
+
+	// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+	MachineLoadAtStart *MachineLoadAtStart `json:"machine_load_at_start,omitempty"`
+
+	// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+	RunnerPrepared *RunnerPrepared `json:"runner_prepared,omitempty"`
+}
+
 // JoinCode defines model for JoinCode.
 type JoinCode struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -10113,6 +10144,13 @@ type MachineLimits struct {
 // MachineList defines model for MachineList.
 type MachineList struct {
 	Items []Machine `json:"items"`
+}
+
+// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+type MachineLoadAtStart struct {
+	At        time.Time `json:"at"`
+	CpuPct    *float32  `json:"cpu_pct,omitempty"`
+	MemoryPct *float32  `json:"memory_pct,omitempty"`
 }
 
 // MachineMode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
@@ -12635,6 +12673,15 @@ type RunnerLeftoverKind string
 type RunnerList struct {
 	Items []Runner `json:"items"`
 }
+
+// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+type RunnerPrepared struct {
+	Kind    *RunnerPreparedKind `json:"kind,omitempty"`
+	Seconds *int                `json:"seconds,omitempty"`
+}
+
+// RunnerPreparedKind defines model for RunnerPrepared.Kind.
+type RunnerPreparedKind string
 
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
@@ -15435,6 +15482,9 @@ type ServerInterface interface {
 	// StopJobNow Stop now, during the grace of the job timer
 	// (POST /api/v1/jobs/{jobId}/timer/stop-now)
 	StopJobNow(w http.ResponseWriter, r *http.Request, jobId JobId)
+	// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+	// (GET /api/v1/jobs/{jobId}/usage-facts)
+	GetJobUsageFacts(w http.ResponseWriter, r *http.Request, jobId JobId)
 	// CreateJoinCode Make a one-time join code and the install commands
 	// (POST /api/v1/join-codes)
 	CreateJoinCode(w http.ResponseWriter, r *http.Request)
@@ -19848,6 +19898,32 @@ func (siw *ServerInterfaceWrapper) StopJobNow(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.StopJobNow(w, r, jobId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetJobUsageFacts operation middleware
+func (siw *ServerInterfaceWrapper) GetJobUsageFacts(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "jobId" -------------
+	var jobId JobId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "jobId", r.PathValue("jobId"), &jobId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "jobId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetJobUsageFacts(w, r, jobId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -25514,6 +25590,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/annotations", wrapper.ListRunAnnotations)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/artifacts", wrapper.ListRunArtifacts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/artifacts/{artifactId}/download", wrapper.DownloadRunArtifact)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}/usage-facts", wrapper.GetJobUsageFacts)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}/log", wrapper.GetJobLog)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs/{runId}/rerun", wrapper.RerunRun)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runs/{runId}/force-cancel", wrapper.ForceCancelRun)
@@ -30194,6 +30271,45 @@ type StopJobNowdefaultJSONResponse struct {
 }
 
 func (response StopJobNowdefaultJSONResponse) VisitStopJobNowResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJobUsageFactsRequestObject struct {
+	JobId JobId `json:"jobId"`
+}
+
+type GetJobUsageFactsResponseObject interface {
+	VisitGetJobUsageFactsResponse(w http.ResponseWriter) error
+}
+
+type GetJobUsageFacts200JSONResponse JobUsageFacts
+
+func (response GetJobUsageFacts200JSONResponse) VisitGetJobUsageFactsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetJobUsageFactsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetJobUsageFactsdefaultJSONResponse) VisitGetJobUsageFactsResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -38373,6 +38489,9 @@ type StrictServerInterface interface {
 	// StopJobNow Stop now, during the grace of the job timer
 	// (POST /api/v1/jobs/{jobId}/timer/stop-now)
 	StopJobNow(ctx context.Context, request StopJobNowRequestObject) (StopJobNowResponseObject, error)
+	// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+	// (GET /api/v1/jobs/{jobId}/usage-facts)
+	GetJobUsageFacts(ctx context.Context, request GetJobUsageFactsRequestObject) (GetJobUsageFactsResponseObject, error)
 	// CreateJoinCode Make a one-time join code and the install commands
 	// (POST /api/v1/join-codes)
 	CreateJoinCode(ctx context.Context, request CreateJoinCodeRequestObject) (CreateJoinCodeResponseObject, error)
@@ -41974,6 +42093,32 @@ func (sh *strictHandler) StopJobNow(w http.ResponseWriter, r *http.Request, jobI
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(StopJobNowResponseObject); ok {
 		if err := validResponse.VisitStopJobNowResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetJobUsageFacts operation middleware
+func (sh *strictHandler) GetJobUsageFacts(w http.ResponseWriter, r *http.Request, jobId JobId) {
+	var request GetJobUsageFactsRequestObject
+
+	request.JobId = jobId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetJobUsageFacts(ctx, request.(GetJobUsageFactsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetJobUsageFacts")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetJobUsageFactsResponseObject); ok {
+		if err := validResponse.VisitGetJobUsageFactsResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

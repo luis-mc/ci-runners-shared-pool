@@ -46,3 +46,28 @@ type FilterMeta struct {
 	// WorkflowName and Actor match exactly (case-insensitive).
 	WorkflowName, Actor string
 }
+
+// LoadAtStart is how loaded the machine was when a job took its slot, in percent of the machine. A value the
+// agent did not know is nil, never 0.
+type LoadAtStart struct {
+	CPUPct, MemoryPct *float64
+	At                time.Time
+}
+
+// JobUsage is what crsp recorded about a job beyond GitHub's own facts (CRSP728). A field is nil when it was
+// not recorded: jobs from before the table, jobs that took no slot of a pool machine, readers with no count.
+type JobUsage struct {
+	Load *LoadAtStart
+	// DiskWrittenBytes is what the job wrote to disk, as the agent counted it when the job ended.
+	DiskWrittenBytes *int64
+}
+
+// UsageWriter is the optional half of a Writer that stores JobUsage. A nil field leaves the stored value.
+type UsageWriter interface {
+	SetJobUsage(ctx context.Context, jobID int64, u JobUsage) error
+}
+
+// UsageReader is the optional half of a Reader that reads JobUsage; found is false when none was recorded.
+type UsageReader interface {
+	GetJobUsage(ctx context.Context, jobID int64) (u JobUsage, found bool, err error)
+}

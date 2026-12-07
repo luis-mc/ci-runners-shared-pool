@@ -3355,6 +3355,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/jobs/{jobId}/usage-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What crsp recorded about a job beyond GitHub's own facts
+         * @description CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+         */
+        get: operations["getJobUsageFacts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/jobs/{jobId}/log": {
         parameters: {
             query?: never;
@@ -8846,6 +8866,30 @@ export interface components {
             result: components["schemas"]["JobResult"];
             /** Format: date-time */
             created_at: string;
+        };
+        JobUsageFacts: {
+            /** Format: int64 */
+            job_id: number;
+            /**
+             * Format: int64
+             * @description What the job wrote to disk over its run, as the agent counted it when the job ended.
+             */
+            disk_written_bytes?: number;
+            machine_load_at_start?: components["schemas"]["MachineLoadAtStart"];
+            runner_prepared?: components["schemas"]["RunnerPrepared"];
+        };
+        /** @description How loaded the machine was when the job took its slot, in percent of the machine. */
+        MachineLoadAtStart: {
+            /** Format: date-time */
+            at: string;
+            cpu_pct?: number;
+            memory_pct?: number;
+        };
+        /** @description `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner). */
+        RunnerPrepared: {
+            seconds?: number;
+            /** @enum {string} */
+            kind?: "fresh" | "reused";
         };
         RunPage: {
             items: components["schemas"]["RunSummary"][];
@@ -16508,6 +16552,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptionalPermissionGrantError"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getJobUsageFacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: components["parameters"]["JobId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The recorded facts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobUsageFacts"];
                 };
             };
             default: components["responses"]["Error"];

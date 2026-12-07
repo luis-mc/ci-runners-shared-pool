@@ -92,3 +92,56 @@ func toRepositoryActivity(r jobsdata.RepoActivity) gen.RepositoryActivity {
 }
 
 func timeHours(h int) time.Duration { return time.Duration(h) * time.Hour }
+
+// GetJobUsageFacts implements GET /api/v1/jobs/{jobId}/usage-facts (CRSP728): what crsp recorded about a job.
+func (s *server) GetJobUsageFacts(ctx context.Context, req gen.GetJobUsageFactsRequestObject) (gen.GetJobUsageFactsResponseObject, error) {
+	fail := func(status int, code, msg string) (gen.GetJobUsageFactsResponseObject, error) {
+		return gen.GetJobUsageFactsdefaultJSONResponse{StatusCode: status, Body: errBody(code, msg)}, nil
+	}
+	var ur jobsdata.UsageReader
+	if s.opts.JobsData != nil {
+		ur, _ = jobsdata.As[jobsdata.UsageReader](s.opts.JobsData)
+	}
+	if ur == nil {
+		return fail(http.StatusNotImplemented, CodeNotImplemented, "this operation is not built yet")
+	}
+	d, ok, err := s.opts.JobsData.GetJob(ctx, req.JobId)
+	if err != nil {
+		s.opts.Logger.Error("job usage facts", "job", req.JobId, "err", err)
+		return fail(http.StatusInternalServerError, CodeInternal, "internal error")
+	}
+	if !ok {
+		return fail(http.StatusNotFound, CodeNotFound, "no such job")
+	}
+	u, _, err := ur.GetJobUsage(ctx, req.JobId)
+	if err != nil {
+		s.opts.Logger.Error("job usage facts", "job", req.JobId, "err", err)
+		return fail(http.StatusInternalServerError, CodeInternal, "internal error")
+	}
+	return gen.GetJobUsageFacts200JSONResponse(toJobUsageFacts(d.Job, u)), nil
+}
+
+func toJobUsageFacts(j jobsdata.Job, u jobsdata.JobUsage) gen.JobUsageFacts {
+	out := gen.JobUsageFacts{JobId: j.ID, DiskWrittenBytes: u.DiskWrittenBytes}
+	if l := u.Load; l != nil {
+		out.MachineLoadAtStart = &gen.MachineLoadAtStart{At: l.At}
+		if l.CPUPct != nil {
+			out.MachineLoadAtStart.CpuPct = ptrOf(float32(*l.CPUPct))
+		}
+		if l.MemoryPct != nil {
+			out.MachineLoadAtStart.MemoryPct = ptrOf(float32(*l.MemoryPct))
+		}
+	}
+	// The runner is prepared from the slot to GitHub starting the job; a job that took no slot has no such time.
+	if !j.SlotAt.IsZero() && !j.StartedAt.IsZero() && !j.StartedAt.Before(j.SlotAt) {
+		p := &gen.RunnerPrepared{Seconds: ptrOf(int(j.StartedAt.Sub(j.SlotAt) / time.Second))}
+		switch j.RunnerKind {
+		case jobsdata.Ephemeral:
+			p.Kind = ptrOf(gen.Fresh)
+		case jobsdata.Persistent:
+			p.Kind = ptrOf(gen.Reused)
+		}
+		out.RunnerPrepared = p
+	}
+	return out
+}

@@ -12,6 +12,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata/ingest"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/repos"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/scheduler"
@@ -37,6 +38,12 @@ type jobsWiring struct {
 	mu      sync.Mutex
 	runners runnerReader
 	names   machineNames
+	loads   loadReader
+}
+
+// loadReader gives the newest load of a machine (machines.Service does).
+type loadReader interface {
+	CurrentLoad(machineID string) (machines.Load, bool)
 }
 
 // runnerReader reads the runner records of a machine (runners.Service does).
@@ -130,6 +137,7 @@ func (w *jobsWiring) JobDetail(ev github.JobEvent) {
 func (w *jobsWiring) attach(q scheduler.SlotQueue, rr runnerReader, names machineNames) {
 	w.mu.Lock()
 	w.runners, w.names = rr, names
+	w.loads, _ = names.(loadReader)
 	w.mu.Unlock()
 	if s, ok := q.(interface{ SetFacts(scheduler.FactsFunc) }); ok {
 		s.SetFacts(w.fact)
@@ -142,10 +150,39 @@ func (w *jobsWiring) fact(job scheduler.JobRef, f jobsdata.Facts) {
 		ref := ingest.Ref{Repository: job.Repository, RunID: job.RunID, Attempt: job.RunAttempt, Job: job.Job,
 			RunnerName: job.RunnerName, JobID: job.GitHubJobID}
 		f = w.enrich(w.ctx, job, f)
+		f.Load = w.loadAtSlot(f)
 		if err := w.rec.OnJobFacts(w.ctx, ref, f); err != nil && w.ctx.Err() == nil {
 			w.log.Warn("record job facts", "job", job.GitHubJobID, "run", job.RunID, "err", err)
 		}
 	})
+}
+
+// loadAtSlot reads the machine's load for a fact that says the job took a slot (CRSP728). A machine whose load is
+// not known gives none, and so does a fact that is not the slot's.
+func (w *jobsWiring) loadAtSlot(f jobsdata.Facts) *jobsdata.LoadAtStart {
+	w.mu.Lock()
+	lr := w.loads
+	w.mu.Unlock()
+	if lr == nil || f.MachineID == "" || f.SlotAt.IsZero() {
+		return nil
+	}
+	l, ok := lr.CurrentLoad(f.MachineID)
+	if !ok {
+		return nil
+	}
+	out := &jobsdata.LoadAtStart{At: f.SlotAt}
+	if l.CPUKnown {
+		v := l.CPUPct
+		out.CPUPct = &v
+	}
+	if l.MemoryKnown {
+		v := l.MemoryPct
+		out.MemoryPct = &v
+	}
+	if out.CPUPct == nil && out.MemoryPct == nil {
+		return nil
+	}
+	return out
 }
 
 // enrich adds the machine name and the runner's id, kind, backend and isolation.

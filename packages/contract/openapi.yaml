@@ -5006,6 +5006,31 @@ paths:
                 $ref: '#/components/schemas/OptionalPermissionGrantError'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/jobs/{jobId}/usage-facts:
+    get:
+      operationId: getJobUsageFacts
+      x-cli: none
+      x-cli-reason: 'A console screen of the port (CRSP728); the CLI gets its own command in a later task.'
+      tags: [jobs]
+      summary: What crsp recorded about a job beyond GitHub's own facts
+      description: >-
+        CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took
+        to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not
+        recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count
+        leave it out; absent never means 0.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: The recorded facts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobUsageFacts'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/jobs/{jobId}/log:
     get:
       operationId: getJobLog
@@ -14139,6 +14164,35 @@ components:
         attempt: { type: integer }
         result: { $ref: '#/components/schemas/JobResult' }
         created_at: { type: string, format: date-time }
+    JobUsageFacts:
+      type: object
+      required: [job_id]
+      properties:
+        job_id: { type: integer, format: int64 }
+        disk_written_bytes:
+          type: integer
+          format: int64
+          description: What the job wrote to disk over its run, as the agent counted it when the job ended.
+        machine_load_at_start:
+          $ref: '#/components/schemas/MachineLoadAtStart'
+        runner_prepared:
+          $ref: '#/components/schemas/RunnerPrepared'
+    MachineLoadAtStart:
+      type: object
+      description: How loaded the machine was when the job took its slot, in percent of the machine.
+      required: [at]
+      properties:
+        at: { type: string, format: date-time }
+        cpu_pct: { type: number }
+        memory_pct: { type: number }
+    RunnerPrepared:
+      type: object
+      description: >-
+        `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was
+        made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+      properties:
+        seconds: { type: integer }
+        kind: { type: string, enum: [fresh, reused] }
     RunPage:
       type: object
       required: [items, total, stale]

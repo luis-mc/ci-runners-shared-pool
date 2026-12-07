@@ -88,3 +88,48 @@ func TestRepositoryActivityRolesAndMissingReader(t *testing.T) {
 		t.Errorf("no reader: status %d", rec.Code)
 	}
 }
+
+type usageFake struct {
+	*fakeData
+	usage map[int64]jobsdata.JobUsage
+}
+
+func (u *usageFake) GetJobUsage(_ context.Context, id int64) (jobsdata.JobUsage, bool, error) {
+	x, ok := u.usage[id]
+	return x, ok, nil
+}
+
+func TestJobUsageFacts(t *testing.T) {
+	slot := testNow.Add(-time.Minute)
+	disk, cpu := int64(123456), 37.5
+	fd := &usageFake{fakeData: &fakeData{detail: map[int64]jobsdata.JobDetail{
+		1: {Job: jobsdata.Job{ID: 1, SlotAt: slot, StartedAt: slot.Add(7 * time.Second), RunnerKind: jobsdata.Ephemeral}},
+		2: {Job: jobsdata.Job{ID: 2}},
+		3: {Job: jobsdata.Job{ID: 3, SlotAt: slot, StartedAt: slot.Add(-time.Second), RunnerKind: jobsdata.Persistent}},
+	}}, usage: map[int64]jobsdata.JobUsage{1: {DiskWrittenBytes: &disk, Load: &jobsdata.LoadAtStart{CPUPct: &cpu, At: slot}}}}
+	mux := dataMux(fd, auth.RoleViewer, nil)
+
+	full := decode[gen.JobUsageFacts](t, get(t, mux, "/api/v1/jobs/1/usage-facts"))
+	if full.DiskWrittenBytes == nil || *full.DiskWrittenBytes != disk || full.MachineLoadAtStart == nil || *full.MachineLoadAtStart.CpuPct != 37.5 ||
+		full.MachineLoadAtStart.MemoryPct != nil || full.RunnerPrepared == nil || *full.RunnerPrepared.Seconds != 7 || *full.RunnerPrepared.Kind != gen.Fresh {
+		t.Fatalf("full %+v", full)
+	}
+	// An older job: nothing recorded, every fact absent (never 0).
+	old := decode[gen.JobUsageFacts](t, get(t, mux, "/api/v1/jobs/2/usage-facts"))
+	if old.JobId != 2 || old.DiskWrittenBytes != nil || old.MachineLoadAtStart != nil || old.RunnerPrepared != nil {
+		t.Fatalf("old %+v", old)
+	}
+	// Started before the slot: no prepared time.
+	if odd := decode[gen.JobUsageFacts](t, get(t, mux, "/api/v1/jobs/3/usage-facts")); odd.RunnerPrepared != nil {
+		t.Fatalf("odd %+v", odd)
+	}
+	if rec := get(t, mux, "/api/v1/jobs/99/usage-facts"); rec.Code != http.StatusNotFound {
+		t.Fatalf("missing job: %d", rec.Code)
+	}
+	if rec := get(t, dataMux(fd, "", nil), "/api/v1/jobs/1/usage-facts"); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("signed out: %d", rec.Code)
+	}
+	if rec := get(t, dataMux(&fakeData{}, auth.RoleViewer, nil), "/api/v1/jobs/1/usage-facts"); rec.Code != http.StatusNotImplemented {
+		t.Fatalf("no reader: %d", rec.Code)
+	}
+}

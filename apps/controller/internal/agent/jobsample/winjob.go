@@ -14,6 +14,8 @@ type JobCounters struct {
 	UserTime100ns, KernelTime100ns int64
 	PeakMemory                     int64
 	Terminated                     int64
+	// WriteBytes is WriteTransferCount of the job's I/O accounting (CRSP728).
+	WriteBytes int64
 }
 
 // JobQuerier reads a job by its name. The Windows build has the real one; a test has a fake.
@@ -59,7 +61,7 @@ func (j *JobObjectSampler) Sample(ctx context.Context, t Target, now time.Time) 
 	p, had := j.prev[t.JobObject]
 	j.prev[t.JobObject] = cpuMark{usec: usec, at: now}
 	j.mu.Unlock()
-	s := Sample{At: now, MemoryBytes: c.PeakMemory, MemPeakBytes: c.PeakMemory, OOMKilled: c.Terminated > 0, Known: true}
+	s := Sample{At: now, MemoryBytes: c.PeakMemory, MemPeakBytes: c.PeakMemory, OOMKilled: c.Terminated > 0, Known: true, DiskWrittenBytes: c.WriteBytes}
 	if had {
 		s.CPUMillis = cpuMillis(usec-p.usec, now.Sub(p.at))
 	}

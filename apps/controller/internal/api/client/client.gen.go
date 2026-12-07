@@ -4877,6 +4877,24 @@ func (e RunnerLeftoverKind) Valid() bool {
 	}
 }
 
+// Defines values for RunnerPreparedKind.
+const (
+	Fresh  RunnerPreparedKind = "fresh"
+	Reused RunnerPreparedKind = "reused"
+)
+
+// Valid indicates whether the value is a known member of the RunnerPreparedKind enum.
+func (e RunnerPreparedKind) Valid() bool {
+	switch e {
+	case Fresh:
+		return true
+	case Reused:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunnerRefCache.
 const (
 	RunnerRefCacheCold RunnerRefCache = "cold"
@@ -9649,6 +9667,19 @@ type JobTimer struct {
 // JobTimerState defines model for JobTimer.State.
 type JobTimerState string
 
+// JobUsageFacts defines model for JobUsageFacts.
+type JobUsageFacts struct {
+	// DiskWrittenBytes What the job wrote to disk over its run, as the agent counted it when the job ended.
+	DiskWrittenBytes *int64 `json:"disk_written_bytes,omitempty"`
+	JobId            int64  `json:"job_id"`
+
+	// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+	MachineLoadAtStart *MachineLoadAtStart `json:"machine_load_at_start,omitempty"`
+
+	// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+	RunnerPrepared *RunnerPrepared `json:"runner_prepared,omitempty"`
+}
+
 // JoinCode defines model for JoinCode.
 type JoinCode struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -10114,6 +10145,13 @@ type MachineLimits struct {
 // MachineList defines model for MachineList.
 type MachineList struct {
 	Items []Machine `json:"items"`
+}
+
+// MachineLoadAtStart How loaded the machine was when the job took its slot, in percent of the machine.
+type MachineLoadAtStart struct {
+	At        time.Time `json:"at"`
+	CpuPct    *float32  `json:"cpu_pct,omitempty"`
+	MemoryPct *float32  `json:"memory_pct,omitempty"`
 }
 
 // MachineMode Automatic (default) takes jobs and pauses on battery and on a pause from the tray; Always ignores the battery; Paused takes no new job and finishes the running ones (machines R5.61).
@@ -12636,6 +12674,15 @@ type RunnerLeftoverKind string
 type RunnerList struct {
 	Items []Runner `json:"items"`
 }
+
+// RunnerPrepared `seconds` is the time from the job taking its slot to GitHub starting it; `kind` says whether the runner was made new for the job (`fresh`, an ephemeral runner) or had served before (`reused`, a persistent runner).
+type RunnerPrepared struct {
+	Kind    *RunnerPreparedKind `json:"kind,omitempty"`
+	Seconds *int                `json:"seconds,omitempty"`
+}
+
+// RunnerPreparedKind defines model for RunnerPrepared.Kind.
+type RunnerPreparedKind string
 
 // RunnerRef defines model for RunnerRef.
 type RunnerRef struct {
@@ -16170,6 +16217,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 	StopJobNow(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+	//
+	// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+	GetJobUsageFacts(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreateJoinCodeWithBody Make a one-time join code and the install commands
 	//
@@ -20532,6 +20586,23 @@ func (c *Client) ExtendJobTimer(ctx context.Context, jobId JobId, reqEditors ...
 // Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 func (c *Client) StopJobNow(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewStopJobNowRequest(c.Server, jobId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetJobUsageFacts What crsp recorded about a job beyond GitHub's own facts
+//
+// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+//
+// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+func (c *Client) GetJobUsageFacts(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetJobUsageFactsRequest(c.Server, jobId)
 	if err != nil {
 		return nil, err
 	}
@@ -30778,6 +30849,40 @@ func NewStopJobNowRequest(server string, jobId JobId) (*http.Request, error) {
 	return req, nil
 }
 
+// NewGetJobUsageFactsRequest constructs an http.Request for the GetJobUsageFacts method
+func NewGetJobUsageFactsRequest(server string, jobId JobId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "jobId", jobId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/jobs/%s/usage-facts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewCreateJoinCodeRequest calls the generic CreateJoinCode builder with application/json body
 func NewCreateJoinCodeRequest(server string, body CreateJoinCodeJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -40490,6 +40595,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/jobs/{jobId}/timer/stop-now (the `StopJobNow` operationId).
 	StopJobNowWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*StopJobNowResponse, error)
 
+	// GetJobUsageFactsWithResponse What crsp recorded about a job beyond GitHub's own facts
+	//
+	// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+	GetJobUsageFactsWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*GetJobUsageFactsResponse, error)
+
 	// CreateJoinCodeWithBodyWithResponse Make a one-time join code and the install commands
 	//
 	// machines R5.3 to R5.6 (M1 by owner decision). The code shows once, in this answer only. A new code makes the old unused one invalid.
@@ -48164,6 +48278,54 @@ func (r StopJobNowResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r StopJobNowResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetJobUsageFactsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *JobUsageFacts
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetJobUsageFactsResponse) GetJSON200() *JobUsageFacts {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetJobUsageFactsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetJobUsageFactsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetJobUsageFactsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetJobUsageFactsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetJobUsageFactsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59682,6 +59844,21 @@ func (c *ClientWithResponses) StopJobNowWithResponse(ctx context.Context, jobId 
 	return ParseStopJobNowResponse(rsp)
 }
 
+// GetJobUsageFactsWithResponse What crsp recorded about a job beyond GitHub's own facts
+//
+// CRSP728. The disk the job wrote, the load of its machine when it took its slot, and how long its runner took to get ready (from taking the slot to GitHub starting the job). Every field is absent when it was not recorded: jobs from before CRSP728, jobs that did not run on a pool machine, and agents with no disk count leave it out; absent never means 0.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/jobs/{jobId}/usage-facts (the `GetJobUsageFacts` operationId).
+func (c *ClientWithResponses) GetJobUsageFactsWithResponse(ctx context.Context, jobId JobId, reqEditors ...RequestEditorFn) (*GetJobUsageFactsResponse, error) {
+	rsp, err := c.GetJobUsageFacts(ctx, jobId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetJobUsageFactsResponse(rsp)
+}
+
 // CreateJoinCodeWithBodyWithResponse Make a one-time join code and the install commands
 //
 // machines R5.3 to R5.6 (M1 by owner decision). The code shows once, in this answer only. A new code makes the old unused one invalid.
@@ -67318,6 +67495,39 @@ func ParseStopJobNowResponse(rsp *http.Response) (*StopJobNowResponse, error) {
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest JobTimer
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetJobUsageFactsResponse parses an HTTP response from a GetJobUsageFactsWithResponse call
+func ParseGetJobUsageFactsResponse(rsp *http.Response) (*GetJobUsageFactsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetJobUsageFactsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest JobUsageFacts
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

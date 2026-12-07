@@ -192,3 +192,42 @@ func TestRunTextFiltersUseIndexes(t *testing.T) {
 		}
 	}
 }
+
+func TestJobUsageRoundTripAndMerge(t *testing.T) {
+	s := jobsDB(t)
+	ctx := context.Background()
+	must(t, s.UpsertJob(ctx, mkJob(7, "build", jobsdata.Done, jobsdata.Success, at(0), 1, 10)))
+	if _, found, err := s.GetJobUsage(ctx, 7); err != nil || found {
+		t.Fatalf("a job with nothing recorded: found=%v err=%v", found, err)
+	}
+	cpu := 55.0
+	first := time.Date(2026, 11, 10, 8, 0, 3, 0, time.UTC)
+	must(t, s.SetJobUsage(ctx, 7, jobsdata.JobUsage{Load: &jobsdata.LoadAtStart{CPUPct: &cpu, At: first}}))
+	u, found, err := s.GetJobUsage(ctx, 7)
+	must(t, err)
+	if !found || u.Load == nil || *u.Load.CPUPct != 55 || u.Load.MemoryPct != nil || !u.Load.At.Equal(first) || u.DiskWrittenBytes != nil {
+		t.Fatalf("load only: %+v %+v", u, u.Load)
+	}
+	// The disk arrives later and keeps the load; a second load (a retried slot) does not replace the first.
+	disk := int64(4096)
+	must(t, s.SetJobUsage(ctx, 7, jobsdata.JobUsage{DiskWrittenBytes: &disk}))
+	other := 99.0
+	must(t, s.SetJobUsage(ctx, 7, jobsdata.JobUsage{Load: &jobsdata.LoadAtStart{CPUPct: &other, At: first.Add(time.Minute)}}))
+	u, _, err = s.GetJobUsage(ctx, 7)
+	must(t, err)
+	if u.DiskWrittenBytes == nil || *u.DiskWrittenBytes != 4096 || *u.Load.CPUPct != 55 {
+		t.Fatalf("merged: %+v %+v", u, u.Load)
+	}
+	// A job that is pruned takes its usage row with it.
+	must(t, s.SetJobUsage(ctx, 8, jobsdata.JobUsage{DiskWrittenBytes: &disk}))
+	tx, err := s.db.BeginTx(ctx, nil)
+	must(t, err)
+	must(t, pruneP5(ctx, tx))
+	must(t, tx.Commit())
+	if _, found, _ := s.GetJobUsage(ctx, 8); found {
+		t.Fatal("the usage of a job that is gone must be pruned")
+	}
+	if _, found, _ := s.GetJobUsage(ctx, 7); !found {
+		t.Fatal("the usage of a live job must stay")
+	}
+}

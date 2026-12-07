@@ -187,6 +187,8 @@ type Facts struct {
 	Worktree                                     string
 	Light                                        *bool
 	Lost                                         bool // the job was lost: result becomes Lost
+	// Load is the machine's load when the job took its slot (CRSP728); kept in job_usage, not on the job row.
+	Load *LoadAtStart
 }
 
 // Sample is one finished successful job duration used by the forecast.

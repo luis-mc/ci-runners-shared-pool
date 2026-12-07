@@ -44,6 +44,9 @@ type Sample struct {
 	// OOMKilled is set when the system killed the job for memory (cgroup oom_kill, Job Object terminated by
 	// a limit).
 	OOMKilled bool
+	// DiskWrittenBytes is the bytes the job wrote to disk since it began (cgroup io.stat wbytes, Job Object
+	// WriteTransferCount); 0 when the reader has no such count (CRSP728).
+	DiskWrittenBytes int64
 }
 
 // Target is one running job the agent knows: its runner and where its processes live.
@@ -80,6 +83,8 @@ type Outcome struct {
 	OOMKilled       bool
 	CutShort        bool
 	MemoryPeakBytes int64
+	// DiskWrittenBytes is the largest count the readers gave (CRSP728); 0 when none.
+	DiskWrittenBytes int64
 }
 
 // OutcomeNoter is a Sender that takes the outcome of a job before its final batch.

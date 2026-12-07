@@ -33,6 +33,7 @@ type jobState struct {
 	// oom and peak keep what the readers said last, for the final batch.
 	oom  bool
 	peak int64
+	disk int64
 }
 
 // note keeps the facts a reading carries.
@@ -40,6 +41,9 @@ func (js *jobState) note(s Sample) {
 	js.oom = js.oom || s.OOMKilled
 	if s.MemPeakBytes > js.peak {
 		js.peak = s.MemPeakBytes
+	}
+	if s.DiskWrittenBytes > js.disk {
+		js.disk = s.DiskWrittenBytes
 	}
 }
 
@@ -148,7 +152,7 @@ func (c *Collector) Finish(ctx context.Context, t Target, now time.Time, cut boo
 		js.note(smp)
 	}
 	if n, ok := c.Sender.(OutcomeNoter); ok {
-		n.NoteOutcome(js.t, Outcome{OOMKilled: js.oom, CutShort: cut, MemoryPeakBytes: js.peak})
+		n.NoteOutcome(js.t, Outcome{OOMKilled: js.oom, CutShort: cut, MemoryPeakBytes: js.peak, DiskWrittenBytes: js.disk})
 	}
 	_ = c.Sender.Send(ctx, js.t, s.Source(), js.buf, true, js.unknown)
 }
