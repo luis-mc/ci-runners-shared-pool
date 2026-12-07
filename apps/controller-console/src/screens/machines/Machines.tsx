@@ -59,6 +59,7 @@ import { MachineUptimeSection } from './MachineUptime';
 import { MachineActionsPane } from './MachineActions';
 import { MachineLimitsPane } from './MachineLimits';
 import { MachineRunners } from '../runners/MachineRunners';
+import { MachineReady } from './MachineReady';
 import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
 import { usePoolSize } from './PoolSize';
 import { RecoverySection } from './Recovery';
@@ -341,6 +342,17 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
   return page;
 }
 
+/** The query a door put on the address (os, kind, return) goes on to the wizard. */
+function carry(query: URLSearchParams, keys: string[]): string {
+  const next = new URLSearchParams();
+  for (const k of keys) {
+    const v = query.get(k);
+    if (v) next.set(k, v);
+  }
+  const text = next.toString();
+  return text ? `?${text}` : '';
+}
+
 export function MachineDetail() {
   const { id = '' } = useParams();
   const [query] = useSearchParams();
@@ -357,7 +369,12 @@ export function MachineDetail() {
   );
   // The doctor's link "Get this machine ready" (DEP14) opens the dependency wizard of this machine.
   if (query.get('setup') === 'deps')
-    return <Navigate to={`/setup/pool/machines/${id}/ready`} replace />;
+    return (
+      <Navigate
+        to={`/setup/pool/machines/${id}/ready${carry(query, ['os', 'kind', 'return'])}`}
+        replace
+      />
+    );
   return (
     <Page>
       <Breadcrumbs
@@ -505,6 +522,7 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
   const f = m.facts;
   const notices = (
     <>
+      <MachineReady m={m} />
       {m.pending_change ? (
         <DrainHolder
           machineId={m.id}

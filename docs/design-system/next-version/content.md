@@ -2086,6 +2086,15 @@ The words of the wizard "Get this machine ready" and of its doors. Built from th
 | No container engine answers on {machine}. Linux runners need one. | Door note on Add machine and Setup. |
 | {machine} cannot run Linux containers yet. | Door note on Add runners. |
 
+**Machine page door (CRSP711).** Words on the machine's own page, built from the shared Message and LinkButton; `{machine}` is the machine's name, `{backends}` a list such as "WSL2 is missing, Docker is not running".
+
+| Word | Where |
+|---|---|
+| {machine} is not ready to run its runners: {backends}. | Needs you note at the top of the machine page when a backend its runners need, or any backend that runs Linux, is missing or not running. |
+| WSL2 is missing / Docker is not running | One part of that list: missing when the machine does not have the backend, not running when it has it and it does not answer (Docker, Podman, nerdctl, WSL2, Hyper-V, KVM, Tart, Firecracker). |
+| No container engine answers on {machine}. Linux runners need one. | The same note when the machine lists no backend that runs Linux. |
+| Get this machine ready | The button of the note (the existing word). |
+
 ## Rollout words
 
 The pane *Rollout* on a repository's page (operations R5.42, github-integration R5.66).
