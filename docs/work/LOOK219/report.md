@@ -4,15 +4,15 @@ Branch `LOOK219-mobile-lists-menu`, draft PR to `LOOK145-prototype-review`. Revi
 
 ## Status
 - [x] Step zero: setup, branch from LOOK218 (READY)
-- [ ] 1 Folded rows: one phone card layout in shared Table
+- [x] 1 Folded rows: one phone card layout in shared Table
 - [x] 2 Phone menu in shared Shell + inner-page tab row
-- [ ] 4 Repository detail tabs
-- [ ] 4b Add runners from Runners page (one AddRunners)
-- [ ] 4c NameField (D356)
-- [ ] 4d action-bar scan green
+- [x] 4 Repository detail tabs
+- [x] 4b Add runners from Runners page (one AddRunners)
+- [x] 4c NameField (D356)
+- [x] 4d action-bar scan green
 - [x] 4e D350 Doctor suggestions line, D357 remove Hosted fallback
 - [x] 4f D358 PickerSheet for TimePicker
-- [ ] 5 Design-system docs, words
+- [x] 5 Design-system docs, words
 - [ ] Checks, screenshots
 
 ## Plan (launched 17:40 UTC)
