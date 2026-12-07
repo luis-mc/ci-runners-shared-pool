@@ -491,7 +491,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     title: 'Live and history',
     intro: 'How the console stays live, and what a History page is.',
     keywords:
-      'realtime real-time webhook confirm github runner report update polling switch',
+      'realtime real-time webhook confirm github runner report update polling switch counts dot title filters',
     blocks: [
       h('live', 'How it stays live'),
       p(
@@ -504,6 +504,28 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         { title: 'The runner reports', text: 'at once' },
         { title: 'The console shows it', text: 'in the same second' },
         { title: 'GitHub confirms', text: 'seconds later', end: true },
+      ]),
+      h('page-top', 'The top of a page'),
+      p(
+        'Next to the title are the counts of the page: what runs, what waits and what failed. A count in colour is one that needs a look.',
+      ),
+      p(
+        'The dot after them is live, with the time of the last change. Point at it, or press it, to read where that change came from.',
+      ),
+      p(
+        'Under the title is one row: the Live and History switch, the view (List, Timeline or the picture), then the filters, and the number of rows they leave.',
+      ),
+      list([
+        <>{b('Runs')}: each run shows the machine and runner every job took.</>,
+        <>
+          {b('Runs history')}: the runs that finished, newest first. A row opens its facts
+          and its jobs on its clock.
+        </>,
+        <>
+          {b('Repositories history')}: how each repository did over its last 10 finished
+          runs. A name opens its finished runs.
+        </>,
+        <>{b('CRSP')}: a card opens its page.</>,
       ]),
       h('history', 'History'),
       p(

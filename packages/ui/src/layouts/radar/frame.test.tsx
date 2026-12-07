@@ -109,6 +109,12 @@ describe('Radar frame: the top block', () => {
     const prompt = document.querySelector('.radar-prompt__place');
     expect(prompt?.textContent).toBe('❯ crsp Setup > Machines /setup/machines');
   });
+  it('leaves the prompt line out without a command field: the menu and its section row name the place (LOOK222)', () => {
+    frame('/setup/machines', { commands: undefined });
+    expect(document.querySelector('.radar-prompt')).toBeNull();
+    const sub = screen.getByRole('navigation', { name: 'Setup sections' });
+    expect(sub.querySelector('[aria-current="page"]')?.textContent).toBe('Machines');
+  });
   it('draws the wide menu on a wide window and the phone menu button on a phone', () => {
     frame('/setup/machines');
     expect(document.querySelector('.radar-menu__panel')).not.toBeNull();
