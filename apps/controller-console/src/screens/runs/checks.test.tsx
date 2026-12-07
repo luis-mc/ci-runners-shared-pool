@@ -143,7 +143,7 @@ describe('Checks page', () => {
     ).toBe('https://github.com/octo/app/pull/42');
   });
 
-  it('with no failure offers Back to Now', async () => {
+  it('with no failure has no Back link: the frame breadcrumb is the way up', async () => {
     const api = base().on(
       'GET',
       '/api/v1/commits/:sha/checks',
@@ -151,7 +151,8 @@ describe('Checks page', () => {
     );
     show(api);
     expect(await screen.findByText('ready to merge')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Back to Now' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Back to Now' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Back to Now' })).toBeNull();
   });
 
   it('shows the grant card when permissions are missing', async () => {

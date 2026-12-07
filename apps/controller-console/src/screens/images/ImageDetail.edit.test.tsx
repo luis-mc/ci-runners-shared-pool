@@ -89,12 +89,12 @@ describe('Image layers edit bar', () => {
   it('asks before a link leaves with changes', async () => {
     const router = renderRouted();
     fireEvent.click(await screen.findByRole('checkbox', { name: /Browsers/ }));
-    fireEvent.click(screen.getByRole('link', { name: '‹ Images' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Images' }));
     expect(await screen.findByText('Discard changes?')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
     await waitFor(() => expect(screen.queryByText('Discard changes?')).toBeNull());
     expect(router.state.location.pathname).toBe('/setup/shared/images/i1');
-    fireEvent.click(screen.getByRole('link', { name: '‹ Images' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Images' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Discard' }));
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/setup/shared/images'),

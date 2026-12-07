@@ -1,6 +1,6 @@
 // D163: a sign-in that ended by time sends the page to the sign-in page with one plain sentence; polling never
 // carries the activity header, input does; a dropped live stream asks the controller again.
-import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, FakeEventSource, renderApp, signedIn } from '../testing/mock';
 import { signedOutText } from './SignIn';
@@ -60,7 +60,11 @@ describe('Signed out by time (D163)', () => {
     await screen.findByRole('button', { name: /Audit log/ }); // the list of settings is drawn (settings6.tsx)
     over = true;
     fireEvent.click(screen.getByRole('button', { name: /Audit log/ })); // the Audit log row opens its page
-    fireEvent.click(await screen.findByRole('link', { name: /Back to Settings/ }));
+    fireEvent.click(
+      within(await screen.findByRole('navigation', { name: 'You are here' })).getByRole('link', {
+        name: 'Settings',
+      }),
+    );
     expect(await screen.findByText('Your sign-in reached its maximum age.')).toBeTruthy();
   });
 

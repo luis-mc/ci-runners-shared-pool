@@ -143,6 +143,27 @@ function segmentWords(segment: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Address words that only group the pages below them: they are not pages, so the trail has no step for them. */
+const GROUP_PATHS = new Set([
+  '/pool/now/runs',
+  '/pool/now/jobs',
+  '/pool/now/checks',
+  '/analytics/finding',
+]);
+/** What a name or id under a group is called, as the page says it ("Run 100"). */
+const ID_WORDS: Record<string, string> = {
+  '/pool/now/runs': 'Run ',
+  '/pool/now/jobs': 'Job ',
+  '/pool/now/checks': 'Checks of ',
+};
+/** Pages whose last address part is a verb, not a name: `/setup/pool/machines/:id/restart` and its kin (by the page's own title). */
+const PAGE_WORDS: Record<string, string> = {
+  '/setup/pool/machines/:id/restart': 'Restart the service',
+  '/setup/pool/machines/:id/ready': 'Get this machine ready',
+  '/setup/shared/registry/:id/replace': 'Replace an image',
+  '/analytics/finding/:id/change': 'Review the change',
+};
+
 /** Where a page is (`FramePlace`): its area, then each further part of the address, the last one the page itself. */
 /** `nameOf` turns an id in the address into the name a person knows (a machine id into its name); the address keeps the id. */
 export function placeOf(
@@ -157,14 +178,37 @@ export function placeOf(
     .filter((s) => s !== '');
   const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
   let at = area.to;
+  let owner: string | undefined;
   // The first part under the area is a tab of it (Pool, Shared services); a deeper part is a name or an id and stays as it is.
   rest.forEach((s, i) => {
     const parent = at;
     at += `/${s}`;
     // Under Pool, `machines` only groups the pages below it (it is not a page): no step of their own.
     if (i === 1 && i < rest.length - 1 && rest[0] === 'pool' && s === 'machines') return;
+    // A word that only groups the pages below it (runs/100, jobs/7, finding/abc) is not a page: no step of its own (CRSP715).
+    if (GROUP_PATHS.has(at) && i < rest.length - 1) return;
     const id = decodeURIComponent(s);
-    trail.push({ label: i === 0 ? segmentWords(s) : (nameOf(id, parent) ?? id), to: at });
+    // A repository is two parts of the address, owner and name: one step, `owner/name`.
+    if (parent === '/setup/repositories' && i < rest.length - 1) {
+      owner = id;
+      return;
+    }
+    const step = PAGE_WORDS[`${at.split('/').slice(0, -2).join('/')}/:id/${id}`];
+    const label =
+      step ??
+      (owner !== undefined
+        ? `${owner}/${id}`
+        : i === 0 || (i === 1 && !GROUP_PATHS.has(parent))
+          ? segmentWords(s)
+          : `${ID_WORDS[parent] ?? ''}${nameOf(id, parent) ?? id}`);
+    owner = undefined;
+    const prev = trail[trail.length - 1];
+    // A page named as its area or as the step above ("Now" in "Now") is said once, and the step links to the deeper page.
+    if (prev && prev.label.toLowerCase() === label.toLowerCase()) {
+      trail[trail.length - 1] = { label, to: at };
+      return;
+    }
+    trail.push({ label, to: at });
   });
   const last = trail[trail.length - 1];
   if (last) trail[trail.length - 1] = { label: last.label };

@@ -21,8 +21,7 @@ describe('placeOf', () => {
     expect(placeOf('/setup/repositories/octo/app').trail.map((s) => s.label)).toEqual([
       'Setup',
       'Repositories',
-      'octo',
-      'app',
+      'octo/app',
     ]);
   });
   it('turns a dashed tab into words', () => {
@@ -47,5 +46,21 @@ describe('placeOf', () => {
       path: '/setup/pool/machines/m-linux-2',
     });
     expect(placeOf('/setup/pool/machines/m-9', name).trail[2]).toEqual({ label: 'm-9' });
+  });
+  it('says a page named as its area once, and leaves out words that only group pages', () => {
+    expect(placeOf('/pool/now').trail).toEqual([{ label: 'Now' }]);
+    expect(placeOf('/pool/now/runs/100').trail).toEqual([
+      { label: 'Now', to: '/pool/now' },
+      { label: 'Run 100' },
+    ]);
+    expect(placeOf('/pool/now/jobs/7').trail.map((s) => s.label)).toEqual(['Now', 'Job 7']);
+    expect(placeOf('/analytics/finding/f1/change').trail.map((s) => s.label)).toEqual([
+      'Analytics',
+      'f1',
+      'Review the change',
+    ]);
+    expect(
+      placeOf('/setup/pool/machines/m1/restart').trail.map((s) => s.label),
+    ).toEqual(['Setup', 'Pool', 'm1', 'Restart the service']);
   });
 });
