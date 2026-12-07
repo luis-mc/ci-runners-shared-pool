@@ -609,7 +609,10 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'Read the last lines first. The note says whether it was the code, a flaky test or the runner.',
       ]),
       p('The row also says where the job ran and how long it waited.'),
-      go({ to: JOBS_LIVE, label: 'Open Jobs' }, { to: JOBS_HISTORY, label: 'Job history' }),
+      go(
+        { to: JOBS_LIVE, label: 'Open Jobs' },
+        { to: JOBS_HISTORY, label: 'Job history' },
+      ),
       h('runner', 'When it was the runner'),
       p(
         <>
