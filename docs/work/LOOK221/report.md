@@ -30,4 +30,4 @@ Checked with no filter bar (nothing to change): `/repositories/history`, `/pool/
 - [x] Shared FilterBar phone fold + tests + CSS
 - [x] Words and design-system docs
 - [x] Headless checks and screenshots
-- [ ] CI green on head
+- [ ] CI green on head: BLOCKED. Since 19:12 Lisbon the repo has 8 workflow runs queued with no jobs and 0 in progress (also LOOK220, LOOK222, LOOK224); the push of f7a73da0 created no run at all. Not a failure of this branch; needs the Actions queue unstuck, then the runs on the head.
