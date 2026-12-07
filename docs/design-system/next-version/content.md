@@ -3977,3 +3977,24 @@ The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup*
 | `notBuilt` | Not built yet |
 
 The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
+
+## Run page and job page words (CRSP733)
+
+The words of `crsp/common/runPageWords.ts`; the others of these two pages are in the table above (`words.ts`).
+
+| Key | Word |
+| --- | --- |
+| `prevJob`, `nextJob` | ‹ Prev job, Next job ›: the two steps beside the job's title; the line after them says (2 of 3). |
+| `otherJobs` | Other jobs of this run: the name of that navigation for a screen reader. |
+| `timeline` | Timeline: the title of the pane with the run's jobs on one clock, and of the pane with the job's steps. |
+| `searchLogs`, `searchLogsPlaceholder` | Search all logs; Search the logs of every job in this run. Drawn only when the controller can search the logs of a whole run. |
+| `searchResults`, `backToResults` | Search results (the name of the results table); Back to results. |
+| `noLogLine` | No log line holds "{text}". |
+| `matches` | {n} match in this run. / {n} matches in this run. |
+| `moreTitle`, `moreRun`, `moreJob` | More; and the line inside it: Why it waits, what went wrong, annotations, artifacts, attempts, follow-ups and the checks of this commit. / Why it waits, the job card, CPU and memory, and the debug session. |
+| `attemptOf` | attempt {n} of {m}, re-run by {actor}; attempt 1 of {m}, then re-run. |
+| `failedAt` | at step {n}, {step name}. The failure line reads: {job} failed at step 3, Unit tests. {first error line} |
+| `timedOut`, `failed`, `thisJob` | timed out; failed; This job (the failure line on the job page). |
+| `checksOfCommit`, `githubRunId` | Checks of this commit; GitHub run id (facts in More). |
+| Only an admin can do this. | The reason beside Cancel run, Force cancel and Re-run for a viewer (the buttons are disabled, never left out). |
+| Force cancel appears only when the run is still open 8 seconds after Cancel run was asked. | The rule of the two buttons; the line the bar then says: The run has not stopped 8 s after the cancel. Force cancel stops its runners now. |
