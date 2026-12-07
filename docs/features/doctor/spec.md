@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-12-06
+last_verified: 2026-12-07
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -230,6 +230,8 @@ States:
 **R5.65** (M1, OPS81; scheduling R5.107) — **`timers.mode`: the timers only report.** crsp's job and run timers start in observe mode (`enforce` off): a job over 30 minutes or a run over 45 minutes is written to the audit log and noted, and nothing is stopped or cancelled until the owner switches enforcement on. The check is `info` with the title "Timers are in observe mode: jobs over the limit are reported, not stopped", the detail that the countdowns run and the audit log shows what crsp would have done, and the fix "When the reports look right, switch on Enforce timers in Settings" with a link to the setting. It is never `warn`. `ok` when the timers enforce; `skip` when the timers do not run. The check reads only (`doctor.Env.Timers`).
 
 **R5.67** (M1, CRSP267; operations R5.20) — **`runner.pin_age`: the runner version crsp pins is not far behind GitHub's.** The daily check of `apps/controller/internal/runnerpin` keeps the newest `actions/runner` release it saw; the check reads how many days the pin has been behind it. Under 21 days is ok, 21 days or more warns, 28 days or more fails, because GitHub stops a runner that does not update itself 30 days after a newer release. Until the first check it is skipped. Source: `apps/controller/internal/doctor/checks/runnerpin.go`, `doctor.RunnerPinSource`.
+
+**R5.68** (CRSP719; runners R5.206) — **Container DNS.** Check `machine.container.dns` warns when a running pool container cannot resolve a probe name (a CNAME-chain name or a blob host): "Containers on X cannot resolve <names>". Fix `fix_container_dns` ("Fix container DNS") recreates the pool containers with working resolvers; it never stops a running job and needs no confirmation. Skipped when the machine does not report it or has no pool.
 
 **R5.66** (M1, OPS78; runners R5.138) — **`listener.gate`: the listener gate only reports.** The gate that starts a persistent runner's listener only while a job needs it starts in observe mode. The finding is information, never a warning: *The listener gate is in observe mode: persistent runners keep their listener on*, with the detail that the audit log shows when crsp would have started and stopped each listener, and the fix *When the reports look right, switch on Gate persistent runners in Settings.* When the gate enforces it is ok; when it does not run the check is skipped. New check, so the core count is 55.
 
@@ -586,6 +588,7 @@ Rows that name a file without "planned" are built. Planned rows have no test yet
 | R5.64 | `apps/controller/internal/doctor/checks/poolmemory_test.go` TestPoolMemoryFinding, TestPoolMemoryOfflineMachineIsSkipped; `apps/controller/internal/doctor/wire/wire_test.go` (53 core checks) |
 | R5.65 | `apps/controller/internal/doctor/checks/runnertools_test.go` TestRunnerToolsPlan, TestRunnerToolsPlanSaysWhichXcodeToInstall |
 | R5.67 | `apps/controller/internal/doctor/checks/runnerpin_test.go` TestRunnerPinAge |
+| R5.68 | `apps/controller/internal/doctor/checks/containerdns_test.go`; `apps/controller/cmd/crsp/doctorfix_agent_test.go` TestContainerDNSFix |
 | R5.65 | `apps/controller/internal/doctor/checks/timers_test.go` TestTimersMode |
 | R5.65 | `apps/controller/internal/doctor/checks/health_test.go` TestHealthDisk, TestHealthRestartSleepBattery, TestHealthClockVersionsOOMThrottle, TestHealthHeartbeat, TestHealthSkips, TestHealthChecksAreNineAndNotInRegister; `apps/controller/cmd/crsp/health_wiring_test.go` TestDoctorHealthMapping | built (OPS83) |
 | R5.66 | `apps/controller/internal/machinehealth/service_test.go` TestThresholds; `apps/controller/internal/api/handlers_machinehealth_test.go` TestHealthThresholdsRoutes; `apps/controller/internal/doctor/checks/health_test.go` TestHealthDisk (the limit is read from the settings) | built (OPS83) |
