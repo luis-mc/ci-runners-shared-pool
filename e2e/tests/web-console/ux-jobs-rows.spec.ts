@@ -49,7 +49,9 @@ const ROW_SOURCE = (labels: string[]) => `(() => {
     if (!t.getClientRects().length || t.closest('.ds-table__expanded')) return;
     const cap = t.querySelector('caption');
     const name = (cap ? cap.textContent : 'table') + ' #' + n;
-    const rows = [...(t.tBodies[0] ? t.tBodies[0].rows : [])].filter((r) => !r.classList.contains('ds-table__expanded'));
+    const rows = [...(t.tBodies[0] ? t.tBodies[0].rows : [])].filter((r) => !r.classList.contains('ds-table__expanded'))
+      // CRSP710: a row with a status reason stacks it under the state word, so it is taller by design.
+      .filter((r) => !r.querySelector('[data-long]'));
     const heights = rows.map((r) => Math.round(r.getBoundingClientRect().height));
     const tall = Math.max(0, ...heights);
     if (tall > oneLine) out.add(name + ': a row is ' + tall + ' px high, more than one line (' + oneLine + ' px)');

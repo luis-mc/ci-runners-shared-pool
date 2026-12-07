@@ -30,6 +30,7 @@ permissions:
 jobs:
   build:
     name: build
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     uses: ./.github/workflows/build.yml
     with:
       version: ${{ github.sha }}

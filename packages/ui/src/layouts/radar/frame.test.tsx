@@ -7,7 +7,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KeyHints } from '../../components/KeyHints';
 import { Header, type FrameCommand, type NavItem } from '../../components/Shell';
-import { RadarFrame, placeOf } from './Frame';
+import { RadarFrame, placeOf, placeWords } from './Frame';
 
 afterEach(cleanup);
 
@@ -108,6 +108,35 @@ describe('Radar frame: the top block', () => {
     frame('/setup/machines');
     const prompt = document.querySelector('.radar-prompt__place');
     expect(prompt?.textContent).toBe('❯ crsp Setup > Machines /setup/machines');
+  });
+  it('says a page named as its area once, and resolves "/" to the first page of the home area (CRSP704)', () => {
+    expect(placeWords('Now', 'Now')).toBe('Now');
+    expect(placeWords('Setup', 'Machines')).toBe('Setup > Machines');
+    expect(placeWords('Now', undefined)).toBe('Now');
+    const home: NavItem[] = [
+      {
+        to: '/',
+        label: 'Now',
+        end: true,
+        pages: [
+          { to: '/pool/now', label: 'Now' },
+          { to: '/pool/history', label: 'History' },
+        ],
+      },
+    ];
+    expect(placeOf(home, '/').page?.to).toBe('/pool/now');
+    expect(placeOf(AREAS, '/pool/nowhere').page).toBeUndefined();
+    frame('/');
+    expect(document.querySelector('.radar-prompt__place')?.textContent).toBe(
+      '❯ crsp Overview /',
+    );
+    cleanup();
+    frame('/pool/now', {
+      areas: [{ to: '/pool', label: 'Now', pages: [{ to: '/pool/now', label: 'Now' }] }],
+    });
+    expect(document.querySelector('.radar-prompt__place')?.textContent).toBe(
+      '❯ crsp Now /pool/now',
+    );
   });
   it('toggles the phone menu with one button that says where you are', () => {
     frame('/setup/machines');

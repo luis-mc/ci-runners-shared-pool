@@ -111,7 +111,15 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           case "$EVENT" in
-            push) python3 scripts/delivery/ci_skip_check.py ;;
+            push)
+              # CRSP701: the same tree as a green pull request head (every run on it green) skips first;
+              # anything else falls back to the older per-workflow check below (both fail closed).
+              GITHUB_OUTPUT="$RUNNER_TEMP/same-tree.out" python3 scripts/ci/same_tree_gate.py
+              if grep -qx 'skip=true' "$RUNNER_TEMP/same-tree.out"; then
+                cat "$RUNNER_TEMP/same-tree.out" >> "$GITHUB_OUTPUT"
+              else
+                python3 scripts/delivery/ci_skip_check.py
+              fi ;;
             pull_request) python3 scripts/ci/pr_config_only.py ;;
             *) echo "skip=false" >> "$GITHUB_OUTPUT" ;;
           esac
@@ -285,7 +293,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - uses: ./.github/actions/pnpm-cache
@@ -357,7 +365,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - uses: ./.github/actions/pnpm-cache
@@ -418,7 +426,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - name: Go modules
@@ -480,7 +488,7 @@ jobs:
           go-version-file: go.mod
           cache: false
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - uses: ./.github/actions/pnpm-cache
@@ -711,7 +719,7 @@ jobs:
       # The slow part: the tools stage (apt, node, gh, the Actions runner).
       - name: docker build base tools stage (no publish)
         if: ${{ steps.copy.outputs.reused != 'true' }}
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/linux-base
           target: tools
@@ -727,7 +735,7 @@ jobs:
           cache-from: type=gha,scope=base-${{ matrix.arch }}
           cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=base-${{ matrix.arch }}' || '' }}
       - name: docker build base image (no push)
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/linux-base
           # CRSP323: on a reuse the last stage builds on the stored tools stage, else on the stage.
@@ -781,7 +789,7 @@ jobs:
       # launches each browser headless as the self-check). Build only, no push.
       - name: docker build browsers layer (no push)
         if: ${{ matrix.all }}
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/layers/browsers
           build-args: BASE_IMAGE=${{ env.REG }}/crsp-linux-base-tools:ci
@@ -802,7 +810,7 @@ jobs:
       # The build runs the layer's self-check, so a missing tool fails here.
       - name: docker build windows-packaging layer (no push)
         if: ${{ matrix.all }}
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/layers/windows-packaging
           build-args: |
@@ -815,7 +823,7 @@ jobs:
       # The extra packages layer builds on this one, so it goes to the registry.
       - name: docker build linux-packaging layer (no push)
         if: ${{ matrix.all }}
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/layers/linux-packaging
           build-args: |
@@ -830,7 +838,7 @@ jobs:
       # CRSP209: its own cache scope (llvm-<arch>) read and written here; with the
       # base digest should now be stable (provenance off above) the 10.7 min layer is a cache hit.
       - name: docker build llvm layer (no push)
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/layers/llvm
           provenance: false
@@ -844,7 +852,7 @@ jobs:
           cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=llvm-${{ matrix.arch }}' || '' }}
       - name: docker build kvm layer (no push)
         if: ${{ matrix.all }}
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/layers/kvm
           build-args: |
@@ -858,7 +866,7 @@ jobs:
       # layer, with a list of names (CRSP60). Build only, no push.
       - name: docker build extra packages layer (no push)
         if: ${{ matrix.all }}
-        uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/layers/extra-packages
           build-args: |
@@ -903,7 +911,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
       - uses: ./.github/actions/pnpm-cache

@@ -25,6 +25,10 @@
 # push. DELIVERY_FREEZE_OVERRIDE=1 allows it and the running CI restarts. A late branch
 # rides the next train.
 #
+# Generated docs (CRSP699): scripts/ci/prepush_docs_fresh.py refuses a push that changes docs/ while a
+# generated docs file is stale (it builds the index from the dev-standards pin of
+# .github/workflows/dev-standards.yml in a temporary worktree). No git or network: a warning, the push goes on.
+#
 # A project's own pre-push check lives beside this file as `pre-push.local` (an
 # existing hook is moved there at install, never overwritten). After the guards
 # pass, this runs it with the same arguments and the same stdin; if it fails, the
@@ -137,6 +141,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   if [ -f scripts/delivery/e2e_push_check.py ]; then
     # shellcheck disable=SC2086
     "$py" scripts/delivery/e2e_push_check.py --commit "$local_sha" $base_args </dev/null || fail=1
+  fi
+  # CRSP699: a push that changes docs/ must carry fresh generated docs (dev-standards G1).
+  if [ -f scripts/ci/prepush_docs_fresh.py ]; then
+    "$py" scripts/ci/prepush_docs_fresh.py --commit "$local_sha" --base "$remote_sha" </dev/null || fail=1
   fi
 done < "$stdin_file"
 

@@ -188,7 +188,7 @@ export const TEXT_MEASURES = {
     }
     return bad;`,
   /** UX-72 (v3): at desktop width a row may grow only because a value in it wraps. A row taller than the shortest
-   *  row of its table with no wrapped text in it (no text of two or more lines) is a breach. */
+   *  row of its table with no wrapped text in it (no text of two or more lines) and no stacked cell (CRSP710) is a breach. */
   rowHeights: String.raw`${VISIBLE}
     if (window.innerWidth < 1000) return [];
     const bad = [];
@@ -200,6 +200,8 @@ export const TEXT_MEASURES = {
       if (rows.length < 2) continue;
       const heights = rows.map((r) => Math.round(r.getBoundingClientRect().height));
       const min = Math.min(...heights);
+      // CRSP710: a status word with its reason and the button that opens the full text stack in one cell (a column of lines), so a row with such a stack is taller by design.
+      const stacks = (r) => Array.from(r.querySelectorAll('td *')).some((c) => c.children.length > 1 && getComputedStyle(c).display.endsWith('flex') && getComputedStyle(c).flexDirection === 'column');
       const wraps = (r) => Array.from(r.querySelectorAll('td, th, td *')).some((c) => {
         for (const k of Array.from(c.childNodes)) {
           if (k.nodeType !== 3 || !(k.textContent || '').trim()) continue;
@@ -210,7 +212,7 @@ export const TEXT_MEASURES = {
         }
         return false;
       });
-      const odd = rows.filter((r, i) => heights[i] - min > 2 && !wraps(r));
+      const odd = rows.filter((r, i) => heights[i] - min > 2 && !wraps(r) && !stacks(r));
       if (odd.length)
         bad.push('table #' + n + ' (' + ((t.querySelector('caption') || {}).textContent || 'no caption').trim().slice(0, 30) + ') rows are ' + heights.join('/') + ' px high and a taller row has no wrapped text');
     }
