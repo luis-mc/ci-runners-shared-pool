@@ -179,16 +179,21 @@ project_gates() {
     step "go vet"
     go_clean vet ./... || fail=1
 
-    if command -v golangci-lint >/dev/null 2>&1; then
+    # OPS103 (owner D333): golangci-lint runs only when this push changes a Go file, the same scope CI
+    # uses, so a console-only push never depends on the sandbox's lint build. No base ref: lint runs.
+    go_lint=1
+    if git rev-parse --verify --quiet "${base_ref:-origin/main}" >/dev/null &&
+       ! git diff --name-only --diff-filter=d "${base_ref:-origin/main}"...HEAD -- '*.go' go.mod go.sum 2>/dev/null | grep -q .; then
+      go_lint=0
+    fi
+    if [ "$go_lint" = 0 ]; then
+      echo "pre-push: no Go file changed; golangci-lint skipped (CI runs it when Go changes)." >&2
+    elif command -v golangci-lint >/dev/null 2>&1; then
       step "golangci-lint"
       golangci-lint run ./... || fail=1
       # CRSP377 (S8): *_windows.go files are invisible to the Linux pass; CI runs the same GOOS=windows pass.
-      # Only when this push changes a Go file, as CI does (the macOS pass needs cgo and stays out).
-      if git rev-parse --verify --quiet "${base_ref:-origin/main}" >/dev/null &&
-         git diff --name-only --diff-filter=d "${base_ref:-origin/main}"...HEAD -- '*.go' go.mod go.sum 2>/dev/null | grep -q .; then
-        step "golangci-lint (GOOS=windows)"
-        GOOS=windows golangci-lint run ./... || fail=1
-      fi
+      step "golangci-lint (GOOS=windows)"
+      GOOS=windows golangci-lint run ./... || fail=1
     else
       echo "pre-push: golangci-lint not installed; skipped (CI runs it)." >&2
     fi
