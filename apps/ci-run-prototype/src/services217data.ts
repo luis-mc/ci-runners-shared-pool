@@ -523,14 +523,12 @@ const SENT: readonly Sent[] = [
 
 export interface SvcStore {
   busy: Readonly<Record<string, true>>;
-  repoOn: Readonly<Record<string, boolean>>;
   perms: readonly Perm[];
   polling: boolean;
   people: readonly Person[];
   tokens: readonly Token[];
   gh: GhSettings;
   rotated: string;
-  checked: Readonly<Record<string, true>>;
   builds: readonly Build[];
   /** Repository -> profile id; absent: let crsp decide. */
   profileFor: Readonly<Record<string, string>>;
@@ -544,14 +542,12 @@ export interface SvcStore {
 
 let state: SvcStore = {
   busy: {},
-  repoOn: {},
   perms: PERMS,
   polling: GH_PROBLEM,
   people: GH_EMPTY ? PEOPLE.slice(0, 1) : PEOPLE,
   tokens: GH_EMPTY ? [] : TOKENS,
   gh: GH_DEFAULTS,
   rotated: '12 Oct 2026',
-  checked: {},
   builds: IM_MANY ? manyBuilds() : BUILDS,
   profileFor: {},
   caches: CACHES,
@@ -608,23 +604,6 @@ function change(patch: (s: SvcStore) => Partial<SvcStore>, text: string, code: s
 
 // GitHub App ----------------------------------------------------------------------------------------------------
 
-export function setRepoPool(repo: string, was: boolean, on: boolean) {
-  if (was === on) return;
-  change(
-    (s) => ({ repoOn: { ...s.repoOn, [repo]: on } }),
-    `turned the pool ${on ? 'on' : 'off'} for ${repo}.`,
-    `repo.pool repo=${repo} enabled=${on}`,
-  );
-}
-export function checkRepo(repo: string) {
-  work(
-    `check-${repo}`,
-    1400,
-    (s) => ({ checked: { ...s.checked, [repo]: true } }),
-    `checked the runs-on files of ${repo}.`,
-    `repo.check_runs_on repo=${repo}`,
-  );
-}
 export function grantPerm(id: string) {
   const p = state.perms.find((x) => x.id === id);
   if (!p) return;

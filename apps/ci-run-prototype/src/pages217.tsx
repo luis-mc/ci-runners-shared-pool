@@ -22,11 +22,13 @@ import {
   Table,
   Tabs,
   TextField,
+  TextLink,
   type Column,
   type StatusKind,
 } from '@crsp/ui';
 import { clock, repoShort } from './data';
-import { allRepos, repoIsOff, usePoolProblems } from './elements9';
+import { allRepos, problemsOn, repoIsOff, usePoolProblems } from './elements9';
+import { repositoryPath } from './places';
 import { ProblemsPane } from './doctor214';
 import { Live } from './pages5';
 import { SETTING_DEFS, runFix, saveSetting, useStore, type Store } from './store';
@@ -54,7 +56,6 @@ import {
   addPerson,
   buildAgain,
   cacheUsedGb,
-  checkRepo,
   deliveries,
   grantPerm,
   importDownload,
@@ -67,7 +68,6 @@ import {
   setGh,
   setNever,
   setProfileFor,
-  setRepoPool,
   setRule,
   stepNow,
   switchToWebhooks,
@@ -245,9 +245,13 @@ const RESULT_KIND: Record<Result, StatusKind> = {
   missed: 'waiting',
 };
 
+/** D347: what the App knows of one repository. Read-only: pool on/off and its rules live on the repository's page. */
 interface RepoRow {
   repo: string;
-  on: boolean;
+  /** The App is installed on the repository (all repositories of luis-mc). */
+  sees: boolean;
+  /** The App's permissions this repository lacks, from the one problem list (Doctor, the repository page). */
+  lacks: string[];
   result: Result;
   fails: number;
   ago: string;
@@ -329,16 +333,23 @@ function RepositoriesTab({
   repos: readonly string[];
   down: boolean;
 }) {
+  // One source (D347): a repository's state here is the state of the problem list and the pool store that Setup >
+  // Repositories and Doctor read, so padevia shows the same missing permission on every page.
+  const problems = usePoolProblems();
   const varsOk = v.perms.find((p) => p.id === 'variables')?.granted ?? true;
   const rows: RepoRow[] = repos.map((repo, i) => {
     const bad = down ? i % 3 : 0;
+    const lacks = problemsOn(problems, { kind: 'repo', repo })
+      .filter((p) => p.id.startsWith('perm-'))
+      .map(() => W.actionsRead);
     return {
       repo,
-      on: v.repoOn[repo] ?? !repoIsOff(repo, s),
+      sees: true,
+      lacks,
       result: bad === 1 ? 'failed' : bad === 2 ? 'missed' : 'ok',
       fails: bad === 1 ? 3 : bad === 2 ? 1 : 0,
       ago: down && bad ? '3 h ago' : `${((i * 3) % 14) + 1} min ago`,
-      vars: (v.repoOn[repo] ?? !repoIsOff(repo, s)) && varsOk,
+      vars: !repoIsOff(repo, s) && varsOk && !lacks.length,
     };
   });
   const cols: Column<RepoRow>[] = [
@@ -346,25 +357,32 @@ function RepositoriesTab({
       id: 'r',
       header: W.repository,
       grow: 3,
-      cell: (r) => repoShort(r.repo),
+      cell: (r) => <TextLink to={repositoryPath(r.repo)}>{repoShort(r.repo)}</TextLink>,
       title: (r) => r.repo,
       sort: (r) => r.repo,
       line: 1,
     },
     {
-      id: 'p',
-      header: W.pool,
+      id: 'a',
+      header: W.appSees,
       cell: (r) => (
-        <Switch
-          label={`${W.pool} ${repoShort(r.repo)}`}
-          on={r.on}
-          busy={Boolean(v.busy[`check-${r.repo}`])}
-          disabledReason={locked}
-          onChange={(on) => setRepoPool(r.repo, r.on, on)}
-        />
+        <Status kind={r.sees ? 'ok' : 'failed'} word={r.sees ? W.yes : W.no} />
       ),
-      sort: (r) => Number(r.on),
+      sort: (r) => Number(r.sees),
+      line: 2,
+    },
+    {
+      id: 'p',
+      header: W.permissions,
+      cell: (r) =>
+        r.lacks.length ? (
+          <Status kind="failed" word={`${W.missing}: ${r.lacks.join(', ')}`} />
+        ) : (
+          <Status kind="ok" word={W.permsOkShort} />
+        ),
+      sort: (r) => r.lacks.length,
       line: 1,
+      wrap: true,
     },
     {
       id: 'w',
@@ -386,57 +404,21 @@ function RepositoriesTab({
       header: W.variables,
       cell: (r) => <Status kind={r.vars ? 'ok' : 'off'} word={r.vars ? W.yes : W.no} />,
       sort: (r) => Number(r.vars),
-      line: 2,
+      secondary: true,
     },
   ];
   if (!rows.length) return <p className="p-empty">{W.noRepos}</p>;
   return (
-    <Table
-      caption={W.tabRepositories}
-      columns={cols}
-      rows={rows}
-      rowKey={(r) => r.repo}
-      fold="lines"
-      rowLabel={(r) => r.repo}
-      detail={{
-        label: W.details,
-        render: (r) => (
-          <RowDetail>
-            <FactGrid
-              dense
-              items={[
-                { name: W.installation, value: `luis-mc, ${W.allRepos}` },
-                {
-                  name: W.permissions,
-                  value: v.perms.every((p) => p.granted)
-                    ? W.permsOk
-                    : `${W.missing}: ${v.perms
-                        .filter((p) => !p.granted)
-                        .map((p) => p.name)
-                        .join(', ')}`,
-                },
-                { name: W.policy, value: W.policyText },
-                {
-                  name: W.runsOnCheck,
-                  value: v.checked[r.repo] ? W.justNow : W.hourly,
-                },
-                { name: W.lastDelivery, value: `${r.result}, ${r.ago}` },
-              ]}
-            />
-          </RowDetail>
-        ),
-      }}
-      action={{
-        label: W.check,
-        name: (r) => r.repo,
-        press: (r) => ({
-          onPress: () => checkRepo(r.repo),
-          busy: Boolean(v.busy[`check-${r.repo}`]),
-          busyLabel: W.checking,
-          ...lock,
-        }),
-      }}
-    />
+    <>
+      <p className="p-fold-line">{W.reposReadOnly}</p>
+      <Table
+        caption={W.tabRepositories}
+        columns={cols}
+        rows={rows}
+        rowKey={(r) => r.repo}
+        fold="lines"
+      />
+    </>
   );
 }
 
