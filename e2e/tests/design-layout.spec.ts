@@ -398,7 +398,7 @@ for (const screen of SCREENS) {
   });
 }
 
-// LOOK185 (prototype MachineActionsPane): Stop new jobs and Resume are one row of the Machine actions pane; the
+// LOOK185 (prototype MachineActionsPane): Pause and Resume are one row of the Machine actions pane; the
 // button is at the end of its row and the Facts box does not move between the two states.
 for (const width of [1300, 393, 360]) {
   test(`machine header: action at the end, same height in both states at ${width} px`, async ({
@@ -420,7 +420,7 @@ for (const width of [1300, 393, 360]) {
       const facts = (await page.getByRole('heading', { name: 'Facts' }).boundingBox())!;
       return { header, b, facts };
     };
-    const before = await measure('Stop new jobs');
+    const before = await measure('Pause');
     mock.on('GET', '/api/v1/machines/:id', stoppedMachine());
     const after = await measure('Resume');
     for (const m of [before, after]) {

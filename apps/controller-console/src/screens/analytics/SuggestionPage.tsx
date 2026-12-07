@@ -1,7 +1,6 @@
 // One suggestion (LOOK181, prototype SuggestionScreen): what was measured, the steps, the estimate a week, first
 // and last seen, Review before applying (Apply with the plan state) and Hide for 7 days / Show it now (P9).
 import {
-  Breadcrumbs,
   Button,
   Message,
   Page,
@@ -44,11 +43,6 @@ const evidenceColumns: Column<Evidence>[] = [
   { id: 'value', header: 'Value', cell: (e) => e.value, kind: 'grow', grow: 2 },
 ];
 
-const trail = [
-  { label: 'Analytics', to: '/analytics' },
-  { label: W.title, to: '/analytics/suggestions' },
-];
-
 function View({ f }: { f: Finding }) {
   const client = useClient();
   const [until, setUntil] = useState<string | undefined>(f.dismissed_until);
@@ -63,7 +57,6 @@ function View({ f }: { f: Finding }) {
   const steps = stepsFor(f);
   return (
     <>
-      <Breadcrumbs trail={[...trail, { label: f.title }]} />
       <PageHeader
         title={f.title}
         lead={`${savesWords(f.minutes_saved_week)} Confidence: ${confidenceOf(f)}. First seen ${formatShortDateTime(f.first_seen)}, last seen ${formatShortDateTime(f.last_seen)}.`}
@@ -126,7 +119,6 @@ export function SuggestionPage() {
     <Page>
       {result.state === 'failed' && result.data === undefined ? (
         <>
-          <Breadcrumbs trail={[...trail, { label: 'No such suggestion' }]} />
           <PageHeader
             title="No such suggestion"
             lead="It may have been applied or removed."

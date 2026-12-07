@@ -39,6 +39,9 @@ jobs:
       - uses: ./.github/actions/pnpm-cache
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter controller-console build
+        env:
+          # CRSP723: the page knows the version it was built with, to tell when the service runs a newer one.
+          CRSP_VERSION: ${{ inputs.version }}
       - run: node scripts/ci/embed-web.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

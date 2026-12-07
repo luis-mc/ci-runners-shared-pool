@@ -3,6 +3,7 @@
 // the owner presses the button, then links to it. Nothing here merges, and nothing opens a pull request by itself.
 import {
   Button,
+  CappedList,
   ChoiceChips,
   CodeBlock,
   ExternalButton,
@@ -69,12 +70,15 @@ export function RunsOnPrPane({
   repositoryId,
   id,
   needed = false,
+  parts,
 }: {
   repositoryId?: number;
   /** The pane's id; on a repository's page it is runs-on-pr. */
   id?: string | undefined;
   /** The Needs part draws it: a need of this repository asks for the switch, so the pane says why (CRSP512 G). */
   needed?: boolean | undefined;
+  /** What the next pull request does, and what the user fixes in crsp instead (CRSP709). */
+  parts?: { pullRequest: readonly string[]; inCrsp: readonly string[] } | undefined;
 }) {
   const client = useClient();
   const session = useSession();
@@ -195,6 +199,21 @@ export function RunsOnPrPane({
             cannot send their jobs to your runners. Switch to crsp runners to change those
             lines.
           </Message>
+        ) : null}
+        {needed && parts && parts.pullRequest.length > 0 ? (
+          <Stack>
+            <Text>The next pull request changes:</Text>
+            <CappedList items={[...parts.pullRequest]} />
+          </Stack>
+        ) : null}
+        {needed && parts && parts.inCrsp.length > 0 ? (
+          <Stack>
+            <Text>
+              The pull request does not fix these. You fix them in crsp, not in the
+              repository:
+            </Text>
+            <CappedList items={[...parts.inCrsp]} />
+          </Stack>
         ) : null}
         <Text>
           {all

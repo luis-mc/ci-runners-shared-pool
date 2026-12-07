@@ -5,7 +5,6 @@
 // after a reload reads the outcome from the server.
 import {
   BulletList,
-  Breadcrumbs,
   Facts,
   Message,
   Page,
@@ -444,12 +443,6 @@ export function PoolNameWizard({
 export function PoolRenamePage() {
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/shared/github', label: 'GitHub App' },
-          { label: 'Rename the pool' },
-        ]}
-      />
       <PageHeader title="Rename the pool" />
       <PoolNameWizard mode="rename" />
     </Page>

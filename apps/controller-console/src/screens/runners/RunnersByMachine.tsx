@@ -34,17 +34,16 @@ export function countByMachine(
         machine,
         total: mine.length,
         busy: mine.filter((r) => r.state === 'busy').length,
-        paused: mine.filter((r) => r.state === 'stopped' || r.state === 'draining')
-          .length,
+        paused: mine.filter((r) => r.state === 'paused').length,
         backends: [...new Set(mine.map((r) => r.backend))],
       };
     });
 }
 
-/** "3 runners, 1 busy, 2 paused or drained. docker." */
+/** "3 runners, 1 busy, 2 paused. docker." */
 export function machineRunnersLine(c: MachineRunnerCount): string {
   const parts = [`${c.total} ${c.total === 1 ? 'runner' : 'runners'}`, `${c.busy} busy`];
-  if (c.paused > 0) parts.push(`${c.paused} paused or drained`);
+  if (c.paused > 0) parts.push(`${c.paused} paused`);
   return `${parts.join(', ')}.${c.backends.length > 0 ? ` ${c.backends.join(', ')}.` : ''}`;
 }
 

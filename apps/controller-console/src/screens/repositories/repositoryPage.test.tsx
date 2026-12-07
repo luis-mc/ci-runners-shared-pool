@@ -39,14 +39,14 @@ describe('repository page', () => {
       .on('GET', '/api/v1/repositories/:id/needs', waiting);
   }
 
-  it('shows the title once, and the trail names the page kind', async () => {
+  it('shows the title once, and the frame trail names the repository once', async () => {
     renderApp(page(), '/setup/repositories/octo/app');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'octo/app' }),
     ).toBeTruthy();
     const trail = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(trail).queryByText('octo/app')).toBeNull();
-    expect(within(trail).getByText('Repository')).toBeTruthy();
+    expect(within(trail).getByText('octo/app')).toBeTruthy();
+    expect(within(trail).getByRole('link', { name: 'Repositories' })).toBeTruthy();
   });
 
   it('puts What this repository needs before State', async () => {

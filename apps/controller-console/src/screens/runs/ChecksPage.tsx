@@ -3,7 +3,6 @@
 // the page shows the grant card (GrantGuide). The page passes data only: every part is from @crsp/ui.
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   ExternalButton,
   LinkButton,
@@ -26,7 +25,6 @@ import { GrantGuide } from '../GrantGuide';
 import {
   CHECKS_PERMISSIONS,
   CHECK_RANK,
-  NOW_PATH,
   STATE_KIND,
   STATE_WORDS,
   checkLink,
@@ -103,9 +101,6 @@ export function ChecksPage() {
     result.error.code === 'needs_permission';
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: NOW_PATH, label: 'Now' }, { label: `Checks of ${shortSha(sha)}` }]}
-      />
       {refused ? (
         <>
           <PageHeader title={`Checks of ${shortSha(sha)}`} />
@@ -178,9 +173,11 @@ function ChecksBody({ d, reload }: { d: CommitChecks; reload: () => void }) {
           ) : undefined
         }
         primary={
-          <LinkButton kind="primary" to={failedTo ?? NOW_PATH}>
-            {failedTo ? 'Open the failed step' : 'Back to Now'}
-          </LinkButton>
+          failedTo ? (
+            <LinkButton kind="primary" to={failedTo}>
+              Open the failed step
+            </LinkButton>
+          ) : undefined
         }
       />
     </Stack>

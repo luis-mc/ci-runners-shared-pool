@@ -5,7 +5,6 @@
 // shared parts draw it. The route is wired by the Setup switch task (P38); this file only exports the element.
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   ChoiceField,
   Empty,
@@ -83,12 +82,6 @@ export function ImagesPage() {
   );
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: SHARED_PATH, label: 'Shared services' },
-          { label: 'Images and caches' },
-        ]}
-      />
       <PageHeader
         title="Images and caches"
         lead="Each machine keeps an image, built and kept up to date by crsp. Caches make jobs start warm. Nothing here needs a click to work; the buttons are for when you want it now."

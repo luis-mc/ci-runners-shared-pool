@@ -501,7 +501,7 @@ func (f doctorFleet) Runners(ctx context.Context) ([]doctor.Runner, error) {
 			continue // a pool runner has no registration; its hidden registrations are listed
 		}
 		dr := doctor.Runner{
-			ID: r.ID, Name: r.Name, MachineID: r.MachineID, MachineName: names[r.MachineID], OS: r.OS, Kind: r.Kind,
+			ID: r.ID, Name: r.Name, MachineID: r.MachineID, MachineName: names[r.MachineID], OS: r.OS, Kind: r.Kind, State: string(r.State),
 			Labels: r.Labels, GitHubRunnerID: r.GitHubRunnerID, ServiceName: r.ServiceName, FolderReadable: true, UncleanReason: r.UncleanReason,
 			LegacyLight: runners.IsLegacyLight(r),
 		}

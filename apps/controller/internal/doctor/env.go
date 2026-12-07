@@ -240,6 +240,10 @@ type Runner struct {
 	MachineName string
 	OS          string
 	Kind        string // persistent or ephemeral
+	// State is the runner's own state in the product: paused and draining mean
+	// it was told to take no new job, so its listener and service are stopped
+	// on purpose and GitHub lists it offline (runners R5.4, doctor R5.69).
+	State string
 	// UncleanReason is why the clean-up after a job failed; the runner takes
 	// no new job until it is clean (runners R5.90).
 	UncleanReason string

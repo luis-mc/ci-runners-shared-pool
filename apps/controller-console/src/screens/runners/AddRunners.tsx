@@ -3,7 +3,6 @@
 // (UX-38). The stored plan id is in the address (?plan=).
 import {
   BulletList,
-  Breadcrumbs,
   Button,
   CheckRow,
   ChoiceField,
@@ -783,12 +782,6 @@ export function AddRunnersWizard() {
 export function AddRunnersPage() {
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/pool/runners', label: 'Runners' },
-          { label: 'Add runners' },
-        ]}
-      />
       <PageHeader title="Add runners" />
       <AddRunnersWizard />
     </Page>

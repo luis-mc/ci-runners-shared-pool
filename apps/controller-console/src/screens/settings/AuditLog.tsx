@@ -4,7 +4,6 @@
 // shows up without a reload. Config export downloads the configuration without any secret; a secret is named only as
 // set or not set.
 import {
-  Breadcrumbs,
   Button,
   Code,
   DateTime,
@@ -140,10 +139,6 @@ export function AuditLogSettings() {
 
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: '/settings', label: 'Settings' }, { label: 'Audit log' }]}
-        back="← Back to {name}"
-      />
       <PageHeader
         title="Audit log"
         lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask."

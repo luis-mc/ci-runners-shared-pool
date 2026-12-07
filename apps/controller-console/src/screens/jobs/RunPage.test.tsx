@@ -104,7 +104,7 @@ describe('Run page', () => {
     expect(screen.getByText(/1 failed, 1 passed, 1 skipped/)).toBeTruthy();
     const crumbs = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(crumbs).getByRole('link', { name: 'Now' })).toBeTruthy();
-    expect(within(crumbs).getByText('octo/app #100')).toBeTruthy();
+    expect(within(crumbs).getByText('Run 100')).toBeTruthy();
   });
 
   it('puts the failure first: the failed step, the error lines and a link to the log at the error', async () => {

@@ -85,7 +85,11 @@ func cmdRunner() *command {
 				run: func(c *call, args []string) error { return c.runnerStart(args) }},
 			{name: "env", summary: "show the merged environment of a runner (sensitive values masked)", args: "NAME",
 				run: func(c *call, args []string) error { return c.runnerEnv(args) }},
-			{name: "remove", summary: "remove a runner after its job ends", args: "NAME [--yes]",
+			{name: "pause", summary: "stop giving a runner new jobs; a running job finishes", args: "NAME",
+				run: func(c *call, args []string) error { return c.runnerPause(args, true) }},
+			{name: "resume", summary: "let a paused runner take jobs again", args: "NAME",
+				run: func(c *call, args []string) error { return c.runnerPause(args, false) }},
+			{name: "remove", summary: "remove a runner after its job ends; removes the GitHub registration and the files on the machine", args: "NAME [--yes]",
 				flags: drainFlags,
 				run:   func(c *call, args []string) error { return c.runnerRemove(args) }},
 			{name: "delete-offline", summary: "delete the registration of an offline runner whose machine cannot remove it", args: "NAME [--yes]",
@@ -560,6 +564,59 @@ func (c *call) runnerRemove(args []string) error {
 		return output.JSON(c.env.Stdout, map[string]string{"removed": run.Name})
 	}
 	_, _ = fmt.Fprintf(c.env.Stderr, "Runner %s removed.\n", run.Name)
+	return nil
+}
+
+// runnerPause pauses or resumes a runner: it stays registered, takes no new
+// job while paused, and a running job finishes (runners R5.4). A runner on the
+// controller's PC may be paused; only the machine itself is never offered.
+func (c *call) runnerPause(args []string, pause bool) error {
+	verb := "resume"
+	if pause {
+		verb = "pause"
+	}
+	if len(args) != 1 {
+		return fail(ExitUsage, "Usage: crsp runner %s NAME", verb)
+	}
+	s, err := c.open()
+	if err != nil {
+		return err
+	}
+	run, err := c.findRunner(s, args[0])
+	if err != nil {
+		return err
+	}
+	var out *client.Runner
+	if pause {
+		r, err := s.client.PauseRunnerWithResponse(c.env.Context, run.Id)
+		if err != nil {
+			return s.transport(err)
+		}
+		if err := apiError(r.StatusCode(), r.Body); err != nil {
+			return err
+		}
+		out = r.JSON200
+	} else {
+		r, err := s.client.ResumeRunnerWithResponse(c.env.Context, run.Id)
+		if err != nil {
+			return s.transport(err)
+		}
+		if err := apiError(r.StatusCode(), r.Body); err != nil {
+			return err
+		}
+		out = r.JSON200
+	}
+	if c.g.json && out != nil {
+		return output.JSON(c.env.Stdout, out)
+	}
+	switch {
+	case !pause:
+		_, _ = fmt.Fprintf(c.env.Stderr, "Runner %s takes jobs again.\n", run.Name)
+	case run.CurrentJob != nil:
+		_, _ = fmt.Fprintf(c.env.Stderr, "Runner %s is paused. Its running job %s finishes; it takes no new job.\n", run.Name, jobTitle(*run.CurrentJob))
+	default:
+		_, _ = fmt.Fprintf(c.env.Stderr, "Runner %s is paused. It takes no new job.\n", run.Name)
+	}
 	return nil
 }
 

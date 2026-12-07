@@ -51,6 +51,8 @@ tasks:
 
   web:build:
     desc: Build the web console and copy it into apps/controller/internal/webui/dist
+    env:
+      CRSP_VERSION: '{{.VERSION}}'
     cmds:
       - pnpm --filter controller-console build
       - node scripts/ci/embed-web.mjs

@@ -16339,7 +16339,7 @@ type ClientInterface interface {
 
 	// DrainMachineWithBody Stop new jobs on a machine; running jobs finish
 	//
-	// machines R5.30 to R5.33.
+	// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -16348,7 +16348,7 @@ type ClientInterface interface {
 
 	// DrainMachine Stop new jobs on a machine; running jobs finish
 	//
-	// machines R5.30 to R5.33.
+	// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -17354,7 +17354,7 @@ type ClientInterface interface {
 
 	// PauseRunner Pause a runner
 	//
-	// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+	// runners R5.4. The runner stays registered and takes no new job; a running job finishes. State `paused`. One audit row. `crsp runner pause`.
 	//
 	// Corresponds with POST /api/v1/runners/{runnerId}/pause (the `PauseRunner` operationId).
 	PauseRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -17382,7 +17382,7 @@ type ClientInterface interface {
 
 	// ResumeRunner Resume a paused runner
 	//
-	// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+	// runners R5.4. A paused runner takes jobs again. One audit row. `crsp runner resume`.
 	//
 	// Corresponds with POST /api/v1/runners/{runnerId}/resume (the `ResumeRunner` operationId).
 	ResumeRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -21023,7 +21023,7 @@ func (c *Client) StartDockerCompact(ctx context.Context, machineId MachineId, pa
 
 // DrainMachineWithBody Stop new jobs on a machine; running jobs finish
 //
-// machines R5.30 to R5.33.
+// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -21042,7 +21042,7 @@ func (c *Client) DrainMachineWithBody(ctx context.Context, machineId MachineId, 
 
 // DrainMachine Stop new jobs on a machine; running jobs finish
 //
-// machines R5.30 to R5.33.
+// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -23328,7 +23328,7 @@ func (c *Client) GetRunnerJobStats(ctx context.Context, runnerId RunnerId, param
 
 // PauseRunner Pause a runner
 //
-// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+// runners R5.4. The runner stays registered and takes no new job; a running job finishes. State `paused`. One audit row. `crsp runner pause`.
 //
 // Corresponds with POST /api/v1/runners/{runnerId}/pause (the `PauseRunner` operationId).
 func (c *Client) PauseRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -23396,7 +23396,7 @@ func (c *Client) ReregisterRunner(ctx context.Context, runnerId RunnerId, reqEdi
 
 // ResumeRunner Resume a paused runner
 //
-// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+// runners R5.4. A paused runner takes jobs again. One audit row. `crsp runner resume`.
 //
 // Corresponds with POST /api/v1/runners/{runnerId}/resume (the `ResumeRunner` operationId).
 func (c *Client) ResumeRunner(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -40548,7 +40548,7 @@ type ClientWithResponsesInterface interface {
 
 	// DrainMachineWithBodyWithResponse Stop new jobs on a machine; running jobs finish
 	//
-	// machines R5.30 to R5.33.
+	// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -40557,7 +40557,7 @@ type ClientWithResponsesInterface interface {
 
 	// DrainMachineWithResponse Stop new jobs on a machine; running jobs finish
 	//
-	// machines R5.30 to R5.33.
+	// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -41697,7 +41697,7 @@ type ClientWithResponsesInterface interface {
 
 	// PauseRunnerWithResponse Pause a runner
 	//
-	// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+	// runners R5.4. The runner stays registered and takes no new job; a running job finishes. State `paused`. One audit row. `crsp runner pause`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -41733,7 +41733,7 @@ type ClientWithResponsesInterface interface {
 
 	// ResumeRunnerWithResponse Resume a paused runner
 	//
-	// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+	// runners R5.4. A paused runner takes jobs again. One audit row. `crsp runner resume`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -59875,7 +59875,7 @@ func (c *ClientWithResponses) StartDockerCompactWithResponse(ctx context.Context
 
 // DrainMachineWithBodyWithResponse Stop new jobs on a machine; running jobs finish
 //
-// machines R5.30 to R5.33.
+// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -59890,7 +59890,7 @@ func (c *ClientWithResponses) DrainMachineWithBodyWithResponse(ctx context.Conte
 
 // DrainMachineWithResponse Stop new jobs on a machine; running jobs finish
 //
-// machines R5.30 to R5.33.
+// machines R5.30 to R5.33. This is the machine's Pause (state `drained`). `crsp machine pause`, alias `drain`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -61798,7 +61798,7 @@ func (c *ClientWithResponses) GetRunnerJobStatsWithResponse(ctx context.Context,
 
 // PauseRunnerWithResponse Pause a runner
 //
-// runners (Part 4 port). The runner takes no new job; a running job finishes. State `paused`. One audit row.
+// runners R5.4. The runner stays registered and takes no new job; a running job finishes. State `paused`. One audit row. `crsp runner pause`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -61858,7 +61858,7 @@ func (c *ClientWithResponses) ReregisterRunnerWithResponse(ctx context.Context, 
 
 // ResumeRunnerWithResponse Resume a paused runner
 //
-// runners (Part 4 port). A paused runner takes jobs again. One audit row.
+// runners R5.4. A paused runner takes jobs again. One audit row. `crsp runner resume`.
 //
 // Returns a wrapper object for the known response body format(s).
 //

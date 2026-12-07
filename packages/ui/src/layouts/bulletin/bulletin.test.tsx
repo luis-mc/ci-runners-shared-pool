@@ -177,33 +177,24 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
       html.indexOf('data-s="hints"'),
     );
   });
-  it('draws the place bar under the menu: the trail in words, then the address', () => {
+  it('draws the place bar under the menu, once: the shared trail as links up and the page as current, then the address', () => {
     const html = draw();
     const bar = html.indexOf('bulletin-place');
     expect(bar).toBeGreaterThan(html.indexOf('data-s="menu"'));
     expect(bar).toBeLessThan(html.indexOf('data-s="banner"'));
-    expect(html).toContain(
-      '<span>Pool &gt; Machines &gt; m1</span><code>/pool/machines/m1</code>',
-    );
-  });
-  it('draws the shared breadcrumb trail at the top of the page: links up, the page itself as current', () => {
-    const html = draw();
-    const trail = html.indexOf('bulletin-trail');
-    expect(trail).toBeGreaterThan(html.indexOf('id="main"'));
-    expect(trail).toBeLessThan(html.indexOf('data-s="page"'));
     expect(html).toContain('href="/pool"');
     expect(html).toContain('href="/pool/machines"');
     expect(html).toContain('<span aria-current="page">m1</span>');
-    expect(html).toContain('class="ds-breadcrumbs" aria-label="You are here"');
-    // A page with its own trail keeps only its own.
-    expect(css).toMatch(
-      /\.ds-main:has\(\.ds-page \.ds-breadcrumbs\) \.bulletin-trail \{\s*display: none;/,
-    );
+    expect(html).toContain('<code>/pool/machines/m1</code>');
+    // The place bar is the one breadcrumb (CRSP715): no second trail over the page.
+    expect(html.match(/aria-label="You are here"/g)).toHaveLength(1);
+    expect(html).not.toContain('bulletin-trail');
+    expect(css).not.toContain('bulletin-trail');
   });
-  it('draws neither bar nor trail without a place', () => {
+  it('draws no bar without a place', () => {
     const html = draw(false);
     expect(html).not.toContain('bulletin-place');
-    expect(html).not.toContain('bulletin-trail');
+    expect(html).not.toContain('You are here');
   });
   it('numbers the menu as [1] to [n] (the 1 to 9 keys open them) and the key strip as 1 to n', () => {
     expect(BULLETIN_LAYOUT.numberKeys).toBe(true);

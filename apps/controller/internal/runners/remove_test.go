@@ -121,3 +121,33 @@ func (a *orderAgent) CleanUp(ctx context.Context, m, svc string) error {
 	*a.order = append(*a.order, "cleanup")
 	return a.fakeAgent.CleanUp(ctx, m, svc)
 }
+
+// CRSP712: a removal deregisters at GitHub, cleans the machine through the
+// agent and writes one audit row naming who asked; a paused runner is removed
+// the same way.
+func TestRemoveWritesOneAuditRow(t *testing.T) {
+	r, rec, _ := holdRig(t, "online")
+	ctx := context.Background()
+	if _, err := r.svc.PauseRunner(ctx, rec.ID, "owner"); err != nil {
+		t.Fatal(err)
+	}
+	_, finish, err := r.svc.BeginRemove(ctx, rec.ID, true, "luis-mc")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := finish(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.ag.removed) != 1 || r.gh.rmCalls != 1 {
+		t.Fatalf("agent removed %d, GitHub delete calls %d", len(r.ag.removed), r.gh.rmCalls)
+	}
+	var rows []string
+	for _, e := range r.au.entries {
+		if strings.Contains(e, "|runner.remove|") {
+			rows = append(rows, e)
+		}
+	}
+	if len(rows) != 1 || !strings.HasPrefix(rows[0], "luis-mc|") {
+		t.Fatalf("audit rows %v", r.au.entries)
+	}
+}

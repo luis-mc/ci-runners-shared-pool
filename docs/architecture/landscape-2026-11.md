@@ -20,7 +20,7 @@ Research task CRSP73, 15 Nov 2026. Four research passes: a close reading of two 
 | [actions-runner-controller](https://github.com/actions/actions-runner-controller) | Apache-2.0, Go | GitHub's reference, Kubernetes only. | Linux only | Scale-set API usage. |
 | [actions/scaleset](https://github.com/actions/scaleset) | MIT, Go | Go client for the runner scale-set API, extracted from ARC, usable without Kubernetes. Public Preview: interfaces may change. | n/a | The library for crsp's M2 demand. |
 | [melodic-software/ci-runner](https://github.com/melodic-software/ci-runner) | MIT, Go | Personal fleet on Windows hosts, one fresh Linux container per job, scale sets, JIT config over stdin. | Host yes | JIT handling. |
-| [RunsOn](https://github.com/runs-on/runs-on), [Ubicloud](https://github.com/ubicloud/ubicloud), [terraform-aws-github-runner](https://github.com/github-aws-runners/terraform-aws-github-runner) | MIT / AGPL / MIT | Cloud VMs in your account or theirs. | Varies | Label-driven sizing (`runs-on: .../cpu=4`). |
+| [Ubicloud](https://github.com/ubicloud/ubicloud), [terraform-aws-github-runner](https://github.com/github-aws-runners/terraform-aws-github-runner) | MIT / AGPL / MIT | Cloud VMs in your account or theirs. | Varies | — |
 | [tartelet](https://github.com/framna-dk/tartelet), [graftery](https://github.com/diranged/graftery) | MIT | macOS menu-bar apps that run ephemeral runners. | No | Native app UX on macOS. |
 | [Tart and Orchard](https://github.com/openai/tart) | FSL-1.1-ALv2 (source available, Apache 2.0 later) | macOS VMs. Moved from Cirrus Labs to OpenAI. | No | Licence risk for any Tart-based macOS backend. |
 | [runner-fallback-action](https://github.com/jimmygchen/runner-fallback-action) | MIT, archived (fork: mikehardy) | Picks a hosted label when self-hosted runners are offline; needs a token that lists runners. | n/a | Fallback pattern. |
@@ -61,7 +61,7 @@ Status: **built**, **specified** (in a spec, not built), **partial**, **absent**
 | G17 | Safe rollout of routing: observe, shadow, canary, then switch | partial: manual move by the runbook; no parity gate (CRSP227) | Unyoke |
 | G18 | Backends as separate programs | partial: one in-process interface (runners R5.8) | garm |
 | G19 | Windows jobs in Hyper-V isolated containers | specified (M4 VMs); containers not considered | ephemerd |
-| G20 | Labels that size the runner (`cpu=4`, `ram=8`) | absent | RunsOn |
+| G20 | Labels that size the runner (`cpu=4`, `ram=8`) | absent | — |
 | G21 | Signed installers (Authenticode, notarization), SBOM, install script that checks the attestation | partial: attestation checked by `crsp update` (built); signing M8; script checks SHA-256 only | local-ci-pool install.sh |
 | G22 | Recovery path for an agent stuck on an old version | absent | RunnerRunner manual update wizard |
 | G23 | Benchmark: this job on crsp vs on GitHub | absent; minutes saved is built (observability R5.15) | local-ci-pool bench |

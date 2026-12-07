@@ -7,6 +7,7 @@
 // Without `areas` or `commands` (a test, another host) the line shows the address and the menu is the plain one.
 import { useMemo, useRef, useState, useId, type KeyboardEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { PlaceTrail } from '../../components/FrameCrumb';
 import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import {
   Frame,
@@ -152,13 +153,19 @@ function PromptLine({
   const { pathname } = useLocation();
   return (
     <div className="prompt-line ds-band" data-frame-band>
-      <span className="prompt-path" aria-hidden="true">
-        {segmentsOf(pathname, place).map((s, i) => (
-          <span key={`${i}-${s}`} className="prompt-seg" data-i={Math.min(i, 4)}>
-            {s}
-          </span>
-        ))}
-      </span>
+      {place && place.trail.length > 0 ? (
+        <span className="prompt-path">
+          <PlaceTrail place={place} />
+        </span>
+      ) : (
+        <span className="prompt-path" aria-hidden="true">
+          {segmentsOf(pathname, place).map((s, i) => (
+            <span key={`${i}-${s}`} className="prompt-seg" data-i={Math.min(i, 4)}>
+              {s}
+            </span>
+          ))}
+        </span>
+      )}
       {commands ? (
         <CommandLine commands={commands} />
       ) : (
@@ -201,6 +208,7 @@ export function PromptFrame({
       <Frame
         {...rest}
         place={place}
+        placeInBand
         areas={areas}
         commands={commands}
         header={

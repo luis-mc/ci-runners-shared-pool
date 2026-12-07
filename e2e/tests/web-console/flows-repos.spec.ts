@@ -57,7 +57,7 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
   await expect(page.getByRole('button', { name: 'Open Repositories' })).toBeVisible();
 });
 
-test('Stop new jobs asks first, names the running jobs, and stops new jobs on yes', async ({
+test('Pause asks first, names the running jobs, and pauses the machine on yes', async ({
   page,
 }) => {
   const mock = signedIn().on('POST', '/api/v1/machines/:id/drain', {
@@ -71,13 +71,13 @@ test('Stop new jobs asks first, names the running jobs, and stops new jobs on ye
   await mock.install(page);
   await page.goto('/setup/pool/machines/m1');
   await openFolds(page);
-  await page.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
   // LOOK185: the question is in the row of Machine actions, never in a dialog (prototype MachineActionsPane).
   const actions = page.getByRole('region', { name: 'Machine actions' });
-  await expect(actions.getByText('Stop new jobs on build-1?')).toBeVisible();
+  await expect(actions.getByText('Pause build-1?')).toBeVisible();
   await expect(actions).toContainText('octo/app e2e');
   expect(mock.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
-  await actions.getByRole('button', { name: 'Stop new jobs', exact: true }).click();
+  await actions.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect.poll(() => mock.count('POST', '/api/v1/machines/m1/drain')).toBe(1);
 });
 
