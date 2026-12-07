@@ -341,8 +341,8 @@ export function RepositoriesScreen() {
           }}
         >
           <p>
-            Its jobs stop using your machines. Its workflow files stay as they are; you can add
-            the repository again later.
+            Its jobs stop using your machines. Its workflow files stay as they are; you
+            can add the repository again later.
           </p>
         </Dialog>
       ) : null}

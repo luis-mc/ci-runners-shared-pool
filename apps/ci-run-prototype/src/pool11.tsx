@@ -146,7 +146,10 @@ function initialMemory(): Memory {
   return {
     defaults: Object.fromEntries(DEFAULT_DEFS.map((d) => [d.key, d.initial])),
     machine: Object.fromEntries(
-      DEFAULT_DEFS.map((d) => [d.key, Object.fromEntries(MACHINES.map((m) => [m.id, d.own(m)]))]),
+      DEFAULT_DEFS.map((d) => [
+        d.key,
+        Object.fromEntries(MACHINES.map((m) => [m.id, d.own(m)])),
+      ]),
     ),
     said: '',
     mode: 'mine',
@@ -198,7 +201,11 @@ function DefaultSettings() {
   };
   const press = (d: DefaultDef) => {
     const diff = differing(d);
-    if (diff.length === 0) return apply(d, MACHINES.map((m) => m.id));
+    if (diff.length === 0)
+      return apply(
+        d,
+        MACHINES.map((m) => m.id),
+      );
     setTicked(new Set(diff.map((m) => m.id)));
     setAsk(d);
   };
@@ -262,7 +269,8 @@ function DefaultSettings() {
                 ask,
                 MACHINES.filter(
                   (m) =>
-                    ticked.has(m.id) || mem.machine[ask.key]?.[m.id] === mem.defaults[ask.key],
+                    ticked.has(m.id) ||
+                    mem.machine[ask.key]?.[m.id] === mem.defaults[ask.key],
                 ).map((m) => m.id),
               );
               setAsk(null);
@@ -271,8 +279,8 @@ function DefaultSettings() {
         >
           <p>
             These machines have another value than the default{' '}
-            {ask.choices.find((c) => c.value === mem.defaults[ask.key])?.label}. Tick the ones
-            to overwrite; the others keep theirs.
+            {ask.choices.find((c) => c.value === mem.defaults[ask.key])?.label}. Tick the
+            ones to overwrite; the others keep theirs.
           </p>
           {differing(ask).map((m) => (
             <CheckRow
@@ -328,7 +336,13 @@ export function runnerRows(t: number): RunnerRow[] {
         (i) => i.job.machine === m.id && i.job.runner === short && i.state === 'running',
       );
       const state: RunnerRow['state'] =
-        ms === 'offline' ? 'offline' : job ? 'busy' : ms === 'draining' ? 'draining' : 'idle';
+        ms === 'offline'
+          ? 'offline'
+          : job
+            ? 'busy'
+            : ms === 'draining'
+              ? 'draining'
+              : 'idle';
       const series = job ? metricsOf(job.job) : undefined;
       return {
         m,
@@ -341,10 +355,12 @@ export function runnerRows(t: number): RunnerRow[] {
           state === 'offline'
             ? undefined
             : series
-              ? (series.cpuSeries[Math.floor(t / 6) % series.cpuSeries.length] ?? series.cpuAvg)
+              ? (series.cpuSeries[Math.floor(t / 6) % series.cpuSeries.length] ??
+                series.cpuAvg)
               : 2,
         mem: state === 'offline' ? undefined : series ? series.memPeak : 4,
-        today: items.filter((i) => i.job.machine === m.id && i.job.runner === short).length,
+        today: items.filter((i) => i.job.machine === m.id && i.job.runner === short)
+          .length,
       };
     });
   });
@@ -403,7 +419,12 @@ function runnerColumns(withMachine: boolean): Column<RunnerRow>[] {
     {
       id: 'cpu',
       header: 'CPU',
-      cell: (r) => (r.cpu === undefined ? 'no data' : <Bar label={`CPU of ${r.short}`} value={r.cpu} />),
+      cell: (r) =>
+        r.cpu === undefined ? (
+          'no data'
+        ) : (
+          <Bar label={`CPU of ${r.short}`} value={r.cpu} />
+        ),
       sort: (r) => r.cpu ?? -1,
       secondary: true,
     },
@@ -411,7 +432,11 @@ function runnerColumns(withMachine: boolean): Column<RunnerRow>[] {
       id: 'mem',
       header: 'Memory',
       cell: (r) =>
-        r.mem === undefined ? 'no data' : <Bar label={`Memory of ${r.short}`} value={r.mem} />,
+        r.mem === undefined ? (
+          'no data'
+        ) : (
+          <Bar label={`Memory of ${r.short}`} value={r.mem} />
+        ),
       sort: (r) => r.mem ?? -1,
       secondary: true,
     },
@@ -501,7 +526,11 @@ export function MachinesScreen() {
       id: 'cpu',
       header: 'CPU',
       cell: (r) =>
-        r.cpu === undefined ? 'no data' : <Bar label={`CPU of ${r.m.name}`} value={r.cpu} />,
+        r.cpu === undefined ? (
+          'no data'
+        ) : (
+          <Bar label={`CPU of ${r.m.name}`} value={r.cpu} />
+        ),
       sort: (r) => r.cpu ?? -1,
       secondary: true,
     },
@@ -541,7 +570,11 @@ export function MachinesScreen() {
       />
       <Live text={`Live. Load and state update as the machines report (${clock(t)}).`} />
       <StatGrid>
-        <StatTile label="Machines online" value={`${online} of ${all.length}`} tone={online === all.length ? 'ok' : 'warn'} />
+        <StatTile
+          label="Machines online"
+          value={`${online} of ${all.length}`}
+          tone={online === all.length ? 'ok' : 'warn'}
+        />
         <StatTile label="Slots busy" value={`${busy} of ${slots}`} tone="info" />
         <StatTile label="CPU on average" value={String(avg((r) => r.cpu))} unit="%" />
         <StatTile label="Memory on average" value={String(avg((r) => r.mem))} unit="%" />
@@ -584,7 +617,9 @@ export function MachinesScreen() {
           }))}
         />
         {rows.length === 0 ? (
-          <Message tone="note">No machine matches. Choose Every system, size or type.</Message>
+          <Message tone="note">
+            No machine matches. Choose Every system, size or type.
+          </Message>
         ) : (
           <Table<MachineRow>
             caption="Every machine of the pool, problems first"
@@ -636,10 +671,14 @@ export function RunnersScreen() {
   const idle = rows.filter((r) => r.state === 'idle').length;
   const off = rows.filter((r) => r.state === 'offline' || r.state === 'draining').length;
   const live = rows.filter((r) => r.cpu !== undefined);
-  const cpu = live.length ? Math.round(live.reduce((n, r) => n + (r.cpu ?? 0), 0) / live.length) : 0;
+  const cpu = live.length
+    ? Math.round(live.reduce((n, r) => n + (r.cpu ?? 0), 0) / live.length)
+    : 0;
   const [state, setState] = useState<'' | RunnerRow['state']>('');
   const [machine, setMachine] = useState('');
-  const shown = rows.filter((r) => (!state || r.state === state) && (!machine || r.m.id === machine));
+  const shown = rows.filter(
+    (r) => (!state || r.state === state) && (!machine || r.m.id === machine),
+  );
   return (
     <Page>
       <PageHeader
@@ -651,7 +690,11 @@ export function RunnersScreen() {
         <StatTile label="Runners" value={String(rows.length)} />
         <StatTile label="Busy" value={`${busy} of ${rows.length}`} tone="info" />
         <StatTile label="Idle" value={String(idle)} tone="ok" />
-        <StatTile label="Not taking jobs" value={String(off)} tone={off ? 'warn' : 'ok'} />
+        <StatTile
+          label="Not taking jobs"
+          value={String(off)}
+          tone={off ? 'warn' : 'ok'}
+        />
         <StatTile label="CPU on average" value={String(cpu)} unit="%" />
       </StatGrid>
       <Pane title="All runners" count={shown.length}>
@@ -696,11 +739,17 @@ interface Advice {
   link?: string;
 }
 
-function adviceFor(jobs: readonly JobItem[], where: 'machine' | 'runner', m: MachineDef): Advice[] {
+function adviceFor(
+  jobs: readonly JobItem[],
+  where: 'machine' | 'runner',
+  m: MachineDef,
+): Advice[] {
   const done = jobs.filter((j) => !isLiveJob(j));
   const failed = done.filter((j) => j.state === 'failed').length;
   const wait = done.length ? done.reduce((n, j) => n + j.waited, 0) / done.length : 0;
-  const cpu = done.length ? done.reduce((n, j) => n + metricsOf(j.job).cpuAvg, 0) / done.length : 0;
+  const cpu = done.length
+    ? done.reduce((n, j) => n + metricsOf(j.job).cpuAvg, 0) / done.length
+    : 0;
   const out: Advice[] = [];
   if (wait > 20)
     out.push({
@@ -757,7 +806,12 @@ function Recommendations({ items }: { items: readonly Advice[] }) {
     },
   ];
   return (
-    <Table caption="Recommendations" columns={columns} rows={items} rowKey={(a) => a.key} />
+    <Table
+      caption="Recommendations"
+      columns={columns}
+      rows={items}
+      rowKey={(a) => a.key}
+    />
   );
 }
 
@@ -768,7 +822,17 @@ function HistoryTable({ jobs }: { jobs: readonly JobItem[] }) {
       header: 'Result',
       cell: (j) => (
         <Status
-          kind={j.state === 'failed' ? 'failed' : j.state === 'passed' ? 'ok' : j.state === 'running' ? 'running' : j.state === 'waiting' ? 'waiting' : 'off'}
+          kind={
+            j.state === 'failed'
+              ? 'failed'
+              : j.state === 'passed'
+                ? 'ok'
+                : j.state === 'running'
+                  ? 'running'
+                  : j.state === 'waiting'
+                    ? 'waiting'
+                    : 'off'
+          }
           word={j.state}
         />
       ),
@@ -818,10 +882,15 @@ export function MachineExtras({ id }: { id: string }) {
         <FactGrid
           items={[
             { name: 'Jobs in the recorded runs', value: String(jobs.length) },
-            { name: 'Passed', value: done.length ? `${ok} of ${done.length}` : 'no finished job' },
+            {
+              name: 'Passed',
+              value: done.length ? `${ok} of ${done.length}` : 'no finished job',
+            },
             {
               name: 'Waited on average',
-              value: done.length ? dur(done.reduce((n, j) => n + j.waited, 0) / done.length) : 'no data',
+              value: done.length
+                ? dur(done.reduce((n, j) => n + j.waited, 0) / done.length)
+                : 'no data',
             },
           ]}
         />
@@ -859,7 +928,9 @@ export function RunnerPageScreen() {
         </Message>
       </Page>
     );
-  const row = runnerRows(t).find((x) => x.m.id === m.id && x.short === runner) as RunnerRow;
+  const row = runnerRows(t).find(
+    (x) => x.m.id === m.id && x.short === runner,
+  ) as RunnerRow;
   const jobs = jobsOnMachine(jobItems(t), m.id, runner).slice(0, 12);
   const done = jobs.filter((j) => !isLiveJob(j));
   const cpuSeries = jobs.flatMap((j) => metricsOf(j.job).cpuSeries).slice(0, 24);
@@ -884,7 +955,10 @@ export function RunnerPageScreen() {
             {
               name: 'Running now',
               value: row.job ? (
-                <Link className="ds-link" to={`/jobs/${row.job.job.link}?job=${row.job.job.id}`}>
+                <Link
+                  className="ds-link"
+                  to={`/jobs/${row.job.job.link}?job=${row.job.job.id}`}
+                >
                   {row.job.job.name}
                 </Link>
               ) : (
@@ -920,8 +994,12 @@ export function RunnerPageScreen() {
             <Bar label={`Memory of ${runner}`} value={row.mem ?? 0} />
           </>
         )}
-        {cpuSeries.length ? <Spark label="CPU over its jobs" values={cpuSeries} unit="%" /> : null}
-        {memSeries.length ? <Spark label="Memory peak of each job" values={memSeries} unit="%" /> : null}
+        {cpuSeries.length ? (
+          <Spark label="CPU over its jobs" values={cpuSeries} unit="%" />
+        ) : null}
+        {memSeries.length ? (
+          <Spark label="Memory peak of each job" values={memSeries} unit="%" />
+        ) : null}
       </Pane>
       <Pane title="History" count={jobs.length}>
         {jobs.length ? (
@@ -949,10 +1027,27 @@ export function RunnerPageScreen() {
 // Pool configuration (mock data: AWS is not built)
 
 const MODES: readonly { value: PoolMode; label: string; description: string }[] = [
-  { value: 'mine', label: 'Only my machines', description: 'Every job runs on a machine you own.' },
-  { value: 'aws', label: 'Only AWS', description: 'Every job runs on an AWS instance crsp starts and stops.' },
-  { value: 'github', label: 'Only GitHub runners', description: 'Every job runs on a GitHub-hosted runner.' },
-  { value: 'mix', label: 'Mix with priority order and budget', description: 'Jobs take the first source in your order that has room, until the budget is spent.' },
+  {
+    value: 'mine',
+    label: 'Only my machines',
+    description: 'Every job runs on a machine you own.',
+  },
+  {
+    value: 'aws',
+    label: 'Only AWS',
+    description: 'Every job runs on an AWS instance crsp starts and stops.',
+  },
+  {
+    value: 'github',
+    label: 'Only GitHub runners',
+    description: 'Every job runs on a GitHub-hosted runner.',
+  },
+  {
+    value: 'mix',
+    label: 'Mix with priority order and budget',
+    description:
+      'Jobs take the first source in your order that has room, until the budget is spent.',
+  },
 ];
 
 export function PoolConfigScreen() {
@@ -1064,7 +1159,12 @@ export function PoolConfigScreen() {
         label="Pool configuration"
         status={mem.saved ? 'Saved' : 'Not saved yet'}
         primary={
-          <Button kind="primary" disabled={mem.saved} reason="Nothing changed" onPress={() => patch({ saved: true })}>
+          <Button
+            kind="primary"
+            disabled={mem.saved}
+            reason="Nothing changed"
+            onPress={() => patch({ saved: true })}
+          >
             Save
           </Button>
         }

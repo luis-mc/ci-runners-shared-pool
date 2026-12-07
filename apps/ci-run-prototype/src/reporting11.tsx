@@ -137,7 +137,9 @@ function WhereFilters({
   onMachine: (v: string) => void;
   onRunner: (v: string) => void;
 }) {
-  const runners = RUNNER_CHOICES.filter((r) => !machine || r.value.startsWith(`${machine}/`));
+  const runners = RUNNER_CHOICES.filter(
+    (r) => !machine || r.value.startsWith(`${machine}/`),
+  );
   return (
     <>
       <SelectField
@@ -231,10 +233,17 @@ function repoRows(repos: readonly string[], t: number): RepoRow[] {
         queued,
         runningJobs: runningJobsOf(repo, t),
         last: lastTen(repo),
-        state: active ? (queued && !runningJobsOf(repo, t) ? 'queued' : 'active') : 'idle',
+        state: active
+          ? queued && !runningJobsOf(repo, t)
+            ? 'queued'
+            : 'active'
+          : 'idle',
       };
     })
-    .sort((a, b) => b.active - a.active || b.queued - a.queued || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) =>
+        b.active - a.active || b.queued - a.queued || a.name.localeCompare(b.name),
+    );
 }
 
 const REPO_STATE: Record<RepoRow['state'], { kind: StatusKind; word: string }> = {
@@ -302,7 +311,10 @@ export function RepositoriesLiveScreen() {
       cell: (r) => (
         <Bar
           label={`Passed of the last ${r.last.length} runs of ${r.name}`}
-          value={Math.round((r.last.filter((x) => x === 'passed').length / Math.max(1, r.last.length)) * 100)}
+          value={Math.round(
+            (r.last.filter((x) => x === 'passed').length / Math.max(1, r.last.length)) *
+              100,
+          )}
           warnAt={101}
         />
       ),
@@ -395,7 +407,10 @@ export function RepositoriesHistoryScreen() {
       cell: (r) => (
         <Bar
           label={`Passed of the last ${r.last.length} runs of ${r.name}`}
-          value={Math.round((r.last.filter((x) => x === 'passed').length / Math.max(1, r.last.length)) * 100)}
+          value={Math.round(
+            (r.last.filter((x) => x === 'passed').length / Math.max(1, r.last.length)) *
+              100,
+          )}
           warnAt={101}
         />
       ),
@@ -539,7 +554,9 @@ function RunReport({ run }: { run: TRun }) {
     {
       id: 'mem',
       header: 'Memory',
-      cell: (r) => <Bar label={`Memory of ${r.job.name}`} value={metricsOf(r.job).memPeak} />,
+      cell: (r) => (
+        <Bar label={`Memory of ${r.job.name}`} value={metricsOf(r.job).memPeak} />
+      ),
       secondary: true,
     },
   ];
@@ -609,7 +626,9 @@ function runColumns(t: number, history: boolean): Column<TRun>[] {
     {
       id: 'mem',
       header: 'Memory',
-      cell: (r) => <Bar label={`Memory of run ${r.number}`} value={runMetrics(r).memPeak} />,
+      cell: (r) => (
+        <Bar label={`Memory of run ${r.number}`} value={runMetrics(r).memPeak} />
+      ),
       sort: (r) => runMetrics(r).memPeak,
       secondary: true,
     },
@@ -645,7 +664,11 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
         lead={`${running.length} ${running.length === 1 ? 'run' : 'runs'} running now${failedNow ? `, ${failedNow} with a failed job` : ''}. Each shows the machine and runner every job took.`}
       />
       <Freshness at={clock(t)} by="runner" />
-      <ViewSwitch view={v} onChange={(x) => setView(x === 'list' ? '' : x)} visual={visual} />
+      <ViewSwitch
+        view={v}
+        onChange={(x) => setView(x === 'list' ? '' : x)}
+        visual={visual}
+      />
       {v === 'visual' ? (
         <VisualBody visual={visual} />
       ) : (
@@ -673,7 +696,10 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
             </Message>
           ) : v === 'timeline' ? (
             running.map((r) => (
-              <Pane key={r.id} title={`${r.workflow} #${r.number} in ${repoShort(r.repo)}`}>
+              <Pane
+                key={r.id}
+                title={`${r.workflow} #${r.number} in ${repoShort(r.repo)}`}
+              >
                 <RunTimeline run={r} t={t} />
               </Pane>
             ))
@@ -747,8 +773,8 @@ export function RunsHistoryScreen() {
         />
         {past.length === 0 ? (
           <Message tone="note">
-            No finished run matches. Choose All or another repository, machine or runner to
-            see them.
+            No finished run matches. Choose All or another repository, machine or runner
+            to see them.
           </Message>
         ) : (
           <Table
@@ -934,7 +960,9 @@ function jobColumns(t: number, history: boolean): Column<JobItem>[] {
     {
       id: 'mem',
       header: 'Memory',
-      cell: (r) => <Bar label={`Memory of ${r.job.name}`} value={metricsOf(r.job).memPeak} />,
+      cell: (r) => (
+        <Bar label={`Memory of ${r.job.name}`} value={metricsOf(r.job).memPeak} />
+      ),
       sort: (r) => metricsOf(r.job).memPeak,
       secondary: true,
     },
@@ -1003,7 +1031,11 @@ export function JobsLiveScreen({ visual }: { visual: LayoutVisual }) {
         lead={`${running} ${running === 1 ? 'job runs' : 'jobs run'} now and ${items.length - running} ${items.length - running === 1 ? 'waits' : 'wait'} for a runner. A job opens its own page.`}
       />
       <Freshness at={clock(t)} by="runner" />
-      <ViewSwitch view={v} onChange={(x) => setView(x === 'list' ? '' : x)} visual={visual} />
+      <ViewSwitch
+        view={v}
+        onChange={(x) => setView(x === 'list' ? '' : x)}
+        visual={visual}
+      />
       {v === 'visual' ? (
         <VisualBody visual={visual} />
       ) : (
@@ -1100,8 +1132,8 @@ export function JobsHistoryScreen() {
         />
         {items.length === 0 ? (
           <Message tone="note">
-            No finished job matches. Choose All or another repository, machine or runner to
-            see them.
+            No finished job matches. Choose All or another repository, machine or runner
+            to see them.
           </Message>
         ) : (
           <Table
@@ -1194,8 +1226,18 @@ export function JobExtras({ link }: { link: string }) {
       </Pane>
       <Pane title="Metrics">
         <JobFacts item={item} t={t} />
-        <Spark label="CPU over the job" values={m.cpuSeries} unit="%" live={isLiveJob(item)} />
-        <Spark label="Memory over the job" values={m.memSeries} unit="%" live={isLiveJob(item)} />
+        <Spark
+          label="CPU over the job"
+          values={m.cpuSeries}
+          unit="%"
+          live={isLiveJob(item)}
+        />
+        <Spark
+          label="Memory over the job"
+          values={m.memSeries}
+          unit="%"
+          live={isLiveJob(item)}
+        />
       </Pane>
       {isLiveJob(item) ? (
         <Pane title="Live log tail">

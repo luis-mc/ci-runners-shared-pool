@@ -85,7 +85,12 @@ import {
   RunsHistoryScreen,
   RunsLiveScreen,
 } from './reporting11';
-import { MachinesScreen, PoolConfigScreen, RunnerPageScreen, RunnersScreen } from './pool11';
+import {
+  MachinesScreen,
+  PoolConfigScreen,
+  RunnerPageScreen,
+  RunnersScreen,
+} from './pool11';
 import { MACHINES_PATH } from './pool';
 import {
   CLOUD_PATH,

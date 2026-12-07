@@ -2,7 +2,13 @@
 // as one list with the machine and runner each took, metrics and a log tail per job, and the facts the machines and
 // runners lists filter by. Everything is derived from the demo runs (runlists10.ts) and the demo pool (fleet.ts); it
 // is deterministic and never calls a controller.
-import { MACHINES, repoShort, runnerShort, type MachineDef, type RunnerDef } from './data';
+import {
+  MACHINES,
+  repoShort,
+  runnerShort,
+  type MachineDef,
+  type RunnerDef,
+} from './data';
 import { rand, seedOf } from './pages5';
 import {
   GITHUB_HOSTED,
@@ -22,7 +28,8 @@ import {
 
 export const ALL_RUNS: readonly TRun[] = [...RUNNING, ...PAST];
 
-export const runById = (id: string): TRun | undefined => ALL_RUNS.find((r) => r.id === id);
+export const runById = (id: string): TRun | undefined =>
+  ALL_RUNS.find((r) => r.id === id);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Repositories: last 10 runs
@@ -233,7 +240,12 @@ export function logTail(job: TJob, state: JobStateAt, ran: number, lines = 6): s
   const base = LOG.slice(0, seen).slice(-lines);
   if (state === 'failed') base.push('Error: the command exited with code 1');
   if (state === 'cancelled') base.push('The run was cancelled.');
-  return base.map((l, i) => `${String(Math.max(1, seen - base.length + i + 1)).padStart(3, ' ')}  ${l}`).join('\n');
+  return base
+    .map(
+      (l, i) =>
+        `${String(Math.max(1, seen - base.length + i + 1)).padStart(3, ' ')}  ${l}`,
+    )
+    .join('\n');
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -274,7 +286,11 @@ export const runnerOf = (m: MachineDef, short: string): RunnerDef | undefined =>
   m.runners.find((r) => runnerShort(r.name, m.id) === short);
 
 /** Every job that ran or runs on a machine (and runner), newest first. */
-export const jobsOnMachine = (items: readonly JobItem[], machine: string, runner?: string) =>
+export const jobsOnMachine = (
+  items: readonly JobItem[],
+  machine: string,
+  runner?: string,
+) =>
   items
     .filter((j) => j.job.machine === machine && (!runner || j.job.runner === runner))
     .sort((a, b) => endAt(b) - endAt(a));

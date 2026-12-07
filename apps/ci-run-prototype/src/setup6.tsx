@@ -800,9 +800,7 @@ export function AddMachineScreen() {
             </li>
           </ul>
           {mine.phase === 'ready' ? (
-            <p className="p-fold-line">
-              {mine.name} is in the pool with 2 runners.
-            </p>
+            <p className="p-fold-line">{mine.name} is in the pool with 2 runners.</p>
           ) : null}
         </Pane>
       ) : null}
