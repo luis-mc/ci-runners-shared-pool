@@ -46,10 +46,9 @@ import {
 import { Live, repoJobs, repoPath, repoStateAt, runsOnLine } from './pages5';
 import { JobRow } from './parts';
 import { machinePath } from './pool';
-import { problemsAt, type Problem } from './doctor6';
+import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import {
   NotFoundScreen,
-  ProblemsPane,
   RunnersItUses,
   WorkflowAdvice,
   machineProblems,

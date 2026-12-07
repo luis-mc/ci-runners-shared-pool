@@ -153,6 +153,50 @@ export const SETUP_WORDS = {
   logEmpty: 'No log yet: nothing has started.',
 } as const;
 
+/** LOOK214: Doctor, built around fixing: a status line, the To fix table, passing checks folded per group. */
+export const DOCTOR_WORDS = {
+  title: 'Doctor',
+  toFix: 'To fix',
+  fix: 'Fix',
+  fixAll: (n: number) => `Fix all ${n}`,
+  fixing: (n: number) => `Fixing ${n}`,
+  safe: (n: number) => `${n} safe to fix at once.`,
+  status: (fix: number, pass: number) =>
+    fix ? `${fix} to fix, ${pass} pass` : `Nothing to fix, ${pass} pass`,
+  nothing: 'Nothing to fix.',
+  passing: 'Passing',
+  groupPass: (group: string, n: number) => `${group} ${n} pass`,
+  runAgain: 'Run checks again',
+  runFirst: 'Run checks',
+  checking: 'Checking',
+  noRun: 'No check has run yet.',
+  check: 'Check',
+  fact: 'Now',
+  severity: 'Level',
+  what: 'Problem',
+  why: 'Why',
+  does: 'Fix does',
+  saw: 'crsp saw',
+  target: 'Target',
+  admin: 'Needs an admin',
+  adminYes: 'yes, on that machine',
+  adminNo: 'no',
+  command: 'Command',
+  byHand: "I'll do it myself",
+  checkAgain: 'I did this, check again',
+  ready: 'Get this machine ready',
+  cause: 'Caused by',
+  help: 'Help',
+  viewer: 'Viewers cannot fix. Ask an admin.',
+  confirmCancel: 'Cancel',
+  lastCheck: 'Last full check',
+  more: 'More',
+  webhookAddress: 'Webhook address',
+  webhookMode: 'Events',
+  webhookModeValue: 'webhooks on, polling every 15 s as a fallback',
+  leftoverDone: (n: number) => `The ${n} leftovers are handled.`,
+} as const;
+
 /** LOOK213: the Shared services tab of Setup. */
 export const SHARED_WORDS = {
   title: 'Shared services',

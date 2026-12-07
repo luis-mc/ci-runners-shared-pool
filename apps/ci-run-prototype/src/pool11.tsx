@@ -39,7 +39,8 @@ import {
   type MachineDef,
   type RunnerDef,
 } from './data';
-import { ProblemsPane, usePoolProblems } from './elements9';
+import { usePoolProblems } from './elements9';
+import { ProblemsPane } from './doctor214';
 import {
   KIND_WORD,
   OS_WORD,

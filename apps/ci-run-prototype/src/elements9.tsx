@@ -2,9 +2,8 @@
 // the two lists, the runner page, the GitHub App page and Not found. Problems come from Doctor (`problemsAt`) and are
 // drawn by the one `ProblemRow`; a list row says "Needs you" and shows the same title. Demo data only.
 import { JobLogViewer } from './joblog12';
-import { useEffect, useState } from 'react';
 import { FilterBar, useQueryFilters } from './filterbar';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { repoRemovePath } from './links';
 import {
   ActionBar,
@@ -31,9 +30,8 @@ import {
   runnerShort,
   type MachineDef,
 } from './data';
-import { LeftoverPane, ProblemRow, problemsAt, type Problem } from './doctor6';
+import { ProblemsPane, problemsAt, type Problem } from './doctor214';
 import { repoJobs } from './pages5';
-import { ReadyWizard } from './ready6';
 import {
   CLOUD_PATH,
   GITHUB_PATH,
@@ -54,7 +52,6 @@ import { PoolSummary, hasProblem } from './setup8';
 import { useSim } from './sim';
 import { setRunnerPhase, useStore, type Store } from './store';
 import { RowList } from './ui6';
-import { demoValue } from './demo';
 
 // ---------------------------------------------------------------------------------------------------------------
 // Problems of an element
@@ -70,65 +67,7 @@ export function usePoolProblems(): Problem[] {
 export const problemsOn = (problems: readonly Problem[], at: Place): Problem[] =>
   problems.filter((p) => p.at?.some((x) => samePlace(x, at)));
 
-/** The machine behind a problem that shows on a repository, to link it. */
-const causeOf = (p: Problem, repo: string): Place | undefined => {
-  const hit = p.at?.find((x) => x.kind === 'repo' && x.repo === repo);
-  return hit?.kind === 'repo' && hit.via ? { kind: 'machine', id: hit.via } : undefined;
-};
-
-/** The "Needs you" pane of an element page: its problems with the same rows as Doctor; nothing when there are none.
- * A link ending in `#problem-<id>` scrolls to the problem. */
-export function ProblemsPane({
-  problems,
-  repo,
-  title = 'Needs you',
-  emptyText,
-}: {
-  problems: readonly Problem[];
-  repo?: string | undefined;
-  /** LOOK198: the pane's title; the Pool lists call it "Repository issues" and "Machine and runner setup issues". */
-  title?: string | undefined;
-  /** With it, an empty list still shows the pane and says this. */
-  emptyText?: string | undefined;
-}) {
-  const s = useStore();
-  const { hash } = useLocation();
-  const [ready, setReady] = useState(() => demoValue('ready') !== '');
-  const ids = problems.map((p) => p.id).join();
-  useEffect(() => {
-    if (hash.startsWith('#problem-'))
-      document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'center' });
-  }, [hash, ids]);
-  if (problems.length === 0)
-    return emptyText ? (
-      <Pane title={title} count={0}>
-        <Message tone="note">{emptyText}</Message>
-      </Pane>
-    ) : null;
-  return (
-    <>
-      <Pane title={title} count={problems.length} tone="problem">
-        <ul className="p-plain">
-          {problems.map((p) => (
-            <ProblemRow
-              key={p.id}
-              p={p}
-              s={s}
-              onReady={() => setReady(true)}
-              cause={repo ? causeOf(p, repo) : undefined}
-            />
-          ))}
-        </ul>
-      </Pane>
-      {ready && !s.fixed.docker && problems.some((p) => p.id === 'docker') ? (
-        <ReadyWizard onClose={() => setReady(false)} />
-      ) : null}
-      {s.leftover.phase !== 'idle' && problems.some((p) => p.id === 'leftovers') ? (
-        <LeftoverPane s={s} />
-      ) : null}
-    </>
-  );
-}
+// LOOK214: the problems of an element are drawn by doctor214 `ProblemsPane` (the one `ProblemTable`).
 
 /** The mark of a row with a problem: the element's state word and the title of its first problem under the name. */
 function NeedsMark({ problems }: { problems: readonly Problem[] }) {
@@ -464,7 +403,6 @@ export function GithubPanel() {
 
 // ---------------------------------------------------------------------------------------------------------------
 // One runner
-
 
 export function RunnerScreen() {
   const { t } = useSim();
