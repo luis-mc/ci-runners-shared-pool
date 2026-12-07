@@ -102,7 +102,8 @@ describe('Run page (CRSP733)', () => {
     const more = await screen.findByRole('region', { name: 'More' });
     const all = screen.getAllByRole('region', { name: 'More' });
     expect(all).toHaveLength(1);
-    const summary = within(more).getByText('More');
+    // The summary opens the section; the named region is its body (component 136, CRSP738).
+    const summary = screen.getByText('More', { selector: 'summary' });
     fireEvent.click(summary);
     expect(await within(more).findByText('Checks of this commit')).toBeTruthy();
     expect(

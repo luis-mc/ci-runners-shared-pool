@@ -79,7 +79,8 @@ describe('Job page (CRSP733)', () => {
     renderApp(api().a, '/jobs/12');
     const more = await screen.findByRole('region', { name: 'More' });
     expect(screen.getAllByRole('region', { name: 'More' })).toHaveLength(1);
-    fireEvent.click(within(more).getByText('More'));
+    // The summary opens the section; the named region is its body (component 136, CRSP738).
+    fireEvent.click(screen.getByText('More', { selector: 'summary' }));
     expect(await within(more).findByText('Machine ready in')).toBeTruthy();
   });
 
