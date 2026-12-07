@@ -53,14 +53,20 @@ describe('placeOf', () => {
       { label: 'Now', to: '/pool/now' },
       { label: 'Run 100' },
     ]);
-    expect(placeOf('/pool/now/jobs/7').trail.map((s) => s.label)).toEqual(['Now', 'Job 7']);
+    expect(placeOf('/pool/now/jobs/7').trail.map((s) => s.label)).toEqual([
+      'Now',
+      'Job 7',
+    ]);
     expect(placeOf('/analytics/finding/f1/change').trail.map((s) => s.label)).toEqual([
       'Analytics',
       'f1',
       'Review the change',
     ]);
-    expect(
-      placeOf('/setup/pool/machines/m1/restart').trail.map((s) => s.label),
-    ).toEqual(['Setup', 'Pool', 'm1', 'Restart the service']);
+    expect(placeOf('/setup/pool/machines/m1/restart').trail.map((s) => s.label)).toEqual([
+      'Setup',
+      'Pool',
+      'm1',
+      'Restart the service',
+    ]);
   });
 });

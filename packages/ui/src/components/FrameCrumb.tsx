@@ -9,7 +9,9 @@ export function PlaceTrail({ place }: { place: FramePlace | undefined }) {
   if (!place || place.trail.length === 0) return null;
   return (
     <Breadcrumbs
-      trail={place.trail.map((s) => (s.to ? { label: s.label, to: s.to } : { label: s.label }))}
+      trail={place.trail.map((s) =>
+        s.to ? { label: s.label, to: s.to } : { label: s.label },
+      )}
     />
   );
 }

@@ -1,14 +1,6 @@
 // Setup > Shared services > GitHub App (LOOK192, prototype `GithubScreen`): one place line, the App with its webhooks and
 // owners, and the name of the pool with the way to rename it.
-import {
-  Button,
-  Facts,
-  Page,
-  PageHeader,
-  Section,
-  Text,
-  TextLink,
-} from '@crsp/ui';
+import { Button, Facts, Page, PageHeader, Section, Text, TextLink } from '@crsp/ui';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';

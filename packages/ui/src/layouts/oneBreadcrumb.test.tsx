@@ -79,7 +79,9 @@ describe('one breadcrumb on every layout (UX-112)', () => {
       expect(trail.querySelector('[aria-current="page"]')?.textContent).toBe('Savings');
       // No "Back to <parent>" link beside it: the parent step is the way up.
       expect(
-        [...container.querySelectorAll('a')].filter((a) => /^(← )?Back to /.test(a.textContent ?? '')),
+        [...container.querySelectorAll('a')].filter((a) =>
+          /^(← )?Back to /.test(a.textContent ?? ''),
+        ),
       ).toHaveLength(0);
     });
   }

@@ -61,9 +61,12 @@ describe('Signed out by time (D163)', () => {
     over = true;
     fireEvent.click(screen.getByRole('button', { name: /Audit log/ })); // the Audit log row opens its page
     fireEvent.click(
-      within(await screen.findByRole('navigation', { name: 'You are here' })).getByRole('link', {
-        name: 'Settings',
-      }),
+      within(await screen.findByRole('navigation', { name: 'You are here' })).getByRole(
+        'link',
+        {
+          name: 'Settings',
+        },
+      ),
     );
     expect(await screen.findByText('Your sign-in reached its maximum age.')).toBeTruthy();
   });

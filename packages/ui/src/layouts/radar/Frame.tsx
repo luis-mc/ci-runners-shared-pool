@@ -287,7 +287,8 @@ function Top({
             <span aria-hidden="true" className="radar-sign">
               ❯
             </span>{' '}
-            <span>crsp</span> {place && place.trail.length > 0 ? (
+            <span>crsp</span>{' '}
+            {place && place.trail.length > 0 ? (
               <b>
                 <PlaceTrail place={place} />
               </b>
