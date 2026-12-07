@@ -3596,17 +3596,25 @@ button.ds-jobgraph__node:hover {
     white-space: normal;
     overflow-wrap: break-word;
   }
-  /* A reason has at least a readable line (36ch) and stays beside its status word: the cell asks the table for
-     the word, the gap and the line, so the reason never drops under the word (UX-72). */
+  /* A reason sits under its status word, inside its own cell, in a column of at least a readable line (24ch); the
+     button that opens the full text sits under the reason. It never runs into the next cell (CRSP710, UX-72). */
   .ds-table[data-one-line] .ds-table__value:has(> [data-long]) {
-    flex-wrap: nowrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--ds-space-1);
   }
   .ds-table[data-one-line] .ds-table__clip {
     white-space: normal;
     overflow-wrap: anywhere;
-    min-inline-size: 20ch;
-    flex: 1 1 36ch;
-    max-inline-size: none;
+    min-inline-size: 0;
+    max-inline-size: 40ch;
+    flex: none;
+  }
+  .ds-table[data-one-line] td[data-kind='grow']:has(> .ds-table__value > [data-long]) {
+    min-inline-size: max(
+      calc(var(--ds-cell-grow-min) * (0.75 + 0.25 * var(--ds-grow, 1))),
+      24ch
+    );
   }
   .ds-table[data-one-line] .ds-table__value .ds-button-wrap {
     flex: none;

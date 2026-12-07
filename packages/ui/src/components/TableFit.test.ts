@@ -15,10 +15,29 @@ function rule(selector: string): string {
 }
 
 describe('a one-line table fits its pane', () => {
-  it('keeps the reason line short enough for 1300 px (20ch at least, 36ch wanted)', () => {
+  it('puts the reason under the state word, in its own cell, at most 40ch wide (CRSP710)', () => {
+    const value = rule(
+      '.ds-table[data-one-line] .ds-table__value:has(> [data-long]) {\n    flex-direction: column',
+    );
+    expect(value).toMatch(/flex-direction: column/);
+    expect(value).toMatch(/align-items: flex-start/);
     const r = rule('.ds-table[data-one-line] .ds-table__clip {\n    white-space: normal');
-    expect(r).toMatch(/min-inline-size: 20ch/);
-    expect(r).toMatch(/flex: 1 1 36ch/);
+    expect(r).toMatch(/min-inline-size: 0/);
+    expect(r).toMatch(/max-inline-size: 40ch/);
+    expect(r).toMatch(/flex: none/);
+    expect(r).not.toMatch(/flex: 1 1 36ch/);
+  });
+
+  it('gives a column with a reason at least 24ch, so its words never stack one per line (CRSP710)', () => {
+    const r = rule(
+      ".ds-table[data-one-line] td[data-kind='grow']:has(> .ds-table__value > [data-long]) {",
+    );
+    expect(r).toMatch(/24ch/);
+  });
+
+  it('scrolls a one-line table inside its own HScroll box, never the page (CRSP710)', () => {
+    const src = readFileSync(join(import.meta.dirname, 'Table.tsx'), 'utf8');
+    expect(src).toMatch(/oneLine \? \(\s*<HScroll/);
   });
 
   it('keeps the wide row-action column at 12rem, the same width for every button', () => {
