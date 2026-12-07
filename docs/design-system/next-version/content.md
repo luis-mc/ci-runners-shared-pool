@@ -3149,3 +3149,14 @@ Review prototype only (D328, D356). Source of truth: `apps/ci-run-prototype/src/
 | Add a machine | Name · How the machine is called in crsp. The default is the name of the computer. |
 | Add runners | Add runners · Pick the machine, how many runners and what to call them. crsp makes them, signs them in and keeps them clean after each job. · Machine · Full: it has the most runners it can take. · room for {n} more · {n} slots · How many runners · Size · Type · Name of the runner · Name of the first runner · How the runner is called in crsp. · Open the machine · No runner yet. Add the first one so jobs can run. · Create {n} runner(s) |
 | Repository page | Overview · runs-on · Rules · Runners · Advice {n} · All {n} checks pass · {n} of 6 checks need a look · Who runs its jobs · Limits and image · Cloud overflow for this repository · Save rules |
+
+## Grouped lists words, LOOK220
+
+Review prototype only (D328, D361). Source of truth: `apps/ci-run-prototype/src/words.ts` (`WORDS.runAndJob`, `WORDS.time`, `jobCount`) and `packages/ui/src/components/GroupedTable.tsx`.
+
+| Where | Words |
+|---|---|
+| Column heads | Run and job · Time (a list of live and finished jobs; a live list says Running for, a finished one Took) |
+| Count button of a run | 1 job · {n} jobs |
+| Runner of a job that no runner took | Waiting for a runner (it waits) · no runner (it ended without one) |
+| Row spoken name | {job}, {state}, {time}, on {machine} {runner} · {title} · {workflow} #{n} · {repository}, {state}, {time}, {how it started} |

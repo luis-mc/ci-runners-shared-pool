@@ -36,6 +36,10 @@ export const WORDS = {
   machine: 'Machine',
   runner: 'Runner',
   status: 'Status',
+  // LOOK220 (D361): the lists grouped by run: one column holds the run and, indented under it, its jobs.
+  runAndJob: 'Run and job',
+  time: 'Time',
+  noRunner: 'no runner',
   cpuNow: 'CPU now',
   cpuAvg: 'CPU on average',
   memPeak: 'Memory at its peak',
@@ -77,6 +81,9 @@ export const refOf = (run: RunDef): string =>
   (run.pr
     ? `PR #${run.pr.number}`
     : `${run.event === 'push' ? 'push' : run.event} to ${run.branch}`);
+
+/** LOOK220: the open/close button of a run's jobs in a grouped list: "3 jobs". */
+export const jobCount = (n: number): string => `${n} ${n === 1 ? 'job' : 'jobs'}`;
 
 /** A run in words, title first: "Fix cache key on Windows · CI #2731 · moobable". */
 export const runLabel = (run: RunDef): string =>

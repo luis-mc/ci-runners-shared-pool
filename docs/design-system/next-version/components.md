@@ -1345,3 +1345,15 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/NameField.tsx`, `names.ts` (the logic), `nameWords.ts` (the lists), `packages/ui/src/components.css` (`.ds-name-field`).
 - **Rules:** CORE-1, CORE-3, CORE-5, UX-20, UX-38, UX-71.
 - **Guard:** `packages/ui/src/components/names.test.ts` (word lists, valid names, unique names, defaults, checks).
+
+## 121. Grouped rows
+
+- **Status:** proposed (LOOK220, D361; review prototype only).
+- **Used for:** every list of jobs and runs: the jobs under their run (Jobs Live, History and Issues; Runs Live and History; the jobs of a machine and of a runner). One part; a page passes data only.
+- **Anatomy:** a real table. A group row (the run): state mark, Repository (its own column, plain text), the name (title · workflow #n, the one link), how it started, its time, its start, and a button with the count of its items (_3 jobs_). Item rows (the jobs) under it, indented: state mark, the name (the job, the one link), machine, runner, time.
+- **Behaviour:** the whole row is the target: a press anywhere on it (or Enter on the focused row) opens its page; its link and its count button act themselves. A row has at most one link; every other fact is plain muted text; colour is for the state only and the name is in the text colour. Groups start open for a list of jobs and closed for a list of runs; the count button opens and closes one group (`aria-expanded`, `aria-controls`). When every row of a kind has one state, the state word is left out (the mark stays, the word is its spoken name). Newest start first, for groups and for items. j and k move between rows (UX-57).
+- **Narrow screens (<= 699 px):** at most two lines a row. Group row: line 1 the mark, the name (one line, ellipsis) and the time at the right end; line 2 repository · how it started · start, muted, with the count button at its end. Item row: line 1 the mark, the job name and the time at the right; line 2 machine · runner, muted. Nothing else; no state word on screen. Line 2 is one cell (`data-facts`) cut with an ellipsis; on a wide screen each fact keeps its own column.
+- **Keyboard and screen reader:** each row is named by its kind's `label` (_web e2e (shard 1 of 12), running, 2 min 57 s, on GameRoomPC pool-5_); the count button carries the run's name; the phone's facts cell is hidden from a screen reader (the label says it).
+- **Source:** `packages/ui/src/components/GroupedTable.tsx`, `packages/ui/src/components.css` (`.ds-table[data-grouped]`); prototype `apps/ci-run-prototype/src/runjobs220.tsx` (`RunJobsTable`, `JobsByRun`).
+- **Rules:** CORE-1, CORE-3, CORE-5, UX-16, UX-25, UX-49, UX-57, UX-58, UX-72.
+- **Guard:** `packages/ui/src/components/GroupedTable.test.tsx` and the browser check at 360, 393 and 1300 px (no sideways scroll, no overlapping cells, one link a row).
