@@ -103,7 +103,14 @@ export function SharedServicesPage() {
       <PageHeader title={W.title} lead={W.lead} />
       <Load result={result} what="the shared services" reload={reload}>
         {(rows) => (
-          <Table caption={W.title} columns={COLUMNS} rows={rows} rowKey={(r) => r.id} />
+          // CRSP738: the table sits in its pane, Shared services (content.md, Setup tabs and Shared services words).
+          <Table
+            title={W.title}
+            caption={W.title}
+            columns={COLUMNS}
+            rows={rows}
+            rowKey={(r) => r.id}
+          />
         )}
       </Load>
     </Page>

@@ -8,6 +8,7 @@
 import { ClockProvider } from '@crsp/ui';
 import { Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
+import { WIZARD_NAME } from '../repositories/wizardName';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
 const loadWizards = () => import('../wizards/WizardScreens');
@@ -170,8 +171,12 @@ const MachineRestartPage = onDemand(
     heading: 'Restart the service',
   },
 );
+// CRSP738: while its code loads, the page already has its h1, the name of the wizard the address asks for.
 const ChangePoolPage = onDemand(() => loadWizards().then((m) => m.ChangePoolWizard), {
-  loading: 'Loading',
+  heading: (params) => {
+    const to = params.get('to');
+    return WIZARD_NAME[to === 'off' || to === 'repair' ? to : 'on'];
+  },
 });
 const PoolRenamePage = onDemand(() => loadWizards().then((m) => m.PoolRenamePage), {
   heading: 'Rename the pool',

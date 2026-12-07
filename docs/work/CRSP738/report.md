@@ -43,6 +43,8 @@ Class: (a) product bug fixed in the one shared part, (b) spec or unit test on an
 | design-layout screens, setup, machines, runners, pool visual, repository policy, machine header, list toolbar, area menu | (b) | Ready h1 is `CRSP`; each page waits for its own h1; `/pool/steps` is gone so the visual is checked on `/runs`; the Policy pane is in the More fold; the machine header measures Facts from the pane before it (the Jobs over time pane height varies between loads with the same data); the menu has 7 links. |
 | deep-link, keyboard, perf (62, 77), help menu, ux-term-help, ux-keyboard registry, choice-align | (b) | Today's addresses and h1; the term button is in the machine page's More fold; Tab steps past the one-line table scroll box (CRSP710); choice-align reopens the folds on each poll try. |
 | machines, runners, jobs, run page, queue, repositories, registry specs (agents 2 and 3) | (b) | Today's routes and words; rowOpen tables are `treegrid`. |
+| ux-routes pane `/pool/shared` (data) | (a) | SharedServicesPage: the table is drawn in its Shared services pane (content.md names that pane). |
+| ux-routes h1 `/pool/repositories/change` (loading) | (a) | The route's onDemand has a heading from `?to` (Turn on, Turn off, Repair the pool); the names moved to the import-free `wizardName.ts` so the first JS does not take the plan modules. |
 
 ## Owner decisions (left red, not changed)
 - Unit: `bundle-size.test.ts`, first JavaScript 296 140 B gzip against 278 000. It was already over at the integration head (295 966); this branch adds 174 B. The test's comment marks the budget as the owner's.
