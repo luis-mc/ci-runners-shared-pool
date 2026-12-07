@@ -5,7 +5,6 @@
 // steps, the locks, Stop and the busy state; this page passes data only. The words are in content.md ("Import agent
 // installers").
 import {
-  Breadcrumbs,
   BulletList,
   Facts,
   FileListField,
@@ -323,12 +322,6 @@ export function AgentInstallersWizard() {
 
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: settingsPath('updates'), label: 'Updates' },
-          { label: 'Import agent installers' },
-        ]}
-      />
       <PageHeader title="Import agent installers" />
       <Wizard
         name="Import agent installers"

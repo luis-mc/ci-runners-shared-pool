@@ -2,7 +2,6 @@
 // dependencies" (saved at once), the size of its own dependency cache with "Clear now", and why it is not clean.
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   CheckRow,
   DateTime,
@@ -67,12 +66,6 @@ export function RunnerPage() {
   );
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/pool/runners', label: 'Runners' },
-          { label: result.state === 'ready' ? result.data.name : 'Runner' },
-        ]}
-      />
       {result.state === 'ready' ||
       (result.state === 'failed' && result.data !== undefined) ? null : (
         <PageHeader title="Runner" />

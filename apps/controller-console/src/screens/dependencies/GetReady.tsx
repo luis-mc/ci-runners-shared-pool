@@ -3,7 +3,6 @@
 // owns the steps, the locks, Stop and the busy primary; this page passes data only. The words are in content.md
 // ("Dependency setup words"). Doors: Add runners, Add machine, Setup and the doctor open it (DEP13, DEP14).
 import {
-  Breadcrumbs,
   Button,
   Card,
   CardGrid,
@@ -785,13 +784,6 @@ export function GetReadyPage() {
   const leave = () => void navigate(target ?? `/setup/pool/machines/${id}`);
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/pool', label: 'Pool' },
-          { to: `/setup/pool/machines/${id}`, label: name ?? 'Machine' },
-          { label: 'Get this machine ready' },
-        ]}
-      />
       <PageHeader title="Get this machine ready" />
       <GetReadyWizard
         machineId={id}

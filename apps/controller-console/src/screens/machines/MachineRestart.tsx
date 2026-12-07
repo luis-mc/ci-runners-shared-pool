@@ -4,7 +4,6 @@
 // are in content.md ("Restart the service, machine page").
 import {
   BulletList,
-  Breadcrumbs,
   Facts,
   Message,
   Page,
@@ -354,13 +353,6 @@ export function MachineRestartPage() {
 
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/pool', label: 'Pool' },
-          { to: `/setup/pool/machines/${id}`, label: machine?.name ?? 'Machine' },
-          { label: 'Restart the service' },
-        ]}
-      />
       <PageHeader title="Restart the service" />
       <Wizard
         name="Restart the service"

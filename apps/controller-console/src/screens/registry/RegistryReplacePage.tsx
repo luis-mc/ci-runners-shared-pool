@@ -3,7 +3,6 @@
 // locks, Stop and the busy state (UX-54); this page passes data only. Nothing changes before Review is accepted.
 // The plan is stored on the server, so a reload (`?plan=`) shows where it stands (UX-19).
 import {
-  Breadcrumbs,
   Button,
   Facts,
   Message,
@@ -60,12 +59,6 @@ export function RegistryReplacePage() {
   }, [id, planId]);
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/shared/registry', label: '‹ Registry' },
-          { label: 'Replace an image' },
-        ]}
-      />
       <PageHeader
         title="Replace an image"
         lead="A run needs a newer version of an image. Replace the old one so the registry does not keep both."

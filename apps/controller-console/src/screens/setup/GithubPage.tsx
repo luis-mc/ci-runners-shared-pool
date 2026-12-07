@@ -1,7 +1,6 @@
 // Setup > Shared services > GitHub App (LOOK192, prototype `GithubScreen`): one place line, the App with its webhooks and
 // owners, and the name of the pool with the way to rename it.
 import {
-  Breadcrumbs,
   Button,
   Facts,
   Page,
@@ -22,13 +21,6 @@ export function GithubPage() {
   const { result, reload } = useLoad(() => allRepositories(client), []);
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/shared', label: 'Shared services' },
-          { label: 'GitHub App' },
-        ]}
-        back="Back to {name}"
-      />
       <PageHeader
         title="GitHub App"
         lead="The crsp App, whether its webhooks deliver, and the name of the pool."

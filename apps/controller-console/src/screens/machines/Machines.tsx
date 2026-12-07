@@ -26,7 +26,6 @@ import {
   Stack,
   Status,
   Table,
-  Breadcrumbs,
   Text,
   TextLink,
   formatPast,
@@ -377,12 +376,6 @@ export function MachineDetail() {
     );
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/pool', label: 'Pool' },
-          { label: result.state === 'ready' ? result.data.name : 'Machine' },
-        ]}
-      />
       {result.state === 'ready' ||
       (result.state === 'failed' && result.data !== undefined) ? null : (
         <PageHeader title="Machine" />

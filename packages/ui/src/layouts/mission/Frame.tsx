@@ -16,6 +16,7 @@ import { useLocation } from 'react-router-dom';
 import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import { Header, type FrameProps } from '../../components/Shell';
+import { FrameCrumb } from '../../components/FrameCrumb';
 import { MenuPlacementContext } from '../menuPlacement';
 import { TimelineFormContext } from '../timelineForm';
 import { MachineCardFormContext } from '../machineCard';
@@ -52,6 +53,7 @@ export function MissionFrame({
   hints,
   status,
   attention,
+  place,
   children,
 }: FrameProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -116,6 +118,7 @@ export function MissionFrame({
                     {banner}
                     {strip}
                     <main className="ds-main ds-band" id="main" data-frame-band>
+                      <FrameCrumb place={place} />
                       {children}
                     </main>
                     {/* The action bar is drawn right after the main column, as a child of the frame, so it sticks against

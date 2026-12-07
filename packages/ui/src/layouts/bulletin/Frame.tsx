@@ -9,7 +9,8 @@ import { useMemo, useState } from 'react';
 import { ActionBarSlotContext } from '../../components/ActionBar';
 import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import { KeyHintsProvider, useKeyHints } from '../../components/KeyHints';
-import { Breadcrumbs, type FramePlace, type FrameProps } from '../../components/Shell';
+import { type FramePlace, type FrameProps } from '../../components/Shell';
+import { PlaceTrail } from '../../components/FrameCrumb';
 
 /** The block letters of the product initials (C R S P), five rows high, as the prototype draws them. */
 const FONT: Readonly<Record<string, readonly string[]>> = {
@@ -64,25 +65,9 @@ function PlaceBar({ place }: { place: FramePlace }) {
     <div className="ds-band">
       <div className="bulletin-place" data-layout-group>
         <span aria-hidden="true">▌</span>
-        <span>{place.trail.map((s) => s.label).join(' > ')}</span>
+        <PlaceTrail place={place} />
         <code>{place.path}</code>
       </div>
-    </div>
-  );
-}
-
-/** The breadcrumb trail over the page (the shared `Breadcrumbs`), shown once the page is below a section of its area
- * (a machine, a job, Add a machine), as in the prototype; an area or one of its sections has the place bar only. A page
- * that draws its own trail keeps it, and this one is not drawn (`bulletin.css`). */
-function Trail({ place }: { place: FramePlace }) {
-  if (place.trail.length < 3) return null;
-  return (
-    <div className="bulletin-trail">
-      <Breadcrumbs
-        trail={place.trail.map((s) =>
-          s.to ? { label: s.label, to: s.to } : { label: s.label },
-        )}
-      />
     </div>
   );
 }
@@ -139,7 +124,6 @@ export function BulletinFrame({
             {banner}
             {strip}
             <main className="ds-main ds-band" id="main" data-frame-band>
-              {place ? <Trail place={place} /> : null}
               {children}
             </main>
             {/* As in every frame: the action bar sticks against the whole frame, over the foot (UX-71). */}

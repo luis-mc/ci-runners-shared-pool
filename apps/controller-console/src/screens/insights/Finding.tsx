@@ -4,7 +4,6 @@
 // back if it is still true (owner decision D17).
 import {
   ActionBar,
-  Breadcrumbs,
   Button,
   CodeBlock,
   Facts,
@@ -57,13 +56,6 @@ function FindingView({ f }: { f: Schemas['InsightFinding'] }) {
   });
   return (
     <>
-      <Breadcrumbs
-        trail={[
-          { label: 'Analytics', to: '/analytics' },
-          { label: 'Suggestions', to: '/analytics' },
-          { label: f.title },
-        ]}
-      />
       <PageHeader title={f.title} lead={`${projectOf(f)}, ${AREA_WORDS[f.area]}`} />
       <Stack>
         {until ? (
@@ -125,9 +117,7 @@ function FindingView({ f }: { f: Schemas['InsightFinding'] }) {
             <LinkButton to={changePath(f)} kind="primary">
               Review the change
             </LinkButton>
-          ) : (
-            <LinkButton to="/analytics">Back to Suggestions</LinkButton>
-          )
+          ) : undefined
         }
       />
     </>

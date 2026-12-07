@@ -2,7 +2,6 @@
 // the Automatic updates switch (saved at once, UX-22), and the Review step that asks the yes before an update
 // or a restart. Nothing here stops a running job: the machine drains first.
 import {
-  Breadcrumbs,
   BulletList,
   CodeBlock,
   Facts,
@@ -704,9 +703,6 @@ export function UpdateReviewPage() {
   const restart = params.get('kind') === 'restart';
   return (
     <Page>
-      <Breadcrumbs
-        trail={[{ to: settingsPath('updates'), label: 'Updates' }, { label: 'Review' }]}
-      />
       <PageHeader title={restart ? 'Restart the service' : 'Update'} />
       <UpdateWizard />
     </Page>

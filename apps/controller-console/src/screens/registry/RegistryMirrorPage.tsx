@@ -1,6 +1,5 @@
 // The pull-through mirror of upstream base images (REG5 spec section 4, REG9): on or off, its upstreams and budget.
 import {
-  Breadcrumbs,
   CheckRow,
   EditBar,
   Facts,
@@ -27,12 +26,6 @@ export function RegistryMirrorPage() {
   );
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/shared/registry', label: '‹ Registry' },
-          { label: 'Mirror' },
-        ]}
-      />
       <PageHeader
         title="Mirror of upstream images"
         lead="Machines pull base images such as docker.io ones through the controller, so each is downloaded once."

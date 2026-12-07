@@ -17,6 +17,7 @@ import { ActionBarSlotContext } from '../../components/ActionBar';
 import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import { Header, type FrameProps } from '../../components/Shell';
+import { FrameCrumb } from '../../components/FrameCrumb';
 import { MachineCardFormContext } from '../machineCard';
 import { MachineListFormContext } from '../machineList';
 import { MenuPlacementContext } from '../menuPlacement';
@@ -49,6 +50,7 @@ export function GatesFrame({
   strip,
   hints,
   status,
+  place,
   children,
 }: FrameProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -118,6 +120,7 @@ export function GatesFrame({
                         {banner}
                         {strip}
                         <main className="ds-main ds-band" id="main" data-frame-band>
+                          <FrameCrumb place={place} />
                           {children}
                         </main>
                         <div className="ds-bar-slot" ref={setSlot} />

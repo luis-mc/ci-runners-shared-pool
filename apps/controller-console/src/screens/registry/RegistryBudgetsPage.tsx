@@ -1,7 +1,6 @@
 // Budgets and cleanup rules of the registry (RES20, REG5 R5.37; UX-71): the two limits and the days. A limit too
 // high for the disk is refused by the server and the page says by how much.
 import {
-  Breadcrumbs,
   CardGrid,
   EditBar,
   Facts,
@@ -39,12 +38,6 @@ export function RegistryBudgetsPage() {
   const overview = counts.state === 'ready' ? counts.data : undefined;
   return (
     <Page>
-      <Breadcrumbs
-        trail={[
-          { to: '/setup/shared/registry', label: '‹ Registry' },
-          { label: 'Budgets' },
-        ]}
-      />
       <PageHeader
         title="Registry budgets"
         lead="How much disk the registry may use, and when crsp suggests a deletion."
