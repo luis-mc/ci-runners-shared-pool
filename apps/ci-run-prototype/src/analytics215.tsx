@@ -1057,7 +1057,6 @@ export function ElsewhereScreen() {
       id: 'reason',
       header: W.reason,
       cell: (x) => REASON_WORD[x.why],
-      long: (x) => ({ full: WHY[x.why] }),
       line: 2,
     },
     {

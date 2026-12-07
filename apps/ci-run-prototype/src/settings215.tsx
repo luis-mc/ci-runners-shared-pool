@@ -133,7 +133,7 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
       <Switch
         label={d.name}
         on={v.value === 'on'}
-        onChange={(on) => v.set(on ? 'on' : 'off')}
+        onChange={(on) => saveSetting(d.key, on ? 'on' : 'off')}
       />
     );
   if (f.t === 'text')
@@ -149,13 +149,19 @@ function Control({ d, saved }: { d: SettingDef; saved: string }) {
       />
     );
   if (d.key === 'updates')
-    return <UpdateWindowField label={d.name} value={v.value} onChange={v.set} />;
+    return (
+      <UpdateWindowField
+        label={d.name}
+        value={v.value}
+        onChange={(x) => saveSetting(d.key, x)}
+      />
+    );
   return (
     <SelectField
       label={d.name}
       value={v.value}
       choices={f.options.map((o) => ({ value: o.value, label: o.label }))}
-      onChange={v.set}
+      onChange={(x) => saveSetting(d.key, x)}
     />
   );
 }
