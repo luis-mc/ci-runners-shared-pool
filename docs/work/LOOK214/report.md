@@ -25,3 +25,9 @@ Branch LOOK214-doctor-help (from origin/LOOK145-prototype-review). Draft PR #898
 
 ## In progress
 - Help (docs-site layout) on LOOK214-help-wip, merged here when green.
+
+## CI
+- `checks` job red: `scripts/design/action-bar.test.ts` lists primaries outside the ActionBar. 8 entries are on the base
+  LOOK145-prototype-review already (red on the start-note commit 15228855: analytics6, research, runs7, screens, setup6,
+  setup8, ui6). The one doctor214 added (no-run Run checks) is fixed; setup8 drops from 7 to 6 (dead TroubleRows gone).
+  The rest is not this task's; left for the owner (no known-list entry added).

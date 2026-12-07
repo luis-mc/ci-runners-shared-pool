@@ -1158,7 +1158,6 @@ export function DoctorScreen() {
       {noRun ? (
         <p className="p-fold-line">
           <Button
-            kind="primary"
             busy={s.checking}
             busyLabel={W.checking}
             disabled={viewer}
