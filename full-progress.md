@@ -1,5 +1,5 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 20:36 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 20:46 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -40,7 +40,7 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>elapsed 65m 52s</sub> | <sub>[CI run 48142900269 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142900269 "CI run 48142900269 · pull request on CRSP744-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>elapsed 75m 52s</sub> | <sub>[CI run 48142900269 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142900269 "CI run 48142900269 · pull request on CRSP744-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>0m 21s</sub> | <sub>[dev-standards run 48142899676 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142899676 "dev-standards run 48142899676 · pull request on CRSP744-integration")</sub> |
 | <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>8m 36s</sub> | <sub>[Installer run 48142899866 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142899866 "Installer run 48142899866 · pull request on CRSP744-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>4m 22s</sub> | <sub>[Installer packages run 48142899872 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142899872 "Installer packages run 48142899872 · pull request on CRSP744-integration")</sub> |
