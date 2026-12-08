@@ -16,7 +16,11 @@ export type TimeKind = 'live' | 'history';
 
 const timeHeader = (time: TimeKind) =>
   time === 'history' ? WORDS.took : WORDS.runningFor;
-const runName = (r: RunView) => `${r.def.title} · ${r.def.workflow} #${r.def.number}`;
+// A run without its own title carries the workflow's name; say it once.
+const runName = (r: RunView) =>
+  r.def.title && r.def.title !== r.def.workflow
+    ? `${r.def.title} · ${r.def.workflow} #${r.def.number}`
+    : `${r.def.workflow} #${r.def.number}`;
 const runShort = (j: JobItem) => `${j.run.workflow} #${j.run.number}`;
 const jobTime = (j: JobItem): string =>
   j.state === 'waiting' ? WORDS.notStarted : dur(j.ran);
