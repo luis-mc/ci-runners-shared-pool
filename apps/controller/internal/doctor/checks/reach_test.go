@@ -27,6 +27,7 @@ func runReach(t *testing.T, src ReachSource, repos []doctor.Repository) []doctor
 	if err != nil {
 		t.Fatal(err)
 	}
+	requireSaw(t, r.Findings)
 	return r.Findings
 }
 

@@ -71,6 +71,7 @@ func CapacityChecks(src WaitSource) []doctor.Check {
 			out = append(out, doctor.Finding{
 				Check: id, Subject: doctor.Subject{Kind: "system", ID: s, Name: name}, Severity: doctor.Warn,
 				Title:  fmt.Sprintf("%s jobs wait for %s", name, who),
+				Saw:    fmt.Sprintf("%d %s jobs waiting, %d online %s machine(s).", n, name, len(have), name),
 				Detail: fmt.Sprintf("%d %s jobs are in line now. The line clears by itself when %s is free. crsp cannot add a machine for you; to shorten it for good, add one.", n, name, who),
 				Fix:    doctor.Fix{Text: "Add a " + name + " machine in Setup > Add a machine.", Link: consolepath.AddMachine},
 				CapacityHint: &doctor.CapacityHint{WaitingJobs: n,

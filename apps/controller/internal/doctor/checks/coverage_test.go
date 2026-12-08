@@ -110,6 +110,7 @@ func TestUnknownJobIsInfo(t *testing.T) {
 	if f := byTitle["o/r (Windows)|covered"]; f.Severity != doctor.OK {
 		t.Errorf("windows row: %+v", fs)
 	}
+	wantSaw(t, fs...)
 	var sawLinux, sawUnchecked bool
 	for _, f := range fs {
 		if strings.HasPrefix(f.Title, "missing: ") && f.Severity == doctor.Info && strings.Contains(f.Subject.Name, "Linux") {
