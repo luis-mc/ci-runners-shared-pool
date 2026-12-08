@@ -307,6 +307,13 @@ function Top({
             <CommandLine commands={commands} fieldRef={field} />
           </div>
         </div>
+      ) : place && place.trail.length > 1 ? (
+        // CRSP759: without the command field a detail page still shows its one trail (UX-112), with no prompt or path.
+        <div className="radar-prompt">
+          <div className="radar-prompt__row ds-band" data-frame-band>
+            <PlaceTrail place={place} />
+          </div>
+        </div>
       ) : null}
     </header>
   );
