@@ -53,9 +53,9 @@ for (const mode of MODES) {
           page.getByRole('region', { name: region, exact: true }),
         ).toBeVisible();
         if (name === 'Pool > Machines') {
-          // LOOK168: one table (machines8 MachinesScreen); the cards and their runner tables are gone.
+          // LOOK168: one table, a tree grid since CRSP735 (machines8 MachinesScreen); the cards and their runner tables are gone.
           await expect(
-            page.getByRole('table', {
+            page.getByRole('treegrid', {
               name: 'Every machine of the pool, problems first',
             }),
           ).toBeVisible();

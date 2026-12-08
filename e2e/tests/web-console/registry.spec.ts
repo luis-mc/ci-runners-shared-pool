@@ -12,22 +12,22 @@ const WIDTHS = [360, 393, 1300] as const;
 
 const SCREENS: { name: string; path: string; h1: string }[] = [
   // LOOK187: the registry has its own page under Shared services (prototype RegistryScreen).
-  { name: 'registry page', path: '/setup/shared/registry', h1: 'Image registry' },
-  { name: 'image page', path: '/setup/shared/registry/img_docsv4', h1: 'Node web' },
-  { name: 'budgets', path: '/setup/shared/registry/budgets', h1: 'Registry budgets' },
+  { name: 'registry page', path: '/pool/shared/registry', h1: 'Image registry' },
+  { name: 'image page', path: '/pool/shared/registry/img_docsv4', h1: 'Node web' },
+  { name: 'budgets', path: '/pool/shared/registry/budgets', h1: 'Registry budgets' },
   {
     name: 'mirror',
-    path: '/setup/shared/registry/mirror',
+    path: '/pool/shared/registry/mirror',
     h1: 'Mirror of upstream images',
   },
   {
     name: 'replace, compare',
-    path: '/setup/shared/registry/img_docsv4/replace',
+    path: '/pool/shared/registry/img_docsv4/replace',
     h1: 'Replace an image',
   },
   {
     name: 'replace, done after reload',
-    path: '/setup/shared/registry/img_docsv4/replace?plan=plan_1',
+    path: '/pool/shared/registry/img_docsv4/replace?plan=plan_1',
     h1: 'Replace an image',
   },
 ];
@@ -59,7 +59,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
     failure(501, 'not_implemented', 'Not built yet.'),
   );
   await mock.install(page);
-  await page.goto('/setup/shared/registry');
+  await page.goto('/pool/shared/registry');
   await expect(page.getByText('Could not load the registry.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
@@ -67,7 +67,7 @@ test('the registry answering 501 shows the failed state, not a blank page', asyn
 // UX-4: the registry tab has one primary, the first recommendation that waits for the owner.
 test('the registry tab has one primary: the newer image', async ({ page }) => {
   await jobsAndDoctor(signedIn()).install(page);
-  await page.goto('/setup/shared/registry');
+  await page.goto('/pool/shared/registry');
   const bar = page.locator('.ds-action-bar');
   await expect(bar.getByRole('button', { name: 'Review the newer image' })).toBeVisible();
   await expect(bar.locator('[data-kind="primary"]')).toHaveCount(1);
@@ -77,7 +77,7 @@ test('the registry tab has one primary: the newer image', async ({ page }) => {
 // R5.40: a list never deletes.
 test('no row of the registry lists has a Delete button', async ({ page }) => {
   await jobsAndDoctor(signedIn()).install(page);
-  await page.goto('/setup/shared/registry');
+  await page.goto('/pool/shared/registry');
   await expect(
     page.getByRole('heading', { name: 'Images in the registry' }),
   ).toBeVisible();
@@ -87,7 +87,7 @@ test('no row of the registry lists has a Delete button', async ({ page }) => {
 // D18: an image a runner uses is never deleted; the question card stays open and names the job.
 test('the registry refuses to delete an image a runner uses', async ({ page }) => {
   await jobsAndDoctor(signedIn()).install(page);
-  await page.goto('/setup/shared/registry/img_goold');
+  await page.goto('/pool/shared/registry/img_goold');
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   const card = page.getByRole('dialog');
   await expect(card.getByText(/job 8133 of octo\/app/)).toBeVisible();
@@ -102,7 +102,7 @@ test('the registry deletes an unused image after a yes and goes back to the regi
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
-  await page.goto('/setup/shared/registry/img_mobile');
+  await page.goto('/pool/shared/registry/img_mobile');
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   const card = page.getByRole('dialog');
   await expect(card.getByText(/3\.9 GB freed/)).toBeVisible();
@@ -121,7 +121,7 @@ test('the replace wizard names both images, keeps the old one for N days and end
 }) => {
   const mock = registryApi(jobsAndDoctor(signedIn()));
   await mock.install(page);
-  await page.goto('/setup/shared/registry/img_docsv4/replace');
+  await page.goto('/pool/shared/registry/img_docsv4/replace');
   await expect(page.getByText('pnpm-lock.yaml')).toBeVisible();
   await expect(
     page.getByRole('button', { name: /^Keep the old image for/ }),
@@ -136,7 +136,7 @@ test('the replace wizard names both images, keeps the old one for N days and end
 // UX-104 style edit page: the budgets count their changes.
 test('the budgets page counts unsaved changes', async ({ page }) => {
   await jobsAndDoctor(signedIn()).install(page);
-  await page.goto('/setup/shared/registry/budgets');
+  await page.goto('/pool/shared/registry/budgets');
   await page.getByRole('button', { name: /^Custom images\s*15/ }).click();
   for (const key of ['2', '5'])
     await page.getByRole('button', { name: key, exact: true }).click();

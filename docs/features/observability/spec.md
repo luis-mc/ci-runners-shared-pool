@@ -28,7 +28,7 @@ code:
   - apps/controller-console/src/live/store.ts
   - apps/controller-console/src/api/hooks.ts
 design_system: [UX-6, UX-13, UX-22, UX-24, UX-38, UX-17, UX-18, UX-19, UX-28, UX-29, UX-31, UX-33, UX-34, UX-39, UX-41, UX-52, UX-53, UX-58]
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -353,6 +353,7 @@ Whichever of a time or a size limit is reached first applies. The oldest data go
 - The local gate is a smoke. The pre-push hook runs `go test -short` on the touched packages, the secret scan, the guards, gofmt, `go vet`, golangci-lint (also `GOOS=windows` when Go files changed), `prettier --check`, `pnpm -r lint` when web files changed, and the web typecheck. CI is the one full run (gate.json `local_gate: smoke`; `CRSP_PREPUSH_FULL=1` runs the touched packages in full).
 - The watcher updates a ready pull request with the default branch before its run (`watcher.merge_result: update`), so the run tests what will merge and the push to the default branch skips by `scripts/delivery/ci_skip_check.py`. CI runs on the release pull request only (CRSP701): a draft pull request runs no workflow by itself, and a push to the default branch skips a workflow when its tree equals a green pull request head with every run on it green (`scripts/ci/same_tree_gate.py`, fail closed; `release.yml` and `base-image.yml` are never gated). It re-runs a job once when it failed for an infrastructure reason, never a test failure (`watcher.infra_retry: true`).
 - The image, Go OS (Windows, macOS) and MSI lanes are skipped only when the default branch holds a pass record with the same inputs key (`scripts/delivery/ci-shards.json`, `pass_records.py to-result`). A lane with no inputs, no key, a failed record or a manual run always runs. A skipped default-branch push copies the merged pull request's records to the default branch.
+- Each test runs once per CI run where it can find something new (CRSP750). Linux runs every Go package with `-race` (go-race, 4 shards). Windows and macOS run only the packages with OS-specific code (`GO_TEST_OS_ONLY=1`, `scripts/ci/go-os-packages.mjs`): an OS file suffix or build tag, `runtime.GOOS`, an OS call (syscall, file modes, symbolic links, path separators, processes), or an installer, packaging or service package; the scan reads the files, so a new OS file is picked up with no list to edit. The console route guards (`e2e/tests/web-console/ux-routes.spec.ts`) are one test per route and state that runs every check of that state, both modes and every width on one page load per mode, including the native scroll bar check.
 - A flaky Go test goes into `.delivery/quarantine.json` with a task and a review date. The blocking run leaves it out (`go test -skip`); a non-blocking CI step runs it. It is never retried until it passes. An entry with no task or a past date fails lint.
 
 ## 7. Design
