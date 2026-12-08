@@ -15,7 +15,7 @@ Branch `CRSP749-doctor-checks`, base `CRSP744-integration`. API types: `packages
 
 Each answers `skip` (unknown) when its source cannot be read; it never guesses.
 
-- `github.webhook.late` (github, controller): last delivery older than 1 h while jobs are open.
+- `github.webhook_late` (github, controller): last delivery older than 1 h while jobs are open.
 - `assign.unservable` (repo, system or label): queued jobs whose labels no runner of this pool carries.
 - `machine.cpucap` (machine, machine): CPU cap set on the machine but the agent reports it failed or not applied.
 - `github.app.repo_permission` (github, repository): a pool repository the App cannot read.
