@@ -1,33 +1,37 @@
-// CRSP732 (WP-A; prototype `overview205.tsx`): the CRSP overview, the first page. Six cards: Repositories, Runs now, Jobs
-// now, Machines, Runners, Warnings and errors. Every number comes from the same lists as the page its card opens, so the
-// counts agree; every card opens that page. Each card loads on its own, so one slow list never blanks the page. Shared
-// parts only: Card, StateStrip, SummaryLine, FactGrid, RowList, Spark, Meter, BarList, SlotRow, Status.
+// CRSP732 (WP-A; prototype `overview205.tsx`), CRSP767: the CRSP overview, the first page. One title line (the counts and
+// the live mark), then six panes with their count in the title: Repositories, Runs now, Jobs now, Machines, Runners,
+// Warnings and errors. Every number comes from the same lists as the page its pane opens, so the counts agree; every pane
+// opens that page. Each pane loads on its own, so one slow list never blanks the page. Shared parts only: Card, StateStrip,
+// CountLine, InlineFacts, StateLines, UnitBlocks, QuietLine (component 138, one inline line per fact), Spark, Meter,
+// PercentMeter, BarList, SlotRow, Status, TextLink.
 import {
   BarList,
   Card,
   CardGrid,
-  FactGrid,
-  Freshness,
+  CountLine,
+  InlineFacts,
   Meter,
   Page,
   PageHeader,
   PercentMeter,
-  RowList,
   SlotRow,
+  QuietLine,
   Spark,
+  StateLines,
   StateStrip,
   Status,
-  SummaryLine,
   TextLink,
+  UnitBlocks,
   useNow,
   type StateStripItem,
+  type SummaryItem,
 } from '@crsp/ui';
 import { useMemo } from 'react';
-import { unwrap, useClient } from '../../../api/api';
+import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { useMachines, useRefreshTick } from '../../../api/machines';
 import { Load } from '../../common';
-import { repoShort, clock, dur } from '../common/format';
+import { repoShort, clockSeconds, dur } from '../common/format';
 import {
   JOBS_HISTORY,
   JOBS_LIVE,
@@ -37,9 +41,9 @@ import {
   RUNS_HISTORY,
   RUNS_LIVE,
   JobLink,
+  RunLink,
   listPath,
   repoRunsPath,
-  runPath,
 } from '../common/links';
 import { Reloadable } from '../common/listParts';
 import {
@@ -51,11 +55,13 @@ import {
   useLiveRuns,
 } from '../common/model/hooks';
 import { plural } from '../common/model/lists';
+import { runnerPath } from '../common/paths';
 import { runStatus } from '../common/states';
 import { runLabel } from '../common/words';
 import {
   RUNNER_BUCKET,
   activeTrend,
+  groupWarnings,
   jobSpan,
   machineLines,
   percentile,
@@ -96,6 +102,21 @@ const noReload = () => undefined;
 
 // ------------------------------------------------------------------------------------------ the cards
 
+/** The repositories the Doctor says need the person: any finding on a repository that is not ok, info or skipped. */
+function needing(findings: readonly Schemas['DoctorFinding'][]): Set<string> {
+  return new Set(
+    findings
+      .filter(
+        (x) =>
+          x.subject.kind === 'repository' &&
+          x.severity !== 'ok' &&
+          x.severity !== 'info' &&
+          x.severity !== 'skip',
+      )
+      .map((x) => x.subject.name),
+  );
+}
+
 function RepositoriesCard() {
   const client = useClient();
   const since = useSinceDay();
@@ -122,22 +143,35 @@ function RepositoriesCard() {
     ),
     (a, b) => ({ ...a, ...b }),
   );
+  const fixN =
+    all.state === 'ready'
+      ? all.data.r.filter((x) => needing(all.data.f).has(x.full_name)).length
+      : 0;
   return (
-    <Card title="Repositories" to={REPOSITORIES_LIVE}>
+    <Card
+      title="Repositories"
+      count={repos.result.state === 'ready' ? repos.result.data.length : undefined}
+      to={REPOSITORIES_LIVE}
+      footer={
+        <OpenLinks
+          links={[
+            { to: REPOSITORIES_LIVE, text: 'Open Repositories' },
+            ...(fixN
+              ? [
+                  {
+                    to: listPath('/pool/repositories', { state: 'needs' }),
+                    text: `Fix ${plural(fixN, 'repository', 'repositories')}`,
+                  },
+                ]
+              : []),
+          ]}
+        />
+      }
+    >
       <Load result={all} what="repositories" reload={noReload}>
         {({ r, f, l, j, d }) => {
-          const needing = new Set(
-            f
-              .filter(
-                (x) =>
-                  x.subject.kind === 'repository' &&
-                  x.severity !== 'ok' &&
-                  x.severity !== 'info' &&
-                  x.severity !== 'skip',
-              )
-              .map((x) => x.subject.name),
-          );
-          const needs = r.filter((x) => needing.has(x.full_name));
+          const need = needing(f);
+          const needs = r.filter((x) => need.has(x.full_name));
           const off = r.filter((x) => !needs.includes(x) && !x.pool_on);
           const using = r.length - needs.length - off.length;
           const strip: StateStripItem[] = [
@@ -175,14 +209,16 @@ function RepositoriesCard() {
           return (
             <>
               <StateStrip items={strip} label={stripLabel(strip, 'repositories')} />
-              <SummaryLine
-                total={[
-                  { count: l.rows.length, word: 'active run', plural: 'active runs' },
-                  { count: queued, word: 'job waits', plural: 'jobs wait' },
+              <CountLine
+                items={[
+                  {
+                    count: l.rows.length,
+                    word: l.rows.length === 1 ? 'active run' : 'active runs',
+                  },
+                  { count: queued, word: queued === 1 ? 'job waits' : 'jobs wait' },
                 ]}
               />
-              <FactGrid
-                dense
+              <InlineFacts
                 items={[
                   {
                     name: 'Passed, last 24 h',
@@ -203,19 +239,6 @@ function RepositoriesCard() {
                 items={top}
                 empty="No run in the last 24 hours."
               />
-              <OpenLinks
-                links={[
-                  { to: REPOSITORIES_LIVE, text: 'Open Repositories' },
-                  ...(needs.length
-                    ? [
-                        {
-                          to: listPath('/pool/repositories', { state: 'needs' }),
-                          text: `Fix ${plural(needs.length, 'repository', 'repositories')}`,
-                        },
-                      ]
-                    : []),
-                ]}
-              />
             </>
           );
         }}
@@ -231,7 +254,19 @@ function RunsCard() {
   const done = useFinishedRuns({ from: since }, 100);
   const both = bothLoaded(live, done, (l, d) => ({ l: l.rows, d: d.rows }));
   return (
-    <Card title="Runs now" to={RUNS_LIVE}>
+    <Card
+      title="Runs now"
+      count={live.state === 'ready' ? live.data.rows.length : undefined}
+      to={RUNS_LIVE}
+      footer={
+        <OpenLinks
+          links={[
+            { to: RUNS_LIVE, text: 'Open Runs' },
+            { to: listPath(RUNS_HISTORY, { result: 'failed' }), text: 'Failed runs' },
+          ]}
+        />
+      }
+    >
       <Load result={both} what="runs" reload={noReload}>
         {({ l, d }) => {
           const running = l.filter((r) => r.state === 'running' || r.state === 'failing');
@@ -242,25 +277,18 @@ function RunsCard() {
           ).length;
           // Runs active every 5 minutes over the last 2 hours, oldest first (from the runs the lists hold).
           const trend = activeTrend([...l, ...d].map(runSpan), t, 300, 24);
-          const newest = [...l, ...d].sort((a, b) => b.startAt - a.startAt).slice(0, 3);
+          const newest = [...l].sort((a, b) => b.startAt - a.startAt).slice(0, 3);
           return (
             <>
-              <SummaryLine
-                total={[
+              <CountLine
+                items={[
                   { count: running.length, word: 'running' },
-                  ...(failing
-                    ? [{ count: failing, word: 'failing', tone: 'danger' as const }]
-                    : []),
+                  ...(failing ? [{ count: failing, word: 'failing' }] : []),
                   { count: waiting, word: 'waiting' },
-                  {
-                    count: failedHour + failing,
-                    word: 'failed, last hour',
-                    tone: 'danger' as const,
-                  },
+                  { count: failedHour + failing, word: 'failed, last hour' },
                 ]}
               />
-              <FactGrid
-                dense
+              <InlineFacts
                 items={[
                   {
                     name: 'Active, last 2 h',
@@ -274,22 +302,13 @@ function RunsCard() {
                   },
                 ]}
               />
-              <RowList
+              <StateLines
+                label="Newest runs"
                 items={newest.map((r) => ({
                   key: String(r.def.id),
-                  title: runLabel(r.def),
-                  line: runStatus(r.state).word,
-                  to: runPath(r.def.id),
+                  state: <Status {...runStatus(r.state)} />,
+                  body: <RunLink run={r.def}>{runLabel(r.def)}</RunLink>,
                 }))}
-              />
-              <OpenLinks
-                links={[
-                  { to: RUNS_LIVE, text: 'Open Runs' },
-                  {
-                    to: listPath(RUNS_HISTORY, { result: 'failed' }),
-                    text: 'Failed runs',
-                  },
-                ]}
               />
             </>
           );
@@ -305,8 +324,25 @@ function JobsCard() {
   const live = useLiveJobs();
   const done = useFinishedJobs({ from: since }, 100);
   const both = bothLoaded(live, done, (l, d) => ({ l: l.rows, d: d.rows }));
+  const waitingNow =
+    live.state === 'ready' && live.data.rows.some((j) => j.state === 'waiting');
   return (
-    <Card title="Jobs now" to={JOBS_LIVE}>
+    <Card
+      title="Jobs now"
+      count={live.state === 'ready' ? live.data.rows.length : undefined}
+      to={JOBS_LIVE}
+      footer={
+        <OpenLinks
+          links={[
+            { to: JOBS_LIVE, text: 'Open Jobs' },
+            ...(waitingNow
+              ? [{ to: listPath(JOBS_LIVE, { state: 'waiting' }), text: 'Waiting jobs' }]
+              : []),
+            { to: JOBS_HISTORY, text: 'Finished jobs' },
+          ]}
+        />
+      }
+    >
       <Load result={both} what="jobs" reload={noReload}>
         {({ l, d }) => {
           const running = l.filter((j) => j.state === 'running').length;
@@ -329,14 +365,13 @@ function JobsCard() {
           );
           return (
             <>
-              <SummaryLine
-                total={[
+              <CountLine
+                items={[
                   { count: running, word: 'running' },
                   { count: waiting.length, word: 'waiting for a runner' },
                 ]}
               />
-              <FactGrid
-                dense
+              <InlineFacts
                 items={[
                   {
                     name: 'Longest wait now',
@@ -374,12 +409,6 @@ function JobsCard() {
                       />
                     ),
                   },
-                ]}
-              />
-              {/* The 30-minute spark is wider than one fact of a dense row: it takes a row of its own, as the Runs card's does. */}
-              <FactGrid
-                dense
-                items={[
                   {
                     name: 'Running, last 30 min',
                     value: (
@@ -390,20 +419,6 @@ function JobsCard() {
                       />
                     ),
                   },
-                ]}
-              />
-              <OpenLinks
-                links={[
-                  { to: JOBS_LIVE, text: 'Open Jobs' },
-                  ...(waiting.length
-                    ? [
-                        {
-                          to: listPath(JOBS_LIVE, { state: 'waiting' }),
-                          text: 'Waiting jobs',
-                        },
-                      ]
-                    : []),
-                  { to: JOBS_HISTORY, text: 'Finished jobs' },
                 ]}
               />
             </>
@@ -417,7 +432,12 @@ function JobsCard() {
 function MachinesCard() {
   const machines = useMachines().result;
   return (
-    <Card title="Machines" to={MACHINES_PATH}>
+    <Card
+      title="Machines"
+      count={machines.state === 'ready' ? machines.data.items.length : undefined}
+      to={MACHINES_PATH}
+      footer={<OpenLinks links={[{ to: MACHINES_PATH, text: 'Open Machines' }]} />}
+    >
       <Load result={machines} what="machines" reload={noReload}>
         {({ items }) => {
           const lines = machineLines(items);
@@ -426,73 +446,42 @@ function MachinesCard() {
           const slots = lines.reduce((n, l) => n + l.total, 0);
           return (
             <>
-              <SummaryLine
-                total={[{ count: lines.length, word: 'machine', plural: 'machines' }]}
-                states={[
-                  { count: online, word: 'online' },
-                  { count: busy, word: `of ${slots} slots busy` },
-                ]}
-              />
-              <RowList
+              <QuietLine>
+                {online} of {lines.length} online, {busy} of {slots} slots busy.
+              </QuietLine>
+              <UnitBlocks
+                label="Machines, problems first"
                 items={lines.map((l) => ({
                   key: l.id,
-                  title: l.name,
-                  line: `${l.word}, ${l.busy} of ${l.total} slots busy`,
-                  to: `${MACHINES_PATH}/${l.id}`,
+                  head: (
+                    <>
+                      <TextLink to={`${MACHINES_PATH}/${l.id}`}>{l.name}</TextLink>{' '}
+                      <Status kind={l.kind} word={l.word} />
+                    </>
+                  ),
+                  aside: <SlotRow used={l.busy} total={l.total} />,
+                  line: (
+                    [
+                      ['CPU', `CPU of ${l.name}`, l.cpu, undefined],
+                      ['Memory', `Memory of ${l.name}`, l.mem, undefined],
+                      ['Disk', `Disk used on ${l.name}`, l.disk, 80],
+                    ] as const
+                  ).map(([word, label, value, warnAt]) => (
+                    <span key={word}>
+                      {word}{' '}
+                      {value === undefined ? (
+                        'no data'
+                      ) : (
+                        <PercentMeter
+                          label={label}
+                          value={Math.round(value)}
+                          warnAt={warnAt}
+                        />
+                      )}
+                    </span>
+                  )),
                 }))}
               />
-              {lines.map((l) => (
-                <FactGrid
-                  key={l.id}
-                  dense
-                  items={[
-                    {
-                      name: l.name,
-                      value: (
-                        <>
-                          <Status kind={l.kind} word={l.word} />{' '}
-                          <SlotRow used={l.busy} total={l.total} />
-                        </>
-                      ),
-                    },
-                    ...(l.cpu === undefined
-                      ? []
-                      : [
-                          {
-                            name: 'CPU',
-                            value: (
-                              <PercentMeter label={`CPU of ${l.name}`} value={l.cpu} />
-                            ),
-                          },
-                        ]),
-                    ...(l.mem === undefined
-                      ? []
-                      : [
-                          {
-                            name: 'Memory',
-                            value: (
-                              <PercentMeter label={`Memory of ${l.name}`} value={l.mem} />
-                            ),
-                          },
-                        ]),
-                    ...(l.disk === undefined
-                      ? []
-                      : [
-                          {
-                            name: 'Disk',
-                            value: (
-                              <PercentMeter
-                                label={`Disk used on ${l.name}`}
-                                value={l.disk}
-                                warnAt={80}
-                              />
-                            ),
-                          },
-                        ]),
-                  ]}
-                />
-              ))}
-              <OpenLinks links={[{ to: MACHINES_PATH, text: 'Open Machines' }]} />
             </>
           );
         }}
@@ -500,6 +489,9 @@ function MachinesCard() {
     </Card>
   );
 }
+
+const notTaking = (r: Pick<Schemas['Runner'], 'state'>): boolean =>
+  ['offline', 'draining'].includes(runnerBucket(r));
 
 function RunnersCard() {
   const client = useClient();
@@ -509,11 +501,31 @@ function RunnersCard() {
     [],
     [tick],
   ).result;
+  const anyOffline = runners.state === 'ready' && runners.data.items.some(notTaking);
   return (
-    <Card title="Runners" to={RUNNERS_PATH}>
+    <Card
+      title="Runners"
+      count={runners.state === 'ready' ? runners.data.items.length : undefined}
+      to={RUNNERS_PATH}
+      footer={
+        <OpenLinks
+          links={[
+            { to: RUNNERS_PATH, text: 'Open Runners' },
+            ...(anyOffline
+              ? [
+                  {
+                    to: listPath(RUNNERS_PATH, { state: 'offline' }),
+                    text: 'Offline runners',
+                  },
+                ]
+              : []),
+          ]}
+        />
+      }
+    >
       <Load result={runners} what="runners" reload={noReload}>
         {({ items }) => {
-          const order: RunnerBucket[] = ['busy', 'idle', 'draining', 'offline', 'failed'];
+          const order: RunnerBucket[] = ['busy', 'idle', 'draining', 'offline'];
           const strip: StateStripItem[] = order
             .map((b) => ({
               key: b,
@@ -522,11 +534,10 @@ function RunnersCard() {
               count: items.filter((r) => runnerBucket(r) === b).length,
             }))
             .filter((i) => i.count > 0);
-          const look = items.filter((r) =>
-            ['failed', 'offline', 'draining'].includes(runnerBucket(r)),
-          );
+          // Failed runners are listed one by one; runners that are off or not taking jobs, grouped by their machine.
+          const failed = items.filter((r) => runnerBucket(r) === 'failed');
           const byMachine = new Map<string, { name: string; id: string; n: number }>();
-          for (const r of look) {
+          for (const r of items.filter(notTaking)) {
             const cur = byMachine.get(r.machine_id) ?? {
               name: r.machine_name,
               id: r.machine_id,
@@ -538,31 +549,35 @@ function RunnersCard() {
           return (
             <>
               <StateStrip items={strip} label={stripLabel(strip, 'runners')} />
-              {byMachine.size === 0 ? (
-                <Status kind="ok" word="Every runner takes jobs." />
+              {failed.length + byMachine.size === 0 ? (
+                <QuietLine>
+                  <Status kind="ok" word="Every runner takes jobs." />
+                </QuietLine>
               ) : (
-                <RowList
-                  items={[...byMachine.values()].map((m) => ({
-                    key: m.id,
-                    title: `${plural(m.n, 'runner', 'runners')} on ${m.name}`,
-                    line: 'not taking jobs',
-                    to: listPath(RUNNERS_PATH, { machine: m.id }),
-                  }))}
+                <StateLines
+                  label="Runners that need a look"
+                  items={[
+                    ...failed.map((r) => ({
+                      key: `failed-${r.id}`,
+                      state: <Status kind="failed" word="failed" />,
+                      body: (
+                        <TextLink to={runnerPath(r.id)}>
+                          {r.name} on {r.machine_name}
+                        </TextLink>
+                      ),
+                    })),
+                    ...[...byMachine.values()].map((m) => ({
+                      key: `off-${m.id}`,
+                      state: <Status kind="off" word="not taking jobs" />,
+                      body: (
+                        <TextLink to={listPath(RUNNERS_PATH, { machine: m.id })}>
+                          {plural(m.n, 'runner', 'runners')} on {m.name}
+                        </TextLink>
+                      ),
+                    })),
+                  ]}
                 />
               )}
-              <OpenLinks
-                links={[
-                  { to: RUNNERS_PATH, text: 'Open Runners' },
-                  ...(byMachine.size
-                    ? [
-                        {
-                          to: listPath(RUNNERS_PATH, { state: 'offline' }),
-                          text: 'Offline runners',
-                        },
-                      ]
-                    : []),
-                ]}
-              />
             </>
           );
         }}
@@ -588,44 +603,52 @@ function useDoctorFindings() {
 
 function WarningsCard() {
   const findings = useDoctorFindings();
+  const warnings = mapLoaded(findings, warningsOf);
+  const kinds = warnings.state === 'ready' ? groupWarnings(warnings.data).length : 0;
   return (
-    <Card title="Warnings and errors" to="/doctor">
-      <Load result={mapLoaded(findings, warningsOf)} what="warnings" reload={noReload}>
+    <Card
+      title="Warnings and errors"
+      count={warnings.state === 'ready' ? warnings.data.length : undefined}
+      to="/doctor"
+      footer={
+        <OpenLinks
+          links={[
+            {
+              to: '/doctor',
+              text:
+                kinds > WARN_MAX
+                  ? `Open Doctor, ${kinds - WARN_MAX} more`
+                  : 'Open Doctor',
+            },
+          ]}
+        />
+      }
+    >
+      <Load result={warnings} what="warnings" reload={noReload}>
         {(all) => {
           const errors = all.filter((w) => w.kind === 'failed').length;
+          const groups = groupWarnings(all);
           return all.length === 0 ? (
-            <Status kind="ok" word="Nothing needs you now." />
+            <QuietLine>
+              <Status kind="ok" word="Nothing needs you now." />
+            </QuietLine>
           ) : (
             <>
-              <SummaryLine
-                total={[
-                  { count: errors, word: 'error', plural: 'errors', tone: 'danger' },
-                  {
-                    count: all.length - errors,
-                    word: 'warning',
-                    plural: 'warnings',
-                    tone: 'warning',
-                  },
-                ]}
-              />
-              <RowList
-                items={all.slice(0, WARN_MAX).map((w) => ({
-                  key: w.key,
-                  title: w.title,
-                  line: w.word,
-                  to: w.to,
+              <QuietLine>
+                {plural(errors, 'error', 'errors')},{' '}
+                {plural(all.length - errors, 'warning', 'warnings')}, worst first.
+              </QuietLine>
+              <StateLines
+                label="Warnings and errors, worst first"
+                items={groups.slice(0, WARN_MAX).map((g) => ({
+                  key: g.key,
+                  state: <Status kind={g.kind} word={g.word} />,
+                  body: (
+                    <TextLink to={g.to}>
+                      {g.count > 1 ? `${g.title} (${g.count})` : g.title}
+                    </TextLink>
+                  ),
                 }))}
-              />
-              <OpenLinks
-                links={[
-                  {
-                    to: '/doctor',
-                    text:
-                      all.length > WARN_MAX
-                        ? `Open Doctor, ${all.length - WARN_MAX} more`
-                        : 'Open Doctor',
-                  },
-                ]}
               />
             </>
           );
@@ -637,26 +660,48 @@ function WarningsCard() {
 
 // ------------------------------------------------------------------------------------------ the page
 
-function Lead() {
+/** The title line: the page's counts and the live mark. A count shows once its list has loaded. */
+function Top() {
+  const t = useNow() / 1000;
   const live = useLiveRuns();
   const jobs = useLiveJobs();
   const machines = useMachines().result;
   const findings = useDoctorFindings();
-  const runs = live.state === 'ready' ? live.data.rows.length : undefined;
-  const js = jobs.state === 'ready' ? jobs.data.rows.length : undefined;
-  const ms = machines.state === 'ready' ? machines.data.items : undefined;
-  const needs = findings.state === 'ready' ? warningsOf(findings.data).length : undefined;
-  if (runs === undefined || js === undefined || !ms || needs === undefined)
-    return <PageHeader title="CRSP" lead="What runs, what waits and what needs you." />;
-  const online = ms.filter((m) => m.online).length;
+  const facts: SummaryItem[] = [];
+  if (live.state === 'ready')
+    facts.push({
+      count: live.data.rows.length,
+      word: 'run active',
+      plural: 'runs active',
+    });
+  if (jobs.state === 'ready')
+    facts.push({
+      count: jobs.data.rows.length,
+      word: 'job active',
+      plural: 'jobs active',
+    });
+  if (machines.state === 'ready')
+    facts.push({
+      count: machines.data.items.filter((m) => m.online).length,
+      word: 'machine online',
+      plural: 'machines online',
+    });
+  if (findings.state === 'ready')
+    facts.push({
+      count: warningsOf(findings.data).length,
+      word: 'needs you',
+      plural: 'need you',
+      tone: 'warning',
+    });
+  const at = clockSeconds(t);
   return (
     <PageHeader
       title="CRSP"
-      lead={`${plural(runs, 'run', 'runs')} and ${plural(js, 'job', 'jobs')} active on ${online} of ${ms.length} machines online. ${
-        needs
-          ? `${plural(needs, 'thing needs', 'things need')} you.`
-          : 'Nothing needs you.'
-      } A card opens its page.`}
+      facts={facts}
+      live={{
+        at,
+        text: `Live. Every card updates as the runners and machines report (${at}).`,
+      }}
     />
   );
 }
@@ -666,11 +711,9 @@ export function OverviewPage() {
 }
 
 function Overview() {
-  const t = useNow() / 1000;
   return (
     <Page>
-      <Lead />
-      <Freshness at={clock(t)} by="runner" />
+      <Top />
       <CardGrid columns={3}>
         <RepositoriesCard />
         <RunsCard />

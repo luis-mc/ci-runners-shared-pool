@@ -29,8 +29,8 @@ export const GITHUB_HOSTED = 'github';
 export interface RunDef {
   /** The id of the run page: /runs/<id>. */
   id: number;
-  /** The run number GitHub shows (`#2731`); the id when the controller does not know it. */
-  number: number;
+  /** The run number GitHub shows (`#2731`); undefined while the controller does not know it (never the run id). */
+  number?: number | undefined;
   title: string;
   /** owner/name */
   repo: string;

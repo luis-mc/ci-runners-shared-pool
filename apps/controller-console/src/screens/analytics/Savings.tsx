@@ -1,135 +1,184 @@
-// Analytics > Savings (LOOK182, port P28): minutes and money the pool saved against GitHub-hosted runners, over the
-// one Analytics range. Three tiles, then the split by repository and by machine side by side. An estimate: the page
-// says so and names the rates it used. The rates editor lives in Settings and the custom date range is gone (Q-A9).
+// Analytics > Savings (CRSP746, prototype LOOK215 `SavingsScreen`): what running on the pool saved against
+// GitHub-hosted runners over the one range. The view switch (By repository, By machine) and the range share the page
+// top's control row; three tiles; the table of the view with the rates as its footer.
 import {
-  Empty,
+  Page,
+  PageHeader,
   Pane,
-  PaneColumns,
   StatGrid,
   StatTile,
-  Stack,
   Table,
-  Text,
+  Tabs,
   TextLink,
-  formatNumber,
+  useQueryFilters,
   type Column,
 } from '@crsp/ui';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
+import { machinePath } from '../crsp/common/paths';
 import { repoPath } from '../jobs/words';
-import { SAVINGS_WORDS as W, money, ratesUsed } from '../savings/words';
+import { money } from '../savings/words';
+import { ANALYTICS_WORDS as W } from './analyticsWords';
+import { useMachineList, useSavings } from './data';
+import { AnalyticsFilters, EmptyHistory } from './filters';
 import { rangeWords, useAnalyticsRange } from './range';
+import { repoShort } from './words';
 
 type Row = Schemas['SavingsRow'];
+type Rates = Schemas['SavingsRates'];
 
-const repositoryColumns: Column<Row>[] = [
+const OS_NAMES = { linux: 'Linux', windows: 'Windows', macos: 'macOS' } as const;
+
+/** "Rates: Linux $0.008, Windows $0.016, macOS $0.08 a minute. Public repositories count minutes, not money." */
+export function ratesFooter(t: Rates | undefined): string {
+  const parts = t
+    ? (['linux', 'windows', 'macos'] as const).flatMap((os) => {
+        const r = t.rates.find((x) => x.os === os && x.size === 'standard');
+        return r ? [`${OS_NAMES[os]} ${'$'}${r.per_minute}`] : [];
+      })
+    : [];
+  const rates = parts.length ? `Rates: ${parts.join(', ')} a minute. ` : '';
+  return `${rates}Public repositories count minutes, not money.`;
+}
+
+const repoColumns: Column<Row>[] = [
   {
-    id: 'key',
-    header: W.repository,
-    cell: (r) => <TextLink to={repoPath(r.key)}>{r.key}</TextLink>,
-    sort: (r) => r.key,
-    kind: 'grow',
+    id: 'r',
+    header: W.repo,
+    cell: (r) => <TextLink to={repoPath(r.key)}>{repoShort(r.key)}</TextLink>,
+    grow: 2,
+    line: 1,
   },
   {
-    id: 'minutes',
+    id: 'min',
     header: W.minutes,
-    cell: (r) => formatNumber(r.minutes),
+    cell: (r) => String(Math.round(r.minutes)),
     sort: (r) => r.minutes,
+    line: 2,
   },
   {
-    id: 'money',
-    header: W.columnSaved,
+    id: 's',
+    header: W.saved,
     cell: (r) => money(r.money),
     sort: (r) => r.money,
+    line: 1,
   },
 ];
 
-const machineColumns: Column<Row>[] = [
-  { id: 'key', header: W.machine, cell: (r) => r.key, sort: (r) => r.key, kind: 'grow' },
-  { id: 'jobs', header: W.jobs, cell: (r) => formatNumber(r.jobs), sort: (r) => r.jobs },
-  {
-    id: 'minutes',
-    header: W.minutes,
-    cell: (r) => formatNumber(r.minutes),
-    sort: (r) => r.minutes,
-  },
-  {
-    id: 'money',
-    header: W.columnSaved,
-    cell: (r) => money(r.money),
-    sort: (r) => r.money,
-  },
-];
+function machineColumns(idOf: (name: string) => string | undefined): Column<Row>[] {
+  return [
+    {
+      id: 'm',
+      header: W.machine,
+      cell: (r) => {
+        const id = idOf(r.key);
+        return id ? <TextLink to={machinePath(id)}>{r.key}</TextLink> : r.key;
+      },
+      grow: 2,
+      line: 1,
+    },
+    {
+      id: 'j',
+      header: W.jobs,
+      cell: (r) => String(r.jobs),
+      sort: (r) => r.jobs,
+      line: 2,
+    },
+    {
+      id: 'min',
+      header: W.minutes,
+      cell: (r) => String(Math.round(r.minutes)),
+      sort: (r) => r.minutes,
+      line: 2,
+    },
+    {
+      id: 's',
+      header: W.saved,
+      cell: (r) => money(r.money),
+      sort: (r) => r.money,
+      line: 1,
+    },
+  ];
+}
 
 export function Savings() {
   const client = useClient();
   const { days } = useAnalyticsRange();
-  const { result, reload } = useLoad(
-    // `days` always goes, because without it the API answers for today.
-    () => unwrap(client.GET('/api/v1/savings', { params: { query: { days } } })),
-    [client, days],
-  );
-  // The rates line is a note; the page stands without it when the rates cannot be read.
+  const sav = useSavings(days);
+  const machines = useMachineList();
   const rates = useLoad(() => unwrap(client.GET('/api/v1/savings/rates')), [client]);
-  const ratesLine = rates.result.state === 'ready' ? ratesUsed(rates.result.data) : '';
+  const [fv, setFv] = useQueryFilters(['view']);
+  const view = fv.view === 'machine' ? 'machine' : 'repo';
+  const idOf = (name: string): string | undefined =>
+    machines.result.state === 'ready'
+      ? machines.result.data.items.find((m) => m.name === name)?.id
+      : undefined;
   return (
-    <Load result={result} what="the savings report" reload={reload}>
-      {(r) => (
-        <Stack>
-          <Text>
-            {`Against GitHub-hosted runners, ${rangeWords(days)}: ${money(r.total.money)} and ${formatNumber(r.total.minutes)} minutes of billed time.`}
-          </Text>
-          <StatGrid>
-            <StatTile
-              label={W.tileSaved}
-              tone="money"
-              value={money(r.total.money)}
-              note={rangeWords(days)}
+    <Page>
+      <PageHeader
+        title={W.savings}
+        lead={`Against GitHub-hosted runners, ${rangeWords(days)}.`}
+        controls={
+          <>
+            <Tabs
+              label={W.view}
+              tabs={[
+                { id: 'repo', label: W.byRepo },
+                { id: 'machine', label: W.byMachine },
+              ]}
+              current={view}
+              onChange={(v) => setFv('view', v === 'machine' ? 'machine' : '')}
             />
-            <StatTile
-              label={W.tileRun}
-              tone="time"
-              value={formatNumber(r.total.minutes)}
-              unit={W.minutesUnit}
-            />
-            <StatTile label={W.jobs} tone="info" value={formatNumber(r.total.jobs)} />
-          </StatGrid>
-          {r.total.jobs === 0 ? (
-            <Empty title={W.empty} />
+            <AnalyticsFilters label={W.savings} />
+          </>
+        }
+      />
+      <Load result={sav.result} what="the savings report" reload={sav.reload}>
+        {(r) =>
+          r.total.jobs === 0 ? (
+            <EmptyHistory />
           ) : (
-            <PaneColumns>
-              <Pane title={W.byRepository} count={r.by_repository.length}>
-                <Table
-                  caption={W.byRepositoryCaption}
-                  columns={repositoryColumns}
-                  rows={r.by_repository}
-                  rowKey={(x) => x.key}
-                  rowLabel={(x) => x.key}
+            <>
+              <StatGrid>
+                <StatTile label={W.saved} value={money(r.total.money)} tone="money" />
+                <StatTile
+                  label={W.minutes}
+                  value={String(Math.round(r.total.minutes))}
+                  unit="min"
+                  tone="time"
                 />
+                <StatTile label={W.jobs} value={String(r.total.jobs)} tone="info" />
+              </StatGrid>
+              <Pane
+                title={view === 'repo' ? W.byRepo : W.byMachine}
+                count={view === 'repo' ? r.by_repository.length : r.by_machine.length}
+                footer={ratesFooter(
+                  rates.result.state === 'ready' ? rates.result.data : undefined,
+                )}
+              >
+                {view === 'repo' ? (
+                  <Table<Row>
+                    caption={W.byRepo}
+                    columns={repoColumns}
+                    rows={r.by_repository}
+                    rowKey={(x) => x.key}
+                    fold="lines"
+                  />
+                ) : (
+                  <Table<Row>
+                    caption={W.byMachine}
+                    columns={machineColumns(idOf)}
+                    rows={r.by_machine}
+                    rowKey={(x) => x.key}
+                    fold="lines"
+                  />
+                )}
               </Pane>
-              <Pane title={W.byMachine} count={r.by_machine.length}>
-                <Table
-                  caption={W.byMachineCaption}
-                  columns={machineColumns}
-                  rows={r.by_machine}
-                  rowKey={(x) => x.key}
-                  rowLabel={(x) => x.key}
-                />
-                {ratesLine ? <Text tone="muted">{ratesLine}</Text> : null}
-              </Pane>
-            </PaneColumns>
-          )}
-          <Text tone="muted">{r.note}</Text>
-          {r.total.public_minutes > 0 ? (
-            <Text tone="muted">{`${formatNumber(r.total.public_minutes)} of these minutes are from public repositories. ${W.publicNote}`}</Text>
-          ) : null}
-          {r.not_priced > 0 ? (
-            <Text tone="muted">{W.notPriced(r.not_priced)}</Text>
-          ) : null}
-          <Text tone="muted">{W.source(r.source_url, r.copied_on, r.rates_changed)}</Text>
-        </Stack>
-      )}
-    </Load>
+            </>
+          )
+        }
+      </Load>
+    </Page>
   );
 }

@@ -15,6 +15,7 @@ export { POOL_PATH, REPOSITORIES_PATH, SHARED_SERVICES_PATH as SHARED_PATH };
 export const setupArea: NavItem = {
   to: SETUP_ROOT,
   label: 'Setup',
+  icon: 'setup',
   pages: [
     { to: REPOSITORIES_PATH, label: 'Repositories' },
     { to: POOL_PATH, label: 'Pool configuration' },

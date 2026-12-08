@@ -91,6 +91,16 @@ registration_lost() {
 
 alive() { [ -f "$RUN/$1.pid" ] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
 
+# session_alive succeeds while process $1 still runs. An ended process that its
+# new parent has not reaped yet (a zombie: PID 1 in a container may reap late or
+# never) has let go of everything, so it counts as gone.
+session_alive() {
+  kill -0 "$1" 2>/dev/null || return 1
+  [ -r "/proc/$1/stat" ] || return 0
+  st=$(sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | cut -c1)
+  [ "$st" != "Z" ]
+}
+
 # runner_idle is true when runner $1 has no job: no busy file (job-started.sh)
 # and no job worker, which runs from the moment a job is assigned, before the
 # job-started hook.
@@ -174,7 +184,7 @@ tick() {
     # a runner ended for a restart starts once its old session is gone, so two
     # listeners never hold one name
     if [ -f "$RUN/$n.ended" ]; then
-      kill -0 "$(cat "$RUN/$n.ended")" 2>/dev/null && continue
+      session_alive "$(cat "$RUN/$n.ended")" && continue
       rm -f "$RUN/$n.ended"
     fi
     echo "crsp supervisor: starting runner $n"

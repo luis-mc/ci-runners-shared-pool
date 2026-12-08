@@ -21,17 +21,29 @@ const SCREENS: {
     panes: ['Using the pool', 'Not using the pool'],
     primaries: ['Add a repository'],
   },
+  // CRSP772: the repository page has the prototype's tabs; each tab at its own address.
   {
-    name: 'detail',
+    name: 'detail overview',
     path: '/pool/repositories/octo/app',
-    panes: [
-      'State',
-      'Policy',
-      'Hosted fallback',
-      'Extra packages',
-      'Job sizes',
-      'Cost table',
-    ],
+    panes: ['State', 'Its runs'],
+    primaries: [],
+  },
+  {
+    name: 'detail runs-on',
+    path: '/pool/repositories/octo/app?tab=runs-on',
+    panes: ['Job sizes', 'Cost table'],
+    primaries: [],
+  },
+  {
+    name: 'detail rules',
+    path: '/pool/repositories/octo/app?tab=rules',
+    panes: ['Policy', 'Hosted fallback'],
+    primaries: ['Save'],
+  },
+  {
+    name: 'detail runners',
+    path: '/pool/repositories/octo/app?tab=runners',
+    panes: ['Extra packages'],
     primaries: ['Save'],
   },
   {

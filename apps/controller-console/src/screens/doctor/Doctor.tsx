@@ -1,18 +1,24 @@
-// Doctor (LOOK171, port P23; web-console 4.8): one "Needs you" list where every problem crsp can fix has "Fix it"
-// first (UX-116), the steps to do by hand folded under it, a Checks pane and "Fix all N" as the one primary of the
-// action bar (UX-71). The busy state of a fix and of a run is the server's, not a timer (UX-13, UX-19). Admin only.
+// Doctor (CRSP745, port of the prototype's LOOK214 Doctor; owner 07 Dec: "lack of focus on fixing stuff"): built around
+// fixing. The title line carries the counts and the live mark; the To fix table has one row a problem with its Fix
+// button on the row (`ProblemTable`, the one problem list); Fix all in the action bar runs the safe fixes; the passing
+// checks are one folded table per area with Run checks again; More keeps the last check and the webhook. The busy state
+// of a fix and of a run is the server's, not a timer (UX-13, UX-19). Fixing is for admins; a viewer sees why.
 import {
   ActionBar,
   Button,
-  Empty,
+  Disclosure,
+  FactGrid,
   Message,
+  MoreSection,
   Page,
   PageHeader,
   Pane,
-  Progress,
-  Stack,
+  Status,
+  Table,
   Text,
-  formatCount,
+  TextLink,
+  formatTime,
+  type Column,
 } from '@crsp/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
@@ -22,65 +28,85 @@ import { useVersion } from '../../live/LiveProvider';
 import { isStale } from '../../shell/AutoDoctor';
 import { Load } from '../common';
 import { areaOf, areaOrder, isProblem, severityStatus } from './areas';
-import { DoctorChecks } from './DoctorChecks';
-import { FindingRow, leftoverText, resultText } from './FixIt';
-import { canFix, asksFirst, useFixes, type Finding } from './fixClient';
-import { LeftoversPane } from './Leftovers';
+import { DOCTOR_WORDS as W } from './doctorWords';
+import { asksFirst, canFix, useFixes, type Finding } from './fixClient';
+import { LeftoverPane, useLeftovers } from './Leftovers';
 import { checkScope } from './ManualFold';
+import { ProblemTable, type ProblemActions } from './ProblemTable';
 import { openTarget } from './serverLinks';
 
 type Run = Schemas['DoctorRun'];
-type Severity = Schemas['Severity'];
-type LeftoverResult = Schemas['RemoveRunnerLeftoversResult']['results'][number];
 
-export { areaOf, severityStatus, leftoverText, openTarget };
+export { areaOf, severityStatus, openTarget };
 
 /** How often a running run is asked again when no live event came. */
 export const POLL_MS = 3000;
 
-export interface AreaChecks {
-  area: string;
-  total: number;
-  problems: number;
-  worst: Severity;
+/** The prototype's suggestions page, in Analytics. */
+export const SUGGESTIONS_PATH = '/analytics/suggestions';
+
+const clockOf = (iso: string | undefined): string =>
+  iso ? formatTime(Date.parse(iso)) : '';
+
+const CHECK_COLUMNS: Column<Finding>[] = [
+  {
+    id: 'state',
+    header: W.severity,
+    cell: (c) => {
+      const s = severityStatus(c.severity);
+      return (
+        <Status kind={s.kind} word={c.severity === 'ok' ? 'pass' : s.word} iconOnly />
+      );
+    },
+  },
+  { id: 'name', header: W.check, grow: 3, cell: (c) => c.title },
+  {
+    id: 'fact',
+    header: W.fact,
+    grow: 3,
+    cell: (c) => c.detail ?? c.subject.name,
+    secondary: true,
+  },
+];
+
+function webhookMode(state: Schemas['AppWebhook']['state'] | undefined): string {
+  if (state === 'on') return W.webhookOn;
+  if (state === 'failing') return W.webhookFailing;
+  return W.webhookOff;
 }
 
-/** One line per area: how many checks ran and how many are not ok. */
-export function areaChecks(items: readonly Finding[]): AreaChecks[] {
-  const by = new Map<string, AreaChecks>();
-  for (const f of items) {
-    const area = areaOf(f.check);
-    const row = by.get(area) ?? { area, total: 0, problems: 0, worst: 'ok' as Severity };
-    row.total += 1;
-    if (isProblem(f)) {
-      row.problems += 1;
-      if (f.severity === 'fail' || row.worst !== 'fail') row.worst = f.severity;
-    }
-    by.set(area, row);
-  }
-  return [...by.values()].sort((a, b) => areaOrder(a.area, b.area));
+/** The webhook facts of More: read only by an admin (the address is an admin's setting). */
+function WebhookFacts({ lastCheck }: { lastCheck: string }) {
+  const client = useClient();
+  const { result } = useLoad(() => unwrap(client.GET('/api/v1/app/webhook')), []);
+  const hook = result.state === 'ready' ? result.data : undefined;
+  return (
+    <FactGrid
+      dense
+      items={[
+        { name: W.lastCheck, value: lastCheck },
+        {
+          name: W.webhookAddress,
+          value: hook?.address ? <code>{hook.address}</code> : W.notSet,
+        },
+        { name: W.webhookMode, value: webhookMode(hook?.state) },
+      ]}
+    />
+  );
 }
 
-export function groupFindings(
-  items: readonly Finding[],
-): { area: string; items: Finding[] }[] {
-  const groups = new Map<string, Finding[]>();
-  for (const f of items) {
-    if (f.severity === 'ok') continue;
-    const area = areaOf(f.check);
-    groups.set(area, [...(groups.get(area) ?? []), f]);
-  }
-  return [...groups.entries()]
-    .sort(([a], [b]) => areaOrder(a, b))
-    .map(([area, list]) => ({ area, items: list }));
-}
-
-/** The live lead under the title: what needs the person and how many checks pass. */
-export function doctorLead(problems: number, total: number): string {
-  const pass = total - problems;
-  if (problems === 0) return `Nothing needs you. All ${total} checks pass.`;
-  const needs = problems === 1 ? '1 thing needs you.' : `${problems} things need you.`;
-  return `${needs} ${pass} of ${total} checks pass.`;
+/** "N suggestions could save M min a week", from Analytics; nothing while there are none. */
+function SuggestionsLine() {
+  const client = useClient();
+  const { result } = useLoad(() => unwrap(client.GET('/api/v1/insights/summary')), []);
+  if (result.state !== 'ready' || result.data.open <= 0) return null;
+  return (
+    <Text tone="muted">
+      <TextLink to={SUGGESTIONS_PATH}>
+        {W.suggestionsLine(result.data.open, result.data.minutes_saved_week)}
+      </TextLink>
+    </Text>
+  );
 }
 
 export function DoctorScreen() {
@@ -88,7 +114,6 @@ export function DoctorScreen() {
   const session = useSession();
   const v = useVersion('doctor');
   const admin = session.can('admin');
-  const why = session.whyNot('admin');
   const { result, reload } = useLoad(
     () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
     [v],
@@ -102,17 +127,14 @@ export function DoctorScreen() {
     return r;
   });
   const fixes = useFixes(reload);
-  // The result of each removal of runner leftovers, by machine, until the next removal on that machine.
-  const [removals, setRemovals] = useState<
-    Record<string, { name: string; results: LeftoverResult[] }>
-  >({});
   const running = run?.state === 'running';
-  const hasRun = result.state === 'ready' && Boolean(result.data.last_run_at);
+  const data = result.state === 'ready' ? result.data : undefined;
+  const items = data?.items ?? [];
 
-  // Open with a fresh run when the last one is old or there is none (CRSP665): the screen never says "no checks".
+  // Open with a fresh run when the last one is old or there is none (CRSP665).
   const autoStarted = useRef(false);
-  const lastRunAt = result.state === 'ready' ? result.data.last_run_at : undefined;
-  const loadedOnce = result.state === 'ready';
+  const lastRunAt = data?.last_run_at;
+  const loadedOnce = data !== undefined;
   useEffect(() => {
     if (!loadedOnce || autoStarted.current || !admin || running) return;
     autoStarted.current = true;
@@ -141,175 +163,164 @@ export function DoctorScreen() {
     // `v` makes a live doctor event ask again at once.
   }, [runId, running, v, client]);
 
-  const onCheck = useCallback((f: Finding) => start.run(checkScope(f)), [start]);
-  const onRemoved = useCallback(
-    (check: string, machineId?: string) =>
-      void start.run(
-        machineId
-          ? { machines: [machineId], checks: ['machine.runner_leftovers'] }
-          : { checks: [check] },
-      ),
-    [start],
-  );
-  const onResults = useCallback(
-    (m: string, name: string, results: LeftoverResult[]) =>
-      setRemovals((prev) => ({ ...prev, [m]: { name, results } })),
-    [],
-  );
-  const onLeftoversRemoved = useCallback(
+  const checkAgain = useCallback((f: Finding) => start.run(checkScope(f)), [start]);
+  const leftoversChecked = useCallback(
     () => void start.run({ checks: ['machine.runner_leftovers'] }),
     [start],
   );
-  const busyRun = running || start.busy;
+  const lo = useLeftovers(items, leftoversChecked);
+  const act: ProblemActions = {
+    fixes,
+    check: checkAgain,
+    leftovers: lo,
+    changed: reload,
+  };
 
-  const data = result.state === 'ready' ? result.data : undefined;
-  const problemsAll = data?.items.filter(isProblem) ?? [];
-  const fixable = problemsAll.filter((f) => canFix(f) && !asksFirst(f));
-  const empty = data !== undefined && data.items.length === 0 && !data.last_run_at;
-  // The bar's one primary (UX-4, UX-71): Run checks while nothing was read or crsp has no fix of its own to offer,
-  // else Fix it / Fix all N. A screen that offers an action has exactly one primary.
-  const check = !data || empty || (!fixes.all.running && fixable.length === 0);
-  const runWord = hasRun ? 'Run checks again' : 'Run checks';
+  const checking = running || start.busy;
+  const noRun = data !== undefined && !data.last_run_at && items.length === 0;
+  const problems = items.filter(isProblem);
+  const pass = items.filter((f) => !isProblem(f));
+  const safe = problems.filter(
+    (f) => canFix(f) && !asksFirst(f) && fixes.states[findingKey(f)]?.phase !== 'running',
+  );
+  const busyFixes = Object.values(fixes.states).filter(
+    (s) => s.phase === 'running',
+  ).length;
+  const at = clockOf(data?.last_run_at);
+  const areas = [...new Set(pass.map((f) => areaOf(f.check)))].sort(areaOrder);
+
+  const runButton = (word: string) => (
+    <Button
+      busy={checking}
+      busyLabel={W.checking}
+      disabled={!admin}
+      reason={admin ? undefined : W.viewer}
+      onPress={() => void start.run()}
+    >
+      {word}
+    </Button>
+  );
+
   return (
     <Page>
       <PageHeader
-        title="Doctor"
-        lead={
-          data && !empty ? doctorLead(problemsAll.length, data.items.length) : undefined
+        title={W.title}
+        lead={noRun ? W.noRun : undefined}
+        facts={
+          data && !noRun
+            ? [
+                { count: problems.length, word: W.toFixCount, tone: 'danger' },
+                { count: pass.length, word: W.passCount },
+              ]
+            : undefined
+        }
+        live={
+          data && !noRun && at
+            ? { at, text: `${W.status(problems.length, pass.length)} · ${at}` }
+            : undefined
         }
       />
       <Load result={result} what="the doctor findings" reload={reload}>
-        {(data) => {
-          const problems = data.items.filter(isProblem);
-          // Runner leftovers have their own pane (LOOK180): one Remove for the pool, a result per item.
-          const needsYou = problems.filter(
-            (f) => f.action?.id !== 'remove_runner_leftovers',
-          );
-          return (
-            <Stack>
-              {start.error ? (
-                <Message tone="problem">
-                  Could not run the doctor. {start.error} Try again.
-                </Message>
-              ) : null}
-              {running ? (
-                <Stack gap="tight">
-                  <Text>
-                    Running the doctor.{' '}
-                    {formatCount(
-                      Object.values(run?.counts ?? {}).reduce((a, b) => a + b, 0),
-                      'check',
-                    )}{' '}
-                    done so far.
-                  </Text>
-                  <Progress label="Running the doctor" />
-                </Stack>
-              ) : null}
-              {run?.state === 'failed' ? (
-                <Message tone="problem">
-                  The doctor run failed. Run the doctor again. If it fails again, look at
-                  the controller log.
-                </Message>
-              ) : null}
-              {empty ? (
-                <Pane title="Findings">
-                  <Empty
-                    title={
-                      busyRun
-                        ? 'The doctor is looking at the pool now.'
-                        : 'No checks have run yet. Use Run checks below to look for problems.'
-                    }
-                  />
-                </Pane>
-              ) : problems.length === 0 ? (
-                <Message tone="done">Nothing to fix. Every check passes.</Message>
-              ) : null}
-              {fixes.all.stoppedAt ? (
-                <Message tone="problem">
-                  {`Fix all stopped at ${fixes.all.stoppedAt.title}. ${fixes.all.stoppedAt.message}`}
-                </Message>
-              ) : fixes.all.finished && fixes.all.total > 0 ? (
-                <Message tone="done">
-                  {`Fixed ${fixes.all.done} of ${fixes.all.total}.`}
-                </Message>
-              ) : null}
-              {Object.entries(removals)
-                .filter(
-                  ([m]) =>
-                    !data.items.some((f) => f.subject.id === m && f.action !== undefined),
-                )
-                .map(([m, { name, results }]) => (
-                  <Message key={m} tone="done">
-                    {`Runner leftovers on ${name}: ${results.map(resultText).join(', ')}.`}
-                  </Message>
-                ))}
-              <LeftoversPane
-                findings={data.items}
+        {() => (
+          <>
+            {start.error ? (
+              <Message tone="problem">{W.runError(start.error)}</Message>
+            ) : null}
+            {run?.state === 'failed' ? (
+              <Message tone="problem">{W.runFailed}</Message>
+            ) : null}
+            {fixes.all.stoppedAt ? (
+              <Message tone="problem">
+                {W.allStopped(fixes.all.stoppedAt.title, fixes.all.stoppedAt.message)}
+              </Message>
+            ) : null}
+            {lo.phase === 'gone' && lo.error === undefined ? (
+              <Message tone="done">{W.leftoverDone(lo.total)}</Message>
+            ) : null}
+            {noRun || problems.length === 0 ? null : (
+              <Pane title={W.toFix} count={problems.length} tone="problem">
+                <ProblemTable findings={items} caption={W.toFix} act={act} />
+              </Pane>
+            )}
+            {lo.phase !== 'idle' ? (
+              <LeftoverPane
+                lo={lo}
+                findings={items}
                 admin={admin}
-                why={why}
-                onRemoved={onLeftoversRemoved}
+                viewerReason={W.viewer}
               />
-              {needsYou.length > 0 ? (
-                <Pane title="Needs you" count={needsYou.length}>
-                  <ul className="ds-plain-list">
-                    {needsYou.map((f) => (
-                      <FindingRow
-                        key={`${f.check}:${f.subject.id}`}
-                        f={f}
-                        fix={fixes.states[f.finding_id ?? `${f.check}:${f.subject.id}`]}
-                        locked={fixes.busy}
-                        removals={removals[f.subject.id]?.results ?? []}
-                        onFix={fixes.start}
-                        onCheck={onCheck}
-                        onResults={onResults}
-                        onRemoved={onRemoved}
+            ) : null}
+            {noRun ? null : (
+              <Pane title={W.passing} count={pass.length} actions={runButton(W.runAgain)}>
+                {areas.map((g) => {
+                  const mine = pass.filter((f) => areaOf(f.check) === g);
+                  return (
+                    <Disclosure key={g} summary={W.groupPass(g, mine.length)}>
+                      <Table<Finding>
+                        caption={g}
+                        columns={CHECK_COLUMNS}
+                        rows={mine}
+                        rowKey={(f) => `${f.check}:${f.subject.id}`}
+                        compact
+                        oneLine
                       />
-                    ))}
-                  </ul>
-                </Pane>
-              ) : null}
-              {!empty ? (
-                <DoctorChecks
-                  items={data.items}
-                  hasRun={hasRun}
-                  busy={busyRun}
-                  disabled={!admin}
-                  reason={why}
-                  onRun={() => void start.run()}
-                  withRun={!check}
-                />
-              ) : null}
-            </Stack>
-          );
-        }}
+                    </Disclosure>
+                  );
+                })}
+                <SuggestionsLine />
+              </Pane>
+            )}
+          </>
+        )}
       </Load>
-      <ActionBar
-        status={
-          fixes.all.running
-            ? `Fixing ${fixes.all.done + 1} of ${fixes.all.total}.`
-            : fixable.length > 0
-              ? `${formatCount(fixable.length, 'problem')} crsp can fix for you.`
-              : undefined
-        }
-        primary={
-          <Button
-            kind="primary"
-            busy={check ? busyRun : fixes.all.running}
-            busyLabel={
-              check ? 'Checking' : `Fixing ${fixes.all.done + 1} of ${fixes.all.total}`
-            }
-            disabled={!admin || (!check && fixes.busy)}
-            reason={!admin ? why : undefined}
-            onPress={() => (check ? void start.run() : void fixes.startAll(fixable))}
-          >
-            {check
-              ? runWord
-              : fixable.length === 1
-                ? 'Fix it'
-                : `Fix all ${fixable.length}`}
-          </Button>
-        }
-      />
+      <MoreSection title={W.more}>
+        {admin ? (
+          <WebhookFacts lastCheck={at || W.notSet} />
+        ) : (
+          <FactGrid dense items={[{ name: W.lastCheck, value: at || W.notSet }]} />
+        )}
+      </MoreSection>
+      {safe.length >= 2 || busyFixes > 0 || fixes.all.running ? (
+        <ActionBar
+          label={W.title}
+          status={
+            busyFixes > 0 || fixes.all.running
+              ? W.fixing(Math.max(busyFixes, 1))
+              : W.safe(safe.length)
+          }
+          primary={
+            <Button
+              kind="primary"
+              busy={fixes.all.running || (busyFixes > 0 && safe.length === 0)}
+              busyLabel={W.fixing(Math.max(busyFixes, 1))}
+              disabled={!admin || safe.length === 0}
+              reason={admin ? undefined : W.viewer}
+              onPress={() => void fixes.startAll(safe)}
+            >
+              {W.fixAll(safe.length)}
+            </Button>
+          }
+        />
+      ) : // No run yet, or the findings could not load: Run checks is the one thing to do, the action bar's primary (UX-4).
+      noRun || result.state === 'failed' ? (
+        <ActionBar
+          label={W.title}
+          primary={
+            <Button
+              kind="primary"
+              busy={checking}
+              busyLabel={W.checking}
+              disabled={!admin}
+              reason={admin ? undefined : W.viewer}
+              onPress={() => void start.run()}
+            >
+              {W.runFirst}
+            </Button>
+          }
+        />
+      ) : null}
     </Page>
   );
 }
+
+const findingKey = (f: Finding): string => f.finding_id ?? `${f.check}:${f.subject.id}`;

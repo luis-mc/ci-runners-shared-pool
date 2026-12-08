@@ -28,7 +28,8 @@ func TestRunMetaAndProgressShowOnJobsAndRuns(t *testing.T) {
 	seedP5(t, s)
 	must(t, s.SetRunMeta(ctx, 1, 100, jobsdata.RunMeta{Title: "Add import dates (#412)", Actor: "luis", PullRequestTitle: "Add import dates"}))
 	// a later event with empty fields keeps what is stored
-	must(t, s.SetRunMeta(ctx, 1, 100, jobsdata.RunMeta{Actor: "luis"}))
+	must(t, s.SetRunMeta(ctx, 1, 100, jobsdata.RunMeta{Actor: "luis", RunNumber: 777}))
+	must(t, s.SetRunMeta(ctx, 1, 100, jobsdata.RunMeta{Actor: "luis"})) // 0 keeps the stored run number
 	t0 := at(0)
 	must(t, s.ReplaceSteps(ctx, 1, []jobsdata.Step{
 		{JobID: 1, Number: 1, Name: "Set up job", State: "done", Result: "success"},
@@ -61,13 +62,19 @@ func TestRunMetaAndProgressShowOnJobsAndRuns(t *testing.T) {
 
 	run, ok, err := s.GetRun(ctx, 100, 0)
 	must(t, err)
-	if !ok || run.Title != "Add import dates (#412)" || run.Actor != "luis" || run.Jobs[0].RunTitle == "" {
+	if !ok || run.Title != "Add import dates (#412)" || run.Actor != "luis" || run.RunNumber != 777 || run.Jobs[0].RunTitle == "" {
 		t.Fatalf("run words: %+v", run.Run)
 	}
 	list, _, err := s.ListRuns(ctx, jobsdata.RunFilter{})
 	must(t, err)
-	if len(list) != 1 || list[0].Title == "" || list[0].Actor != "luis" {
+	if len(list) != 1 || list[0].Title == "" || list[0].Actor != "luis" || list[0].RunNumber != 777 {
 		t.Fatalf("run list words: %+v", list)
+	}
+	must(t, s.SetRunMeta(ctx, 1, 100, jobsdata.RunMeta{RunNumber: 778}))
+	run, _, err = s.GetRun(ctx, 100, 0)
+	must(t, err)
+	if run.RunNumber != 778 || run.Title != "Add import dates (#412)" {
+		t.Fatalf("a new run number replaces the old one and keeps the title: %+v", run.Run)
 	}
 }
 

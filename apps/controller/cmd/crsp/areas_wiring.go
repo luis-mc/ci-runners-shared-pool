@@ -274,6 +274,7 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	savingsRates := &history.Rates{DB: d.DB}
 	c.Options.SavingsRates = savingsRates
 	c.Options.Savings = &history.Service{Source: history.DBSource{DB: d.DB}, Rates: savingsRates, Now: d.Now}
+	c.Options.Analytics = newAnalyticsService(d.DB, d.Machines, savingsRates, d.Now)
 	if cmp, err := newCompareService(gh, repoStore); err == nil {
 		c.Options.Compare = cmp
 	} else {

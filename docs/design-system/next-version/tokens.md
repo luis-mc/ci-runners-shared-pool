@@ -280,6 +280,7 @@ Each role names its weight. The ceiling is the heaviest weight the role may use.
 | `--ds-space-6`    | `32px` | gap between sections (`Stack gap="section"`, the sections of a Settings tab) |
 | `--ds-space-7`    | `48px` | page padding on wide screens                                                 |
 | `--ds-target-min` | `44px` | smallest touch target (UX-16)                                                |
+| `--ds-chip-on-ink-mix` | `85%` | how much of the primary the selected compact chip's words keep; the rest is the text ink, for 4.5:1 on the chip tint (component 12, D397) |
 
 ## Radius
 

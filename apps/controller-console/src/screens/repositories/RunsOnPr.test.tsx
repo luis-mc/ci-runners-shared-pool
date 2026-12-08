@@ -91,7 +91,7 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', { items: [change] })
       .on('POST', '/api/v1/runs-on-pr', { items: [{ ...opened, state: 'existing' }] });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runs-on');
     const p = await pane();
     fireEvent.click(within(p).getByRole('button', { name: 'Switch to crsp runners' }));
     fireEvent.click(
@@ -117,7 +117,7 @@ describe('Switch to crsp runners', () => {
       .on('GET', '/api/v1/runs-on-pr', {
         items: [{ ...change, state: 'nothing_to_change', files: [], diff: '' }],
       });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runs-on');
     expect(await screen.findByText('All jobs run on crsp.')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Switch to crsp runners' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Switch to crsp runners' })).toBeNull();
@@ -128,7 +128,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', { items: [change] });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runs-on');
     const p = await pane();
     expect(
       within(p).getByRole('button', { name: 'Switch to crsp runners' }),
@@ -140,7 +140,7 @@ describe('Switch to crsp runners', () => {
     const api = world()
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/runs-on-pr', apiError(502, 'github', 'GitHub did not answer'));
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runs-on');
     const p = await pane();
     expect(
       within(p).getByRole('button', { name: 'Switch to crsp runners' }),

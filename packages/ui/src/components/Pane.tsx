@@ -31,8 +31,12 @@ export function Pane({
   number,
   fold,
   tone,
+  bare = false,
 }: {
   title: string;
+  /** The frame without a drawn title: the title names the region for a screen reader only (a page whose header already
+   * says it, such as Shared services; CRSP767). */
+  bare?: boolean | undefined;
   /** A number shown after the title, as in ┤ Machines 3 ├. */
   count?: number | undefined;
   /** Makes the title a link (a card that opens a screen). */
@@ -67,24 +71,27 @@ export function Pane({
       data-tone={tone}
       data-pane={number}
       data-fold={fold ? (open ? 'open' : 'closed') : undefined}
+      data-bare={bare || undefined}
     >
-      <Heading className="ds-pane__title" data-machine={machine || undefined}>
-        {number === undefined ? null : (
-          <span className="ds-pane__number" aria-hidden="true">
-            {SUPERSCRIPT[number]}
-          </span>
-        )}
-        <ClampText text={title}>
-          {to ? (
-            <Link to={to} className="ds-link">
-              {title}
-            </Link>
-          ) : (
-            title
+      {bare ? null : (
+        <Heading className="ds-pane__title" data-machine={machine || undefined}>
+          {number === undefined ? null : (
+            <span className="ds-pane__number" aria-hidden="true">
+              {SUPERSCRIPT[number]}
+            </span>
           )}
-        </ClampText>
-        {count === undefined ? null : <span className="ds-pane__count">{count}</span>}
-      </Heading>
+          <ClampText text={title}>
+            {to ? (
+              <Link to={to} className="ds-link">
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </ClampText>
+          {count === undefined ? null : <span className="ds-pane__count">{count}</span>}
+        </Heading>
+      )}
       {cli ? (
         <code className="ds-pane__cli">
           <span aria-hidden="true">❯</span> {cli}

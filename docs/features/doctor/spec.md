@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -72,28 +72,29 @@ flowchart LR
 
 The Doctor screen is screen 8 of the brief. It is built in the web console (web-console 4.8, R5.26: `apps/controller-console/src/screens/doctor`). No mocks are drawn for this spec; they go in `images/` with alt text when drawn.
 
-Layout:
+Layout (CRSP745, port of the prototype's LOOK214 Doctor; owner 07 Dec 2026: "doctor is very hard to understand, so much text, lack of focus on fixing stuff"):
 
-- Page header "Doctor" with the time of the last run, as "x ago" that keeps ageing (components 1; UX-3, UX-18, UX-53).
-- **Fix it first (LOOK171, port P23).** The page is one "Needs you" list of problem rows (component 114). Each finding whose action the fix engine runs (`resume_machine`, `restart_agent`, `reconnect_via_peer`, `start_engine`, `clean_disk`, `send_test_webhook`) shows a primary button with the label of the action, the line "Fix it: crsp will ...", and a busy word per action; the result is the message of the fix (`GET /doctor/fixes/{fixId}`). A fix that removes something (`restart_agent`, `clean_disk`) asks first in the row and sends `confirm: true` (UX-115, Q-D1). The steps to do by hand (`finding.manual[]`, per system) are folded under "I'll do it myself", closed when crsp can fix the problem and open first when it cannot, with "I did this, check again" that runs the check scoped to that machine (UX-116, component 124). A Details fold shows what crsp saw, the target and whether an administrator is needed. Runner leftovers, the removal of a runner registration and the runner service use the same row; the removal fixes ask with the shared question card (Q-D8). The Checks pane lists the problems, folds the passing checks per area and holds the secondary "Run checks again" (busy: Checking). The one primary of the action bar is "Fix all N": it runs the fixes one after the other, skips the ones that ask first, stops on the first failure and says which one (Q-D11). The page is for an administrator; others see every button disabled with the reason (UX-38).
-- **Leftovers pane (LOOK180, port P24).** `Leftovers.tsx` lists every runner service and folder an older install left, per machine, from the `items` of the `machine.runner_leftovers` findings, with their size and why they are not owned. One danger button "Remove N items" asks first with the shared question card (UX-9, UX-62, Q-D8) and then clears the machines one after the other through `POST /machines/{machineId}/runner-leftovers/remove`, because that call answers each item (the pool-wide `POST /doctor/leftovers/remove` answers only a count). While it runs the button is busy ("Removing 3 of 22"), items wait as "queued" and a work bar and a status line say how many are done. Afterwards each item says removed, already gone, kept (the agent refused it, with its reason) or failed, and the pane title says how many were removed. The page then runs the leftovers check again. Admin only; others see the button off with the reason (UX-38).
-- Before that round, one primary action, **Run checks**, in the sticky action bar (UX-4; components 5). While a run is going it says "Running checks", is not pressable, and its state comes from the server (UX-13, UX-19).
-- A summary line with counts per severity (components 17).
-- Search bar and filter chips: severity, group (Machines, Backends, Runners, GitHub App, Repositories, Workflows, Controller) and machine (UX-31; components 11, 12, 21).
-- Findings as list rows, worst first, grouped by subject (UX-25; components 15). Each row: the status word and glyph (UX-58), the title, the subject, the fix in words, the command with a copy button, and a link to the screen where the fix is done. A runner subject names its isolation (UX-61). A check that needs admin says "needs admin" in words.
-- Long lists use the shared pager (UX-11; components 10).
+- **Title line.** Page header "Doctor" with the counts "N to fix" (danger tone above zero) and "M pass" on the title line and the live mark with the time of the last run; the mark's sentence is "N to fix, M pass · {time}" or "Nothing to fix, M pass · {time}" (component 1 `facts` and `live`; UX-3, UX-53).
+- **To fix.** One pane "To fix" with one table row a problem, failures first (`ProblemTable`, component 15 with `fold="lines"` and the row open; UX-25, UX-72). A row is the status glyph (UX-58), the object as a link to its page and the short what ("GameRoomPC offline since 10:02"), and its button on the row: the label of the action for a fix the engine runs (busy word per action), Remove for a runner registration, Remove N for the leftovers, Start for the runner service, Add a machine for a capacity hint, and "I did this, check again" for a problem crsp cannot fix. The row's expand shows Why, Fix does, Target, Needs an admin, Help (the guide of that kind of problem), Caused by (on a repository page), the command with Copy, "Get this machine ready" for the container engine (opens the wizard of that machine) and the "I'll do it myself" fold with the steps per system (`finding.manual[]`; UX-116). A fix that removes or restarts something (`restart_agent`, `clean_disk`, the two registration removals) asks first in a dialog and sends `confirm: true` only after the yes (UX-115, UX-9, Q-D1). A failed fix says so above the table. A link that ends in `#problem-<id>` scrolls to the row.
+- **Fix all.** The action bar shows only while two or more safe fixes wait (a fix the engine runs that does not ask first) or a fix runs: "Fix all N" runs them one after the other, stops on the first failure and says which (Q-D11; UX-4, UX-71).
+- **Leftovers pane (LOOK180, LOOK214).** The Remove N row opens it: every runner service and folder an older install left, one column per machine (component 116), with size and why; "Remove N items" (danger) and Cancel. It clears the machines one after the other through `POST /machines/{machineId}/runner-leftovers/remove`, because that call answers each item; while it runs the button is busy ("Removing 3 of 22"), items say queued or removing and a work bar and a status line count them. Afterwards each item says removed, already gone, kept (with the agent's reason) or failed, the title says how many were removed, "The N leftovers are handled." shows above, and the page runs the leftovers check again.
+- **Passing.** One pane "Passing" with "Run checks again" (busy: Checking) and one fold per area, "{Area} N pass", holding a compact table: Level, Check, Now. Under it the Analytics line "N suggestions could save M min a week" when there are open suggestions.
+- **More.** Last full check, and for an admin the webhook address and how events arrive (`GET /api/v1/app/webhook`).
+- **Element pages.** The machine, runner and repository pages show their own problems with the same table under "Needs you"; Setup Machines, Runners and Repositories show "Machine and runner setup issues", "Runner setup issues" and "Repository issues" (`ElementProblems`). Overview's warnings and its worst finding open the problem's row on its object's page, else on Doctor.
+- Fixing, removing and running are for an administrator; others see each button disabled with "Admins only." (UX-38).
 - The overview screen shows the doctor's worst severity and counts as a link to this screen, with no command button (UX-52), and the worst finding itself (a failure before a warning) with its fix and an Open link (CRSP665). The console also starts a run in the background when the pool changes for the worse (runners ready fall below runners in the pool), once for each new count.
 
 States:
 
 | State | What the screen shows |
 |---|---|
-| Never run | The screen starts a run by itself when it opens with no run or one older than 10 minutes and the user is an admin, so it says "The doctor is looking at the pool now." (CRSP665). Without admin rights, or if the start fails: "No checks have run yet." with Run checks (UX-6; components 19) |
-| Running | Progress bar with checks done, n of N, and the check in hand (UX-29; components 16). Findings appear as they come |
-| All healthy | Done tone: "All N checks passed." (UX-26; components 18) |
+| Never run | The lead "No check has run yet." with Run checks, the header's one primary (UX-6, UX-4). The screen starts a run by itself when it opens with no run or one older than 10 minutes and the user is an admin (CRSP665), so Run checks is busy: Checking |
+| Running | Run checks again is busy: Checking; the findings are read again when the run ends (UX-13, UX-19) |
+| All healthy | No To fix pane; the title line says "0 to fix" and the live sentence "Nothing to fix, M pass" (UX-26) |
 | Findings | The list, worst first. Problem and Needs you tones never by colour alone (UX-26, UX-17) |
 | Partial | A note names the machines or services that could not be checked and why (UX-6) |
 | Could not run | What, why and what next (UX-28; components 19) |
+| Could not load | "Could not load the doctor findings." with Try again; Run checks stays the action bar's primary (UX-28, UX-4) |
 
 ## 5. Functional requirements
 
@@ -234,6 +235,8 @@ States:
 **R5.68** (CRSP719; runners R5.206) — **Container DNS.** Check `machine.container.dns` warns when a running pool container cannot resolve a probe name (a CNAME-chain name or a blob host): "Containers on X cannot resolve <names>". Fix `fix_container_dns` ("Fix container DNS") recreates the pool containers with working resolvers; it never stops a running job and needs no confirmation. Skipped when the machine does not report it or has no pool.
 
 **R5.69** (M1, CRSP712; runners R5.208, machines R5.94) — **A paused or draining runner and a paused machine are not "offline".** A runner in state `paused` or `draining` has its listener stopped and may have its service stopped on purpose, so GitHub lists it offline. `runner.registered`, `runner.service` and `runner.listener` give such a runner one `info` finding ("X is paused" or "X is draining", not checked) and no `fail`, no "not registered" and no "offline". A machine in state `drained` (the machine Pause) whose agent does not answer gets an `info` finding from `machine.online` ("X is paused") and the machine checks that need the agent skip with "X is paused" instead of "X is offline". A paused machine whose agent answers stays `ok` as online. A runner or machine that is not paused is judged as before.
+
+**R5.70** (M1, CRSP749; owner decision D382) — **Fix fields and four more checks.** Every finding that is not ok or info carries, in `fix`, the optional fields `what` (what the fix does, one sentence), `target` (the object it changes; none for the controller) and `admin` (needs administrator rights); `command` is set only when a crsp command exists and is never invented. The engine fills `what` and `target` from the fix text and the subject when a check did not set them. Four checks were added: `github.webhook_late`, `github.app.repo_permission`, `assign.unservable` and `machine.cpucap` (see 7.2). Each reads real signals only and answers `skip` when its source cannot be read. A service stopped, a runner only GitHub knows and a record only crsp knows were already found by `runner.service`, `runner.orphan` and `runner.registered`.
 
 **R5.66** (M1, OPS78; runners R5.138) — **`listener.gate`: the listener gate only reports.** The gate that starts a persistent runner's listener only while a job needs it starts in observe mode. The finding is information, never a warning: *The listener gate is in observe mode: persistent runners keep their listener on*, with the detail that the audit log shows when crsp would have started and stopped each listener, and the fix *When the reports look right, switch on Gate persistent runners in Settings.* When the gate enforces it is ok; when it does not run the check is skipped. New check, so the core count is 55.
 
@@ -377,6 +380,10 @@ GitHub App:
 | `github.app.token` | No installation token can be made: key missing from the secret store, key rejected, or clock skew | fail | Restore the key, or make a new key in the App settings and store it with `crsp github key set` | no | 1 |
 | `github.ratelimit` | Under 10% of the hourly limit left | warn | Wait for the reset time shown | no | 1 |
 | `github.webhook` | Recent webhook deliveries failed or none arrived in 24 h while jobs ran (built, CRSP77) | warn | Check that GitHub can reach the controller; the polling fallback is in use | no | 1 |
+| `github.webhook_late` | The newest webhook delivery is older than 1 h while jobs are open (CRSP749) | warn (skip when deliveries or jobs cannot be read) | Check that GitHub can reach the controller | no | 1 |
+| `github.app.repo_permission` | The App cannot read the settings of a pool repository: refused or not shared with it (CRSP749) | fail (skip when GitHub does not answer) | Share the repository with the App and accept its permissions | no | 1 |
+| `assign.unservable` | Queued self-hosted jobs ask for a system (Linux, macOS, Windows) no machine of the pool has (CRSP749) | warn | Add a machine of that system in Setup | no | 1 |
+| `machine.cpucap` | The agent could not set the CPU cap of the machine (CRSP749) | warn (info when the system has no cap, skip when the machine is offline or has not reported) | Set the CPU cap again | no | 1 |
 
 Repositories and workflows:
 
@@ -666,3 +673,5 @@ Proof: UX-4, UX-16, UX-17 `e2e/tests/web-console/ux-routes.spec.ts`
 Proof: UX-9 `e2e/tests/web-console/ux-static.spec.ts`
 Proof: UX-13 `scripts/design/wizard-behaviour.test.ts`
 Proof: UX-38, UX-115, UX-116 `apps/controller-console/src/screens/doctor/DoctorFix.test.tsx`
+Proof: UX-71 `scripts/design/action-bar.test.ts`
+Proof: UX-72 `e2e/tests/web-console/ux-jobs-rows.spec.ts`

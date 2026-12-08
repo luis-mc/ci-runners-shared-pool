@@ -66,6 +66,8 @@ export interface VisualProps {
   jobPath: (id: number) => string;
   runPath: (id: number) => string;
   machinePath: (id: string) => string;
+  /** CRSP770 (prototype LOOK227): which of the visual's `views` the page picked (its value). */
+  view?: string | undefined;
 }
 
 export interface LayoutVisual {
@@ -77,6 +79,9 @@ export interface LayoutVisual {
   lead: string;
   /** Set when the layout has no visual of its own and this is the plainest fitting form: why. */
   plain?: string | undefined;
+  /** CRSP770 (prototype LOOK227, D374): more than one picture; each is its own tab of the page's view row (value,
+   * label). The first is the default. Left out: one tab, named `name`, value `visual`. */
+  views?: readonly { value: string; label: string }[] | undefined;
   Visual: ComponentType<VisualProps>;
 }
 
@@ -140,6 +145,11 @@ export const VISUALS: Readonly<Record<LayoutSlug, LayoutVisual>> = {
   radar: {
     name: 'Radar',
     path: 'radar',
+    views: [
+      { value: 'visual', label: 'Radar' },
+      { value: 'tree', label: 'Tree' },
+      { value: 'table', label: 'Table' },
+    ],
     lead: 'The pool as a radar: machines and their slots on the inner ring, repositories on the rim, a waiting job on the ring of the gate that stops it. Pick a node, then Open.',
     Visual: lz(() => import('./radar/visual')),
   },

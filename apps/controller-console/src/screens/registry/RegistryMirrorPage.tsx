@@ -1,12 +1,11 @@
 // The pull-through mirror of upstream base images (REG5 spec section 4, REG9): on or off, its upstreams and budget.
+// CRSP768: drawn in the Mirror tab of the Images page; the old address `/pool/shared/registry/mirror` opens that tab.
 import {
   CheckRow,
   EditBar,
   Facts,
   Message,
   NumberField,
-  Page,
-  PageHeader,
   Section,
   Stack,
   TextField,
@@ -18,22 +17,16 @@ import { useCommand, useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { GB } from './words';
 
-export function RegistryMirrorPage() {
+export function MirrorPanel() {
   const client = useClient();
   const { result, reload } = useLoad(
     () => unwrap(client.GET('/api/v1/registry/mirror')),
     [],
   );
   return (
-    <Page>
-      <PageHeader
-        title="Mirror of upstream images"
-        lead="Machines pull base images such as docker.io ones through the controller, so each is downloaded once."
-      />
-      <Load result={result} what="the mirror" reload={reload}>
-        {(m) => <MirrorBody mirror={m} reload={reload} />}
-      </Load>
-    </Page>
+    <Load result={result} what="the mirror" reload={reload}>
+      {(m) => <MirrorBody mirror={m} reload={reload} />}
+    </Load>
   );
 }
 
