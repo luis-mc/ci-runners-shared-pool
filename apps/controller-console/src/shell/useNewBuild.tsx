@@ -1,7 +1,7 @@
 // The page is older than the service (CRSP723): one line over the page, and a reload on the next move so no old file is asked for.
 import { Button, Message } from '@crsp/ui';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
+import { NavigationType, useLocation, useNavigationType } from 'react-router-dom';
 import {
   BUILD_VERSION,
   UPDATED_WORDS,
@@ -18,15 +18,18 @@ export function useNewBuild(
   built: string = BUILD_VERSION,
 ): ReactNode {
   const location = useLocation();
+  const navType = useNavigationType();
   const changed = versionChanged(running, built);
   const last = useRef(location.pathname);
   useEffect(() => {
-    const moved = last.current !== location.pathname;
+    // A replace is a redirect the app made (an old alias such as /settings/console), not a move by the user.
+    const moved =
+      last.current !== location.pathname && navType !== NavigationType.Replace;
     last.current = location.pathname;
     if (moved && changed && running && reloadForVersionOnce(running)) {
       window.location.assign(location.pathname + location.search + location.hash);
     }
-  }, [changed, running, location.pathname, location.search, location.hash]);
+  }, [changed, running, navType, location.pathname, location.search, location.hash]);
   if (!changed || !running) return null;
   return (
     <Message
