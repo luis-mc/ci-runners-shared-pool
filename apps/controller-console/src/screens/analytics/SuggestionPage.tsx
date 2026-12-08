@@ -93,7 +93,7 @@ function View({ f, reload }: { f: Finding; reload: () => void }) {
         tone={st === 'open' ? 'needs' : undefined}
         actions={
           <>
-            <SuggestionAction f={f} onChanged={reload} />
+            <SuggestionAction f={f} onChanged={reload} primary />
             {st === 'open' ? (
               <RowPressAction
                 label={W.hide}

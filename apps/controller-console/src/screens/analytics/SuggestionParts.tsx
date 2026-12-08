@@ -3,6 +3,7 @@
 // insights API: open, hidden for 7 days (`dismissed_until`) or applied (resolved). Minutes are the API's estimate
 // a week (Q-A7).
 import {
+  Button,
   FactGrid,
   RowPressAction,
   Status,
@@ -100,9 +101,12 @@ export function useShow(f: Finding, onDone: () => void) {
 export function SuggestionAction({
   f,
   onChanged,
+  primary = false,
 }: {
   f: Finding;
   onChanged?: (() => void) | undefined;
+  /** The suggestion's own page: Apply is the screen's one primary (UX-4); in a list it is a row action. */
+  primary?: boolean | undefined;
 }) {
   const session = useSession();
   const done = onChanged ?? (() => undefined);
@@ -125,6 +129,19 @@ export function SuggestionAction({
       />
     );
   if (st === 'applied') return <Status kind="ok" word={W.applied} />;
+  if (f.action_kind && primary)
+    return (
+      <Button
+        kind="primary"
+        onPress={() => void apply.run()}
+        busy={apply.busy}
+        busyLabel={W.applying}
+        disabled={why !== undefined}
+        reason={apply.problem ?? why}
+      >
+        {W.apply}
+      </Button>
+    );
   if (f.action_kind)
     return (
       <RowPressAction

@@ -101,7 +101,11 @@ export function Failures() {
                     ? {}
                     : {
                         action: (
-                          <LinkButton to={runPath(worst.latest_failed_run_id)}>
+                          // The screen's next step, so its one primary (UX-4).
+                          <LinkButton
+                            kind="primary"
+                            to={runPath(worst.latest_failed_run_id)}
+                          >
                             {W.openLatest}
                           </LinkButton>
                         ),
