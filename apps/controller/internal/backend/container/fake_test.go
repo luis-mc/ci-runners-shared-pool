@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -180,6 +181,19 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		}
 		if strings.Contains(a[2], "Config.Image") && strings.Contains(a[2], LabelPool) {
 			return sys.Result{Stdout: c.image + " " + c.label + "\n"}
+		}
+		if strings.Contains(a[2], "HostConfig.NanoCpus") {
+			var cpus float64
+			var mem int
+			for i, x := range c.args {
+				switch x {
+				case "--cpus":
+					cpus, _ = strconv.ParseFloat(c.args[i+1], 64)
+				case "--memory":
+					mem, _ = strconv.Atoi(strings.TrimSuffix(c.args[i+1], "m"))
+				}
+			}
+			return sys.Result{Stdout: fmt.Sprintf("%d %d\n", int64(cpus*1e9), int64(mem)*1024*1024)}
 		}
 		if strings.Contains(a[2], "Config.User") {
 			return sys.Result{Stdout: c.user() + " " + c.image + "\n"}
