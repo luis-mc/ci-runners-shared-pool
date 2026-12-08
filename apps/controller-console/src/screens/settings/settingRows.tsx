@@ -75,6 +75,8 @@ export interface SettingRow {
   to?: string;
   /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
   savesAtOnce?: boolean;
+  /** The form draws its own panes (Updates): the page adds no Change it frame around them (CRSP772, D426). */
+  ownPanes?: boolean;
 }
 
 export const SETTING_ROWS: readonly SettingRow[] = [
@@ -111,6 +113,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     aside: 'Change',
     fallback: 'Open to see',
     form: () => <UpdatesSettings />,
+    ownPanes: true,
   },
   {
     key: 'notices',
