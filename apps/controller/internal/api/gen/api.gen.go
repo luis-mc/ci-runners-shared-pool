@@ -103,6 +103,183 @@ func (e AgentInstallerOs) Valid() bool {
 	}
 }
 
+// Defines values for AnalyticsCauseRowCause.
+const (
+	AnalyticsCauseRowCauseCancelled AnalyticsCauseRowCause = "cancelled"
+	AnalyticsCauseRowCauseCode      AnalyticsCauseRowCause = "code"
+	AnalyticsCauseRowCauseFlaky     AnalyticsCauseRowCause = "flaky"
+	AnalyticsCauseRowCauseRunner    AnalyticsCauseRowCause = "runner"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsCauseRowCause enum.
+func (e AnalyticsCauseRowCause) Valid() bool {
+	switch e {
+	case AnalyticsCauseRowCauseCancelled:
+		return true
+	case AnalyticsCauseRowCauseCode:
+		return true
+	case AnalyticsCauseRowCauseFlaky:
+		return true
+	case AnalyticsCauseRowCauseRunner:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsCauseRowDetailReason.
+const (
+	AnalyticsCauseRowDetailReasonMachineOffline AnalyticsCauseRowDetailReason = "machine_offline"
+	AnalyticsCauseRowDetailReasonRunnerLost     AnalyticsCauseRowDetailReason = "runner_lost"
+	AnalyticsCauseRowDetailReasonSetupStep      AnalyticsCauseRowDetailReason = "setup_step"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsCauseRowDetailReason enum.
+func (e AnalyticsCauseRowDetailReason) Valid() bool {
+	switch e {
+	case AnalyticsCauseRowDetailReasonMachineOffline:
+		return true
+	case AnalyticsCauseRowDetailReasonRunnerLost:
+		return true
+	case AnalyticsCauseRowDetailReasonSetupStep:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsRanOnKind.
+const (
+	AnalyticsRanOnKindHosted AnalyticsRanOnKind = "hosted"
+	AnalyticsRanOnKindOther  AnalyticsRanOnKind = "other"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsRanOnKind enum.
+func (e AnalyticsRanOnKind) Valid() bool {
+	switch e {
+	case AnalyticsRanOnKindHosted:
+		return true
+	case AnalyticsRanOnKindOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsRunElsewhereItemUnknownReason.
+const (
+	NoHistoryOnPool   AnalyticsRunElsewhereItemUnknownReason = "no_history_on_pool"
+	NoMatchingMachine AnalyticsRunElsewhereItemUnknownReason = "no_matching_machine"
+	TooFewRuns        AnalyticsRunElsewhereItemUnknownReason = "too_few_runs"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsRunElsewhereItemUnknownReason enum.
+func (e AnalyticsRunElsewhereItemUnknownReason) Valid() bool {
+	switch e {
+	case NoHistoryOnPool:
+		return true
+	case NoMatchingMachine:
+		return true
+	case TooFewRuns:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionApplyAction.
+const (
+	AnalyticsSuggestionApplyActionLightLane         AnalyticsSuggestionApplyAction = "light_lane"
+	AnalyticsSuggestionApplyActionMachineSlots      AnalyticsSuggestionApplyAction = "machine_slots"
+	AnalyticsSuggestionApplyActionRepoParallelLimit AnalyticsSuggestionApplyAction = "repo_parallel_limit"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionApplyAction enum.
+func (e AnalyticsSuggestionApplyAction) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionApplyActionLightLane:
+		return true
+	case AnalyticsSuggestionApplyActionMachineSlots:
+		return true
+	case AnalyticsSuggestionApplyActionRepoParallelLimit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionConfidence.
+const (
+	AnalyticsSuggestionConfidenceHigh   AnalyticsSuggestionConfidence = "high"
+	AnalyticsSuggestionConfidenceLow    AnalyticsSuggestionConfidence = "low"
+	AnalyticsSuggestionConfidenceMedium AnalyticsSuggestionConfidence = "medium"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionConfidence enum.
+func (e AnalyticsSuggestionConfidence) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionConfidenceHigh:
+		return true
+	case AnalyticsSuggestionConfidenceLow:
+		return true
+	case AnalyticsSuggestionConfidenceMedium:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionKind.
+const (
+	AnalyticsSuggestionKindCache         AnalyticsSuggestionKind = "cache"
+	AnalyticsSuggestionKindFlakyTest     AnalyticsSuggestionKind = "flaky_test"
+	AnalyticsSuggestionKindMoveJob       AnalyticsSuggestionKind = "move_job"
+	AnalyticsSuggestionKindOther         AnalyticsSuggestionKind = "other"
+	AnalyticsSuggestionKindSecondMachine AnalyticsSuggestionKind = "second_machine"
+	AnalyticsSuggestionKindSlots         AnalyticsSuggestionKind = "slots"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionKind enum.
+func (e AnalyticsSuggestionKind) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionKindCache:
+		return true
+	case AnalyticsSuggestionKindFlakyTest:
+		return true
+	case AnalyticsSuggestionKindMoveJob:
+		return true
+	case AnalyticsSuggestionKindOther:
+		return true
+	case AnalyticsSuggestionKindSecondMachine:
+		return true
+	case AnalyticsSuggestionKindSlots:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionStateState.
+const (
+	AnalyticsSuggestionStateStateApplied AnalyticsSuggestionStateState = "applied"
+	AnalyticsSuggestionStateStateHidden  AnalyticsSuggestionStateState = "hidden"
+	AnalyticsSuggestionStateStateOpen    AnalyticsSuggestionStateState = "open"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionStateState enum.
+func (e AnalyticsSuggestionStateState) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionStateStateApplied:
+		return true
+	case AnalyticsSuggestionStateStateHidden:
+		return true
+	case AnalyticsSuggestionStateStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AppWebhookLastResult.
 const (
 	AppWebhookLastResultFailed AppWebhookLastResult = "failed"
@@ -1650,19 +1827,19 @@ func (e ImagePushState) Valid() bool {
 
 // Defines values for InsightActionKind.
 const (
-	LightLane         InsightActionKind = "light_lane"
-	MachineSlots      InsightActionKind = "machine_slots"
-	RepoParallelLimit InsightActionKind = "repo_parallel_limit"
+	InsightActionKindLightLane         InsightActionKind = "light_lane"
+	InsightActionKindMachineSlots      InsightActionKind = "machine_slots"
+	InsightActionKindRepoParallelLimit InsightActionKind = "repo_parallel_limit"
 )
 
 // Valid indicates whether the value is a known member of the InsightActionKind enum.
 func (e InsightActionKind) Valid() bool {
 	switch e {
-	case LightLane:
+	case InsightActionKindLightLane:
 		return true
-	case MachineSlots:
+	case InsightActionKindMachineSlots:
 		return true
-	case RepoParallelLimit:
+	case InsightActionKindRepoParallelLimit:
 		return true
 	default:
 		return false
@@ -2124,16 +2301,16 @@ func (e JobSizeClass) Valid() bool {
 
 // Defines values for JobSizeRowConfidence.
 const (
-	High JobSizeRowConfidence = "high"
-	Low  JobSizeRowConfidence = "low"
+	JobSizeRowConfidenceHigh JobSizeRowConfidence = "high"
+	JobSizeRowConfidenceLow  JobSizeRowConfidence = "low"
 )
 
 // Valid indicates whether the value is a known member of the JobSizeRowConfidence enum.
 func (e JobSizeRowConfidence) Valid() bool {
 	switch e {
-	case High:
+	case JobSizeRowConfidenceHigh:
 		return true
-	case Low:
+	case JobSizeRowConfidenceLow:
 		return true
 	default:
 		return false
@@ -6343,6 +6520,87 @@ func (e StatsWindow) Valid() bool {
 	}
 }
 
+// Defines values for GetAnalyticsFailureCausesParamsDays.
+const (
+	GetAnalyticsFailureCausesParamsDaysN1  GetAnalyticsFailureCausesParamsDays = 1
+	GetAnalyticsFailureCausesParamsDaysN14 GetAnalyticsFailureCausesParamsDays = 14
+	GetAnalyticsFailureCausesParamsDaysN30 GetAnalyticsFailureCausesParamsDays = 30
+	GetAnalyticsFailureCausesParamsDaysN7  GetAnalyticsFailureCausesParamsDays = 7
+	GetAnalyticsFailureCausesParamsDaysN90 GetAnalyticsFailureCausesParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetAnalyticsFailureCausesParamsDays enum.
+func (e GetAnalyticsFailureCausesParamsDays) Valid() bool {
+	switch e {
+	case GetAnalyticsFailureCausesParamsDaysN1:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN14:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN30:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN7:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAnalyticsRunElsewhereParamsDays.
+const (
+	ListAnalyticsRunElsewhereParamsDaysN1  ListAnalyticsRunElsewhereParamsDays = 1
+	ListAnalyticsRunElsewhereParamsDaysN14 ListAnalyticsRunElsewhereParamsDays = 14
+	ListAnalyticsRunElsewhereParamsDaysN30 ListAnalyticsRunElsewhereParamsDays = 30
+	ListAnalyticsRunElsewhereParamsDaysN7  ListAnalyticsRunElsewhereParamsDays = 7
+	ListAnalyticsRunElsewhereParamsDaysN90 ListAnalyticsRunElsewhereParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the ListAnalyticsRunElsewhereParamsDays enum.
+func (e ListAnalyticsRunElsewhereParamsDays) Valid() bool {
+	switch e {
+	case ListAnalyticsRunElsewhereParamsDaysN1:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN14:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN30:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN7:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAnalyticsSuggestionsParamsDays.
+const (
+	ListAnalyticsSuggestionsParamsDaysN1  ListAnalyticsSuggestionsParamsDays = 1
+	ListAnalyticsSuggestionsParamsDaysN14 ListAnalyticsSuggestionsParamsDays = 14
+	ListAnalyticsSuggestionsParamsDaysN30 ListAnalyticsSuggestionsParamsDays = 30
+	ListAnalyticsSuggestionsParamsDaysN7  ListAnalyticsSuggestionsParamsDays = 7
+	ListAnalyticsSuggestionsParamsDaysN90 ListAnalyticsSuggestionsParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the ListAnalyticsSuggestionsParamsDays enum.
+func (e ListAnalyticsSuggestionsParamsDays) Valid() bool {
+	switch e {
+	case ListAnalyticsSuggestionsParamsDaysN1:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN14:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN30:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN7:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListAuditEventsParamsKind.
 const (
 	ListAuditEventsParamsKindMachine ListAuditEventsParamsKind = "machine"
@@ -6594,22 +6852,22 @@ func (e GetPoolSizingParamsDays) Valid() bool {
 
 // Defines values for ListTestInsightsParamsView.
 const (
-	Duplicated   ListTestInsightsParamsView = "duplicated"
-	Flaky        ListTestInsightsParamsView = "flaky"
-	NoAssertions ListTestInsightsParamsView = "no_assertions"
-	Slowest      ListTestInsightsParamsView = "slowest"
+	ListTestInsightsParamsViewDuplicated   ListTestInsightsParamsView = "duplicated"
+	ListTestInsightsParamsViewFlaky        ListTestInsightsParamsView = "flaky"
+	ListTestInsightsParamsViewNoAssertions ListTestInsightsParamsView = "no_assertions"
+	ListTestInsightsParamsViewSlowest      ListTestInsightsParamsView = "slowest"
 )
 
 // Valid indicates whether the value is a known member of the ListTestInsightsParamsView enum.
 func (e ListTestInsightsParamsView) Valid() bool {
 	switch e {
-	case Duplicated:
+	case ListTestInsightsParamsViewDuplicated:
 		return true
-	case Flaky:
+	case ListTestInsightsParamsViewFlaky:
 		return true
-	case NoAssertions:
+	case ListTestInsightsParamsViewNoAssertions:
 		return true
-	case Slowest:
+	case ListTestInsightsParamsViewSlowest:
 		return true
 	default:
 		return false
@@ -7054,6 +7312,156 @@ type AgentInstallers struct {
 	Installers  []AgentInstaller `json:"installers"`
 	Version     string           `json:"version"`
 }
+
+// AnalyticsCandidate defines model for AnalyticsCandidate.
+type AnalyticsCandidate struct {
+	Arch string `json:"arch"`
+
+	// ChangeMoneyWeek Negative is cheaper. Absent without a price.
+	ChangeMoneyWeek *float32 `json:"change_money_week,omitempty"`
+
+	// ChangeSeconds Negative is faster. Absent with fewer than 5 runs.
+	ChangeSeconds       *int   `json:"change_seconds,omitempty"`
+	ExpectedRunSeconds  *int   `json:"expected_run_seconds,omitempty"`
+	ExpectedWaitSeconds *int   `json:"expected_wait_seconds,omitempty"`
+	Machine             string `json:"machine"`
+	MachineId           string `json:"machine_id"`
+	Online              bool   `json:"online"`
+	Os                  string `json:"os"`
+
+	// Runs Successful pool runs of this job on this machine in the range.
+	Runs int `json:"runs"`
+}
+
+// AnalyticsCauseRow defines model for AnalyticsCauseRow.
+type AnalyticsCauseRow struct {
+	Cause  AnalyticsCauseRowCause `json:"cause"`
+	Detail *[]struct {
+		Jobs   int                           `json:"jobs"`
+		Reason AnalyticsCauseRowDetailReason `json:"reason"`
+	} `json:"detail,omitempty"`
+	Jobs  int     `json:"jobs"`
+	Share float32 `json:"share"`
+}
+
+// AnalyticsCauseRowCause defines model for AnalyticsCauseRow.Cause.
+type AnalyticsCauseRowCause string
+
+// AnalyticsCauseRowDetailReason defines model for AnalyticsCauseRow.Detail.Reason.
+type AnalyticsCauseRowDetailReason string
+
+// AnalyticsFailureCauses defines model for AnalyticsFailureCauses.
+type AnalyticsFailureCauses struct {
+	ByRepository []AnalyticsRepoCauses `json:"by_repository"`
+	Causes       []AnalyticsCauseRow   `json:"causes"`
+	Days         int                   `json:"days"`
+	GeneratedAt  time.Time             `json:"generated_at"`
+	TotalFailed  int                   `json:"total_failed"`
+}
+
+// AnalyticsRanOn defines model for AnalyticsRanOn.
+type AnalyticsRanOn struct {
+	// CostWeek Dollars a week at the savings rates; absent without a price.
+	CostWeek *float32           `json:"cost_week,omitempty"`
+	Kind     AnalyticsRanOnKind `json:"kind"`
+	Label    string             `json:"label"`
+
+	// RunP50Seconds Absent when no run had both times.
+	RunP50Seconds  *int `json:"run_p50_seconds,omitempty"`
+	Runs           int  `json:"runs"`
+	WaitP50Seconds *int `json:"wait_p50_seconds,omitempty"`
+}
+
+// AnalyticsRanOnKind defines model for AnalyticsRanOn.Kind.
+type AnalyticsRanOnKind string
+
+// AnalyticsRepoCauses defines model for AnalyticsRepoCauses.
+type AnalyticsRepoCauses struct {
+	Cancelled  int    `json:"cancelled"`
+	Code       int    `json:"code"`
+	Flaky      int    `json:"flaky"`
+	Repository string `json:"repository"`
+	Runner     int    `json:"runner"`
+}
+
+// AnalyticsRunElsewhereItem defines model for AnalyticsRunElsewhereItem.
+type AnalyticsRunElsewhereItem struct {
+	Candidates    []AnalyticsCandidate                    `json:"candidates"`
+	Job           string                                  `json:"job"`
+	Known         bool                                    `json:"known"`
+	RanOn         AnalyticsRanOn                          `json:"ran_on"`
+	Repository    string                                  `json:"repository"`
+	UnknownReason *AnalyticsRunElsewhereItemUnknownReason `json:"unknown_reason,omitempty"`
+}
+
+// AnalyticsRunElsewhereItemUnknownReason defines model for AnalyticsRunElsewhereItem.UnknownReason.
+type AnalyticsRunElsewhereItemUnknownReason string
+
+// AnalyticsRunElsewhereList defines model for AnalyticsRunElsewhereList.
+type AnalyticsRunElsewhereList struct {
+	Days        int                         `json:"days"`
+	GeneratedAt time.Time                   `json:"generated_at"`
+	Items       []AnalyticsRunElsewhereItem `json:"items"`
+}
+
+// AnalyticsSuggestion defines model for AnalyticsSuggestion.
+type AnalyticsSuggestion struct {
+	// Apply Present when the finding has a setup change; start it with createInsightPlan for `finding_id`.
+	Apply *struct {
+		Action    AnalyticsSuggestionApplyAction `json:"action"`
+		FindingId int64                          `json:"finding_id"`
+	} `json:"apply,omitempty"`
+	Basis struct {
+		From time.Time `json:"from"`
+		Jobs int       `json:"jobs"`
+		Text string    `json:"text"`
+		To   time.Time `json:"to"`
+	} `json:"basis"`
+	Confidence AnalyticsSuggestionConfidence `json:"confidence"`
+	FindingId  *int64                        `json:"finding_id,omitempty"`
+	FirstSeen  time.Time                     `json:"first_seen"`
+	Id         string                        `json:"id"`
+	Kind       AnalyticsSuggestionKind       `json:"kind"`
+	LastSeen   time.Time                     `json:"last_seen"`
+	Saving     struct {
+		MinutesWeek int `json:"minutes_week"`
+	} `json:"saving"`
+	State  AnalyticsSuggestionState `json:"state"`
+	Target struct {
+		Repository *string `json:"repository,omitempty"`
+		Subject    *string `json:"subject,omitempty"`
+	} `json:"target"`
+	Title string `json:"title"`
+	Why   string `json:"why"`
+}
+
+// AnalyticsSuggestionApplyAction defines model for AnalyticsSuggestion.Apply.Action.
+type AnalyticsSuggestionApplyAction string
+
+// AnalyticsSuggestionConfidence defines model for AnalyticsSuggestion.Confidence.
+type AnalyticsSuggestionConfidence string
+
+// AnalyticsSuggestionKind defines model for AnalyticsSuggestion.Kind.
+type AnalyticsSuggestionKind string
+
+// AnalyticsSuggestionList defines model for AnalyticsSuggestionList.
+type AnalyticsSuggestionList struct {
+	EnoughData      bool                  `json:"enough_data"`
+	GeneratedAt     time.Time             `json:"generated_at"`
+	Items           []AnalyticsSuggestion `json:"items"`
+	OpenCount       int                   `json:"open_count"`
+	OpenMinutesWeek int                   `json:"open_minutes_week"`
+}
+
+// AnalyticsSuggestionState defines model for AnalyticsSuggestionState.
+type AnalyticsSuggestionState struct {
+	AppliedAt   *time.Time                    `json:"applied_at,omitempty"`
+	HiddenUntil *time.Time                    `json:"hidden_until,omitempty"`
+	State       AnalyticsSuggestionStateState `json:"state"`
+}
+
+// AnalyticsSuggestionStateState defines model for AnalyticsSuggestionState.State.
+type AnalyticsSuggestionStateState string
 
 // AppHealth defines model for AppHealth.
 type AppHealth struct {
@@ -8020,9 +8428,19 @@ type DoctorFinding struct {
 	// FindingId The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`).
 	FindingId *string `json:"finding_id,omitempty"`
 	Fix       struct {
+		// Admin True when the fix needs administrator rights on the machine.
+		Admin *bool `json:"admin,omitempty"`
+
+		// Command The crsp command that does the fix, when there is one.
 		Command *string `json:"command,omitempty"`
 		Link    *string `json:"link,omitempty"`
-		Text    string  `json:"text"`
+
+		// Target The object the fix changes, for example a machine, a runner or a repository name.
+		Target *string `json:"target,omitempty"`
+		Text   string  `json:"text"`
+
+		// What What the fix does, one sentence.
+		What *string `json:"what,omitempty"`
 	} `json:"fix"`
 
 	// Items The things the finding lists, for example the runner leftovers of a machine (doctor R5.48).
@@ -14347,6 +14765,9 @@ type SetName = string
 // StatsWindow defines model for StatsWindow.
 type StatsWindow string
 
+// SuggestionId defines model for SuggestionId.
+type SuggestionId = string
+
 // TimerAttempt defines model for TimerAttempt.
 type TimerAttempt = int
 
@@ -14367,6 +14788,33 @@ type Error = ErrorEnvelope
 
 // ExportFile defines model for ExportFile.
 type ExportFile = string
+
+// GetAnalyticsFailureCausesParams defines parameters for GetAnalyticsFailureCauses.
+type GetAnalyticsFailureCausesParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetAnalyticsFailureCausesParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetAnalyticsFailureCausesParamsDays defines parameters for GetAnalyticsFailureCauses.
+type GetAnalyticsFailureCausesParamsDays int
+
+// ListAnalyticsRunElsewhereParams defines parameters for ListAnalyticsRunElsewhere.
+type ListAnalyticsRunElsewhereParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *ListAnalyticsRunElsewhereParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// ListAnalyticsRunElsewhereParamsDays defines parameters for ListAnalyticsRunElsewhere.
+type ListAnalyticsRunElsewhereParamsDays int
+
+// ListAnalyticsSuggestionsParams defines parameters for ListAnalyticsSuggestions.
+type ListAnalyticsSuggestionsParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *ListAnalyticsSuggestionsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// ListAnalyticsSuggestionsParamsDays defines parameters for ListAnalyticsSuggestions.
+type ListAnalyticsSuggestionsParamsDays int
 
 // ListAssignLeasesParams defines parameters for ListAssignLeases.
 type ListAssignLeasesParams struct {
@@ -15358,6 +15806,24 @@ type ServerInterface interface {
 	// ImportAgentInstaller Store an agent installer, or SHA256SUMS, that the owner carried over
 	// (PUT /api/v1/agent-installers/{name})
 	ImportAgentInstaller(w http.ResponseWriter, r *http.Request, name string)
+	// GetAnalyticsFailureCauses Failed jobs by cause, with the runner detail and by repository
+	// (GET /api/v1/analytics/failure-causes)
+	GetAnalyticsFailureCauses(w http.ResponseWriter, r *http.Request, params GetAnalyticsFailureCausesParams)
+	// ListAnalyticsRunElsewhere Jobs that ran off the pool and the pool machines that could take them
+	// (GET /api/v1/analytics/run-elsewhere)
+	ListAnalyticsRunElsewhere(w http.ResponseWriter, r *http.Request, params ListAnalyticsRunElsewhereParams)
+	// ListAnalyticsSuggestions Suggestions with their state
+	// (GET /api/v1/analytics/suggestions)
+	ListAnalyticsSuggestions(w http.ResponseWriter, r *http.Request, params ListAnalyticsSuggestionsParams)
+	// ApplyAnalyticsSuggestion Record that a suggestion was applied
+	// (POST /api/v1/analytics/suggestions/{suggestionId}/apply)
+	ApplyAnalyticsSuggestion(w http.ResponseWriter, r *http.Request, suggestionId SuggestionId)
+	// HideAnalyticsSuggestion Hide a suggestion for 7 days
+	// (POST /api/v1/analytics/suggestions/{suggestionId}/hide)
+	HideAnalyticsSuggestion(w http.ResponseWriter, r *http.Request, suggestionId SuggestionId)
+	// ShowAnalyticsSuggestion Show a hidden suggestion again
+	// (POST /api/v1/analytics/suggestions/{suggestionId}/show)
+	ShowAnalyticsSuggestion(w http.ResponseWriter, r *http.Request, suggestionId SuggestionId)
 	// ReplaceAppPrivateKey Replace the GitHub App private key
 	// (PUT /api/v1/app/private-key)
 	ReplaceAppPrivateKey(w http.ResponseWriter, r *http.Request)
@@ -16333,6 +16799,183 @@ func (siw *ServerInterfaceWrapper) ImportAgentInstaller(w http.ResponseWriter, r
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.ImportAgentInstaller(w, r, name)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetAnalyticsFailureCauses operation middleware
+func (siw *ServerInterfaceWrapper) GetAnalyticsFailureCauses(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params GetAnalyticsFailureCausesParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetAnalyticsFailureCauses(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAnalyticsRunElsewhere operation middleware
+func (siw *ServerInterfaceWrapper) ListAnalyticsRunElsewhere(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAnalyticsRunElsewhereParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAnalyticsRunElsewhere(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListAnalyticsSuggestions operation middleware
+func (siw *ServerInterfaceWrapper) ListAnalyticsSuggestions(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListAnalyticsSuggestionsParams
+
+	// ------------- Optional query parameter "days" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "days", r.URL.Query(), &params.Days, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListAnalyticsSuggestions(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ApplyAnalyticsSuggestion operation middleware
+func (siw *ServerInterfaceWrapper) ApplyAnalyticsSuggestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "suggestionId" -------------
+	var suggestionId SuggestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "suggestionId", r.PathValue("suggestionId"), &suggestionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "suggestionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ApplyAnalyticsSuggestion(w, r, suggestionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// HideAnalyticsSuggestion operation middleware
+func (siw *ServerInterfaceWrapper) HideAnalyticsSuggestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "suggestionId" -------------
+	var suggestionId SuggestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "suggestionId", r.PathValue("suggestionId"), &suggestionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "suggestionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.HideAnalyticsSuggestion(w, r, suggestionId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ShowAnalyticsSuggestion operation middleware
+func (siw *ServerInterfaceWrapper) ShowAnalyticsSuggestion(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "suggestionId" -------------
+	var suggestionId SuggestionId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "suggestionId", r.PathValue("suggestionId"), &suggestionId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "suggestionId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ShowAnalyticsSuggestion(w, r, suggestionId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -25984,6 +26627,12 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runs/{runId}/savings", wrapper.GetRunSavings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/repositories/{repositoryId}/workflow-checks", wrapper.ListWorkflowChecks)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/jobs/{jobId}/resources", wrapper.GetJobResources)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/analytics/suggestions", wrapper.ListAnalyticsSuggestions)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/analytics/suggestions/{suggestionId}/apply", wrapper.ApplyAnalyticsSuggestion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/analytics/suggestions/{suggestionId}/hide", wrapper.HideAnalyticsSuggestion)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/analytics/suggestions/{suggestionId}/show", wrapper.ShowAnalyticsSuggestion)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/analytics/run-elsewhere", wrapper.ListAnalyticsRunElsewhere)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/analytics/failure-causes", wrapper.GetAnalyticsFailureCauses)
 
 	return m
 }
@@ -26086,6 +26735,240 @@ type ImportAgentInstallerdefaultJSONResponse struct {
 }
 
 func (response ImportAgentInstallerdefaultJSONResponse) VisitImportAgentInstallerResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAnalyticsFailureCausesRequestObject struct {
+	Params GetAnalyticsFailureCausesParams
+}
+
+type GetAnalyticsFailureCausesResponseObject interface {
+	VisitGetAnalyticsFailureCausesResponse(w http.ResponseWriter) error
+}
+
+type GetAnalyticsFailureCauses200JSONResponse AnalyticsFailureCauses
+
+func (response GetAnalyticsFailureCauses200JSONResponse) VisitGetAnalyticsFailureCausesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetAnalyticsFailureCausesdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetAnalyticsFailureCausesdefaultJSONResponse) VisitGetAnalyticsFailureCausesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAnalyticsRunElsewhereRequestObject struct {
+	Params ListAnalyticsRunElsewhereParams
+}
+
+type ListAnalyticsRunElsewhereResponseObject interface {
+	VisitListAnalyticsRunElsewhereResponse(w http.ResponseWriter) error
+}
+
+type ListAnalyticsRunElsewhere200JSONResponse AnalyticsRunElsewhereList
+
+func (response ListAnalyticsRunElsewhere200JSONResponse) VisitListAnalyticsRunElsewhereResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAnalyticsRunElsewheredefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListAnalyticsRunElsewheredefaultJSONResponse) VisitListAnalyticsRunElsewhereResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAnalyticsSuggestionsRequestObject struct {
+	Params ListAnalyticsSuggestionsParams
+}
+
+type ListAnalyticsSuggestionsResponseObject interface {
+	VisitListAnalyticsSuggestionsResponse(w http.ResponseWriter) error
+}
+
+type ListAnalyticsSuggestions200JSONResponse AnalyticsSuggestionList
+
+func (response ListAnalyticsSuggestions200JSONResponse) VisitListAnalyticsSuggestionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListAnalyticsSuggestionsdefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ListAnalyticsSuggestionsdefaultJSONResponse) VisitListAnalyticsSuggestionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApplyAnalyticsSuggestionRequestObject struct {
+	SuggestionId SuggestionId `json:"suggestionId"`
+}
+
+type ApplyAnalyticsSuggestionResponseObject interface {
+	VisitApplyAnalyticsSuggestionResponse(w http.ResponseWriter) error
+}
+
+type ApplyAnalyticsSuggestion200JSONResponse AnalyticsSuggestion
+
+func (response ApplyAnalyticsSuggestion200JSONResponse) VisitApplyAnalyticsSuggestionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ApplyAnalyticsSuggestiondefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ApplyAnalyticsSuggestiondefaultJSONResponse) VisitApplyAnalyticsSuggestionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HideAnalyticsSuggestionRequestObject struct {
+	SuggestionId SuggestionId `json:"suggestionId"`
+}
+
+type HideAnalyticsSuggestionResponseObject interface {
+	VisitHideAnalyticsSuggestionResponse(w http.ResponseWriter) error
+}
+
+type HideAnalyticsSuggestion200JSONResponse AnalyticsSuggestion
+
+func (response HideAnalyticsSuggestion200JSONResponse) VisitHideAnalyticsSuggestionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type HideAnalyticsSuggestiondefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response HideAnalyticsSuggestiondefaultJSONResponse) VisitHideAnalyticsSuggestionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ShowAnalyticsSuggestionRequestObject struct {
+	SuggestionId SuggestionId `json:"suggestionId"`
+}
+
+type ShowAnalyticsSuggestionResponseObject interface {
+	VisitShowAnalyticsSuggestionResponse(w http.ResponseWriter) error
+}
+
+type ShowAnalyticsSuggestion200JSONResponse AnalyticsSuggestion
+
+func (response ShowAnalyticsSuggestion200JSONResponse) VisitShowAnalyticsSuggestionResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ShowAnalyticsSuggestiondefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response ShowAnalyticsSuggestiondefaultJSONResponse) VisitShowAnalyticsSuggestionResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
@@ -38534,6 +39417,24 @@ type StrictServerInterface interface {
 	// ImportAgentInstaller Store an agent installer, or SHA256SUMS, that the owner carried over
 	// (PUT /api/v1/agent-installers/{name})
 	ImportAgentInstaller(ctx context.Context, request ImportAgentInstallerRequestObject) (ImportAgentInstallerResponseObject, error)
+	// GetAnalyticsFailureCauses Failed jobs by cause, with the runner detail and by repository
+	// (GET /api/v1/analytics/failure-causes)
+	GetAnalyticsFailureCauses(ctx context.Context, request GetAnalyticsFailureCausesRequestObject) (GetAnalyticsFailureCausesResponseObject, error)
+	// ListAnalyticsRunElsewhere Jobs that ran off the pool and the pool machines that could take them
+	// (GET /api/v1/analytics/run-elsewhere)
+	ListAnalyticsRunElsewhere(ctx context.Context, request ListAnalyticsRunElsewhereRequestObject) (ListAnalyticsRunElsewhereResponseObject, error)
+	// ListAnalyticsSuggestions Suggestions with their state
+	// (GET /api/v1/analytics/suggestions)
+	ListAnalyticsSuggestions(ctx context.Context, request ListAnalyticsSuggestionsRequestObject) (ListAnalyticsSuggestionsResponseObject, error)
+	// ApplyAnalyticsSuggestion Record that a suggestion was applied
+	// (POST /api/v1/analytics/suggestions/{suggestionId}/apply)
+	ApplyAnalyticsSuggestion(ctx context.Context, request ApplyAnalyticsSuggestionRequestObject) (ApplyAnalyticsSuggestionResponseObject, error)
+	// HideAnalyticsSuggestion Hide a suggestion for 7 days
+	// (POST /api/v1/analytics/suggestions/{suggestionId}/hide)
+	HideAnalyticsSuggestion(ctx context.Context, request HideAnalyticsSuggestionRequestObject) (HideAnalyticsSuggestionResponseObject, error)
+	// ShowAnalyticsSuggestion Show a hidden suggestion again
+	// (POST /api/v1/analytics/suggestions/{suggestionId}/show)
+	ShowAnalyticsSuggestion(ctx context.Context, request ShowAnalyticsSuggestionRequestObject) (ShowAnalyticsSuggestionResponseObject, error)
 	// ReplaceAppPrivateKey Replace the GitHub App private key
 	// (PUT /api/v1/app/private-key)
 	ReplaceAppPrivateKey(ctx context.Context, request ReplaceAppPrivateKeyRequestObject) (ReplaceAppPrivateKeyResponseObject, error)
@@ -39553,6 +40454,162 @@ func (sh *strictHandler) ImportAgentInstaller(w http.ResponseWriter, r *http.Req
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(ImportAgentInstallerResponseObject); ok {
 		if err := validResponse.VisitImportAgentInstallerResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetAnalyticsFailureCauses operation middleware
+func (sh *strictHandler) GetAnalyticsFailureCauses(w http.ResponseWriter, r *http.Request, params GetAnalyticsFailureCausesParams) {
+	var request GetAnalyticsFailureCausesRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetAnalyticsFailureCauses(ctx, request.(GetAnalyticsFailureCausesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetAnalyticsFailureCauses")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetAnalyticsFailureCausesResponseObject); ok {
+		if err := validResponse.VisitGetAnalyticsFailureCausesResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAnalyticsRunElsewhere operation middleware
+func (sh *strictHandler) ListAnalyticsRunElsewhere(w http.ResponseWriter, r *http.Request, params ListAnalyticsRunElsewhereParams) {
+	var request ListAnalyticsRunElsewhereRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAnalyticsRunElsewhere(ctx, request.(ListAnalyticsRunElsewhereRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAnalyticsRunElsewhere")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAnalyticsRunElsewhereResponseObject); ok {
+		if err := validResponse.VisitListAnalyticsRunElsewhereResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListAnalyticsSuggestions operation middleware
+func (sh *strictHandler) ListAnalyticsSuggestions(w http.ResponseWriter, r *http.Request, params ListAnalyticsSuggestionsParams) {
+	var request ListAnalyticsSuggestionsRequestObject
+
+	request.Params = params
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ListAnalyticsSuggestions(ctx, request.(ListAnalyticsSuggestionsRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListAnalyticsSuggestions")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ListAnalyticsSuggestionsResponseObject); ok {
+		if err := validResponse.VisitListAnalyticsSuggestionsResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ApplyAnalyticsSuggestion operation middleware
+func (sh *strictHandler) ApplyAnalyticsSuggestion(w http.ResponseWriter, r *http.Request, suggestionId SuggestionId) {
+	var request ApplyAnalyticsSuggestionRequestObject
+
+	request.SuggestionId = suggestionId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ApplyAnalyticsSuggestion(ctx, request.(ApplyAnalyticsSuggestionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ApplyAnalyticsSuggestion")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ApplyAnalyticsSuggestionResponseObject); ok {
+		if err := validResponse.VisitApplyAnalyticsSuggestionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// HideAnalyticsSuggestion operation middleware
+func (sh *strictHandler) HideAnalyticsSuggestion(w http.ResponseWriter, r *http.Request, suggestionId SuggestionId) {
+	var request HideAnalyticsSuggestionRequestObject
+
+	request.SuggestionId = suggestionId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.HideAnalyticsSuggestion(ctx, request.(HideAnalyticsSuggestionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "HideAnalyticsSuggestion")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(HideAnalyticsSuggestionResponseObject); ok {
+		if err := validResponse.VisitHideAnalyticsSuggestionResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ShowAnalyticsSuggestion operation middleware
+func (sh *strictHandler) ShowAnalyticsSuggestion(w http.ResponseWriter, r *http.Request, suggestionId SuggestionId) {
+	var request ShowAnalyticsSuggestionRequestObject
+
+	request.SuggestionId = suggestionId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.ShowAnalyticsSuggestion(ctx, request.(ShowAnalyticsSuggestionRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ShowAnalyticsSuggestion")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ShowAnalyticsSuggestionResponseObject); ok {
+		if err := validResponse.VisitShowAnalyticsSuggestionResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

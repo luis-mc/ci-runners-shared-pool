@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -235,6 +235,8 @@ States:
 
 **R5.69** (M1, CRSP712; runners R5.208, machines R5.94) — **A paused or draining runner and a paused machine are not "offline".** A runner in state `paused` or `draining` has its listener stopped and may have its service stopped on purpose, so GitHub lists it offline. `runner.registered`, `runner.service` and `runner.listener` give such a runner one `info` finding ("X is paused" or "X is draining", not checked) and no `fail`, no "not registered" and no "offline". A machine in state `drained` (the machine Pause) whose agent does not answer gets an `info` finding from `machine.online` ("X is paused") and the machine checks that need the agent skip with "X is paused" instead of "X is offline". A paused machine whose agent answers stays `ok` as online. A runner or machine that is not paused is judged as before.
 
+**R5.70** (M1, CRSP749; owner decision D382) — **Fix fields and four more checks.** Every finding that is not ok or info carries, in `fix`, the optional fields `what` (what the fix does, one sentence), `target` (the object it changes; none for the controller) and `admin` (needs administrator rights); `command` is set only when a crsp command exists and is never invented. The engine fills `what` and `target` from the fix text and the subject when a check did not set them. Four checks were added: `github.webhook_late`, `github.app.repo_permission`, `assign.unservable` and `machine.cpucap` (see 7.2). Each reads real signals only and answers `skip` when its source cannot be read. A service stopped, a runner only GitHub knows and a record only crsp knows were already found by `runner.service`, `runner.orphan` and `runner.registered`.
+
 **R5.66** (M1, OPS78; runners R5.138) — **`listener.gate`: the listener gate only reports.** The gate that starts a persistent runner's listener only while a job needs it starts in observe mode. The finding is information, never a warning: *The listener gate is in observe mode: persistent runners keep their listener on*, with the detail that the audit log shows when crsp would have started and stopped each listener, and the fix *When the reports look right, switch on Gate persistent runners in Settings.* When the gate enforces it is ok; when it does not run the check is skipped. New check, so the core count is 55.
 
 **R5.65** (M1, Built OPS75; runners R5.119; owner decision 21 Nov "tool store") — **`runner.tools.plan`: the runner's tool store lacks a tool its workflows use.** For each persistent runner on a machine with a tool store (Windows, macOS) the agent compares the tool plan of the runner's repository (runners R5.110) with the store and reports one item per tool and version. `warn` when something is missing: the title is "r1 lacks rust 1.85, which the workflow uses", the detail names what the store has, and the fix says the next job that needs it installs it first (so it starts late and fails if the install fails), to let the agent install it by running a job, or to change the version in the workflow, a version file or `.crsp.yml` `tools:`. A missing Xcode is the exception (owner answer 22 Nov: the owner installs Xcode, the runner never downloads it): the item carries a hint, and the detail and fix say which Xcode to install in `/Applications` (for example Xcode 16.2 as `Xcode-16.2.app`) and that a job that needs it fails until then. `ok` when every tool is there. `skip` when the plan could not be made (the reason is in the detail). A runner whose agent reported no plan (Linux, an older agent) and an offline machine have no finding. The doctor reads only and installs nothing. NOT YET IMPLEMENTED: the agent link carrying `agent.ToolPlanReport` into `doctor.Runner.ToolPlan`.
@@ -377,6 +379,10 @@ GitHub App:
 | `github.app.token` | No installation token can be made: key missing from the secret store, key rejected, or clock skew | fail | Restore the key, or make a new key in the App settings and store it with `crsp github key set` | no | 1 |
 | `github.ratelimit` | Under 10% of the hourly limit left | warn | Wait for the reset time shown | no | 1 |
 | `github.webhook` | Recent webhook deliveries failed or none arrived in 24 h while jobs ran (built, CRSP77) | warn | Check that GitHub can reach the controller; the polling fallback is in use | no | 1 |
+| `github.webhook_late` | The newest webhook delivery is older than 1 h while jobs are open (CRSP749) | warn (skip when deliveries or jobs cannot be read) | Check that GitHub can reach the controller | no | 1 |
+| `github.app.repo_permission` | The App cannot read the settings of a pool repository: refused or not shared with it (CRSP749) | fail (skip when GitHub does not answer) | Share the repository with the App and accept its permissions | no | 1 |
+| `assign.unservable` | Queued self-hosted jobs ask for a system (Linux, macOS, Windows) no machine of the pool has (CRSP749) | warn | Add a machine of that system in Setup | no | 1 |
+| `machine.cpucap` | The agent could not set the CPU cap of the machine (CRSP749) | warn (info when the system has no cap, skip when the machine is offline or has not reported) | Set the CPU cap again | no | 1 |
 
 Repositories and workflows:
 

@@ -314,6 +314,37 @@ func (b *Backend) persistentConfigUser(ctx context.Context) (uid int, image stri
 	return uid, f[1], true, nil
 }
 
+// persistentCaps reads the CPU and memory caps of the running persistent pool
+// (`HostConfig.NanoCpus`, `HostConfig.Memory`). A pool that is absent, or a
+// read that fails, gives no caps.
+func (b *Backend) persistentCaps(ctx context.Context) Limits {
+	res, err := b.run(ctx, "inspect", "--format", "{{.HostConfig.NanoCpus}} {{.HostConfig.Memory}}", PersistentPool)
+	if err != nil || res.ExitCode != 0 {
+		return Limits{}
+	}
+	f := strings.Fields(res.Stdout)
+	if len(f) != 2 {
+		return Limits{}
+	}
+	var l Limits
+	if n, err := strconv.ParseInt(f[0], 10, 64); err == nil && n > 0 {
+		l.CPUs = float64(n) / 1e9
+	}
+	if m, err := strconv.ParseInt(f[1], 10, 64); err == nil && m > 0 {
+		l.MemoryMB = int(m / (1024 * 1024))
+	}
+	return l
+}
+
+// persistentDefault is the caps a persistent pool gets when the controller
+// remembers none: those of the container it replaces, else the configured ones.
+func (b *Backend) persistentDefault(keep Limits) Limits {
+	if keep.CPUs > 0 || keep.MemoryMB > 0 {
+		return keep
+	}
+	return b.cfg.Limits
+}
+
 // HealPersistentVolumes finds a running persistent pool whose volumes belong
 // to another uid than its Config.User (a swap that changed the uid, or one
 // made before the swap kept it) and gives them back to the pool user, each

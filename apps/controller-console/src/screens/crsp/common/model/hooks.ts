@@ -69,6 +69,9 @@ function useQueries(filter: ListFilter) {
   return { resolved, window };
 }
 
+/** Page size of the live runs and jobs lists: the API's JobsLimit maximum (openapi.yaml), never above it. */
+export const LIVE_LIMIT = 100;
+
 const page = <T>(rows: readonly T[], total: number): ListPage<T> => ({
   rows,
   total,
@@ -84,7 +87,7 @@ export function useLiveRuns(filter: ListFilter = {}): Loaded<ListPage<RunView>> 
       ? { repository_id: resolved.query.repository_id }
       : {}),
     ...(filter.branch ? { branch: filter.branch } : {}),
-    limit: 200,
+    limit: LIVE_LIMIT,
   };
   const off = !resolved.ready;
   const queued = useRunList({ ...base, state: 'queued' }, true, off);
@@ -159,12 +162,12 @@ export function useLiveJobs(filter: ListFilter = {}): Loaded<ListPage<JobItem>> 
   const { resolved, window } = useQueries(filter);
   const off = !resolved.ready;
   const queued = useJobList(
-    jobQuery(filter, { ...resolved.query, state: 'queued', limit: 200 }, {}),
+    jobQuery(filter, { ...resolved.query, state: 'queued', limit: LIVE_LIMIT }, {}),
     true,
     off,
   );
   const running = useJobList(
-    jobQuery(filter, { ...resolved.query, state: 'running', limit: 200 }, {}),
+    jobQuery(filter, { ...resolved.query, state: 'running', limit: LIVE_LIMIT }, {}),
     true,
     off,
   );
@@ -276,7 +279,7 @@ export function useRunsWithJobs(runs: readonly RunView[]): Loaded<RunView[]> {
         ids.map((run_id) =>
           unwrap(
             client.GET('/api/v1/jobs', {
-              params: { query: { run_id, limit: 200 } },
+              params: { query: { run_id, limit: LIVE_LIMIT } },
               signal,
             }),
           ).then((p) => [run_id, p.items] as const),
