@@ -103,6 +103,7 @@ function JobsHistory({ reload }: { reload: () => void }) {
                   ...where,
                 ]}
                 onChange={setF}
+                fold={false}
                 count={`${plural(rows.length, 'job', 'jobs')}, newest first, of ${total}`}
               />
             </PageControls>

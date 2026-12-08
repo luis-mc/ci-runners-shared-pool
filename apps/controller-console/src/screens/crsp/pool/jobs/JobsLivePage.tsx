@@ -117,6 +117,7 @@ function JobsLive({ reload }: { reload: () => void }) {
                       ...where,
                     ]}
                     onChange={setF}
+                    fold={false}
                     count={plural(items.length, 'job', 'jobs')}
                   />
                 )}

@@ -41,7 +41,7 @@ describe('PageHeader: compact page top', () => {
 
   it('names the live dot by its full sentence, and a press shows the sentence until Escape', () => {
     render(<PageHeader title="Runs" live={LIVE} />);
-    const dot = screen.getByRole('button', { name: LIVE.text });
+    const dot = screen.getByRole('button', { name: /08:02/, description: LIVE.text });
     expect(dot.getAttribute('title')).toBe(LIVE.text);
     expect(dot.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('status')).toBeNull();

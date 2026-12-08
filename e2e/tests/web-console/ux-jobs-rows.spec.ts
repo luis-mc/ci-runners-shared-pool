@@ -127,7 +127,7 @@ test('a job of History lands on the job page and the page does not scroll sidewa
   page,
 }) => {
   await openRoute(page, { url: '/jobs/history' }, { width: 1300 });
-  await page.locator('[role="treegrid"] a[href^="/jobs/"]').first().click();
+  await page.locator('table a[href^="/jobs/"]').first().click();
   await expect(page).toHaveURL(/\/jobs\/\d+/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   // A build that is not the one the service reports reloads the page once, on the first move (CRSP723): the

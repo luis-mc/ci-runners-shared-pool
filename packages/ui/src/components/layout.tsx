@@ -1,5 +1,5 @@
 // Layout primitives. Apps pass data and children; they never write a class or a style (UX-2, R6.8).
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { Pane } from './Pane';
 import { CommandLine } from './FrameExtras';
 import { LIVE_WORDS } from './Live';
@@ -118,6 +118,9 @@ export interface PageLive {
 
 function LiveDot({ live }: { live: PageLive }) {
   const [open, setOpen] = useState(false);
+  // CRSP770 (axe label-content-name-mismatch): the button's name is what it shows ("live 08:02"); the full sentence is
+  // its description.
+  const sentence = useId();
   const { buttonRef, panelRef } = usePopoverDismiss<HTMLButtonElement, HTMLSpanElement>(
     open,
     () => setOpen(false),
@@ -128,7 +131,7 @@ function LiveDot({ live }: { live: PageLive }) {
         ref={buttonRef}
         type="button"
         className="ds-page-header__live-mark"
-        aria-label={live.text}
+        aria-describedby={sentence}
         aria-expanded={open}
         title={live.text}
         onClick={() => setOpen((o) => !o)}
@@ -136,10 +139,11 @@ function LiveDot({ live }: { live: PageLive }) {
         <span className="ds-page-header__live-dot" aria-hidden="true">
           ●
         </span>
-        <span className="ds-page-header__live-word" aria-hidden="true">
-          {live.word ?? LIVE_WORDS.live}
+        <span className="ds-page-header__live-word">{live.word ?? LIVE_WORDS.live}</span>{' '}
+        <span>{live.at}</span>
+        <span id={sentence} hidden>
+          {live.text}
         </span>
-        <span aria-hidden="true">{live.at}</span>
       </button>
       {open ? (
         <span ref={panelRef} className="ds-page-header__live-text" role="status">

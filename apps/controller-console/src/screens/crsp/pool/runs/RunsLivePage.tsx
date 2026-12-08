@@ -111,6 +111,7 @@ function RunsLive({ reload }: { reload: () => void }) {
                       ...where,
                     ]}
                     onChange={setF}
+                    fold={false}
                     count={plural(running.length, 'run', 'runs')}
                   />
                 )}

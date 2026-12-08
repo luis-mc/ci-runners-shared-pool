@@ -90,6 +90,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
                       : []),
                   ]}
                   onChange={setF}
+                  fold={false}
                   count={`${past.length} of ${total} runs`}
                 />
               </PageControls>
