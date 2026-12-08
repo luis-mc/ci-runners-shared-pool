@@ -9469,10 +9469,28 @@ components:
             Read from the job attempts created in the range and the day after it.
           required: [failed_rerun, rerun_passed]
           properties:
-            failed_rerun: { type: integer, description: Failed jobs of the cause that have a later attempt. }
-            rerun_passed: { type: integer, description: Of those, how many had a later attempt that passed. }
-            last_result: { type: string, description: The result of the newest re-run of the cause. Absent when none was run. }
-            last_at: { type: string, format: date-time, description: When the newest re-run finished. Absent when none was run. }
+            failed_rerun:
+              {
+                type: integer,
+                description: Failed jobs of the cause that have a later attempt.,
+              }
+            rerun_passed:
+              {
+                type: integer,
+                description: Of those,
+                how many had a later attempt that passed.,
+              }
+            last_result:
+              {
+                type: string,
+                description: The result of the newest re-run of the cause. Absent when none was run.,
+              }
+            last_at:
+              {
+                type: string,
+                format: date-time,
+                description: When the newest re-run finished. Absent when none was run.,
+              }
         detail:
           type: array
           items:
