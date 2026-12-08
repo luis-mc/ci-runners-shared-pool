@@ -285,25 +285,29 @@ function Top({
           ) : null}
         </div>
       </div>
-      <div className="radar-prompt">
-        <div className="radar-prompt__row ds-band" data-frame-band>
-          <span className="radar-prompt__place">
-            <span aria-hidden="true" className="radar-sign">
-              ❯
-            </span>{' '}
-            <span>crsp</span>{' '}
-            {place && place.trail.length > 0 ? (
-              <b>
-                <PlaceTrail place={place} />
-              </b>
-            ) : words ? (
-              <b>{words}</b>
-            ) : null}{' '}
-            <code className="radar-dim">{pathname}</code>
-          </span>
-          {commands ? <CommandLine commands={commands} fieldRef={field} /> : null}
+      {/* LOOK222 (D363), CRSP759: the prompt line names the place the menu and its section row already mark, so it is
+          drawn only with its command field, as in the review build. */}
+      {commands ? (
+        <div className="radar-prompt">
+          <div className="radar-prompt__row ds-band" data-frame-band>
+            <span className="radar-prompt__place">
+              <span aria-hidden="true" className="radar-sign">
+                ❯
+              </span>{' '}
+              <span>crsp</span>{' '}
+              {place && place.trail.length > 0 ? (
+                <b>
+                  <PlaceTrail place={place} />
+                </b>
+              ) : words ? (
+                <b>{words}</b>
+              ) : null}{' '}
+              <code className="radar-dim">{pathname}</code>
+            </span>
+            <CommandLine commands={commands} fieldRef={field} />
+          </div>
         </div>
-      </div>
+      ) : null}
     </header>
   );
 }

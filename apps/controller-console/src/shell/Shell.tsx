@@ -30,7 +30,6 @@ import {
   type NavItem,
 } from '@crsp/ui';
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -48,7 +47,6 @@ import { useNewBuild } from './useNewBuild';
 import {
   useLiveSelect,
   useLiveState,
-  useLiveStore,
   useVersion,
 } from '../live/LiveProvider';
 import { attentionOf } from './attention';
@@ -538,18 +536,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  // A layout with a command line asks for its entries when the field is focused (not for every layout, not on every render).
-  const store = useLiveStore();
-  const findCommands = useCallback(
-    async () =>
-      paletteItems(
-        store.getState().overview?.machines ?? [],
-        await findNamed(client),
-        session,
-      ),
-    [store, client, session],
-  );
-
   if (session.state.status !== 'ready') return null;
   const user = session.state.session.user;
 
@@ -685,7 +671,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           hints={<KeyHints items={KEY_HINTS} />}
           areas={areas}
           asOf={<DataAsOf />}
-          commands={findCommands}
+          // CRSP759: no command line under the menu, as in the review build (LOOK222, D363); Ctrl+K opens Commands.
           place={
             crumbs
               ? {
