@@ -6,7 +6,11 @@ import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-const ROUTES = ['/pool/machines/m1', '/pool/runners/add', '/settings/console'];
+const ROUTES = [
+  '/pool/machines/m1?tab=settings',
+  '/pool/runners/add',
+  '/settings/console',
+];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -103,7 +107,7 @@ for (const layout of LAYOUTS)
           graphs: 'blocks',
         });
         await mock.install(page);
-        await page.goto('/pool/machines/m1');
+        await page.goto('/pool/machines/m1?tab=settings');
         await page.locator('details').first().waitFor({ state: 'attached' });
         await page.evaluate(() =>
           document.querySelectorAll('details').forEach((d) => (d.open = true)),
