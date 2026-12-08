@@ -1,6 +1,15 @@
 # CRSP767 follow-up report (RELEASE-131), 08 Dec, times Europe/Lisbon (= UTC)
 
-Status: **in progress**.
+Status: **NOT READY**. Follow-up items 1 and 3 are built; the code is pushed (d2f4ec60). The spec commit (local 114297a7, the patch 14fc43c2 as spec files) cannot be pushed: the pre-push e2e check needs a passing gate for the exact head, and the gate fails on 28 cases that also fail on the CRSP753-ui-sync base build plus the 4 D429 "no primary" cases whose guard fix belongs to CRSP753 rerun 4 (not landed at 15:03; CRSP753-ui-sync still 1e20e47d, report only). No new failure is this branch's own.
+
+### What unblocks it
+1. CRSP753 rerun 4 lands the D429 change in `e2e/tests/web-console/ux-guards.ts` (the live mark is not an action) and the base failures below are fixed there or on CRSP744-integration.
+2. The next run: merge origin/CRSP753-ui-sync, rebuild, `branch_gate.py --e2e-only`, push the spec commit (re-apply 14fc43c2 plus a prettier pass on `machines-panes.spec.ts` if the local commit is gone with this container).
+
+### Gate 3 (14:40–14:51, head 35e5ff15, same tree as pushed d2f4ec60 plus specs): 32 failed, 1244 passed
+- Same on the base build (CRSP753-ui-sync binary and specs), 28: look parity on 12 themes (caret colour); queue rows ×3 (two regions named "Queue, in start order", strict mode); pool-jobs History at 360 and 393 px ×4; `[touch]` on /runs, /runs/history, /repositories, /repositories/history, /runs/checks/:sha, /pool/machines, /pool/runners; `[primary]` on /runs/history, /pool/shared, /analytics/savings.
+- D429 (owner: the live mark is not an action; guard change owned by CRSP753), 4: `[primary]` on /, /overview, /pool/machines/defaults, /settings/:key.
+- Fixed on this branch since gate 2: `[textOverText]` on / and /overview (state rows now share one state column), `[pane]` on /pool/shared (table in a bare pane).
 
 ## Follow-up plan (followup.md, owner 08 Dec 13:35 "do not block agents")
 1. Overview addendum 10:14 items 1-7: inline fact rows, count lines, state-column rows, machine blocks, run titles.
@@ -17,10 +26,23 @@ Status: **in progress**.
 - 14:00 Controller agent READY (cherry-picked as 5332fb96): RunSummary and RunItem carry optional `workflow_name` and `run_number`; migration 00060 adds `run_meta.run_number`; workflow_run webhook and REST runs list feed it; GetRun now always reads run_meta (one extra query). go test -race (store, api, github, fake) pass, golangci-lint 0 issues. One flake seen once by the agent (`TestRepositoryRunsOnChangeAndActionsSettings`, 404 in a parallel run, passes alone). The agent tried one stop-by-name of a stale `go test`; the session refused it (no process was stopped).
 - 14:01 Console run words (e251ded1): `RunDef.number` is the GitHub run number or undefined; `runLabel`, `runWord`, the run crumbs and the Runs table cell never show the run id; a run without its own title names its workflow once. run-page fixture gains `run_number: 100` (non-spec file). Typecheck clean; @crsp/ui 1329 pass; console 1762 of 1763 pass (wizards add-machine and JobsHistory focus each failed once under full-suite load, pass alone; not touched here).
 - 14:02 Overview shots (a58e0921) in `docs/work/CRSP767/shots/console-overview-followup-*.png`. Gate started (branch_gate.py, base origin/CRSP744-integration, --no-publish).
+- 14:08 Full gate stopped (it would pass its time limit); it had shown `TestListAndDetailQueryCountsDoNotGrowWithOpenWork` red (queued job detail 15 queries, limit 14) from the agent's GetRun change. Fixed (83ef12cf): a job carries its run number from the run_meta join it already reads, and GetRun reads run_meta only when the run has no jobs. Go tests and lint green.
+- 14:10–14:25 Gate 2 (e2e only): 34 failed. Base build run: 28 of them fail there too. 6 new: 2 text-over-text on the overview, 1 pane on Shared services, and the 4 D429 primaries.
+- 14:35 Fixed (35e5ff15): StateLines rows are a subgrid, so the state column is as wide as the longest state word; Shared services table inside `Pane bare` (no drawn title, keeps its name). CHANGES C36.
+- 14:40–14:51 Gate 3: 32 failed = 28 base + 4 D429. Nothing else.
+- 14:52 CRSP753-ui-sync still 1e20e47d: no guard change to merge.
+- 14:55–15:03 Push refused by the e2e check (spec commit, gate not pass), as expected. Moved the spec commit to the tip (same tree) and pushed everything below it with all hooks (d2f4ec60). A prettier fix on `machines-panes.spec.ts` was folded into the local spec commit.
 
 ## Decisions taken without the owner (owner: do not block)
 - Inline fact rows: the prototype draws them with app CSS (`p-ov-*` in proto.css); the console may not, so they became a shared part (component 138) in next-version with C35. Recommended over widening FactGrid, whose small-caps stack is right for a thing's own page.
 - Runs now row when a part is unknown: the part is left out (`title · CI · repo` without a number), never the run id or the file path.
+- The run number is a new stored field (`run_meta.run_number`, migration 00060), not derived: GitHub gives it on the webhook and the REST runs list; runs seen before this change show the workflow alone until their next event.
+- Shared services table: `Pane bare` (new prop, C36) rather than a drawn pane title, because the review build shows no title there and the pane guard needs a named region.
+- Push order: pushed the code without the spec commit rather than holding all work local. The spec commit is the last one and stays local until the gate passes (never `--no-verify`).
+
+## Left for the owner
+- Nothing to decide. The spec commit waits on CRSP753's D429 guard change and the 28 base e2e failures.
+- Phone width: in the overview card footers the "Fix 1 repository" link wraps before "Open Repositories" (was so before this branch). Not changed here.
 
 ---
 # First run report (kept for history)
