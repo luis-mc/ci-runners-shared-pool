@@ -32,3 +32,6 @@ Docs pin: build the docs index with dev-standards `db9a623efdfc8d8efb95b3db3af65
 
 ## Checks before READY
 `pnpm -r typecheck`, `pnpm -r lint`, controller-console and packages/ui unit tests, Go tests for touched packages, `docs_check --strict` 0/0, scripts/design scans, headless screenshots at 360, 393, 1300 px of every ported page with no console errors and no sideways scroll. Final message first line READY or NOT READY, then head sha, PR number, pages ported, API gaps and owner questions.
+
+## Shared UI (orchestrator, 08 Dec 00:40)
+`packages/ui` on the review build (`origin/LOOK145-review-1207`) differs from the console's in 316 files. Do NOT sync the whole package. Bring only the shared parts your pages need, and copy each such file unchanged from `origin/LOOK145-review-1207` (`git checkout origin/LOOK145-review-1207 -- packages/ui/src/...`), so two areas that need the same part bring identical bytes and the join has no conflict. Never hand-edit a copied part; if a copied part breaks an existing console page, fix the page, not the part, and say so in the report. A full package sync is an open owner decision.
