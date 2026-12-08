@@ -3,6 +3,7 @@
 // insights API: open, hidden for 7 days (`dismissed_until`) or applied (resolved). Minutes are the API's estimate
 // a week (Q-A7).
 import {
+  ActionBar,
   Button,
   FactGrid,
   RowPressAction,
@@ -131,16 +132,22 @@ export function SuggestionAction({
   if (st === 'applied') return <Status kind="ok" word={W.applied} />;
   if (f.action_kind && primary)
     return (
-      <Button
-        kind="primary"
-        onPress={() => void apply.run()}
-        busy={apply.busy}
-        busyLabel={W.applying}
-        disabled={why !== undefined}
-        reason={apply.problem ?? why}
-      >
-        {W.apply}
-      </Button>
+      // The suggestion page's one primary, in the action bar (UX-4, UX-71).
+      <ActionBar
+        label={W.apply}
+        primary={
+          <Button
+            kind="primary"
+            onPress={() => void apply.run()}
+            busy={apply.busy}
+            busyLabel={W.applying}
+            disabled={why !== undefined}
+            reason={apply.problem ?? why}
+          >
+            {W.apply}
+          </Button>
+        }
+      />
     );
   if (f.action_kind)
     return (

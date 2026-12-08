@@ -2,6 +2,7 @@
 // of those failures pass on a second try, over the one shared range. Like the prototype the page has no filter row;
 // it follows the range chosen on the other Analytics pages. This file passes data only.
 import {
+  ActionBar,
   BarList,
   LinkButton,
   Message,
@@ -95,22 +96,7 @@ export function Failures() {
                 <Text tone="muted">{W.covered(f.covered_days, f.days)}</Text>
               ) : null}
               {worst ? (
-                <Message
-                  tone="note"
-                  {...(worst.latest_failed_run_id === undefined
-                    ? {}
-                    : {
-                        action: (
-                          // The screen's next step, so its one primary (UX-4).
-                          <LinkButton
-                            kind="primary"
-                            to={runPath(worst.latest_failed_run_id)}
-                          >
-                            {W.openLatest}
-                          </LinkButton>
-                        ),
-                      })}
-                >
+                <Message tone="note">
                   {W.worst(
                     `${shortName(worst.repository)} ${worst.workflow}`,
                     pct(worst),
@@ -138,6 +124,17 @@ export function Failures() {
                 />
                 <Text>{W.explain(flaky, failed)}</Text>
               </Pane>
+              {worst?.latest_failed_run_id === undefined ? null : (
+                // The screen's next step, so its one primary, in the action bar (UX-4, UX-71).
+                <ActionBar
+                  label={W.title}
+                  primary={
+                    <LinkButton kind="primary" to={runPath(worst.latest_failed_run_id)}>
+                      {W.openLatest}
+                    </LinkButton>
+                  }
+                />
+              )}
             </>
           );
         }}
