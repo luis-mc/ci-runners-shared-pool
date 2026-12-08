@@ -83,7 +83,8 @@ test('runner page: each tab renders by its address, with the head and the one ac
   await page.getByRole('tab', { name: 'Health' }).click();
   await expect(page).toHaveURL(/\?tab=health$/);
   await page.getByRole('tab', { name: 'Overview' }).click();
-  await expect(page).toHaveURL(/\/pool\/runners\/r1$/);
+  await expect.poll(() => new URL(page.url()).search).toBe('');
+  expect(new URL(page.url()).pathname).toBe('/pool/runners/r1');
 });
 
 test('runner page: Events shows the audit rows of this runner, newest first', async ({
