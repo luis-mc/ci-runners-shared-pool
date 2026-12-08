@@ -1,62 +1,45 @@
-// Setup > Shared services > GitHub App (LOOK192, prototype `GithubScreen`): one place line, the App with its webhooks and
-// owners, and the name of the pool with the way to rename it.
-import { Button, Facts, Page, PageHeader, Section, Text, TextLink } from '@crsp/ui';
-import { unwrap, useClient } from '../../api/api';
-import { useLoad } from '../../api/hooks';
-import { useSession } from '../../auth/session';
-import { Load } from '../common';
-import { GithubAppPane } from '../repositories/Repositories';
-import { allRepositories } from '../repositories/plans';
-import { GITHUB_PATH } from '../crsp/common/paths';
+// Setup > Shared services > GitHub App (LOOK192, prototype `GithubScreen`), tabs by CRSP772 (prototype
+// `pages217.GithubAppScreen`, `GH_TABS`): Repositories, Webhooks, Permissions, People, Settings, at `?tab=` (none for
+// Repositories). The console's real content is placed in them:
+//   Repositories  what the App knows of each repository (the list read from GitHub) and the way to add one
+//   Webhooks      whether webhooks deliver, and the last delivery of each repository
+//   Permissions   what each installation lacks (the App's permissions come from GitHub per installation)
+//   People        the people who may sign in, and the CLI tokens
+//   Settings      the App and its health, the pool name, the pool per organization and the App key
+import { Page, PageHeader } from '@crsp/ui';
+import { QueryTabs, useQueryTab, type QueryTab } from '../crsp/common/queryTab';
+import { later } from '../lazy';
+
+const TabBody = later(
+  () => import('../settings/SettingsScreens').then((m) => m.GithubTabBody),
+  {
+    loading: 'Loading',
+  },
+);
+
+export const GITHUB_TABS: readonly QueryTab[] = [
+  { id: 'repositories', label: 'Repositories' },
+  { id: 'webhooks', label: 'Webhooks' },
+  { id: 'permissions', label: 'Permissions' },
+  { id: 'people', label: 'People' },
+  { id: 'settings', label: 'Settings' },
+];
 
 export function GithubPage() {
-  const client = useClient();
-  const { result, reload } = useLoad(() => allRepositories(client), []);
+  const [tab, setTab] = useQueryTab(GITHUB_TABS);
   return (
     <Page>
       <PageHeader
         title="GitHub App"
         lead="The crsp App, whether its webhooks deliver, and the name of the pool."
       />
-      <Load result={result} what="the repositories" reload={reload}>
-        {(data) => <GithubAppPane items={data.items} />}
-      </Load>
-      <PoolNameSection />
-    </Page>
-  );
-}
-
-/** The pool name and the way to rename it (runners R5.178). */
-export function PoolNameSection() {
-  const client = useClient();
-  const session = useSession();
-  const info = useLoad(() => unwrap(client.GET('/api/v1/pool/name')), []);
-  const admin = session.can('admin');
-  return (
-    <Section title="Pool name">
-      <Facts
-        items={[
-          {
-            name: 'Name',
-            value:
-              info.result.state === 'ready' ? (
-                info.result.data.name
-              ) : (
-                <Text tone="muted">Not known yet.</Text>
-              ),
-          },
-          {
-            name: 'Rename',
-            value: admin ? (
-              <TextLink to={`${GITHUB_PATH}/rename`}>Rename the pool</TextLink>
-            ) : (
-              <Button disabled reason={session.whyNot('admin')}>
-                Rename the pool
-              </Button>
-            ),
-          },
-        ]}
+      <QueryTabs
+        label="GitHub App sections"
+        tabs={GITHUB_TABS}
+        current={tab}
+        onChange={setTab}
       />
-    </Section>
+      <TabBody tab={tab} />
+    </Page>
   );
 }

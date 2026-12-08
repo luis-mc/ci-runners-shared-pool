@@ -293,9 +293,20 @@ describe('the needs pane of a repository', () => {
     expect(
       within(p).getByRole('button', { name: 'Open Switch to crsp runners' }),
     ).toBeTruthy();
-    expect(within(p).getByRole('button', { name: 'Open Hosted fallback' })).toBeTruthy();
-    expect(document.getElementById('hosted-fallback')).toBeTruthy();
-    expect(document.getElementById('runs-on-pr')).toBeTruthy();
+    // CRSP772: the controls are in the Rules and runs-on tabs; each button opens its tab.
+    fireEvent.click(
+      within(p).getByRole('button', { name: 'Open Switch to crsp runners' }),
+    );
+    await waitFor(() => expect(document.getElementById('runs-on-pr')).toBeTruthy());
+    fireEvent.click(
+      within(screen.getByRole('tablist', { name: 'app sections' })).getByRole('tab', {
+        name: 'Overview',
+      }),
+    );
+    fireEvent.click(
+      await within(await pane()).findByRole('button', { name: 'Open Hosted fallback' }),
+    );
+    await waitFor(() => expect(document.getElementById('hosted-fallback')).toBeTruthy());
   });
 
   it('the Switch pane says what the next pull request does and what is fixed in crsp (CRSP709)', async () => {

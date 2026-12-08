@@ -95,7 +95,7 @@ const SCREENS: {
   { name: 'repository detail', path: '/pool/repositories/octo/app', ready: 'octo/app' },
   {
     name: 'repository policy',
-    path: '/pool/repositories/octo/app',
+    path: '/pool/repositories/octo/app?tab=rules',
     ready: 'octo/app',
     policy: true,
   },
