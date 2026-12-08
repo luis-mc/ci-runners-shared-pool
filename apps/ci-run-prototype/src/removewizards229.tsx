@@ -1,7 +1,7 @@
 // LOOK229 (D379): Remove on the one action bar (LOOK228) opens a wizard, at its own address so it survives a reload:
 // /pool/runners/:machine/:runner/remove and /pool/machines/:id/remove. Both are the shared `Wizard`; the step, lock,
 // Stop and busy state come from it, this page passes data only. Steps: Choose, Review, Removing, Done (or Failed and
-// Try again). `?wizard=` opens a state for the review (first-run, ready-to-review, running, paused, stopped, failed,
+// Retry). `?wizard=` opens a state for the review (first-run, ready-to-review, running, paused, stopped, failed,
 // done, done-after-reload); `?pause=1` holds the demo clock for screenshots. The last work step uses the store helpers
 // (`setRunnerPhase`, `flip`), so the runner ends `removed` and the machine ends `gone-<id>`. Demo data only.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -309,6 +309,7 @@ function RemoveWizard(p: RemoveProps) {
         },
       }}
       onTryAgain={() => setOp({ phase: 'running', at: op.at, stopping: false })}
+      tryAgainLabel={W.retry}
       donePrimary={{ label: p.backTo.label, onPress: () => void nav(p.backTo.path) }}
       onStartAgain={() => go('first-run')}
     >

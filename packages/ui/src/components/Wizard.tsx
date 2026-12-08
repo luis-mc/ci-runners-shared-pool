@@ -6,6 +6,7 @@ import { ActionBar } from './ActionBar';
 import { Button } from './Button';
 import { DownloadProgress } from './DownloadProgress';
 import { PhaseProgress, Progress, type ProgressPhaseData } from './Progress';
+import { Status } from './Status';
 import { Terminal, type TerminalRow } from './Terminal';
 
 /** One progress event (the `ProgressEvent` of @crsp/contract, structurally). The page passes them; the wizard draws. */
@@ -120,6 +121,8 @@ export interface WizardProps {
   /** The primary of a paused or stopped wizard when it is not Start again ("Restart this PC now", "Continue"). */
   endPrimary?: { label: string; onPress: () => void } | undefined;
   onTryAgain?: (() => void) | undefined;
+  /** The words of the failed primary when they are not "Try again" (the Remove wizards give their own, D386). */
+  tryAgainLabel?: string | undefined;
   /** The first step the user acts on (a read-only step before it has no Back). */
   firstStep?: number | undefined;
   /** The index of the step that failed. Set with the phase `failed`, that step is marked failed and is not ticked. */
@@ -199,12 +202,16 @@ export function Wizard(p: WizardProps) {
   const locked = p.phase === 'running' || p.phase === 'loading';
   const atEnd = END.includes(p.phase);
   const failedStep = p.phase === 'failed' ? p.failedAt : undefined;
+  // D386: a stopped wizard did not finish. It stays on its working step, marked Stopped, and Done is not reached.
+  const stoppedStep = p.phase === 'stopped' ? Math.min(p.current, last) : undefined;
   const current =
     failedStep !== undefined
       ? failedStep
-      : atEnd && p.phase !== 'failed'
-        ? last
-        : p.current;
+      : stoppedStep !== undefined
+        ? stoppedStep
+        : atEnd && p.phase !== 'failed'
+          ? last
+          : p.current;
   const isDone = p.phase === 'done' || p.phase === 'done-after-reload';
 
   // A wizard inside a screen that has its own primary (a machine page) draws default buttons (UX-4).
@@ -270,7 +277,7 @@ export function Wizard(p: WizardProps) {
         part={p.embedded ? 'primary' : undefined}
         onPress={p.onTryAgain}
       >
-        Try again
+        {p.tryAgainLabel ?? 'Try again'}
       </Button>
     );
   } else {
@@ -309,6 +316,7 @@ export function Wizard(p: WizardProps) {
                 type="button"
                 className="ds-steps__button"
                 data-failed={i === failedStep || undefined}
+                data-stopped={i === stoppedStep || undefined}
                 aria-current={standing === 'now' ? 'step' : undefined}
                 disabled={!pressable && standing !== 'now'}
                 onClick={() => p.onStep?.(i)}
@@ -317,6 +325,12 @@ export function Wizard(p: WizardProps) {
                   {i === failedStep ? '✕' : standing === 'done' ? '✓' : i + 1}
                 </span>{' '}
                 {name}
+                {i === stoppedStep ? (
+                  <>
+                    {' '}
+                    <Status kind="off" word="Stopped" />
+                  </>
+                ) : null}
               </button>
             </li>
           );

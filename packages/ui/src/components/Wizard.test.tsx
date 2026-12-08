@@ -239,3 +239,55 @@ describe('Wizard guidance and row detail', () => {
     ).toBeNull();
   });
 });
+
+// LOOK230 (D386): the failed primary can be renamed, and a stopped wizard stays on its work step.
+describe('Wizard failed label and stopped state', () => {
+  const primaryOf = () =>
+    screen
+      .getByRole('region', { name: `${NAME} actions` })
+      .querySelector<HTMLButtonElement>('[data-part="primary"], [data-primary]');
+  it('says Try again by default and the label the page gives', () => {
+    const onTryAgain = vi.fn();
+    draw('failed', 'bar', { onTryAgain });
+    expect(primaryOf()?.textContent?.trim()).toBe('Try again');
+    cleanup();
+    draw('failed', 'bar', { onTryAgain, tryAgainLabel: 'Retry' });
+    const b = primaryOf() as HTMLButtonElement;
+    expect(b.textContent?.trim()).toBe('Retry');
+    fireEvent.click(b);
+    expect(onTryAgain).toHaveBeenCalledTimes(1);
+  });
+  for (const variant of VARIANTS) {
+    it(`${variant}: stopped stays on the work step, marked Stopped, Done not reached`, () => {
+      draw('stopped', variant, { current: 2 });
+      const items = [
+        ...screen.getByRole('group', { name: NAME }).querySelectorAll('.ds-steps__item'),
+      ];
+      expect(items.map((li) => li.getAttribute('data-standing'))).toEqual([
+        'done',
+        'done',
+        'now',
+        'later',
+      ]);
+      const work = items[2]?.querySelector('button') as HTMLButtonElement;
+      expect(work.getAttribute('aria-current')).toBe('step');
+      expect(work.hasAttribute('data-stopped')).toBe(true);
+      expect(work.querySelector('.ds-status')?.textContent).toContain('Stopped');
+      expect(work.textContent).not.toContain('✓');
+      expect((items[3]?.querySelector('button') as HTMLButtonElement).disabled).toBe(
+        true,
+      );
+      expect(primaryOf()?.textContent?.trim()).toBe('Start again');
+      const back = screen.getByRole<HTMLButtonElement>('button', { name: 'Back' });
+      expect(back.disabled).toBe(false);
+    });
+  }
+  it('done still ticks every step and shows no Stopped mark', () => {
+    draw('done', 'bar');
+    const group = screen.getByRole('group', { name: NAME });
+    expect(group.querySelector('[data-stopped]')).toBeNull();
+    expect(
+      group.querySelector('.ds-steps__item:last-child')?.getAttribute('data-standing'),
+    ).toBe('now');
+  });
+});
