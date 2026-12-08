@@ -130,8 +130,16 @@ test('a job of History lands on the job page and the page does not scroll sidewa
   await page.locator('[role="treegrid"] a[href^="/jobs/"]').first().click();
   await expect(page).toHaveURL(/\/jobs\/\d+/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  const wide = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  expect(wide).toBe(false);
+  // A build that is not the one the service reports reloads the page once, on the first move (CRSP723): the
+  // measure is tried again when the reload takes its page away.
+  await expect
+    .poll(() =>
+      page
+        .evaluate(
+          () =>
+            document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        )
+        .catch(() => null),
+    )
+    .toBe(false);
 });

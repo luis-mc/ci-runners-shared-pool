@@ -1,7 +1,7 @@
 // CRSP500 (LOOK25, CORE-7, UX-23): the drawn box of every check box or round choice starts on the text column's left
 // edge (within 1 px), and the five Budget and slots boxes of a machine share one top line, at 360, 393 and 1300 px,
 // in the Terminal look and in Bulletin (Classic was removed by LOOK175: a saved `classic` reads as Bulletin).
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
@@ -108,6 +108,16 @@ for (const layout of LAYOUTS)
           page.evaluate(() =>
             document.querySelectorAll('details').forEach((d) => (d.open = true)),
           );
+        // One try of a measure: open the folds, then the box if it is drawn now; null when the page has not drawn it.
+        const measure = async (loc: Locator) => {
+          await reopen();
+          return (await loc.first().isVisible())
+            ? loc
+                .first()
+                .boundingBox({ timeout: 1000 })
+                .catch(() => null)
+            : null;
+        };
         const names = [
           'Memory budget',
           'CPU budget',
@@ -117,14 +127,18 @@ for (const layout of LAYOUTS)
         const tops: Record<string, number> = {};
         for (const n of names) {
           const box = page.getByRole('button', { name: new RegExp(n) });
-          await box.waitFor();
+          // The machine's settings sit in the page's closed More section, and the page draws again soon after it
+          // opens, which closes the section or takes the box away for a moment. Each try opens the folds and asks
+          // at once (no wait inside a try), so a box the page took away is tried again, not waited for.
           await expect
-            .poll(async () => {
-              await reopen();
-              const b = await box.boundingBox();
-              if (b) tops[n] = Math.round(b.y);
-              return Boolean(b);
-            })
+            .poll(
+              async () => {
+                const b = await measure(box);
+                if (b) tops[n] = Math.round(b.y);
+                return Boolean(b);
+              },
+              { timeout: 20_000 },
+            )
             .toBe(true);
         }
         // At 1300 px the four sit on one row; on a phone they wrap, so each pair on one row shares a top.
@@ -135,14 +149,16 @@ for (const layout of LAYOUTS)
         // a field is measured in one step, and tried again while the page is still drawing its boxes
         for (const n of names) {
           await expect
-            .poll(async () => {
-              await reopen();
-              const f = await field(n).boundingBox();
-              const b = await page
-                .getByRole('button', { name: new RegExp(n) })
-                .boundingBox();
-              return Boolean(f && b && b.y >= f.y);
-            })
+            .poll(
+              async () => {
+                const f = await measure(field(n));
+                const b = await measure(
+                  page.getByRole('button', { name: new RegExp(n) }),
+                );
+                return Boolean(f && b && b.y >= f.y);
+              },
+              { timeout: 20_000 },
+            )
             .toBe(true);
         }
         const ys = names.map((n) => tops[n] as number);

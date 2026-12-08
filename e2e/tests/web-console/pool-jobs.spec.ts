@@ -79,7 +79,9 @@ for (const width of [360, 393, 1300]) {
         .click();
       await expect(page).toHaveURL(/\/jobs\/\d+/);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      expect(await noSideScroll(page)).toBe(true);
+      // A build that is not the one the service reports reloads the page once, on the first move (CRSP723): the
+      // measure is tried again when the reload takes its page away.
+      await expect.poll(() => noSideScroll(page).catch(() => null)).toBe(true);
     });
   });
 }
