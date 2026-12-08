@@ -1,0 +1,426 @@
+685:Running 23 tests using 4 workers, shard 1 of 16
+718:Running 23 tests using 4 workers, shard 3 of 16
+751:Running 23 tests using 4 workers, shard 6 of 16
+785:Running 23 tests using 4 workers, shard 9 of 16
+818:Running 22 tests using 4 workers, shard 12 of 16
+850:Running 22 tests using 4 workers, shard 15 of 16
+893:[1/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 80%: / (bulletin-default)
+894:[2/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/machines/m1: the bar stays at the foot and covers nothing
+895:[3/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /sign-in
+896:[4/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 80%: /pool/machines/m1 (bulletin-default)
+897:[5/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /setup?wizard=1: the bar stays at the foot and covers nothing
+898:[6/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /setup
+899:[7/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /update: the bar stays at the foot and covers nothing
+900:[8/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 80%: /analytics/queue (bulletin-default)
+901:[9/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /update
+902:[10/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /tray/link?ticket=t1: the bar stays at the foot and covers nothing
+903:[11/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 80%: /analytics/insights (bulletin-default)
+904:[12/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /: the bar stays at the foot and covers nothing
+905:[13/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /tray/link
+906:[14/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 80%: /settings/appearance (bulletin-default)
+907:[15/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /overview: the bar stays at the foot and covers nothing
+908:[16/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /repositories: the bar stays at the foot and covers nothing
+909:[17/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /
+910:[18/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 130%: / (bulletin-default)
+911:[19/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /repositories/history: the bar stays at the foot and covers nothing
+912:[20/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 130%: /pool/machines/m1 (bulletin-default)
+913:[21/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /runs: the bar stays at the foot and covers nothing
+914:[22/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /overview
+915:[23/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 130%: /analytics/queue (bulletin-default)
+916:[24/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /runs/history: the bar stays at the foot and covers nothing
+917:[25/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /repositories
+918:[26/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /runs/checks/x: the bar stays at the foot and covers nothing
+919:[27/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 130%: /analytics/insights (bulletin-default)
+920:[28/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /runs/x: the bar stays at the foot and covers nothing
+921:[29/366] e2e/tests/web-console/ux-text-size.spec.ts:39:7 › layout at text size 130%: /settings/appearance (bulletin-default)
+922:[30/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /repositories/history
+923:[31/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /jobs: the bar stays at the foot and covers nothing
+924:[32/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /jobs/history: the bar stays at the foot and covers nothing
+925:[33/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /runs
+926:[34/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /jobs/1: the bar stays at the foot and covers nothing
+927:[35/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool: the bar stays at the foot and covers nothing
+928:[36/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /runs/history
+929:[37/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/repositories: the bar stays at the foot and covers nothing
+930:[38/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/repositories/add: the bar stays at the foot and covers nothing
+931:[39/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /runs/checks/:sha
+932:[40/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/repositories/change: the bar stays at the foot and covers nothing
+933:[41/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /runs/:runId
+934:[42/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/repositories/turn-on: the bar stays at the foot and covers nothing
+935:[43/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/repositories/octo/app: the bar stays at the foot and covers nothing
+936:[44/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /jobs
+937:[45/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/repositories/octo/app/remove: the bar stays at the foot and covers nothing
+938:[46/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/configuration: the bar stays at the foot and covers nothing
+939:[47/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /jobs/history
+940:[48/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/configuration/sizes: the bar stays at the foot and covers nothing
+941:[49/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /jobs/:id
+942:[50/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/machines: the bar stays at the foot and covers nothing
+943:[51/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/machines/add: the bar stays at the foot and covers nothing
+944:[52/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool
+945:[53/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/machines/1: the bar stays at the foot and covers nothing
+946:[54/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/machines/1/restart: the bar stays at the foot and covers nothing
+947:[55/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/repositories
+948:[56/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/machines/1/ready: the bar stays at the foot and covers nothing
+949:[57/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/repositories/add
+950:[58/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/runners: the bar stays at the foot and covers nothing
+951:[59/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/repositories/change
+952:[60/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/runners/add: the bar stays at the foot and covers nothing
+953:[61/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/runners/1: the bar stays at the foot and covers nothing
+954:[62/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/repositories/turn-on
+955:[63/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared: the bar stays at the foot and covers nothing
+956:[64/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/github: the bar stays at the foot and covers nothing
+957:[65/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/repositories/:owner/:name
+958:[66/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/github/rename: the bar stays at the foot and covers nothing
+959:[67/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/images: the bar stays at the foot and covers nothing
+960:[68/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/repositories/:owner/:name/remove
+961:[69/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/configuration
+962:[70/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/images/img_m1_linux: the bar stays at the foot and covers nothing
+963:[71/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/registry: the bar stays at the foot and covers nothing
+964:[72/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/configuration/sizes
+965:[73/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/registry/budgets: the bar stays at the foot and covers nothing
+966:[74/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/registry/mirror: the bar stays at the foot and covers nothing
+967:[75/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/machines
+968:[76/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/registry/1: the bar stays at the foot and covers nothing
+969:[77/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/machines/add
+970:[78/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/registry/1/replace: the bar stays at the foot and covers nothing
+971:[79/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/queue: the bar stays at the foot and covers nothing
+972:[80/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/machines/:id
+973:[81/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics: the bar stays at the foot and covers nothing
+974:[82/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/suggestions: the bar stays at the foot and covers nothing
+975:[83/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/machines/:id/restart
+976:[84/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/suggestions/1: the bar stays at the foot and covers nothing
+977:[85/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/tests: the bar stays at the foot and covers nothing
+978:[86/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/machines/:id/ready
+979:[87/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/guardrails: the bar stays at the foot and covers nothing
+980:[88/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/insights: the bar stays at the foot and covers nothing
+981:[89/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/runners
+982:[90/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/savings: the bar stays at the foot and covers nothing
+983:[91/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/runners/add
+984:[92/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/compare: the bar stays at the foot and covers nothing
+985:[93/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/charts: the bar stays at the foot and covers nothing
+986:[94/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/runners/:id
+987:[95/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/failures: the bar stays at the foot and covers nothing
+988:[96/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/elsewhere: the bar stays at the foot and covers nothing
+989:[97/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared
+990:[98/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/finding/1: the bar stays at the foot and covers nothing
+991:[99/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/github
+992:[100/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /analytics/finding/1/change: the bar stays at the foot and covers nothing
+993:[101/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /doctor: the bar stays at the foot and covers nothing
+994:[102/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/github/rename
+995:[103/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /config/apply: the bar stays at the foot and covers nothing
+996:[104/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /settings/updates/review: the bar stays at the foot and covers nothing
+997:[105/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/images
+998:[106/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /settings/updates/agent-installers/import: the bar stays at the foot and covers nothing
+999:[107/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /settings: the bar stays at the foot and covers nothing
+1000:[108/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/images/:imageId
+1001:[109/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /settings/audit: the bar stays at the foot and covers nothing
+1002:[110/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /settings/cloud: the bar stays at the foot and covers nothing
+1003:[111/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/registry
+1004:[112/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /pool/shared/cloud: the bar stays at the foot and covers nothing
+1005:[113/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /settings/memory: the bar stays at the foot and covers nothing
+1006:[114/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/registry/budgets
+1007:[115/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /help: the bar stays at the foot and covers nothing
+1008:[116/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /help/x: the bar stays at the foot and covers nothing
+1009:[117/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/registry/mirror
+1010:[118/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 360 px › /notices: the bar stays at the foot and covers nothing
+1011:[119/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/machines/m1: the bar stays at the foot and covers nothing
+1012:[120/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/registry/:id
+1013:[121/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /setup?wizard=1: the bar stays at the foot and covers nothing
+1014:[122/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /update: the bar stays at the foot and covers nothing
+1015:[123/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/registry/:id/replace
+1016:[124/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /tray/link?ticket=t1: the bar stays at the foot and covers nothing
+1017:[125/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/queue
+1018:[126/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /: the bar stays at the foot and covers nothing
+1019:[127/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /overview: the bar stays at the foot and covers nothing
+1020:[128/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics
+1021:[129/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /repositories: the bar stays at the foot and covers nothing
+1022:[130/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /repositories/history: the bar stays at the foot and covers nothing
+1023:[131/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/suggestions
+1024:[132/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /runs: the bar stays at the foot and covers nothing
+1025:[133/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /runs/history: the bar stays at the foot and covers nothing
+1026:[134/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/suggestions/:id
+1027:[135/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /runs/checks/x: the bar stays at the foot and covers nothing
+1028:[136/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /runs/x: the bar stays at the foot and covers nothing
+1029:[137/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/tests
+1030:[138/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /jobs: the bar stays at the foot and covers nothing
+1031:[139/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/guardrails
+1032:[140/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /jobs/history: the bar stays at the foot and covers nothing
+1033:[141/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /jobs/1: the bar stays at the foot and covers nothing
+1034:[142/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/insights
+1035:[143/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool: the bar stays at the foot and covers nothing
+1036:[144/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/repositories: the bar stays at the foot and covers nothing
+1037:[145/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/savings
+1038:[146/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/repositories/add: the bar stays at the foot and covers nothing
+1039:[147/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/repositories/change: the bar stays at the foot and covers nothing
+1040:[148/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/compare
+1041:[149/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/repositories/turn-on: the bar stays at the foot and covers nothing
+1042:[150/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/repositories/octo/app: the bar stays at the foot and covers nothing
+1043:[151/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/charts
+1044:[152/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/repositories/octo/app/remove: the bar stays at the foot and covers nothing
+1045:[153/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/configuration: the bar stays at the foot and covers nothing
+1046:[154/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/failures
+1047:[155/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/configuration/sizes: the bar stays at the foot and covers nothing
+1048:[156/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/elsewhere
+1049:[157/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/machines: the bar stays at the foot and covers nothing
+1050:[158/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/machines/add: the bar stays at the foot and covers nothing
+1051:[159/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/finding/:id
+1052:[160/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/machines/1: the bar stays at the foot and covers nothing
+1053:[161/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/machines/1/restart: the bar stays at the foot and covers nothing
+1054:[162/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /analytics/finding/:id/change
+1055:[163/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/machines/1/ready: the bar stays at the foot and covers nothing
+1056:[164/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /doctor
+1057:[165/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/runners: the bar stays at the foot and covers nothing
+1058:[166/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/runners/add: the bar stays at the foot and covers nothing
+1059:[167/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /config/apply
+1060:[168/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/runners/1: the bar stays at the foot and covers nothing
+1061:[169/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared: the bar stays at the foot and covers nothing
+1062:[170/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /settings/updates/review
+1063:[171/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/github: the bar stays at the foot and covers nothing
+1064:[172/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /settings/updates/agent-installers/import
+1065:[173/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/github/rename: the bar stays at the foot and covers nothing
+1066:[174/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/images: the bar stays at the foot and covers nothing
+1067:[175/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /settings
+1068:[176/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/images/img_m1_linux: the bar stays at the foot and covers nothing
+1069:[177/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/registry: the bar stays at the foot and covers nothing
+1070:[178/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /settings/audit
+1071:[179/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/registry/budgets: the bar stays at the foot and covers nothing
+1072:[180/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/registry/mirror: the bar stays at the foot and covers nothing
+1073:[181/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /settings/cloud
+1074:[182/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/registry/1: the bar stays at the foot and covers nothing
+1075:[183/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/registry/1/replace: the bar stays at the foot and covers nothing
+1076:[184/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /pool/shared/cloud
+1077:[185/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/queue: the bar stays at the foot and covers nothing
+1078:[186/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics: the bar stays at the foot and covers nothing
+1079:[187/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /settings/:key
+1080:[188/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/suggestions: the bar stays at the foot and covers nothing
+1081:[189/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/suggestions/1: the bar stays at the foot and covers nothing
+1082:[190/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /help
+1083:[191/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/tests: the bar stays at the foot and covers nothing
+1139:[192/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/guardrails: the bar stays at the foot and covers nothing
+1140:[193/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /help/:topic
+1141:[194/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/insights: the bar stays at the foot and covers nothing
+1142:[195/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/savings: the bar stays at the foot and covers nothing
+1143:[196/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /notices
+1144:[197/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/compare: the bar stays at the foot and covers nothing
+1145:[198/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/charts: the bar stays at the foot and covers nothing
+1146:[199/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: not found
+1147:[200/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/failures: the bar stays at the foot and covers nothing
+1148:[201/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: machine detail needing recovery
+1149:[202/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/elsewhere: the bar stays at the foot and covers nothing
+1150:[203/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/finding/1: the bar stays at the foot and covers nothing
+1151:[204/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: jobs empty
+1152:[205/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /analytics/finding/1/change: the bar stays at the foot and covers nothing
+1153:[206/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /doctor: the bar stays at the foot and covers nothing
+1154:[207/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: repositories with public rows while the setting is off
+1155:[208/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /config/apply: the bar stays at the foot and covers nothing
+1156:[209/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /settings/updates/review: the bar stays at the foot and covers nothing
+1157:[210/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: repositories with a missing App permission (the GitHub grant)
+1158:[211/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /settings/updates/agent-installers/import: the bar stays at the foot and covers nothing
+1159:[212/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /settings: the bar stays at the foot and covers nothing
+1160:[213/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: machines needing recovery
+1161:[214/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /settings/audit: the bar stays at the foot and covers nothing
+1162:[215/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /settings/cloud: the bar stays at the foot and covers nothing
+1163:[216/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /sign-in
+1164:[217/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /pool/shared/cloud: the bar stays at the foot and covers nothing
+1165:[218/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /setup
+1166:[219/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /settings/memory: the bar stays at the foot and covers nothing
+1167:[220/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /update
+1168:[221/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /help: the bar stays at the foot and covers nothing
+1169:[222/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /help/x: the bar stays at the foot and covers nothing
+1170:[223/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /tray/link
+1171:[224/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 393 px › /notices: the bar stays at the foot and covers nothing
+1172:[225/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /
+1173:[226/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/machines/m1: the bar stays at the foot and covers nothing
+1174:[227/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /setup?wizard=1: the bar stays at the foot and covers nothing
+1210:[228/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /overview
+1211:[229/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /update: the bar stays at the foot and covers nothing
+1212:[230/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /tray/link?ticket=t1: the bar stays at the foot and covers nothing
+1248:[231/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /: the bar stays at the foot and covers nothing
+1249:[232/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /repositories
+1250:[233/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /overview: the bar stays at the foot and covers nothing
+1251:[234/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /repositories: the bar stays at the foot and covers nothing
+1287:[235/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /repositories/history: the bar stays at the foot and covers nothing
+1288:[236/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /repositories/history
+1289:[237/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /runs: the bar stays at the foot and covers nothing
+1290:[238/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /runs/history: the bar stays at the foot and covers nothing
+1326:[239/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /runs
+1327:[240/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /runs/checks/x: the bar stays at the foot and covers nothing
+1328:[241/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /runs/x: the bar stays at the foot and covers nothing
+1364:[242/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /jobs: the bar stays at the foot and covers nothing
+1365:[243/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /runs/history
+1366:[244/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /jobs/history: the bar stays at the foot and covers nothing
+1367:[245/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /jobs/1: the bar stays at the foot and covers nothing
+1403:[246/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool: the bar stays at the foot and covers nothing
+1404:[247/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /runs/checks/:sha
+1405:[248/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/repositories: the bar stays at the foot and covers nothing
+1441:[249/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/repositories/add: the bar stays at the foot and covers nothing
+1442:[250/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /runs/:runId
+1443:[251/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/repositories/change: the bar stays at the foot and covers nothing
+1444:[252/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/repositories/turn-on: the bar stays at the foot and covers nothing
+1480:[253/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /jobs
+1481:[254/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/repositories/octo/app: the bar stays at the foot and covers nothing
+1482:[255/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/repositories/octo/app/remove: the bar stays at the foot and covers nothing
+1518:[256/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/configuration: the bar stays at the foot and covers nothing
+1519:[257/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /jobs/history
+1520:[258/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/configuration/sizes: the bar stays at the foot and covers nothing
+1521:[259/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/machines: the bar stays at the foot and covers nothing
+1557:[260/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /jobs/:id
+1558:[261/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/machines/add: the bar stays at the foot and covers nothing
+1559:[262/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/machines/1: the bar stays at the foot and covers nothing
+1595:[263/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool
+1596:[264/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/machines/1/restart: the bar stays at the foot and covers nothing
+1597:[265/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/machines/1/ready: the bar stays at the foot and covers nothing
+1633:[266/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/repositories
+1634:[267/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/runners: the bar stays at the foot and covers nothing
+1635:[268/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/runners/add: the bar stays at the foot and covers nothing
+1671:[269/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/runners/1: the bar stays at the foot and covers nothing
+1672:[270/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/repositories/add
+1673:[271/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared: the bar stays at the foot and covers nothing
+1709:[272/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/github: the bar stays at the foot and covers nothing
+1710:[273/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/repositories/change
+1711:[274/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/github/rename: the bar stays at the foot and covers nothing
+1712:[275/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/images: the bar stays at the foot and covers nothing
+1748:[276/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/repositories/turn-on
+1749:[277/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/images/img_m1_linux: the bar stays at the foot and covers nothing
+1750:[278/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/registry: the bar stays at the foot and covers nothing
+1786:[279/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/registry/budgets: the bar stays at the foot and covers nothing
+1787:[280/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/repositories/:owner/:name
+1788:[281/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/registry/mirror: the bar stays at the foot and covers nothing
+1789:[282/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/registry/1: the bar stays at the foot and covers nothing
+1825:[283/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/repositories/:owner/:name/remove
+1826:[284/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/registry/1/replace: the bar stays at the foot and covers nothing
+1827:[285/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/queue: the bar stays at the foot and covers nothing
+1863:[286/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/configuration
+1864:[287/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics: the bar stays at the foot and covers nothing
+1865:[288/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/suggestions: the bar stays at the foot and covers nothing
+1901:[289/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/suggestions/1: the bar stays at the foot and covers nothing
+1902:[290/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/configuration/sizes
+1903:[291/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/tests: the bar stays at the foot and covers nothing
+1939:[292/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/guardrails: the bar stays at the foot and covers nothing
+1940:[293/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/machines
+1941:[294/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/insights: the bar stays at the foot and covers nothing
+1942:[295/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/savings: the bar stays at the foot and covers nothing
+1978:[296/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/machines/add
+1979:[297/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/compare: the bar stays at the foot and covers nothing
+1980:[298/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/charts: the bar stays at the foot and covers nothing
+2016:[299/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/failures: the bar stays at the foot and covers nothing
+2017:[300/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/machines/:id
+2018:[301/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/elsewhere: the bar stays at the foot and covers nothing
+2019:[302/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/finding/1: the bar stays at the foot and covers nothing
+2055:[303/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /analytics/finding/1/change: the bar stays at the foot and covers nothing
+2056:[304/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/machines/:id/restart
+2057:[305/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /doctor: the bar stays at the foot and covers nothing
+2058:[306/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /config/apply: the bar stays at the foot and covers nothing
+2094:[307/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/machines/:id/ready
+2095:[308/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /settings/updates/review: the bar stays at the foot and covers nothing
+2096:[309/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /settings/updates/agent-installers/import: the bar stays at the foot and covers nothing
+2132:[310/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/runners
+2133:[311/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /settings: the bar stays at the foot and covers nothing
+2134:[312/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /settings/audit: the bar stays at the foot and covers nothing
+2170:[313/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /settings/cloud: the bar stays at the foot and covers nothing
+2171:[314/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/runners/add
+2172:[315/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /pool/shared/cloud: the bar stays at the foot and covers nothing
+2208:[316/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /settings/memory: the bar stays at the foot and covers nothing
+2209:[317/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/runners/:id
+2210:[318/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /help: the bar stays at the foot and covers nothing
+2211:[319/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /help/x: the bar stays at the foot and covers nothing
+2247:[320/366] e2e/tests/web-console/ux-action-bar.spec.ts:46:7 › action bar at 1300 px › /notices: the bar stays at the foot and covers nothing
+2248:[321/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared
+2284:[322/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/github
+2320:[323/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/github/rename
+2356:[324/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/images
+2392:[325/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/images/:imageId
+2428:[326/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/registry
+2464:[327/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/registry/budgets
+2500:[328/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/registry/mirror
+2536:[329/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/registry/:id
+2537:[330/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/registry/:id/replace
+2573:[331/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/queue
+2609:[332/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics
+2645:[333/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/suggestions
+2681:[334/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/suggestions/:id
+2682:[335/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/tests
+2718:[336/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/guardrails
+2754:[337/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/insights
+2790:[338/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/savings
+2826:[339/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/compare
+2862:[340/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/charts
+2898:[341/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/failures
+2934:[342/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/elsewhere
+2970:[343/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/finding/:id
+2971:[344/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /analytics/finding/:id/change
+3007:[345/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /doctor
+3043:[346/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /config/apply
+3046:[347/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /settings/updates/review
+3082:[348/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /settings/updates/agent-installers/import
+3118:[349/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /settings
+3154:[350/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /settings/audit
+3190:[351/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /settings/cloud
+3226:[352/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /pool/shared/cloud
+3262:[353/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /settings/:key
+3298:[354/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /help
+3334:[355/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /help/:topic
+3335:[356/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: /notices
+3336:[357/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: not found
+3337:[358/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: machine detail needing recovery
+3373:[359/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: jobs empty
+3409:[360/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: repositories with public rows while the setting is off
+3445:[361/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: repositories with a missing App permission (the GitHub grant)
+3481:[362/366] e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: machines needing recovery
+3517:[363/366] e2e/tests/web-console/a11y.spec.ts:166:3 › focus order: sign-in
+3518:[364/366] e2e/tests/web-console/a11y.spec.ts:166:3 › focus order: first-run wizard
+3519:[365/366] e2e/tests/web-console/a11y.spec.ts:166:3 › focus order: repositories
+3520:[366/366] e2e/tests/web-console/a11y.spec.ts:166:3 › focus order: users
+
+## First failures
+  1) e2e/tests/web-console/a11y.spec.ts:57:5 › a11y dark: /help ────────────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 34
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "html": "<h2 id=\"how-it-works\">How it works</h2>",
+    +         "why": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.49 (foreground color: #0000aa, background color: #07071f, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1",
+    +       },
+    +       Object {
+    +         "html": "<h2 id=\"what-you-do\">What you do</h2>",
+    +         "why": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.49 (foreground color: #0000aa, background color: #07071f, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1",
+    +       },
+    +       Object {
+    +         "html": "<h2 id=\"what-crsp-does\">What crsp does</h2>",
+    +         "why": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.49 (foreground color: #0000aa, background color: #07071f, font size: 15.0pt (20px), font weight: bold). Expected contrast ratio of 3:1",
+    +       },
+    +       Object {
+    +         "html": "<h2 id=\"cost\">What it costs</h2>",
+  2) e2e/tests/web-console/a11y.spec.ts:57:5 › a11y light: / ───────────────────────────────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "help": "Elements must meet minimum color contrast ratio thresholds",
+    +     "id": "color-contrast",
+    +     "impact": "serious",
+    +     "nodes": Array [
+    +       Object {
+    +         "html": "<span aria-current=\"page\">CRSP</span>",
+    +         "why": "Fix any of the following:
+    +   Element has insufficient color contrast of 1.44 (foreground color: #44446a, background color: #0000aa, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+    +       },
+    +     ],
+    +   },
