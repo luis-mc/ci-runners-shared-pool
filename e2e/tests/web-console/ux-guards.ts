@@ -398,13 +398,13 @@ const MEASURES = {
     }
     return bad;`,
   /** UX-4: one primary button on the screen (a screen that offers an action has exactly one). The tabs and
-   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary) are not the screen's actions. */
+   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary), the phone Sort of a table (LOOK223: the table head's sort moved out, D427) and the live mark of a page header's title line (LOOK222: a status, not an action, D429) are not the screen's actions. */
   primary: `${VISIBLE}
     // CRSP741 (D360): the docs layout body is prose; its buttons only open pages, so it is not judged here.
     const inDocs = (e) => !!e.closest('.ds-docs__body');
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter((e) => visible(e) && !inDocs(e));
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row]') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row], .ds-table-sort, .ds-page-header__live') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,

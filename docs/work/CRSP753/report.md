@@ -1,15 +1,17 @@
 # CRSP753 report: packages/ui three-way merge with the review build (D395, RELEASE-131)
 
 ## Rerun 4 (08 Dec, owner decisions D427-D431, "do not block")
-Status: IN PROGRESS.
-- [ ] D427: primary guard skips `.ds-table-sort` (phone Sort).
-- [ ] D428: phone-card link gets a declared invisible 44 px hit box.
-- [ ] D429: primary guard skips the page header's live mark (`.ds-page-header__live`).
-- [ ] D430: table head sort buttons (33 px) and compact view tabs (32 px) get the declared 44 px hit box.
-- [ ] D431: selected `All` chip light >= 4.5:1 (token).
-- [ ] Spec patch (d3c1040d) committed as real spec files; gate passed with the cloud recipe.
-- [ ] Docs: UX-93/UX-16 text, next-version CHANGES entry, change note.
-- [ ] Unit, design scans, ux-routes slices.
+Status: IN PROGRESS (code, docs and local checks done; gate next).
+- [x] D427: the primary guard (`ux-guards.ts`) skips `.ds-table-sort` (phone Sort). Selftest case added.
+- [x] D429: the primary guard skips the page header's live mark (`.ds-page-header__live`). Selftest case added. /runs/history, /pool/shared and /analytics/savings now pass `primary`.
+- [x] D428: a phone-card link (`fold="lines"`) keeps its look and declares an invisible hit box of at least 44 by 44 px. Choice taken (owner away): the box is placed on the card by CSS anchor positioning (`anchor-name`/`anchor-scope` on the link, `position-anchor` on its `::after`, containing block the card row) and clamped inside the card. Why: a box positioned on the link itself was (1) counted in the clipped line's scrollWidth, so `cutText`/`clipped-text` flagged "app" on /runs and /runs/history, and (2) cut by the table's HScroll box at the card's start and top, so real presses missed up to 10 px. Probe with `elementFromPoint` at all four corners of every card link box on /runs, /runs/history, /runs/checks/:sha, /repositories, /pool/runners at 360 px: 0 misses; no HScroll or cell overflow. "Limited to its own line height plus the row gap" read as: the card's lines keep their height and gap; only the invisible box is 44 px, so boxes of two lines may overlap.
+- [x] D430: the sort button of a sortable head cell narrower than 44 px (CRSP770 saw 33 px wide) reaches its `::before` into the cell before it (later cells paint on top, so the overlap takes this cell's press); the first column reaches into the next cell and is drawn on top (z-index 1); never past the table's end. Compact view tabs (32 px, LOOK225) get a centred `::after` of at least 44 by 44 px. Guards unchanged.
+- [x] D431: this branch already carries the C32 token `--ds-chip-on-ink-mix: 85%` (D397); CRSP770's base (CRSP767) does not, which is where 4.47:1 was measured. Selected compact chip on the terminal light tint is 5.3:1. a11y full (default and Bulletin, dark and light): 300/300 green. No token change needed; CRSP770 gets it when it merges this branch.
+- [x] Spec patch (d3c1040d) applied as real spec files: `e2e/tests/web-console/a11y.spec.ts`, `e2e/tests/web-console/ux-guards-selftest.spec.ts` (plus the D427/D429 cases). `docs/work/CRSP753/specs.patch` removed.
+- [x] Docs: ux-rules UX-4 (D427, D429), UX-16 (D428, D430), UX-93 (the word's hit box); components.md 3 Tabs and 15 Table; next-version CHANGES C34; web-console change note CRSP753 extended; review visuals and docs index rebuilt; docs_check --strict 0/0.
+- [x] Unit: packages/ui 1328 (new `HitBox430.test.ts`, 3), console 1763, scripts/design 250; e2e typecheck, lint, prettier clean.
+- [x] e2e local: ux-guards selftest 47/47; ux-routes full spec 362/362; a11y 300/300.
+- [ ] Gate (cloud recipe) and push.
 
 ## Rerun 3 (08 Dec 09:00, D396-D400 and CRSP758 Bulletin sweep D401)
 Status: NOT READY. D396, D397, D398, D399 and D401 are done and pass. Two items need an owner decision, because the facts differ from what D400 and D396 assumed:
