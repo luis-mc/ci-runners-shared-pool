@@ -3,7 +3,7 @@
 // Retention, Scans and Settings and the builds' Builds, Profiles and Caches are its tabs, each its own address
 // (`?tab=`). The old Image registry screen is folded in: its addresses open the matching tab (routes.tsx). The page
 // passes data; the shared parts draw it.
-import { Button, Message, Page, PageHeader, Tabs, formatTime } from '@crsp/ui';
+import { ActionBar, Button, Message, Page, PageHeader, Tabs, formatTime } from '@crsp/ui';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
@@ -31,6 +31,9 @@ function useTab(): [ImageTab, (id: string) => void] {
   const tab = IMAGE_TABS.find((x) => x === asked) ?? 'images';
   return [tab, (id) => setQ(id === 'images' ? {} : { tab: id }, { replace: true })];
 }
+
+/** The tabs whose own form has the screen's one action bar (UX-71): the next step is a message button there. */
+const OWN_BAR: ReadonlySet<ImageTab> = new Set(['profiles', 'mirror', 'retention']);
 
 /** Up to date: built and not waiting for a rebuild (the word of `imageState`). */
 const upToDate = (i: Image): boolean => i.state === 'ready' && !i.needs_rebuild;
@@ -98,7 +101,7 @@ export function ImagesPage() {
       {failed.length > 0 ? (
         <FailedImages images={failed} nameOf={nameOf} onChanged={reload} />
       ) : null}
-      {next ? <NextStep next={next} /> : null}
+      {next ? <NextStep next={next} bar={!OWN_BAR.has(tab)} /> : null}
       <Tabs
         label="Images tabs"
         tabs={IMAGE_TABS.map((id) => ({ id, label: IMAGE_TAB_LABEL[id] }))}
@@ -120,16 +123,37 @@ export function ImagesPage() {
   );
 }
 
-/** A recommendation that waits for the owner (a newer image found: Replace) is the page's next step (UX-4). */
-function NextStep({ next }: { next: { label: string; reason: string; to: string } }) {
+/** A recommendation that waits for the owner (a newer image found) is the page's one primary, at the foot of the
+ * window (UX-73, UX-71); the needs-you message above the tabs says it in words (prototype `registryNeeds`). */
+function NextStep({
+  next,
+  bar,
+}: {
+  next: { label: string; reason: string; to: string };
+  bar: boolean;
+}) {
   const navigate = useNavigate();
   return (
-    <Message
-      tone="needs-you"
-      action={<Button onPress={() => void navigate(next.to)}>{next.label}</Button>}
-    >
-      {`${next.reason}.`}
-    </Message>
+    <>
+      <Message
+        tone="needs-you"
+        action={
+          bar ? undefined : (
+            <Button onPress={() => void navigate(next.to)}>{next.label}</Button>
+          )
+        }
+      >{`${next.reason}.`}</Message>
+      {bar ? (
+        <ActionBar
+          status={next.reason}
+          primary={
+            <Button kind="primary" onPress={() => void navigate(next.to)}>
+              {next.label}
+            </Button>
+          }
+        />
+      ) : null}
+    </>
   );
 }
 
