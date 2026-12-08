@@ -72,14 +72,6 @@ describe('the banner names the next step (finding 3)', () => {
   });
 });
 
-describe('the header and the machine list agree (finding 1)', () => {
-  it('counts the machines online, never "no machines", while one is up', async () => {
-    renderApp(signedIn(), '/');
-    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
-    expect(screen.queryByText('no machines')).toBeNull();
-  });
-});
-
 // CRSP738: Setup moved under /pool (OLD_TO_NEW), so every address below starts with /pool.
 describe('Add runners (findings 10, 11, 12)', () => {
   const api = (installs: unknown[], repos: unknown[]) =>

@@ -4185,3 +4185,16 @@ The topics, in the order of the tree:
 | `/help/settings` | Reference | Settings | Every setting, in one line. |
 | `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
 | `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |
+
+## CRSP767 header and overview words
+
+The header holds the brand, Commands and the version link (to Settings, Updates), nothing else. The CRSP overview words are the prototype's (`overview205.tsx`); these are the ones the console adds or says differently.
+
+| Where | Words | Rule |
+| --- | --- | --- |
+| Header, version link | `v` and the running version, `v0.1.75`; links to Settings, Updates | The only place the header says the version. No status line, no live line, no Needs you count. |
+| Overview, title line facts | `N runs active`, `N jobs active`, `N machines online`, `N need you`; one for 1 | The counts of the overview, muted ` · ` between them; `need you` is the one that takes a tone. |
+| Overview, live mark | `live` and the time; the tooltip says `Live. Every card updates as the runners and machines report (HH:MM:SS).` | Replaces the lead sentence and the `Live. Last change` line. |
+| Overview, pane titles | `Repositories N`, `Runs now N`, `Jobs now N`, `Machines N`, `Runners N`, `Warnings and errors N` | The count is the pane's own, shown after the title. |
+| Machines pane | `N of M online, N of M slots busy.`; a machine's `CPU`, `Memory`, `Disk` in whole percents, `no data` when the machine does not report it | One row per machine; its name opens the machine. |
+| Warnings pane | `N errors, N warnings, worst first.`; one row per problem kind, `<title> (N)` when the kind has more than one finding | Worst first: errors, then warnings. |
