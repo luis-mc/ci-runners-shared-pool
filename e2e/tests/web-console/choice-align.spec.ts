@@ -35,23 +35,22 @@ for (const layout of LAYOUTS)
             graphs: 'blocks',
           });
           await mock.install(page);
+          // CRSP762: the page loads once; a reload under the user fails the test.
+          let loads = 0;
+          page.on('load', () => loads++);
           await page.goto(url);
           await page.locator('.ds-choice__row').first().waitFor({ state: 'attached' });
           // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
           // A fold can mount after the first box (a list that loads late), so the folds are opened again on every try
           // until the first box shows, and once more in the measuring step itself.
-          // A page that reloads once while it applies the look (/settings/console) destroys the context mid-try:
-          // that try counts as not shown yet, and the poll tries again on the new page.
           await expect
             .poll(() =>
-              page
-                .evaluate(() => {
-                  document.querySelectorAll('details').forEach((d) => (d.open = true));
-                  return (
-                    document.querySelector('.ds-choice__row')?.checkVisibility() ?? false
-                  );
-                })
-                .catch(() => false),
+              page.evaluate(() => {
+                document.querySelectorAll('details').forEach((d) => (d.open = true));
+                return (
+                  document.querySelector('.ds-choice__row')?.checkVisibility() ?? false
+                );
+              }),
             )
             .toBe(true);
           await page.waitForLoadState('load');
@@ -92,6 +91,7 @@ for (const layout of LAYOUTS)
             });
           });
           expect(bad).toEqual([]);
+          expect(loads, 'the page loaded more than once').toBe(1);
         });
 
       test('the five Budget and slots boxes share one top line', async ({ page }) => {
