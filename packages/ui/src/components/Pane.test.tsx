@@ -77,7 +77,7 @@ describe('Table selected row', () => {
     { id: 'a', name: 'one' },
     { id: 'b', name: 'two' },
   ];
-  it('makes every row a list row the cursor can reach and marks a ticked row', () => {
+  it('makes every row a list row the cursor can reach; a ticked row has its box, no row state (LOOK216)', () => {
     render(
       <Table
         caption="Things"
@@ -92,18 +92,43 @@ describe('Table selected row', () => {
     expect(trs.every((r) => r.hasAttribute('data-list-row') && r.tabIndex === 0)).toBe(
       true,
     );
-    expect(trs[0]?.hasAttribute('data-selected')).toBe(false);
-    expect(trs[1]?.hasAttribute('data-selected')).toBe(true);
+    expect(trs.some((r) => r.hasAttribute('data-selected'))).toBe(false);
+    expect(trs.some((r) => r.hasAttribute('aria-selected'))).toBe(false);
+    const boxes = screen.getAllByRole<HTMLInputElement>('checkbox');
+    expect(boxes.map((x) => x.checked)).toEqual([false, true]);
   });
 
-  it('draws the row under the cursor in reverse video (stylesheet rule)', async () => {
+  it('has no selected or cursor fill on a table row (stylesheet rule, LOOK216)', async () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     const css = readFileSync(join(import.meta.dirname, '..', 'components.css'), 'utf8');
-    const rule = css.slice(css.indexOf('.ds-table tr[data-list-row]:focus,'));
+    expect(css).not.toMatch(/\.ds-table\s+tr\[data-selected\]/);
+    expect(css).not.toMatch(/\.ds-table\s+tr\[data-list-row\]:focus(?!-visible)/);
+    const rule = css.slice(css.indexOf('.ds-table tr[data-list-row]:focus-visible {'));
     const block = rule.slice(0, rule.indexOf('}'));
-    expect(block).toContain('background: var(--ds-color-primary)');
-    expect(block).toContain('color: var(--ds-color-on-primary)');
+    expect(block).toContain('outline:');
+    expect(block).not.toContain('background');
+  });
+});
+
+describe('Tabs problem tone (LOOK216)', () => {
+  it('marks a problem tab with the sign and data-tone, other tabs plain', () => {
+    render(
+      <Tabs
+        label="Machines sections"
+        tabs={[
+          { id: 'list', label: 'List' },
+          { id: 'issues', label: 'Issues 2', tone: 'problem' },
+        ]}
+        current="list"
+        onChange={() => undefined}
+      />,
+    );
+    const [list, issues] = screen.getAllByRole('tab');
+    expect(list?.hasAttribute('data-tone')).toBe(false);
+    expect(issues?.getAttribute('data-tone')).toBe('problem');
+    expect(issues?.textContent).toBe('✕ Issues 2');
+    expect(issues?.querySelector('[aria-hidden="true"]')?.textContent).toContain('✕');
   });
 });
 
