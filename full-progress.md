@@ -40,7 +40,7 @@ gantt
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 02s</sub> | <sub>[Package run 48181370759 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370759 "Package run 48181370759 · pull request on CRSP764-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 24s</sub> | <sub>[website run 48181370730 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370730 "website run 48181370730 · pull request on CRSP764-integration")</sub> |
 
-<sub>CI as of 08 Dec 23:36 UTC · CI 4 workflows: 1 failed, 3 passed</sub>
+<sub>CI as of 08 Dec 23:37 UTC · CI 4 workflows: 1 failed, 3 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
