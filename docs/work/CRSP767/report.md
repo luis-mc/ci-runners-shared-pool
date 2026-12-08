@@ -1,6 +1,6 @@
 # CRSP767 rerun 2 report (RELEASE-131), 08 Dec, times Europe/Lisbon (= UTC)
 
-Status: in progress (gate 4 running).
+Status: **READY**. Merged with CRSP753-ui-sync 1e03ca3e, spec changes committed as spec files, gate 5 PASS on head 1a47d465 (pushed with all hooks). Nothing left for the owner from this run.
 
 ## Rerun 2 timeline
 - 15:15 Started from rerun2.md. Tools: Node 24.23.0, pnpm install, gitleaks 8.30.1, golangci-lint v2.15.0 (go1.27.4) in ~/bin, docs scripts.
@@ -9,6 +9,9 @@ Status: in progress (gate 4 running).
 - 15:20 bin/crsp built (`go tool task build`).
 - 15:24 Push of the merge alone refused by the e2e check (753's specs in the merge), as expected; specs committed on top and gate run on the head.
 - 15:24–15:31 Gate 4 (origin/main, --no-publish): unit FAIL, 1 of 5188: `images` TestSupervisorRestartsARunnerOnlyWhenIdle, "runner not started again". The package has no diff against main, so it fails on a clean base too; here it failed 5 of 10 runs alone. Cause: the runner ended for a restart is an orphan zombie until the cloud box's PID 1 reaps it, and `kill -0` counts a zombie as alive, so the supervisor never starts the runner again. Fixed here (owner: do not block): `pool-supervisor.sh` `session_alive` counts a zombie as gone. 20 of 20 pass alone, `images` package green.
+
+- 15:33–15:45 Gate 5 (origin/main, --no-publish, head 1a47d465): every step PASS: setup, secret-scan, change-notes, guards, lint, typecheck, lint-windows, lint-web; unit 5188 passed, 0 failed, 10 skipped; e2e whole suite 635 passed, 1 skipped, 0 failed (9.3 min). The 28 base failures and the 4 D429 primaries of gate 3 are gone with CRSP753's guard and spec changes.
+- 15:46 Pushed f7263eec..1a47d465 with all hooks (pre-push e2e check read the gate result). Last commit removes docs/work; the report is the PR body.
 
 ## Decisions taken without the owner (rerun 2)
 - Machines list spec at phone width: checks the Filters button, not a search (this branch's Machines list has no search, brief item 4).
