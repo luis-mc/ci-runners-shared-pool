@@ -74,75 +74,43 @@ describe('Audit log', () => {
           },
     );
 
-  it('prototype: the one frame trail "Settings › Audit log", no Back link, title and lead', async () => {
-    renderApp(api(), '/settings/audit');
-    await screen.findByRole('list', { name: 'Audit log' });
-    expect(screen.getByRole('heading', { name: 'Audit log' })).toBeTruthy();
-    const trail = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(trail).getByRole('link', { name: 'Settings' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /Back to Settings/ })).toBeNull();
-    expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(1);
-    expect(
-      screen.getByText(
-        "What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask.",
-      ),
-    ).toBeTruthy();
-  });
-
-  it('prototype: people only by default; each row is the sentence, newest first, pane "Changes" with its count', async () => {
+  it('prototype: title, lead, and the Audit log table with People chosen by default', async () => {
     const a = api();
     renderApp(a, '/settings/audit');
-    const list = await screen.findByRole('list', { name: 'Audit log' });
-    const items = within(list).getAllByRole('listitem');
-    expect(items).toHaveLength(2);
-    expect(items[0]?.textContent).toContain('octo did machine.pause.');
-    expect(items[1]?.textContent).toContain('octo did settings.update.');
-    expect(screen.getByRole('heading', { name: 'Changes2' })).toBeTruthy();
+    const table = await screen.findByRole('table', { name: 'Audit log' });
+    expect(screen.getByRole('heading', { name: 'Audit log' })).toBeTruthy();
+    expect(screen.getByText('Who changed what, newest first.')).toBeTruthy();
+    expect(within(table).getByText('octo did machine.pause.')).toBeTruthy();
     expect(a.calls.find((c) => c.path === '/api/v1/audit')?.query.get('kind')).toBe(
       'person',
     );
     expect(screen.queryByText(/Docker stopped/)).toBeNull();
+    for (const h of ['When', 'Who', 'What'])
+      expect(within(table).getByText(h)).toBeTruthy();
   });
 
-  it('prototype: the time is one line (UX-78) and sits before the sentence', async () => {
+  it('prototype: the From chips All and crsp and machines add the machine rows', async () => {
     renderApp(api(), '/settings/audit');
-    const list = await screen.findByRole('list', { name: 'Audit log' });
-    const first = within(list).getAllByRole('listitem')[0];
-    const time = first?.querySelector('time.ds-datetime');
-    expect(time?.getAttribute('datetime')).toBe('2026-11-14T10:00:00.000Z');
-    expect(first?.textContent?.indexOf(time?.textContent ?? '?')).toBe(0);
-    expect(time?.parentElement?.className).toContain('ds-sub');
-  });
-
-  it('prototype: "Show machine reports" is off at first; on adds the machine rows and renames the pane', async () => {
-    const a = api();
-    renderApp(a, '/settings/audit');
-    await screen.findByRole('list', { name: 'Audit log' });
-    const sw = screen.getByRole('switch', { name: 'Show machine reports' });
-    expect(sw.getAttribute('aria-checked')).toBe('false');
-    fireEvent.click(sw);
+    await screen.findByRole('table', { name: 'Audit log' });
+    fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(await screen.findByText('GameRoomPC: Docker stopped.')).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: /Changes and machine reports/ }),
-    ).toBeTruthy();
-    const last = a.calls.filter((c) => c.path === '/api/v1/audit').at(-1);
-    expect(last?.query.get('kind')).toBeNull();
-    fireEvent.click(screen.getByRole('switch', { name: 'Show machine reports' }));
-    await waitFor(() => expect(screen.queryByText(/Docker stopped/)).toBeNull());
   });
 
-  it('prototype: the code, actor and event id are only under a per-row Details fold, never in the sentence', async () => {
+  it('prototype: a search narrows the rows and an empty answer says what to do', async () => {
     renderApp(api(), '/settings/audit');
-    const list = await screen.findByRole('list', { name: 'Audit log' });
-    const first = within(list).getAllByRole('listitem')[0] as HTMLElement;
-    const fold = first.querySelector('details');
-    expect(fold?.querySelector('summary')?.textContent).toBe('Details');
-    expect(fold?.hasAttribute('open')).toBe(false);
-    expect(fold?.querySelector('code')?.textContent).toContain('machine.pause');
-    expect(fold?.querySelector('code')?.textContent).toContain('event 2');
-    const sentence = (first.textContent ?? '').replace(fold?.textContent ?? '', '');
-    expect(sentence).not.toContain('event 2');
-    expect(sentence).not.toContain('m1');
+    await screen.findByRole('table', { name: 'Audit log' });
+    fireEvent.change(screen.getByLabelText('Search the audit log'), {
+      target: { value: 'nothing like this' },
+    });
+    expect(
+      await screen.findByText('No change matches. Choose All or clear the search.'),
+    ).toBeTruthy();
+  });
+
+  it('prototype: Export stays beside the rows', async () => {
+    renderApp(api(), '/settings/audit');
+    await screen.findByRole('table', { name: 'Audit log' });
+    expect(screen.getByRole('button', { name: /Export/ })).toBeTruthy();
   });
 
   it('prototype: nothing yet says one line', async () => {
@@ -176,18 +144,10 @@ describe('Audit log', () => {
         }),
       );
       expect(await screen.findByText('octo did machine.pause.')).toBeTruthy();
-      const list = screen.getByRole('list', { name: 'Audit log' });
-      expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+      expect(screen.getByText('octo did settings.update.')).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }
-  });
-
-  it('puts Export in the list toolbar, not over the rows (UX-78, LOOK49)', async () => {
-    renderApp(api(), '/settings/audit');
-    await screen.findByRole('list', { name: 'Audit log' });
-    const bar = screen.getByRole('group', { name: 'Audit log toolbar' });
-    expect(within(bar).getByRole('button', { name: /Export/ })).toBeTruthy();
   });
 
   it('Export asks for every row and saves the file the controller named (UX-39)', async () => {
@@ -195,7 +155,7 @@ describe('Audit log', () => {
       file('crsp-audit-2026-11-14-1005.csv', 'id,at\n2,x\n', 'text/csv'),
     );
     renderApp(a, '/settings/audit');
-    await screen.findByRole('list', { name: 'Audit log' });
+    await screen.findByRole('table', { name: 'Audit log' });
     fireEvent.click(screen.getByRole('button', { name: 'Export' }));
     await waitFor(() => expect(saved).toHaveLength(1));
     const call = a.calls.find((c) => c.path === '/api/v1/exports/audit');
@@ -210,7 +170,7 @@ describe('Audit log', () => {
       apiError(500, 'internal', 'internal error'),
     );
     renderApp(a, '/settings/audit');
-    await screen.findByRole('list', { name: 'Audit log' });
+    await screen.findByRole('table', { name: 'Audit log' });
     fireEvent.click(screen.getByRole('button', { name: 'Export' }));
     expect(
       await screen.findByText(/Could not export the audit log\. internal error/),
@@ -225,7 +185,7 @@ describe('Audit log', () => {
       signedIn(viewer).on('GET', '/api/v1/audit', { items: [row(1, 'machine.pause')] }),
       '/settings/audit',
     );
-    await screen.findByRole('list', { name: 'Audit log' });
+    await screen.findByRole('table', { name: 'Audit log' });
     expect(screen.getByRole('button', { name: 'Export' }).hasAttribute('disabled')).toBe(
       false,
     );

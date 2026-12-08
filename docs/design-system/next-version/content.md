@@ -4185,3 +4185,13 @@ The topics, in the order of the tree:
 | `/help/settings` | Reference | Settings | Every setting, in one line. |
 | `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
 | `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |
+
+## Settings and Audit log words (CRSP747)
+
+Settings is four sections in two rows of two panes (stacked at phone width): Appearance and sign-in, Updates, Notices and history, Advanced. A setting with one value is one row changed in place; a setting that is a page of its own is a row that opens it.
+
+- Settings page: title `Settings`; lead `App-wide settings. A change saves at once. Pool and machine values are in Setup.`; row scope word `Default`; viewer note `You are a viewer: you can look, an admin changes settings.`; locked reason `Only an admin changes settings.`
+- Updates pane: facts `Installed` and `Available` (`up to date` when none); buttons `Update now` (busy `Updating`); Nights pickers `From` and `Until`; problem `Choose a From that differs from Until.`
+- Notices and history pane: fact `Last change` (`none yet`); button `Audit log`.
+- Advanced pane: buttons `Back up now` (busy `Backing up`, then `Back up now (done)`); backup time picker `At`.
+- Audit log: title `Audit log`; lead `Who changed what, newest first.`; columns `When`, `Who`, `What`, `From`; From chips `All`, `People`, `crsp and machines`; Who box `Everyone`; search `Search the audit log`; empty `No changes yet. A change somebody makes in the console shows up here.`; no match `No change matches. Choose All or clear the search.`; count `1 change`, `n changes`.

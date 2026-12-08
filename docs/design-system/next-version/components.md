@@ -1668,7 +1668,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
 - **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
 - **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
-- **Props:** `control`, `name`, `defaultText`, `same`, `onUseDefault`, `scope?`.
+- **Props:** `control`, `name`, `defaultText`, `same`, `onUseDefault`, `scope?`, `locked?` (why a viewer cannot change it: "Use the default" is disabled and says so, UX-38).
 - **Source:** `packages/ui/src/components/SettingRow.tsx`, `components.css` (`.ds-setting-row`)
 - **Rules:** CORE-3, CORE-5, UX-49, UX-72.
 - **Guard:** `packages/ui/src/components/Look211.test.tsx`
@@ -1735,3 +1735,16 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
 - **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
 - **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button, no aside without a list); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.
+
+## 138. Time of day picker
+
+- **Status:** proposed (CRSP747, ported from the review prototype, LOOK218); built in `packages/ui`; the owner approves this entry.
+- **Used for:** a time of day in hours and minutes (the update window, the backup time): two labelled columns, Hours and Minutes, each a value with an up arrow above and a down arrow below. At phone width the value is one button that opens the one picker sheet (PickerSheet, TimeSheet; UX-100) and applies on Done.
+- **Anatomy and looks:** the label, then two columns; pressing a value opens a short list to pick from; minutes step by `step` (5).
+- **States:** default, disabled (`disabled`), list open; the value is `HH:MM`, 24-hour (UX-18).
+- **Keyboard and screen reader:** Up and Down change a value, digits type it, Home and End go to the first or last, Enter or Escape close the list; the group is named `<label>, hours and minutes` and the arrows say `Hour up`, `Minute down`.
+- **Narrow screens:** the sheet replaces the columns under 40rem.
+- **Props:** `label`, `value`, `onChange`, `step?`, `disabled?`, `hideLabel?`, `labels?`.
+- **Source:** `packages/ui/src/pickers/TimeOfDayPicker.tsx`, `time-of-day.css`, `PickerSheet.tsx`, `TimeSheet.tsx`
+- **Rules:** CORE-5, UX-16, UX-18, UX-100.
+- **Guard:** `packages/ui/src/pickers/TimeOfDayPicker.test.tsx`, `PickerSheet.test.tsx`

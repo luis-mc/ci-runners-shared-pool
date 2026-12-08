@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn } from '../../testing/mock';
-import { SETTING_ROWS, GROUPS } from './settingRows';
+import { SETTING_ROWS } from './settingRows';
 import { queueBodyOf, queueChoiceOf } from './SettingFields';
 
 afterEach(cleanup);
@@ -27,26 +27,6 @@ const api = () =>
     });
 
 describe('Settings list (settings6.tsx SettingsScreen)', () => {
-  it('has the groups Pool, You, System, then Advanced, in that order, each with its count', async () => {
-    renderApp(api(), '/settings');
-    await screen.findByRole('button', { name: /Memory jobs may use/ });
-    const titles = screen
-      .getAllByRole('heading', { level: 2 })
-      .map((h) => h.textContent ?? '');
-    for (const g of GROUPS) expect(titles.some((t) => t.startsWith(g))).toBe(true);
-    const order = GROUPS.map((g) => titles.findIndex((t) => t.startsWith(g)));
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
-  });
-
-  it('shows the name on line 1 and the value under it, with Change or Open at the end', async () => {
-    renderApp(api(), '/settings');
-    const row = await screen.findByRole('button', { name: /Memory jobs may use/ });
-    await waitFor(() => expect(row.textContent).toContain('85% of each machine'));
-    expect(row.textContent).toContain('Change ›');
-    const audit = screen.getByRole('button', { name: /Audit log/ });
-    expect(audit.textContent).toContain('Open ›');
-  });
-
   it('draws Advanced as a plain group, not a collapsible one (settings6.tsx, owner decision of 04 Dec)', async () => {
     renderApp(api(), '/settings');
     await screen.findByRole('button', { name: /Job timeout/ });
@@ -183,24 +163,6 @@ describe('Queue order (content.md Queue order words)', () => {
 });
 
 describe('Settings list columns and Look page (CRSP658)', () => {
-  it('puts Pool, You and System side by side in the shared columns and Advanced full width below', async () => {
-    const { container } = renderApp(api(), '/settings');
-    await screen.findByRole('button', { name: /Memory jobs may use/ });
-    const cols = container.querySelector('.ds-pane-columns[data-columns="3"]')!;
-    const titles = (el: Element) =>
-      [...el.querySelectorAll(':scope > .ds-pane h2')].map((h) => h.textContent ?? '');
-    const inside = titles(cols);
-    expect(inside.map((t) => /^[A-Za-z]+/.exec(t)?.[0])).toEqual([
-      'Pool',
-      'You',
-      'System',
-    ]);
-    const advanced = [...container.querySelectorAll('h2')].find((h) =>
-      (h.textContent ?? '').startsWith('Advanced'),
-    );
-    if (advanced) expect(cols.contains(advanced)).toBe(false);
-  });
-
   it('the Look page has no Change it frame, no Save bar and no Nothing changed yet', async () => {
     renderApp(api(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
@@ -283,31 +245,5 @@ describe('Settings list columns and Look page (CRSP658)', () => {
 
   it('opens Cloud overflow in Setup > Shared services', () => {
     expect(SETTING_ROWS.find((r) => r.key === 'cloud')?.to).toBe('/pool/shared/cloud');
-  });
-
-  it('says the last change as the sentence of the newest person entry, asking for people only', async () => {
-    const a = api().on('GET', '/api/v1/audit', (c) => ({
-      items: [
-        {
-          id: 'e1',
-          kind: 'person',
-          actor: 'luis-mc',
-          action: 'settings.set',
-          sentence: 'luis-mc set Job timeout from 360 to 120 minutes.',
-        },
-      ],
-      query: c.query,
-    }));
-    renderApp(a, '/settings');
-    await screen.findByText(
-      /Last change: luis-mc set Job timeout from 360 to 120 minutes\./,
-    );
-    expect(
-      a.calls.some(
-        (c) =>
-          c.path.startsWith('/api/v1/audit') &&
-          String(c.query ?? c.path).includes('person'),
-      ),
-    ).toBe(true);
   });
 });

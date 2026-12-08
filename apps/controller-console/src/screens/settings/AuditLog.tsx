@@ -7,17 +7,19 @@ import {
   Button,
   Code,
   DateTime,
-  Disclosure,
-  Empty,
   ExportButton,
-  ListToolbar,
+  FilterBar,
+  Message,
   Page,
   PageHeader,
   Pane,
   Section,
   Stack,
-  Switch,
+  Status,
+  Table,
   Text,
+  useQueryFilters,
+  type Column,
 } from '@crsp/ui';
 import { useEffect, useRef, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
@@ -27,6 +29,7 @@ import { useCommand } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
 import type { Loaded } from '../../api/hooks';
+import { AUDIT_WORDS as W } from './auditWords';
 
 type Event = Schemas['AuditEvent'];
 
@@ -40,28 +43,37 @@ function detailsOf(e: Event): string {
     .join('  ');
 }
 
-/** One change: the time, then the sentence, and the code and ids folded under Details (UX-117, UX-78). */
-function AuditRow({ e }: { e: Event }) {
-  return (
-    <li className="ds-problem">
-      <div className="ds-row">
-        <span className="ds-row__main">
-          <span className="ds-sub">
-            <DateTime value={e.at} />
-          </span>
-          {e.sentence}
-          <Disclosure summary="Details">
-            <Code>{detailsOf(e)}</Code>
-          </Disclosure>
-        </span>
-      </div>
-    </li>
-  );
-}
+/** The columns of the prototype's Audit log (settings215.tsx): When, Who, What, From; Details opens under the row. */
+const COLUMNS: Column<Event>[] = [
+  {
+    id: 'at',
+    header: W.when,
+    cell: (e) => <DateTime value={e.at} />,
+    sort: (e) => e.at,
+    line: 2,
+  },
+  { id: 'who', header: W.who, cell: (e) => e.actor, sort: (e) => e.actor, line: 1 },
+  { id: 'what', header: W.what, grow: 3, cell: (e) => e.sentence, line: 1, wrap: true },
+  {
+    id: 'kind',
+    header: W.source,
+    cell: (e) => (
+      <Status
+        kind={e.kind === 'person' ? 'info' : 'off'}
+        word={e.kind === 'person' ? 'person' : 'crsp'}
+      />
+    ),
+    sort: (e) => e.kind,
+    secondary: true,
+  },
+];
 
 export function AuditLogSettings() {
   const client = useClient();
-  const [machines, setMachines] = useState(false);
+  const [fv, setFv] = useQueryFilters(['from', 'who']);
+  const [q, setQ] = useState('');
+  const from = fv.from || 'person';
+  const who = fv.who ?? '';
   const [rows, setRows] = useState<Event[]>([]);
   const [next, setNext] = useState<string | undefined>(undefined);
   const [result, setResult] = useState<Loaded<Event[]>>({ state: 'loading' });
@@ -69,10 +81,11 @@ export function AuditLogSettings() {
   // The live stream tells the page each time a row is written (audit.added); no timer asks for it (CRSP613).
   const refresh = useVersion('audit');
   const first = useRef(true);
-  const kind = machines ? undefined : ('person' as const);
+  // `All` asks for both kinds; the server filters by one kind only, so the page narrows the rest itself.
+  const kind = from === 'all' ? undefined : (from as 'person' | 'machine');
   const query = kind ? { kind } : {};
 
-  // The switch (and Retry) start a fresh list.
+  // A change of the From chips (and Retry) starts a fresh list.
   useEffect(() => {
     let live = true;
     setResult((r) => (r.state === 'ready' ? r : { state: 'loading' }));
@@ -93,8 +106,8 @@ export function AuditLogSettings() {
     return () => {
       live = false;
     };
-    // The switch is the only input.
-  }, [client, machines, tick]);
+    // The From chips are the only input.
+  }, [client, from, tick]);
 
   // A newer change is put on top; what is loaded stays, so the list never jumps back (UX-35).
   useEffect(() => {
@@ -137,45 +150,84 @@ export function AuditLogSettings() {
       'crsp-audit.csv',
     );
 
+  const people = [...new Set(rows.map((e) => e.actor))].sort();
+  const shown = rows.filter(
+    (e) =>
+      (!who || e.actor === who) &&
+      (!q || `${e.sentence} ${detailsOf(e)}`.toLowerCase().includes(q.toLowerCase())),
+  );
+  const countOf = (k: 'person' | 'machine') => rows.filter((e) => e.kind === k).length;
+  const word = `${shown.length} ${shown.length === 1 ? 'change' : 'changes'}`;
+
   return (
     <Page>
-      <PageHeader
-        title="Audit log"
-        lead="What people changed, newest first. crsp's own actions (cleaning, updates, new runners) are machine reports, hidden until you ask."
-      />
-      <Switch
-        label="Show machine reports"
-        on={machines}
-        onChange={(on) => {
-          setMachines(on);
-          setResult({ state: 'loading' });
-        }}
+      <PageHeader title={W.title} lead={W.lead} />
+      <FilterBar
+        label={W.title}
+        search={{ value: q, onChange: setQ, label: W.search }}
+        filters={[
+          {
+            id: 'from',
+            label: W.source,
+            kind: 'chips',
+            value: from,
+            options: [
+              { value: 'all', label: 'All' },
+              {
+                value: 'person',
+                label: W.person,
+                ...(from === 'all' || from === 'person'
+                  ? { count: countOf('person') }
+                  : {}),
+              },
+              {
+                value: 'machine',
+                label: W.machine,
+                ...(from === 'all' || from === 'machine'
+                  ? { count: countOf('machine') }
+                  : {}),
+              },
+            ],
+          },
+          {
+            id: 'who',
+            label: W.who,
+            allLabel: 'Everyone',
+            value: who,
+            options: people.map((p) => ({ value: p, label: p })),
+          },
+        ]}
+        onChange={setFv}
+        count={word}
       />
       <Load
         result={result.state === 'ready' ? { ...result, data: rows } : result}
         what="the audit log"
         reload={() => setTick((t) => t + 1)}
       >
-        {(items) => (
+        {() => (
           <Pane
-            title={machines ? 'Changes and machine reports' : 'Changes'}
-            count={items.length}
+            title={W.title}
+            count={shown.length}
+            actions={<ExportButton primary what="the audit log" onExport={exportAll} />}
           >
             <Stack>
-              <ListToolbar
-                label="Audit log"
-                actions={
-                  <ExportButton primary what="the audit log" onExport={exportAll} />
-                }
-              />
-              {items.length === 0 ? (
-                <Empty title="No changes yet. A change somebody makes in the console shows up here." />
+              {shown.length === 0 ? (
+                <Message tone="note">{rows.length === 0 ? W.empty : W.noMatch}</Message>
               ) : (
-                <ul className="ds-plain-list" aria-label="Audit log">
-                  {items.map((e) => (
-                    <AuditRow key={e.id} e={e} />
-                  ))}
-                </ul>
+                <Table<Event>
+                  caption={W.title}
+                  columns={COLUMNS}
+                  rows={shown}
+                  rowKey={(e) => String(e.id)}
+                  rowLabel={(e) => e.sentence}
+                  fold="lines"
+                  expandLabel="Details"
+                  detail={{
+                    label: 'Details',
+                    render: (e) => <Code>{detailsOf(e)}</Code>,
+                  }}
+                />
               )}
               {next ? (
                 <Button
