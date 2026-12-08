@@ -17,3 +17,10 @@ Three port agents (CRSP745 Doctor, CRSP746 Analytics, CRSP747 Settings) are runn
 
 ## Rules
 Read `git show origin/CRSP590-work-notes:docs/work/agent-common.md` (setup; docs pin db9a623). Report `docs/work/CRSP753/report.md` within 10 min, then after every step. Never stop for size. Never --no-verify, never bypass hooks, never DELIVERY_FREEZE_OVERRIDE, never touch .gitleaksignore/.gitleaks.toml, never commit spec files, no AI attribution. Final message first line READY or NOT READY.
+
+## Rerun 08 Dec 01:35 — owner answer D395: three-way merge
+Your first run stopped NOT READY (report on `CRSP753-ui-sync`). The owner chose option 1: a **three-way merge**, not an overwrite.
+- Continue on branch `CRSP753-ui-sync`. Drop your local overwrite commit (it was never pushed). Merge `origin/LOOK145-review-1207` into the branch, limited to `packages/ui`: `git merge --no-commit --no-ff origin/LOOK145-review-1207`, then `git checkout HEAD -- $(git diff --name-only --cached | grep -v '^packages/ui/')` for everything outside packages/ui, so only packages/ui changes.
+- Conflicts (about 22 files): the review build's look and API win in a hunk both sides changed. A part or export the console still uses and the review build deleted stays. Keep the console's dependency pins (one react-router-dom).
+- Then the console typecheck, lint and unit tests must pass. Fix pages only where a kept part's API changed; never hand-make UI in a page.
+- Pre-push gate as before; local e2e slices for the pages touched; docs note. Report READY or NOT READY in the first lines of the report.
