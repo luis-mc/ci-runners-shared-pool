@@ -119,29 +119,17 @@ export function RunnerActionBar({
             </>
           }
           primary={
-            paused ? (
-              <Button
-                kind="primary"
-                onPress={() => void act.run('resume')}
-                busy={act.busy}
-                busyLabel="Resuming"
-                disabled={off}
-                reason={why}
-              >
-                Resume
-              </Button>
-            ) : (
-              <Button
-                kind="primary"
-                onPress={() => void act.run('pause')}
-                busy={act.busy}
-                busyLabel="Pausing"
-                disabled={pauseReason !== undefined}
-                reason={pauseReason}
-              >
-                Pause
-              </Button>
-            )
+            // One primary button whose words and call follow the runner state (UX-71: one primary in the bar).
+            <Button
+              kind="primary"
+              onPress={() => void act.run(paused ? 'resume' : 'pause')}
+              busy={act.busy}
+              busyLabel={paused ? 'Resuming' : 'Pausing'}
+              disabled={paused ? off : pauseReason !== undefined}
+              reason={paused ? why : pauseReason}
+            >
+              {paused ? 'Resume' : 'Pause'}
+            </Button>
           }
         />
       )}

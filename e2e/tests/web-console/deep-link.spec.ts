@@ -47,7 +47,7 @@ test('an unknown path shows not found with a link to the overview', async ({ pag
 test('an old address opens the page that replaced it', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/setup/pool/machines/m1');
-  await expect(page).toHaveURL(/\/pool\/machines\/m1$/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/pool/machines/m1');
   await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
   await page.goto('/pool/history');
   await expect(page).toHaveURL(/\/runs\/history$/);
