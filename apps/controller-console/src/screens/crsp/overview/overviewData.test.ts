@@ -9,6 +9,7 @@ const finding = (severity: string, id: string): Schemas['DoctorFinding'] =>
     severity,
     title: `t-${id}`,
     subject: { kind: 'machine', id, name: id },
+    fix: { text: 'f', link: `/pool/machines/${id}` },
   }) as unknown as Schemas['DoctorFinding'];
 
 describe('percentile', () => {
@@ -38,6 +39,15 @@ describe('warningsOf', () => {
     ]);
     expect(w.map((x) => x.key)).toEqual(['c', 'a']);
     expect(w[0]?.word).toBe('error');
+  });
+
+  it('opens the problem row on the page of its object, else on Doctor (CRSP745)', () => {
+    const [w] = warningsOf([finding('fail', 'm1')]);
+    expect(w?.to).toBe('/pool/machines/m1#problem-m1');
+    const [d] = warningsOf([
+      { ...finding('warn', 'x'), fix: { text: 'f' } },
+    ]);
+    expect(d?.to).toBe('/doctor#problem-x');
   });
 });
 

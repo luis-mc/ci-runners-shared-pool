@@ -1,27 +1,23 @@
 # CRSP745 report: port Doctor (RELEASE-131)
 
-Status: NOT READY. Setup done, branch and draft PR open, no console code ported yet. This run ended after reading both sides.
+Status: IN PROGRESS. Doctor page, problem table, leftovers pane and element-page problem panes ported; parity screenshots next.
 
 ## Done
-- Setup: Node 24, gitleaks 8.30.1, golangci-lint 2.15.0, pnpm install, docs scripts. The pre-push hook builds the docs index from the dev-standards pin in `.github/workflows/dev-standards.yml` (db9a623), not 7f582c8 from agent-common.md; build with that pin or the push is refused.
-- Branch `CRSP745-port-doctor` from `origin/CRSP744-integration`, pushed.
+- packages/ui: `PageHeader` gains `facts` and `live` (title-line counts, live mark; additive, a header without them is unchanged), `SummaryItems` exported, CSS moved from the prototype; test `PageHeaderLine.test.tsx`. components.md 1 amended, CHANGES C30. Analytics and Settings may use the same props.
+- Doctor (`screens/doctor`): `Doctor.tsx` rewritten on the LOOK214 layout; new `ProblemTable.tsx` (the one problem table + `ProblemsPane`), `problems.ts` (finding → row model, short what, help topic, `problemPath`), `doctorWords.ts`, `ElementProblems.tsx`; `Leftovers.tsx` reshaped (columns per machine, Remove/Cancel, opened from the row). Old `FixIt.tsx` and `DoctorChecks.tsx` removed.
+- Element pages: machine page, runner page, repository page get "Needs you"; Setup Machines ("Machine and runner setup issues", replaces the hand list), Runners ("Runner setup issues", new `issues` prop on `RunnersList`), Repositories ("Repository issues").
+- Links: Overview warnings and the worst finding open `<object page>#problem-<id>`, else `/doctor#problem-<id>`.
+- Words: content.md "Doctor words (CRSP745)", CHANGES C31. Feature spec section 4 rewritten, change note `features/doctor/changes/CRSP745.md`.
+- Tests: console 1792 pass (doctor 111), packages/ui 1264 pass, `pnpm -r typecheck` and `pnpm -r lint` clean, design-system-follow green, docs_check --strict 0/0.
 
-## Read
-Prototype: `apps/ci-run-prototype/src/doctor214.tsx` (1278 lines; route `/doctor`, `main.tsx:326`), with `checks.ts`, `store.ts`, `places.ts`, `setup8.tsx` (`troubleOf`), `ready6.tsx` (Get this machine ready wizard), `help214.tsx`, `words.ts` (`DOCTOR_WORDS`, `TOP_WORDS`).
-Console: `apps/controller-console/src/screens/doctor/` (Doctor.tsx, FixIt.tsx, Leftovers.tsx, DoctorChecks.tsx, ManualFold.tsx, fixClient.ts; real API `/api/v1/doctor/findings|runs|fixes`).
-Every shared part the prototype Doctor imports exists in `packages/ui` (ActionBar, CodeBlock, Dialog, Disclosure, FactGrid, MoreSection, Steps, Table with `fold="lines"`/`detail.rowOpen`/`action`). The prototype's `packages/ui` has diverged a lot (316 files); check each part's props before use.
-
-## What the port needs (prototype to console)
-1. Page: PageHeader with facts (to fix, pass) and live line; "To fix" Pane with one `ProblemTable` (status glyph, object as link + short what, Fix button on the row, row expand with Why / What the fix does / What crsp saw / Target / Needs admin / Help / Cause, command, "I'll do it myself" Disclosure with OS tabs, "Check again"); Dialog confirm for removal fixes; Fix all in ActionBar (shown when 2+ safe fixes or one busy); Passing checks pane with one folded table per group and Run again; More section (last check, webhook address and mode); suggestions line; no-run state; viewer state (disabled with reason).
-2. `ProblemTable` becomes one shared part (packages/ui or one console common module) used by Doctor and the machine, runner, repository and Machines pages ("Needs you" pane, `#problem-<id>` scroll, cause link on a repository).
-3. Leftovers pane: three columns by machine, per-item status, bar, result line, Remove/Cancel.
-4. Get this machine ready wizard from the Docker problem.
-5. Links from other pages to `/doctor#problem-<id>`; console addresses in `screens/crsp/common/paths.ts`.
-6. Words into design-system next-version `content.md` with CHANGES entries; feature spec `docs/features/` update and `docs_fold.py note`; e2e specs into `docs/work/CRSP745/specs.patch`.
-
-## Gaps and owner questions (found so far)
-- The prototype shows demo-only problems (webhook late, mac queue, CPU cap, repository permission, GitHub-only and crsp-only runners, runner service). Which of these the API's doctor findings already carry is not checked yet; any without a finding or fix endpoint needs a Go field or an honest empty state.
-- The prototype's per-fix `does`, `info.target`, `info.command`, `admin` fields: the API finding model may lack them (check `apps/controller/internal/api` doctor findings).
+## Gaps and owner questions
+- Column "Check" of the passing tables is a retired word in this design-system version; the console says "What it checks". Keep, or un-retire Check?
+- The API has one `detail` per finding: the prototype's separate "crsp saw" line is not drawn (Why shows `detail`, else the fix text). Short what is derived from the title (no API field).
+- Prototype "Caused by" on a repository (a machine problem shown on the repositories it hurts) needs a cause link the API does not send; only problems whose subject is that repository show there.
+- Machines and Runners lists show their issues as a pane under the list; the prototype has Issues tabs (a Setup layout change outside Doctor).
+- Machine page keeps the health pane "Needs a look" (machine health facts the doctor does not report) under the new "Needs you".
+- "Get this machine ready" opens the console's wizard page (`/pool/machines/<id>/ready`) instead of drawing the wizard inside Doctor.
+- After leftovers removal the pane stays (with per-item results) next to "The N leftovers are handled."; the prototype hides it.
 
 ## Parity list
-Not started (needs the prototype running on port 5290 and the console side by side).
+Not done yet (next step).

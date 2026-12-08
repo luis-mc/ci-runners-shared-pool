@@ -13,6 +13,7 @@ import { LoadMeters } from '../../pool/machine/LoadMeters';
 import { MachineFacts } from '../../pool/machine/MachineFacts';
 import { MachineHead } from '../../pool/machine/MachineHead';
 import { NeedsALook } from '../../pool/machine/NeedsALook';
+import { ElementProblems, onMachine } from '../../doctor/ElementProblems';
 import { RunnerLines } from '../../pool/machine/RunnerLines';
 import { RunningHere, WaitingForMachine } from '../../pool/machine/RunningHere';
 import { StatsPane } from '../../pool/machine/StatsPane';
@@ -41,6 +42,12 @@ export function MachinePanes({
     <Stack gap="section">
       <MachineHead m={m} />
       {notices}
+      <ElementProblems
+        match={onMachine(
+          m.id,
+          own.map((r) => r.name),
+        )}
+      />
       <NeedsALook m={m} health={h} />
       <LoadMeters m={m} runners={own} />
       <RunningHere m={m} idle={idle} />

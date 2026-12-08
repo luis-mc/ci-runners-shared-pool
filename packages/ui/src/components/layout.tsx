@@ -1,7 +1,10 @@
 // Layout primitives. Apps pass data and children; they never write a class or a style (UX-2, R6.8).
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pane } from './Pane';
 import { CommandLine } from './FrameExtras';
+import { LIVE_WORDS } from './Live';
+import { usePopoverDismiss } from './Popover';
+import { SummaryItems, type SummaryItem } from './SummaryLine';
 
 type Gap = 'tight' | 'normal' | 'loose';
 /** A Stack also has the gap between the sections of a page: 32 px, `--ds-space-6` (LOOK16, D35). */
@@ -101,13 +104,60 @@ export function Section({
   );
 }
 
-/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). */
+/** The live mark of a page header's title line (LOOK222): a dot and the time of the last change. The full sentence is its
+ * accessible name and tooltip; a press (a tap on a phone) shows it under the title line until a press outside or Escape. */
+export interface PageLive {
+  /** The time of the last change: "08:02". */
+  at: string;
+  /** The full sentence: "3 to fix, 12 pass · 08:02". */
+  text: string;
+  /** The word before the time on a wide screen; a phone shows the dot and the time only. Default `live`. */
+  word?: string | undefined;
+}
+
+function LiveDot({ live }: { live: PageLive }) {
+  const [open, setOpen] = useState(false);
+  const { buttonRef, panelRef } = usePopoverDismiss<HTMLButtonElement, HTMLSpanElement>(
+    open,
+    () => setOpen(false),
+  );
+  return (
+    <span className="ds-page-header__live">
+      <button
+        ref={buttonRef}
+        type="button"
+        className="ds-page-header__live-mark"
+        aria-label={live.text}
+        aria-expanded={open}
+        title={live.text}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <span className="ds-page-header__live-dot" aria-hidden="true">
+          ●
+        </span>
+        <span className="ds-page-header__live-word" aria-hidden="true">
+          {live.word ?? LIVE_WORDS.live}
+        </span>
+        <span aria-hidden="true">{live.at}</span>
+      </button>
+      {open ? (
+        <span ref={panelRef} className="ds-page-header__live-text" role="status">
+          {live.text}
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). With `facts` or `live` the title line also carries the page's counts and the live mark (LOOK222, CRSP745). */
 export function PageHeader({
   title,
   lead,
   action,
   hint,
   cli,
+  facts,
+  live,
 }: {
   title: string;
   lead?: string | undefined;
@@ -115,11 +165,29 @@ export function PageHeader({
   cli?: string | undefined;
   action?: ReactNode | undefined;
   hint?: string | undefined;
+  /** LOOK222 (D363): the page's counts on the title line, muted ` · ` between them; a tone only on a count that means
+   * a state (waiting, failed). Replaces a summary sentence. */
+  facts?: readonly SummaryItem[] | undefined;
+  /** LOOK222 (D364): the live dot with the time of the last change, at the end of the title line. */
+  live?: PageLive | undefined;
 }) {
+  const line = (facts && facts.length > 0) || live;
   return (
-    <header className="ds-page-header">
+    <header className="ds-page-header" data-compact={line ? '' : undefined}>
       <div className="ds-page-header__text">
-        <h1 className="ds-h1">{title}</h1>
+        {line ? (
+          <div className="ds-page-header__line">
+            <h1 className="ds-h1">{title}</h1>
+            {facts && facts.length > 0 ? (
+              <p className="ds-page-header__facts">
+                <SummaryItems items={facts} />
+              </p>
+            ) : null}
+            {live ? <LiveDot live={live} /> : null}
+          </div>
+        ) : (
+          <h1 className="ds-h1">{title}</h1>
+        )}
         {lead ? <p className="ds-page-header__lead">{lead}</p> : null}
         <CommandLine cli={cli} />
       </div>
