@@ -131,7 +131,11 @@ function RepoPage({
   children: ReactNode;
 }) {
   const base = githubRepoBase(runUrl);
-  return base ? <GitHubLink href={`${base}/${path}`}>{children}</GitHubLink> : <>{children}</>;
+  return base ? (
+    <GitHubLink href={`${base}/${path}`}>{children}</GitHubLink>
+  ) : (
+    <>{children}</>
+  );
 }
 
 export const PrLink = ({ runUrl, n }: { runUrl: string | undefined; n: number }) => (
@@ -139,12 +143,24 @@ export const PrLink = ({ runUrl, n }: { runUrl: string | undefined; n: number })
     PR #{n}
   </RepoPage>
 );
-export const BranchLink = ({ runUrl, branch }: { runUrl: string | undefined; branch: string }) => (
+export const BranchLink = ({
+  runUrl,
+  branch,
+}: {
+  runUrl: string | undefined;
+  branch: string;
+}) => (
   <RepoPage runUrl={runUrl} path={`tree/${branch}`}>
     {branch}
   </RepoPage>
 );
-export const CommitLink = ({ runUrl, sha }: { runUrl: string | undefined; sha: string }) => (
+export const CommitLink = ({
+  runUrl,
+  sha,
+}: {
+  runUrl: string | undefined;
+  sha: string;
+}) => (
   <RepoPage runUrl={runUrl} path={`commit/${sha}`}>
     {sha}
   </RepoPage>

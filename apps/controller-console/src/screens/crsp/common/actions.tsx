@@ -222,7 +222,9 @@ export function RunActionBar({
     <>
       <ActionBar
         status={parts.status || idle}
-        secondary={href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null}
+        secondary={
+          href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null
+        }
         primary={
           <>
             {parts.main ? (
