@@ -27,7 +27,12 @@ const LONG = '12.30.100-rc.11';
 
 const STATES: Record<string, Record<string, unknown>> = {
   idle: {},
-  available: { state: 'available', available: LONG, policy: 'ask_first', notes: 'Fixes.' },
+  available: {
+    state: 'available',
+    available: LONG,
+    policy: 'ask_first',
+    notes: 'Fixes.',
+  },
   updating: {
     state: 'installing',
     available: '1.5.0',
@@ -46,7 +51,9 @@ const STATES: Record<string, Record<string, unknown>> = {
     available: '1.5.0',
     failures: { version: '1.5.0', count: 1, retry_at: '2026-11-21T20:00:00Z' },
     cause: 'The service did not answer after the install.',
-    log_lines: ['a-log-line-without-any-break-point-abcdefghijklmnopqrstuvwxyz0123456789'],
+    log_lines: [
+      'a-log-line-without-any-break-point-abcdefghijklmnopqrstuvwxyz0123456789',
+    ],
   },
 };
 
@@ -57,7 +64,9 @@ async function api(page: Page, over: Record<string, unknown>) {
     if (route.request().method() === 'GET') {
       if (path.endsWith('/status')) return route.fulfill({ json: status });
       return route.fulfill({
-        json: [{ machine_id: 'm2', name: 'build-2', version: '1.3.0', state: 'needs_you' }],
+        json: [
+          { machine_id: 'm2', name: 'build-2', version: '1.3.0', state: 'needs_you' },
+        ],
       });
     }
     return route.fulfill({ json: {} });
@@ -85,10 +94,16 @@ for (const [name, over] of Object.entries(STATES))
           for (const el of Array.from(pane.querySelectorAll<HTMLElement>('*'))) {
             const r = el.getBoundingClientRect();
             if (r.width === 0 || r.height === 0 || el.tagName === 'INPUT') continue;
-            if (el.closest('[data-scroll], .ds-scroll, pre, code, [role="region"][tabindex]'))
+            if (
+              el.closest(
+                '[data-scroll], .ds-scroll, pre, code, [role="region"][tabindex]',
+              )
+            )
               continue;
             if (r.right > pr.right + 1 || r.left < pr.left - 1)
-              out.push(`${window.innerWidth}: ${el.tagName}.${el.className} ${r.left}-${r.right} leaves pane ${pr.left}-${pr.right}`);
+              out.push(
+                `${window.innerWidth}: ${el.tagName}.${el.className} ${r.left}-${r.right} leaves pane ${pr.left}-${pr.right}`,
+              );
           }
         }
         if (document.documentElement.scrollWidth > window.innerWidth + 1)
