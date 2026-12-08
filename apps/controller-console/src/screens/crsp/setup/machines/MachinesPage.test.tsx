@@ -242,7 +242,9 @@ describe('Machines > Issues', () => {
       name: /Machine and runner setup issues/,
     });
     if (!pane) throw new Error('no Issues pane');
-    expect(await within(pane).findByText(/22 leftovers of an older install/)).toBeTruthy();
+    expect(
+      await within(pane).findByText(/22 leftovers of an older install/),
+    ).toBeTruthy();
     expect(within(pane).getByRole('treegrid')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Issues 1' })).toBeTruthy();
   });

@@ -84,7 +84,9 @@ describe('the problem model (CRSP760 saw, affects)', () => {
   it('says a finding blocks a repository only when it is not about that repository', () => {
     expect(blocksRepository(dockerDown(), 'octo/app')).toBe(true);
     expect(blocksRepository(dockerDown(), 'octo/other')).toBe(false);
-    const own = dockerDown({ subject: { kind: 'repository', id: '7', name: 'octo/app' } });
+    const own = dockerDown({
+      subject: { kind: 'repository', id: '7', name: 'octo/app' },
+    });
     expect(blocksRepository(own, 'octo/app')).toBe(false);
   });
 });
@@ -138,7 +140,12 @@ describe('Get this machine ready inside Doctor (D410)', () => {
         disk_free_bytes: 50_000_000_000,
         virtualization_off: false,
         items: [
-          { id: 'docker', name: 'Docker', state: 'missing', why: 'Jobs run in containers.' },
+          {
+            id: 'docker',
+            name: 'Docker',
+            state: 'missing',
+            why: 'Jobs run in containers.',
+          },
         ],
         choices: [],
       })
