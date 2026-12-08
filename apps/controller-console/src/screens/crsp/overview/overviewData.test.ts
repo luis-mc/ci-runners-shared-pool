@@ -44,9 +44,7 @@ describe('warningsOf', () => {
   it('opens the problem row on the page of its object, else on Doctor (CRSP745)', () => {
     const [w] = warningsOf([finding('fail', 'm1')]);
     expect(w?.to).toBe('/pool/machines/m1#problem-m1');
-    const [d] = warningsOf([
-      { ...finding('warn', 'x'), fix: { text: 'f' } },
-    ]);
+    const [d] = warningsOf([{ ...finding('warn', 'x'), fix: { text: 'f' } }]);
     expect(d?.to).toBe('/doctor#problem-x');
   });
 });
