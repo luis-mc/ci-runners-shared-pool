@@ -1,3 +1,20 @@
+# CRSP767 rerun 2 report (RELEASE-131), 08 Dec, times Europe/Lisbon (= UTC)
+
+Status: in progress (gate 4 running).
+
+## Rerun 2 timeline
+- 15:15 Started from rerun2.md. Tools: Node 24.23.0, pnpm install, gitleaks 8.30.1, golangci-lint v2.15.0 (go1.27.4) in ~/bin, docs scripts.
+- 15:18 Merged origin/CRSP753-ui-sync 1e03ca3e (2c6c4397): D429 guard (`.ds-page-header__live` not an action) and D395 specs. Conflicts: CHANGES.md (753 keeps C34; this branch's entries renumbered C35 Card-lines words, C36 Card lines, C37 Pane bare; the report's older C34/C35/C36 names now read C35/C36/C37), review-visuals regenerated.
+- 15:23 Spec patch 14fc43c2 re-applied as spec files (22baefec). Two conflicts with 753's spec edits: `machines-panes.spec.ts` (753 checked the Machines search behind the phone Filters button; this branch's Machines list has no search, so the test checks the System chips at 700 px and up and the Filters button below), `pool-machines.spec.ts` (kept 753's comment). Prettier on all touched specs.
+- 15:20 bin/crsp built (`go tool task build`).
+- 15:24 Push of the merge alone refused by the e2e check (753's specs in the merge), as expected; specs committed on top and gate run on the head.
+- 15:24–15:31 Gate 4 (origin/main, --no-publish): unit FAIL, 1 of 5188: `images` TestSupervisorRestartsARunnerOnlyWhenIdle, "runner not started again". The package has no diff against main, so it fails on a clean base too; here it failed 5 of 10 runs alone. Cause: the runner ended for a restart is an orphan zombie until the cloud box's PID 1 reaps it, and `kill -0` counts a zombie as alive, so the supervisor never starts the runner again. Fixed here (owner: do not block): `pool-supervisor.sh` `session_alive` counts a zombie as gone. 20 of 20 pass alone, `images` package green.
+
+## Decisions taken without the owner (rerun 2)
+- Machines list spec at phone width: checks the Filters button, not a search (this branch's Machines list has no search, brief item 4).
+- `images` supervisor zombie fix landed on this branch although the package is not this branch's (rerun2 step 4). It is a real fix too: a container whose PID 1 reaps late would hold a restarted runner down.
+
+---
 # CRSP767 follow-up report (RELEASE-131), 08 Dec, times Europe/Lisbon (= UTC)
 
 Status: **NOT READY**. Follow-up items 1 and 3 are built; the code is pushed (d2f4ec60). The spec commit (local 114297a7, the patch 14fc43c2 as spec files) cannot be pushed: the pre-push e2e check needs a passing gate for the exact head, and the gate fails on 28 cases that also fail on the CRSP753-ui-sync base build plus the 4 D429 "no primary" cases whose guard fix belongs to CRSP753 rerun 4 (not landed at 15:03; CRSP753-ui-sync still 1e20e47d, report only). No new failure is this branch's own.
