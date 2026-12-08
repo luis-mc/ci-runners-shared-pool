@@ -1,6 +1,6 @@
 # CRSP763 report: Doctor and Analytics UI for the extras (RELEASE-134)
 
-Status: IN PROGRESS
+Status: READY
 
 ## Steps
 1. Branch `CRSP763-extras-ui` from origin/CRSP744-integration (0a7fc590); merged origin/CRSP760-doctor-data (3b1f836f) and origin/CRSP761-analytics-data (1609abbf): clean merge.
@@ -11,6 +11,10 @@ Status: IN PROGRESS
 6. Item 1 (D410): Machines and Runners Issues tabs draw the Doctor's one problem table; Runners keeps its own table for runner problems the Doctor does not name (each runner counted once). `FixIt.tsx` removed (no user left).
 7. Item 2 (D410): machine page tabs Overview, Runners, Jobs, Settings, Health at `?tab=`; settings moved from More into Settings. Unit tests that read settings open `?tab=settings`. Console suite 1869 pass.
 8. Docs: doctor, ci-run-insights and machines specs + change notes CRSP763; content.md section and CHANGES C44; docs_check --strict 0/0.
+
+9. Branch gate (--no-publish, --keep-going) on b9277eb1: setup, secret-scan, change-notes, guards, lint, typecheck, lint-windows, lint-web, unit PASS; e2e 169 pass, 6 fail. All 6 from the machine page tabs: `pool-machines` "every section" (panes now per tab) and `design-layout` "Budget and slots fields top-align" (form now on Settings). Specs edited to open the tab that holds each pane (none skipped, renamed or moved). New spec `e2e/tests/web-console/doctor-extras.spec.ts` (3 tests: crsp saw and Blocks, wizard inside Doctor at `?ready=m1`, machine tabs at `?tab=`). The 18 touched tests pass locally.
+
+10. Branch gate (--no-publish) on 5a575240: every step PASS, e2e whole suite PASS (175 tests).
 
 ## Choices taken (owner away)
 - CRSP760 sends `saw` and `affects` (not `observed`/`what` as the brief says); the short what stays derived from the title (no API field).
@@ -23,4 +27,4 @@ Status: IN PROGRESS
 - Doctor expand: the repositories a problem blocks show as `Blocks` (new word: the prototype has no word for it on Doctor; `Caused by` is the repository page's side).
 
 ## Open questions for the owner
-- (none yet)
+- None blocking. Please confirm the choices above, mainly the new word `Blocks` and UTC hour labels on the 24 h chart.
