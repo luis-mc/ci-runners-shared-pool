@@ -136,6 +136,12 @@ var portOperations = []portOperation{
 	{"getWorkflowFailures", "GET", "/api/v1/insights/workflow-failures", "P9", "user"},
 	{"getElsewhere", "GET", "/api/v1/insights/elsewhere", "P9", "user"},
 	{"unhideInsightFinding", "POST", "/api/v1/insights/findings/{findingId}/unhide", "P9", "admin"},
+	{"listAnalyticsSuggestions", "GET", "/api/v1/analytics/suggestions", "CRSP752", "user"},
+	{"applyAnalyticsSuggestion", "POST", "/api/v1/analytics/suggestions/{suggestionId}/apply", "CRSP752", "admin"},
+	{"hideAnalyticsSuggestion", "POST", "/api/v1/analytics/suggestions/{suggestionId}/hide", "CRSP752", "admin"},
+	{"showAnalyticsSuggestion", "POST", "/api/v1/analytics/suggestions/{suggestionId}/show", "CRSP752", "admin"},
+	{"listAnalyticsRunElsewhere", "GET", "/api/v1/analytics/run-elsewhere", "CRSP752", "user"},
+	{"getAnalyticsFailureCauses", "GET", "/api/v1/analytics/failure-causes", "CRSP752", "user"},
 }
 
 // TestPortOperationsAreDeclared proves each port round 1 operation is in the

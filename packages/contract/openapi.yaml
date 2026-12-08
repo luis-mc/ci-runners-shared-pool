@@ -8242,6 +8242,138 @@ paths:
                 $ref: '#/components/schemas/JobResources'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions:
+    get:
+      operationId: listAnalyticsSuggestions
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Suggestions with their state
+      description: >-
+        CRSP752. The open findings of the pool as suggestions, newest saving first, hidden and applied ones included with their state. `days` sets the range of the basis and of enough_data (finished jobs in the range, at least 50). An id is stable while its finding is open.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestionList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions/{suggestionId}/apply:
+    post:
+      operationId: applyAnalyticsSuggestion
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Record that a suggestion was applied
+      description: >-
+        CRSP752. Sets the state to applied (it stays applied). The change itself is made by the action plan of the finding (createInsightPlan). 404 unknown id, 409 when the suggestion is hidden.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SuggestionId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestion'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions/{suggestionId}/hide:
+    post:
+      operationId: hideAnalyticsSuggestion
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Hide a suggestion for 7 days
+      description: >-
+        CRSP752. Sets the state to hidden until now + 7 days; after that it is open again if the finding still holds. 404 unknown id, 409 when it is applied.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SuggestionId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestion'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions/{suggestionId}/show:
+    post:
+      operationId: showAnalyticsSuggestion
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Show a hidden suggestion again
+      description: >-
+        CRSP752. Clears the hide. 404 unknown id, 409 when the suggestion is not hidden now.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SuggestionId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestion'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/run-elsewhere:
+    get:
+      operationId: listAnalyticsRunElsewhere
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Jobs that ran off the pool and the pool machines that could take them
+      description: >-
+        CRSP752. For each repository job that ran on a GitHub-hosted or other runner in the range: where it ran, and each pool machine of the same system with the expected wait and run time and the change, from the pool's own runs of that job on that machine. A machine has numbers only after 5 successful runs of the job on it in the range; an item with no machine that has numbers is `known: false` with the reason.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsRunElsewhereList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/failure-causes:
+    get:
+      operationId: getAnalyticsFailureCauses
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Failed jobs by cause, with the runner detail and by repository
+      description: >-
+        CRSP752. The classifier of getInsightFailureCauses (cancelled, runner, flaky, code; one cause per job, first that fits), with the runner split into runner_lost, machine_offline and setup_step (timed out before the job started), and the counts by repository.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsFailureCauses'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   parameters:
     Days:
@@ -8477,6 +8609,14 @@ components:
       schema:
         type: integer
         minimum: 1
+    SuggestionId:
+      name: suggestionId
+      in: path
+      required: true
+      description: The id of a suggestion, as listAnalyticsSuggestions gives it.
+      schema:
+        type: string
+        maxLength: 40
     FindingId:
       name: findingId
       in: path
@@ -9169,6 +9309,134 @@ components:
             crsp yet.
         cost_usd:
           type: number
+    AnalyticsSuggestionState:
+      type: object
+      required: [state]
+      properties:
+        state: {type: string, enum: [open, applied, hidden]}
+        hidden_until: {type: string, format: date-time}
+        applied_at: {type: string, format: date-time}
+    AnalyticsSuggestion:
+      type: object
+      required: [id, kind, title, why, target, saving, basis, confidence, state, first_seen, last_seen]
+      properties:
+        id: {type: string}
+        kind: {type: string, enum: [second_machine, cache, move_job, flaky_test, slots, other]}
+        title: {type: string}
+        why: {type: string}
+        target:
+          type: object
+          properties:
+            repository: {type: string}
+            subject: {type: string}
+        saving:
+          type: object
+          required: [minutes_week]
+          properties:
+            minutes_week: {type: integer}
+        basis:
+          type: object
+          required: [text, jobs, from, to]
+          properties:
+            text: {type: string}
+            jobs: {type: integer}
+            from: {type: string, format: date-time}
+            to: {type: string, format: date-time}
+        confidence: {type: string, enum: [high, medium, low]}
+        apply:
+          description: Present when the finding has a setup change; start it with createInsightPlan for `finding_id`.
+          type: object
+          required: [action, finding_id]
+          properties:
+            action: {type: string, enum: [machine_slots, repo_parallel_limit, light_lane]}
+            finding_id: {type: integer, format: int64}
+        finding_id: {type: integer, format: int64}
+        state: {$ref: '#/components/schemas/AnalyticsSuggestionState'}
+        first_seen: {type: string, format: date-time}
+        last_seen: {type: string, format: date-time}
+    AnalyticsSuggestionList:
+      type: object
+      required: [items, open_count, open_minutes_week, enough_data, generated_at]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AnalyticsSuggestion'}}
+        open_count: {type: integer}
+        open_minutes_week: {type: integer}
+        enough_data: {type: boolean}
+        generated_at: {type: string, format: date-time}
+    AnalyticsRanOn:
+      type: object
+      required: [kind, label, runs]
+      properties:
+        kind: {type: string, enum: [hosted, other]}
+        label: {type: string}
+        runs: {type: integer}
+        run_p50_seconds: {type: integer, description: Absent when no run had both times.}
+        wait_p50_seconds: {type: integer}
+        cost_week: {type: number, description: Dollars a week at the savings rates; absent without a price.}
+    AnalyticsCandidate:
+      type: object
+      required: [machine_id, machine, os, arch, online, runs]
+      properties:
+        machine_id: {type: string}
+        machine: {type: string}
+        os: {type: string}
+        arch: {type: string}
+        online: {type: boolean}
+        runs: {type: integer, description: Successful pool runs of this job on this machine in the range.}
+        expected_wait_seconds: {type: integer}
+        expected_run_seconds: {type: integer}
+        change_seconds: {type: integer, description: Negative is faster. Absent with fewer than 5 runs.}
+        change_money_week: {type: number, description: Negative is cheaper. Absent without a price.}
+    AnalyticsRunElsewhereItem:
+      type: object
+      required: [repository, job, ran_on, known, candidates]
+      properties:
+        repository: {type: string}
+        job: {type: string}
+        ran_on: {$ref: '#/components/schemas/AnalyticsRanOn'}
+        known: {type: boolean}
+        unknown_reason: {type: string, enum: [no_history_on_pool, too_few_runs, no_matching_machine]}
+        candidates: {type: array, items: {$ref: '#/components/schemas/AnalyticsCandidate'}}
+    AnalyticsRunElsewhereList:
+      type: object
+      required: [items, days, generated_at]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/AnalyticsRunElsewhereItem'}}
+        days: {type: integer}
+        generated_at: {type: string, format: date-time}
+    AnalyticsCauseRow:
+      type: object
+      required: [cause, jobs, share]
+      properties:
+        cause: {type: string, enum: [code, flaky, runner, cancelled]}
+        jobs: {type: integer}
+        share: {type: number}
+        detail:
+          type: array
+          items:
+            type: object
+            required: [reason, jobs]
+            properties:
+              reason: {type: string, enum: [runner_lost, machine_offline, setup_step]}
+              jobs: {type: integer}
+    AnalyticsRepoCauses:
+      type: object
+      required: [repository, code, flaky, runner, cancelled]
+      properties:
+        repository: {type: string}
+        code: {type: integer}
+        flaky: {type: integer}
+        runner: {type: integer}
+        cancelled: {type: integer}
+    AnalyticsFailureCauses:
+      type: object
+      required: [days, total_failed, causes, by_repository, generated_at]
+      properties:
+        days: {type: integer}
+        total_failed: {type: integer}
+        causes: {type: array, items: {$ref: '#/components/schemas/AnalyticsCauseRow'}}
+        by_repository: {type: array, items: {$ref: '#/components/schemas/AnalyticsRepoCauses'}}
+        generated_at: {type: string, format: date-time}
     ElsewhereReport:
       type: object
       description: Port P9. Jobs of the range that did not run on the pool, and why.
