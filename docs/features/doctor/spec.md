@@ -88,12 +88,13 @@ States:
 
 | State | What the screen shows |
 |---|---|
-| Never run | The lead "No check has run yet." with Run checks (UX-6). The screen starts a run by itself when it opens with no run or one older than 10 minutes and the user is an admin (CRSP665), so Run checks is busy: Checking |
+| Never run | The lead "No check has run yet." with Run checks, the header's one primary (UX-6, UX-4). The screen starts a run by itself when it opens with no run or one older than 10 minutes and the user is an admin (CRSP665), so Run checks is busy: Checking |
 | Running | Run checks again is busy: Checking; the findings are read again when the run ends (UX-13, UX-19) |
 | All healthy | No To fix pane; the title line says "0 to fix" and the live sentence "Nothing to fix, M pass" (UX-26) |
 | Findings | The list, worst first. Problem and Needs you tones never by colour alone (UX-26, UX-17) |
 | Partial | A note names the machines or services that could not be checked and why (UX-6) |
 | Could not run | What, why and what next (UX-28; components 19) |
+| Could not load | "Could not load the doctor findings." with Try again; Run checks stays the header's primary (UX-28, UX-4) |
 
 ## 5. Functional requirements
 

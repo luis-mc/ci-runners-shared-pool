@@ -189,8 +189,10 @@ export function DoctorScreen() {
   const at = clockOf(data?.last_run_at);
   const areas = [...new Set(pass.map((f) => areaOf(f.check)))].sort(areaOrder);
 
-  const runButton = (word: string) => (
+  // No run yet, or the findings could not load: Run checks is the one thing to do, the header's primary (UX-4).
+  const runButton = (word: string, primary = false) => (
     <Button
+      {...(primary ? { kind: 'primary' as const } : {})}
       busy={checking}
       busyLabel={W.checking}
       disabled={!admin}
@@ -206,6 +208,9 @@ export function DoctorScreen() {
       <PageHeader
         title={W.title}
         lead={noRun ? W.noRun : undefined}
+        action={
+          noRun || result.state === 'failed' ? runButton(W.runFirst, true) : undefined
+        }
         facts={
           data && !noRun
             ? [
@@ -237,9 +242,7 @@ export function DoctorScreen() {
             {lo.phase === 'gone' && lo.error === undefined ? (
               <Message tone="done">{W.leftoverDone(lo.total)}</Message>
             ) : null}
-            {noRun ? (
-              <p className="ds-fold-line">{runButton(W.runFirst)}</p>
-            ) : problems.length === 0 ? null : (
+            {noRun || problems.length === 0 ? null : (
               <Pane title={W.toFix} count={problems.length} tone="problem">
                 <ProblemTable findings={items} caption={W.toFix} act={act} />
               </Pane>

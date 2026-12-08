@@ -20,4 +20,23 @@ Status: IN PROGRESS. Doctor page, problem table, leftovers pane and element-page
 - After leftovers removal the pane stays (with per-item results) next to "The N leftovers are handled."; the prototype hides it.
 
 ## Parity list
-Not done yet (next step).
+Screens in `docs/work/CRSP745/screens/`: `proto-*` is the prototype (`/doctor?problem=docker,disk,webhook,service,runners`, machine page `?problem=docker,service`), `console-*` the console on the mocked API (5 problems, 3 passing checks), at 1300, 393 and 360 px. No sideways scroll on any console page. Console errors: only 404s of endpoints the scratch mock does not answer (`/api/v1/events`, machine `uptime` and `pool-size-check`), none from the Doctor.
+
+Doctor page, same in both:
+- Title line: "Doctor", red "N to fix", "· N pass", green live dot with the time (phone: time only).
+- To fix pane, red title with count: one row a problem, failures first; status icon, the object as a link, the short what; fix button on the row (danger for removals); phone: the button under the line.
+- Leftovers row says "Remove N" and opens the leftovers pane; registration removals ask in a dialog.
+- Passing pane with count: one fold per area "<Area> N pass", the suggestions line, "Run checks again" at the end; More fold below; "N safe to fix at once." with Fix all N as the primary.
+
+Doctor page, differences:
+- Prototype has a sortable "Problem ↕" header (phone: a Sort button); the console column sorts by clicking the header but shows no ↕ until sorted and no phone Sort button (shared `Table` behaviour, not changed in a Doctor task).
+- Console Fix all bar is the shared sticky `ActionBar` (stays at the bottom of the viewport); the prototype draws it after More.
+- Console shows the CRSP layout's pane-number keys (¹To fix, ²Passing) and the "Live updates paused" note of the dev mock; the prototype draws its review banner instead. Frame differences, not Doctor.
+- Prototype's object names (Linux server, 3 machines) come from its demo data; the console uses `subject.name` from the API, so a leftovers problem is one row a machine, not one "3 machines" row.
+- Prototype rows like "CPU cap did not apply", "runner wrong labels", "no permission to read Actions settings" have no doctor check in the API yet; the console shows what the API reports.
+
+Machine page (GameRoomPC), same: "Needs you N" pane at the top of the page with the same problem rows and fix buttons; `#problem-<id>` scrolls to the row.
+Machine page, differences: the prototype's machine page has Overview/Runners/Jobs/Settings/Health tabs (a Setup layout outside Doctor); the console keeps its panes and its health pane "Needs a look" under "Needs you".
+
+Fixed during the check: the no-run and could-not-load states had no primary; "Run checks" is now the header's primary there (UX-4), which also removes an uneven gap the DOM layout scan found.
+

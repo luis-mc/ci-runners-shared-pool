@@ -137,6 +137,8 @@ describe('Doctor header', () => {
     expect(await screen.findByText('No check has run yet.')).toBeTruthy();
     const buttons = screen.getAllByRole('button', { name: 'Run checks' });
     expect(buttons.length).toBe(1);
+    // The one thing to do: the header's primary (UX-4).
+    expect(buttons[0]?.getAttribute('data-kind')).toBe('primary');
     expect(screen.queryByRole('region', { name: 'Passing' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'To fix' })).toBeNull();
     fireEvent.click(buttons[0] as HTMLElement);
