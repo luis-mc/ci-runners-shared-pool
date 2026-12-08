@@ -4185,3 +4185,31 @@ The topics, in the order of the tree:
 | `/help/settings` | Reference | Settings | Every setting, in one line. |
 | `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
 | `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |
+
+## CRSP767 Machines and Pool configuration words
+
+The words of Setup > Machines and Setup > Pool configuration, as the review build draws them (CRSP767, RELEASE-131). Words that already stand in "CRSP, Pool and Setup words" are not repeated.
+
+| Where | Word | Rule |
+|---|---|---|
+| Machines, title line | `Machines`, then `N machines · N need a look` and the live mark | One machine reads `1 machine`; one that needs a look reads `1 needs a look`. |
+| Machines, tabs | `List`, `Default settings`, `Issues N` | Each tab has its own address: `/pool/machines`, `/pool/machines/defaults`, `/pool/machines/issues`. `Issues` shows its count and the problem tone when above 0. |
+| Machines, filter row | `System` (chips: `Every system`, `Windows`, `macOS`, `Linux`), `Size`, `Type`, `N machines` | |
+| Machines, Size | `Every size`, `Small (under 16 GB)`, `Medium (16 to 63 GB)`, `Large (64 GB and more)` | From the memory the machine reports. |
+| Machines, Type | `Every type`, `Docker containers`, `Tart VMs`, `Host runners`, `Other virtual machines` | A machine matches when one of its runners runs that way. |
+| Machines, table heads | `Status`, `Machine`, `System`, `Slots busy`, `CPU`, `Memory`, `Disk used`, `Version`, `Last seen` | `Disk used` is a whole percent. |
+| Machines, empty | `No machine matches. Choose Every system, size or type.` / `No machines yet. Use Add a machine below to start.` | |
+| Machines, bottom bar | `Agent installers`, `Add a machine` | The only two. Pause, Resume and Remove are on the machine's page. |
+| Default settings, pane | `Default settings N` and the lead `A machine keeps its own value until you apply the default. Apply asks first when some machines differ.` | |
+| Default settings, heads | `Default for every machine`, `Machines with this value`, `Apply` | `Machines with this value` reads `4 of 5`. |
+| Default settings, rows | `CPU budget`, `Memory budget`, `Keep free on disk`, `Clean the workspace` | Each with its one-line help (below). |
+| Default settings, help | `The share of the CPU the jobs may use before crsp stops giving the machine new jobs.` / `The share of the memory the jobs may use before crsp stops giving the machine new jobs.` / `crsp cleans caches when less than this is free.` / `When a runner wipes the folder a job worked in.` | |
+| Default settings, choices | `50%` `60%` `70%` `80%` (CPU); `75%` `85%` `90%` (memory); `10 GB` `20 GB` `50 GB`, `Not set` (disk); `After every job`, `When the runner is idle` (workspace) | A value a machine has that is not in the list is added to it. |
+| Default settings, apply | `Apply to all machines`, busy `Applying`; disabled `Choose a default first.` when Keep free on disk has no default | `Not built yet` on Clean the workspace: the controller has no such setting. |
+| Default settings, dialog | `Apply {setting} to all machines`, `These machines have another value than the default {value}. Tick the ones to overwrite; the others keep theirs.`, `Has {value} now`, `Overwrite N machines`, `Tick at least one machine.` | |
+| Default settings, result | `{setting} is now {value} on N machines.` / `Could not save the default. {why}` / `Could not apply the default. {why}` | |
+| Issues, pane | `Machine and runner setup issues N`, empty `No machine or runner has a setup issue.` | Rows are the Doctor's own, each with its fix. `Could not check again. {why}` |
+| Pool configuration, pane | `Pool N` with rows `Pool name` (`Rename`), `Public repositories` (`On` / `Off`), `Job timeout` (`min`), `Queue order` (`Oldest first`, `Shortest first`, `Fair share`) | Right side: `Default: {value}` and `Same as default`, or `Use the default`. |
+| Pool configuration, reasons | `Type a new name.`, `Set by CRSP_POOL_NAME on the service.`, `Use a value from 1 to 1440 min.`, `Could not save. {why}` | |
+| Pool configuration, modes | `Not built yet` only on Only AWS, Only GitHub runners and Mix; Only my machines has no such line | |
+| Settings | The rows `Memory jobs may use`, `CPU jobs may use`, `Public repositories`, `Job timeout` and `Queue order` are gone; the group `Pool` is gone with them | `/settings/memory` and `/settings/cpu` open Machines > Default settings; `/settings/public`, `/settings/timeout` and `/settings/order` open Pool configuration. |

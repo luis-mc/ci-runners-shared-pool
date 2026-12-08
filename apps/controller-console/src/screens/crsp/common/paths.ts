@@ -18,6 +18,8 @@ export const REPOSITORIES_PATH = '/pool/repositories';
 export const POOL_PATH = '/pool/configuration';
 export const SIZES_PATH = '/pool/configuration/sizes';
 export const MACHINES_PATH = '/pool/machines';
+export const MACHINES_DEFAULTS_PATH = '/pool/machines/defaults';
+export const MACHINES_ISSUES_PATH = '/pool/machines/issues';
 export const RUNNERS_PATH = '/pool/runners';
 /** Setup's fifth tab, after Runners. */
 export const SHARED_SERVICES_PATH = '/pool/shared';

@@ -20,6 +20,7 @@ const routePaths = (): string[] => [
   '/jobs',
   '/jobs/history',
   '/pool/machines',
+  '/pool/machines/defaults',
   '/pool/configuration',
   '/pool/configuration/sizes',
   '/pool/runners',
@@ -131,9 +132,11 @@ describe('Help (CRSP740)', () => {
     renderApp(signedIn(), '/help/settings');
     expect(
       await screen
-        .findByRole('link', { name: 'Job timeout' })
+        .findByRole('link', { name: 'Budgets' })
         .then((a) => a.getAttribute('href')),
-    ).toBe('/settings/timeout');
+    ).toBe('/settings/budgets');
+    // CRSP767: Job timeout, Queue order, Public repositories, Memory and CPU left the Settings list.
+    expect(screen.queryByRole('link', { name: 'Job timeout' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Network ports' }).getAttribute('href')).toBe(
       '/settings/port',
     );

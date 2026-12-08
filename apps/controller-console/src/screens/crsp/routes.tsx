@@ -223,6 +223,8 @@ export const crspRoutes = (
     <Route path="pool/configuration" element={<PoolConfigurationPage />} />
     <Route path="pool/configuration/sizes" element={<SizesPage />} />
     <Route path="pool/machines" element={<MachinesPage />} />
+    <Route path="pool/machines/defaults" element={<MachinesPage />} />
+    <Route path="pool/machines/issues" element={<MachinesPage />} />
     <Route path="pool/machines/add" element={<AddMachinePage />} />
     <Route path="pool/machines/:id" element={<MachinePage />} />
     <Route path="pool/machines/:id/restart" element={<MachineRestartPage />} />
