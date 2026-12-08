@@ -1737,3 +1737,17 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
 - **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
 - **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button, no aside without a list); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.
+
+## 138. Card lines
+
+- **Status:** proposed (CRSP767, ported from the review prototype `overview205.tsx`, owner 08 Dec 2026 10:14); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the insides of an overview card (component 72 card grid, CRSP overview): one inline line per fact, as the review build draws it. `CountLine` holds the key numbers (`5 running · 1 failing · 1 waiting`), `QuietLine` one short sentence, `InlineFacts` named rows with a part on the same line (`Passed, last 24 h ▮▮▮▮▯ 76%`), `StateLines` rows of a state word and a link (`▶ running  Fix cache key · CI #777 · moobable`), `UnitBlocks` one block per thing (a machine: name and state, slots on the right, then the CPU, Memory and Disk meters inline).
+- **When not:** the facts of a thing's own page (component 107, Fact grid, with its small-caps label and rule); a list that opens screens (component 15, Table).
+- **Anatomy and looks:** the numbers of a count line are bold in the text colour at `--ds-size-3`, the words muted at `--ds-size-1`; named rows are a two-column grid (the name muted, the part beside it), no small caps and no rule; state lines are a two-column grid with a 7.5 em state column, no bullets and no rules; unit blocks have a thin divider rule (`--ds-border-thin`, `--ds-color-divider`) between blocks. No new token.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** state lines and unit blocks are lists named by `label`; named rows are a description list; the state is a word, never colour alone (CORE-5).
+- **Narrow screens:** a link wraps under itself in its column; a unit block's meters wrap; no sideways scroll of the page at 360 and 393 px (UX-16, UX-49).
+- **Props:** `CountLine` `items` (`{ count, word, tone? }[]`); `QuietLine` children; `InlineFacts` `items` (`{ name, value }[]`); `StateLines` `label`, `items` (`{ key, state, body }[]`); `UnitBlocks` `label`, `items` (`{ key, head, aside?, line? }[]`). Props only: a page passes data, never classes or `style=`.
+- **Source:** `packages/ui/src/components/CardLines.tsx`, `packages/ui/src/components.css` (`.ds-count-line`, `.ds-quiet-line`, `.ds-inline-facts`, `.ds-state-lines`, `.ds-unit-blocks`).
+- **Rules:** CORE-2, CORE-3, CORE-5, UX-16, UX-49, UX-86.
+- **Guard:** `packages/ui/src/components/CardLines.test.tsx`; the DOM layout checks at 360, 393 and 1300 px on `/`.

@@ -2,33 +2,36 @@
 // the live mark), then six panes with their count in the title: Repositories, Runs now, Jobs now, Machines, Runners,
 // Warnings and errors. Every number comes from the same lists as the page its pane opens, so the counts agree; every pane
 // opens that page. Each pane loads on its own, so one slow list never blanks the page. Shared parts only: Card, StateStrip,
-// SummaryLine, FactGrid, Spark, Meter, BarList, SlotRow, Status, TextLink.
+// CountLine, InlineFacts, StateLines, UnitBlocks, QuietLine (component 138, one inline line per fact), Spark, Meter,
+// PercentMeter, BarList, SlotRow, Status, TextLink.
 import {
   BarList,
   Card,
   CardGrid,
-  Cluster,
-  FactGrid,
+  CountLine,
+  InlineFacts,
   Meter,
   Page,
   PageHeader,
   PercentMeter,
   SlotRow,
+  QuietLine,
   Spark,
+  StateLines,
   StateStrip,
   Status,
-  SummaryLine,
   TextLink,
+  UnitBlocks,
   useNow,
   type StateStripItem,
   type SummaryItem,
 } from '@crsp/ui';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { useMachines, useRefreshTick } from '../../../api/machines';
 import { Load } from '../../common';
-import { repoShort, clock, dur } from '../common/format';
+import { repoShort, clockSeconds, dur } from '../common/format';
 import {
   JOBS_HISTORY,
   JOBS_LIVE,
@@ -96,15 +99,6 @@ const stripLabel = (items: readonly StateStripItem[], noun: string): string =>
   `${items.reduce((n, i) => n + i.count, 0)} ${noun}: ${items.map((i) => `${i.count} ${i.word}`).join(', ')}`;
 
 const noReload = () => undefined;
-
-/** A list of short lines, each a state word and a link, as the prototype's overview draws them. */
-function Lines({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <ul className="ds-list" aria-label={label}>
-      {children}
-    </ul>
-  );
-}
 
 // ------------------------------------------------------------------------------------------ the cards
 
@@ -215,14 +209,16 @@ function RepositoriesCard() {
           return (
             <>
               <StateStrip items={strip} label={stripLabel(strip, 'repositories')} />
-              <SummaryLine
-                total={[
-                  { count: l.rows.length, word: 'active run', plural: 'active runs' },
-                  { count: queued, word: 'job waits', plural: 'jobs wait' },
+              <CountLine
+                items={[
+                  {
+                    count: l.rows.length,
+                    word: l.rows.length === 1 ? 'active run' : 'active runs',
+                  },
+                  { count: queued, word: queued === 1 ? 'job waits' : 'jobs wait' },
                 ]}
               />
-              <FactGrid
-                dense
+              <InlineFacts
                 items={[
                   {
                     name: 'Passed, last 24 h',
@@ -284,16 +280,15 @@ function RunsCard() {
           const newest = [...l].sort((a, b) => b.startAt - a.startAt).slice(0, 3);
           return (
             <>
-              <SummaryLine
-                total={[
+              <CountLine
+                items={[
                   { count: running.length, word: 'running' },
                   ...(failing ? [{ count: failing, word: 'failing' }] : []),
                   { count: waiting, word: 'waiting' },
                   { count: failedHour + failing, word: 'failed, last hour' },
                 ]}
               />
-              <FactGrid
-                dense
+              <InlineFacts
                 items={[
                   {
                     name: 'Active, last 2 h',
@@ -307,14 +302,14 @@ function RunsCard() {
                   },
                 ]}
               />
-              <Lines label="Newest runs">
-                {newest.map((r) => (
-                  <li key={r.def.id}>
-                    <Status {...runStatus(r.state)} />{' '}
-                    <RunLink run={r.def}>{runLabel(r.def)}</RunLink>
-                  </li>
-                ))}
-              </Lines>
+              <StateLines
+                label="Newest runs"
+                items={newest.map((r) => ({
+                  key: String(r.def.id),
+                  state: <Status {...runStatus(r.state)} />,
+                  body: <RunLink run={r.def}>{runLabel(r.def)}</RunLink>,
+                }))}
+              />
             </>
           );
         }}
@@ -370,14 +365,13 @@ function JobsCard() {
           );
           return (
             <>
-              <SummaryLine
-                total={[
+              <CountLine
+                items={[
                   { count: running, word: 'running' },
                   { count: waiting.length, word: 'waiting for a runner' },
                 ]}
               />
-              <FactGrid
-                dense
+              <InlineFacts
                 items={[
                   {
                     name: 'Longest wait now',
@@ -415,12 +409,6 @@ function JobsCard() {
                       />
                     ),
                   },
-                ]}
-              />
-              {/* The 30-minute spark is wider than one fact of a dense row: it takes a row of its own. */}
-              <FactGrid
-                dense
-                items={[
                   {
                     name: 'Running, last 30 min',
                     value: (
@@ -458,37 +446,42 @@ function MachinesCard() {
           const slots = lines.reduce((n, l) => n + l.total, 0);
           return (
             <>
-              <p className="ds-text">
+              <QuietLine>
                 {online} of {lines.length} online, {busy} of {slots} slots busy.
-              </p>
-              {lines.map((l) => (
-                <div key={l.id} className="ds-stack" data-gap="tight">
-                  {/* A wrapping row: a long name takes its own line instead of running under the state and the slots. */}
-                  <Cluster gap="tight">
-                    <TextLink to={`${MACHINES_PATH}/${l.id}`}>{l.name}</TextLink>
-                    <Status kind={l.kind} word={l.word} />
-                    <SlotRow used={l.busy} total={l.total} />
-                  </Cluster>
-                  <p className="ds-text">
-                    {(
-                      [
-                        ['CPU', `CPU of ${l.name}`, l.cpu, undefined],
-                        ['Memory', `Memory of ${l.name}`, l.mem, undefined],
-                        ['Disk', `Disk used on ${l.name}`, l.disk, 80],
-                      ] as const
-                    ).map(([word, label, value, warnAt]) => (
-                      <span key={word}>
-                        {word}{' '}
-                        {value === undefined ? (
-                          'no data'
-                        ) : (
-                          <PercentMeter label={label} value={value} warnAt={warnAt} />
-                        )}{' '}
-                      </span>
-                    ))}
-                  </p>
-                </div>
-              ))}
+              </QuietLine>
+              <UnitBlocks
+                label="Machines, problems first"
+                items={lines.map((l) => ({
+                  key: l.id,
+                  head: (
+                    <>
+                      <TextLink to={`${MACHINES_PATH}/${l.id}`}>{l.name}</TextLink>{' '}
+                      <Status kind={l.kind} word={l.word} />
+                    </>
+                  ),
+                  aside: <SlotRow used={l.busy} total={l.total} />,
+                  line: (
+                    [
+                      ['CPU', `CPU of ${l.name}`, l.cpu, undefined],
+                      ['Memory', `Memory of ${l.name}`, l.mem, undefined],
+                      ['Disk', `Disk used on ${l.name}`, l.disk, 80],
+                    ] as const
+                  ).map(([word, label, value, warnAt]) => (
+                    <span key={word}>
+                      {word}{' '}
+                      {value === undefined ? (
+                        'no data'
+                      ) : (
+                        <PercentMeter
+                          label={label}
+                          value={Math.round(value)}
+                          warnAt={warnAt}
+                        />
+                      )}
+                    </span>
+                  )),
+                }))}
+              />
             </>
           );
         }}
@@ -557,28 +550,33 @@ function RunnersCard() {
             <>
               <StateStrip items={strip} label={stripLabel(strip, 'runners')} />
               {failed.length + byMachine.size === 0 ? (
-                <p className="ds-text">
+                <QuietLine>
                   <Status kind="ok" word="Every runner takes jobs." />
-                </p>
+                </QuietLine>
               ) : (
-                <Lines label="Runners that need a look">
-                  {failed.map((r) => (
-                    <li key={r.id}>
-                      <Status kind="failed" word="failed" />{' '}
-                      <TextLink to={runnerPath(r.id)}>
-                        {r.name} on {r.machine_name}
-                      </TextLink>
-                    </li>
-                  ))}
-                  {[...byMachine.values()].map((m) => (
-                    <li key={m.id}>
-                      <Status kind="off" word="not taking jobs" />{' '}
-                      <TextLink to={listPath(RUNNERS_PATH, { machine: m.id })}>
-                        {plural(m.n, 'runner', 'runners')} on {m.name}
-                      </TextLink>
-                    </li>
-                  ))}
-                </Lines>
+                <StateLines
+                  label="Runners that need a look"
+                  items={[
+                    ...failed.map((r) => ({
+                      key: `failed-${r.id}`,
+                      state: <Status kind="failed" word="failed" />,
+                      body: (
+                        <TextLink to={runnerPath(r.id)}>
+                          {r.name} on {r.machine_name}
+                        </TextLink>
+                      ),
+                    })),
+                    ...[...byMachine.values()].map((m) => ({
+                      key: `off-${m.id}`,
+                      state: <Status kind="off" word="not taking jobs" />,
+                      body: (
+                        <TextLink to={listPath(RUNNERS_PATH, { machine: m.id })}>
+                          {plural(m.n, 'runner', 'runners')} on {m.name}
+                        </TextLink>
+                      ),
+                    })),
+                  ]}
+                />
               )}
             </>
           );
@@ -631,25 +629,27 @@ function WarningsCard() {
           const errors = all.filter((w) => w.kind === 'failed').length;
           const groups = groupWarnings(all);
           return all.length === 0 ? (
-            <p className="ds-text">
+            <QuietLine>
               <Status kind="ok" word="Nothing needs you now." />
-            </p>
+            </QuietLine>
           ) : (
             <>
-              <p className="ds-text">
+              <QuietLine>
                 {plural(errors, 'error', 'errors')},{' '}
                 {plural(all.length - errors, 'warning', 'warnings')}, worst first.
-              </p>
-              <Lines label="Warnings and errors, worst first">
-                {groups.slice(0, WARN_MAX).map((g) => (
-                  <li key={g.key}>
-                    <Status kind={g.kind} word={g.word} />{' '}
+              </QuietLine>
+              <StateLines
+                label="Warnings and errors, worst first"
+                items={groups.slice(0, WARN_MAX).map((g) => ({
+                  key: g.key,
+                  state: <Status kind={g.kind} word={g.word} />,
+                  body: (
                     <TextLink to={g.to}>
                       {g.count > 1 ? `${g.title} (${g.count})` : g.title}
                     </TextLink>
-                  </li>
-                ))}
-              </Lines>
+                  ),
+                }))}
+              />
             </>
           );
         }}
@@ -693,7 +693,7 @@ function Top() {
       plural: 'need you',
       tone: 'warning',
     });
-  const at = clock(t);
+  const at = clockSeconds(t);
   return (
     <PageHeader
       title="CRSP"
