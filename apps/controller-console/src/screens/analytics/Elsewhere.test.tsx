@@ -1,15 +1,17 @@
-// Run elsewhere (owner decision D7): Queue and Running list only jobs crsp can run; a job another runner runs has
+// Run elsewhere (owner decision D7; CRSP746: a Table with Reason chips and a row detail): Queue and Running list only jobs crsp can run; a job another runner runs has
 // its own filter naming the runner and labels. The API has no runner_origin filter, so the browser filters.
-import { cleanup, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderApp as baseRenderApp } from '../../testing/mock';
 import { job, jobsApi } from '../../testing/jobsData';
 import { overview } from '../../testing/mock';
+import { CLOUD_PATH } from '../crsp/common/paths';
 
 // LOOK94: Terminal lists one row per job; this file tests the list of runs the other layouts keep.
 const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
   baseRenderApp(api, path, { layout: 'neon', ...opts });
 
+beforeEach(() => window.localStorage.removeItem('crsp.analytics.days'));
 afterEach(cleanup);
 
 // A queued job with no wait reason is "not queued yet" and the live list hides it (Q-N12), so both carry one.
@@ -50,61 +52,104 @@ describe('Run elsewhere', () => {
     expect(screen.queryByText(/theirs/)).toBeNull();
   });
 
-  it('lists them on their own page with cost, why and how to move them', async () => {
-    const mock = jobsApi({ jobs: queued }).on('GET', '/api/v1/insights/elsewhere', {
-      days: 14,
-      covered_days: 14,
-      total_cost_usd: 4.2,
-      items: [
-        {
-          repository: 'o/app',
-          job_name: 'theirs',
-          runner_name: 'ubuntu-latest',
-          runner_labels: ['ubuntu-latest'],
-          took_seconds: 120,
-          result: 'success',
-          why: 'labels',
-          cost_usd: 4.2,
-        },
-        {
-          repository: 'o/app',
-          job_name: 'slow',
-          runner_name: 'ubuntu-latest',
-          runner_labels: ['ubuntu-latest'],
-          took_seconds: 60,
-          result: 'success',
-          why: 'cloud',
-        },
-      ],
-    });
+  const answer = {
+    days: 14,
+    covered_days: 14,
+    total_cost_usd: 4.2,
+    items: [
+      {
+        repository: 'o/app',
+        job_name: 'theirs',
+        runner_name: 'ubuntu-latest',
+        runner_labels: ['ubuntu-latest'],
+        took_seconds: 120,
+        result: 'success',
+        why: 'labels',
+        cost_usd: 4.2,
+      },
+      {
+        repository: 'o/app',
+        job_name: 'slow',
+        runner_name: 'ubuntu-latest',
+        runner_labels: ['ubuntu-latest'],
+        took_seconds: 60,
+        result: 'success',
+        why: 'cloud',
+      },
+    ],
+  };
+  const PATH = '/api/v1/insights/elsewhere';
+
+  it('says in the lead how many jobs ran off the pool and what it cost, and lists them', async () => {
+    const mock = jobsApi({ jobs: queued }).on('GET', PATH, answer);
     renderApp(mock, '/analytics/elsewhere');
     expect(
-      await screen.findByText(
-        '2 jobs ran on another runner instead of the pool in the last 14 days. That cost $4.20.',
-      ),
+      await screen.findByText('2 jobs ran off the pool in the last 14 days, $4.20.'),
     ).toBeTruthy();
-    expect(screen.getByText('theirs')).toBeTruthy();
-    expect(screen.getByText(/Its runs-on has no crsp label/)).toBeTruthy();
+    const table = await screen.findByRole('table', { name: 'Run elsewhere' });
+    expect(within(table).getByText('$4.20')).toBeTruthy();
+    expect(within(table).getByText('no crsp label')).toBeTruthy();
+    expect(within(table).getByText('Cloud overflow')).toBeTruthy();
+    expect(mock.calls.some((c) => c.path === PATH && c.query.get('days') === '14')).toBe(
+      true,
+    );
+  });
+
+  it('offers Keep on the pool for Cloud overflow, and a disabled Move to the pool otherwise', async () => {
+    renderApp(jobsApi().on('GET', PATH, answer), '/analytics/elsewhere');
+    await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(
-      screen.getByText(/Cloud overflow sent it to GitHub-hosted runners/),
-    ).toBeTruthy();
-    expect(screen.getByText('Move it to the pool')).toBeTruthy();
-    expect(screen.getByText('Keep it on the pool')).toBeTruthy();
+      screen.getByRole('button', { name: /Keep on the pool/ }).getAttribute('href'),
+    ).toBe(CLOUD_PATH);
+    const move = screen.getByRole('button', { name: /Move to the pool/ });
     expect(
-      screen.getByRole('link', { name: 'Change Cloud overflow' }).getAttribute('href'),
-    ).toBe('/settings/cloud');
+      move.hasAttribute('disabled') || move.getAttribute('aria-disabled') === 'true',
+    ).toBe(true);
+    expect(screen.getByText(/crsp cannot open the pull request yet/)).toBeTruthy();
+  });
+
+  it('filters by Reason chips with a count each', async () => {
+    renderApp(jobsApi().on('GET', PATH, answer), '/analytics/elsewhere');
+    await screen.findByRole('table', { name: 'Run elsewhere' });
+    expect(screen.getByRole('button', { name: 'no crsp label 1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'not on the pool 0' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cloud overflow 1' }));
+    const table = await screen.findByRole('table', { name: 'Run elsewhere' });
+    await waitFor(() => expect(within(table).queryByText('no crsp label')).toBeNull());
+    expect(within(table).getByText('Cloud overflow')).toBeTruthy();
+    expect(screen.getByText('1 job')).toBeTruthy();
+  });
+
+  it('shows why and the runs-on line in the row detail, and none for Cloud overflow', async () => {
+    renderApp(jobsApi().on('GET', PATH, answer), '/analytics/elsewhere');
+    const table = await screen.findByRole('table', { name: 'Run elsewhere' });
+    const details = within(table).getAllByRole('button', { name: /Details/ });
+    fireEvent.click(details[0]!);
+    expect(await screen.findByText(/Its runs-on has no crsp label/)).toBeTruthy();
     expect(
       screen.getByText('runs-on: [self-hosted, crsp-pool, linux, x64]'),
     ).toBeTruthy();
+    fireEvent.click(details[1]!);
     expect(
-      mock.calls.some(
-        (c) => c.path === '/api/v1/insights/elsewhere' && c.query.get('days') === '14',
-      ),
-    ).toBe(true);
+      await screen.findByText(/Cloud overflow sent it to GitHub-hosted runners/),
+    ).toBeTruthy();
+    expect(
+      screen.getAllByText('runs-on: [self-hosted, crsp-pool, linux, x64]'),
+    ).toHaveLength(1);
+  });
+
+  it('follows the Range filter', async () => {
+    const mock = jobsApi().on('GET', PATH, answer);
+    renderApp(mock, '/analytics/elsewhere?days=30');
+    await screen.findByRole('table', { name: 'Run elsewhere' });
+    expect(mock.calls.find((c) => c.path === PATH)?.query.get('days')).toBe('30');
+    expect(
+      screen.getByText('2 jobs ran off the pool in the last 30 days, $4.20.'),
+    ).toBeTruthy();
   });
 
   it('says so when nothing runs elsewhere', async () => {
-    const mock = jobsApi({ jobs: [] }).on('GET', '/api/v1/insights/elsewhere', {
+    const mock = jobsApi({ jobs: [] }).on('GET', PATH, {
       days: 14,
       covered_days: 14,
       total_cost_usd: 0,
@@ -112,7 +157,8 @@ describe('Run elsewhere', () => {
     });
     renderApp(mock, '/analytics/elsewhere');
     expect(
-      await screen.findByText('No job ran on another runner in this range.'),
-    ).toBeTruthy();
+      (await screen.findAllByText('Every job of the range ran on the pool.')).length,
+    ).toBeGreaterThan(0);
+    expect(screen.queryByRole('table', { name: 'Run elsewhere' })).toBeNull();
   });
 });
