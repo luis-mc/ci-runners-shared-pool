@@ -16,11 +16,13 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { errorText, useClient, type Schemas } from '../../api/api';
 import { useSession } from '../../auth/session';
+import { usePageCrumbs } from '../../shell/pageCrumbs';
 import { Load } from '../common';
 import { dismissFinding, planFor, useFinding } from '../insights/api';
 import { stepsFor } from '../insights/steps';
 import { confidenceOf, type Finding } from '../insights/words';
 import { ANALYTICS_WORDS as W } from './analyticsWords';
+import { ANALYTICS_PATH, SUGGESTIONS_PATH } from './paths';
 import { SuggestionAction, stateOf, suggestionFacts } from './SuggestionParts';
 
 type Change = Schemas['InsightPlanChange'];
@@ -131,6 +133,16 @@ function View({ f, reload }: { f: Finding; reload: () => void }) {
 export function SuggestionPage() {
   const { id } = useParams();
   const { result, reload } = useFinding(Number(id));
+  // The frame's one breadcrumb names the suggestion, not its number (UX-112).
+  usePageCrumbs(
+    result.state === 'ready'
+      ? [
+          { label: 'Analytics', to: ANALYTICS_PATH },
+          { label: W.suggestions, to: SUGGESTIONS_PATH },
+          { label: result.data.title },
+        ]
+      : undefined,
+  );
   return (
     <Page>
       {result.state === 'failed' && result.data === undefined ? (
