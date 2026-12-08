@@ -75,6 +75,33 @@ const side = (n: number, median: number, p95: number) => ({
   run: { count: n, median_seconds: median, p95_seconds: median },
 });
 
+/** The compare read of one repository (Analytics > Compare), shared with the screen checks of ux-routes. */
+export const compareRead = (c: { query: URLSearchParams }) => ({
+  repository: c.query.get('repository') ?? 'octo/app',
+  days: Number(c.query.get('days') ?? 14),
+  since: at(-20_000),
+  excluded: false,
+  rows: [
+    {
+      job: 'build',
+      crsp: side(8, 130, 20),
+      hosted: side(8, 260, 60),
+      minutes_saved: 17,
+      cost_avoided_usd: 1.25,
+    },
+    {
+      job: 'test',
+      crsp: side(8, 300, 25),
+      hosted: side(8, 420, 70),
+      minutes_saved: 16,
+      cost_avoided_usd: 0.9,
+    },
+  ],
+  unmatched_jobs: 0,
+  total_minutes_saved: 33,
+  total_cost_avoided_usd: 2.15,
+});
+
 export const analyticsApi = () =>
   insightsJobs(insightsApi(signedIn()))
     .on('GET', '/api/v1/insights/findings', findings)
@@ -134,31 +161,7 @@ export const analyticsApi = () =>
         { os: 'macos', size: 'standard', per_minute: 0.08 },
       ],
     })
-    .on('GET', '/api/v1/compare', (c: { query: URLSearchParams }) => ({
-      repository: c.query.get('repository') ?? 'octo/app',
-      days: Number(c.query.get('days') ?? 14),
-      since: at(-20_000),
-      excluded: false,
-      rows: [
-        {
-          job: 'build',
-          crsp: side(8, 130, 20),
-          hosted: side(8, 260, 60),
-          minutes_saved: 17,
-          cost_avoided_usd: 1.25,
-        },
-        {
-          job: 'test',
-          crsp: side(8, 300, 25),
-          hosted: side(8, 420, 70),
-          minutes_saved: 16,
-          cost_avoided_usd: 0.9,
-        },
-      ],
-      unmatched_jobs: 0,
-      total_minutes_saved: 33,
-      total_cost_avoided_usd: 2.15,
-    }))
+    .on('GET', '/api/v1/compare', compareRead)
     .on('GET', '/api/v1/insights/elsewhere', {
       days: 14,
       covered_days: 14,

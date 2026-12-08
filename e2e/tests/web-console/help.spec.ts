@@ -120,6 +120,14 @@ for (const width of [360, 393, 1278, 1300]) {
     for (const topic of TOPICS) {
       await page.goto(`/help/${topic}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      // CRSP779: judge the laid-out topic, as the screen checks do: after its fonts and two frames (CI measured a
+      // first topic 4 px wide while it was still being laid out; it never overflows once drawn).
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        );
+      });
       const over = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

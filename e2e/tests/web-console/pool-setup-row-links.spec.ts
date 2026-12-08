@@ -18,7 +18,9 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
     .install(page);
   // CRSP723: the mocked service reports 1.4.0 and the e2e build is stamped with its own version, so the first route
   // change would reload the page once (racing Back). This tab has already had that reload.
-  await page.addInitScript(() => window.sessionStorage.setItem('crsp-version-reload', '1.4.0'));
+  await page.addInitScript(() =>
+    window.sessionStorage.setItem('crsp-version-reload', '1.4.0'),
+  );
   await page.goto('/pool/repositories');
   // CRSP734 (prototype elements9.RepositoriesScreen): the row is the focus target and Enter opens it.
   const row = page.getByRole('row', { name: /^app\b/ });
