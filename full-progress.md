@@ -1,5 +1,5 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 21:43 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 21:45 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -50,7 +50,7 @@ gantt
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>3m 23s</sub> | <sub>[Tray smoke run 48165861101 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861101 "Tray smoke run 48165861101 · push on main")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>1m 19s</sub> | <sub>[website run 48161697435 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697435 "website run 48161697435 · pull request on CRSP744-integration")</sub> |
 
-<sub>CI as of 08 Dec 21:43 UTC · CI 10 workflows: 10 passed</sub>
+<sub>CI as of 08 Dec 21:44 UTC · CI 10 workflows: 10 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
