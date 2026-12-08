@@ -4185,3 +4185,50 @@ The topics, in the order of the tree:
 | `/help/settings` | Reference | Settings | Every setting, in one line. |
 | `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
 | `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |
+
+## Analytics words (CRSP746, prototype LOOK215)
+
+The words of the Analytics area as the owner's review build says them. They replace the page words of the LOOK181, LOOK182, LOOK183 and LOOK191 sections for these pages; the Tests, Guardrails, Insights and finding pages keep theirs.
+
+| Word | Where |
+| --- | --- |
+| Overview; Suggestions; Savings; Compare; Charts; Run elsewhere; Run failures | The tab row of Analytics (the area's second row), in this order. |
+| Range; 24 h, 7 days, 14 days, 30 days, 90 days | The first filter of every Analytics page, one value for all of them. |
+| the last 24 hours; the last {n} days | The range in a sentence. |
+| No finished job yet. Analytics fills in as jobs finish.; No history yet. | The note of a pool with no finished job in the range, and the Overview's lead then. |
+| Analytics; {n} change to make / changes to make; {n} job waiting / jobs waiting | The Overview title and its facts. |
+| Live. Numbers include every job up to {now or today}, and move as jobs finish. {lead} Waiting now: {n} jobs. | The live dot's sentence on the Overview. |
+| {n} change saves / changes save about {m} min a week. Saved {money} in {range}.; Nothing to change. Saved {money} in {range}. | The Overview's lead (minutes are the API's estimate a week, Q-A7). |
+| Could save; Saved; Pass rate; Pool busy; {busy} of {slots} | The four tiles of the Overview. |
+| All suggestions; Nothing to save: every suggestion is applied or hidden. | The Suggestions pane of the Overview. |
+| Slower; Waiting why; Runner or code; Every repository within 5% | The three panes of the Overview and the line of Slower when nothing moved. |
+| Repository; Change; Median; {n}% slower, {n}% faster, same | The columns of Slower. |
+| Slow end of the wait by system, {range}; slow end {time}; Jobs for {system} | The bars of Waiting why. |
+| The code; A flaky test; The runner or machine; Cancelled by a newer push; Failed by code; Flaky; Failed by the runner; Cancelled; Failed jobs by cause, {range} | The bars of Runner or code and their link names. |
+| More; Tests, guardrails, waits by {n} label sets, run failures, queue; Waits by runner label; Labels asked for; Jobs; Slow end; Run failures: Which workflows fail most; Queue: Load and slots, on Setup > Machines | The More fold at the end of the Overview. |
+| Ranked by minutes saved a week. Nothing changes until you press its action. | The lead of Suggestions. |
+| Status; All; open; applied; hidden; {n} suggestion / suggestions | The Status chips of Suggestions and the count. |
+| Suggestions; Saves; About, a week; Confidence; Action; {n} min | The columns of the suggestions table. |
+| Apply, Applying; Show again, Showing; applied; Details | The one action of a suggestion and its busy words. |
+| The change failed. Open the suggestion for the details. | The reason under Apply when the change failed. |
+| No suggestion matches. Choose All. | The table's empty line. |
+| Why; Measured; First seen; {time}, last {time} | The row detail and the facts of one suggestion. |
+| Saves about {n} min a week. Confidence {sure, likely or a guess}. | The lead of one suggestion. |
+| Measured; Steps; Hide 7 days, Hiding; What; Now; After; Changes for {title} | The panes, the hide button and the change table of one suggestion. |
+| Applied. crsp checks the saving on the next runs.; Hidden for 7 days. It comes back if it still holds. | The notes of an applied or hidden suggestion. |
+| No such suggestion; It was applied or removed. | A suggestion that is not there. |
+| Against GitHub-hosted runners, {range}.; View; By repository; By machine; Minutes; Machine | Savings: the lead, the view switch and the columns. |
+| Rates: Linux ${a}, Windows ${b}, macOS ${c} a minute. Public repositories count minutes, not money. | The footer of the Savings table. |
+| {repo} on crsp and on GitHub-hosted runners, {range}.; On crsp and on GitHub-hosted runners, {range}. | The lead of Compare (with and without a repository). |
+| Median On crsp; Median GitHub-hosted; about {time}; Slow end wait; crsp {time}, GitHub-hosted {time}; Trend; {repo} run time | The facts of Compare. |
+| Job; On crsp; GitHub-hosted; Runs; Would cost; Jobs of {repo}; This repository cannot be compared. | The jobs table of Compare and its note. |
+| Per day, {range}. Forecast hit {n}% (aim 80%). | The lead of Charts. |
+| Jobs per day; Wait per day, slow end; Run time per day; CPU and memory, pool average; Forecast, next {n} days; Busiest hours; Jobs by weekday and hour | The chart panes of Charts, in this order. |
+| Jobs; Forecast; Median run time; CPU; Memory; Jobs, forecast; No jobs in this range.; Export as CSV | The series names, the empty text and the export button of Charts. |
+| {n} job / jobs ran off the pool in {range}, {money}.; Every job of the range ran on the pool. | The lead of Run elsewhere and its line when nothing left the pool. |
+| Reason; no crsp label; Cloud overflow; not on the pool | The Reason chips of Run elsewhere. |
+| Job; {job} of {repo}; Ran on; Cost; Action | The columns of Run elsewhere. |
+| Move to the pool; Keep on the pool | The row action (Keep opens Cloud overflow). |
+| crsp cannot open the pull request yet. Copy the runs-on line from Details into the workflow. | Why Move to the pool cannot be pressed yet (owner question CRSP746). |
+| Its runs-on has no crsp label, so GitHub gave the job to its own runner.; It waited over 10 minutes and Cloud overflow sent it to GitHub-hosted runners.; The repository is not on the pool yet.; runs-on for {job} | The row detail of Run elsewhere. |
+| Run failures | The title of Run failures (its other words are in "Analytics: Charts and Run failures"). |
