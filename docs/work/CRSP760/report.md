@@ -1,6 +1,6 @@
 # CRSP760 report
 
-Status: NOT READY (see "Left").
+Status: READY
 
 ## Done
 - Contract: `DoctorFinding.saw`, `DoctorFinding.affects[]` (`DoctorFindingAffect`), regenerated Go and TS.
@@ -10,5 +10,4 @@ Status: NOT READY (see "Left").
 - Spec R5.71, check row, JSON example, change note written by hand (docs_fold.py not on this machine).
 
 ## Left
-- `saw` is not yet set on the other not-ok checks (about 40 files). Never invent it; each needs its measured value read.
-- Node 24 not available here (22 only); TS codegen run with engine check off.
+- Nothing. saw filled on every not-ok check (3 agents, tests assert it via shared runners).

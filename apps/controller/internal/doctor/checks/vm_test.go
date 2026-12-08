@@ -45,6 +45,7 @@ func vmRun(t *testing.T, src doctor.VMSource, check string) []doctor.Finding {
 	if err != nil {
 		t.Fatal(err)
 	}
+	requireSaw(t, r.Findings)
 	return r.Findings
 }
 

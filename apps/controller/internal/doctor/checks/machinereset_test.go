@@ -16,6 +16,7 @@ func TestMachineResetWarns(t *testing.T) {
 	for _, f := range forCheck(run(t, env, "machine.reset"), "machine.reset") {
 		sev[f.Subject.Name] = f
 	}
+	wantSaw(t, sev["fine"], sev["pc"])
 	if sev["fine"].Severity != doctor.OK || sev["pc"].Severity != doctor.Warn || sev["pc"].Fix.Text == "" || sev["pc"].Fix.Link == "" {
 		t.Fatalf("findings = %+v", sev)
 	}

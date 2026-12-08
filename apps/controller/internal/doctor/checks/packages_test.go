@@ -29,6 +29,7 @@ func runPkgCheck(t *testing.T, src PackageSource) []doctor.Finding {
 
 func TestPackagesCheckReportsFailure(t *testing.T) {
 	got := runPkgCheck(t, fakePkgSrc{fs: []PackageFailure{{MachineID: "m1", MachineName: "box", SetHash: "abc", Names: []string{"nope"}, Error: "apt-get failed"}}})
+	wantSaw(t, got...)
 	if len(got) != 1 || got[0].Severity != doctor.Fail || got[0].Subject.ID != "m1" {
 		t.Fatalf("%+v", got)
 	}

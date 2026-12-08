@@ -2,6 +2,7 @@ package checks
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
@@ -21,6 +22,7 @@ func machineReset(ctx context.Context, env doctor.Env) []doctor.Finding {
 		f := doctor.Finding{Check: "machine.reset", Subject: machineSubject(m), Severity: doctor.OK, Title: m.Name + ": settings and runners kept"}
 		if len(m.ResetSigns) > 0 {
 			f.Severity = doctor.Warn
+			f.Saw = fmt.Sprintf("%d sign(s) of a reset on %s.", len(m.ResetSigns), m.Name)
 			f.Title = m.Name + " may have lost its settings or runners"
 			f.Detail = strings.Join(m.ResetSigns, "; ") + "."
 			f.Fix = doctor.Fix{Text: "Check the machine page: allowed backends, pool size and runners. Set them again if they went back to the defaults; the audit log has the machine.rejoin entry.", Link: machineLink(m)}

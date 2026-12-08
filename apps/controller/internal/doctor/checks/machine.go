@@ -65,6 +65,11 @@ func machineOnline(ctx context.Context, env doctor.Env) []doctor.Finding {
 			// Paused on purpose: not a failure and not "offline" (doctor R5.69).
 			f.Severity, f.Title = doctor.Info, m.Name+" is paused"
 			f.Detail = "The machine takes no new jobs and its agent does not answer. Resume it from the console or `crsp machine resume` to take jobs again."
+			if m.LastSeen.IsZero() {
+				f.Saw = "The machine is paused and its agent has not been seen."
+			} else {
+				f.Saw = fmt.Sprintf("The machine is paused and its agent was last seen %s ago.", env.Now.Sub(m.LastSeen).Round(time.Minute))
+			}
 		} else {
 			f.Severity, f.Title = doctor.Fail, m.Name+" is offline"
 			if m.LastSeen.IsZero() {
@@ -98,9 +103,11 @@ func machineLoadFresh(ctx context.Context, env doctor.Env) []doctor.Finding {
 		switch {
 		case m.Load == nil:
 			f.Severity, f.Title, f.Detail = doctor.Fail, m.Name+" has sent no load figures", "No sample exists yet."
+			f.Saw = "0 load samples have arrived from " + m.Name + "."
 		case env.Now.Sub(m.Load.SampledAt) > LoadFreshFor:
 			f.Severity, f.Title = doctor.Fail, m.Name+" load figures are old"
 			f.Detail = fmt.Sprintf("The newest sample is %s old (limit %s).", env.Now.Sub(m.Load.SampledAt).Round(time.Second), LoadFreshFor)
+			f.Saw = fmt.Sprintf("The newest load sample is %s old (limit %s).", env.Now.Sub(m.Load.SampledAt).Round(time.Second), LoadFreshFor)
 		default:
 			f.Severity, f.Title = doctor.OK, m.Name+" load figures are fresh"
 		}
@@ -130,6 +137,7 @@ func machineLoadMeasured(ctx context.Context, env doctor.Env) []doctor.Finding {
 		if !m.Load.MemoryKnown && !m.Load.CPUKnown {
 			f.Severity, f.Title = doctor.Fail, m.Name+" cannot measure its load"
 			f.Detail = "Neither memory nor CPU could be read, so the gate holds every job on this machine with the reason \"load not measured\"."
+			f.Saw = "Memory and CPU were both unreadable in the newest load sample."
 			f.Fix = doctor.Fix{Text: "Restart the agent on that machine and check that it may read memory and CPU figures (on Linux, /proc; on Windows, the performance counters). Jobs go on as soon as one figure is read.", Link: machineLink(m)}
 		} else {
 			f.Severity, f.Title = doctor.OK, m.Name+" measures its load"
@@ -157,11 +165,13 @@ func machineLoadBudget(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.Warn, m.Name+" is over its load budget while jobs run"
 			f.Detail = fmt.Sprintf("Memory %.0f%% of %d%%, CPU %.0f%% of %d%%. Running: %s. Running jobs are not stopped; new jobs wait until the load is under the budget.",
 				m.Load.MemoryPct, m.BudgetMemoryPct, m.Load.CPUPct, m.BudgetCPUPct, runningText(m.RunningJobs))
+			f.Saw = fmt.Sprintf("Memory %.0f%% (budget %d%%), CPU %.0f%% (budget %d%%).", m.Load.MemoryPct, m.BudgetMemoryPct, m.Load.CPUPct, m.BudgetCPUPct)
 			f.Fix = doctor.Fix{Text: "Lower the job slots or raise the budget on the Machines screen.", Link: machineLink(m)}
 		} else if !m.OverBudgetSince.IsZero() && env.Now.Sub(m.OverBudgetSince) > OverBudgetFor {
 			f.Severity, f.Title = doctor.Warn, m.Name+" has been over its load budget"
 			f.Detail = fmt.Sprintf("For %s. Memory %.0f%% of %d%%, CPU %.0f%% of %d%%.",
 				env.Now.Sub(m.OverBudgetSince).Round(time.Minute), m.Load.MemoryPct, m.BudgetMemoryPct, m.Load.CPUPct, m.BudgetCPUPct)
+			f.Saw = fmt.Sprintf("Over budget for %s: memory %.0f%% (budget %d%%), CPU %.0f%% (budget %d%%).", env.Now.Sub(m.OverBudgetSince).Round(time.Minute), m.Load.MemoryPct, m.BudgetMemoryPct, m.Load.CPUPct, m.BudgetCPUPct)
 			f.Fix = doctor.Fix{Text: "Lower the job slots or raise the budget on the Machines screen.", Link: machineLink(m)}
 		} else {
 			f.Severity, f.Title = doctor.OK, m.Name+" is within its load budget"
@@ -233,6 +243,7 @@ func machineDiskGuard(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.Fail, "New jobs on "+m.Name+" are held: the disk is nearly full"
 			f.Detail = fmt.Sprintf("%.1f%% free, under the %d%% limit. Jobs wait and go on when %d%% is free again.",
 				d.FreePct(), runnercache.DefaultMinFreePct, runnercache.DefaultMinFreePct+runnercache.ResumeMarginPct)
+			f.Saw = fmt.Sprintf("%.1f%% of the volume is free, the limit is %d%%.", d.FreePct(), runnercache.DefaultMinFreePct)
 			f.Fix = doctor.Fix{
 				Text:    "Free space on the volume, or lower the cache quotas of the runners on " + m.Name + ".",
 				Command: "crsp runners clean-work --machine " + m.Name,
@@ -271,6 +282,7 @@ func machineDiskFloor(ctx context.Context, env doctor.Env) []doctor.Finding {
 			case m.DiskFreeBytes != nil && float64(*m.DiskFreeBytes) < float64(floor)*1.2*float64(gib):
 				f.Severity, f.Title = doctor.Warn, m.Name+" is close to its free-disk floor"
 				f.Detail = fmt.Sprintf("%.1f GiB free; the floor is %d GiB, and jobs are held at the floor.", float64(*m.DiskFreeBytes)/float64(gib), floor)
+				f.Saw = fmt.Sprintf("%.1f GiB free, floor %d GiB.", float64(*m.DiskFreeBytes)/float64(gib), floor)
 				if len(m.LargestFolders) > 0 {
 					f.Detail += " Largest crsp folders: " + strings.Join(m.LargestFolders, "; ") + "."
 				}
@@ -285,8 +297,10 @@ func machineDiskFloor(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		f.Severity, f.Title = doctor.Fail, "Jobs and VMs on "+m.Name+" are paused: free disk is under the floor"
 		f.Detail = fmt.Sprintf("The machine starts no job and no VM until it has the floor of %d GiB plus 1 GiB free (the floor is set per machine in the console).", floor)
+		f.Saw = fmt.Sprintf("The machine is paused for low disk, floor %d GiB.", floor)
 		if m.DiskFreeBytes != nil {
 			f.Detail = fmt.Sprintf("%.1f GiB free. %s", float64(*m.DiskFreeBytes)/float64(gib), f.Detail)
+			f.Saw = fmt.Sprintf("%.1f GiB free, floor %d GiB, machine paused.", float64(*m.DiskFreeBytes)/float64(gib), floor)
 		}
 		if len(m.LargestFolders) > 0 {
 			f.Detail += " Largest crsp folders: " + strings.Join(m.LargestFolders, "; ") + "."

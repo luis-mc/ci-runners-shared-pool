@@ -33,6 +33,7 @@ func runnerPinAge(_ context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity = doctor.Fail
 		}
 		f.Title = fmt.Sprintf("The pinned runner version %s is %d days behind %s", st.Pinned, st.BehindDays, st.Latest)
+		f.Saw = fmt.Sprintf("Pinned version %s is %d days behind %s.", st.Pinned, st.BehindDays, st.Latest)
 		f.Detail = "GitHub stops a runner that does not update itself 30 days after a newer release. crsp moves the pin by itself once a release is 7 days old; it did not, so look at why."
 		f.Fix = doctor.Fix{Text: "Check that this PC can reach api.github.com, then open the audit log for runner.pin.move.", Link: "/settings/audit"}
 	}
