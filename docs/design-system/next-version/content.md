@@ -3968,6 +3968,7 @@ The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup*
 | `everyJobPassed` | Every job passed |
 | `noLiveRun` | No run is waiting or running here. Change the filters to see more. |
 | `noRepoRun` | No run is waiting or running in this repository. |
+| `noRepoMatch` | No repository matches. Choose All or clear the search to see them. |
 | `noLiveJob` | No job is waiting or running here. Change the filters to see more. |
 | `noFinishedRun` | No finished run matches. Choose All or another repository, machine or runner to see them. |
 | `noFinishedJob` | No finished job matches. Choose All or another repository, machine or runner to see them. |
@@ -3975,6 +3976,27 @@ The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup*
 | `more` | More |
 | `moreLead` | Everything else crsp keeps for this page. |
 | `notBuilt` | Not built yet |
+| `noRunner` | no runner |
+
+### Pool list page tops (CRSP770, owner 08 Dec 2026)
+
+The title line facts of Repositories, Runs and Jobs (`TOP_WORDS`, a number before each): *run going* / *runs going*, *job waiting* / *jobs waiting*, *repository* / *repositories*, *going*, *waiting*, *failed*, *running*, *stuck*, *finished*. The live mark shows *live* and the time; its description is *Live. Last change {time}, from the runner (GitHub confirms in a few seconds).*
+
+| Key | Word |
+| --- | --- |
+| `live` | Live |
+| `history` | History |
+| `issues` | Issues {n} (the Jobs tab, with its count) |
+| `list` | List |
+| `timeline` | Timeline |
+| `view` | View (the name of the view tab row) |
+| `stuck` | Stuck jobs |
+| `stuckEmpty` | No job is stuck. Every waiting job waits for a free slot. |
+| `failedHour` | Failed in the last hour |
+| `failedHourEmpty` | No job failed or timed out in the last hour. |
+| `allFailed` | Every failed job |
+
+The tab rows are named *Repositories sections*, *Runs sections* and *Jobs sections*. Table pane titles: *Repositories*, *Going now*, *Finished runs*, *Active jobs*, *Finished jobs*.
 
 The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
 
