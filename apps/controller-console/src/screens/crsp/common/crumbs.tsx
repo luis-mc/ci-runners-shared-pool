@@ -55,13 +55,13 @@ export function RunLead({
       {run.pr ? (
         <>
           {job ? ', ' : ''}
-          <PrLink repo={run.repo} n={run.pr.number} />
+          <PrLink runUrl={run.htmlUrl} n={run.pr.number} />
         </>
       ) : null}
       {' · '}
-      <BranchLink repo={run.repo} branch={run.branch} />
+      <BranchLink runUrl={run.htmlUrl} branch={run.branch} />
       {' · commit '}
-      <CommitLink repo={run.repo} sha={run.sha} />
+      <CommitLink runUrl={run.htmlUrl} sha={run.sha} />
       {` · by ${run.actor}`}
       {job?.def.matrix ? ` · matrix ${job.def.matrix}` : ''}
       {extra ? ` · ${extra}` : ''}

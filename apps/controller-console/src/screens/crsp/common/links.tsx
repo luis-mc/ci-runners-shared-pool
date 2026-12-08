@@ -111,18 +111,41 @@ export function GitHubLink({ href, children }: { href: string; children: ReactNo
   );
 }
 
-const gh = (repo: string) => `https://github.com/${repo}`;
-export const githubRunHref = (repo: string, runId: number): string =>
-  `${gh(repo)}/actions/runs/${runId}`;
-export const githubJobHref = (repo: string, runId: number, jobId: number): string =>
-  `${gh(repo)}/actions/runs/${runId}/job/${jobId}`;
+/**
+ * The GitHub web address of a repository, read from the run's own `html_url` that the controller built from its GitHub
+ * address (CRSP_GITHUB_URL). The console writes no host. Undefined when the run carries no address.
+ */
+export const githubRepoBase = (runUrl: string | undefined): string | undefined => {
+  const m = runUrl ? /^(.*?)\/actions\/runs\/\d+/.exec(runUrl) : null;
+  return m?.[1];
+};
 
-export const PrLink = ({ repo, n }: { repo: string; n: number }) => (
-  <GitHubLink href={`${gh(repo)}/pull/${n}`}>PR #{n}</GitHubLink>
+/** A GitHub page of the run's repository; plain text when the controller gave no address. */
+function RepoPage({
+  runUrl,
+  path,
+  children,
+}: {
+  runUrl: string | undefined;
+  path: string;
+  children: ReactNode;
+}) {
+  const base = githubRepoBase(runUrl);
+  return base ? <GitHubLink href={`${base}/${path}`}>{children}</GitHubLink> : <>{children}</>;
+}
+
+export const PrLink = ({ runUrl, n }: { runUrl: string | undefined; n: number }) => (
+  <RepoPage runUrl={runUrl} path={`pull/${n}`}>
+    PR #{n}
+  </RepoPage>
 );
-export const BranchLink = ({ repo, branch }: { repo: string; branch: string }) => (
-  <GitHubLink href={`${gh(repo)}/tree/${branch}`}>{branch}</GitHubLink>
+export const BranchLink = ({ runUrl, branch }: { runUrl: string | undefined; branch: string }) => (
+  <RepoPage runUrl={runUrl} path={`tree/${branch}`}>
+    {branch}
+  </RepoPage>
 );
-export const CommitLink = ({ repo, sha }: { repo: string; sha: string }) => (
-  <GitHubLink href={`${gh(repo)}/commit/${sha}`}>{sha}</GitHubLink>
+export const CommitLink = ({ runUrl, sha }: { runUrl: string | undefined; sha: string }) => (
+  <RepoPage runUrl={runUrl} path={`commit/${sha}`}>
+    {sha}
+  </RepoPage>
 );
