@@ -8,6 +8,14 @@ import (
 	"database/sql"
 )
 
+type AnalyticsSuggestionState struct {
+	SuggestionID string
+	State        string
+	HiddenUntil  string
+	AppliedAt    string
+	UpdatedAt    string
+}
+
 type AssignLabelset struct {
 	LabelKey   string
 	Repository string
@@ -1267,6 +1275,7 @@ type RunMetum struct {
 	Actor            string
 	PullRequestTitle string
 	UpdatedAt        string
+	RunNumber        int64
 }
 
 type Runner struct {

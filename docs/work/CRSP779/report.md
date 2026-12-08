@@ -3,7 +3,7 @@
 Branch `CRSP779-r131-ci-fix` from `origin/CRSP744-integration` @ 0a7fc590.
 
 ## Status
-- [ ] 1 codegen drift
+- [x] 1 codegen drift: `go tool task codegen` regenerated models.go (RunNumber, AnalyticsSuggestionState); hash da95a662 = CI regenerated
 - [ ] 2 docs check T2 x4
 - [ ] 3 e2e failures
 - [ ] gate (--no-publish)
