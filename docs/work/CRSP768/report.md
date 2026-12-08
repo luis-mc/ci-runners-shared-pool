@@ -3,7 +3,7 @@
 Status: READY. Started 09:09 Lisbon (UTC+0), 08 Dec.
 
 ## Steps
-- [x] Branch CRSP768-images-parity from origin/CRSP753-ui-sync (a882276c); base merged again (d3c1040d)
+- [x] Branch CRSP768-images-parity from origin/CRSP753-ui-sync (a882276c); base merged again (d3c1040d, then 03582d0d)
 - [x] Setup (node24, gitleaks, pnpm install, docs scripts)
 - [x] Read prototype Images page (origin/LOOK145-review-1207) and console images/registry screens
 - [x] One Images page with 8 tabs (Images, Builds, Profiles, Caches, Mirror, Retention, Scans, Settings), each its own address (`/pool/shared/images?tab=<id>`, Images has no query)
@@ -30,7 +30,7 @@ Status: READY. Started 09:09 Lisbon (UTC+0), 08 Dec.
 
 ## Checks (local, 08 Dec)
 - Console: typecheck ok, lint ok, vitest 1774/1774
-- packages/ui vitest 1324/1325: the 1 failure (`Chip.test.tsx`, LOOK226 44 px hit area) fails the same on origin/CRSP753-ui-sync without this branch's change; not this task's
+- packages/ui vitest 1325/1325 (after the second base merge, 03582d0d)
 - Docs: docs_check --strict 0 errors 0 warnings; design scans and citations ok
 - e2e (Playwright, bin/crsp, spec edits applied locally):
   - registry.spec, runners-images-doctor.spec, flows-machines.spec: all pass
