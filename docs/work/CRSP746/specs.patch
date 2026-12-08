@@ -1,0 +1,1008 @@
+diff --git a/e2e/tests/design-layout.spec.ts b/e2e/tests/design-layout.spec.ts
+index 241147bc..90139bef 100644
+--- a/e2e/tests/design-layout.spec.ts
++++ b/e2e/tests/design-layout.spec.ts
+@@ -182,9 +182,19 @@ const SCREENS: {
+   },
+   { name: 'pool history', path: '/pool/history', ready: 'History' },
+   { name: 'pool machines', path: '/pool/machines', ready: 'Machines' },
+-  { name: 'analytics suggestions', path: '/analytics', ready: 'Analytics' },
+-  { name: 'analytics insights', path: '/analytics/insights', ready: 'Analytics' },
+-  { name: 'analytics run elsewhere', path: '/analytics/elsewhere', ready: 'Analytics' },
++  // CRSP746 (prototype LOOK215): the Analytics area's pages, each with the title it has now.
++  { name: 'analytics overview', path: '/analytics', ready: 'Analytics' },
++  { name: 'analytics suggestions', path: '/analytics/suggestions', ready: 'Suggestions' },
++  { name: 'analytics savings', path: '/analytics/savings', ready: 'Savings' },
++  { name: 'analytics compare', path: '/analytics/compare', ready: 'Compare' },
++  { name: 'analytics charts', path: '/analytics/charts', ready: 'Charts' },
++  {
++    name: 'analytics run elsewhere',
++    path: '/analytics/elsewhere',
++    ready: 'Run elsewhere',
++  },
++  { name: 'analytics run failures', path: '/analytics/failures', ready: 'Run failures' },
++  { name: 'analytics insights', path: '/analytics/insights', ready: 'Insights' },
+   { name: 'help where', path: '/help/where', ready: 'Help' },
+   {
+     name: 'pool history empty',
+diff --git a/e2e/tests/web-console/analytics-fixtures.ts b/e2e/tests/web-console/analytics-fixtures.ts
+new file mode 100644
+index 00000000..f4775af4
+--- /dev/null
++++ b/e2e/tests/web-console/analytics-fixtures.ts
+@@ -0,0 +1,188 @@
++// CRSP746: the mocked controller for the Analytics pages of the console (prototype LOOK215): findings in the three
++// states, the jobs stats with a forecast, the savings, the compare read, the waits by system and by label, the causes
++// and the jobs that ran elsewhere. Every read an Analytics page makes has an answer here, so a page shows full data.
++import { insightsJobs, signedIn } from './fixtures';
++import { at, insightsApi } from './insights-fixtures';
++
++const day = (back: number) =>
++  new Date(Date.now() - back * 86_400_000).toISOString().slice(0, 10);
++
++const base = {
++  kind: 'workflow.timeout',
++  scope: 'repo',
++  repository_id: 7,
++  repository: 'octo/app',
++  area: 'workflows',
++  evidence: { slots: 4 },
++  fix: 'Change .github/workflows/ci.yml: shard e2e.',
++  first_seen: at(-3000),
++  last_seen: at(-5),
++};
++
++const stat = (n: number) => ({
++  total_seconds: n * 60,
++  p50_seconds: n * 30,
++  p90_seconds: n * 90,
++  known: 12,
++});
++
++/** The findings answer by `state`: open (default), hidden for 7 days, resolved (applied). */
++const findings = (c: { query: URLSearchParams }) => {
++  const state = c.query.get('state');
++  if (state === 'hidden')
++    return {
++      items: [
++        {
++          ...base,
++          id: 3,
++          title: 'Cache the node_modules folder',
++          minutes_saved_week: 15,
++          dismissed_until: at(60 * 24 * 5),
++        },
++      ],
++      total: 1,
++    };
++  if (state === 'resolved')
++    return {
++      items: [
++        {
++          ...base,
++          id: 4,
++          title: 'Add a slot to build-1',
++          minutes_saved_week: 20,
++          resolved_at: at(-600),
++        },
++      ],
++      total: 1,
++    };
++  return {
++    items: [
++      {
++        ...base,
++        id: 1,
++        title: 'Split the e2e job into 1 shards',
++        minutes_saved_week: 40,
++        action_kind: 'machine_slots',
++      },
++      { ...base, id: 2, title: 'Cache the build output', minutes_saved_week: 25 },
++    ],
++    total: 2,
++  };
++};
++
++const side = (n: number, median: number, p95: number) => ({
++  queue: { count: n, median_seconds: 1, p95_seconds: p95 },
++  run: { count: n, median_seconds: median, p95_seconds: median },
++});
++
++export const analyticsApi = () =>
++  insightsJobs(insightsApi(signedIn()))
++    .on('GET', '/api/v1/insights/findings', findings)
++    .on('GET', '/api/v1/jobs/stats', {
++      days: Array.from({ length: 14 }, (_, i) => ({
++        day: day(13 - i),
++        jobs: 5 + (i % 4),
++        failed: i % 5 === 0 ? 1 : 0,
++        wait_p50: 60,
++        wait_p90: 300 + i * 20,
++        run_p50: 300 + i * 5,
++        run_p90: 600,
++        cpu_pct: 40 + i,
++        mem_pct: 55 + (i % 6),
++        jobs_forecast: 5 + (i % 3),
++      })),
++      hours: [
++        { weekday: 1, hour: 9, count: 6 },
++        { weekday: 2, hour: 14, count: 9 },
++        { weekday: 4, hour: 11, count: 4 },
++      ],
++      forecast_points: [],
++      forecast_next: Array.from({ length: 7 }, (_, i) => ({
++        day: day(-(i + 1)),
++        jobs: 6 + (i % 3),
++        lo: 4,
++        hi: 9,
++      })),
++    })
++    .on('GET', '/api/v1/jobs', { items: [], total: 3, stale: { stale: false } })
++    .on('GET', '/api/v1/insights/waits', (c: { query: URLSearchParams }) => {
++      const keys =
++        c.query.get('group') === 'os_arch'
++          ? ['linux-x64', 'windows-x64']
++          : ['crsp-e2e-7f3a', 'crsp-build-c4a7'];
++      return {
++        days: 14,
++        group: c.query.get('group') ?? 'label',
++        hold_cap_seconds: 120,
++        rows: keys.map((key, i) => ({
++          key,
++          jobs: 12,
++          wait: stat(2 + i * 3),
++          hold: stat(1),
++          run: stat(3),
++        })),
++      };
++    })
++    .on('GET', '/api/v1/savings/rates', {
++      source_url: '',
++      copied_on: '2026-11-15',
++      changed: false,
++      machine_sizes: {},
++      rates: [
++        { os: 'linux', size: 'standard', per_minute: 0.008 },
++        { os: 'windows', size: 'standard', per_minute: 0.016 },
++        { os: 'macos', size: 'standard', per_minute: 0.08 },
++      ],
++    })
++    .on('GET', '/api/v1/compare', (c: { query: URLSearchParams }) => ({
++      repository: c.query.get('repository') ?? 'octo/app',
++      days: Number(c.query.get('days') ?? 14),
++      since: at(-20_000),
++      excluded: false,
++      rows: [
++        {
++          job: 'build',
++          crsp: side(8, 130, 20),
++          hosted: side(8, 260, 60),
++          minutes_saved: 17,
++          cost_avoided_usd: 1.25,
++        },
++        {
++          job: 'test',
++          crsp: side(8, 300, 25),
++          hosted: side(8, 420, 70),
++          minutes_saved: 16,
++          cost_avoided_usd: 0.9,
++        },
++      ],
++      unmatched_jobs: 0,
++      total_minutes_saved: 33,
++      total_cost_avoided_usd: 2.15,
++    }))
++    .on('GET', '/api/v1/insights/elsewhere', {
++      days: 14,
++      covered_days: 14,
++      total_cost_usd: 5.6,
++      items: [
++        {
++          repository: 'octo/app',
++          job_name: 'build',
++          runner_name: 'ubuntu-latest',
++          runner_labels: ['ubuntu-latest'],
++          took_seconds: 120,
++          result: 'success',
++          why: 'labels',
++          cost_usd: 4.2,
++        },
++        {
++          repository: 'octo/docs',
++          job_name: 'deploy',
++          runner_name: 'github-hosted',
++          runner_labels: [],
++          took_seconds: 90,
++          result: 'success',
++          why: 'cloud',
++          cost_usd: 1.4,
++        },
++      ],
++    });
+diff --git a/e2e/tests/web-console/analytics-layout.spec.ts b/e2e/tests/web-console/analytics-layout.spec.ts
+index 6a6a4334..84fe63cb 100644
+--- a/e2e/tests/web-console/analytics-layout.spec.ts
++++ b/e2e/tests/web-console/analytics-layout.spec.ts
+@@ -1,175 +1,406 @@
+-// LOOK65: the four Analytics tabs, the slot timeline's reserved and timer ran out bars and the Queue chips at 360, 393 and
+-// 1300 px (DOM layout): the page never scrolls sideways, each screen shows the panes and columns of the approved prototype.
+-import { expect, test } from '@playwright/test';
+-import { overview, signedIn } from './fixtures';
+-import { at, insightsApi } from './insights-fixtures';
++// CRSP746 (prototype LOOK215): every page of the Analytics area at 360, 393 and 1300 px (DOM layout). The page never
++// scrolls sideways; each page shows the panes, filters and columns of the prototype; the area tab row (Overview,
++// Suggestions, Savings, Compare, Charts, Run elsewhere, Run failures) is on every page and marks the page it is on.
++// Insights, Queue analysis and the pages kept by address (Tests, Guardrails) stay reachable and out of the tab row.
++import { expect, test, type Locator, type Page } from '@playwright/test';
++import { analyticsApi } from './analytics-fixtures';
++import { overview } from './fixtures';
++import { at } from './insights-fixtures';
+ 
+-const analytics = () =>
+-  insightsApi(signedIn())
+-    .on('GET', '/api/v1/jobs/stats', { days: [], hours: [], forecast_points: [] })
+-    .on('GET', '/api/v1/jobs/groups', { items: [] })
+-    .on('GET', '/api/v1/insights/elsewhere', {
+-      days: 14,
+-      covered_days: 14,
+-      total_cost_usd: 4.2,
+-      items: [
+-        {
+-          repository: 'octo/app',
+-          job_name: 'build',
+-          runner_name: 'ubuntu-latest',
+-          runner_labels: ['ubuntu-latest'],
+-          took_seconds: 120,
+-          result: 'success',
+-          why: 'labels',
+-          cost_usd: 4.2,
+-        },
+-      ],
+-    })
+-    .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } });
++const TABS = [
++  'Overview',
++  'Suggestions',
++  'Savings',
++  'Compare',
++  'Charts',
++  'Run elsewhere',
++  'Run failures',
++];
++const RANGES = ['24 h', '7 days', '14 days', '30 days', '90 days'];
+ 
+ for (const width of [360, 393, 1300]) {
+   test.describe(`analytics at ${width} px`, () => {
+     test.use({ viewport: { width, height: 900 } });
+-    const noSideways = async (page: import('@playwright/test').Page) =>
++    const wide = width >= 1000;
++    const noSideways = async (page: Page) =>
+       expect(
+         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+       ).toBe(true);
++    type Box = { x: number; y: number; width: number; height: number };
++    const boxes = async <T extends Locator[]>(
++      ...els: T
++    ): Promise<{ [K in keyof T]: Box }> =>
++      (await Promise.all(
++        els.map(async (e) => {
++          const b = await e.boundingBox();
++          if (!b) throw new Error('a pane has no box');
++          return b;
++        }),
++      )) as { [K in keyof T]: Box };
+ 
+-    // Prototype AnalyticsScreen (analytics6.tsx): two tiles, three question panes, folded Tests and Guardrails and the
+-    // More rows with one suggestions line (Q-A1, Q-A13). No tab row, no Do next table.
+-    test('Landing: the tiles, the three panes, the folds and the More rows', async ({
++    /** The page's frame: its title, the one tab row with this page marked, the Range filter in the control row. */
++    const frame = async (
++      page: Page,
++      title: string,
++      tab: string,
++      opts: { range?: string | false } = {},
++    ) => {
++      await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible();
++      const row = page.getByRole('tablist', { name: 'Analytics sections' });
++      await expect(row).toBeVisible();
++      expect(await row.getByRole('tab').allTextContents()).toEqual(TABS);
++      await expect(row.getByRole('tab', { name: tab, exact: true })).toHaveAttribute(
++        'aria-selected',
++        'true',
++      );
++      await expect(row.getByRole('tab', { selected: true })).toHaveCount(1);
++      // The row never cuts a tab: every tab is inside the page's width.
++      for (const b of await boxes(...(await row.getByRole('tab').all())))
++        expect(b.x + b.width).toBeLessThanOrEqual(width + 1);
++      if (opts.range !== false) {
++        const bar = page.getByRole('group', { name: `${opts.range ?? title} toolbar` });
++        const range = bar.getByRole('combobox', { name: 'Range' });
++        await expect(range).toBeVisible();
++        expect(await range.getByRole('option').allTextContents()).toEqual(RANGES);
++        await expect(range).toHaveValue('14');
++      }
++    };
++
++    test('Overview: four tiles, the Suggestions pane, three question panes, the More fold', async ({
+       page,
+     }) => {
+-      await analytics().install(page);
++      await analyticsApi().install(page);
+       await page.goto('/analytics');
+-      for (const name of [
+-        'Slower?',
+-        'Waiting why?',
+-        'Runner or code?',
+-        'Tests',
+-        'Guardrails',
+-        'More analytics',
+-      ])
+-        await expect(page.getByRole('region', { name })).toBeVisible();
+-      await expect(page.getByText('Pass rate')).toBeVisible();
+-      await expect(page.getByText('Pool busy')).toBeVisible();
+-      const more = page.getByRole('region', { name: 'More analytics' });
+-      for (const row of [
+-        'Suggestions',
+-        'Savings',
+-        'Compare',
+-        'Charts',
+-        'Run elsewhere',
+-        'Run failures',
+-        'Insights',
+-        'Queue analysis',
+-      ])
+-        await expect(more.getByText(row, { exact: true })).toBeVisible();
+-      await expect(page.getByRole('tablist')).toHaveCount(0);
++      await frame(page, 'Analytics', 'Overview');
++      for (const [label, value] of [
++        ['Could save', '65'],
++        ['Saved', '$0.120'],
++        ['Pass rate', '94'],
++        ['Pool busy', '1 of 4'],
++      ] as const) {
++        const tile = page.getByRole('link', { name: new RegExp(`^${label}`) });
++        await expect(tile).toBeVisible();
++        await expect(tile).toContainText(value);
++      }
++      const suggestions = page.getByRole('region', { name: 'Suggestions' });
++      await expect(suggestions).toBeVisible();
++      await expect(
++        suggestions.getByRole('button', { name: 'All suggestions' }),
++      ).toBeVisible();
++      const [slower, waiting, runner] = [
++        page.getByRole('region', { name: 'Slower' }),
++        page.getByRole('region', { name: 'Waiting why' }),
++        page.getByRole('region', { name: 'Runner or code' }),
++      ];
++      for (const p of [slower, waiting, runner]) await expect(p).toBeVisible();
++      await expect(runner).toContainText('The code');
++      await expect(runner).toContainText('A flaky test');
++      await expect(runner).toContainText('The runner or machine');
++      await expect(runner).toContainText('Cancelled by a newer push');
++      const [a, b, c] = await boxes(slower, waiting, runner);
++      if (wide) {
++        // Three panes side by side on one row.
++        expect(Math.abs(a.y - b.y)).toBeLessThan(2);
++        expect(Math.abs(b.y - c.y)).toBeLessThan(2);
++        expect(a.x).toBeLessThan(b.x);
++        expect(b.x).toBeLessThan(c.x);
++      } else {
++        // One column: the panes stack, one under the other, on one left edge.
++        expect(Math.abs(a.x - b.x)).toBeLessThan(2);
++        expect(Math.abs(b.x - c.x)).toBeLessThan(2);
++        expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1);
++        expect(b.y + b.height).toBeLessThanOrEqual(c.y + 1);
++      }
++      const more = page.getByRole('region', { name: 'More' });
++      await expect(more).toBeVisible();
++      await expect(
++        more.getByText(/^Tests, guardrails, waits by \d+ label sets/),
++      ).toBeVisible();
++      await noSideways(page);
++    });
++
++    test('Overview with no finished job says so', async ({ page }) => {
++      await analyticsApi()
++        .on('GET', '/api/v1/jobs/stats', { days: [], hours: [], forecast_points: [] })
++        .install(page);
++      await page.goto('/analytics');
++      await frame(page, 'Analytics', 'Overview');
++      await expect(
++        page.getByText('No finished job yet. Analytics fills in as jobs finish.'),
++      ).toBeVisible();
++      await expect(page.getByRole('region', { name: 'Slower' })).toHaveCount(0);
++      await noSideways(page);
++    });
++
++    test('Suggestions: one table, Status chips, one action a row', async ({ page }) => {
++      await analyticsApi().install(page);
++      await page.goto('/analytics/suggestions');
++      await frame(page, 'Suggestions', 'Suggestions');
++      const chips = page.getByRole('group', { name: 'Status' });
++      await expect(chips).toBeVisible();
++      for (const chip of ['All 4', 'open 2', 'applied 1', 'hidden 1'])
++        await expect(chips.getByText(chip, { exact: true })).toBeVisible();
++      await expect(page.getByRole('region')).toHaveCount(1);
++      const pane = page.getByRole('region', { name: 'Suggestions' });
++      await expect(pane).toBeVisible();
++      await expect(pane.getByRole('table', { name: 'Suggestions' })).toBeVisible();
++      if (wide)
++        for (const col of ['Suggestions', 'Saves', 'Confidence', 'Action'])
++          await expect(pane.getByRole('columnheader', { name: col })).toBeVisible();
++      // The open ones first by default: one Apply for the suggestion that has an action, a link for the other.
++      await expect(pane.getByText('Split the e2e job into 1 shards')).toBeVisible();
++      await expect(pane.getByRole('button', { name: /^Apply/ })).toHaveCount(1);
++      await expect(pane.getByText('Add a slot to build-1')).toHaveCount(0);
++      await chips.getByText('applied 1', { exact: true }).click();
++      await expect(pane.getByText('Add a slot to build-1')).toBeVisible();
++      await expect(pane.getByText('Split the e2e job into 1 shards')).toHaveCount(0);
++      await chips.getByText('hidden 1', { exact: true }).click();
++      await expect(pane.getByRole('button', { name: /^Show again/ })).toBeVisible();
++      await chips.getByText('All 4', { exact: true }).click();
++      await expect(pane.getByText('Add a slot to build-1')).toBeVisible();
++      await expect(pane.getByText('Cache the node_modules folder')).toBeVisible();
++      await expect(page.getByRole('group', { name: 'Project' })).toHaveCount(0);
++      await noSideways(page);
++    });
++
++    test('One suggestion: the panes Measured and Steps, Apply and Hide 7 days', async ({
++      page,
++    }) => {
++      await analyticsApi()
++        .on('GET', '/api/v1/insights/findings/1', {
++          ...{
++            id: 1,
++            kind: 'wait.slot',
++            scope: 'pool',
++            area: 'pool',
++            evidence: { slots: 4 },
++          },
++          title: 'Add a slot to linux-box',
++          fix: 'Add 1 job slot to linux-box.',
++          minutes_saved_week: 40,
++          action_kind: 'machine_slots',
++          first_seen: at(-3000),
++          last_seen: at(-5),
++        })
++        .install(page);
++      await page.goto('/analytics/suggestions/1');
++      await expect(
++        page.getByRole('heading', { name: 'Add a slot to linux-box', level: 1 }),
++      ).toBeVisible();
++      await expect(
++        page.getByText(/^Saves about 40 min a week\. Confidence /),
++      ).toBeVisible();
++      await expect(
++        page.getByRole('tablist', { name: 'Analytics sections' }),
++      ).toBeVisible();
++      const measured = page.getByRole('region', { name: 'Measured' });
++      const steps = page.getByRole('region', { name: 'Steps' });
++      await expect(measured).toBeVisible();
++      await expect(steps).toBeVisible();
++      await expect(page.getByRole('region')).toHaveCount(2);
++      await expect(measured.getByRole('button', { name: /^Apply/ })).toBeVisible();
++      await expect(measured.getByRole('button', { name: /^Hide 7 days/ })).toBeVisible();
++      await expect(measured.getByText('Why', { exact: true })).toBeVisible();
++      // The change to make, in numbers (Now and After), from the plan of the finding.
++      await expect(measured.getByRole('table')).toBeVisible();
++      const [m, s] = await boxes(measured, steps);
++      expect(m.y + m.height).toBeLessThanOrEqual(s.y + 1);
++      await noSideways(page);
++    });
++
++    test('Savings: three tiles and the tabs By repository and By machine', async ({
++      page,
++    }) => {
++      await analyticsApi().install(page);
++      await page.goto('/analytics/savings');
++      await frame(page, 'Savings', 'Savings');
++      await expect(
++        page.getByText('Against GitHub-hosted runners, the last 14 days.'),
++      ).toBeVisible();
++      for (const tile of ['Saved', 'Minutes', 'Jobs'])
++        await expect(page.getByText(tile, { exact: true }).first()).toBeVisible();
++      const view = page.getByRole('tablist', { name: 'View' });
++      expect(await view.getByRole('tab').allTextContents()).toEqual([
++        'By repository',
++        'By machine',
++      ]);
++      await expect(view.getByRole('tab', { name: 'By repository' })).toHaveAttribute(
++        'aria-selected',
++        'true',
++      );
++      const byRepo = page.getByRole('region', { name: 'By repository' });
++      await expect(byRepo).toBeVisible();
++      await expect(
++        byRepo.getByText(
++          /^Rates: Linux \$0\.008, Windows \$0\.016, macOS \$0\.08 a minute\./,
++        ),
++      ).toBeVisible();
++      await view.getByRole('tab', { name: 'By machine' }).click();
++      await expect(page.getByRole('region', { name: 'By machine' })).toBeVisible();
++      await expect(page.getByRole('region', { name: 'By repository' })).toHaveCount(0);
++      await expect(page.getByRole('region', { name: 'By system' })).toHaveCount(0);
++      await noSideways(page);
++    });
++
++    test('The Range filter sets one range for every page and reads the controller with it', async ({
++      page,
++    }) => {
++      const mock = analyticsApi();
++      await mock.install(page);
++      await page.goto('/analytics/savings');
++      await frame(page, 'Savings', 'Savings');
++      await page
++        .getByRole('group', { name: 'Savings toolbar' })
++        .getByRole('combobox', { name: 'Range' })
++        .selectOption({ label: '7 days' });
++      await expect(
++        page.getByText('Against GitHub-hosted runners, the last 7 days.'),
++      ).toBeVisible();
++      await expect(page).toHaveURL(/days=7/);
++      expect(
++        mock.calls.some(
++          (c) => c.path === '/api/v1/savings' && c.query.get('days') === '7',
++        ),
++      ).toBe(true);
++      // The tab row keeps it: the next page speaks of the same range.
++      await page.getByRole('tab', { name: 'Run elsewhere' }).click();
+       await expect(
+-        page.getByRole('group', { name: 'Range for all of Analytics' }),
++        page.getByText(/^2 jobs ran off the pool in the last 7 days, \$5\.60\.$/),
+       ).toBeVisible();
++      await expect(
++        page
++          .getByRole('group', { name: 'Run elsewhere toolbar' })
++          .getByRole('combobox', { name: 'Range' }),
++      ).toHaveValue('7');
+       await noSideways(page);
+     });
+ 
+-    test('Charts: the prototype panes on the shared range, no reservation example', async ({
++    test('Compare: the Repository filter, and the comparison loads by itself', async ({
+       page,
+     }) => {
+-      // Prototype ChartsScreen: Jobs per day, Wait, CPU and memory, Forecast next 7 days, then the CPU per machine.
+-      await analytics().install(page);
++      const mock = analyticsApi();
++      await mock.install(page);
++      await page.goto('/analytics/compare');
++      await frame(page, 'Compare', 'Compare');
++      const bar = page.getByRole('group', { name: 'Compare toolbar' });
++      const repo = bar.getByRole('combobox', { name: 'Repository' });
++      await expect(repo).toBeVisible();
++      await expect(
++        page.getByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
++      ).toBeVisible();
++      // No Compare button: nothing is pressed for the numbers to show.
++      await expect(
++        page.getByRole('button', { name: 'Compare', exact: true }),
++      ).toHaveCount(0);
++      const jobs = page.getByRole('region', { name: 'Jobs' });
++      await expect(jobs).toBeVisible();
++      await expect(jobs.getByText('build', { exact: true }).first()).toBeVisible();
++      await expect(page.getByText('Median On crsp')).toBeVisible();
++      if (wide)
++        for (const col of ['Job', 'On crsp', 'GitHub-hosted', 'Would cost'])
++          await expect(jobs.getByRole('columnheader', { name: col })).toBeVisible();
++      expect(mock.calls.some((c) => c.path === '/api/v1/compare')).toBe(true);
++      await noSideways(page);
++    });
++
++    test('Charts: the panes on the shared range and the CSV export', async ({ page }) => {
++      await analyticsApi().install(page);
+       await page.goto('/analytics/charts');
++      await frame(page, 'Charts', 'Charts');
+       for (const name of [
+         'Jobs per day',
+         'Wait per day, slow end',
+-        'CPU and memory, pool average',
+-        'Forecast: next 7 days',
+-        'Forecast against what happened',
+-        'CPU per machine, today',
+         'Run time per day',
+-        'Export',
++        'CPU and memory, pool average',
++        'Forecast, next 7 days',
++        'Busiest hours',
+       ])
+         await expect(page.getByRole('region', { name })).toBeVisible();
+       await expect(
+         page.getByRole('region', { name: 'Free CPU, with and without a reservation' }),
+       ).toHaveCount(0);
+       await expect(
+-        page.getByRole('group', { name: 'Range for all of Analytics' }),
++        page
++          .getByRole('group', { name: 'Charts toolbar' })
++          .getByRole('button', { name: 'Export as CSV' }),
+       ).toBeVisible();
++      const [a, b] = await boxes(
++        page.getByRole('region', { name: 'Jobs per day' }),
++        page.getByRole('region', { name: 'Wait per day, slow end' }),
++      );
++      // Two columns of panes on a wide page, one on a phone.
++      if (wide) expect(Math.abs(a.y - b.y)).toBeLessThan(2);
++      else expect(b.y).toBeGreaterThan(a.y + a.height - 1);
+       await noSideways(page);
+     });
+ 
+-    test('Run failures: ranked workflows and the flake rate (prototype Failures7Screen)', async ({
++    test('Run elsewhere: Reason chips and the table Job, Ran on, Reason, Cost, Action', async ({
+       page,
+     }) => {
+-      await analytics()
+-        .on('GET', '/api/v1/insights/workflow-failures', {
+-          days: 14,
+-          covered_days: 14,
+-          items: [
+-            {
+-              repository: 'octo/app',
+-              workflow: 'ci',
+-              runs: 10,
+-              failed: 5,
+-              flaky: 2,
+-              latest_failed_run_id: 8141,
+-            },
+-          ],
+-          flake_trend: [{ day: '2026-11-18', value: 0.4 }],
+-        })
+-        .install(page);
+-      await page.goto('/analytics/failures');
++      await analyticsApi().install(page);
++      await page.goto('/analytics/elsewhere');
++      await frame(page, 'Run elsewhere', 'Run elsewhere');
+       await expect(
+-        page.getByRole('region', { name: 'Failure rate by workflow' }),
++        page.getByText('2 jobs ran off the pool in the last 14 days, $5.60.'),
+       ).toBeVisible();
+-      await expect(page.getByText('50% failed (5 of 10 runs, 2 flaky)')).toBeVisible();
+-      await expect(page.getByRole('region', { name: 'Flake rate' })).toBeVisible();
++      const chips = page.getByRole('group', { name: 'Reason' });
++      for (const chip of ['no crsp label 1', 'Cloud overflow 1', 'not on the pool 0'])
++        await expect(chips.getByText(chip, { exact: true })).toBeVisible();
++      const pane = page.getByRole('region', { name: 'Run elsewhere' });
++      await expect(pane.getByRole('table', { name: 'Run elsewhere' })).toBeVisible();
++      if (wide)
++        for (const col of ['Job', 'Ran on', 'Reason', 'Cost', 'Action'])
++          await expect(pane.getByRole('columnheader', { name: col })).toBeVisible();
++      await expect(pane.getByText('$4.20')).toBeVisible();
++      // Move to the pool cannot be pressed yet, and says why; Cloud overflow's row keeps it on the pool.
+       await expect(
+-        page.getByRole('button', { name: 'Open the latest failed run' }),
+-      ).toBeVisible();
++        pane.getByRole('button', { name: /^Move to the pool/ }),
++      ).toBeDisabled();
++      await expect(pane.getByRole('button', { name: /^Keep on the pool/ })).toBeVisible();
++      await chips.getByText('Cloud overflow 1', { exact: true }).click();
++      await expect(pane.getByText('deploy of docs')).toBeVisible();
++      await expect(pane.getByText('build of app')).toHaveCount(0);
+       await noSideways(page);
+     });
+ 
+-    // Prototype ElsewhereScreen (analytics6.tsx): the lead with count and cost, the pane "Jobs that left the pool",
+-    // a row per job with its why sentence and the fold "Move it to the pool".
+-    test('Run elsewhere: the lead, the pane and the move fold', async ({ page }) => {
+-      await analytics().install(page);
+-      await page.goto('/analytics/elsewhere');
++    test('Run failures: ranked workflows and the flake rate', async ({ page }) => {
++      await analyticsApi().install(page);
++      await page.goto('/analytics/failures');
++      await frame(page, 'Run failures', 'Run failures', { range: false });
+       await expect(
+-        page.getByText(
+-          '1 job ran on another runner instead of the pool in the last 14 days. That cost $4.20.',
+-        ),
++        page.getByRole('region', { name: 'Failure rate by workflow' }),
+       ).toBeVisible();
++      await expect(page.getByText('50% failed (5 of 10 runs, 2 flaky)')).toBeVisible();
++      await expect(page.getByRole('region', { name: 'Flake rate' })).toBeVisible();
+       await expect(
+-        page.getByRole('region', { name: 'Jobs that left the pool' }),
++        page.getByRole('button', { name: 'Open the latest failed run' }),
+       ).toBeVisible();
+-      await expect(page.getByText('Move it to the pool')).toBeVisible();
+-      await expect(page.getByRole('searchbox')).toHaveCount(0);
+-      await noSideways(page);
+-    });
+-
+-    // Prototype SavingsScreen: three tiles, then By repository and By machine; no By system, no custom range (Q-A9).
+-    test('Savings: the two panes, no custom range', async ({ page }) => {
+-      await analytics().install(page);
+-      await page.goto('/analytics/savings');
+-      await expect(page.getByRole('region', { name: 'By repository' })).toBeVisible();
+-      await expect(page.getByRole('region', { name: 'By machine' })).toBeVisible();
+-      await expect(page.getByRole('region', { name: 'By system' })).toHaveCount(0);
+-      await expect(page.getByRole('button', { name: 'A range' })).toHaveCount(0);
+       await noSideways(page);
+     });
+ 
+-    // Prototype CompareScreen: the Repository pane and a Compare button; nothing is read before it is pressed (Q-A10).
+-    test('Compare: the repository pane and the Compare button', async ({ page }) => {
+-      await analytics().install(page);
+-      await page.goto('/analytics/compare');
+-      await expect(page.getByRole('region', { name: 'Repository' })).toBeVisible();
+-      await expect(page.getByRole('button', { name: 'Compare' })).toBeVisible();
+-      await noSideways(page);
++    test('Tests, Guardrails and Insights answer by address and are not in the tab row', async ({
++      page,
++    }) => {
++      await analyticsApi().install(page);
++      for (const [path, heading] of [
++        ['/analytics/tests', 'Tests'],
++        ['/analytics/guardrails', 'Guardrails'],
++        ['/analytics/insights', 'Insights'],
++      ] as const) {
++        await page.goto(path);
++        await expect(
++          page.getByRole('heading', { name: heading, level: 1 }),
++        ).toBeVisible();
++        // They are not pages of the tab row: no tab opens them.
++        await expect(page.getByRole('tab', { name: heading, exact: true })).toHaveCount(
++          0,
++        );
++        await noSideways(page);
++      }
+     });
+ 
+     test('Insights: Waits and the Runner timeline below the tiles', async ({ page }) => {
+-      await analytics().install(page);
++      await analyticsApi().install(page);
+       await page.goto('/analytics/insights');
+       const waits = page.getByRole('region', { name: 'Waits' });
+       await expect(
+@@ -196,7 +427,7 @@ for (const width of [360, 393, 1300]) {
+         queue_position: 1,
+         wait_reason: 'reserved',
+       };
+-      await analytics()
++      await analyticsApi()
+         .on('GET', '/api/v1/overview', {
+           ...overview(),
+           queued: [queued],
+diff --git a/e2e/tests/web-console/analytics-suggestions.spec.ts b/e2e/tests/web-console/analytics-suggestions.spec.ts
+index a872191f..1806ceb1 100644
+--- a/e2e/tests/web-console/analytics-suggestions.spec.ts
++++ b/e2e/tests/web-console/analytics-suggestions.spec.ts
+@@ -1,27 +1,41 @@
+-// LOOK181: Analytics > Suggestions and one suggestion at 360, 393 and 1300 px (DOM layout). Prototype details checked:
+-// SuggestionsScreen (Ranked pane, "Review before applying" fold per row, Details, Hidden for 7 days fold with
+-// "Show it again", minutes a week) and SuggestionScreen (What was measured, Steps, Review before applying with Apply,
+-// Not now with Hide for 7 days). No repository chips (Q-A4).
+-import { expect, test } from '@playwright/test';
+-import { signedIn } from './fixtures';
+-import { insightsApi } from './insights-fixtures';
++// CRSP746 (prototype LOOK215 `SuggestionsScreen`, `SuggestionScreen`): the actions of a suggestion at 360, 393 and
++// 1300 px: Apply starts the plan and the row says applied, Hide 7 days on the suggestion page hides it, Show again
++// on the hidden list brings it back. The layout of both pages is in analytics-layout.spec.ts.
++import { expect, test, type Page } from '@playwright/test';
++import { analyticsApi } from './analytics-fixtures';
++import { at } from './insights-fixtures';
+ 
+-const api = () =>
+-  insightsApi(signedIn())
+-    .on('GET', '/api/v1/insights/findings/1', {
+-      id: 1,
+-      kind: 'wait.slot',
+-      scope: 'pool',
+-      area: 'pool',
+-      title: 'Split the e2e job into 1 shards',
+-      fix: 'Add 1 job slot to linux-box.',
+-      evidence: { slots: 4 },
+-      minutes_saved_week: 40,
+-      action_kind: 'machine_slots',
+-      first_seen: new Date(Date.now() - 3_000_000).toISOString(),
+-      last_seen: new Date().toISOString(),
++const finding = (over: Record<string, unknown> = {}) => ({
++  id: 1,
++  kind: 'wait.slot',
++  scope: 'pool',
++  area: 'pool',
++  title: 'Add a slot to linux-box',
++  fix: 'Add 1 job slot to linux-box.',
++  evidence: { slots: 4 },
++  minutes_saved_week: 40,
++  action_kind: 'machine_slots',
++  first_seen: at(-3000),
++  last_seen: at(-5),
++  ...over,
++});
++
++/** One suggestion whose state the actions change, as the controller does. */
++const api = () => {
++  const state = { applied: false, hidden: false };
++  const current = () =>
++    finding({
++      ...(state.applied ? { resolved_at: at(0) } : {}),
++      ...(state.hidden ? { dismissed_until: at(60 * 24 * 7) } : {}),
++    });
++  const mock = analyticsApi()
++    .on('GET', '/api/v1/insights/findings', (c: { query: URLSearchParams }) => {
++      const want = c.query.get('state');
++      const mine = state.applied ? 'resolved' : state.hidden ? 'hidden' : 'open';
++      return { items: (want ?? 'open') === mine ? [current()] : [], total: 1 };
+     })
+-    .on('POST', '/api/v1/insights/findings/1/plans', {
++    .on('GET', '/api/v1/insights/findings/:id', () => current())
++    .on('POST', '/api/v1/insights/findings/:id/plans', {
+       id: 'plan-1',
+       finding_id: 1,
+       action_kind: 'machine_slots',
+@@ -37,46 +51,85 @@ const api = () =>
+         },
+       ],
+       results: [],
+-      created_at: new Date().toISOString(),
++      created_at: at(0),
++    })
++    .on('POST', '/api/v1/insights/plans/:id/start', () => {
++      state.applied = true;
++      return { id: 'plan-1', finding_id: 1, state: 'done', changes: [], results: [] };
++    })
++    .on('POST', '/api/v1/insights/findings/:id/dismiss', () => {
++      state.hidden = true;
++      return current();
++    })
++    .on('POST', '/api/v1/insights/findings/:id/unhide', () => {
++      state.hidden = false;
++      return current();
+     });
++  return mock;
++};
+ 
+ for (const width of [360, 393, 1300]) {
+   test.describe(`suggestions at ${width} px`, () => {
+     test.use({ viewport: { width, height: 900 } });
+-    const noSideways = async (page: import('@playwright/test').Page) =>
++    const noSideways = async (page: Page) =>
+       expect(
+         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+       ).toBe(true);
+ 
+-    test('the list: Ranked pane, minutes a week, Review fold, Details, no chips', async ({
++    test('Apply on the list starts the plan and the row says applied', async ({
+       page,
+     }) => {
+-      await api().install(page);
++      const mock = api();
++      await mock.install(page);
+       await page.goto('/analytics/suggestions');
++      const pane = page.getByRole('region', { name: 'Suggestions' });
++      await expect(pane.getByText('Add a slot to linux-box')).toBeVisible();
++      await pane.getByRole('button', { name: /^Apply/ }).click();
++      await expect(page.getByText('Applying', { exact: true }).first()).toBeHidden();
++      expect(mock.count('POST', '/api/v1/insights/plans/plan-1/start')).toBe(1);
++      // The open list is empty now; the applied chip holds the suggestion.
++      await expect(page.getByText('No suggestion matches. Choose All.')).toBeVisible();
++      await page
++        .getByRole('group', { name: 'Status' })
++        .getByText('applied 1', { exact: true })
++        .click();
++      await expect(pane.getByText('applied', { exact: true })).toBeVisible();
++      await noSideways(page);
++    });
++
++    test('Hide 7 days on the suggestion page hides it, the hidden list says Show again', async ({
++      page,
++    }) => {
++      const mock = api();
++      await mock.install(page);
++      await page.goto('/analytics/suggestions/1');
+       await expect(
+-        page.getByRole('heading', { name: 'Suggestions', level: 1 }),
++        page.getByRole('heading', { name: 'Add a slot to linux-box', level: 1 }),
+       ).toBeVisible();
+-      const pane = page.getByRole('region', { name: 'Ranked' });
+-      await expect(pane).toBeVisible();
+-      await expect(pane.getByText(/Saves about \d+ min a week\./).first()).toBeVisible();
+-      await expect(pane.getByText(/^Review before applying: /).first()).toBeVisible();
+-      await expect(pane.getByText('Details').first()).toBeVisible();
+-      await expect(page.getByRole('group', { name: 'Project' })).toHaveCount(0);
++      await page.getByRole('button', { name: /^Hide 7 days/ }).click();
++      await expect(
++        page.getByText('Hidden for 7 days. It comes back if it still holds.'),
++      ).toBeVisible();
++      await expect(page.getByRole('button', { name: /^Hide 7 days/ })).toHaveCount(0);
++      expect(mock.count('POST', '/api/v1/insights/findings/1/dismiss')).toBe(1);
++      await page.goto('/analytics/suggestions?status=hidden');
++      const pane = page.getByRole('region', { name: 'Suggestions' });
++      await pane.getByRole('button', { name: /^Show again/ }).click();
++      await expect(page.getByText('No suggestion matches. Choose All.')).toBeVisible();
++      expect(mock.count('POST', '/api/v1/insights/findings/1/unhide')).toBe(1);
+       await noSideways(page);
+     });
+ 
+-    test('one suggestion: panes, Apply, Not now', async ({ page }) => {
++    test('Apply on the suggestion page marks it applied', async ({ page }) => {
+       await api().install(page);
+       await page.goto('/analytics/suggestions/1');
+-      for (const name of [
+-        'What was measured',
+-        'Steps',
+-        'Review before applying',
+-        'Not now',
+-      ])
+-        await expect(page.getByRole('region', { name })).toBeVisible();
+-      await expect(page.getByRole('button', { name: 'Apply' })).toBeVisible();
+-      await expect(page.getByRole('button', { name: 'Hide for 7 days' })).toBeVisible();
++      const measured = page.getByRole('region', { name: 'Measured' });
++      await expect(measured.getByRole('table')).toContainText('linux-box');
++      await measured.getByRole('button', { name: /^Apply/ }).click();
++      await expect(
++        page.getByText('Applied. crsp checks the saving on the next runs.'),
++      ).toBeVisible();
++      await expect(measured.getByRole('button', { name: /^Hide 7 days/ })).toHaveCount(0);
+       await noSideways(page);
+     });
+   });
+diff --git a/e2e/tests/web-console/console-review.spec.ts b/e2e/tests/web-console/console-review.spec.ts
+index 5e5ecbef..5aedb1e4 100644
+--- a/e2e/tests/web-console/console-review.spec.ts
++++ b/e2e/tests/web-console/console-review.spec.ts
+@@ -65,9 +65,22 @@ for (const { width, height } of WIDTHS) {
+       expect(await rows(page, '.ds-numsteps__item')).toBe(n);
+     });
+ 
+-    test('Compare says what it shows before the first run (UX-6)', async ({ page }) => {
++    test('Compare says what it shows and loads by itself (UX-6)', async ({ page }) => {
+       await open(page, '/analytics/compare', width, height);
+-      await expect(page.getByText(/^Nothing compared yet\./)).toBeVisible();
++      // CRSP746 (prototype LOOK215): no Compare button and no "Nothing compared yet": the lead names the repository
++      // and the range, the Repository filter is in the page top, and the jobs read starts on its own.
++      await expect(
++        page.getByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
++      ).toBeVisible();
++      await expect(
++        page
++          .getByRole('group', { name: 'Compare toolbar' })
++          .getByRole('combobox', { name: 'Repository' }),
++      ).toBeVisible();
++      await expect(
++        page.getByRole('button', { name: 'Compare', exact: true }),
++      ).toHaveCount(0);
++      await expect(page.getByText(/^Nothing compared yet\./)).toHaveCount(0);
+     });
+ 
+     test('Change pool with nothing chosen keeps Turn on off, with the reason (UX-4)', async ({
+diff --git a/e2e/tests/web-console/jobs-doctor.spec.ts b/e2e/tests/web-console/jobs-doctor.spec.ts
+index aeb27dc3..bf0ceba8 100644
+--- a/e2e/tests/web-console/jobs-doctor.spec.ts
++++ b/e2e/tests/web-console/jobs-doctor.spec.ts
+@@ -256,13 +256,35 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
+     process.env.E2E_LAYOUT === 'bulletin' ? 'Pool map' : 'Steps',
+     'Machines',
+   ]);
+-  // LOOK173: Analytics has no tab row; its pages are reached from the landing's rows.
++});
++
++// CRSP746 (prototype LOOK215): Analytics has a tab row of seven pages, and its Range filter is in the page top.
++test('Analytics: the tabs are in one order and the Range is in the page top', async ({
++  page,
++}) => {
++  await jobsAndDoctor(signedIn())
++    .on('GET', '/api/v1/machines', { items: [] })
++    .install(page);
+   await page.goto('/analytics');
+   await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible();
++  await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
++    'aria-selected',
++    'true',
++  );
++  expect(await page.getByRole('tab').allTextContents()).toEqual([
++    'Overview',
++    'Suggestions',
++    'Savings',
++    'Compare',
++    'Charts',
++    'Run elsewhere',
++    'Run failures',
++  ]);
+   await expect(
+-    page.getByRole('group', { name: 'Range for all of Analytics' }),
++    page.getByRole('group', { name: 'Analytics toolbar' }).getByRole('combobox', {
++      name: 'Range',
++    }),
+   ).toBeVisible();
+-  await expect(page.getByRole('tab')).toHaveCount(0);
+ });
+ 
+ // LOOK179 (port P21, prototype `Job7Screen`): the job page. Each case names the prototype detail it checks.
