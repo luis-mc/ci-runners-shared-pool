@@ -1,5 +1,5 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 21:38 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 21:40 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -42,15 +42,15 @@ gantt
 | <sub>Base image</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>0m 29s</sub> | <sub>[Base image run 48165861139 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861139 "Base image run 48165861139 · push on main")</sub> |
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>0m 30s</sub> | <sub>[CI run 48165861027 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861027 "CI run 48165861027 · push on main")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>1m 07s</sub> | <sub>[dev-standards run 48165861112 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861112 "dev-standards run 48165861112 · push on main")</sub> |
-| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>elapsed 8m 09s</sub> | <sub>[Installer run 48165861087 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861087 "Installer run 48165861087 · push on main")</sub> |
+| <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>8m 17s</sub> | <sub>[Installer run 48165861087 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861087 "Installer run 48165861087 · push on main")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>4m 01s</sub> | <sub>[Installer packages run 48161697434 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697434 "Installer packages run 48161697434 · pull request on CRSP744-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>1m 35s</sub> | <sub>[Package run 48165861229 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861229 "Package run 48165861229 · push on main")</sub> |
-| <sub>Release</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:31 UTC</sub> | <sub>elapsed 7m 03s</sub> | <sub>[Release run 48166085192 · push on v0.1.77](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48166085192 "Release run 48166085192 · push on v0.1.77")</sub> |
+| <sub>Release</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:31 UTC</sub> | <sub>elapsed 8m 55s</sub> | <sub>[Release run 48166085192 · push on v0.1.77](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48166085192 "Release run 48166085192 · push on v0.1.77")</sub> |
 | <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:31 UTC</sub> | <sub>0m 01s</sub> | <sub>[Train cleanup run 48166163556 · pull request on CRSP781-help-settings-360](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48166163556 "Train cleanup run 48166163556 · pull request on CRSP781-help-settings-360")</sub> |
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>3m 23s</sub> | <sub>[Tray smoke run 48165861101 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861101 "Tray smoke run 48165861101 · push on main")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>1m 19s</sub> | <sub>[website run 48161697435 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697435 "website run 48161697435 · pull request on CRSP744-integration")</sub> |
 
-<sub>CI as of 08 Dec 21:37 UTC · CI 10 workflows: 2 running, 8 passed</sub>
+<sub>CI as of 08 Dec 21:39 UTC · CI 10 workflows: 1 running, 9 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
