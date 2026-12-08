@@ -1,5 +1,5 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 23:05 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 23:07 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -35,12 +35,12 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>elapsed 10m 39s</sub> | <sub>[CI run 48181370918 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370918 "CI run 48181370918 · pull request on CRSP764-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>elapsed 12m 35s</sub> | <sub>[CI run 48181370918 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370918 "CI run 48181370918 · pull request on CRSP764-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>0m 47s</sub> | <sub>[dev-standards run 48181370959 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370959 "dev-standards run 48181370959 · pull request on CRSP764-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 02s</sub> | <sub>[Package run 48181370759 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370759 "Package run 48181370759 · pull request on CRSP764-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 24s</sub> | <sub>[website run 48181370730 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370730 "website run 48181370730 · pull request on CRSP764-integration")</sub> |
 
-<sub>CI as of 08 Dec 23:05 UTC · CI 4 workflows: 1 running, 3 passed</sub>
+<sub>CI as of 08 Dec 23:07 UTC · CI 4 workflows: 1 running, 3 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -93,7 +93,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (89)
+## Shipped in the last 48 hours (85)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -185,10 +185,6 @@ gantt
 | <sub>`CRSP713`</sub> | <sub>RELEASE-126: CI only where needed, v0.1.71 console fixes</sub> | <sub>RELEASE-126</sub> | <sub>07 Dec 04:03</sub> |
 | <sub>`LOOK196`</sub> | <sub>Prototype: running and past runs timeline lists</sub> | <sub>—</sub> | <sub>07 Dec 00:50</sub> |
 | <sub>`CRSP703`</sub> | <sub>v0.1.71 console issues from owner video</sub> | <sub>—</sub> | <sub>06 Dec 23:36</sub> |
-| <sub>`CRSP682`</sub> | <sub>RELEASE-118: console port P5-P41, one release</sub> | <sub>RELEASE-118</sub> | <sub>06 Dec 23:06</sub> |
-| <sub>`CRSP698`</sub> | <sub>RELEASE-118 CI fix: design-system guard tests</sub> | <sub>CRSP682</sub> | <sub>06 Dec 23:06</sub> |
-| <sub>`CRSP700`</sub> | <sub>RELEASE-118 CI fix: format + 2 e2e</sub> | <sub>CRSP682</sub> | <sub>06 Dec 23:06</sub> |
-| <sub>`CRSP702`</sub> | <sub>RELEASE-118 CI fix 2: machine page e2e</sub> | <sub>CRSP682</sub> | <sub>06 Dec 23:06</sub> |
 
 </details>
 
