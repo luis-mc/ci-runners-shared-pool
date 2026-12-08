@@ -3198,3 +3198,19 @@ Review prototype only (D328, D366). Source of truth: `packages/ui/src/components
 | Marks | ▲ ascending · ▼ descending · ↕ sortable, not sorted (faded) |
 | Phone control | Sort: {column} ▲ / ▼ · Sort ↕ (no sort yet) |
 | Phone sheet | Sort (title) · Sort by (the columns) · Direction: Ascending ▲ · Descending ▼ · Cancel · Done |
+
+## Remove runner and Remove machine words, LOOK229
+
+Review prototype only (D328; owner decision D379, 07 Dec: "Wizard for both"). Source of truth: `apps/ci-run-prototype/src/words.ts` (`REMOVE_WORDS`). Remove on the action bar of a runner or machine page opens the wizard at its own address; the bar no longer asks inline. The shared Wizard part draws the step names, Back, Stop, Try again, Start again and the busy primary.
+
+| Where | Words |
+|---|---|
+| Steps | Choose · Review · Removing · Done |
+| Titles and leads | Remove {runner} · The runner leaves the pool and GitHub. {machine} and its other runners stay. · Remove {machine} · Every runner of the machine leaves the pool and GitHub. Its job history stays. |
+| Choose | Pick what happens. Nothing changes until you press Remove on Review. · {job} runs on {runner} now, for {time}. · {n} job(s) run(s) on {machine} now: · No job runs on {runner or machine} now. · Its running job(s): Wait for it / them to finish (Removing starts when the last one ends. New jobs go to other runners.) · Stop now (GitHub marks a stopped job cancelled. Run it again from GitHub.) |
+| Choose, machine | crsp on {machine}: Uninstall crsp from the machine (Removes the crsp service, its folders and its settings.) · Only forget it (crsp stays installed and stopped. Add a machine brings it back.) · {machine} is offline: crsp can only forget it. · Images and caches: Keep them ({size} stays on the disk.) · Delete them, frees {size} (Runner images {size}, tool cache {size}, work folders {size}.) · Next · Cancel |
+| Review, runner | This is what Remove does. · {job} finishes first. / {job} is stopped now. · {runner} is deregistered from GitHub. · Its job container is removed. / Its VM clone is removed. / Its runner service and work folder are removed. · Its slot on {machine} is free: {n} runner(s) take(s) jobs there after. · Add runners brings it back. · Remove {runner} |
+| Review, machine | Running jobs finish first. / {n} running job(s) is / are stopped now. · {n} runner(s) is / are deregistered from GitHub: {names}. · {n} slots leave the pool; {n} stay on your other machines. · crsp is uninstalled from {machine}. / crsp stays installed on {machine}, stopped. Add a machine brings it back. · Images and caches stay ({size}). / Images and caches are deleted ({size}). · What stays: the job history, logs and analytics of the machine. · Remove {machine} |
+| Removing | Removing (busy primary) · {step}: {n} of {all} · Let the running job(s) finish · Stop the running job(s) · Deregister {runner} · Remove the container / Remove the VM clone / Remove the runner service · Free the slot · Uninstall crsp · Stop crsp on the machine · Delete images and caches · Take it off the pool · This last step cannot stop. |
+| Paused, stopped, failed | Waiting for the running job(s) to end. Removing goes on by itself when it does. · Stop the job now · Stopped. What finished stays; Continue picks up where it stopped. · Continue · GitHub did not answer (503). The runner is still registered; nothing else was changed. · {machine} stopped answering while crsp was uninstalled. Its runners are off GitHub; Try again finishes the rest. |
+| Done | {runner} is removed: off GitHub, its slot on {machine} is free. · {machine} is removed: {n} runner(s) off GitHub, its slots are off the pool. · Finished earlier. This is what the log kept. · Back to runners · Back to machines |

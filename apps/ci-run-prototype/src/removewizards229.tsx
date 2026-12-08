@@ -127,7 +127,8 @@ function liveOf(op: Op, work: readonly WorkStep[], m: MachineDef): LiveEvent[] {
       tick += 1;
       out.push({
         machine,
-        command: st.command,
+        // One block per step: the command heads its first line only.
+        command: k === 0 ? st.command : undefined,
         stream:
           op.phase === 'failed' && !finished && k === lines.length - 1
             ? 'stderr'
