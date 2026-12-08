@@ -22,3 +22,9 @@ RELEASE-129 (CRSP724-integration -> main) changes many e2e specs and should merg
 
 ## Rules
 Read `git show origin/CRSP590-work-notes:docs/work/agent-common.md` (setup; docs pin db9a623). Push report `docs/work/CRSP750/report.md` within 10 min, then after every step. This runs for hours: never stop for size. Never --no-verify, never bypass hooks, never DELIVERY_FREEZE_OVERRIDE, never commit spec files, no AI attribution. Docs: update the testing guide/spec that lists the suites, with a change note. Final message first line READY or NOT READY, then head sha, PR, before/after counts and times.
+
+## Owner answers (08 Dec 00:30, D388-D391): these settle scope
+- ux-routes: one test per route+state; the same checks, routes, states and both themes run inside it (no coverage lost). Do not cut states or themes.
+- Go: all Go tests with race on Linux; on Windows/macOS run only packages with OS-specific code (build tags, _windows/_darwin/_unix files, service, installer, paths). Change the workflow matrix accordingly and list the packages kept per OS.
+- ux-action-bar, a11y, design-layout, ux-keyboard, guard self-tests: where a test only repeats a check the collapsed ux-routes (or another test) already makes on the same page, delete the repeat; list each with its remaining cover.
+- Release: ships as RELEASE-132; merged and tagged on green overnight, so keep the deletions list exact.
