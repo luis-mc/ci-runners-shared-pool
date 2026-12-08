@@ -738,7 +738,8 @@ for (const width of [1300, 393, 360]) {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/pool/machines/m1');
+    // CRSP763: the machine page has tabs; Budget and slots is on Settings.
+    await page.goto('/pool/machines/m1?tab=settings');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
     // The panes of the machine page are folded; the fields are measured open.
     await page.evaluate(() =>
