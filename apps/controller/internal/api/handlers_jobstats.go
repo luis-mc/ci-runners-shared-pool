@@ -99,6 +99,13 @@ func (s *server) GetJobStats(ctx context.Context, req gen.GetJobStatsRequestObje
 	if !insights.ValidDays(days) {
 		return fail(http.StatusBadRequest, CodeBadRequest, daysMsg)
 	}
+	if p.Bucket != nil && !p.Bucket.Valid() {
+		return fail(http.StatusBadRequest, CodeBadRequest, "bucket must be day or hour")
+	}
+	hourly := p.Bucket != nil && *p.Bucket == gen.GetJobStatsParamsBucketHour
+	if hourly && days != 1 {
+		return fail(http.StatusBadRequest, CodeBadRequest, "bucket=hour needs days=1 (a range of 24 hours or less)")
+	}
 	q := jobQuery{RepositoryID: p.RepositoryId, MachineID: p.MachineId, Backend: p.Backend, Runner: p.Runner, JobType: p.JobType, JobKey: p.JobIdent,
 		Branch: p.Branch, RunID: p.RunId}
 	if p.State != nil {
@@ -116,6 +123,21 @@ func (s *server) GetJobStats(ctx context.Context, req gen.GetJobStatsRequestObje
 	}
 	if etag, ok := s.notModified(ctx, s.now()); ok {
 		return notModifiedResponse{etag}, nil
+	}
+	if hourly {
+		hr, ok := jobsdata.As[jobsdata.HourlyReader](s.opts.JobsData)
+		if !ok {
+			return fail(http.StatusNotImplemented, CodeNotImplemented, "hourly stats are not built for this store")
+		}
+		pts, err := hr.HourlyStats(ctx, s.now(), f)
+		if err != nil {
+			s.opts.Logger.Error("job stats hourly", "err", err)
+			return fail(http.StatusInternalServerError, CodeInternal, "internal error")
+		}
+		out := toJobStats(jobsdata.Stats{Days: pts})
+		b := gen.JobStatsBucketHour
+		out.Bucket = &b
+		return gen.GetJobStats200JSONResponse(out), nil
 	}
 	wide, hasWide := s.wideHistory(ctx, days, f)
 	st, err := s.opts.JobsData.Stats(ctx, days, f)

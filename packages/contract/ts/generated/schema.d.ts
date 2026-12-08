@@ -3672,7 +3672,7 @@ export interface paths {
         };
         /**
          * Chart data of the last days
-         * @description OPS34 D2. Jobs, wait and run time per day, jobs per weekday and hour (UTC), and the forecasts next to the actual times. Takes the filters of listJobs.
+         * @description OPS34 D2. Jobs, wait and run time per day, jobs per weekday and hour (UTC), and the forecasts next to the actual times. Takes the filters of listJobs. CRSP761: with bucket=hour (days=1 only) the days array holds the last 24 hours, one point per hour, and the day-only extras are left out.
          */
         get: operations["getJobStats"];
         put?: never;
@@ -6076,6 +6076,20 @@ export interface components {
             cause: "code" | "flaky" | "runner" | "cancelled";
             jobs: number;
             share: number;
+            /** @description CRSP761. What happened when the failed jobs of this cause were run again (a later attempt of the same run and job). Read from the job attempts created in the range and the day after it. */
+            reruns: {
+                /** @description Failed jobs of the cause that have a later attempt. */
+                failed_rerun: number;
+                /** @description Of those */
+                rerun_passed: number;
+                /** @description The result of the newest re-run of the cause. Absent when none was run. */
+                last_result?: string;
+                /**
+                 * Format: date-time
+                 * @description When the newest re-run finished. Absent when none was run.
+                 */
+                last_at?: string;
+            };
             detail?: {
                 /** @enum {string} */
                 reason: "runner_lost" | "machine_offline" | "setup_step";
@@ -9434,6 +9448,11 @@ export interface components {
             note?: string;
         };
         JobStats: {
+            /**
+             * @description CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z. Absent from an older controller, which means day.
+             * @enum {string}
+             */
+            bucket?: "day" | "hour";
             /** @description Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high. */
             forecast_next?: components["schemas"]["DemandForecastDay"][];
             days: components["schemas"]["DayStat"][];
@@ -17392,6 +17411,8 @@ export interface operations {
             query?: {
                 /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
                 days?: components["parameters"]["Days"];
+                /** @description The size of one point of the days array: day (default) or hour. hour is allowed only when days is 1 and answers 24 points, the current hour last. */
+                bucket?: "day" | "hour";
                 state?: "queued" | "running" | "done";
                 repository_id?: number;
                 machine_id?: string;

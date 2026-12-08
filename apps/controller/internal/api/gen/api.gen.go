@@ -2341,6 +2341,24 @@ func (e JobSizeSource) Valid() bool {
 	}
 }
 
+// Defines values for JobStatsBucket.
+const (
+	JobStatsBucketDay  JobStatsBucket = "day"
+	JobStatsBucketHour JobStatsBucket = "hour"
+)
+
+// Valid indicates whether the value is a known member of the JobStatsBucket enum.
+func (e JobStatsBucket) Valid() bool {
+	switch e {
+	case JobStatsBucketDay:
+		return true
+	case JobStatsBucketHour:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for JobStatsFailureClass.
 const (
 	JobStatsFailureClassFailed     JobStatsFailureClass = "failed"
@@ -7090,6 +7108,24 @@ func (e GetJobStatsParamsDays) Valid() bool {
 	}
 }
 
+// Defines values for GetJobStatsParamsBucket.
+const (
+	GetJobStatsParamsBucketDay  GetJobStatsParamsBucket = "day"
+	GetJobStatsParamsBucketHour GetJobStatsParamsBucket = "hour"
+)
+
+// Valid indicates whether the value is a known member of the GetJobStatsParamsBucket enum.
+func (e GetJobStatsParamsBucket) Valid() bool {
+	switch e {
+	case GetJobStatsParamsBucketDay:
+		return true
+	case GetJobStatsParamsBucketHour:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetJobStatsParamsState.
 const (
 	GetJobStatsParamsStateDone    GetJobStatsParamsState = "done"
@@ -7340,7 +7376,22 @@ type AnalyticsCauseRow struct {
 		Jobs   int                           `json:"jobs"`
 		Reason AnalyticsCauseRowDetailReason `json:"reason"`
 	} `json:"detail,omitempty"`
-	Jobs  int     `json:"jobs"`
+	Jobs int `json:"jobs"`
+
+	// Reruns CRSP761. What happened when the failed jobs of this cause were run again (a later attempt of the same run and job). Read from the job attempts created in the range and the day after it.
+	Reruns struct {
+		// FailedRerun Failed jobs of the cause that have a later attempt.
+		FailedRerun int `json:"failed_rerun"`
+
+		// LastAt When the newest re-run finished. Absent when none was run.
+		LastAt *time.Time `json:"last_at,omitempty"`
+
+		// LastResult The result of the newest re-run of the cause. Absent when none was run.
+		LastResult *string `json:"last_result,omitempty"`
+
+		// RerunPassed Of those
+		RerunPassed int `json:"rerun_passed"`
+	} `json:"reruns"`
 	Share float32 `json:"share"`
 }
 
@@ -10027,7 +10078,9 @@ type JobSizeUnits struct {
 
 // JobStats defines model for JobStats.
 type JobStats struct {
-	Days []DayStat `json:"days"`
+	// Bucket CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z. Absent from an older controller, which means day.
+	Bucket *JobStatsBucket `json:"bucket,omitempty"`
+	Days   []DayStat       `json:"days"`
 
 	// ForecastNext Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high.
 	ForecastNext *[]DemandForecastDay `json:"forecast_next,omitempty"`
@@ -10042,6 +10095,9 @@ type JobStats struct {
 	ForecastTotal *int       `json:"forecast_total,omitempty"`
 	Hours         []HourStat `json:"hours"`
 }
+
+// JobStatsBucket CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z. Absent from an older controller, which means day.
+type JobStatsBucket string
 
 // JobStatsCounts defines model for JobStatsCounts.
 type JobStatsCounts struct {
@@ -15165,12 +15221,15 @@ type ListJobGroupsParamsBy string
 // GetJobStatsParams defines parameters for GetJobStats.
 type GetJobStatsParams struct {
 	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
-	Days         *GetJobStatsParamsDays  `form:"days,omitempty" json:"days,omitempty"`
-	State        *GetJobStatsParamsState `form:"state,omitempty" json:"state,omitempty"`
-	RepositoryId *int64                  `form:"repository_id,omitempty" json:"repository_id,omitempty"`
-	MachineId    *string                 `form:"machine_id,omitempty" json:"machine_id,omitempty"`
-	Backend      *string                 `form:"backend,omitempty" json:"backend,omitempty"`
-	Result       *JobResult              `form:"result,omitempty" json:"result,omitempty"`
+	Days *GetJobStatsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+
+	// Bucket The size of one point of the days array: day (default) or hour. hour is allowed only when days is 1 and answers 24 points, the current hour last.
+	Bucket       *GetJobStatsParamsBucket `form:"bucket,omitempty" json:"bucket,omitempty"`
+	State        *GetJobStatsParamsState  `form:"state,omitempty" json:"state,omitempty"`
+	RepositoryId *int64                   `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+	MachineId    *string                  `form:"machine_id,omitempty" json:"machine_id,omitempty"`
+	Backend      *string                  `form:"backend,omitempty" json:"backend,omitempty"`
+	Result       *JobResult               `form:"result,omitempty" json:"result,omitempty"`
 
 	// Runner The runner name (OPS34 D9).
 	Runner     *JobRunner     `form:"runner,omitempty" json:"runner,omitempty"`
@@ -15185,6 +15244,9 @@ type GetJobStatsParams struct {
 
 // GetJobStatsParamsDays defines parameters for GetJobStats.
 type GetJobStatsParamsDays int
+
+// GetJobStatsParamsBucket defines parameters for GetJobStats.
+type GetJobStatsParamsBucket string
 
 // GetJobStatsParamsState defines parameters for GetJobStats.
 type GetJobStatsParamsState string
@@ -20296,6 +20358,19 @@ func (siw *ServerInterfaceWrapper) GetJobStats(w http.ResponseWriter, r *http.Re
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "bucket" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "bucket", r.URL.Query(), &params.Bucket, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "bucket"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "bucket", Err: err})
 		}
 		return
 	}

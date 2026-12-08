@@ -448,6 +448,14 @@ type CommitReader interface {
 	RunsOfCommit(ctx context.Context, repositoryID int64, headSHA string) ([]RunDetail, error)
 }
 
+// HourlyReader is the optional half of a Reader that gives the chart points of the last 24 hours, one per UTC hour
+// (CRSP761). Each Day.Day holds the hour start as RFC3339, such as 2026-12-08T13:00:00Z. The SQLite store implements it.
+type HourlyReader interface {
+	// HourlyStats gives 24 points, the hour of now last, of the jobs that completed in them. It reads one range of the
+	// completed-at index.
+	HourlyStats(ctx context.Context, now time.Time, f JobFilter) ([]Day, error)
+}
+
 // Store is both halves.
 type Store interface {
 	Writer

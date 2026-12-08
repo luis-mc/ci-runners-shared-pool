@@ -5539,11 +5539,22 @@ paths:
       description: >-
         OPS34 D2. Jobs, wait and run time per day, jobs per weekday and hour
         (UTC), and the forecasts next to the actual times. Takes the filters of
-        listJobs.
+        listJobs. CRSP761: with bucket=hour (days=1 only) the days array holds
+        the last 24 hours, one point per hour, and the day-only extras are left out.
       x-auth: user
       x-rate-limit: 600/minute/user
       parameters:
         - $ref: '#/components/parameters/Days'
+        - name: bucket
+          in: query
+          required: false
+          description: >-
+            The size of one point of the days array: day (default) or hour. hour is allowed only when days is 1 and
+            answers 24 points, the current hour last.
+          schema:
+            type: string
+            enum: [day, hour]
+            default: day
         - name: state
           in: query
           required: false
@@ -9445,11 +9456,22 @@ components:
         generated_at: { type: string, format: date-time }
     AnalyticsCauseRow:
       type: object
-      required: [cause, jobs, share]
+      required: [cause, jobs, share, reruns]
       properties:
         cause: { type: string, enum: [code, flaky, runner, cancelled] }
         jobs: { type: integer }
         share: { type: number }
+        reruns:
+          type: object
+          description: >-
+            CRSP761. What happened when the failed jobs of this cause were run again (a later attempt of the same run and job).
+            Read from the job attempts created in the range and the day after it.
+          required: [failed_rerun, rerun_passed]
+          properties:
+            failed_rerun: { type: integer, description: Failed jobs of the cause that have a later attempt. }
+            rerun_passed: { type: integer, description: Of those, how many had a later attempt that passed. }
+            last_result: { type: string, description: The result of the newest re-run of the cause. Absent when none was run. }
+            last_at: { type: string, format: date-time, description: When the newest re-run finished. Absent when none was run. }
         detail:
           type: array
           items:
@@ -15083,6 +15105,12 @@ components:
       type: object
       required: [days, hours, forecast_points]
       properties:
+        bucket:
+          type: string
+          enum: [day, hour]
+          description: >-
+            CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z.
+            Absent from an older controller, which means day.
         forecast_next:
           type: array
           description: Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high.
