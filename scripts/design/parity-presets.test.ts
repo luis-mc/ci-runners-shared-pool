@@ -87,6 +87,7 @@ describe('parity table', () => {
       '/analytics/elsewhere',
       '/settings',
       '/settings/audit',
+      '/settings/updates',
       '/help/what',
       '/help/how-crsp-picks',
       '/help/fix-docker',
@@ -107,7 +108,9 @@ describe('parity table', () => {
     expect(PAGES.some((p) => /^\/setup\/repositories\/[^/]+\/[^/]+$/.test(p.path))).toBe(
       true,
     );
-    expect(PAGES.filter((p) => p.area === 'settings')).toHaveLength(4);
+    // CRSP747: the list, one setting, an Advanced setting, the Audit log and the Updates pane; none of them moved to Setup.
+    expect(PAGES.filter((p) => p.area === 'settings')).toHaveLength(5);
+    expect(PAGES.map((p) => p.path)).not.toContain('/settings/memory');
     expect(PAGES.filter((p) => p.area === 'help')).toHaveLength(4);
   });
 

@@ -1,0 +1,147 @@
+diff --git a/e2e/tests/web-console/exports-stop.spec.ts b/e2e/tests/web-console/exports-stop.spec.ts
+index 892374b0..2d22700e 100644
+--- a/e2e/tests/web-console/exports-stop.spec.ts
++++ b/e2e/tests/web-console/exports-stop.spec.ts
+@@ -34,8 +34,8 @@ test('Audit log: Export saves a file named for what it holds, then the stamp (UX
+     }),
+   );
+   await page.goto('/settings/audit');
+-  // CRSP636, prototype detail (LOOK131): the audit log is a list of sentences, not a table.
+-  await expect(page.getByRole('list', { name: 'Audit log' })).toBeVisible();
++  // CRSP747 (prototype settings215.tsx): the audit log is the shared table, one sentence per row.
++  await expect(page.getByRole('table', { name: 'Audit log' })).toBeVisible();
+   const download = page.waitForEvent('download');
+   await page.getByRole('button', { name: 'Export' }).click();
+   expect((await download).suggestedFilename()).toBe('crsp-audit-2026-11-14-1005.csv');
+diff --git a/e2e/tests/web-console/settings-prototype.spec.ts b/e2e/tests/web-console/settings-prototype.spec.ts
+new file mode 100644
+index 00000000..cc943fd8
+--- /dev/null
++++ b/e2e/tests/web-console/settings-prototype.spec.ts
+@@ -0,0 +1,92 @@
++// CRSP747 (prototype settings215.tsx, LOOK215/LOOK218): Settings is four panes whose rows follow the prototype's order,
++// one row per setting; a muted line names where the moved pool values live; console-only settings sit in one
++// More settings fold; Back up now and Export config close Advanced. The Audit log's All chip asks for both kinds.
++import { expect, test } from '@playwright/test';
++import { signedIn, type Call } from './fixtures';
++
++const WIDTHS = [360, 393, 1300] as const;
++
++for (const width of WIDTHS)
++  test(`Settings at ${width} px: the panes, their rows in order, no sideways scroll`, async ({
++    page,
++  }) => {
++    await page.setViewportSize({ width, height: 900 });
++    await signedIn().install(page);
++    await page.goto('/settings');
++    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
++    await expect(page.getByText('Pool values live in Setup:')).toBeVisible();
++    for (const [name, to] of [
++      ['Pool configuration', '/pool/configuration'],
++      ['Agent installers', '/settings/agent-installers'],
++      ['GitHub App', '/pool/shared/github'],
++    ] as const)
++      await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute(
++        'href',
++        to,
++      );
++    const titles = await page.getByRole('heading', { level: 2 }).allTextContents();
++    const order = [
++      'Appearance and sign-in',
++      'Updates',
++      'Notices and history',
++      'Advanced',
++    ].map((t) => titles.findIndex((x) => x.includes(t)));
++    expect(order.every((i) => i >= 0)).toBe(true);
++    expect([...order].sort((a, b) => a - b)).toEqual(order);
++    // An in-place setting has one row only.
++    for (const name of ['Keep job history', 'Log retention', 'Stay signed in'])
++      await expect(page.getByText(name, { exact: true })).toHaveCount(1);
++    await expect(page.getByText('More settings')).toBeVisible();
++    await expect(page.getByText('Export config', { exact: true })).toBeVisible();
++    await expect(page.getByRole('button', { name: 'Back up now' })).toBeVisible();
++    const overflow = await page.evaluate(
++      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
++    );
++    expect(overflow).toBeLessThanOrEqual(0);
++  });
++
++test('More settings keeps the Updates page one press away', async ({ page }) => {
++  await page.setViewportSize({ width: 1300, height: 900 });
++  await signedIn().install(page);
++  await page.goto('/settings');
++  await page.getByText('More settings').click();
++  await page.getByText('Updates and the service').click();
++  await expect(page).toHaveURL(/\/settings\/updates$/);
++});
++
++test('Audit log: All asks for both kinds and counts them', async ({ page }) => {
++  await page.setViewportSize({ width: 1300, height: 900 });
++  const kinds: string[] = [];
++  const row = (id: number, kind: 'person' | 'machine', sentence: string) => ({
++    id,
++    at: '2026-11-29T08:02:10Z',
++    action: kind === 'person' ? 'settings.update' : 'machine.facts.change',
++    actor: kind === 'person' ? 'luis-mc' : 'agent',
++    source: kind === 'person' ? 'web' : 'agent',
++    kind,
++    summary: sentence,
++    sentence,
++    target_type: '',
++    target_id: '',
++    result: 'done',
++  });
++  await signedIn()
++    .on('GET', '/api/v1/audit', (c: Call) => {
++      const kind = c.query.get('kind') ?? '';
++      kinds.push(kind);
++      const people = [row(1, 'person', 'luis-mc set CPU jobs may use from 50% to 60%.')];
++      return {
++        items:
++          kind === 'all'
++            ? [row(2, 'machine', 'GameRoomPC reported 6 runners online.'), ...people]
++            : people,
++      };
++    })
++    .install(page);
++  await page.goto('/settings/audit');
++  await expect(page.getByRole('table', { name: 'Audit log' })).toBeVisible();
++  await page.getByRole('button', { name: /^All/ }).click();
++  await expect(page.getByText('GameRoomPC reported 6 runners online.')).toBeVisible();
++  await expect(page.getByRole('button', { name: /^All\s*2/ })).toBeVisible();
++  expect(kinds).toContain('all');
++});
+diff --git a/e2e/tests/web-console/update-window-time.spec.ts b/e2e/tests/web-console/update-window-time.spec.ts
+index 0a19be62..c514f147 100644
+--- a/e2e/tests/web-console/update-window-time.spec.ts
++++ b/e2e/tests/web-console/update-window-time.spec.ts
+@@ -59,9 +59,14 @@ test('the From and Until lines share their edge and height at 360, 393 and 1300
+     const boxes = await lines.evaluateAll((els) =>
+       els.map((el) => {
+         const line = el.getBoundingClientRect();
+-        const box = el.querySelector('.ds-timepicker__box')!.getBoundingClientRect();
++        // CRSP747 (prototype timepicker218): at phone width the line is one button that opens the Hours and Minutes sheet.
++        const box = el
++          .querySelector('.ds-timepicker__box, .ds-picker-sheet__trigger')!
++          .getBoundingClientRect();
+         const keys = Array.from(
+-          el.querySelectorAll<HTMLButtonElement>('.ds-timepicker__box button'),
++          el.querySelectorAll<HTMLButtonElement>(
++            '.ds-timepicker__box button, .ds-picker-sheet__trigger',
++          ),
+         ).map((b) => {
+           const r = b.getBoundingClientRect();
+           return [r.width, r.height];
+@@ -92,10 +97,10 @@ test('the From and Until boxes of a new Nights choice also share their edge', as
+   await page.goto('/settings/updates');
+   // LOOK143: window null is Whenever the pool is idle (no pickers); choosing Nights draws From and Until.
+   await page.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }).click();
+-  const boxes = page.locator('.ds-timepicker__box');
+-  await expect(boxes).toHaveCount(2);
++  const boxes = page.locator('.ds-timepicker__box, .ds-picker-sheet__trigger');
+   for (const size of WIDTHS) {
+     await page.setViewportSize(size);
++    await expect(boxes).toHaveCount(2);
+     const rects = await boxes.evaluateAll((els) =>
+       els.map((el) => {
+         const r = el.getBoundingClientRect();

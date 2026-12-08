@@ -33,6 +33,7 @@ import { GITHUB_PATH, MACHINES_PATH, POOL_PATH } from '../crsp/common/paths';
 import { rowOf, useSettingValues, type Values } from './settingRows';
 import {
   SECTIONS,
+  PROTOTYPE_KEYS,
   SECTION_OF,
   SETTINGS_WORDS as W,
   type SectionId,
@@ -508,7 +509,7 @@ export function SettingsPage({ focus }: { focus?: string | undefined }) {
   const { values } = useSettingValues();
   const { result, reload } = useLoad(() => unwrap(client.GET('/api/v1/settings')), []);
   const { locked } = useCanChange();
-  const target = focus ? SECTION_OF[focus] : undefined;
+  const target = focus ? (SECTION_OF[focus] ?? PROTOTYPE_KEYS[focus]) : undefined;
   useEffect(() => {
     if (target) document.getElementById(target)?.scrollIntoView?.({ block: 'start' });
   }, [target, result.state]);

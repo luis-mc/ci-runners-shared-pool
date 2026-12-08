@@ -66,3 +66,15 @@ export const SECTION_OF: Record<string, SectionId> = {
   metrics: 'advanced',
   budgets: 'advanced',
 };
+
+/** The prototype's own setting keys that the console names otherwise (store.ts SETTING_DEFS): their address opens
+ * Settings at the section, as the prototype's `/settings/<key>` does (CRSP747). */
+export const PROTOTYPE_KEYS: Record<string, SectionId> = {
+  signin: 'appearance',
+  viewers: 'appearance',
+  address: 'appearance',
+  notify: 'notices',
+  backup: 'advanced',
+  tokens: 'advanced',
+  tray: 'advanced',
+};

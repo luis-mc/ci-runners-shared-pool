@@ -456,6 +456,19 @@ const metricsText = [
 export function reviewApi<M extends Mock>(mock: M): M {
   const secretSet = true; // only the flags: no secret text is in this file
   mock
+    // CRSP747: the Settings rows read the CLI tokens and the job timers (defaults); unanswered they were 404s.
+    .on('GET', '/api/v1/auth/cli/tokens', { items: [] })
+    .on('GET', '/api/v1/timer-settings', {
+      job_minutes: 30,
+      run_minutes: 45,
+      hold_minutes: 2,
+      timeout_minutes: 60,
+      queued_minutes: 720,
+      startup_minutes: 2,
+      enforce: true,
+      grace_seconds: 30,
+      extend_minutes: 15,
+    })
     .on('GET', '/api/v1/pool/name', {
       name: 'crsp',
       source: 'stored',

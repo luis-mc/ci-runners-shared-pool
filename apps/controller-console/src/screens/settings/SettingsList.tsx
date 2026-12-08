@@ -8,6 +8,7 @@ import { SettingHost } from './SettingHost';
 import { SettingsPage } from './SettingsPage';
 import { OLD_ADDRESS } from './sections';
 import { rowOf, useSettingValues } from './settingRows';
+import { PROTOTYPE_KEYS } from './settingsWords';
 
 export function SettingsListPage() {
   return <SettingsPage />;
@@ -21,6 +22,7 @@ export function SettingPage() {
   if (!row) {
     const moved = OLD_ADDRESS[key];
     if (moved) return <Navigate to={`/settings/${moved}`} replace />;
+    if (PROTOTYPE_KEYS[key]) return <SettingsPage focus={key} />;
     return (
       <Page>
         <Message tone="note">This setting is not in the list.</Message>

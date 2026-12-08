@@ -129,3 +129,11 @@ describe('Settings rows as the prototype lists them (CRSP747 parity)', () => {
     expect(screen.queryByText('Another length')).toBeNull();
   });
 });
+
+describe("the prototype's setting addresses (CRSP747)", () => {
+  it('/settings/signin opens Settings, not a not-found note', async () => {
+    renderApp(api(), '/settings/signin');
+    expect(await screen.findByLabelText('Stay signed in')).toBeTruthy();
+    expect(screen.queryByText('This setting is not in the list.')).toBeNull();
+  });
+});
