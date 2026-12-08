@@ -1,5 +1,16 @@
 # CRSP753 report: packages/ui three-way merge with the review build (D395, RELEASE-131)
 
+## Rerun 4 (08 Dec, owner decisions D427-D431, "do not block")
+Status: IN PROGRESS.
+- [ ] D427: primary guard skips `.ds-table-sort` (phone Sort).
+- [ ] D428: phone-card link gets a declared invisible 44 px hit box.
+- [ ] D429: primary guard skips the page header's live mark (`.ds-page-header__live`).
+- [ ] D430: table head sort buttons (33 px) and compact view tabs (32 px) get the declared 44 px hit box.
+- [ ] D431: selected `All` chip light >= 4.5:1 (token).
+- [ ] Spec patch (d3c1040d) committed as real spec files; gate passed with the cloud recipe.
+- [ ] Docs: UX-93/UX-16 text, next-version CHANGES entry, change note.
+- [ ] Unit, design scans, ux-routes slices.
+
 ## Rerun 3 (08 Dec 09:00, D396-D400 and CRSP758 Bulletin sweep D401)
 Status: NOT READY. D396, D397, D398, D399 and D401 are done and pass. Two items need an owner decision, because the facts differ from what D400 and D396 assumed:
 - **D400**: no page's primary is hidden in the Filters fold. /runs/history, /pool/shared and /analytics/savings have no primary action at all. At 360/393 px the only action the primary guard finds is the review build's phone **Sort** button (LOOK223, `div.ds-table-sort`, outside the table). The guard already says a table head's sort buttons are not screen actions; the phone Sort is that same control moved out of the head. Options: (a) the primary guard also skips `.ds-table-sort` (one selector; you said the guard stays as it is, so I did not do it); (b) move the phone Sort into the filter bar's folded line (a look change to two review parts). Recommendation: (a).
