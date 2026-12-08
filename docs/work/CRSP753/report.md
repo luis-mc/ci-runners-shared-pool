@@ -1,6 +1,19 @@
 # CRSP753 report: packages/ui three-way merge with the review build (D395, RELEASE-131)
 
-Status: NOT READY. The three-way merge is pushed and the console typecheck, lint and unit tests are green (pre-push gate passed), but local e2e slices show 29 new failures, all from the review build's look meeting the console's design-system guards. Each needs an owner decision (below).
+## Rerun 3 (08 Dec 09:00, D396-D400 and CRSP758 Bulletin sweep D401)
+Status: NOT READY (in progress).
+- [x] origin/main (RELEASE-129, 17196bee) merged and pushed a595f03d: 39 conflicted files this branch never changed take main's version (e2e specs, docs, scripts); packages/ui keeps this branch's merged parts (main changed only bulletin.css, merged cleanly; radar Frame kept); our CHANGES entry renumbered C31 after main's C30; generated docs rebuilt; pre-push gate passed.
+- [ ] D396 touch guard reads the declared hit box
+- [ ] D397 selected compact chip text 4.5:1
+- [ ] D398 sort control takes the stack gap
+- [ ] D399 phone card names wrap
+- [ ] D400 primary outside the Filters fold at 360/393
+- [ ] D401 Bulletin look contrast sweep (dark, light), a11y spec gains Bulletin
+- [ ] e2e slices, docs, pre-push gate
+
+## Earlier run (rerun 2)
+
+Status (rerun 2): NOT READY. The three-way merge is pushed and the console typecheck, lint and unit tests are green (pre-push gate passed), but local e2e slices show 29 new failures, all from the review build's look meeting the console's design-system guards. Each needs an owner decision (below).
 
 Branch `CRSP753-ui-sync` (base `origin/CRSP744-integration` bafccc44). Review build `origin/LOOK145-review-1207` at a134888e (it moved from 1c6f539b since the first run). Merge base 3f750d9d.
 
