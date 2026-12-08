@@ -20,6 +20,7 @@ import { rangeWords, useAnalyticsRange } from './range';
 import { JOBS_HISTORY, listPath, runPath } from '../crsp/common/paths';
 
 type Item = Schemas['WorkflowFailure'];
+type Cause = Schemas['AnalyticsCauseRow'];
 
 export const FAILURES_WORDS = {
   title: 'Run failures',
@@ -38,9 +39,54 @@ export const FAILURES_WORDS = {
   bar: (i: Item) =>
     `${pct(i)}% failed (${formatNumber(i.failed)} of ${formatNumber(i.runs)} runs, ${formatNumber(i.flaky)} flaky)`,
   linkName: (i: Item) => `failed runs of ${i.repository} ${i.workflow}`,
+  rerunPane: 'Passed on a re-run',
+  rerunLabel: (days: number) => `Failed jobs run again, by cause, ${rangeWords(days)}`,
+  rerunText: (c: Cause['reruns']) =>
+    `${formatNumber(c.rerun_passed)} of ${formatNumber(c.failed_rerun)} passed on a re-run${lastRerun(c)}`,
+  rerunLinkName: (label: string) => `Failed jobs of ${label.toLowerCase()}, run again`,
   covered: (have: number, want: number) =>
     `History reaches back ${have} of ${want} days.`,
 } as const;
+
+const CAUSE_LABELS: Record<Cause['cause'], string> = {
+  code: 'The code',
+  flaky: 'A flaky test',
+  runner: 'The runner or machine',
+  cancelled: 'Cancelled by a newer push',
+};
+
+/** ", last passed 8 Dec, 13:05" from the newest re-run; nothing when none carries a result or a time. */
+function lastRerun(r: Cause['reruns']): string {
+  const at = r.last_at === undefined ? undefined : new Date(r.last_at);
+  const when =
+    at === undefined || Number.isNaN(at.getTime())
+      ? ''
+      : ` ${at.toLocaleString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'UTC',
+        })}`;
+  const what = r.last_result ?? '';
+  return what === '' && when === ''
+    ? ''
+    : `, last ${what}${when}`.replace('last  ', 'last ');
+}
+
+/** The causes whose failed jobs were run again: only real counts become a row. */
+export function rerunItems(causes: readonly Cause[]): BarItem[] {
+  return causes
+    .filter((c) => c.reruns.failed_rerun > 0)
+    .map((c) => ({
+      key: c.cause,
+      label: CAUSE_LABELS[c.cause],
+      value: c.reruns.rerun_passed,
+      text: FAILURES_WORDS.rerunText(c.reruns),
+      linkName: FAILURES_WORDS.rerunLinkName(CAUSE_LABELS[c.cause]),
+      to: listPath(JOBS_HISTORY, { result: 'failed' }),
+    }));
+}
 
 const pct = (i: Item): number => Math.round((i.failed / Math.max(1, i.runs)) * 100);
 const share = (i: Item): number => i.failed / Math.max(1, i.runs);
@@ -71,6 +117,18 @@ export function Failures() {
       ),
     [client, days],
   );
+  const causes = useLoad(
+    (signal) =>
+      unwrap(
+        client.GET('/api/v1/analytics/failure-causes', {
+          params: { query: { days } },
+          signal,
+        }),
+      ),
+    [client, days],
+  );
+  const reruns =
+    causes.result.state === 'ready' ? rerunItems(causes.result.data.causes) : [];
   const W = FAILURES_WORDS;
   return (
     <Page>
@@ -134,6 +192,11 @@ export function Failures() {
                 />
                 <Text>{W.explain(flaky, failed)}</Text>
               </Pane>
+              {reruns.length > 0 ? (
+                <Pane title={W.rerunPane} count={reruns.length}>
+                  <BarList label={W.rerunLabel(days)} items={reruns} />
+                </Pane>
+              ) : null}
             </>
           );
         }}
