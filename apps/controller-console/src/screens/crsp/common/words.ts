@@ -78,13 +78,20 @@ export const refOf = (run: RunDef): string =>
     ? `PR #${run.pr.number}`
     : `${run.event === 'push' ? 'push' : run.event} to ${run.branch}`);
 
-/** A run in words, title first: "Fix cache key on Windows · CI #2731 · moobable". */
+/** The workflow and its run number: "CI #2731"; the workflow alone while the number is unknown (never the run id). */
+export const workflowRun = (run: Pick<RunDef, 'workflow' | 'number'>): string =>
+  run.number ? `${run.workflow} #${run.number}` : run.workflow;
+
+/** A run in words, title first: "Fix cache key on Windows · CI #2731 · moobable". A run without a title of its own
+ * names its workflow once. */
 export const runLabel = (run: RunDef): string =>
-  `${run.title} · ${run.workflow} #${run.number} · ${repoShort(run.repo)}`;
+  [run.title === run.workflow ? '' : run.title, workflowRun(run), repoShort(run.repo)]
+    .filter(Boolean)
+    .join(' · ');
 
 /** A run in a breadcrumb or a link inside a job: "#2731 Fix cache key on Windows". */
 export const runWord = (run: Pick<RunDef, 'number' | 'title'>): string =>
-  `#${run.number} ${run.title}`;
+  run.number ? `#${run.number} ${run.title}` : run.title;
 
 /** The time of a job in words, for a list cell or a timeline line: "waits 40 s", "not queued yet", "4 min 12 s". */
 export function jobTimeWord(j: JobView): string {

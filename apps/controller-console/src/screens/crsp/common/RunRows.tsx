@@ -9,7 +9,7 @@ import type { RunView } from './model/types';
 import { runFacts } from './facts';
 import { RunsTimeline } from './runsTimeline';
 import { runStatus } from './states';
-import { WORDS, refOf, runLabel } from './words';
+import { WORDS, refOf, runLabel, workflowRun } from './words';
 import { Load } from '../../common';
 
 /** The columns of the run lists. `history` shows how long it took and when it ended; live, how long it has run and when it started. */
@@ -28,7 +28,8 @@ export function runColumns(history: boolean): Column<RunView>[] {
       grow: 2,
       cell: (r) => (
         <RunLink run={r.def}>
-          {r.def.title} · {r.def.workflow} #{r.def.number}
+          {r.def.title === r.def.workflow ? '' : `${r.def.title} · `}
+          {workflowRun(r.def)}
         </RunLink>
       ),
       title: (r) => runLabel(r.def),
