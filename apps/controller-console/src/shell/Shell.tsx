@@ -29,13 +29,7 @@ import {
   type FrameTrailStep,
   type NavItem,
 } from '@crsp/ui';
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../api/api';
 import { setupSteps } from '../api/setupSteps';
@@ -44,11 +38,7 @@ import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdate } from './UpdateBannerHost';
 import { UpdateLine } from './UpdateLine';
 import { useNewBuild } from './useNewBuild';
-import {
-  useLiveSelect,
-  useLiveState,
-  useVersion,
-} from '../live/LiveProvider';
+import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
 import { attentionOf } from './attention';
 import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
