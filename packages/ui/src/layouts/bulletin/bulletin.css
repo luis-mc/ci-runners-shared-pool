@@ -107,6 +107,20 @@
 .layout-bulletin .ds-link:focus-visible {
   color: var(--bulletin-link);
 }
+/* docs prose and its pager: the primary blue is the bar colour, 1.5:1 on the dark board; they take the link ink (cyan on dark, the bar blue on light) */
+.layout-bulletin .ds-prose h1,
+.layout-bulletin .ds-prose h2,
+.layout-bulletin .ds-prose h3,
+.layout-bulletin .ds-prose h4,
+.layout-bulletin .ds-prose a,
+.layout-bulletin .ds-docs__pager-link,
+.layout-bulletin .ds-docs__pager-link:visited,
+.layout-bulletin .ds-docs__pager-link:focus-visible {
+  color: var(--bulletin-link);
+}
+.layout-bulletin .ds-docs__pager-link:hover {
+  color: var(--ds-color-text);
+}
 .layout-bulletin .ds-link:hover {
   color: var(--ds-color-text);
 }
@@ -314,6 +328,10 @@ html.layout-bulletin {
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);
   font-weight: var(--ds-weight-semibold);
+}
+.layout-bulletin .bulletin-place .ds-breadcrumbs__list {
+  /* the trail sits on the primary bar: the ink of the bar, not the muted text ink of a page (light: 1.4:1 on the bar) */
+  color: var(--ds-color-on-primary);
 }
 .layout-bulletin .bulletin-place code {
   font-family: var(--ds-font-mono);

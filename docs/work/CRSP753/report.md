@@ -10,7 +10,7 @@ Branch `CRSP753-ui-sync` (base `origin/CRSP744-integration` bafccc44). Review bu
 - [x] `git merge --no-commit --no-ff origin/LOOK145-review-1207`; every path outside `packages/ui` restored to the console's (incl. `pnpm-lock.yaml`; `packages/ui/package.json` unchanged, so one react-router-dom 7.18.7). Merge commit aabae5ee touches `packages/ui` only (43 files).
 - [x] 22 conflicts resolved (below).
 - [x] `packages/ui`: typecheck, lint, 1325 unit tests green. `apps/controller-console`: typecheck, lint, 1763 unit tests green.
-- [x] Docs: next-version CHANGES C30; change note `features/web-console/changes/CRSP753.md`; docs index rebuilt; `docs_check --strict` 0/0.
+- [x] Docs: next-version CHANGES C30 (renumbered C31 after the main merge); change note `features/web-console/changes/CRSP753.md`; docs index rebuilt; `docs_check --strict` 0/0.
 - [x] Pre-push gate passed; pushed f84737be (draft PR #919).
 - [x] Local e2e slices: design-layout, a11y (full), ux-routes (2874 of 3346 before a container restart). Baseline: the same slices on the console base binary (bafccc44): 56 failures already there (stale routes, missing tablist/steps, Areas count); 29 failures are new with the merge, none fixed by it.
 

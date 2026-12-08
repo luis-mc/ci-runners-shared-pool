@@ -97,7 +97,7 @@ test('a stale variable is Fixable at Needs, and one press makes it Ready', async
     .on('GET', '/api/v1/repositories/:id/stuck-runs', stuckRuns);
   await mock.install(page);
 
-  await page.goto('/setup/repositories/turn-on?repo=7');
+  await page.goto('/pool/repositories/turn-on?repo=7');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: /^Turn on 1 repository/ }).click();
 

@@ -692,6 +692,15 @@ type JobStep struct {
 	CompletedAt string
 }
 
+type JobUsage struct {
+	JobID            int64
+	LoadCpuPct       sql.NullFloat64
+	LoadMemoryPct    sql.NullFloat64
+	LoadAt           string
+	DiskWrittenBytes sql.NullInt64
+	UpdatedAt        string
+}
+
 type JoinCode struct {
 	ID        string
 	CodeHash  string

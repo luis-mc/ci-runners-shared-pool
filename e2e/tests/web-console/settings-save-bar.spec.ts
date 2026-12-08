@@ -54,7 +54,7 @@ test('cloud overflow page keeps its bar in view (LOOK190, prototype detail: one 
   await signedIn()
     .on('GET', '/api/v1/settings', () => ({}))
     .install(page);
-  await page.goto('/setup/shared/cloud');
+  await page.goto('/pool/shared/cloud');
   const bar = page.getByRole('region', { name: 'Cloud overflow' });
   await expect(bar).toBeInViewport();
   await expect(bar.getByRole('button', { name: 'Save' })).toBeDisabled();

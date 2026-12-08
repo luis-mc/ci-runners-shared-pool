@@ -6,11 +6,13 @@
 // an item weighs its `seconds` in go-tiers.json (a chunk: the package's seconds / chunk count, an
 // unlisted package 2 s). Items go longest first to the lightest shard (ties: the lower one). The tiers are in scripts/ci/go-tiers.json. A package that is in no list is in the unit
 // tier (the strictest), so a new package gets the 10 s limit until someone measures it.
+// GO_TEST_OS_ONLY=1 prints only the packages with OS-specific code (go-os-packages.mjs).
 // A listed package that no longer exists is an error: the file must not rot.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
+import { isOsSpecific } from './go-os-packages.mjs';
 
 const tier = process.argv[2];
 if (!['unit', 'integration', 'slow', 'chunks'].includes(tier)) {
@@ -63,9 +65,13 @@ for (const p of listed.keys()) {
     process.exit(2);
   }
 }
+// CRSP750 (owner D389): GO_TEST_OS_ONLY=1 (the Windows and macOS jobs) keeps only the packages with OS-specific
+// code (go-os-packages.mjs); Linux runs every package with -race. The check above still reads every package.
+const run =
+  process.env.GO_TEST_OS_ONLY === '1' ? rels.filter((p) => isOsSpecific(p)) : rels;
 // The work items, in a stable order: [tier, package, chunk count, chunk index, seconds].
 const items = [];
-for (const p of rels) {
+for (const p of run) {
   const t = listed.get(p) ?? 'unit';
   const secs = tiers.seconds?.[p] ?? 2;
   if (t === 'slow') {

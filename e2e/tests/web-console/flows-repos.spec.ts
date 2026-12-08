@@ -35,7 +35,7 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
     .on('POST', '/api/v1/repository-plans/:id/apply', plan('applying', 'running'))
     .on('GET', '/api/v1/repository-plans/:id', plan('done', 'done'));
   await mock.install(page);
-  await page.goto('/setup/repositories/turn-on');
+  await page.goto('/pool/repositories/turn-on');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Turn on the pool' }),
   ).toBeVisible();
@@ -69,7 +69,7 @@ test('Pause asks first, names the running jobs, and pauses the machine on yes', 
     waiting_for: [],
   });
   await mock.install(page);
-  await page.goto('/setup/pool/machines/m1');
+  await page.goto('/pool/machines/m1');
   await openFolds(page);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   // LOOK185: the question is in the row of Machine actions, never in a dialog (prototype MachineActionsPane).
@@ -90,7 +90,7 @@ test('Escape closes the question and nothing changes (UX-46)', async ({ page }) 
     return {};
   });
   await mock.install(page);
-  await page.goto('/setup/pool/machines/m1');
+  await page.goto('/pool/machines/m1');
   await openFolds(page);
   await page.getByRole('button', { name: 'Remove from pool' }).click();
   const actions = page.getByRole('region', { name: 'Machine actions' });
@@ -121,7 +121,8 @@ test('The repository policy asks first before public forks are allowed', async (
     .on('GET', '/api/v1/repositories/:id', repository())
     .on('PATCH', '/api/v1/repositories/:id/policy', repository().policy);
   await mock.install(page);
-  await page.goto('/setup/repositories/octo/app');
+  await page.goto('/pool/repositories/octo/app');
+  await openFolds(page); // the Policy pane sits in the page's More fold
   await page.getByRole('checkbox', { name: 'Run jobs from public forks' }).check();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Allow jobs from public forks?' });
@@ -140,10 +141,10 @@ test('When the session ends the dialog shows over the page and the page stays', 
     failure(401, 'session_expired', 'The session ended.'),
   );
   await mock.install(page);
-  await page.goto('/setup/pool');
+  await page.goto('/pool/machines');
   const dialog = page.getByRole('dialog', { name: 'Session ended' });
   await expect(dialog).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Machines' })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Sign in with GitHub' }))
     .toBeFocused({ timeout: 2000 })
     .catch(() => undefined);

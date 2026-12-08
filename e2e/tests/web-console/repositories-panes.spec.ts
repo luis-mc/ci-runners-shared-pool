@@ -8,16 +8,22 @@ import { jobsAndDoctor } from './jobs-doctor-fixtures';
 
 const WIDTHS = [360, 393, 1300];
 
-const SCREENS = [
+const SCREENS: {
+  name: string;
+  path: string;
+  panes: string[];
+  steps?: string[];
+  primaries: string[];
+}[] = [
   {
     name: 'list',
-    path: '/setup/repositories',
+    path: '/pool/repositories',
     panes: ['Using the pool', 'Not using the pool'],
-    primaries: ['Turn on'],
+    primaries: ['Add a repository'],
   },
   {
     name: 'detail',
-    path: '/setup/repositories/octo/app',
+    path: '/pool/repositories/octo/app',
     panes: [
       'State',
       'Policy',
@@ -30,16 +36,16 @@ const SCREENS = [
   },
   {
     name: 'turn on the pool',
-    path: '/setup/repositories/turn-on',
+    path: '/pool/repositories/turn-on',
     panes: ['Repositories to turn on'],
     primaries: ['Next'],
   },
-  // LOOK189, prototype AddRepoScreen: two numbered panes and the one primary "Add repository". The address is the
-  // one the setup switch task (P38) wires; this entry runs at the join.
+  // Add a repository is a wizard (steps Repository, Add, Done) with the one primary "Add repository".
   {
     name: 'add a repository',
-    path: '/setup/repositories/add',
-    panes: ['1. Repository', '2. runs-on'],
+    path: '/pool/repositories/add',
+    panes: [],
+    steps: ['Repository', 'Add', 'Done'],
     primaries: ['Add repository'],
   },
 ];
@@ -54,6 +60,14 @@ for (const width of WIDTHS) {
       await page.goto(screen.path);
       await expect(page.locator('h1')).toHaveCount(1);
       await page.waitForLoadState('networkidle');
+      // Panes in the page's More fold are judged open.
+      await page.evaluate(() =>
+        document.querySelectorAll('details').forEach((d) => (d.open = true)),
+      );
+      for (const step of screen.steps ?? [])
+        await expect(
+          page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: step }),
+        ).toBeVisible();
       for (const title of screen.panes)
         await expect(
           page
@@ -86,7 +100,7 @@ for (const width of WIDTHS) {
       ),
     ).install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/setup/repositories/octo/app');
+    await page.goto('/pool/repositories/octo/app');
     await expect(page.getByRole('heading', { level: 1, name: 'octo/app' })).toBeVisible();
     await expect(page.getByText('Could not load the repository.')).toBeVisible();
   });

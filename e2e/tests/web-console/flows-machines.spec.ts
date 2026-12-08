@@ -46,7 +46,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
       joined ? join('joined', { machine_id: 'm1' }) : join('waiting'),
     );
   await mock.install(page);
-  await page.goto('/setup/pool/machines/add');
+  await page.goto('/pool/machines/add');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Add a machine' }),
   ).toBeVisible();
@@ -65,7 +65,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
     timeout: 10_000,
   });
   await expect(page.getByText('build-1')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Back to Pool' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Machines' })).toBeVisible();
 });
 
 test('Add a machine: Stop withdraws the code and the wizard still ends at Done', async ({
@@ -91,7 +91,7 @@ test('Add a machine: Stop withdraws the code and the wizard still ends at Done',
     .on('GET', '/api/v1/join-codes/:id', join('waiting'))
     .on('DELETE', '/api/v1/join-codes/:id', undefined);
   await mock.install(page);
-  await page.goto('/setup/pool/machines/add');
+  await page.goto('/pool/machines/add');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Get the command' }).click();
   await page.getByRole('button', { name: 'Stop' }).click();
@@ -113,7 +113,7 @@ test('Agent recovery: the state is shown, Recover is locked while it runs, then 
       return undefined;
     });
   await mock.install(page);
-  await page.goto('/setup/pool');
+  await page.goto('/pool/machines');
   await expect(page.getByRole('row', { name: /build-1/ })).toContainText(
     /needs recovery/i,
   );
@@ -152,7 +152,7 @@ test('Remove runners names each runner and its job, then removes with the yes', 
     })
     .on('DELETE', '/api/v1/runners/:id', runner());
   await mock.install(page);
-  await page.goto('/setup/pool/runners');
+  await page.goto('/pool/runners');
   await page.getByRole('checkbox', { name: 'Select crsp-linux-1' }).check();
   await page.getByRole('button', { name: 'Remove 1 runner' }).click();
   const dialog = page.getByRole('dialog', { name: 'Remove these runners?' });
@@ -164,8 +164,10 @@ test('Remove runners names each runner and its job, then removes with the yes', 
 
 test('Runners show their isolation in words', async ({ page }) => {
   await signedIn().install(page);
-  await page.goto('/setup/pool/runners');
-  await expect(page.getByText('persistent', { exact: true }).first()).toBeVisible();
+  await page.goto('/pool/runners');
+  await expect(
+    page.getByRole('cell', { name: 'persistent', exact: true }).first(),
+  ).toBeVisible();
   await expect(
     page.locator('[title*="persistent, state kept between jobs"]').first(),
   ).toBeAttached();
@@ -174,13 +176,13 @@ test('Runners show their isolation in words', async ({ page }) => {
 test('Images and caches opens from the menu and says that there are no images yet', async ({
   page,
 }) => {
-  const mock = signedIn();
+  const mock = signedIn().on('GET', '/api/v1/settings', {});
   await mock.install(page);
   await page.goto('/');
   await page.getByRole('link', { name: 'Setup', exact: true }).click();
   // LOOK187: Images and caches is a page under the Shared services tab (prototype ImagesScreen), with Caches as a pane.
   await page.getByRole('tab', { name: 'Shared services', exact: true }).click();
-  await page.getByRole('button', { name: /^Images and caches/ }).click();
+  await page.getByRole('link', { name: 'Images', exact: true }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Images and caches' }),
   ).toBeVisible();
@@ -210,7 +212,7 @@ test('Wipe a cache asks first, names the cache, its size and the job, and wipes 
       return cache({ state: 'wiping', waiting_for: ['octo/app e2e'] });
     });
   await mock.install(page);
-  await page.goto('/setup/shared/images');
+  await page.goto('/pool/shared/images');
   await openFolds(page);
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Clear Tool cache of crsp-linux-1?' });

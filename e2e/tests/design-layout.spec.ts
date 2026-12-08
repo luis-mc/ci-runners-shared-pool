@@ -13,12 +13,6 @@ import { busyQueue } from './web-console/queue-fixtures';
 
 // The DOM layout checker (design system, Enforcement kit) on the console's M1 screens, at 360, 393 and 1300 px.
 // It uses the DOM only. The known list (scripts/design/layout.known.json) is empty and only shrinks.
-// The layout's visual page: Terminal (`current`) has Steps, Bulletin has Pool map (port plan Q-N4).
-const VISUAL =
-  process.env.E2E_LAYOUT === 'bulletin'
-    ? { path: 'map', name: 'Pool map' }
-    : { path: 'steps', name: 'Steps' };
-
 const SCREENS: {
   name: string;
   path: string;
@@ -50,12 +44,12 @@ const SCREENS: {
       }),
   },
   // CRSP695: the Overview is Now (port plan P16): `/` and `/pool` open it.
-  { name: 'now', path: '/', ready: 'Now' },
+  { name: 'now', path: '/', ready: 'CRSP' },
   // LOOK61: machine cards with their size, Next to start and Routing labels filled.
   {
     name: 'now with sizes, a queue and labels',
     path: '/',
-    ready: 'Now',
+    ready: 'CRSP',
     tweak: (m: ReturnType<typeof signedIn>) => {
       const job = (id: number, name: string, label: string) => ({
         id,
@@ -91,29 +85,29 @@ const SCREENS: {
       });
     },
   },
-  { name: 'repositories', path: '/setup/repositories', ready: 'Setup' },
+  { name: 'repositories', path: '/pool/repositories', ready: 'Repositories' },
   {
     name: 'repositories with a public row while the setting is off',
-    path: '/setup/repositories',
-    ready: 'Setup',
+    path: '/pool/repositories',
+    ready: 'Repositories',
     publicRows: true,
   },
-  { name: 'repository detail', path: '/setup/repositories/octo/app', ready: 'octo/app' },
+  { name: 'repository detail', path: '/pool/repositories/octo/app', ready: 'octo/app' },
   {
     name: 'repository policy',
-    path: '/setup/repositories/octo/app',
+    path: '/pool/repositories/octo/app',
     ready: 'octo/app',
     policy: true,
   },
   {
     name: 'turn on the pool',
-    path: '/setup/repositories/turn-on',
+    path: '/pool/repositories/turn-on',
     ready: 'Turn on the pool',
   },
-  { name: 'setup summary', path: '/setup/pool', ready: 'Setup' },
+  { name: 'setup summary', path: '/pool/configuration', ready: 'Pool configuration' },
   {
     name: 'setup size and backends',
-    path: '/setup/pool/sizes',
+    path: '/pool/configuration/sizes',
     ready: 'Sizes and backends',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/runner-classes', {
@@ -147,28 +141,28 @@ const SCREENS: {
         reserve_after_minutes: 10,
       }),
   },
-  { name: 'machines', path: '/setup/pool', ready: 'Setup' },
-  { name: 'machine detail', path: '/setup/pool/machines/m1', ready: 'build-1' },
+  { name: 'machines', path: '/pool/machines', ready: 'Machines' },
+  { name: 'machine detail', path: '/pool/machines/m1', ready: 'build-1' },
   {
     name: 'machine detail stopped',
-    path: '/setup/pool/machines/m1',
+    path: '/pool/machines/m1',
     ready: 'build-1',
     stopped: true,
   },
   {
     name: 'machine detail needing recovery',
-    path: '/setup/pool/machines/m1',
+    path: '/pool/machines/m1',
     ready: 'build-1',
     recovery: true,
   },
-  { name: 'add a machine', path: '/setup/pool/machines/add', ready: 'Add a machine' },
-  { name: 'runners', path: '/setup/pool/runners', ready: 'Setup' },
-  { name: 'pool now', path: '/pool/now', ready: 'Now' },
-  // The layout's own visual page (Pool > Live is gone, port plan P14): Steps for Terminal, Pool map for Bulletin.
+  { name: 'add a machine', path: '/pool/machines/add', ready: 'Add a machine' },
+  { name: 'runners', path: '/pool/runners', ready: 'Runners' },
+  { name: 'pool now', path: '/overview', ready: 'CRSP' },
+  // The layout's own visual page is the live Runs page (the Steps and Pool map pages are gone).
   {
     name: 'pool visual',
-    path: `/pool/${VISUAL.path}`,
-    ready: VISUAL.name,
+    path: '/runs',
+    ready: 'Runs',
   },
   { name: 'queue analysis', path: '/analytics/queue', ready: 'Queue analysis' },
   // CRSP391: 16 queued jobs (7 ask for a label no runner has) and long running names: the panes take the full width,
@@ -180,20 +174,23 @@ const SCREENS: {
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/overview', busyQueue()),
   },
-  { name: 'pool history', path: '/pool/history', ready: 'History' },
-  { name: 'pool machines', path: '/pool/machines', ready: 'Machines' },
+  { name: 'pool history', path: '/jobs/history', ready: 'History' },
   { name: 'analytics suggestions', path: '/analytics', ready: 'Analytics' },
   { name: 'analytics insights', path: '/analytics/insights', ready: 'Analytics' },
   { name: 'analytics run elsewhere', path: '/analytics/elsewhere', ready: 'Analytics' },
-  { name: 'help where', path: '/help/where', ready: 'Help' },
+  {
+    name: 'help how crsp picks',
+    path: '/help/how-crsp-picks',
+    ready: 'How crsp picks a machine',
+  },
   {
     name: 'pool history empty',
-    path: '/pool/history',
+    path: '/jobs/history',
     ready: 'History',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/jobs', { items: [], stale: { stale: false } }),
   },
-  { name: 'job detail', path: '/pool/now/jobs/2', ready: 'test-2' },
+  { name: 'job detail', path: '/jobs/2', ready: 'test-2' },
   { name: 'doctor', path: '/doctor', ready: 'Doctor' },
   {
     name: 'doctor with runner leftovers',
@@ -231,13 +228,12 @@ const SCREENS: {
         last_run_at: '2026-11-14T10:00:12Z',
       }),
   },
-  { name: 'add runners', path: '/setup/pool/runners/add', ready: 'Add runners' },
-  { name: 'images', path: '/setup/shared/images', ready: 'Images and caches' },
-  { name: 'image detail', path: '/setup/shared/images/img_m1_linux', ready: 'build-1' },
-  { name: 'caches', path: '/setup/shared/images', ready: 'Images and caches' },
+  { name: 'add runners', path: '/pool/runners/add', ready: 'Add runners' },
+  { name: 'images', path: '/pool/shared/images', ready: 'Images and caches' },
+  { name: 'image detail', path: '/pool/shared/images/img_m1_linux', ready: 'build-1' },
   {
     name: 'downloads',
-    path: '/setup/shared/images?tab=downloads',
+    path: '/pool/shared/images?tab=downloads',
     ready: 'Images and caches',
   },
   // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
@@ -382,8 +378,15 @@ for (const screen of SCREENS) {
     if (screen.recovery)
       await expect(page.getByRole('button', { name: 'Recover' })).toBeVisible();
     await page.waitForLoadState('networkidle');
-    if (screen.policy)
+    if (screen.policy) {
+      // The Policy pane sits in the page's More fold.
+      await page
+        .locator('details')
+        .evaluateAll((els) =>
+          els.forEach((d) => ((d as HTMLDetailsElement).open = true)),
+        );
       await expect(page.getByRole('heading', { name: 'Policy' })).toBeVisible();
+    }
     // After each width change the page gets two frames to lay out again, as a person sees it after a resize.
     await expectDomLayout(page, screen.name, {
       spaceVar: '--ds-space-',
@@ -408,7 +411,7 @@ for (const width of [1300, 393, 360]) {
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
     const measure = async (word: string) => {
-      await page.goto('/setup/pool/machines/m1');
+      await page.goto('/pool/machines/m1');
       await page.locator('details').first().waitFor({ state: 'attached' });
       await page.evaluate(() =>
         document.querySelectorAll('details').forEach((d) => (d.open = true)),
@@ -417,7 +420,16 @@ for (const width of [1300, 393, 360]) {
       await expect(button).toBeVisible();
       const header = (await page.locator('.ds-page-header').boundingBox())!;
       const b = (await button.boundingBox())!;
-      const facts = (await page.getByRole('heading', { name: 'Facts' }).boundingBox())!;
+      // The Facts pane is measured from the pane before it: the Jobs over time pane above has a height that varies
+      // between loads with the same data, so the box is judged by its gap to that pane.
+      const facts = await page
+        .getByRole('region', { name: 'Machine facts' })
+        .evaluate((el) => {
+          const prev = el.previousElementSibling as HTMLElement;
+          return {
+            y: el.getBoundingClientRect().top - prev.getBoundingClientRect().bottom,
+          };
+        });
       return { header, b, facts };
     };
     const before = await measure('Pause');
@@ -433,9 +445,9 @@ for (const width of [1300, 393, 360]) {
 
 // UX-15: on a wide screen the step bar of a wizard is one row, not a wrapped narrow column (CRSP124).
 for (const path of [
-  '/setup/repositories/turn-on',
-  '/setup/pool/runners/add',
-  '/setup/pool/machines/add',
+  '/pool/repositories/turn-on',
+  '/pool/runners/add',
+  '/pool/machines/add',
 ]) {
   test(`step bar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
@@ -456,7 +468,7 @@ for (const path of [
 // CRSP132, UX-11: on a wide screen the toolbar above a list is one row (search, filters, selection, count, actions).
 // Pool > Jobs has no toolbar above its list since LOOK62: its search and filters sit in the Filters pane, judged by
 // e2e/tests/web-console/pool-jobs.spec.ts at 360, 393 and 1300 px. Pool setup has no toolbar since CRSP359 (tick rows in groups).
-for (const path of ['/setup/pool', '/setup/pool/runners']) {
+for (const path of ['/pool/machines', '/pool/runners']) {
   test(`list toolbar is one row at 1300 px: ${path}`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
@@ -475,25 +487,25 @@ for (const path of ['/setup/pool', '/setup/pool/runners']) {
   });
 }
 
-// UX-15, UX-68, CRSP157, CRSP636: the tabs are one row when they fit; on a phone they wrap onto more rows and never
-// scroll sideways, and the page does not scroll sideways either. Prototype detail: Settings has no tabs (one list of
-// rows); the tab row of the prototype is the Help sections, so the same checks run on /help.
-for (const width of [1232, 1300, 393, 360]) {
-  test(`help tabs do not scroll sideways at ${width} px`, async ({ page }) => {
+// CRSP740, UX-15, UX-16: Help is a docs site. At 1300 px the tree of topics is at the left and the topic fills the rest (no
+// On this page column); on a phone the tree is behind a Topics button; the page never scrolls sideways.
+for (const width of [1300, 393, 360]) {
+  test(`help topics do not scroll sideways at ${width} px`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/help');
-    const list = page.getByRole('tablist', { name: 'Help sections' });
-    await expect(list).toBeVisible();
-    if (width >= 1232) {
-      const tops = await list
-        .getByRole('tab')
-        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-      expect(new Set(tops).size).toBe(1);
+    await page.goto('/help/how-crsp-picks');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'How crsp picks a machine' }),
+    ).toBeVisible();
+    const tree = page.getByRole('navigation', { name: 'Help topics' });
+    if (width >= 900) await expect(tree).toBeVisible();
+    else {
+      await expect(tree).toBeHidden();
+      await page.getByRole('button', { name: 'Topics' }).click();
+      await expect(tree).toBeVisible();
     }
-    const tabsFit = await list.evaluate((el) => el.scrollWidth <= el.clientWidth);
-    expect(tabsFit).toBe(true);
+    await expect(page.locator('.ds-docs__aside')).toHaveCount(0);
     const page_ = await page.evaluate(
       () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
     );
@@ -524,7 +536,7 @@ for (const width of [360, 393]) {
     await button.click();
     await expect(
       page.getByRole('navigation', { name: 'Areas' }).getByRole('link'),
-    ).toHaveCount(6); // CRSP695: the Overview is gone: Now, Setup, Analytics, Doctor, Settings, Help
+    ).toHaveCount(7); // CRSP, Pool, Setup, Doctor, Analytics, Settings, Help
   });
 }
 
@@ -541,7 +553,7 @@ test('setup done: one primary, Open the overview, and no terminal words', async 
   await go.click();
   // CRSP695: the Overview is Now (port plan P16); the button keeps its word until Setup (P38) renames it.
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Now', exact: true }),
+    page.getByRole('heading', { level: 1, name: 'CRSP', exact: true }),
   ).toBeVisible();
 });
 
@@ -563,7 +575,7 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
 // (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
 // start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
-for (const path of ['/setup/repositories', '/setup/pool', '/setup/shared', '/help']) {
+for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
       page,
@@ -706,7 +718,7 @@ for (const width of [1300, 393, 360]) {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/setup/pool/machines/m1');
+    await page.goto('/pool/machines/m1');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
     // The panes of the machine page are folded; the fields are measured open.
     await page.evaluate(() =>
