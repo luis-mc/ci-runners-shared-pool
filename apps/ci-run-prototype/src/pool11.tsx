@@ -25,6 +25,7 @@ import {
   SettingRow,
   SettingRows,
   Table,
+  Tag,
   TextField,
   type Column,
   type StatusKind,
@@ -435,7 +436,20 @@ function runnerColumns(withMachine: boolean): Column<RunnerRow>[] {
     {
       id: 'type',
       header: 'Type',
-      cell: (r) => KIND_WORD[backendKind(r.r)],
+      // Owner 08 Dec: Type, Size and System are tags, as in the console's Runners list.
+      cell: (r) => <Tag>{KIND_WORD[backendKind(r.r)]}</Tag>,
+      secondary: true,
+    },
+    {
+      id: 'system',
+      header: 'System',
+      cell: (r) => <Tag>{OS_WORD[r.m.os]}</Tag>,
+      secondary: true,
+    },
+    {
+      id: 'size',
+      header: 'Size',
+      cell: (r) => <Tag>{sizeOf(r.m)}</Tag>,
       secondary: true,
     },
     {
@@ -530,6 +544,13 @@ export function MachinesScreen() {
       sort: (r) => r.m.name,
       line: 1,
     },
+    // Owner 08 Dec: System right after the name, as a tag.
+    {
+      id: 'system',
+      header: 'System',
+      cell: (r) => <Tag>{OS_WORD[r.m.os]}</Tag>,
+      line: 1,
+    },
     {
       id: 'slots',
       header: 'Slots busy',
@@ -582,7 +603,6 @@ export function MachinesScreen() {
       sort: (r) => r.diskUsed ?? -1,
       secondary: true,
     },
-    { id: 'system', header: 'System', cell: (r) => OS_WORD[r.m.os], secondary: true },
     { id: 'version', header: 'Version', cell: (r) => r.version, secondary: true },
     { id: 'seen', header: 'Last seen', cell: (r) => r.seen, line: 2 },
   ];
