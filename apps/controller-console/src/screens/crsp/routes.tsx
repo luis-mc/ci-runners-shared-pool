@@ -6,9 +6,10 @@
 // `e2e/tests/web-console/routes.ts` reads this file. Each page loads on its own, so the first JavaScript stays within
 // its budget (R6.12). The page files are owned by the packages in `docs/work/CRSP724/wp0-report.md`.
 import { ClockProvider } from '@crsp/ui';
-import { Outlet, Route } from 'react-router-dom';
+import { Navigate, Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
 import { WIZARD_NAME } from '../repositories/wizardName';
+import { IMAGES_PATH } from './common/paths';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
 const loadWizards = () => import('../wizards/WizardScreens');
@@ -142,9 +143,6 @@ const ImageDetail = later(
 const ImagesPage = onDemand(() => loadWizards().then((m) => m.ImagesPage), {
   heading: 'Images and caches',
 });
-const RegistryPage = onDemand(() => loadWizards().then((m) => m.RegistryPage), {
-  heading: 'Image registry',
-});
 const GithubPage = onDemand(() => loadWizards().then((m) => m.GithubPage), {
   heading: 'GitHub App',
 });
@@ -231,13 +229,16 @@ export const crspRoutes = (
     <Route path="pool/machines/:id/ready" element={<GetReadyPage />} />
     <Route path="pool/runners" element={<RunnersPage />} />
     <Route path="pool/runners/add" element={<AddRunnersPage />} />
+    <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
     <Route path="pool/shared" element={<SharedServicesPage />} />
     <Route path="pool/shared/github" element={<GithubPage />} />
     <Route path="pool/shared/github/rename" element={<PoolRenamePage />} />
     <Route path="pool/shared/images" element={<ImagesPage />} />
     <Route path="pool/shared/images/:imageId" element={<ImageDetail />} />
-    <Route path="pool/shared/registry" element={<RegistryPage />} />
+    {/* CRSP767: the registry is folded into Images (prototype), so its address answers with the Images page. The
+        registry's sub-pages (budgets, mirror, an image, replace) keep their addresses until CRSP768 ports Images. */}
+    <Route path="pool/shared/registry" element={<Navigate to={IMAGES_PATH} replace />} />
     <Route path="pool/shared/registry/budgets" element={<RegistryBudgetsPage />} />
     <Route path="pool/shared/registry/mirror" element={<RegistryMirrorPage />} />
     <Route path="pool/shared/registry/:id" element={<RegistryImagePage />} />

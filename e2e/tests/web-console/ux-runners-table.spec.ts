@@ -23,8 +23,8 @@ async function open(page: import('@playwright/test').Page, width: number) {
   mock.on('GET', '/api/v1/runners/:id', failure(404, 'not_found', 'No such runner.'));
   await mock.install(page);
   await page.setViewportSize({ width, height: 900 });
-  await page.goto('/setup/pool/runners');
-  await expect(page.getByRole('heading', { level: 1, name: 'Setup' })).toBeVisible();
+  await page.goto('/pool/runners');
+  await expect(page.getByRole('heading', { level: 1, name: 'Runners' })).toBeVisible();
 }
 
 for (const width of [1300, 1000, 393]) {
@@ -34,7 +34,7 @@ for (const width of [1300, 1000, 393]) {
     await open(page, width);
     // CRSP712: the failed-runner row button is named Remove; the action bar holds a disabled Remove too, so look in the table.
     const remove = page
-      .getByRole('table', { name: /^Runners on/ })
+      .getByRole('table', { name: 'Every runner of the pool' })
       .getByRole('button', { name: 'Remove', exact: true });
     await expect(remove).toHaveCount(1);
     const box = await remove.boundingBox();
@@ -70,15 +70,21 @@ for (const width of [1300, 1000, 393]) {
   });
 }
 
-// CRSP298, UX-86: the pool is one summary line, number first, on one line at every width; no label and value rows.
+// CRSP298, UX-86: the pool's numbers are stat tiles (label and number), on every width; the page does not scroll sideways.
 for (const width of [1300, 393, 360]) {
-  test(`runners at ${width} px: the pool is one summary line`, async ({ page }) => {
+  test(`runners at ${width} px: the pool is a row of stat tiles`, async ({ page }) => {
     await open(page, width);
-    const line = page.locator('.ds-summary');
-    await expect(line).toHaveText(
-      '1 machine · 2 runners — 1 idle · 0 busy · 1 not ready',
+    const tiles = page.locator('.ds-stat-grid .ds-stat');
+    await expect(tiles).toHaveText([
+      'Runners 2',
+      'Busy 0 of 2',
+      'Idle 1',
+      'Not taking jobs 1',
+    ]);
+    await expect(tiles.filter({ hasText: 'Not taking jobs' })).toHaveAttribute(
+      'data-tone',
+      /warn|bad|problem|warning/,
     );
-    await expect(line.locator('[data-tone="warning"]')).toHaveText('1 not ready');
     await expect(page.locator('.ds-facts')).toHaveCount(0);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

@@ -8,7 +8,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { RunActionRun } from '../../runs/runActions';
 import { RerunDialog } from '../../runs/RerunDialog';
 import { StopDialog } from '../../runs/StopDialog';
-import { githubJobHref, githubRunHref } from './links';
 import { isOpenRun } from './model/map';
 import type { JobView, RunView } from './model/types';
 import { WORDS } from './words';
@@ -77,6 +76,7 @@ export interface RunActionsProps {
 export function RunActions(props: RunActionsProps) {
   const { run, job, extra } = props;
   const parts = useRunActionParts(props);
+  const href = job ? (job.def.htmlUrl ?? run.def.htmlUrl) : run.def.htmlUrl;
   return (
     <>
       {parts.cancel ? (
@@ -88,15 +88,7 @@ export function RunActions(props: RunActionsProps) {
         </Button>
       ) : null}
       {parts.rerun ? <Button {...parts.rerun.props}>{parts.rerun.label}</Button> : null}
-      <ExternalButton
-        href={
-          job
-            ? (job.def.htmlUrl ?? githubJobHref(run.def.repo, run.def.id, job.def.id))
-            : (run.def.htmlUrl ?? githubRunHref(run.def.repo, run.def.id))
-        }
-      >
-        {WORDS.onGitHub}
-      </ExternalButton>
+      {href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null}
       {extra}
       {parts.dialogs}
     </>
@@ -225,14 +217,14 @@ export function RunActionBar({
         : run.state === 'cancelled'
           ? 'The run was cancelled.'
           : `${WORDS.everyJobPassed}.`;
-  const href = job
-    ? (job.def.htmlUrl ?? githubJobHref(run.def.repo, run.def.id, job.def.id))
-    : (run.def.htmlUrl ?? githubRunHref(run.def.repo, run.def.id));
+  const href = job ? (job.def.htmlUrl ?? run.def.htmlUrl) : run.def.htmlUrl;
   return (
     <>
       <ActionBar
         status={parts.status || idle}
-        secondary={<ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton>}
+        secondary={
+          href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null
+        }
         primary={
           <>
             {parts.main ? (

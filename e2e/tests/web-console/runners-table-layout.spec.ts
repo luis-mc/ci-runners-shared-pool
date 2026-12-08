@@ -16,8 +16,10 @@ for (const width of [360, 393, 1300, 1850] as const) {
     });
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/setup/pool/runners');
-    const table = page.getByRole('table', { name: 'Runners on GameRoomPC' });
+    await page.goto('/pool/runners');
+    // CRSP735 (prototype pool11.RunnersScreen): the one table is "Every runner of the pool"; the runners of a machine
+    // are its rows (Machine column), not a table of their own.
+    const table = page.getByRole('table', { name: 'Every runner of the pool' });
     await expect(table).toBeVisible();
     await page.waitForLoadState('networkidle');
 

@@ -4213,3 +4213,43 @@ The words of Setup > Machines and Setup > Pool configuration, as the review buil
 | Pool configuration, reasons | `Type a new name.`, `Set by CRSP_POOL_NAME on the service.`, `Use a value from 1 to 1440 min.`, `Could not save. {why}` | |
 | Pool configuration, modes | `Not built yet` only on Only AWS, Only GitHub runners and Mix; Only my machines has no such line | |
 | Settings | The rows `Memory jobs may use`, `CPU jobs may use`, `Public repositories`, `Job timeout` and `Queue order` are gone; the group `Pool` is gone with them | `/settings/memory` and `/settings/cpu` open Machines > Default settings; `/settings/public`, `/settings/timeout` and `/settings/order` open Pool configuration. |
+
+## CRSP767 header and overview words
+
+The header holds the brand, Commands and the version link (to Settings, Updates), nothing else. The CRSP overview words are the prototype's (`overview205.tsx`); these are the ones the console adds or says differently.
+
+| Where | Words | Rule |
+| --- | --- | --- |
+| Header, version link | `v` and the running version, `v0.1.75`; links to Settings, Updates | The only place the header says the version. No status line, no live line, no Needs you count. |
+| Overview, title line facts | `N runs active`, `N jobs active`, `N machines online`, `N need you`; one for 1 | The counts of the overview, muted ` · ` between them; `need you` is the one that takes a tone. |
+| Overview, live mark | `live` and the time; the tooltip says `Live. Every card updates as the runners and machines report (HH:MM:SS).` | Replaces the lead sentence and the `Live. Last change` line. |
+| Overview, pane titles | `Repositories N`, `Runs now N`, `Jobs now N`, `Machines N`, `Runners N`, `Warnings and errors N` | The count is the pane's own, shown after the title. |
+| Machines pane | `N of M online, N of M slots busy.`; a machine's `CPU`, `Memory`, `Disk` in whole percents, `no data` when the machine does not report it | One row per machine; its name opens the machine. |
+| Warnings pane | `N errors, N warnings, worst first.`; one row per problem kind, `<title> (N)` when the kind has more than one finding | Worst first: errors, then warnings. |
+
+## CRSP767 Runners and Shared services words
+
+Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/shared`), as the review-build prototype writes them.
+
+| Word | Where |
+| --- | --- |
+| Runners; `N runners · N busy · N idle · N not taking jobs` | The title line of Runners; the live dot at its end says `live` and the time. |
+| Live. State and load update as the runners report (HH:MM). | The full text of the live dot (hover, tap). |
+| Runners sections; List; Issues N | The tab row of Runners; each tab has its own address. Issues is in the problem tone when N is above 0. |
+| State; Every state; busy; idle; finishing; offline | The State chips of the Runners filter row. Finishing is a runner that ends its job and then stops; offline holds an offline, failed, not registered, stopped or unknown runner. |
+| Machine; Every machine | The Machine select of the same row. |
+| All runners | The pane of the list (with its count). |
+| Status; Runner; Machine; Type; System; Size; Running; CPU; Memory; Jobs today | The columns of the Runners list. |
+| no data | A CPU, Memory or Jobs today cell the controller has no number for. |
+| N runners are hidden by the filters. Choose Every state or Every machine to see all. | The note when the filters hide every runner. |
+| Runner setup issues | The pane and table of the Issues tab. |
+| No runner has a setup issue. | The Issues tab when no runner has a problem. |
+| Problem; Fix | The column heads of the Issues table; Fix holds the one press of the row (Register again, Start, Clean up now, Remove, Delete registration, Replace). |
+| not managed | The state word of a runner the pool does not manage (its press is Replace). |
+| Full error | The row button that opens the whole text of a failed runner's reason, on the Issues tab. |
+| GitHub App; Images; Cloud connectors | The three rows of Shared services (Image registry is no row: its facts are in the Images row). |
+| Installed on OWNERS, the webhook last delivered AGO. | The Now text of GitHub App; OWNERS are the accounts the App is installed on. |
+| Installed on OWNERS, jobs are found by checking GitHub every 15 seconds. | The Now text of GitHub App when the App has no webhook. |
+| The GitHub App is set up. | The Now text of GitHub App when the installations cannot be read. |
+| N of N images up to date, registry X GB of Y GB, caches X GB of Y GB, building NAME. | The Now text of Images (the prototype's line); the caches and building parts are left out when there is none. |
+| needs you; waits for you; building; up to date | The state words of the Images row. |
