@@ -40,16 +40,21 @@ for (const layout of LAYOUTS)
           // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
           // A fold can mount after the first box (a list that loads late), so the folds are opened again on every try
           // until the first box shows, and once more in the measuring step itself.
+          // A page that reloads once while it applies the look (/settings/console) destroys the context mid-try:
+          // that try counts as not shown yet, and the poll tries again on the new page.
           await expect
             .poll(() =>
-              page.evaluate(() => {
-                document.querySelectorAll('details').forEach((d) => (d.open = true));
-                return (
-                  document.querySelector('.ds-choice__row')?.checkVisibility() ?? false
-                );
-              }),
+              page
+                .evaluate(() => {
+                  document.querySelectorAll('details').forEach((d) => (d.open = true));
+                  return (
+                    document.querySelector('.ds-choice__row')?.checkVisibility() ?? false
+                  );
+                })
+                .catch(() => false),
             )
             .toBe(true);
+          await page.waitForLoadState('load');
           const bad = await page.evaluate(() => {
             document.querySelectorAll('details').forEach((d) => (d.open = true));
             return Array.from(
