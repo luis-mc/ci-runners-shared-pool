@@ -595,8 +595,11 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 });
 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
-// (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
-// start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
+// (--ds-space-6) under a tab row drawn in the page, and the first tab label of every row and the title start on the
+// frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut. CRSP772 (D367): on a
+// phone the area's tab row is the shared phone menu's row at the top of the frame (the notes may sit between it and
+// the title, so the gap rule is for a row inside the page), and the areas are its tab bar, not a Menu button. That row
+// scrolls inside itself (LOOK219): the current tab is in view and the page never scrolls sideways.
 for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
@@ -639,6 +642,15 @@ for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']
         }
         return {
           gapToken,
+          inPage: main.contains(list),
+          currentInView: (() => {
+            const c = list.querySelector('[role=tab][aria-selected=true]');
+            if (!c) return false;
+            const r = c.getBoundingClientRect();
+            return r.left >= lr.left - 1 && r.right <= lr.right + 1;
+          })(),
+          pageSideScroll: document.documentElement.scrollWidth > window.innerWidth + 1,
+          bar: document.querySelector('nav[aria-label=Areas]') !== null,
           titleBelowTabs: h1r.top >= lr.bottom - 1,
           gap: h1r.top - lr.bottom,
           frameLeft,
@@ -651,14 +663,20 @@ for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']
           ).length,
         };
       });
-      if (m.titleBelowTabs) expect(Math.abs(m.gap - m.gapToken)).toBeLessThan(1.5);
+      if (m.inPage && m.titleBelowTabs)
+        expect(Math.abs(m.gap - m.gapToken)).toBeLessThan(1.5);
       expect(Math.abs(m.h1Left - m.frameLeft)).toBeLessThan(1);
-      for (const l of m.tabLeft) expect(Math.abs(l - m.frameLeft)).toBeLessThan(1);
       if (width < 600) {
-        expect(m.menuBox).not.toBeNull();
-        expect(Math.abs((m.menuBox ?? 0) - m.frameLeft)).toBeLessThan(1);
+        expect(m.menuBox).toBeNull();
+        expect(m.bar).toBe(true);
       }
-      expect(m.cut).toBe(0);
+      if (m.inPage) {
+        for (const l of m.tabLeft) expect(Math.abs(l - m.frameLeft)).toBeLessThan(1);
+        expect(m.cut).toBe(0);
+      } else {
+        expect(m.currentInView).toBe(true);
+        expect(m.pageSideScroll).toBe(false);
+      }
       expect(m.wrapped).toBe(0);
     });
   }

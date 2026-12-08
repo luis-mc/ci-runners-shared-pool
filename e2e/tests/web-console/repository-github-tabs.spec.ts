@@ -66,7 +66,9 @@ for (const width of WIDTHS) {
       await expect(
         page.getByRole('region', { name: t.region, exact: true }),
       ).toBeVisible();
-      await expect(page.getByText('More', { exact: true })).toHaveCount(0);
+      await expect(page.getByRole('main').getByText('More', { exact: true })).toHaveCount(
+        0,
+      );
       await noSideScroll(page);
     });
   }
