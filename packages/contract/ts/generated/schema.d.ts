@@ -5481,6 +5481,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggestions with their state
+         * @description CRSP752. The open findings of the pool as suggestions, newest saving first, hidden and applied ones included with their state. `days` sets the range of the basis and of enough_data (finished jobs in the range, at least 50). An id is stable while its finding is open.
+         */
+        get: operations["listAnalyticsSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/suggestions/{suggestionId}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record that a suggestion was applied
+         * @description CRSP752. Sets the state to applied (it stays applied). The change itself is made by the action plan of the finding (createInsightPlan). 404 unknown id, 409 when the suggestion is hidden.
+         */
+        post: operations["applyAnalyticsSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/suggestions/{suggestionId}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Hide a suggestion for 7 days
+         * @description CRSP752. Sets the state to hidden until now + 7 days; after that it is open again if the finding still holds. 404 unknown id, 409 when it is applied.
+         */
+        post: operations["hideAnalyticsSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/suggestions/{suggestionId}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show a hidden suggestion again
+         * @description CRSP752. Clears the hide. 404 unknown id, 409 when the suggestion is not hidden now.
+         */
+        post: operations["showAnalyticsSuggestion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/run-elsewhere": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Jobs that ran off the pool and the pool machines that could take them
+         * @description CRSP752. For each repository job that ran on a GitHub-hosted or other runner in the range: where it ran, and each pool machine of the same system with the expected wait and run time and the change, from the pool's own runs of that job on that machine. A machine has numbers only after 5 successful runs of the job on it in the range; an item with no machine that has numbers is `known: false` with the reason.
+         */
+        get: operations["listAnalyticsRunElsewhere"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/failure-causes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Failed jobs by cause, with the runner detail and by repository
+         * @description CRSP752. The classifier of getInsightFailureCauses (cancelled, runner, flaky, code; one cause per job, first that fits), with the runner split into runner_lost, machine_offline and setup_step (timed out before the job started), and the counts by repository.
+         */
+        get: operations["getAnalyticsFailureCauses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5855,6 +5975,127 @@ export interface components {
              */
             why: "labels" | "cloud" | "new";
             cost_usd?: number;
+        };
+        AnalyticsSuggestionState: {
+            /** @enum {string} */
+            state: "open" | "applied" | "hidden";
+            /** Format: date-time */
+            hidden_until?: string;
+            /** Format: date-time */
+            applied_at?: string;
+        };
+        AnalyticsSuggestion: {
+            id: string;
+            /** @enum {string} */
+            kind: "second_machine" | "cache" | "move_job" | "flaky_test" | "slots" | "other";
+            title: string;
+            why: string;
+            target: {
+                repository?: string;
+                subject?: string;
+            };
+            saving: {
+                minutes_week: number;
+            };
+            basis: {
+                text: string;
+                jobs: number;
+                /** Format: date-time */
+                from: string;
+                /** Format: date-time */
+                to: string;
+            };
+            /** @enum {string} */
+            confidence: "high" | "medium" | "low";
+            /** @description Present when the finding has a setup change; start it with createInsightPlan for `finding_id`. */
+            apply?: {
+                /** @enum {string} */
+                action: "machine_slots" | "repo_parallel_limit" | "light_lane";
+                /** Format: int64 */
+                finding_id: number;
+            };
+            /** Format: int64 */
+            finding_id?: number;
+            state: components["schemas"]["AnalyticsSuggestionState"];
+            /** Format: date-time */
+            first_seen: string;
+            /** Format: date-time */
+            last_seen: string;
+        };
+        AnalyticsSuggestionList: {
+            items: components["schemas"]["AnalyticsSuggestion"][];
+            open_count: number;
+            open_minutes_week: number;
+            enough_data: boolean;
+            /** Format: date-time */
+            generated_at: string;
+        };
+        AnalyticsRanOn: {
+            /** @enum {string} */
+            kind: "hosted" | "other";
+            label: string;
+            runs: number;
+            /** @description Absent when no run had both times. */
+            run_p50_seconds?: number;
+            wait_p50_seconds?: number;
+            /** @description Dollars a week at the savings rates; absent without a price. */
+            cost_week?: number;
+        };
+        AnalyticsCandidate: {
+            machine_id: string;
+            machine: string;
+            os: string;
+            arch: string;
+            online: boolean;
+            /** @description Successful pool runs of this job on this machine in the range. */
+            runs: number;
+            expected_wait_seconds?: number;
+            expected_run_seconds?: number;
+            /** @description Negative is faster. Absent with fewer than 5 runs. */
+            change_seconds?: number;
+            /** @description Negative is cheaper. Absent without a price. */
+            change_money_week?: number;
+        };
+        AnalyticsRunElsewhereItem: {
+            repository: string;
+            job: string;
+            ran_on: components["schemas"]["AnalyticsRanOn"];
+            known: boolean;
+            /** @enum {string} */
+            unknown_reason?: "no_history_on_pool" | "too_few_runs" | "no_matching_machine";
+            candidates: components["schemas"]["AnalyticsCandidate"][];
+        };
+        AnalyticsRunElsewhereList: {
+            items: components["schemas"]["AnalyticsRunElsewhereItem"][];
+            days: number;
+            /** Format: date-time */
+            generated_at: string;
+        };
+        AnalyticsCauseRow: {
+            /** @enum {string} */
+            cause: "code" | "flaky" | "runner" | "cancelled";
+            jobs: number;
+            share: number;
+            detail?: {
+                /** @enum {string} */
+                reason: "runner_lost" | "machine_offline" | "setup_step";
+                jobs: number;
+            }[];
+        };
+        AnalyticsRepoCauses: {
+            repository: string;
+            code: number;
+            flaky: number;
+            runner: number;
+            cancelled: number;
+        };
+        AnalyticsFailureCauses: {
+            days: number;
+            total_failed: number;
+            causes: components["schemas"]["AnalyticsCauseRow"][];
+            by_repository: components["schemas"]["AnalyticsRepoCauses"][];
+            /** Format: date-time */
+            generated_at: string;
         };
         /** @description Port P9. Jobs of the range that did not run on the pool, and why. */
         ElsewhereReport: {
@@ -11929,6 +12170,8 @@ export interface components {
         TimerRunId: number;
         /** @description The attempt; the newest when absent. */
         TimerAttempt: number;
+        /** @description The id of a suggestion, as listAnalyticsSuggestions gives it. */
+        SuggestionId: string;
         FindingId: number;
         RunId: string;
         BackupId: string;
@@ -19536,6 +19779,150 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobResources"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listAnalyticsSuggestions: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsSuggestionList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    applyAnalyticsSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of a suggestion, as listAnalyticsSuggestions gives it. */
+                suggestionId: components["parameters"]["SuggestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsSuggestion"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    hideAnalyticsSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of a suggestion, as listAnalyticsSuggestions gives it. */
+                suggestionId: components["parameters"]["SuggestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsSuggestion"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    showAnalyticsSuggestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The id of a suggestion, as listAnalyticsSuggestions gives it. */
+                suggestionId: components["parameters"]["SuggestionId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsSuggestion"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    listAnalyticsRunElsewhere: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsRunElsewhereList"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getAnalyticsFailureCauses: {
+        parameters: {
+            query?: {
+                /** @description The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400. */
+                days?: components["parameters"]["Days"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsFailureCauses"];
                 };
             };
             default: components["responses"]["Error"];
