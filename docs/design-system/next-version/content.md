@@ -4406,3 +4406,20 @@ Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/sh
 | The GitHub App is set up. | The Now text of GitHub App when the installations cannot be read. |
 | N of N images up to date, registry X GB of Y GB, caches X GB of Y GB, building NAME. | The Now text of Images (the prototype's line); the caches and building parts are left out when there is none. |
 | needs you; waits for you; building; up to date | The state words of the Images row. |
+
+## CRSP763 Doctor and Analytics extras words
+
+The words CRSP763 adds for owner decisions D405, D409 and D410 (prototype LOOK145-review-1207: `doctor214.tsx`, `ready6.tsx`, `setup6.tsx`, `pool11.tsx`, `analytics215.tsx`). Doctor words live in `apps/controller-console/src/screens/doctor/doctorWords.ts`.
+
+| Where | Words |
+|---|---|
+| Problem row expand: what crsp measured (CRSP760 `saw`) | crsp saw |
+| Problem row expand on Doctor: the repositories the problem blocks, each a link (CRSP760 `affects`) | Blocks |
+| Problem row expand on a repository page: the machine or runner problem that blocks it | Caused by |
+| The Done primary of Get this machine ready inside Doctor | Back to Doctor |
+| Machine page tabs, label "NAME sections" | Overview; Runners; Jobs; Settings; Health |
+| Run failures pane | Passed on a re-run |
+| Run failures chart label | Failed jobs run again, by cause, the last 14 days; Failed jobs run again, by cause, the last 24 hours |
+| Run failures row | N of M passed on a re-run; N of M passed on a re-run, last RESULT D Mon, HH:MM |
+| Run failures row link name | Failed jobs of CAUSE, run again |
+| Charts on the 24 h range | Jobs per hour; Wait per hour, slow end; Run time per hour; Per hour, the last 24 hours. |
