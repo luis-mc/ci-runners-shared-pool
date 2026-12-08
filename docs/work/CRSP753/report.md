@@ -1,7 +1,7 @@
 # CRSP753 report: packages/ui three-way merge with the review build (D395, RELEASE-131)
 
 ## Rerun 4 (08 Dec, owner decisions D427-D431, "do not block")
-Status: IN PROGRESS (code, docs and local checks done; gate next).
+Status: READY. Gate (cloud recipe, full e2e suite) PASS on 706c7025; pushed.
 - [x] D427: the primary guard (`ux-guards.ts`) skips `.ds-table-sort` (phone Sort). Selftest case added.
 - [x] D429: the primary guard skips the page header's live mark (`.ds-page-header__live`). Selftest case added. /runs/history, /pool/shared and /analytics/savings now pass `primary`.
 - [x] D428: a phone-card link (`fold="lines"`) keeps its look and declares an invisible hit box of at least 44 by 44 px. Choice taken (owner away): the box is placed on the card by CSS anchor positioning (`anchor-name`/`anchor-scope` on the link, `position-anchor` on its `::after`, containing block the card row) and clamped inside the card. Why: a box positioned on the link itself was (1) counted in the clipped line's scrollWidth, so `cutText`/`clipped-text` flagged "app" on /runs and /runs/history, and (2) cut by the table's HScroll box at the card's start and top, so real presses missed up to 10 px. Probe with `elementFromPoint` at all four corners of every card link box on /runs, /runs/history, /runs/checks/:sha, /repositories, /pool/runners at 360 px: 0 misses; no HScroll or cell overflow. "Limited to its own line height plus the row gap" read as: the card's lines keep their height and gap; only the invisible box is 44 px, so boxes of two lines may overlap.
@@ -11,7 +11,11 @@ Status: IN PROGRESS (code, docs and local checks done; gate next).
 - [x] Docs: ux-rules UX-4 (D427, D429), UX-16 (D428, D430), UX-93 (the word's hit box); components.md 3 Tabs and 15 Table; next-version CHANGES C34; web-console change note CRSP753 extended; review visuals and docs index rebuilt; docs_check --strict 0/0.
 - [x] Unit: packages/ui 1328 (new `HitBox430.test.ts`, 3), console 1763, scripts/design 250; e2e typecheck, lint, prettier clean.
 - [x] e2e local: ux-guards selftest 47/47; ux-routes full spec 362/362; a11y 300/300.
-- [ ] Gate (cloud recipe) and push.
+- [x] Gate (cloud recipe, `--no-publish`, base origin/CRSP744-integration): PASS on 706c7025 at the 4th run, full e2e suite (1403 tests). Earlier runs:
+  - run 1: unit FAIL on `images` TestSupervisorRestartsARunnerOnlyWhenIdle ("runner not started again"). `images/` is identical to base; the test fails about 6 in 10 alone in this container (a shell supervisor test that waits for the old process session to go). Not changed, not skipped. It passed in runs 2 to 4. Worth a look by the owner of `images/`.
+  - run 2: e2e 24 failures, all from the earlier review-build merge (rerun 2), never seen before because spec changes were kept out of the gate. Fixed in the specs (706c7025), following the review look (D395): ux-look parity (LOOK216: a row has no selected or cursor fill), pool-jobs and machines-panes (LOOK221: on a phone the filters and search open from the folded bar's Filters button; the page's one primary is counted with the bar folded, as the open panel has its own Done), pool-machines and ux-queue-rows (a table's always-on HScroll box, LOOK223, is a region named "<pane>, scroll sideways": the pane is found by its exact name).
+  - run 3: e2e 1 failure, choice-align "the five Budget and slots boxes share one top line" at 1300 px (400 px apart); 120/120 on 5 repeats locally, passed in run 4. A timing flake (RELEASE-129 already added a reload retry there).
+- [x] Last commit removes docs/work (this report is in the PR body).
 
 ## Rerun 3 (08 Dec 09:00, D396-D400 and CRSP758 Bulletin sweep D401)
 Status: NOT READY. D396, D397, D398, D399 and D401 are done and pass. Two items need an owner decision, because the facts differ from what D400 and D396 assumed:
