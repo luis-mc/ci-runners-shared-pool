@@ -94,7 +94,9 @@ export function SharedServicesPage() {
       `${formatNumber(ok)} of ${formatNumber(images.items.length)} images up to date`,
       limit > 0 ? `registry ${gb(used)} of ${gb(limit)}` : `registry ${gb(used)}`,
       hub ? `caches ${gb(hub.used_bytes)} of ${gb(hub.budget_bytes)}` : undefined,
-      building.length > 0 ? `building ${building.map((i) => i.base).join(', ')}` : undefined,
+      building.length > 0
+        ? `building ${building.map((i) => i.base).join(', ')}`
+        : undefined,
     ].filter((x): x is string => x !== undefined);
     rows.push({
       id: 'images',

@@ -227,6 +227,7 @@ export const crspRoutes = (
     <Route path="pool/machines/:id/ready" element={<GetReadyPage />} />
     <Route path="pool/runners" element={<RunnersPage />} />
     <Route path="pool/runners/add" element={<AddRunnersPage />} />
+    <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
     <Route path="pool/shared" element={<SharedServicesPage />} />
     <Route path="pool/shared/github" element={<GithubPage />} />
