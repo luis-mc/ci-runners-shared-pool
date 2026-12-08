@@ -144,6 +144,7 @@ type Job struct {
 	// The run's own words and the step progress (port P5). Read from run_meta and job_progress; empty for a row
 	// older than the migration.
 	RunTitle, Actor, PullRequestTitle string
+	RunNumber                         int // GitHub's run number of the job's run (CRSP767); 0 when unknown
 	StepsTotal                        int
 	StepCurrent, FailedStep           *StepRef
 }

@@ -305,7 +305,9 @@ func (s *JobsStore) GetRun(ctx context.Context, runID int64, attempt int) (jobsd
 	if err := s.decorateJobs(ctx, d.Jobs); err != nil {
 		return d, false, err
 	}
-	if err := s.decorateRuns(ctx, []*jobsdata.Run{&d.Run}); err != nil { // the run words and number, one run_meta row
+	if len(d.Jobs) > 0 { // the jobs carry the words and the number of their run already (one query fewer)
+		d.Title, d.Actor, d.PullRequestTitle, d.RunNumber = d.Jobs[0].RunTitle, d.Jobs[0].Actor, d.Jobs[0].PullRequestTitle, d.Jobs[0].RunNumber
+	} else if err := s.decorateRuns(ctx, []*jobsdata.Run{&d.Run}); err != nil {
 		return d, false, err
 	}
 	one := []jobsdata.RunRow{d.RunRow}

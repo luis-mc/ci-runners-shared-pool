@@ -129,7 +129,7 @@ func (s *JobsStore) decorateJobs(ctx context.Context, jobs []jobsdata.Job) error
 func (s *JobsStore) decorateChunk(ctx context.Context, jobs []jobsdata.Job, byID map[int64][]int, args []any) error {
 	rows, err := s.rdb.QueryContext(ctx, `SELECT j.id, COALESCE(p.steps_total, 0), COALESCE(p.current_number, 0), COALESCE(p.current_name, ''),
 		COALESCE(p.failed_number, 0), COALESCE(p.failed_name, ''), COALESCE(p.failed_seconds, 0),
-		COALESCE(m.title, ''), COALESCE(m.actor, ''), COALESCE(m.pull_request_title, '')
+		COALESCE(m.title, ''), COALESCE(m.actor, ''), COALESCE(m.pull_request_title, ''), COALESCE(m.run_number, 0)
 		FROM jobs j LEFT JOIN job_progress p ON p.job_id = j.id
 		LEFT JOIN run_meta m ON m.repository_id = j.repository_id AND m.run_id = j.run_id
 		WHERE j.id IN (`+placeholders(len(args))+`)`, args...)
@@ -139,9 +139,9 @@ func (s *JobsStore) decorateChunk(ctx context.Context, jobs []jobsdata.Job, byID
 	defer func() { _ = rows.Close() }()
 	for rows.Next() {
 		var id int64
-		var total, cn, fn, fs int
+		var total, cn, fn, fs, num int
 		var cname, fname, title, actor, prTitle string
-		if err := rows.Scan(&id, &total, &cn, &cname, &fn, &fname, &fs, &title, &actor, &prTitle); err != nil {
+		if err := rows.Scan(&id, &total, &cn, &cname, &fn, &fname, &fs, &title, &actor, &prTitle, &num); err != nil {
 			return fmt.Errorf("job progress: %w", err)
 		}
 		for _, i := range byID[id] {
@@ -152,7 +152,7 @@ func (s *JobsStore) decorateChunk(ctx context.Context, jobs []jobsdata.Job, byID
 			if fn > 0 {
 				jobs[i].FailedStep = &jobsdata.StepRef{Number: fn, Name: fname, Seconds: fs}
 			}
-			jobs[i].RunTitle, jobs[i].Actor, jobs[i].PullRequestTitle = title, actor, prTitle
+			jobs[i].RunTitle, jobs[i].Actor, jobs[i].PullRequestTitle, jobs[i].RunNumber = title, actor, prTitle, num
 		}
 	}
 	if err := rows.Err(); err != nil {
