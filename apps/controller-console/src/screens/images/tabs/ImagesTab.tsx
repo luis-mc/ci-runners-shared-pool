@@ -41,7 +41,10 @@ export function ImagesTab() {
       Promise.all([
         unwrap(client.GET('/api/v1/registry/overview', { signal })),
         unwrap(client.GET('/api/v1/registry/images', { signal })),
-        unwrap(client.GET('/api/v1/registry/builds', { signal })),
+        // The Build cell is extra: when the builds do not load, the images still show (the Builds tab says why).
+        unwrap(client.GET('/api/v1/registry/builds', { signal })).catch(() => ({
+          items: [] as Build[],
+        })),
       ]),
     [],
     [v],

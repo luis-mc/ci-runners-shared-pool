@@ -95,7 +95,8 @@ export function ImagesPage() {
         }
         live={{
           at,
-          text: `${failed.length > 0 || next ? 'Needs you' : 'Working'} · ${ok} of ${images.length} images up to date (${at})`,
+          // The mark shows "live {at}"; its name starts with the same words (axe label-content-name-mismatch).
+          text: `Live ${at}. ${failed.length > 0 || next ? 'Needs you' : 'Working'}: ${ok} of ${images.length} images up to date.`,
         }}
       />
       {failed.length > 0 ? (

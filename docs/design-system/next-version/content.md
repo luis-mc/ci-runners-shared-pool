@@ -4196,7 +4196,7 @@ The Images page of Setup > Shared services (prototype LOOK145-review-1207 `Image
 | Words | Where |
 | --- | --- |
 | Images; {n} of {all} images up to date; failed | Title and title-line facts of the page. |
-| Needs you; Working | The first word of the live mark's sentence. |
+| Live {time}. Needs you: / Working: {n} of {all} images up to date. | The live mark's sentence: its name starts with the words it shows. |
 | Build failed: {image}. {why} The last good image is still used. / No good image exists yet. | The message of a failed build above the tabs, with Build again. |
 | Images tabs; Images, Builds, Profiles, Caches, Mirror, Retention, Scans, Settings | The tab row's name and its tabs, in this order. Each tab is its own address (`?tab=`). |
 | Image, Key, State, Size, Pulls 7 d, Used by, Build, Scan | The columns of the Images tab. |

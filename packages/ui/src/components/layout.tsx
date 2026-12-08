@@ -135,10 +135,10 @@ function LiveDot({ live }: { live: PageLive }) {
       >
         <span className="ds-page-header__live-dot" aria-hidden="true">
           ●
-        </span>
+        </span>{' '}
         <span className="ds-page-header__live-word" aria-hidden="true">
           {live.word ?? LIVE_WORDS.live}
-        </span>
+        </span>{' '}
         <span aria-hidden="true">{live.at}</span>
       </button>
       {open ? (
