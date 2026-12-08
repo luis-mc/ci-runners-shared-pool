@@ -59,7 +59,18 @@ import { areasWithPages } from './areaPages';
 import { analyticsArea } from './areas/analytics';
 import { doctorArea } from './areas/doctor';
 import { helpArea } from './areas/help';
+import {
+  MACHINE_ADD_PATH,
+  REPOSITORIES_PATH,
+  RUNNER_ADD_PATH,
+  machinePath,
+  repositoryPath,
+  runnerPath,
+} from '../screens/crsp/common/paths';
+import { crspArea } from './areas/crsp';
 import { poolArea } from './areas/pool';
+import { AreaTabs, areaHere, pageHere } from './AreaTabs';
+import { CrumbContext, type Crumb } from './pageCrumbs';
 import { settingsArea } from './areas/settings';
 import { setupArea } from './areas/setup';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
@@ -121,6 +132,7 @@ function AreaMenu({
 
 // The sub-pages are the sections each area shows as tabs; only a rail menu draws them, under the open area (D161).
 export const AREAS: readonly NavItem[] = [
+  crspArea,
   poolArea,
   setupArea,
   doctorArea,
@@ -129,13 +141,16 @@ export const AREAS: readonly NavItem[] = [
   helpArea,
 ];
 
-/** The area an address belongs to: `/` is Now, the first area (the console opens on it). */
+/** The area an address belongs to: `/` is CRSP, the overview (the console opens on it); else the area whose address or page it is in. */
 function areaOf(
   pathname: string,
   areas: readonly NavItem[] = AREAS,
 ): NavItem | undefined {
   if (pathname === '/') return areas[0];
-  return areas.find((a) => pathname === a.to || pathname.startsWith(`${a.to}/`));
+  return (
+    areaHere(pathname, areas) ??
+    areas.find((a) => pathname === a.to || pathname.startsWith(`${a.to}/`))
+  );
 }
 
 /** A segment of an address as words: `add-machine` reads "Add machine" (CRSP511, the place bar of a layout). */
@@ -145,66 +160,74 @@ function segmentWords(segment: string): string {
 }
 
 /** Address words that only group the pages below them: they are not pages, so the trail has no step for them. */
-const GROUP_PATHS = new Set([
-  '/pool/now/runs',
-  '/pool/now/jobs',
-  '/pool/now/checks',
-  '/analytics/finding',
-]);
-/** What a name or id under a group is called, as the page says it ("Run 100"). */
+const GROUP_PATHS = new Set(['/runs/checks', '/analytics/finding']);
+/** What a name or id under a page is called, as the page says it ("Run 100"); only an id in numbers takes it. */
 const ID_WORDS: Record<string, string> = {
-  '/pool/now/runs': 'Run ',
-  '/pool/now/jobs': 'Job ',
-  '/pool/now/checks': 'Checks of ',
+  '/runs': 'Run ',
+  '/jobs': 'Job ',
+  '/runs/checks': 'Checks of ',
 };
-/** Pages whose last address part is a verb, not a name: `/setup/pool/machines/:id/restart` and its kin (by the page's own title). */
+/** Pages whose last address part is a verb, not a name: `/pool/machines/:id/restart` and its kin (by the page's own title). */
 const PAGE_WORDS: Record<string, string> = {
-  '/setup/pool/machines/:id/restart': 'Restart the service',
-  '/setup/pool/machines/:id/ready': 'Get this machine ready',
-  '/setup/shared/registry/:id/replace': 'Replace an image',
+  '/pool/machines/:id/restart': 'Restart the service',
+  '/pool/machines/:id/ready': 'Get this machine ready',
+  '/pool/shared/registry/:id/replace': 'Replace an image',
   '/analytics/finding/:id/change': 'Review the change',
 };
 
-/** Where a page is (`FramePlace`): its area, then each further part of the address, the last one the page itself. */
-/** `nameOf` turns an id in the address into the name a person knows (a machine id into its name); the address keeps the id. */
+/**
+ * Where a page is (`FramePlace`): its area, its page in the area, then each further part of the address, the last one the
+ * page itself. A page that knows better words hands them up (`usePageCrumbs`, `pageCrumbs.tsx`).
+ * `nameOf` turns an id in the address into the name a person knows (a machine id into its name); the address keeps the id.
+ */
 export function placeOf(
   pathname: string,
   nameOf: (segment: string, parent: string) => string | undefined = () => undefined,
 ): FramePlace {
   const area = areaOf(pathname);
   if (!area) return { trail: [], path: pathname };
-  const rest = (pathname === '/' ? '' : pathname)
-    .slice(area.to.length)
-    .split('/')
-    .filter((s) => s !== '');
+  const page = pageHere(pathname, area);
   const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
   let at = area.to;
+  if (page) {
+    trail.push({ label: page.label, to: page.to });
+    at = page.to;
+  }
+  const rest = (pathname === '/' ? '' : pathname)
+    .slice(at.length)
+    .split('/')
+    .filter((s) => s !== '');
   let owner: string | undefined;
-  // The first part under the area is a tab of it (Pool, Shared services); a deeper part is a name or an id and stays as it is.
   rest.forEach((s, i) => {
     const parent = at;
     at += `/${s}`;
-    // Under Pool, `machines` only groups the pages below it (it is not a page): no step of their own.
-    if (i === 1 && i < rest.length - 1 && rest[0] === 'pool' && s === 'machines') return;
-    // A word that only groups the pages below it (runs/100, jobs/7, finding/abc) is not a page: no step of its own (CRSP715).
+    // A word that only groups the pages below it (checks/abc, finding/abc) is not a page: no step of its own (CRSP715).
     if (GROUP_PATHS.has(at) && i < rest.length - 1) return;
     const id = decodeURIComponent(s);
     // A repository is two parts of the address, owner and name: one step, `owner/name`.
-    if (parent === '/setup/repositories' && i < rest.length - 1) {
+    if (
+      parent === '/pool/repositories' &&
+      i < rest.length - 1 &&
+      !PAGE_WORDS[`${parent}/${id}`]
+    ) {
       owner = id;
       return;
     }
-    const step = PAGE_WORDS[`${at.split('/').slice(0, -2).join('/')}/:id/${id}`];
+    const verb = PAGE_WORDS[`${at.split('/').slice(0, -2).join('/')}/:id/${id}`];
+    const idWord =
+      /^\d+$/.test(id) || parent === '/runs/checks' ? ID_WORDS[parent] : undefined;
     const label =
-      step ??
+      verb ??
       (owner !== undefined
         ? `${owner}/${id}`
-        : i === 0 || (i === 1 && !GROUP_PATHS.has(parent))
-          ? segmentWords(s)
-          : `${ID_WORDS[parent] ?? ''}${nameOf(id, parent) ?? id}`);
+        : idWord !== undefined
+          ? `${idWord}${id}`
+          : i === 0 && !page
+            ? segmentWords(s)
+            : (nameOf(id, parent) ?? id));
     owner = undefined;
     const prev = trail[trail.length - 1];
-    // A page named as its area or as the step above ("Now" in "Now") is said once, and the step links to the deeper page.
+    // A page named as its area or as the step above ("Runs" in "Runs") is said once, and the step links to the deeper page.
     if (prev && prev.label.toLowerCase() === label.toLowerCase()) {
       trail[trail.length - 1] = { label, to: at };
       return;
@@ -295,7 +318,7 @@ async function findNamed(client: Client): Promise<Command[]> {
         id: `runner:${r.id}`,
         label: r.name,
         hint: 'runner',
-        to: '/setup/pool/runners',
+        to: runnerPath(r.id),
       });
   if (repos.status === 'fulfilled')
     for (const r of repos.value.items)
@@ -303,7 +326,7 @@ async function findNamed(client: Client): Promise<Command[]> {
         id: `repo:${r.id}`,
         label: r.full_name,
         hint: 'repository',
-        to: `/setup/repositories/${r.owner}/${r.name}`,
+        to: repositoryPath(`${r.owner}/${r.name}`),
       });
   return out;
 }
@@ -325,7 +348,7 @@ function paletteItems(
       id: `machine:${m.id}`,
       label: m.name,
       hint: 'machine',
-      to: `/setup/pool/machines/${m.id}`,
+      to: machinePath(m.id),
     });
   items.push(...found);
   if (session.can('admin')) {
@@ -334,19 +357,19 @@ function paletteItems(
         id: 'cmd:add-machine',
         label: 'Add a machine',
         hint: 'command',
-        to: '/setup/pool/machines/add',
+        to: MACHINE_ADD_PATH,
       },
       {
         id: 'cmd:add-runners',
         label: 'Add runners',
         hint: 'command',
-        to: '/setup/pool/runners/add',
+        to: RUNNER_ADD_PATH,
       },
       {
         id: 'cmd:pool-on',
         label: 'Turn on the pool',
         hint: 'command',
-        to: '/setup/repositories',
+        to: REPOSITORIES_PATH,
       },
     );
   }
@@ -423,23 +446,25 @@ function DataAsOf() {
 
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
-  const { Frame, numberKeys, slug } = useLayout();
+  const { Frame, numberKeys } = useLayout();
   // Needs you shows in the header of every layout and links to Doctor (Q-N9, LOOK176).
   const needs = useNeedsCount(true);
-  // The console opens on `/`, which is Now: its item is the open one there (and links to `/`).
+  // The console opens on `/`, which is CRSP: its item is the open one there (and links to `/`).
   const atRoot = useLocation().pathname === '/';
   const areas = useMemo(
     () =>
-      areasWithPages(AREAS, slug).map((a) =>
-        atRoot && a.to === poolArea.to ? { ...a, to: '/', end: true } : a,
+      areasWithPages(AREAS).map((a) =>
+        atRoot && a.to === crspArea.to ? { ...a, to: '/', end: true } : a,
       ),
-    [slug, atRoot],
+    [atRoot],
   );
   const session = useSession();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
   const queued = useLiveSelect((s) => s.overview?.queued);
   const navigate = useNavigate();
   const location = useLocation();
+  // A page may hand its own trail up (`usePageCrumbs`); the address is the default (CRSP715).
+  const [crumbs, setCrumbs] = useState<readonly Crumb[] | null>(null);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -460,7 +485,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const refresh = useRefreshTick();
   // Now says in one line while a repository runs on GitHub-hosted runners (github-integration R5.44, Q-X3).
   const [hosted, setHosted] = useState(0);
-  const onNow = ['/', '/pool', '/pool/now'].includes(location.pathname);
+  const onNow = ['/', '/overview'].includes(location.pathname);
   useEffect(() => {
     if (!onNow) return;
     let on = true;
@@ -576,7 +601,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
       <Message
         key="hosted-fallback"
         tone="needs-you"
-        action={<TextLink to="/setup/repositories">Open Repositories</TextLink>}
+        action={<TextLink to="/pool/repositories">Open Repositories</TextLink>}
       >
         {hosted === 1
           ? '1 repository runs on GitHub-hosted runners because no crsp machine is up.'
@@ -661,9 +686,25 @@ export function AppShell({ children }: { children?: ReactNode }) {
           areas={areas}
           asOf={<DataAsOf />}
           commands={findCommands}
-          place={placeOf(location.pathname, machineName)}
+          place={
+            crumbs
+              ? {
+                  trail: crumbs.map((c, i) =>
+                    i === crumbs.length - 1
+                      ? { label: c.label }
+                      : c.to
+                        ? { label: c.label, to: c.to }
+                        : { label: c.label },
+                  ),
+                  path: location.pathname,
+                }
+              : placeOf(location.pathname, machineName)
+          }
         >
-          {children ?? <Outlet />}
+          <AreaTabs areas={areas} />
+          <CrumbContext.Provider value={setCrumbs}>
+            {children ?? <Outlet />}
+          </CrumbContext.Provider>
         </Frame>
       </ArrowNavigation>
       {palette ? <Palette onClose={() => setPalette(false)} /> : null}

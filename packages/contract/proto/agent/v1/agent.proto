@@ -1465,6 +1465,9 @@ message JobResourceSamples {
   // OPS66: the peak memory the system itself kept for the whole job (cgroup memory.peak, Job Object
   // PeakJobMemoryUsed); 0 when the system keeps none and the largest sample counts.
   int64 memory_peak_bytes = 9;
+  // CRSP728: the bytes the job wrote to disk over its whole run, as the system counts them (cgroup io.stat
+  // wbytes, Job Object WriteTransferCount); 0 when the reader has no such count. Set on the final batch.
+  int64 disk_written_bytes = 10;
 }
 
 // JobResourceSample is one reading.

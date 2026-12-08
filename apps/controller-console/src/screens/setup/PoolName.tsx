@@ -21,6 +21,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TIMING } from '../../timing';
 import { ApiError, errorText, unwrap, useClient, type Schemas } from '../../api/api';
 import { useMounted } from '../../api/mounted';
+import { GITHUB_PATH } from '../crsp/common/paths';
 
 type PoolRename = Schemas['PoolRename'];
 type PoolInfo = Schemas['PoolName'];
@@ -431,7 +432,7 @@ export function PoolNameWizard({
         : {
             donePrimary: {
               label: 'Open Setup',
-              onPress: () => void navigate('/setup/shared/github'),
+              onPress: () => void navigate(GITHUB_PATH),
             },
           })}
     >

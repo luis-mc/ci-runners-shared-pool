@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"strings"
+
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 )
 
 // Run notices (port P7). One notice per failed run, however many of its jobs failed, and one notice when the
@@ -57,7 +59,7 @@ func (s *Service) RunFinished(ctx context.Context, o RunOutcome) error {
 		return nil
 	}
 	if o.Link == "" {
-		o.Link = fmt.Sprintf("/pool/now/runs/%d", o.RunID)
+		o.Link = consolepath.Run(o.RunID)
 	}
 	if o.Failed {
 		f := Fact{Type: EventRunFailed, SubjectKind: "run", SubjectID: o.subjectID(), SubjectName: o.name(), Link: o.Link, Summary: failedSummary(o)}

@@ -142,6 +142,4 @@ export function visualPool(
   };
 }
 
-export const jobPath = (id: number): string => `/pool/now/jobs/${id}`;
-export const runPath = (id: number): string => `/pool/now/runs/${id}`;
 export const machinePath = (id: string): string => `/pool/machines/${id}`;

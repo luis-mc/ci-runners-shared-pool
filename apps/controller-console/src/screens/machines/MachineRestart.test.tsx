@@ -48,7 +48,7 @@ describe('Restart the service (machine)', () => {
         step = 1;
         return change('waiting', [job]);
       });
-    renderApp(api, '/setup/pool/machines/m1/restart');
+    renderApp(api, '/pool/machines/m1/restart');
     expect(await screen.findByText('octo/app e2e')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restart the service' }));
     await screen.findByText(/The service of build-1 restarted\./);
@@ -64,7 +64,7 @@ describe('Restart the service (machine)', () => {
   it('says why it cannot start when the machine is offline and tries again', async () => {
     let online = false;
     const api = signedIn().on('GET', '/api/v1/machines/:id', () => machine({ online }));
-    renderApp(api, '/setup/pool/machines/m1/restart');
+    renderApp(api, '/pool/machines/m1/restart');
     expect(
       await screen.findByText(/is offline\. Its service can restart only/),
     ).toBeTruthy();
@@ -79,7 +79,7 @@ describe('Restart the service (machine)', () => {
       .on('POST', '/api/v1/machines/:id/restart', () =>
         apiError(409, 'conflict', 'the machine is offline'),
       );
-    renderApp(api, '/setup/pool/machines/m1/restart');
+    renderApp(api, '/pool/machines/m1/restart');
     await screen.findByText(/Nothing has changed yet/);
     await waitFor(() =>
       expect(
@@ -94,7 +94,7 @@ describe('Restart the service (machine)', () => {
 
   it('locks the button for a viewer and says why', async () => {
     const api = signedIn(viewer).on('GET', '/api/v1/machines/:id', machine());
-    renderApp(api, '/setup/pool/machines/m1/restart');
+    renderApp(api, '/pool/machines/m1/restart');
     const b = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Restart the service',
     });
@@ -107,7 +107,7 @@ describe('Restart the service (machine)', () => {
       '/api/v1/machines/:id',
       machine({ is_controller: true }),
     );
-    renderApp(api, '/setup/pool/machines/m1/restart');
+    renderApp(api, '/pool/machines/m1/restart');
     await waitFor(() =>
       expect(
         screen.getByText(/Its service restarts from Settings, Updates\./),

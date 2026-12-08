@@ -67,7 +67,7 @@ describe('the Overview', () => {
       '/analytics/insights',
     );
     const waiting = await screen.findByRole('link', { name: /^Waiting now 1 job/ });
-    expect(waiting.getAttribute('href')).toBe('/pool/now');
+    expect(waiting.getAttribute('href')).toBe('/overview');
     expect(
       screen.getByRole('link', { name: /^Wait slow end \(p90\) 3 min up 2 min/ }),
     ).toBeTruthy();

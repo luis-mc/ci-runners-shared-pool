@@ -7,6 +7,7 @@ import { useSession } from '../../auth/session';
 import { Load } from '../common';
 import { GithubAppPane } from '../repositories/Repositories';
 import { allRepositories } from '../repositories/plans';
+import { GITHUB_PATH } from '../crsp/common/paths';
 
 export function GithubPage() {
   const client = useClient();
@@ -47,7 +48,7 @@ export function PoolNameSection() {
           {
             name: 'Rename',
             value: admin ? (
-              <TextLink to="/setup/shared/github/rename">Rename the pool</TextLink>
+              <TextLink to={`${GITHUB_PATH}/rename`}>Rename the pool</TextLink>
             ) : (
               <Button disabled reason={session.whyNot('admin')}>
                 Rename the pool

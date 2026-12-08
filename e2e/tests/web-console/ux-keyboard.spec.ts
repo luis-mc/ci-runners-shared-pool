@@ -63,8 +63,18 @@ async function step(page: Page, dir: 'down' | 'up'): Promise<void> {
     (sel) => !!document.activeElement?.matches(sel),
     NATIVE_ARROWS,
   );
-  if (native) await page.keyboard.press(dir === 'down' ? 'Tab' : 'Shift+Tab');
-  else await page.keyboard.press(dir === 'down' ? 'ArrowDown' : 'ArrowUp');
+  if (native) {
+    const key = dir === 'down' ? 'Tab' : 'Shift+Tab';
+    await page.keyboard.press(key);
+    // CRSP710: the scroll box of a one-line table is a Tab stop of its own and no arrow stop; the walk passes through it.
+    const onBox = () =>
+      page.evaluate(
+        () =>
+          !!document.activeElement?.matches('.ds-hscroll__box') &&
+          !!document.activeElement.querySelector(':scope > .ds-table-frame'),
+      );
+    if (await onBox()) await page.keyboard.press(key);
+  } else await page.keyboard.press(dir === 'down' ? 'ArrowDown' : 'ArrowUp');
 }
 
 const routes = consoleRoutes().filter((r) => !r.signedOut);
@@ -92,15 +102,8 @@ for (const route of routes) {
   });
 }
 
-test('Ctrl+K opens the palette with focus in the search box', async ({ page }) => {
-  const why = fixmeFor('palette-focus', '*', 'data');
-  test.fixme(why !== undefined, why ?? '');
-  await openRoute(page, { url: '/', signedOut: false });
-  await page.keyboard.press('Control+K');
-  const dialog = page.getByRole('dialog', { name: 'Commands' });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('textbox')).toBeFocused();
-});
+// CRSP750: `Ctrl+K opens the palette with focus in the search box` was deleted: ux-caret.spec.ts `Command palette: the
+// block caret follows the text and goes on blur` opens the same page, presses Control+K and checks the same focus.
 
 // LOOK18 (UX-57): Left and Right move along a horizontal menu; the ends wrap; Home and End jump.
 test('Left and Right move along the top menu', async ({ page }) => {
@@ -123,29 +126,22 @@ test('Left and Right move along the top menu', async ({ page }) => {
   await expect(links.nth(n - 1)).not.toBeFocused();
 });
 
-// CRSP636, prototype detail (LOOK130, LOOK132): Settings is a list of rows with no tabs; the tab row of the prototype is
-// the Help sections, which uses the same shared Tabs part, so the same keys are checked there.
-test('Left and Right move and choose along the Help tabs', async ({ page }) => {
-  await openRoute(page, { url: '/help', signedOut: false });
-  const tabs = page.getByRole('tablist', { name: 'Help sections' }).getByRole('tab');
-  const n = await tabs.count();
-  expect(n).toBeGreaterThan(2);
-  // A tab changes the address, which draws the page again; the choice settles first, then focus is checked.
-  const lands = async (i: number) => {
-    await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
-    await expect(tabs.nth(i)).toBeFocused();
-  };
-  await tabs.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await lands(1);
-  await page.keyboard.press('ArrowLeft');
-  await lands(0);
-  await page.keyboard.press('ArrowLeft');
-  await lands(n - 1);
-  await page.keyboard.press('ArrowRight');
-  await lands(0);
-  await page.keyboard.press('End');
-  await lands(n - 1);
-  await page.keyboard.press('Home');
-  await lands(0);
+// CRSP740: Help is a tree of topics with a search box. Typing filters the tree; Enter opens the first match and clears
+// the box; the open topic is marked.
+test('Enter in the Help search opens the first matching topic', async ({ page }) => {
+  await openRoute(page, { url: '/help/what', signedOut: false });
+  const tree = page.getByRole('navigation', { name: 'Help topics' });
+  await expect(tree.getByRole('link', { name: 'What crsp is' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  const search = page.getByLabel('Search topics');
+  await search.fill('docker not running');
+  await expect(tree.getByRole('link', { name: 'What crsp is' })).toHaveCount(0);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/help\/fix-docker$/);
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Fix: Docker not running' }),
+  ).toBeVisible();
+  await expect(search).toHaveValue('');
 });

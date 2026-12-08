@@ -13,6 +13,15 @@
   --ds-size-4: calc(1.125rem * var(--ds-type-scale));
   --ds-size-5: calc(1.25rem * var(--ds-type-scale));
   --ds-size-6: calc(1.75rem * var(--ds-type-scale));
+  /* LOOK211: one type scale for rows that list things over time. A timeline row and a log step row (name and duration)
+     use --ds-size-row and the same --ds-row-block height; log lines (code) use --ds-size-code; an axis, a legend and any
+     other caption use --ds-size-caption. */
+  --ds-size-row: var(--ds-size-3);
+  --ds-size-code: var(--ds-size-1);
+  --ds-size-caption: var(--ds-size-1);
+  --ds-row-block: calc(
+    var(--ds-size-4) * var(--ds-line-height-tight) + 2 * var(--ds-space-1)
+  );
   --ds-line-height: 1.5;
   --ds-line-height-tight: 1.25;
   --ds-weight-regular: 400;

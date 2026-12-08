@@ -3,6 +3,7 @@
 // of its own (Mission Control) shows it; the Terminal frame ignores it, so nothing changes there.
 import { formatDateTime, type FrameAttention } from '@crsp/ui';
 import type { Schemas } from '../api/api';
+import { REPOSITORIES_PATH, machinePath } from '../screens/crsp/common/paths';
 
 type Machine = Schemas['Machine'];
 type Job = Schemas['Job'];
@@ -40,7 +41,7 @@ export function attentionOf(
         id: `offline:${m.id}`,
         text: ATTENTION_WORDS.offline(m.name, formatDateTime(m.last_seen_at)),
         action: ATTENTION_WORDS.open,
-        to: `/setup/pool/machines/${m.id}`,
+        to: machinePath(m.id),
       });
   const seen = new Set<string>();
   for (const j of queued) {
@@ -50,7 +51,7 @@ export function attentionOf(
       id: `labels:${j.repository}`,
       text: ATTENTION_WORDS.labels(j.repository, (j.labels ?? []).join(', ')),
       action: ATTENTION_WORDS.open,
-      to: '/setup/repositories',
+      to: REPOSITORIES_PATH,
     });
   }
   if (items.length === 0) return undefined;

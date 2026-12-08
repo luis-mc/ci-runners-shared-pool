@@ -36,6 +36,7 @@ import { AddMachineWizard } from '../machines/AddMachine';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import { TurnOnPoolWizard } from '../repositories/TurnOnPool';
 import { PoolNameWizard } from './PoolName';
+import { POOL_PATH, REPOSITORIES_PATH } from '../crsp/common/paths';
 
 type SetupState = Schemas['SetupState'];
 
@@ -862,7 +863,7 @@ export function FirstMachineDone() {
           machine={m}
           os="linux"
           kind="ephemeral"
-          back="/setup/pool"
+          back={POOL_PATH}
           words={`No container engine answers on ${m.name}. Linux runners need one.`}
         />
       ))}
@@ -883,5 +884,5 @@ const FIRST_RUN_PARAMS = ['code', 'step', 'app', 'app_url', 'error', 'wizard'] a
 export function SetupEntry() {
   const [params] = useSearchParams();
   if (FIRST_RUN_PARAMS.some((k) => params.has(k))) return <SetupPage />;
-  return <Navigate to="/setup/repositories" replace />;
+  return <Navigate to={REPOSITORIES_PATH} replace />;
 }

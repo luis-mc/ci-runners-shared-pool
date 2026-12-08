@@ -186,7 +186,7 @@ function BudgetsBody({
         </Stack>
       </Section>
       <Section title="Mirror of upstream images">
-        <LinkButton to="/setup/shared/registry/mirror">Open the mirror</LinkButton>
+        <LinkButton to="/pool/shared/registry/mirror">Open the mirror</LinkButton>
       </Section>
       {save.error ? (
         <Message tone="problem">{`Could not save. ${save.error}`}</Message>

@@ -415,6 +415,13 @@ func (r *Recorder) OnFacts(ctx context.Context, jobID int64, f jobsdata.Facts) e
 	if isEmpty(f) {
 		return nil
 	}
+	if f.Load != nil {
+		if uw, ok := jobsdata.As[jobsdata.UsageWriter](r.cfg.Writer); ok {
+			if err := uw.SetJobUsage(ctx, jobID, jobsdata.JobUsage{Load: f.Load}); err != nil {
+				r.log.Warn("store the machine load at a job's start", "job", jobID, "err", err)
+			}
+		}
+	}
 	return r.cfg.Writer.SetFacts(ctx, jobID, f)
 }
 

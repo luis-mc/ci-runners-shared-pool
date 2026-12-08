@@ -31,7 +31,7 @@ describe('no page draws its own trail', () => {
 });
 
 describe('the frame draws the one trail on a page', () => {
-  for (const at of ['/settings/audit', '/analytics/savings', '/pool/now/runs/100']) {
+  for (const at of ['/settings/audit', '/analytics/savings', '/runs/100']) {
     it(`${at}: one "You are here" trail and no "Back to" link`, async () => {
       renderApp(signedIn(), at);
       await screen.findAllByRole('heading', { level: 1 });

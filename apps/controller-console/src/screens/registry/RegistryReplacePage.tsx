@@ -297,9 +297,9 @@ function ReplaceBody({
         }
         donePrimary={{
           label: 'Open the registry',
-          onPress: () => void navigate('/setup/shared/registry'),
+          onPress: () => void navigate('/pool/shared/registry'),
         }}
-        onStartAgain={() => void navigate(`/setup/shared/registry/${imageId}`)}
+        onStartAgain={() => void navigate(`/pool/shared/registry/${imageId}`)}
         onTryAgain={() => void start.run()}
       >
         {current === 0 && compare ? (

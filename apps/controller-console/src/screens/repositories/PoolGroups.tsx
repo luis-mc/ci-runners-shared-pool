@@ -6,6 +6,7 @@ import {
   CheckRow,
   CommandLine,
   LinkButton,
+  ListToolbar,
   Message,
   Pane,
   Stack,
@@ -77,7 +78,7 @@ export function PoolHealth({
                 ? 'both ready'
                 : 'all ready'
         }
-        to="/setup/pool"
+        to="/pool/machines"
         linkName="Open Machines"
         loading={!ms}
       />
@@ -88,7 +89,7 @@ export function PoolHealth({
         {...(rs ? { value: String(ready.length), unit: 'ready' } : {})}
         change={rs && ready.length < rs.length ? 'worse' : 'same'}
         changeText={rs ? `${idle} idle, ${ready.length - idle} busy` : ''}
-        to="/setup/pool/runners"
+        to="/pool/runners"
         linkName="Open Runners"
         loading={!rs}
       />
@@ -163,6 +164,9 @@ export function PoolGroup({
   onAct: (rows: Repository[]) => void;
 }) {
   const sel = rows.filter((r) => picked.has(r.id));
+  // UX-12: Select all N counts the rows that can be ticked; Clear unticks this group's rows.
+  const ticks = rows.filter((r) => !why(r));
+  const ids = new Set(rows.map((r) => r.id));
   // A functional update: two ticks before the page draws again both count (a lost tick under load).
   const toggle = (id: number) =>
     setPicked((p) => {
@@ -189,6 +193,31 @@ export function PoolGroup({
     >
       <Stack gap="tight">
         <CommandLine cli={cli} />
+        {ticks.length > 0 ? (
+          <ListToolbar
+            label={title}
+            selection={
+              <>
+                <Button
+                  onPress={() =>
+                    setPicked((p) => new Set([...p, ...ticks.map((r) => r.id)]))
+                  }
+                >
+                  {`Select all ${ticks.length}`}
+                </Button>
+                <Button
+                  onPress={() =>
+                    setPicked((p) => new Set([...p].filter((id) => !ids.has(id))))
+                  }
+                  disabled={sel.length === 0}
+                  title="Nothing is selected."
+                >
+                  Clear
+                </Button>
+              </>
+            }
+          />
+        ) : null}
         {rows.length === 0 ? <Text tone="muted">{empty}</Text> : null}
         {rows.map((r) => {
           const locked = why(r);

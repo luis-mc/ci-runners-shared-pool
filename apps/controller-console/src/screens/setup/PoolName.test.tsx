@@ -4,6 +4,8 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn } from '../../testing/mock';
+
+// CRSP738: Rename the pool is /pool/shared/github/rename since RELEASE-129 (it was /setup/shared/github/rename).
 import { TIMING } from '../../timing';
 import { nameProblem } from './PoolName';
 
@@ -45,7 +47,7 @@ const info = (over: object = {}) => ({
 });
 
 async function toReview(api: ReturnType<typeof signedIn>) {
-  renderApp(api, '/setup/shared/github/rename');
+  renderApp(api, '/pool/shared/github/rename');
   fireEvent.change(await screen.findByLabelText('Pool name'), {
     target: { value: 'crsp-lab' },
   });
@@ -68,7 +70,7 @@ describe('Rename the pool', () => {
     const api = signedIn()
       .on('GET', '/api/v1/pool/name', info({ source: 'stored' }))
       .on('POST', '/api/v1/pool/renames', rename('planned'));
-    renderApp(api, '/setup/shared/github/rename');
+    renderApp(api, '/pool/shared/github/rename');
     const field = await screen.findByLabelText('Pool name');
     expect((field as HTMLInputElement).value).toBe('crsp-home');
     fireEvent.change(field, { target: { value: 'Bad' } });
@@ -111,7 +113,7 @@ describe('Rename the pool', () => {
         '/api/v1/pool/renames/:id',
         rename('done', [step('store_name', S, 'done')]),
       );
-    renderApp(again, '/setup/shared/github/rename?rename=pr1');
+    renderApp(again, '/pool/shared/github/rename?rename=pr1');
     expect(await screen.findByText('The pool is called crsp-lab.')).toBeTruthy();
     expect(again.count('POST', '/api/v1/pool/renames')).toBe(0);
   });
@@ -161,7 +163,7 @@ describe('Rename the pool', () => {
           step('finish', 'Finish', 'skipped'),
         ]),
       );
-    renderApp(api, '/setup/shared/github/rename?rename=pr1');
+    renderApp(api, '/pool/shared/github/rename?rename=pr1');
     expect(await screen.findByText(/1 step failed/)).toBeTruthy();
     expect(screen.getByText(/1 done, 1 left/)).toBeTruthy();
     expect(screen.getAllByText(/GitHub could not be reached/).length).toBeGreaterThan(0);
@@ -173,7 +175,7 @@ describe('Rename the pool', () => {
       '/api/v1/pool/name',
       info({ source: 'env', env_override: true }),
     );
-    renderApp(api, '/setup/shared/github/rename');
+    renderApp(api, '/pool/shared/github/rename');
     expect(await screen.findByText(/CRSP_POOL_NAME, which wins/)).toBeTruthy();
   });
 });

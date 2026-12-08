@@ -9,15 +9,10 @@ afterEach(cleanup);
 
 describe('old addresses', () => {
   it.each([
-    '/jobs',
-    '/jobs/done',
-    '/jobs/live',
-    '/jobs/insights',
-    '/repositories',
+    // CRSP738: /jobs, /repositories and /pool/runners are screens of today (see "new addresses" below), so they left this list.
     '/shared-pool',
     '/machines',
     '/runners',
-    '/pool/runners',
     '/pool/images',
     // LOOK176 (Q-X2, owner 05 Dec): the old Pool addresses answer Not found too, run and job links included.
     '/pool/live',
@@ -25,6 +20,10 @@ describe('old addresses', () => {
     '/pool/jobs',
     '/pool/jobs/12',
     '/pool/runs/12',
+    // CRSP738: the addresses of the old Now, History and Setup tabs (serverLinks.ts OLD_TO_NEW) answer Not found too.
+    '/pool/now',
+    '/pool/history',
+    '/setup/repositories',
   ])('%s is not a page', async (path) => {
     renderApp(jobsApi(), path);
     expect(await screen.findByText('This page does not exist.')).toBeTruthy();
@@ -33,14 +32,18 @@ describe('old addresses', () => {
 
 describe('new addresses', () => {
   it.each([
-    ['/', 'Now'],
-    ['/pool', 'Now'],
-    ['/pool/now', 'Now'],
-    ['/pool/history', 'History'],
+    // CRSP738: the screens of today carry the words of the CRSP layout (src/screens/crsp/routes.tsx).
+    ['/', 'CRSP'],
+    ['/overview', 'CRSP'],
+    ['/pool', 'Repositories'],
+    ['/runs/history', 'Runs history'],
+    ['/jobs', 'Jobs'],
+    ['/repositories', 'Repositories'],
+    ['/pool/repositories', 'Repositories'],
+    ['/pool/runners', 'Runners'],
     ['/pool/machines', 'Machines'],
     ['/analytics/queue', 'Queue analysis'],
     ['/analytics', 'Analytics'],
-    ['/setup/repositories', 'Setup'],
   ])('%s opens its screen', async (path, title) => {
     renderApp(jobsApi(), path);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeTruthy();

@@ -130,13 +130,13 @@ export const titleOf = (run: RunItem): string =>
 
 /** The address of a job's page; a failed job opens at the first error line of its failed step. */
 export const jobPath = (id: number, line?: { step: number; line: number }): string =>
-  `/pool/now/jobs/${id}${line ? `?line=${line.step}:${line.line}` : ''}`;
+  `/jobs/${id}${line ? `?line=${line.step}:${line.line}` : ''}`;
 
 export const checksPath = (run: Pick<RunItem, 'head_sha' | 'repository'>): string =>
-  `/pool/now/checks/${run.head_sha}?repository=${encodeURIComponent(run.repository)}`;
+  `/runs/checks/${run.head_sha}?repository=${encodeURIComponent(run.repository)}`;
 
 export const runPath = (id: number, attempt?: number): string =>
-  `/pool/now/runs/${id}${attempt ? `?attempt=${attempt}` : ''}`;
+  `/runs/${id}${attempt ? `?attempt=${attempt}` : ''}`;
 
 /** The failed jobs, in the order the run lists them. */
 export const failedOf = (run: RunItem): Job[] =>

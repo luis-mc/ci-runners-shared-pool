@@ -57,7 +57,7 @@ func (r ResourceSink) JobSamples(ctx context.Context, machineID string, m *agent
 			JobID: id, MachineID: machineID, RunnerID: m.GetRunnerId(), Repository: m.GetJob().GetRepository(),
 			Job: m.GetJob().GetJob(), RunID: m.GetJob().GetRunId(), Source: m.GetSource(), Samples: samples,
 			Final: m.GetFinal(), UnknownReason: m.GetUnknownReason(), OOMKilled: m.GetOomKilled(),
-			CutShort: m.GetCutShort(), MemoryPeakBytes: m.GetMemoryPeakBytes(),
+			CutShort: m.GetCutShort(), MemoryPeakBytes: m.GetMemoryPeakBytes(), DiskWrittenBytes: m.GetDiskWrittenBytes(),
 		})
 		return
 	}

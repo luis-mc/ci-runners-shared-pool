@@ -160,3 +160,16 @@ export function StatGrid({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
+
+/**
+ * A row of tiles for a screen that leads with them (LOOK152). Under a layout that draws its tiles as a readout (Radar:
+ * a coloured edge by tone, the glyph, the link as a line) the row sits in that readout, as on the console's Overview;
+ * under every other layout it is the plain row.
+ */
+export function StatReadout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rdr-readout rdr-readout--wide">
+      <StatGrid>{children}</StatGrid>
+    </div>
+  );
+}

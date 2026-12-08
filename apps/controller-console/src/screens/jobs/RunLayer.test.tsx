@@ -48,7 +48,8 @@ describe('Run page, a job waits for a layer', () => {
         },
       },
     );
-    renderApp(api, '/pool/now/runs/100');
+    // CRSP738: the run and job pages are /runs/:id and /jobs/:id (serverLinks.ts OLD_TO_NEW).
+    renderApp(api, '/runs/100');
     expect(
       (await screen.findAllByText('Waits for: browsers layer')).length,
     ).toBeGreaterThan(0);

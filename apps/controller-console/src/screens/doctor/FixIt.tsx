@@ -22,6 +22,7 @@ import { severityStatus } from './areas';
 import { CHECK_AGAIN, MANUAL_SUMMARY, manualContent } from './ManualFold';
 import { FIX_WORDS, asksFirst, canFix, type Finding, type FixState } from './fixClient';
 import { consoleAddress, openTarget } from './serverLinks';
+import { MACHINES_PATH } from '../crsp/common/paths';
 
 type Leftover = Schemas['RunnerLeftover'];
 type LeftoverResult = Schemas['RemoveRunnerLeftoversResult']['results'][number];
@@ -358,7 +359,7 @@ export function FindingRow({
   } else if (f.check === 'runner.logon' && f.severity === 'fail' && link) {
     actions = (
       <StartRunnerService
-        machineId={consoleAddress(f.fix.link ?? '').slice('/setup/pool/machines/'.length)}
+        machineId={consoleAddress(f.fix.link ?? '').slice(`${MACHINES_PATH}/`.length)}
         admin={admin}
         why={why}
       />

@@ -3,11 +3,12 @@ package checks
 import (
 	"context"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 )
 
 // addRunnersLink is the page where the owner adds runners.
-const addRunnersLink = "/pool/runners/add"
+const addRunnersLink = consolepath.AddRunner
 
 // repoEphemeralCapacity: a repository whose jobs go to ephemeral runners only
 // uses the pool, and the pool has no machine that can make an ephemeral runner,
@@ -72,7 +73,7 @@ func runnerUnclean(ctx context.Context, env doctor.Env) []doctor.Finding {
 		out = append(out, doctor.Finding{Check: "runner.unclean", Subject: runnerSubject(r), Severity: doctor.Fail,
 			Title:  r.Name + " is not clean and takes no new job",
 			Detail: "The clean-up of its last job failed: " + r.UncleanReason + ". It takes no new job until it is clean.",
-			Fix:    doctor.Fix{Text: "Open the runner, read why, and use Clear now once the cause is gone. The pool cleans it again before the next job.", Link: "/pool/runners"}})
+			Fix:    doctor.Fix{Text: "Open the runner, read why, and use Clear now once the cause is gone. The pool cleans it again before the next job.", Link: consolepath.PoolRunners}})
 	}
 	if len(out) == 0 && len(rs) > 0 {
 		return []doctor.Finding{{Check: "runner.unclean", Subject: controllerSubject, Severity: doctor.OK, Title: "Every persistent runner is clean"}}

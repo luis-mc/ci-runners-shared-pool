@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor/runson"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
@@ -189,7 +190,7 @@ func repoVars(ctx context.Context, env doctor.Env) []doctor.Finding {
 		for _, name := range names {
 			want := r.Expected[name]
 			f := doctor.Finding{Check: "repo.vars", Subject: varSubject(r, name)}
-			fix := doctor.Fix{Text: "Set it from the Repositories screen.", Command: ghCommand(r, name, want), Link: "/repositories"}
+			fix := doctor.Fix{Text: "Set it from the Repositories screen.", Command: ghCommand(r, name, want), Link: consolepath.PoolRepositories}
 			got, set := vars[name]
 			switch {
 			case !set && used[name]:
@@ -274,7 +275,7 @@ func repoVarsRunner(ctx context.Context, env doctor.Env) []doctor.Finding {
 			} else {
 				f.Severity, f.Title = doctor.Fail, "No online runner carries the labels of "+n
 				f.Detail = n + " is " + quote(labels) + " on " + r.FullName + ". Jobs that use it would queue forever."
-				f.Fix = doctor.Fix{Text: "Add or start a runner for " + osTitle(runson.OSOfVariable(n)) + " with these labels, or turn the pool off for the repository.", Link: "/runners"}
+				f.Fix = doctor.Fix{Text: "Add or start a runner for " + osTitle(runson.OSOfVariable(n)) + " with these labels, or turn the pool off for the repository.", Link: consolepath.PoolRunners}
 			}
 			out = append(out, f)
 		}
@@ -348,7 +349,7 @@ func SetNeedsSource(s NeedsSource) {
 }
 
 // needsLink is the repository's needs pane in the console.
-func needsLink(r doctor.Repository) string { return "/setup/repos/" + r.FullName + "#needs" }
+func needsLink(r doctor.Repository) string { return consolepath.Repository(r.FullName) + "#needs" }
 
 // labelsFromNeeds is workflow.labels from the needs result: every need that
 // should run in the pool and has no runner fails, with its jobs and what to do.

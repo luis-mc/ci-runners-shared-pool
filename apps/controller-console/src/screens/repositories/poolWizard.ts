@@ -7,7 +7,9 @@ import { planRepositories, repositoriesWord, stepsOfRepository } from './planSum
 
 type Step = Plan['steps'][number];
 type Repo = { id: number; full_name: string };
-export type Dir = 'on' | 'off' | 'repair';
+import type { Dir } from './wizardName';
+export type { Dir } from './wizardName';
+export { WIZARD_NAME } from './wizardName';
 
 /** A plan is fresh for this long; an older Review or Check is made again in place, the choice kept. */
 export const PLAN_FRESH_MINUTES = 10;
@@ -23,12 +25,6 @@ export const PICK = 0;
 export const CHECK = 1;
 export const APPLY = 2;
 export const DONE = 3;
-
-export const WIZARD_NAME: Record<Dir, string> = {
-  on: 'Turn on the pool',
-  off: 'Turn off the pool',
-  repair: 'Repair the pool',
-};
 
 /** The guide line under the steps (content.md). */
 export const WIZARD_GUIDE: Record<

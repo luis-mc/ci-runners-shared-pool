@@ -3,3 +3,4 @@ export { AuditPage, SettingPage, SettingsListPage } from './SettingsList';
 export { ConfigApplyPage } from './ConfigAsCode';
 export { UpdateCompactPage, UpdateReviewPage } from './Updates';
 export { AgentInstallersWizard as AgentInstallersImportPage } from './AgentInstallers';
+export { HelpSettingsList } from './HelpSettings';

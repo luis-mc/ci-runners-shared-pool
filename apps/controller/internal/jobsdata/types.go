@@ -187,6 +187,8 @@ type Facts struct {
 	Worktree                                     string
 	Light                                        *bool
 	Lost                                         bool // the job was lost: result becomes Lost
+	// Load is the machine's load when the job took its slot (CRSP728); kept in job_usage, not on the job row.
+	Load *LoadAtStart
 }
 
 // Sample is one finished successful job duration used by the forecast.
@@ -218,6 +220,8 @@ type RunFilter struct {
 	RepositoryID int64
 	Branch       string
 	From, To     time.Time // on created_at
+	// FilterMeta narrows by free text, workflow name and actor (CRSP728).
+	FilterMeta
 	// After is the sort key of the last run of the previous page (see RunPage.NextAfter).
 	After int64
 	Limit int

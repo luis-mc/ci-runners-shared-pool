@@ -1,24 +1,62 @@
 import { describe, expect, it } from 'vitest';
-import { consoleAddress } from './serverLinks';
+import { consoleAddress, openTarget } from './serverLinks';
 
 describe('addresses the controller sends', () => {
+  // CRSP731: the controller sends these as they are. A link in a new address is not changed.
   it.each([
-    ['/machines/m9', '/setup/pool/machines/m9'],
-    ['/runners', '/setup/pool/runners'],
-    ['/pool/runners', '/setup/pool/runners'],
-    ['/repositories/12', '/setup/repositories/12'],
-    ['/caches', '/setup/shared/images'],
-    ['/doctor', '/doctor'],
-    ['/setup/machines/m1', '/setup/pool/machines/m1'],
-    ['/setup/machines/add', '/setup/pool/machines/add'],
-    ['/setup/runners/r-1', '/setup/pool/runners/r-1'],
-    ['/setup/repos/o/r#needs', '/setup/repositories/o/r#needs'],
-    ['/setup/images?tab=caches', '/setup/shared/images?tab=caches'],
-    ['/setup/images/registry/budgets', '/setup/shared/registry/budgets'],
-    ['/setup/sizes', '/setup/pool/sizes'],
-    ['/setup/pool/machines/m1', '/setup/pool/machines/m1'],
-    ['/setup/repositories/o/r', '/setup/repositories/o/r'],
-  ])('%s opens %s', (from, to) => {
+    '/pool/machines/m9',
+    '/pool/machines/m9?setup=deps',
+    '/pool/machines/add',
+    '/pool/runners',
+    '/pool/runners/add',
+    '/pool/runners/r_1',
+    '/pool/repositories',
+    '/pool/repositories/o/r#needs',
+    '/pool/configuration',
+    '/pool/shared',
+    '/runs/42',
+    '/jobs',
+    '/jobs/9',
+    '/overview',
+    '/doctor',
+    '/settings/updates',
+    '/notices',
+  ])('%s is kept', (link) => {
+    expect(consoleAddress(link)).toBe(link);
+  });
+
+  // A finding saved, or a notice sent, before CRSP731 names an address from before. The table turns it into today's.
+  it.each([
+    ['/machines/m9', '/pool/machines/m9'],
+    ['/machines', '/pool/machines'],
+    ['/runners', '/pool/runners'],
+    ['/repositories/12', '/pool/repositories'],
+    ['/caches', '/pool/shared'],
+    ['/setup/machines/m1', '/pool/machines/m1'],
+    ['/setup/machines/add', '/pool/machines/add'],
+    ['/setup/runners/r-1', '/pool/runners/r-1'],
+    ['/setup/repos/o/r#needs', '/pool/repositories/o/r#needs'],
+    ['/setup/images?tab=caches', '/pool/shared?tab=caches'],
+    ['/setup/images/registry/budgets', '/pool/shared'],
+    ['/setup/sizes', '/pool/configuration/sizes'],
+    ['/setup/pool', '/pool/configuration'],
+    ['/setup/pool/machines/m1', '/pool/machines/m1'],
+    ['/setup/pool/runners/r-1', '/pool/runners/r-1'],
+    ['/setup/repositories/o/r', '/pool/repositories/o/r'],
+    ['/pool/now/runs/42', '/runs/42'],
+    ['/pool/now/jobs/9?line=3:12', '/jobs/9?line=3:12'],
+    ['/pool/jobs', '/jobs'],
+    ['/pool/history', '/runs/history'],
+  ])('old %s opens %s', (from, to) => {
     expect(consoleAddress(from)).toBe(to);
+  });
+
+  it('the Open link of a finding without a fix link goes to the Setup page of its area', () => {
+    expect(openTarget({ check: 'machine.disk', fix: {} })).toBe('/pool/machines');
+    expect(openTarget({ check: 'runner.hooks', fix: {} })).toBe('/pool/runners');
+    expect(openTarget({ check: 'repo.labels', fix: {} })).toBe('/pool/repositories');
+    expect(
+      openTarget({ check: 'machine.disk', fix: { link: '/pool/machines/m1' } }),
+    ).toBe('/pool/machines/m1');
   });
 });

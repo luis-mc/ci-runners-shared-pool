@@ -28,7 +28,7 @@ import {
   EditBar,
   ExternalButton,
 } from '@crsp/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { signInUrl } from '../../auth/session';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
@@ -218,7 +218,8 @@ export function GithubAppPane({ items }: { items: readonly Repository[] }) {
   );
 }
 
-export function RepositoriesList() {
+/** `embedded`: the list without its own page, for the More section of Setup > Repositories (CRSP734). */
+export function RepositoriesList({ embedded = false }: { embedded?: boolean } = {}) {
   const location = useLocation();
   const client = useClient();
   const session = useSession();
@@ -295,7 +296,7 @@ export function RepositoriesList() {
   const blocked = admin ? undefined : session.whyNot('admin');
   const go = (to: 'on' | 'off' | 'repair', rows: Repository[]) =>
     void navigate(
-      `/setup/repositories/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
+      `/pool/repositories/change?to=${to}&${rows.map((r) => `repo=${r.id}`).join('&')}`,
     );
   const build = (data: NonNullable<typeof items>) => {
     // Only repositories of an active type are listed (LOOK D16); the rest are counted in a note.
@@ -421,7 +422,27 @@ export function RepositoriesList() {
           onAct={(rows) => go('on', rows)}
         />
       ),
-      actionBar: (
+      actionBar: embedded ? (
+        // The page that holds this list has its own action bar and its one primary (UX-4): here the same buttons sit in a row.
+        <Cluster>
+          <Text tone="muted">
+            {allPicked === 0 ? 'Nothing selected' : `${allPicked} selected`}
+          </Text>
+          <InstallAppButton label="Install the App on more" onOpen={github.watch} />
+          <Button
+            disabled={mainPicked.length === 0 || blocked !== undefined}
+            reason={
+              blocked ??
+              (allPicked > 0
+                ? 'The ticked repositories use the pool already. Turn them off in Using the pool.'
+                : 'Tick at least one repository.')
+            }
+            onPress={() => go(mainBad ? 'repair' : 'on', mainPicked)}
+          >
+            {mainPicked.length === 0 ? mainWord : `${mainWord} ${mainPicked.length}`}
+          </Button>
+        </Cluster>
+      ) : (
         <ActionBar
           status={allPicked === 0 ? 'Nothing selected' : `${allPicked} selected`}
           secondary={<InstallAppButton label="Add a repository" onOpen={github.watch} />}
@@ -461,7 +482,7 @@ export function RepositoriesList() {
           tone={returned === 'request' ? 'needs-you' : 'done'}
           action={
             returned === 'request' ? undefined : (
-              <LinkButton to="/setup/repositories">Pool setup</LinkButton>
+              <LinkButton to="/pool/repositories">Pool setup</LinkButton>
             )
           }
         >
@@ -481,13 +502,14 @@ export function RepositoriesList() {
       ) : null}
     </>
   );
-  const page = (
-    <Page>
+  const body = (
+    <>
       {notices}
       <Load result={result} what="repositories" reload={reload}>
         {(data) => {
           const b = build(data);
-          if (b.empty) return b.empty;
+          // The page that holds this list says so itself when there is nothing to list.
+          if (b.empty) return embedded ? null : b.empty;
           const sl = b.slots;
           return (
             <Stack>
@@ -504,12 +526,24 @@ export function RepositoriesList() {
       {githubApp}
       {more}
       {runsOnPr}
-    </Page>
+    </>
   );
-  return page;
+  return embedded ? body : <Page>{body}</Page>;
 }
 
-export function RepositoryDetail() {
+/** What a page that lays the repository out itself gets: the head (title, problem, needs) and the rest (every other part). */
+export interface RepositoryParts {
+  head: ReactNode;
+  rest: ReactNode;
+  r: Repository;
+}
+
+export function RepositoryDetail({
+  compose,
+}: {
+  /** Setup > Repositories > one repository (CRSP734) places the parts in the prototype's order. */
+  compose?: ((parts: RepositoryParts) => ReactNode) | undefined;
+} = {}) {
   const { owner = '', name = '' } = useParams();
   const client = useClient();
   const v = useVersion('plans');
@@ -539,13 +573,21 @@ export function RepositoryDetail() {
         <PageHeader title={`${owner}/${name}`} />
       ) : null}
       <Load result={result} what="the repository" reload={reload}>
-        {(r) => <RepositoryBody r={r} onChanged={reload} />}
+        {(r) => <RepositoryBody r={r} onChanged={reload} compose={compose} />}
       </Load>
     </Page>
   );
 }
 
-function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void }) {
+function RepositoryBody({
+  r,
+  onChanged,
+  compose,
+}: {
+  r: Repository;
+  onChanged: () => void;
+  compose?: ((parts: RepositoryParts) => ReactNode) | undefined;
+}) {
   const client = useClient();
   const session = useSession();
   const navigate = useNavigate();
@@ -705,7 +747,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
   const switchUp =
     needs?.needs?.items.some((n) => n.action === 'change_workflow') ?? false;
   useHashScroll(true);
-  return (
+  const head = (
     <>
       <PageHeader
         title={r.full_name}
@@ -715,12 +757,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
             <Button
               disabled={!admin}
               reason={session.whyNot('admin')}
-              onPress={() =>
-                offQ.ask([
-                  `${r.full_name}: pool off`,
-                  ...r.variables.map((x) => `Variable ${x.name}`),
-                ])
-              }
+              onPress={() => void navigate(`/pool/repositories/${r.full_name}/remove`)}
             >
               Stop using pool
             </Button>
@@ -736,7 +773,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                       ? 'Public repositories are off. Turn them on in Settings first.'
                       : undefined
               }
-              onPress={() => void navigate(`/setup/repositories/add?repo=${r.id}`)}
+              onPress={() => void navigate(`/pool/repositories/add?repo=${r.id}`)}
             >
               Use pool
             </Button>
@@ -758,7 +795,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
                 ) : a.id === 'repair_pool' ? (
                   <LinkButton
                     key={a.id}
-                    to={`/setup/repositories/change?to=repair&repo=${r.id}`}
+                    to={`/pool/repositories/change?to=repair&repo=${r.id}`}
                   >
                     {a.label}
                   </LinkButton>
@@ -866,6 +903,10 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
           ]}
         />
       </Pane>
+    </>
+  );
+  const rest = (
+    <>
       {r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null}
       <form
         onSubmit={(e) => {
@@ -938,9 +979,7 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
               {r.pool_on && r.ephemeral_capacity === false ? (
                 <Message
                   tone="needs-you"
-                  action={
-                    <LinkButton to="/setup/pool/runners/add">Add runners</LinkButton>
-                  }
+                  action={<LinkButton to="/pool/runners/add">Add runners</LinkButton>}
                 >
                   {NO_CAPACITY}
                 </Message>
@@ -1016,6 +1055,14 @@ function RepositoryBody({ r, onChanged }: { r: Repository; onChanged: () => void
         onCancel={offQ.cancel}
         onConfirm={() => void offQ.confirm()}
       />
+    </>
+  );
+  return compose ? (
+    compose({ head, rest, r })
+  ) : (
+    <>
+      {head}
+      {rest}
     </>
   );
 }

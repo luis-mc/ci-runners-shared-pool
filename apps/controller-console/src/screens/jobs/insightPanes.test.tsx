@@ -14,7 +14,8 @@ describe('insight panes', () => {
       steps_source: 'rest',
       checked_at: new Date().toISOString(),
     });
-    renderApp(jobsApi({ detail }), '/pool/now/jobs/1');
+    // CRSP738: the run and job pages are /runs/:id and /jobs/:id (serverLinks.ts OLD_TO_NEW).
+    renderApp(jobsApi({ detail }), '/jobs/1');
     expect(await screen.findByText(/crsp runner runner-1 on build-1/)).toBeTruthy();
     expect(screen.getByText(/Steps read from GitHub\./)).toBeTruthy();
     expect(screen.getByText(/Last checked with GitHub/)).toBeTruthy();
@@ -39,7 +40,7 @@ describe('insight panes', () => {
   });
 
   it('Run page shows the savings', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100');
+    renderApp(jobsApi({ run: runItem() }), '/runs/100');
     expect(await screen.findByRole('region', { name: 'Savings' })).toBeTruthy();
     expect(screen.getByText(/The run would end 4 min sooner/)).toBeTruthy();
   });

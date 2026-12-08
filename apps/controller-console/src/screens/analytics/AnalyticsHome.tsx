@@ -54,6 +54,7 @@ import {
   waitingFooter,
   type MachineLite,
 } from './words';
+import { OVERVIEW_PATH } from '../crsp/common/paths';
 
 type WaitRow = Schemas['WaitSplitRow'];
 
@@ -152,7 +153,7 @@ function Tiles({ days }: { days: RangeDays }) {
         label={W.poolBusy}
         tone={pct !== undefined && pct >= 85 ? 'warn' : 'ok'}
         {...(pct === undefined ? {} : { value: String(pct), unit: '%' })}
-        to="/pool/now"
+        to={OVERVIEW_PATH}
         linkName={W.openNow}
         {...(pct === undefined
           ? { note: 'No machine is online.' }

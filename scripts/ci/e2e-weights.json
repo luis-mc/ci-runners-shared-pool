@@ -1,6 +1,6 @@
 {
-  "_note": "Seconds per test file (sum of its test durations, from the ci-e2e-times reports of CI run 45775090128); refreshed by `shard_balance.py update`. routes_wall_seconds: wall time of all of ux-routes.spec.ts at 4 workers (sum over the four quarters), used by scripts/ci/e2e_plan.py to cut it into slices.",
-  "routes_wall_seconds": 1360,
+  "_note": "Seconds per test file (sum of its test durations, from the ci-e2e-times reports of CI run 45775090128); refreshed by `shard_balance.py update`. routes_wall_seconds: wall time of all of ux-routes.spec.ts at 4 workers (sum over the four quarters), used by scripts/ci/e2e_plan.py to cut it into slices. CRSP750: ux-routes.spec.ts is one test per route and state (362 tests) and holds the native scroll bar check; measured 1131 s summed at 4 workers locally (about 283 s wall), set to 360 s until shard_balance.py refreshes it from CI.",
+  "routes_wall_seconds": 360,
   "seconds": {
     "e2e/tests/design-layout-fields.spec.ts": 1.2,
     "e2e/tests/design-layout.spec.ts": 67.7,

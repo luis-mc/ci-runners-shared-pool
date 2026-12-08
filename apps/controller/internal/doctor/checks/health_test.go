@@ -66,7 +66,7 @@ func TestHealthDisk(t *testing.T) {
 		"unknown volume":   {doctor.DiskHealth{Role: "docker", Known: false}, doctor.OK},
 	} {
 		f := oneHealth(t, runHealth(t, hEnv(doctor.MachineHealth{Disks: []doctor.DiskHealth{c.d}}), "machine.health.disk"))
-		if f.Severity != c.want || (c.want == doctor.Fail && (f.Fix.Text == "" || f.Fix.Link != "/machines/m1")) {
+		if f.Severity != c.want || (c.want == doctor.Fail && (f.Fix.Text == "" || f.Fix.Link != "/pool/machines/m1")) {
 			t.Errorf("%s: %+v", name, f)
 		}
 	}

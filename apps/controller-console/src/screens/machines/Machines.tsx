@@ -34,9 +34,7 @@ import {
   type Column,
   useMachineCardForm,
   useMachineListForm,
-  ActionBar,
   EditBar,
-  selectedStatus,
 } from '@crsp/ui';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
@@ -46,7 +44,7 @@ import {
   useParams,
   useSearchParams,
 } from 'react-router-dom';
-import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
+import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useMachines } from '../../api/machines';
 import { useSession } from '../../auth/session';
@@ -54,6 +52,13 @@ import { useVersion } from '../../live/LiveProvider';
 import { Ask, Load } from '../common';
 import { machineStatus } from '../pool/poolShared';
 import { unitStatus } from '../pool/poolPanes';
+import {
+  MACHINES_PATH,
+  MACHINE_ADD_PATH,
+  machinePath,
+  machineReadyPath,
+} from '../crsp/common/paths';
+import { useMachineBulk } from './MachineBulk';
 import { MachineDockerDiskSection } from './MachineDockerDisk';
 import { MachineUptimeSection } from './MachineUptime';
 import { MachineActionsPane } from './MachineActions';
@@ -127,22 +132,13 @@ export function PoolSizeCard({ m }: { m: Machine }) {
     <Card title={`${m.name}: pool size`}>
       <Stack>
         {poolMeters(m)}
-        <LinkButton to={`/setup/pool/machines/${m.id}`}>Change the pool size</LinkButton>
+        <LinkButton to={machinePath(m.id)}>Change the pool size</LinkButton>
       </Stack>
     </Card>
   );
 }
 
-/** CRSP712: the controller machine is the PC the console runs on; it is never paused or removed from here. */
-export function canPauseMachine(m: Machine): boolean {
-  return !m.is_controller && m.state === 'active';
-}
-export function canResumeMachine(m: Machine): boolean {
-  return !m.is_controller && m.state === 'drained';
-}
-export function canRemoveMachine(m: Machine): boolean {
-  return !m.is_controller && m.state !== 'removing';
-}
+export { canPauseMachine, canRemoveMachine, canResumeMachine } from './MachineBulk';
 
 const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
 
@@ -153,69 +149,11 @@ function inState(m: Machine, state: string): boolean {
 
 /** `more` is a pane the page adds right under the list (Setup > Pool: the ways in to runners and sizes). */
 export function MachinesList({ more }: { more?: ReactNode } = {}) {
-  const session = useSession();
   const navigate = useNavigate();
   const { result, reload } = useMachines();
-  const client = useClient();
   const [q, setQ] = useState('');
   const [state, setState] = useState<'' | 'active' | 'draining' | 'drained'>('');
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  const admin = session.can('admin');
-  const why = session.whyNot('admin');
-  // CRSP712: Pause keeps the machine in the pool and takes no new job (running jobs finish); Resume undoes it.
-  const [bulkWord, setBulkWord] = useState<'Pausing' | 'Resuming' | undefined>(undefined);
-  const bulk = useCommand(async (ms: readonly Machine[], what: 'pause' | 'resume') => {
-    setBulkWord(what === 'pause' ? 'Pausing' : 'Resuming');
-    try {
-      for (const m of ms) {
-        try {
-          if (what === 'pause')
-            await unwrap(
-              client.POST('/api/v1/machines/{machineId}/drain', {
-                params: { path: { machineId: m.id } },
-                body: {},
-              }),
-            );
-          else
-            await unwrap(
-              client.POST('/api/v1/machines/{machineId}/resume', {
-                params: { path: { machineId: m.id }, query: { confirm: true } },
-              }),
-            );
-        } catch (e) {
-          if (e instanceof ApiError && e.code === 'not_found') continue;
-          throw e;
-        }
-      }
-      setPicked(new Set());
-      reload();
-    } finally {
-      setBulkWord(undefined);
-    }
-  });
-  const [removeIds, setRemoveIds] = useState<string[]>([]);
-  const removeAsk = useQuestion(
-    async () => {
-      for (const id of removeIds) {
-        try {
-          await unwrap(
-            client.DELETE('/api/v1/machines/{machineId}', {
-              params: { path: { machineId: id }, query: { confirm: true } },
-            }),
-          );
-        } catch (e) {
-          // A machine that is already gone is what the person asked for.
-          if (e instanceof ApiError && e.code === 'not_found') continue;
-          throw e;
-        }
-      }
-    },
-    () => {
-      setPicked(new Set());
-      setRemoveIds([]);
-      reload();
-    },
-  );
+  const bulk = useMachineBulk(result.state === 'ready' ? result.data.items : [], reload);
   // Mission Control (CRSP534): the list draws every machine as a unit row: its state with the second line, the action
   // in a column of its own and no pool size cards under the list.
   const unit = useMachineCardForm() === 'unit';
@@ -237,7 +175,7 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
     {
       id: 'name',
       header: 'Machine',
-      cell: (m) => <TextLink to={`/setup/pool/machines/${m.id}`}>{m.name}</TextLink>,
+      cell: (m) => <TextLink to={machinePath(m.id)}>{m.name}</TextLink>,
       sort: (m) => m.name,
     },
     { id: 'os', header: 'System', cell: (m) => systemText(m), sort: (m) => m.os },
@@ -281,13 +219,9 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
             header: 'Action',
             cell: (m: Machine) =>
               rowActions ? (
-                <LinkButton to={`/setup/pool/machines/${m.id}`}>
-                  Change the pool size
-                </LinkButton>
+                <LinkButton to={machinePath(m.id)}>Change the pool size</LinkButton>
               ) : (
-                <TextLink to={`/setup/pool/machines/${m.id}`}>
-                  Change the pool size
-                </TextLink>
+                <TextLink to={machinePath(m.id)}>Change the pool size</TextLink>
               ),
           } satisfies Column<Machine>,
         ]
@@ -297,9 +231,7 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
   const actionColumn: Column<Machine> = {
     id: 'action',
     header: 'Action',
-    cell: (m) => (
-      <LinkButton to={`/setup/pool/machines/${m.id}`}>Change the pool size</LinkButton>
-    ),
+    cell: (m) => <LinkButton to={machinePath(m.id)}>Change the pool size</LinkButton>,
   };
   const listOf = (extras: boolean) => {
     const toolbarOf = (data: { items: Machine[] }, rows: Machine[]) => (
@@ -320,6 +252,22 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
             value={state}
             onChange={setState}
           />
+        }
+        selection={
+          rows.length > 0 ? (
+            <>
+              <Button onPress={() => bulk.pick(rows.map((m) => m.id))}>
+                {`Select all ${rows.length}`}
+              </Button>
+              <Button
+                onPress={() => bulk.pick([])}
+                disabled={bulk.picked.size === 0}
+                title="Nothing is selected."
+              >
+                Clear
+              </Button>
+            </>
+          ) : undefined
         }
         count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
       />
@@ -369,15 +317,8 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
                   rows={rows}
                   rowKey={(m) => m.id}
                   rowLabel={(m) => m.name}
-                  selected={picked}
-                  onToggle={(k) =>
-                    setPicked((p) => {
-                      const n = new Set(p);
-                      if (n.has(k)) n.delete(k);
-                      else n.add(k);
-                      return n;
-                    })
-                  }
+                  selected={bulk.picked}
+                  onToggle={bulk.toggle}
                   toggleLabel={(m) => `Select ${m.name}`}
                 />
               )}
@@ -397,111 +338,14 @@ export function MachinesList({ more }: { more?: ReactNode } = {}) {
         ))}
       </CardGrid>
     ) : null;
-  const chosen = items.filter((m) => picked.has(m.id));
-  const toPause = chosen.filter(canPauseMachine);
-  const toResume = chosen.filter(canResumeMachine);
-  const toRemove = chosen.filter(canRemoveMachine);
-  const controller = chosen.filter((m) => m.is_controller);
-  const noTick = 'Tick one or more machines in the list first.';
-  const count = (n: number) => `${n} ${n === 1 ? 'machine' : 'machines'}`;
-  const refusal = (n: number, none: string) =>
-    !admin
-      ? why
-      : chosen.length === 0
-        ? noTick
-        : n === 0
-          ? controller.length === chosen.length
-            ? 'The controller machine is not paused or removed from here.'
-            : none
-          : undefined;
-  const actions = (
-    <ActionBar
-      status={
-        chosen.length > 0
-          ? selectedStatus(chosen.length)
-          : 'Tick machines to pause, resume or remove them.'
-      }
-      secondary={
-        <>
-          <Button
-            disabled={!admin || toPause.length === 0 || bulk.busy}
-            reasonQuiet
-            reason={refusal(toPause.length, 'None of the ticked machines can be paused.')}
-            busy={bulk.busy && bulkWord === 'Pausing'}
-            busyLabel="Pausing"
-            onPress={() => void bulk.run(toPause, 'pause')}
-          >
-            {toPause.length > 0 ? `Pause ${count(toPause.length)}` : 'Pause'}
-          </Button>
-          <Button
-            disabled={!admin || toResume.length === 0 || bulk.busy}
-            reasonQuiet
-            reason={refusal(toResume.length, 'None of the ticked machines is paused.')}
-            busy={bulk.busy && bulkWord === 'Resuming'}
-            busyLabel="Resuming"
-            onPress={() => void bulk.run(toResume, 'resume')}
-          >
-            {toResume.length > 0 ? `Resume ${count(toResume.length)}` : 'Resume'}
-          </Button>
-          <Button
-            kind="danger"
-            disabled={!admin || toRemove.length === 0}
-            reasonQuiet
-            reason={refusal(toRemove.length, 'The ticked machines are already going.')}
-            onPress={() => {
-              setRemoveIds(toRemove.map((m) => m.id));
-              removeAsk.ask(
-                toRemove.map((m) => `Machine ${m.name}`),
-                toRemove.flatMap((m) =>
-                  (m.running_jobs ?? []).map((j) => `${j.repository} ${j.job_name}`),
-                ),
-              );
-            }}
-          >
-            {toRemove.length > 0 ? `Remove ${count(toRemove.length)}` : 'Remove'}
-          </Button>
-        </>
-      }
-      primary={
-        <Button
-          kind="primary"
-          disabled={!session.can('admin')}
-          reason={session.can('admin') ? undefined : session.whyNot('admin')}
-          onPress={() => void navigate('/setup/pool/machines/add')}
-        >
-          Add a machine
-        </Button>
-      }
-    />
-  );
   const page = (
     <Page>
-      {bulk.error ? (
-        <Message tone="problem">{`Could not pause or resume. ${bulk.error}`}</Message>
-      ) : null}
-      {controller.length > 0 ? (
-        <Message tone="note">
-          {`${controller.map((m) => m.name).join(', ')} ${controller.length === 1 ? 'is' : 'are'} the controller machine. It is not paused or removed from here.`}
-        </Message>
-      ) : null}
+      {bulk.notices}
       {list}
-      <Ask
-        title="Remove these machines from the pool?"
-        intro="A machine with a job running waits for it: the job is never cut. Its row says finishing jobs, then removing, until it is gone. Then its runners, images, caches, settings and key go."
-        action="Remove"
-        busyLabel="Removing"
-        q={removeAsk.question}
-        busy={removeAsk.busy}
-        error={removeAsk.error}
-        onCancel={() => {
-          removeAsk.cancel();
-          setRemoveIds([]);
-        }}
-        onConfirm={() => void removeAsk.confirm()}
-      />
+      {bulk.dialogs}
       {more}
       {sizes}
-      {actions}
+      {bulk.bar(() => void navigate(MACHINE_ADD_PATH))}
     </Page>
   );
   return page;
@@ -518,7 +362,11 @@ function carry(query: URLSearchParams, keys: string[]): string {
   return text ? `?${text}` : '';
 }
 
-export function MachineDetail() {
+export function MachineDetail({
+  compose,
+}: {
+  compose?: ((parts: MachineParts) => ReactNode) | undefined;
+} = {}) {
   const { id = '' } = useParams();
   const [query] = useSearchParams();
   const client = useClient();
@@ -536,7 +384,7 @@ export function MachineDetail() {
   if (query.get('setup') === 'deps')
     return (
       <Navigate
-        to={`/setup/pool/machines/${id}/ready${carry(query, ['os', 'kind', 'return'])}`}
+        to={`${machineReadyPath(id)}${carry(query, ['os', 'kind', 'return'])}`}
         replace
       />
     );
@@ -547,13 +395,40 @@ export function MachineDetail() {
         <PageHeader title="Machine" />
       )}
       <Load result={result} what="the machine" reload={reload}>
-        {(m) => <MachineBody m={m} onChanged={reload} />}
+        {(m) => <MachineBody m={m} onChanged={reload} compose={compose} />}
       </Load>
     </Page>
   );
 }
 
-function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
+/** The parts of the setup side of a machine page; a page that draws its own layout (Setup > Machines) places them. */
+export interface MachineParts {
+  m: Machine;
+  reload: () => void;
+  notices: ReactNode;
+  facts: ReactNode;
+  recovery: ReactNode;
+  runners: ReactNode;
+  actions: ReactNode;
+  limits: ReactNode;
+  uptime: ReactNode;
+  policy: ReactNode;
+  docker: ReactNode;
+  form: ReactNode;
+  status: ReactNode;
+  edit: ReactNode;
+  dialogs: ReactNode;
+}
+
+export function MachineBody({
+  m,
+  onChanged,
+  compose,
+}: {
+  m: Machine;
+  onChanged: () => void;
+  compose?: ((parts: MachineParts) => ReactNode) | undefined;
+}) {
   const client = useClient();
   const session = useSession();
   const navigate = useNavigate();
@@ -694,7 +569,7 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       ) : null}
     </>
   );
-  const sections = (
+  const factsSection = (
     <>
       <Section title="Facts">
         <FactGrid
@@ -721,17 +596,49 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           ]}
         />
       </Section>
+    </>
+  );
+  const recoverySection = (
+    <>
       <RecoverySection m={m} onChanged={onChanged} />
+    </>
+  );
+  const runnersSection = (
+    <>
       <MachineRunners m={m} />
+    </>
+  );
+  const actionsSection = (
+    <>
       <MachineActionsPane
         m={m}
         onChanged={onChanged}
-        onRemoved={() => void navigate('/setup/pool')}
+        onRemoved={() => void navigate(MACHINES_PATH)}
       />
+    </>
+  );
+  const limitsSection = (
+    <>
       <MachineLimitsPane m={m} onChanged={onChanged} />
+    </>
+  );
+  const uptimeSection = (
+    <>
       <MachineUptimeSection machineId={m.id} />
+    </>
+  );
+  const policySection = (
+    <>
       <MachinePolicySection m={m} onChanged={onChanged} />
+    </>
+  );
+  const dockerSection = (
+    <>
       <MachineDockerDiskSection m={m} onChanged={onChanged} />
+    </>
+  );
+  const formSection = (
+    <>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -861,10 +768,28 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
           {poolSize.section}
         </Stack>
       </form>
+    </>
+  );
+  const statusMessages = (
+    <>
       {saved ? <Message tone="done">Settings saved.</Message> : null}
       {save.error ? (
         <Message tone="problem">Could not save. {save.error} Try again.</Message>
       ) : null}
+    </>
+  );
+  const sections = (
+    <>
+      {factsSection}
+      {recoverySection}
+      {runnersSection}
+      {actionsSection}
+      {limitsSection}
+      {uptimeSection}
+      {policySection}
+      {dockerSection}
+      {formSection}
+      {statusMessages}
     </>
   );
   const edit = (
@@ -903,6 +828,24 @@ function MachineBody({ m, onChanged }: { m: Machine; onChanged: () => void }) {
       />
     </>
   );
+  if (compose)
+    return compose({
+      m,
+      reload: onChanged,
+      notices,
+      facts: factsSection,
+      recovery: recoverySection,
+      runners: runnersSection,
+      actions: actionsSection,
+      limits: limitsSection,
+      uptime: uptimeSection,
+      policy: policySection,
+      docker: dockerSection,
+      form: formSection,
+      status: statusMessages,
+      edit,
+      dialogs,
+    });
   return (
     <>
       <PageHeader title={m.name} lead={`${m.os} ${m.arch}`} />

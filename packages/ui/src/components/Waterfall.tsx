@@ -40,13 +40,19 @@ export function Waterfall({
   nowSec,
   emptyText,
   altTable,
+  dense = false,
 }: WaterfallProps) {
   if (rows.length === 0) return <Empty title={emptyText} />;
   const total =
     totalSec ??
     Math.max(1, ...rows.flatMap((r) => [r.endSec, r.forecast?.hiSec ?? 0, nowSec ?? 0]));
+  const hasValue = rows.some((r) => r.value !== undefined);
   return (
-    <div className="ds-waterfall">
+    <div
+      className="ds-waterfall"
+      data-value={hasValue || undefined}
+      data-dense={dense || undefined}
+    >
       <div className="ds-waterfall__axis" aria-hidden="true">
         <span className="ds-waterfall__axis-gap" />
         <span className="ds-waterfall__ticks">
@@ -61,6 +67,7 @@ export function Waterfall({
             </span>
           ))}
         </span>
+        {hasValue ? <span className="ds-waterfall__axis-gap" /> : null}
       </div>
       <div
         // An image hides its children from assistive tech; rows that open are buttons, so that chart is a group.
@@ -144,6 +151,11 @@ export function Waterfall({
                       />
                     ) : null}
                   </span>
+                  {hasValue ? (
+                    <span className="ds-waterfall__value" aria-hidden="true">
+                      {row.value}
+                    </span>
+                  ) : null}
                 </li>
               </Fragment>
             );

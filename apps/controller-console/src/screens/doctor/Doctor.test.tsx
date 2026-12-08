@@ -31,7 +31,7 @@ function finding(over: Partial<Finding> = {}): Finding {
     severity: 'fail',
     title: 'No online runner carries [self-hosted, linux, arm64]',
     detail: '.github/workflows/ci.yml:12 needs [self-hosted, linux, arm64]',
-    fix: { text: 'Add a runner with these labels.', link: '/setup/pool' },
+    fix: { text: 'Add a runner with these labels.', link: '/pool/configuration' },
     needs_admin: false,
     milestone: 1,
     checked_at: '2026-11-14T10:00:12Z',
@@ -87,7 +87,7 @@ describe('the logon right finding (runners R5.89, doctor R5.45)', () => {
     subject: { kind: 'runner', id: 'r1', name: 'crsp-a' },
     fix: {
       text: 'Press Start. The agent gives the account the right again.',
-      link: '/setup/pool/machines/m9',
+      link: '/pool/machines/m9',
     },
   });
 
@@ -163,7 +163,7 @@ describe('Doctor screen', () => {
     expect(within(needs).getByText('build-2 is offline')).toBeTruthy();
     expect(
       within(needs).getByRole('link', { name: 'Open octo/app' }).getAttribute('href'),
-    ).toBe('/setup/pool');
+    ).toBe('/pool/configuration');
     // Details fold: what crsp saw, the target, whether an administrator is needed and the fix command.
     expect(within(needs).getAllByText('Details').length).toBe(2);
     expect(within(needs).getByText(/Needs an administrator: yes/)).toBeTruthy();
@@ -294,7 +294,7 @@ describe('Doctor screen', () => {
 
   it('makes Run checks again the one primary, in the action bar, when crsp can fix nothing (UX-4, UX-71)', async () => {
     const api = signedIn().on('GET', '/api/v1/doctor/findings', {
-      items: [finding({ fix: { text: 'Open it.', link: '/setup/pool' } })],
+      items: [finding({ fix: { text: 'Open it.', link: '/pool/configuration' } })],
       last_run_at: lastRun,
     });
     renderApp(api, '/doctor');
@@ -513,11 +513,12 @@ describe('Doctor LOOK64: Open buttons and the Checks list', () => {
   ];
 
   it('openTarget uses the fix link, else the page of the area', () => {
+    // The page of the area is its address since the CRSP port (RELEASE-129).
     expect(openTarget({ check: 'machine.online', fix: { text: 'x' } })).toBe(
-      '/setup/pool',
+      '/pool/machines',
     );
     expect(openTarget({ check: 'repo.var', fix: { text: 'x' } })).toBe(
-      '/setup/repositories',
+      '/pool/repositories',
     );
     expect(openTarget({ check: 'zzz.q', fix: { text: 'x' } })).toBe('/doctor');
   });

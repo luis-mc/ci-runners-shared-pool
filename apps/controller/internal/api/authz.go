@@ -61,7 +61,7 @@ var otherAreaAuth = map[string]string{
 	"getQueueSettings": authUser, "getRunner": authUser, "getRunnerEnv": authUser, "listEnvSets": authUser, "listJobSizes": authUser, "listSizeLabels": authUser, "getRunnerClasses": authUser, "getRunnerPlan": authUser, "getSettings": authUser,
 	"listAuditEvents": authUser, "listDoctorFindings": authUser, "listJobs": authUser, "listMachines": authUser,
 	"listRunners": authUser, "listSlots": authUser, "listAssignLeases": authUser, "streamEvents": authUser,
-	"listRuns": authUser, "getRun": authUser, "getCommitView": authUser, "listJobGroups": authUser, "getJobStats": authUser, "listJobSummaries": authUser, "getForecast": authUser,
+	"listRuns": authUser, "getRun": authUser, "getRepositoryActivity": authUser, "getJobUsageFacts": authUser, "getRecommendations": authUser, "getCommitView": authUser, "listJobGroups": authUser, "getJobStats": authUser, "listJobSummaries": authUser, "getForecast": authUser,
 	"exportJobSummaries": authUser, "getCacheHub": authUser,
 	"putCacheSettings": authAdmin,
 
@@ -81,8 +81,9 @@ var otherAreaAuth = map[string]string{
 
 	// Port round 1 contract (LOOK146 plan P1): each task that builds the operation keeps its rule.
 	"listRunAnnotations": authUser, "listRunArtifacts": authUser, "downloadRunArtifact": authUser, // P5
-	"getJobLog": authUser,                                                            // P6
-	"rerunRun":  authAdmin, "forceCancelRun": authAdmin, "getCommitChecks": authUser, // P7
+	"getJobLog":    authUser,                                                            // P6
+	"searchRunLog": authUser,                                                            // CRSP729
+	"rerunRun":     authAdmin, "forceCancelRun": authAdmin, "getCommitChecks": authUser, // P7
 	"extendMachineDrain": authAdmin, "reachMachine": authAdmin, // P8
 	"getWorkflowFailures": authUser, "getElsewhere": authUser, "unhideInsightFinding": authAdmin, // P9
 	"listDependencyStore": authUser, "fetchDependency": authAdmin, "importDependency": authAdmin,

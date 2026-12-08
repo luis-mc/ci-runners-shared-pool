@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/insights/capacity"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsize"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/store/sqlcgen"
 )
@@ -24,6 +25,12 @@ func (r *ResourcesStore) AddBatch(ctx context.Context, b capacity.Batch) error {
 	}
 	if !b.Final {
 		return nil
+	}
+	if b.DiskWrittenBytes > 0 {
+		n := b.DiskWrittenBytes
+		if err := r.setJobUsage(ctx, b.JobID, jobsdata.JobUsage{DiskWrittenBytes: &n}); err != nil {
+			return err
+		}
 	}
 	all, err := r.samples(ctx, b.JobID)
 	if err != nil {

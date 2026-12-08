@@ -1,5 +1,5 @@
 // CRSP495: the data of the table-fit check. Five runners of one machine with the names and words a person saw cut off
-// on the Runners page (/setup/pool/runners at 1840 px): a lost registration, a stopped service, a failed runner with a long
+// on the Runners page (/pool/runners at 1840 px): a lost registration, a stopped service, a failed runner with a long
 // reason, an offline runner and one the pool does not manage.
 import { runner } from './fixtures';
 import type { Mock } from './fixtures';

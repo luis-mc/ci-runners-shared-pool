@@ -1,6 +1,6 @@
 // CIX24 (ci-run-insights R5.47 to R5.49): a run is not finished while a run it started next is. The Run page and
 // the Done list say "Started next: Installers, running", keep the run's own result, and the words come from words.ts.
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { jobsApi, runItem } from '../../testing/jobsData';
@@ -41,19 +41,21 @@ describe('Run page, started next', () => {
           started_next: [installers],
         }),
       }),
-      '/pool/now/runs/100',
+      '/runs/100',
     );
-    await screen.findByText('ci.yml on OPS34-jobs-section');
+    // CRSP738: the old lead line is gone; the follow-up is in the folded More section (the summary opens it).
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     expect(screen.getByText('follow-up running')).toBeTruthy();
     expect(screen.getAllByText('passed').length).toBeGreaterThan(0); // the run's own result stays
     const link = screen.getByRole('link', { name: 'Installers' });
-    expect(link.getAttribute('href')).toContain('/pool/now/runs/900');
+    expect(link.getAttribute('href')).toContain('/runs/900');
     expect(link.parentElement?.textContent).toBe('Installers, running');
   });
 
   it('adds nothing for a run that started nothing', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/pool/now/runs/100');
-    await screen.findByText('ci.yml on OPS34-jobs-section');
+    renderApp(jobsApi({ run: runItem() }), '/runs/100');
+    // CRSP738: the old lead line is gone; the folded More section marks that the page has loaded.
+    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
     expect(screen.queryByText('follow-up running')).toBeNull();
     expect(screen.queryByText('Started next')).toBeNull();
   });

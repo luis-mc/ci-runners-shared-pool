@@ -38,12 +38,10 @@ import { DownloadsTab } from '../dependencies/Downloads';
 import { useAskFirst } from './askFirst';
 import { CacheHub, hitRate } from './CacheHub';
 import { cacheName, imageTitle } from './labels';
+import { REGISTRY_PATH } from '../crsp/common/paths';
 
 type Image = Schemas['Image'];
 type Cache = Schemas['Cache'];
-
-export const SHARED_PATH = '/setup/shared';
-export const REGISTRY_PATH = '/setup/shared/registry';
 
 const SYSTEMS: readonly { os: Image['os']; name: string }[] = [
   { os: 'linux', name: 'Linux' },

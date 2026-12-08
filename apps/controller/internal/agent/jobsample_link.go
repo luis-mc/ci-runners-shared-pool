@@ -83,7 +83,7 @@ func (s *JobSampleSender) Send(_ context.Context, t jobsample.Target, src jobsam
 			Job: t.Job, GithubJobId: t.JobID, RunnerName: t.RunnerID,
 		},
 		Source: string(src), Final: final, UnknownReason: unknownReason,
-		OomKilled: out.OOMKilled, CutShort: out.CutShort, MemoryPeakBytes: out.MemoryPeakBytes,
+		OomKilled: out.OOMKilled, CutShort: out.CutShort, MemoryPeakBytes: out.MemoryPeakBytes, DiskWrittenBytes: out.DiskWrittenBytes,
 		Samples: make([]*agentv1.JobResourceSample, 0, len(samples)),
 	}
 	for _, sm := range samples {

@@ -1,5 +1,6 @@
 // LOOK177: "Runners", folded: the runners of this machine as lines, identical runners grouped (Q-M4, with a link
 // to Setup where they are managed).
+import { RUNNERS_PATH } from '../../crsp/common/paths';
 import { Pane, Stack, Strong, Text, TextLink } from '@crsp/ui';
 import type { Schemas } from '../../../api/api';
 import { runnerLines, runnersSummary } from './machineView';
@@ -32,7 +33,7 @@ export function RunnerLines({
           </ul>
         )}
         <Text>
-          <TextLink to="/setup/pool/runners">Manage runners</TextLink>
+          <TextLink to={RUNNERS_PATH}>Manage runners</TextLink>
         </Text>
       </Stack>
     </Pane>

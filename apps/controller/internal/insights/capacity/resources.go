@@ -75,6 +75,8 @@ type Batch struct {
 	UnknownReason       string
 	OOMKilled, CutShort bool
 	MemoryPeakBytes     int64
+	// DiskWrittenBytes is what the job wrote to disk, 0 when the agent had no count (CRSP728). Final batch only.
+	DiskWrittenBytes int64
 }
 
 // PeakReader reads the peaks of a job run and the summary of its job key (OPS66, R5.60, R5.63). found is

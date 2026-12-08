@@ -33,7 +33,7 @@ const notices = () => [
     state: 'firing',
     tone: 'problem',
     summary: 'build-1 stopped answering at 08:12 UTC.',
-    link: '/setup/pool/machines/m1',
+    link: '/pool/machines/m1',
     flaps: 2,
     at: day(28, 8, 12),
     deliveries: [
@@ -58,7 +58,7 @@ const notices = () => [
     tone: 'needs_you',
     severity: 'warning',
     summary: 'The Docker volume of build-1 has 25% free and is filling in about 12 days.',
-    link: '/setup/pool/machines/m1',
+    link: '/pool/machines/m1',
     at: day(27, 16, 40),
     deliveries: [
       delivery('dlv_7a', {
@@ -105,7 +105,7 @@ const notices = () => [
     state: 'resolved',
     tone: 'done',
     summary: 'crsp-linux-1 updated its runner app to 2.330.0.',
-    link: '/setup/pool/runners/r1',
+    link: '/pool/runners/r1',
     at: day(23, 14, 20),
     deliveries: [
       delivery('dlv_4a', { channel: 'My desktop', kind: 'desktop', target: 'octo' }),
@@ -140,7 +140,7 @@ const notices = () => [
     state: 'resolved',
     tone: 'done',
     summary: 'build-1 is back online after 2 h 30 min.',
-    link: '/setup/pool/machines/m1',
+    link: '/pool/machines/m1',
     at: day(18, 12, 30),
     deliveries: [
       delivery('dlv_2a'),
@@ -156,7 +156,7 @@ const notices = () => [
     tone: 'done',
     severity: 'warning',
     summary: 'The system volume of build-1 is back above 30% free.',
-    link: '/setup/pool/machines/m1',
+    link: '/pool/machines/m1',
     at: day(15, 10, 0),
     deliveries: [],
   }),

@@ -81,7 +81,7 @@ func TestMachineEngineSaysWhichEngineAndWhetherItAnswers(t *testing.T) {
 	// DEP14: every unusable engine links to the wizard on the machine page; a usable one has no fix.
 	for _, name := range []string{"down", "none", "lin-none", "mac-none"} {
 		f := find(t, fs, name)
-		if f.Fix.Link != "/machines/"+name+"?setup=deps" || !strings.Contains(f.Fix.Text, "Get this machine ready") {
+		if f.Fix.Link != "/pool/machines/"+name+"?setup=deps" || !strings.Contains(f.Fix.Text, "Get this machine ready") {
 			t.Errorf("%s: fix %+v", name, f.Fix)
 		}
 	}

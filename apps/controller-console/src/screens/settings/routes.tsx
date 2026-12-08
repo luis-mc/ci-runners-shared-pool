@@ -44,11 +44,8 @@ export const settingsRoutes = (
     />
     <Route path="settings" element={<SettingsListPage />} />
     <Route path="settings/audit" element={<AuditPage />} />
-    <Route
-      path="settings/cloud"
-      element={<Navigate to="/setup/shared/cloud" replace />}
-    />
-    <Route path="setup/shared/cloud" element={<CloudOverflowPage />} />
+    <Route path="settings/cloud" element={<Navigate to="/pool/shared/cloud" replace />} />
+    <Route path="pool/shared/cloud" element={<CloudOverflowPage />} />
     <Route path="settings/:key" element={<SettingPage />} />
   </>
 );

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/consolepath"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 )
 
@@ -39,7 +40,7 @@ func runnerRegistrations(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity = doctor.Warn
 			f.Title = fmt.Sprintf("%s holds %d runner registrations, more than %d", m.Name, n, MaxRegistrationsPerMachine)
 			f.Detail = "Each repository that uses the pool adds one hidden registration to every long-lived runner of this machine. Many registrations slow the machine and can reach GitHub's runner limits."
-			f.Fix = doctor.Fix{Text: "Remove long-lived runners from " + m.Name + ", or stop using the pool for repositories that do not need them.", Link: "/runners"}
+			f.Fix = doctor.Fix{Text: "Remove long-lived runners from " + m.Name + ", or stop using the pool for repositories that do not need them.", Link: consolepath.PoolRunners}
 		} else {
 			f.Severity = doctor.OK
 			f.Title = fmt.Sprintf("%s holds %d runner registrations (at most %d)", m.Name, n, MaxRegistrationsPerMachine)

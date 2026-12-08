@@ -16,6 +16,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
 import { rangeWords, useAnalyticsRange } from './range';
+import { JOBS_HISTORY, listPath, runPath } from '../crsp/common/paths';
 
 type Item = Schemas['WorkflowFailure'];
 
@@ -49,7 +50,7 @@ export function rankFailures(items: readonly Item[]): Item[] {
 
 /** The jobs list behind a bar: this repository, failed (the console's History filters). */
 export function failedRunsLink(i: Item): string {
-  return `/pool/history?${new URLSearchParams({ q: i.repository, result: 'failed' }).toString()}`;
+  return listPath(JOBS_HISTORY, { q: i.repository, result: 'failed' });
 }
 
 const shortName = (repository: string): string =>
@@ -103,10 +104,7 @@ export function Failures() {
                 <ActionBar
                   label="Open the latest failed run"
                   primary={
-                    <LinkButton
-                      kind="primary"
-                      to={`/pool/now/runs/${worst.latest_failed_run_id}`}
-                    >
+                    <LinkButton kind="primary" to={runPath(worst.latest_failed_run_id)}>
                       {W.openLatest}
                     </LinkButton>
                   }

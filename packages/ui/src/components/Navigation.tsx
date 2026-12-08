@@ -1,7 +1,8 @@
 // Part of component 38: page-level arrow navigation (UX-57). Down and Up move focus through every button, link, input
 // and list item of the page in page order. `j` and `k` do the same unless the user is typing. Inside a group of
 // radios Up and Down still leave the group; Left and Right move along any horizontal row (RowKeys.ts). In a multi-line text box
-// Up and Down move the text cursor. Focus moves only when the user presses a key (UX-35).
+// Up and Down move the text cursor. Focus moves only when the user presses a key (UX-35). Down from a list's search box
+// goes straight to the list's first row, past the filters and drop-downs between them (D370); Tab still reaches each.
 import { useEffect, type ReactNode } from 'react';
 import { handleRowKey } from './RowKeys';
 
@@ -130,6 +131,27 @@ export function nextStop(
   return [...stops].reverse().find((s) => !after(s) && !s.contains(from));
 }
 
+/** A list's search box: a text box inside a search landmark (the shared search bar, component 38). */
+function isListSearch(el: Element | null): el is HTMLElement {
+  return (
+    el instanceof HTMLInputElement &&
+    isTextEntry(el) &&
+    Boolean(el.closest('[role="search"]'))
+  );
+}
+
+/** The first list row after `from` in page order that takes focus, if any (D370). */
+export function firstRowAfter(
+  from: Element,
+  root: ParentNode = document,
+): HTMLElement | undefined {
+  return focusStops(root).find(
+    (s) =>
+      s.hasAttribute('data-list-row') &&
+      Boolean(from.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING),
+  );
+}
+
 /**
  * Handle one key event. Returns true when it moved focus (or held it at the first or last stop).
  * Down, `j`: next stop. Up, `k`: previous stop. `j` and `k` type in a text box.
@@ -155,7 +177,9 @@ export function handleNavigationKey(
         ? target
         : (target.closest<HTMLElement>(STOPS) ?? target)
       : null;
-  const to = nextStop(from, down ? 1 : -1, root);
+  const row =
+    e.key === 'ArrowDown' && isListSearch(from) ? firstRowAfter(from, root) : undefined;
+  const to = row ?? nextStop(from, down ? 1 : -1, root);
   e.preventDefault();
   if (to) to.focus();
   return true;

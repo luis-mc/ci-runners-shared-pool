@@ -12,6 +12,7 @@ const renderApp: typeof baseRenderApp = (api, path, opts = {}) =>
 
 afterEach(cleanup);
 
+// A queued job with no wait reason is "not queued yet" and the live list hides it (Q-N12), so both carry one.
 const queued = [
   job({
     id: 1,
@@ -20,6 +21,7 @@ const queued = [
     job_name: 'mine',
     runner: undefined,
     queue_position: 1,
+    wait_reason: 'free_slot',
   }),
   job({
     id: 2,
@@ -28,6 +30,7 @@ const queued = [
     job_name: 'theirs',
     runner: undefined,
     queue_position: 2,
+    wait_reason: 'free_slot',
     runner_origin: 'other',
     runner_name: 'old-pool-3',
     runner_group: 'legacy',
@@ -36,13 +39,13 @@ const queued = [
 ];
 
 describe('Run elsewhere', () => {
-  it('keeps other runners out of Now', async () => {
+  it('keeps other runners out of the live Jobs list', async () => {
     const api = jobsApi({ jobs: queued }).on(
       'GET',
       '/api/v1/overview',
       overview({ queued, queued_count: 2 }),
     );
-    renderApp(api, '/pool/now');
+    renderApp(api, '/jobs');
     expect(await screen.findByText(/mine/)).toBeTruthy();
     expect(screen.queryByText(/theirs/)).toBeNull();
   });

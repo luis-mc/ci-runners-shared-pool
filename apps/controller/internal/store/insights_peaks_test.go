@@ -137,3 +137,28 @@ func TestMigrationJobRunPeaks(t *testing.T) {
 		t.Fatal("good must be 0 or 1")
 	}
 }
+
+// CRSP728: the disk a job wrote comes with its final batch only, 0 means the agent had no count and records nothing.
+func TestAddBatchRecordsDiskWrittenOnFinal(t *testing.T) {
+	s := openTemp(t)
+	ctx := context.Background()
+	r := s.Resources()
+	if err := r.AddBatch(ctx, peakBatch(1, 1000, 100, false, func(b *capacity.Batch) { b.DiskWrittenBytes = 5 })); err != nil {
+		t.Fatal(err)
+	}
+	if _, found, _ := s.Jobs().GetJobUsage(ctx, 1); found {
+		t.Fatal("a batch that is not final records no disk count")
+	}
+	if err := r.AddBatch(ctx, peakBatch(1, 1000, 100, true, func(b *capacity.Batch) { b.DiskWrittenBytes = 8192 })); err != nil {
+		t.Fatal(err)
+	}
+	if u, found, err := s.Jobs().GetJobUsage(ctx, 1); err != nil || !found || u.DiskWrittenBytes == nil || *u.DiskWrittenBytes != 8192 {
+		t.Fatalf("%+v %v %v", u, found, err)
+	}
+	if err := r.AddBatch(ctx, peakBatch(2, 1000, 100, true, nil)); err != nil {
+		t.Fatal(err)
+	}
+	if _, found, _ := s.Jobs().GetJobUsage(ctx, 2); found {
+		t.Fatal("no count, no row")
+	}
+}

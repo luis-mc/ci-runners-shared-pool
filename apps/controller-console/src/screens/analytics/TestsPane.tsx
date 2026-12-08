@@ -14,6 +14,7 @@ import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad, type Loaded } from '../../api/hooks';
 import { Load } from '../common';
 import { useAnalyticsRange } from './range';
+import { JOBS_HISTORY, listPath } from '../crsp/common/paths';
 
 type Test = Schemas['TestInsight'];
 type Page = Schemas['TestInsightList'];
@@ -159,7 +160,8 @@ export function TestsBody({ views }: { views: TestViews }) {
         );
       })}
       <p>
-        {TEST_FORMATS_LINE} <TextLink to="/pool/history?result=failed">History</TextLink>.
+        {TEST_FORMATS_LINE}{' '}
+        <TextLink to={listPath(JOBS_HISTORY, { result: 'failed' })}>History</TextLink>.
       </p>
     </>
   );

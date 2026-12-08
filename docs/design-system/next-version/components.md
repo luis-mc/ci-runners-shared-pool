@@ -198,7 +198,7 @@ The body scrolls when the content is taller than the space. The overlay never gr
 
 - **Used for:** a table to compare three or more facts; rows for everything else. Rows become a stack of name and value lines on a phone. Column heads sort.
 - **Looks:** a plain grid with light lines and a bold head row. Heads stay on one line and are bottom-aligned; inside a pane the first column starts on the pane's inner edge, with no extra inset (UX-69). On a phone (under 600 px) each row is a stack of `name  value` lines, the first column as the bold title line; a column marked `secondary` is left out of the stack. Given a `title` the table is drawn inside a pane with the title and the row count. The head of a sortable column is a button at least 44 px wide and high (UX-16); the row under the cursor stays in reverse video (component 41). A row that cannot be used now is shown in grey (`inactive`, UX-70): its text and links use `--ds-color-text-inactive` and links stay underlined; the reason and the link that fixes it sit in the row itself, with a `Tag`, never only in the grey. **Long text in a cell (LOOK19):** a column's `long` text is one line with an ellipsis (`ds-table__clip`, at most 40 characters wide, the full cell width at phone width) plus a button (`expandLabel`: _Full error_ for a failed runner, _Details_ elsewhere) with `aria-expanded` and `aria-controls`. The button opens the full text in a full-width row under the row (`expandedRow`, `role="region"`, named by the button's word and the row), pressed again it closes; no dialog, focus stays on the button, the row is not a list row for `j` and `k`. The one line is the server's short reason when the record has one, else the part before the first " (" or ": ", cut at 60 characters (`summarize`); text of 40 characters or less shows whole, with no button. `CappedList` shows at most two items and a count (_self-hosted, windows +2_) with the full list in visually hidden text. A page passes the text as data, it never draws the clip, the button or the row (UX-49: nothing scrolls sideways). **A row that opens to more than text (RES16):** a table given `detail` (`label`, `render`) ends every row with a button (_Jobs_ for a run) with `aria-expanded` and `aria-controls`; it opens the page's own content, for example the waterfall of a run's jobs, in a full-width row under the row (`role="region"`, named by the button's word and the row) and closes again. A cell shows one number, not a range, and a long name is cut with component 56. **One line a row (RES17, UX-72):** a table given `oneLine` keeps every cell on one line, with a value made for one line (see column kinds below) and the full text as hover text (`title`, from the column's `title` or its text); the style never cuts a cell (CRSP210): a value that does not fit wraps at a word or anywhere, so the row grows, a row of one list has one height (a button's height plus the cell padding), the long-text button sits inline at the right of its cell, and the last column is the row action. **Fits its pane (CRSP495, UX-49):** a one-line table is never wider than its pane at 1300 px and wider, and no row button is cut by it; the reason of a long text keeps a line of at least 20 characters (`min-inline-size: 20ch`, it asks for 36 and takes what is left), the button of a cell's long text (_Full error_, _Details_) is a small text button (no border, no fill, underlined, still a 44 px target) so it does not read as a second row action, a name in a fit cell is as wide as the name up to 24 characters and never breaks at a hyphen, and the wide row-action column is `12rem` for every button. The check is `tableFit` in `e2e/tests/web-console/ux-guards.ts`, run for every route at 1300 and 1800 px. **Column kinds (RES18, UX-72):** each column of a one-line table is `fit` or `grow` (`kind`; without one, grow for a column with `long` text, else fit). A fit column is as wide as its widest value or head, on one line, never cut: dates, times, counts (_7 of 7_), the result, a short id, the row action. A grow column takes the width its values need from what is left, at least `--ds-cell-grow-min` times its weight, and wraps its text, the full text on hover (repository, workflow, job, reason). The weight sets the narrowest the column gets (CRSP210); it was the share (`grow`, a number, default 1, D102): a column with `grow: 2` takes twice the width of one with 1. Repository, Workflow and the group name have weight 2, Branch and the other grow columns 1, so a long repository name is not cut hard at 1220 to 1300 px. The weight changes only the split of the free width; a fit column is never cut. A branch is cut in the middle (`middle`: the start and the last six characters stay). `Cut` keeps a fixed end next to a cut name: the run number after a workflow (_Docs #8133_), the time after a job (_docs-check, 39 s_). The page declares the kind and passes data; at phone width the kinds do not apply. At 1300 px a table whose fit columns do not fit moves its least useful column into the detail. A table given `action` (`label`, `to`, `name`) ends every row with component 57 in a column of `--ds-row-action-width`; at phone width it is the last line of the card, full width, in the same place in every card. The page passes data only.
-- **A dense list (CRSP391):** three opt-in `Table` props, none changes another table's default. `detail.rowOpen`: the row itself opens its details with a click or Enter (a link or button inside the row keeps its own action), the row has `aria-expanded` and `aria-controls`, and there is no button column; for a list of short rows. `compact` (with `oneLine`): a row is one line of text high, not a button high; a value that does not fit wraps and the row grows. `fold="lines"` with a column `line` of 1 or 2: at phone width a row is two lines, the line 1 cells side by side (the name, the status), the line 2 cells muted under them; a `secondary` column is still left out. Used by Pool > Queue Analysis. Guard: `packages/ui/src/components/TableRowOpen.test.tsx`.
+- **A dense list (CRSP391):** three opt-in `Table` props, none changes another table's default. `detail.rowOpen`: the row itself opens its details with a click or Enter (a link or button inside the row keeps its own action), the row has `aria-expanded` and `aria-controls`, and there is no button column; for a list of short rows. `compact` (with `oneLine`): a row is one line of text high, not a button high; a value that does not fit wraps and the row grows. `fold="lines"` with a column `line` of 1 or 2: at phone width a row is two lines, the line 1 cells side by side (the name, the status), the line 2 cells muted under them; each cell takes its own width and a line with more cells than fit wraps between cells, so no cell is squeezed below its words (CRSP738); a `secondary` column is still left out. Used by Pool > Queue Analysis. Guard: `packages/ui/src/components/TableRowOpen.test.tsx`. **Every table that is not one line a row (CRSP738, UX-49, UX-72):** from 600 px its cells stay on one line, except a `grow` column (a name that may be long), which wraps so the table stays inside its pane, and a cell with a status word, its reason and the _Full error_ or _Details_ button, which stacks the three in one column of the cell, as the one-line table does (CRSP710); such a row is taller by design.
 - **Row under the cursor (OPS87):** a focused or active row is reverse video. A `Status` in it, and the opened full text of its row (`expandLabel`), take a text colour that reads at WCAG AA on the fill: the status word keeps its meaning in its word and sign, never in a colour that fails on the fill.
 - **Source:** `packages/ui/src/components/Table.tsx`, `packages/ui/src/components.css`
 - **Rules:** UX-25, UX-16, UX-17, UX-18, UX-39.
@@ -467,7 +467,7 @@ A `Tag` is the small outlined label that names a kind next to a word, such as `i
 
 - **Used for:** the keyboard-first entry of UX-57. `Ctrl+K` (`Cmd+K` on macOS) opens a search over the areas, the items found by name and the commands the user's role allows. Focus starts in the search box. Typing filters; Down and Up (and `j` and `k` outside the box) move through the results, `Enter` opens one, `Escape` closes. `?` opens the list of every shortcut. Both sit in the one overlay of component 9 and use the search bar of component 21. A command opens the one place where it lives (UX-52).
 - **Looks:** a dialog with a search bar over a list of results. A result names the thing and says its kind in a quiet word (area, machine, command). The chosen result has a weight and a tint, never colour alone. The shortcut list is a facts list of key and action.
-- **Parts:** `SearchList` (`packages/ui/src/components/SearchList.tsx`) is the search box, the filtered list, the arrow movement and `Enter`; the palette uses it and a list page may too. `ArrowNavigation` (`packages/ui/src/components/Navigation.tsx`) is mounted once in the shell and gives every page Down, Up, `j` and `k` (UX-57), and with `handleRowKey` (`RowKeys.ts`) Left, Right, Home and End along every horizontal row. A page and the `Tabs` part never wire their own arrow keys.
+- **Parts:** `SearchList` (`packages/ui/src/components/SearchList.tsx`) is the search box, the filtered list, the arrow movement and `Enter`; the palette uses it and a list page may too. `ArrowNavigation` (`packages/ui/src/components/Navigation.tsx`) is mounted once in the shell and gives every page Down, Up, `j` and `k` (UX-57; Down in a list's search box goes to the list's first row, D370), and with `handleRowKey` (`RowKeys.ts`) Left, Right, Home and End along every horizontal row. A page and the `Tabs` part never wire their own arrow keys.
 - **Placement and nodes (CRSP474):** `CommandPalette` (`packages/ui/src/components/CommandPalette.tsx`) takes `commands` and `nodes`. `placement: dialog` (default) is the list inside the shell's overlay. `placement: inline` is a command line in the frame: a combobox with the results open under it. It opens on focus, filters as the user types, Down and Up move the chosen result (named by `aria-activedescendant`), `Enter` chooses it (the first one when none was moved to), `Escape` closes the list and keeps the text. A node is a thing of the pool (a machine, a runner, a slot, a job): it is found by its name and by its hint, and each result says its kind in a quiet word (command, node). The page gets `onPick(id, kind)`.
 - **Source:** `packages/ui/src/components/Shell.tsx` (`ResultList`, `ShortcutTable`), `packages/ui/src/components/SearchList.tsx`, `packages/ui/src/components/CommandPalette.tsx`, `packages/ui/src/components/Navigation.tsx`, `apps/controller-console/src/shell/Shell.tsx`
 - **Rules:** UX-17, UX-43, UX-44, UX-46, UX-47, UX-57.
@@ -539,7 +539,7 @@ A field's width caps its box, never its name and help: a lone field's name and h
 ## 46. Open row
 
 - **Used for:** a list where each row is one item that opens its own screen: a bold name, one status line (a Status or quiet text) and a quiet note at the end. The whole row is the button; Enter opens it. No table, no tool lists in the row.
-- **Looks:** a plain row with a hairline below, the name above the status line, the note at the end followed by a chevron. On a phone the note drops under the line.
+- **Looks:** a plain row with a hairline below, the name above the status line, the note at the end followed by a chevron. On a phone the note drops under the line. The name and the line wrap at spaces only: a token with a hyphen (_self-hosted_, a host name) stays on one line, and one longer than 24 characters is cut in the middle (component 56) with the whole token as hover text and in the text a screen reader reads (CRSP738, UX-3, UX-72).
 - **Source:** `packages/ui/src/components/Rows.tsx`
 - **Rules:** UX-16, UX-25, UX-57, UX-58.
 - **Guard:** `e2e/tests/web-console/ux-routes.spec.ts` (touch, layout).
@@ -754,7 +754,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 - **Anatomy:** one list toolbar (component 11) above one table (component 15). In the toolbar, in this order: the search box (component 21), the state filter as a segmented choice (component 12: _All_, _Queue_, _Running_, _Done_), the page's other choices, a short count, and at the end the **details button**: an icon button with the panel-right icon (a box with a bar at its right) named _Show details_ (_Hide details_ while the panel is open) by its `aria-label` and its tooltip. The button opens a **details panel** at the right of the table with the full information of the chosen row: a title, _Close details_, and the facts (component 8) the page passes. The chosen row is marked (`aria-current`); the first row is chosen until another is pressed or reached with the keyboard. The page gives the rows, the columns (component 15), what a row says in words for the search, and what its details show; it draws nothing itself. **The search** is the one of option 9: free words match any text of a row; `repo:`, `state:`, `runner:`, `branch:` and `job:` narrow one field; every word must match. One list shows waiting rows first, then running rows, then the latest finished rows.
 - **Filter pane and inspector (LOOK62, owner decision 23 Nov 2026):** a list may pass `filterPane` (`summary` tags and the fields as children, drawn as drop-downs by `SelectField`, component 14): the search box, the state filter and the fields then sit in a pane titled _Filters_ beside the table, open at first, and the toolbar above the table is not drawn. From 1400 px (UX-84) the pane is the first column and always open; the panes are one section gap apart (UX-10); from 900 px it takes the top row; below it a closed pane shows the summary tags and _Open the filters_, and an open one _Close the filters_. A list may pass `inspect` (the word _Why_): every row and its _Why_ button (a press, row action words) open the details panel beside the table, with no details toggle; the panel is the second column (the third beside the filters) and a bottom sheet on a phone (UX-43).
 - **States:** _panel closed_ (default); _panel open_; _no match_ (_Nothing matches. Clear the search or choose All._, or the page's own words when the filter holds nothing); _loading_; _failed_ (component 19).
-- **Keyboard and screen reader:** focus starts in the search box when the page opens (the first act on a list is to search). Down, Up, `j` and `k` move through every control and every row in page order (UX-57; `j` and `k` type in the box); the target may be an SVG icon, so the movement reads the focus from the nearest control. Enter opens the row; Escape in the panel closes it and returns focus to the details button. The panel is a landmark named _Details: {row}_; the button is a toggle (`aria-pressed`).
+- **Keyboard and screen reader:** focus starts in the search box when the page opens (the first act on a list is to search). Down, Up, `j` and `k` move through every control and every row in page order (UX-57; `j` and `k` type in the box), except that Down in the search box goes straight to the first row (D370); the target may be an SVG icon, so the movement reads the focus from the nearest control. Enter opens the row; Escape in the panel closes it and returns focus to the details button. The panel is a landmark named _Details: {row}_; the button is a toggle (`aria-pressed`).
 - **Phone (360, 393 px):** the panel is a sheet fixed to the bottom of the screen, at most 72 per cent of its height, scrollable, with _Close details_ in its first line (UX-43); the table keeps its cards (UX-49).
 - **Looks:** the toolbar is one row at 1300 px; the panel is one bordered box of the width of a form field and a half; the chosen row has a primary outline.
 - **Source:** `packages/ui/src/components/SearchTable.tsx` (`SearchTable`, `parseSearch`, `matchesSearch`), `packages/ui/src/components/Table.tsx` (`current`, `onSelect`), `packages/ui/src/components.css`.
@@ -882,6 +882,7 @@ Removed in LOOK47 (owner decision 21 Nov 2026, D58): Help is no wizard, so nothi
 
 - **Used for:** a trend of a few numbers in one row (runner minutes saved, pass rate, run history), drawn with the eight-level block characters `▁▂▃▄▅▆▇█`, scaled between the lowest and the highest value.
 - **Looks:** one row of characters in a tone colour (`ok`, `note`, `needs`, `problem`, `quiet`). It is a picture with a text alternative: first, last, lowest and highest value with the unit. It never carries a meaning alone (CORE-5). `Sparkline` (component 53) keeps its SVG form; the Spark is the Terminal form for a table cell or a panel line.
+- **Narrow boxes:** a Spark is as wide as its characters and never wider than its box: a long one (130 % text on a phone) goes on onto a second line, oldest first; nothing is cut and the page never scrolls sideways (UX-49; CRSP738).
 - **Dotted graphs:** in *Cool Terminal (dotted graphs)* (`data-graphs=dotted`) the same eight levels are drawn with braille dots `⢀⣀⣄⣤⣦⣶⣷⣿` (`sparkDots`); the words and the text alternative do not change.
 - **Source:** `packages/ui/src/components/Spark.tsx` (`Spark`: `label`, `values`, `tone`, `unit`; `sparkChars`, `sparkDots`), `packages/ui/src/components.css` (`ds-spark`).
 - **Rules:** UX-17, UX-58, CORE-5.
@@ -1604,3 +1605,133 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Component 107 (Fact grid):** `unknownOn` (the system's name) and the value `*` draw the footnote `* Unknown on {system}: {system} does not report it to crsp.` (`FACT_UNKNOWN`; `FactGrid.test.tsx`).
 - **Component 114 (Problem row):** `fix.does` writes `Fix it: crsp will {action}.`; `fix.disabled` and `busy` stop a second press; the `actions` slot holds more buttons; the `below` slot holds a confirmation or a details fold; the fold is open only when crsp offers nothing (`ProblemRow.test.tsx`).
 - **Component 111 (Range control)** already is the range bar of Analytics (24 h, 7, 14, 30, 90 days, 14 by default); no second part. Components 110 (trend bars), 113 (in-page confirmation), 115 (folded checks) and 116 (pane columns) are used as they are.
+
+# Components 129 to 135 (CRSP724)
+
+## 129. Row timeline
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the one timeline of rows on a clock: runs on a clock, the jobs of a run, the steps of a job. A row has a wait segment (hatched), a bar, a forecast bracket and a now line; a row opens a detail or is picked. Supersedes 50 (Waterfall) and 77 (Slot timeline) on the CRSP, Pool and Setup pages; those stay for Analytics.
+- **Anatomy and looks:** rows on one shared time axis; the label on the left, the bar on the clock; the detail of an opened row sits under it (component 135). A row that opens something is at least the touch target high (UX-16; CRSP738), and a Job log step head (130) is the same height.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5). A line's name starts with what it shows, its label and its time, then its words (`test-1 4 min 30 s. test-1: passed, queued 09:00, …`), so the spoken name holds the visible text (WCAG 2.5.3; CRSP738); the hover text is the words.
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `label`, `groups` (`TLGroup` of `TLItem`), `from?`, `to?`, `now?`, `tick`, `emptyText`, `legend?`, `dense?`; `lanesToGroups` turns slot lanes into groups.
+- **Source:** `packages/ui/src/components/RowTimeline.tsx`, `components.css` (`.ds-row-timeline`, `.ds-mrt`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 130. Job log
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the log of a job as GitHub shows it: a header (job, result, duration), a row per step, lines with anchor numbers, `##[group]` sections, command, error and warning lines, a search with hits, a timestamps switch, Follow, Expand all. Supersedes 123 (Log viewer) on the run and job pages.
+- **Anatomy and looks:** steps open to their lines; a failed step opens at its error line; a running step tails live and Follow scrolls the page, never an inner box. A step marked `loaded: false` is fetched when it opens (`onOpenStep`, `loadingText`): the controller serves one step per call.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `jobId`, `name`, `kind`, `stateWord`, `sub`, `steps` (`JobLogStepData`: `n`, `name`, `kind`, `stateWord`, `time`, `items`, `lineCount`, `errorNo?`, `loaded?`, `loading?`), `emptyText`, `search?`, `searchHits?`, `highlight?`, `focus?`, `pageLink?`, `onOpenStep?`, `loadingText?`.
+- **Source:** `packages/ui/src/components/JobLog.tsx`, `components.css` (`.ds-job-log`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 131. Filter bar
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the one compact row of filters of every list page: search, each filter as a name beside a box or as chips (three answers or fewer), "2 filters on" with Clear, the count. `useQueryFilters` keeps the values in the address.
+- **Anatomy and looks:** one control row high on a wide screen; wraps at 360 and 393 px. The box is the shared `SelectField` in its `compact` form. A bar with more than three filters keeps the first three in the row and folds the rest behind one button, "More filters" (with " · n" when n of the folded filters are set); it opens the folded filters on a row of their own under the toolbar and closes again. The search, the "n filters on" and Clear, the page's `extra` (Select all N and Clear) and the count stay in the one row (CRSP742, D369).
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5). The fold button has `aria-expanded` and `aria-controls`; the folded filters are not drawn while it is closed and come next in the Tab order when it is open, so Tab reaches every filter.
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `label`, `filters` (`FilterDef`: `id`, `label`, `value`, `options`, `allLabel?`, `kind?`; the filters after the third fold, `FILTERS_IN_ROW`), `onChange`, `search?` (`value`, `onChange`, `label`, `placeholder?`, `autoFocus?`: focus starts in the box, as component 67 says for a list whose first act is to search; Jobs history uses it), `count?`, `extra?`.
+- **Source:** `packages/ui/src/components/FilterBar.tsx`, `components.css` (`.ds-filter-bar`, `.ds-filter`, `.ds-filter-bar__folded`)
+- **Rules:** CORE-3, CORE-5, UX-7, UX-12, UX-16, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`, `packages/ui/src/components/FilterBar.test.tsx`
+
+## 132. Expand all
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** one control that opens or closes every fold of a list (steps, groups, rows). `useFold` keeps the open keys.
+- **Anatomy and looks:** a link-weight button "Expand all" / "Collapse all", disabled when nothing can change.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `allOpen`, `allClosed`, `onExpand`, `onCollapse`, `what?`; `useFold(keys, initial?)`.
+- **Source:** `packages/ui/src/components/ExpandAll.tsx`
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 133. Setting row
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** a setting that has a pool default (runner, machine, repository pages): the field on the left, the pool default and "Same as default" or "Use the default" on the right.
+- **Anatomy and looks:** `SettingRows` lays rows in columns that fill the pane.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `control`, `name`, `defaultText`, `same`, `onUseDefault`, `scope?`.
+- **Source:** `packages/ui/src/components/SettingRow.tsx`, `components.css` (`.ds-setting-row`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 134. Percent meter
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** a percentage with an inline five-cell bar, in a table cell or an overview line (CPU, Memory, Disk). Replaces the app-drawn bar.
+- **Anatomy and looks:** the number and five cells; amber and red levels as the meter (79); the word carries the state.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `label`, `value`, `warnAt?`.
+- **Source:** `packages/ui/src/components/PercentMeter.tsx`, the shared meter (79)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+## 135. Row detail
+
+- **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the layout of the detail under an opened table row: the facts first, then the timeline, with a gap, on the page surface (not the selection fill).
+- **Anatomy and looks:** a grid of one column; a nested table keeps its own look.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
+- **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
+- **Props:** `children`.
+- **Source:** `packages/ui/src/components/RowDetail.tsx`, `components.css` (`.ds-row-detail`)
+- **Rules:** CORE-3, CORE-5, UX-49, UX-72.
+- **Guard:** `packages/ui/src/components/Look211.test.tsx`
+
+### Amended and superseded by CRSP724
+
+- **Status glyph:** `iconOnly` draws the glyph alone; the word is its label and tooltip.
+- **Component 15 (Tables and list rows):** `found` (a set of row keys) is the fourth row state, a search hit, beside cursor, ticked and open; a column may be `wrap` and a free-text cell longer than 24 characters wraps by itself.
+- **Component 107 (Fact grid):** `dense` fills the row with as many facts as fit (about 11 rem each) with tight gaps.
+- **Component 72 (Card grid):** `columns` 2, 3 or `split` (main and a narrower side) besides 1 and 4; one column under 1100 px.
+- **Component 58 (Stat tile):** `StatReadout` draws a row of tiles as the Radar readout; the unit has its own spacing.
+- **Top menu:** an area is current at any of its pages (`areaHere`), so Pool is current on Runs and Jobs although it opens on Repositories.
+- **Component 110 (Trend bars):** `TREND_BARS` is the prototype's name of `BAR_COUNT`.
+- **Type scale tokens:** `--ds-size-row`, `--ds-size-code`, `--ds-size-caption`, `--ds-row-block` (tokens.md).
+- **Superseded on CRSP, Pool and Setup pages, kept for Analytics and Settings:** 50 Waterfall, 77 Slot timeline, 119 State word, job row and run block, 121 Step list, 123 Log viewer (replaced by 129, 130).
+- **Text link:** `external` makes the link open an address on another site (GitHub) in a new tab, with the mark ↗ and the words "(opens in a new tab)" for a screen reader.
+- **Chips (component 12):** `ChipsMulti` takes several choices at once (the runs on a timeline): a chip is pressed while its value is in `values`; the first chip, with `allLabel`, presses all or none.
+
+## 136. More section
+
+- **Status:** proposed (CRSP724); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the one collapsed "More" section at the end of a CRSP, Pool or Setup page. It holds the features the new layout has no place for, so nothing shipped is lost.
+- **Anatomy and looks:** a Disclosure (`details` and its summary) whose body is the named region; closed by default. The fold is the outer element, so a closed More section is a fold of the page like any Disclosure, not a page section outside a pane (Look Option B; CRSP738).
+- **States:** closed, open. The page passes the content and draws loading, empty and failed around it.
+- **Keyboard and screen reader:** the summary is a real button; the region it opens is named "More" (CORE-5). The panes in the open body keep the page's section gap (`--ds-space-6`) between them (CRSP738, UX-69).
+
+## 137. Docs layout
+
+- **Status:** proposed (LOOK214, prototype Help as a documentation site; ported to the console by CRSP740, owner decision 07 Dec 2026), built in `packages/ui`; the owner approves this entry. (The prototype branch numbered it 109; 109 is the row list here.)
+- **Used for:** a page that holds many topics to read, each at its own address: Help. A tree of topics with a search box at the left, one topic in the middle, Previous and Next under it. A page may also pass the topic's own headings; they then show as On this page at the right from 1300 px. Help passes none, so its topic takes the full width.
+- **When not:** a short list of pages with a numbered menu (component 76, Side menu); a search over a flat list of results (component 38, Search list); a marketing site (component 91, Doc search).
+- **Anatomy:** a search box (the shared search bar) over groups of topic links (a small-caps group title, then the links); the topic (the page's header, then the text in the prose style of component 90); Previous and Next links, each with its small-caps word above the topic's name. With a list of headings: On this page (a small-caps title and a list of anchor links); the aside exists only then.
+- **Looks:** the links are those of component 76 (`.ds-sidemenu__link`). The tree is 16 rem wide; the gaps are `--ds-space-4` and `--ds-space-5`. A rule (`--ds-border-thin`, `--ds-color-divider`) stands over Previous and Next. The three-column grid at 1300 px applies only when the aside exists (`.ds-docs:has(> .ds-docs__aside)`). No new token.
+- **States:** the open topic is marked with `aria-current="page"`; the search box filters as you type and says *Nothing matches* when it finds nothing; hover, focus and visited links take tokens in every state (UX-85).
+- **Keyboard and screen reader:** the tree is a `nav` named by the site; each group is a section named by its title; the links are a list. Typing filters the tree (title and keywords, every word must match); Enter opens the first topic, clears the box and closes the tree on a phone. A new topic starts at its top; an address with a heading scrolls to it.
+- **Narrow screens:** under 900 px the tree is behind a Topics button (`aria-expanded`, `aria-controls`). From 900 px the tree is always shown at the left. At 360 and 393 px the page never scrolls sideways (UX-16, UX-107).
+- **Props:** `label`, `groups` (`{ title, items: { to, label, keywords? }[] }[]`), `searchLabel`, `words`, `header`, `onThisPage` (optional), `prev`, `next`, children. Props only: a page passes data, never classes or `style=`.
+- **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
+- **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
+- **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button, no aside without a list); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.

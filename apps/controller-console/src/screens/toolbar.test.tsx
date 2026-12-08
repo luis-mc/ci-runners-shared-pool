@@ -7,7 +7,10 @@ afterEach(cleanup);
 
 describe('List toolbar (CRSP132)', () => {
   it('is on the machines list too', async () => {
-    renderApp(signedIn(), '/setup/pool');
-    expect(await screen.findByRole('group', { name: 'Machines toolbar' })).toBeTruthy();
+    // CRSP738: the machines list is /pool/machines (it was /setup/pool); its list is titled All machines.
+    renderApp(signedIn(), '/pool/machines');
+    expect(
+      await screen.findByRole('group', { name: 'All machines toolbar' }),
+    ).toBeTruthy();
   });
 });

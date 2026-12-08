@@ -2,6 +2,8 @@
 // fixed height, at every range and for every length of data. The bar heights are scaled between the lowest and the
 // highest bar. The words of the picture (label and unit) come from the page.
 export const BAR_COUNT = 32;
+/** The prototype's name for the same count. */
+export const TREND_BARS = BAR_COUNT;
 
 /** Resample to exactly `n` values: average when there are more, repeat the nearest when there are fewer. */
 export function resample(v: readonly number[], n: number): number[] {

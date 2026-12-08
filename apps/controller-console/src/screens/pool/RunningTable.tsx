@@ -11,6 +11,7 @@ import {
 } from '@crsp/ui';
 import { jobStatus, ranSeconds, type Job } from '../jobs/words';
 import { placeWords } from './poolWords';
+import { jobPath } from '../crsp/common/paths';
 
 export function RunningTable({
   running,
@@ -24,7 +25,7 @@ export function RunningTable({
     {
       id: 'job',
       header: 'Job',
-      cell: (j) => <TextLink to={`/pool/now/jobs/${j.id}`}>{j.job_name}</TextLink>,
+      cell: (j) => <TextLink to={jobPath(j.id)}>{j.job_name}</TextLink>,
     },
     { id: 'where', header: 'Machine and runner', cell: (j) => placeWords(j) },
     {

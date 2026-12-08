@@ -45,13 +45,13 @@ describe('Machine page', () => {
           runner({ machine_id: 'm1', backend: 'docker', os: 'linux', kind: 'ephemeral' }),
         ],
       });
-    renderApp(api, '/setup/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1');
     expect(
       await screen.findByText(/WSL2 is missing, Docker is not running/),
     ).toBeTruthy();
     const link = screen.getByText('Get this machine ready').closest('a')!;
     expect(link.getAttribute('href')).toBe(
-      '/setup/pool/machines/m1/ready?os=linux&kind=ephemeral&return=%2Fsetup%2Fpool%2Fmachines%2Fm1',
+      '/pool/machines/m1/ready?os=linux&kind=ephemeral&return=%2Fpool%2Fmachines%2Fm1',
     );
   });
 
@@ -59,7 +59,7 @@ describe('Machine page', () => {
     const api = signedIn()
       .on('GET', '/api/v1/machines/:id', machine())
       .on('GET', '/api/v1/runners', { items: [] });
-    renderApp(api, '/setup/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1');
     await screen.findByRole('heading', { level: 1, name: 'build-1' });
     expect(screen.queryByText('Get this machine ready')).toBeNull();
   });

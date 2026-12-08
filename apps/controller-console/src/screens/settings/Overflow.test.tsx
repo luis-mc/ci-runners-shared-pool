@@ -2,6 +2,8 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, signedIn } from '../../testing/mock';
+
+// CRSP738: Cloud overflow is /pool/shared/cloud since RELEASE-129 (it was /setup/shared/cloud).
 import {
   budgetWords,
   completeTargets,
@@ -59,7 +61,7 @@ describe('cloud overflow wait (Q-S2)', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings', { overflow_after_minutes: 0 })
       .on('PATCH', '/api/v1/settings', (c) => c.body);
-    renderApp(a, '/setup/shared/cloud');
+    renderApp(a, '/pool/shared/cloud');
     fireEvent.click(
       await screen.findByRole('radio', { name: /After 10 minutes of waiting/ }),
     );
@@ -74,7 +76,7 @@ describe('cloud overflow wait (Q-S2)', () => {
 
 describe('cloud overflow settings', () => {
   it('puts the label on its own line above the row of number fields (CRSP412, component 43)', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/setup/shared/cloud');
+    renderApp(signedIn().on('GET', '/api/v1/settings', {}), '/pool/shared/cloud');
     await screen.findByRole('heading', { name: 'Cloud overflow', level: 1 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     const label = await screen.findByLabelText(/Label of AWS EC2 runners/);
@@ -88,7 +90,7 @@ describe('cloud overflow settings', () => {
     const a = signedIn()
       .on('GET', '/api/v1/settings', {})
       .on('PATCH', '/api/v1/settings', (c) => c.body);
-    renderApp(a, '/setup/shared/cloud');
+    renderApp(a, '/pool/shared/cloud');
     await screen.findByRole('heading', { name: 'Cloud overflow', level: 1 });
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     fireEvent.change(screen.getByLabelText(/Label of AWS EC2 runners/), {
@@ -115,7 +117,7 @@ describe('cloud overflow settings', () => {
 
   it('keeps Save off and says why when AWS EC2 is on without a label', async () => {
     const a = signedIn().on('GET', '/api/v1/settings', {});
-    renderApp(a, '/setup/shared/cloud');
+    renderApp(a, '/pool/shared/cloud');
     fireEvent.click(await screen.findByRole('checkbox', { name: /Use AWS EC2 runners/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
     expect(
@@ -181,7 +183,7 @@ describe('cloud overflow now and minutes used (R5.115)', () => {
         ],
         stale: { stale: false },
       });
-    renderApp(a, '/setup/shared/cloud');
+    renderApp(a, '/pool/shared/cloud');
     expect(await screen.findByText('acme/api')).toBeTruthy();
     expect(screen.queryByText('acme/web')).toBeNull();
     expect(await screen.findByText('42 min')).toBeTruthy();

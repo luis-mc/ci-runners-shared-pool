@@ -1,5 +1,13 @@
 // Shared screen parts: the loading, could-not-load and fault states of every screen (R5.31, UX-28, UX-6).
-import { Button, Failed, Loading, Message, formatAgo, useNow } from '@crsp/ui';
+import {
+  Button,
+  Failed,
+  Loading,
+  Message,
+  PageHeader,
+  formatAgo,
+  useNow,
+} from '@crsp/ui';
 import { Component, useEffect, type ReactNode } from 'react';
 import { useRouteError } from 'react-router-dom';
 import { ApiError } from '../api/api';
@@ -20,6 +28,7 @@ export function Load<T>({
   reload,
   quietRestart = false,
   notBuilt,
+  heading,
   children,
 }: {
   result: Loaded<T>;
@@ -29,6 +38,9 @@ export function Load<T>({
   quietRestart?: boolean;
   /** Shown instead of the failed state with Try again when the controller answers 501: a retry cannot help. */
   notBuilt?: ReactNode;
+  /** The page's title when its header is drawn from the data: shown above the loading and could-not-load states, so the
+   * page has its one h1 in every state (UX-4, CRSP738). */
+  heading?: string | undefined;
   children: (data: T) => ReactNode;
 }) {
   const now = useNow();
@@ -39,25 +51,40 @@ export function Load<T>({
     const t = setTimeout(reload, RESTART_RETRY_MS);
     return () => clearTimeout(t);
   }, [restarting, reload, result]);
-  if (result.state === 'loading') return <Loading what={`Loading ${what}`} />;
+  const title = heading === undefined ? null : <PageHeader title={heading} />;
+  if (result.state === 'loading')
+    return (
+      <>
+        {title}
+        <Loading what={`Loading ${what}`} />
+      </>
+    );
   if (result.state === 'failed' && result.data === undefined) {
     if (
       notBuilt !== undefined &&
       result.error instanceof ApiError &&
       result.error.status === 501
     ) {
-      return <>{notBuilt}</>;
+      return (
+        <>
+          {title}
+          {notBuilt}
+        </>
+      );
     }
     const why =
       result.error instanceof ApiError && result.error.code === 'github_unavailable'
         ? 'GitHub is not answering.'
         : result.error.message;
     return (
-      <Failed
-        what={`Could not load ${what}.`}
-        why={`${why} Try again.`}
-        action={<Button onPress={reload}>Try again</Button>}
-      />
+      <>
+        {title}
+        <Failed
+          what={`Could not load ${what}.`}
+          why={`${why} Try again.`}
+          action={<Button onPress={reload}>Try again</Button>}
+        />
+      </>
     );
   }
   const data = result.state === 'ready' ? result.data : (result as { data: T }).data;
