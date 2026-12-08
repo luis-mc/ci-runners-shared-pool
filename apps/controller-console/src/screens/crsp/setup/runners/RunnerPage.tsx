@@ -241,7 +241,7 @@ export function checksOf(r: Runner): Check[] {
 
 function ChecksTable({ r }: { r: Runner }) {
   const columns: Column<Check>[] = [
-    { id: 'n', header: 'Check', cell: (c) => c.name },
+    { id: 'n', header: 'Test', cell: (c) => c.name },
     {
       id: 's',
       header: 'Result',
