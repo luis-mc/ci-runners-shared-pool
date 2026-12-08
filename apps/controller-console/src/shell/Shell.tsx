@@ -103,6 +103,8 @@ function AreaMenu({
     <PhoneMenu
       items={areas}
       onCommands={onCommands}
+      // UX-68: a tab row never scrolls sideways; the area's pages wrap onto more rows.
+      pagesScroll={false}
       footer={
         version ? <TextLink to="/settings/updates">{`v${version}`}</TextLink> : null
       }
