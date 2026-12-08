@@ -1751,3 +1751,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/CardLines.tsx`, `packages/ui/src/components.css` (`.ds-count-line`, `.ds-quiet-line`, `.ds-inline-facts`, `.ds-state-lines`, `.ds-unit-blocks`).
 - **Rules:** CORE-2, CORE-3, CORE-5, UX-16, UX-49, UX-86.
 - **Guard:** `packages/ui/src/components/CardLines.test.tsx`; the DOM layout checks at 360, 393 and 1300 px on `/`.
+
+### Amended by CRSP767
+
+- **Component 8 (Pane):** `bare` draws the pane frame without its title; the title still names the region for a screen reader. For a page whose header already says what the one table is (Shared services, as the review build draws it), so the table stays inside a pane (UX-10) without repeating the page title.

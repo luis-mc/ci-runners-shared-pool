@@ -8874,10 +8874,16 @@ fieldset.ds-chips {
   list-style: none;
   min-inline-size: 0;
 }
+/* One state column for every row, as wide as the longest state word (at least 7.5em): a long word such as
+   "not taking jobs" never runs under the link beside it. */
+.ds-state-lines {
+  grid-template-columns: minmax(7.5em, max-content) minmax(0, 1fr);
+  column-gap: var(--ds-space-2);
+}
 .ds-state-lines__row {
   display: grid;
-  grid-template-columns: 7.5em minmax(0, 1fr);
-  gap: var(--ds-space-2);
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: baseline;
   min-inline-size: 0;
   font-size: var(--ds-size-1);
