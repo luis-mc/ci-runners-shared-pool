@@ -5,3 +5,9 @@ Plan: carry own commits of 763, 760, 761, 762, 772, 773 in order; regenerate gen
 
 ## Steps
 - [x] toolchain set up (Node 24, go1.27.4, golangci-lint v2.15.0, gitleaks 8.30.1, dev-standards)
+- [x] CRSP763 carried (19 commits; includes the CRSP760 and CRSP761 own commits, which came into 763 through its merge). Conflicts: Failures.tsx (kept CRSP780 primary in the action bar, added the re-run pane), doctor spec (kept CRSP780 Passing line, added the leftovers text).
+- [x] CRSP760, CRSP761: all own commits already carried via 763 (git cherry shows no own commit left).
+- [x] CRSP762 carried (4 commits). Generated docs/index.html and docs/features/index.md taken from main, regenerate below.
+- [x] CRSP772 carried (19 commits; the generated review-visuals commit was skipped as empty, regenerate below). Next-version CHANGES.md and content.md kept both sides.
+- [x] CRSP773 carried (3 commits), no conflicts.
+- [ ] regenerate docs and codegen, checks, e2e gate, push
