@@ -4,6 +4,7 @@
 // The numbers are live (images, registry, caches, settings, installations, webhook). Shared parts only.
 import {
   Page,
+  Pane,
   PageHeader,
   Status,
   Table,
@@ -135,8 +136,10 @@ export function SharedServicesPage() {
       <PageHeader title={W.title} lead={W.lead} />
       <Load result={result} what="the shared services" reload={reload}>
         {(rows) => (
-          // CRSP767: no pane frame title; the table has its caption only (prototype `SharedServicesScreen`).
-          <Table caption={W.title} columns={COLUMNS} rows={rows} rowKey={(r) => r.id} />
+          // CRSP767: the pane frame without a drawn title; the table has its caption only (prototype `SharedServicesScreen`).
+          <Pane title={W.title} bare>
+            <Table caption={W.title} columns={COLUMNS} rows={rows} rowKey={(r) => r.id} />
+          </Pane>
         )}
       </Load>
     </Page>

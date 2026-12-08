@@ -11,7 +11,6 @@ import {
   RowPressAction,
   SelectField,
   Table,
-  TextField,
   type Column,
 } from '@crsp/ui';
 import { useState } from 'react';
@@ -182,13 +181,15 @@ export function MachineDefaults({
               grow: 2,
               cell: (d) =>
                 d.notBuilt || !admin ? (
-                  <TextField
+                  // A value that cannot be changed is a select with only its own value: the row keeps the same box and height.
+                  <SelectField
                     label={d.name}
                     help={d.notBuilt ? `${d.help} ${WORDS.notBuilt}.` : d.help}
-                    value={labelOf(d, d.defaultOf(pool))}
-                    readOnly
+                    value={d.defaultOf(pool)}
+                    choices={[
+                      { value: d.defaultOf(pool), label: labelOf(d, d.defaultOf(pool)) },
+                    ]}
                     onChange={() => undefined}
-                    width="medium"
                   />
                 ) : (
                   <SelectField

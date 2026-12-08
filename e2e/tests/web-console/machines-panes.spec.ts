@@ -12,16 +12,16 @@ for (const width of [360, 393, 1300]) {
     }) => {
       await signedIn().install(page);
       await page.goto('/pool/machines');
-      // The list is Pool > Machines: the All machines pane holds the treegrid; the search is in the filter bar above it.
+      // CRSP767: the All machines pane holds the treegrid; the filter row has the System chips, Size and Type, no search.
       const pane = page.getByRole('region', { name: /^All machines/ });
       await expect(pane.getByRole('treegrid')).toBeVisible();
+      // A phone folds the filters behind one Filters button (shared Filter bar, LOOK221).
+      if (width >= 700)
+        await expect(page.getByRole('group', { name: 'System' })).toBeVisible();
+      else await expect(page.getByRole('button', { name: /^Filters/ })).toBeVisible();
       await expect(
         page.locator('button[data-primary], a[data-kind="primary"]'),
       ).toHaveCount(1);
-      // LOOK221 (D362): on a phone the bar folds to one line and its Filters button opens the search in place (the
-      // open panel has its own Done, so the page's one primary is counted with the bar folded).
-      if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();
-      await expect(page.getByRole('textbox', { name: 'Search machines' })).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);

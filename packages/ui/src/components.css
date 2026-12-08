@@ -8931,3 +8931,98 @@ fieldset.ds-chips {
     display: none;
   }
 }
+/* Component 138: card lines (CRSP767, prototype overview205 `p-ov-*`). One inline line per fact inside an overview
+   card: no small-caps label stack, no rule at the left. Tokens only. */
+.ds-count-line,
+.ds-quiet-line {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+.ds-count-line__n {
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-bold);
+}
+.ds-count-line__item[data-tone='warning'],
+.ds-count-line__item[data-tone='warning'] .ds-count-line__n {
+  color: var(--ds-color-needs-you);
+}
+.ds-count-line__item[data-tone='danger'],
+.ds-count-line__item[data-tone='danger'] .ds-count-line__n {
+  color: var(--ds-color-problem);
+}
+.ds-inline-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ds-space-1) var(--ds-space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--ds-size-1);
+}
+.ds-inline-facts__row {
+  display: contents;
+}
+.ds-inline-facts__name {
+  color: var(--ds-color-text-muted);
+}
+.ds-inline-facts__value {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-state-lines,
+.ds-unit-blocks {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+/* One state column for every row, as wide as the longest state word (at least 7.5em): a long word such as
+   "not taking jobs" never runs under the link beside it. */
+.ds-state-lines {
+  grid-template-columns: minmax(7.5em, max-content) minmax(0, 1fr);
+  column-gap: var(--ds-space-2);
+}
+.ds-state-lines__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  min-inline-size: 0;
+  font-size: var(--ds-size-1);
+}
+.ds-state-lines__body {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-unit-blocks__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--ds-space-2);
+  align-items: baseline;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+  font-size: var(--ds-size-1);
+}
+.ds-unit-blocks__item:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+.ds-unit-blocks__head {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-unit-blocks__aside {
+  justify-self: end;
+}
+.ds-unit-blocks__line {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ds-space-3);
+  color: var(--ds-color-text-muted);
+}

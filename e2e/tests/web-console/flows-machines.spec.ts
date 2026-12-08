@@ -129,35 +129,25 @@ test('Agent recovery: the state is shown, Recover is locked while it runs, then 
   await expect(section.getByRole('button', { name: 'Recover' })).toBeDisabled();
 });
 
-test('Remove runners names each runner and its job, then removes with the yes', async ({
-  page,
-}) => {
+// CRSP767: the list has no row ticks or bulk Remove (prototype `RunnersScreen`); a failed runner is removed from its row on the
+// Issues tab, and the question names the runner.
+test('Remove a failed runner names it, then removes with the yes', async ({ page }) => {
   const mock = signedIn()
     .on('GET', '/api/v1/runners', {
       items: [
         runner({
-          state: 'busy',
-          current_job: {
-            id: 9,
-            repository: 'octo/app',
-            run_id: 1,
-            run_attempt: 1,
-            github_job_id: 1,
-            job_name: 'e2e',
-            labels: [],
-            state: 'running',
-          },
+          state: 'failed',
+          failed_reason: 'The runner service stopped.',
+          reason: 'The runner service stopped.',
         }),
       ],
     })
     .on('DELETE', '/api/v1/runners/:id', runner());
   await mock.install(page);
-  await page.goto('/pool/runners');
-  await page.getByRole('checkbox', { name: 'Select crsp-linux-1' }).check();
-  await page.getByRole('button', { name: 'Remove 1 runner' }).click();
+  await page.goto('/pool/runners/issues');
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Remove these runners?' });
   await expect(dialog).toContainText('Runner crsp-linux-1');
-  await expect(dialog).toContainText('octo/app e2e');
   await dialog.getByRole('button', { name: 'Remove' }).click();
   await expect.poll(() => mock.count('DELETE', '/api/v1/runners/r1')).toBe(1);
 });

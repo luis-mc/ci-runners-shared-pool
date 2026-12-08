@@ -8,6 +8,7 @@ import { TextLink } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import { repoShort, runnerShort } from './format';
 import { GITHUB_HOSTED } from './model/types';
+import { runWord } from './words';
 import { jobPath, machinePath, repoRunsPath, runPath, runnerPath } from './paths';
 
 export * from './paths';
@@ -18,16 +19,12 @@ export function RunLink({
   job,
   children,
 }: {
-  run: { id: number; number: number; title: string };
+  run: { id: number; number?: number | undefined; title: string };
   /** Pick this job's log on the run page. */
   job?: number | undefined;
   children?: ReactNode;
 }) {
-  return (
-    <TextLink to={runPath(run.id, job)}>
-      {children ?? `#${run.number} ${run.title}`}
-    </TextLink>
-  );
+  return <TextLink to={runPath(run.id, job)}>{children ?? runWord(run)}</TextLink>;
 }
 
 export function JobLink({

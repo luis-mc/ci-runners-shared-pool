@@ -34,7 +34,7 @@ const workflowFile = (w: string): string =>
 /** The run of a record: a `RunItem` (page) or a `RunSummary` (list row). `jobs` are the page ids of its jobs. */
 export function runDefOf(r: RunItem | RunSummary, jobs: readonly number[] = []): RunDef {
   const attempts = r.attempts?.length ? r.attempts.length : r.attempt;
-  const title = r.title ?? r.workflow;
+  const title = r.title || r.workflow_name || r.workflow;
   const pr =
     r.pull_request !== undefined && r.pull_request !== null
       ? {
@@ -48,7 +48,7 @@ export function runDefOf(r: RunItem | RunSummary, jobs: readonly number[] = []):
   const previous = r.attempts?.filter((a) => a < r.attempt).sort((a, b) => b - a)[0];
   return {
     id: r.id,
-    number: r.id,
+    number: r.run_number || undefined,
     title,
     repo: r.repository,
     pr,
@@ -57,7 +57,7 @@ export function runDefOf(r: RunItem | RunSummary, jobs: readonly number[] = []):
     actor: r.actor ?? '',
     attempt: r.attempt,
     attempts,
-    workflow: r.workflow,
+    workflow: r.workflow_name || r.workflow,
     workflowFile: workflowFile(r.workflow),
     sha: r.head_sha.slice(0, 7),
     jobs,
@@ -250,7 +250,7 @@ function runViewOf(
 export function jobItemOf(j: Job, now: number): JobItem {
   const run: RunDef = {
     id: j.run_id,
-    number: j.run_id,
+    number: undefined,
     title: j.run_title ?? j.workflow ?? '',
     repo: j.repository,
     pr:

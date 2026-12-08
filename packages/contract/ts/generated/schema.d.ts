@@ -9076,6 +9076,10 @@ export interface components {
         };
         /** @description One run attempt in a list. */
         RunSummary: {
+            /** @description CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown. */
+            workflow_name?: string;
+            /** @description CRSP767. GitHub's run number of the workflow (the `#777` in `CI */
+            run_number?: number;
             /** @description Port P5. The run's title as GitHub shows it. */
             title?: string;
             /** @description Port P5. The GitHub login that started or re-ran the run. */
@@ -9322,6 +9326,10 @@ export interface components {
         };
         /** @description A run attempt with its jobs and needs graph. */
         RunItem: {
+            /** @description CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown. */
+            workflow_name?: string;
+            /** @description CRSP767. GitHub's run number of the workflow (the `#777` in `CI */
+            run_number?: number;
             /** @description Port P5. The run's title as GitHub shows it. */
             title?: string;
             /** @description Port P5. The GitHub login that started or re-ran the run. */

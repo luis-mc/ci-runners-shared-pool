@@ -12888,6 +12888,9 @@ type RunItem struct {
 	RepositoryId     *int64     `json:"repository_id,omitempty"`
 	Result           *JobResult `json:"result,omitempty"`
 
+	// RunNumber CRSP767. GitHub's run number of the workflow (the `#777` in `CI
+	RunNumber *int `json:"run_number,omitempty"`
+
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
 
@@ -12903,7 +12906,10 @@ type RunItem struct {
 	Title    *string `json:"title,omitempty"`
 	Trigger  string  `json:"trigger"`
 	Workflow string  `json:"workflow"`
-	Worktree *string `json:"worktree,omitempty"`
+
+	// WorkflowName CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+	WorkflowName *string `json:"workflow_name,omitempty"`
+	Worktree     *string `json:"worktree,omitempty"`
 }
 
 // RunItemOverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
@@ -13054,6 +13060,9 @@ type RunSummary struct {
 	RepositoryId *int64                 `json:"repository_id,omitempty"`
 	Result       *JobResult             `json:"result,omitempty"`
 
+	// RunNumber CRSP767. GitHub's run number of the workflow (the `#777` in `CI
+	RunNumber *int `json:"run_number,omitempty"`
+
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
 
@@ -13069,9 +13078,12 @@ type RunSummary struct {
 	Title *string `json:"title,omitempty"`
 
 	// TotalSeconds Wall time from created to completed, or to now while open.
-	TotalSeconds *int    `json:"total_seconds,omitempty"`
-	Trigger      string  `json:"trigger"`
-	Workflow     string  `json:"workflow"`
+	TotalSeconds *int   `json:"total_seconds,omitempty"`
+	Trigger      string `json:"trigger"`
+	Workflow     string `json:"workflow"`
+
+	// WorkflowName CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+	WorkflowName *string `json:"workflow_name,omitempty"`
 	Worktree     *string `json:"worktree,omitempty"`
 }
 
