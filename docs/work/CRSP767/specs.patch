@@ -175,7 +175,7 @@ index abe229bd..b2768934 100644
          page.locator('button[data-primary], a[data-kind="primary"]'),
        ).toHaveCount(1);
 diff --git a/e2e/tests/web-console/pool-machines.spec.ts b/e2e/tests/web-console/pool-machines.spec.ts
-index 8c7ae7cf..613dd24d 100644
+index 8c7ae7cf..d471a086 100644
 --- a/e2e/tests/web-console/pool-machines.spec.ts
 +++ b/e2e/tests/web-console/pool-machines.spec.ts
 @@ -39,8 +39,11 @@ for (const width of [360, 393, 1300]) {
@@ -191,6 +191,15 @@ index 8c7ae7cf..613dd24d 100644
        // prototype: the old card and its runner table are gone
        await expect(page.getByRole('region', { name: 'build-1' })).toHaveCount(0);
        expect(
+@@ -66,7 +69,7 @@ for (const width of [360, 393, 1300]) {
+         'Jobs over time',
+         'Machine facts',
+       ])
+-        await expect(page.getByRole('region', { name })).toBeVisible();
++        await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+       await expect(page.locator('h1')).toHaveCount(1);
+       expect(
+         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
 diff --git a/e2e/tests/web-console/registry.spec.ts b/e2e/tests/web-console/registry.spec.ts
 index 78205ecf..ac9df737 100644
 --- a/e2e/tests/web-console/registry.spec.ts
