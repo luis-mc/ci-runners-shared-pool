@@ -93,7 +93,9 @@ const columns: Column<Item>[] = [
     sort: (x) => x.cost_usd ?? 0,
     line: 2,
   },
-  { id: 'act', header: W.action, cell: (x) => <ElsewhereAction x={x} />, line: 1 },
+  // On a phone the job's own line also holds Details, so the action folds onto the second line and the job keeps its
+  // words whole (UX-49).
+  { id: 'act', header: W.action, cell: (x) => <ElsewhereAction x={x} />, line: 2 },
 ];
 
 const keyOf = (x: Item, i: number): string => `${x.repository}/${x.job_name}/${i}`;

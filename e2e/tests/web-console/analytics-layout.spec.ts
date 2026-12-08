@@ -22,7 +22,10 @@ const RANGES = ['24 h', '7 days', '14 days', '30 days', '90 days'];
 // The panes of a page: the regions other than a table's sideways scroll box (CRSP753, LOOK223: every table sits in an
 // always-on HScroll box, a region named "<caption>, scroll sideways").
 const panes = (page: Page) =>
-  page.getByRole('region').and(page.locator(':not(.ds-hscroll__box)'));
+  // The action bar is a region too, but not a pane (UX-71).
+  page
+    .getByRole('region')
+    .and(page.locator(':not(.ds-hscroll__box):not(.ds-action-bar)'));
 
 for (const width of [360, 393, 1300]) {
   test.describe(`analytics at ${width} px`, () => {
@@ -216,7 +219,10 @@ for (const width of [360, 393, 1300]) {
       await expect(measured).toBeVisible();
       await expect(steps).toBeVisible();
       await expect(panes(page)).toHaveCount(2);
-      await expect(measured.getByRole('button', { name: /^Apply/ })).toBeVisible();
+      // Apply is the page's one primary, so it sits in the shared action bar, not in the pane (UX-4, UX-71).
+      const bar = page.locator('.ds-action-bar');
+      await expect(bar.getByRole('button', { name: /^Apply/ })).toBeVisible();
+      await expect(measured.getByRole('button', { name: /^Apply/ })).toHaveCount(0);
       await expect(measured.getByRole('button', { name: /^Hide 7 days/ })).toBeVisible();
       await expect(measured.getByText('Why', { exact: true })).toBeVisible();
       // The change to make, in numbers (Now and After), from the plan of the finding.
@@ -401,8 +407,11 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByRole('region', { name: 'Flake rate', exact: true }),
       ).toBeVisible();
+      // The page's one primary, in the shared action bar (UX-4, UX-71).
       await expect(
-        page.getByRole('button', { name: 'Open the latest failed run' }),
+        page
+          .locator('.ds-action-bar')
+          .getByRole('button', { name: 'Open the latest failed run' }),
       ).toBeVisible();
       await noSideways(page);
     });

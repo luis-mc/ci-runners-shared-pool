@@ -214,6 +214,9 @@ export function DoctorScreen() {
   const at = clockOf(data?.last_run_at);
   const areas = [...new Set(pass.map((f) => areaOf(f.check)))].sort(areaOrder);
 
+  // Fix all is the action bar's primary while two or more safe fixes wait or fixes run.
+  const fixBar = safe.length >= 2 || busyFixes > 0 || fixes.all.running;
+
   const runButton = (word: string) => (
     <Button
       busy={checking}
@@ -295,7 +298,11 @@ export function DoctorScreen() {
               />
             ) : null}
             {noRun ? null : (
-              <Pane title={W.passing} count={pass.length} actions={runButton(W.runAgain)}>
+              <Pane
+                title={W.passing}
+                count={pass.length}
+                actions={fixBar ? runButton(W.runAgain) : undefined}
+              >
                 {areas.map((g) => {
                   const mine = pass.filter((f) => areaOf(f.check) === g);
                   return (
@@ -324,7 +331,7 @@ export function DoctorScreen() {
           <FactGrid dense items={[{ name: W.lastCheck, value: at || W.notSet }]} />
         )}
       </MoreSection>
-      {safe.length >= 2 || busyFixes > 0 || fixes.all.running ? (
+      {fixBar ? (
         <ActionBar
           label={W.title}
           status={
@@ -345,8 +352,9 @@ export function DoctorScreen() {
             </Button>
           }
         />
-      ) : // No run yet, or the findings could not load: Run checks is the one thing to do, the action bar's primary (UX-4).
-      noRun || result.state === 'failed' ? (
+      ) : // No Fix all: Run checks (no run yet, or the findings could not load) or Run checks again is the screen's one
+      // primary, in the action bar (UX-4, UX-71); the Passing pane carries Run checks again only beside a Fix all bar.
+      noRun || result.state === 'failed' || data !== undefined ? (
         <ActionBar
           label={W.title}
           primary={
@@ -358,7 +366,7 @@ export function DoctorScreen() {
               reason={admin ? undefined : W.viewer}
               onPress={() => void start.run()}
             >
-              {W.runFirst}
+              {noRun || result.state === 'failed' ? W.runFirst : W.runAgain}
             </Button>
           }
         />

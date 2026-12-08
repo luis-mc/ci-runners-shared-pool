@@ -127,7 +127,11 @@ for (const width of [360, 393, 1300]) {
       await page.goto('/analytics/suggestions/1');
       const measured = page.getByRole('region', { name: 'Measured' });
       await expect(measured.getByRole('table')).toContainText('linux-box');
-      await measured.getByRole('button', { name: /^Apply/ }).click();
+      // Apply is the page's one primary, in the shared action bar (UX-4, UX-71).
+      await page
+        .locator('.ds-action-bar')
+        .getByRole('button', { name: /^Apply/ })
+        .click();
       await expect(
         page.getByText('Applied. crsp checks the saving on the next runs.'),
       ).toBeVisible();

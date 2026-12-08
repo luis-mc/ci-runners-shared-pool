@@ -3,6 +3,7 @@
 // a spec asserts the list is empty. No screenshots.
 import type { Page } from '@playwright/test';
 import { failure, machine, repository, runner, signedIn, type Mock } from './fixtures';
+import { compareRead } from './analytics-fixtures';
 import { insightsApi } from './insights-fixtures';
 import { jobsAndDoctor } from './jobs-doctor-fixtures';
 import type { ConsoleRoute } from './routes';
@@ -234,6 +235,8 @@ export async function openRoute(
   const mode = opts.mode ?? 'dark';
   const state = opts.state ?? 'data';
   const mock = insightsApi(jobsAndDoctor(signedIn()));
+  // Analytics > Compare reads its own endpoint; without it the data state was the could-not-load one.
+  mock.on('GET', '/api/v1/compare', compareRead);
   // The checks of one commit (Pool > Now > Checks): one failed, one passed.
   mock.on('GET', '/api/v1/commits/:sha/checks', {
     sha: 'a1b2c3d4e5f6',
@@ -340,6 +343,22 @@ export async function settle(page: Page, mode: Mode, loading = false): Promise<v
   await frames(page);
 }
 
+/**
+ * D430 (CRSP753), UX-93: a part may declare an invisible hit box (an absolute ::before or ::after that takes presses)
+ * reaching past its painted box, as the compact view tab does. The box is no content: it widens scrollWidth, but
+ * nothing is cut or scrolls. `sideOverflow(e)` is true when e's own content (its text and child boxes) is wider than
+ * the box that shows it, with such hit boxes left out.
+ */
+const SIDE_OVERFLOW = `const hitBox = (e) => ['::before', '::after'].some((p) => { const cs = getComputedStyle(e, p); return cs.content !== 'none' && cs.content !== 'normal' && cs.display !== 'none' && (cs.position === 'absolute' || cs.position === 'fixed') && cs.pointerEvents !== 'none' && cs.visibility !== 'hidden'; });
+    const sideOverflow = (e) => {
+      if (!(e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0)) return false;
+      if (!hitBox(e) && !Array.from(e.querySelectorAll('*')).some(hitBox)) return true;
+      const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
+      const left = r.left + parseFloat(s.borderLeftWidth), right = left + e.clientWidth;
+      const rg = document.createRange(); rg.selectNodeContents(e); const c = rg.getBoundingClientRect();
+      return c.width > 0 && (c.right > right + 1 || c.left < left - 1);
+    };`;
+
 /** The measures. Each is a function body run in the page; it returns a list of problem lines. */
 const MEASURES = {
   ...TEXT_MEASURES,
@@ -398,13 +417,13 @@ const MEASURES = {
     }
     return bad;`,
   /** UX-4: one primary button on the screen (a screen that offers an action has exactly one). The tabs and
-   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary), the phone Sort of a table (LOOK223: the table head's sort moved out, D427) and the live mark of a page header's title line (LOOK222: a status, not an action, D429) are not the screen's actions. */
+   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary), the phone Sort of a table (LOOK223: the table head's sort moved out, D427) and the live mark of a page header's title line (LOOK222: a status, not an action, D429) and the Hide x of a note (component 230: it closes the note) are not the screen's actions. */
   primary: `${VISIBLE}
     // CRSP741 (D360): the docs layout body is prose; its buttons only open pages, so it is not judged here.
     const inDocs = (e) => !!e.closest('.ds-docs__body');
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter((e) => visible(e) && !inDocs(e));
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row], .ds-table-sort, .ds-page-header__live') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row], .ds-table-sort, .ds-page-header__live, .ds-message__dismiss') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,
@@ -423,6 +442,7 @@ const MEASURES = {
     return out;`,
   /** UX-15, UX-49: nothing in a nav, a menu or a tab row scrolls sideways. */
   navScroll: `${VISIBLE}
+    ${SIDE_OVERFLOW}
     const bad = [];
     const roots = document.querySelectorAll('nav, [role=menu], [role=menubar], [role=tablist], .ds-topmenu, .ds-tabs, .ds-popover');
     const seen = new Set();
@@ -430,7 +450,7 @@ const MEASURES = {
       for (const e of [root, ...root.querySelectorAll('*')]) {
         if (seen.has(e) || !visible(e)) continue;
         seen.add(e);
-        if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) bad.push(label(e) + ' scrolls sideways (' + e.scrollWidth + ' px in ' + e.clientWidth + ' px)');
+        if (sideOverflow(e)) bad.push(label(e) + ' scrolls sideways (' + e.scrollWidth + ' px in ' + e.clientWidth + ' px)');
       }
     }
     return bad;`,
@@ -483,6 +503,7 @@ const MEASURES = {
     return bad;`,
   /** UX-69 (LOOK36): the phone's Menu button, the first label of every tab row and the page title share the frame's left edge, and no tab label is cut or wrapped inside itself. A label starts where the page starts, not one tab padding further in. */
   tabEdges: `${VISIBLE}
+    ${SIDE_OVERFLOW}
     const main = document.querySelector('main');
     if (!main) return [];
     const mp = getComputedStyle(main);
@@ -512,7 +533,7 @@ const MEASURES = {
         const rg = document.createRange(); rg.selectNodeContents(t);
         for (const x of rg.getClientRects()) tops.add(Math.round(x.top));
         if (tops.size > 1) bad.push('tab ' + name + ' wraps onto ' + tops.size + ' lines');
-        if (t.scrollWidth > t.clientWidth + 1) bad.push('tab ' + name + ' is wider than its box');
+        if (sideOverflow(t)) bad.push('tab ' + name + ' is wider than its box');
       }
       const h1 = document.querySelector('main h1');
       if (h1 && visible(h1)) {
