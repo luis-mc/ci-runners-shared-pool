@@ -2,6 +2,11 @@
 
 Owner: "during the night port prototype Doctor, Analytics and Settings into the console app". Three agents run at once, one per area: CRSP745 Doctor, CRSP746 Analytics, CRSP747 Settings. Read `agent-common.md` (setup, docs, commits, spec rule) first; this file overrides its branch and PR lines.
 
+## Length (read this)
+This is an overnight task of several hours. Never stop because the work is large, and never end a run with "plan only": port piece by piece in the order of your report's plan, commit and push after each piece, keep going until every page is ported and checked. NOT READY is only for a real blocker (a missing API you cannot add, a failing check you cannot fix), never for size.
+
+Docs pin: build the docs index with dev-standards `db9a623efdfc8d8efb95b3db3af65ab3f26d7ac7` (the pin in `.github/workflows/dev-standards.yml`); the pre-push hook checks against it.
+
 ## Source and target
 - Source of truth: the owner's review build, branch `origin/LOOK145-review-1207`, folder `apps/ci-run-prototype/src` (routes in `main.tsx`; the area's screens are imported there). Run it: worktree of that branch, `pnpm install --frozen-lockfile`, `pnpm --filter ci-run-prototype dev` (port 5290).
 - Target: `apps/controller-console` with the shared UI package `packages/ui` (the same package the prototype uses). Today's console addresses come from `apps/controller-console/src/screens/crsp/common/paths.ts`; routes in `screens/crsp/routes.tsx`.
