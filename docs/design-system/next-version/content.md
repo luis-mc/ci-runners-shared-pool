@@ -1394,6 +1394,9 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
+| Rebuild now | Row action of a machine image (Images, Builds tab, Image of each machine): rebuilds it after a question; the old image serves until the new one is ready. A press. Admin only (busy word: Rebuilding). |
+| Build again | Row action of an image build that is done or failed (Images, Builds tab): rebuilds the image of its machine after a question. A press. Admin only (busy word: Building). |
+| Clear | Row action of a cache of a machine (Images, Caches tab): empties it after a question. A press, danger. Admin only (busy word: Clearing). |
 | Why, Details | Button inside a cell that has a long text, to read it whole. Not a row action. |
 
 ## Jobs redesign words (LOOK40, concept A, owner decisions of 20 Nov 2026; feature ci-run-insights)
@@ -4185,3 +4188,29 @@ The topics, in the order of the tree:
 | `/help/settings` | Reference | Settings | Every setting, in one line. |
 | `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
 | `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |
+
+## Images page words (CRSP768)
+
+The Images page of Setup > Shared services (prototype LOOK145-review-1207 `ImagesScreen`, owner decision D346): one page for the images, their builds and the registry. It replaces the words of the page title, lead and folds of "Images and caches words (LOOK187)" and the title and lead of the Image registry page; the state, button and busy words of that section stay.
+
+| Words | Where |
+| --- | --- |
+| Images; {n} of {all} images up to date; failed | Title and title-line facts of the page. |
+| Needs you; Working | The first word of the live mark's sentence. |
+| Build failed: {image}. {why} The last good image is still used. / No good image exists yet. | The message of a failed build above the tabs, with Build again. |
+| Images tabs; Images, Builds, Profiles, Caches, Mirror, Retention, Scans, Settings | The tab row's name and its tabs, in this order. Each tab is its own address (`?tab=`). |
+| Image, Key, State, Size, Pulls 7 d, Used by, Build, Scan | The columns of the Images tab. |
+| queued, building {n} of {total}, build failed, cancelled, built {when} | The Build cell of an image version. |
+| not scanned yet, queued, scanning, scanned, scan failed | The Scan cell and the Scans tab. |
+| Builds; Image, State, Step, Time, Machine, Reason, Failure class, When; {took}, typical {typical}; Log tail | The Builds tab table, its time cell and the log in a row's details. |
+| first runner, layers changed, pin updated, base updated, asked, stack changed, not in the registry | The reason of a build. |
+| No builds yet. A machine builds its image when its first runner starts. | Empty Builds table. |
+| Image of each machine; Machine, State, Base, Size, Built | The pane under the builds with Rebuild now. |
+| Profiles; Profile, Kind, Layers, Toolchains, Used by, Services; No profiles yet. | The Profiles tab. |
+| Caches of each machine; Cache, Size, State, Entries, Machine, Last cleared; Could not clear it. {why} | The Caches tab table under the shared cache. |
+| Downloads | The pane of the Mirror tab under the mirror. |
+| Recommendations; Clean up now; Cleaning up; Could not clean up. {why} | The Retention tab under the budgets. |
+| Scanned; Not scanned yet; Scan failed; Pushed | The facts and the column of the Scans tab. |
+| Where it runs; Machine; Folder; New folder; State; not running, read-only while it cleans up, running; Weekly cleanup; Next cleanup; Last 7 days; Pulls; Builds avoided; Time saved; Pulled from the internet | The Settings tab. |
+| Open the images | The link back from an image page and the replace wizard (was Open the registry). |
+
