@@ -105,7 +105,7 @@ export function Section({
 }
 
 /** The live mark of a page header's title line (LOOK222): a dot and the time of the last change. The full sentence is its
- * accessible name and tooltip; a press (a tap on a phone) shows it under the title line until a press outside or Escape. */
+ * tooltip; the accessible name starts with the visible word and time (axe label-content-name-mismatch); a press (a tap on a phone) shows it under the title line until a press outside or Escape. */
 export interface PageLive {
   /** The time of the last change: "08:02". */
   at: string;
@@ -127,7 +127,7 @@ function LiveDot({ live }: { live: PageLive }) {
         ref={buttonRef}
         type="button"
         className="ds-page-header__live-mark"
-        aria-label={live.text}
+        aria-label={`${live.word ?? LIVE_WORDS.live} ${live.at}. ${live.text}`}
         aria-expanded={open}
         title={live.text}
         onClick={() => setOpen((o) => !o)}

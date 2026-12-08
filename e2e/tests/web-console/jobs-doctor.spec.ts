@@ -29,12 +29,12 @@ test('Jobs: a waiting job is listed with its state; History: Passed lists finish
   await expect(page.getByRole('heading', { level: 1, name: 'CRSP' })).toBeVisible();
   // The live Jobs list says in the row that the job waits; the reason is on the job's own page (Why it waits).
   await page.goto('/jobs');
-  const active = page.getByRole('treegrid', { name: 'Jobs that run or wait now' });
+  const active = page.getByRole('table', { name: 'Jobs that run or wait now' });
   await expect(
-    active.getByRole('row', { name: /e2e/ }).getByText('waiting'),
+    active.getByRole('row', { name: /e2e/ }).getByText('waiting', { exact: true }),
   ).toBeVisible();
   await expect(
-    active.getByRole('row', { name: /build/ }).getByText('running'),
+    active.getByRole('row', { name: /build/ }).getByText('running', { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Why' })).toHaveCount(0);
   await page.goto('/jobs/history');
@@ -49,7 +49,7 @@ test('Jobs: a waiting job is listed with its state; History: Passed lists finish
       ),
     )
     .toBe(true);
-  const done = page.getByRole('treegrid', { name: 'Finished jobs' });
+  const done = page.getByRole('table', { name: 'Finished jobs' });
   await expect(done.getByRole('link', { name: /^test-\d$/ })).toHaveCount(3);
 });
 
@@ -59,7 +59,7 @@ test('History: the range asks for a from date, and Export asks for the same list
   const mock = jobsAndDoctor(signedIn()).on('GET', '/api/v1/machines', { items: [] });
   await mock.install(page);
   await page.goto('/jobs/history');
-  await expect(page.getByRole('treegrid', { name: 'Finished jobs' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Finished jobs' })).toBeVisible();
   await page.getByText('More', { exact: true }).click();
   await page.getByLabel('How far back').selectOption('7');
   await expect
@@ -88,7 +88,7 @@ test('History: a job goes straight to the job page', async ({ page }) => {
     .install(page);
   await page.goto('/jobs/history');
   await page
-    .getByRole('treegrid', { name: 'Finished jobs' })
+    .getByRole('table', { name: 'Finished jobs' })
     .getByRole('link', { name: /^test-\d$/ })
     .first()
     .click();
@@ -252,21 +252,24 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     .install(page);
   // The Pool area has Repositories, Runs and Jobs; Setup has its five pages. Live and History are a switch inside a page.
   await page.goto('/jobs');
-  await expect(page.getByRole('tab', { name: 'Jobs' })).toHaveAttribute(
+  // CRSP770: the page has its own tab rows (Live, History, Issues; the views), so the area's row is read by its name.
+  const pool = page.getByRole('tablist', { name: 'Pool sections' });
+  await expect(pool.getByRole('tab', { name: 'Jobs' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
-  expect(await page.getByRole('tab').allTextContents()).toEqual([
+  expect(await pool.getByRole('tab').allTextContents()).toEqual([
     'Repositories',
     'Runs',
     'Jobs',
   ]);
   await page.goto('/pool/machines');
-  await expect(page.getByRole('tab', { name: 'Machines' })).toHaveAttribute(
+  const setup = page.getByRole('tablist', { name: 'Setup sections' });
+  await expect(setup.getByRole('tab', { name: 'Machines' })).toHaveAttribute(
     'aria-selected',
     'true',
   );
-  expect(await page.getByRole('tab').allTextContents()).toEqual([
+  expect(await setup.getByRole('tab').allTextContents()).toEqual([
     'Repositories',
     'Pool configuration',
     'Machines',

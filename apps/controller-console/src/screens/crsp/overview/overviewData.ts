@@ -44,6 +44,8 @@ export interface Warning {
   word: string;
   title: string;
   to: string;
+  /** The problem kind: the Doctor check that found it. */
+  check: string;
 }
 
 const SEVERITY: Record<StatusKind, number> = {
@@ -65,8 +67,29 @@ export function warningsOf(findings: readonly Finding[]): Warning[] {
       word: f.severity === 'fail' ? 'error' : 'warning',
       title: f.title,
       to: problemPath(f),
+      check: f.check,
     }))
     .sort((a, b) => SEVERITY[a.kind] - SEVERITY[b.kind]);
+}
+
+export interface WarningGroup extends Warning {
+  /** How many findings of this kind and severity. */
+  count: number;
+}
+
+/** One row per problem kind (the same check, severity and title, so "no online runner carries the labels of X" is one row
+ * said six times), worst first; the count says how many findings it stands for. */
+export function groupWarnings(all: readonly Warning[]): WarningGroup[] {
+  const groups = new Map<string, WarningGroup>();
+  for (const w of all) {
+    const key = `${w.kind}:${w.check}:${w.title}`;
+    const hit = groups.get(key);
+    if (hit) hit.count += 1;
+    else groups.set(key, { ...w, key, count: 1 });
+  }
+  return [...groups.values()].sort(
+    (a, b) => SEVERITY[a.kind] - SEVERITY[b.kind] || b.count - a.count,
+  );
 }
 
 // ------------------------------------------------------------------------------------------ runners and machines
@@ -130,9 +153,12 @@ export function machineLines(machines: readonly Machine[]): MachineLine[] {
         word,
         busy: m.slots_used,
         total: m.settings.job_slots,
-        cpu: load?.cpu_known ? load.cpu_pct : undefined,
-        mem: load?.memory_known ? load.memory_pct : undefined,
-        disk: m.worst_disk_used_pct,
+        cpu: load?.cpu_known ? Math.round(load.cpu_pct ?? 0) : undefined,
+        mem: load?.memory_known ? Math.round(load.memory_pct ?? 0) : undefined,
+        disk:
+          m.worst_disk_used_pct === undefined
+            ? undefined
+            : Math.round(m.worst_disk_used_pct),
       };
     })
     .sort((a, b) => SEVERITY[a.kind] - SEVERITY[b.kind] || a.name.localeCompare(b.name));

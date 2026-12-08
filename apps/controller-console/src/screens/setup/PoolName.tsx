@@ -105,7 +105,8 @@ export function PoolNameWizard({
         const i = await unwrap(client.GET('/api/v1/pool/name'));
         if (!on) return;
         setInfo(i);
-        setName(i.name);
+        // The pool configuration page sends the name typed there (`?name=`).
+        setName(!first ? (params.get('name') ?? i.name) : i.name);
         const id = stored ?? (!first ? i.pending?.id : undefined);
         if (id && !first) {
           const j = await unwrap(

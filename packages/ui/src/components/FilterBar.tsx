@@ -99,6 +99,9 @@ export interface FilterBarProps {
   extra?: ReactNode;
   /** The words of the folded phone bar; the defaults are the content.md words. */
   words?: FilterBarWords | undefined;
+  /** CRSP770 (owner 08 Dec): false keeps every filter in the row on a wide screen, no "More filters" (the Pool Runs
+   * and Jobs lists: State, Repository, Machine, Runner). Default true: more than three fold (D369). */
+  fold?: boolean | undefined;
 }
 
 /**
@@ -266,13 +269,13 @@ function FilterControls({
 
 /** A wide screen (700 px and more): one control row, unchanged since LOOK204. */
 function WideFilterBar(props: FilterBarProps) {
-  const { label, filters, onChange, search, count, extra } = props;
+  const { label, filters, onChange, search, count, extra, fold = true } = props;
   const { on, clear } = useFilterControls(props);
+  const rowMax = fold ? FILTERS_IN_ROW : filters.length;
   const [open, setOpen] = useState(false);
   const panel = useId();
-  const inRow =
-    filters.length > FILTERS_IN_ROW ? filters.slice(0, FILTERS_IN_ROW) : filters;
-  const folded = filters.length > FILTERS_IN_ROW ? filters.slice(FILTERS_IN_ROW) : [];
+  const inRow = filters.length > rowMax ? filters.slice(0, rowMax) : filters;
+  const folded = filters.length > rowMax ? filters.slice(rowMax) : [];
   const foldedOn = folded.filter((f) => f.value && f.allLabel !== undefined).length;
   return (
     <div className="ds-filter-bar">

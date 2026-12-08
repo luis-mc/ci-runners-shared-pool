@@ -2,7 +2,7 @@
 // design (port plan P13, Q-X2: its address is Not found); its list of finished work is Pool > History (`/jobs/history`):
 // one row per job, the Result filter, a link to the job's own page, no sideways scroll. The DOM layout of each state is
 // judged by the design kit.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectDomLayout } from '../../../scripts/design/dom-layout';
 import { signedIn } from './fixtures';
 import { jobsAndDoctor } from './jobs-doctor-fixtures';
@@ -14,6 +14,11 @@ function api() {
 const noSideScroll = (page: import('@playwright/test').Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
+/** LOOK221: under 700 px the filter bar is one folded line; its Filters button opens the controls in place. */
+async function openFilters(page: Page, width: number) {
+  if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();
+}
+
 for (const width of [360, 393, 1300]) {
   test.describe(`Pool > History at ${width} px`, () => {
     test.use({ viewport: { width, height: 900 } });
@@ -23,24 +28,25 @@ for (const width of [360, 393, 1300]) {
     }) => {
       await api().install(page);
       await page.goto('/jobs/history');
-      const table = page.getByRole('treegrid', { name: 'Finished jobs' });
+      const table = page.getByRole('table', { name: 'Finished jobs' });
       await expect(table).toBeVisible();
+      await openFilters(page, width);
+      // CRSP770: the title is the page's name; History is the selected tab.
+      await expect(page.getByRole('heading', { level: 1, name: 'Jobs' })).toBeVisible();
       await expect(
-        page.getByRole('heading', { level: 1, name: 'Jobs history' }),
+        page
+          .getByRole('tablist', { name: 'Jobs sections' })
+          .getByRole('tab', { name: 'History', selected: true }),
       ).toBeVisible();
       // One row per job: the mocked API lists three jobs, and every row links to its own job page.
       await expect(table.getByRole('row')).toHaveCount(4); // the head and three jobs
       await expect(table.getByRole('link', { name: /^test-\d$/ })).toHaveCount(3);
-      // The filters sit in one toolbar above the list: the Result group, Repository and Machine, with Runner behind More filters; How far back is in More.
-      // LOOK221 (D362): on a phone the bar folds to one line and its Filters button opens every filter in place.
-      const phone = width < 700;
-      if (phone) await page.getByRole('button', { name: /^Filters/ }).click();
+      // The filters sit in one toolbar above the list: the Result group, Repository, Machine and Runner, all in the row
+      // (CRSP770: no More filters); How far back is in More.
       await expect(page.getByRole('group', { name: 'Result' })).toBeVisible();
-      for (const name of ['Repository', 'Machine'])
-        await expect(page.getByLabel(name)).toBeVisible();
-      // Runner is behind More filters on a wide screen; the phone's open panel already shows it.
-      if (!phone) await page.getByRole('button', { name: 'More filters' }).click();
-      await expect(page.getByLabel('Runner')).toBeVisible();
+      for (const name of ['Repository', 'Machine', 'Runner'])
+        await expect(page.getByLabel(name, { exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'More filters' })).toHaveCount(0);
       await page.getByText('More', { exact: true }).click();
       await expect(page.getByLabel('How far back')).toBeVisible();
       expect(await noSideScroll(page)).toBe(true);
@@ -52,9 +58,8 @@ for (const width of [360, 393, 1300]) {
       const mock = api();
       await mock.install(page);
       await page.goto('/jobs/history');
-      await expect(page.getByRole('treegrid', { name: 'Finished jobs' })).toBeVisible();
-      // LOOK221 (D362): on a phone the Result group is in the folded bar's Filters panel.
-      if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();
+      await expect(page.getByRole('table', { name: 'Finished jobs' })).toBeVisible();
+      await openFilters(page, width);
       await page
         .getByRole('group', { name: 'Result' })
         .getByRole('button', { name: 'Failed' })
@@ -77,7 +82,7 @@ for (const width of [360, 393, 1300]) {
     test('a job opens its page, and History comes back from it', async ({ page }) => {
       await api().install(page);
       await page.goto('/jobs/history');
-      const table = page.getByRole('treegrid', { name: 'Finished jobs' });
+      const table = page.getByRole('table', { name: 'Finished jobs' });
       await table
         .getByRole('link', { name: /^test-\d$/ })
         .first()
@@ -97,10 +102,7 @@ test('at 393 px a job row is short and the page has no sideways scroll', async (
   await page.setViewportSize({ width: 393, height: 900 });
   await api().install(page);
   await page.goto('/jobs/history');
-  const row = page
-    .getByRole('treegrid', { name: 'Finished jobs' })
-    .getByRole('row')
-    .nth(1);
+  const row = page.getByRole('table', { name: 'Finished jobs' }).getByRole('row').nth(1);
   await expect(row).toBeVisible();
   const box = await row.boundingBox();
   // A History job is a card of its eight labelled values (result, job, repository, branch, machine, waited, took, when):

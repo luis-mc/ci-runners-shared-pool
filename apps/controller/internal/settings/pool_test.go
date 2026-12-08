@@ -48,7 +48,7 @@ func TestPoolBoundsRefused(t *testing.T) {
 	if got, _ := s.GetPool(ctx); got != DefaultPool {
 		t.Fatalf("a refused change was applied: %+v", got)
 	}
-	for _, edge := range []PoolSettings{{10, 10, true, 0, 5}, {95, 95, true, 64, 1440}} {
+	for _, edge := range []PoolSettings{{BudgetMemoryPct: 10, BudgetCPUPct: 10, SizeSlotsFromMachine: true, DefaultJobSlots: 0, DrainTimeoutMinutes: 5}, {BudgetMemoryPct: 95, BudgetCPUPct: 95, SizeSlotsFromMachine: true, DefaultJobSlots: 64, DrainTimeoutMinutes: 1440, DiskFloorGiB: 2000}} {
 		if _, err := s.UpdatePool(ctx, owner, edge); err != nil {
 			t.Fatalf("%+v: %v", edge, err)
 		}

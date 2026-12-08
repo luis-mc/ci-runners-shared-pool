@@ -3975,6 +3975,7 @@ The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup*
 | `everyJobPassed` | Every job passed |
 | `noLiveRun` | No run is waiting or running here. Change the filters to see more. |
 | `noRepoRun` | No run is waiting or running in this repository. |
+| `noRepoMatch` | No repository matches. Choose All or clear the search to see them. |
 | `noLiveJob` | No job is waiting or running here. Change the filters to see more. |
 | `noFinishedRun` | No finished run matches. Choose All or another repository, machine or runner to see them. |
 | `noFinishedJob` | No finished job matches. Choose All or another repository, machine or runner to see them. |
@@ -3982,6 +3983,27 @@ The menu: **CRSP** (the overview), **Pool** (Repositories, Runs, Jobs), **Setup*
 | `more` | More |
 | `moreLead` | Everything else crsp keeps for this page. |
 | `notBuilt` | Not built yet |
+| `noRunner` | no runner |
+
+### Pool list page tops (CRSP770, owner 08 Dec 2026)
+
+The title line facts of Repositories, Runs and Jobs (`TOP_WORDS`, a number before each): *run going* / *runs going*, *job waiting* / *jobs waiting*, *repository* / *repositories*, *going*, *waiting*, *failed*, *running*, *stuck*, *finished*. The live mark shows *live* and the time; its description is *Live. Last change {time}, from the runner (GitHub confirms in a few seconds).*
+
+| Key | Word |
+| --- | --- |
+| `live` | Live |
+| `history` | History |
+| `issues` | Issues {n} (the Jobs tab, with its count) |
+| `list` | List |
+| `timeline` | Timeline |
+| `view` | View (the name of the view tab row) |
+| `stuck` | Stuck jobs |
+| `stuckEmpty` | No job is stuck. Every waiting job waits for a free slot. |
+| `failedHour` | Failed in the last hour |
+| `failedHourEmpty` | No job failed or timed out in the last hour. |
+| `allFailed` | Every failed job |
+
+The tab rows are named *Repositories sections*, *Runs sections* and *Jobs sections*. Table pane titles: *Repositories*, *Going now*, *Finished runs*, *Active jobs*, *Finished jobs*.
 
 The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
 
@@ -4315,3 +4337,70 @@ The Images page of Setup > Shared services (prototype LOOK145-review-1207 `Image
 ## Audit log words (CRSP769)
 
 - Audit log: title `Audit log`; lead `Who changed what, newest first.`; columns `When`, `Who`, `What`, `From`; From chips `All`, `People`, `crsp and machines`; Who box `Everyone`; search `Search the audit log`; empty `No changes yet. A change somebody makes in the console shows up here.`; no match `No change matches. Choose All or clear the search.`; count `1 change`, `n changes`.
+## CRSP767 Machines and Pool configuration words
+
+The words of Setup > Machines and Setup > Pool configuration, as the review build draws them (CRSP767, RELEASE-131). Words that already stand in "CRSP, Pool and Setup words" are not repeated.
+
+| Where | Word | Rule |
+|---|---|---|
+| Machines, title line | `Machines`, then `N machines · N need a look` and the live mark | One machine reads `1 machine`; one that needs a look reads `1 needs a look`. |
+| Machines, tabs | `List`, `Default settings`, `Issues N` | Each tab has its own address: `/pool/machines`, `/pool/machines/defaults`, `/pool/machines/issues`. `Issues` shows its count and the problem tone when above 0. |
+| Machines, filter row | `System` (chips: `Every system`, `Windows`, `macOS`, `Linux`), `Size`, `Type`, `N machines` | |
+| Machines, Size | `Every size`, `Small (under 16 GB)`, `Medium (16 to 63 GB)`, `Large (64 GB and more)` | From the memory the machine reports. |
+| Machines, Type | `Every type`, `Docker containers`, `Tart VMs`, `Host runners`, `Other virtual machines` | A machine matches when one of its runners runs that way. |
+| Machines, table heads | `Status`, `Machine`, `System`, `Slots busy`, `CPU`, `Memory`, `Disk used`, `Version`, `Last seen` | `Disk used` is a whole percent. |
+| Machines, empty | `No machine matches. Choose Every system, size or type.` / `No machines yet. Use Add a machine below to start.` | |
+| Machines, bottom bar | `Agent installers`, `Add a machine` | The only two. Pause, Resume and Remove are on the machine's page. |
+| Default settings, pane | `Default settings N` and the lead `A machine keeps its own value until you apply the default. Apply asks first when some machines differ.` | |
+| Default settings, heads | `Default for every machine`, `Machines with this value`, `Apply` | `Machines with this value` reads `4 of 5`. |
+| Default settings, rows | `CPU budget`, `Memory budget`, `Keep free on disk`, `Clean the workspace` | Each with its one-line help (below). |
+| Default settings, help | `The share of the CPU the jobs may use before crsp stops giving the machine new jobs.` / `The share of the memory the jobs may use before crsp stops giving the machine new jobs.` / `crsp cleans caches when less than this is free.` / `When a runner wipes the folder a job worked in.` | |
+| Default settings, choices | `50%` `60%` `70%` `80%` (CPU); `75%` `85%` `90%` (memory); `10 GB` `20 GB` `50 GB`, `Not set` (disk); `After every job`, `When the runner is idle` (workspace) | A value a machine has that is not in the list is added to it. |
+| Default settings, apply | `Apply to all machines`, busy `Applying`; disabled `Choose a default first.` when Keep free on disk has no default | `Not built yet` on Clean the workspace: the controller has no such setting. |
+| Default settings, dialog | `Apply {setting} to all machines`, `These machines have another value than the default {value}. Tick the ones to overwrite; the others keep theirs.`, `Has {value} now`, `Overwrite N machines`, `Tick at least one machine.` | |
+| Default settings, result | `{setting} is now {value} on N machines.` / `Could not save the default. {why}` / `Could not apply the default. {why}` | |
+| Issues, pane | `Machine and runner setup issues N`, empty `No machine or runner has a setup issue.` | Rows are the Doctor's own, each with its fix. `Could not check again. {why}` |
+| Pool configuration, pane | `Pool N` with rows `Pool name` (`Rename`), `Public repositories` (`On` / `Off`), `Job timeout` (`min`), `Queue order` (`Oldest first`, `Shortest first`, `Fair share`) | Right side: `Default: {value}` and `Same as default`, or `Use the default`. |
+| Pool configuration, reasons | `Type a new name.`, `Set by CRSP_POOL_NAME on the service.`, `Use a value from 1 to 1440 min.`, `Could not save. {why}` | |
+| Pool configuration, modes | `Not built yet` only on Only AWS, Only GitHub runners and Mix; Only my machines has no such line | |
+| Settings | The rows `Memory jobs may use`, `CPU jobs may use`, `Public repositories`, `Job timeout` and `Queue order` are gone; the group `Pool` is gone with them | `/settings/memory` and `/settings/cpu` open Machines > Default settings; `/settings/public`, `/settings/timeout` and `/settings/order` open Pool configuration. |
+
+## CRSP767 header and overview words
+
+The header holds the brand, Commands and the version link (to Settings, Updates), nothing else. The CRSP overview words are the prototype's (`overview205.tsx`); these are the ones the console adds or says differently.
+
+| Where | Words | Rule |
+| --- | --- | --- |
+| Header, version link | `v` and the running version, `v0.1.75`; links to Settings, Updates | The only place the header says the version. No status line, no live line, no Needs you count. |
+| Overview, title line facts | `N runs active`, `N jobs active`, `N machines online`, `N need you`; one for 1 | The counts of the overview, muted ` · ` between them; `need you` is the one that takes a tone. |
+| Overview, live mark | `live` and the time; the tooltip says `Live. Every card updates as the runners and machines report (HH:MM:SS).` | Replaces the lead sentence and the `Live. Last change` line. |
+| Overview, pane titles | `Repositories N`, `Runs now N`, `Jobs now N`, `Machines N`, `Runners N`, `Warnings and errors N` | The count is the pane's own, shown after the title. |
+| Machines pane | `N of M online, N of M slots busy.`; a machine's `CPU`, `Memory`, `Disk` in whole percents, `no data` when the machine does not report it | One row per machine; its name opens the machine. |
+| Warnings pane | `N errors, N warnings, worst first.`; one row per problem kind, `<title> (N)` when the kind has more than one finding | Worst first: errors, then warnings. |
+
+## CRSP767 Runners and Shared services words
+
+Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/shared`), as the review-build prototype writes them.
+
+| Word | Where |
+| --- | --- |
+| Runners; `N runners · N busy · N idle · N not taking jobs` | The title line of Runners; the live dot at its end says `live` and the time. |
+| Live. State and load update as the runners report (HH:MM). | The full text of the live dot (hover, tap). |
+| Runners sections; List; Issues N | The tab row of Runners; each tab has its own address. Issues is in the problem tone when N is above 0. |
+| State; Every state; busy; idle; finishing; offline | The State chips of the Runners filter row. Finishing is a runner that ends its job and then stops; offline holds an offline, failed, not registered, stopped or unknown runner. |
+| Machine; Every machine | The Machine select of the same row. |
+| All runners | The pane of the list (with its count). |
+| Status; Runner; Machine; Type; System; Size; Running; CPU; Memory; Jobs today | The columns of the Runners list. |
+| no data | A CPU, Memory or Jobs today cell the controller has no number for. |
+| N runners are hidden by the filters. Choose Every state or Every machine to see all. | The note when the filters hide every runner. |
+| Runner setup issues | The pane and table of the Issues tab. |
+| No runner has a setup issue. | The Issues tab when no runner has a problem. |
+| Problem; Fix | The column heads of the Issues table; Fix holds the one press of the row (Register again, Start, Clean up now, Remove, Delete registration, Replace). |
+| not managed | The state word of a runner the pool does not manage (its press is Replace). |
+| Full error | The row button that opens the whole text of a failed runner's reason, on the Issues tab. |
+| GitHub App; Images; Cloud connectors | The three rows of Shared services (Image registry is no row: its facts are in the Images row). |
+| Installed on OWNERS, the webhook last delivered AGO. | The Now text of GitHub App; OWNERS are the accounts the App is installed on. |
+| Installed on OWNERS, jobs are found by checking GitHub every 15 seconds. | The Now text of GitHub App when the App has no webhook. |
+| The GitHub App is set up. | The Now text of GitHub App when the installations cannot be read. |
+| N of N images up to date, registry X GB of Y GB, caches X GB of Y GB, building NAME. | The Now text of Images (the prototype's line); the caches and building parts are left out when there is none. |
+| needs you; waits for you; building; up to date | The state words of the Images row. |

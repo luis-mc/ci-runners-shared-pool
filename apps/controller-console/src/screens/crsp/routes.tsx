@@ -58,6 +58,12 @@ const JobsHistoryPage = later(
     heading: 'Jobs',
   },
 );
+const JobsIssuesPage = later(
+  () => import('./pool/jobs/JobsIssuesPage').then((m) => m.JobsIssuesPage),
+  {
+    heading: 'Jobs',
+  },
+);
 const RunPage = later(() => import('./pool/run/RunPage').then((m) => m.RunPage), {
   heading: 'Run',
 });
@@ -199,6 +205,7 @@ export const crspRoutes = (
     <Route path="runs/:runId" element={<RunPage />} />
     <Route path="jobs" element={<JobsLivePage />} />
     <Route path="jobs/history" element={<JobsHistoryPage />} />
+    <Route path="jobs/issues" element={<JobsIssuesPage />} />
     <Route path="jobs/:id" element={<JobPage />} />
     <Route path="pool" element={<RepositoriesPage />} />
     <Route path="pool/repositories" element={<RepositoriesPage />} />
@@ -213,12 +220,15 @@ export const crspRoutes = (
     <Route path="pool/configuration" element={<PoolConfigurationPage />} />
     <Route path="pool/configuration/sizes" element={<SizesPage />} />
     <Route path="pool/machines" element={<MachinesPage />} />
+    <Route path="pool/machines/defaults" element={<MachinesPage />} />
+    <Route path="pool/machines/issues" element={<MachinesPage />} />
     <Route path="pool/machines/add" element={<AddMachinePage />} />
     <Route path="pool/machines/:id" element={<MachinePage />} />
     <Route path="pool/machines/:id/restart" element={<MachineRestartPage />} />
     <Route path="pool/machines/:id/ready" element={<GetReadyPage />} />
     <Route path="pool/runners" element={<RunnersPage />} />
     <Route path="pool/runners/add" element={<AddRunnersPage />} />
+    <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
     <Route path="pool/shared" element={<SharedServicesPage />} />
     <Route path="pool/shared/github" element={<GithubPage />} />
