@@ -9,6 +9,15 @@ Status: **in progress**.
 
 ## Follow-up timeline
 - 13:27 Started. CRSP753-ui-sync still at 03582d0d (no guard change yet). Found PR #927 body is the literal text `@/tmp/claude-0/body.md` (first run's body file was not read); rewrite it at the end.
+- 13:30 Setup done (Node 24.23.0, pnpm install, gitleaks, golangci-lint v2.15.0, docs scripts). Report pushed (a7208528).
+- 13:31 Controller agent (Sonnet, medium) launched for Runs now row data: `workflow_name` and `run_number` on RunSummary (contract first, P5-style `run_meta.run_number` migration, webhook/REST ingest, tests). Its worktree started from an old main commit; told it to rebase onto this branch and use migration 00060.
+- 13:35 Overview cards pushed (a4eaec61): new shared part component 138 Card lines (`CountLine`, `QuietLine`, `InlineFacts`, `StateLines`, `UnitBlocks`, CSS tokens only, unit test), CHANGES C35; the overview uses it on all six cards instead of FactGrid small-caps stacks and bullet lists; one block per machine with slots right-aligned and whole-percent meters; live mark with seconds (`clockSeconds`). Design scans 250 pass, docs_check 0/0.
+- 13:38 Spec patch 14fc43c2 applied unchanged and committed as spec files (d7181814). From here every push needs the e2e gate record.
+- 13:42 web-console spec 4.2 and change note (eaaaa94a). CRSP753-ui-sync moved to 1e20e47d (report only, rerun 4 started; no guard change yet).
+
+## Decisions taken without the owner (owner: do not block)
+- Inline fact rows: the prototype draws them with app CSS (`p-ov-*` in proto.css); the console may not, so they became a shared part (component 138) in next-version with C35. Recommended over widening FactGrid, whose small-caps stack is right for a thing's own page.
+- Runs now row when a part is unknown: the part is left out (`title · CI · repo` without a number), never the run id or the file path.
 
 ---
 # First run report (kept for history)
