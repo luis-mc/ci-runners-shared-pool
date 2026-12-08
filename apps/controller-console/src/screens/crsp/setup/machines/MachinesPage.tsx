@@ -43,7 +43,7 @@ import {
   machinePath,
   runnerPath,
 } from '../../common/links';
-import { PageTabs, usePageTab, type PageTab } from '../../common/PageTabs';
+import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
 import { WORDS } from '../../common/words';
 import { MachineDefaults } from './MachineDefaults';
 import { MachineIssues, machineIssues } from './MachineIssues';
