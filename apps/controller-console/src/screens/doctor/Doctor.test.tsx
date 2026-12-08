@@ -107,7 +107,7 @@ describe('Doctor header', () => {
     });
     renderApp(api, '/doctor');
     const mark = await screen.findByRole('button', {
-      name: `2 to fix, 1 pass · ${clock}`,
+      name: `live ${clock}: 2 to fix, 1 pass · ${clock}`,
     });
     const line = screen.getByRole('heading', { level: 1, name: 'Doctor' })
       .parentElement as HTMLElement;
@@ -123,7 +123,9 @@ describe('Doctor header', () => {
     });
     renderApp(api, '/doctor');
     expect(
-      await screen.findByRole('button', { name: `Nothing to fix, 1 pass · ${clock}` }),
+      await screen.findByRole('button', {
+        name: `live ${clock}: Nothing to fix, 1 pass · ${clock}`,
+      }),
     ).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'To fix' })).toBeNull();
     expect(screen.getByRole('region', { name: 'Passing' })).toBeTruthy();
@@ -137,7 +139,7 @@ describe('Doctor header', () => {
     expect(await screen.findByText('No check has run yet.')).toBeTruthy();
     const buttons = screen.getAllByRole('button', { name: 'Run checks' });
     expect(buttons.length).toBe(1);
-    // The one thing to do: the header's primary (UX-4).
+    // The one thing to do: the action bar's primary (UX-4).
     expect(buttons[0]?.getAttribute('data-kind')).toBe('primary');
     expect(screen.queryByRole('region', { name: 'Passing' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'To fix' })).toBeNull();

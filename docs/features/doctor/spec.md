@@ -94,7 +94,7 @@ States:
 | Findings | The list, worst first. Problem and Needs you tones never by colour alone (UX-26, UX-17) |
 | Partial | A note names the machines or services that could not be checked and why (UX-6) |
 | Could not run | What, why and what next (UX-28; components 19) |
-| Could not load | "Could not load the doctor findings." with Try again; Run checks stays the header's primary (UX-28, UX-4) |
+| Could not load | "Could not load the doctor findings." with Try again; Run checks stays the action bar's primary (UX-28, UX-4) |
 
 ## 5. Functional requirements
 

@@ -117,6 +117,7 @@ export interface PageLive {
 
 function LiveDot({ live }: { live: PageLive }) {
   const [open, setOpen] = useState(false);
+  const word = live.word ?? LIVE_WORDS.live;
   const { buttonRef, panelRef } = usePopoverDismiss<HTMLButtonElement, HTMLSpanElement>(
     open,
     () => setOpen(false),
@@ -127,7 +128,6 @@ function LiveDot({ live }: { live: PageLive }) {
         ref={buttonRef}
         type="button"
         className="ds-page-header__live-mark"
-        aria-label={live.text}
         aria-expanded={open}
         title={live.text}
         onClick={() => setOpen((o) => !o)}
@@ -135,10 +135,9 @@ function LiveDot({ live }: { live: PageLive }) {
         <span className="ds-page-header__live-dot" aria-hidden="true">
           ●
         </span>
-        <span className="ds-page-header__live-word" aria-hidden="true">
-          {live.word ?? LIVE_WORDS.live}
-        </span>
-        <span aria-hidden="true">{live.at}</span>
+        {/* The name is the text the mark shows, then the sentence (WCAG 2.5.3: no aria-label that hides it). */}
+        <span className="ds-page-header__live-word">{word}</span> <span>{live.at}</span>
+        <span className="ds-visually-hidden">{`: ${live.text}`}</span>
       </button>
       {open ? (
         <span ref={panelRef} className="ds-page-header__live-text" role="status">

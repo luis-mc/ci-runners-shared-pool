@@ -38,5 +38,5 @@ Doctor page, differences:
 Machine page (GameRoomPC), same: "Needs you N" pane at the top of the page with the same problem rows and fix buttons; `#problem-<id>` scrolls to the row.
 Machine page, differences: the prototype's machine page has Overview/Runners/Jobs/Settings/Health tabs (a Setup layout outside Doctor); the console keeps its panes and its health pane "Needs a look" under "Needs you".
 
-Fixed during the check: the no-run and could-not-load states had no primary; "Run checks" is now the header's primary there (UX-4), which also removes an uneven gap the DOM layout scan found.
+Fixed during the check: the no-run and could-not-load states had no primary; "Run checks" is now the action bar's primary there (UX-4), which also removes an uneven gap the DOM layout scan found.
 
