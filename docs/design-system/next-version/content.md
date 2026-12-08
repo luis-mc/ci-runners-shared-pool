@@ -4406,3 +4406,17 @@ Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/sh
 | The GitHub App is set up. | The Now text of GitHub App when the installations cannot be read. |
 | N of N images up to date, registry X GB of Y GB, caches X GB of Y GB, building NAME. | The Now text of Images (the prototype's line); the caches and building parts are left out when there is none. |
 | needs you; waits for you; building; up to date | The state words of the Images row. |
+
+## Runner page tabs and action bar words (CRSP772, owner decision D425)
+
+| Word | Where |
+|---|---|
+| Runner sections; Overview, Setup, Health, Events | The tab row of the runner page (`?tab=`). |
+| Live. State and jobs update as the runner reports ({time}). | The live line under the runner page title. |
+| Jobs, last 7 days; Success rate; Average duration; Average queue wait; no finished job | Facts of the Now pane from the runner's job stats. |
+| Runner version; Registration; Pool runner, Organization scope, Repository scope, {n} registrations | Facts of the Setup tab. |
+| Checks for this runner; Check, Result, Detail; Online, Registered with GitHub, Service started, Workspace clean; passes, fails | The checks table of the Health tab. |
+| GitHub shows the runner online. GitHub does not show the runner online. GitHub runner id {id}, {n} registrations. The runner has no registration at GitHub. The service of this runner runs. Cleaning up now. The last job left nothing behind. | Detail sentences of the checks table. |
+| Events of this runner, newest first; When, What, Kind; done, reported, refused; No event is recorded for this runner yet. | The Events tab: its table, the kind words and its empty note. |
+| Runner; Pause, Resume, Drain, Remove; Pausing, Resuming, Removing; Remove {name}?; Cancel | The one action bar of the runner page and its in-place question. |
+| crsp did not make this runner. A one-job runner is not paused. Use Drain. | Reasons a Pause button gives when it is locked. |
