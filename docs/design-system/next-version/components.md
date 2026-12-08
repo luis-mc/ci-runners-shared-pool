@@ -31,6 +31,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Source:** `packages/ui/src/components/Controls.tsx` (`Tabs`)
 - **Rules:** UX-1, UX-8, UX-17, UX-68.
 - **Guard:** `packages/ui/src/components/Pane.test.tsx` (Tabs); `e2e/tests/web-console/ux-routes.spec.ts` (`tabEdges`, `tabGap`); `e2e/tests/design-layout.spec.ts` (tab row, title gap and left edges).
+- **Compact view tab (D430):** a tab in a page's control row (LOOK225) is 32 px tall with a fine pointer; it declares an invisible hit box of at least 44 by 44 px around it (UX-16), so the row keeps its compact look.
 
 ## 4. Wizard
 
@@ -172,6 +173,7 @@ The body scrolls when the content is taller than the space. The overlay never gr
 - **Used for:** picking one of a few views (segmented), or turning filters on and off (chips).
 - **Looks:** a row of joined buttons with one chosen (segmented), or small round-ended chips that show on or off. A filter with two states, such as Pool on and Pool off, is segmented with a first choice All, never two loose chips. Chips stay for filters with more than two answers. A view switch (Runs and Jobs, 7, 14 and 30 days) is segmented without the All choice (`allLabel={null}`): one view is always chosen.
 - **Source:** `packages/ui` `Segmented` (`src/ui/segmented`), `Chips`
+- **Compact chip hit area and on words (D396, D397):** the compact chip is drawn about 28 px tall; its invisible box makes the hit area 44 px tall, and that box is its touch target (UX-16). A selected chip's words are the primary moved toward the text ink by `--ds-chip-on-ink-mix`, 4.5:1 or more on its tint; in the Bulletin look the words, border and ring take the link ink (D401).
 - **Rules:** UX-8, UX-17, UX-22.
 - **Guard:** none yet.
 
@@ -201,6 +203,8 @@ The body scrolls when the content is taller than the space. The overlay never gr
 - **A dense list (CRSP391):** three opt-in `Table` props, none changes another table's default. `detail.rowOpen`: the row itself opens its details with a click or Enter (a link or button inside the row keeps its own action), the row has `aria-expanded` and `aria-controls`, and there is no button column; for a list of short rows. `compact` (with `oneLine`): a row is one line of text high, not a button high; a value that does not fit wraps and the row grows. `fold="lines"` with a column `line` of 1 or 2: at phone width a row is two lines, the line 1 cells side by side (the name, the status), the line 2 cells muted under them; each cell takes its own width and a line with more cells than fit wraps between cells, so no cell is squeezed below its words (CRSP738); a `secondary` column is still left out. Used by Pool > Queue Analysis. Guard: `packages/ui/src/components/TableRowOpen.test.tsx`. **Every table that is not one line a row (CRSP738, UX-49, UX-72):** from 600 px its cells stay on one line, except a `grow` column (a name that may be long), which wraps so the table stays inside its pane, and a cell with a status word, its reason and the _Full error_ or _Details_ button, which stacks the three in one column of the cell, as the one-line table does (CRSP710); such a row is taller by design.
 - **Row under the cursor (OPS87):** a focused or active row is reverse video. A `Status` in it, and the opened full text of its row (`expandLabel`), take a text colour that reads at WCAG AA on the fill: the status word keeps its meaning in its word and sign, never in a colour that fails on the fill.
 - **Source:** `packages/ui/src/components/Table.tsx`, `packages/ui/src/components.css`
+- **Phone sort and phone cards (D398, D399):** the phone sort control is one block of its stack, with the stack's gap above the table and no margin of its own; a phone card's name wraps onto a second line, never cut with an ellipsis (UX-72).
+- **Hit boxes of small controls (D428, D430):** a link in a phone card stays a word in its line; its hit area is an invisible box of at least 44 by 44 px centred on the word, placed on the card (anchored to the link) and kept inside it, so it never widens, cuts or scrolls the line or the table. A sortable head cell narrower than 44 px reaches its button's box into the cell before it (the first column into the cell after it), never past the table's end. The phone Sort is not a screen action (UX-4, D427).
 - **Rules:** UX-25, UX-16, UX-17, UX-18, UX-39.
 - **Guard:** none yet.
 
@@ -1735,3 +1739,21 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
 - **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
 - **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button, no aside without a list); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.
+
+## 138. Card lines
+
+- **Status:** proposed (CRSP767, ported from the review prototype `overview205.tsx`, owner 08 Dec 2026 10:14); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the insides of an overview card (component 72 card grid, CRSP overview): one inline line per fact, as the review build draws it. `CountLine` holds the key numbers (`5 running · 1 failing · 1 waiting`), `QuietLine` one short sentence, `InlineFacts` named rows with a part on the same line (`Passed, last 24 h ▮▮▮▮▯ 76%`), `StateLines` rows of a state word and a link (`▶ running  Fix cache key · CI #777 · moobable`), `UnitBlocks` one block per thing (a machine: name and state, slots on the right, then the CPU, Memory and Disk meters inline).
+- **When not:** the facts of a thing's own page (component 107, Fact grid, with its small-caps label and rule); a list that opens screens (component 15, Table).
+- **Anatomy and looks:** the numbers of a count line are bold in the text colour at `--ds-size-3`, the words muted at `--ds-size-1`; named rows are a two-column grid (the name muted, the part beside it), no small caps and no rule; state lines are a two-column grid with a 7.5 em state column, no bullets and no rules; unit blocks have a thin divider rule (`--ds-border-thin`, `--ds-color-divider`) between blocks. No new token.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** state lines and unit blocks are lists named by `label`; named rows are a description list; the state is a word, never colour alone (CORE-5).
+- **Narrow screens:** a link wraps under itself in its column; a unit block's meters wrap; no sideways scroll of the page at 360 and 393 px (UX-16, UX-49).
+- **Props:** `CountLine` `items` (`{ count, word, tone? }[]`); `QuietLine` children; `InlineFacts` `items` (`{ name, value }[]`); `StateLines` `label`, `items` (`{ key, state, body }[]`); `UnitBlocks` `label`, `items` (`{ key, head, aside?, line? }[]`). Props only: a page passes data, never classes or `style=`.
+- **Source:** `packages/ui/src/components/CardLines.tsx`, `packages/ui/src/components.css` (`.ds-count-line`, `.ds-quiet-line`, `.ds-inline-facts`, `.ds-state-lines`, `.ds-unit-blocks`).
+- **Rules:** CORE-2, CORE-3, CORE-5, UX-16, UX-49, UX-86.
+- **Guard:** `packages/ui/src/components/CardLines.test.tsx`; the DOM layout checks at 360, 393 and 1300 px on `/`.
+
+### Amended by CRSP767
+
+- **Component 8 (Pane):** `bare` draws the pane frame without its title; the title still names the region for a screen reader. For a page whose header already says what the one table is (Shared services, as the review build draws it), so the table stays inside a pane (UX-10) without repeating the page title.

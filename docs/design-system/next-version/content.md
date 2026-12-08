@@ -1394,7 +1394,8 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
-| Why, Details | Button inside a cell that has a long text, to read it whole. Not a row action. |
+| Why, Details, Full error | Button inside a cell that has a long text, to read it whole (Full error: the Issues tab of Runners, CRSP767). Not a row action. |
+| Apply to all machines | Row action of a setting row (Machines, Default settings; prototype D306): writes the default into every machine, and asks first which machines to overwrite when some differ. A press. Admin only (busy word: Applying). CRSP767. |
 
 ## Jobs redesign words (LOOK40, concept A, owner decisions of 20 Nov 2026; feature ci-run-insights)
 

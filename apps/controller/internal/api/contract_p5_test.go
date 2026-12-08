@@ -152,6 +152,7 @@ func TestP5JobCarriesRunWordsAndSteps(t *testing.T) {
 func TestP5RunItemAndJobsCarryTitleActorFailedStep(t *testing.T) {
 	d := fileRun()
 	d.Title, d.Actor, d.PullRequestTitle = "Add import dates (#412)", "luis", "Add import dates"
+	d.WorkflowName, d.RunNumber = "CI", 777
 	d.Jobs[1].Result = jobsdata.Failure
 	d.Jobs[1].FailedStep = &jobsdata.StepRef{Number: 2, Name: "Run tests"}
 	fd := &fakeData{runInfo: map[int64]jobsdata.RunDetail{500: d}}
@@ -173,6 +174,18 @@ func TestP5RunItemAndJobsCarryTitleActorFailedStep(t *testing.T) {
 	page := decode[gen.RunPage](t, get(t, dataMux(fd, auth.RoleViewer, nil), "/api/v1/runs"))
 	if len(page.Items) != 1 || page.Items[0].Title == nil || *page.Items[0].Actor != "luis" {
 		t.Fatalf("run list %+v", page.Items)
+	}
+	if it := page.Items[0]; it.WorkflowName == nil || *it.WorkflowName != "CI" || it.RunNumber == nil || *it.RunNumber != 777 {
+		t.Fatalf("run list workflow name and run number: %+v", it)
+	}
+	if run.WorkflowName == nil || *run.WorkflowName != "CI" || run.RunNumber == nil || *run.RunNumber != 777 {
+		t.Fatalf("run page workflow name and run number: %+v", run)
+	}
+	d.WorkflowName, d.RunNumber = "", 0
+	fd.runs = []jobsdata.RunRow{{Run: d.Run, State: jobsdata.Done}}
+	bare := decode[gen.RunPage](t, get(t, dataMux(fd, auth.RoleViewer, nil), "/api/v1/runs"))
+	if bare.Items[0].WorkflowName != nil || bare.Items[0].RunNumber != nil {
+		t.Fatalf("unknown workflow name and run number are absent: %+v", bare.Items[0])
 	}
 }
 

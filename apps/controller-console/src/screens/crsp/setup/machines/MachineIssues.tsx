@@ -3,10 +3,11 @@
 // removes something, the "I'll do it myself" fold, Check again), so a fix here is the Doctor's fix. A machine the
 // controller says needs a look that the Doctor has no finding for yet keeps its one line with the link to the machine
 // (this is where the old "Machine and runner setup issues" pane of the list went).
-import { Message, Pane, ProblemRow } from '@crsp/ui';
+import { ActionBar, Button, Message, Pane, ProblemRow } from '@crsp/ui';
 import { useCallback, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useCommand } from '../../../../api/hooks';
+import { useSession } from '../../../../auth/session';
 import { isProblem } from '../../../doctor/areas';
 import { FindingRow, resultText } from '../../../doctor/FixIt';
 import { useFixes, type Finding } from '../../../doctor/fixClient';
@@ -55,6 +56,7 @@ export function MachineIssues({
   reload: () => void;
 }) {
   const client = useClient();
+  const why = useSession().whyNot('admin');
   const fixes = useFixes(reload);
   const [removals, setRemovals] = useState<
     Record<string, { name: string; results: LeftoverResult[] }>
@@ -78,47 +80,68 @@ export function MachineIssues({
       setRemovals((prev) => ({ ...prev, [m]: { name, results } })),
     [],
   );
+  // UX-4: the tab offers actions on its rows, so its one primary is Run checks again, as on the Doctor page.
+  const checks = [...new Set(issues.findings.map((f) => f.check))];
   return (
-    <Pane title="Machine and runner setup issues" count={issues.count}>
-      {issues.count === 0 ? (
-        <Message tone="done">No machine or runner has a setup issue.</Message>
-      ) : (
-        <ul className="ds-plain-list">
-          {issues.findings.map((f) => (
-            <FindingRow
-              key={`${f.check}:${f.subject.id}`}
-              f={f}
-              fix={fixes.states[f.finding_id ?? `${f.check}:${f.subject.id}`]}
-              locked={fixes.busy || !admin}
-              removals={removals[f.subject.id]?.results ?? []}
-              onFix={fixes.start}
-              onCheck={onCheck}
-              onResults={onResults}
-              onRemoved={onRemoved}
-            />
-          ))}
-          {issues.flagged.map(({ m, reason }) => (
-            <ProblemRow
-              key={m.id}
-              kind={machineStatus(m).kind === 'ok' ? 'failed' : machineStatus(m).kind}
-              word={
-                machineStatus(m).kind === 'ok' ? 'needs a look' : machineStatus(m).word
-              }
-              title={m.name}
-              detail={reason}
-              link={{ to: machinePath(m.id), label: `Open ${m.name}` }}
-            />
-          ))}
-        </ul>
-      )}
-      {Object.entries(removals).map(([m, { name, results }]) => (
-        <Message key={m} tone="done">
-          {`Runner leftovers on ${name}: ${results.map(resultText).join(', ')}.`}
-        </Message>
-      ))}
-      {check.error ? (
-        <Message tone="problem">{`Could not check again. ${check.error}`}</Message>
+    <>
+      <Pane title="Machine and runner setup issues" count={issues.count}>
+        {issues.count === 0 ? (
+          <Message tone="done">No machine or runner has a setup issue.</Message>
+        ) : (
+          <ul className="ds-plain-list">
+            {issues.findings.map((f) => (
+              <FindingRow
+                key={`${f.check}:${f.subject.id}`}
+                f={f}
+                fix={fixes.states[f.finding_id ?? `${f.check}:${f.subject.id}`]}
+                locked={fixes.busy || !admin}
+                removals={removals[f.subject.id]?.results ?? []}
+                onFix={fixes.start}
+                onCheck={onCheck}
+                onResults={onResults}
+                onRemoved={onRemoved}
+              />
+            ))}
+            {issues.flagged.map(({ m, reason }) => (
+              <ProblemRow
+                key={m.id}
+                kind={machineStatus(m).kind === 'ok' ? 'failed' : machineStatus(m).kind}
+                word={
+                  machineStatus(m).kind === 'ok' ? 'needs a look' : machineStatus(m).word
+                }
+                title={m.name}
+                detail={reason}
+                link={{ to: machinePath(m.id), label: `Open ${m.name}` }}
+              />
+            ))}
+          </ul>
+        )}
+        {Object.entries(removals).map(([m, { name, results }]) => (
+          <Message key={m} tone="done">
+            {`Runner leftovers on ${name}: ${results.map(resultText).join(', ')}.`}
+          </Message>
+        ))}
+        {check.error ? (
+          <Message tone="problem">{`Could not check again. ${check.error}`}</Message>
+        ) : null}
+      </Pane>
+      {issues.findings.length > 0 ? (
+        <ActionBar
+          label="Issues"
+          primary={
+            <Button
+              kind="primary"
+              busy={check.busy}
+              busyLabel="Checking"
+              disabled={!admin || fixes.busy}
+              reason={admin ? undefined : why}
+              onPress={() => void check.run({ checks })}
+            >
+              Run checks again
+            </Button>
+          }
+        />
       ) : null}
-    </Pane>
+    </>
   );
 }

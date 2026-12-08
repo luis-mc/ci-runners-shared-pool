@@ -442,6 +442,8 @@ export function RunnersList() {
       header: 'Runner',
       grow: 2,
       cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
+      // A long name is cut in the phone row; the hover text reads it whole (UX-72).
+      title: (r) => r.name,
       sort: (r) => r.name,
       line: 1,
     },
@@ -529,6 +531,7 @@ export function RunnersList() {
           : (r.reason ?? (r.state === 'failed' ? r.failed_reason : null));
         return full ? { full: oneStop(full) } : null;
       },
+      title: (r) => `${r.name} on ${r.machine_name}`,
       sort: (r) => issueWord(r).word,
       line: 1,
     },
@@ -775,7 +778,17 @@ export function RunnersList() {
         }}
         onConfirm={() => void cleanup.confirm()}
       />
-      {/* The prototype's Issues tab has no action bar; Add runners belongs to the list. */}
+      {/* UX-4: Add runners belongs to the list; the Issues tab has its fixes on the rows, and Open Doctor is its one primary. */}
+      {tab === 'issues' && result.state === 'ready' ? (
+        <ActionBar
+          label="Issues"
+          primary={
+            <Button kind="primary" onPress={() => void navigate('/doctor')}>
+              Open Doctor
+            </Button>
+          }
+        />
+      ) : null}
       {tab === 'list' ? (
         <ActionBar
           primary={

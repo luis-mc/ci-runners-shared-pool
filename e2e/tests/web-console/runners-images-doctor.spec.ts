@@ -133,24 +133,16 @@ for (const width of WIDTHS) {
   }
 }
 
-test('runners: Select all N and Clear sit in the toolbar inside the pane (UX-12)', async ({
+// CRSP767 (prototype): the Runners list has no row tick, no Select all and no Pause, Resume, Remove bar; the filter row
+// holds the State chips and the Machine select, and the table carries the Type column.
+test('runners: no row tick or Select all, State chips and the Type column (CRSP767)', async ({
   page,
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
   await page.goto('/pool/runners');
-  // CRSP735 (prototype pool11.RunnersScreen): one toolbar holds the search, the filters, Select all N and Clear; the
-  // table "Every runner of the pool" sits in the pane "All runners" under it, and carries the Type column.
-  const toolbar = page.getByRole('group', { name: 'All runners toolbar' });
-  await expect(toolbar.getByRole('button', { name: /^Select all \d+$/ })).toBeVisible();
-  await expect(
-    page
-      .getByRole('region', { name: 'All runners' })
-      .getByRole('columnheader', { name: 'Type' }),
-  ).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeDisabled();
-  await toolbar.getByRole('button', { name: /^Select all \d+$/ }).click();
-  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeEnabled();
-  await toolbar.getByRole('button', { name: 'Clear' }).click();
-  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  await expect(page.getByRole('columnheader', { name: /Type$/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Select all/ })).toHaveCount(0);
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Every state' })).toBeVisible();
 });

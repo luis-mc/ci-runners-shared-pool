@@ -24,6 +24,14 @@ const CASES: {
   needle: string;
 }[] = [
   {
+    // D396: a 28 px control passes on the 44 px hit box it declares (a positioned ::after that takes presses);
+    // a box that takes no press (pointer-events: none) is no hit area.
+    measure: 'touch',
+    needle: 'is 60x28 px',
+    bad: '<style>.c{position:relative;width:60px;height:28px}.c::after{content:"";position:absolute;inset:-8px 0;pointer-events:none}</style><button class="c">All</button>',
+    good: '<style>.c{position:relative;width:60px;height:28px}.c::after{content:"";position:absolute;inset:calc((100% - 44px) / 2) 0}</style><button class="c">All</button>',
+  },
+  {
     measure: 'wrapped',
     needle: 'wraps onto 2 lines',
     bad: '<button style="width:60px">Delete registration</button>',
@@ -121,6 +129,20 @@ const CASES: {
     needle: 'no primary button although the screen has actions',
     bad: '<div class="ds-filter-bar"><button aria-expanded="false">More filters</button></div><button>Retry</button>',
     good: '<div class="ds-filter-bar"><button aria-expanded="false">More filters</button><button>Clear</button></div>',
+  },
+  {
+    // D427: the phone Sort (LOOK223) is the table head's sort moved out, not a screen action
+    measure: 'primary',
+    needle: 'no primary button although the screen has actions',
+    bad: '<div class="ds-table-sort"><button>Sort</button></div><button>Retry</button>',
+    good: '<div class="ds-table-sort"><button aria-expanded="false">Sort</button></div>',
+  },
+  {
+    // D429: the page header's live mark (LOOK222) is a status, not an action
+    measure: 'primary',
+    needle: 'no primary button although the screen has actions',
+    bad: '<span class="ds-page-header__live"><button>Live 08:02</button></span><button>Retry</button>',
+    good: '<span class="ds-page-header__live"><button aria-expanded="false">Live 08:02</button></span>',
   },
 ];
 

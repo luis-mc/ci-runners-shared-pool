@@ -1379,6 +1379,16 @@ body {
   content: '';
   position: absolute;
   inset: 0;
+  /* D430 (CRSP753): a column narrower than the touch target (a 33 px status column) keeps its look; the press box
+     reaches into the cell before it to 44 px (UX-16, the declared hit box of UX-93). A later cell's box is drawn over
+     an earlier one, so the overlap takes this cell's press; the first column reaches into the next cell instead and
+     is drawn on top. The box never reaches past the table's end, so the table never scrolls for it. */
+  inset-inline-start: min(0px, calc(100% - var(--ds-target-min)));
+}
+.ds-table th[data-sortable]:first-child > .ds-table__sort::before {
+  z-index: 1;
+  inset-inline-start: 0;
+  inset-inline-end: min(0px, calc(100% - var(--ds-target-min)));
 }
 .ds-table th[data-sortable] > .ds-table__sort:focus-visible {
   outline: none;
@@ -1405,18 +1415,20 @@ body {
 .ds-table-sort {
   display: none;
 }
+/* D398 (CRSP753): the sort control is one more block of the stack it sits in: no margin of its own, so the stack's
+   gap is the only space above the table, as between every other pair of blocks (UX-69). */
 @media (max-width: 599px) {
   .ds-table-sort {
     display: flex;
     justify-content: flex-end;
-    margin-block-end: var(--ds-space-2);
+    margin-block-end: 0;
   }
 }
 @media (max-width: 699px) {
   .ds-table-sort[data-fold='grouped'] {
     display: flex;
     justify-content: flex-end;
-    margin-block-end: var(--ds-space-2);
+    margin-block-end: 0;
   }
 }
 /* LOOK216 (owner, 07 Dec): a row has no selected or cursor fill. Two row looks stay:
@@ -1579,11 +1591,41 @@ body {
     column-gap: var(--ds-space-3);
     row-gap: var(--ds-space-1);
   }
-  /* A link in the card is a word in a line of text, not a 44 px box: the row is the large target, the line stays short. */
+  /* A link in the card is a word in a line of text, not a 44 px box: the line stays short. D428 (CRSP753): its hit area
+     is a declared invisible box (UX-16, UX-93), at least 44 by 44 px, centred on the word and kept inside its card. The
+     box is placed on the card (its anchor is the link), so it never widens or scrolls the line or the table, and the
+     line that cuts long words does not cut it. The card's lines keep their own height and row gap, so the boxes of two
+     lines may overlap. */
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded) {
+    position: relative;
+  }
   .ds-table[data-fold='lines'] td .ds-link {
     display: inline;
     min-block-size: 0;
     min-inline-size: 0;
+  }
+  .ds-table[data-fold='lines'] td a[href] {
+    anchor-name: --ds-card-link;
+    anchor-scope: --ds-card-link;
+  }
+  .ds-table[data-fold='lines'] td a[href]::after {
+    --ds-hit-inline: max(var(--ds-target-min), anchor-size(inline));
+    --ds-hit-block: max(var(--ds-target-min), anchor-size(block));
+    content: '';
+    position: absolute;
+    position-anchor: --ds-card-link;
+    inline-size: var(--ds-hit-inline);
+    block-size: var(--ds-hit-block);
+    inset-inline-start: clamp(
+      0px,
+      calc(anchor(center) - var(--ds-hit-inline) / 2),
+      calc(100% - var(--ds-hit-inline))
+    );
+    inset-block-start: clamp(
+      0px,
+      calc(anchor(center) - var(--ds-hit-block) / 2),
+      calc(100% - var(--ds-hit-block))
+    );
   }
   .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::before,
   .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::after {
@@ -1617,14 +1659,16 @@ body {
   .ds-table[data-fold='lines'] td[data-slot='mark'] {
     order: 0;
   }
-  /* LOOK227: the name stays on one line, cut with an ellipsis, so a row is at most two lines. */
+  /* LOOK227, D399 (CRSP753): a name is never cut (the cut-text rule): it wraps at spaces onto a second line, and a word
+     longer than the line breaks inside it, so a long name makes the card one line taller instead of an ellipsis. */
   .ds-table[data-fold='lines'] td[data-slot='name'] {
     flex: 1 1 0;
-    min-inline-size: 0;
+    /* never narrower than its longest word: the line wraps the end slot under it before a word is broken (UX-3) */
+    min-inline-size: auto;
+    max-inline-size: 100%;
     font-weight: var(--ds-weight-bold);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .ds-table[data-fold='lines'] td[data-slot='end'] {
     margin-inline-start: auto;
@@ -2258,7 +2302,12 @@ legend > .ds-field__changed {
 }
 .ds-chip[aria-pressed='true'] {
   font-weight: var(--ds-weight-bold);
-  color: var(--ds-color-primary);
+  /* D397: the primary a little toward the text ink (darker on light, lighter on dark) for 4.5:1 on the tint. */
+  color: color-mix(
+    in srgb,
+    var(--ds-color-primary) var(--ds-chip-on-ink-mix),
+    var(--ds-color-text)
+  );
   background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
   border-color: var(--ds-color-primary);
   outline: var(--ds-border-thin) solid var(--ds-color-primary);
@@ -2415,8 +2464,17 @@ legend > .ds-field__changed {
   border-block-end: 0;
 }
 .ds-page-controls > .ds-tabs .ds-tab {
+  position: relative;
   min-block-size: var(--ds-space-6);
   min-inline-size: 0;
+}
+/* D430 (CRSP753): the compact tab (32 px) keeps its look; a declared invisible box makes its hit area 44 by 44 px
+   (UX-16, UX-93), reaching into the gap between the tabs and above and below the row. */
+.ds-page-controls > .ds-tabs .ds-tab::after {
+  content: '';
+  position: absolute;
+  inset-block: min(0px, calc((100% - var(--ds-target-min)) / 2));
+  inset-inline: calc(max(0px, (var(--ds-target-min) - 100%) / 2) * -1);
 }
 .ds-page-controls > .ds-tabs + * {
   padding-inline-start: var(--ds-space-3);
@@ -8549,7 +8607,12 @@ fieldset.ds-chips {
   outline-offset: var(--ds-focus-offset);
 }
 .ds-chip[data-selected] {
-  color: var(--ds-color-primary);
+  /* D397: as the selected compact chip, the primary a little toward the text ink. */
+  color: color-mix(
+    in srgb,
+    var(--ds-color-primary) var(--ds-chip-on-ink-mix),
+    var(--ds-color-text)
+  );
   background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
   border-color: var(--ds-color-primary);
   outline: var(--ds-border-thin) solid var(--ds-color-primary);
@@ -8809,4 +8872,99 @@ fieldset.ds-chips {
   .ds-docs__toc-narrow {
     display: none;
   }
+}
+/* Component 138: card lines (CRSP767, prototype overview205 `p-ov-*`). One inline line per fact inside an overview
+   card: no small-caps label stack, no rule at the left. Tokens only. */
+.ds-count-line,
+.ds-quiet-line {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  overflow-wrap: anywhere;
+}
+.ds-count-line__n {
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-bold);
+}
+.ds-count-line__item[data-tone='warning'],
+.ds-count-line__item[data-tone='warning'] .ds-count-line__n {
+  color: var(--ds-color-needs-you);
+}
+.ds-count-line__item[data-tone='danger'],
+.ds-count-line__item[data-tone='danger'] .ds-count-line__n {
+  color: var(--ds-color-problem);
+}
+.ds-inline-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ds-space-1) var(--ds-space-2);
+  align-items: center;
+  margin: 0;
+  font-size: var(--ds-size-1);
+}
+.ds-inline-facts__row {
+  display: contents;
+}
+.ds-inline-facts__name {
+  color: var(--ds-color-text-muted);
+}
+.ds-inline-facts__value {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-state-lines,
+.ds-unit-blocks {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+/* One state column for every row, as wide as the longest state word (at least 7.5em): a long word such as
+   "not taking jobs" never runs under the link beside it. */
+.ds-state-lines {
+  grid-template-columns: minmax(7.5em, max-content) minmax(0, 1fr);
+  column-gap: var(--ds-space-2);
+}
+.ds-state-lines__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  min-inline-size: 0;
+  font-size: var(--ds-size-1);
+}
+.ds-state-lines__body {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-unit-blocks__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--ds-space-2);
+  align-items: baseline;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+  font-size: var(--ds-size-1);
+}
+.ds-unit-blocks__item:last-child {
+  border-block-end: 0;
+  padding-block-end: 0;
+}
+.ds-unit-blocks__head {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.ds-unit-blocks__aside {
+  justify-self: end;
+}
+.ds-unit-blocks__line {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ds-space-3);
+  color: var(--ds-color-text-muted);
 }

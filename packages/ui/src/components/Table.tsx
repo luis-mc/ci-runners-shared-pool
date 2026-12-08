@@ -495,6 +495,12 @@ export function Table<T>({
                             data-wrap={
                               c.wrap ?? textWraps(c, oneLine) ?? isFreeText(c.cell(row))
                             }
+                            // CRSP767: the name of a phone row is cut with an ellipsis (LOOK227); its hover text reads it whole.
+                            title={
+                              fold === 'lines' && !folded && plan[i]!.slot === 'name'
+                                ? cellTitle(c, row)
+                                : undefined
+                            }
                           >
                             <span className="ds-table__value">
                               {oneLine ? (
