@@ -70,7 +70,7 @@ function ImageBody({ image }: { image: Image }) {
   const inUse = image.in_use === true;
   const word = stateOf(image, { inUse });
   const path = { params: { path: { registryImageId: image.id } } };
-  const backToList = () => void navigate('/pool/shared/registry');
+  const backToList = () => void navigate('/pool/shared/images');
   const { ask, probe } = useAskFirst({
     // An image a runner uses is refused with `conflict` and the job named: the question card opens all the same and
     // names the job it waits for, and stays open (UX-73).
@@ -406,7 +406,7 @@ function ImageBody({ image }: { image: Image }) {
         <ActionBar
           status="Nothing changes until you confirm."
           secondary={
-            <LinkButton to="/pool/shared/registry">Open the registry</LinkButton>
+            <LinkButton to="/pool/shared/images">Open the images</LinkButton>
           }
           primary={
             <Button
@@ -421,7 +421,7 @@ function ImageBody({ image }: { image: Image }) {
         <ActionBar
           status="Nothing changes until you confirm."
           secondary={
-            <LinkButton to="/pool/shared/registry">Open the registry</LinkButton>
+            <LinkButton to="/pool/shared/images">Open the images</LinkButton>
           }
           primary={
             <Button
@@ -438,7 +438,7 @@ function ImageBody({ image }: { image: Image }) {
         <ActionBar
           primary={
             <Button kind="primary" onPress={backToList}>
-              Open the registry
+              Open the images
             </Button>
           }
         />

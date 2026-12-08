@@ -8,6 +8,7 @@
 import { ClockProvider } from '@crsp/ui';
 import { Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
+import { ImagesRedirect } from '../images/ImagesRedirect';
 import { WIZARD_NAME } from '../repositories/wizardName';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
@@ -117,17 +118,9 @@ const SharedServicesPage = later(
   { heading: 'Shared services' },
 );
 
-const RegistryBudgetsPage = later(
-  () => import('../registry/RegistryBudgetsPage').then((m) => m.RegistryBudgetsPage),
-  { heading: 'Registry budgets' },
-);
 const RegistryImagePage = later(
   () => import('../registry/RegistryImagePage').then((m) => m.RegistryImagePage),
   { heading: 'Image' },
-);
-const RegistryMirrorPage = later(
-  () => import('../registry/RegistryMirrorPage').then((m) => m.RegistryMirrorPage),
-  { heading: 'Mirror of upstream images' },
 );
 const RegistryReplacePage = later(
   () => import('../registry/RegistryReplacePage').then((m) => m.RegistryReplacePage),
@@ -140,10 +133,7 @@ const ImageDetail = later(
   },
 );
 const ImagesPage = onDemand(() => loadWizards().then((m) => m.ImagesPage), {
-  heading: 'Images and caches',
-});
-const RegistryPage = onDemand(() => loadWizards().then((m) => m.RegistryPage), {
-  heading: 'Image registry',
+  heading: 'Images',
 });
 const GithubPage = onDemand(() => loadWizards().then((m) => m.GithubPage), {
   heading: 'GitHub App',
@@ -235,9 +225,13 @@ export const crspRoutes = (
     <Route path="pool/shared/github/rename" element={<PoolRenamePage />} />
     <Route path="pool/shared/images" element={<ImagesPage />} />
     <Route path="pool/shared/images/:imageId" element={<ImageDetail />} />
-    <Route path="pool/shared/registry" element={<RegistryPage />} />
-    <Route path="pool/shared/registry/budgets" element={<RegistryBudgetsPage />} />
-    <Route path="pool/shared/registry/mirror" element={<RegistryMirrorPage />} />
+    {/* CRSP768 (D346): the registry is the Images page; its old addresses open the matching tab. */}
+    <Route path="pool/shared/registry" element={<ImagesRedirect tab="images" />} />
+    <Route
+      path="pool/shared/registry/budgets"
+      element={<ImagesRedirect tab="retention" />}
+    />
+    <Route path="pool/shared/registry/mirror" element={<ImagesRedirect tab="mirror" />} />
     <Route path="pool/shared/registry/:id" element={<RegistryImagePage />} />
     <Route path="pool/shared/registry/:id/replace" element={<RegistryReplacePage />} />
     {/* Cloud overflow: `pool/shared/cloud` is wired in `screens/settings/routes.tsx` with `settings/cloud` (LOOK190). */}
