@@ -1,9 +1,9 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 20:30 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 20:31 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**180**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
+| <sub>**4**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**181**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -40,7 +40,7 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>elapsed 59m 36s</sub> | <sub>[CI run 48142900269 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142900269 "CI run 48142900269 · pull request on CRSP744-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>elapsed 60m 57s</sub> | <sub>[CI run 48142900269 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142900269 "CI run 48142900269 · pull request on CRSP744-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>0m 21s</sub> | <sub>[dev-standards run 48142899676 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142899676 "dev-standards run 48142899676 · pull request on CRSP744-integration")</sub> |
 | <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>8m 36s</sub> | <sub>[Installer run 48142899866 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142899866 "Installer run 48142899866 · pull request on CRSP744-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:30 UTC</sub> | <sub>4m 22s</sub> | <sub>[Installer packages run 48142899872 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48142899872 "Installer packages run 48142899872 · pull request on CRSP744-integration")</sub> |
@@ -74,7 +74,7 @@ gantt
 | <sub>`CRSP770`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pool Repositories, Runs and Jobs pages match the prototype</sub> | <sub>08 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP776`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join RELEASE-131 branches that conflict (Frame, Suggestions, CHANGES)</sub> | <sub>08 Dec ~18:16</sub> | <sub>—</sub> |
 | <sub>`CRSP779`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-131 CI fix (codegen drift, docs T2, 13 e2e)</sub> | <sub>08 Dec ~19:45</sub> | <sub>—</sub> |
-| <sub>`CRSP780`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec ~20:35</sub> | <sub>—</sub> |
+| <sub>`CRSP780`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -241,7 +241,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>12</sub> | <sub>133</sub> | <sub>611</sub> | <sub>806</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>11</sub> | <sub>134</sub> | <sub>611</sub> | <sub>806</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>47</sub> | <sub>179</sub> | <sub>230</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
