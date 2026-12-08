@@ -29,3 +29,17 @@
 - `test_guardrails.py` (G1-G7) runs in mode `warn`: its list of breaks already on main never blocks a push. If `git push` fails, read the whole output (`2>&1 | tail -80`) and fix the step that really failed.
 - Install gitleaks and Node 24 + `pnpm install --frozen-lockfile` BEFORE the first push; the pre-push hook needs both.
 - Never end NOT READY with unpushed work: push to your branch (even WIP) so nothing is lost, then report.
+
+## Cloud e2e gate recipe (08 Dec 13:40, proved by CRSP770)
+The repo's Playwright wants chromium 1255; the cloud box has 1243 under /opt/pw-browsers and blocks cdn.playwright.dev. Point Playwright at the installed browser; this runs the real e2e, nothing is skipped:
+```
+P=/tmp/pwb; mkdir -p $P
+ln -sfn /opt/pw-browsers/chromium-1243 $P/chromium-1255
+ln -sfn /opt/pw-browsers/chromium_headless_shell-1243 $P/chromium_headless_shell-1255
+ln -sfn /opt/pw-browsers/ffmpeg-1011 $P/ffmpeg-1011
+export PLAYWRIGHT_BROWSERS_PATH=$P E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium
+python3 scripts/delivery/branch_gate.py --base-ref origin/<base> --no-publish
+```
+`--no-publish`: the result ref push is refused by the cloud proxy (HTTP 403); never retry it. The gate writes `.delivery/gate-result.json`, which the pre-push hook reads. Then `git push` with hooks on.
+Tools: Node 24 (`npm install --prefix /tmp/n24 node@24.23.0`, PATH=/tmp/n24/node_modules/node/bin), `GOTOOLCHAIN=go1.27.4 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0`, `go install github.com/zricethezav/gitleaks/v8@latest`. Run only one push at a time (golangci-lint lock).
+Commit e2e spec changes as spec files and run the gate for them. Never keep spec changes as a patch to avoid the gate.
