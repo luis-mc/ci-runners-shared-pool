@@ -1,6 +1,6 @@
 // CRSP723: the page older than the service, and the reload that never loops.
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { MemoryRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FaultBoundary, reloadOnceForNewBuild } from '../screens/common';
 import { reloadForVersionOnce, versionChanged } from './buildVersion';
@@ -57,6 +57,24 @@ describe('version change notice', () => {
     act(() => go('/help'));
     expect(assign).toHaveBeenCalledTimes(1);
     expect(reloadForVersionOnce('0.1.73')).toBe(false);
+  });
+
+  it('does not count a redirect (replace) as a move by the user', () => {
+    const assign = vi.fn();
+    vi.stubGlobal('location', { assign, reload: vi.fn() });
+    render(
+      <MemoryRouter initialEntries={['/old']}>
+        <Probe running="0.1.73" built="0.1.72" />
+        <Routes>
+          <Route path="/old" element={<Navigate to="/new" replace />} />
+          <Route path="/new" element={<p>new</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(screen.getByText('new')).toBeTruthy();
+    expect(assign).not.toHaveBeenCalled();
+    act(() => go('/help'));
+    expect(assign).toHaveBeenCalledWith('/help');
   });
 
   it('does not reload on a move when the versions agree', () => {
