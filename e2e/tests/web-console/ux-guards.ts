@@ -384,8 +384,14 @@ const MEASURES = {
       const r = box.getBoundingClientRect();
       if (r.width <= 2 && r.height <= 2) continue; // a skip link or a hidden control
       let w = r.width, h = r.height;
-      if (e.matches('.ds-termhelp__button')) { // UX-93: the word is small, its hit area is the ::after box
-        const cs = getComputedStyle(e, '::after');
+      // UX-16, UX-93, D396: a part may declare its hit area as an invisible positioned ::before or ::after box (the
+      // ? term-help word, the 28 px compact chip whose box is 44 px tall). The hit area is the larger of the painted
+      // box and that declared box; the painted look is never grown to pass.
+      for (const p of ['::before', '::after']) {
+        const cs = getComputedStyle(box, p);
+        if (cs.content === 'none' || cs.content === 'normal' || cs.display === 'none') continue;
+        if (cs.position !== 'absolute' && cs.position !== 'fixed') continue;
+        if (cs.pointerEvents === 'none' || cs.visibility === 'hidden') continue; // a box that takes no press is no hit area
         w = Math.max(w, parseFloat(cs.width) || 0); h = Math.max(h, parseFloat(cs.height) || 0);
       }
       if (w < 43.5 || h < 43.5) bad.push(label(e) + ' is ' + Math.round(w) + 'x' + Math.round(h) + ' px');
