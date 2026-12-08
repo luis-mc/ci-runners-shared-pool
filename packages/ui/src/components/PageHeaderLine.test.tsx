@@ -43,7 +43,7 @@ describe('PageHeader title line', () => {
       />,
     );
     const mark = screen.getByRole('button', {
-      name: 'live 08:02: 3 to fix, 12 pass · 08:02',
+      name: 'live 08:02. 3 to fix, 12 pass · 08:02',
     });
     expect(mark.textContent).toContain('live');
     expect(mark.textContent).toContain('08:02');

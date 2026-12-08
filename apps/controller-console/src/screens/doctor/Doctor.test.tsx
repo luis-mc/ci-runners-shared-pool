@@ -107,7 +107,7 @@ describe('Doctor header', () => {
     });
     renderApp(api, '/doctor');
     const mark = await screen.findByRole('button', {
-      name: `live ${clock}: 2 to fix, 1 pass · ${clock}`,
+      name: `live ${clock}. 2 to fix, 1 pass · ${clock}`,
     });
     const line = screen.getByRole('heading', { level: 1, name: 'Doctor' })
       .parentElement as HTMLElement;
@@ -124,7 +124,7 @@ describe('Doctor header', () => {
     renderApp(api, '/doctor');
     expect(
       await screen.findByRole('button', {
-        name: `live ${clock}: Nothing to fix, 1 pass · ${clock}`,
+        name: `live ${clock}. Nothing to fix, 1 pass · ${clock}`,
       }),
     ).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'To fix' })).toBeNull();

@@ -13,6 +13,10 @@ const finding = (id: string, severity: string, title: string, check: string) => 
   title,
   detail: '',
   subject: { kind: 'machine', id, name: id },
+  fix: { text: '' },
+  needs_admin: false,
+  milestone: 1,
+  checked_at: '2026-12-08T08:00:00Z',
 });
 
 const api = () =>
