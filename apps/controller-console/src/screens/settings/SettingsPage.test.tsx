@@ -107,6 +107,7 @@ describe('Settings rows as the prototype lists them (CRSP747 parity)', () => {
     expect(screen.queryByText('Backup time')).toBeNull();
     expect(screen.getByText('Export config')).toBeTruthy();
     expect(screen.getByText('More settings')).toBeTruthy();
+    expect(screen.getByText('Updates and the service')).toBeTruthy();
   });
 
   it("reads the controller's default sign-in pair as the default 12 hours", async () => {

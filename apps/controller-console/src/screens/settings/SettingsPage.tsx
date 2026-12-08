@@ -55,6 +55,9 @@ const ROWS: Record<SectionId, readonly Entry[]> = {
 /** Console settings the prototype's Settings does not list (or moved to Setup, which does not hold them yet): one fold
  * under Advanced keeps them one press away (owner questions 2 and 3 of CRSP747). */
 const MORE_ROWS: readonly string[] = [
+  // The console's Updates page (check, restart, import installers, remove crsp): its own title here, since the Update
+  // window above already is the in-place row (owner question 4 of CRSP747).
+  'updates',
   'backups',
   'webhooks',
   'app-key',
@@ -397,8 +400,8 @@ function itemOf(key: string, values: Values): RowItem | undefined {
   if (!r) return undefined;
   return {
     key: r.key,
-    title: r.name,
-    line: values[r.key] ?? r.fallback,
+    title: r.key === 'updates' ? W.updatesPage : r.name,
+    line: r.key === 'updates' ? W.updatesPageLine : (values[r.key] ?? r.fallback),
     aside: r.aside,
     to: r.to ?? `/settings/${r.key}`,
   };

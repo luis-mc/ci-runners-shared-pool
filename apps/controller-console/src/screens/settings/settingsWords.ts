@@ -30,6 +30,8 @@ export const SETTINGS_WORDS = {
   movedInstallers: 'Agent installers',
   movedGithub: 'GitHub App',
   and: 'and',
+  updatesPage: 'Updates and the service',
+  updatesPageLine: 'Check now, restart, import installers, remove crsp',
   sameTimes: 'Choose a From that differs from Until.',
 } as const;
 
