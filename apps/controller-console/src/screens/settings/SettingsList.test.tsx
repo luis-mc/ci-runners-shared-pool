@@ -81,7 +81,9 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
   it('opens one setting alone from its row', async () => {
     renderApp(api(), '/settings');
     fireEvent.click(await screen.findByRole('button', { name: /Budgets/ }));
-    expect(await screen.findByRole('heading', { name: 'Budgets', level: 1 })).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Budgets', level: 1 }),
+    ).toBeTruthy();
   });
 
   it('sends the old Memory, CPU, Public repositories, Job timeout and Queue order addresses to their new place (CRSP767)', async () => {
@@ -93,9 +95,7 @@ describe('Settings list (settings6.tsx SettingsScreen)', () => {
       ['/settings/order', 'Pool configuration'],
     ] as const) {
       const view = renderApp(api(), from);
-      expect(
-        (await screen.findAllByText(heading)).length,
-      ).toBeGreaterThan(0);
+      expect((await screen.findAllByText(heading)).length).toBeGreaterThan(0);
       view.unmount();
       cleanup();
     }

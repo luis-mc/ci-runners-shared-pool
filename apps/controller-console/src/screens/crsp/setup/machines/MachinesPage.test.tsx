@@ -153,14 +153,18 @@ describe('Machines tabs', () => {
   it('opens Default settings and Issues at their own addresses', async () => {
     const a = renderApp(list(), '/pool/machines/defaults');
     expect(await screen.findByText('Default settings of every machine')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Default settings' }).getAttribute('aria-selected')).toBe('true');
+    expect(
+      screen.getByRole('tab', { name: 'Default settings' }).getAttribute('aria-selected'),
+    ).toBe('true');
     a.unmount();
     cleanup();
     renderApp(list(), '/pool/machines/issues');
     expect(
       await screen.findByText('No machine or runner has a setup issue.'),
     ).toBeTruthy();
-    expect(screen.getByRole('tab', { name: 'Issues' }).getAttribute('aria-selected')).toBe('true');
+    expect(
+      screen.getByRole('tab', { name: 'Issues' }).getAttribute('aria-selected'),
+    ).toBe('true');
   });
 });
 
@@ -170,7 +174,8 @@ describe('Machines > Default settings', () => {
     const table = await screen.findByRole('table', {
       name: 'Default settings of every machine',
     });
-    for (const d of DEFAULT_DEFS) expect(within(table).getAllByText(d.name).length).toBeGreaterThan(0);
+    for (const d of DEFAULT_DEFS)
+      expect(within(table).getAllByText(d.name).length).toBeGreaterThan(0);
     expect(DEFAULT_DEFS.map((d) => d.name)).toEqual([
       'CPU budget',
       'Memory budget',
@@ -188,7 +193,9 @@ describe('Machines > Default settings', () => {
       name: 'Default settings of every machine',
     });
     // The first row is the CPU budget.
-    fireEvent.click(within(table).getAllByRole('button', { name: /Apply to all machines/ })[0]!);
+    fireEvent.click(
+      within(table).getAllByRole('button', { name: /Apply to all machines/ })[0]!,
+    );
     const dialog = await screen.findByRole('dialog', {
       name: 'Apply CPU budget to all machines',
     });

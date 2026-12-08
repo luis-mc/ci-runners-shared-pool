@@ -161,9 +161,7 @@ export function MachineDefaults({
       <Load result={result} what="the default settings" reload={reload}>
         {(pool) => {
           const differing = (d: DefaultDef) =>
-            d.notBuilt
-              ? []
-              : machines.filter((m) => d.ownOf(m) !== d.defaultOf(pool));
+            d.notBuilt ? [] : machines.filter((m) => d.ownOf(m) !== d.defaultOf(pool));
           const press = (d: DefaultDef) => {
             const diff = differing(d);
             if (diff.length === 0) {
@@ -273,9 +271,7 @@ export function MachineDefaults({
                     onPress: () => {
                       const target = machines
                         .filter(
-                          (m) =>
-                            ticked.has(m.id) ||
-                            ask.ownOf(m) === ask.defaultOf(pool),
+                          (m) => ticked.has(m.id) || ask.ownOf(m) === ask.defaultOf(pool),
                         )
                         .map((m) => m.id);
                       void apply.run(ask, ask.defaultOf(pool), target);

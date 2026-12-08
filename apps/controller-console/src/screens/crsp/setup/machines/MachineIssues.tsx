@@ -101,7 +101,9 @@ export function MachineIssues({
             <ProblemRow
               key={m.id}
               kind={machineStatus(m).kind === 'ok' ? 'failed' : machineStatus(m).kind}
-              word={machineStatus(m).kind === 'ok' ? 'needs a look' : machineStatus(m).word}
+              word={
+                machineStatus(m).kind === 'ok' ? 'needs a look' : machineStatus(m).word
+              }
               title={m.name}
               detail={reason}
               link={{ to: machinePath(m.id), label: `Open ${m.name}` }}

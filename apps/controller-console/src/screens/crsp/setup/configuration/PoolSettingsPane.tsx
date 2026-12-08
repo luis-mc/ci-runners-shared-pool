@@ -63,7 +63,12 @@ function useInPlace(saved: number, save: (n: number) => void) {
     }, 700);
     return () => window.clearTimeout(id);
   }, [draft, bad, saved]);
-  return { value: draft ?? saved, changed: draft !== null && draft !== saved, bad, set: setDraft };
+  return {
+    value: draft ?? saved,
+    changed: draft !== null && draft !== saved,
+    bad,
+    set: setDraft,
+  };
 }
 
 export function PoolSettingsPane() {
@@ -86,16 +91,19 @@ export function PoolSettingsPane() {
   const rename = (to: string) =>
     void navigate(withQuery(`${GITHUB_PATH}/rename`, { name: to }));
 
-  const jobMinutes = timer.result.state === 'ready' ? timer.result.data.job_minutes : undefined;
+  const jobMinutes =
+    timer.result.state === 'ready' ? timer.result.data.job_minutes : undefined;
   const saveMinutes = useCommand(async (n: number) => {
     await unwrap(client.PUT('/api/v1/timer-settings', { body: { job_minutes: n } }));
     timer.reload();
   });
-  const minutes = useInPlace(jobMinutes ?? POOL_DEFAULTS.jobMinutes, (n) =>
-    void saveMinutes.run(n),
+  const minutes = useInPlace(
+    jobMinutes ?? POOL_DEFAULTS.jobMinutes,
+    (n) => void saveMinutes.run(n),
   );
 
-  const q: Queue | undefined = queue.result.state === 'ready' ? queue.result.data : undefined;
+  const q: Queue | undefined =
+    queue.result.state === 'ready' ? queue.result.data : undefined;
   const queueNow = q ? queueChoiceOf(q) : undefined;
   const saveQueue = useCommand(async (choice: string) => {
     if (!q) return;
@@ -114,7 +122,10 @@ export function PoolSettingsPane() {
           name="Pool name"
           defaultText={POOL_DEFAULTS.name}
           same={poolName === undefined || poolName.name === POOL_DEFAULTS.name}
-          locked={viewer ?? (poolName?.env_override ? 'Set by CRSP_POOL_NAME on the service.' : undefined)}
+          locked={
+            viewer ??
+            (poolName?.env_override ? 'Set by CRSP_POOL_NAME on the service.' : undefined)
+          }
           onUseDefault={() => rename(POOL_DEFAULTS.name)}
           control={
             <>

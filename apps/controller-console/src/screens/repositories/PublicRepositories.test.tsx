@@ -64,9 +64,7 @@ describe('Enable for public repositories (settings)', () => {
   it('cancel changes nothing', async () => {
     const api = setting(signedIn(), false);
     renderApp(api, '/pool/configuration');
-    fireEvent.click(
-      await screen.findByRole('switch', { name: 'Public repositories' }),
-    );
+    fireEvent.click(await screen.findByRole('switch', { name: 'Public repositories' }));
     const dialog = await screen.findByRole('dialog', { name: 'Are you sure?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
