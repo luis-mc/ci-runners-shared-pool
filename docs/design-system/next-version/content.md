@@ -4203,7 +4203,7 @@ Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/sh
 | N runners are hidden by the filters. Choose Every state or Every machine to see all. | The note when the filters hide every runner. |
 | Runner setup issues | The pane and table of the Issues tab. |
 | No runner has a setup issue. | The Issues tab when no runner has a problem. |
-| What; Fix | The column heads of the Issues table; Fix holds the one press of the row (Register again, Start, Clean up now, Remove, Delete registration, Replace). |
+| Problem; Fix | The column heads of the Issues table; Fix holds the one press of the row (Register again, Start, Clean up now, Remove, Delete registration, Replace). |
 | not managed | The state word of a runner the pool does not manage (its press is Replace). |
 | Full error | The row button that opens the whole text of a failed runner's reason, on the Issues tab. |
 | GitHub App; Images; Cloud connectors | The three rows of Shared services (Image registry is no row: its facts are in the Images row). |
@@ -4211,4 +4211,4 @@ Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/sh
 | Installed on OWNERS, jobs are found by checking GitHub every 15 seconds. | The Now text of GitHub App when the App has no webhook. |
 | The GitHub App is set up. | The Now text of GitHub App when the installations cannot be read. |
 | N of N images up to date, registry X GB of Y GB, caches X GB of Y GB, building NAME. | The Now text of Images (the prototype's line); the caches and building parts are left out when there is none. |
-| needs you; needs a rebuild; building; up to date | The state words of the Images row. |
+| needs you; waits for you; building; up to date | The state words of the Images row. |

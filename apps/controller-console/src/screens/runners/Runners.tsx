@@ -483,7 +483,7 @@ export function RunnersList() {
       id: 'job',
       header: 'Running',
       grow: 2,
-      cell: (r) => currentJobText(r, now),
+      cell: (r) => (r.current_job ? currentJobText(r, now) : W.nothing),
       line: 2,
     },
     // The runner list carries no CPU or memory of a runner (API gap): the cell says so, as the prototype does.
@@ -505,7 +505,7 @@ export function RunnersList() {
   const issueColumns: Column<Runner>[] = [
     {
       id: 'what',
-      header: 'What',
+      header: 'Problem',
       grow: 4,
       cell: (r) => {
         const st = issueWord(r);
@@ -775,18 +775,21 @@ export function RunnersList() {
         }}
         onConfirm={() => void cleanup.confirm()}
       />
-      <ActionBar
-        primary={
-          <Button
-            kind="primary"
-            disabled={!admin}
-            reason={admin ? undefined : why}
-            onPress={() => void navigate(RUNNER_ADD_PATH)}
-          >
-            Add runners
-          </Button>
-        }
-      />
+      {/* The prototype's Issues tab has no action bar; Add runners belongs to the list. */}
+      {tab === 'list' ? (
+        <ActionBar
+          primary={
+            <Button
+              kind="primary"
+              disabled={!admin}
+              reason={admin ? undefined : why}
+              onPress={() => void navigate(RUNNER_ADD_PATH)}
+            >
+              Add runners
+            </Button>
+          }
+        />
+      ) : null}
     </Page>
   );
 }

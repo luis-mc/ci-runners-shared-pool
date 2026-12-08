@@ -113,7 +113,7 @@ export function SharedServicesPage() {
         bad > 0
           ? 'needs you'
           : stale.length > 0
-            ? 'needs a rebuild'
+            ? 'waits for you'
             : building.length > 0
               ? 'building'
               : 'up to date',

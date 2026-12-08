@@ -200,13 +200,16 @@ describe('Runners explain themselves (findings 5, 6)', () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [runner({ state: 'failed', failed_reason: 'The folder is left behind.' })],
     });
-    renderApp(api, '/pool/runners');
-    expect(await screen.findByText(/1 runner failed\./)).toBeTruthy();
+    renderApp(api, '/pool/runners/issues');
+    expect(await screen.findByRole('tab', { name: 'Issues 1' })).toBeTruthy();
     expect(screen.getByText('The folder is left behind.')).toBeTruthy();
     expect(
-      within(screen.getByRole('table', { name: /^Every runner/ })).getByRole('button', {
-        name: 'Remove',
-      }),
+      within(screen.getByRole('table', { name: 'Runner setup issues' })).getByRole(
+        'button',
+        {
+          name: 'Remove',
+        },
+      ),
     ).toBeTruthy();
   });
 });
