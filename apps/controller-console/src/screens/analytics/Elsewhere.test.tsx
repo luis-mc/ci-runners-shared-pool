@@ -105,7 +105,11 @@ describe('Run elsewhere', () => {
     expect(
       move.hasAttribute('disabled') || move.getAttribute('aria-disabled') === 'true',
     ).toBe(true);
-    expect(screen.getByText(/crsp cannot open the pull request yet/)).toBeTruthy();
+    // The reason is in the row detail, so the row stays one line (UX-72).
+    expect(screen.queryByText(/crsp cannot open the pull request yet/)).toBeNull();
+    const table = screen.getByRole('table', { name: 'Run elsewhere' });
+    fireEvent.click(within(table).getAllByRole('button', { name: /Details/ })[0]!);
+    expect(await screen.findByText(/crsp cannot open the pull request yet/)).toBeTruthy();
   });
 
   it('filters by Reason chips with a count each', async () => {

@@ -1395,6 +1395,10 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
 | Why, Details | Button inside a cell that has a long text, to read it whole. Not a row action. |
+| Apply | Row action of an open suggestion whose change crsp can make (Analytics, Suggestions; CRSP746): starts the plan of the change. A press. Admin only (busy word: Applying). |
+| Show again | Row action of a hidden suggestion (Analytics, Suggestions; CRSP746): it comes back now. A press. Admin only (busy word: Showing). |
+| Keep on the pool | Row action of a job that Cloud overflow sent to GitHub-hosted runners (Analytics, Run elsewhere; CRSP746): opens the Cloud overflow settings. |
+| Move to the pool | Row action of a job that ran off the pool because of its labels or its repository (Analytics, Run elsewhere; CRSP746): opens the pull request with the runs-on change. Off until the controller can open it; the row detail says why. A press. |
 
 ## Jobs redesign words (LOOK40, concept A, owner decisions of 20 Nov 2026; feature ci-run-insights)
 

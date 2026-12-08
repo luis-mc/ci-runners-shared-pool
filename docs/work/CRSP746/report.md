@@ -29,7 +29,7 @@ Copied unchanged from the review build, nothing else synced: `packages/ui/src/co
 `facts`, `live`, `controls`, `count`; `PageControls`, `PageLive`), `components/SummaryLine.tsx` (`SummaryItems`),
 `components/PageTop222.test.tsx`, and the CSS blocks LOOK222 (compact page top) and LOOK225 (tabs in the control row),
 each at the same place relative to its neighbours as in the review build. Every other part the pages use already exists
-in the console's `@crsp/ui` with the props the prototype passes. Design-system next-version: components C28, content C29.
+in the console's `@crsp/ui` with the props the prototype passes. Design-system next-version: components C30, content C31.
 
 ## API gaps (answers 2-3; no Go code changed)
 The controller already serves nearly every source. `origin/CRSP752-analytics-apis` does not exist yet. Gaps, each with

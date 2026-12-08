@@ -41,7 +41,8 @@ export const WHY: Record<Why, string> = {
   new: 'The repository is not on the pool yet.',
 };
 
-/** Why Move to the pool cannot be pressed: the controller cannot open the pull request yet (owner question). */
+/** Why Move to the pool cannot be pressed: the controller cannot open the pull request yet (owner question). The row
+ * detail says it, so the row stays one line (UX-72). */
 export const MOVE_NOT_YET =
   'crsp cannot open the pull request yet. Copy the runs-on line from Details into the workflow.';
 
@@ -65,7 +66,7 @@ function ElsewhereAction({ x }: { x: Item }) {
     <RowPressAction
       label={W.moveToPool}
       name={`${x.job_name} of ${repoShort(x.repository)}`}
-      press={{ onPress: () => undefined, disabled: true, reason: MOVE_NOT_YET }}
+      press={{ onPress: () => undefined, disabled: true }}
     />
   );
 }
@@ -155,6 +156,9 @@ export function Elsewhere() {
                         items={[
                           { name: W.why, value: WHY[x.why] },
                           { name: W.ranOn, value: ranOn(x) },
+                          ...(x.why === 'cloud'
+                            ? []
+                            : [{ name: W.moveToPool, value: MOVE_NOT_YET }]),
                         ]}
                       />
                       {x.why === 'cloud' ? null : (
