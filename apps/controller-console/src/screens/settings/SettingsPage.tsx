@@ -8,6 +8,7 @@ import {
   FactGrid,
   LinkButton,
   Message,
+  MoreSection,
   NumberField,
   Page,
   PageHeader,
@@ -17,15 +18,18 @@ import {
   SettingRow,
   SettingRows,
   Status,
+  Text,
+  TextLink,
   TimeOfDayPicker,
   type RowItem,
 } from '@crsp/ui';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useLifecycle } from '../../api/lifecycle';
 import { useSession } from '../../auth/session';
+import { GITHUB_PATH, MACHINES_PATH, POOL_PATH } from '../crsp/common/paths';
 import { rowOf, useSettingValues, type Values } from './settingRows';
 import {
   SECTIONS,
@@ -36,30 +40,32 @@ import {
 
 type Settings = Schemas['Settings'];
 
-/** The rows of a section that open a page of their own, in the order of the old list. */
-const PAGE_ROWS: Record<SectionId, readonly string[]> = {
-  appearance: ['look', 'sign-in', 'users', 'signin-address'],
-  updates: ['updates', 'agent-installers'],
-  notices: ['notices', 'history', 'logs'],
-  advanced: [
-    'backups',
-    'port',
-    'metrics',
-    'cli-tokens',
-    'tray-links',
-    'webhooks',
-    'app-key',
-    'export',
-    'budgets',
-    // Pool values that the prototype moved to Setup; Setup does not hold them in the console yet (owner question).
-    'memory',
-    'cpu',
-    'public',
-    'timeout',
-    'order',
-    'cloud',
-  ],
+/** One row of a section: a setting changed in place, or a setting that opens its own page (`page:<key>`). */
+type Entry = 'stay' | 'window' | 'history' | 'logs' | 'backup' | `page:${string}`;
+
+/** The rows of each section in the prototype's order (settings215.tsx, store.ts SETTING_DEFS). A setting the API holds
+ * as more than one value (a list, channels, a restart) is a row that opens its page, in the same place. */
+const ROWS: Record<SectionId, readonly Entry[]> = {
+  appearance: ['page:look', 'stay', 'page:users', 'page:signin-address'],
+  updates: ['window'],
+  notices: ['page:notices', 'history', 'logs'],
+  advanced: ['page:port', 'backup', 'page:cli-tokens', 'page:metrics', 'page:tray-links'],
 };
+
+/** Console settings the prototype's Settings does not list (or moved to Setup, which does not hold them yet): one fold
+ * under Advanced keeps them one press away (owner questions 2 and 3 of CRSP747). */
+const MORE_ROWS: readonly string[] = [
+  'backups',
+  'webhooks',
+  'app-key',
+  'budgets',
+  'memory',
+  'cpu',
+  'public',
+  'timeout',
+  'order',
+  'cloud',
+];
 
 const HISTORY = {
   key: 'retention_job_history_days',
@@ -151,30 +157,44 @@ function BackupRow({
 }) {
   const client = useClient();
   const time = settings.backup_time_local ?? BACKUP_TIME_DEFAULT;
-  const save = useCommand(async (t: string) => {
-    await unwrap(client.PATCH('/api/v1/settings', { body: { [BACKUP_TIME]: t } }));
+  const save = useCommand(async (body: Partial<Settings>) => {
+    await unwrap(client.PATCH('/api/v1/settings', { body }));
     reload();
   });
+  const keep = settings[BACKUP_KEEP.key] ?? BACKUP_KEEP.fallback;
+  // The prototype's one Backups row: how many daily copies are kept and the time of day they are made (LOOK218, D349).
   return (
-    <>
-      <NumberRow def={BACKUP_KEEP} settings={settings} reload={reload} locked={locked} />
-      <SettingRow
-        name="Backup time"
-        control={
+    <SettingRow
+      name={W.backups}
+      control={
+        <>
+          <NumberField
+            label={W.backups}
+            value={keep}
+            unit={W.backupsUnit}
+            min={BACKUP_KEEP.min}
+            max={BACKUP_KEEP.max}
+            error={save.error}
+            onChange={(n) => void save.run({ [BACKUP_KEEP.key]: n })}
+          />
           <TimeOfDayPicker
             label={W.backupAt}
             value={time}
-            onChange={(t) => void save.run(t)}
+            onChange={(t) => void save.run({ [BACKUP_TIME]: t })}
           />
-        }
-        scope={W.scope}
-        defaultText={BACKUP_TIME_DEFAULT}
-        same={time === BACKUP_TIME_DEFAULT}
-        locked={locked}
-        onUseDefault={() => void save.run(BACKUP_TIME_DEFAULT)}
-      />
-      {save.error ? <Message tone="problem">{save.error}</Message> : null}
-    </>
+        </>
+      }
+      scope={W.scope}
+      defaultText={`Daily ${BACKUP_TIME_DEFAULT}, keep ${BACKUP_KEEP.fallback}`}
+      same={time === BACKUP_TIME_DEFAULT && keep === BACKUP_KEEP.fallback}
+      locked={locked}
+      onUseDefault={() =>
+        void save.run({
+          [BACKUP_KEEP.key]: BACKUP_KEEP.fallback,
+          [BACKUP_TIME]: BACKUP_TIME_DEFAULT,
+        })
+      }
+    />
   );
 }
 
@@ -198,14 +218,28 @@ function StayRow({ locked }: { locked: string | undefined }) {
   const save = useCommand(async (hours: string) => {
     await unwrap(
       client.PUT('/api/v1/settings/sign-in', {
-        body: { stay_hours: Number(hours) as 4 | 12 | 24 | 168 },
+        body:
+          hours === STAY_DEFAULT && result.state === 'ready'
+            ? {
+                idle_minutes: result.data.default_idle_minutes,
+                max_age_minutes: result.data.default_max_age_minutes,
+              }
+            : { stay_hours: Number(hours) as 4 | 12 | 24 | 168 },
       }),
     );
     reload();
   });
   if (result.state !== 'ready') return null;
-  const now: string =
-    result.data.stay_hours == null ? '' : String(result.data.stay_hours);
+  const d = result.data;
+  // The controller's default is 12 hours idle within 7 days at most (D163): the prototype's "12 hours", the default.
+  const atDefault =
+    d.idle_minutes === d.default_idle_minutes &&
+    d.max_age_minutes === d.default_max_age_minutes;
+  const now: string = atDefault
+    ? STAY_DEFAULT
+    : d.stay_hours == null
+      ? ''
+      : String(d.stay_hours);
   return (
     <SettingRow
       name="Stay signed in"
@@ -342,16 +376,19 @@ function AdvancedActions({ locked }: { locked: string | undefined }) {
     setDone(true);
   });
   return (
-    <Button
-      busy={backup.busy}
-      busyLabel={W.backingUp}
-      disabled={Boolean(locked)}
-      reason={locked}
-      reasonQuiet
-      onPress={() => void backup.run()}
-    >
-      {done ? `${W.backupNow} (done)` : W.backupNow}
-    </Button>
+    <>
+      <Button
+        busy={backup.busy}
+        busyLabel={W.backingUp}
+        disabled={Boolean(locked)}
+        reason={locked}
+        reasonQuiet
+        onPress={() => void backup.run()}
+      >
+        {done ? `${W.backupNow} (done)` : W.backupNow}
+      </Button>
+      <LinkButton to="/settings/export">{W.exportConfig}</LinkButton>
+    </>
   );
 }
 
@@ -365,6 +402,37 @@ function itemOf(key: string, values: Values): RowItem | undefined {
     aside: r.aside,
     to: r.to ?? `/settings/${r.key}`,
   };
+}
+
+/** The entries of a section as parts: in-place rows in SettingRows, runs of page rows in one RowList, in order. */
+function sectionRows(
+  entries: readonly Entry[],
+  inPlace: (e: Exclude<Entry, `page:${string}`>) => ReactNode,
+  values: Values,
+): ReactNode[] {
+  const out: ReactNode[] = [];
+  let pages: RowItem[] = [];
+  let rows: ReactNode[] = [];
+  const flush = () => {
+    if (rows.length) out.push(<SettingRows key={`r${out.length}`}>{rows}</SettingRows>);
+    if (pages.length) out.push(<RowList key={`p${out.length}`} items={pages} />);
+    rows = [];
+    pages = [];
+  };
+  for (const e of entries) {
+    if (e.startsWith('page:')) {
+      if (rows.length) flush();
+      const item = itemOf(e.slice(5), values);
+      if (item) pages.push(item);
+    } else {
+      if (pages.length) flush();
+      rows.push(
+        <Fragment key={e}>{inPlace(e as Exclude<Entry, `page:${string}`>)}</Fragment>,
+      );
+    }
+  }
+  flush();
+  return out;
 }
 
 function SectionPane({
@@ -384,28 +452,26 @@ function SectionPane({
   values: Values;
   locked: string | undefined;
 }) {
-  const items = PAGE_ROWS[id].flatMap((k) => itemOf(k, values) ?? []);
-  const rows = (
-    <SettingRows>
-      {id === 'appearance' ? <StayRow locked={locked} /> : null}
-      {id === 'updates' ? <UpdateWindowRow locked={locked} /> : null}
-      {id === 'notices' ? (
-        <>
-          <NumberRow def={HISTORY} settings={settings} reload={reload} locked={locked} />
-          <NumberRow def={LOGS} settings={settings} reload={reload} locked={locked} />
-        </>
-      ) : null}
-      {id === 'advanced' ? (
-        <BackupRow settings={settings} reload={reload} locked={locked} />
-      ) : null}
-    </SettingRows>
-  );
+  const entries = ROWS[id];
+  const inPlace = (e: Exclude<Entry, `page:${string}`>): ReactNode =>
+    e === 'stay' ? (
+      <StayRow locked={locked} />
+    ) : e === 'window' ? (
+      <UpdateWindowRow locked={locked} />
+    ) : e === 'history' ? (
+      <NumberRow def={HISTORY} settings={settings} reload={reload} locked={locked} />
+    ) : e === 'logs' ? (
+      <NumberRow def={LOGS} settings={settings} reload={reload} locked={locked} />
+    ) : (
+      <BackupRow settings={settings} reload={reload} locked={locked} />
+    );
+  const more = MORE_ROWS.flatMap((k) => itemOf(k, values) ?? []);
   return (
     <Pane
       id={id}
       number={number}
       title={title}
-      count={items.length}
+      count={entries.length}
       actions={
         id === 'updates' ? (
           <UpdatesAction locked={locked} />
@@ -417,13 +483,17 @@ function SectionPane({
       }
     >
       {id === 'updates' ? <UpdatesFacts /> : null}
-      {rows}
-      {items.length ? <RowList items={items} /> : null}
+      {sectionRows(entries, inPlace, values)}
       {id === 'notices' ? (
         <FactGrid
           dense
           items={[{ name: W.lastChange, value: values['last-change'] ?? W.noChange }]}
         />
+      ) : null}
+      {id === 'advanced' && more.length ? (
+        <MoreSection title={W.more}>
+          <RowList items={more} />
+        </MoreSection>
       ) : null}
     </Pane>
   );
@@ -443,6 +513,13 @@ export function SettingsPage({ focus }: { focus?: string | undefined }) {
   return (
     <Page>
       <PageHeader title={W.title} lead={W.lead} />
+      {/* LOOK218: one line naming where the values that left Settings live now. */}
+      <Text tone="muted">
+        {W.movedLead} <TextLink to={POOL_PATH}>{W.movedPool}</TextLink>,{' '}
+        <TextLink to={MACHINES_PATH}>{W.movedDefaults}</TextLink>,{' '}
+        <TextLink to="/settings/agent-installers">{W.movedInstallers}</TextLink> {W.and}{' '}
+        <TextLink to={GITHUB_PATH}>{W.movedGithub}</TextLink>.
+      </Text>
       {locked ? <Message tone="note">{W.viewerNote}</Message> : null}
       <CardGrid columns={2}>
         {SECTIONS.map((sec, i) => (

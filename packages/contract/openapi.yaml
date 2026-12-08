@@ -6369,9 +6369,10 @@ paths:
           description: >-
             `person` (the default) keeps what people and crsp itself did.
             `machine` keeps what the machines' agents reported.
+            `all` keeps both (the Audit log's All chip).
           schema:
             type: string
-            enum: [person, machine]
+            enum: [person, machine, all]
             default: person
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'

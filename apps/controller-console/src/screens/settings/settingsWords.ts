@@ -21,6 +21,15 @@ export const SETTINGS_WORDS = {
   from: 'From',
   until: 'Until',
   backupAt: 'At',
+  backups: 'Backups',
+  backupsUnit: 'days',
+  // LOOK218: the line at the top of Settings naming where the values that left Settings live.
+  movedLead: 'Pool values live in Setup:',
+  movedPool: 'Pool configuration',
+  movedDefaults: 'Machines > Default settings',
+  movedInstallers: 'Agent installers',
+  movedGithub: 'GitHub App',
+  and: 'and',
   sameTimes: 'Choose a From that differs from Until.',
 } as const;
 

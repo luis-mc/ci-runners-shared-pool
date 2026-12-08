@@ -88,3 +88,43 @@ describe('Settings page (settings215.tsx)', () => {
     ).toBeTruthy();
   });
 });
+
+describe('Settings rows as the prototype lists them (CRSP747 parity)', () => {
+  it('names where the moved values live, one row per setting, Backups in one row, Export config beside Back up now', async () => {
+    renderApp(api(), '/settings');
+    await screen.findByLabelText('Stay signed in');
+    expect(screen.getByText('Pool values live in Setup:', { exact: false })).toBeTruthy();
+    for (const [name, to] of [
+      ['Pool configuration', '/pool/configuration'],
+      ['Agent installers', '/settings/agent-installers'],
+      ['GitHub App', '/pool/shared/github'],
+    ] as const)
+      expect(screen.getByRole('link', { name }).getAttribute('href')).toBe(to);
+    // An in-place setting has no second "Change" row of its own.
+    for (const name of ['Keep job history', 'Log retention', 'Stay signed in'])
+      expect(screen.getAllByText(name, { exact: true })).toHaveLength(1);
+    expect(screen.getByLabelText('Backups')).toBeTruthy();
+    expect(screen.queryByText('Backup time')).toBeNull();
+    expect(screen.getByText('Export config')).toBeTruthy();
+    expect(screen.getByText('More settings')).toBeTruthy();
+  });
+
+  it("reads the controller's default sign-in pair as the default 12 hours", async () => {
+    renderApp(
+      signedIn()
+        .on('GET', '/api/v1/settings', {})
+        .on('GET', '/api/v1/settings/sign-in', {
+          stay_hours: null,
+          idle_minutes: 720,
+          max_age_minutes: 10080,
+          default_idle_minutes: 720,
+          default_max_age_minutes: 10080,
+        })
+        .on('GET', '/api/v1/audit', { items: [] }),
+      '/settings',
+    );
+    const field = await screen.findByLabelText<HTMLSelectElement>('Stay signed in');
+    expect(field.value).toBe('12');
+    expect(screen.queryByText('Another length')).toBeNull();
+  });
+});

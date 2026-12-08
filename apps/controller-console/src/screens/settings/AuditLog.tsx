@@ -81,9 +81,8 @@ export function AuditLogSettings() {
   // The live stream tells the page each time a row is written (audit.added); no timer asks for it (CRSP613).
   const refresh = useVersion('audit');
   const first = useRef(true);
-  // `All` asks for both kinds; the server filters by one kind only, so the page narrows the rest itself.
-  const kind = from === 'all' ? undefined : (from as 'person' | 'machine');
-  const query = kind ? { kind } : {};
+  // The server keeps one kind, or both for `all` (CRSP747: without a kind it keeps people only).
+  const query = { kind: from as 'person' | 'machine' | 'all' };
 
   // A change of the From chips (and Retry) starts a fresh list.
   useEffect(() => {
@@ -172,7 +171,11 @@ export function AuditLogSettings() {
             kind: 'chips',
             value: from,
             options: [
-              { value: 'all', label: 'All' },
+              {
+                value: 'all',
+                label: 'All',
+                ...(from === 'all' ? { count: rows.length } : {}),
+              },
               {
                 value: 'person',
                 label: W.person,

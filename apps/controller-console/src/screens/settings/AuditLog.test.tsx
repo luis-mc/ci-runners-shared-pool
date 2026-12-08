@@ -90,10 +90,16 @@ describe('Audit log', () => {
   });
 
   it('prototype: the From chips All and crsp and machines add the machine rows', async () => {
-    renderApp(api(), '/settings/audit');
+    const a = api();
+    renderApp(a, '/settings/audit');
     await screen.findByRole('table', { name: 'Audit log' });
     fireEvent.click(screen.getByRole('button', { name: /^All/ }));
     expect(await screen.findByText('GameRoomPC: Docker stopped.')).toBeTruthy();
+    // CRSP747: All asks the server for both kinds (no kind means people only) and counts what it shows.
+    expect(
+      a.calls.filter((c) => c.path === '/api/v1/audit').map((c) => c.query.get('kind')),
+    ).toContain('all');
+    expect(screen.getByRole('button', { name: /^All\s*3/ })).toBeTruthy();
   });
 
   it('prototype: a search narrows the rows and an empty answer says what to do', async () => {

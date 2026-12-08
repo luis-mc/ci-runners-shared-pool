@@ -103,8 +103,22 @@ export interface PageDef {
   steps?: readonly Step[];
 }
 
-const SETTING_PAGE = 'memory';
-const ADVANCED_PAGE = data.settings.find((s) => s.group === 'Advanced')?.key ?? 'port';
+// CRSP747 (LOOK215): Memory, CPU, Public repositories, Job timeout, Queue order and Cloud overflow left Settings for
+// Setup (their old addresses redirect there), so the pairs use settings that stay: Stay signed in and an Advanced one.
+const MOVED_SETTINGS = [
+  'memory',
+  'cpu',
+  'public',
+  'timeout',
+  'order',
+  'name',
+  'cloud',
+  'machines',
+];
+const SETTING_PAGE = 'signin';
+const ADVANCED_PAGE =
+  data.settings.find((s) => s.group === 'Advanced' && !MOVED_SETTINGS.includes(s.key))
+    ?.key ?? 'port';
 const REPO = 'luis-mc/moobable';
 /** The path of each layout's own visual page (`visuals/<slug>.tsx`, `path`); the three plain layouts share `steps`. */
 const VISUAL_PATH: Record<LayoutSlug, string> = {
@@ -262,11 +276,13 @@ export const PAGES: readonly PageDef[] = [
     path: '/analytics/elsewhere',
     ranged: true,
   },
-  // Settings: the list, one setting, an Advanced setting, the audit log
+  // Settings: the list, one setting, an Advanced setting, the audit log, the Updates pane
   { id: 'settings', area: 'settings', path: '/settings' },
   { id: 'settings-one', area: 'settings', path: `/settings/${SETTING_PAGE}` },
   { id: 'settings-advanced', area: 'settings', path: `/settings/${ADVANCED_PAGE}` },
   { id: 'settings-audit', area: 'settings', path: '/settings/audit' },
+  // CRSP747: the version link (top right) opens Settings at its Updates pane
+  { id: 'settings-updates', area: 'settings', path: '/settings/updates' },
   // Help (CRSP740): a docs site, one address per topic; the first topic, a concept with a diagram, a Fix guide and the words
   { id: 'help-what', area: 'help', path: '/help/what' },
   { id: 'help-picks', area: 'help', path: '/help/how-crsp-picks' },

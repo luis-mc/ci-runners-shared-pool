@@ -17846,8 +17846,8 @@ export interface operations {
                 action?: string;
                 target_type?: string;
                 target_id?: string;
-                /** @description `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. */
-                kind?: "person" | "machine";
+                /** @description `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. `all` keeps both (the Audit log's All chip). */
+                kind?: "person" | "machine" | "all";
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
                 /** @description Opaque cursor from the previous page's `next_cursor`. */
