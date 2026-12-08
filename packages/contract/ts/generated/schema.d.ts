@@ -9623,8 +9623,15 @@ export interface components {
             detail?: string;
             fix: {
                 text: string;
+                /** @description The crsp command that does the fix, when there is one. */
                 command?: string;
                 link?: string;
+                /** @description What the fix does, one sentence. */
+                what?: string;
+                /** @description The object the fix changes, for example a machine, a runner or a repository name. */
+                target?: string;
+                /** @description True when the fix needs administrator rights on the machine. */
+                admin?: boolean;
             };
             needs_admin: boolean;
             /** @description The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`). */

@@ -8020,9 +8020,19 @@ type DoctorFinding struct {
 	// FindingId The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`).
 	FindingId *string `json:"finding_id,omitempty"`
 	Fix       struct {
+		// Admin True when the fix needs administrator rights on the machine.
+		Admin *bool `json:"admin,omitempty"`
+
+		// Command The crsp command that does the fix, when there is one.
 		Command *string `json:"command,omitempty"`
 		Link    *string `json:"link,omitempty"`
-		Text    string  `json:"text"`
+
+		// Target The object the fix changes, for example a machine, a runner or a repository name.
+		Target *string `json:"target,omitempty"`
+		Text   string  `json:"text"`
+
+		// What What the fix does, one sentence.
+		What *string `json:"what,omitempty"`
 	} `json:"fix"`
 
 	// Items The things the finding lists, for example the runner leftovers of a machine (doctor R5.48).
