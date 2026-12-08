@@ -8482,6 +8482,8 @@ export interface components {
             size_slots_from_machine: boolean;
             default_job_slots: number;
             drain_timeout_minutes: number;
+            /** @description The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767). */
+            disk_floor_gib?: number;
             layers_from_job_needs?: components["schemas"]["LayerNeedsMode"];
         };
         /**

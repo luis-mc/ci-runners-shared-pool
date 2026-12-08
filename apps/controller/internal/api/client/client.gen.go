@@ -10947,10 +10947,13 @@ type PoolRenameStepState string
 
 // PoolSettings defines model for PoolSettings.
 type PoolSettings struct {
-	BudgetCpuPct        int `json:"budget_cpu_pct"`
-	BudgetMemoryPct     int `json:"budget_memory_pct"`
-	DefaultJobSlots     int `json:"default_job_slots"`
-	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
+	BudgetCpuPct    int `json:"budget_cpu_pct"`
+	BudgetMemoryPct int `json:"budget_memory_pct"`
+	DefaultJobSlots int `json:"default_job_slots"`
+
+	// DiskFloorGib The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767).
+	DiskFloorGib        *int `json:"disk_floor_gib,omitempty"`
+	DrainTimeoutMinutes int  `json:"drain_timeout_minutes"`
 
 	// LayersFromJobNeeds CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
