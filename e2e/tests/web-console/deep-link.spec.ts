@@ -44,6 +44,16 @@ test('an unknown path shows not found with a link to the overview', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'CRSP' })).toBeVisible();
 });
 
+test('an old address opens the page that replaced it', async ({ page }) => {
+  await signedIn().install(page);
+  await page.goto('/setup/pool/machines/m1');
+  await expect(page).toHaveURL(/\/pool\/machines\/m1$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
+  await page.goto('/pool/history');
+  await expect(page).toHaveURL(/\/runs\/history$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Runs' })).toBeVisible();
+});
+
 test('a user with no access gets the no-access page and no data', async ({ page }) => {
   const mock = signedIn().on(
     'GET',

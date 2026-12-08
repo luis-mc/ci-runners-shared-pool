@@ -1,5 +1,5 @@
 // LOOK62, CRSP521, LOOK165, CRSP695: the finished jobs at 360, 393 and 1300 px. The old Pool > Jobs list of runs is gone by
-// design (port plan P13, Q-X2: its address is Not found); its list of finished work is Pool > History (`/jobs/history`):
+// design (port plan P13, Q-X2; its old address redirects to `/jobs`, CRSP773); its list of finished work is Pool > History (`/jobs/history`):
 // one row per job, the Result filter, a link to the job's own page, no sideways scroll. The DOM layout of each state is
 // judged by the design kit.
 import { expect, test, type Page } from '@playwright/test';
