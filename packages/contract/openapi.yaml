@@ -15554,8 +15554,18 @@ components:
               type: string
             command:
               type: string
+              description: The crsp command that does the fix, when there is one.
             link:
               type: string
+            what:
+              type: string
+              description: What the fix does, one sentence.
+            target:
+              type: string
+              description: The object the fix changes, for example a machine, a runner or a repository name.
+            admin:
+              type: boolean
+              description: True when the fix needs administrator rights on the machine.
         needs_admin:
           type: boolean
         finding_id:
