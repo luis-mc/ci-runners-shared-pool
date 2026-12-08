@@ -1,4 +1,0 @@
-Spec notes (no diff; the e2e harness needs the built binary and could not run here).
-runners-images-doctor.spec.ts line 136, "runners: Select all N and Clear sit in the toolbar": delete (no row checkbox on /pool/runners now).
-registry.spec.ts: the "registry page" entry and the goto of the registry address: it redirects to /pool/shared/images; keep the sub-address entries.
-ux-guards.ts UX-12 guard needs no change (it fires only where rows can be ticked).

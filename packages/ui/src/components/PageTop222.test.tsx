@@ -39,9 +39,10 @@ describe('PageHeader: compact page top', () => {
     expect(container.querySelector('.ds-page-header__lead')).toBeNull();
   });
 
-  it('names the live dot by its full sentence, and a press shows the sentence until Escape', () => {
+  it('names the live dot by its visible word and time, then its full sentence; a press shows the sentence until Escape', () => {
     render(<PageHeader title="Runs" live={LIVE} />);
-    const dot = screen.getByRole('button', { name: /08:02/, description: LIVE.text });
+    // CRSP767 (axe label-content-name-mismatch): the accessible name starts with the visible text.
+    const dot = screen.getByRole('button', { name: `live 08:02. ${LIVE.text}` });
     expect(dot.getAttribute('title')).toBe(LIVE.text);
     expect(dot.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('status')).toBeNull();

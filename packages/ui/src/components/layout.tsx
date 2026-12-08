@@ -1,5 +1,5 @@
 // Layout primitives. Apps pass data and children; they never write a class or a style (UX-2, R6.8).
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pane } from './Pane';
 import { CommandLine } from './FrameExtras';
 import { LIVE_WORDS } from './Live';
@@ -106,7 +106,7 @@ export function Section({
 
 /** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). */
 /** The live mark of a page header's title line (LOOK222): a dot and the time of the last change. The full sentence is its
- * accessible name and tooltip; a press (a tap on a phone) shows it under the title line until a press outside or Escape. */
+ * tooltip; the accessible name starts with the visible word and time (axe label-content-name-mismatch); a press (a tap on a phone) shows it under the title line until a press outside or Escape. */
 export interface PageLive {
   /** The time of the last change: "08:02". */
   at: string;
@@ -118,9 +118,6 @@ export interface PageLive {
 
 function LiveDot({ live }: { live: PageLive }) {
   const [open, setOpen] = useState(false);
-  // CRSP770 (axe label-content-name-mismatch): the button's name is what it shows ("live 08:02"); the full sentence is
-  // its description.
-  const sentence = useId();
   const { buttonRef, panelRef } = usePopoverDismiss<HTMLButtonElement, HTMLSpanElement>(
     open,
     () => setOpen(false),
@@ -131,7 +128,7 @@ function LiveDot({ live }: { live: PageLive }) {
         ref={buttonRef}
         type="button"
         className="ds-page-header__live-mark"
-        aria-describedby={sentence}
+        aria-label={`${live.word ?? LIVE_WORDS.live} ${live.at}. ${live.text}`}
         aria-expanded={open}
         title={live.text}
         onClick={() => setOpen((o) => !o)}
@@ -139,11 +136,10 @@ function LiveDot({ live }: { live: PageLive }) {
         <span className="ds-page-header__live-dot" aria-hidden="true">
           ●
         </span>
-        <span className="ds-page-header__live-word">{live.word ?? LIVE_WORDS.live}</span>{' '}
-        <span>{live.at}</span>
-        <span id={sentence} hidden>
-          {live.text}
-        </span>
+        <span className="ds-page-header__live-word" aria-hidden="true">
+          {live.word ?? LIVE_WORDS.live}
+        </span>{' '}
+        <span aria-hidden="true">{live.at}</span>
       </button>
       {open ? (
         <span ref={panelRef} className="ds-page-header__live-text" role="status">
