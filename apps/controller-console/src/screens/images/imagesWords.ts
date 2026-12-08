@@ -61,8 +61,7 @@ export function buildWord(
   if (b.state === 'building' || b.state === 'queued')
     return {
       kind: 'running',
-      word:
-        b.state === 'queued' ? 'queued' : `building ${b.step} of ${b.steps_total}`,
+      word: b.state === 'queued' ? 'queued' : `building ${b.step} of ${b.steps_total}`,
     };
   if (b.state === 'failed') return { kind: 'failed', word: 'build failed' };
   if (b.state === 'cancelled') return { kind: 'off', word: 'cancelled' };
@@ -72,14 +71,16 @@ export function buildWord(
   };
 }
 
-export const SCAN_WORD: Record<Summary['scan_state'], { kind: StatusKind; word: string }> =
-  {
-    not_scanned: { kind: 'off', word: 'not scanned yet' },
-    queued: { kind: 'waiting', word: 'queued' },
-    scanning: { kind: 'running', word: 'scanning' },
-    done: { kind: 'ok', word: 'scanned' },
-    failed: { kind: 'failed', word: 'scan failed' },
-  };
+export const SCAN_WORD: Record<
+  Summary['scan_state'],
+  { kind: StatusKind; word: string }
+> = {
+  not_scanned: { kind: 'off', word: 'not scanned yet' },
+  queued: { kind: 'waiting', word: 'queued' },
+  scanning: { kind: 'running', word: 'scanning' },
+  done: { kind: 'ok', word: 'scanned' },
+  failed: { kind: 'failed', word: 'scan failed' },
+};
 
 const WEEKDAY = [
   'Sunday',

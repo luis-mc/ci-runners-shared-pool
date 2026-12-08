@@ -67,8 +67,14 @@ export function SettingsTab() {
               dense
               items={[
                 { name: 'Pulls', value: formatNumber(o.last_7_days.pulls) },
-                { name: 'Builds avoided', value: formatNumber(o.last_7_days.builds_avoided) },
-                { name: 'Time saved', value: formatDuration(o.last_7_days.saved_seconds) },
+                {
+                  name: 'Builds avoided',
+                  value: formatNumber(o.last_7_days.builds_avoided),
+                },
+                {
+                  name: 'Time saved',
+                  value: formatDuration(o.last_7_days.saved_seconds),
+                },
                 {
                   name: 'Pulled from the internet',
                   value: formatSize(o.last_7_days.bytes_pulled),

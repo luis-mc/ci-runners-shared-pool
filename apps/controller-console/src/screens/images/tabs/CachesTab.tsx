@@ -89,7 +89,10 @@ function MachineCaches({
     live.trackCache(
       await unwrap(
         client.POST('/api/v1/caches/{cacheId}/wipe', {
-          params: { path: { cacheId: id }, ...(confirm ? { query: { confirm: true } } : {}) },
+          params: {
+            path: { cacheId: id },
+            ...(confirm ? { query: { confirm: true } } : {}),
+          },
         }),
       ),
     );
@@ -143,7 +146,12 @@ function MachineCaches({
       sort: (c) => c.entry_count ?? 0,
       line: 2,
     },
-    { id: 'machine', header: 'Machine', cell: (c) => nameOf(c.machine_id), secondary: true },
+    {
+      id: 'machine',
+      header: 'Machine',
+      cell: (c) => nameOf(c.machine_id),
+      secondary: true,
+    },
     {
       id: 'cleared',
       header: 'Last cleared',

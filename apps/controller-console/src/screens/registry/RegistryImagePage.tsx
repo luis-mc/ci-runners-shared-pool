@@ -405,9 +405,7 @@ function ImageBody({ image }: { image: Image }) {
       {image.update_found ? (
         <ActionBar
           status="Nothing changes until you confirm."
-          secondary={
-            <LinkButton to="/pool/shared/images">Open the images</LinkButton>
-          }
+          secondary={<LinkButton to="/pool/shared/images">Open the images</LinkButton>}
           primary={
             <Button
               kind="primary"
@@ -420,9 +418,7 @@ function ImageBody({ image }: { image: Image }) {
       ) : image.state === 'superseded' ? (
         <ActionBar
           status="Nothing changes until you confirm."
-          secondary={
-            <LinkButton to="/pool/shared/images">Open the images</LinkButton>
-          }
+          secondary={<LinkButton to="/pool/shared/images">Open the images</LinkButton>}
           primary={
             <Button
               kind="primary"

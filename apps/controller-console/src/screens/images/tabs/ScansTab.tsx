@@ -70,7 +70,10 @@ export function ScansTab() {
               dense
               items={[
                 { name: 'Scanned', value: count(['done']) },
-                { name: 'Not scanned yet', value: count(['not_scanned', 'queued', 'scanning']) },
+                {
+                  name: 'Not scanned yet',
+                  value: count(['not_scanned', 'queued', 'scanning']),
+                },
                 { name: 'Scan failed', value: count(['failed']) },
               ]}
             />

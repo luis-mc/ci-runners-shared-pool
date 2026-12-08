@@ -8,5 +8,7 @@ export function ImagesRedirect({ tab }: { tab: ImageTab }) {
   q.delete('tab');
   const rest = q.toString();
   const to = imagesTabPath(tab);
-  return <Navigate to={rest ? `${to}${to.includes('?') ? '&' : '?'}${rest}` : to} replace />;
+  return (
+    <Navigate to={rest ? `${to}${to.includes('?') ? '&' : '?'}${rest}` : to} replace />
+  );
 }

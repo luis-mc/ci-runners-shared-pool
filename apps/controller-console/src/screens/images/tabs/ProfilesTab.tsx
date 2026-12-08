@@ -49,7 +49,14 @@ export function ProfilesTab() {
     },
     { id: 'kind', header: 'Kind', cell: (p) => p.kind, sort: (p) => p.kind, line: 1 },
     { id: 'layers', header: 'Layers', cell: layersOf, wrap: true, line: 2 },
-    { id: 'tools', header: 'Toolchains', grow: 2, cell: toolchainsOf, wrap: true, line: 2 },
+    {
+      id: 'tools',
+      header: 'Toolchains',
+      grow: 2,
+      cell: toolchainsOf,
+      wrap: true,
+      line: 2,
+    },
     { id: 'used', header: 'Used by', grow: 2, cell: usedByOf, secondary: true },
   ];
   return (
@@ -210,4 +217,3 @@ function PackagesForm({
     </Stack>
   );
 }
-

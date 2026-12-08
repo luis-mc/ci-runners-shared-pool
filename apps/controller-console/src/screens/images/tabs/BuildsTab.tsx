@@ -104,7 +104,9 @@ function BuildsTable({
 }) {
   const now = useNow();
   if (builds.length === 0)
-    return <Empty title="No builds yet. A machine builds its image when its first runner starts." />;
+    return (
+      <Empty title="No builds yet. A machine builds its image when its first runner starts." />
+    );
   const cols: Column<Build>[] = [
     {
       id: 'image',
@@ -184,7 +186,9 @@ function timeOf(b: Build): string {
   const end = b.finished_at ? Date.parse(b.finished_at) : Date.now();
   const took = b.started_at ? Math.max(0, (end - Date.parse(b.started_at)) / 1000) : 0;
   const typical =
-    b.typical_seconds !== undefined ? `, typical ${formatDuration(b.typical_seconds)}` : '';
+    b.typical_seconds !== undefined
+      ? `, typical ${formatDuration(b.typical_seconds)}`
+      : '';
   return b.started_at ? `${formatDuration(took)}${typical}` : `—${typical}`;
 }
 
@@ -204,7 +208,9 @@ function BuildDetail({ b }: { b: Build }) {
           },
           {
             name: 'Failure class',
-            value: b.failure ? `${b.failure.class} at ${b.failure.step}: ${b.failure.why}` : 'none',
+            value: b.failure
+              ? `${b.failure.class} at ${b.failure.step}: ${b.failure.why}`
+              : 'none',
           },
           ...(b.size_bytes !== undefined
             ? [{ name: 'Size', value: formatSize(b.size_bytes) }]

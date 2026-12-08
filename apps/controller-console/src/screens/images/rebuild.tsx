@@ -14,7 +14,10 @@ export const busyWordOf = (action: RebuildWord): string =>
   action === 'Build again' ? 'Building' : 'Rebuilding';
 
 /** The rebuild of any image of a list: `start(image, word)` asks the server, then the card asks the owner. */
-export function useRebuilds(nameOf: (machineId: string) => string, onChanged: () => void) {
+export function useRebuilds(
+  nameOf: (machineId: string) => string,
+  onChanged: () => void,
+) {
   const client = useClient();
   const target = useRef<Image | undefined>(undefined);
   const [now, setNow] = useState<{ id: string; action: RebuildWord } | undefined>(
@@ -26,7 +29,10 @@ export function useRebuilds(nameOf: (machineId: string) => string, onChanged: ()
     const id = target.current?.id ?? '';
     return unwrap(
       client.POST('/api/v1/images/{imageId}/rebuild', {
-        params: { path: { imageId: id }, ...(confirm ? { query: { confirm: true } } : {}) },
+        params: {
+          path: { imageId: id },
+          ...(confirm ? { query: { confirm: true } } : {}),
+        },
       }),
     );
   };
