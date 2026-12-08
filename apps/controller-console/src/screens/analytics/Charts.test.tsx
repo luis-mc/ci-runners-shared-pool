@@ -91,7 +91,7 @@ describe('Charts', () => {
       'Wait per day, slow end',
       'Run time per day',
       'CPU and memory, pool average',
-      'Forecast, next 1 days',
+      'Forecast, next 1 day',
       'Busiest hours',
     ])
       expect(names).toContain(n);

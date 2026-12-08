@@ -15,7 +15,7 @@ import {
 } from '@crsp/ui';
 import { useClient, type Schemas } from '../../api/api';
 import { Load } from '../common';
-import { ANALYTICS_WORDS as W } from './analyticsWords';
+import { ANALYTICS_WORDS as W, plural } from './analyticsWords';
 import { useJobStats } from './data';
 import { AnalyticsFilters, EmptyHistory } from './filters';
 import { rangeWords, useAnalyticsRange } from './range';
@@ -93,7 +93,7 @@ export function chartsOf(s: Stats): {
       ],
     },
     {
-      title: `Forecast, next ${next.length || 7} days`,
+      title: `Forecast, next ${plural(next.length || 7, 'day', 'days')}`,
       unit: 'count',
       series: [
         {

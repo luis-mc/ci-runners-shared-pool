@@ -615,36 +615,6 @@ body {
     display: none;
   }
 }
-/* LOOK225 (D372): a view switch in the control row is the inner tab row (component 3), compact: plain words, the
-   chosen one in the primary colour with its underline, no box and no row divider. Two groups sit side by side with
-   a thin separator before the next group and before the filters. The height is compact with a fine pointer; on a
-   phone or a touch screen each tab keeps the touch target (UX-16). */
-.ds-page-controls > .ds-tabs {
-  flex: none;
-  gap: 0 var(--ds-space-4);
-  border-block-end: 0;
-}
-.ds-page-controls > .ds-tabs .ds-tab {
-  min-block-size: var(--ds-space-6);
-  min-inline-size: 0;
-}
-.ds-page-controls > .ds-tabs + * {
-  padding-inline-start: var(--ds-space-3);
-  border-inline-start: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-/* On a phone the filter part takes its own line (LOOK221), so it starts on the frame edge with no separator. */
-@media (max-width: 699px) {
-  .ds-page-controls > .ds-tabs + .ds-filter-bar {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-  }
-}
-@media (max-width: 699px), (pointer: coarse) {
-  .ds-page-controls > .ds-tabs .ds-tab {
-    min-block-size: var(--ds-target-min);
-    min-inline-size: var(--ds-target-min);
-  }
-}
 .ds-breadcrumbs__list {
   display: flex;
   flex-wrap: wrap;
@@ -2184,6 +2154,37 @@ legend > .ds-field__changed {
   color: var(--ds-color-primary);
   border-block-end-width: var(--ds-border-thick);
   border-block-end-color: var(--ds-color-primary);
+}
+
+/* LOOK225 (D372): a view switch in the control row is the inner tab row (component 3), compact: plain words, the
+   chosen one in the primary colour with its underline, no box and no row divider. Two groups sit side by side with
+   a thin separator before the next group and before the filters. The height is compact with a fine pointer; on a
+   phone or a touch screen each tab keeps the touch target (UX-16). */
+.ds-page-controls > .ds-tabs {
+  flex: none;
+  gap: 0 var(--ds-space-4);
+  border-block-end: 0;
+}
+.ds-page-controls > .ds-tabs .ds-tab {
+  min-block-size: var(--ds-space-6);
+  min-inline-size: 0;
+}
+.ds-page-controls > .ds-tabs + * {
+  padding-inline-start: var(--ds-space-3);
+  border-inline-start: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+/* On a phone the filter part takes its own line (LOOK221), so it starts on the frame edge with no separator. */
+@media (max-width: 699px) {
+  .ds-page-controls > .ds-tabs + .ds-filter-bar {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+@media (max-width: 699px), (pointer: coarse) {
+  .ds-page-controls > .ds-tabs .ds-tab {
+    min-block-size: var(--ds-target-min);
+    min-inline-size: var(--ds-target-min);
+  }
 }
 
 /* overlay */
