@@ -64,22 +64,9 @@ for (const width of [360, 393, 1300, 1850] as const) {
     });
     expect(overlaps).toEqual([]);
 
-    if (width >= 600) {
-      // the reason sits under the state word, in the State cell
-      const state = table.locator('tbody tr').nth(2).locator('td[data-label="State"]');
-      const word = await state.locator('.ds-status').boundingBox();
-      const reason = await state.locator('[data-long]').boundingBox();
-      expect(reason!.y).toBeGreaterThanOrEqual(word!.y + word!.height - 1);
-      // the action column is whole: its button is inside the table's own box
-      const frame = await table.locator('xpath=..').boundingBox();
-      const act = await table
-        .locator('tbody tr')
-        .first()
-        .locator('.ds-table__action .ds-button')
-        .boundingBox();
-      if (width >= 1300)
-        expect(act!.x + act!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 1);
-    }
+    // CRSP767: the list has no State cell with a reason under the state word and no row action column (prototype
+    // `RunnersScreen`: Status, Runner, Machine, Type, System, Size, Running, CPU, Memory, Jobs today); the reasons are
+    // on the Issues tab. What stays is the no-overlap and no-overflow part above.
     if (width < 1300 && width >= 600) {
       // below 1300 px the table scrolls inside its own box
       const box = await table

@@ -8,9 +8,10 @@ One numbered section per shared component. A part that nearly fits is extended w
 
 - **Used for:** the headline that says where you are, with an optional line below it and the page's one primary action. (`Stack` of the layout part takes the gap `section`, 32 px, for the sections of a page such as a Settings tab; LOOK16.)
 - **Looks:** a large title with a quiet line below it. The primary action sits at the end of the title row, right-aligned. An optional hint is one muted line right-aligned under the action, inside the same slot; the slot is at most 22 rem wide, so a hint never widens it and never moves the action. A page that swaps one action for another (Pause and Resume) passes a hint in both states, so the header keeps its height and nothing below it moves. At phone width the slot is full width and the hint reads from the left. Under a tab row (component 3) the header sits one page gap (`--ds-space-5`) below the row's underline, on every screen with sub-tabs, whether the tab row and the header share one `Page` or the tab row is its own (a layout route's `Page` followed by the screen's `Page`; `.ds-page + .ds-page`). LOOK36.
-- **Source:** `packages/ui/src/components/layout.tsx` (`PageHeader`: `title`, `lead`, `action`, `hint`)
+- **Compact page top (LOOK222, owner decisions D363, D364):** a list page's top is one title line and one control row. `facts` puts the page's counts after the title on the title line (the summary line's items, component 78: number first, muted ` · ` between them, a tone only on a count that means a state, a zero dim), in place of a summary sentence. `live` (`PageLive`: `at`, `text`, optional `word`) ends the title line with the live dot and the time of the last change (*live 08:02*; a phone shows the dot and the time only); the dot is a button named by the full live sentence, its tooltip too, and a press (a tap on a phone) shows the sentence in a small box under the title line until a press outside or Escape. `controls` is the one control row under the title (`PageControls`): the page's segmented choices first (Live and History, the view), then its filter part, then `count` at the end when the filter part does not show the count. The row wraps on a phone and never scrolls sideways; a segmented choice in it is the compact size (component 12). A page with section tabs draws the title line in its header and `PageControls` under the tabs, for the open tab. A page that passes none of these keeps the header as before. The longer sentence a page had moves to its Help topic.
+- **Source:** `packages/ui/src/components/layout.tsx` (`PageHeader`: `title`, `lead`, `action`, `hint`, `facts`, `live`, `controls`, `count`; `PageControls`; `PageLive`)
 - **Rules:** UX-3, UX-4, UX-17.
-- **Guard:** none yet.
+- **Guard:** `packages/ui/src/components/PageTop222.test.tsx` (title line, facts and tones, the live dot's name and press, the control row, the plain header).
 
 ## 2. Top menu and breadcrumbs
 
@@ -1638,11 +1639,11 @@ button[aria-checked="true"] { /* pressed = filled */ }
 
 - **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
 - **Used for:** the one compact row of filters of every list page: search, each filter as a name beside a box or as chips (three answers or fewer), "2 filters on" with Clear, the count. `useQueryFilters` keeps the values in the address.
-- **Anatomy and looks:** one control row high on a wide screen; wraps at 360 and 393 px. The box is the shared `SelectField` in its `compact` form. A bar with more than three filters keeps the first three in the row and folds the rest behind one button, "More filters" (with " · n" when n of the folded filters are set); it opens the folded filters on a row of their own under the toolbar and closes again. The search, the "n filters on" and Clear, the page's `extra` (Select all N and Clear) and the count stay in the one row (CRSP742, D369).
+- **Anatomy and looks:** one control row high on a wide screen; wraps at 360 and 393 px. The box is the shared `SelectField` in its `compact` form. A bar with more than three filters keeps the first three in the row and folds the rest behind one button, "More filters" (with " · n" when n of the folded filters are set); it opens the folded filters on a row of their own under the toolbar and closes again. The search, the "n filters on" and Clear, the page's `extra` (Select all N and Clear) and the count stay in the one row (CRSP742, D369). A page passes `fold={false}` to keep every filter in the row on a wide screen with no "More filters" (Pool Runs and Jobs lists, CRSP770, owner 08 Dec 2026); the phone still folds the bar behind "Filters".
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
 - **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5). The fold button has `aria-expanded` and `aria-controls`; the folded filters are not drawn while it is closed and come next in the Tab order when it is open, so Tab reaches every filter.
 - **Narrow screens:** wraps or stacks under 600 px; no sideways scroll of the page (UX-49).
-- **Props:** `label`, `filters` (`FilterDef`: `id`, `label`, `value`, `options`, `allLabel?`, `kind?`; the filters after the third fold, `FILTERS_IN_ROW`), `onChange`, `search?` (`value`, `onChange`, `label`, `placeholder?`, `autoFocus?`: focus starts in the box, as component 67 says for a list whose first act is to search; Jobs history uses it), `count?`, `extra?`.
+- **Props:** `label`, `filters` (`FilterDef`: `id`, `label`, `value`, `options`, `allLabel?`, `kind?`; the filters after the third fold, `FILTERS_IN_ROW`), `onChange`, `search?` (`value`, `onChange`, `label`, `placeholder?`, `autoFocus?`: focus starts in the box, as component 67 says for a list whose first act is to search; Jobs history uses it), `count?`, `extra?`, `fold?` (default true).
 - **Source:** `packages/ui/src/components/FilterBar.tsx`, `components.css` (`.ds-filter-bar`, `.ds-filter`, `.ds-filter-bar__folded`)
 - **Rules:** CORE-3, CORE-5, UX-7, UX-12, UX-16, UX-49, UX-72.
 - **Guard:** `packages/ui/src/components/Look211.test.tsx`, `packages/ui/src/components/FilterBar.test.tsx`
@@ -1735,3 +1736,21 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/DocsLayout.tsx` (`DocsLayout`, `filterDocs`), `packages/ui/src/components.css` (`.ds-docs`).
 - **Rules:** CORE-1, CORE-2, CORE-3, CORE-4, CORE-6, UX-16, UX-17, UX-31, UX-85, UX-107.
 - **Guard:** `packages/ui/src/components/DocsLayout.test.tsx` (the groups, the open topic, filter by title and keyword, Enter, Previous and Next, the Topics button, no aside without a list); the DOM layout checks at 360, 393 and 1300 px on `/help/*`.
+
+## 138. Card lines
+
+- **Status:** proposed (CRSP767, ported from the review prototype `overview205.tsx`, owner 08 Dec 2026 10:14); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the insides of an overview card (component 72 card grid, CRSP overview): one inline line per fact, as the review build draws it. `CountLine` holds the key numbers (`5 running · 1 failing · 1 waiting`), `QuietLine` one short sentence, `InlineFacts` named rows with a part on the same line (`Passed, last 24 h ▮▮▮▮▯ 76%`), `StateLines` rows of a state word and a link (`▶ running  Fix cache key · CI #777 · moobable`), `UnitBlocks` one block per thing (a machine: name and state, slots on the right, then the CPU, Memory and Disk meters inline).
+- **When not:** the facts of a thing's own page (component 107, Fact grid, with its small-caps label and rule); a list that opens screens (component 15, Table).
+- **Anatomy and looks:** the numbers of a count line are bold in the text colour at `--ds-size-3`, the words muted at `--ds-size-1`; named rows are a two-column grid (the name muted, the part beside it), no small caps and no rule; state lines are a two-column grid with a 7.5 em state column, no bullets and no rules; unit blocks have a thin divider rule (`--ds-border-thin`, `--ds-color-divider`) between blocks. No new token.
+- **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
+- **Keyboard and screen reader:** state lines and unit blocks are lists named by `label`; named rows are a description list; the state is a word, never colour alone (CORE-5).
+- **Narrow screens:** a link wraps under itself in its column; a unit block's meters wrap; no sideways scroll of the page at 360 and 393 px (UX-16, UX-49).
+- **Props:** `CountLine` `items` (`{ count, word, tone? }[]`); `QuietLine` children; `InlineFacts` `items` (`{ name, value }[]`); `StateLines` `label`, `items` (`{ key, state, body }[]`); `UnitBlocks` `label`, `items` (`{ key, head, aside?, line? }[]`). Props only: a page passes data, never classes or `style=`.
+- **Source:** `packages/ui/src/components/CardLines.tsx`, `packages/ui/src/components.css` (`.ds-count-line`, `.ds-quiet-line`, `.ds-inline-facts`, `.ds-state-lines`, `.ds-unit-blocks`).
+- **Rules:** CORE-2, CORE-3, CORE-5, UX-16, UX-49, UX-86.
+- **Guard:** `packages/ui/src/components/CardLines.test.tsx`; the DOM layout checks at 360, 393 and 1300 px on `/`.
+
+### Amended by CRSP767
+
+- **Component 8 (Pane):** `bare` draws the pane frame without its title; the title still names the region for a screen reader. For a page whose header already says what the one table is (Shared services, as the review build draws it), so the table stays inside a pane (UX-10) without repeating the page title.

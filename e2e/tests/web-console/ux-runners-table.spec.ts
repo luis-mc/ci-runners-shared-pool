@@ -23,7 +23,8 @@ async function open(page: import('@playwright/test').Page, width: number) {
   mock.on('GET', '/api/v1/runners/:id', failure(404, 'not_found', 'No such runner.'));
   await mock.install(page);
   await page.setViewportSize({ width, height: 900 });
-  await page.goto('/pool/runners');
+  // CRSP767: the failed runner and its Remove are on the Issues tab (prototype `ProblemsPane`); the list has no row buttons.
+  await page.goto('/pool/runners/issues');
   await expect(page.getByRole('heading', { level: 1, name: 'Runners' })).toBeVisible();
 }
 
@@ -34,7 +35,7 @@ for (const width of [1300, 1000, 393]) {
     await open(page, width);
     // CRSP712: the failed-runner row button is named Remove; the action bar holds a disabled Remove too, so look in the table.
     const remove = page
-      .getByRole('table', { name: 'Every runner of the pool' })
+      .getByRole('table', { name: 'Runner setup issues' })
       .getByRole('button', { name: 'Remove', exact: true });
     await expect(remove).toHaveCount(1);
     const box = await remove.boundingBox();
@@ -50,45 +51,14 @@ for (const width of [1300, 1000, 393]) {
     expect(box?.height ?? 999).toBeLessThanOrEqual(control + 1);
     // The word is whole on one line: Remove is not cut into pieces.
     expect(await remove.evaluate((b) => b.textContent)).toBe('Remove');
-    const state = page
-      .locator('td', { has: page.getByText(REASON) })
-      .locator('.ds-table__value')
-      .first();
-    const gap = await state.evaluate((v: HTMLElement, text: string): number => {
-      const status = v.querySelector('.ds-status');
-      const reason = Array.from(v.children).find((c) =>
-        (c.textContent ?? '').includes(text),
-      );
-      if (!status || !reason) return -1;
-      const a: DOMRect = status.getBoundingClientRect();
-      const b: DOMRect = reason.getClientRects()[0] ?? reason.getBoundingClientRect();
-      // Same line: the space between the end of the word and the start of the reason; stacked: below it.
-      // CRSP710: the reason sits under the state word; a stacked reason has all the room it needs.
-      return b.top > a.top + 2 ? 99 : b.left - a.right;
-    }, REASON);
-    expect(gap).toBeGreaterThan(2);
+    // CRSP767: the Issues row is one sentence (the status mark, the runner, its machine and the word), so the state
+    // is not a cell with a reason beside it; the full error opens under the row. The state word has its space there.
+    await expect(
+      page
+        .getByRole('table', { name: 'Runner setup issues' })
+        .getByText(/on build-1, failed/),
+    ).toBeVisible();
   });
 }
 
-// CRSP298, UX-86: the pool's numbers are stat tiles (label and number), on every width; the page does not scroll sideways.
-for (const width of [1300, 393, 360]) {
-  test(`runners at ${width} px: the pool is a row of stat tiles`, async ({ page }) => {
-    await open(page, width);
-    const tiles = page.locator('.ds-stat-grid .ds-stat');
-    await expect(tiles).toHaveText([
-      'Runners 2',
-      'Busy 0 of 2',
-      'Idle 1',
-      'Not taking jobs 1',
-    ]);
-    await expect(tiles.filter({ hasText: 'Not taking jobs' })).toHaveAttribute(
-      'data-tone',
-      /warn|bad|problem|warning/,
-    );
-    await expect(page.locator('.ds-facts')).toHaveCount(0);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    );
-    expect(overflow).toBe(false);
-  });
-}
+// CRSP767: the stat tiles of the pool (CRSP298, UX-86) are gone; the prototype Runners page has title facts, no tiles.

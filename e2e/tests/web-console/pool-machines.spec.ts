@@ -39,8 +39,11 @@ for (const width of [360, 393, 1300]) {
       const first = table.getByRole('row').nth(1);
       await expect(first).toContainText('GameRoomPC');
       await expect(first).toContainText('Needs a look');
-      // prototype: the reason of a problem sits above the table
+      // CRSP767: the prototype list has no reason line; the reason is on the Issues tab (machines8 MachinesScreen).
+      await expect(page.getByText('The Docker disk is 93% full.')).toHaveCount(0);
+      await page.getByRole('tab', { name: /^Issues/ }).click();
       await expect(page.getByText('The Docker disk is 93% full.')).toBeVisible();
+      await page.getByRole('tab', { name: 'List' }).click();
       // prototype: the old card and its runner table are gone
       await expect(page.getByRole('region', { name: 'build-1' })).toHaveCount(0);
       expect(
@@ -66,7 +69,8 @@ for (const width of [360, 393, 1300]) {
         'Jobs over time',
         'Machine facts',
       ])
-        await expect(page.getByRole('region', { name })).toBeVisible();
+        // exact: a table's sideways box (HScroll, LOOK223) is a region named after its pane, "… scroll sideways"
+        await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
       await expect(page.locator('h1')).toHaveCount(1);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

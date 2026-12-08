@@ -66,11 +66,12 @@ describe('Job page', () => {
     open(jobDetail());
     expect(await screen.findByRole('heading', { level: 1, name: 'test' })).toBeTruthy();
     // CRSP738: the line under the title is made of links (repository, run, branch, commit), so it is matched on its text.
-    // It names the repository by its short name and the run by its number and workflow.
+    // It names the repository by its short name and the run by its number and workflow. CRSP767: the run number comes
+    // with the run (never the run id), so the line is awaited until the run has loaded.
     const lead = (re: RegExp) =>
-      screen.getByText((_, el) => el?.tagName === 'P' && re.test(el.textContent ?? ''));
+      screen.findByText((_, el) => el?.tagName === 'P' && re.test(el.textContent ?? ''));
     expect(
-      lead(/^Job in app #100 ci\.yml · OPS34-jobs-section.*· commit a1b2c3d/),
+      await lead(/^Job in app #100 ci\.yml · OPS34-jobs-section.*· commit a1b2c3d/),
     ).toBeTruthy();
     // CRSP738: the job card is the body of the folded More section (a <details>; the summary opens it).
     fireEvent.click(screen.getByText('More', { selector: 'summary' }));

@@ -65,9 +65,28 @@ for (const { width, height } of WIDTHS) {
       expect(await rows(page, '.ds-numsteps__item')).toBe(n);
     });
 
-    test('Compare says what it shows before the first run (UX-6)', async ({ page }) => {
+    test('Compare says what it shows and loads by itself (UX-6)', async ({ page }) => {
       await open(page, '/analytics/compare', width, height);
-      await expect(page.getByText(/^Nothing compared yet\./)).toBeVisible();
+      // CRSP746 (prototype LOOK215): no Compare button and no "Nothing compared yet": the lead names the repository
+      // and the range, the Repository filter is in the page top, and the jobs read starts on its own.
+      await expect(
+        page.getByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
+      ).toBeVisible();
+      // LOOK221 (CRSP753): under 700 px the filter bar is one folded line; its Filters button opens the filters in place,
+      // in the group named Filters.
+      if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();
+      await expect(
+        page
+          .getByRole('group', {
+            name: width < 700 ? 'Filters' : 'Compare toolbar',
+            exact: true,
+          })
+          .getByRole('combobox', { name: 'Repository' }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Compare', exact: true }),
+      ).toHaveCount(0);
+      await expect(page.getByText(/^Nothing compared yet\./)).toHaveCount(0);
     });
 
     test('Change pool with nothing chosen keeps Turn on off, with the reason (UX-4)', async ({
@@ -103,7 +122,8 @@ for (const { width, height } of WIDTHS) {
 
     // CRSP636, prototype detail (UX-114, SETTING_BAR_WORDS): the bar of a setting's own page says "Nothing changed yet."
     test('the edit bar says Nothing changed yet once (UX-38)', async ({ page }) => {
-      await open(page, '/settings/repositories', width, height);
+      // CRSP767: Repositories left Settings (Pool configuration has it now); Stay signed in keeps a setting's own bar.
+      await open(page, '/settings/sign-in', width, height);
       const bar = page.getByRole('region', { name: 'Actions' });
       // Once on screen: the same words are also read out as the reason of Save, in a visually hidden span.
       await expect(

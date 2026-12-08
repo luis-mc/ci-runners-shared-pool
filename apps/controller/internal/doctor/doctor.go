@@ -82,6 +82,12 @@ type Fix struct {
 	Text    string `json:"text"`
 	Command string `json:"command,omitempty"`
 	Link    string `json:"link,omitempty"`
+	// What is what the fix does, one sentence. Target is the object it changes.
+	// Admin is true when the fix needs administrator rights. All three are
+	// optional; Normalize fills What and Target from the finding when empty.
+	What   string `json:"what,omitempty"`
+	Target string `json:"target,omitempty"`
+	Admin  bool   `json:"admin,omitempty"`
 }
 
 // Item is one thing a finding lists, such as a runner leftover of a machine (R5.48).

@@ -2,6 +2,7 @@
 // the title, the facts (system, type, size, state, current job), what needs the person, the Now pane, the last 10 jobs,
 // the setup with its setting row, and the recommendations the controller has for this runner. Everything else the console
 // keeps for a runner (its actions, the dependency cache, the listener gate) is in the one More section at the end.
+import { ElementProblems, onRunner } from '../../../doctor/ElementProblems';
 import {
   DateTime,
   FactGrid,
@@ -182,6 +183,7 @@ function RunnerBodyView({
     <>
       <PageTitle r={r} />
       <FactGrid dense items={facts} />
+      <ElementProblems match={onRunner(r.name)} />
       {problems}
       <NowPane r={r} />
       <LastJobs r={r} />

@@ -1,66 +1,64 @@
-// Analytics > Compare (LOOK182, port P28; observability R5.34): one repository's jobs on crsp and on GitHub-hosted
-// runners, over the one Analytics range. The repository is chosen from the pool's own repositories, slowest first.
-// The comparison reads GitHub (ten a minute per person), so it loads on the Compare button, never on a click of the
-// range (Q-A10). It reads only and starts nothing.
+// Analytics > Compare (CRSP746, prototype LOOK215 `CompareScreen`; observability R5.34): one repository's jobs on crsp
+// and on GitHub-hosted runners over the one range. The repository is the page's second filter, the slowest first.
+// The comparison reads GitHub (ten a minute per person): it loads once per repository and range a person picks, and
+// reads only.
 import {
-  ActionBar,
-  Button,
-  Empty,
+  FactGrid,
   Message,
+  Page,
+  PageHeader,
   Pane,
-  PaneColumns,
-  SelectField,
-  Stack,
   Table,
-  Text,
   TrendBars,
   formatDuration,
-  formatNumber,
+  useQueryFilters,
   type Column,
 } from '@crsp/ui';
-import { useEffect, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../api/api';
-import { useCommand, useLoad } from '../../api/hooks';
+import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
-import { SAVINGS_WORDS as W, money } from '../savings/words';
+import { money } from '../savings/words';
+import { ANALYTICS_WORDS as W } from './analyticsWords';
+import { useTrends } from './data';
+import { AnalyticsFilters, EmptyHistory } from './filters';
 import { rangeWords, useAnalyticsRange, type RangeDays } from './range';
+import { repoShort } from './words';
 
 type Row = Schemas['SpeedRow'];
 type Trend = Schemas['InsightTrendRepository'];
-type Comparison = Schemas['SpeedComparison'];
 
 const secs = (n: number | undefined, count: number): string =>
   count === 0 || n === undefined ? 'not known' : formatDuration(n);
 
 const columns: Column<Row>[] = [
-  {
-    id: 'job',
-    header: W.compareJob,
-    cell: (r) => r.job,
-    sort: (r) => r.job,
-    kind: 'grow',
-  },
+  { id: 'job', header: W.job, cell: (r) => r.job, grow: 2, line: 1 },
   {
     id: 'crsp',
-    header: W.compareOnCrsp,
+    header: W.onCrsp,
     cell: (r) => secs(r.crsp.run.median_seconds, r.crsp.run.count),
+    sort: (r) => r.crsp.run.median_seconds,
+    line: 2,
   },
   {
-    id: 'hosted',
-    header: W.compareOnHosted,
+    id: 'gh',
+    header: W.onGitHub,
     cell: (r) => secs(r.hosted.run.median_seconds, r.hosted.run.count),
+    sort: (r) => r.hosted.run.median_seconds,
+    line: 2,
   },
   {
     id: 'runs',
-    header: W.compareRuns,
-    cell: (r) => formatNumber(r.crsp.run.count),
+    header: W.runs,
+    cell: (r) => String(r.crsp.run.count),
     sort: (r) => r.crsp.run.count,
+    secondary: true,
   },
   {
     id: 'cost',
-    header: W.compareWouldCost,
+    header: W.wouldCost,
     cell: (r) => money(r.cost_avoided_usd),
     sort: (r) => r.cost_avoided_usd,
+    line: 1,
   },
 ];
 
@@ -71,11 +69,12 @@ export function bySlowdown(items: readonly Trend[]): Trend[] {
   );
 }
 
-/** The wait sentence, from the slow end of the rows' queue waits. */
-export function waitLine(rows: readonly Row[]): string {
-  const worst = (pick: (r: Row) => Schemas['SpeedStat']) =>
-    Math.max(0, ...rows.map((r) => (pick(r).count > 0 ? pick(r).p95_seconds : 0)));
-  return `Waiting for a runner: crsp ${formatDuration(worst((r) => r.crsp.queue))} at the slow end; GitHub-hosted ${formatDuration(worst((r) => r.hosted.queue))}. crsp costs ${money(0)} a minute.`;
+/** The slow end (p95) of the queue wait on one side, over the jobs that ran there. */
+export function slowWait(rows: readonly Row[], side: 'crsp' | 'hosted'): number {
+  return Math.max(
+    0,
+    ...rows.map((r) => (r[side].queue.count > 0 ? r[side].queue.p95_seconds : 0)),
+  );
 }
 
 /** The middle of the jobs' medians on one kind of runner; 0 when no job has a run on it. */
@@ -89,117 +88,123 @@ export function middleRun(rows: readonly Row[], side: 'crsp' | 'hosted'): number
   return v.length % 2 ? (v[m] as number) : ((v[m - 1] as number) + (v[m] as number)) / 2;
 }
 
-export function Compare() {
+function Comparison({
+  repo,
+  trend,
+  days,
+}: {
+  repo: string;
+  trend: Trend;
+  days: RangeDays;
+}) {
   const client = useClient();
-  const { days } = useAnalyticsRange();
-  const trends = useLoad(
-    () => unwrap(client.GET('/api/v1/insights/trends', { params: { query: { days } } })),
-    [client, days],
+  const r = useLoad(
+    () =>
+      unwrap(
+        client.GET('/api/v1/compare', { params: { query: { repository: repo, days } } }),
+      ),
+    [client, repo, days],
   );
   return (
     <Load
-      result={trends.result}
-      what="the repositories of the pool"
-      reload={trends.reload}
+      result={r.result}
+      what={`the comparison of ${repoShort(repo)}`}
+      reload={r.reload}
     >
-      {(t) =>
-        t.repositories.length === 0 ? (
-          <Empty title={W.compareNone} />
+      {(c) =>
+        c.excluded ? (
+          <Message tone="note">
+            {c.reason ?? 'This repository cannot be compared.'}
+          </Message>
         ) : (
-          <Picked trends={bySlowdown(t.repositories)} days={days} />
+          <>
+            <FactGrid
+              dense
+              items={[
+                {
+                  name: `${W.median} ${W.onCrsp}`,
+                  value: formatDuration(middleRun(c.rows, 'crsp')),
+                },
+                {
+                  name: `${W.median} ${W.onGitHub}`,
+                  value: `about ${formatDuration(middleRun(c.rows, 'hosted'))}`,
+                },
+                {
+                  name: `${W.slowEnd} wait`,
+                  value: `crsp ${formatDuration(slowWait(c.rows, 'crsp'))}, GitHub-hosted ${formatDuration(slowWait(c.rows, 'hosted'))}`,
+                },
+                {
+                  name: W.trend,
+                  value: (
+                    <TrendBars
+                      label={`${repoShort(repo)} run time`}
+                      values={trend.points.map((p) => p.median_seconds)}
+                    />
+                  ),
+                },
+              ]}
+            />
+            <Pane title={W.jobs} count={c.rows.length}>
+              <Table<Row>
+                caption={`Jobs of ${repoShort(repo)}`}
+                columns={columns}
+                rows={c.rows}
+                rowKey={(x) => x.job}
+                fold="lines"
+              />
+            </Pane>
+          </>
         )
       }
     </Load>
   );
 }
 
-function Picked({ trends, days }: { trends: Trend[]; days: RangeDays }) {
-  const client = useClient();
-  const [repo, setRepo] = useState<string>(trends[0]?.repository ?? '');
-  const [out, setOut] = useState<{ days: number; data: Comparison } | undefined>();
-  // A repository that left the list (the range changed) falls back to the slowest one.
-  useEffect(() => {
-    if (!trends.some((x) => x.repository === repo) && trends[0])
-      setRepo(trends[0].repository);
-  }, [trends, repo]);
-  const trend = trends.find((x) => x.repository === repo);
-  const run = useCommand(async () => {
-    const data = await unwrap(
-      client.GET('/api/v1/compare', { params: { query: { repository: repo, days } } }),
-    );
-    setOut({ days, data });
-    return true;
-  });
-  const shown = out && out.data.repository === repo ? out : undefined;
-  const stale = shown !== undefined && shown.days !== days;
+export function Compare() {
+  const { days } = useAnalyticsRange();
+  const t = useTrends(days);
+  const [fv, setFv] = useQueryFilters(['repo']);
+  const trends = t.result.state === 'ready' ? bySlowdown(t.result.data.repositories) : [];
+  const picked = trends.find((x) => x.repository === fv.repo) ?? trends[0];
+  const repo = picked?.repository ?? '';
   return (
-    <Stack>
-      <Text>{W.compareLead(repo, rangeWords(days))}</Text>
-      <Pane title={W.comparePane}>
-        <SelectField
-          label={W.compareRepository}
-          value={repo}
-          onChange={setRepo}
-          choices={trends.map((x) => ({ value: x.repository, label: x.repository }))}
-        />
-        {run.error ? (
-          <Message tone="problem">{`Could not compare. ${run.error}`}</Message>
-        ) : null}
-        {stale ? <Message tone="note">{W.compareStale}</Message> : null}
-      </Pane>
-      {shown && !stale ? (
-        shown.data.excluded ? (
-          <Message tone="note">{shown.data.reason ?? W.compareExcluded}</Message>
-        ) : shown.data.rows.length === 0 ? (
-          <Empty title={W.compareEmpty} />
-        ) : (
-          <PaneColumns>
-            <Pane title={W.compareRunTime}>
-              <Text>
-                {`Median ${formatDuration(middleRun(shown.data.rows, 'crsp'))} on crsp; about ${formatDuration(middleRun(shown.data.rows, 'hosted'))} on GitHub-hosted.`}
-              </Text>
-              {trend ? (
-                <TrendBars
-                  label={`${repo} run time`}
-                  values={trend.points.map((p) => p.median_seconds)}
-                />
-              ) : null}
-              <Text tone="muted">{waitLine(shown.data.rows)}</Text>
-              <Text tone="muted">
-                {W.compareTotal(
-                  shown.data.total_minutes_saved,
-                  shown.data.total_cost_avoided_usd,
-                )}
-              </Text>
-            </Pane>
-            <Pane title={W.compareByJob} count={shown.data.rows.length}>
-              <Table
-                caption={`Jobs of ${repo} on crsp and on GitHub-hosted runners`}
-                columns={columns}
-                rows={shown.data.rows}
-                rowKey={(r) => r.job}
-                rowLabel={(r) => r.job}
-              />
-            </Pane>
-          </PaneColumns>
-        )
-      ) : (
-        <Empty title={W.compareBefore} />
-      )}
-      <ActionBar
-        primary={
-          <Button
-            kind="primary"
-            busy={run.busy}
-            busyLabel={W.compareRunning}
-            disabled={repo === ''}
-            reason={repo === '' ? W.compareChoose : undefined}
-            onPress={() => void run.run()}
-          >
-            {W.compareRun}
-          </Button>
+    <Page>
+      <PageHeader
+        title={W.compare}
+        lead={
+          repo
+            ? `${repoShort(repo)} on crsp and on GitHub-hosted runners, ${rangeWords(days)}.`
+            : `On crsp and on GitHub-hosted runners, ${rangeWords(days)}.`
         }
       />
-    </Stack>
+      <AnalyticsFilters
+        label={W.compare}
+        filters={
+          trends.length
+            ? [
+                {
+                  id: 'repo',
+                  label: W.repo,
+                  value: repo,
+                  options: trends.map((x) => ({
+                    value: x.repository,
+                    label: repoShort(x.repository),
+                  })),
+                },
+              ]
+            : []
+        }
+        onChange={setFv}
+      />
+      <Load result={t.result} what="the repositories of the pool" reload={t.reload}>
+        {() =>
+          picked ? (
+            <Comparison repo={repo} trend={picked} days={days} />
+          ) : (
+            <EmptyHistory />
+          )
+        }
+      </Load>
+    </Page>
   );
 }

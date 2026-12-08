@@ -7,6 +7,7 @@ const job = (id: number, name: string, needs: string[], over = {}) =>
 export const RUN = {
   id: 100,
   title: 'Add the run page (#52)',
+  run_number: 100,
   actor: 'luis',
   attempt: 1,
   attempts: [1],

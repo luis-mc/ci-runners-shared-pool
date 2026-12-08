@@ -2,6 +2,18 @@ export { DatePicker, DEFAULT_DATE_PICKER_LABELS } from './pickers/DatePicker';
 export type { DatePickerLabels, DatePickerProps } from './pickers/DatePicker';
 export { TimePicker, DEFAULT_TIME_PICKER_LABELS } from './pickers/TimePicker';
 export type { TimePickerLabels, TimePickerProps, QuickPick } from './pickers/TimePicker';
+export { TimeSheet, DEFAULT_TIME_SHEET_LABELS } from './pickers/TimeSheet';
+export type { TimeSheetLabels } from './pickers/TimeSheet';
+export {
+  TimeOfDayPicker,
+  DEFAULT_TIME_OF_DAY_LABELS,
+  parseHm,
+  formatHm,
+  stepUnit,
+  unitChoices,
+  typeUnit,
+} from './pickers/TimeOfDayPicker';
+export type { TimeOfDayLabels, TimeOfDayPickerProps } from './pickers/TimeOfDayPicker';
 export { NumberKeypad, DEFAULT_NUMBER_KEYPAD_LABELS } from './pickers/NumberKeypad';
 export type { NumberKeypadLabels, NumberKeypadProps } from './pickers/NumberKeypad';
 export * from './components/format';
@@ -24,12 +36,18 @@ export * from './components/LiveText';
 export * from './components/Progress';
 export * from './components/State';
 export * from './components/Table';
+export * from './components/TableSort';
 export * from './components/TimeAxis';
 export * from './components/Export';
 export * from './components/Fields';
+export * from './components/NameField';
+export * from './components/names';
+export { NAME_THEMES, NAME_WORDS, type NameTheme } from './components/nameWords';
 export * from './components/CaretInput';
 export * from './components/OrderList';
 export * from './components/Dialog';
+export * from './components/PickerSheet';
+export * from './components/Icon';
 export * from './components/Controls';
 export * from './components/FrameExtras';
 export * from './components/Wizard';
@@ -85,8 +103,12 @@ export * from './components/LayoutPicker';
 export * from './components/ThemeSwatch';
 export * from './components/TextSizeChoice';
 export * from './components/LookSettings';
-export * from './components/RowList';
+/* LOOK211: the shared parts promoted from the review prototype (row timeline, job log, filter bar, fold, setting row, meters). */
+export * from './components/ExpandAll';
+export * from './components/SettingRow';
+export * from './components/PercentMeter';
 export * from './components/TrendBars';
+export * from './components/RowList';
 export * from './components/RangeControl';
 export * from './components/InlineConfirm';
 export * from './components/ProblemRow';
@@ -103,12 +125,10 @@ export * from './components/TrendRow';
 export * from './components/QuestionPanes';
 export * from './components/StatusRow';
 export * from './components/MeterRow';
-/* LOOK211: the shared parts promoted from the review prototype (row timeline, job log, filter bar, fold, setting row, meters). */
-export * from './components/ExpandAll';
-export * from './components/SettingRow';
-export * from './components/PercentMeter';
 export * from './components/FilterBar';
 export * from './components/RowTimeline';
 export * from './components/JobLog';
 export * from './components/RowDetail';
 export * from './components/MoreSection';
+export * from './components/DocsLayout';
+export * from './components/CardLines';

@@ -174,10 +174,21 @@ const SCREENS: {
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/overview', busyQueue()),
   },
-  { name: 'pool history', path: '/jobs/history', ready: 'History' },
-  { name: 'analytics suggestions', path: '/analytics', ready: 'Analytics' },
-  { name: 'analytics insights', path: '/analytics/insights', ready: 'Analytics' },
-  { name: 'analytics run elsewhere', path: '/analytics/elsewhere', ready: 'Analytics' },
+  // CRSP770: History is a tab of the Jobs page; the page's h1 is Jobs.
+  { name: 'pool history', path: '/jobs/history', ready: 'Jobs' },
+  // CRSP746 (prototype LOOK215): the Analytics area's pages, each with the title it has now.
+  { name: 'analytics overview', path: '/analytics', ready: 'Analytics' },
+  { name: 'analytics suggestions', path: '/analytics/suggestions', ready: 'Suggestions' },
+  { name: 'analytics savings', path: '/analytics/savings', ready: 'Savings' },
+  { name: 'analytics compare', path: '/analytics/compare', ready: 'Compare' },
+  { name: 'analytics charts', path: '/analytics/charts', ready: 'Charts' },
+  {
+    name: 'analytics run elsewhere',
+    path: '/analytics/elsewhere',
+    ready: 'Run elsewhere',
+  },
+  { name: 'analytics run failures', path: '/analytics/failures', ready: 'Run failures' },
+  { name: 'analytics insights', path: '/analytics/insights', ready: 'Insights' },
   {
     name: 'help how crsp picks',
     path: '/help/how-crsp-picks',
@@ -186,7 +197,7 @@ const SCREENS: {
   {
     name: 'pool history empty',
     path: '/jobs/history',
-    ready: 'History',
+    ready: 'Jobs',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/jobs', { items: [], stale: { stale: false } }),
   },
@@ -229,27 +240,35 @@ const SCREENS: {
       }),
   },
   { name: 'add runners', path: '/pool/runners/add', ready: 'Add runners' },
-  { name: 'images', path: '/pool/shared/images', ready: 'Images and caches' },
-  { name: 'image detail', path: '/pool/shared/images/img_m1_linux', ready: 'build-1' },
+  // CRSP768 (D346): one Images page, eight tabs, each its own address.
+  { name: 'images', path: '/pool/shared/images', ready: 'Images' },
+  { name: 'images builds', path: '/pool/shared/images?tab=builds', ready: 'Images' },
+  { name: 'images profiles', path: '/pool/shared/images?tab=profiles', ready: 'Images' },
+  { name: 'images caches', path: '/pool/shared/images?tab=caches', ready: 'Images' },
+  { name: 'images mirror', path: '/pool/shared/images?tab=mirror', ready: 'Images' },
   {
-    name: 'downloads',
-    path: '/pool/shared/images?tab=downloads',
-    ready: 'Images and caches',
+    name: 'images retention',
+    path: '/pool/shared/images?tab=retention',
+    ready: 'Images',
   },
+  { name: 'images scans', path: '/pool/shared/images?tab=scans', ready: 'Images' },
+  { name: 'images settings', path: '/pool/shared/images?tab=settings', ready: 'Images' },
+  { name: 'image detail', path: '/pool/shared/images/img_m1_linux', ready: 'build-1' },
   // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
   // old tab addresses redirect to a page whose one heading is the setting's name.
   { name: 'settings access', path: '/settings/access', ready: 'Users' },
   { name: 'link this tray', path: '/tray/link?ticket=t1', ready: 'Link this tray' },
+  // CRSP767: Public repositories and Queue order left Settings; Pool configuration has both (the old addresses redirect).
   {
-    name: 'settings repositories',
-    path: '/settings/repositories',
-    ready: 'Public repositories',
+    name: 'settings sign-in',
+    path: '/settings/sign-in',
+    ready: 'Stay signed in',
   },
   {
-    name: 'settings queue order',
+    name: 'pool configuration queue order (the old /settings/order address redirects here)',
     path: '/settings/order',
-    ready: 'Queue order',
-    loads: ['/api/v1/settings/pool', '/api/v1/settings/queue'],
+    ready: 'Pool configuration',
+    loads: ['/api/v1/settings/queue'],
   },
   { name: 'settings themes', path: '/settings/themes', ready: 'Look' },
   { name: 'settings networking', path: '/settings/networking', ready: 'Notices' },
@@ -642,9 +661,10 @@ for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']
   }
 }
 
-// LOOK49, UX-78: the audit log stays inside its pane, a date and time is one line, and Export is in the toolbar.
+// LOOK49, UX-78: the audit log stays inside its pane, a date and time is one line, and Export sits with the rows
+// (CRSP769: the pane's action, beside the rows; the prototype's AuditScreen has no Export of its own).
 for (const width of [1300, 393, 360]) {
-  test(`audit log: inside the pane, time on one line, Export in the toolbar at ${width} px`, async ({
+  test(`audit log: inside the pane, time on one line, Export with the rows at ${width} px`, async ({
     page,
   }) => {
     const mock = jobsAndDoctor(signedIn()).on('GET', '/api/v1/audit', {
@@ -661,23 +681,23 @@ for (const width of [1300, 393, 360]) {
           sentence:
             'luis-mc restored the variable BUILD_CACHE_REGISTRY to its saved value',
           result: 'done',
+          kind: 'person',
         },
       ],
     });
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/settings/audit');
-    // CRSP636, prototype detail (LOOK131): the audit log is a list of one sentence for each change (`ul` named Audit
-    // log) inside the pane Changes, not a table; the code, actor and event id sit under a Details fold.
-    const list = page.getByRole('list', { name: 'Audit log' });
-    await expect(list).toBeVisible();
+    // CRSP769 (prototype settings215 AuditScreen): the audit log is the shared table named Audit log inside the pane
+    // Audit log, one sentence for each change; the code, actor and event id sit under the row's Details fold.
+    const pane = page.getByRole('region', { name: 'Audit log', exact: true });
+    const table = pane.getByRole('table', { name: 'Audit log' });
+    await expect(table).toBeVisible();
     const m = await page.evaluate(() => {
-      const t = document.querySelector('ul[aria-label="Audit log"]');
-      const frame = t?.closest('.ds-pane')?.getBoundingClientRect();
-      const rows = Array.from(t?.querySelectorAll('li') ?? []).map(
-        (c) => c.getBoundingClientRect().right,
-      );
-      const time = document.querySelector('.ds-datetime');
+      const t = document.querySelector('.ds-pane table');
+      const frame = t?.closest('.ds-pane');
+      const box = t?.closest('.ds-hscroll__box') ?? t;
+      const time = t?.querySelector('time') ?? null;
       const lines = time
         ? new Set(
             Array.from(
@@ -689,23 +709,23 @@ for (const width of [1300, 393, 360]) {
             ).map((q) => Math.round(q.top)),
           ).size
         : 0;
-      const bar = document.querySelector('.ds-list-toolbar');
       const exp = Array.from(document.querySelectorAll('button')).find(
         (b) => b.textContent === 'Export',
       );
       return {
-        frameRight: frame?.right ?? 0,
-        cellRight: Math.max(0, ...rows),
+        frameRight: frame?.getBoundingClientRect().right ?? 0,
+        boxRight: box?.getBoundingClientRect().right ?? Infinity,
         lines,
-        exportInBar: Boolean(bar && exp && bar.contains(exp)),
-        details: t?.textContent ?? '',
+        exportInPane: Boolean(frame && exp && frame.contains(exp)),
+        rows: t?.textContent ?? '',
       };
     });
     expect(m.lines).toBe(1);
-    expect(m.cellRight).toBeLessThanOrEqual(m.frameRight + 1);
-    expect(m.exportInBar).toBe(true);
-    expect(m.details).not.toContain('detail=');
-    expect(m.details).toContain('luis-mc/ci-runners-shared-pool');
+    expect(m.boxRight).toBeLessThanOrEqual(m.frameRight + 1);
+    expect(m.exportInPane).toBe(true);
+    expect(m.rows).not.toContain('detail=');
+    await table.getByRole('button', { name: 'Details' }).click();
+    await expect(pane).toContainText('luis-mc/ci-runners-shared-pool');
     await expectDomLayout(page, 'settings audit log', { spaceVar: '--ds-space-' });
   });
 }

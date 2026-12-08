@@ -1,35 +1,35 @@
 import { test, expect } from '@playwright/test';
 import { signedIn } from './fixtures';
+test('the old Memory jobs may use address opens Machines > Default settings (CRSP767)', async ({
+  page,
+}) => {
+  await signedIn().install(page);
+  await page.goto('/settings/memory');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/pool/machines/defaults');
+});
+
 test('settings save bar stays in view and is stable after save', async ({ page }) => {
   // CRSP636, prototype detail (LOOK130): the page of one setting is short, so the window is lower than the page, as the
   // old long tab was; the bar then sticks to the foot of the window before and after Save.
   await page.setViewportSize({ width: 1300, height: 500 });
   // The controller keeps what was saved, so the mock does too: after Save the form reads the saved copy.
-  let pool: object = {
-    budget_memory_pct: 80,
-    budget_cpu_pct: 80,
-    size_slots_from_machine: true,
-    default_job_slots: 2,
-    drain_timeout_minutes: 30,
-  };
+  // CRSP767: Memory jobs may use moved to Machines > Default settings; Stay signed in is a setting page with the bar.
+  let signIn: object = { stay_hours: 12, idle_minutes: 720, max_age_minutes: 720 };
   await signedIn()
-    .on('GET', '/api/v1/settings/pool', () => pool)
-    .on('PUT', '/api/v1/settings/pool', (c: { body?: object }) => (pool = c.body ?? pool))
-    .on('PUT', '/api/v1/settings/queue', (c: { body?: unknown }) => c.body ?? {})
+    .on('GET', '/api/v1/settings/sign-in', () => signIn)
+    .on('PUT', '/api/v1/settings/sign-in', (c: { body?: { stay_hours?: number } }) => {
+      const h = c.body?.stay_hours ?? 12;
+      signIn = { stay_hours: h, idle_minutes: h * 60, max_age_minutes: h * 60 };
+      return signIn;
+    })
     .install(page);
-  // CRSP636, prototype detail (LOOK130): the setting Memory jobs may use (a pool setting) has the bar; the old tab held many.
-  await page.goto('/settings/memory');
+  await page.goto('/settings/sign-in');
   const bar = page.getByRole('region', { name: 'Actions' });
   // long page: bar is in the window without scrolling to the end
   await expect(bar).toBeInViewport();
   // CRSP636, prototype detail (SETTING_BAR_WORDS): the bar says "Unsaved change", not a count; the value is edited in place.
-  await page.getByRole('button', { name: '80%' }).click();
-  // The value is typed on the shared keypad and taken with Done.
-  const keypad = page.getByRole('dialog');
-  for (const k of ['7', '0'])
-    await keypad.getByRole('button', { name: k, exact: true }).click();
-  await keypad.getByRole('button', { name: 'Done' }).click();
-  // The keypad scrolled the page to its end, where the bar rests in the flow; measure from the top, as a person sees it.
+  await page.getByRole('radio', { name: '24 hours' }).check();
+  // Measure from the top, as a person sees it.
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(bar.getByText(/Unsaved change/)).toBeVisible();
   await expect(bar).toBeInViewport();

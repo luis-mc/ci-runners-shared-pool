@@ -104,6 +104,183 @@ func (e AgentInstallerOs) Valid() bool {
 	}
 }
 
+// Defines values for AnalyticsCauseRowCause.
+const (
+	AnalyticsCauseRowCauseCancelled AnalyticsCauseRowCause = "cancelled"
+	AnalyticsCauseRowCauseCode      AnalyticsCauseRowCause = "code"
+	AnalyticsCauseRowCauseFlaky     AnalyticsCauseRowCause = "flaky"
+	AnalyticsCauseRowCauseRunner    AnalyticsCauseRowCause = "runner"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsCauseRowCause enum.
+func (e AnalyticsCauseRowCause) Valid() bool {
+	switch e {
+	case AnalyticsCauseRowCauseCancelled:
+		return true
+	case AnalyticsCauseRowCauseCode:
+		return true
+	case AnalyticsCauseRowCauseFlaky:
+		return true
+	case AnalyticsCauseRowCauseRunner:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsCauseRowDetailReason.
+const (
+	AnalyticsCauseRowDetailReasonMachineOffline AnalyticsCauseRowDetailReason = "machine_offline"
+	AnalyticsCauseRowDetailReasonRunnerLost     AnalyticsCauseRowDetailReason = "runner_lost"
+	AnalyticsCauseRowDetailReasonSetupStep      AnalyticsCauseRowDetailReason = "setup_step"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsCauseRowDetailReason enum.
+func (e AnalyticsCauseRowDetailReason) Valid() bool {
+	switch e {
+	case AnalyticsCauseRowDetailReasonMachineOffline:
+		return true
+	case AnalyticsCauseRowDetailReasonRunnerLost:
+		return true
+	case AnalyticsCauseRowDetailReasonSetupStep:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsRanOnKind.
+const (
+	AnalyticsRanOnKindHosted AnalyticsRanOnKind = "hosted"
+	AnalyticsRanOnKindOther  AnalyticsRanOnKind = "other"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsRanOnKind enum.
+func (e AnalyticsRanOnKind) Valid() bool {
+	switch e {
+	case AnalyticsRanOnKindHosted:
+		return true
+	case AnalyticsRanOnKindOther:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsRunElsewhereItemUnknownReason.
+const (
+	NoHistoryOnPool   AnalyticsRunElsewhereItemUnknownReason = "no_history_on_pool"
+	NoMatchingMachine AnalyticsRunElsewhereItemUnknownReason = "no_matching_machine"
+	TooFewRuns        AnalyticsRunElsewhereItemUnknownReason = "too_few_runs"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsRunElsewhereItemUnknownReason enum.
+func (e AnalyticsRunElsewhereItemUnknownReason) Valid() bool {
+	switch e {
+	case NoHistoryOnPool:
+		return true
+	case NoMatchingMachine:
+		return true
+	case TooFewRuns:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionApplyAction.
+const (
+	AnalyticsSuggestionApplyActionLightLane         AnalyticsSuggestionApplyAction = "light_lane"
+	AnalyticsSuggestionApplyActionMachineSlots      AnalyticsSuggestionApplyAction = "machine_slots"
+	AnalyticsSuggestionApplyActionRepoParallelLimit AnalyticsSuggestionApplyAction = "repo_parallel_limit"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionApplyAction enum.
+func (e AnalyticsSuggestionApplyAction) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionApplyActionLightLane:
+		return true
+	case AnalyticsSuggestionApplyActionMachineSlots:
+		return true
+	case AnalyticsSuggestionApplyActionRepoParallelLimit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionConfidence.
+const (
+	AnalyticsSuggestionConfidenceHigh   AnalyticsSuggestionConfidence = "high"
+	AnalyticsSuggestionConfidenceLow    AnalyticsSuggestionConfidence = "low"
+	AnalyticsSuggestionConfidenceMedium AnalyticsSuggestionConfidence = "medium"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionConfidence enum.
+func (e AnalyticsSuggestionConfidence) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionConfidenceHigh:
+		return true
+	case AnalyticsSuggestionConfidenceLow:
+		return true
+	case AnalyticsSuggestionConfidenceMedium:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionKind.
+const (
+	AnalyticsSuggestionKindCache         AnalyticsSuggestionKind = "cache"
+	AnalyticsSuggestionKindFlakyTest     AnalyticsSuggestionKind = "flaky_test"
+	AnalyticsSuggestionKindMoveJob       AnalyticsSuggestionKind = "move_job"
+	AnalyticsSuggestionKindOther         AnalyticsSuggestionKind = "other"
+	AnalyticsSuggestionKindSecondMachine AnalyticsSuggestionKind = "second_machine"
+	AnalyticsSuggestionKindSlots         AnalyticsSuggestionKind = "slots"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionKind enum.
+func (e AnalyticsSuggestionKind) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionKindCache:
+		return true
+	case AnalyticsSuggestionKindFlakyTest:
+		return true
+	case AnalyticsSuggestionKindMoveJob:
+		return true
+	case AnalyticsSuggestionKindOther:
+		return true
+	case AnalyticsSuggestionKindSecondMachine:
+		return true
+	case AnalyticsSuggestionKindSlots:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AnalyticsSuggestionStateState.
+const (
+	AnalyticsSuggestionStateStateApplied AnalyticsSuggestionStateState = "applied"
+	AnalyticsSuggestionStateStateHidden  AnalyticsSuggestionStateState = "hidden"
+	AnalyticsSuggestionStateStateOpen    AnalyticsSuggestionStateState = "open"
+)
+
+// Valid indicates whether the value is a known member of the AnalyticsSuggestionStateState enum.
+func (e AnalyticsSuggestionStateState) Valid() bool {
+	switch e {
+	case AnalyticsSuggestionStateStateApplied:
+		return true
+	case AnalyticsSuggestionStateStateHidden:
+		return true
+	case AnalyticsSuggestionStateStateOpen:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for AppWebhookLastResult.
 const (
 	AppWebhookLastResultFailed AppWebhookLastResult = "failed"
@@ -1651,19 +1828,19 @@ func (e ImagePushState) Valid() bool {
 
 // Defines values for InsightActionKind.
 const (
-	LightLane         InsightActionKind = "light_lane"
-	MachineSlots      InsightActionKind = "machine_slots"
-	RepoParallelLimit InsightActionKind = "repo_parallel_limit"
+	InsightActionKindLightLane         InsightActionKind = "light_lane"
+	InsightActionKindMachineSlots      InsightActionKind = "machine_slots"
+	InsightActionKindRepoParallelLimit InsightActionKind = "repo_parallel_limit"
 )
 
 // Valid indicates whether the value is a known member of the InsightActionKind enum.
 func (e InsightActionKind) Valid() bool {
 	switch e {
-	case LightLane:
+	case InsightActionKindLightLane:
 		return true
-	case MachineSlots:
+	case InsightActionKindMachineSlots:
 		return true
-	case RepoParallelLimit:
+	case InsightActionKindRepoParallelLimit:
 		return true
 	default:
 		return false
@@ -1789,16 +1966,16 @@ func (e InstallationAccountType) Valid() bool {
 
 // Defines values for InstallationRepositorySelection.
 const (
-	All      InstallationRepositorySelection = "all"
-	Selected InstallationRepositorySelection = "selected"
+	InstallationRepositorySelectionAll      InstallationRepositorySelection = "all"
+	InstallationRepositorySelectionSelected InstallationRepositorySelection = "selected"
 )
 
 // Valid indicates whether the value is a known member of the InstallationRepositorySelection enum.
 func (e InstallationRepositorySelection) Valid() bool {
 	switch e {
-	case All:
+	case InstallationRepositorySelectionAll:
 		return true
-	case Selected:
+	case InstallationRepositorySelectionSelected:
 		return true
 	default:
 		return false
@@ -2125,16 +2302,16 @@ func (e JobSizeClass) Valid() bool {
 
 // Defines values for JobSizeRowConfidence.
 const (
-	High JobSizeRowConfidence = "high"
-	Low  JobSizeRowConfidence = "low"
+	JobSizeRowConfidenceHigh JobSizeRowConfidence = "high"
+	JobSizeRowConfidenceLow  JobSizeRowConfidence = "low"
 )
 
 // Valid indicates whether the value is a known member of the JobSizeRowConfidence enum.
 func (e JobSizeRowConfidence) Valid() bool {
 	switch e {
-	case High:
+	case JobSizeRowConfidenceHigh:
 		return true
-	case Low:
+	case JobSizeRowConfidenceLow:
 		return true
 	default:
 		return false
@@ -6344,8 +6521,90 @@ func (e StatsWindow) Valid() bool {
 	}
 }
 
+// Defines values for GetAnalyticsFailureCausesParamsDays.
+const (
+	GetAnalyticsFailureCausesParamsDaysN1  GetAnalyticsFailureCausesParamsDays = 1
+	GetAnalyticsFailureCausesParamsDaysN14 GetAnalyticsFailureCausesParamsDays = 14
+	GetAnalyticsFailureCausesParamsDaysN30 GetAnalyticsFailureCausesParamsDays = 30
+	GetAnalyticsFailureCausesParamsDaysN7  GetAnalyticsFailureCausesParamsDays = 7
+	GetAnalyticsFailureCausesParamsDaysN90 GetAnalyticsFailureCausesParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the GetAnalyticsFailureCausesParamsDays enum.
+func (e GetAnalyticsFailureCausesParamsDays) Valid() bool {
+	switch e {
+	case GetAnalyticsFailureCausesParamsDaysN1:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN14:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN30:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN7:
+		return true
+	case GetAnalyticsFailureCausesParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAnalyticsRunElsewhereParamsDays.
+const (
+	ListAnalyticsRunElsewhereParamsDaysN1  ListAnalyticsRunElsewhereParamsDays = 1
+	ListAnalyticsRunElsewhereParamsDaysN14 ListAnalyticsRunElsewhereParamsDays = 14
+	ListAnalyticsRunElsewhereParamsDaysN30 ListAnalyticsRunElsewhereParamsDays = 30
+	ListAnalyticsRunElsewhereParamsDaysN7  ListAnalyticsRunElsewhereParamsDays = 7
+	ListAnalyticsRunElsewhereParamsDaysN90 ListAnalyticsRunElsewhereParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the ListAnalyticsRunElsewhereParamsDays enum.
+func (e ListAnalyticsRunElsewhereParamsDays) Valid() bool {
+	switch e {
+	case ListAnalyticsRunElsewhereParamsDaysN1:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN14:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN30:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN7:
+		return true
+	case ListAnalyticsRunElsewhereParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListAnalyticsSuggestionsParamsDays.
+const (
+	ListAnalyticsSuggestionsParamsDaysN1  ListAnalyticsSuggestionsParamsDays = 1
+	ListAnalyticsSuggestionsParamsDaysN14 ListAnalyticsSuggestionsParamsDays = 14
+	ListAnalyticsSuggestionsParamsDaysN30 ListAnalyticsSuggestionsParamsDays = 30
+	ListAnalyticsSuggestionsParamsDaysN7  ListAnalyticsSuggestionsParamsDays = 7
+	ListAnalyticsSuggestionsParamsDaysN90 ListAnalyticsSuggestionsParamsDays = 90
+)
+
+// Valid indicates whether the value is a known member of the ListAnalyticsSuggestionsParamsDays enum.
+func (e ListAnalyticsSuggestionsParamsDays) Valid() bool {
+	switch e {
+	case ListAnalyticsSuggestionsParamsDaysN1:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN14:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN30:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN7:
+		return true
+	case ListAnalyticsSuggestionsParamsDaysN90:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListAuditEventsParamsKind.
 const (
+	ListAuditEventsParamsKindAll     ListAuditEventsParamsKind = "all"
 	ListAuditEventsParamsKindMachine ListAuditEventsParamsKind = "machine"
 	ListAuditEventsParamsKindPerson  ListAuditEventsParamsKind = "person"
 )
@@ -6353,6 +6612,8 @@ const (
 // Valid indicates whether the value is a known member of the ListAuditEventsParamsKind enum.
 func (e ListAuditEventsParamsKind) Valid() bool {
 	switch e {
+	case ListAuditEventsParamsKindAll:
+		return true
 	case ListAuditEventsParamsKindMachine:
 		return true
 	case ListAuditEventsParamsKindPerson:
@@ -6595,22 +6856,22 @@ func (e GetPoolSizingParamsDays) Valid() bool {
 
 // Defines values for ListTestInsightsParamsView.
 const (
-	Duplicated   ListTestInsightsParamsView = "duplicated"
-	Flaky        ListTestInsightsParamsView = "flaky"
-	NoAssertions ListTestInsightsParamsView = "no_assertions"
-	Slowest      ListTestInsightsParamsView = "slowest"
+	ListTestInsightsParamsViewDuplicated   ListTestInsightsParamsView = "duplicated"
+	ListTestInsightsParamsViewFlaky        ListTestInsightsParamsView = "flaky"
+	ListTestInsightsParamsViewNoAssertions ListTestInsightsParamsView = "no_assertions"
+	ListTestInsightsParamsViewSlowest      ListTestInsightsParamsView = "slowest"
 )
 
 // Valid indicates whether the value is a known member of the ListTestInsightsParamsView enum.
 func (e ListTestInsightsParamsView) Valid() bool {
 	switch e {
-	case Duplicated:
+	case ListTestInsightsParamsViewDuplicated:
 		return true
-	case Flaky:
+	case ListTestInsightsParamsViewFlaky:
 		return true
-	case NoAssertions:
+	case ListTestInsightsParamsViewNoAssertions:
 		return true
-	case Slowest:
+	case ListTestInsightsParamsViewSlowest:
 		return true
 	default:
 		return false
@@ -7055,6 +7316,156 @@ type AgentInstallers struct {
 	Installers  []AgentInstaller `json:"installers"`
 	Version     string           `json:"version"`
 }
+
+// AnalyticsCandidate defines model for AnalyticsCandidate.
+type AnalyticsCandidate struct {
+	Arch string `json:"arch"`
+
+	// ChangeMoneyWeek Negative is cheaper. Absent without a price.
+	ChangeMoneyWeek *float32 `json:"change_money_week,omitempty"`
+
+	// ChangeSeconds Negative is faster. Absent with fewer than 5 runs.
+	ChangeSeconds       *int   `json:"change_seconds,omitempty"`
+	ExpectedRunSeconds  *int   `json:"expected_run_seconds,omitempty"`
+	ExpectedWaitSeconds *int   `json:"expected_wait_seconds,omitempty"`
+	Machine             string `json:"machine"`
+	MachineId           string `json:"machine_id"`
+	Online              bool   `json:"online"`
+	Os                  string `json:"os"`
+
+	// Runs Successful pool runs of this job on this machine in the range.
+	Runs int `json:"runs"`
+}
+
+// AnalyticsCauseRow defines model for AnalyticsCauseRow.
+type AnalyticsCauseRow struct {
+	Cause  AnalyticsCauseRowCause `json:"cause"`
+	Detail *[]struct {
+		Jobs   int                           `json:"jobs"`
+		Reason AnalyticsCauseRowDetailReason `json:"reason"`
+	} `json:"detail,omitempty"`
+	Jobs  int     `json:"jobs"`
+	Share float32 `json:"share"`
+}
+
+// AnalyticsCauseRowCause defines model for AnalyticsCauseRow.Cause.
+type AnalyticsCauseRowCause string
+
+// AnalyticsCauseRowDetailReason defines model for AnalyticsCauseRow.Detail.Reason.
+type AnalyticsCauseRowDetailReason string
+
+// AnalyticsFailureCauses defines model for AnalyticsFailureCauses.
+type AnalyticsFailureCauses struct {
+	ByRepository []AnalyticsRepoCauses `json:"by_repository"`
+	Causes       []AnalyticsCauseRow   `json:"causes"`
+	Days         int                   `json:"days"`
+	GeneratedAt  time.Time             `json:"generated_at"`
+	TotalFailed  int                   `json:"total_failed"`
+}
+
+// AnalyticsRanOn defines model for AnalyticsRanOn.
+type AnalyticsRanOn struct {
+	// CostWeek Dollars a week at the savings rates; absent without a price.
+	CostWeek *float32           `json:"cost_week,omitempty"`
+	Kind     AnalyticsRanOnKind `json:"kind"`
+	Label    string             `json:"label"`
+
+	// RunP50Seconds Absent when no run had both times.
+	RunP50Seconds  *int `json:"run_p50_seconds,omitempty"`
+	Runs           int  `json:"runs"`
+	WaitP50Seconds *int `json:"wait_p50_seconds,omitempty"`
+}
+
+// AnalyticsRanOnKind defines model for AnalyticsRanOn.Kind.
+type AnalyticsRanOnKind string
+
+// AnalyticsRepoCauses defines model for AnalyticsRepoCauses.
+type AnalyticsRepoCauses struct {
+	Cancelled  int    `json:"cancelled"`
+	Code       int    `json:"code"`
+	Flaky      int    `json:"flaky"`
+	Repository string `json:"repository"`
+	Runner     int    `json:"runner"`
+}
+
+// AnalyticsRunElsewhereItem defines model for AnalyticsRunElsewhereItem.
+type AnalyticsRunElsewhereItem struct {
+	Candidates    []AnalyticsCandidate                    `json:"candidates"`
+	Job           string                                  `json:"job"`
+	Known         bool                                    `json:"known"`
+	RanOn         AnalyticsRanOn                          `json:"ran_on"`
+	Repository    string                                  `json:"repository"`
+	UnknownReason *AnalyticsRunElsewhereItemUnknownReason `json:"unknown_reason,omitempty"`
+}
+
+// AnalyticsRunElsewhereItemUnknownReason defines model for AnalyticsRunElsewhereItem.UnknownReason.
+type AnalyticsRunElsewhereItemUnknownReason string
+
+// AnalyticsRunElsewhereList defines model for AnalyticsRunElsewhereList.
+type AnalyticsRunElsewhereList struct {
+	Days        int                         `json:"days"`
+	GeneratedAt time.Time                   `json:"generated_at"`
+	Items       []AnalyticsRunElsewhereItem `json:"items"`
+}
+
+// AnalyticsSuggestion defines model for AnalyticsSuggestion.
+type AnalyticsSuggestion struct {
+	// Apply Present when the finding has a setup change; start it with createInsightPlan for `finding_id`.
+	Apply *struct {
+		Action    AnalyticsSuggestionApplyAction `json:"action"`
+		FindingId int64                          `json:"finding_id"`
+	} `json:"apply,omitempty"`
+	Basis struct {
+		From time.Time `json:"from"`
+		Jobs int       `json:"jobs"`
+		Text string    `json:"text"`
+		To   time.Time `json:"to"`
+	} `json:"basis"`
+	Confidence AnalyticsSuggestionConfidence `json:"confidence"`
+	FindingId  *int64                        `json:"finding_id,omitempty"`
+	FirstSeen  time.Time                     `json:"first_seen"`
+	Id         string                        `json:"id"`
+	Kind       AnalyticsSuggestionKind       `json:"kind"`
+	LastSeen   time.Time                     `json:"last_seen"`
+	Saving     struct {
+		MinutesWeek int `json:"minutes_week"`
+	} `json:"saving"`
+	State  AnalyticsSuggestionState `json:"state"`
+	Target struct {
+		Repository *string `json:"repository,omitempty"`
+		Subject    *string `json:"subject,omitempty"`
+	} `json:"target"`
+	Title string `json:"title"`
+	Why   string `json:"why"`
+}
+
+// AnalyticsSuggestionApplyAction defines model for AnalyticsSuggestion.Apply.Action.
+type AnalyticsSuggestionApplyAction string
+
+// AnalyticsSuggestionConfidence defines model for AnalyticsSuggestion.Confidence.
+type AnalyticsSuggestionConfidence string
+
+// AnalyticsSuggestionKind defines model for AnalyticsSuggestion.Kind.
+type AnalyticsSuggestionKind string
+
+// AnalyticsSuggestionList defines model for AnalyticsSuggestionList.
+type AnalyticsSuggestionList struct {
+	EnoughData      bool                  `json:"enough_data"`
+	GeneratedAt     time.Time             `json:"generated_at"`
+	Items           []AnalyticsSuggestion `json:"items"`
+	OpenCount       int                   `json:"open_count"`
+	OpenMinutesWeek int                   `json:"open_minutes_week"`
+}
+
+// AnalyticsSuggestionState defines model for AnalyticsSuggestionState.
+type AnalyticsSuggestionState struct {
+	AppliedAt   *time.Time                    `json:"applied_at,omitempty"`
+	HiddenUntil *time.Time                    `json:"hidden_until,omitempty"`
+	State       AnalyticsSuggestionStateState `json:"state"`
+}
+
+// AnalyticsSuggestionStateState defines model for AnalyticsSuggestionState.State.
+type AnalyticsSuggestionStateState string
 
 // AppHealth defines model for AppHealth.
 type AppHealth struct {
@@ -8021,9 +8432,19 @@ type DoctorFinding struct {
 	// FindingId The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`).
 	FindingId *string `json:"finding_id,omitempty"`
 	Fix       struct {
+		// Admin True when the fix needs administrator rights on the machine.
+		Admin *bool `json:"admin,omitempty"`
+
+		// Command The crsp command that does the fix, when there is one.
 		Command *string `json:"command,omitempty"`
 		Link    *string `json:"link,omitempty"`
-		Text    string  `json:"text"`
+
+		// Target The object the fix changes, for example a machine, a runner or a repository name.
+		Target *string `json:"target,omitempty"`
+		Text   string  `json:"text"`
+
+		// What What the fix does, one sentence.
+		What *string `json:"what,omitempty"`
 	} `json:"fix"`
 
 	// Items The things the finding lists, for example the runner leftovers of a machine (doctor R5.48).
@@ -10947,10 +11368,13 @@ type PoolRenameStepState string
 
 // PoolSettings defines model for PoolSettings.
 type PoolSettings struct {
-	BudgetCpuPct        int `json:"budget_cpu_pct"`
-	BudgetMemoryPct     int `json:"budget_memory_pct"`
-	DefaultJobSlots     int `json:"default_job_slots"`
-	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
+	BudgetCpuPct    int `json:"budget_cpu_pct"`
+	BudgetMemoryPct int `json:"budget_memory_pct"`
+	DefaultJobSlots int `json:"default_job_slots"`
+
+	// DiskFloorGib The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767).
+	DiskFloorGib        *int `json:"disk_floor_gib,omitempty"`
+	DrainTimeoutMinutes int  `json:"drain_timeout_minutes"`
 
 	// LayersFromJobNeeds CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
@@ -12465,6 +12889,9 @@ type RunItem struct {
 	RepositoryId     *int64     `json:"repository_id,omitempty"`
 	Result           *JobResult `json:"result,omitempty"`
 
+	// RunNumber CRSP767. GitHub's run number of the workflow (the `#777` in `CI
+	RunNumber *int `json:"run_number,omitempty"`
+
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
 
@@ -12480,7 +12907,10 @@ type RunItem struct {
 	Title    *string `json:"title,omitempty"`
 	Trigger  string  `json:"trigger"`
 	Workflow string  `json:"workflow"`
-	Worktree *string `json:"worktree,omitempty"`
+
+	// WorkflowName CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+	WorkflowName *string `json:"workflow_name,omitempty"`
+	Worktree     *string `json:"worktree,omitempty"`
 }
 
 // RunItemOverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
@@ -12631,6 +13061,9 @@ type RunSummary struct {
 	RepositoryId *int64                 `json:"repository_id,omitempty"`
 	Result       *JobResult             `json:"result,omitempty"`
 
+	// RunNumber CRSP767. GitHub's run number of the workflow (the `#777` in `CI
+	RunNumber *int `json:"run_number,omitempty"`
+
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
 
@@ -12646,9 +13079,12 @@ type RunSummary struct {
 	Title *string `json:"title,omitempty"`
 
 	// TotalSeconds Wall time from created to completed, or to now while open.
-	TotalSeconds *int    `json:"total_seconds,omitempty"`
-	Trigger      string  `json:"trigger"`
-	Workflow     string  `json:"workflow"`
+	TotalSeconds *int   `json:"total_seconds,omitempty"`
+	Trigger      string `json:"trigger"`
+	Workflow     string `json:"workflow"`
+
+	// WorkflowName CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+	WorkflowName *string `json:"workflow_name,omitempty"`
 	Worktree     *string `json:"worktree,omitempty"`
 }
 
@@ -14348,6 +14784,9 @@ type SetName = string
 // StatsWindow defines model for StatsWindow.
 type StatsWindow string
 
+// SuggestionId defines model for SuggestionId.
+type SuggestionId = string
+
 // TimerAttempt defines model for TimerAttempt.
 type TimerAttempt = int
 
@@ -14369,6 +14808,33 @@ type Error = ErrorEnvelope
 // ExportFile defines model for ExportFile.
 type ExportFile = string
 
+// GetAnalyticsFailureCausesParams defines parameters for GetAnalyticsFailureCauses.
+type GetAnalyticsFailureCausesParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *GetAnalyticsFailureCausesParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// GetAnalyticsFailureCausesParamsDays defines parameters for GetAnalyticsFailureCauses.
+type GetAnalyticsFailureCausesParamsDays int
+
+// ListAnalyticsRunElsewhereParams defines parameters for ListAnalyticsRunElsewhere.
+type ListAnalyticsRunElsewhereParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *ListAnalyticsRunElsewhereParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// ListAnalyticsRunElsewhereParamsDays defines parameters for ListAnalyticsRunElsewhere.
+type ListAnalyticsRunElsewhereParamsDays int
+
+// ListAnalyticsSuggestionsParams defines parameters for ListAnalyticsSuggestions.
+type ListAnalyticsSuggestionsParams struct {
+	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
+	Days *ListAnalyticsSuggestionsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+}
+
+// ListAnalyticsSuggestionsParamsDays defines parameters for ListAnalyticsSuggestions.
+type ListAnalyticsSuggestionsParamsDays int
+
 // ListAssignLeasesParams defines parameters for ListAssignLeases.
 type ListAssignLeasesParams struct {
 	// State Only leases in this state.
@@ -14382,7 +14848,7 @@ type ListAuditEventsParams struct {
 	TargetType *string `form:"target_type,omitempty" json:"target_type,omitempty"`
 	TargetId   *string `form:"target_id,omitempty" json:"target_id,omitempty"`
 
-	// Kind `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported.
+	// Kind `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. `all` keeps both (the Audit log's All chip).
 	Kind *ListAuditEventsParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
 	From *From                      `form:"from,omitempty" json:"from,omitempty"`
 	To   *To                        `form:"to,omitempty" json:"to,omitempty"`
@@ -15440,6 +15906,48 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/agent-installers/{name} (the `ImportAgentInstaller` operationId).
 	ImportAgentInstallerWithBody(ctx context.Context, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAnalyticsFailureCauses Failed jobs by cause, with the runner detail and by repository
+	//
+	// CRSP752. The classifier of getInsightFailureCauses (cancelled, runner, flaky, code; one cause per job, first that fits), with the runner split into runner_lost, machine_offline and setup_step (timed out before the job started), and the counts by repository.
+	//
+	// Corresponds with GET /api/v1/analytics/failure-causes (the `GetAnalyticsFailureCauses` operationId).
+	GetAnalyticsFailureCauses(ctx context.Context, params *GetAnalyticsFailureCausesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAnalyticsRunElsewhere Jobs that ran off the pool and the pool machines that could take them
+	//
+	// CRSP752. For each repository job that ran on a GitHub-hosted or other runner in the range: where it ran, and each pool machine of the same system with the expected wait and run time and the change, from the pool's own runs of that job on that machine. A machine has numbers only after 5 successful runs of the job on it in the range; an item with no machine that has numbers is `known: false` with the reason.
+	//
+	// Corresponds with GET /api/v1/analytics/run-elsewhere (the `ListAnalyticsRunElsewhere` operationId).
+	ListAnalyticsRunElsewhere(ctx context.Context, params *ListAnalyticsRunElsewhereParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAnalyticsSuggestions Suggestions with their state
+	//
+	// CRSP752. The open findings of the pool as suggestions, newest saving first, hidden and applied ones included with their state. `days` sets the range of the basis and of enough_data (finished jobs in the range, at least 50). An id is stable while its finding is open.
+	//
+	// Corresponds with GET /api/v1/analytics/suggestions (the `ListAnalyticsSuggestions` operationId).
+	ListAnalyticsSuggestions(ctx context.Context, params *ListAnalyticsSuggestionsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApplyAnalyticsSuggestion Record that a suggestion was applied
+	//
+	// CRSP752. Sets the state to applied (it stays applied). The change itself is made by the action plan of the finding (createInsightPlan). 404 unknown id, 409 when the suggestion is hidden.
+	//
+	// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/apply (the `ApplyAnalyticsSuggestion` operationId).
+	ApplyAnalyticsSuggestion(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// HideAnalyticsSuggestion Hide a suggestion for 7 days
+	//
+	// CRSP752. Sets the state to hidden until now + 7 days; after that it is open again if the finding still holds. 404 unknown id, 409 when it is applied.
+	//
+	// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/hide (the `HideAnalyticsSuggestion` operationId).
+	HideAnalyticsSuggestion(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ShowAnalyticsSuggestion Show a hidden suggestion again
+	//
+	// CRSP752. Clears the hide. 404 unknown id, 409 when the suggestion is not hidden now.
+	//
+	// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/show (the `ShowAnalyticsSuggestion` operationId).
+	ShowAnalyticsSuggestion(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ReplaceAppPrivateKeyWithBody Replace the GitHub App private key
 	//
@@ -18523,6 +19031,108 @@ func (c *Client) ListAgentInstallers(ctx context.Context, reqEditors ...RequestE
 // Corresponds with PUT /api/v1/agent-installers/{name} (the `ImportAgentInstaller` operationId).
 func (c *Client) ImportAgentInstallerWithBody(ctx context.Context, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewImportAgentInstallerRequestWithBody(c.Server, name, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAnalyticsFailureCauses Failed jobs by cause, with the runner detail and by repository
+//
+// CRSP752. The classifier of getInsightFailureCauses (cancelled, runner, flaky, code; one cause per job, first that fits), with the runner split into runner_lost, machine_offline and setup_step (timed out before the job started), and the counts by repository.
+//
+// Corresponds with GET /api/v1/analytics/failure-causes (the `GetAnalyticsFailureCauses` operationId).
+func (c *Client) GetAnalyticsFailureCauses(ctx context.Context, params *GetAnalyticsFailureCausesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAnalyticsFailureCausesRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAnalyticsRunElsewhere Jobs that ran off the pool and the pool machines that could take them
+//
+// CRSP752. For each repository job that ran on a GitHub-hosted or other runner in the range: where it ran, and each pool machine of the same system with the expected wait and run time and the change, from the pool's own runs of that job on that machine. A machine has numbers only after 5 successful runs of the job on it in the range; an item with no machine that has numbers is `known: false` with the reason.
+//
+// Corresponds with GET /api/v1/analytics/run-elsewhere (the `ListAnalyticsRunElsewhere` operationId).
+func (c *Client) ListAnalyticsRunElsewhere(ctx context.Context, params *ListAnalyticsRunElsewhereParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAnalyticsRunElsewhereRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListAnalyticsSuggestions Suggestions with their state
+//
+// CRSP752. The open findings of the pool as suggestions, newest saving first, hidden and applied ones included with their state. `days` sets the range of the basis and of enough_data (finished jobs in the range, at least 50). An id is stable while its finding is open.
+//
+// Corresponds with GET /api/v1/analytics/suggestions (the `ListAnalyticsSuggestions` operationId).
+func (c *Client) ListAnalyticsSuggestions(ctx context.Context, params *ListAnalyticsSuggestionsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAnalyticsSuggestionsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApplyAnalyticsSuggestion Record that a suggestion was applied
+//
+// CRSP752. Sets the state to applied (it stays applied). The change itself is made by the action plan of the finding (createInsightPlan). 404 unknown id, 409 when the suggestion is hidden.
+//
+// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/apply (the `ApplyAnalyticsSuggestion` operationId).
+func (c *Client) ApplyAnalyticsSuggestion(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApplyAnalyticsSuggestionRequest(c.Server, suggestionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// HideAnalyticsSuggestion Hide a suggestion for 7 days
+//
+// CRSP752. Sets the state to hidden until now + 7 days; after that it is open again if the finding still holds. 404 unknown id, 409 when it is applied.
+//
+// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/hide (the `HideAnalyticsSuggestion` operationId).
+func (c *Client) HideAnalyticsSuggestion(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewHideAnalyticsSuggestionRequest(c.Server, suggestionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ShowAnalyticsSuggestion Show a hidden suggestion again
+//
+// CRSP752. Clears the hide. 404 unknown id, 409 when the suggestion is not hidden now.
+//
+// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/show (the `ShowAnalyticsSuggestion` operationId).
+func (c *Client) ShowAnalyticsSuggestion(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewShowAnalyticsSuggestionRequest(c.Server, suggestionId)
 	if err != nil {
 		return nil, err
 	}
@@ -25597,6 +26207,270 @@ func NewImportAgentInstallerRequestWithBody(server string, name string, contentT
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAnalyticsFailureCausesRequest constructs an http.Request for the GetAnalyticsFailureCauses method
+func NewGetAnalyticsFailureCausesRequest(server string, params *GetAnalyticsFailureCausesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/analytics/failure-causes")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAnalyticsRunElsewhereRequest constructs an http.Request for the ListAnalyticsRunElsewhere method
+func NewListAnalyticsRunElsewhereRequest(server string, params *ListAnalyticsRunElsewhereParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/analytics/run-elsewhere")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAnalyticsSuggestionsRequest constructs an http.Request for the ListAnalyticsSuggestions method
+func NewListAnalyticsSuggestionsRequest(server string, params *ListAnalyticsSuggestionsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/analytics/suggestions")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewApplyAnalyticsSuggestionRequest constructs an http.Request for the ApplyAnalyticsSuggestion method
+func NewApplyAnalyticsSuggestionRequest(server string, suggestionId SuggestionId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "suggestionId", suggestionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/analytics/suggestions/%s/apply", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewHideAnalyticsSuggestionRequest constructs an http.Request for the HideAnalyticsSuggestion method
+func NewHideAnalyticsSuggestionRequest(server string, suggestionId SuggestionId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "suggestionId", suggestionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/analytics/suggestions/%s/hide", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewShowAnalyticsSuggestionRequest constructs an http.Request for the ShowAnalyticsSuggestion method
+func NewShowAnalyticsSuggestionRequest(server string, suggestionId SuggestionId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "suggestionId", suggestionId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/analytics/suggestions/%s/show", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -39792,6 +40666,60 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /api/v1/agent-installers/{name} (the `ImportAgentInstaller` operationId).
 	ImportAgentInstallerWithBodyWithResponse(ctx context.Context, name string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ImportAgentInstallerResponse, error)
 
+	// GetAnalyticsFailureCausesWithResponse Failed jobs by cause, with the runner detail and by repository
+	//
+	// CRSP752. The classifier of getInsightFailureCauses (cancelled, runner, flaky, code; one cause per job, first that fits), with the runner split into runner_lost, machine_offline and setup_step (timed out before the job started), and the counts by repository.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/analytics/failure-causes (the `GetAnalyticsFailureCauses` operationId).
+	GetAnalyticsFailureCausesWithResponse(ctx context.Context, params *GetAnalyticsFailureCausesParams, reqEditors ...RequestEditorFn) (*GetAnalyticsFailureCausesResponse, error)
+
+	// ListAnalyticsRunElsewhereWithResponse Jobs that ran off the pool and the pool machines that could take them
+	//
+	// CRSP752. For each repository job that ran on a GitHub-hosted or other runner in the range: where it ran, and each pool machine of the same system with the expected wait and run time and the change, from the pool's own runs of that job on that machine. A machine has numbers only after 5 successful runs of the job on it in the range; an item with no machine that has numbers is `known: false` with the reason.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/analytics/run-elsewhere (the `ListAnalyticsRunElsewhere` operationId).
+	ListAnalyticsRunElsewhereWithResponse(ctx context.Context, params *ListAnalyticsRunElsewhereParams, reqEditors ...RequestEditorFn) (*ListAnalyticsRunElsewhereResponse, error)
+
+	// ListAnalyticsSuggestionsWithResponse Suggestions with their state
+	//
+	// CRSP752. The open findings of the pool as suggestions, newest saving first, hidden and applied ones included with their state. `days` sets the range of the basis and of enough_data (finished jobs in the range, at least 50). An id is stable while its finding is open.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/analytics/suggestions (the `ListAnalyticsSuggestions` operationId).
+	ListAnalyticsSuggestionsWithResponse(ctx context.Context, params *ListAnalyticsSuggestionsParams, reqEditors ...RequestEditorFn) (*ListAnalyticsSuggestionsResponse, error)
+
+	// ApplyAnalyticsSuggestionWithResponse Record that a suggestion was applied
+	//
+	// CRSP752. Sets the state to applied (it stays applied). The change itself is made by the action plan of the finding (createInsightPlan). 404 unknown id, 409 when the suggestion is hidden.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/apply (the `ApplyAnalyticsSuggestion` operationId).
+	ApplyAnalyticsSuggestionWithResponse(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*ApplyAnalyticsSuggestionResponse, error)
+
+	// HideAnalyticsSuggestionWithResponse Hide a suggestion for 7 days
+	//
+	// CRSP752. Sets the state to hidden until now + 7 days; after that it is open again if the finding still holds. 404 unknown id, 409 when it is applied.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/hide (the `HideAnalyticsSuggestion` operationId).
+	HideAnalyticsSuggestionWithResponse(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*HideAnalyticsSuggestionResponse, error)
+
+	// ShowAnalyticsSuggestionWithResponse Show a hidden suggestion again
+	//
+	// CRSP752. Clears the hide. 404 unknown id, 409 when the suggestion is not hidden now.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/show (the `ShowAnalyticsSuggestion` operationId).
+	ShowAnalyticsSuggestionWithResponse(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*ShowAnalyticsSuggestionResponse, error)
+
 	// ReplaceAppPrivateKeyWithBodyWithResponse Replace the GitHub App private key
 	//
 	// github-integration R5.7. The owner sends a new private key once. The controller signs an App JWT with it and reads `GET /app`; only when GitHub accepts it for the same App does the key replace the old one in the OS secret store. A refused key leaves the old one in place. The key is never returned, logged or written to the audit log.
@@ -43390,6 +44318,294 @@ func (r ImportAgentInstallerResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ImportAgentInstallerResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAnalyticsFailureCausesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AnalyticsFailureCauses
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAnalyticsFailureCausesResponse) GetJSON200() *AnalyticsFailureCauses {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetAnalyticsFailureCausesResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAnalyticsFailureCausesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAnalyticsFailureCausesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAnalyticsFailureCausesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAnalyticsFailureCausesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAnalyticsRunElsewhereResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AnalyticsRunElsewhereList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAnalyticsRunElsewhereResponse) GetJSON200() *AnalyticsRunElsewhereList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListAnalyticsRunElsewhereResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAnalyticsRunElsewhereResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAnalyticsRunElsewhereResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAnalyticsRunElsewhereResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAnalyticsRunElsewhereResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAnalyticsSuggestionsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AnalyticsSuggestionList
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListAnalyticsSuggestionsResponse) GetJSON200() *AnalyticsSuggestionList {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ListAnalyticsSuggestionsResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListAnalyticsSuggestionsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAnalyticsSuggestionsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAnalyticsSuggestionsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAnalyticsSuggestionsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ApplyAnalyticsSuggestionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AnalyticsSuggestion
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ApplyAnalyticsSuggestionResponse) GetJSON200() *AnalyticsSuggestion {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ApplyAnalyticsSuggestionResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ApplyAnalyticsSuggestionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ApplyAnalyticsSuggestionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ApplyAnalyticsSuggestionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ApplyAnalyticsSuggestionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type HideAnalyticsSuggestionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AnalyticsSuggestion
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r HideAnalyticsSuggestionResponse) GetJSON200() *AnalyticsSuggestion {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r HideAnalyticsSuggestionResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r HideAnalyticsSuggestionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r HideAnalyticsSuggestionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r HideAnalyticsSuggestionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r HideAnalyticsSuggestionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ShowAnalyticsSuggestionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AnalyticsSuggestion
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ShowAnalyticsSuggestionResponse) GetJSON200() *AnalyticsSuggestion {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r ShowAnalyticsSuggestionResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ShowAnalyticsSuggestionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ShowAnalyticsSuggestionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ShowAnalyticsSuggestionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ShowAnalyticsSuggestionResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -58382,6 +59598,96 @@ func (c *ClientWithResponses) ImportAgentInstallerWithBodyWithResponse(ctx conte
 	return ParseImportAgentInstallerResponse(rsp)
 }
 
+// GetAnalyticsFailureCausesWithResponse Failed jobs by cause, with the runner detail and by repository
+//
+// CRSP752. The classifier of getInsightFailureCauses (cancelled, runner, flaky, code; one cause per job, first that fits), with the runner split into runner_lost, machine_offline and setup_step (timed out before the job started), and the counts by repository.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/analytics/failure-causes (the `GetAnalyticsFailureCauses` operationId).
+func (c *ClientWithResponses) GetAnalyticsFailureCausesWithResponse(ctx context.Context, params *GetAnalyticsFailureCausesParams, reqEditors ...RequestEditorFn) (*GetAnalyticsFailureCausesResponse, error) {
+	rsp, err := c.GetAnalyticsFailureCauses(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAnalyticsFailureCausesResponse(rsp)
+}
+
+// ListAnalyticsRunElsewhereWithResponse Jobs that ran off the pool and the pool machines that could take them
+//
+// CRSP752. For each repository job that ran on a GitHub-hosted or other runner in the range: where it ran, and each pool machine of the same system with the expected wait and run time and the change, from the pool's own runs of that job on that machine. A machine has numbers only after 5 successful runs of the job on it in the range; an item with no machine that has numbers is `known: false` with the reason.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/analytics/run-elsewhere (the `ListAnalyticsRunElsewhere` operationId).
+func (c *ClientWithResponses) ListAnalyticsRunElsewhereWithResponse(ctx context.Context, params *ListAnalyticsRunElsewhereParams, reqEditors ...RequestEditorFn) (*ListAnalyticsRunElsewhereResponse, error) {
+	rsp, err := c.ListAnalyticsRunElsewhere(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAnalyticsRunElsewhereResponse(rsp)
+}
+
+// ListAnalyticsSuggestionsWithResponse Suggestions with their state
+//
+// CRSP752. The open findings of the pool as suggestions, newest saving first, hidden and applied ones included with their state. `days` sets the range of the basis and of enough_data (finished jobs in the range, at least 50). An id is stable while its finding is open.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/analytics/suggestions (the `ListAnalyticsSuggestions` operationId).
+func (c *ClientWithResponses) ListAnalyticsSuggestionsWithResponse(ctx context.Context, params *ListAnalyticsSuggestionsParams, reqEditors ...RequestEditorFn) (*ListAnalyticsSuggestionsResponse, error) {
+	rsp, err := c.ListAnalyticsSuggestions(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAnalyticsSuggestionsResponse(rsp)
+}
+
+// ApplyAnalyticsSuggestionWithResponse Record that a suggestion was applied
+//
+// CRSP752. Sets the state to applied (it stays applied). The change itself is made by the action plan of the finding (createInsightPlan). 404 unknown id, 409 when the suggestion is hidden.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/apply (the `ApplyAnalyticsSuggestion` operationId).
+func (c *ClientWithResponses) ApplyAnalyticsSuggestionWithResponse(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*ApplyAnalyticsSuggestionResponse, error) {
+	rsp, err := c.ApplyAnalyticsSuggestion(ctx, suggestionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApplyAnalyticsSuggestionResponse(rsp)
+}
+
+// HideAnalyticsSuggestionWithResponse Hide a suggestion for 7 days
+//
+// CRSP752. Sets the state to hidden until now + 7 days; after that it is open again if the finding still holds. 404 unknown id, 409 when it is applied.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/hide (the `HideAnalyticsSuggestion` operationId).
+func (c *ClientWithResponses) HideAnalyticsSuggestionWithResponse(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*HideAnalyticsSuggestionResponse, error) {
+	rsp, err := c.HideAnalyticsSuggestion(ctx, suggestionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseHideAnalyticsSuggestionResponse(rsp)
+}
+
+// ShowAnalyticsSuggestionWithResponse Show a hidden suggestion again
+//
+// CRSP752. Clears the hide. 404 unknown id, 409 when the suggestion is not hidden now.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/analytics/suggestions/{suggestionId}/show (the `ShowAnalyticsSuggestion` operationId).
+func (c *ClientWithResponses) ShowAnalyticsSuggestionWithResponse(ctx context.Context, suggestionId SuggestionId, reqEditors ...RequestEditorFn) (*ShowAnalyticsSuggestionResponse, error) {
+	rsp, err := c.ShowAnalyticsSuggestion(ctx, suggestionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseShowAnalyticsSuggestionResponse(rsp)
+}
+
 // ReplaceAppPrivateKeyWithBodyWithResponse Replace the GitHub App private key
 //
 // github-integration R5.7. The owner sends a new private key once. The controller signs an App JWT with it and reads `GET /app`; only when GitHub accepts it for the same App does the key replace the old one in the OS secret store. A refused key leaves the old one in place. The key is never returned, logged or written to the audit log.
@@ -64308,6 +65614,204 @@ func ParseImportAgentInstallerResponse(rsp *http.Response) (*ImportAgentInstalle
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AgentInstallers
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAnalyticsFailureCausesResponse parses an HTTP response from a GetAnalyticsFailureCausesWithResponse call
+func ParseGetAnalyticsFailureCausesResponse(rsp *http.Response) (*GetAnalyticsFailureCausesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAnalyticsFailureCausesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AnalyticsFailureCauses
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAnalyticsRunElsewhereResponse parses an HTTP response from a ListAnalyticsRunElsewhereWithResponse call
+func ParseListAnalyticsRunElsewhereResponse(rsp *http.Response) (*ListAnalyticsRunElsewhereResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAnalyticsRunElsewhereResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AnalyticsRunElsewhereList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAnalyticsSuggestionsResponse parses an HTTP response from a ListAnalyticsSuggestionsWithResponse call
+func ParseListAnalyticsSuggestionsResponse(rsp *http.Response) (*ListAnalyticsSuggestionsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAnalyticsSuggestionsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AnalyticsSuggestionList
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseApplyAnalyticsSuggestionResponse parses an HTTP response from a ApplyAnalyticsSuggestionWithResponse call
+func ParseApplyAnalyticsSuggestionResponse(rsp *http.Response) (*ApplyAnalyticsSuggestionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ApplyAnalyticsSuggestionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AnalyticsSuggestion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseHideAnalyticsSuggestionResponse parses an HTTP response from a HideAnalyticsSuggestionWithResponse call
+func ParseHideAnalyticsSuggestionResponse(rsp *http.Response) (*HideAnalyticsSuggestionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &HideAnalyticsSuggestionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AnalyticsSuggestion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseShowAnalyticsSuggestionResponse parses an HTTP response from a ShowAnalyticsSuggestionWithResponse call
+func ParseShowAnalyticsSuggestionResponse(rsp *http.Response) (*ShowAnalyticsSuggestionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ShowAnalyticsSuggestionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AnalyticsSuggestion
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

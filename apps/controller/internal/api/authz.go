@@ -86,6 +86,8 @@ var otherAreaAuth = map[string]string{
 	"rerunRun":     authAdmin, "forceCancelRun": authAdmin, "getCommitChecks": authUser, // P7
 	"extendMachineDrain": authAdmin, "reachMachine": authAdmin, // P8
 	"getWorkflowFailures": authUser, "getElsewhere": authUser, "unhideInsightFinding": authAdmin, // P9
+	"listAnalyticsSuggestions": authUser, "applyAnalyticsSuggestion": authAdmin, "hideAnalyticsSuggestion": authAdmin, "showAnalyticsSuggestion": authAdmin, // CRSP752
+	"listAnalyticsRunElsewhere": authUser, "getAnalyticsFailureCauses": authUser,
 	"listDependencyStore": authUser, "fetchDependency": authAdmin, "importDependency": authAdmin,
 
 	// Part 4 port contract (CRSP602): the stubs' roles; the backend tasks keep them.

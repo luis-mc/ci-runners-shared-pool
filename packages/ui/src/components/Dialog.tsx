@@ -31,7 +31,7 @@ export function Dialog({
     kind?: 'primary' | 'danger' | undefined;
   };
   modal?: boolean | undefined;
-  /** 'keypad': as wide as a number keypad, a full-width sheet on a phone. */
+  /** 'keypad': as wide as a number keypad, a full-width sheet at the foot of a phone (the shared `PickerSheet`). */
   size?: 'keypad' | undefined;
   /** Focus lands on the safe choice (Cancel) first (UX-35). */
   initialFocus?: 'safe' | 'first' | undefined;

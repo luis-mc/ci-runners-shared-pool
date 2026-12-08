@@ -12,5 +12,9 @@ export const RUNNER_WORDS = {
   keepScope: 'Pool default',
   keepDefault: 'Yes',
   addRunners: 'Add runners',
+  tabs: 'Runners sections',
+  issuesTitle: 'Runner setup issues',
+  issuesEmpty: 'No runner has a setup issue.',
+  noData: 'no data',
   tickHint: 'Tick runners to pause, resume or remove them.',
 } as const;
