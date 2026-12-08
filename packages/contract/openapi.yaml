@@ -9313,130 +9313,170 @@ components:
       type: object
       required: [state]
       properties:
-        state: {type: string, enum: [open, applied, hidden]}
-        hidden_until: {type: string, format: date-time}
-        applied_at: {type: string, format: date-time}
+        state: { type: string, enum: [open, applied, hidden] }
+        hidden_until: { type: string, format: date-time }
+        applied_at: { type: string, format: date-time }
     AnalyticsSuggestion:
       type: object
-      required: [id, kind, title, why, target, saving, basis, confidence, state, first_seen, last_seen]
+      required:
+        [
+          id,
+          kind,
+          title,
+          why,
+          target,
+          saving,
+          basis,
+          confidence,
+          state,
+          first_seen,
+          last_seen,
+        ]
       properties:
-        id: {type: string}
-        kind: {type: string, enum: [second_machine, cache, move_job, flaky_test, slots, other]}
-        title: {type: string}
-        why: {type: string}
+        id: { type: string }
+        kind:
+          {
+            type: string,
+            enum: [second_machine, cache, move_job, flaky_test, slots, other],
+          }
+        title: { type: string }
+        why: { type: string }
         target:
           type: object
           properties:
-            repository: {type: string}
-            subject: {type: string}
+            repository: { type: string }
+            subject: { type: string }
         saving:
           type: object
           required: [minutes_week]
           properties:
-            minutes_week: {type: integer}
+            minutes_week: { type: integer }
         basis:
           type: object
           required: [text, jobs, from, to]
           properties:
-            text: {type: string}
-            jobs: {type: integer}
-            from: {type: string, format: date-time}
-            to: {type: string, format: date-time}
-        confidence: {type: string, enum: [high, medium, low]}
+            text: { type: string }
+            jobs: { type: integer }
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+        confidence: { type: string, enum: [high, medium, low] }
         apply:
           description: Present when the finding has a setup change; start it with createInsightPlan for `finding_id`.
           type: object
           required: [action, finding_id]
           properties:
-            action: {type: string, enum: [machine_slots, repo_parallel_limit, light_lane]}
-            finding_id: {type: integer, format: int64}
-        finding_id: {type: integer, format: int64}
-        state: {$ref: '#/components/schemas/AnalyticsSuggestionState'}
-        first_seen: {type: string, format: date-time}
-        last_seen: {type: string, format: date-time}
+            action:
+              { type: string, enum: [machine_slots, repo_parallel_limit, light_lane] }
+            finding_id: { type: integer, format: int64 }
+        finding_id: { type: integer, format: int64 }
+        state: { $ref: '#/components/schemas/AnalyticsSuggestionState' }
+        first_seen: { type: string, format: date-time }
+        last_seen: { type: string, format: date-time }
     AnalyticsSuggestionList:
       type: object
       required: [items, open_count, open_minutes_week, enough_data, generated_at]
       properties:
-        items: {type: array, items: {$ref: '#/components/schemas/AnalyticsSuggestion'}}
-        open_count: {type: integer}
-        open_minutes_week: {type: integer}
-        enough_data: {type: boolean}
-        generated_at: {type: string, format: date-time}
+        items:
+          { type: array, items: { $ref: '#/components/schemas/AnalyticsSuggestion' } }
+        open_count: { type: integer }
+        open_minutes_week: { type: integer }
+        enough_data: { type: boolean }
+        generated_at: { type: string, format: date-time }
     AnalyticsRanOn:
       type: object
       required: [kind, label, runs]
       properties:
-        kind: {type: string, enum: [hosted, other]}
-        label: {type: string}
-        runs: {type: integer}
-        run_p50_seconds: {type: integer, description: Absent when no run had both times.}
-        wait_p50_seconds: {type: integer}
-        cost_week: {type: number, description: Dollars a week at the savings rates; absent without a price.}
+        kind: { type: string, enum: [hosted, other] }
+        label: { type: string }
+        runs: { type: integer }
+        run_p50_seconds:
+          { type: integer, description: Absent when no run had both times. }
+        wait_p50_seconds: { type: integer }
+        cost_week:
+          {
+            type: number,
+            description: Dollars a week at the savings rates; absent without a price.,
+          }
     AnalyticsCandidate:
       type: object
       required: [machine_id, machine, os, arch, online, runs]
       properties:
-        machine_id: {type: string}
-        machine: {type: string}
-        os: {type: string}
-        arch: {type: string}
-        online: {type: boolean}
-        runs: {type: integer, description: Successful pool runs of this job on this machine in the range.}
-        expected_wait_seconds: {type: integer}
-        expected_run_seconds: {type: integer}
-        change_seconds: {type: integer, description: Negative is faster. Absent with fewer than 5 runs.}
-        change_money_week: {type: number, description: Negative is cheaper. Absent without a price.}
+        machine_id: { type: string }
+        machine: { type: string }
+        os: { type: string }
+        arch: { type: string }
+        online: { type: boolean }
+        runs:
+          {
+            type: integer,
+            description: Successful pool runs of this job on this machine in the range.,
+          }
+        expected_wait_seconds: { type: integer }
+        expected_run_seconds: { type: integer }
+        change_seconds:
+          {
+            type: integer,
+            description: Negative is faster. Absent with fewer than 5 runs.,
+          }
+        change_money_week:
+          { type: number, description: Negative is cheaper. Absent without a price. }
     AnalyticsRunElsewhereItem:
       type: object
       required: [repository, job, ran_on, known, candidates]
       properties:
-        repository: {type: string}
-        job: {type: string}
-        ran_on: {$ref: '#/components/schemas/AnalyticsRanOn'}
-        known: {type: boolean}
-        unknown_reason: {type: string, enum: [no_history_on_pool, too_few_runs, no_matching_machine]}
-        candidates: {type: array, items: {$ref: '#/components/schemas/AnalyticsCandidate'}}
+        repository: { type: string }
+        job: { type: string }
+        ran_on: { $ref: '#/components/schemas/AnalyticsRanOn' }
+        known: { type: boolean }
+        unknown_reason:
+          { type: string, enum: [no_history_on_pool, too_few_runs, no_matching_machine] }
+        candidates:
+          { type: array, items: { $ref: '#/components/schemas/AnalyticsCandidate' } }
     AnalyticsRunElsewhereList:
       type: object
       required: [items, days, generated_at]
       properties:
-        items: {type: array, items: {$ref: '#/components/schemas/AnalyticsRunElsewhereItem'}}
-        days: {type: integer}
-        generated_at: {type: string, format: date-time}
+        items:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/AnalyticsRunElsewhereItem' },
+          }
+        days: { type: integer }
+        generated_at: { type: string, format: date-time }
     AnalyticsCauseRow:
       type: object
       required: [cause, jobs, share]
       properties:
-        cause: {type: string, enum: [code, flaky, runner, cancelled]}
-        jobs: {type: integer}
-        share: {type: number}
+        cause: { type: string, enum: [code, flaky, runner, cancelled] }
+        jobs: { type: integer }
+        share: { type: number }
         detail:
           type: array
           items:
             type: object
             required: [reason, jobs]
             properties:
-              reason: {type: string, enum: [runner_lost, machine_offline, setup_step]}
-              jobs: {type: integer}
+              reason: { type: string, enum: [runner_lost, machine_offline, setup_step] }
+              jobs: { type: integer }
     AnalyticsRepoCauses:
       type: object
       required: [repository, code, flaky, runner, cancelled]
       properties:
-        repository: {type: string}
-        code: {type: integer}
-        flaky: {type: integer}
-        runner: {type: integer}
-        cancelled: {type: integer}
+        repository: { type: string }
+        code: { type: integer }
+        flaky: { type: integer }
+        runner: { type: integer }
+        cancelled: { type: integer }
     AnalyticsFailureCauses:
       type: object
       required: [days, total_failed, causes, by_repository, generated_at]
       properties:
-        days: {type: integer}
-        total_failed: {type: integer}
-        causes: {type: array, items: {$ref: '#/components/schemas/AnalyticsCauseRow'}}
-        by_repository: {type: array, items: {$ref: '#/components/schemas/AnalyticsRepoCauses'}}
-        generated_at: {type: string, format: date-time}
+        days: { type: integer }
+        total_failed: { type: integer }
+        causes: { type: array, items: { $ref: '#/components/schemas/AnalyticsCauseRow' } }
+        by_repository:
+          { type: array, items: { $ref: '#/components/schemas/AnalyticsRepoCauses' } }
+        generated_at: { type: string, format: date-time }
     ElsewhereReport:
       type: object
       description: Port P9. Jobs of the range that did not run on the pool, and why.
