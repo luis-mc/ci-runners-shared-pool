@@ -1,6 +1,6 @@
 # CRSP753 report: packages/ui three-way merge with the review build (D395, RELEASE-131)
 
-Status: IN PROGRESS (rerun 08 Dec). Merge, typecheck, lint and unit tests done and green; pre-push gate and local e2e slices next.
+Status: NOT READY. The three-way merge is pushed and the console typecheck, lint and unit tests are green (pre-push gate passed), but local e2e slices show 29 new failures, all from the review build's look meeting the console's design-system guards. Each needs an owner decision (below).
 
 Branch `CRSP753-ui-sync` (base `origin/CRSP744-integration` bafccc44). Review build `origin/LOOK145-review-1207` at a134888e (it moved from 1c6f539b since the first run). Merge base 3f750d9d.
 
@@ -11,8 +11,8 @@ Branch `CRSP753-ui-sync` (base `origin/CRSP744-integration` bafccc44). Review bu
 - [x] 22 conflicts resolved (below).
 - [x] `packages/ui`: typecheck, lint, 1325 unit tests green. `apps/controller-console`: typecheck, lint, 1763 unit tests green.
 - [x] Docs: next-version CHANGES C30; change note `features/web-console/changes/CRSP753.md`; docs index rebuilt; `docs_check --strict` 0/0.
-- [ ] Pre-push gate and push.
-- [ ] Local e2e slices (ux-routes on a few pages, design-layout, a11y).
+- [x] Pre-push gate passed; pushed f84737be (draft PR #919).
+- [x] Local e2e slices: design-layout, a11y (full), ux-routes (2874 of 3346 before a container restart). Baseline: the same slices on the console base binary (bafccc44): 56 failures already there (stale routes, missing tablist/steps, Areas count); 29 failures are new with the merge, none fixed by it.
 
 ## How the conflicts were resolved
 - Rule: the review build's look and API win where both sides changed the same thing; a part, export or prop the console still uses stays.
@@ -37,3 +37,18 @@ Their copies of these parts may differ from this branch's bytes: index.ts, compo
 
 ## Open items for the owner
 - The review build's new words (phone filter bar: Filters, Filters · n, Clear all, Done, Filters on, Remove …, Search: …; sort words) are in its components but not yet in the console's next-version content.md; C30 names this. Copying the review build's design-system docs is outside this brief (packages/ui only).
+
+## New e2e failures with the merge (29) and their cause
+- Touch targets, `ux touch` on 14 list routes (/jobs, /jobs/history, /runs, /runs/history, /runs/checks/:sha, /repositories, /repositories/history, /pool, /pool/machines, /pool/machines/add, /pool/runners, /pool/repositories, /pool/shared/registry, /analytics/savings): the review build's compact chip (LOOK226, D373) is 28 px tall ("button:All is 63x28 px"); its 44 px hit area is an invisible box the guard does not count (UX-16).
+- Contrast, `a11y light` on 6 routes (/jobs, /jobs/history, /pool, /pool/repositories, /repositories, /runs/history): the selected compact chip's text is 4.47:1 (#17702f on #d6dce1, 11.9 px bold), under 4.5:1 (WCAG AA).
+- Uneven gaps, `ux layout` /pool/shared/registry and `layout: settings access`: the review Table's new sort control (LOOK223, `div.ds-table-sort`) sits 8/16 px above the table box where the stack gap is 16/24 px.
+- Cut text, `ux cutText` /pool/machines and /repositories/history (stress) and `layout: queue analysis`: the review build's phone card (LOOK219/LOOK227) keeps names on one line with an ellipsis; the console guard says a name is never cut.
+- No primary, `ux primary` /pool/shared, /runs/history, /analytics/savings at 360/393 px: the review build's phone filter bar folds the controls behind Filters, and the guard finds no primary button on the folded screen.
+
+## Owner decision needed (one per group)
+1. Compact chip: keep the review build's 28 px chip and teach the touch guard the chip's hit box, or give the chip a 44 px box (a look change to the review part).
+2. Chip contrast: darken the selected chip's text or lighten its fill so it reaches 4.5:1 (any fix changes the review build's chip colours).
+3. Sort control gap: align `.ds-table-sort` to the stack gap, or accept it in the layout guard.
+4. One-line names on phone cards: keep LOOK227 (and change the cut-text rule) or let the name wrap.
+5. Folded filter bar and the primary rule: does a folded phone list need a primary?
+I did not change synced look, guards, specs or known lists: each choice is a design-system rule decision (AGENTS.md: no entry added to a known list).
