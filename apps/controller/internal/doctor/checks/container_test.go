@@ -79,6 +79,7 @@ func runContainer(t *testing.T, src ContainerSource, prefix string) []doctor.Fin
 	if err != nil {
 		t.Fatal(err)
 	}
+	needSawA(t, r.Findings)
 	return r.Findings
 }
 

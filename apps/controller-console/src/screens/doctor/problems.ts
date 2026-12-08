@@ -5,6 +5,7 @@ import type { StatusKind } from '@crsp/ui';
 import { isProblem, severityStatus } from './areas';
 import { FIX_WORDS, findingId, type Finding } from './fixClient';
 import { openTarget } from './serverLinks';
+import { repositoryPath } from '../crsp/common/paths';
 import { DOCTOR_WORDS as W } from './doctorWords';
 
 export interface Problem {
@@ -20,6 +21,10 @@ export interface Problem {
   what: string;
   /** The Help guide of this kind of problem. */
   topic?: string | undefined;
+  /** CRSP763 (CRSP760 `saw`): the plain fact crsp measured, for the row's expand. */
+  saw?: string | undefined;
+  /** CRSP763 (CRSP760 `affects`): the repositories this problem blocks, each a link to its page. */
+  blocks: { name: string; to: string }[];
 }
 
 /** The status word of a problem: what is wrong in one word (prototype), else the severity word (UX-58). */
@@ -106,6 +111,7 @@ export function topicOf(f: Finding): string | undefined {
   if (f.check === 'machine.disk') return 'fix-disk';
   if (f.check === 'runner.logon' || f.check === 'runner.service') return 'fix-service';
   if (f.check === 'github.webhook') return 'fix-webhook';
+  if (f.check === 'runner.labels.expected') return 'fix-runner';
   if (f.check.startsWith('github.app')) return 'fix-permission';
   if (f.capacity_hint) return 'fix-mac-queue';
   if (f.check.startsWith('runner.')) return 'fix-runner';
@@ -141,8 +147,20 @@ export function toProblem(f: Finding): Problem {
     to: target === '/doctor' ? undefined : target,
     what: shortWhat(f.title, f.subject.name),
     topic: topicOf(f),
+    saw: f.saw || undefined,
+    blocks: (f.affects ?? [])
+      .filter((a) => a.kind === 'repository')
+      .map((a) => ({ name: a.name, to: repositoryPath(a.name) })),
   };
 }
+
+/** CRSP763: the finding blocks this repository (CRSP760 `affects`) without being about it: a machine or runner problem
+ * that a repository's page shows with "Caused by". */
+export const blocksRepository = (f: Finding, fullName: string): boolean =>
+  !(f.subject.kind === 'repository' && f.subject.name === fullName) &&
+  (f.affects ?? []).some(
+    (a) => a.kind === 'repository' && (a.name === fullName || a.id === fullName),
+  );
 
 /** The problems of a list of findings, worst first, the order of the doctor kept within a level. */
 export function problemsOf(items: readonly Finding[]): Problem[] {

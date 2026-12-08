@@ -195,10 +195,12 @@ func repoVars(ctx context.Context, env doctor.Env) []doctor.Finding {
 			switch {
 			case !set && used[name]:
 				f.Severity, f.Title = doctor.Fail, name+" is not set on "+r.FullName
+				f.Saw = "The variable " + name + " is missing on " + r.FullName + " and a workflow reads it."
 				f.Detail = "A workflow reads it, so those jobs get no runner labels and never start."
 				f.Fix = fix
 			case !set:
 				f.Severity, f.Title = doctor.Warn, name+" is not set on "+r.FullName
+				f.Saw = "The variable " + name + " is missing on " + r.FullName + "; no workflow reads it."
 				f.Detail = "The product writes it when the pool is on. No workflow reads it yet" + unknownNote(wfErr) + "."
 				f.Fix = fix
 			default:
@@ -206,10 +208,12 @@ func repoVars(ctx context.Context, env doctor.Env) []doctor.Finding {
 				switch {
 				case !ok:
 					f.Severity, f.Title = doctor.Fail, name+" is not a JSON list of labels"
+					f.Saw = "The value of " + name + " on " + r.FullName + " is not a JSON list of strings."
 					f.Detail = "Its value is not a JSON list of strings, so fromJSON fails."
 					f.Fix = fix
 				case wantLabels(want) != nil && !sameLabels(labels, wantLabels(want)):
 					f.Severity, f.Title = doctor.Warn, name+" differs from the value the product writes"
+					f.Saw = name + " is " + quote(labels) + " on " + r.FullName + "; the product writes " + quote(wantLabels(want)) + "."
 					f.Detail = "It is " + quote(labels) + " and should be " + quote(wantLabels(want)) + "."
 					f.Fix = fix
 				default:
@@ -274,6 +278,7 @@ func repoVarsRunner(ctx context.Context, env doctor.Env) []doctor.Finding {
 				f.Severity, f.Title = doctor.OK, "A runner is online for "+n+" on "+r.FullName
 			} else {
 				f.Severity, f.Title = doctor.Fail, "No online runner carries the labels of "+n
+				f.Saw = fmt.Sprintf("%d online runners checked on %s; none carries %s.", len(runners), r.FullName, quote(labels))
 				f.Detail = n + " is " + quote(labels) + " on " + r.FullName + ". Jobs that use it would queue forever."
 				f.Fix = doctor.Fix{Text: "Add or start a runner for " + osTitle(runson.OSOfVariable(n)) + " with these labels, or turn the pool off for the repository.", Link: consolepath.PoolRunners}
 			}
@@ -372,6 +377,7 @@ func labelsFromNeeds(r doctor.Repository, results []needs.Result) doctor.Finding
 	if len(lines) > 0 {
 		return doctor.Finding{Check: "workflow.labels", Subject: s, Severity: doctor.Fail,
 			Title:  "No online runner carries the labels some workflows ask for in " + r.FullName,
+			Saw:    fmt.Sprintf("%d of %d self-hosted jobs have no online runner.", len(lines), checked),
 			Detail: strings.Join(lines, "\n"),
 			Fix:    doctor.Fix{Text: "Open what the repository needs: each row says which runner to add or what to fix.", Link: needsLink(r)}}
 	}
@@ -429,6 +435,7 @@ func workflowLabels(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case len(lines) > 0:
 			out = append(out, doctor.Finding{Check: "workflow.labels", Subject: s, Severity: doctor.Fail,
 				Title:  "No online runner carries the labels some workflows ask for in " + w.r.FullName,
+				Saw:    fmt.Sprintf("%d of %d self-hosted jobs have no online runner.", len(lines), checked),
 				Detail: strings.Join(lines, "\n"),
 				Fix: doctor.Fix{Text: "Add a runner with the labels, or change the workflow to `runs-on: ${{ fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '\"ubuntu-latest\"') }}`.",
 					Link: needsLink(w.r)}})
@@ -457,6 +464,7 @@ func workflowGeneric(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.OK, "No self-hosted job in "+w.r.FullName+" uses literal labels"
 		} else {
 			f.Severity, f.Title = doctor.Warn, "Some jobs in "+w.r.FullName+" write their runner labels by hand"
+			f.Saw = fmt.Sprintf("%d self-hosted job(s) use literal labels.", len(lines))
 			f.Detail = strings.Join(lines, "\n")
 			f.Fix = doctor.Fix{Text: "Use `runs-on: ${{ fromJSON(vars.CRSP_<JOB> || vars.CRSP_RUNS_ON_<OS> || '\"ubuntu-latest\"') }}` so the product keeps the labels correct."}
 		}
@@ -491,6 +499,7 @@ func workflowUnresolved(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.OK, "Every runs-on in "+w.r.FullName+" could be resolved"
 		} else {
 			f.Severity, f.Title = doctor.Info, "Some runs-on values in "+w.r.FullName+" were not checked"
+			f.Saw = fmt.Sprintf("%d runs-on value(s) could not be resolved.", len(lines))
 			f.Detail = strings.Join(lines, "\n")
 			f.Fix = doctor.Fix{Text: "Nothing to do. The doctor cannot resolve these, so it did not check them."}
 		}

@@ -198,6 +198,14 @@ func (s *server) GetAnalyticsFailureCauses(ctx context.Context, req gen.GetAnaly
 		Causes: make([]gen.AnalyticsCauseRow, 0, len(c.Causes)), ByRepository: make([]gen.AnalyticsRepoCauses, 0, len(c.ByRepo))}
 	for _, r := range c.Causes {
 		row := gen.AnalyticsCauseRow{Cause: gen.AnalyticsCauseRowCause(r.Cause), Jobs: r.Jobs, Share: fl32(r.Share)}
+		row.Reruns.FailedRerun, row.Reruns.RerunPassed = r.Reruns.Failed, r.Reruns.Passed
+		if r.Reruns.LastResult != "" {
+			res, at := r.Reruns.LastResult, r.Reruns.LastAt
+			row.Reruns.LastResult = &res
+			if !at.IsZero() {
+				row.Reruns.LastAt = &at
+			}
+		}
 		if len(r.Detail) > 0 {
 			d := make([]struct {
 				Jobs   int                               `json:"jobs"`
