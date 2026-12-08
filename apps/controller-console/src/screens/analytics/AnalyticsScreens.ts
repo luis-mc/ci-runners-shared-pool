@@ -9,3 +9,4 @@ export { Charts } from './Charts';
 export { Elsewhere } from './Elsewhere';
 export { Failures } from './Failures';
 export { TestsPage, GuardrailsPage, InsightsPage } from './ExtraPages';
+export { LegacyPage } from './LegacyPage';

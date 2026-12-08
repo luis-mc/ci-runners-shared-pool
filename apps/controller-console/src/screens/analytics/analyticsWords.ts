@@ -76,3 +76,16 @@ export const ANALYTICS_WORDS = {
 /** "1 job", "3 jobs". */
 export const plural = (n: number, one: string, many: string): string =>
   `${n} ${n === 1 ? one : many}`;
+
+/** CRSP754 (D394): the Legacy tab. Every word is in next-version content.md (section "Analytics Legacy tab"). */
+export const LEGACY_WORDS = {
+  title: 'Legacy',
+  lead: 'Pages the console had before the new Analytics. They still work. Tell us which to keep.',
+  tests: { title: 'Tests', line: 'The slowest, flaky, duplicated and assertion-free tests.' },
+  guardrails: { title: 'Guardrails', line: 'Which guardrails hold, and what each one stopped.' },
+  insights: { title: 'Insights', line: 'Waits, failures and busy repositories, and the findings behind them.' },
+  queue: { title: 'Queue analysis', line: 'What waits, why it waits and where running jobs are going.' },
+  findings: 'Findings',
+  findingsLead: 'Each finding opens its own page.',
+  findingNone: 'No open finding.',
+} as const;

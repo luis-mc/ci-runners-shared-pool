@@ -1,5 +1,5 @@
 // The routes of Analytics (CRSP746, prototype LOOK215): the seven pages of the area's tab row, one suggestion, and the
-// pages kept by address (Tests, Guardrails, Insights, the finding pages). The shell's route table (`App.tsx`) places
+// pages kept by address and listed on the Legacy tab (Tests, Guardrails, Insights, the finding pages). The shell's route table (`App.tsx`) places
 // them as `{analyticsRoutes}`. Each page draws its own page top; there is no shared frame.
 import { Route } from 'react-router-dom';
 import { onDemand } from '../lazy';
@@ -20,6 +20,7 @@ const Compare = page('Compare', 'Compare');
 const Charts = page('Charts', 'Charts');
 const Elsewhere = page('Elsewhere', 'Run elsewhere');
 const Failures = page('Failures', 'Run failures');
+const Legacy = page('LegacyPage', 'Legacy');
 const Tests = page('TestsPage', 'Tests');
 const Guardrails = page('GuardrailsPage', 'Guardrails');
 const Insights = page('InsightsPage', 'Insights');
@@ -42,6 +43,7 @@ export const analyticsRoutes = (
     <Route path="analytics/charts" element={<Charts />} />
     <Route path="analytics/elsewhere" element={<Elsewhere />} />
     <Route path="analytics/failures" element={<Failures />} />
+    <Route path="analytics/legacy" element={<Legacy />} />
     <Route path="analytics/tests" element={<Tests />} />
     <Route path="analytics/guardrails" element={<Guardrails />} />
     <Route path="analytics/insights" element={<Insights />} />

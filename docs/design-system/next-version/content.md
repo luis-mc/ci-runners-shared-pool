@@ -4236,3 +4236,14 @@ The words of the Analytics area as the owner's review build says them. They repl
 | crsp cannot open the pull request yet. Copy the runs-on line from Details into the workflow. | Why Move to the pool cannot be pressed yet (owner question CRSP746). |
 | Its runs-on has no crsp label, so GitHub gave the job to its own runner.; It waited over 10 minutes and Cloud overflow sent it to GitHub-hosted runners.; The repository is not on the pool yet.; runs-on for {job} | The row detail of Run elsewhere. |
 | Run failures | The title of Run failures (its other words are in "Analytics: Charts and Run failures"). |
+
+## Analytics Legacy tab (CRSP754, owner decision D394)
+
+The last tab of Analytics lists the console pages the prototype has no tab for, until the owner decides which to keep.
+
+| Word | Where |
+| --- | --- |
+| Legacy | The last tab of the Analytics tab row and the title of its page. |
+| Pages the console had before the new Analytics. They still work. Tell us which to keep. | The lead of Legacy. |
+| Tests: The slowest, flaky, duplicated and assertion-free tests.; Guardrails: Which guardrails hold, and what each one stopped.; Insights: Waits, failures and busy repositories, and the findings behind them.; Queue analysis: What waits, why it waits and where running jobs are going. | The four rows of Legacy, title and its line. |
+| Findings; No open finding.; Open the finding {title} | The list at the end of Insights and its empty line and link names. |

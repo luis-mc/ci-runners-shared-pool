@@ -7,7 +7,9 @@ export const COMPARE_PATH = '/analytics/compare';
 export const CHARTS_PATH = '/analytics/charts';
 export const ELSEWHERE_PATH = '/analytics/elsewhere';
 export const FAILURES_PATH = '/analytics/failures';
-/** Kept by address only (not in the prototype, out of the tab row): Tests, Guardrails, Insights, Queue analysis. */
+/** CRSP754 (D394): the last tab. It lists the console-only pages below; each keeps its address.
+ * Kept by address only (not in the prototype, listed under Legacy): Tests, Guardrails, Insights, Queue analysis. */
+export const LEGACY_PATH = '/analytics/legacy';
 export const TESTS_PATH = '/analytics/tests';
 export const GUARDRAILS_PATH = '/analytics/guardrails';
 export const INSIGHTS_PATH = '/analytics/insights';
