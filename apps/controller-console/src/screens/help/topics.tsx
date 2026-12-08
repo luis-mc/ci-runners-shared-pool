@@ -193,7 +193,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       ),
       code(
         'Install on Linux (the console shows your own)',
-        'curl -fsSL https://crsp.local:8443/install.sh | sudo sh -s -- --join crsp-home --token CRSP-7Q4F-92KD',
+        'curl -fsSL https://crsp.example.com:8443/install.sh | sudo sh -s -- --join crsp-home --token CRSP-7Q4F-92KD',
       ),
       go({ to: ADD_MACHINE, label: 'Open Add a machine' }),
       h('after', 'When it does not come up'),

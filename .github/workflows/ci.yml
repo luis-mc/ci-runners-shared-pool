@@ -10,7 +10,7 @@ name: CI
 #   tests    unit + integration + route-coverage tests (Go race, vitest)
 #   verify   the one name a required check matches: green when lint, types and tests are
 #            green (the three run in parallel; they were one serial job of 10 to 17 min)
-#   test-os  go test on Windows and macOS
+#   test-os  go test on Windows and macOS (the packages with OS-specific code)
 #   build    the six release targets (build.yml); artifacts crsp-<os>-<arch>
 #   e2e      Playwright against the built Linux binary
 #
@@ -582,8 +582,12 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Go tests
+      # CRSP750 (owner D389): Linux runs every package with -race (go-race); Windows and macOS run only the
+      # packages with OS-specific code (OS files or build tags, runtime.GOOS, OS calls, installers, packaging).
+      - name: Go tests (OS-specific packages)
         shell: bash
+        env:
+          GO_TEST_OS_ONLY: '1'
         run: bash scripts/ci/go-test.sh
       - name: Upload Go test times
         if: ${{ always() }}

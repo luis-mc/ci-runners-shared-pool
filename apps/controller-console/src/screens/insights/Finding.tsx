@@ -129,10 +129,7 @@ export function FindingPage() {
   const { result, reload } = useFinding(Number(id));
   return (
     <Page>
-      {result.state === 'failed' && result.data === undefined ? (
-        <PageHeader title="Suggestion" />
-      ) : null}
-      <Load result={result} what="this finding" reload={reload}>
+      <Load result={result} what="this finding" reload={reload} heading="Suggestion">
         {(f) => <FindingView key={f.id} f={f} />}
       </Load>
     </Page>
