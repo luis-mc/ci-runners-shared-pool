@@ -17,8 +17,13 @@ Branch `CRSP750-test-trim`, task CRSP750. Draft PR to `main`. Model: Opus (judgm
 4. Go and vitest changes: commit them. Playwright spec changes (edits and deletions): never commit spec files; write `git diff -- e2e > docs/work/CRSP750/specs.patch` (the orchestrator applies it, runs the full e2e gate locally, and pushes).
 5. Report before/after: test count per job and estimated time per job.
 
-## Timing
-RELEASE-129 (CRSP724-integration -> main) changes many e2e specs and should merge ~02:00 UTC. Do steps 1-2 (analysis) first on `origin/main`. Before editing (step 3): `git fetch origin main` and check `git log origin/main --oneline -20 | grep RELEASE-129`; if absent, wait in a loop (`sleep 300`, max 2 h) and then branch `CRSP750-test-trim` from the new `origin/main`. If RELEASE-129 is not on main after 2 h, base on `origin/CRSP724-integration` and say so in the report.
+## Timing and base (owner 08 Dec 00:35: "release CRSP750 with release 129")
+This ships INSIDE RELEASE-129 (integration branch `CRSP724-integration`), not after it. Draft PR to `CRSP724-integration`, not main.
+- Steps 1-2 (analysis): base on `origin/CRSP742-r129-finish` with its patch applied (`git apply docs/work/CRSP742/specs.patch`, never commit spec files).
+- Agent CRSP748 is fixing 26 failing e2e specs on branch `CRSP748-r129-e2e-fix` (ETA ~01:10). Before step 3 (edits), wait in a loop (`sleep 300`, max 2 h) until `git show origin/CRSP748-r129-e2e-fix:docs/work/CRSP748/report.md` says READY. Then `git checkout -b CRSP750-test-trim origin/CRSP748-r129-e2e-fix`, `git apply docs/work/CRSP748/specs.patch` (it includes CRSP742's), and make your edits on top.
+- Your `docs/work/CRSP750/specs.patch` = `git diff -- e2e` against that branch head, i.e. the full combined patch (CRSP742 + CRSP748 + yours), so the orchestrator applies one patch.
+- If CRSP748 is not READY after 2 h, say NOT READY with your analysis and stop; do not edit specs on another base.
+- The release waits on you: aim to finish edits within ~2 h of CRSP748 READY; run the failing-only and the collapsed files locally, not the whole suite.
 
 ## Rules
 Read `git show origin/CRSP590-work-notes:docs/work/agent-common.md` (setup; docs pin db9a623). Push report `docs/work/CRSP750/report.md` within 10 min, then after every step. This runs for hours: never stop for size. Never --no-verify, never bypass hooks, never DELIVERY_FREEZE_OVERRIDE, never commit spec files, no AI attribution. Docs: update the testing guide/spec that lists the suites, with a change note. Final message first line READY or NOT READY, then head sha, PR, before/after counts and times.
@@ -27,4 +32,4 @@ Read `git show origin/CRSP590-work-notes:docs/work/agent-common.md` (setup; docs
 - ux-routes: one test per route+state; the same checks, routes, states and both themes run inside it (no coverage lost). Do not cut states or themes.
 - Go: all Go tests with race on Linux; on Windows/macOS run only packages with OS-specific code (build tags, _windows/_darwin/_unix files, service, installer, paths). Change the workflow matrix accordingly and list the packages kept per OS.
 - ux-action-bar, a11y, design-layout, ux-keyboard, guard self-tests: where a test only repeats a check the collapsed ux-routes (or another test) already makes on the same page, delete the repeat; list each with its remaining cover.
-- Release: ships as RELEASE-132; merged and tagged on green overnight, so keep the deletions list exact.
+- Release: ships inside RELEASE-129 (owner 00:35), merged and tagged v0.1.75 on green overnight, so keep the deletions list exact.
