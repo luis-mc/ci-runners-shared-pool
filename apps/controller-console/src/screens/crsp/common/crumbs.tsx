@@ -6,6 +6,7 @@ import { BranchLink, CommitLink, JobLink, PrLink, RepoLink, RunLink } from './li
 import { jobPath, runPath, JOBS_LIVE, REPOSITORIES_LIVE, RUNS_LIVE } from './paths';
 import type { JobView, RunDef, RunView } from './model/types';
 import { RUN_WORDS as WORDS } from './runPageWords';
+import { runWord } from './words';
 
 export { usePageCrumbs };
 export type { Crumb };
@@ -13,18 +14,14 @@ export type { Crumb };
 const POOL: Crumb = { label: 'Pool', to: REPOSITORIES_LIVE };
 
 export function runCrumbs(run: RunView): Crumb[] {
-  return [
-    POOL,
-    { label: 'Runs', to: RUNS_LIVE },
-    { label: `#${run.def.number} ${run.def.title}` },
-  ];
+  return [POOL, { label: 'Runs', to: RUNS_LIVE }, { label: runWord(run.def) }];
 }
 
 export function jobCrumbs(job: JobView, run: RunView): Crumb[] {
   return [
     POOL,
     { label: 'Runs', to: RUNS_LIVE },
-    { label: `#${run.def.number} ${run.def.title}`, to: runPath(run.def.id) },
+    { label: runWord(run.def), to: runPath(run.def.id) },
     { label: job.def.name },
   ];
 }
@@ -55,13 +52,13 @@ export function RunLead({
       {run.pr ? (
         <>
           {job ? ', ' : ''}
-          <PrLink repo={run.repo} n={run.pr.number} />
+          <PrLink runUrl={run.htmlUrl} n={run.pr.number} />
         </>
       ) : null}
       {' · '}
-      <BranchLink repo={run.repo} branch={run.branch} />
+      <BranchLink runUrl={run.htmlUrl} branch={run.branch} />
       {' · commit '}
-      <CommitLink repo={run.repo} sha={run.sha} />
+      <CommitLink runUrl={run.htmlUrl} sha={run.sha} />
       {` · by ${run.actor}`}
       {job?.def.matrix ? ` · matrix ${job.def.matrix}` : ''}
       {extra ? ` · ${extra}` : ''}

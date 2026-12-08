@@ -9,7 +9,7 @@ export type PublicRepositories = Schemas['PublicRepositories'];
 type Repository = Schemas['Repository'];
 
 /** Where the setting lives. */
-export const PUBLIC_SETTING_PATH = '/settings/public';
+export const PUBLIC_SETTING_PATH = '/pool/configuration';
 
 export const PUBLIC_OFF_REASON =
   'Public repositories are off, so the pool does not serve this one.';

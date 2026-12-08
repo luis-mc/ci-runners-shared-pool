@@ -20,6 +20,10 @@ func toGenPool(p settings.PoolSettings, layersMode string) gen.PoolSettings {
 		SizeSlotsFromMachine: p.SizeSlotsFromMachine, DefaultJobSlots: p.DefaultJobSlots,
 		DrainTimeoutMinutes: p.DrainTimeoutMinutes,
 	}
+	if p.DiskFloorGiB > 0 {
+		g := p.DiskFloorGiB
+		out.DiskFloorGib = &g
+	}
 	if layersMode != "" {
 		m := gen.LayerNeedsMode(layersMode)
 		out.LayersFromJobNeeds = &m
@@ -70,11 +74,18 @@ func (s *server) UpdatePoolSettings(ctx context.Context, req gen.UpdatePoolSetti
 	if m := b.LayersFromJobNeeds; m != nil && !m.Valid() {
 		return fail(envelope(http.StatusBadRequest, CodeBadRequest, "layers_from_job_needs must be offer or automatic"))
 	}
-	p, err := s.opts.Settings.UpdatePool(ctx, audit.ActorFrom(ctx), settings.PoolSettings{
+	next := settings.PoolSettings{
 		BudgetMemoryPct: b.BudgetMemoryPct, BudgetCPUPct: b.BudgetCpuPct,
 		SizeSlotsFromMachine: b.SizeSlotsFromMachine, DefaultJobSlots: b.DefaultJobSlots,
 		DrainTimeoutMinutes: b.DrainTimeoutMinutes,
-	})
+	}
+	// CRSP767: a body without disk_floor_gib keeps the stored default.
+	if b.DiskFloorGib != nil {
+		next.DiskFloorGiB = *b.DiskFloorGib
+	} else if cur, err := s.opts.Settings.GetPool(ctx); err == nil {
+		next.DiskFloorGiB = cur.DiskFloorGiB
+	}
+	p, err := s.opts.Settings.UpdatePool(ctx, audit.ActorFrom(ctx), next)
 	if err != nil {
 		return fail(s.opsError(err))
 	}

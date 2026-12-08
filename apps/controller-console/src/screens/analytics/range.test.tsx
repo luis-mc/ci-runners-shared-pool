@@ -33,15 +33,15 @@ describe('parseDays', () => {
 });
 
 describe('the buttons and words', () => {
-  it('say 1 day, not 24 h', () => {
+  it('say 24 h for one day, as the prototype does', () => {
     expect(ANALYTICS_RANGE_OPTIONS.map((o) => o.label)).toEqual([
-      '1 day',
+      '24 h',
       '7 days',
       '14 days',
       '30 days',
       '90 days',
     ]);
-    expect(rangeWords(1)).toBe('the last day');
+    expect(rangeWords(1)).toBe('the last 24 hours');
     expect(rangeWords(14)).toBe('the last 14 days');
   });
 });

@@ -69,9 +69,11 @@ for (const mode of MODES) {
       await mock.install(page);
       await page.emulateMedia({ colorScheme: mode });
       await page.setViewportSize(w);
-      await page.goto('/setup/pool/machines/m1');
+      await page.goto('/pool/machines/m1');
       await settle(page, mode);
       await headingShown(page);
+      // CRSP724: Pool size is in the machine page's More section (component 136); open it first.
+      await page.locator('details.ds-more > summary').click();
       const section = page.getByRole('region', { name: 'Pool size' });
       await expect(
         section.getByText('Windows and your apps use up to 10.2 GiB (p95, 7 days)'),

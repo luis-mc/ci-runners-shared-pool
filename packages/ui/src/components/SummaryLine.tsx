@@ -11,7 +11,8 @@ export type SummaryItem = {
   tone?: 'warning' | 'danger' | undefined;
 };
 
-function Items({ items }: { items: readonly SummaryItem[] }) {
+/** The counts alone, joined by muted ` · `: the summary line's items, also the facts in a page header's title line (LOOK222). */
+export function SummaryItems({ items }: { items: readonly SummaryItem[] }) {
   return (
     <>
       {items.map((it, i) => (
@@ -43,11 +44,11 @@ export function SummaryLine({
 }) {
   return (
     <p className="ds-summary">
-      <Items items={total} />
+      <SummaryItems items={total} />
       {states && states.length > 0 ? (
         <>
           <span aria-hidden="true"> — </span>
-          <Items items={states} />
+          <SummaryItems items={states} />
         </>
       ) : null}
     </p>

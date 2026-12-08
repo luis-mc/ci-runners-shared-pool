@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/registry/**", "apps/controller/internal/agentlink/registry.go", "apps/controller/internal/agent/registry.go", "apps/controller/internal/backend/container/ensure.go", "apps/controller/cmd/crsp/registry*wiring.go", "apps/controller/internal/backend/container/buildstream.go", "apps/controller/internal/store/imagebuilds.go", "apps/controller/internal/store/registry_core.go", "apps/controller/internal/regcreds/engineca.go", "apps/controller/internal/backend/container/engineca.go", "apps/controller/internal/api/handlers_registry*.go", "apps/controller/internal/api/stubs_registry_*.go", "apps/controller/internal/store/queries/registry_*.sql", "apps/controller/internal/store/queries/image_builds.sql", "apps/controller/internal/store/migrations/00019_registry.sql", "apps/controller-console/src/screens/registry/**"]
 design_system: [UX-4, UX-5, UX-13, UX-16, UX-19, UX-25, UX-28, UX-29, UX-30, UX-34, UX-38, UX-41, UX-49, UX-54, UX-58, UX-62, UX-71, UX-72, UX-73]
-last_verified: 2026-12-07
+last_verified: 2026-12-08
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -80,13 +80,13 @@ The REG-5 screens of the RES20 review build are approved as shown (owner, 19 Nov
 
 | Screen | Reads | States |
 |---|---|---|
-| Registry tab: overview cards, budgets, last 7 days, recommendations, images table | `getRegistryOverview`, `listRegistryImages` | empty, loading, normal, over budget, read-only window, controller registry not running |
+| Images page (CRSP768, D346; web-console 4.7): the registry is its Images, Mirror, Retention, Scans and Settings tabs; `/pool/shared/registry` opens the Images tab | `getRegistryOverview`, `listRegistryImages`, `listImageBuilds` | empty, loading, normal, over budget, read-only window, controller registry not running |
 | Image page: facts, lineage, layers, pulls chart with "Show as table", machines, pointers, scan | `getRegistryImage` | current, variant, superseded (with "Go back to this one"), staged, refused, not scanned yet |
 | Delete question card | `deleteRegistryImage` 409 details | in use (refused), pointed to (yes builds again), inside rollback days |
-| Budgets and settings page | `getRegistryBudgets`, `getRegistryStoreSettings`, the two puts | normal, too high for the disk |
+| Retention tab of the Images page (was the budgets page; `/pool/shared/registry/budgets` opens it): budgets, cleanup days, recommendations, Clean up now | `getRegistryBudgets`, `getRegistryStoreSettings`, the two puts, `startRegistryCleanup` | normal, too high for the disk, cleaning up |
 | Replace wizard (shared Wizard part): Compare, Review, Replacing, Done | `compareRegistryImage`, replace-plans calls | first run, running, stopped, failed, done, done after reload |
 | Add runners: pulling step | `listRegistryPulls` | pulling, waiting for the controller, failed with "Build it here instead" |
-| Mirror page | `getRegistryMirrorSettings` | on, off |
+| Mirror tab of the Images page (was the mirror page; `/pool/shared/registry/mirror` opens it) | `getRegistryMirrorSettings` | on, off |
 
 ## 5. Functional requirements
 

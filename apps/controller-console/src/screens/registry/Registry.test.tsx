@@ -95,7 +95,33 @@ const api = (
     .on('GET', '/api/v1/machines', { items: [machine()] })
     .on('GET', '/api/v1/images', { items: [] })
     .on('GET', '/api/v1/registry/overview', overview())
-    .on('GET', '/api/v1/registry/images', { items: images });
+    .on('GET', '/api/v1/registry/images', { items: images })
+    .on('GET', '/api/v1/registry/builds', { items: [] })
+    .on('GET', '/api/v1/registry/budgets', {
+      standard: overview().budgets[0],
+      custom: overview().budgets[1],
+      free_disk_bytes: 200 * GB,
+      max_total_bytes: 100 * GB,
+    })
+    .on('GET', '/api/v1/registry/settings', {
+      folder: '/srv/registry',
+      unused_days: 60,
+      keep_old_days: 14,
+      variant_gone_days: 7,
+      variant_unused_days: 30,
+      cleanup_weekday: 0,
+      cleanup_hour: 3,
+      alone_rules: [],
+    })
+    .on('GET', '/api/v1/registry/mirror', {
+      enabled: true,
+      upstreams: ['docker.io'],
+      folder: '/srv/mirror',
+      budget_bytes: 50 * GB,
+      tag_recheck_minutes: 60,
+      used_bytes: 4 * GB,
+    })
+    .on('GET', '/api/v1/dependencies/store', { items: [] });
 
 describe('words', () => {
   it('names the state of an image in the approved words', () => {
@@ -111,23 +137,41 @@ describe('words', () => {
   });
 });
 
-describe('Registry tab', () => {
-  it('shows the budgets, the recommendations and one row per image, with one primary', async () => {
-    // CRSP738: Setup moved under /pool (OLD_TO_NEW); every address in this file follows
+describe('Image registry folded into the Images page (CRSP768)', () => {
+  it('opens the Images tab from the old address: one row per image, Replace on the newer one, one next step', async () => {
     renderApp(api(), '/pool/shared/registry');
-    expect((await screen.findAllByText('Images in the registry')).length).toBeGreaterThan(
-      0,
-    );
-    expect(screen.getAllByText('Standard images').length).toBeGreaterThan(0);
-    expect(screen.getByText(/12\.0 GB of 10\.0 GB, over the budget/)).toBeTruthy();
-    expect(screen.getAllByText('Recommendations').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Go and Node').length).toBeGreaterThan(0);
+    expect(await screen.findByRole('heading', { name: 'Images', level: 1 })).toBeTruthy();
+    expect(
+      (await screen.findByRole('tab', { name: 'Images' })).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect((await screen.findAllByText('Go and Node')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('newer one found').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /^Replace/ })).toHaveLength(1);
     expect(
       screen.getAllByRole('button', { name: 'Review the newer image' }),
     ).toHaveLength(1);
-    expect(screen.queryAllByText('Add runners')).toHaveLength(0);
     expect(screen.queryAllByText(/^Delete/)).toHaveLength(0);
+  });
+
+  it('opens Retention from the old budgets address: the budgets, the recommendations and Clean up now', async () => {
+    renderApp(api(), '/pool/shared/registry/budgets');
+    expect(
+      (await screen.findByRole('tab', { name: 'Retention' })).getAttribute(
+        'aria-selected',
+      ),
+    ).toBe('true');
+    expect((await screen.findAllByText('Standard images')).length).toBeGreaterThan(0);
+    expect(screen.getByText(/12\.0 GB of 10\.0 GB, over the budget/)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Clean up now' })).toBeTruthy();
+    expect(screen.getAllByText(/is a newer version/).length).toBeGreaterThan(0);
+  });
+
+  it('opens Mirror from the old mirror address', async () => {
+    renderApp(api(), '/pool/shared/registry/mirror');
+    expect(
+      (await screen.findByRole('tab', { name: 'Mirror' })).getAttribute('aria-selected'),
+    ).toBe('true');
+    expect(await screen.findByText('Mirror upstream images')).toBeTruthy();
   });
 
   it('says could not load when the registry answers 501', async () => {
@@ -135,10 +179,12 @@ describe('Registry tab', () => {
       api().on('GET', '/api/v1/registry/overview', () =>
         apiError(501, 'not_implemented', 'Not built yet.'),
       ),
-      '/pool/shared/registry',
+      '/pool/shared/images',
     );
-    expect(await screen.findByText(/Could not load the registry\./)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(await screen.findByText(/Could not load the images\./)).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Try again' }).length).toBeGreaterThan(
+      0,
+    );
   });
 
   it('says when the registry is not running', async () => {
@@ -156,7 +202,7 @@ describe('Registry tab', () => {
           },
         }),
       ),
-      '/pool/shared/registry',
+      '/pool/shared/images',
     );
     expect(
       await screen.findByText(/The registry is not running\. The folder is full\./),
@@ -170,7 +216,7 @@ describe('Registry tab', () => {
         '/api/v1/registry/overview',
         overview({ recommendations: [], images: { standard: 0, custom: 0 } }),
       ),
-      '/pool/shared/registry',
+      '/pool/shared/images',
     );
     expect(await screen.findByText(/No images yet\./)).toBeTruthy();
   });

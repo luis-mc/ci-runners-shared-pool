@@ -4,20 +4,15 @@ import {
   Button,
   Empty,
   FilterBar,
-  LinkButton,
   Message,
   MoreSection,
   Page,
   PageHeader,
   Pane,
-  StatGrid,
-  StatTile,
-  type FilterDef,
   Stack,
   Status,
   Table,
   Tag,
-  Text,
   TextLink,
   formatDuration,
   type SummaryItem,
@@ -25,7 +20,7 @@ import {
   type Column,
   type StatusKind,
   ActionBar,
-  selectedStatus,
+  formatTime,
   type RowPress,
 } from '@crsp/ui';
 import { useEffect, useState } from 'react';
@@ -39,13 +34,14 @@ import { needsYes } from '../repositories/plans';
 import { OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
 import { MachineLink, RUNNER_ADD_PATH, runnerPath } from '../crsp/common/links';
+import { RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
+import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
 import { WORDS } from '../crsp/common/words';
 import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
-import { RunnersByMachine, runnersLead } from './RunnersByMachine';
+import { RunnersByMachine } from './RunnersByMachine';
 
 type Runner = Schemas['Runner'];
-type SizeClass = NonNullable<Runner['size_class']>;
 
 /** LOOK71: the type tag is the isolation word alone; the long UX-61 text is the hover text. */
 export function typeTag(r: Pick<Runner, 'isolation'>): string {
@@ -179,80 +175,71 @@ export function failedWords(n: number, again = 0): string {
 }
 
 const LEAVING_POLL_MS = 3000;
-const FILTER_IDS = ['q', 'os', 'iso', 'kind', 'size', 'machine', 'state'] as const;
+const FILTER_IDS = ['machine', 'state'] as const;
 
-/** The console's filters (system, isolation, kind, size) and the prototype's (machine, state) as the shared bar's boxes. */
-function filterDefs(f: {
-  os: string;
-  iso: string;
-  kind: string;
-  size: string;
-  machine: string;
-  state: string;
-  machines: readonly Schemas['Machine'][];
-  states: readonly string[];
-}): FilterDef[] {
-  return [
-    {
-      id: 'state',
-      label: 'State',
-      allLabel: 'Every state',
-      value: f.state,
-      options: f.states.map((w) => ({ value: w, label: w })),
-    },
-    {
-      id: 'machine',
-      label: 'Machine',
-      allLabel: 'Every machine',
-      value: f.machine,
-      options: f.machines.map((m) => ({ value: m.id, label: m.name })),
-    },
-    {
-      id: 'os',
-      label: 'System',
-      allLabel: 'Any system',
-      value: f.os,
-      options: [
-        { value: 'linux', label: 'Linux' },
-        { value: 'windows', label: 'Windows' },
-        { value: 'macos', label: 'macOS' },
-      ],
-    },
-    {
-      id: 'iso',
-      label: 'Isolation',
-      allLabel: 'Any isolation',
-      value: f.iso,
-      options: [
-        { value: 'container', label: 'container' },
-        { value: 'VM', label: 'VM' },
-        { value: 'microVM', label: 'microVM' },
-      ],
-    },
-    {
-      id: 'kind',
-      label: 'Kind',
-      allLabel: 'Any kind',
-      value: f.kind,
-      options: [
-        { value: 'persistent', label: 'persistent' },
-        { value: 'ephemeral', label: 'ephemeral' },
-      ],
-    },
-    {
-      id: 'size',
-      label: 'Size',
-      allLabel: 'Any size',
-      value: f.size,
-      options: [
-        { value: 'small', label: 'small' },
-        { value: 'medium', label: 'medium' },
-        { value: 'large', label: 'large' },
-        { value: 'xl', label: 'xl' },
-      ],
-    },
-  ];
+/** CRSP767: the state chips of the list (prototype `RUNNER_STATE`): busy, idle, finishing, offline. */
+export const STATE_CHIPS = ['busy', 'idle', 'finishing', 'offline'] as const;
+type StateChip = (typeof STATE_CHIPS)[number];
+
+/** The chip a runner belongs to; a paused, removing or unclean runner is in none (Every state shows it). */
+export function stateChipOf(r: Runner): StateChip | undefined {
+  if (r.unclean_reason) return undefined;
+  switch (r.state) {
+    case 'busy':
+      return 'busy';
+    case 'idle':
+      return 'idle';
+    case 'draining':
+      return 'finishing';
+    case 'offline':
+    case 'failed':
+    case 'not_registered':
+    case 'stopped':
+    case 'unknown':
+      return 'offline';
+    default:
+      return undefined;
+  }
 }
+
+/** CRSP767: a runner with a setup problem (the Issues tab): not clean, failed, offline, not registered, stopped or not
+ * managed by the pool. A paused or finishing runner is on purpose, not a problem. */
+export function hasIssue(r: Runner): boolean {
+  if (!r.managed || r.unclean_reason) return true;
+  return (
+    r.state === 'failed' ||
+    r.state === 'offline' ||
+    r.state === 'not_registered' ||
+    r.state === 'stopped'
+  );
+}
+
+/** The word of an issue row: the runner's state word, or "not managed". */
+export function issueWord(r: Runner): { kind: StatusKind; word: string } {
+  if (!r.managed && !r.unclean_reason && r.state !== 'failed')
+    return { kind: 'waiting', word: 'not managed' };
+  return runnerStatus(r);
+}
+
+/** One count on the title line: "20 runners", "7 busy". */
+function fact(
+  count: number,
+  word: string,
+  plural?: string,
+  tone?: SummaryItem['tone'],
+): SummaryItem {
+  return { count, word, ...(plural ? { plural } : {}), ...(tone ? { tone } : {}) };
+}
+
+const tabsOf = (issues: number): PageTab[] => [
+  { id: 'list', label: 'List', to: RUNNERS_PATH },
+  {
+    id: 'issues',
+    label: issuesLabel(issues),
+    to: RUNNERS_ISSUES_PATH,
+    tone: issues > 0 ? 'problem' : undefined,
+  },
+];
 
 export function RunnersList() {
   const client = useClient();
@@ -260,6 +247,7 @@ export function RunnersList() {
   const session = useSession();
   const now = useNow();
   const v = useVersion('runners');
+  const tab = usePageTab(tabsOf(0));
   const { result, reload } = useLoad(
     (signal) => unwrap(client.GET('/api/v1/runners', { signal })),
     [],
@@ -285,6 +273,33 @@ export function RunnersList() {
   }, [cleaningNow, reload]);
   const machines = useMachines().result;
   const machineList = machines.state === 'ready' ? machines.data.items : [];
+  // Jobs today: the last 24 hours of each machine's runners, one read per machine (the runner list has no count).
+  const machineKey = machineList.map((m) => m.id).join(',');
+  const { result: stats } = useLoad(
+    async (signal) => {
+      const by = new Map<string, number>();
+      await Promise.all(
+        machineList.map(async (m) => {
+          try {
+            const s = await unwrap(
+              client.GET('/api/v1/machines/{machineId}/job-stats', {
+                params: { path: { machineId: m.id }, query: { window: '24h' } },
+                signal,
+              }),
+            );
+            for (const e of s.runners) by.set(e.runner_id, e.stats.counts.total);
+          } catch {
+            // A machine whose numbers do not come leaves "no data" on its runners.
+          }
+        }),
+      );
+      return by;
+    },
+    [machineKey],
+    [v],
+  );
+  const todayOf = (id: string): number | undefined =>
+    stats.state === 'ready' ? stats.data.get(id) : undefined;
   // The filters start from the address (`?machine=`), then live in the page: the bar clears several at once, which the
   // address setter of the router does not do in one press.
   const [address] = useSearchParams();
@@ -293,15 +308,9 @@ export function RunnersList() {
   );
   const setFv = (id: string, value: string) =>
     setFvState((old) => ({ ...old, [id]: value }));
-  const q = fv.q ?? '';
-  const os = (fv.os ?? '') as '' | 'linux' | 'windows' | 'macos';
-  const iso = (fv.iso ?? '') as '' | Exclude<Schemas['Isolation'], 'persistent'>;
-  const kind = (fv.kind ?? '') as '' | Schemas['RunnerKind'];
-  const size = (fv.size ?? '') as '' | SizeClass;
   const machineId = fv.machine ?? '';
-  const stateWord = fv.state ?? '';
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-  // The runners the open Remove question is about: the ticked ones, or the one row (CRSP712).
+  const stateChip = fv.state ?? '';
+  // The runners the open Remove question is about (CRSP712).
   const [removeIds, setRemoveIds] = useState<string[]>([]);
   const admin = session.can('admin');
   const why = session.whyNot('admin');
@@ -323,55 +332,10 @@ export function RunnersList() {
       }
     },
     () => {
-      setPicked(new Set());
       setRemoveIds([]);
       reload();
     },
   );
-
-  // CRSP712: Pause keeps the registration and takes no new job (a running job finishes); Resume undoes it.
-  const [pausingId, setPausingId] = useState<string | undefined>(undefined);
-  const pauseOne = useCommand(async (r: Runner, what: 'pause' | 'resume') => {
-    setPausingId(r.id);
-    try {
-      await unwrap(
-        client.POST(
-          what === 'pause'
-            ? '/api/v1/runners/{runnerId}/pause'
-            : '/api/v1/runners/{runnerId}/resume',
-          { params: { path: { runnerId: r.id } } },
-        ),
-      );
-      reload();
-    } finally {
-      setPausingId(undefined);
-    }
-  });
-  const [bulkWord, setBulkWord] = useState<'Pausing' | 'Resuming' | undefined>(undefined);
-  const bulk = useCommand(async (rs: readonly Runner[], what: 'pause' | 'resume') => {
-    setBulkWord(what === 'pause' ? 'Pausing' : 'Resuming');
-    try {
-      for (const r of rs) {
-        try {
-          await unwrap(
-            client.POST(
-              what === 'pause'
-                ? '/api/v1/runners/{runnerId}/pause'
-                : '/api/v1/runners/{runnerId}/resume',
-              { params: { path: { runnerId: r.id } } },
-            ),
-          );
-        } catch (e) {
-          if (e instanceof ApiError && e.code === 'not_found') continue;
-          throw e;
-        }
-      }
-      setPicked(new Set());
-      reload();
-    } finally {
-      setBulkWord(undefined);
-    }
-  });
 
   const [replacing, setReplacing] = useState<Runner | undefined>(undefined);
   const replace = useQuestion(
@@ -395,7 +359,7 @@ export function RunnersList() {
     },
   );
 
-  // github-integration R5.33: the yes path for an offline runner whose machine cannot remove it.
+  // The yes path for an offline runner whose machine cannot remove it (github-integration R5.33).
   const [cleaning, setCleaning] = useState<Runner | undefined>(undefined);
   const cleanup = useQuestion(
     async () => {
@@ -412,7 +376,7 @@ export function RunnersList() {
     },
   );
 
-  // runners R5.141: Register again, for a runner whose registration GitHub deleted.
+  // runners R5.141: Register again, for a runner whose registration the other side deleted.
   const [againId, setAgainId] = useState<string | undefined>(undefined);
   const again = useCommand(async (id: string) => {
     setAgainId(id);
@@ -460,27 +424,15 @@ export function RunnersList() {
     }
   });
 
-  const columns: Column<Runner>[] = [
+  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, Type, System, Size, Running, CPU, Memory,
+  // Jobs today. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
+  const listColumns: Column<Runner>[] = [
     {
       id: 'state',
-      header: 'State',
+      header: 'Status',
       cell: (r) => {
         const st = runnerStatus(r);
-        const cause = engineCause(r, machineList);
-        if (!cause) return <Status kind={st.kind} word={st.word} />;
-        return (
-          <Stack gap="tight">
-            <Status kind={st.kind} word={st.word} />
-            <Text>{cause.words}</Text>
-            <TextLink to={cause.to}>Fix the engine</TextLink>
-          </Stack>
-        );
-      },
-      long: (r) => {
-        const full = r.unclean_reason
-          ? uncleanText(r.unclean_reason)
-          : (r.reason ?? (r.state === 'failed' ? r.failed_reason : null));
-        return full ? { full: oneStop(full) } : null;
+        return <Status kind={st.kind} word={st.word} />;
       },
       sort: (r) => r.state,
       line: 1,
@@ -490,6 +442,8 @@ export function RunnersList() {
       header: 'Runner',
       grow: 2,
       cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
+      // A long name is cut in the phone row; the hover text reads it whole (UX-72).
+      title: (r) => r.name,
       sort: (r) => r.name,
       line: 1,
     },
@@ -505,27 +459,12 @@ export function RunnersList() {
       id: 'iso',
       header: 'Type',
       // UX-61: the tag is the isolation word; the long text (a persistent runner keeps its state) is the hover text.
-      // The table shows a column's `title` only when it cuts cells to one line, so the hover text is set here.
       cell: (r) => (
         <span title={isolationText(r)}>
           <Tag>{typeTag(r)}</Tag>
         </span>
       ),
       sort: (r) => r.isolation,
-      secondary: true,
-    },
-    {
-      id: 'job',
-      header: 'Running',
-      grow: 2,
-      cell: (r) => currentJobText(r, now),
-      line: 2,
-    },
-    {
-      id: 'size',
-      header: 'Size',
-      cell: (r) => (r.size_class ? <Tag>{r.size_class}</Tag> : 'not set'),
-      sort: (r) => r.size_class ?? '',
       secondary: true,
     },
     {
@@ -536,18 +475,67 @@ export function RunnersList() {
       secondary: true,
     },
     {
-      id: 'managed',
-      header: 'Managed',
-      // UX-72 (4): a column shows a value; the press for the row is the row action, last column.
-      cell: (r) => (r.managed ? 'yes' : 'no'),
-      sort: (r) => (r.managed ? 'yes' : 'no'),
+      id: 'size',
+      header: 'Size',
+      cell: (r) => (r.size_class ? <Tag>{r.size_class}</Tag> : 'not set'),
+      sort: (r) => r.size_class ?? '',
+      secondary: true,
+    },
+    {
+      id: 'job',
+      header: 'Running',
+      grow: 2,
+      cell: (r) => (r.current_job ? currentJobText(r, now) : W.nothing),
+      line: 2,
+    },
+    // The runner list carries no CPU or memory of a runner (API gap): the cell says so, as the prototype does.
+    { id: 'cpu', header: 'CPU', cell: () => W.noData, secondary: true },
+    { id: 'mem', header: 'Memory', cell: () => W.noData, secondary: true },
+    {
+      id: 'today',
+      header: 'Jobs today',
+      cell: (r) => String(todayOf(r.id) ?? W.noData),
+      sort: (r) => todayOf(r.id) ?? -1,
       secondary: true,
     },
   ];
 
-  // UX-72 (4): one press per row in the row action column, with the word of the work it does. A runner whose
-  // registration GitHub deleted registers again; one whose service stopped starts; a failed one is removed; an
-  // offline one has its registration deleted; one the pool does not manage is replaced.
+  // The Issues tab (prototype `ProblemsPane`): one row per runner with a setup problem, its fix on the row, the full
+  // error under the row. UX-72 (4): one press per row, with the word of the work it does. A runner whose registration
+  // was deleted registers again; one whose service stopped starts; one left unclean is cleaned up; a failed one is
+  // removed; an offline one has its registration deleted; one the pool does not manage is replaced.
+  const issueColumns: Column<Runner>[] = [
+    {
+      id: 'what',
+      header: 'Problem',
+      grow: 4,
+      cell: (r) => {
+        const st = issueWord(r);
+        const cause = engineCause(r, machineList);
+        return (
+          <span id={`problem-${r.id}`}>
+            <Status kind={st.kind} word={st.word} iconOnly />{' '}
+            <TextLink to={runnerPath(r.id)}>{r.name}</TextLink> on{' '}
+            <MachineLink id={r.machine_id} name={r.machine_name} />, {st.word}
+            {cause ? (
+              <>
+                . {cause.words} <TextLink to={cause.to}>Fix the engine</TextLink>
+              </>
+            ) : null}
+          </span>
+        );
+      },
+      long: (r) => {
+        const full = r.unclean_reason
+          ? uncleanText(r.unclean_reason)
+          : (r.reason ?? (r.state === 'failed' ? r.failed_reason : null));
+        return full ? { full: oneStop(full) } : null;
+      },
+      title: (r) => `${r.name} on ${r.machine_name}`,
+      sort: (r) => issueWord(r).word,
+      line: 1,
+    },
+  ];
   const rowPress = (r: Runner): RowPress | null => {
     if (!r.managed) {
       return {
@@ -624,105 +612,77 @@ export function RunnersList() {
         disabled: !admin,
         reason: why,
       };
-    if (canResume(r))
-      return {
-        label: 'Resume',
-        onPress: () => void pauseOne.run(r, 'resume'),
-        busy: pauseOne.busy && pausingId === r.id,
-        busyLabel: 'Resuming',
-        disabled: !admin || pauseOne.busy,
-        reason: why,
-      };
-    if (canPause(r))
-      return {
-        label: 'Pause',
-        onPress: () => void pauseOne.run(r, 'pause'),
-        busy: pauseOne.busy && pausingId === r.id,
-        busyLabel: 'Pausing',
-        disabled: !admin || pauseOne.busy,
-        reason: why,
-      };
     return null;
   };
-
-  const chosen = (result.state === 'ready' ? result.data.items : []).filter((r) =>
-    picked.has(r.id),
-  );
-  const toPause = chosen.filter(canPause);
-  const toResume = chosen.filter(canResume);
-  const toRemove = chosen.filter(canRemove);
-  const noTick = 'Tick one or more runners in the list first.';
-  const count = (n: number) => `${n} ${n === 1 ? 'runner' : 'runners'}`;
 
   return (
     <Page>
       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
       <Load result={result} what="runners" reload={reload}>
         {(data) => {
-          const wordOf = (r: Runner) => runnerStatus(r).word;
-          const rows = data.items.filter(
-            (r) =>
-              (!os || r.os === os) &&
-              (!iso || r.isolation === iso) &&
-              (!kind || r.kind === kind) &&
-              (!size || r.size_class === size) &&
-              (!machineId || r.machine_id === machineId) &&
-              (!stateWord || wordOf(r) === stateWord) &&
-              `${r.name} ${r.machine_name} ${r.labels.join(' ')}`
-                .toLowerCase()
-                .includes(q.trim().toLowerCase()),
-          );
           const c = stateCounts(data.items);
-          const failedN = data.items.filter((r) => r.state === 'failed').length;
+          const notTaking = c.paused + c.other;
+          const issues = data.items.filter(hasIssue);
+          const tabs = tabsOf(issues.length);
+          const shown = data.items.filter(
+            (r) =>
+              (!machineId || r.machine_id === machineId) &&
+              (!stateChip || stateChipOf(r) === stateChip),
+          );
           return (
             <Stack>
               <PageHeader
                 title={W.listTitle}
-                lead={runnersLead(data.items.length, machineList.length)}
-                cli="crsp runner list"
+                facts={[
+                  fact(data.items.length, 'runner', 'runners'),
+                  fact(c.busy, 'busy'),
+                  fact(c.idle, 'idle'),
+                  ...(notTaking > 0
+                    ? [fact(notTaking, 'not taking jobs', undefined, 'warning')]
+                    : []),
+                ]}
+                live={{
+                  at: formatTime(now),
+                  text: `Live. State and load update as the runners report (${formatTime(now)}).`,
+                }}
               />
-              <StatGrid>
-                <StatTile label="Runners" value={String(data.items.length)} />
-                <StatTile
-                  label="Busy"
-                  value={`${c.busy} of ${data.items.length}`}
-                  tone="info"
-                />
-                <StatTile label="Idle" value={String(c.idle)} tone="ok" />
-                <StatTile
-                  label="Not taking jobs"
-                  value={String(c.paused + c.other)}
-                  tone={c.paused + c.other ? 'warn' : 'ok'}
-                />
-              </StatGrid>
+              <PageTabs label={W.tabs} tabs={tabs} />
               {again.error ? (
                 <Message tone="problem">{`Could not register again. ${again.error}`}</Message>
               ) : null}
               {start.error ? (
                 <Message tone="problem">{`Could not start. ${start.error}`}</Message>
               ) : null}
-              {pauseOne.error ? (
-                <Message tone="problem">{`Could not pause or resume. ${pauseOne.error}`}</Message>
-              ) : null}
-              {bulk.error ? (
-                <Message tone="problem">{`Could not pause or resume. ${bulk.error}`}</Message>
-              ) : null}
               {cleanNow.error ? (
                 <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
               ) : null}
-              {failedN > 0 ? (
-                <Message
-                  tone="needs-you"
-                  action={<LinkButton to={RUNNER_ADD_PATH}>{W.addRunners}</LinkButton>}
+              {tab === 'issues' ? (
+                <Pane
+                  title={W.issuesTitle}
+                  count={issues.length}
+                  tone={issues.length > 0 ? 'problem' : undefined}
                 >
-                  {failedWords(
-                    failedN,
-                    data.items.filter((r) => r.state === 'failed' && r.can_reregister)
-                      .length,
+                  {issues.length === 0 ? (
+                    <Message tone="note">{W.issuesEmpty}</Message>
+                  ) : (
+                    <Table
+                      caption={W.issuesTitle}
+                      columns={issueColumns}
+                      rows={issues}
+                      rowKey={(r) => r.id}
+                      expandLabel="Full error"
+                      rowLabel={(r) => `${r.name} on ${r.machine_name}`}
+                      fold="lines"
+                      action={{
+                        label: 'Fix',
+                        wide: true,
+                        name: (r) => r.name,
+                        press: rowPress,
+                      }}
+                    />
                   )}
-                </Message>
-              ) : null}
-              {data.items.length === 0 ? (
+                </Pane>
+              ) : data.items.length === 0 ? (
                 <Pane title={W.allRunners} count={0}>
                   <Empty title="No runners yet. Use Add runners at the top to start." />
                 </Pane>
@@ -730,79 +690,50 @@ export function RunnersList() {
                 <>
                   <FilterBar
                     label={W.allRunners}
-                    search={{
-                      value: q,
-                      onChange: (x) => setFv('q', x),
-                      label: W.search,
-                    }}
-                    filters={filterDefs({
-                      os,
-                      iso,
-                      kind,
-                      size,
-                      machine: machineId,
-                      state: stateWord,
-                      machines: machineList,
-                      states: [...new Set(data.items.map(wordOf))],
-                    })}
+                    filters={[
+                      {
+                        id: 'state',
+                        label: 'State',
+                        kind: 'chips',
+                        allLabel: 'Every state',
+                        value: stateChip,
+                        options: STATE_CHIPS.map((w) => ({ value: w, label: w })),
+                      },
+                      {
+                        id: 'machine',
+                        label: 'Machine',
+                        allLabel: 'Every machine',
+                        value: machineId,
+                        options: machineList.map((m) => ({ value: m.id, label: m.name })),
+                      },
+                    ]}
                     onChange={setFv}
-                    count={`${rows.length} ${rows.length === 1 ? 'runner' : 'runners'}`}
-                    extra={
-                      <>
-                        <Button onPress={() => setPicked(new Set(rows.map((r) => r.id)))}>
-                          {`Select all ${rows.length}`}
-                        </Button>
-                        <Button
-                          onPress={() => setPicked(new Set())}
-                          disabled={picked.size === 0}
-                          title="Nothing is selected."
-                        >
-                          Clear
-                        </Button>
-                      </>
-                    }
+                    count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
                   />
-                  <Pane title={W.allRunners} count={rows.length}>
-                    {rows.length === 0 ? (
+                  <Pane title={W.allRunners} count={shown.length}>
+                    {shown.length === 0 ? (
                       <Message tone="note">
-                        {data.items.length} runners are hidden by the search and the
-                        filters. Clear them to see all.
+                        {data.items.length} runners are hidden by the filters. Choose
+                        Every state or Every machine to see all.
                       </Message>
                     ) : (
                       <Table
                         caption="Every runner of the pool"
-                        columns={columns}
-                        rows={rows}
+                        columns={listColumns}
+                        rows={shown}
                         rowKey={(r) => r.id}
-                        expandLabel="Full error"
                         rowLabel={(r) => `${r.name} on ${r.machine_name}`}
                         fold="lines"
-                        action={{
-                          label: 'Action',
-                          wide: true,
-                          name: (r) => r.name,
-                          press: rowPress,
-                        }}
-                        selected={picked}
-                        onToggle={(k) =>
-                          setPicked((p) => {
-                            const n = new Set(p);
-                            if (n.has(k)) n.delete(k);
-                            else n.add(k);
-                            return n;
-                          })
-                        }
-                        toggleLabel={(r) => `Select ${r.name}`}
                       />
                     )}
                   </Pane>
-                  {machineList.length > 0 ? (
-                    <MoreSection title={WORDS.more}>
-                      <RunnersByMachine machines={machineList} runners={data.items} />
-                    </MoreSection>
-                  ) : null}
                 </>
               )}
+              {tab === 'list' && data.items.length > 0 && machineList.length > 0 ? (
+                <MoreSection title={WORDS.more}>
+                  <RunnersByMachine machines={machineList} runners={data.items} />
+                </MoreSection>
+              ) : null}
             </Stack>
           );
         }}
@@ -847,90 +778,31 @@ export function RunnersList() {
         }}
         onConfirm={() => void cleanup.confirm()}
       />
-      <ActionBar
-        status={
-          chosen.length > 0
-            ? selectedStatus(chosen.length)
-            : 'Tick runners to pause, resume or remove them.'
-        }
-        secondary={
-          <>
-            <Button
-              disabled={!admin || toPause.length === 0 || bulk.busy}
-              reasonQuiet
-              reason={
-                !admin
-                  ? why
-                  : chosen.length === 0
-                    ? noTick
-                    : toPause.length === 0
-                      ? 'None of the ticked runners can be paused. Only a managed persistent runner can.'
-                      : undefined
-              }
-              busy={bulk.busy && bulkWord === 'Pausing'}
-              busyLabel="Pausing"
-              onPress={() => void bulk.run(toPause, 'pause')}
-            >
-              {toPause.length > 0 ? `Pause ${count(toPause.length)}` : 'Pause'}
+      {/* UX-4: Add runners belongs to the list; the Issues tab has its fixes on the rows, and Open Doctor is its one primary. */}
+      {tab === 'issues' && result.state === 'ready' ? (
+        <ActionBar
+          label="Issues"
+          primary={
+            <Button kind="primary" onPress={() => void navigate('/doctor')}>
+              Open Doctor
             </Button>
+          }
+        />
+      ) : null}
+      {tab === 'list' ? (
+        <ActionBar
+          primary={
             <Button
-              disabled={!admin || toResume.length === 0 || bulk.busy}
-              reasonQuiet
-              reason={
-                !admin
-                  ? why
-                  : chosen.length === 0
-                    ? noTick
-                    : toResume.length === 0
-                      ? 'None of the ticked runners is paused.'
-                      : undefined
-              }
-              busy={bulk.busy && bulkWord === 'Resuming'}
-              busyLabel="Resuming"
-              onPress={() => void bulk.run(toResume, 'resume')}
+              kind="primary"
+              disabled={!admin}
+              reason={admin ? undefined : why}
+              onPress={() => void navigate(RUNNER_ADD_PATH)}
             >
-              {toResume.length > 0 ? `Resume ${count(toResume.length)}` : 'Resume'}
+              Add runners
             </Button>
-            <Button
-              kind="danger"
-              disabled={!admin || toRemove.length === 0}
-              reasonQuiet
-              reason={
-                !admin
-                  ? why
-                  : chosen.length === 0
-                    ? noTick
-                    : toRemove.length === 0
-                      ? 'The ticked runners are already going.'
-                      : undefined
-              }
-              onPress={() => {
-                setRemoveIds(toRemove.map((r) => r.id));
-                del.ask(
-                  toRemove.map((r) => `Runner ${r.name}`),
-                  toRemove.flatMap((r) =>
-                    r.current_job
-                      ? [`${r.current_job.repository} ${r.current_job.job_name}`]
-                      : [],
-                  ),
-                );
-              }}
-            >
-              {toRemove.length > 0 ? `Remove ${count(toRemove.length)}` : 'Remove'}
-            </Button>
-          </>
-        }
-        primary={
-          <Button
-            kind="primary"
-            disabled={!admin}
-            reason={admin ? undefined : why}
-            onPress={() => void navigate(RUNNER_ADD_PATH)}
-          >
-            Add runners
-          </Button>
-        }
-      />
+          }
+        />
+      ) : null}
     </Page>
   );
 }

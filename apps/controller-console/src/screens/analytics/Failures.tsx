@@ -1,12 +1,14 @@
-// Analytics > Run failures (LOOK183, Q-A12): the workflows that fail most, and how many of those failures pass on a
-// second try, over the one shared range. This file passes data only.
+// Analytics > Run failures (CRSP746, prototype LOOK215 `Failures7Screen`): the workflows that fail most, and how many
+// of those failures pass on a second try, over the one shared range. Like the prototype the page has no filter row;
+// it follows the range chosen on the other Analytics pages. This file passes data only.
 import {
   ActionBar,
   BarList,
   LinkButton,
   Message,
+  Page,
+  PageHeader,
   Pane,
-  Stack,
   Text,
   TrendChart,
   formatNumber,
@@ -21,6 +23,7 @@ import { JOBS_HISTORY, listPath, runPath } from '../crsp/common/paths';
 type Item = Schemas['WorkflowFailure'];
 
 export const FAILURES_WORDS = {
+  title: 'Run failures',
   lead: 'Which repositories and workflows fail most, and how many of those failures pass on a second try.',
   ratePane: 'Failure rate by workflow',
   rateLabel: 'Workflows ranked by the share of runs that failed',
@@ -71,8 +74,8 @@ export function Failures() {
   );
   const W = FAILURES_WORDS;
   return (
-    <Stack gap="section">
-      <Text tone="muted">{W.lead}</Text>
+    <Page>
+      <PageHeader title={W.title} lead={W.lead} />
       <Load result={result} what="the run failures" reload={reload}>
         {(f) => {
           const ranked = rankFailures(f.items);
@@ -100,9 +103,31 @@ export function Failures() {
                   )}
                 </Message>
               ) : null}
+              <Pane title={W.ratePane} count={items.length}>
+                <BarList label={W.rateLabel} items={items} empty={W.noWorkflows} />
+              </Pane>
+              <Pane title={W.flakePane}>
+                <TrendChart
+                  label={W.flakeLabel(days)}
+                  unit="percent"
+                  emptyText={W.empty}
+                  series={[
+                    {
+                      id: 'flake',
+                      label: 'Flaky share of failures',
+                      points: (f.flake_trend ?? []).map((d) => ({
+                        x: Date.parse(`${d.day}T00:00:00Z`),
+                        y: d.value * 100,
+                      })),
+                    },
+                  ]}
+                />
+                <Text>{W.explain(flaky, failed)}</Text>
+              </Pane>
               {worst?.latest_failed_run_id === undefined ? null : (
+                // The screen's next step, so its one primary, in the action bar (UX-4, UX-71).
                 <ActionBar
-                  label="Open the latest failed run"
+                  label={W.title}
                   primary={
                     <LinkButton kind="primary" to={runPath(worst.latest_failed_run_id)}>
                       {W.openLatest}
@@ -110,33 +135,10 @@ export function Failures() {
                   }
                 />
               )}
-              <Pane title={W.ratePane} count={items.length}>
-                <BarList label={W.rateLabel} items={items} empty={W.noWorkflows} />
-              </Pane>
-              <Pane title={W.flakePane}>
-                <Stack>
-                  <TrendChart
-                    label={W.flakeLabel(days)}
-                    unit="percent"
-                    emptyText={W.empty}
-                    series={[
-                      {
-                        id: 'flake',
-                        label: 'Flaky share of failures',
-                        points: (f.flake_trend ?? []).map((d) => ({
-                          x: Date.parse(`${d.day}T00:00:00Z`),
-                          y: d.value * 100,
-                        })),
-                      },
-                    ]}
-                  />
-                  <Text>{W.explain(flaky, failed)}</Text>
-                </Stack>
-              </Pane>
             </>
           );
         }}
       </Load>
-    </Stack>
+    </Page>
   );
 }

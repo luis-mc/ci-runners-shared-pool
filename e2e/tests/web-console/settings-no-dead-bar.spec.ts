@@ -4,7 +4,8 @@
 import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
 
-for (const path of ['/settings/repositories']) {
+// CRSP767: Public repositories left Settings (it is on Pool configuration), so the page with the bar is Stay signed in.
+for (const path of ['/settings/sign-in']) {
   test(`${path} has one action bar at 1300 px`, async ({ page }) => {
     await page.setViewportSize({ width: 1300, height: 900 });
     await signedIn().install(page);
@@ -45,5 +46,5 @@ test('Cloud overflow row opens Setup, and the list ends with the last person cha
     page.getByText('Last change: luis-mc set Job timeout from 360 to 120 minutes.'),
   ).toBeVisible();
   await page.getByRole('button', { name: /^Cloud overflow/ }).click();
-  await expect(page).toHaveURL(/\/setup\/shared\/cloud$/);
+  await expect(page).toHaveURL(/\/pool\/shared\/cloud$/);
 });

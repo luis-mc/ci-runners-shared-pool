@@ -29,6 +29,8 @@ type PoolSettings struct {
 	SizeSlotsFromMachine bool `json:"size_slots_from_machine"`
 	DefaultJobSlots      int  `json:"default_job_slots"`
 	DrainTimeoutMinutes  int  `json:"drain_timeout_minutes"`
+	// DiskFloorGiB is the default of "Keep free on disk" (CRSP767); 0 means none is set.
+	DiskFloorGiB int `json:"disk_floor_gib,omitempty"`
 }
 
 // DefaultPool are the defaults of machines R5.22 (85% memory, 60% CPU, 2
@@ -68,6 +70,7 @@ var (
 	PoolCPURange    = Range{10, 95}
 	PoolSlotsRange  = Range{0, 64}
 	PoolDrainRange  = Range{5, 1440}
+	PoolDiskRange   = Range{0, 2000}
 	NoRunnerRange   = Range{1, 60}
 )
 
@@ -84,6 +87,7 @@ func (p PoolSettings) problems() []string {
 	check("budget_cpu_pct", p.BudgetCPUPct, PoolCPURange)
 	check("default_job_slots", p.DefaultJobSlots, PoolSlotsRange)
 	check("drain_timeout_minutes", p.DrainTimeoutMinutes, PoolDrainRange)
+	check("disk_floor_gib", p.DiskFloorGiB, PoolDiskRange)
 	return out
 }
 
@@ -183,6 +187,7 @@ func (s *Service) UpdatePool(ctx context.Context, actor audit.Actor, p PoolSetti
 	diff("size_slots_from_machine", strconv.FormatBool(before.SizeSlotsFromMachine), strconv.FormatBool(p.SizeSlotsFromMachine))
 	diff("default_job_slots", strconv.Itoa(before.DefaultJobSlots), strconv.Itoa(p.DefaultJobSlots))
 	diff("drain_timeout_minutes", strconv.Itoa(before.DrainTimeoutMinutes), strconv.Itoa(p.DrainTimeoutMinutes))
+	diff("disk_floor_gib", strconv.Itoa(before.DiskFloorGiB), strconv.Itoa(p.DiskFloorGiB))
 	if len(changes) == 0 {
 		return p, nil
 	}

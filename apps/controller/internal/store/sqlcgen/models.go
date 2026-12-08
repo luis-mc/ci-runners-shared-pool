@@ -8,6 +8,14 @@ import (
 	"database/sql"
 )
 
+type AnalyticsSuggestionState struct {
+	SuggestionID string
+	State        string
+	HiddenUntil  string
+	AppliedAt    string
+	UpdatedAt    string
+}
+
 type AssignLabelset struct {
 	LabelKey   string
 	Repository string
@@ -692,6 +700,15 @@ type JobStep struct {
 	CompletedAt string
 }
 
+type JobUsage struct {
+	JobID            int64
+	LoadCpuPct       sql.NullFloat64
+	LoadMemoryPct    sql.NullFloat64
+	LoadAt           string
+	DiskWrittenBytes sql.NullInt64
+	UpdatedAt        string
+}
+
 type JoinCode struct {
 	ID        string
 	CodeHash  string
@@ -1258,6 +1275,7 @@ type RunMetum struct {
 	Actor            string
 	PullRequestTitle string
 	UpdatedAt        string
+	RunNumber        int64
 }
 
 type Runner struct {
