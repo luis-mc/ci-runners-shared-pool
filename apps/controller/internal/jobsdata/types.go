@@ -78,10 +78,14 @@ type Run struct {
 	// Title, Actor and PullRequestTitle are GitHub's display_title, the actor's login and the pull request title
 	// (port P5). Empty until an event carried them; nothing is backfilled.
 	Title, Actor, PullRequestTitle string
+	RunNumber                      int // GitHub's run_number (CRSP767); 0 until an event or the runs list carried it
 }
 
 // RunMeta is the part of a run's own words an event can carry (port P5): a field left empty keeps its stored value.
-type RunMeta struct{ Title, Actor, PullRequestTitle string }
+type RunMeta struct {
+	Title, Actor, PullRequestTitle string
+	RunNumber                      int // GitHub's run_number (CRSP767); 0 keeps the stored value
+}
 
 // StepRef names one step of a job (port P5).
 type StepRef struct {

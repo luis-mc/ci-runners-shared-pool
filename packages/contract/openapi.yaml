@@ -14150,6 +14150,12 @@ components:
           overall_state,
         ]
       properties:
+        workflow_name:
+          type: string
+          description: CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+        run_number:
+          type: integer
+          description: CRSP767. GitHub's run number of the workflow (the `#777` in `CI #777`). Absent until an event or the runs list carried it.
         title:
           type: string
           description: Port P5. The run's title as GitHub shows it.
@@ -14561,6 +14567,12 @@ components:
           started_next,
         ]
       properties:
+        workflow_name:
+          type: string
+          description: CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+        run_number:
+          type: integer
+          description: CRSP767. GitHub's run number of the workflow (the `#777` in `CI #777`). Absent until an event or the runs list carried it.
         title:
           type: string
           description: Port P5. The run's title as GitHub shows it.

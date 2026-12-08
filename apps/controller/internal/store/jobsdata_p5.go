@@ -16,20 +16,21 @@ import (
 
 var _ jobsdata.RunMetaWriter = (*JobsStore)(nil)
 
-// SetRunMeta stores the title, actor and pull request title of a run. A field left empty keeps its stored value.
+// SetRunMeta stores the title, actor, pull request title and run number of a run. A field left empty keeps its stored value.
 func (s *JobsStore) SetRunMeta(ctx context.Context, repositoryID, runID int64, m jobsdata.RunMeta) error {
 	if repositoryID == 0 || runID == 0 || m == (jobsdata.RunMeta{}) {
 		return nil
 	}
 	return s.inTx(ctx, func(ctx context.Context, tx *sql.Tx, _ *sqlcgen.Queries) error {
-		_, err := tx.ExecContext(ctx, `INSERT INTO run_meta (repository_id, run_id, title, actor, pull_request_title, updated_at)
-			VALUES (?, ?, ?, ?, ?, ?)
+		_, err := tx.ExecContext(ctx, `INSERT INTO run_meta (repository_id, run_id, title, actor, pull_request_title, run_number, updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?)
 			ON CONFLICT (repository_id, run_id) DO UPDATE SET
 				title = CASE WHEN excluded.title <> '' THEN excluded.title ELSE run_meta.title END,
 				actor = CASE WHEN excluded.actor <> '' THEN excluded.actor ELSE run_meta.actor END,
 				pull_request_title = CASE WHEN excluded.pull_request_title <> '' THEN excluded.pull_request_title ELSE run_meta.pull_request_title END,
+				run_number = CASE WHEN excluded.run_number <> 0 THEN excluded.run_number ELSE run_meta.run_number END,
 				updated_at = excluded.updated_at`,
-			repositoryID, runID, m.Title, m.Actor, m.PullRequestTitle, fmtTime(time.Now()))
+			repositoryID, runID, m.Title, m.Actor, m.PullRequestTitle, m.RunNumber, fmtTime(time.Now()))
 		if err != nil {
 			return fmt.Errorf("set run meta: %w", err)
 		}
@@ -177,7 +178,7 @@ func (s *JobsStore) runMetas(ctx context.Context, runIDs map[int64]bool) (map[me
 }
 
 func (s *JobsStore) readMetas(ctx context.Context, part []any, out map[metaKey]jobsdata.RunMeta) error {
-	rows, err := s.rdb.QueryContext(ctx, `SELECT repository_id, run_id, title, actor, pull_request_title FROM run_meta
+	rows, err := s.rdb.QueryContext(ctx, `SELECT repository_id, run_id, title, actor, pull_request_title, run_number FROM run_meta
 		WHERE run_id IN (`+placeholders(len(part))+`)`, part...)
 	if err != nil {
 		return fmt.Errorf("run meta: %w", err)
@@ -186,7 +187,7 @@ func (s *JobsStore) readMetas(ctx context.Context, part []any, out map[metaKey]j
 	for rows.Next() {
 		var k metaKey
 		var m jobsdata.RunMeta
-		if err := rows.Scan(&k.repo, &k.run, &m.Title, &m.Actor, &m.PullRequestTitle); err != nil {
+		if err := rows.Scan(&k.repo, &k.run, &m.Title, &m.Actor, &m.PullRequestTitle, &m.RunNumber); err != nil {
 			return fmt.Errorf("run meta: %w", err)
 		}
 		out[k] = m
@@ -197,7 +198,7 @@ func (s *JobsStore) readMetas(ctx context.Context, part []any, out map[metaKey]j
 	return nil
 }
 
-// decorateRuns fills Title, Actor and PullRequestTitle of run rows in place.
+// decorateRuns fills Title, Actor, PullRequestTitle and RunNumber of run rows in place.
 func (s *JobsStore) decorateRuns(ctx context.Context, runs []*jobsdata.Run) error {
 	if len(runs) == 0 {
 		return nil
@@ -212,7 +213,7 @@ func (s *JobsStore) decorateRuns(ctx context.Context, runs []*jobsdata.Run) erro
 	}
 	for _, r := range runs {
 		if m, ok := metas[metaKey{r.RepositoryID, r.RunID}]; ok {
-			r.Title, r.Actor, r.PullRequestTitle = m.Title, m.Actor, m.PullRequestTitle
+			r.Title, r.Actor, r.PullRequestTitle, r.RunNumber = m.Title, m.Actor, m.PullRequestTitle, m.RunNumber
 		}
 	}
 	return nil
