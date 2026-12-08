@@ -19,6 +19,8 @@ export const POOL_PATH = '/pool/configuration';
 export const SIZES_PATH = '/pool/configuration/sizes';
 export const MACHINES_PATH = '/pool/machines';
 export const RUNNERS_PATH = '/pool/runners';
+/** The Issues tab of Runners: its own address, matched before `/pool/runners/:id`. */
+export const RUNNERS_ISSUES_PATH = '/pool/runners/issues';
 /** Setup's fifth tab, after Runners. */
 export const SHARED_SERVICES_PATH = '/pool/shared';
 export const GITHUB_PATH = '/pool/shared/github';

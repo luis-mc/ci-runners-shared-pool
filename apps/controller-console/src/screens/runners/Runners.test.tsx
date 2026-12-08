@@ -85,8 +85,8 @@ describe('Runners list', () => {
         }),
       ],
     });
-    renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    const table = await screen.findByRole('table', { name: 'Runner setup issues' });
     // LOOK19: one line (the part before the colon) and a Full error button; the whole text opens under the row.
     expect(within(table).getByText('register service')).toBeTruthy();
     const button = within(table).getByRole('button', { name: 'Full error' });
@@ -106,8 +106,8 @@ describe('Runners list', () => {
     const api = signedIn().on('GET', '/api/v1/runners', {
       items: [runner({ state: 'failed', failed_reason: 'register service: no right..' })],
     });
-    renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    const table = await screen.findByRole('table', { name: 'Runner setup issues' });
     fireEvent.click(within(table).getByRole('button', { name: 'Full error' }));
     expect(within(table).getByRole('region', { name: /Full error/ }).textContent).toBe(
       'register service: no right.',
@@ -135,57 +135,6 @@ describe('Runners list', () => {
     expect(within(table).getByText('Windows').className).toContain('ds-tag');
   });
 
-  it('filters by system and kind with the shared filter bar, and clears them (LOOK71, CRSP735)', async () => {
-    const api = signedIn().on('GET', '/api/v1/runners', {
-      items: [
-        runner({ id: 'a', name: 'lx-persist', os: 'linux' }),
-        runner({
-          id: 'b',
-          name: 'lx-ephem',
-          os: 'linux',
-          kind: 'ephemeral',
-          isolation: 'container',
-          keeps_state: false,
-        }),
-        runner({
-          id: 'c',
-          name: 'win-ephem',
-          os: 'windows',
-          kind: 'ephemeral',
-          isolation: 'container',
-          keeps_state: false,
-        }),
-      ],
-    });
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    // D369 (UX-11): State, Machine and System are in the one row; Isolation, Kind and Size are behind More filters.
-    for (const name of ['System', 'Machine', 'State'])
-      expect(screen.getByRole('combobox', { name })).toBeTruthy();
-    expect(screen.queryByRole('combobox', { name: 'Kind' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'More filters' }));
-    for (const name of ['Isolation', 'Kind', 'Size'])
-      expect(screen.getByRole('combobox', { name })).toBeTruthy();
-    fireEvent.change(screen.getByRole('combobox', { name: 'System' }), {
-      target: { value: 'linux' },
-    });
-    expect(screen.queryByText('win-ephem')).toBeNull();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Kind' }), {
-      target: { value: 'ephemeral' },
-    });
-    expect(screen.getByText('lx-ephem')).toBeTruthy();
-    expect(screen.queryByText('lx-persist')).toBeNull();
-    expect(screen.getByText('2 filters on')).toBeTruthy();
-    // Only Kind is folded and set: the fold button says so.
-    expect(screen.getByRole('button', { name: 'More filters · 1' })).toBeTruthy();
-    // The Clear of the filters sits by "N filters on"; the toolbar's own Clear drops the ticks (UX-12).
-    const filtersOn = screen.getByText(/filters? on$/).parentElement;
-    if (!filtersOn) throw new Error('no filters-on line');
-    fireEvent.click(within(filtersOn).getByRole('button', { name: 'Clear' }));
-    expect(screen.getByText('lx-persist')).toBeTruthy();
-    expect(screen.getByText('win-ephem')).toBeTruthy();
-  });
-
   it('reloads when a runner event arrives (live)', async () => {
     let n = 0;
     const api = signedIn().on('GET', '/api/v1/runners', () => {
@@ -207,28 +156,6 @@ describe('Runners list', () => {
     expect(await screen.findByText('crsp-new')).toBeTruthy();
   });
 
-  it('filters by isolation', async () => {
-    const api = signedIn().on('GET', '/api/v1/runners', {
-      items: [
-        runner(),
-        runner({
-          id: 'r2',
-          name: 'crsp-lx-2',
-          isolation: 'container',
-          keeps_state: false,
-        }),
-      ],
-    });
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    fireEvent.click(screen.getByRole('button', { name: 'More filters' }));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Isolation' }), {
-      target: { value: 'container' },
-    });
-    expect(screen.queryByText('crsp-linux-1')).toBeNull();
-    expect(screen.getByText('crsp-lx-2')).toBeTruthy();
-  });
-
   it('says what to do when there is no runner', async () => {
     renderApp(signedIn().on('GET', '/api/v1/runners', { items: [] }), '/pool/runners');
     expect(
@@ -240,73 +167,132 @@ describe('Runners list', () => {
     expect(screen.getByRole('region', { name: 'All runners' })).toBeTruthy();
   });
 
-  it('selects all shown runners and clears the selection (UX-12)', async () => {
+  // CRSP767: no row checkbox and no Pause, Resume, Remove bar; the one primary is Add runners.
+  it('has no checkbox on a row and only Add runners in the action bar', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', {
         items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
       }),
       '/pool/runners',
     );
-    const all = await screen.findByRole('button', { name: 'Select all 2' });
-    fireEvent.click(all);
-    expect(await screen.findByText('2 selected')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-    await waitFor(() => expect(screen.queryByText('2 selected')).toBeNull());
-  });
-
-  // CRSP426, UX-71: the selection count and its actions are in the action bar, not in the filter row.
-  it('keeps "N selected" and Remove in the action bar with one primary, and the filter row holds none of them', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/runners', {
-        items: [runner(), runner({ id: 'r2', name: 'crsp-2' })],
-      }),
-      '/pool/runners',
-    );
-    await screen.findByRole('button', { name: 'Select all 2' });
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    expect(within(table).queryAllByRole('checkbox')).toHaveLength(0);
     const bar = screen.getByRole('region', { name: 'Actions' });
-    expect(within(bar).queryByText('2 selected')).toBeNull();
-    // Pause, Resume and Remove are in the bar from the start, disabled until a row is ticked (CRSP712).
     expect(
-      within(bar).getByRole<HTMLButtonElement>('button', { name: 'Remove' }).disabled,
-    ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Select all 2' }));
-    expect(await within(bar).findByText('2 selected')).toBeTruthy();
-    const filters = screen.getByRole('group', { name: 'All runners toolbar' });
-    expect(within(filters).queryByText('2 selected')).toBeNull();
-    expect(within(filters).queryByRole('button', { name: /^Remove/ })).toBeNull();
-    expect(within(bar).getByRole('button', { name: 'Remove 2 runners' })).toBeTruthy();
-    // One primary: Add runners, last in the bar.
-    const buttons = within(bar).getAllByRole('button');
-    expect(buttons.map((b) => b.textContent)).toEqual([
-      'Pause 2 runners',
-      'Resume',
-      'Remove 2 runners',
-      'Add runners',
-    ]);
+      within(bar)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Add runners']);
     expect(bar.querySelectorAll('[data-primary]')).toHaveLength(1);
   });
 
-  // CRSP426, UX-72: the Managed column holds a value; the press of the row is the row action.
-  it('shows yes or no in the Managed column and the press in the row action column', async () => {
+  // CRSP767 (prototype `RunnersScreen`): title line with the counts, tabs List / Issues N, no stat tiles, no banner.
+  it('says the counts on the title line, with the List and Issues tabs and no stat tiles', async () => {
+    const api = signedIn().on('GET', '/api/v1/runners', {
+      items: [
+        runner({ state: 'busy', current_job: job }),
+        runner({ id: 'r2' }),
+        runner({ id: 'r3', state: 'offline' }),
+        runner({ id: 'r4', state: 'failed' }),
+      ],
+    });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const title = screen.getByRole('heading', { level: 1, name: 'Runners' });
+    const line = title.parentElement?.textContent ?? '';
+    expect(line).toContain('4 runners');
+    expect(line).toContain('1 busy');
+    expect(line).toContain('1 idle');
+    expect(line).toContain('2 not taking jobs');
+    const tabs = screen.getByRole('tablist', { name: 'Runners sections' });
+    expect(within(tabs).getByRole('tab', { name: 'List' })).toBeTruthy();
+    expect(within(tabs).getByRole('tab', { name: 'Issues 2' })).toBeTruthy();
+    expect(screen.queryByText('Not taking jobs')).toBeNull();
+    expect(screen.queryByText(/runners? failed\./)).toBeNull();
+    expect(document.querySelector('[role="meter"], [role="progressbar"]')).toBeNull();
+  });
+
+  // CRSP767: the columns of the prototype; CPU and Memory say "no data" (the runner list has no load).
+  it('lists Status, Runner, Machine, Type, System, Size, Running, CPU, Memory and Jobs today', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
+      '/pool/runners',
+    );
+    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => headName(h)),
+    ).toEqual([
+      'Status',
+      'Runner',
+      'Machine',
+      'Type',
+      'System',
+      'Size',
+      'Running',
+      'CPU',
+      'Memory',
+      'Jobs today',
+    ]);
+  });
+
+  // CRSP767: State chips (Every state, busy, idle, finishing, offline) and a Machine select.
+  it('filters by state chips and machine with the shared filter bar', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/machines', { items: [machine()] })
+      .on('GET', '/api/v1/runners', {
+        items: [
+          runner({ id: 'a', name: 'lx-idle' }),
+          runner({ id: 'b', name: 'lx-busy', state: 'busy', current_job: job }),
+          runner({ id: 'c', name: 'lx-off', state: 'offline' }),
+          runner({ id: 'd', name: 'lx-fin', state: 'draining' }),
+        ],
+      });
+    renderApp(api, '/pool/runners');
+    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    expect(screen.getByRole('combobox', { name: 'Machine' })).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: 'System' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'offline' }));
+    expect(screen.getByText('lx-off')).toBeTruthy();
+    expect(screen.queryByText('lx-idle')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'finishing' }));
+    expect(screen.getByText('lx-fin')).toBeTruthy();
+    expect(screen.queryByText('lx-off')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Every state' }));
+    expect(screen.getByText('lx-idle')).toBeTruthy();
+    expect(screen.getByText('lx-busy')).toBeTruthy();
+  });
+
+  // CRSP767, UX-72: the fixes sit on the rows of the Issues tab, one press in the row action column.
+  it('puts the press of a problem runner in the row action column of the Issues tab', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/runners', {
         items: [
           runner({ state: 'stopped', can_start: true }),
           runner({ id: 'r2', name: 'crsp-2', managed: false }),
+          runner({ id: 'r3', name: 'crsp-3' }),
         ],
       }),
-      '/pool/runners',
+      '/pool/runners/issues',
     );
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    const table = await screen.findByRole('table', { name: 'Runner setup issues' });
     const rows = within(table).getAllByRole('row').slice(1);
-    const managedCol = within(table)
-      .getAllByRole('columnheader')
-      .findIndex((h) => headName(h) === 'Managed');
-    expect(rows.map((r) => r.children[managedCol]?.textContent)).toEqual(['yes', 'no']);
+    expect(rows).toHaveLength(2);
     for (const r of rows) {
       const press = within(r).getByRole('button', { name: /^(Start|Replace)$/ });
       expect(press.closest('td')?.className).toContain('ds-table__action');
     }
+    expect(screen.queryByText('crsp-3')).toBeNull();
+  });
+
+  it('says when no runner has a setup issue', async () => {
+    renderApp(
+      signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
+      '/pool/runners/issues',
+    );
+    expect(await screen.findByText('No runner has a setup issue.')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Issues 0' })).toBeTruthy();
   });
 
   // CRSP717, UX-72: an unclean runner offers Clean up now on its row; the press asks the cleanup action.
@@ -316,8 +302,8 @@ describe('Runners list', () => {
         items: [runner({ unclean_reason: 'left C:\\work\\x', can_cleanup: true })],
       })
       .on('POST', '/api/v1/runners/:id/cleanup', runner({ cleanup_pending: true }));
-    renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    const table = await screen.findByRole('table', { name: 'Runner setup issues' });
     fireEvent.click(within(table).getByRole('button', { name: 'Clean up now' }));
     await waitFor(() =>
       expect(
@@ -340,73 +326,15 @@ describe('Runners list', () => {
     expect(table.getAttribute('data-fold')).toBe('lines');
   });
 
-  it('deletes after a question that names each runner and the job it runs (UX-62)', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/runners', {
-        items: [runner({ state: 'busy', current_job: job })],
-      })
-      .on('DELETE', '/api/v1/runners/:id', runner());
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
-    expect(within(dialog).getByText('Runner crsp-linux-1')).toBeTruthy();
-    expect(within(dialog).getByText('octo/app e2e')).toBeTruthy();
-    expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(0);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
-    await waitFor(() => expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(1));
-    expect(api.calls.find((c) => c.method === 'DELETE')?.query.get('confirm')).toBe(
-      'true',
-    );
-  });
-
-  it('shows no problem for a runner that is already gone, and the row leaves live (OPS19)', async () => {
-    let list = [runner({ id: 'r1', name: 'crsp-home-automation-windows' })];
-    const api = signedIn()
-      .on('GET', '/api/v1/runners', () => ({ items: list }))
-      .on('DELETE', '/api/v1/runners/:id', () => {
-        list = [{ ...list[0]!, state: 'draining', reason: 'remove asked' }];
-        return runner({ state: 'draining' });
-      });
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Select crsp-home-automation-windows' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
-    expect(within(dialog).queryByText(/Problem/)).toBeNull();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
-    expect(
-      await within(
-        await screen.findByRole('table', { name: 'Every runner of the pool' }),
-      ).findByText('finishing jobs'),
-    ).toBeTruthy();
-    // the controller removes the record and tells the live stream; no reload by hand
-    list = [];
-    act(() =>
-      FakeEventSource.latest().emit({
-        id: '9',
-        type: 'runner.state',
-        at: 'x',
-        runner: runner({ id: 'r1', state: 'removing' }),
-      }),
-    );
-    expect(await screen.findByText(/No runners yet/)).toBeTruthy();
-    expect(screen.queryByText('finishing jobs')).toBeNull();
-  });
-
   it('does not list "no such runner" as a problem when the runner is already gone (OPS19)', async () => {
     const api = signedIn()
-      .on('GET', '/api/v1/runners', { items: [runner()] })
+      .on('GET', '/api/v1/runners', { items: [runner({ state: 'failed' })] })
       .on('DELETE', '/api/v1/runners/:id', () =>
         apiError(404, 'not_found', 'no such runner or plan'),
       );
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
+    renderApp(api, '/pool/runners/issues');
+    await screen.findByRole('table', { name: 'Runner setup issues' });
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -440,8 +368,8 @@ describe('Runners list', () => {
         created_by: 'octo',
         steps: [],
       });
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    await screen.findByRole('table', { name: 'Runner setup issues' });
     fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
     const dialog = await screen.findByRole('dialog', { name: 'Replace crsp-linux-1?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Replace' }));
@@ -458,8 +386,8 @@ describe('Runners list', () => {
         ],
       })
       .on('DELETE', '/api/v1/runners/:id/registration', runner({ id: 'r9' }));
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    await screen.findByRole('table', { name: 'Runner setup issues' });
     fireEvent.click(screen.getByRole('button', { name: 'Delete registration' }));
     const dialog = await screen.findByRole('dialog', { name: 'Delete crsp-gone-1?' });
     expect(api.count('DELETE', '/api/v1/runners/r9/registration')).toBe(0);
@@ -492,11 +420,11 @@ describe('Runners list', () => {
         ],
       })
       .on('POST', '/api/v1/runners/:id/reregister', runner({ id: 'r7' }));
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    await screen.findByRole('table', { name: 'Runner setup issues' });
     expect(
-      within(screen.getByRole('table', { name: 'Every runner of the pool' })).getByText(
-        'not registered',
+      within(screen.getByRole('table', { name: 'Runner setup issues' })).getByText(
+        /, not registered/,
       ),
     ).toBeTruthy();
     expect(screen.queryAllByRole('button', { name: 'Register again' })).toHaveLength(1);
@@ -525,8 +453,8 @@ describe('Runners list', () => {
       .on('POST', '/api/v1/runners/:id/start', () =>
         apiError(409, 'conflict', 'the service started and stopped again at once'),
       );
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    await screen.findByRole('table', { name: 'Runner setup issues' });
     expect(api.count('POST', '/api/v1/runners/r5/start')).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: /^Start/ }));
     await waitFor(() => expect(api.count('POST', '/api/v1/runners/r5/start')).toBe(1));
@@ -550,8 +478,8 @@ describe('Runners list', () => {
       .on('POST', '/api/v1/runners/:id/reregister', () =>
         apiError(409, 'conflict', 'GitHub lists runner gameroompc-pool-1-r1'),
       );
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    await screen.findByRole('table', { name: 'Runner setup issues' });
     fireEvent.click(screen.getByRole('button', { name: 'Register again' }));
     await screen.findByText(/Could not register again\./);
   });
@@ -650,22 +578,6 @@ describe('Idle and busy at a glance (RES7)', () => {
     expect(stateCounts(items)).toEqual({ idle: 1, busy: 2, paused: 0, other: 1 });
   });
 
-  it('says the pool as four tiles with no load bar (UX-86, D327)', async () => {
-    const api = signedIn().on('GET', '/api/v1/runners', {
-      items: [
-        runner({ state: 'busy', current_job: job }),
-        runner({ id: 'r2' }),
-        runner({ id: 'r3', state: 'offline' }),
-      ],
-    });
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    for (const label of ['Runners', 'Busy', 'Idle', 'Not taking jobs'])
-      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
-    expect(screen.getByText('1 of 3')).toBeTruthy();
-    expect(document.querySelector('[role="meter"], [role="progressbar"]')).toBeNull();
-  });
-
   it('dims a zero and colours no zero', () => {
     const s = runnerSummary([runner({ state: 'idle' })]);
     expect(s.states).toEqual([
@@ -703,13 +615,13 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
         }),
       ],
     });
-    renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    expect(within(table).getByText('not registered')).toBeTruthy();
+    renderApp(api, '/pool/runners/issues');
+    const table = await screen.findByRole('table', { name: 'Runner setup issues' });
+    expect(within(table).getByText(/, not registered/)).toBeTruthy();
     expect(
       within(table).getByText('GitHub does not list a runner with this name'),
     ).toBeTruthy();
-    expect(within(table).getByText('stopped')).toBeTruthy();
+    expect(within(table).getByText(/, stopped/)).toBeTruthy();
     expect(within(table).queryByText('idle')).toBeNull();
     expect(runnerStatus(runner({ state: 'unknown' })).word).toBe('unknown');
   });
@@ -723,8 +635,8 @@ describe('Runners list truth (UX-1, UX-6, UX-19)', () => {
         ],
       })
       .on('DELETE', '/api/v1/runners/:id', runner({ state: 'draining' }));
-    renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
+    renderApp(api, '/pool/runners/issues');
+    const table = await screen.findByRole('table', { name: 'Runner setup issues' });
     expect(within(table).getByText('the service did not start')).toBeTruthy();
     expect(within(table).getAllByRole('button', { name: 'Remove' })).toHaveLength(1);
     fireEvent.click(within(table).getByRole('button', { name: 'Remove' }));
@@ -772,94 +684,6 @@ describe('Runner state words (CRSP639, CRSP712)', () => {
     expect(canResume(runner({ state: 'paused' }))).toBe(true);
     expect(canResume(runner({ state: 'stopped' }))).toBe(false);
     expect(canRemove(runner({ state: 'draining' }))).toBe(false);
-  });
-});
-
-describe('Pause, Resume and Remove from the Runners list (CRSP712)', () => {
-  it('shows Remove in the bar before any tick, disabled, and says to tick rows', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/runners', { items: [runner()] }),
-      '/pool/runners',
-    );
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    const bar = screen.getByRole('region', { name: 'Actions' });
-    expect(
-      within(bar).getByText('Tick runners to pause, resume or remove them.'),
-    ).toBeTruthy();
-    for (const name of ['Pause', 'Resume', 'Remove']) {
-      expect(within(bar).getByRole<HTMLButtonElement>('button', { name }).disabled).toBe(
-        true,
-      );
-    }
-  });
-
-  it('pauses a runner from its row and resumes a paused one', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/runners', {
-        items: [runner(), runner({ id: 'r2', name: 'crsp-2', state: 'paused' })],
-      })
-      .on('POST', '/api/v1/runners/:id/pause', runner({ state: 'paused' }))
-      .on('POST', '/api/v1/runners/:id/resume', runner());
-    renderApp(api, '/pool/runners');
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    expect(within(table).getByText('paused')).toBeTruthy();
-    fireEvent.click(within(table).getByRole('button', { name: 'Pause' }));
-    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r1/pause')).toBe(1));
-    fireEvent.click(within(table).getByRole('button', { name: 'Resume' }));
-    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r2/resume')).toBe(1));
-  });
-
-  it('offers no Pause on a runner that is not managed persistent', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/runners', {
-        items: [runner({ kind: 'ephemeral', isolation: 'container' })],
-      }),
-      '/pool/runners',
-    );
-    const table = await screen.findByRole('table', { name: 'Every runner of the pool' });
-    expect(within(table).queryByRole('button', { name: 'Pause' })).toBeNull();
-  });
-
-  it('pauses and resumes the ticked runners from the bar', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/runners', {
-        items: [
-          runner(),
-          runner({ id: 'r2', name: 'crsp-2', state: 'busy' }),
-          runner({ id: 'r3', name: 'crsp-3', state: 'paused' }),
-          runner({ id: 'r4', name: 'crsp-4', kind: 'ephemeral' }),
-        ],
-      })
-      .on('POST', '/api/v1/runners/:id/pause', runner({ state: 'paused' }))
-      .on('POST', '/api/v1/runners/:id/resume', runner());
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    fireEvent.click(await screen.findByRole('button', { name: 'Select all 4' }));
-    const bar = screen.getByRole('region', { name: 'Actions' });
-    fireEvent.click(await within(bar).findByRole('button', { name: 'Pause 2 runners' }));
-    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r1/pause')).toBe(1));
-    expect(api.count('POST', '/api/v1/runners/r2/pause')).toBe(1);
-    expect(api.count('POST', '/api/v1/runners/r4/pause')).toBe(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Select all 4' }));
-    fireEvent.click(await within(bar).findByRole('button', { name: 'Resume 1 runner' }));
-    await waitFor(() => expect(api.count('POST', '/api/v1/runners/r3/resume')).toBe(1));
-  });
-
-  it('asks in the page before Remove, and says a busy runner finishes its job first', async () => {
-    const api = signedIn()
-      .on('GET', '/api/v1/runners', {
-        items: [runner({ state: 'busy', current_job: job })],
-      })
-      .on('DELETE', '/api/v1/runners/:id', runner({ state: 'draining' }));
-    renderApp(api, '/pool/runners');
-    await screen.findByRole('table', { name: 'Every runner of the pool' });
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select crsp-linux-1' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove 1 runner' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Remove these runners?' });
-    expect(within(dialog).getByText(/finishes the job first/)).toBeTruthy();
-    expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(0);
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
-    expect(api.count('DELETE', '/api/v1/runners/r1')).toBe(0);
   });
 });
 
