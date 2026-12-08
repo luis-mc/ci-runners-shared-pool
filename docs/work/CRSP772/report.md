@@ -5,7 +5,7 @@ Branch: CRSP772-parity (base origin/CRSP744-integration 0a7fc590)
 
 ## Steps
 - [x] Branch + tools set up
-- [ ] Draft PR to main
+- [x] Draft PR to main: #935
 - [ ] 1. Re-check console vs prototype (difference list below)
 - [ ] 2. Header one row, no footer (D424)
 - [ ] 3. Runner page (D425)
@@ -17,5 +17,6 @@ Branch: CRSP772-parity (base origin/CRSP744-integration 0a7fc590)
 ## Differences (screen | what differs | fixed / left + reason)
 
 ## Choices taken while owner away
+- Work split: re-check (parity tool, prototype LOOK145-review-1207 vs console 0a7fc590), Runner page, Repository+GitHub tabs, Settings > Updates run as parallel sub-agents in worktrees; header, docs, words, gate by me.
 
 ## Open questions for owner
