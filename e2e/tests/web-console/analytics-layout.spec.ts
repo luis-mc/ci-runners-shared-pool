@@ -15,8 +15,14 @@ const TABS = [
   'Charts',
   'Run elsewhere',
   'Run failures',
+  // CRSP754 (owner decision D394): the last tab lists the console pages the prototype has no tab for.
+  'Legacy',
 ];
 const RANGES = ['24 h', '7 days', '14 days', '30 days', '90 days'];
+// The panes of a page: the regions other than a table's sideways scroll box (CRSP753, LOOK223: every table sits in an
+// always-on HScroll box, a region named "<caption>, scroll sideways").
+const panes = (page: Page) =>
+  page.getByRole('region').and(page.locator(':not(.ds-hscroll__box)'));
 
 for (const width of [360, 393, 1300]) {
   test.describe(`analytics at ${width} px`, () => {
@@ -38,6 +44,15 @@ for (const width of [360, 393, 1300]) {
         }),
       )) as { [K in keyof T]: Box };
 
+    /** The filters of a page's toolbar. LOOK221 (CRSP753): under 700 px the filter bar is one folded line; its Filters
+     * button opens the controls in place, in the group named Filters. */
+    const filters = async (page: Page, name: string): Promise<Locator> => {
+      if (width >= 700) return page.getByRole('group', { name: `${name} toolbar` });
+      const fold = page.getByRole('button', { name: /^Filters/ });
+      if ((await fold.getAttribute('aria-expanded')) !== 'true') await fold.click();
+      return page.getByRole('group', { name: 'Filters', exact: true });
+    };
+
     /** The page's frame: its title, the one tab row with this page marked, the Range filter in the control row. */
     const frame = async (
       page: Page,
@@ -58,7 +73,7 @@ for (const width of [360, 393, 1300]) {
       for (const b of await boxes(...(await row.getByRole('tab').all())))
         expect(b.x + b.width).toBeLessThanOrEqual(width + 1);
       if (opts.range !== false) {
-        const bar = page.getByRole('group', { name: `${opts.range ?? title} toolbar` });
+        const bar = await filters(page, opts.range ?? title);
         const range = bar.getByRole('combobox', { name: 'Range' });
         await expect(range).toBeVisible();
         expect(await range.getByRole('option').allTextContents()).toEqual(RANGES);
@@ -82,15 +97,15 @@ for (const width of [360, 393, 1300]) {
         await expect(tile).toBeVisible();
         await expect(tile).toContainText(value);
       }
-      const suggestions = page.getByRole('region', { name: 'Suggestions' });
+      const suggestions = page.getByRole('region', { name: 'Suggestions', exact: true });
       await expect(suggestions).toBeVisible();
       await expect(
         suggestions.getByRole('button', { name: 'All suggestions' }),
       ).toBeVisible();
       const [slower, waiting, runner] = [
-        page.getByRole('region', { name: 'Slower' }),
-        page.getByRole('region', { name: 'Waiting why' }),
-        page.getByRole('region', { name: 'Runner or code' }),
+        page.getByRole('region', { name: 'Slower', exact: true }),
+        page.getByRole('region', { name: 'Waiting why', exact: true }),
+        page.getByRole('region', { name: 'Runner or code', exact: true }),
       ];
       for (const p of [slower, waiting, runner]) await expect(p).toBeVisible();
       await expect(runner).toContainText('The code');
@@ -111,7 +126,7 @@ for (const width of [360, 393, 1300]) {
         expect(a.y + a.height).toBeLessThanOrEqual(b.y + 1);
         expect(b.y + b.height).toBeLessThanOrEqual(c.y + 1);
       }
-      const more = page.getByRole('region', { name: 'More' });
+      const more = page.getByRole('region', { name: 'More', exact: true });
       await expect(more).toBeVisible();
       await expect(
         more.getByText(/^Tests, guardrails, waits by \d+ label sets/),
@@ -128,7 +143,9 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByText('No finished job yet. Analytics fills in as jobs finish.'),
       ).toBeVisible();
-      await expect(page.getByRole('region', { name: 'Slower' })).toHaveCount(0);
+      await expect(page.getByRole('region', { name: 'Slower', exact: true })).toHaveCount(
+        0,
+      );
       await noSideways(page);
     });
 
@@ -136,12 +153,13 @@ for (const width of [360, 393, 1300]) {
       await analyticsApi().install(page);
       await page.goto('/analytics/suggestions');
       await frame(page, 'Suggestions', 'Suggestions');
+      await filters(page, 'Suggestions');
       const chips = page.getByRole('group', { name: 'Status' });
       await expect(chips).toBeVisible();
       for (const chip of ['All 4', 'open 2', 'applied 1', 'hidden 1'])
         await expect(chips.getByText(chip, { exact: true })).toBeVisible();
-      await expect(page.getByRole('region')).toHaveCount(1);
-      const pane = page.getByRole('region', { name: 'Suggestions' });
+      await expect(panes(page)).toHaveCount(1);
+      const pane = page.getByRole('region', { name: 'Suggestions', exact: true });
       await expect(pane).toBeVisible();
       await expect(pane.getByRole('table', { name: 'Suggestions' })).toBeVisible();
       if (wide)
@@ -193,11 +211,11 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByRole('tablist', { name: 'Analytics sections' }),
       ).toBeVisible();
-      const measured = page.getByRole('region', { name: 'Measured' });
-      const steps = page.getByRole('region', { name: 'Steps' });
+      const measured = page.getByRole('region', { name: 'Measured', exact: true });
+      const steps = page.getByRole('region', { name: 'Steps', exact: true });
       await expect(measured).toBeVisible();
       await expect(steps).toBeVisible();
-      await expect(page.getByRole('region')).toHaveCount(2);
+      await expect(panes(page)).toHaveCount(2);
       await expect(measured.getByRole('button', { name: /^Apply/ })).toBeVisible();
       await expect(measured.getByRole('button', { name: /^Hide 7 days/ })).toBeVisible();
       await expect(measured.getByText('Why', { exact: true })).toBeVisible();
@@ -228,7 +246,7 @@ for (const width of [360, 393, 1300]) {
         'aria-selected',
         'true',
       );
-      const byRepo = page.getByRole('region', { name: 'By repository' });
+      const byRepo = page.getByRole('region', { name: 'By repository', exact: true });
       await expect(byRepo).toBeVisible();
       await expect(
         byRepo.getByText(
@@ -236,9 +254,15 @@ for (const width of [360, 393, 1300]) {
         ),
       ).toBeVisible();
       await view.getByRole('tab', { name: 'By machine' }).click();
-      await expect(page.getByRole('region', { name: 'By machine' })).toBeVisible();
-      await expect(page.getByRole('region', { name: 'By repository' })).toHaveCount(0);
-      await expect(page.getByRole('region', { name: 'By system' })).toHaveCount(0);
+      await expect(
+        page.getByRole('region', { name: 'By machine', exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'By repository', exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole('region', { name: 'By system', exact: true }),
+      ).toHaveCount(0);
       await noSideways(page);
     });
 
@@ -249,8 +273,9 @@ for (const width of [360, 393, 1300]) {
       await mock.install(page);
       await page.goto('/analytics/savings');
       await frame(page, 'Savings', 'Savings');
-      await page
-        .getByRole('group', { name: 'Savings toolbar' })
+      await (
+        await filters(page, 'Savings')
+      )
         .getByRole('combobox', { name: 'Range' })
         .selectOption({ label: '7 days' });
       await expect(
@@ -268,9 +293,7 @@ for (const width of [360, 393, 1300]) {
         page.getByText(/^2 jobs ran off the pool in the last 7 days, \$5\.60\.$/),
       ).toBeVisible();
       await expect(
-        page
-          .getByRole('group', { name: 'Run elsewhere toolbar' })
-          .getByRole('combobox', { name: 'Range' }),
+        (await filters(page, 'Run elsewhere')).getByRole('combobox', { name: 'Range' }),
       ).toHaveValue('7');
       await noSideways(page);
     });
@@ -282,7 +305,7 @@ for (const width of [360, 393, 1300]) {
       await mock.install(page);
       await page.goto('/analytics/compare');
       await frame(page, 'Compare', 'Compare');
-      const bar = page.getByRole('group', { name: 'Compare toolbar' });
+      const bar = await filters(page, 'Compare');
       const repo = bar.getByRole('combobox', { name: 'Repository' });
       await expect(repo).toBeVisible();
       await expect(
@@ -292,7 +315,7 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByRole('button', { name: 'Compare', exact: true }),
       ).toHaveCount(0);
-      const jobs = page.getByRole('region', { name: 'Jobs' });
+      const jobs = page.getByRole('region', { name: 'Jobs', exact: true });
       await expect(jobs).toBeVisible();
       await expect(jobs.getByText('build', { exact: true }).first()).toBeVisible();
       await expect(page.getByText('Median On crsp')).toBeVisible();
@@ -317,7 +340,10 @@ for (const width of [360, 393, 1300]) {
       ])
         await expect(page.getByRole('region', { name })).toBeVisible();
       await expect(
-        page.getByRole('region', { name: 'Free CPU, with and without a reservation' }),
+        page.getByRole('region', {
+          name: 'Free CPU, with and without a reservation',
+          exact: true,
+        }),
       ).toHaveCount(0);
       await expect(
         page
@@ -325,8 +351,8 @@ for (const width of [360, 393, 1300]) {
           .getByRole('button', { name: 'Export as CSV' }),
       ).toBeVisible();
       const [a, b] = await boxes(
-        page.getByRole('region', { name: 'Jobs per day' }),
-        page.getByRole('region', { name: 'Wait per day, slow end' }),
+        page.getByRole('region', { name: 'Jobs per day', exact: true }),
+        page.getByRole('region', { name: 'Wait per day, slow end', exact: true }),
       );
       // Two columns of panes on a wide page, one on a phone.
       if (wide) expect(Math.abs(a.y - b.y)).toBeLessThan(2);
@@ -343,10 +369,11 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByText('2 jobs ran off the pool in the last 14 days, $5.60.'),
       ).toBeVisible();
+      await filters(page, 'Run elsewhere');
       const chips = page.getByRole('group', { name: 'Reason' });
       for (const chip of ['no crsp label 1', 'Cloud overflow 1', 'not on the pool 0'])
         await expect(chips.getByText(chip, { exact: true })).toBeVisible();
-      const pane = page.getByRole('region', { name: 'Run elsewhere' });
+      const pane = page.getByRole('region', { name: 'Run elsewhere', exact: true });
       await expect(pane.getByRole('table', { name: 'Run elsewhere' })).toBeVisible();
       if (wide)
         for (const col of ['Job', 'Ran on', 'Reason', 'Cost', 'Action'])
@@ -368,10 +395,12 @@ for (const width of [360, 393, 1300]) {
       await page.goto('/analytics/failures');
       await frame(page, 'Run failures', 'Run failures', { range: false });
       await expect(
-        page.getByRole('region', { name: 'Failure rate by workflow' }),
+        page.getByRole('region', { name: 'Failure rate by workflow', exact: true }),
       ).toBeVisible();
       await expect(page.getByText('50% failed (5 of 10 runs, 2 flaky)')).toBeVisible();
-      await expect(page.getByRole('region', { name: 'Flake rate' })).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'Flake rate', exact: true }),
+      ).toBeVisible();
       await expect(
         page.getByRole('button', { name: 'Open the latest failed run' }),
       ).toBeVisible();
@@ -402,12 +431,12 @@ for (const width of [360, 393, 1300]) {
     test('Insights: Waits and the Runner timeline below the tiles', async ({ page }) => {
       await analyticsApi().install(page);
       await page.goto('/analytics/insights');
-      const waits = page.getByRole('region', { name: 'Waits' });
+      const waits = page.getByRole('region', { name: 'Waits', exact: true });
       await expect(
         waits.getByRole('columnheader', { name: 'Slowest 10%' }),
       ).toBeVisible();
       await expect(
-        page.getByRole('region', { name: 'Runner timeline' }).first(),
+        page.getByRole('region', { name: 'Runner timeline', exact: true }).first(),
       ).toBeVisible();
       await noSideways(page);
     });

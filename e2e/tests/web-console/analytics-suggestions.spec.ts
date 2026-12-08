@@ -89,6 +89,8 @@ for (const width of [360, 393, 1300]) {
       expect(mock.count('POST', '/api/v1/insights/plans/plan-1/start')).toBe(1);
       // The open list is empty now; the applied chip holds the suggestion.
       await expect(page.getByText('No suggestion matches. Choose All.')).toBeVisible();
+      // LOOK221 (CRSP753): under 700 px the filter bar is one folded line; its Filters button opens the chips in place.
+      if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();
       await page
         .getByRole('group', { name: 'Status' })
         .getByText('applied 1', { exact: true })

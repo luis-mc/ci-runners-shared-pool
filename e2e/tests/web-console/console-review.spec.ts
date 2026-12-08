@@ -72,9 +72,15 @@ for (const { width, height } of WIDTHS) {
       await expect(
         page.getByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
       ).toBeVisible();
+      // LOOK221 (CRSP753): under 700 px the filter bar is one folded line; its Filters button opens the filters in place,
+      // in the group named Filters.
+      if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();
       await expect(
         page
-          .getByRole('group', { name: 'Compare toolbar' })
+          .getByRole('group', {
+            name: width < 700 ? 'Filters' : 'Compare toolbar',
+            exact: true,
+          })
           .getByRole('combobox', { name: 'Repository' }),
       ).toBeVisible();
       await expect(

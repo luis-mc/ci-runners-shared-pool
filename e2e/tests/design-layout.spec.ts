@@ -174,7 +174,8 @@ const SCREENS: {
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/overview', busyQueue()),
   },
-  { name: 'pool history', path: '/jobs/history', ready: 'History' },
+  // CRSP770: History is a tab of the Jobs page; the page's h1 is Jobs.
+  { name: 'pool history', path: '/jobs/history', ready: 'Jobs' },
   // CRSP746 (prototype LOOK215): the Analytics area's pages, each with the title it has now.
   { name: 'analytics overview', path: '/analytics', ready: 'Analytics' },
   { name: 'analytics suggestions', path: '/analytics/suggestions', ready: 'Suggestions' },
@@ -196,7 +197,7 @@ const SCREENS: {
   {
     name: 'pool history empty',
     path: '/jobs/history',
-    ready: 'History',
+    ready: 'Jobs',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/jobs', { items: [], stale: { stale: false } }),
   },
@@ -660,9 +661,10 @@ for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']
   }
 }
 
-// LOOK49, UX-78: the audit log stays inside its pane, a date and time is one line, and Export is in the toolbar.
+// LOOK49, UX-78: the audit log stays inside its pane, a date and time is one line, and Export sits with the rows
+// (CRSP769: the pane's action, beside the rows; the prototype's AuditScreen has no Export of its own).
 for (const width of [1300, 393, 360]) {
-  test(`audit log: inside the pane, time on one line, Export in the toolbar at ${width} px`, async ({
+  test(`audit log: inside the pane, time on one line, Export with the rows at ${width} px`, async ({
     page,
   }) => {
     const mock = jobsAndDoctor(signedIn()).on('GET', '/api/v1/audit', {
@@ -679,23 +681,23 @@ for (const width of [1300, 393, 360]) {
           sentence:
             'luis-mc restored the variable BUILD_CACHE_REGISTRY to its saved value',
           result: 'done',
+          kind: 'person',
         },
       ],
     });
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/settings/audit');
-    // CRSP636, prototype detail (LOOK131): the audit log is a list of one sentence for each change (`ul` named Audit
-    // log) inside the pane Changes, not a table; the code, actor and event id sit under a Details fold.
-    const list = page.getByRole('list', { name: 'Audit log' });
-    await expect(list).toBeVisible();
+    // CRSP769 (prototype settings215 AuditScreen): the audit log is the shared table named Audit log inside the pane
+    // Audit log, one sentence for each change; the code, actor and event id sit under the row's Details fold.
+    const pane = page.getByRole('region', { name: 'Audit log', exact: true });
+    const table = pane.getByRole('table', { name: 'Audit log' });
+    await expect(table).toBeVisible();
     const m = await page.evaluate(() => {
-      const t = document.querySelector('ul[aria-label="Audit log"]');
-      const frame = t?.closest('.ds-pane')?.getBoundingClientRect();
-      const rows = Array.from(t?.querySelectorAll('li') ?? []).map(
-        (c) => c.getBoundingClientRect().right,
-      );
-      const time = document.querySelector('.ds-datetime');
+      const t = document.querySelector('.ds-pane table');
+      const frame = t?.closest('.ds-pane');
+      const box = t?.closest('.ds-hscroll__box') ?? t;
+      const time = t?.querySelector('time') ?? null;
       const lines = time
         ? new Set(
             Array.from(
@@ -707,23 +709,23 @@ for (const width of [1300, 393, 360]) {
             ).map((q) => Math.round(q.top)),
           ).size
         : 0;
-      const bar = document.querySelector('.ds-list-toolbar');
       const exp = Array.from(document.querySelectorAll('button')).find(
         (b) => b.textContent === 'Export',
       );
       return {
-        frameRight: frame?.right ?? 0,
-        cellRight: Math.max(0, ...rows),
+        frameRight: frame?.getBoundingClientRect().right ?? 0,
+        boxRight: box?.getBoundingClientRect().right ?? Infinity,
         lines,
-        exportInBar: Boolean(bar && exp && bar.contains(exp)),
-        details: t?.textContent ?? '',
+        exportInPane: Boolean(frame && exp && frame.contains(exp)),
+        rows: t?.textContent ?? '',
       };
     });
     expect(m.lines).toBe(1);
-    expect(m.cellRight).toBeLessThanOrEqual(m.frameRight + 1);
-    expect(m.exportInBar).toBe(true);
-    expect(m.details).not.toContain('detail=');
-    expect(m.details).toContain('luis-mc/ci-runners-shared-pool');
+    expect(m.boxRight).toBeLessThanOrEqual(m.frameRight + 1);
+    expect(m.exportInPane).toBe(true);
+    expect(m.rows).not.toContain('detail=');
+    await table.getByRole('button', { name: 'Details' }).click();
+    await expect(pane).toContainText('luis-mc/ci-runners-shared-pool');
     await expectDomLayout(page, 'settings audit log', { spaceVar: '--ds-space-' });
   });
 }

@@ -136,11 +136,11 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
   await page.goto('/doctor');
   // CRSP745 (prototype LOOK214): one To fix table holds every problem, worst first, the object as a link and its fix
   // on the row; Passing folds the checks that pass by area.
-  const toFix = page.getByRole('region', { name: /To fix/ });
+  const toFix = page.getByRole('region', { name: 'To fix', exact: true });
   await expect(toFix).toContainText('build-2');
   await expect(toFix).toContainText('offline');
   await expect(toFix).toContainText('No online runner carries');
-  await expect(page.getByRole('region', { name: /Passing/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Passing', exact: true })).toBeVisible();
   // The run the page started on open: Run checks again is busy.
   await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   expect(mock.count('POST', '/api/v1/doctor/runs')).toBe(1);
@@ -290,6 +290,7 @@ test('Analytics: the tabs are in one order and the Range is in the page top', as
     'Charts',
     'Run elsewhere',
     'Run failures',
+    'Legacy',
   ]);
   await expect(
     page.getByRole('group', { name: 'Analytics toolbar' }).getByRole('combobox', {
@@ -496,7 +497,7 @@ test('Doctor: the row expand says why and the steps by hand; a removal asks firs
   });
   await mock.install(page);
   await page.goto('/doctor');
-  const toFix = page.getByRole('region', { name: /To fix/ });
+  const toFix = page.getByRole('region', { name: 'To fix', exact: true });
   await toFix.getByText('only on GitHub').click();
   await expect(toFix.getByText('No machine runs it.')).toBeVisible();
   await expect(
@@ -533,7 +534,7 @@ test('Doctor: a machine problem shows on the machine page at its row', async ({
     '/pool/machines/m1',
   );
   await page.goto('/pool/machines/m1#problem-machine-engine-m1');
-  const needs = page.getByRole('region', { name: /Needs you/ });
+  const needs = page.getByRole('region', { name: 'Needs you', exact: true });
   await expect(needs).toContainText('Docker is not running');
   await expect(needs.getByRole('button', { name: 'Start Docker' })).toBeVisible();
 });
