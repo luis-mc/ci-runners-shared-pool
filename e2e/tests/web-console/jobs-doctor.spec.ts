@@ -266,7 +266,10 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     'aria-selected',
     'true',
   );
-  expect(await page.getByRole('tab').allTextContents()).toEqual([
+  // CRSP767: Machines has its own List / Default settings / Issues tab row; the Setup row is the first tab list.
+  expect(
+    await page.getByRole('tablist').first().getByRole('tab').allTextContents(),
+  ).toEqual([
     'Repositories',
     'Pool configuration',
     'Machines',

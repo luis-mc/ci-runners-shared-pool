@@ -103,7 +103,8 @@ for (const { width, height } of WIDTHS) {
 
     // CRSP636, prototype detail (UX-114, SETTING_BAR_WORDS): the bar of a setting's own page says "Nothing changed yet."
     test('the edit bar says Nothing changed yet once (UX-38)', async ({ page }) => {
-      await open(page, '/settings/repositories', width, height);
+      // CRSP767: Repositories left Settings (Pool configuration has it now); Stay signed in keeps a setting's own bar.
+      await open(page, '/settings/sign-in', width, height);
       const bar = page.getByRole('region', { name: 'Actions' });
       // Once on screen: the same words are also read out as the reason of Save, in a visually hidden span.
       await expect(

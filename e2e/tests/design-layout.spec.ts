@@ -240,16 +240,17 @@ const SCREENS: {
   // old tab addresses redirect to a page whose one heading is the setting's name.
   { name: 'settings access', path: '/settings/access', ready: 'Users' },
   { name: 'link this tray', path: '/tray/link?ticket=t1', ready: 'Link this tray' },
+  // CRSP767: Public repositories and Queue order left Settings; Pool configuration has both (the old addresses redirect).
   {
-    name: 'settings repositories',
-    path: '/settings/repositories',
-    ready: 'Public repositories',
+    name: 'settings sign-in',
+    path: '/settings/sign-in',
+    ready: 'Stay signed in',
   },
   {
-    name: 'settings queue order',
+    name: 'pool configuration queue order (the old /settings/order address redirects here)',
     path: '/settings/order',
-    ready: 'Queue order',
-    loads: ['/api/v1/settings/pool', '/api/v1/settings/queue'],
+    ready: 'Pool configuration',
+    loads: ['/api/v1/settings/queue'],
   },
   { name: 'settings themes', path: '/settings/themes', ready: 'Look' },
   { name: 'settings networking', path: '/settings/networking', ready: 'Notices' },

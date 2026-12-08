@@ -39,8 +39,11 @@ for (const width of [360, 393, 1300]) {
       const first = table.getByRole('row').nth(1);
       await expect(first).toContainText('GameRoomPC');
       await expect(first).toContainText('Needs a look');
-      // prototype: the reason of a problem sits above the table
+      // CRSP767: the prototype list has no reason line; the reason is on the Issues tab (machines8 MachinesScreen).
+      await expect(page.getByText('The Docker disk is 93% full.')).toHaveCount(0);
+      await page.getByRole('tab', { name: /^Issues/ }).click();
       await expect(page.getByText('The Docker disk is 93% full.')).toBeVisible();
+      await page.getByRole('tab', { name: 'List' }).click();
       // prototype: the old card and its runner table are gone
       await expect(page.getByRole('region', { name: 'build-1' })).toHaveCount(0);
       expect(
