@@ -4420,3 +4420,21 @@ Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/sh
 | Events of this runner, newest first; When, What, Kind; done, reported, refused; No event is recorded for this runner yet. | The Events tab: its table, the kind words and its empty note. |
 | Runner; Pause, Resume, Drain, Remove; Pausing, Resuming, Removing; Remove {name}?; Cancel | The one action bar of the runner page and its in-place question. |
 | crsp did not make this runner. A one-job runner is not paused. Use Drain. | Reasons a Pause button gives when it is locked. |
+
+## Repository and GitHub App page tab words (CRSP772, owner decision D423)
+
+| Word | Where |
+|---|---|
+| {repository} sections; Overview, runs-on, Rules, Runners, Advice | The tab row of the repository page (`?tab=`). |
+| GitHub App sections; Repositories, Webhooks, Permissions, People, Settings | The tab row of the GitHub App page (`?tab=`). |
+| Repositories; Webhooks; Deliveries; Permissions; The App | Pane titles of the GitHub App page tabs. |
+| Repositories the App sees; Last delivery of each repository; Permissions by installation | Table captions of the GitHub App page. |
+| Repository, The App sees it, Last delivery, Variables, Installed on, Repositories, Permissions | Table columns of the GitHub App page. |
+| yes; all of them; the ones you chose; suspended; missing: {names}; all granted; gone; installed; none yet; polling; webhooks | Cell words of the GitHub App page tables. |
+| Jobs are found by; Webhooks; App; Owners | Fact names of the Webhooks and Settings tabs. |
+| The App sees no repository yet. Install it on one to start. | Empty note of the Repositories tab. |
+| This list is read only. Pool on or off and the rules of a repository are on its page. | Lead of the Repositories tab. |
+| No repository yet, so no delivery. | Empty note of the Deliveries table. |
+| The App is not installed on an account yet. | Empty state of the Permissions tab. |
+| Install the App on more repositories | Button of the Repositories tab. |
+| Loading | A tab body while its data loads. |
