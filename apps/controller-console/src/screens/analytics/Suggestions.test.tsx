@@ -144,7 +144,11 @@ describe('One suggestion', () => {
     ).toBeTruthy();
     expect(screen.getByText('Saves about 190 min a week. Confidence sure.')).toBeTruthy();
     expect(within(measured).getByText(/Add 1 job slot to linux-box/)).toBeTruthy();
-    expect(within(measured).getByRole('button', { name: /Apply/ })).toBeTruthy();
+    // The page's one primary sits in the shared action bar, not in the pane (UX-4, UX-71).
+    expect(within(measured).queryByRole('button', { name: /Apply/ })).toBeNull();
+    const bar = screen.getByRole('region', { name: 'Apply' });
+    expect(bar.classList.contains('ds-action-bar')).toBe(true);
+    expect(within(bar).getByRole('button', { name: /Apply/ })).toBeTruthy();
     expect(within(measured).getByRole('button', { name: /Hide 7 days/ })).toBeTruthy();
     // Now and After in numbers, from the plan of the finding
     expect(await within(measured).findByText('linux-box')).toBeTruthy();
