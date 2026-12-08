@@ -1,15 +1,27 @@
 # CRSP753 report: packages/ui three-way merge with the review build (D395, RELEASE-131)
 
 ## Rerun 3 (08 Dec 09:00, D396-D400 and CRSP758 Bulletin sweep D401)
-Status: NOT READY (in progress).
-- [x] origin/main (RELEASE-129, 17196bee) merged and pushed a595f03d: 39 conflicted files this branch never changed take main's version (e2e specs, docs, scripts); packages/ui keeps this branch's merged parts (main changed only bulletin.css, merged cleanly; radar Frame kept); our CHANGES entry renumbered C31 after main's C30; generated docs rebuilt; pre-push gate passed.
-- [ ] D396 touch guard reads the declared hit box
-- [ ] D397 selected compact chip text 4.5:1
-- [ ] D398 sort control takes the stack gap
-- [ ] D399 phone card names wrap
-- [ ] D400 primary outside the Filters fold at 360/393
-- [ ] D401 Bulletin look contrast sweep (dark, light), a11y spec gains Bulletin
-- [ ] e2e slices, docs, pre-push gate
+Status: NOT READY. D396, D397, D398, D399 and D401 are done and pass. Two items need an owner decision, because the facts differ from what D400 and D396 assumed:
+- **D400**: no page's primary is hidden in the Filters fold. /runs/history, /pool/shared and /analytics/savings have no primary action at all. At 360/393 px the only action the primary guard finds is the review build's phone **Sort** button (LOOK223, `div.ds-table-sort`, outside the table). The guard already says a table head's sort buttons are not screen actions; the phone Sort is that same control moved out of the head. Options: (a) the primary guard also skips `.ds-table-sort` (one selector; you said the guard stays as it is, so I did not do it); (b) move the phone Sort into the filter bar's folded line (a look change to two review parts). Recommendation: (a).
+- **Phone-card links (part of the 14 touch routes)**: with the chip fixed (D396), 10 routes still fail `ux touch` on links inside phone cards (LOOK219 `fold="lines"`: "a link in the card is a word in a line of text, not a 44 px box"), e.g. `a:app is 20x14 px`, `a:ci.yml · ci.yml #102 is 143x16 px`, `a:build-1 is 50x16 px` on /runs, /runs/history, /runs/checks/:sha, /repositories, /repositories/history, /pool/machines, /pool/runners. In rerun 2 the chip failure hid them (the baseline binary a595f03d fails the same way with the D396 guard). Options: (a) give the card link a declared invisible 44 px hit box, like the ? word (UX-93) and the chip; the boxes of two card lines then overlap; (b) the link stays a word, and the guard counts the row (which opens the item) as its target; (c) the card link becomes a 44 px tall line. Recommendation: (a), with the box limited to its own line height plus the row gap.
+
+Branch head: see the PR. Base `origin/CRSP744-integration`, main merged at a595f03d.
+
+### Done
+- [x] origin/main (RELEASE-129, 17196bee) merged and pushed a595f03d (within 10 min). 39 conflicted files this branch never changed take main's version (e2e specs, docs, scripts). packages/ui keeps this branch's merged parts: main changed only bulletin.css (CRSP757), which merged cleanly, and the radar Frame is kept. Our CHANGES entry is renumbered C31 after main's C30. Generated docs rebuilt.
+- [x] D396: `ux touch` (e2e/tests/web-console/ux-guards.ts) measures the larger of the painted box and a positioned ::before/::after box that takes presses (not `pointer-events: none`). The ? word's special case is now this general rule. Selftest case added (spec patch). No unit guard measures touch.
+- [x] D397: token `--ds-chip-on-ink-mix: 85%`. A selected compact chip (and a selected choice chip) draws its words as `color-mix(primary 85%, text)`. Terminal light was 4.47:1 and is now 5.3:1 (#d6dce1 tint). Dark mixes toward the light text ink. a11y dark and light are green on every route.
+- [x] D398: the phone `.ds-table-sort` has no margin and takes its stack's gap. The /pool/shared/registry gap and `layout: settings access` are green.
+- [x] D399: a phone card's name wraps (`white-space: normal; overflow-wrap: break-word`) and is never narrower than its longest word. cutText on /pool/machines and /repositories/history (stress), `layout: queue analysis` and wordBroken are green.
+- [x] D401 Bulletin sweep: every route in the a11y route list, Bulletin dark and light (148 tests). Only the selected chips failed: the bar blue on the dark board, 1.38:1 and #2424b6 at 1.6:1. In `bulletin.css` the selected compact and choice chips now take the link ink (cyan on dark, bar blue on light) for words, border and ring. Now 148/148 green. Nothing else in the Bulletin look was under 4.5:1 (or 3:1 large).
+- [x] a11y spec: a `looks` loop (default, bulletin), dark and light. Bulletin tests are named `a11y bulletin <mode>: <screen>` and check that `.layout-bulletin` is drawn (sign-in and first run have no frame). It is in specs.patch, not committed.
+- [x] Docs: next-version CHANGES C32 (D396-D399) and C33 (D401); ux-rules UX-16, tokens.md, components.md 12 and 15; change note features/web-console/changes/CRSP758.md; docs_check --strict 0/0.
+- [x] Unit tests: packages/ui 1325, console 1763 green. Typecheck and lint green.
+
+### e2e (local, current build)
+- a11y full (default and Bulletin, dark and light) and design-layout: 379/380 green before the choice-chip fix. The one failure (Bulletin dark /pool/machines/add choice chip) is fixed, and its rerun is green.
+- ux-routes on the 15 routes of the old failure list: the only remaining failures are D400 primary (3 routes) and the phone-card links (7 routes), both above. ux-guards selftest 43/43.
+- Not run here: the full ux-routes sweep (3346 tests).
 
 ## Earlier run (rerun 2)
 

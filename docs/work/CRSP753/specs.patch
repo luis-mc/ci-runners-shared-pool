@@ -243,7 +243,7 @@ index 8b8b1b26..5cd23cf9 100644
  // R6.12 (github-integration): on the wizard, sign-in, repositories and users screens the Tab key walks the controls
  // in the order they are read, each one visible, and no control sets a positive tabindex (UX-17).
 diff --git a/e2e/tests/web-console/ux-guards-selftest.spec.ts b/e2e/tests/web-console/ux-guards-selftest.spec.ts
-index c6b94c4e..62f228d1 100644
+index c6b94c4e..a78d831f 100644
 --- a/e2e/tests/web-console/ux-guards-selftest.spec.ts
 +++ b/e2e/tests/web-console/ux-guards-selftest.spec.ts
 @@ -23,6 +23,14 @@ const CASES: {
@@ -256,7 +256,7 @@ index c6b94c4e..62f228d1 100644
 +    measure: 'touch',
 +    needle: 'is 60x28 px',
 +    bad: '<style>.c{position:relative;width:60px;height:28px}.c::after{content:"";position:absolute;inset:-8px 0;pointer-events:none}</style><button class="c">All</button>',
-+    good: '<style>.c{position:relative;width:60px;height:28px}.c::after{content:"";position:absolute;inset:-8px 0}</style><button class="c">All</button>',
++    good: '<style>.c{position:relative;width:60px;height:28px}.c::after{content:"";position:absolute;inset:calc((100% - 44px) / 2) 0}</style><button class="c">All</button>',
 +  },
    {
      measure: 'wrapped',

@@ -69,7 +69,7 @@ describe('Chip (LOOK226)', () => {
     const on = block(".ds-chip[aria-pressed='true']");
     // D397: the words are the primary a little toward the text ink (4.5:1 on the tint), never a new hue.
     expect(on).toMatch(
-      /(^|[^-])color:\s*color-mix\(in srgb, var\(--ds-color-primary\) var\(--ds-chip-on-ink-mix\), var\(--ds-color-text\)\)/m,
+      /(^|[^-])color:\s*color-mix\(\s*in srgb,\s*var\(--ds-color-primary\) var\(--ds-chip-on-ink-mix\),\s*var\(--ds-color-text\)\s*\)/m,
     );
     expect(on).toMatch(/border-color:\s*var\(--ds-color-primary\)/);
     expect(on).toMatch(/font-weight:\s*var\(--ds-weight-bold\)/);

@@ -124,7 +124,8 @@
 /* D401 (CRSP758): the selected compact chip (LOOK226) marks itself in the primary, the bar blue, about 1.5:1 on the
    dark board; its words, border and ring take the link ink (cyan on dark, the bar blue on light), still mixed a little
    toward the text ink as everywhere (D397). */
-.layout-bulletin .ds-chip[aria-pressed='true'] {
+.layout-bulletin .ds-chip[aria-pressed='true'],
+.layout-bulletin .ds-chip[data-selected] {
   color: color-mix(
     in srgb,
     var(--bulletin-link) var(--ds-chip-on-ink-mix),
