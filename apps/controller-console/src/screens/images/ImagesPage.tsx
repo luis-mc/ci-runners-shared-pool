@@ -108,7 +108,6 @@ export function ImagesPage() {
         tabs={IMAGE_TABS.map((id) => ({ id, label: IMAGE_TAB_LABEL[id] }))}
         current={tab}
         onChange={setTab}
-        scroll
       />
       {tab === 'images' ? <ImagesTab /> : null}
       {tab === 'builds' ? (

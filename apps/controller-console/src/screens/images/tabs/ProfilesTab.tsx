@@ -62,42 +62,44 @@ export function ProfilesTab() {
   return (
     <>
       <Load result={result} what="the profiles" reload={reload}>
-        {(list) =>
-          list.items.length === 0 ? (
-            <Empty title="No profiles yet." />
-          ) : (
-            <Table
-              caption="Profiles"
-              columns={cols}
-              rows={list.items}
-              rowKey={(p) => p.id}
-              fold="lines"
-              rowLabel={(p) => p.title}
-              detail={{
-                label: 'Details',
-                render: (p) => (
-                  <FactGrid
-                    dense
-                    items={[
-                      { name: 'Profile', value: p.title },
-                      { name: 'Kind', value: p.kind },
-                      { name: 'Layers', value: layersOf(p) },
-                      { name: 'Toolchains', value: toolchainsOf(p) },
-                      {
-                        name: 'Services',
-                        value:
-                          p.services.length > 0
-                            ? p.services.map((s) => s.name).join(', ')
-                            : 'none',
-                      },
-                      { name: 'Used by', value: usedByOf(p) },
-                    ]}
-                  />
-                ),
-              }}
-            />
-          )
-        }
+        {(list) => (
+          <Pane title="Profiles" count={list.items.length}>
+            {list.items.length === 0 ? (
+              <Empty title="No profiles yet." />
+            ) : (
+              <Table
+                caption="Profiles"
+                columns={cols}
+                rows={list.items}
+                rowKey={(p) => p.id}
+                fold="lines"
+                rowLabel={(p) => p.title}
+                detail={{
+                  label: 'Details',
+                  render: (p) => (
+                    <FactGrid
+                      dense
+                      items={[
+                        { name: 'Profile', value: p.title },
+                        { name: 'Kind', value: p.kind },
+                        { name: 'Layers', value: layersOf(p) },
+                        { name: 'Toolchains', value: toolchainsOf(p) },
+                        {
+                          name: 'Services',
+                          value:
+                            p.services.length > 0
+                              ? p.services.map((s) => s.name).join(', ')
+                              : 'none',
+                        },
+                        { name: 'Used by', value: usedByOf(p) },
+                      ]}
+                    />
+                  ),
+                }}
+              />
+            )}
+          </Pane>
+        )}
       </Load>
       <Pane title="Image for each repository">
         <RepositoryPackages />

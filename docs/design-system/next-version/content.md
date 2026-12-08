@@ -4199,7 +4199,7 @@ The Images page of Setup > Shared services (prototype LOOK145-review-1207 `Image
 | Live {time}. Needs you: / Working: {n} of {all} images up to date. | The live mark's sentence: its name starts with the words it shows. |
 | Build failed: {image}. {why} The last good image is still used. / No good image exists yet. | The message of a failed build above the tabs, with Build again. |
 | Images tabs; Images, Builds, Profiles, Caches, Mirror, Retention, Scans, Settings | The tab row's name and its tabs, in this order. Each tab is its own address (`?tab=`). |
-| Image, Key, State, Size, Pulls 7 d, Used by, Build, Scan | The columns of the Images tab. |
+| Images in the registry; Image, Key, State, Size, Pulls 7 d, Used by, Build, Scan | The pane and the columns of the Images tab. |
 | queued, building {n} of {total}, build failed, cancelled, built {when} | The Build cell of an image version. |
 | not scanned yet, queued, scanning, scanned, scan failed | The Scan cell and the Scans tab. |
 | Builds; Image, State, Step, Time, Machine, Reason, Failure class, When; {took}, typical {typical}; Log tail | The Builds tab table, its time cell and the log in a row's details. |

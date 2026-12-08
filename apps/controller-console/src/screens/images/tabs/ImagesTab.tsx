@@ -5,6 +5,7 @@ import {
   Code,
   Empty,
   Message,
+  Pane,
   Status,
   Table,
   formatNumber,
@@ -152,30 +153,33 @@ function ImagesBody({
           The registry is cleaning up. Machines can pull; new images wait until it ends.
         </Message>
       ) : null}
-      {images.length === 0 ? (
-        <Empty title="No images yet. The first machine that builds a job image pushes it here." />
-      ) : (
-        <Table
-          caption="Images"
-          columns={cols}
-          rows={images}
-          rowKey={(i) => i.id}
-          fold="lines"
-          rowLabel={(i) => `${imageName(i)} ${shortKey(i.key)}`}
-          action={{
-            label: 'Open',
-            wide: true,
-            name: (i) => `${imageName(i)} ${shortKey(i.key)}`,
-            press: (i) =>
-              i.update_found
-                ? {
-                    label: 'Replace',
-                    onPress: () => void navigate(`/pool/shared/registry/${i.id}/replace`),
-                  }
-                : { onPress: () => void navigate(`/pool/shared/registry/${i.id}`) },
-          }}
-        />
-      )}
+      <Pane title="Images in the registry" count={images.length}>
+        {images.length === 0 ? (
+          <Empty title="No images yet. The first machine that builds a job image pushes it here." />
+        ) : (
+          <Table
+            caption="Images"
+            columns={cols}
+            rows={images}
+            rowKey={(i) => i.id}
+            fold="lines"
+            rowLabel={(i) => `${imageName(i)} ${shortKey(i.key)}`}
+            action={{
+              label: 'Open',
+              wide: true,
+              name: (i) => `${imageName(i)} ${shortKey(i.key)}`,
+              press: (i) =>
+                i.update_found
+                  ? {
+                      label: 'Replace',
+                      onPress: () =>
+                        void navigate(`/pool/shared/registry/${i.id}/replace`),
+                    }
+                  : { onPress: () => void navigate(`/pool/shared/registry/${i.id}`) },
+            }}
+          />
+        )}
+      </Pane>
     </>
   );
 }

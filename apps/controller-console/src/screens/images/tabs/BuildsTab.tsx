@@ -105,7 +105,9 @@ function BuildsTable({
   const now = useNow();
   if (builds.length === 0)
     return (
-      <Empty title="No builds yet. A machine builds its image when its first runner starts." />
+      <Pane title="Builds" count={0}>
+        <Empty title="No builds yet. A machine builds its image when its first runner starts." />
+      </Pane>
     );
   const cols: Column<Build>[] = [
     {
@@ -163,21 +165,23 @@ function BuildsTable({
     },
   ];
   return (
-    <Table
-      caption="Builds"
-      columns={cols}
-      rows={builds}
-      rowKey={(b) => b.id}
-      fold="lines"
-      rowLabel={(b) => b.profile ?? b.key}
-      detail={{ label: 'Details', render: (b) => <BuildDetail b={b} /> }}
-      action={{
-        label: 'Build again',
-        wide: true,
-        name: (b) => b.profile ?? b.key,
-        press,
-      }}
-    />
+    <Pane title="Builds" count={builds.length}>
+      <Table
+        caption="Builds"
+        columns={cols}
+        rows={builds}
+        rowKey={(b) => b.id}
+        fold="lines"
+        rowLabel={(b) => b.profile ?? b.key}
+        detail={{ label: 'Details', render: (b) => <BuildDetail b={b} /> }}
+        action={{
+          label: 'Build again',
+          wide: true,
+          name: (b) => b.profile ?? b.key,
+          press,
+        }}
+      />
+    </Pane>
   );
 }
 

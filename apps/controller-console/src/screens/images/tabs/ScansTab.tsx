@@ -6,6 +6,7 @@ import {
   Code,
   Empty,
   FactGrid,
+  Pane,
   Status,
   Table,
   formatPast,
@@ -65,7 +66,7 @@ export function ScansTab() {
         const count = (s: Summary['scan_state'][]) =>
           String(list.items.filter((i) => s.includes(i.scan_state)).length);
         return (
-          <>
+          <Pane title="Scans" count={list.items.length}>
             <FactGrid
               dense
               items={[
@@ -93,7 +94,7 @@ export function ScansTab() {
                 }}
               />
             )}
-          </>
+          </Pane>
         );
       }}
     </Load>
