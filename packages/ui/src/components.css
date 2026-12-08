@@ -615,8 +615,6 @@ body {
     display: none;
   }
 }
-.ds-breadcrumbs__list {
-}
 /* LOOK225 (D372): a view switch in the control row is the inner tab row (component 3), compact: plain words, the
    chosen one in the primary colour with its underline, no box and no row divider. Two groups sit side by side with
    a thin separator before the next group and before the filters. The height is compact with a fine pointer; on a
@@ -646,6 +644,7 @@ body {
     min-block-size: var(--ds-target-min);
     min-inline-size: var(--ds-target-min);
   }
+}
 .ds-breadcrumbs__list {
   display: flex;
   flex-wrap: wrap;
