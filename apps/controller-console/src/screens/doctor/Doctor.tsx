@@ -21,12 +21,14 @@ import {
   type Column,
 } from '@crsp/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { isStale } from '../../shell/AutoDoctor';
 import { Load } from '../common';
+import { GetReadyWizard } from '../dependencies/GetReady';
 import { areaOf, areaOrder, isProblem, severityStatus } from './areas';
 import { DOCTOR_WORDS as W } from './doctorWords';
 import { asksFirst, canFix, useFixes, type Finding } from './fixClient';
@@ -169,12 +171,35 @@ export function DoctorScreen() {
     [start],
   );
   const lo = useLeftovers(items, leftoversChecked);
+  // CRSP763 (D410, prototype LOOK214 `ReadyWizard`): "Get this machine ready" opens inside Doctor. The machine and the
+  // wizard's job live in the address (`?ready=<machine>&job=<id>`), so a reload shows where the job is or how it ended.
+  const [params, setParams] = useSearchParams();
+  const readyId = params.get('ready') ?? undefined;
+  const setReady = useCallback(
+    (machineId: string | undefined, job?: string) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (machineId) next.set('ready', machineId);
+          else next.delete('ready');
+          if (machineId && job) next.set('job', job);
+          else next.delete('job');
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams],
+  );
   const act: ProblemActions = {
     fixes,
     check: checkAgain,
     leftovers: lo,
     changed: reload,
+    ready: (machineId) => setReady(machineId),
   };
+  const readyName = items.find(
+    (f) => f.subject.kind === 'machine' && f.subject.id === readyId,
+  )?.subject.name;
 
   const checking = running || start.busy;
   const noRun = data !== undefined && !data.last_run_at && items.length === 0;
@@ -242,7 +267,26 @@ export function DoctorScreen() {
                 <ProblemTable findings={items} caption={W.toFix} act={act} />
               </Pane>
             )}
-            {lo.phase !== 'idle' ? (
+            {readyId ? (
+              <GetReadyWizard
+                key={readyId}
+                embedded
+                machineId={readyId}
+                machineName={readyName}
+                runnerOs="linux"
+                runnerKind="ephemeral"
+                jobId={params.get('job') ?? undefined}
+                doneLabel={W.readyDone}
+                onDone={() => {
+                  setReady(undefined);
+                  void start.run();
+                }}
+                onLeave={() => setReady(undefined)}
+                onJob={(job) => setReady(readyId, job)}
+              />
+            ) : null}
+            {/* CRSP763 (D410, prototype LOOK214): once the removal is done the pane goes; the done line above stays. */}
+            {lo.phase !== 'idle' && !(lo.phase === 'gone' && lo.error === undefined) ? (
               <LeftoverPane
                 lo={lo}
                 findings={items}

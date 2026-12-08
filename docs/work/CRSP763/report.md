@@ -4,9 +4,15 @@ Status: IN PROGRESS
 
 ## Steps
 1. Branch `CRSP763-extras-ui` from origin/CRSP744-integration (0a7fc590); merged origin/CRSP760-doctor-data (3b1f836f) and origin/CRSP761-analytics-data (1609abbf): clean merge.
+2. Pushed; draft PR #934 to main. Toolchain: Node 24.23.0, go1.27.4, golangci-lint v2.15.0 and gitleaks 8.30.1 in ~/bin.
+3. Analytics half (items 6, 7) delegated to one Sonnet agent (files screens/analytics only); Doctor half done here.
+4. Item 5 (D409): row expand shows `crsp saw` (CRSP760 `saw`) and `Blocks` with a link to each repository in `affects`; a repository page lists the machine and runner problems that block it, with `Caused by` linking the cause. Item 4 (D410): Doctor hides the leftovers pane once the removal is done (the done line stays). Item 3 (D410): `Get this machine ready` opens inside Doctor (shared `GetReadyWizard`, embedded), `?ready=<machine>&job=<id>` in the address so a reload shows the job (done after reload). Tests: `DoctorExtras.test.tsx` (8), doctor suite 119 pass.
 
 ## Choices taken (owner away)
-- (none yet)
+- CRSP760 sends `saw` and `affects` (not `observed`/`what` as the brief says); the short what stays derived from the title (no API field).
+- Leftovers: Doctor hides the pane once done even when an item was kept (as the prototype); a kept item comes back as a finding after the check that runs right after the removal.
+- The wizard's Done primary inside Doctor says `Back to Doctor` (prototype `ready6.tsx`) and runs the checks again.
+- Doctor expand: the repositories a problem blocks show as `Blocks` (new word: the prototype has no word for it on Doctor; `Caused by` is the repository page's side).
 
 ## Open questions for the owner
 - (none yet)
