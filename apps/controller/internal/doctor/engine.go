@@ -191,6 +191,7 @@ func (e *Engine) execute(ctx context.Context, run Run) {
 	}
 	wg.Wait()
 
+	run.Findings = ComputeAffects(ctx, env, run.Findings)
 	SortFindings(run.Findings)
 	run.Counts = map[Severity]int{}
 	run.Worst = OK

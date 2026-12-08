@@ -69,7 +69,9 @@ func machineOnline(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.Fail, m.Name+" is offline"
 			if m.LastSeen.IsZero() {
 				f.Detail = "The agent has never been seen."
+				f.Saw = "No message from the agent of " + m.Name + " has arrived yet."
 			} else {
+				f.Saw = fmt.Sprintf("The agent of %s did not answer for %s (last seen %s).", m.Name, env.Now.Sub(m.LastSeen).Round(time.Minute), m.LastSeen.UTC().Format("15:04 MST"))
 				f.Detail = fmt.Sprintf("The agent was last seen %s ago (limit %s).", env.Now.Sub(m.LastSeen).Round(time.Second), OfflineAfter)
 			}
 			f.Fix = doctor.Fix{
@@ -187,6 +189,9 @@ func machineDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 		pct := float64(free) * 100 / float64(total)
 		f := doctor.Finding{Check: "machine.disk", Subject: s,
 			Detail: fmt.Sprintf("%.1f GB free of %.1f GB (%.0f%%).", float64(free)/float64(gib), float64(total)/float64(gib), pct)}
+		if pct < 15 || free < 10*gib {
+			f.Saw = fmt.Sprintf("Disk %.0f%% full, %.0f GB free (%s).", 100-pct, float64(free)/float64(gib), env.Now.UTC().Format("15:04 MST"))
+		}
 		switch {
 		case pct < 5 || free < 2*gib:
 			f.Severity, f.Title = doctor.Fail, m.Name+" is almost out of disk space"

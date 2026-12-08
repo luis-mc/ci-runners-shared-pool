@@ -58,6 +58,7 @@ func githubWebhookLate(ctx context.Context, env doctor.Env) []doctor.Finding {
 	f.Severity = doctor.Warn
 	f.Title = "GitHub does not answer the webhook: last delivery " + ageText(age) + " ago"
 	f.Detail = fmt.Sprintf("%s open now. New jobs are found by polling meanwhile, so they start a little late.", plural(jobs, "job"))
+	f.Saw = fmt.Sprintf("Newest webhook delivery %s ago, %s open (%s).", ageText(age), plural(jobs, "job"), env.Now.UTC().Format("15:04 MST"))
 	f.Fix = doctor.Fix{
 		Text: "Check that GitHub can reach the controller (the webhook address in the App settings).",
 		What: "Shows where the webhook address of the App points and whether GitHub reaches it.", Target: "Webhook", Link: appLink,
@@ -160,6 +161,7 @@ func machineCPUCap(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.Warn, "The CPU cap did not apply on "+m.Name
 			f.Detail = fmt.Sprintf("The cap is %d%%, but the machine kept its own limit, so jobs may use more of the processor. %s", c.WantedPct, c.Detail)
 			f.Detail = strings.TrimSpace(f.Detail)
+			f.Saw = fmt.Sprintf("The agent on %s reports the %d%% CPU cap as failed (%s).", m.Name, c.WantedPct, env.Now.UTC().Format("15:04 MST"))
 			f.Fix = doctor.Fix{Text: "Set the CPU cap again on " + m.Name + ".", Link: machineLink(m),
 				What: fmt.Sprintf("Sets the %d%% CPU cap on the runner processes again and checks that the machine kept it.", c.WantedPct), Target: m.Name}
 		case c.State == "not_supported":
@@ -188,6 +190,7 @@ func githubRepoPermission(ctx context.Context, env doctor.Env) []doctor.Finding 
 		case errors.Is(err, github.ErrForbidden), errors.Is(err, github.ErrNotFound):
 			f.Severity, f.Title = doctor.Fail, "crsp cannot read the Actions settings of "+r.Name
 			f.Detail = "GitHub refuses the App on " + r.FullName + ". It has no permission there, or the repository is no longer shared with it."
+			f.Saw = "GitHub answered the read of the Actions variables of " + r.FullName + " with " + refusal(err) + " (" + env.Now.UTC().Format("15:04 MST") + ")."
 			f.Fix = doctor.Fix{Text: "Share " + r.FullName + " with the App and accept its permissions on GitHub.", Link: appLink,
 				What: "Opens the App settings on GitHub, where you give the App access to " + r.Name + ".", Target: r.FullName}
 		default:
@@ -197,4 +200,11 @@ func githubRepoPermission(ctx context.Context, env doctor.Env) []doctor.Finding 
 		out = append(out, f)
 	}
 	return out
+}
+
+func refusal(err error) string {
+	if errors.Is(err, github.ErrNotFound) {
+		return "not found"
+	}
+	return "forbidden"
 }
