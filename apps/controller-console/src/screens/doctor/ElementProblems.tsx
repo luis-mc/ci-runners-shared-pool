@@ -39,6 +39,45 @@ export const ofKinds =
   (f) =>
     kinds.includes(f.subject.kind);
 
+/** CRSP763: the actions the one problem table acts through, for a page that already has the findings (the Issues tabs
+ * of Machines and Runners): the fix engine, the scoped check, the leftovers removal and a reload. */
+export function useProblemActions(
+  findings: readonly Finding[],
+  reload: () => void,
+): ProblemActions {
+  const client = useClient();
+  const fixes = useFixes(reload);
+  // The run reports back through the live doctor event, which reads the findings again.
+  const check = useCallback(
+    (f: Finding) =>
+      unwrap(client.POST('/api/v1/doctor/runs', { body: { scope: checkScope(f) } })),
+    [client],
+  );
+  const lo = useLeftovers(findings, reload);
+  return { fixes, check, leftovers: lo, changed: reload };
+}
+
+/** The leftovers pane of a page that draws the one problem table, while a removal is asked for or runs. */
+export function ProblemLeftovers({
+  act,
+  findings,
+}: {
+  act: ProblemActions;
+  findings: readonly Finding[];
+}) {
+  const session = useSession();
+  const lo = act.leftovers;
+  if (!lo || lo.phase === 'idle') return null;
+  return (
+    <LeftoverPane
+      lo={lo}
+      findings={findings}
+      admin={session.can('admin')}
+      viewerReason={W.viewer}
+    />
+  );
+}
+
 export function ElementProblems({
   match,
   repo,
@@ -52,22 +91,13 @@ export function ElementProblems({
 }) {
   const client = useClient();
   const v = useVersion('doctor');
-  const session = useSession();
   const { result, reload } = useLoad(
     () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
     [v],
   );
-  const fixes = useFixes(reload);
-  // The run reports back through the live doctor event, which reads the findings again.
-  const check = useCallback(
-    (f: Finding) =>
-      unwrap(client.POST('/api/v1/doctor/runs', { body: { scope: checkScope(f) } })),
-    [client],
-  );
   const all = result.state === 'ready' ? result.data.items : [];
   const findings = all.filter(match);
-  const lo = useLeftovers(findings, reload);
-  const act: ProblemActions = { fixes, check, leftovers: lo, changed: reload };
+  const act = useProblemActions(findings, reload);
   if (result.state !== 'ready') return null;
   return (
     <>
@@ -78,14 +108,7 @@ export function ElementProblems({
         title={title}
         emptyText={emptyText}
       />
-      {lo.phase !== 'idle' ? (
-        <LeftoverPane
-          lo={lo}
-          findings={findings}
-          admin={session.can('admin')}
-          viewerReason={W.viewer}
-        />
-      ) : null}
+      <ProblemLeftovers act={act} findings={findings} />
     </>
   );
 }
