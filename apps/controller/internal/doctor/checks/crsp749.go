@@ -131,6 +131,7 @@ func assignUnservable(ctx context.Context, env doctor.Env) []doctor.Finding {
 		n, name := waiting[s], systemNames[s]
 		out = append(out, doctor.Finding{
 			Check: id, Subject: doctor.Subject{Kind: "system", ID: s, Name: name}, Severity: doctor.Warn,
+			Saw:    fmt.Sprintf("%s queued, and no %s machine is in the pool.", plural(n, name+" job"), name),
 			Title:  fmt.Sprintf("%s wait for a %s machine, and the pool has none", plural(n, name+" job"), name),
 			Detail: "These jobs stay queued until a " + name + " machine joins the pool. crsp cannot add a machine for you.",
 			Fix: doctor.Fix{Text: "Add a " + name + " machine in Setup > Add a machine.", Link: consolepath.AddMachine,
@@ -167,6 +168,7 @@ func machineCPUCap(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case c.State == "not_supported":
 			f.Severity, f.Title = doctor.Info, "The CPU cap is not supported on "+m.Name
 			f.Detail = c.Detail
+			f.Saw = fmt.Sprintf("The agent on %s reports the CPU cap as not supported (wanted %d%%).", m.Name, c.WantedPct)
 		default:
 			f.Severity, f.Title = doctor.OK, fmt.Sprintf("The CPU cap on %s is %d%%", m.Name, c.WantedPct)
 		}

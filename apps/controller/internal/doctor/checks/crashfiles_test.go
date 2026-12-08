@@ -25,6 +25,7 @@ func TestCrashFilesListed(t *testing.T) {
 		t.Fatal(err)
 	}
 	got = chk.Run(context.Background(), doctor.Env{})
+	wantSaw(t, got...)
 	if got[0].Severity != doctor.Warn || len(got[0].Items) != 1 || got[0].Items[0].Name != "crash-20261126T103005Z-agent.txt" {
 		t.Fatalf("unreported file: %+v", got)
 	}
