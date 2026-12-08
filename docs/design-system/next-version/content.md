@@ -4185,3 +4185,7 @@ The topics, in the order of the tree:
 | `/help/settings` | Reference | Settings | Every setting, in one line. |
 | `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
 | `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |
+
+## Audit log words (CRSP769)
+
+- Audit log: title `Audit log`; lead `Who changed what, newest first.`; columns `When`, `Who`, `What`, `From`; From chips `All`, `People`, `crsp and machines`; Who box `Everyone`; search `Search the audit log`; empty `No changes yet. A change somebody makes in the console shows up here.`; no match `No change matches. Choose All or clear the search.`; count `1 change`, `n changes`.

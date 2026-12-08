@@ -168,6 +168,10 @@ func TestAuditSentenceAndKind(t *testing.T) {
 		m.Items[0].TargetID != "m1" || m.Items[0].Action != "machine.facts.change" {
 		t.Errorf("machine: %+v", m.Items)
 	}
+	// CRSP747: the All chip asks for both kinds, newest first.
+	if a := get("?kind=all"); len(a.Items) != 2 || a.Items[0].Kind != "machine" || a.Items[1].Kind != "person" {
+		t.Errorf("all: %+v", a.Items)
+	}
 	if rec := e.do("GET", "/api/v1/audit?kind=robot", ""); rec.Code != 400 {
 		t.Errorf("bad kind: %d", rec.Code)
 	}
