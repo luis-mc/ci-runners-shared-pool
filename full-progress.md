@@ -1,5 +1,5 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 23:23 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 23:24 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-134
-  R134 fix :r134p0, 2026-12-08T23:24, 2026-12-09T00:24
+  R134 fix :active, r134p0, 2026-12-08T23:24, 2026-12-09T00:24
   R134 ci2 :r134p1, 2026-12-09T00:24, 2026-12-09T00:59
   R134 merge :r134p2, 2026-12-09T00:59, 2026-12-09T01:04
   R134 Live :milestone, r134m, 2026-12-09T01:04, 0m
@@ -40,11 +40,11 @@ gantt
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 02s</sub> | <sub>[Package run 48181370759 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370759 "Package run 48181370759 · pull request on CRSP764-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 24s</sub> | <sub>[website run 48181370730 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370730 "website run 48181370730 · pull request on CRSP764-integration")</sub> |
 
-<sub>CI as of 08 Dec 23:22 UTC · CI 4 workflows: 1 failed, 3 passed</sub>
+<sub>CI as of 08 Dec 23:24 UTC · CI 4 workflows: 1 failed, 3 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>23:24</sub> | <sub>00:24</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>23:24</sub> | <sub>00:24</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci2</sub> | <sub>00:24</sub> | <sub>00:59</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>00:59</sub> | <sub>01:04</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -56,7 +56,7 @@ gantt
 | <sub>`CRSP763`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor and Analytics UI for the extras (D409, D410, D404, D405)</sub> | <sub>08 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP772`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console parity after RELEASE-131 (merged into RELEASE-134, D433)</sub> | <sub>08 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`CRSP773`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Retire console screens the port replaced (redo of stale #894 on RELEASE-131)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`CRSP777`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>08 Dec ~22:07</sub> | <sub>—</sub> |
+| <sub>`CRSP777`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~01:30</sub> | <sub>—</sub> |
 | <sub>`CRSP783`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join RELEASE-134 branches onto main after RELEASE-131 squash (conflicts)</sub> | <sub>08 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP784`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-134 CI fix: phone section tab rows scroll sideways, ~100 e2e</sub> | <sub>09 Dec ~00:24</sub> | <sub>—</sub> |
 
@@ -76,7 +76,7 @@ gantt
 | <sub>`CRSP662`</sub> | <sub>Real-use sweep after v0.1.66: all repos' CI, gh, console as a user</sub> | <sub>06 Dec ~10:00</sub> | <sub>Owner D330: rerun sweep after RELEASE-129 is approved Live</sub> |
 | <sub>`CRSP678`</sub> | <sub>Apply luismc plugin update config (delivery 1.80, docs 2.38, setup 1.26)</sub> | <sub>07 Dec</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
 | <sub>`CRSP705`</sub> | <sub>Pool setup: CI_RUNS_ON labels + Linux runner via console</sub> | <sub>07 Dec; waits on owner</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
-| <sub>`CRSP777`</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>08 Dec ~22:07</sub> | <sub>D438: after RELEASE-131 merge ~21:52, then setup + apply ~15m</sub> |
+| <sub>`CRSP777`</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~01:30</sub> | <sub>after RELEASE-134 merge ~01:04 (kept out of red CI), setup ~25m</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>07 Dec ~16:00</sub> | <sub>Paused: CI runs only after owner approves RELEASE-129 Live (D325)</sub> |
 
 </details>
