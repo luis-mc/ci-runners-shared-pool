@@ -1,6 +1,6 @@
 # CRSP743 report: idle pool runners burn ~20 cores
 
-Status: findings written, one code fix (08 Dec, ~01:40 UTC).
+Status: NOT READY. Findings pushed. The caps fix is built and tested locally, but its commit was refused by the session permission check; it is not on the branch.
 
 ## Steps
 - [x] Setup
