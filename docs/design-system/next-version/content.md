@@ -1394,6 +1394,9 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Copy line | Row action of a job size (Repository page, Job sizes): copies the line for `.crsp.yml` and says what it copied. It changes nothing. A press. |
 | Copy | The button of a code block in a cell (Doctor, a finding's command): copies the text and says Copied. It changes nothing. A press. |
 | On, Off | The word of a switch in a cell (Repositories, the pool for a repository): it shows the state; pressing it changes the state. Admin only. |
+| Rebuild now | Row action of a machine image (Images, Builds tab, Image of each machine): rebuilds it after a question; the old image serves until the new one is ready. A press. Admin only (busy word: Rebuilding). |
+| Build again | Row action of an image build that is done or failed (Images, Builds tab): rebuilds the image of its machine after a question. A press. Admin only (busy word: Building). |
+| Clear | Row action of a cache of a machine (Images, Caches tab): empties it after a question. A press, danger. Admin only (busy word: Clearing). |
 | Why, Details | Button inside a cell that has a long text, to read it whole. Not a row action. |
 | Apply | Row action of an open suggestion whose change crsp can make (Analytics, Suggestions; CRSP746): starts the plan of the change. A press. Admin only (busy word: Applying). |
 | Show again | Row action of a hidden suggestion (Analytics, Suggestions; CRSP746): it comes back now. A press. Admin only (busy word: Showing). |
@@ -4284,3 +4287,28 @@ The last tab of Analytics lists the console pages the prototype has no tab for, 
 | Pages the console had before the new Analytics. They still work. Tell us which to keep. | The lead of Legacy. |
 | Tests: The slowest, flaky, duplicated and assertion-free tests.; Guardrails: Which guardrails hold, and what each one stopped.; Insights: Waits, failures and busy repositories, and the findings behind them.; Queue analysis: What waits, why it waits and where running jobs are going. | The four rows of Legacy, title and its line. |
 | Findings; No open finding.; Open the finding {title} | The list at the end of Insights and its empty line and link names. |
+## Images page words (CRSP768)
+
+The Images page of Setup > Shared services (prototype LOOK145-review-1207 `ImagesScreen`, owner decision D346): one page for the images, their builds and the registry. It replaces the words of the page title, lead and folds of "Images and caches words (LOOK187)" and the title and lead of the Image registry page; the state, button and busy words of that section stay.
+
+| Words | Where |
+| --- | --- |
+| Images; {n} of {all} images up to date; failed | Title and title-line facts of the page. |
+| Live {time}. Needs you: / Working: {n} of {all} images up to date. | The live mark's sentence: its name starts with the words it shows. |
+| Build failed: {image}. {why} The last good image is still used. / No good image exists yet. | The message of a failed build above the tabs, with Build again. |
+| Images tabs; Images, Builds, Profiles, Caches, Mirror, Retention, Scans, Settings | The tab row's name and its tabs, in this order. Each tab is its own address (`?tab=`). |
+| Images in the registry; Image, Key, State, Size, Pulls 7 d, Used by, Build, Scan | The pane and the columns of the Images tab. |
+| queued, building {n} of {total}, build failed, cancelled, built {when} | The Build cell of an image version. |
+| not scanned yet, queued, scanning, scanned, scan failed | The Scan cell and the Scans tab. |
+| Builds; Image, State, Step, Time, Machine, Reason, Failure class, When; {took}, typical {typical}; Log tail | The Builds tab table, its time cell and the log in a row's details. |
+| first runner, layers changed, pin updated, base updated, asked, stack changed, not in the registry | The reason of a build. |
+| No builds yet. A machine builds its image when its first runner starts. | Empty Builds table. |
+| Image of each machine; Machine, State, Base, Size, Built | The pane under the builds with Rebuild now. |
+| Profiles; Profile, Kind, Layers, Toolchains, Used by, Services; No profiles yet. | The Profiles tab. |
+| Caches of each machine; Cache, Size, State, Entries, Machine, Last cleared; Could not clear it. {why} | The Caches tab table under the shared cache. |
+| Downloads | The pane of the Mirror tab under the mirror. |
+| Recommendations; Clean up now; Cleaning up; Could not clean up. {why} | The Retention tab under the budgets. |
+| Scanned; Not scanned yet; Scan failed; Pushed | The facts and the column of the Scans tab. |
+| Where it runs; Machine; Folder; New folder; State; not running, read-only while it cleans up, running; Weekly cleanup; Next cleanup; Last 7 days; Pulls; Builds avoided; Time saved; Pulled from the internet | The Settings tab. |
+| Open the images | The link back from an image page and the replace wizard (was Open the registry). |
+

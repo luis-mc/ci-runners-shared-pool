@@ -1,14 +1,12 @@
 // Budgets and cleanup rules of the registry (RES20, REG5 R5.37; UX-71): the two limits and the days. A limit too
-// high for the disk is refused by the server and the page says by how much.
+// high for the disk is refused by the server and the page says by how much. CRSP768: drawn in the Retention tab of
+// the Images page; the old address `/pool/shared/registry/budgets` opens that tab.
 import {
   CardGrid,
   EditBar,
   Facts,
-  LinkButton,
   Message,
   NumberField,
-  Page,
-  PageHeader,
   Section,
   Stack,
   formatDate,
@@ -21,7 +19,7 @@ import { Load } from '../common';
 import { BudgetCard } from './RegistryTab';
 import { GB } from './words';
 
-export function RegistryBudgetsPage() {
+export function BudgetsPanel() {
   const client = useClient();
   const { result, reload } = useLoad(async () => {
     const [budgets, settings] = await Promise.all([
@@ -37,22 +35,16 @@ export function RegistryBudgetsPage() {
   ).result;
   const overview = counts.state === 'ready' ? counts.data : undefined;
   return (
-    <Page>
-      <PageHeader
-        title="Registry budgets"
-        lead="How much disk the registry may use, and when crsp suggests a deletion."
-      />
-      <Load result={result} what="the budgets" reload={reload}>
-        {(d) => (
-          <BudgetsBody
-            budgets={d.budgets}
-            settings={d.settings}
-            overview={overview}
-            reload={reload}
-          />
-        )}
-      </Load>
-    </Page>
+    <Load result={result} what="the budgets" reload={reload}>
+      {(d) => (
+        <BudgetsBody
+          budgets={d.budgets}
+          settings={d.settings}
+          overview={overview}
+          reload={reload}
+        />
+      )}
+    </Load>
   );
 }
 
@@ -184,9 +176,6 @@ function BudgetsBody({
             ]}
           />
         </Stack>
-      </Section>
-      <Section title="Mirror of upstream images">
-        <LinkButton to="/pool/shared/registry/mirror">Open the mirror</LinkButton>
       </Section>
       {save.error ? (
         <Message tone="problem">{`Could not save. ${save.error}`}</Message>
