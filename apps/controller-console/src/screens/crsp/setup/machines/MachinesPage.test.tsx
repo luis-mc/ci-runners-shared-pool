@@ -1,31 +1,48 @@
-// CRSP735: the Setup machines list (prototype look) with the console's bulk actions kept (CRSP712).
-// CRSP738: a Table with rowOpen rows is a treegrid (CRSP737, aria-expanded on its rows), so the list is found by that role.
+// CRSP735, CRSP767: Setup > Machines as the prototype has it: one title line, the tabs List / Default settings / Issues
+// (each at its own address), no stat cards and no row ticks. CRSP738: a Table with rowOpen rows is a treegrid.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { Schemas } from '../../../../api/api';
 import { machine, renderApp, signedIn, viewer } from '../../../../testing/mock';
+import { headName } from '../../../../testing/table';
+import { DEFAULT_DEFS } from './MachineDefaults';
+import { isSetupIssue, machineIssues } from './MachineIssues';
+import { kindOf, sizeOf } from './MachinesPage';
 
 afterEach(cleanup);
 
-const change = {
-  id: 'c1',
-  machine_id: 'm1',
-  kind: 'drain' as const,
-  state: 'waiting' as const,
-  started_at: 'x',
-  waiting_for: [],
-};
 const list = (
   items = [machine(), machine({ id: 'm2', name: 'build-2', state: 'drained' })],
 ) =>
   signedIn()
     .on('GET', '/api/v1/machines', { items })
     .on('GET', '/api/v1/runners', { items: [] })
-    .on('POST', '/api/v1/machines/:id/drain', change)
-    .on('POST', '/api/v1/machines/:id/resume', machine())
-    .on('DELETE', '/api/v1/machines/:id', { ...change, kind: 'remove' as const });
+    .on('GET', '/api/v1/doctor/findings', { items: [] })
+    .on('GET', '/api/v1/settings/pool', {
+      budget_memory_pct: 85,
+      budget_cpu_pct: 60,
+      size_slots_from_machine: true,
+      default_job_slots: 4,
+      drain_timeout_minutes: 60,
+      disk_floor_gib: 20,
+    });
+
+type Finding = Schemas['DoctorFinding'];
+const finding = (over: Partial<Finding> = {}): Finding => ({
+  check: 'machine.runner_leftovers',
+  subject: { kind: 'machine', id: 'm1', name: 'build-1' },
+  severity: 'warn',
+  title: '22 leftovers of an older install',
+  detail: 'Old runner folders are still on the machine.',
+  fix: { text: 'Remove them.', link: '/pool/machines/m1' },
+  needs_admin: false,
+  milestone: 1,
+  checked_at: '2026-11-14T10:00:12Z',
+  ...over,
+});
 
 describe('Setup machines list', () => {
-  it('draws one table with the load bars and the stat tiles', async () => {
+  it('draws the title line, the tabs and one table with the load bars and no stat cards', async () => {
     renderApp(
       list([
         machine({ worst_disk_used_pct: 55 }),
@@ -38,9 +55,23 @@ describe('Setup machines list', () => {
     });
     const heads = within(table)
       .getAllByRole('columnheader')
-      .map((h) => h.textContent);
-    for (const h of ['Status', 'Machine', 'Slots busy', 'CPU', 'Memory', 'Disk used'])
+      .map((h) => headName(h));
+    for (const h of [
+      'Status',
+      'Machine',
+      'System',
+      'Slots busy',
+      'CPU',
+      'Memory',
+      'Disk used',
+      'Version',
+      'Last seen',
+    ])
       expect(heads).toContain(h);
+    expect(screen.getAllByText('2 machines').length).toBeGreaterThan(0);
+    expect(screen.getByText('1 needs a look')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'List' })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Default settings' })).toBeTruthy();
     expect(within(table).getByRole('meter', { name: 'CPU of build-1' })).toBeTruthy();
     expect(
       within(table).getByRole('meter', { name: 'Disk used on build-1' }),
@@ -48,26 +79,35 @@ describe('Setup machines list', () => {
     // An offline machine has no load: "no data", never a bar.
     expect(within(table).queryByRole('meter', { name: 'CPU of win-1' })).toBeNull();
     expect(within(table).getByText('Offline')).toBeTruthy();
-    expect(screen.getByText('Machines online')).toBeTruthy();
+    expect(screen.queryByText('Machines online')).toBeNull();
     expect(
       within(table).getByRole('link', { name: 'build-1' }).getAttribute('href'),
     ).toBe('/pool/machines/m1');
   });
 
-  it('searches and filters, and says how many are hidden', async () => {
+  it('has no row ticks and no search box any more (Pause, Resume and Remove are on the machine page)', async () => {
     renderApp(list(), '/pool/machines');
     await screen.findByRole('treegrid', { name: /Every machine/ });
-    fireEvent.change(screen.getByRole('textbox', { name: 'Search machines' }), {
-      target: { value: 'zzz' },
-    });
-    expect(await screen.findByText(/2 machines are hidden by the search/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear search and filter' }));
-    expect(
-      screen.getByRole<HTMLInputElement>('textbox', { name: 'Search machines' }).value,
-    ).toBe('');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Search machines' })).toBeNull();
   });
 
-  it('has the one primary Add a machine, disabled with its reason for a viewer', async () => {
+  it('filters by system with the chips and says how many are shown', async () => {
+    renderApp(
+      list([machine(), machine({ id: 'm2', name: 'win-1', os: 'windows' })]),
+      '/pool/machines',
+    );
+    const table = await screen.findByRole('treegrid', { name: /Every machine/ });
+    expect(within(table).getByRole('link', { name: 'win-1' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Windows' }));
+    await waitFor(() =>
+      expect(within(table).queryByRole('link', { name: 'build-1' })).toBeNull(),
+    );
+    expect(within(table).getByRole('link', { name: 'win-1' })).toBeTruthy();
+    expect(screen.getByText('1 machine')).toBeTruthy();
+  });
+
+  it('has the bottom bar with Agent installers and the one primary Add a machine, disabled with its reason for a viewer', async () => {
     renderApp(
       list().on('GET', '/api/v1/me', {
         user: viewer,
@@ -77,46 +117,136 @@ describe('Setup machines list', () => {
       '/pool/machines',
     );
     await screen.findByRole('treegrid', { name: /Every machine/ });
-    const bar = screen.getByRole('region', { name: 'Actions' });
-    const add = within(bar).getByRole<HTMLButtonElement>('button', {
-      name: 'Add a machine',
-    });
-    expect(add.disabled).toBe(true);
+    const bar = screen.getByRole('region', { name: 'Machines' });
+    expect(
+      within(bar)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Agent installers', 'Add a machine']);
+    expect(
+      within(bar).getByRole<HTMLButtonElement>('button', { name: 'Add a machine' })
+        .disabled,
+    ).toBe(true);
     expect(
       [...document.querySelectorAll('[data-kind="primary"]')].map((b) => b.textContent),
     ).toEqual(['Add a machine']);
   });
 
-  it('shows Pause, Resume and Remove disabled until rows are ticked, and pauses the ticked machine', async () => {
-    const api = list();
-    renderApp(api, '/pool/machines');
-    await screen.findByRole('treegrid', { name: /Every machine/ });
-    const bar = screen.getByRole('region', { name: 'Actions' });
-    expect(
-      within(bar).getByRole<HTMLButtonElement>('button', { name: 'Pause' }).disabled,
-    ).toBe(true);
-    expect(within(screen.getByRole('treegrid')).getByText('Paused')).toBeTruthy();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select build-1' }));
-    fireEvent.click(within(bar).getByRole('button', { name: 'Pause 1 machine' }));
-    await waitFor(() => expect(api.count('POST', '/api/v1/machines/m1/drain')).toBe(1));
-  });
-
-  it('never pauses or removes the controller machine', async () => {
-    renderApp(
-      list([machine({ id: 'm3', name: 'the-pc', is_controller: true })]),
-      '/pool/machines',
-    );
-    await screen.findByRole('treegrid', { name: /Every machine/ });
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select the-pc' }));
-    expect(screen.getByText(/the-pc is the controller machine/)).toBeTruthy();
-    const bar = screen.getByRole('region', { name: 'Actions' });
-    expect(
-      within(bar).getByRole<HTMLButtonElement>('button', { name: 'Remove' }).disabled,
-    ).toBe(true);
-  });
-
   it('says what to do when there is no machine', async () => {
     renderApp(list([]), '/pool/machines');
     expect(await screen.findByText(/No machines yet/)).toBeTruthy();
+  });
+
+  it('sorts a machine into the prototype Size and Type words', () => {
+    const gib = 2 ** 30;
+    expect(sizeOf(machine({ facts: { memory_bytes: 8 * gib } }))).toBe('small');
+    expect(sizeOf(machine({ facts: { memory_bytes: 32 * gib } }))).toBe('medium');
+    expect(sizeOf(machine({ facts: { memory_bytes: 128 * gib } }))).toBe('large');
+    expect(sizeOf(machine())).toBeUndefined();
+    expect(kindOf('docker')).toBe('docker');
+    expect(kindOf('tart')).toBe('tart');
+    expect(kindOf('persistent')).toBe('host');
+  });
+});
+
+describe('Machines tabs', () => {
+  it('opens Default settings and Issues at their own addresses', async () => {
+    const a = renderApp(list(), '/pool/machines/defaults');
+    expect(await screen.findByText('Default settings of every machine')).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: 'Default settings' }).getAttribute('aria-selected'),
+    ).toBe('true');
+    a.unmount();
+    cleanup();
+    renderApp(list(), '/pool/machines/issues');
+    expect(
+      await screen.findByText('No machine or runner has a setup issue.'),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('tab', { name: 'Issues' }).getAttribute('aria-selected'),
+    ).toBe('true');
+  });
+});
+
+describe('Machines > Default settings', () => {
+  it('lists the four defaults with how many machines already have each', async () => {
+    renderApp(list(), '/pool/machines/defaults');
+    const table = await screen.findByRole('table', {
+      name: 'Default settings of every machine',
+    });
+    for (const d of DEFAULT_DEFS)
+      expect(within(table).getAllByText(d.name).length).toBeGreaterThan(0);
+    expect(DEFAULT_DEFS.map((d) => d.name)).toEqual([
+      'CPU budget',
+      'Memory budget',
+      'Keep free on disk',
+      'Clean the workspace',
+    ]);
+    // Both machines have 80% and no disk floor; the pool says 60%, 85% and 20 GB.
+    expect(within(table).getAllByText('0 of 2').length).toBeGreaterThan(0);
+  });
+
+  it('asks first when machines differ, then writes the default into each ticked machine', async () => {
+    const api = list().on('PATCH', '/api/v1/machines/:id', machine());
+    renderApp(api, '/pool/machines/defaults');
+    const table = await screen.findByRole('table', {
+      name: 'Default settings of every machine',
+    });
+    // The first row is the CPU budget.
+    fireEvent.click(
+      within(table).getAllByRole('button', { name: /Apply to all machines/ })[0]!,
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Apply CPU budget to all machines',
+    });
+    expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Overwrite 2 machines' }));
+    await waitFor(() => expect(api.count('PATCH', '/api/v1/machines/m1')).toBe(1));
+    expect(api.count('PATCH', '/api/v1/machines/m2')).toBe(1);
+    expect(api.calls.find((c) => c.method === 'PATCH')?.body).toEqual({
+      budget_cpu_pct: 60,
+    });
+  });
+
+  it('leaves Clean the workspace as Not built yet, with Apply off', async () => {
+    renderApp(list(), '/pool/machines/defaults');
+    const table = await screen.findByRole('table', {
+      name: 'Default settings of every machine',
+    });
+    expect(within(table).getAllByText(/Not built yet/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Machines > Issues', () => {
+  it('keeps only the Doctor problems about a machine or a runner', () => {
+    expect(isSetupIssue(finding())).toBe(true);
+    expect(isSetupIssue(finding({ check: 'runner.logon' }))).toBe(true);
+    expect(isSetupIssue(finding({ check: 'workflow.labels' }))).toBe(false);
+    expect(isSetupIssue(finding({ severity: 'ok' }))).toBe(false);
+  });
+
+  it('counts the findings and the machines only the controller flags, once each', () => {
+    const flagged = machine({ id: 'm2', name: 'off', online: false });
+    const sets = machineIssues([finding()], [machine(), flagged]);
+    expect(sets.findings).toHaveLength(1);
+    expect(sets.flagged.map((f) => f.m.id)).toEqual(['m2']);
+    expect(sets.count).toBe(2);
+    expect(machineIssues(undefined, [machine()]).count).toBe(0);
+  });
+
+  it('shows each finding with its title and counts them on the tab', async () => {
+    const api = list().on('GET', '/api/v1/doctor/findings', { items: [finding()] });
+    renderApp(api, '/pool/machines/issues');
+    expect(await screen.findByText('22 leftovers of an older install')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Issues 1' })).toBeTruthy();
+  });
+
+  it('lists a machine the controller flags with a link to it', async () => {
+    renderApp(
+      list([machine({ id: 'm9', name: 'off-box', online: false })]),
+      '/pool/machines/issues',
+    );
+    const link = await screen.findByRole('link', { name: 'Open off-box' });
+    expect(link.getAttribute('href')).toBe('/pool/machines/m9');
   });
 });

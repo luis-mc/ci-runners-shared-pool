@@ -6,6 +6,7 @@ import type { JobView, RunDef } from './model/types';
 export const WORDS = {
   // States and times of a job and a step.
   wait: 'Waiting for a runner',
+  noRunner: 'no runner',
   notStarted: 'not started',
   notQueued: 'not queued yet',
   skipped: 'skipped',
@@ -58,6 +59,7 @@ export const WORDS = {
   // Empty lists.
   noLiveRun: 'No run is waiting or running here. Change the filters to see more.',
   noRepoRun: 'No run is waiting or running in this repository.',
+  noRepoMatch: 'No repository matches. Choose All or clear the search to see them.',
   noLiveJob: 'No job is waiting or running here. Change the filters to see more.',
   noFinishedRun:
     'No finished run matches. Choose All or another repository, machine or runner to see them.',
@@ -78,13 +80,20 @@ export const refOf = (run: RunDef): string =>
     ? `PR #${run.pr.number}`
     : `${run.event === 'push' ? 'push' : run.event} to ${run.branch}`);
 
-/** A run in words, title first: "Fix cache key on Windows · CI #2731 · moobable". */
+/** The workflow and its run number: "CI #2731"; the workflow alone while the number is unknown (never the run id). */
+export const workflowRun = (run: Pick<RunDef, 'workflow' | 'number'>): string =>
+  run.number ? `${run.workflow} #${run.number}` : run.workflow;
+
+/** A run in words, title first: "Fix cache key on Windows · CI #2731 · moobable". A run without a title of its own
+ * names its workflow once. */
 export const runLabel = (run: RunDef): string =>
-  `${run.title} · ${run.workflow} #${run.number} · ${repoShort(run.repo)}`;
+  [run.title === run.workflow ? '' : run.title, workflowRun(run), repoShort(run.repo)]
+    .filter(Boolean)
+    .join(' · ');
 
 /** A run in a breadcrumb or a link inside a job: "#2731 Fix cache key on Windows". */
 export const runWord = (run: Pick<RunDef, 'number' | 'title'>): string =>
-  `#${run.number} ${run.title}`;
+  run.number ? `#${run.number} ${run.title}` : run.title;
 
 /** The time of a job in words, for a list cell or a timeline line: "waits 40 s", "not queued yet", "4 min 12 s". */
 export function jobTimeWord(j: JobView): string {
@@ -124,3 +133,35 @@ export function jobCounts(jobs: readonly JobView[]): string {
     .map(([s, n]) => `${n} ${word[s] ?? s}`)
     .join(', ');
 }
+
+/** CRSP770 (prototype LOOK222 `TOP_WORDS`): the count facts on a list page's title line ("5 runs going · 3 jobs
+ * waiting"): each the word after a number, one form or [one, many]. */
+export const TOP_WORDS = {
+  going: 'going',
+  waiting: 'waiting',
+  failed: 'failed',
+  running: 'running',
+  stuck: 'stuck',
+  finished: 'finished',
+  runsGoing: ['run going', 'runs going'],
+  jobsWaiting: ['job waiting', 'jobs waiting'],
+  repositories: ['repository', 'repositories'],
+} as const;
+
+/** CRSP770 (prototype LOOK216 `TAB_WORDS`): the tab rows of Repositories, Runs and Jobs, and the Jobs Issues tab. */
+export const TAB_WORDS = {
+  live: 'Live',
+  history: 'History',
+  list: 'List',
+  timeline: 'Timeline',
+  view: 'View',
+  stuck: 'Stuck jobs',
+  stuckEmpty: 'No job is stuck. Every waiting job waits for a free slot.',
+  failedHour: 'Failed in the last hour',
+  failedHourEmpty: 'No job failed or timed out in the last hour.',
+  allFailed: 'Every failed job',
+} as const;
+
+/** The live mark's sentence of a list page (its tooltip and accessible name). */
+export const liveText = (at: string): string =>
+  `Live. Last change ${at}, from the runner (GitHub confirms in a few seconds).`;

@@ -258,6 +258,7 @@ func (e *Engine) stamp(c Check, now time.Time, f Finding) Finding {
 		// R5.4: every finding that is not ok has a fix.
 		f.Fix.Text = "No fix is known for this finding yet."
 	}
+	f = FillFix(f)
 	f = redactFinding(f)
 	if e.Decorate != nil {
 		f = e.Decorate(f)

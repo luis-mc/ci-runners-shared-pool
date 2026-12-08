@@ -1,10 +1,10 @@
 // CRSP732 (WP-A; prototype `VisualBody`): the layout's own picture of the pool, drawn under the Runs and Jobs lists when
 // the View switch says so. It is the body of the old Pool > visual page (CRSP724 retires that page and its address): the
 // same live data (`overview`, `machines`, finished jobs, `timeline`) feed the shared `@crsp/ui/visuals`; only the
-// addresses it links to are the new ones (`paths.ts`). Nothing is drawn from demo data.
+// addresses it links to are the new ones (`paths.ts`). Nothing is drawn from demo data. CRSP770: no freshness line of
+// its own (the page's title line carries the live mark); the view row picks the visual's view.
 import {
   Empty,
-  Freshness,
   Loading,
   Message,
   TextLink,
@@ -69,7 +69,14 @@ function overviewViewOf(
   };
 }
 
-export function VisualBody({ visual }: { visual: LayoutVisual }) {
+export function VisualBody({
+  visual,
+  view,
+}: {
+  visual: LayoutVisual;
+  /** CRSP770: which of the visual's own views the view row picked. */
+  view?: string | undefined;
+}) {
   const client = useClient();
   const nowMs = useNow();
   const tick = useRefreshTick();
@@ -160,11 +167,8 @@ export function VisualBody({ visual }: { visual: LayoutVisual }) {
     );
   const V = visual.Visual;
   return (
-    <>
-      <Freshness at={props.pool.clock} by="runner" />
-      <Suspense fallback={<Loading what={`Loading ${visual.name}`} />}>
-        <V {...props} />
-      </Suspense>
-    </>
+    <Suspense fallback={<Loading what={`Loading ${visual.name}`} />}>
+      <V {...props} view={view} />
+    </Suspense>
   );
 }

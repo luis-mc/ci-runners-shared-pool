@@ -1966,16 +1966,16 @@ func (e InstallationAccountType) Valid() bool {
 
 // Defines values for InstallationRepositorySelection.
 const (
-	All      InstallationRepositorySelection = "all"
-	Selected InstallationRepositorySelection = "selected"
+	InstallationRepositorySelectionAll      InstallationRepositorySelection = "all"
+	InstallationRepositorySelectionSelected InstallationRepositorySelection = "selected"
 )
 
 // Valid indicates whether the value is a known member of the InstallationRepositorySelection enum.
 func (e InstallationRepositorySelection) Valid() bool {
 	switch e {
-	case All:
+	case InstallationRepositorySelectionAll:
 		return true
-	case Selected:
+	case InstallationRepositorySelectionSelected:
 		return true
 	default:
 		return false
@@ -6622,6 +6622,7 @@ func (e ListAnalyticsSuggestionsParamsDays) Valid() bool {
 
 // Defines values for ListAuditEventsParamsKind.
 const (
+	ListAuditEventsParamsKindAll     ListAuditEventsParamsKind = "all"
 	ListAuditEventsParamsKindMachine ListAuditEventsParamsKind = "machine"
 	ListAuditEventsParamsKindPerson  ListAuditEventsParamsKind = "person"
 )
@@ -6629,6 +6630,8 @@ const (
 // Valid indicates whether the value is a known member of the ListAuditEventsParamsKind enum.
 func (e ListAuditEventsParamsKind) Valid() bool {
 	switch e {
+	case ListAuditEventsParamsKindAll:
+		return true
 	case ListAuditEventsParamsKindMachine:
 		return true
 	case ListAuditEventsParamsKindPerson:
@@ -7390,7 +7393,7 @@ type AnalyticsCauseRow struct {
 		// LastResult The result of the newest re-run of the cause. Absent when none was run.
 		LastResult *string `json:"last_result,omitempty"`
 
-		// RerunPassed Of those
+		// RerunPassed Of those, how many had a later attempt that passed.
 		RerunPassed int `json:"rerun_passed"`
 	} `json:"reruns"`
 	Share float32 `json:"share"`
@@ -8480,9 +8483,19 @@ type DoctorFinding struct {
 	// FindingId The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`).
 	FindingId *string `json:"finding_id,omitempty"`
 	Fix       struct {
+		// Admin True when the fix needs administrator rights on the machine.
+		Admin *bool `json:"admin,omitempty"`
+
+		// Command The crsp command that does the fix, when there is one.
 		Command *string `json:"command,omitempty"`
 		Link    *string `json:"link,omitempty"`
-		Text    string  `json:"text"`
+
+		// Target The object the fix changes, for example a machine, a runner or a repository name.
+		Target *string `json:"target,omitempty"`
+		Text   string  `json:"text"`
+
+		// What What the fix does, one sentence.
+		What *string `json:"what,omitempty"`
 	} `json:"fix"`
 
 	// Items The things the finding lists, for example the runner leftovers of a machine (doctor R5.48).
@@ -11411,10 +11424,13 @@ type PoolRenameStepState string
 
 // PoolSettings defines model for PoolSettings.
 type PoolSettings struct {
-	BudgetCpuPct        int `json:"budget_cpu_pct"`
-	BudgetMemoryPct     int `json:"budget_memory_pct"`
-	DefaultJobSlots     int `json:"default_job_slots"`
-	DrainTimeoutMinutes int `json:"drain_timeout_minutes"`
+	BudgetCpuPct    int `json:"budget_cpu_pct"`
+	BudgetMemoryPct int `json:"budget_memory_pct"`
+	DefaultJobSlots int `json:"default_job_slots"`
+
+	// DiskFloorGib The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767).
+	DiskFloorGib        *int `json:"disk_floor_gib,omitempty"`
+	DrainTimeoutMinutes int  `json:"drain_timeout_minutes"`
 
 	// LayersFromJobNeeds CRSP522, IMG8. Layers from job needs. automatic (the default): the controller adds a needed layer itself with no click and records it in the pool's history; an image layer builds aside and the pool switches to it when it is idle; never lowers a pinned Playwright version. offer ("Ask first"): a needed layer is a Needs row with a button.
 	LayersFromJobNeeds *LayerNeedsMode `json:"layers_from_job_needs,omitempty"`
@@ -12929,6 +12945,9 @@ type RunItem struct {
 	RepositoryId     *int64     `json:"repository_id,omitempty"`
 	Result           *JobResult `json:"result,omitempty"`
 
+	// RunNumber CRSP767. GitHub's run number of the workflow (the `#777` in `CI
+	RunNumber *int `json:"run_number,omitempty"`
+
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
 
@@ -12944,7 +12963,10 @@ type RunItem struct {
 	Title    *string `json:"title,omitempty"`
 	Trigger  string  `json:"trigger"`
 	Workflow string  `json:"workflow"`
-	Worktree *string `json:"worktree,omitempty"`
+
+	// WorkflowName CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+	WorkflowName *string `json:"workflow_name,omitempty"`
+	Worktree     *string `json:"worktree,omitempty"`
 }
 
 // RunItemOverallState The state with follow-ups counted. It is the run's own state until the run is done, then follow_up_running while a run it started next (event workflow_run, such as Installers after CI) is queued or running. The own state and the result do not change.
@@ -13095,6 +13117,9 @@ type RunSummary struct {
 	RepositoryId *int64                 `json:"repository_id,omitempty"`
 	Result       *JobResult             `json:"result,omitempty"`
 
+	// RunNumber CRSP767. GitHub's run number of the workflow (the `#777` in `CI
+	RunNumber *int `json:"run_number,omitempty"`
+
 	// StartedAt When the first job of the run started; absent when GitHub gave no time (CRSP521).
 	StartedAt *time.Time `json:"started_at,omitempty"`
 
@@ -13110,9 +13135,12 @@ type RunSummary struct {
 	Title *string `json:"title,omitempty"`
 
 	// TotalSeconds Wall time from created to completed, or to now while open.
-	TotalSeconds *int    `json:"total_seconds,omitempty"`
-	Trigger      string  `json:"trigger"`
-	Workflow     string  `json:"workflow"`
+	TotalSeconds *int   `json:"total_seconds,omitempty"`
+	Trigger      string `json:"trigger"`
+	Workflow     string `json:"workflow"`
+
+	// WorkflowName CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+	WorkflowName *string `json:"workflow_name,omitempty"`
 	Worktree     *string `json:"worktree,omitempty"`
 }
 
@@ -14876,7 +14904,7 @@ type ListAuditEventsParams struct {
 	TargetType *string `form:"target_type,omitempty" json:"target_type,omitempty"`
 	TargetId   *string `form:"target_id,omitempty" json:"target_id,omitempty"`
 
-	// Kind `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported.
+	// Kind `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. `all` keeps both (the Audit log's All chip).
 	Kind *ListAuditEventsParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
 	From *From                      `form:"from,omitempty" json:"from,omitempty"`
 	To   *To                        `form:"to,omitempty" json:"to,omitempty"`

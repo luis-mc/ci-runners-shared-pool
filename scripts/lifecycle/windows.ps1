@@ -112,10 +112,14 @@ $script:VolatileNames = @($script:DbName, "$($script:DbName)-wal", "$($script:Db
 #                     (apps/controller/cmd/crsp/machines_wiring.go writeLocalCredential; apps/controller/internal/machines/service.go LocalCredential).
 #   agent\hostuse.json  the measured host use, restored at start and saved every 5 min and at stop
 #                     (apps/controller/internal/agent/run.go sampleLoop: usePath = DataDir/hostuse.json).
+#   hook\agent.sock  the local socket the agent listens on for the runner hooks (apps/controller/internal/hooks/socket_acl.go
+#                     WindowsSocketDir, CRSP718 put it in the data folder): the service binds a new socket file on every start
+#                     and the file is gone or new after a stop, so it is runtime state, never config or data (LC-10 found it
+#                     "changed" after a reinstall). The rest of hook\ is still compared byte for byte.
 #   updates\installed.json  when the running version was first installed (CRSP598, apps/controller/internal/update/service.go
 #                     recordInstalled): install bookkeeping the service rewrites on the first start of every new version, so an
 #                     upgrade is meant to change it. Any other file in updates\ is still compared byte for byte.
-$script:RuntimeFiles = @('agent\local-join', 'agent\hostuse.json', 'updates\installed.json')
+$script:RuntimeFiles = @('agent\local-join', 'agent\hostuse.json', 'hook\agent.sock', 'updates\installed.json')
 # Download caches under the data folder, by folder. agent-installers\<version>\ holds the agent packages and
 # SHA256SUMS the controller fetches from the release and checks (apps/controller/internal/agentinstallers, CRSP304):
 # regenerable, and filled in the background after each start, so an upgrade adds files without any user data changing.

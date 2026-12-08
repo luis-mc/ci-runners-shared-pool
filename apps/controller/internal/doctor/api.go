@@ -48,6 +48,18 @@ func (f Finding) API() gen.DoctorFinding {
 		l := f.Fix.Link
 		out.Fix.Link = &l
 	}
+	if f.Fix.What != "" {
+		w := f.Fix.What
+		out.Fix.What = &w
+	}
+	if f.Fix.Target != "" {
+		t := f.Fix.Target
+		out.Fix.Target = &t
+	}
+	if f.Fix.Admin {
+		a := true
+		out.Fix.Admin = &a
+	}
 	if len(f.Items) > 0 {
 		items := make([]gen.RunnerLeftover, 0, len(f.Items))
 		for _, it := range f.Items {

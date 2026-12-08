@@ -1,39 +1,47 @@
-// CRSP732 (WP-A): the parts the six list screens share (prototype `reporting11.tsx` small bits): the Live/History switch,
+// CRSP732 (WP-A), CRSP770: the parts the six list screens share (prototype `reporting11.tsx` small bits): the Live/History tabs,
 // the filters of Runs and Jobs in the address, and the one wrapper that draws a list's loading, failed and empty states.
 // Everything is a shared part from `@crsp/ui`; the pages pass data and words.
-import { Message, Segmented, useQueryFilters, type FilterDef } from '@crsp/ui';
+import { Message, useQueryFilters, type FilterDef } from '@crsp/ui';
 import { Fragment, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { repoShort } from './format';
 import { useWhereChoices, type Choice } from './model/lists';
-import { WORDS } from './words';
+import { PageTabs, type PageTab } from './pageTabs';
+import { TAB_WORDS, WORDS } from './words';
 
 export type { FilterDef };
 
-/** Live and History are a switch inside the page; each value keeps its own address. */
+/** CRSP770 (prototype LOOK227 `HistorySwitch`): Live and History are the page's underlined tab row (the shared
+ * `PageTabs`); each tab keeps its own address. Jobs adds its Issues tab (`more`). */
 export function HistorySwitch({
   live,
   history,
-  now,
+  label,
+  more = [],
 }: {
   live: string;
   history: string;
-  now: 'live' | 'history';
+  label: string;
+  more?: readonly PageTab[] | undefined;
 }) {
-  const navigate = useNavigate();
   return (
-    <Segmented<'live' | 'history'>
-      label="Show"
-      allLabel={null}
-      value={now}
-      onChange={(v) => void navigate(v === 'history' ? history : live)}
-      options={[
-        { value: 'live', label: 'Live' },
-        { value: 'history', label: 'History' },
+    <PageTabs
+      label={label}
+      tabs={[
+        { id: 'live', label: TAB_WORDS.live, to: live },
+        { id: 'history', label: TAB_WORDS.history, to: history },
+        ...more,
       ]}
     />
   );
 }
+
+/** CRSP770: the top pages of Pool (Repositories, Runs, Jobs) carry no breadcrumb, as the prototype: the title says
+ * where you are. The frame's trail is emptied while the page is open. */
+export function useNoCrumbs(): void {
+  usePageCrumbs(NO_CRUMBS);
+}
+const NO_CRUMBS: readonly Crumb[] = [];
 
 /** The filters of Runs and Jobs in the address; choosing another machine drops a runner that is not on it. */
 export function useListFilters(): [

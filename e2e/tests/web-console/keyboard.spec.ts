@@ -5,7 +5,7 @@ import { signedIn } from './fixtures';
 test('Ctrl+K opens the palette, finds an area and goes to it', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CRSP' })).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog).toBeVisible();
@@ -24,7 +24,7 @@ test('the palette lists a command only to a role that may use it', async ({ page
     added_at: '2026-11-02T10:00:00Z',
   }).install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CRSP' })).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog).toBeVisible();
@@ -34,7 +34,7 @@ test('the palette lists a command only to a role that may use it', async ({ page
 test('? lists the shortcuts and Escape closes the list', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CRSP' })).toBeVisible();
   await page.keyboard.press('?');
   await expect(page.getByRole('dialog', { name: 'Shortcuts' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -45,26 +45,36 @@ test('/ goes to the search bar, and nothing fires while typing in it', async ({
   page,
 }) => {
   await signedIn().install(page);
-  await page.goto('/setup/pool');
-  await expect(page.getByRole('table', { name: 'Machines' })).toBeVisible();
+  // CRSP767: the Machines list has no search (prototype); Repositories keeps one.
+  await page.goto('/pool/repositories');
+  await expect(page.getByRole('textbox', { name: 'Search repositories' })).toBeVisible();
   await page.keyboard.press('/');
-  await expect(page.getByRole('textbox', { name: 'Search machines' })).toBeFocused();
+  await expect(page.getByRole('textbox', { name: 'Search repositories' })).toBeFocused();
   await page.keyboard.type('?j');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-  await expect(page.getByRole('textbox', { name: 'Search machines' })).toHaveValue('?j');
+  await expect(page.getByRole('textbox', { name: 'Search repositories' })).toHaveValue(
+    '?j',
+  );
 });
 
 test('Down and j move through the page to a row, Up and k come back, Enter opens the row', async ({
   page,
 }) => {
   await signedIn().install(page);
-  await page.goto('/setup/pool');
-  await expect(page.getByRole('table', { name: 'Machines' })).toBeVisible();
-  await page.keyboard.press('/');
-  const search = page.getByRole('textbox', { name: 'Search machines' });
-  await expect(search).toBeFocused();
+  await page.goto('/pool/machines');
+  await expect(
+    page.getByRole('treegrid', { name: /Every machine of the pool/ }),
+  ).toBeVisible();
+  // CRSP767: the Machines list has no search (prototype). Down and Up in a native select change its value, so the walk
+  // starts after the Size and Type selects of the filter row.
+  await page.getByRole('combobox', { name: 'Type' }).focus();
+  await page.keyboard.press('Tab');
   // Down goes through the controls in page order until it reaches the first row.
-  const row = page.locator('[data-list-row]').first();
+  // CRSP767: the list is the shared treegrid; its first body row takes focus.
+  const row = page
+    .getByRole('treegrid', { name: /Every machine of the pool/ })
+    .getByRole('row')
+    .nth(1);
   for (
     let i = 0;
     i < 40 && !(await row.evaluate((el) => el === document.activeElement));
@@ -85,7 +95,7 @@ test('the palette opens with focus in its search box and Down moves into the res
 }) => {
   await signedIn().install(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Now' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CRSP' })).toBeVisible();
   await page.keyboard.press('Control+K');
   const dialog = page.getByRole('dialog', { name: 'Commands' });
   await expect(dialog.getByRole('textbox')).toBeFocused();

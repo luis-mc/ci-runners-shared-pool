@@ -6080,7 +6080,7 @@ export interface components {
             reruns: {
                 /** @description Failed jobs of the cause that have a later attempt. */
                 failed_rerun: number;
-                /** @description Of those */
+                /** @description Of those, how many had a later attempt that passed. */
                 rerun_passed: number;
                 /** @description The result of the newest re-run of the cause. Absent when none was run. */
                 last_result?: string;
@@ -8737,6 +8737,8 @@ export interface components {
             size_slots_from_machine: boolean;
             default_job_slots: number;
             drain_timeout_minutes: number;
+            /** @description The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767). */
+            disk_floor_gib?: number;
             layers_from_job_needs?: components["schemas"]["LayerNeedsMode"];
         };
         /**
@@ -9088,6 +9090,10 @@ export interface components {
         };
         /** @description One run attempt in a list. */
         RunSummary: {
+            /** @description CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown. */
+            workflow_name?: string;
+            /** @description CRSP767. GitHub's run number of the workflow (the `#777` in `CI */
+            run_number?: number;
             /** @description Port P5. The run's title as GitHub shows it. */
             title?: string;
             /** @description Port P5. The GitHub login that started or re-ran the run. */
@@ -9334,6 +9340,10 @@ export interface components {
         };
         /** @description A run attempt with its jobs and needs graph. */
         RunItem: {
+            /** @description CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown. */
+            workflow_name?: string;
+            /** @description CRSP767. GitHub's run number of the workflow (the `#777` in `CI */
+            run_number?: number;
             /** @description Port P5. The run's title as GitHub shows it. */
             title?: string;
             /** @description Port P5. The GitHub login that started or re-ran the run. */
@@ -9883,8 +9893,15 @@ export interface components {
             detail?: string;
             fix: {
                 text: string;
+                /** @description The crsp command that does the fix, when there is one. */
                 command?: string;
                 link?: string;
+                /** @description What the fix does, one sentence. */
+                what?: string;
+                /** @description The object the fix changes, for example a machine, a runner or a repository name. */
+                target?: string;
+                /** @description True when the fix needs administrator rights on the machine. */
+                admin?: boolean;
             };
             needs_admin: boolean;
             /** @description The id POST /api/v1/doctor/fixes takes (`check` and `subject.id` joined by `:`). */
@@ -18110,8 +18127,8 @@ export interface operations {
                 action?: string;
                 target_type?: string;
                 target_id?: string;
-                /** @description `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. */
-                kind?: "person" | "machine";
+                /** @description `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. `all` keeps both (the Audit log's All chip). */
+                kind?: "person" | "machine" | "all";
                 from?: components["parameters"]["From"];
                 to?: components["parameters"]["To"];
                 /** @description Opaque cursor from the previous page's `next_cursor`. */

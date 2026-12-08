@@ -368,7 +368,7 @@ describe('the app-wide update banner', () => {
     await waitFor(() => expect(a.count('POST', '/api/v1/update/install')).toBe(1));
   });
 
-  it('shows progress only in the Updates pane, and one line in the header on other pages (CRSP364, Q-N8)', async () => {
+  it('shows progress only in the Updates pane, and no update line in the header on other pages (CRSP364, CRSP767)', async () => {
     renderApp(
       api(status({ state: 'installing', available: '1.5.0', percent: 60 })),
       '/settings/updates',
@@ -382,13 +382,12 @@ describe('the app-wide update banner', () => {
       api(status({ state: 'installing', available: '1.5.0', percent: 60 })),
       '/settings/users',
     );
-    // LOOK176 (Q-N8): a running update is the one line of the header, not a banner; the line links to Updates.
-    const line = (await screen.findByText(/Updating to v1\.5\.0\./)).closest('span');
-    expect(line).toBeTruthy();
+    // CRSP767: the header has no update line any more, only the version link to Updates (the prototype's header).
+    await screen.findByRole('heading', { name: 'Users' });
+    expect(screen.queryByText(/Updating to v1\.5\.0\./)).toBeNull();
+    const header = document.querySelector('header.ds-header') as HTMLElement;
     expect(
-      within(line as HTMLElement)
-        .getByRole('link', { name: 'Updates' })
-        .getAttribute('href'),
+      (await within(header).findByRole('link', { name: /^v\d/ })).getAttribute('href'),
     ).toBe('/settings/updates');
     expect(document.querySelector('[data-lifecycle="update-banner"]')).toBeNull();
     cleanup();

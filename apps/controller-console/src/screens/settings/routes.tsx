@@ -45,6 +45,21 @@ export const settingsRoutes = (
     <Route path="settings" element={<SettingsListPage />} />
     <Route path="settings/audit" element={<AuditPage />} />
     <Route path="settings/cloud" element={<Navigate to="/pool/shared/cloud" replace />} />
+    {/* CRSP767: the pool values left Settings; their old addresses open the page that has them now. */}
+    {['memory', 'cpu'].map((k) => (
+      <Route
+        key={k}
+        path={`settings/${k}`}
+        element={<Navigate to="/pool/machines/defaults" replace />}
+      />
+    ))}
+    {['public', 'timeout', 'order'].map((k) => (
+      <Route
+        key={k}
+        path={`settings/${k}`}
+        element={<Navigate to="/pool/configuration" replace />}
+      />
+    ))}
     <Route path="pool/shared/cloud" element={<CloudOverflowPage />} />
     <Route path="settings/:key" element={<SettingPage />} />
   </>

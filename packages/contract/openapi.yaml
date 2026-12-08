@@ -6380,9 +6380,10 @@ paths:
           description: >-
             `person` (the default) keeps what people and crsp itself did.
             `machine` keeps what the machines' agents reported.
+            `all` keeps both (the Audit log's All chip).
           schema:
             type: string
-            enum: [person, machine]
+            enum: [person, machine, all]
             default: person
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
@@ -9469,27 +9470,18 @@ components:
           required: [failed_rerun, rerun_passed]
           properties:
             failed_rerun:
-              {
-                type: integer,
-                description: Failed jobs of the cause that have a later attempt.,
-              }
+              type: integer
+              description: Failed jobs of the cause that have a later attempt.
             rerun_passed:
-              {
-                type: integer,
-                description: Of those,
-                how many had a later attempt that passed.,
-              }
+              type: integer
+              description: Of those, how many had a later attempt that passed.
             last_result:
-              {
-                type: string,
-                description: The result of the newest re-run of the cause. Absent when none was run.,
-              }
+              type: string
+              description: The result of the newest re-run of the cause. Absent when none was run.
             last_at:
-              {
-                type: string,
-                format: date-time,
-                description: When the newest re-run finished. Absent when none was run.,
-              }
+              type: string
+              format: date-time
+              description: When the newest re-run finished. Absent when none was run.
         detail:
           type: array
           items:
@@ -13911,6 +13903,11 @@ components:
           type: integer
           minimum: 5
           maximum: 1440
+        disk_floor_gib:
+          type: integer
+          minimum: 0
+          maximum: 2000
+          description: "The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767)."
         layers_from_job_needs:
           $ref: '#/components/schemas/LayerNeedsMode'
       example:
@@ -14493,6 +14490,12 @@ components:
           overall_state,
         ]
       properties:
+        workflow_name:
+          type: string
+          description: CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+        run_number:
+          type: integer
+          description: CRSP767. GitHub's run number of the workflow (the `#777` in `CI #777`). Absent until an event or the runs list carried it.
         title:
           type: string
           description: Port P5. The run's title as GitHub shows it.
@@ -14904,6 +14907,12 @@ components:
           started_next,
         ]
       properties:
+        workflow_name:
+          type: string
+          description: CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+        run_number:
+          type: integer
+          description: CRSP767. GitHub's run number of the workflow (the `#777` in `CI #777`). Absent until an event or the runs list carried it.
         title:
           type: string
           description: Port P5. The run's title as GitHub shows it.
@@ -15908,8 +15917,18 @@ components:
               type: string
             command:
               type: string
+              description: The crsp command that does the fix, when there is one.
             link:
               type: string
+            what:
+              type: string
+              description: What the fix does, one sentence.
+            target:
+              type: string
+              description: The object the fix changes, for example a machine, a runner or a repository name.
+            admin:
+              type: boolean
+              description: True when the fix needs administrator rights on the machine.
         needs_admin:
           type: boolean
         finding_id:

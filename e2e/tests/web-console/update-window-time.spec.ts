@@ -59,9 +59,14 @@ test('the From and Until lines share their edge and height at 360, 393 and 1300 
     const boxes = await lines.evaluateAll((els) =>
       els.map((el) => {
         const line = el.getBoundingClientRect();
-        const box = el.querySelector('.ds-timepicker__box')!.getBoundingClientRect();
+        // LOOK219 (D358): on a phone the time is a button that opens the shared time sheet, in place of the box.
+        const box = el
+          .querySelector('.ds-timepicker__box, .ds-picker-sheet__trigger')!
+          .getBoundingClientRect();
         const keys = Array.from(
-          el.querySelectorAll<HTMLButtonElement>('.ds-timepicker__box button'),
+          el.querySelectorAll<HTMLButtonElement>(
+            '.ds-timepicker__box button, button.ds-picker-sheet__trigger',
+          ),
         ).map((b) => {
           const r = b.getBoundingClientRect();
           return [r.width, r.height];
@@ -92,7 +97,8 @@ test('the From and Until boxes of a new Nights choice also share their edge', as
   await page.goto('/settings/updates');
   // LOOK143: window null is Whenever the pool is idle (no pickers); choosing Nights draws From and Until.
   await page.getByRole('radio', { name: /Between set hours, 02:00 to 05:00/ }).click();
-  const boxes = page.locator('.ds-timepicker__box');
+  // LOOK219 (D358): on a phone each time is a button that opens the shared time sheet, in place of the box.
+  const boxes = page.locator('.ds-timepicker__box, .ds-picker-sheet__trigger');
   await expect(boxes).toHaveCount(2);
   for (const size of WIDTHS) {
     await page.setViewportSize(size);

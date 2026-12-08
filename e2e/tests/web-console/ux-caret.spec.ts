@@ -54,11 +54,11 @@ async function check(page: Page, box: Locator): Promise<void> {
   await expect(page.locator(CARET)).toHaveCount(0);
 }
 
-test('Machines search: the block caret follows the text and goes on blur', async ({
+test('Repositories search: the block caret follows the text and goes on blur (CRSP767: the Machines list has no search box)', async ({
   page,
 }) => {
-  await openRoute(page, { url: '/setup/pool', signedOut: false });
-  await check(page, page.getByRole('textbox', { name: 'Search machines' }));
+  await openRoute(page, { url: '/pool/repositories', signedOut: false });
+  await check(page, page.getByRole('textbox', { name: 'Search repositories' }));
 });
 
 test('Command palette: the block caret follows the text and goes on blur', async ({
@@ -74,8 +74,8 @@ test('Command palette: the block caret follows the text and goes on blur', async
 test('the block is steady under reduced motion and blinks otherwise', async ({
   page,
 }) => {
-  await openRoute(page, { url: '/setup/pool', signedOut: false });
-  await page.getByRole('textbox', { name: 'Search machines' }).focus();
+  await openRoute(page, { url: '/pool/repositories', signedOut: false });
+  await page.getByRole('textbox', { name: 'Search repositories' }).focus();
   const name = () =>
     page.locator(CARET).evaluate((e) => getComputedStyle(e).animationName);
   expect(await name()).toBe('ds-caret-blink');
@@ -95,13 +95,13 @@ test('screenshots', async ({ page }) => {
     for (const where of ['machines', 'palette']) {
       await openRoute(
         page,
-        { url: where === 'machines' ? '/setup/pool' : '/', signedOut: false },
+        { url: where === 'machines' ? '/pool/configuration' : '/', signedOut: false },
         { mode: c.mode, themeName: c.theme },
       );
       let box: Locator;
       let shot: Locator;
       if (where === 'machines') {
-        box = page.getByRole('textbox', { name: 'Search machines' });
+        box = page.getByRole('textbox', { name: 'Search repositories' });
         shot = page.locator('main').first();
       } else {
         await page.keyboard.press('Control+K');

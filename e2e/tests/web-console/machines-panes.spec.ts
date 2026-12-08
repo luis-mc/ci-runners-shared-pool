@@ -7,12 +7,18 @@ for (const width of [360, 393, 1300]) {
   test.describe(`machines at ${width} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('the list is one pane titled Machines, with one primary', async ({ page }) => {
+    test('the list is one pane titled All machines, with one primary', async ({
+      page,
+    }) => {
       await signedIn().install(page);
-      await page.goto('/setup/pool');
-      const pane = page.getByRole('region', { name: 'Machines' });
-      await expect(pane.getByRole('table', { name: 'Machines' })).toBeVisible();
-      await expect(pane.getByRole('textbox', { name: 'Search machines' })).toBeVisible();
+      await page.goto('/pool/machines');
+      // CRSP767: the All machines pane holds the treegrid; the filter row has the System chips, Size and Type, no search.
+      const pane = page.getByRole('region', { name: /^All machines/ });
+      await expect(pane.getByRole('treegrid')).toBeVisible();
+      // A phone folds the filters behind one Filters button (shared Filter bar, LOOK221).
+      if (width >= 700)
+        await expect(page.getByRole('group', { name: 'System' })).toBeVisible();
+      else await expect(page.getByRole('button', { name: /^Filters/ })).toBeVisible();
       await expect(
         page.locator('button[data-primary], a[data-kind="primary"]'),
       ).toHaveCount(1);
@@ -26,7 +32,7 @@ for (const width of [360, 393, 1300]) {
       page,
     }) => {
       await signedIn().install(page);
-      await page.goto('/setup/pool/machines/m1');
+      await page.goto('/pool/machines/m1');
       await expect(
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
@@ -53,14 +59,14 @@ for (const width of [360, 393, 1300]) {
         failure(500, 'internal', 'The controller could not answer.'),
       );
       await mock.install(page);
-      await page.goto('/setup/pool/machines/m1');
+      await page.goto('/pool/machines/m1');
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.getByText(/Could not load the machine/)).toBeVisible();
     });
 
     test('add a machine is inside a pane', async ({ page }) => {
       await signedIn().install(page);
-      await page.goto('/setup/pool/machines/add');
+      await page.goto('/pool/machines/add');
       await expect(page.getByRole('region', { name: 'New machine' })).toBeVisible();
     });
   });

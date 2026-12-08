@@ -111,7 +111,7 @@ const RUNS_ON = 'runs-on: [self-hosted, crsp-pool, linux, x64]';
 // ---------------------------------------------------------------------------------------------------------------
 // Settings: one line each, from the console's own list of settings (drawn by `HelpSettingsList`, which loads with Settings).
 
-const SETTING_GROUPS: readonly SettingGroup[] = ['Pool', 'You', 'System', 'Advanced'];
+const SETTING_GROUPS: readonly SettingGroup[] = ['You', 'System', 'Advanced'];
 
 const settingsBlocks = (): Block[] => {
   const out: Block[] = [
@@ -193,7 +193,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       ),
       code(
         'Install on Linux (the console shows your own)',
-        'curl -fsSL https://crsp.local:8443/install.sh | sudo sh -s -- --join crsp-home --token CRSP-7Q4F-92KD',
+        'curl -fsSL https://crsp.example.com:8443/install.sh | sudo sh -s -- --join crsp-home --token CRSP-7Q4F-92KD',
       ),
       go({ to: ADD_MACHINE, label: 'Open Add a machine' }),
       h('after', 'When it does not come up'),
@@ -244,7 +244,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>
           The pool serves private repositories only. Code from strangers could run on your
           machines, so a public repository needs the{' '}
-          {page('/settings/public', 'Public repositories')} setting turned on first.
+          {page('/pool/configuration', 'Public repositories')} setting turned on first.
         </>,
       ),
     ],
@@ -426,7 +426,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p(
         <>
           The oldest waiting job goes first. Change it with{' '}
-          {page('/settings/order', 'Queue order')}. A newer push to the same branch
+          {page('/pool/configuration', 'Queue order')}. A newer push to the same branch
           cancels the older run, so it frees its place.
         </>,
       ),
@@ -462,9 +462,9 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A job that runs longer than the timeout (360 minutes by default) is stopped, so a stuck job cannot hold a slot for ever.',
       ),
       go(
-        { to: '/settings/memory', label: 'Memory jobs may use' },
-        { to: '/settings/cpu', label: 'CPU jobs may use' },
-        { to: '/settings/timeout', label: 'Job timeout' },
+        { to: '/pool/machines/defaults', label: 'Memory budget' },
+        { to: '/pool/machines/defaults', label: 'CPU budget' },
+        { to: '/pool/configuration', label: 'Job timeout' },
       ),
     ],
   },
@@ -580,8 +580,8 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p(
         <>
           The pool values are the default for every machine:{' '}
-          {page('/settings/memory', 'Memory jobs may use')} and{' '}
-          {page('/settings/cpu', 'CPU jobs may use')}. A machine value wins over them.
+          {page('/pool/machines/defaults', 'Memory budget')} and{' '}
+          {page('/pool/machines/defaults', 'CPU budget')}. A machine value wins over them.
         </>,
       ),
       h('values', 'What you can set'),
