@@ -54,3 +54,4 @@ Branch LOOK214-doctor-help (from origin/LOOK145-prototype-review). Draft PR #898
   The rest is not this task's; left for the owner (no known-list entry added).
 - 15:18 UTC: dev-standards `checks` on 57b6922a failed with DS4 (next-version review gallery stale after component 109). Rebuilt with `design_system.py visuals next-version` at the CI pin db9a623; head 2e0a5606.
 - Note for the owner: CI pins dev-standards db9a623, agent-common names 7f582c8; the two give different generated docs. Build generated docs with db9a623.
+- 2026-12-08 21:40 UTC: PR #898 reports a merge conflict because its base `LOOK145-prototype-review` was deleted. LOOK214 is already in `LOOK145-review-1207` (3f6bd1bd "LOOK218: base = merged review of LOOK214-217"), and the owner changed it since (Help drops On this page, 9e455d46, adaff66d). Nothing left to merge from this branch; closing #898 or retargeting it is the owner's call. No conflict resolution pushed.
