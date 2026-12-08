@@ -21,30 +21,30 @@ const STATES: {
 }[] = [
   {
     name: 'runners with rows',
-    path: '/setup/pool/runners',
-    h1: 'Setup',
-    pane: 'Runners',
+    path: '/pool/runners',
+    h1: 'Runners',
+    pane: 'All runners',
     primaries: 1,
   },
   {
     name: 'runners empty',
-    path: '/setup/pool/runners',
-    h1: 'Setup',
-    pane: 'Runners',
+    path: '/pool/runners',
+    h1: 'Runners',
+    pane: 'All runners',
     empty: ['/api/v1/runners', { items: [] }],
     primaries: 1,
   },
   {
     name: 'runners failed',
-    path: '/setup/pool/runners',
-    h1: 'Setup',
+    path: '/pool/runners',
+    h1: 'Runners',
     failed: '/api/v1/runners',
     primaries: 1,
   },
   {
-    // LOOK187, prototype ImagesScreen: one page at /setup/shared/images, h1 'Images and caches', pane 'Images'.
+    // LOOK187, prototype ImagesScreen: one page at /pool/shared/images, h1 'Images and caches', pane 'Images'.
     name: 'images empty',
-    path: '/setup/shared/images',
+    path: '/pool/shared/images',
     h1: 'Images and caches',
     pane: 'Images',
     empty: ['/api/v1/images', { items: [] }],
@@ -53,7 +53,7 @@ const STATES: {
   {
     // LOOK187: no ?tab= row; Caches is the pane beside Images (prototype ImagesScreen).
     name: 'caches empty',
-    path: '/setup/shared/images',
+    path: '/pool/shared/images',
     h1: 'Images and caches',
     pane: 'Caches',
     empty: ['/api/v1/caches', { items: [] }],
@@ -61,14 +61,14 @@ const STATES: {
   },
   {
     name: 'image detail',
-    path: '/setup/shared/images/img_m1_linux',
+    path: '/pool/shared/images/img_m1_linux',
     h1: 'build-1',
     pane: 'Layers',
     primaries: 1,
   },
   {
     name: 'images failed',
-    path: '/setup/shared/images',
+    path: '/pool/shared/images',
     h1: 'Images and caches',
     failed: '/api/v1/images',
     primaries: 1,
@@ -138,15 +138,19 @@ test('runners: Select all N and Clear sit in the toolbar inside the pane (UX-12)
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
-  await page.goto('/setup/pool/runners');
-  const pane = page.getByRole('region', { name: 'Runners' });
-  await expect(pane.getByRole('button', { name: /^Select all \d+$/ })).toBeVisible();
+  await page.goto('/pool/runners');
+  // CRSP735 (prototype pool11.RunnersScreen): one toolbar holds the search, the filters, Select all N and Clear; the
+  // table "Every runner of the pool" sits in the pane "All runners" under it, and carries the Type column.
+  const toolbar = page.getByRole('group', { name: 'All runners toolbar' });
+  await expect(toolbar.getByRole('button', { name: /^Select all \d+$/ })).toBeVisible();
   await expect(
     page
-      .getByRole('region', { name: 'Machine build-1' })
+      .getByRole('region', { name: 'All runners' })
       .getByRole('columnheader', { name: 'Type' }),
   ).toBeVisible();
-  await pane.getByRole('button', { name: /^Select all \d+$/ }).click();
-  await pane.getByRole('button', { name: 'Clear' }).click();
-  await expect(pane.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  await toolbar.getByRole('button', { name: /^Select all \d+$/ }).click();
+  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeEnabled();
+  await toolbar.getByRole('button', { name: 'Clear' }).click();
+  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeDisabled();
 });

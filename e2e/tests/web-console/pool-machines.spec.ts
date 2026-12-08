@@ -30,7 +30,7 @@ for (const width of [360, 393, 1300]) {
         .install(page);
       await page.goto('/pool/machines');
       // prototype: one sortable Table inside the pane "All machines"
-      const table = page.getByRole('table', {
+      const table = page.getByRole('treegrid', {
         name: 'Every machine of the pool, problems first',
       });
       await expect(table).toBeVisible();
@@ -38,7 +38,7 @@ for (const width of [360, 393, 1300]) {
       // prototype: problem machines first, then the rest
       const first = table.getByRole('row').nth(1);
       await expect(first).toContainText('GameRoomPC');
-      await expect(first).toContainText('needs a look');
+      await expect(first).toContainText('Needs a look');
       // prototype: the reason of a problem sits above the table
       await expect(page.getByText('The Docker disk is 93% full.')).toBeVisible();
       // prototype: the old card and its runner table are gone

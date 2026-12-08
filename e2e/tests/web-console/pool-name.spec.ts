@@ -47,7 +47,7 @@ const rename = (state: string, steps: unknown[]) => ({
   updated_at: '2026-11-28T10:00:00Z',
 });
 const info = { name: 'crsp-home', source: 'default', env_override: false };
-const PATH = '/setup/shared/github/rename';
+const PATH = '/pool/shared/github/rename';
 
 test('first setup asks for the pool name with crsp-home filled in', async ({ page }) => {
   const mock = signedIn()

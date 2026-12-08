@@ -34,7 +34,8 @@ if [ -n "$qnames" ]; then
 fi
 json="${GO_TEST_JSON:-test-results/go-test.json}"
 # CRSP313: GO_TEST_SHARD=K/N runs one share of the packages and chunks (the tests job runs N
-# shards in parallel); unset, it runs everything (Windows, macOS, the local gate).
+# shards in parallel); unset, it runs everything (the local gate). CRSP750: GO_TEST_OS_ONLY=1 (Windows, macOS)
+# runs only the packages with OS-specific code (scripts/ci/go-os-packages.mjs, read by go-tiers.mjs).
 # CRSP318: GO_TEST_RERUN=FILE (written by scripts/ci/rerun_plan.py on a dispatch run after a red run) with
 # mode "narrow" runs only the listed invocations (failed tests plus the packages of changed code), each with
 # the integration limit of 60 s. Any other mode, or no file, runs everything below.

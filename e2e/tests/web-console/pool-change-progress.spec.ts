@@ -124,7 +124,7 @@ for (const size of [
       })
       .on('GET', '/api/v1/repository-plans/:id', () => current);
     await mock.install(page);
-    await page.goto('/setup/repositories/change?to=off&repo=7&repo=8');
+    await page.goto('/pool/repositories/change?to=off&repo=7&repo=8');
     await expect(page.getByText('What is removed').first()).toBeVisible();
     await shot(page, 'review', size.width);
     await page.getByRole('button', { name: /^Turn off 2 repositories/ }).click();
@@ -195,7 +195,7 @@ for (const size of [
       })
       .on('GET', '/api/v1/repository-plans/:id', FRAMES.failed);
     await mock.install(page);
-    await page.goto('/setup/repositories/change?to=off&repo=7&repo=8&plan=p1');
+    await page.goto('/pool/repositories/change?to=off&repo=7&repo=8&plan=p1');
     await expect(
       page.getByText(/GitHub refused: a permission is missing/).first(),
     ).toBeVisible();

@@ -17,7 +17,8 @@ for (const size of [
     const mock = jobsAndDoctor(signedIn()).on('GET', '/api/v1/overview', busyQueue());
     await mock.install(page);
     await page.goto('/analytics/queue');
-    const table = page.getByRole('table', { name: 'Queue, in start order' });
+    // CRSP737: a table whose rows open themselves is a treegrid (aria-expanded is valid only there).
+    const table = page.getByRole('treegrid', { name: 'Queue, in start order' });
     await expect(table).toBeVisible();
     await page.waitForLoadState('networkidle');
     const rows = table.locator('tbody tr[data-list-row]');

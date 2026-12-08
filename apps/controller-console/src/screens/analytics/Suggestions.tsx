@@ -104,8 +104,12 @@ export function Suggestions() {
   };
   return (
     <Page>
-      {open.result.state === 'failed' ? <PageHeader title={W.title} /> : null}
-      <Load result={open.result} what="the suggestions" reload={open.reload}>
+      <Load
+        result={open.result}
+        what="the suggestions"
+        reload={open.reload}
+        heading={W.title}
+      >
         {(page) => {
           const items = ranked(page.items);
           const still = items.filter((f) => !applied.has(f.id)).length;
