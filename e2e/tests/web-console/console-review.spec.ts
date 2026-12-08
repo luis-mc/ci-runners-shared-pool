@@ -65,9 +65,22 @@ for (const { width, height } of WIDTHS) {
       expect(await rows(page, '.ds-numsteps__item')).toBe(n);
     });
 
-    test('Compare says what it shows before the first run (UX-6)', async ({ page }) => {
+    test('Compare says what it shows and loads by itself (UX-6)', async ({ page }) => {
       await open(page, '/analytics/compare', width, height);
-      await expect(page.getByText(/^Nothing compared yet\./)).toBeVisible();
+      // CRSP746 (prototype LOOK215): no Compare button and no "Nothing compared yet": the lead names the repository
+      // and the range, the Repository filter is in the page top, and the jobs read starts on its own.
+      await expect(
+        page.getByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
+      ).toBeVisible();
+      await expect(
+        page
+          .getByRole('group', { name: 'Compare toolbar' })
+          .getByRole('combobox', { name: 'Repository' }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: 'Compare', exact: true }),
+      ).toHaveCount(0);
+      await expect(page.getByText(/^Nothing compared yet\./)).toHaveCount(0);
     });
 
     test('Change pool with nothing chosen keeps Turn on off, with the reason (UX-4)', async ({

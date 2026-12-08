@@ -175,9 +175,19 @@ const SCREENS: {
       m.on('GET', '/api/v1/overview', busyQueue()),
   },
   { name: 'pool history', path: '/jobs/history', ready: 'History' },
-  { name: 'analytics suggestions', path: '/analytics', ready: 'Analytics' },
-  { name: 'analytics insights', path: '/analytics/insights', ready: 'Analytics' },
-  { name: 'analytics run elsewhere', path: '/analytics/elsewhere', ready: 'Analytics' },
+  // CRSP746 (prototype LOOK215): the Analytics area's pages, each with the title it has now.
+  { name: 'analytics overview', path: '/analytics', ready: 'Analytics' },
+  { name: 'analytics suggestions', path: '/analytics/suggestions', ready: 'Suggestions' },
+  { name: 'analytics savings', path: '/analytics/savings', ready: 'Savings' },
+  { name: 'analytics compare', path: '/analytics/compare', ready: 'Compare' },
+  { name: 'analytics charts', path: '/analytics/charts', ready: 'Charts' },
+  {
+    name: 'analytics run elsewhere',
+    path: '/analytics/elsewhere',
+    ready: 'Run elsewhere',
+  },
+  { name: 'analytics run failures', path: '/analytics/failures', ready: 'Run failures' },
+  { name: 'analytics insights', path: '/analytics/insights', ready: 'Insights' },
   {
     name: 'help how crsp picks',
     path: '/help/how-crsp-picks',
@@ -229,13 +239,20 @@ const SCREENS: {
       }),
   },
   { name: 'add runners', path: '/pool/runners/add', ready: 'Add runners' },
-  { name: 'images', path: '/pool/shared/images', ready: 'Images and caches' },
-  { name: 'image detail', path: '/pool/shared/images/img_m1_linux', ready: 'build-1' },
+  // CRSP768 (D346): one Images page, eight tabs, each its own address.
+  { name: 'images', path: '/pool/shared/images', ready: 'Images' },
+  { name: 'images builds', path: '/pool/shared/images?tab=builds', ready: 'Images' },
+  { name: 'images profiles', path: '/pool/shared/images?tab=profiles', ready: 'Images' },
+  { name: 'images caches', path: '/pool/shared/images?tab=caches', ready: 'Images' },
+  { name: 'images mirror', path: '/pool/shared/images?tab=mirror', ready: 'Images' },
   {
-    name: 'downloads',
-    path: '/pool/shared/images?tab=downloads',
-    ready: 'Images and caches',
+    name: 'images retention',
+    path: '/pool/shared/images?tab=retention',
+    ready: 'Images',
   },
+  { name: 'images scans', path: '/pool/shared/images?tab=scans', ready: 'Images' },
+  { name: 'images settings', path: '/pool/shared/images?tab=settings', ready: 'Images' },
+  { name: 'image detail', path: '/pool/shared/images/img_m1_linux', ready: 'build-1' },
   // CRSP636, prototype detail (LOOK130): Settings is a list of rows and each setting opens alone at /settings/<key>, so the
   // old tab addresses redirect to a page whose one heading is the setting's name.
   { name: 'settings access', path: '/settings/access', ready: 'Users' },

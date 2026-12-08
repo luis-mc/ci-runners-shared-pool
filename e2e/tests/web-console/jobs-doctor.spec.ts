@@ -134,21 +134,15 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
     }));
   await mock.install(page);
   await page.goto('/doctor');
-  // LOOK171: one Needs you list holds every problem (the fix first), the Checks pane folds the checks by area.
-  const needs = page.getByRole('region', { name: 'Needs you' });
-  await expect(needs).toContainText('build-2 is offline');
-  await expect(needs).toContainText('No online runner carries');
-  await expect(needs).toContainText('failed');
-  await expect(
-    page
-      .getByRole('region', { name: 'Checks' })
-      .getByText('Machines: 0 pass, 1 with a problem above'),
-  ).toBeVisible();
-  // The run the page started on open: busy, with its progress bar.
+  // CRSP745 (prototype LOOK214): one To fix table holds every problem, worst first, the object as a link and its fix
+  // on the row; Passing folds the checks that pass by area.
+  const toFix = page.getByRole('region', { name: /To fix/ });
+  await expect(toFix).toContainText('build-2');
+  await expect(toFix).toContainText('offline');
+  await expect(toFix).toContainText('No online runner carries');
+  await expect(page.getByRole('region', { name: /Passing/ })).toBeVisible();
+  // The run the page started on open: Run checks again is busy.
   await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
-  await expect(
-    page.getByRole('progressbar', { name: 'Running the doctor' }),
-  ).toBeVisible();
   expect(mock.count('POST', '/api/v1/doctor/runs')).toBe(1);
   state = 'done';
   await expect(page.getByRole('button', { name: 'Run checks again' })).toBeEnabled({
@@ -158,9 +152,6 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
   state = 'running';
   await page.getByRole('button', { name: 'Run checks again' }).click();
   await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
-  await expect(
-    page.getByRole('progressbar', { name: 'Running the doctor' }),
-  ).toBeVisible();
   state = 'done';
   await expect(page.getByRole('button', { name: 'Run checks again' })).toBeEnabled({
     timeout: 10_000,
@@ -276,13 +267,35 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
     'Runners',
     'Shared services',
   ]);
-  // LOOK173: Analytics has no tab row; its pages are reached from the landing's rows.
+});
+
+// CRSP746 (prototype LOOK215): Analytics has a tab row of seven pages, and its Range filter is in the page top.
+test('Analytics: the tabs are in one order and the Range is in the page top', async ({
+  page,
+}) => {
+  await jobsAndDoctor(signedIn())
+    .on('GET', '/api/v1/machines', { items: [] })
+    .install(page);
   await page.goto('/analytics');
   await expect(page.getByRole('heading', { level: 1, name: 'Analytics' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  expect(await page.getByRole('tab').allTextContents()).toEqual([
+    'Overview',
+    'Suggestions',
+    'Savings',
+    'Compare',
+    'Charts',
+    'Run elsewhere',
+    'Run failures',
+  ]);
   await expect(
-    page.getByRole('group', { name: 'Range for all of Analytics' }),
+    page.getByRole('group', { name: 'Analytics toolbar' }).getByRole('combobox', {
+      name: 'Range',
+    }),
   ).toBeVisible();
-  await expect(page.getByRole('tab')).toHaveCount(0);
 });
 
 // LOOK179 (port P21, prototype `Job7Screen`): the job page. Each case names the prototype detail it checks.
@@ -383,8 +396,8 @@ test('Job page: a job that waits for approval says why and has the one next acti
   await expect(page.getByRole('button', { name: 'Approve on GitHub' })).toBeVisible();
 });
 
-// LOOK180 (P24, prototype doctor6.tsx LeftoverPane): the pool-wide leftovers pane asks first, removes machine by
-// machine and says what happened to each item. Needs the page to mount `LeftoversPane` (see the PR body).
+// LOOK180, CRSP745 (prototype LOOK214 LeftoverPane): the To fix row Remove N opens the leftovers pane, which asks
+// first, removes machine by machine and says what happened to each item.
 test('Doctor: the leftovers pane asks first and says removed, kept and already gone per item', async ({
   page,
 }) => {
@@ -431,15 +444,96 @@ test('Doctor: the leftovers pane asks first and says removed, kept and already g
     });
   await mock.install(page);
   await page.goto('/doctor');
+  await expect(page.getByText('Remove 2 leftovers?')).toHaveCount(0);
+  await page
+    .getByRole('button', { name: /^Remove 2/ })
+    .first()
+    .click();
   await expect(page.getByText('Remove 2 leftovers?').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Remove 2 items' }).click();
   // Asks first: nothing was sent before the answer.
   expect(
     mock.calls.some(
       (c) => c.method === 'POST' && c.path.endsWith('runner-leftovers/remove'),
     ),
   ).toBe(false);
-  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await page.getByRole('button', { name: 'Remove 2 items' }).click();
   await expect(page.getByText('Leftovers: 1 of 2 removed')).toBeVisible();
   await expect(page.getByText('kept', { exact: true })).toBeVisible();
+});
+
+// CRSP745 (prototype LOOK214): a problem's row opens its expand (why, what the fix does, the steps by hand), a fix that
+// removes something asks first in a dialog, and a link to the problem opens the page of its object at the row.
+test('Doctor: the row expand says why and the steps by hand; a removal asks first', async ({
+  page,
+}) => {
+  const mock = jobsAndDoctor(signedIn()).on('GET', '/api/v1/doctor/findings', {
+    items: [
+      finding({
+        check: 'runner.registration',
+        severity: 'warn',
+        title: 'old-runner-7 is only on GitHub',
+        detail: 'No machine runs it.',
+        subject: { kind: 'runner', id: 'old-runner-7', name: 'old-runner-7' },
+        fix: { text: 'Remove it from GitHub.' },
+        action: {
+          id: 'remove_github_runner',
+          label: 'Remove',
+          args: { name: 'old-runner-7' },
+        },
+        manual: [
+          {
+            os: 'linux',
+            steps: [
+              'Open the repository settings, Actions, Runners.',
+              'Remove old-runner-7.',
+            ],
+            commands: [],
+          },
+        ],
+      }),
+    ],
+    last_run_at: new Date().toISOString(),
+  });
+  await mock.install(page);
+  await page.goto('/doctor');
+  const toFix = page.getByRole('region', { name: /To fix/ });
+  await toFix.getByText('only on GitHub').click();
+  await expect(toFix.getByText('No machine runs it.')).toBeVisible();
+  await expect(
+    toFix.getByText('Removes the runner from the GitHub runner list.'),
+  ).toBeVisible();
+  await expect(toFix.getByText("I'll do it myself")).toBeVisible();
+  await toFix.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText(
+    'Remove the runner old-runner-7 from GitHub?',
+  );
+  expect(mock.count('POST', '/api/v1/doctor/registration-fixes')).toBe(0);
+});
+
+test('Doctor: a machine problem shows on the machine page at its row', async ({
+  page,
+}) => {
+  await jobsAndDoctor(signedIn())
+    .on('GET', '/api/v1/doctor/findings', {
+      items: [
+        finding({
+          check: 'machine.engine',
+          title: 'Docker is not running on build-1',
+          subject: { kind: 'machine', id: 'm1', name: 'build-1' },
+          fix: { text: 'Start Docker.', link: '/pool/machines/m1' },
+          action: { id: 'start_engine', label: 'Start Docker' },
+        }),
+      ],
+      last_run_at: new Date().toISOString(),
+    })
+    .install(page);
+  await page.goto('/doctor');
+  await expect(page.getByRole('link', { name: 'build-1' }).first()).toHaveAttribute(
+    'href',
+    '/pool/machines/m1',
+  );
+  await page.goto('/pool/machines/m1#problem-machine-engine-m1');
+  const needs = page.getByRole('region', { name: /Needs you/ });
+  await expect(needs).toContainText('Docker is not running');
+  await expect(needs.getByRole('button', { name: 'Start Docker' })).toBeVisible();
 });

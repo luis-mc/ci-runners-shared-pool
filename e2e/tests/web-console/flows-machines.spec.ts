@@ -1,15 +1,7 @@
 // The machine flows of the console against the mocked API: add a machine, Agent recovery, delete runners, runner
 // isolation, and Images and caches (split from flows.spec.ts, LOOK129; the assertions are unchanged).
 import { expect, test } from '@playwright/test';
-import {
-  cache,
-  failure,
-  needingRecovery,
-  openFolds,
-  runner,
-  signedIn,
-  type Call,
-} from './fixtures';
+import { cache, failure, needingRecovery, runner, signedIn, type Call } from './fixtures';
 
 const join = (state: string, extra: object = {}) => ({
   id: 'j1',
@@ -163,25 +155,23 @@ test('Runners show their isolation in words', async ({ page }) => {
   ).toBeAttached();
 });
 
-test('Images and caches opens from the menu and says that there are no images yet', async ({
+test('Images opens from the menu and its Caches tab lists the caches of each machine', async ({
   page,
 }) => {
   const mock = signedIn().on('GET', '/api/v1/settings', {});
   await mock.install(page);
   await page.goto('/');
   await page.getByRole('link', { name: 'Setup', exact: true }).click();
-  // LOOK187: Images and caches is a page under the Shared services tab (prototype ImagesScreen), with Caches as a pane.
+  // CRSP768 (D346): Images is one page under the Shared services tab with eight tabs; Caches is its fourth tab.
   await page.getByRole('tab', { name: 'Shared services', exact: true }).click();
   await page.getByRole('link', { name: 'Images', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Images and caches' }),
-  ).toBeVisible();
-  await expect(page.getByText(/Each machine keeps an image/)).toBeVisible();
-  await openFolds(page);
-  // A cache is one status row (prototype ImagesScreen): its name and size, the machine it is on, and Clear.
-  const row = page.getByText('Tool cache of crsp-linux-1: 3.2 GB');
-  await expect(row).toBeVisible();
-  await expect(page.getByText('On build-1.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Images' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Caches', exact: true }).click();
+  await expect(page).toHaveURL(/tab=caches/);
+  // A cache is one table row: its name, its size, the machine it is on, and Clear.
+  const table = page.getByRole('table', { name: 'Caches of each machine' });
+  await expect(table.getByText('Tool cache of crsp-linux-1')).toBeVisible();
+  await expect(table.getByText('3.2 GB')).toBeVisible();
 });
 
 test('Wipe a cache asks first, names the cache, its size and the job, and wipes on yes', async ({
@@ -202,9 +192,11 @@ test('Wipe a cache asks first, names the cache, its size and the job, and wipes 
       return cache({ state: 'wiping', waiting_for: ['octo/app e2e'] });
     });
   await mock.install(page);
-  await page.goto('/pool/shared/images');
-  await openFolds(page);
-  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await page.goto('/pool/shared/images?tab=caches');
+  await page
+    .getByRole('button', { name: /^Clear/ })
+    .first()
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Clear Tool cache of crsp-linux-1?' });
   await expect(dialog).toContainText('Tool cache of crsp-linux-1, 3.2 GB');
   await expect(dialog).toContainText('octo/app e2e');
