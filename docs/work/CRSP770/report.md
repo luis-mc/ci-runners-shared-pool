@@ -9,6 +9,7 @@ Status: done for review, NOT READY (owner decisions below). Branch CRSP770-pool-
 - [x] Checks: typecheck, lint, vitest, design guards, e2e specs touched.
 - [x] Screens 1300 / 393 px (`screens/`: `console-*` and `proto-*`).
 - [x] Merge origin/CRSP767-screens-parity (3911e399), branch gate PASS on bf5f572e.
+- [x] 17:30 UTC: merged CRSP767 again (4fb2ebd9: RunRows deleted on my side, CHANGES entry renumbered C38 after CRSP767's C32 to C37, my e2e spec scoping kept); branch gate PASS on 32b806b8.
 
 ## What changed
 - Title line: page name, facts (Repositories: runs going, jobs waiting; Runs: going, waiting, failed; Jobs: running, waiting, stuck), live mark. No lead sentence, no "Live. Last change" line, no breadcrumb (`useNoCrumbs`).
@@ -32,7 +33,8 @@ Status: done for review, NOT READY (owner decisions below). Branch CRSP770-pool-
 
 ## Left / owner questions
 - Runs History has no Machine or Runner filter, because the API cannot filter finished runs by them. It needs a small API field if wanted.
-- ux-routes guard breaches come from shared review-build parts (the same ones show on /overview and /pool/machines on base): sort buttons 33 px wide, compact page-control tabs 32 px tall (LOOK225 D372), phone card links 16 px tall, and "no primary button" when the live mark counts as an action. I did not change any guard. These need an owner decision.
+- ux-routes after the second merge: the "no primary button" breach is gone from the Pool pages (CRSP767 brought D427: the live mark is a status). Two classes are left on /repositories, /runs and /jobs: the compact view tabs are 32 px tall, and the phone card links are 16 px tall. CRSP767's /pool/machines and /pool/runners show the same card-link breach. These come from shared parts. I did not change any guard, and the owner decides.
+- PR #930 conflicts with CRSP744-integration only through CRSP767: its branch hits the same five conflicts (hooks.ts, Shell.tsx, radar/Frame.tsx, generated docs). CRSP767 joins first, then I merge it again.
 - Chip `All` contrast is 4.47 in light mode (the shared Chip; also on base /pool/repositories).
 - The ux-table-cells long-value failures on Queue analysis and Runners already fail on base, and those pages are not mine.
 - The header, Notes and colours in the screens are CRSP767's shell, not part of this task.
