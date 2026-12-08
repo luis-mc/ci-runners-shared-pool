@@ -1,4 +1,3 @@
-
 /* LOOK218 (D349): the one time-of-day picker (TimeOfDayPicker.tsx). Two
    labelled columns, Hours and Minutes: an up arrow, the value, a down arrow; a short list under a value while it is
    open. Tokens only. On a wide screen it sits on one line with its label; at phone width the label goes above. */
@@ -108,4 +107,3 @@
     grid-template-columns: repeat(3, max-content);
   }
 }
-
