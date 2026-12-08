@@ -119,7 +119,7 @@ Each word is used for one thing in a wizard (UX-30).
 | Pause | The work holds its place and can go on later. |
 | Try again | A failed action is repeated. It repeats that action only. |
 | Start again | The wizard has ended (Done or Stopped) and the user begins a new run. |
-| Retry | The failed primary of the Remove wizards (LOOK229): the same press as Try again (D386). |
+| Retry | The failed primary of the Remove wizards of the review prototype (LOOK229): the same press as Try again (owner decision D386). Retry stays in Retired words for the product apps until the owner un-retires it; the prototype is outside the guard. |
 | Stopped | Status word (kind off, ○) on the work step of a stopped wizard; Done is not reached (D386). |
 | Put back | Undo what the run changed, when that can be undone. |
 

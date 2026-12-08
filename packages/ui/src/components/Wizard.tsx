@@ -121,7 +121,7 @@ export interface WizardProps {
   /** The primary of a paused or stopped wizard when it is not Start again ("Restart this PC now", "Continue"). */
   endPrimary?: { label: string; onPress: () => void } | undefined;
   onTryAgain?: (() => void) | undefined;
-  /** The words of the failed primary when they are not "Try again" ("Retry" on the Remove wizards, D386). */
+  /** The words of the failed primary when they are not "Try again" (the Remove wizards give their own, D386). */
   tryAgainLabel?: string | undefined;
   /** The first step the user acts on (a read-only step before it has no Back). */
   firstStep?: number | undefined;
