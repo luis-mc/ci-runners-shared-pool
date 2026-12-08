@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Schemas } from '../../../api/api';
-import { activeTrend, percentile, runnerBucket, warningsOf } from './overviewData';
+import {
+  activeTrend,
+  groupWarnings,
+  machineLines,
+  percentile,
+  runnerBucket,
+  warningsOf,
+} from './overviewData';
 
 const finding = (severity: string, id: string): Schemas['DoctorFinding'] =>
   ({
@@ -46,5 +53,35 @@ describe('runnerBucket', () => {
     expect(runnerBucket({ state: 'paused' } as never)).toBe('draining');
     expect(runnerBucket({ state: 'busy' } as never)).toBe('busy');
     expect(runnerBucket({ state: 'gone' } as never)).toBe('offline');
+  });
+});
+
+describe('groupWarnings', () => {
+  it('makes one row per problem kind with its count, errors first', () => {
+    const rows = groupWarnings(
+      warningsOf([finding('warn', 'a'), finding('warn', 'a'), finding('fail', 'c')]),
+    );
+    expect(rows.map((r) => [r.title, r.count, r.kind])).toEqual([
+      ['t-c', 1, 'failed'],
+      ['t-a', 2, 'waiting'],
+    ]);
+  });
+});
+
+describe('machineLines', () => {
+  it('says CPU, memory and disk as whole percents', () => {
+    const [line] = machineLines([
+      {
+        id: 'm',
+        name: 'm',
+        online: true,
+        slots_used: 1,
+        settings: { job_slots: 4 },
+        taking: { taking_jobs: true },
+        load: { cpu_known: true, cpu_pct: 23.4, memory_known: true, memory_pct: 58.6 },
+        worst_disk_used_pct: 74.431656,
+      } as never,
+    ]);
+    expect([line?.cpu, line?.mem, line?.disk]).toEqual([23, 59, 74]);
   });
 });
