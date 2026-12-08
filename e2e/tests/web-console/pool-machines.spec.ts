@@ -66,7 +66,8 @@ for (const width of [360, 393, 1300]) {
         'Jobs over time',
         'Machine facts',
       ])
-        await expect(page.getByRole('region', { name })).toBeVisible();
+        // exact: a table's sideways box (HScroll, LOOK223) is a region named after its pane, "… scroll sideways"
+        await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
       await expect(page.locator('h1')).toHaveCount(1);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

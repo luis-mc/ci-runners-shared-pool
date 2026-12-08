@@ -142,10 +142,11 @@ for (const [id, modes] of Object.entries(look)) {
         primary: w('primary'),
         onprimary: w('onprimary'),
         muted: w('muted'),
-        sel: w('sel'),
-        // reverse video: the cursor row is the primary fill with its own text colour (components 41)
-        cursorBg: w('primary'),
-        cursorFg: w('onprimary'),
+        // LOOK216 (owner, 07 Dec): a row has no selected or cursor fill; a ticked row shows its ticked box and a
+        // focused row the focus ring only, so both rows keep the page and the text colour
+        sel: 'rgba(0, 0, 0, 0)',
+        cursorBg: 'rgba(0, 0, 0, 0)',
+        cursorFg: w('text'),
         // the pane title is cut into the border: primary text over the page colour
         title: w('primary'),
         titleBg: w('page'),

@@ -1379,6 +1379,16 @@ body {
   content: '';
   position: absolute;
   inset: 0;
+  /* D430 (CRSP753): a column narrower than the touch target (a 33 px status column) keeps its look; the press box
+     reaches into the cell before it to 44 px (UX-16, the declared hit box of UX-93). A later cell's box is drawn over
+     an earlier one, so the overlap takes this cell's press; the first column reaches into the next cell instead and
+     is drawn on top. The box never reaches past the table's end, so the table never scrolls for it. */
+  inset-inline-start: min(0px, calc(100% - var(--ds-target-min)));
+}
+.ds-table th[data-sortable]:first-child > .ds-table__sort::before {
+  z-index: 1;
+  inset-inline-start: 0;
+  inset-inline-end: min(0px, calc(100% - var(--ds-target-min)));
 }
 .ds-table th[data-sortable] > .ds-table__sort:focus-visible {
   outline: none;
@@ -1581,11 +1591,41 @@ body {
     column-gap: var(--ds-space-3);
     row-gap: var(--ds-space-1);
   }
-  /* A link in the card is a word in a line of text, not a 44 px box: the row is the large target, the line stays short. */
+  /* A link in the card is a word in a line of text, not a 44 px box: the line stays short. D428 (CRSP753): its hit area
+     is a declared invisible box (UX-16, UX-93), at least 44 by 44 px, centred on the word and kept inside its card. The
+     box is placed on the card (its anchor is the link), so it never widens or scrolls the line or the table, and the
+     line that cuts long words does not cut it. The card's lines keep their own height and row gap, so the boxes of two
+     lines may overlap. */
+  .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded) {
+    position: relative;
+  }
   .ds-table[data-fold='lines'] td .ds-link {
     display: inline;
     min-block-size: 0;
     min-inline-size: 0;
+  }
+  .ds-table[data-fold='lines'] td a[href] {
+    anchor-name: --ds-card-link;
+    anchor-scope: --ds-card-link;
+  }
+  .ds-table[data-fold='lines'] td a[href]::after {
+    --ds-hit-inline: max(var(--ds-target-min), anchor-size(inline));
+    --ds-hit-block: max(var(--ds-target-min), anchor-size(block));
+    content: '';
+    position: absolute;
+    position-anchor: --ds-card-link;
+    inline-size: var(--ds-hit-inline);
+    block-size: var(--ds-hit-block);
+    inset-inline-start: clamp(
+      0px,
+      calc(anchor(center) - var(--ds-hit-inline) / 2),
+      calc(100% - var(--ds-hit-inline))
+    );
+    inset-block-start: clamp(
+      0px,
+      calc(anchor(center) - var(--ds-hit-block) / 2),
+      calc(100% - var(--ds-hit-block))
+    );
   }
   .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::before,
   .ds-table[data-fold='lines'] tbody tr:not(.ds-table__expanded)::after {
@@ -2424,8 +2464,17 @@ legend > .ds-field__changed {
   border-block-end: 0;
 }
 .ds-page-controls > .ds-tabs .ds-tab {
+  position: relative;
   min-block-size: var(--ds-space-6);
   min-inline-size: 0;
+}
+/* D430 (CRSP753): the compact tab (32 px) keeps its look; a declared invisible box makes its hit area 44 by 44 px
+   (UX-16, UX-93), reaching into the gap between the tabs and above and below the row. */
+.ds-page-controls > .ds-tabs .ds-tab::after {
+  content: '';
+  position: absolute;
+  inset-block: min(0px, calc((100% - var(--ds-target-min)) / 2));
+  inset-inline: calc(max(0px, (var(--ds-target-min) - 100%) / 2) * -1);
 }
 .ds-page-controls > .ds-tabs + * {
   padding-inline-start: var(--ds-space-3);

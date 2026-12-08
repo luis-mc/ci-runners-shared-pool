@@ -31,6 +31,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Source:** `packages/ui/src/components/Controls.tsx` (`Tabs`)
 - **Rules:** UX-1, UX-8, UX-17, UX-68.
 - **Guard:** `packages/ui/src/components/Pane.test.tsx` (Tabs); `e2e/tests/web-console/ux-routes.spec.ts` (`tabEdges`, `tabGap`); `e2e/tests/design-layout.spec.ts` (tab row, title gap and left edges).
+- **Compact view tab (D430):** a tab in a page's control row (LOOK225) is 32 px tall with a fine pointer; it declares an invisible hit box of at least 44 by 44 px around it (UX-16), so the row keeps its compact look.
 
 ## 4. Wizard
 
@@ -203,6 +204,7 @@ The body scrolls when the content is taller than the space. The overlay never gr
 - **Row under the cursor (OPS87):** a focused or active row is reverse video. A `Status` in it, and the opened full text of its row (`expandLabel`), take a text colour that reads at WCAG AA on the fill: the status word keeps its meaning in its word and sign, never in a colour that fails on the fill.
 - **Source:** `packages/ui/src/components/Table.tsx`, `packages/ui/src/components.css`
 - **Phone sort and phone cards (D398, D399):** the phone sort control is one block of its stack, with the stack's gap above the table and no margin of its own; a phone card's name wraps onto a second line, never cut with an ellipsis (UX-72).
+- **Hit boxes of small controls (D428, D430):** a link in a phone card stays a word in its line; its hit area is an invisible box of at least 44 by 44 px centred on the word, placed on the card (anchored to the link) and kept inside it, so it never widens, cuts or scrolls the line or the table. A sortable head cell narrower than 44 px reaches its button's box into the cell before it (the first column into the cell after it), never past the table's end. The phone Sort is not a screen action (UX-4, D427).
 - **Rules:** UX-25, UX-16, UX-17, UX-18, UX-39.
 - **Guard:** none yet.
 
