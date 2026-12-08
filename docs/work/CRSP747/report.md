@@ -1,6 +1,6 @@
-# CRSP747 report: port Settings (RELEASE-130)
+# CRSP747 report: port Settings (RELEASE-131)
 
-Status: NOT READY. Core Settings and Audit log ported; States page, screenshots and side-by-side parity not done.
+Status: run 2 in progress (08 Dec). Plan: (1) States page decision, (2) headless screenshots 360/393/1300 of every ported page, (3) side-by-side parity with the prototype at 1300 and 393 px, fix gaps, (4) Radar/Terminal/Bulletin check, (5) e2e specs.patch, (6) checks.
 
 ## Done
 - packages/ui: `PickerSheet`, `TimeSheet`, `TimeOfDayPicker` (two-column time picker, sheet at phone width) moved from the prototype with tests; `TimePicker` phone-sheet branch; `SettingRow` gets `locked` (additive) with a test.
