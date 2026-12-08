@@ -11,3 +11,6 @@ Plan: carry own commits of 763, 760, 761, 762, 772, 773 in order; regenerate gen
 - [x] CRSP772 carried (19 commits; the generated review-visuals commit was skipped as empty, regenerate below). Next-version CHANGES.md and content.md kept both sides.
 - [x] CRSP773 carried (3 commits), no conflicts.
 - [ ] regenerate docs and codegen, checks, e2e gate, push
+- [x] regenerated review visuals; codegen:check no drift; docs_check 0/0; go build and go test (analytics, doctor, api) pass.
+- [x] join fixes: RunnerActionBar drew two primary buttons in one bar (action-bar scan, UX-71), now one Button with state-driven words; deep-link.spec used an old-address regex flagged by oldPaths.test, now asserts the pathname (same strictness).
+- [x] vitest console and scripts/design pass after fixes. Next: go tool task build, e2e gate, remove docs/work, push.
