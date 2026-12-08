@@ -276,7 +276,7 @@ describe('Wizard failed label and stopped state', () => {
       expect(work.textContent).not.toContain('✓');
       expect((items[3]?.querySelector('button') as HTMLButtonElement).disabled).toBe(true);
       expect(primaryOf()?.textContent?.trim()).toBe('Start again');
-      const back = screen.getByRole('button', { name: 'Back' }) as HTMLButtonElement;
+      const back = screen.getByRole<HTMLButtonElement>('button', { name: 'Back' });
       expect(back.disabled).toBe(false);
     });
   }
