@@ -540,22 +540,25 @@ test('settings access shows panes', async ({ page }) => {
   await expect(page.locator('.ds-pane').first()).toBeVisible();
 });
 
-// CRSP159, UX-15, UX-16: on a phone the areas are one Menu button, not four rows of links; every area is
-// reachable by opening it.
+// CRSP159, UX-15, UX-16: on a phone the areas are not four rows of links; every area is reachable. CRSP772 (D367,
+// prototype LOOK224): the phone menu is the shared tab bar at the window foot, four areas and More (the test keeps its
+// name; the one Menu button became the tab bar).
 for (const width of [360, 393]) {
   test(`the areas are one Menu button at ${width} px`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    const button = page.getByRole('button', { name: /^Menu:/ });
-    await expect(button).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Areas' })).toHaveCount(0);
-    expect((await button.boundingBox())?.height ?? 99).toBeLessThanOrEqual(60);
-    await button.click();
-    await expect(
-      page.getByRole('navigation', { name: 'Areas' }).getByRole('link'),
-    ).toHaveCount(7); // CRSP, Pool, Setup, Doctor, Analytics, Settings, Help
+    const bar = page.getByRole('navigation', { name: 'Areas' });
+    await expect(bar).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Menu:/ })).toHaveCount(0);
+    await expect(bar.getByRole('link')).toHaveCount(4); // CRSP, Pool, Setup, Doctor
+    const more = bar.getByRole('button', { name: 'More' });
+    expect((await more.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await more.click();
+    const sheet = page.getByRole('dialog', { name: 'More' });
+    for (const area of ['Analytics', 'Settings', 'Help'])
+      await expect(sheet.getByRole('link', { name: area })).toBeVisible();
   });
 }
 
