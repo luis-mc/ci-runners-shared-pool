@@ -1,9 +1,9 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 21:47 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 21:49 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**183**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
+| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**183**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -50,7 +50,7 @@ gantt
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:30 UTC</sub> | <sub>3m 23s</sub> | <sub>[Tray smoke run 48165861101 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48165861101 "Tray smoke run 48165861101 · push on main")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>1m 19s</sub> | <sub>[website run 48161697435 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697435 "website run 48161697435 · pull request on CRSP744-integration")</sub> |
 
-<sub>CI as of 08 Dec 21:46 UTC · CI 10 workflows: 10 passed</sub>
+<sub>CI as of 08 Dec 21:49 UTC · CI 10 workflows: 10 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -98,12 +98,13 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP760`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor API: crsp saw field, cause links to repositories, 3 new checks (D409)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`CRSP761`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP761`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>08 Dec</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
 | <sub>`CRSP762`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Find why /settings/console reloads and fix it (D413)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP763`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor and Analytics UI for the extras (D409, D410, D404, D405)</sub> | <sub>08 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 | <sub>`CRSP772`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console parity after RELEASE-131 (merged into RELEASE-134, D433)</sub> | <sub>08 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`CRSP773`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Retire console screens the port replaced (redo of stale #894 on RELEASE-131)</sub> | <sub>08 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP773`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Retire console screens the port replaced (redo of stale #894 on RELEASE-131)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP777`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>08 Dec ~22:07</sub> | <sub>—</sub> |
+| <sub>`CRSP783`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Join RELEASE-134 branches onto main after RELEASE-131 squash (conflicts)</sub> | <sub>08 Dec ~22:47</sub> | <sub>—</sub> |
 
 </details>
 
@@ -238,14 +239,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1227)
+## All tasks by feature (1228)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>11</sub> | <sub>136</sub> | <sub>611</sub> | <sub>808</sub> | <sub>81%</sub> |
+| <sub>project</sub> | <sub>12</sub> | <sub>136</sub> | <sub>611</sub> | <sub>809</sub> | <sub>81%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>47</sub> | <sub>179</sub> | <sub>230</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
