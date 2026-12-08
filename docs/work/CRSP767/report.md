@@ -4,8 +4,8 @@ Branch `CRSP767-screens-parity` from `origin/CRSP753-ui-sync`; draft PR to `CRSP
 
 ## Status
 - 09:10 UTC: branch created, setup done (Node 24, gitleaks, pnpm install, docs scripts).
-- 09:20 UTC: draft PR #927 to CRSP744-integration opened.
-- 09:35 UTC: prototype running from origin/LOOK145-review-1207; three agents started by file ownership: A header + overview (items 1-3), B Machines + Pool configuration + Settings moves (items 4, 7), C Runners + Shared services (items 5, 6). Lead merges, writes docs, CHANGES, parity list.
+- 09:13 UTC: draft PR #927 to CRSP744-integration opened.
+- 09:15 UTC: prototype running from origin/LOOK145-review-1207; three agents started by file ownership: A header + overview (items 1-3), B Machines + Pool configuration + Settings moves (items 4, 7), C Runners + Shared services (items 5, 6). Lead merges, writes docs, CHANGES, parity list.
 
 ## Steps
 | # | Step | State |
