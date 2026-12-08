@@ -104,7 +104,6 @@ export function Section({
   );
 }
 
-/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). */
 /** The live mark of a page header's title line (LOOK222): a dot and the time of the last change. The full sentence is its
  * accessible name and tooltip; a press (a tap on a phone) shows it under the title line until a press outside or Escape. */
 export interface PageLive {
@@ -169,6 +168,7 @@ export function PageControls({
   );
 }
 
+/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). With `facts` or `live` the title line also carries the page's counts and the live mark (LOOK222, CRSP745). */
 export function PageHeader({
   title,
   lead,

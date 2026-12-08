@@ -28,7 +28,7 @@ import {
   selectedStatus,
   type RowPress,
 } from '@crsp/ui';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
@@ -254,7 +254,8 @@ function filterDefs(f: {
   ];
 }
 
-export function RunnersList() {
+/** `issues`: the runners' problems (Setup > Runners passes the Doctor's, CRSP745), drawn after the list. */
+export function RunnersList({ issues }: { issues?: ReactNode } = {}) {
   const client = useClient();
   const navigate = useNavigate();
   const session = useSession();
@@ -796,6 +797,7 @@ export function RunnersList() {
                       />
                     )}
                   </Pane>
+                  {issues}
                   {machineList.length > 0 ? (
                     <MoreSection title={WORDS.more}>
                       <RunnersByMachine machines={machineList} runners={data.items} />

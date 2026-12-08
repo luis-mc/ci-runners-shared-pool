@@ -1,5 +1,6 @@
 // CRSP732 (WP-A; prototype `overview205.tsx` data half): the numbers of the six overview cards as pure functions of the
 // loaded lists, so a card and its test read the same numbers. Every count is from the same lists the page it opens shows.
+import { problemPath } from '../../doctor/problems';
 import type { Schemas } from '../../../api/api';
 import type { StatusKind } from '@crsp/ui';
 import type { JobItem, RunView } from '../common/model/types';
@@ -63,7 +64,7 @@ export function warningsOf(findings: readonly Finding[]): Warning[] {
       kind: f.severity === 'fail' ? 'failed' : 'waiting',
       word: f.severity === 'fail' ? 'error' : 'warning',
       title: f.title,
-      to: '/doctor',
+      to: problemPath(f),
     }))
     .sort((a, b) => SEVERITY[a.kind] - SEVERITY[b.kind]);
 }

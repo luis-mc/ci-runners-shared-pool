@@ -4185,3 +4185,41 @@ The topics, in the order of the tree:
 | `/help/settings` | Reference | Settings | Every setting, in one line. |
 | `/help/ports` | Reference | Ports and addresses | Where the console and the agents listen. |
 | `/help/cli` | Reference | CLI | The crsp commands for what you do in the console. |
+
+## Doctor words (CRSP745)
+
+The Doctor of the prototype's LOOK214 (`DOCTOR_WORDS`), ported to the console by CRSP745. One source in the code: `apps/controller-console/src/screens/doctor/doctorWords.ts`; the problem table of the machine, runner and repository pages reads the same words. They replace the LOOK171 Doctor words where both say the same thing (Needs you, Checks, Fix it: crsp will ...).
+
+| Where | Words |
+|---|---|
+| Page title | Doctor |
+| Title line counts | {n} to fix · {m} pass |
+| Live mark sentence | {n} to fix, {m} pass · {time} / Nothing to fix, {m} pass · {time} |
+| Lead before the first run, and its button | No check has run yet. / Run checks |
+| Pane of the problems, its table column, its row button | To fix / Problem / Fix |
+| Row expand names | Why, Fix does, Target, Needs an admin, Help, Caused by, Command: {object} |
+| Row expand values | yes, on that machine / no; Open the guide |
+| Fix does, by action | the fix engine's own words as a sentence (Let the machine take jobs again. Start the container engine. ...); Removes the runner from the GitHub runner list. Cannot be undone. / Deletes the crsp record only. The machine and its other runners are not touched. / Stops and deletes the services, deletes the folders. The runners that work now are not touched. / Gives the account the right to log on as a service again and starts the service. |
+| Row buttons other than a fix | Remove {n} (busy Removing {done} of {n}); Start (busy Starting); Add a machine; I did this, check again (busy Checking) |
+| The fold of the steps by hand | I'll do it myself |
+| The door into the wizard (container engine problem) | Get this machine ready |
+| Status words of a row | offline, draining, problem, GitHub only, crsp only, left over, late, waits |
+| Dialog of a fix that asks first | {action label}; crsp will {does}. This cannot be undone.; Cancel |
+| Dialog of a runner only GitHub knows | Remove the runner {name} from GitHub? No machine runs it and crsp has no record of it, so no job uses it. It cannot be undone; the runner would have to register again. |
+| Dialog of a record only crsp knows | Delete the crsp record of {name}? GitHub has no runner of that name. The machine and its other runners are not touched. |
+| Action bar | Fix all {n}; {n} safe to fix at once.; Fixing {n} |
+| Messages | {title}: the fix failed. {reason} / Fix all stopped at {title}. {reason} / Could not run the checks. {reason} Try again. / The checks failed to run. Run them again. If it fails again, look at the controller log. / The {n} leftovers are handled. |
+| Pane of the passing checks | Passing; {Area} {n} pass; Run checks again (busy Checking) |
+| Its table columns | Level, What it checks, Now (the prototype says Check, a retired word in this version) |
+| Status word of a passing check | pass |
+| Analytics line | {n} suggestion(s) could save {m} min a week |
+| More | More; Last full check; Webhook address; Events; not set |
+| Events values | webhooks on, polling every 15 s as a fallback / webhooks off, polling every 15 s / webhooks failing, polling every 15 s until they answer |
+| Reason of every disabled button for a person who is not an admin | Admins only. |
+| Leftovers pane title | Remove {n} leftovers? / Removing {n} leftovers / Leftovers: {k} of {n} removed |
+| Leftovers lead before | These {n} items were made by an older install. No job uses them. Removing them frees their names and about {size}. |
+| Leftovers lead after | Freed about {size}. {k} item(s) was/were kept, see its line below. {k} could not be removed, see its line below. The runners that work were not touched. |
+| Leftovers status line | Services are stopped, then deleted; folders are deleted. The runners that work now are not touched. / {done} of {n} removed. / Done. This list stays until you leave the page. |
+| Leftovers item words | service, folder, account, download; queued; removing; removed; already gone; kept; failed; Result: {word}: {reason}. |
+| Leftovers buttons | Remove {n} items (busy Removing {done} of {n}); Cancel |
+| Element pages | Needs you; Machine and runner setup issues; Runner setup issues; Repository issues; No repository has an issue. |

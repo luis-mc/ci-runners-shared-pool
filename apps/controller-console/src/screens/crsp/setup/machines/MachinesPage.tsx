@@ -2,6 +2,7 @@
 // every machine, problems first: its state, name, slots busy, the load bars (CPU, Memory, Disk used; only here, D327),
 // system, version and when it was last seen. A row opens its runners. The console's list stays: search and filters,
 // the ticks with Pause, Resume and Remove (CRSP712), Add a machine, and the pool size of each machine.
+import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
 import {
   Button,
   Empty,
@@ -320,23 +321,10 @@ export function MachinesPage() {
                       />
                     )}
                   </Pane>
-                  {all.some((r) => r.problem) ? (
-                    <Pane
-                      title="Machine setup issues"
-                      count={all.filter((r) => r.problem).length}
-                    >
-                      <ul className="ds-plain-list">
-                        {all
-                          .filter((r) => r.problem)
-                          .map((r) => (
-                            <li key={r.m.id}>
-                              <TextLink to={machinePath(r.m.id)}>{r.m.name}</TextLink>
-                              {`: ${r.problem}`}
-                            </li>
-                          ))}
-                      </ul>
-                    </Pane>
-                  ) : null}
+                  <ElementProblems
+                    match={ofKinds('machine', 'runner')}
+                    title="Machine and runner setup issues"
+                  />
                 </>
               )}
               {bulk.dialogs}
