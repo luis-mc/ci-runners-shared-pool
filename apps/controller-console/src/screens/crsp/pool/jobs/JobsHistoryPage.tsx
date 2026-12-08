@@ -1,26 +1,24 @@
 // CRSP732 (WP-A; prototype `reporting11.JobsHistoryScreen`): the jobs that finished, newest first, filtered by result,
 // repository, machine and runner. The controller sends the newest 100 of a filter; the lead says how many match in all.
 // A row opens its steps on a clock. Kept from the old History page, in the one More section: how far back to look and
-// the CSV export of every job that matches (the search box sits in the filter bar).
+// the CSV export of every job that matches (the search box sits in the filter bar). CRSP770: the Jobs top (title line,
+// Live/History/Issues tabs), the filters in the page's control row, the one job list (a row opens the job's page) and the
+// empty wording inside the pane.
 import {
+  Empty,
   ExportButton,
   FilterBar,
-  Message,
   MoreSection,
   Page,
-  PageHeader,
+  PageControls,
   Pane,
   SelectField,
-  Table,
   Text,
 } from '@crsp/ui';
 import { useMemo, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { Load } from '../../../common';
-import { JobDetail, jobColumns } from '../../common/JobRows';
-import { JOBS_HISTORY, JOBS_LIVE } from '../../common/links';
 import {
-  HistorySwitch,
   Reloadable,
   repoDef,
   resultDef,
@@ -34,7 +32,9 @@ import {
   useJobsExportQuery,
   useRepoNames,
 } from '../../common/model/lists';
+import { JobsByRun } from '../../common/runJobs';
 import { WORDS } from '../../common/words';
+import { JobsTop } from './jobsTop';
 import { jobsCsv } from './jobsCsv';
 
 const RANGES = [
@@ -82,51 +82,35 @@ function JobsHistory({ reload }: { reload: () => void }) {
 
   return (
     <Page>
-      <HistorySwitch live={JOBS_LIVE} history={JOBS_HISTORY} now="history" />
-      <Load result={finished} what="finished jobs" reload={reload} heading="Jobs history">
+      <JobsTop />
+      <Load result={finished} what="finished jobs" reload={reload}>
         {({ rows, total }) => (
           <>
-            <PageHeader
-              title="Jobs history"
-              lead={`The latest jobs that finished, newest first (${total} in all${total > rows.length ? `, the newest ${rows.length} shown` : ''}). A row opens its steps on its clock.`}
-            />
-            <FilterBar
-              label="Finished jobs"
-              search={{
-                value: f.q ?? '',
-                onChange: (v) => setF('q', v),
-                label: 'Search jobs',
-                placeholder: 'Search, or repo: job: branch: machine: result: label:',
-                // Component 67: focus starts in the search box when the list opens.
-                autoFocus: true,
-              }}
-              filters={[
-                resultDef(f.result ?? '', true),
-                repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                ...where,
-              ]}
-              onChange={setF}
-              count={plural(rows.length, 'job', 'jobs')}
-            />
+            <PageControls>
+              <FilterBar
+                label="Finished jobs"
+                search={{
+                  value: f.q ?? '',
+                  onChange: (v) => setF('q', v),
+                  label: 'Search jobs',
+                  placeholder: 'Search, or repo: job: branch: machine: result: label:',
+                  // Component 67: focus starts in the search box when the list opens.
+                  autoFocus: true,
+                }}
+                filters={[
+                  resultDef(f.result ?? '', true),
+                  repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+                  ...where,
+                ]}
+                onChange={setF}
+                count={`${plural(rows.length, 'job', 'jobs')}, newest first, of ${total}`}
+              />
+            </PageControls>
             <Pane title="Finished jobs" count={rows.length}>
               {rows.length === 0 ? (
-                <Message tone="note" dismissible={false}>
-                  {WORDS.noFinishedJob}
-                </Message>
+                <Empty title={WORDS.noFinishedJob} />
               ) : (
-                <Table
-                  caption="Finished jobs"
-                  columns={jobColumns(true)}
-                  rows={rows}
-                  rowKey={(r) => r.job.id}
-                  rowLabel={(r) => r.job.name}
-                  fold="lines"
-                  detail={{
-                    label: 'Timeline',
-                    rowOpen: true,
-                    render: (r) => <JobDetail item={r} />,
-                  }}
-                />
+                <JobsByRun caption="Finished jobs" jobs={rows} time="history" />
               )}
             </Pane>
             <MoreSection>

@@ -11,6 +11,8 @@ export const RUNS_LIVE = '/runs';
 export const RUNS_HISTORY = '/runs/history';
 export const JOBS_LIVE = '/jobs';
 export const JOBS_HISTORY = '/jobs/history';
+/** CRSP770: the Jobs Issues tab (stuck jobs, failures of the last hour). */
+export const JOBS_ISSUES = '/jobs/issues';
 
 // Setup: the management area (its addresses start with /pool).
 export const SETUP_ROOT = '/pool';
