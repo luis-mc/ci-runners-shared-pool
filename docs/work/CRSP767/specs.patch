@@ -1,20 +1,109 @@
 diff --git a/e2e/tests/design-layout.spec.ts b/e2e/tests/design-layout.spec.ts
-index 548f4f32..c9613d75 100644
+index 548f4f32..779bd6b2 100644
 --- a/e2e/tests/design-layout.spec.ts
 +++ b/e2e/tests/design-layout.spec.ts
-@@ -246,10 +246,10 @@ const SCREENS: {
-     ready: 'Public repositories',
+@@ -240,16 +240,17 @@ const SCREENS: {
+   // old tab addresses redirect to a page whose one heading is the setting's name.
+   { name: 'settings access', path: '/settings/access', ready: 'Users' },
+   { name: 'link this tray', path: '/tray/link?ticket=t1', ready: 'Link this tray' },
++  // CRSP767: Public repositories and Queue order left Settings; Pool configuration has both (the old addresses redirect).
+   {
+-    name: 'settings repositories',
+-    path: '/settings/repositories',
+-    ready: 'Public repositories',
++    name: 'settings sign-in',
++    path: '/settings/sign-in',
++    ready: 'Stay signed in',
    },
    {
 -    name: 'settings queue order',
 +    name: 'pool configuration queue order (the old /settings/order address redirects here)',
      path: '/settings/order',
-     ready: 'Queue order',
+-    ready: 'Queue order',
 -    loads: ['/api/v1/settings/pool', '/api/v1/settings/queue'],
++    ready: 'Pool configuration',
 +    loads: ['/api/v1/settings/queue'],
    },
    { name: 'settings themes', path: '/settings/themes', ready: 'Look' },
    { name: 'settings networking', path: '/settings/networking', ready: 'Notices' },
+diff --git a/e2e/tests/web-console/console-review.spec.ts b/e2e/tests/web-console/console-review.spec.ts
+index ed5c5ee8..9a3e9de4 100644
+--- a/e2e/tests/web-console/console-review.spec.ts
++++ b/e2e/tests/web-console/console-review.spec.ts
+@@ -103,7 +103,8 @@ for (const { width, height } of WIDTHS) {
+ 
+     // CRSP636, prototype detail (UX-114, SETTING_BAR_WORDS): the bar of a setting's own page says "Nothing changed yet."
+     test('the edit bar says Nothing changed yet once (UX-38)', async ({ page }) => {
+-      await open(page, '/settings/repositories', width, height);
++      // CRSP767: Repositories left Settings (Pool configuration has it now); Stay signed in keeps a setting's own bar.
++      await open(page, '/settings/sign-in', width, height);
+       const bar = page.getByRole('region', { name: 'Actions' });
+       // Once on screen: the same words are also read out as the reason of Save, in a visually hidden span.
+       await expect(
+diff --git a/e2e/tests/web-console/flows-machines.spec.ts b/e2e/tests/web-console/flows-machines.spec.ts
+index 767f00ae..454d6958 100644
+--- a/e2e/tests/web-console/flows-machines.spec.ts
++++ b/e2e/tests/web-console/flows-machines.spec.ts
+@@ -129,35 +129,25 @@ test('Agent recovery: the state is shown, Recover is locked while it runs, then
+   await expect(section.getByRole('button', { name: 'Recover' })).toBeDisabled();
+ });
+ 
+-test('Remove runners names each runner and its job, then removes with the yes', async ({
+-  page,
+-}) => {
++// CRSP767: the list has no row ticks or bulk Remove (prototype `RunnersScreen`); a failed runner is removed from its row on the
++// Issues tab, and the question names the runner.
++test('Remove a failed runner names it, then removes with the yes', async ({ page }) => {
+   const mock = signedIn()
+     .on('GET', '/api/v1/runners', {
+       items: [
+         runner({
+-          state: 'busy',
+-          current_job: {
+-            id: 9,
+-            repository: 'octo/app',
+-            run_id: 1,
+-            run_attempt: 1,
+-            github_job_id: 1,
+-            job_name: 'e2e',
+-            labels: [],
+-            state: 'running',
+-          },
++          state: 'failed',
++          failed_reason: 'The runner service stopped.',
++          reason: 'The runner service stopped.',
+         }),
+       ],
+     })
+     .on('DELETE', '/api/v1/runners/:id', runner());
+   await mock.install(page);
+-  await page.goto('/pool/runners');
+-  await page.getByRole('checkbox', { name: 'Select crsp-linux-1' }).check();
+-  await page.getByRole('button', { name: 'Remove 1 runner' }).click();
++  await page.goto('/pool/runners/issues');
++  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+   const dialog = page.getByRole('dialog', { name: 'Remove these runners?' });
+   await expect(dialog).toContainText('Runner crsp-linux-1');
+-  await expect(dialog).toContainText('octo/app e2e');
+   await dialog.getByRole('button', { name: 'Remove' }).click();
+   await expect.poll(() => mock.count('DELETE', '/api/v1/runners/r1')).toBe(1);
+ });
+diff --git a/e2e/tests/web-console/jobs-doctor.spec.ts b/e2e/tests/web-console/jobs-doctor.spec.ts
+index 0aba9a6b..1b1d011b 100644
+--- a/e2e/tests/web-console/jobs-doctor.spec.ts
++++ b/e2e/tests/web-console/jobs-doctor.spec.ts
+@@ -266,7 +266,10 @@ test('Pool and Analytics: the tabs are in one order', async ({ page }) => {
+     'aria-selected',
+     'true',
+   );
+-  expect(await page.getByRole('tab').allTextContents()).toEqual([
++  // CRSP767: Machines has its own List / Default settings / Issues tab row; the Setup row is the first tab list.
++  expect(
++    await page.getByRole('tablist').first().getByRole('tab').allTextContents(),
++  ).toEqual([
+     'Repositories',
+     'Pool configuration',
+     'Machines',
 diff --git a/e2e/tests/web-console/keyboard.spec.ts b/e2e/tests/web-console/keyboard.spec.ts
 index b89e21a3..634c0817 100644
 --- a/e2e/tests/web-console/keyboard.spec.ts
@@ -85,6 +174,23 @@ index abe229bd..b2768934 100644
        await expect(
          page.locator('button[data-primary], a[data-kind="primary"]'),
        ).toHaveCount(1);
+diff --git a/e2e/tests/web-console/pool-machines.spec.ts b/e2e/tests/web-console/pool-machines.spec.ts
+index 8c7ae7cf..613dd24d 100644
+--- a/e2e/tests/web-console/pool-machines.spec.ts
++++ b/e2e/tests/web-console/pool-machines.spec.ts
+@@ -39,8 +39,11 @@ for (const width of [360, 393, 1300]) {
+       const first = table.getByRole('row').nth(1);
+       await expect(first).toContainText('GameRoomPC');
+       await expect(first).toContainText('Needs a look');
+-      // prototype: the reason of a problem sits above the table
++      // CRSP767: the prototype list has no reason line; the reason is on the Issues tab (machines8 MachinesScreen).
++      await expect(page.getByText('The Docker disk is 93% full.')).toHaveCount(0);
++      await page.getByRole('tab', { name: /^Issues/ }).click();
+       await expect(page.getByText('The Docker disk is 93% full.')).toBeVisible();
++      await page.getByRole('tab', { name: 'List' }).click();
+       // prototype: the old card and its runner table are gone
+       await expect(page.getByRole('region', { name: 'build-1' })).toHaveCount(0);
+       expect(
 diff --git a/e2e/tests/web-console/registry.spec.ts b/e2e/tests/web-console/registry.spec.ts
 index 78205ecf..ac9df737 100644
 --- a/e2e/tests/web-console/registry.spec.ts
@@ -200,8 +306,52 @@ index 1f9c6c38..f6337a71 100644
 +  await expect(page.getByRole('checkbox')).toHaveCount(0);
 +  await expect(page.getByRole('button', { name: 'Every state' })).toBeVisible();
  });
+diff --git a/e2e/tests/web-console/runners-table-layout.spec.ts b/e2e/tests/web-console/runners-table-layout.spec.ts
+index a7a71899..4d99ee4d 100644
+--- a/e2e/tests/web-console/runners-table-layout.spec.ts
++++ b/e2e/tests/web-console/runners-table-layout.spec.ts
+@@ -64,22 +64,9 @@ for (const width of [360, 393, 1300, 1850] as const) {
+     });
+     expect(overlaps).toEqual([]);
+ 
+-    if (width >= 600) {
+-      // the reason sits under the state word, in the State cell
+-      const state = table.locator('tbody tr').nth(2).locator('td[data-label="State"]');
+-      const word = await state.locator('.ds-status').boundingBox();
+-      const reason = await state.locator('[data-long]').boundingBox();
+-      expect(reason!.y).toBeGreaterThanOrEqual(word!.y + word!.height - 1);
+-      // the action column is whole: its button is inside the table's own box
+-      const frame = await table.locator('xpath=..').boundingBox();
+-      const act = await table
+-        .locator('tbody tr')
+-        .first()
+-        .locator('.ds-table__action .ds-button')
+-        .boundingBox();
+-      if (width >= 1300)
+-        expect(act!.x + act!.width).toBeLessThanOrEqual(frame!.x + frame!.width + 1);
+-    }
++    // CRSP767: the list has no State cell with a reason under the state word and no row action column (prototype
++    // `RunnersScreen`: Status, Runner, Machine, Type, System, Size, Running, CPU, Memory, Jobs today); the reasons are
++    // on the Issues tab. What stays is the no-overlap and no-overflow part above.
+     if (width < 1300 && width >= 600) {
+       // below 1300 px the table scrolls inside its own box
+       const box = await table
+diff --git a/e2e/tests/web-console/settings-no-dead-bar.spec.ts b/e2e/tests/web-console/settings-no-dead-bar.spec.ts
+index 3139e017..94941ece 100644
+--- a/e2e/tests/web-console/settings-no-dead-bar.spec.ts
++++ b/e2e/tests/web-console/settings-no-dead-bar.spec.ts
+@@ -4,7 +4,8 @@
+ import { expect, test } from '@playwright/test';
+ import { signedIn } from './fixtures';
+ 
+-for (const path of ['/settings/repositories']) {
++// CRSP767: Public repositories left Settings (it is on Pool configuration), so the page with the bar is Stay signed in.
++for (const path of ['/settings/sign-in']) {
+   test(`${path} has one action bar at 1300 px`, async ({ page }) => {
+     await page.setViewportSize({ width: 1300, height: 900 });
+     await signedIn().install(page);
 diff --git a/e2e/tests/web-console/settings-save-bar.spec.ts b/e2e/tests/web-console/settings-save-bar.spec.ts
-index 42c5084b..1924a5be 100644
+index 42c5084b..41e7c359 100644
 --- a/e2e/tests/web-console/settings-save-bar.spec.ts
 +++ b/e2e/tests/web-console/settings-save-bar.spec.ts
 @@ -1,35 +1,35 @@
@@ -212,7 +362,7 @@ index 42c5084b..1924a5be 100644
 +}) => {
 +  await signedIn().install(page);
 +  await page.goto('/settings/memory');
-+  await expect(page).toHaveURL(/\/pool\/machines\/defaults$/);
++  await expect.poll(() => new URL(page.url()).pathname).toBe('/pool/machines/defaults');
 +});
 +
  test('settings save bar stays in view and is stable after save', async ({ page }) => {
@@ -298,3 +448,80 @@ index c8e4eb9a..3191226f 100644
          shot = page.locator('main').first();
        } else {
          await page.keyboard.press('Control+K');
+diff --git a/e2e/tests/web-console/ux-runners-table.spec.ts b/e2e/tests/web-console/ux-runners-table.spec.ts
+index f7f6334a..f958d2a2 100644
+--- a/e2e/tests/web-console/ux-runners-table.spec.ts
++++ b/e2e/tests/web-console/ux-runners-table.spec.ts
+@@ -23,7 +23,8 @@ async function open(page: import('@playwright/test').Page, width: number) {
+   mock.on('GET', '/api/v1/runners/:id', failure(404, 'not_found', 'No such runner.'));
+   await mock.install(page);
+   await page.setViewportSize({ width, height: 900 });
+-  await page.goto('/pool/runners');
++  // CRSP767: the failed runner and its Remove are on the Issues tab (prototype `ProblemsPane`); the list has no row buttons.
++  await page.goto('/pool/runners/issues');
+   await expect(page.getByRole('heading', { level: 1, name: 'Runners' })).toBeVisible();
+ }
+ 
+@@ -34,7 +35,7 @@ for (const width of [1300, 1000, 393]) {
+     await open(page, width);
+     // CRSP712: the failed-runner row button is named Remove; the action bar holds a disabled Remove too, so look in the table.
+     const remove = page
+-      .getByRole('table', { name: 'Every runner of the pool' })
++      .getByRole('table', { name: 'Runner setup issues' })
+       .getByRole('button', { name: 'Remove', exact: true });
+     await expect(remove).toHaveCount(1);
+     const box = await remove.boundingBox();
+@@ -50,45 +51,14 @@ for (const width of [1300, 1000, 393]) {
+     expect(box?.height ?? 999).toBeLessThanOrEqual(control + 1);
+     // The word is whole on one line: Remove is not cut into pieces.
+     expect(await remove.evaluate((b) => b.textContent)).toBe('Remove');
+-    const state = page
+-      .locator('td', { has: page.getByText(REASON) })
+-      .locator('.ds-table__value')
+-      .first();
+-    const gap = await state.evaluate((v: HTMLElement, text: string): number => {
+-      const status = v.querySelector('.ds-status');
+-      const reason = Array.from(v.children).find((c) =>
+-        (c.textContent ?? '').includes(text),
+-      );
+-      if (!status || !reason) return -1;
+-      const a: DOMRect = status.getBoundingClientRect();
+-      const b: DOMRect = reason.getClientRects()[0] ?? reason.getBoundingClientRect();
+-      // Same line: the space between the end of the word and the start of the reason; stacked: below it.
+-      // CRSP710: the reason sits under the state word; a stacked reason has all the room it needs.
+-      return b.top > a.top + 2 ? 99 : b.left - a.right;
+-    }, REASON);
+-    expect(gap).toBeGreaterThan(2);
++    // CRSP767: the Issues row is one sentence (the status mark, the runner, its machine and the word), so the state
++    // is not a cell with a reason beside it; the full error opens under the row. The state word has its space there.
++    await expect(
++      page
++        .getByRole('table', { name: 'Runner setup issues' })
++        .getByText(/on build-1, failed/),
++    ).toBeVisible();
+   });
+ }
+ 
+-// CRSP298, UX-86: the pool's numbers are stat tiles (label and number), on every width; the page does not scroll sideways.
+-for (const width of [1300, 393, 360]) {
+-  test(`runners at ${width} px: the pool is a row of stat tiles`, async ({ page }) => {
+-    await open(page, width);
+-    const tiles = page.locator('.ds-stat-grid .ds-stat');
+-    await expect(tiles).toHaveText([
+-      'Runners 2',
+-      'Busy 0 of 2',
+-      'Idle 1',
+-      'Not taking jobs 1',
+-    ]);
+-    await expect(tiles.filter({ hasText: 'Not taking jobs' })).toHaveAttribute(
+-      'data-tone',
+-      /warn|bad|problem|warning/,
+-    );
+-    await expect(page.locator('.ds-facts')).toHaveCount(0);
+-    const overflow = await page.evaluate(
+-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+-    );
+-    expect(overflow).toBe(false);
+-  });
+-}
++// CRSP767: the stat tiles of the pool (CRSP298, UX-86) are gone; the prototype Runners page has title facts, no tiles.

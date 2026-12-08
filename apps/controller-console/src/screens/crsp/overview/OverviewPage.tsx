@@ -7,6 +7,7 @@ import {
   BarList,
   Card,
   CardGrid,
+  Cluster,
   FactGrid,
   Meter,
   Page,
@@ -462,11 +463,12 @@ function MachinesCard() {
               </p>
               {lines.map((l) => (
                 <div key={l.id} className="ds-stack" data-gap="tight">
-                  <p className="ds-text">
-                    <TextLink to={`${MACHINES_PATH}/${l.id}`}>{l.name}</TextLink>{' '}
-                    <Status kind={l.kind} word={l.word} />{' '}
+                  {/* A wrapping row: a long name takes its own line instead of running under the state and the slots. */}
+                  <Cluster gap="tight">
+                    <TextLink to={`${MACHINES_PATH}/${l.id}`}>{l.name}</TextLink>
+                    <Status kind={l.kind} word={l.word} />
                     <SlotRow used={l.busy} total={l.total} />
-                  </p>
+                  </Cluster>
                   <p className="ds-text">
                     {(
                       [
