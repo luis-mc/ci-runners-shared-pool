@@ -15,6 +15,14 @@ import { useKeyHints } from './KeyHints';
 import { HScroll } from './HScroll';
 import { Pane } from './Pane';
 import { ShortText } from './ShortText';
+import {
+  SortControl,
+  SortHead,
+  sortCellProps,
+  sortRows,
+  type SortState,
+  type TableSortWords,
+} from './TableSort';
 
 export interface Column<T> {
   id: string;
@@ -47,9 +55,43 @@ export interface Column<T> {
   middle?: ((row: T) => string) | undefined;
   /** The cell holds free text (a sentence in a node, not a string): it wraps instead of staying on one line. */
   wrap?: true | undefined;
-  /** With the table's `fold="lines"`: the line of the phone row this cell is on (1 or 2); the cells of a line sit side by side. */
-  line?: 1 | 2 | undefined;
+  /**
+   * With the table's `fold="lines"`: the line of the phone row this cell is on. 1: the title line (status mark, the
+   * name, the key number); 2: the facts, one muted line separated by ' · ' (a long fact is cut with an ellipsis, never
+   * broken inside a word); 3: longer text that wraps. Without it: the first two columns are line 1, the rest line 2.
+   */
+  line?: 1 | 2 | 3 | undefined;
+  /** On line 1: the key number (a duration, a time), at the right end of the title line. Without it the last of three or more line 1 columns is. */
+  end?: true | undefined;
 }
+
+/** What a column is in the phone row of a `fold="lines"` table (one place, so every table folds the same way). */
+export type FoldSlot = 'mark' | 'name' | 'end';
+export interface FoldPlan {
+  line: 1 | 2 | 3;
+  slot?: FoldSlot | undefined;
+}
+
+/** The line and slot of every column in a `fold="lines"` row. Declared `line` wins; the rest follows the defaults. */
+export function foldPlan<T>(columns: readonly Column<T>[]): FoldPlan[] {
+  const plan: FoldPlan[] = columns.map((c, i) => ({
+    line: c.line ?? (i < 2 ? 1 : 2),
+  }));
+  const one = columns.flatMap((c, i) => (plan[i]!.line === 1 && !c.secondary ? [i] : []));
+  let end = one.find((i) => columns[i]!.end);
+  if (end === undefined && one.length >= 3) end = one[one.length - 1];
+  const rest = one.filter((i) => i !== end);
+  const name =
+    rest.find((i) => columnKind(columns[i]!) === 'grow') ?? rest[rest.length - 1];
+  for (const i of one) {
+    plan[i]!.slot = i === end ? 'end' : i === name ? 'name' : 'mark';
+  }
+  return plan;
+}
+
+/** A cell with nothing to show leaves no ' · ' behind in the muted line. */
+const isEmptyCell = (n: ReactNode): boolean =>
+  n === null || n === undefined || n === false || n === '';
 
 /** Free text (a reason, a message) wraps in its cell; a short id, a number or a time never breaks (LOOK203). */
 const FREE_TEXT_AT = 24;
@@ -58,6 +100,14 @@ function isFreeText(node: ReactNode): true | undefined {
 }
 
 export type ColumnKind = 'fit' | 'grow';
+
+/**
+ * LOOK218: in a table that is not one line, a column given a `grow` share is the text column: it wraps when the row
+ * actions or the pane leave it less room, so the table never scrolls sideways (UX-49).
+ */
+function textWraps<T>(c: Pick<Column<T>, 'grow'>, oneLine: boolean): true | undefined {
+  return !oneLine && c.grow !== undefined ? true : undefined;
+}
 
 /** The kind of a column: its own, else `grow` for long text and `fit` for everything else. */
 export function columnKind<T>(c: Pick<Column<T>, 'kind' | 'long' | 'grow'>): ColumnKind {
@@ -204,6 +254,8 @@ export function Table<T>({
   current,
   onSelect,
   onPick,
+  sortStart,
+  sortWords,
 }: {
   caption: string;
   /** Draws the table inside a pane with this title and the row count; leave out when the page already has one. */
@@ -212,7 +264,7 @@ export function Table<T>({
   rows: readonly T[];
   rowKey: (row: T) => string;
   onOpen?: ((row: T) => void) | undefined;
-  /** Keys of the chosen rows, with `onToggle` to change one (a choice list). */
+  /** Keys of the ticked rows, with `onToggle` to change one (a choice list): the box shows it, the row has no fill (LOOK216). */
   selected?: ReadonlySet<string> | undefined;
   /** LOOK211: keys of the rows that match a search (the fourth row state, beside cursor, ticked and open). */
   found?: ReadonlySet<string> | undefined;
@@ -240,8 +292,10 @@ export function Table<T>({
       }
     | undefined;
   /**
-   * `lines`: at phone width a row is two lines, not a stack of "name value" pairs: the cells with `line: 1` side by
-   * side on the first line, the cells with `line: 2` (muted) on the second. Other tables keep the stack.
+   * `lines`: at phone width a row is a compact card, not a stack of "name value" pairs: line 1 the status mark, the
+   * name and the key number at the right end; line 2 the facts as one muted line separated by ' · '; line 3 longer
+   * text; the row action last. Columns say their line with `line` (and `end`); without it the defaults of `foldPlan`
+   * apply. Other tables keep the stack.
    */
   fold?: 'lines' | undefined;
   /**
@@ -259,9 +313,14 @@ export function Table<T>({
   onSelect?: ((row: T) => void) | undefined;
   /** A click on the row (not a focus): a list whose rows open an inspector opens it here (LOOK62). */
   onPick?: ((row: T) => void) | undefined;
+  /** The sort the rows already have (the column and direction the page ordered them by): its head shows ▲ or ▼. */
+  sortStart?: SortState | undefined;
+  /** The words of the sort; the shared defaults are content.md's (LOOK223). */
+  sortWords?: TableSortWords | undefined;
 }) {
   const base = useId();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  const plan = foldPlan(columns);
   const toggleOpen = (key: string) =>
     setOpen((o) => {
       const n = new Set(o);
@@ -276,308 +335,316 @@ export function Table<T>({
         ]
       : [],
   );
-  const [sortBy, setSortBy] = useState<{ id: string; dir: 1 | -1 } | null>(null);
+  const [sortBy, setSortBy] = useState<SortState | null>(sortStart ?? null);
   const sorted = useMemo(() => {
     const col = columns.find((c) => c.id === sortBy?.id);
-    if (!col?.sort || !sortBy) return rows;
-    const get = col.sort;
-    return [...rows].sort((a, b) => {
-      const x = get(a);
-      const y = get(b);
-      return (x < y ? -1 : x > y ? 1 : 0) * sortBy.dir;
-    });
+    return sortBy ? sortRows(rows, col?.sort, sortBy.dir) : rows;
   }, [rows, columns, sortBy]);
+  const sortable = columns.filter((c) => c.sort);
   const table = (
-    <div className="ds-table-frame">
-      <table
-        className="ds-table"
-        // aria-expanded on a row is valid only in a treegrid: a table whose rows open themselves is one
-        role={detail?.rowOpen ? 'treegrid' : undefined}
-        data-one-line={oneLine || undefined}
-        data-fold={fold}
-        data-compact={(oneLine && compact) || undefined}
-      >
-        <caption className="ds-visually-hidden">{caption}</caption>
-        <thead>
-          <tr>
-            {onToggle ? <th scope="col" className="ds-table__pick" /> : null}
-            {columns.map((c) => (
-              <th
-                key={c.id}
-                scope="col"
-                data-kind={oneLine ? columnKind(c) : undefined}
-                style={weightStyle(c, oneLine)}
-                aria-sort={
-                  sortBy?.id === c.id
-                    ? sortBy.dir === 1
-                      ? 'ascending'
-                      : 'descending'
-                    : undefined
-                }
-              >
-                {c.sort ? (
-                  <button
-                    type="button"
-                    className="ds-table__sort"
-                    onClick={() =>
-                      setSortBy((s) =>
-                        s?.id === c.id
-                          ? { id: c.id, dir: s.dir === 1 ? -1 : 1 }
-                          : { id: c.id, dir: 1 },
-                      )
-                    }
+    <>
+      {sortable.length > 0 && rows.length > 1 ? (
+        <SortControl
+          columns={sortable}
+          sort={sortBy}
+          onSort={setSortBy}
+          words={sortWords}
+        />
+      ) : null}
+      <HScroll label={`${caption}, scroll sideways`}>
+        <div className="ds-table-frame">
+          <table
+            className="ds-table"
+            // aria-expanded on a row is valid only in a treegrid: a table whose rows open themselves is one
+            role={detail?.rowOpen ? 'treegrid' : undefined}
+            data-one-line={oneLine || undefined}
+            data-fold={fold}
+            data-compact={(oneLine && compact) || undefined}
+          >
+            <caption className="ds-visually-hidden">{caption}</caption>
+            <thead>
+              <tr>
+                {onToggle ? <th scope="col" className="ds-table__pick" /> : null}
+                {columns.map((c) => (
+                  <th
+                    key={c.id}
+                    scope="col"
+                    data-kind={oneLine ? columnKind(c) : undefined}
+                    style={weightStyle(c, oneLine)}
+                    {...sortCellProps(Boolean(c.sort), c.id, sortBy)}
                   >
-                    {c.header}
-                    {sortBy?.id === c.id ? (sortBy.dir === 1 ? ' ▲' : ' ▼') : ''}
-                  </button>
-                ) : (
-                  c.header
-                )}
-              </th>
-            ))}
-            {(detail && !detail.rowOpen) || action ? (
-              <th
-                scope="col"
-                className="ds-table__action"
-                data-wide={(action?.wide && !detail) || undefined}
-              >
-                <span className="ds-visually-hidden">
-                  {detail?.label ?? action?.label}
-                </span>
-              </th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((row) => {
-            const key = rowKey(row);
-            const regionId = `${base}-${key.replace(/\s+/g, '_')}`;
-            let expandedText: string | undefined;
-            const isOpen = open.has(key);
-            return (
-              <Fragment key={key}>
-                <tr
-                  data-list-row
-                  data-selected={selected?.has(key) || undefined}
-                  data-found={found?.has(key) || undefined}
-                  data-inactive={inactive?.(row) || undefined}
-                  aria-current={current === key ? 'true' : undefined}
-                  tabIndex={0}
-                  aria-level={detail?.rowOpen ? 1 : undefined}
-                  aria-expanded={detail?.rowOpen ? isOpen : undefined}
-                  aria-controls={detail?.rowOpen ? regionId : undefined}
-                  aria-label={
-                    detail?.rowOpen && rowLabel
-                      ? `${detail.label}: ${rowLabel(row)}`
-                      : undefined
-                  }
-                  onClick={
-                    detail?.rowOpen
-                      ? (e) => {
-                          // a link or button inside the row does its own thing
-                          if (!(e.target as HTMLElement).closest('a, button'))
-                            toggleOpen(key);
-                        }
-                      : onSelect || onPick
-                        ? () => {
-                            onSelect?.(row);
-                            onPick?.(row);
-                          }
-                        : undefined
-                  }
-                  onFocus={
-                    onSelect
-                      ? (e) => {
-                          if (e.target === e.currentTarget) onSelect(row);
-                        }
-                      : undefined
-                  }
-                  onDoubleClick={onOpen ? () => onOpen(row) : undefined}
-                  onKeyDown={
-                    detail?.rowOpen
-                      ? (e) => {
-                          if (
-                            (e.key === 'Enter' || e.key === ' ') &&
-                            e.target === e.currentTarget
-                          ) {
-                            e.preventDefault();
-                            toggleOpen(key);
-                          }
-                        }
-                      : onOpen
-                        ? (e) => {
-                            if (e.key === 'Enter' && e.target === e.currentTarget)
-                              onOpen(row);
-                          }
-                        : undefined
-                  }
-                >
-                  {onToggle ? (
-                    <td className="ds-table__pick">
-                      <input
-                        type="checkbox"
-                        className="ds-checkbox"
-                        checked={selected?.has(key) ?? false}
-                        aria-label={toggleLabel ? toggleLabel(row) : key}
-                        onChange={() => onToggle(key)}
+                    {c.sort ? (
+                      <SortHead
+                        header={c.header}
+                        id={c.id}
+                        sort={sortBy}
+                        onSort={setSortBy}
+                        words={sortWords}
                       />
-                    </td>
-                  ) : null}
-                  {columns.map((c, i) => (
-                    <td
-                      key={c.id}
-                      data-label={c.header}
-                      data-kind={oneLine ? columnKind(c) : undefined}
-                      style={weightStyle(c, oneLine)}
-                      data-lead={(i === 0 && fold !== 'lines') || undefined}
-                      data-line={fold === 'lines' ? (c.line ?? 1) : undefined}
-                      data-secondary={(i > 0 && c.secondary) || undefined}
-                      data-wrap={
-                        c.wrap ??
-                        // A grow column holds a name that may be long: it wraps so the table stays inside its box (UX-49).
-                        ((!oneLine && columnKind(c) === 'grow') ||
-                          isFreeText(c.cell(row)) ||
-                          undefined)
-                      }
-                    >
-                      <span className="ds-table__value">
-                        {oneLine ? (
-                          <span className="ds-table__text" title={cellTitle(c, row)}>
-                            {c.middle ? (
-                              <ShortText text={c.middle(row)} max={MIDDLE_MAX} />
-                            ) : (
-                              c.cell(row)
-                            )}
-                          </span>
-                        ) : (
-                          c.cell(row)
-                        )}
-                        {(() => {
-                          const long = c.long?.(row);
-                          if (!long) return null;
-                          const shown = long.short ?? summarize(long.full);
-                          const needsButton =
-                            long.full.length > LONG_AT || shown !== long.full;
-                          if (needsButton) expandedText = long.full;
-                          return (
-                            <>
-                              <span
-                                data-long
-                                className={needsButton ? 'ds-table__clip' : undefined}
-                              >
-                                {needsButton ? shown : long.full}
-                              </span>
-                              {needsButton ? (
-                                <Button
-                                  onPress={() => toggleOpen(key)}
-                                  expanded={isOpen}
-                                  controls={regionId}
-                                >
-                                  {expandLabel}
-                                </Button>
-                              ) : null}
-                            </>
-                          );
-                        })()}
-                      </span>
-                    </td>
-                  ))}
-                  {detail && !detail.rowOpen ? (
-                    <td data-label={detail.label} className="ds-table__action">
-                      <Button
-                        onPress={() => toggleOpen(key)}
-                        expanded={isOpen}
-                        controls={regionId}
-                      >
-                        {detail.label}
-                      </Button>
-                    </td>
-                  ) : null}
-                  {action ? (
-                    <td className="ds-table__action" data-wide={action.wide || undefined}>
-                      {(() => {
-                        const to = action.to?.(row);
-                        if (to) {
-                          return (
-                            <RowAction
-                              to={to}
-                              label={action.label}
-                              name={action.name(row)}
-                            />
-                          );
-                        }
-                        const press = action.press?.(row);
-                        return press ? (
-                          <RowPressAction
-                            press={press}
-                            label={action.label}
-                            name={action.name(row)}
-                          />
-                        ) : null;
-                      })()}
-                    </td>
-                  ) : null}
-                </tr>
-                {isOpen && detail ? (
-                  <tr
-                    className="ds-table__expanded"
-                    aria-level={detail.rowOpen ? 2 : undefined}
+                    ) : (
+                      c.header
+                    )}
+                  </th>
+                ))}
+                {(detail && !detail.rowOpen) || action ? (
+                  <th
+                    scope="col"
+                    className="ds-table__action"
+                    data-wide={(action?.wide && !detail) || undefined}
                   >
-                    <td
-                      colSpan={
-                        columns.length +
-                        ((detail && !detail.rowOpen) || action ? 1 : 0) +
-                        (onToggle ? 1 : 0)
+                    <span className="ds-visually-hidden">
+                      {detail?.label ?? action?.label}
+                    </span>
+                  </th>
+                ) : null}
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((row) => {
+                const key = rowKey(row);
+                const regionId = `${base}-${key.replace(/\s+/g, '_')}`;
+                let expandedText: string | undefined;
+                const isOpen = open.has(key);
+                return (
+                  <Fragment key={key}>
+                    <tr
+                      data-list-row
+                      data-found={found?.has(key) || undefined}
+                      data-inactive={inactive?.(row) || undefined}
+                      aria-current={current === key ? 'true' : undefined}
+                      tabIndex={0}
+                      aria-level={detail?.rowOpen ? 1 : undefined}
+                      aria-expanded={detail?.rowOpen ? isOpen : undefined}
+                      aria-controls={detail?.rowOpen ? regionId : undefined}
+                      aria-label={
+                        detail?.rowOpen && rowLabel
+                          ? `${detail.label}: ${rowLabel(row)}`
+                          : undefined
+                      }
+                      onClick={
+                        detail?.rowOpen
+                          ? (e) => {
+                              // a link or button inside the row does its own thing
+                              if (!(e.target as HTMLElement).closest('a, button'))
+                                toggleOpen(key);
+                            }
+                          : onSelect || onPick
+                            ? () => {
+                                onSelect?.(row);
+                                onPick?.(row);
+                              }
+                            : undefined
+                      }
+                      onFocus={
+                        onSelect
+                          ? (e) => {
+                              if (e.target === e.currentTarget) onSelect(row);
+                            }
+                          : undefined
+                      }
+                      onDoubleClick={onOpen ? () => onOpen(row) : undefined}
+                      onKeyDown={
+                        detail?.rowOpen
+                          ? (e) => {
+                              if (
+                                (e.key === 'Enter' || e.key === ' ') &&
+                                e.target === e.currentTarget
+                              ) {
+                                e.preventDefault();
+                                toggleOpen(key);
+                              }
+                            }
+                          : onOpen
+                            ? (e) => {
+                                if (e.key === 'Enter' && e.target === e.currentTarget)
+                                  onOpen(row);
+                              }
+                            : undefined
                       }
                     >
-                      <div
-                        id={regionId}
-                        role="region"
-                        aria-label={
-                          rowLabel ? `${detail.label}: ${rowLabel(row)}` : detail.label
-                        }
+                      {onToggle ? (
+                        <td className="ds-table__pick">
+                          <input
+                            type="checkbox"
+                            className="ds-checkbox"
+                            checked={selected?.has(key) ?? false}
+                            aria-label={toggleLabel ? toggleLabel(row) : key}
+                            onChange={() => onToggle(key)}
+                          />
+                        </td>
+                      ) : null}
+                      {columns.map((c, i) => {
+                        const empty = fold === 'lines' && isEmptyCell(c.cell(row));
+                        // A cell the phone card leaves out is on no line (so it leaves no ' · ' behind).
+                        const folded = empty || (i > 0 && c.secondary);
+                        return (
+                          <td
+                            key={c.id}
+                            data-label={c.header}
+                            data-kind={oneLine ? columnKind(c) : undefined}
+                            style={weightStyle(c, oneLine)}
+                            data-lead={(i === 0 && fold !== 'lines') || undefined}
+                            data-line={
+                              fold === 'lines' && !folded ? plan[i]!.line : undefined
+                            }
+                            data-slot={
+                              fold === 'lines' && !folded ? plan[i]!.slot : undefined
+                            }
+                            data-empty={(fold === 'lines' && empty) || undefined}
+                            data-secondary={(i > 0 && c.secondary) || undefined}
+                            data-wrap={
+                              c.wrap ?? textWraps(c, oneLine) ?? isFreeText(c.cell(row))
+                            }
+                          >
+                            <span className="ds-table__value">
+                              {oneLine ? (
+                                <span
+                                  className="ds-table__text"
+                                  title={cellTitle(c, row)}
+                                >
+                                  {c.middle ? (
+                                    <ShortText text={c.middle(row)} max={MIDDLE_MAX} />
+                                  ) : (
+                                    c.cell(row)
+                                  )}
+                                </span>
+                              ) : (
+                                c.cell(row)
+                              )}
+                              {(() => {
+                                const long = c.long?.(row);
+                                if (!long) return null;
+                                const shown = long.short ?? summarize(long.full);
+                                const needsButton =
+                                  long.full.length > LONG_AT || shown !== long.full;
+                                if (needsButton) expandedText = long.full;
+                                return (
+                                  <>
+                                    <span
+                                      data-long
+                                      className={
+                                        needsButton ? 'ds-table__clip' : undefined
+                                      }
+                                    >
+                                      {needsButton ? shown : long.full}
+                                    </span>
+                                    {needsButton ? (
+                                      <Button
+                                        onPress={() => toggleOpen(key)}
+                                        expanded={isOpen}
+                                        controls={regionId}
+                                      >
+                                        {expandLabel}
+                                      </Button>
+                                    ) : null}
+                                  </>
+                                );
+                              })()}
+                            </span>
+                          </td>
+                        );
+                      })}
+                      {detail && !detail.rowOpen ? (
+                        <td
+                          data-label={detail.label}
+                          className="ds-table__action"
+                          data-toggle
+                        >
+                          <Button
+                            onPress={() => toggleOpen(key)}
+                            expanded={isOpen}
+                            controls={regionId}
+                          >
+                            {detail.label}
+                          </Button>
+                        </td>
+                      ) : null}
+                      {action ? (
+                        <td
+                          className="ds-table__action"
+                          data-wide={action.wide || undefined}
+                        >
+                          {(() => {
+                            const to = action.to?.(row);
+                            if (to) {
+                              return (
+                                <RowAction
+                                  to={to}
+                                  label={action.label}
+                                  name={action.name(row)}
+                                />
+                              );
+                            }
+                            const press = action.press?.(row);
+                            return press ? (
+                              <RowPressAction
+                                press={press}
+                                label={action.label}
+                                name={action.name(row)}
+                              />
+                            ) : null;
+                          })()}
+                        </td>
+                      ) : null}
+                    </tr>
+                    {isOpen && detail ? (
+                      <tr
+                        className="ds-table__expanded"
+                        aria-level={detail.rowOpen ? 2 : undefined}
                       >
-                        {detail.render(row)}
-                      </div>
-                    </td>
-                  </tr>
-                ) : null}
-                {isOpen && !detail && expandedText !== undefined ? (
-                  <tr className="ds-table__expanded">
-                    <td colSpan={columns.length + (action ? 1 : 0) + (onToggle ? 1 : 0)}>
-                      <div
-                        id={regionId}
-                        role="region"
-                        aria-label={
-                          rowLabel ? `${expandLabel}: ${rowLabel(row)}` : expandLabel
-                        }
-                      >
-                        {expandedText}
-                      </div>
-                    </td>
-                  </tr>
-                ) : null}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-  // CRSP710: a one-line table fits its pane from about 1300 px; below that its columns need more than the pane gives,
-  // so it scrolls inside its own box (the shared HScroll: no native bar, a text track under it), never the page.
-  // At phone width it folds to a stack and the track draws nothing.
-  const boxed = oneLine ? (
-    <HScroll label="Table columns, scroll sideways">{table}</HScroll>
-  ) : (
-    table
+                        <td
+                          colSpan={
+                            columns.length +
+                            ((detail && !detail.rowOpen) || action ? 1 : 0) +
+                            (onToggle ? 1 : 0)
+                          }
+                        >
+                          <div
+                            id={regionId}
+                            role="region"
+                            aria-label={
+                              rowLabel
+                                ? `${detail.label}: ${rowLabel(row)}`
+                                : detail.label
+                            }
+                          >
+                            {detail.render(row)}
+                          </div>
+                        </td>
+                      </tr>
+                    ) : null}
+                    {isOpen && !detail && expandedText !== undefined ? (
+                      <tr className="ds-table__expanded">
+                        <td
+                          colSpan={columns.length + (action ? 1 : 0) + (onToggle ? 1 : 0)}
+                        >
+                          <div
+                            id={regionId}
+                            role="region"
+                            aria-label={
+                              rowLabel ? `${expandLabel}: ${rowLabel(row)}` : expandLabel
+                            }
+                          >
+                            {expandedText}
+                          </div>
+                        </td>
+                      </tr>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </HScroll>
+    </>
   );
   return title ? (
     <Pane title={title} count={rows.length}>
-      {boxed}
+      {table}
     </Pane>
   ) : (
-    boxed
+    table
   );
 }
 

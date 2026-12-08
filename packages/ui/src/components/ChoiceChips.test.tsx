@@ -57,7 +57,9 @@ describe('ChoiceChips (component 106)', () => {
     );
     expect(container.querySelectorAll('.ds-chip[data-selected]')).toHaveLength(1);
     const rule = /\.ds-chip\[data-selected\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
-    expect(rule).toMatch(/border:[^;]*--ds-color-primary/);
+    // LOOK226: the outline (border colour and an inset outline) in the accent colour, no solid fill.
+    expect(rule).toMatch(/border-color:[^;]*--ds-color-primary/);
+    expect(rule).toMatch(/outline:[^;]*--ds-color-primary/);
     expect(rule).toMatch(/font-weight:\s*var\(--ds-weight-bold\)/);
   });
 

@@ -30,7 +30,7 @@ export const WORDS = {
     job: 'Job',
   },
   columns: { kind: 'Kind', state: 'State', why: 'Why' },
-  pane: { title: 'Details', pick: 'Pick a node', open: 'Open', close: 'Close' },
+  pane: { title: 'Details', pick: 'Pick a node', open: 'Open', close: 'Reset' },
   facts: {
     load: 'Load',
     slots: 'Slots',

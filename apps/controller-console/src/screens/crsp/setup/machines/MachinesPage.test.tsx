@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn, viewer } from '../../../../testing/mock';
+import { headName } from '../../../../testing/table';
 
 afterEach(cleanup);
 
@@ -38,7 +39,7 @@ describe('Setup machines list', () => {
     });
     const heads = within(table)
       .getAllByRole('columnheader')
-      .map((h) => h.textContent);
+      .map((h) => headName(h));
     for (const h of ['Status', 'Machine', 'Slots busy', 'CPU', 'Memory', 'Disk used'])
       expect(heads).toContain(h);
     expect(within(table).getByRole('meter', { name: 'CPU of build-1' })).toBeTruthy();

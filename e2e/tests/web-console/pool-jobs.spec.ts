@@ -32,11 +32,14 @@ for (const width of [360, 393, 1300]) {
       await expect(table.getByRole('row')).toHaveCount(4); // the head and three jobs
       await expect(table.getByRole('link', { name: /^test-\d$/ })).toHaveCount(3);
       // The filters sit in one toolbar above the list: the Result group, Repository and Machine, with Runner behind More filters; How far back is in More.
+      // LOOK221 (D362): on a phone the bar folds to one line and its Filters button opens every filter in place.
+      const phone = width < 700;
+      if (phone) await page.getByRole('button', { name: /^Filters/ }).click();
       await expect(page.getByRole('group', { name: 'Result' })).toBeVisible();
       for (const name of ['Repository', 'Machine'])
         await expect(page.getByLabel(name)).toBeVisible();
-      // Runner is behind More filters.
-      await page.getByRole('button', { name: 'More filters' }).click();
+      // Runner is behind More filters on a wide screen; the phone's open panel already shows it.
+      if (!phone) await page.getByRole('button', { name: 'More filters' }).click();
       await expect(page.getByLabel('Runner')).toBeVisible();
       await page.getByText('More', { exact: true }).click();
       await expect(page.getByLabel('How far back')).toBeVisible();
@@ -50,6 +53,8 @@ for (const width of [360, 393, 1300]) {
       await mock.install(page);
       await page.goto('/jobs/history');
       await expect(page.getByRole('treegrid', { name: 'Finished jobs' })).toBeVisible();
+      // LOOK221 (D362): on a phone the Result group is in the folded bar's Filters panel.
+      if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();
       await page
         .getByRole('group', { name: 'Result' })
         .getByRole('button', { name: 'Failed' })

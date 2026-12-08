@@ -6,6 +6,7 @@ import type { Schemas } from '../../api/api';
 import { jobsApi } from '../../testing/jobsData';
 import { renderApp } from '../../testing/mock';
 import { slowestFirst } from './LabelWaits';
+import { headName } from '../../testing/table';
 
 afterEach(cleanup);
 
@@ -77,7 +78,7 @@ describe('Insights, Waits and Runner timeline', () => {
     expect(
       within(table)
         .getAllByRole('columnheader')
-        .map((h) => h.textContent),
+        .map((h) => headName(h)),
     ).toEqual(['Label', 'Median', 'Slowest 10%']);
     const cells = within(table)
       .getAllByRole('row')

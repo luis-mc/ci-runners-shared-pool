@@ -23,6 +23,7 @@ import {
   canRemove,
 } from './Runners';
 import { containerBackendAllowed, machineSupports, sentence } from './AddRunners';
+import { headName } from '../../testing/table';
 
 afterEach(cleanup);
 
@@ -300,7 +301,7 @@ describe('Runners list', () => {
     const rows = within(table).getAllByRole('row').slice(1);
     const managedCol = within(table)
       .getAllByRole('columnheader')
-      .findIndex((h) => h.textContent === 'Managed');
+      .findIndex((h) => headName(h) === 'Managed');
     expect(rows.map((r) => r.children[managedCol]?.textContent)).toEqual(['yes', 'no']);
     for (const r of rows) {
       const press = within(r).getByRole('button', { name: /^(Start|Replace)$/ });
