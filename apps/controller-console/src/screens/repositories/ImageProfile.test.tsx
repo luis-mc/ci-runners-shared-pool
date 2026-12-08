@@ -103,7 +103,7 @@ describe('Image profile pane', () => {
       profile: rust,
       choices: [base, rust],
     });
-    renderApp(a, '/pool/repositories/luis-mc/comics-organizer');
+    renderApp(a, '/pool/repositories/luis-mc/comics-organizer?tab=runners');
     const p = await pane();
     expect(within(p).getAllByText('Adds nothing.').length).toBeGreaterThan(0);
     expect(within(p).getByText('Adds Rust 1.84.0, LLVM cross-compiler.')).toBeTruthy();
@@ -141,7 +141,7 @@ describe('Image profile pane', () => {
       profile: base,
       choices: [base, rust],
     });
-    renderApp(a, '/pool/repositories/luis-mc/comics-organizer');
+    renderApp(a, '/pool/repositories/luis-mc/comics-organizer?tab=runners');
     const p = await pane();
     const use = within(p).getByRole<HTMLButtonElement>('button', {
       name: 'Use this profile',
