@@ -24,7 +24,13 @@ type Day = Schemas['DayStat'];
 type Stats = Schemas['JobStats'];
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
-const at = (day: string): number => Date.parse(`${day}T00:00:00Z`);
+/** A day as the prototype's axis says it: "21 Nov" (the API's days are UTC dates). */
+export const dayLabel = (day: string): string =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
 
 /** The share of days with a forecast whose job count was within 20% of it, in percent (the aim is 80%). */
 export function forecastHit(days: readonly Day[]): number | undefined {
@@ -39,7 +45,7 @@ export function forecastHit(days: readonly Day[]): number | undefined {
 const dayPoints = (days: readonly Day[], y: (d: Day) => number | undefined): Point[] =>
   days.flatMap((d) => {
     const v = y(d);
-    return v === undefined ? [] : [{ x: at(d.day), y: v }];
+    return v === undefined ? [] : [{ x: dayLabel(d.day), y: v }];
   });
 
 export function chartsOf(s: Stats): {
@@ -99,7 +105,12 @@ export function chartsOf(s: Stats): {
         {
           id: 'f',
           label: 'Jobs, forecast',
-          points: next.map((f) => ({ x: at(f.day), y: f.jobs, lo: f.lo, hi: f.hi })),
+          points: next.map((f) => ({
+            x: dayLabel(f.day),
+            y: f.jobs,
+            lo: f.lo,
+            hi: f.hi,
+          })),
         },
       ],
     },
