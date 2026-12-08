@@ -4432,7 +4432,7 @@ The words CRSP763 adds for owner decisions D405, D409 and D410 (prototype LOOK14
 | Live. State and jobs update as the runner reports ({time}). | The live line under the runner page title. |
 | Jobs, last 7 days; Success rate; Average duration; Average queue wait; no finished job | Facts of the Now pane from the runner's job stats. |
 | Runner version; Registration; Pool runner, Organization scope, Repository scope, {n} registrations | Facts of the Setup tab. |
-| Checks for this runner; Check, Result, Detail; Online, Registered with GitHub, Service started, Workspace clean; passes, fails | The checks table of the Health tab. |
+| Checks for this runner; Test, Result, Detail; Online, Registered with GitHub, Service started, Workspace clean; passes, fails | The checks table of the Health tab. |
 | GitHub shows the runner online. GitHub does not show the runner online. GitHub runner id {id}, {n} registrations. The runner has no registration at GitHub. The service of this runner runs. Cleaning up now. The last job left nothing behind. | Detail sentences of the checks table. |
 | Events of this runner, newest first; When, What, Kind; done, reported, refused; No event is recorded for this runner yet. | The Events tab: its table, the kind words and its empty note. |
 | Runner; Pause, Resume, Drain, Remove; Pausing, Resuming, Removing; Remove {name}?; Cancel | The one action bar of the runner page and its in-place question. |
