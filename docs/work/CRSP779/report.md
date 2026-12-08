@@ -5,8 +5,8 @@ Branch `CRSP779-r131-ci-fix` from `origin/CRSP744-integration` @ 0a7fc590.
 ## Status
 - [x] 1 codegen drift: `go tool task codegen` regenerated models.go (RunNumber, AnalyticsSuggestionState); hash da95a662 = CI regenerated
 - [x] 2 docs check T2 x4: cli, dependency-setup, github-integration verified (last_verified 12-08); runners R5.182 (CRSP426 entry) + R5.35 updated, note. Agent first rewrote the wrong R5.182 (spec has two, CRSP403 and CRSP426); fixed in 59af2c7c
-- [ ] 3 e2e failures
-- [ ] gate (--no-publish)
+- [x] 3 e2e failures (all listed specs fixed; none skipped, renamed, moved or deleted)
+- [x] gate (--no-publish) on 680e2d3f: PASS, every step; e2e full suite 782 passed, 1 skipped (pre-existing skip)
 - [ ] push to CRSP744-integration
 
 ## Log
@@ -18,3 +18,4 @@ Branch `CRSP779-r131-ci-fix` from `origin/CRSP744-integration` @ 0a7fc590.
 - ux-routes /analytics/elsewhere wordBroken at 393: Details + Move to the pool squeezed the Job cell to 33 px; action moved to line 2.
 - help.spec 360: not reproducible locally (20/20 pass, no transient overflow seen); spec now measures after fonts.ready + 2 frames, like the screen checks. Root cause in CI unconfirmed.
 - Push of e2e spec commits needs a gate result: gate run next.
+- Pushed 680e2d3f to CRSP779-r131-ci-fix. Report then removed from the tree (docs/work never reaches main); it stays in branch history at the commit before the removal.
