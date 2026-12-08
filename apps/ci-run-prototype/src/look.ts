@@ -52,3 +52,27 @@ export function applyChosenLook(): LayoutInfo {
   }
   return look.layout;
 }
+
+/** What a lazy layout entry carries at run time (`lazyLayout` in @crsp/ui): its chunk loader, kept on the entry. */
+type LazyEntry = LayoutInfo & {
+  readonly load?: () => Promise<{
+    readonly Frame: LayoutInfo['Frame'];
+    readonly screens?: LayoutInfo['screens'];
+  }>;
+};
+
+/**
+ * LOOK231 (D387): the layout with its chunk already loaded. A lazy layout draws Terminal's frame around the page until
+ * its chunk arrives, then swaps to its own frame, and that swap mounts the routed page a second time (~0.5 s after the
+ * load; a press in that gap is lost and the Add repository wizard resets). Waiting for the chunk before the first render
+ * gives the real Frame and its screens at once, so the routed page mounts once.
+ */
+export async function loadedLayout(info: LayoutInfo): Promise<LayoutInfo> {
+  const parts = await (info as LazyEntry).load?.();
+  if (!parts) return info;
+  return {
+    ...info,
+    Frame: parts.Frame,
+    ...(parts.screens ? { screens: parts.screens } : {}),
+  };
+}

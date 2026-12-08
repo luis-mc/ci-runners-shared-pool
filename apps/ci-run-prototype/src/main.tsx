@@ -24,13 +24,14 @@ import {
   usePhone,
   useLayout,
   useMenuPlacement,
+  type LayoutInfo,
   type NavItem,
 } from '@crsp/ui';
 import '@crsp/ui/ui.css';
 import '@crsp/ui/radar-font.css';
 import '@crsp/ui/mission-font.css';
 import './proto.css';
-import { JobScreen, MachineScreen, RunScreen } from './screens';
+import { JobScreen, RunScreen } from './screens';
 import { CrumbContext, type Crumb } from './crumbs207';
 import {
   AddMachineScreen,
@@ -68,7 +69,7 @@ import {
 } from './runs7';
 import { VISUALS } from './visuals';
 import { SimProvider } from './sim';
-import { applyChosenLook } from './look';
+import { applyChosenLook, loadedLayout } from './look';
 import {
   JOBS_HISTORY,
   JOBS_ISSUES,
@@ -114,8 +115,10 @@ import { RESEARCH_PATH, ResearchShell } from './research/research';
 import { OVERVIEW_PATH, OverviewScreen } from './overview205';
 import { STATES_PATH, StatesScreen } from './states209';
 
-const LAYOUT = applyChosenLook();
-const VISUAL = VISUALS[LAYOUT.slug];
+const CHOSEN = applyChosenLook();
+// LOOK231: the layout's own Frame, not Terminal's stand-in (see loadedLayout). Assigned before the first render.
+let LAYOUT: LayoutInfo = CHOSEN;
+const VISUAL = VISUALS[CHOSEN.slug];
 /** LOOK210 (owner, 07 Dec): the menu has two levels. Pool is the reporting area (Repositories, Runs, Jobs, States); Live and
  * History are a switch inside each page, not menu pages. Setup is the management area that was called Pool (Repositories,
  * Pool configuration, Machines, Runners; its /pool/... addresses stay). A page with `end` is current at its own address only. */
@@ -162,7 +165,7 @@ const AREAS: readonly NavItem[] = [
 ];
 
 /** The layouts whose frame draws the area's pages as its own second menu row (as `useFrameDrawsPages` in the console). */
-const FRAME_DRAWS_PAGES = LAYOUT.slug === 'radar' || LAYOUT.slug === 'prompt';
+const FRAME_DRAWS_PAGES = CHOSEN.slug === 'radar' || CHOSEN.slug === 'prompt';
 
 /** The areas, as the console's `AreaMenu`: a row, the shared phone menu on a phone, the rail where the layout asks for it. */
 function AreaMenu() {
@@ -247,7 +250,7 @@ function Shell() {
       menu={<AreaMenu />}
       hints={
         <span className="p-demo">
-          Prototype LOOK122, layout {LAYOUT.slug}. Demo data modelled on run #777; log
+          Prototype LOOK122, layout {CHOSEN.slug}. Demo data modelled on run #777; log
           lines are illustrative.
         </span>
       }
@@ -255,7 +258,7 @@ function Shell() {
       <PresetOpen />
       <ServiceBanner service={serviceOf(store)} />
       <AreaTabs />
-      {crumbs && LAYOUT.slug !== 'bulletin' ? <Breadcrumbs trail={crumbs} /> : null}
+      {crumbs && CHOSEN.slug !== 'bulletin' ? <Breadcrumbs trail={crumbs} /> : null}
       <CrumbContext.Provider value={setCrumbs}>
         <Routes>
           {/* LOOK205: the CRSP overview is the first screen (was LOOK198 D303: Repositories): the root address opens it. Every unknown address answers Not found. */}
@@ -387,6 +390,7 @@ function ReviewApp() {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root is missing');
+LAYOUT = await loadedLayout(CHOSEN);
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
