@@ -1,9 +1,9 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 21:12 UTC · generated from `docs/project/registry.json`
+**ci-runners-shared-pool** · updated 08 Dec 2026, 21:14 UTC · generated from `docs/project/registry.json`
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**2**</sub> | <sub>**182**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
+| <sub>**3**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**183**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,15 +18,14 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-131
-  R131 fix :active, r131p0, 2026-12-08T20:53, 2026-12-08T21:28
-  R131 ci :r131p1, 2026-12-08T21:28, 2026-12-08T22:03
-  R131 merge :r131p2, 2026-12-08T22:03, 2026-12-08T22:07
-  R131 Live :milestone, r131m, 2026-12-08T22:07, 0m
+  R131 ci :active, r131p0, 2026-12-08T21:12, 2026-12-08T21:47
+  R131 merge :r131p1, 2026-12-08T21:47, 2026-12-08T21:52
+  R131 Live :milestone, r131m, 2026-12-08T21:52, 0m
   section RELEASE-134
-  R134 join :r134p0, 2026-12-08T22:07, 2026-12-08T22:22
-  R134 ci :r134p1, 2026-12-08T22:22, 2026-12-08T22:57
-  R134 merge :r134p2, 2026-12-08T22:57, 2026-12-08T23:02
-  R134 Live :milestone, r134m, 2026-12-08T23:02, 0m
+  R134 join :r134p0, 2026-12-08T21:52, 2026-12-08T22:07
+  R134 ci :r134p1, 2026-12-08T22:07, 2026-12-08T22:42
+  R134 merge :r134p2, 2026-12-08T22:42, 2026-12-08T22:47
+  R134 Live :milestone, r134m, 2026-12-08T22:47, 0m
 ```
 
 ### RELEASE-131 — Doctor, Analytics and Settings ported to the console
@@ -36,25 +35,24 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**08 Dec ~22:07**</sub> | <sub>[PR #933](https://github.com/luis-mc/ci-runners-shared-pool/pull/933)</sub> | <sub>CI red 20:48 (help 360 px, 4 px); CRSP781 fix ~35m, CI ~35m</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**08 Dec ~21:52**</sub> | <sub>[PR #933](https://github.com/luis-mc/ci-runners-shared-pool/pull/933)</sub> | <sub>CRSP781 fix on d4082589 at 21:12; CI ~35m</sub> |
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>elapsed 4m 04s</sub> | <sub>[CI run 48161697521 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697521 "CI run 48161697521 · pull request on CRSP744-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>elapsed 6m 04s</sub> | <sub>[CI run 48161697521 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697521 "CI run 48161697521 · pull request on CRSP744-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>0m 52s</sub> | <sub>[dev-standards run 48161697514 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697514 "dev-standards run 48161697514 · pull request on CRSP744-integration")</sub> |
-| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>elapsed 4m 04s</sub> | <sub>[Installer run 48161697399 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697399 "Installer run 48161697399 · pull request on CRSP744-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>elapsed 4m 04s</sub> | <sub>[Installer packages run 48161697434 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697434 "Installer packages run 48161697434 · pull request on CRSP744-integration")</sub> |
+| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>elapsed 6m 04s</sub> | <sub>[Installer run 48161697399 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697399 "Installer run 48161697399 · pull request on CRSP744-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>4m 01s</sub> | <sub>[Installer packages run 48161697434 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697434 "Installer packages run 48161697434 · pull request on CRSP744-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>1m 14s</sub> | <sub>[Package run 48161697398 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697398 "Package run 48161697398 · pull request on CRSP744-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>elapsed 4m 04s</sub> | <sub>[Tray smoke run 48161697527 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697527 "Tray smoke run 48161697527 · pull request on CRSP744-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>elapsed 6m 04s</sub> | <sub>[Tray smoke run 48161697527 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697527 "Tray smoke run 48161697527 · pull request on CRSP744-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>1m 19s</sub> | <sub>[website run 48161697435 · pull request on CRSP744-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48161697435 "website run 48161697435 · pull request on CRSP744-integration")</sub> |
 
-<sub>CI as of 08 Dec 21:11 UTC · CI 7 workflows: 4 running, 3 passed</sub>
+<sub>CI as of 08 Dec 21:13 UTC · CI 7 workflows: 3 running, 4 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>20:53</sub> | <sub>21:28</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>21:28</sub> | <sub>22:03</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:03</sub> | <sub>22:07</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>21:12</sub> | <sub>21:47</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>21:47</sub> | <sub>21:52</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -75,7 +73,7 @@ gantt
 | <sub>`CRSP776`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join RELEASE-131 branches that conflict (Frame, Suggestions, CHANGES)</sub> | <sub>08 Dec ~18:16</sub> | <sub>—</sub> |
 | <sub>`CRSP779`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>RELEASE-131 CI fix (codegen drift, docs T2, 13 e2e)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP780`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
-| <sub>`CRSP781`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-131 CI fix 3: /help/settings scrolls sideways 4 px at 360 px</sub> | <sub>08 Dec ~21:28</sub> | <sub>CI 7 workflows: 7 passed</sub> |
+| <sub>`CRSP781`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>RELEASE-131 CI fix 3: /help/settings scrolls sideways 4 px at 360 px</sub> | <sub>08 Dec</sub> | <sub>CI 7 workflows: 7 passed</sub> |
 
 </details>
 
@@ -86,13 +84,13 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**08 Dec ~23:02**</sub> | <sub>own run (not opened yet)</sub> | <sub>join after RELEASE-131 merge ~22:07</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**08 Dec ~22:47**</sub> | <sub>own run (not opened yet)</sub> | <sub>join after RELEASE-131 merge ~21:52</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>22:07</sub> | <sub>22:22</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>22:22</sub> | <sub>22:57</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:57</sub> | <sub>23:02</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>21:52</sub> | <sub>22:07</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:07</sub> | <sub>22:42</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>22:42</sub> | <sub>22:47</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -124,7 +122,7 @@ gantt
 
 </details>
 
-## To do (2)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -133,6 +131,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
+| <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -235,14 +234,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1226)
+## All tasks by feature (1227)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>11</sub> | <sub>135</sub> | <sub>611</sub> | <sub>807</sub> | <sub>81%</sub> |
+| <sub>project</sub> | <sub>11</sub> | <sub>136</sub> | <sub>611</sub> | <sub>808</sub> | <sub>81%</sub> |
 | <sub>look</sub> | <sub>0</sub> | <sub>47</sub> | <sub>179</sub> | <sub>230</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
