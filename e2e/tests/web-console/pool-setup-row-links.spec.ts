@@ -16,16 +16,21 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
       stale: { stale: false },
     })
     .install(page);
-  await page.goto('/setup/repositories');
-  const row = page.getByRole('link', { name: /^octo\/app$/ });
+  await page.goto('/pool/repositories');
+  // CRSP734 (prototype elements9.RepositoriesScreen): the row is the focus target and Enter opens it.
+  const row = page.getByRole('row', { name: /^app\b/ });
   await row.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(
-    (u) => u.pathname + u.hash === '/setup/repositories/octo/app',
+    (u) => u.pathname + u.hash === '/pool/repositories/octo/app',
   );
   await page.goBack();
-  await page.getByRole('link', { name: 'needs a fix' }).first().click();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Repositories' }),
+  ).toBeVisible();
+  // The prototype's Fix action of a row that needs you opens the page at its needs pane.
+  await page.getByRole('button', { name: 'Fix' }).first().click();
   await expect(page).toHaveURL(
-    (u) => u.pathname + u.hash === '/setup/repositories/octo/app#needs',
+    (u) => u.pathname + u.hash === '/pool/repositories/octo/app#needs',
   );
 });

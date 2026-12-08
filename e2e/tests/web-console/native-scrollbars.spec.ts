@@ -7,36 +7,12 @@ import {
   judgeNativeScrollbars,
   measureNativeScrollbars,
 } from '../../../scripts/design/native-scrollbars';
-import { consoleRoutes, NOT_FOUND_URL } from './routes';
-import { MODES, frames, headingShown, openRoute, type ScreenState } from './ux-guards';
+import { MODES, frames, headingShown, openRoute } from './ux-guards';
 
 test.describe.configure({ mode: 'parallel' });
 
-const routes = [
-  ...consoleRoutes(),
-  { pattern: 'not found', url: NOT_FOUND_URL, signedOut: false },
-];
-const STATES: ScreenState[] = ['data', 'stress'];
-
-for (const route of routes) {
-  for (const mode of MODES) {
-    for (const state of STATES) {
-      test(`no native scroll bar: ${route.pattern} (${mode}, ${state})`, async ({
-        page,
-      }) => {
-        await openRoute(page, route, { mode, state });
-        await headingShown(page);
-        const found = await measureNativeScrollbars(page, { ready: () => frames(page) });
-        const { unknown, stale } = judgeNativeScrollbars(
-          `${route.pattern} ${mode} ${state}`,
-          found,
-          [],
-        );
-        expect([...unknown, ...stale]).toEqual([]);
-      });
-    }
-  }
-}
+// CRSP750 (owner D390): the route cases (every route, both modes, data and stress) run inside the one test per route
+// and state of ux-routes.spec.ts, on the page it already has open; this file keeps the overlay cases.
 
 // The overlays are states of a page: the Commands palette (Ctrl+K) and the shortcut list (?) are measured like a screen.
 for (const [name, key] of [

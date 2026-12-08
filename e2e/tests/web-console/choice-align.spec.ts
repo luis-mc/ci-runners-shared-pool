@@ -6,11 +6,7 @@ import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-const ROUTES = [
-  '/setup/pool/machines/m1',
-  '/setup/pool/runners/add',
-  '/settings/console',
-];
+const ROUTES = ['/pool/machines/m1', '/pool/runners/add', '/settings/console'];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -22,7 +18,7 @@ for (const layout of LAYOUTS)
           cookies: [],
           origins: [
             {
-              origin: 'http://127.0.0.1:18080',
+              origin: `http://127.0.0.1:${process.env.E2E_PORT ?? '18080'}`,
               localStorage: [{ name: 'crsp.look', value: JSON.stringify({ layout }) }],
             },
           ],
@@ -102,11 +98,16 @@ for (const layout of LAYOUTS)
           graphs: 'blocks',
         });
         await mock.install(page);
-        await page.goto('/setup/pool/machines/m1');
+        await page.goto('/pool/machines/m1');
         await page.locator('details').first().waitFor({ state: 'attached' });
         await page.evaluate(() =>
           document.querySelectorAll('details').forEach((d) => (d.open = true)),
         );
+        // The page may draw its folds again while it settles: each poll try opens them once more.
+        const reopen = () =>
+          page.evaluate(() =>
+            document.querySelectorAll('details').forEach((d) => (d.open = true)),
+          );
         const names = [
           'Memory budget',
           'CPU budget',
@@ -119,6 +120,7 @@ for (const layout of LAYOUTS)
           await box.waitFor();
           await expect
             .poll(async () => {
+              await reopen();
               const b = await box.boundingBox();
               if (b) tops[n] = Math.round(b.y);
               return Boolean(b);
@@ -134,6 +136,7 @@ for (const layout of LAYOUTS)
         for (const n of names) {
           await expect
             .poll(async () => {
+              await reopen();
               const f = await field(n).boundingBox();
               const b = await page
                 .getByRole('button', { name: new RegExp(n) })
