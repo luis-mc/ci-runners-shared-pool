@@ -1,28 +1,39 @@
-# CRSP753 report: shared UI package synced with the review build (D393, RELEASE-131)
+# CRSP753 report: packages/ui three-way merge with the review build (D395, RELEASE-131)
 
-Status: NOT READY, blocked on an owner decision. Branch `CRSP753-ui-sync` from `origin/CRSP744-integration` (bafccc44). Review build `origin/LOOK145-review-1207` at 1c6f539b.
+Status: IN PROGRESS (rerun 08 Dec). Merge, typecheck, lint and unit tests done and green; pre-push gate and local e2e slices next.
+
+Branch `CRSP753-ui-sync` (base `origin/CRSP744-integration` bafccc44). Review build `origin/LOOK145-review-1207` at a134888e (it moved from 1c6f539b since the first run). Merge base 3f750d9d.
 
 ## Steps
-- [x] Setup (Node 24.23.0, pnpm 10.34.5, gitleaks 8.30.1, golangci-lint 2.15.0, docs scripts db9a623).
-- [x] Generated docs were stale on CRSP744-integration; rebuilt and pushed (the pre-push hook refused the first push).
-- [~] 1. `git checkout origin/LOOK145-review-1207 -- packages/ui` done and committed locally (316 files, +20602/-7064; lockfile unchanged). NOT pushed: the pre-push gate runs the console typecheck and lint, and the console no longer builds (below). The gate cannot be bypassed.
-- [ ] 2. Console builds: blocked, see "Why blocked".
-- [ ] 3. Local e2e slices: not reached.
-- [ ] 4. Docs: not reached.
+- [x] Setup: Node 24.23.0, pnpm 10.34.5, gitleaks 8.30.1, golangci-lint 2.15.0, docs scripts db9a623.
+- [x] First run's local overwrite commit dropped (never pushed; this container started from the pushed branch).
+- [x] `git merge --no-commit --no-ff origin/LOOK145-review-1207`; every path outside `packages/ui` restored to the console's (incl. `pnpm-lock.yaml`; `packages/ui/package.json` unchanged, so one react-router-dom 7.18.7). Merge commit aabae5ee touches `packages/ui` only (43 files).
+- [x] 22 conflicts resolved (below).
+- [x] `packages/ui`: typecheck, lint, 1325 unit tests green. `apps/controller-console`: typecheck, lint, 1763 unit tests green.
+- [x] Docs: next-version CHANGES C30; change note `features/web-console/changes/CRSP753.md`; docs index rebuilt; `docs_check --strict` 0/0.
+- [ ] Pre-push gate and push.
+- [ ] Local e2e slices (ux-routes on a few pages, design-layout, a11y).
 
-## Why blocked
-The review build forked from the console at RELEASE-101 (merge base 3f750d9d). Since then the console made 31 commits to `packages/ui` (RELEASE-118 design system v5 port, CRSP724, CRSP737, CRSP738, CRSP740, CRSP742) and the review build 49. Taking the whole package from the review build undoes the console's 31 in `packages/ui`: 174 files the console removed come back, 50 files the console added are deleted.
+## How the conflicts were resolved
+- Rule: the review build's look and API win where both sides changed the same thing; a part, export or prop the console still uses stays.
+- `index.ts`: union of both export lists (the review build had dropped 17 console export lines: RowList, RangeControl, InlineConfirm, ProblemRow, FoldedChecks, PaneColumns, Freshness, Jobs, HeaderParts, StepList, MarkdownLite, LogViewer, ManualSteps, TrendRow, QuestionPanes, StatusRow, MeterRow). The part files themselves were never deleted by the review build; only their exports were lost in the conflict.
+- Files both sides added after the fork (add/add: DocsLayout, FilterBar, JobLog, Look211.test, MoreSection, RowTimeline, SettingRow, TrendBars, Density199.test, DocsLayout.test, FilterBar.test): merged three-way against the review build's version the console had copied, so each side's later change is kept. Where the review side only re-formatted a line, the console's change stays (CRSP738 accessible names and 44 px rows, CRSP704 docs "On this page" only with a list, component numbers).
+- FilterBar (hand merge): the review build's phone fold (LOOK221, Filters · n, chips, Clear all, Done) and native select; the console's More filters fold (CRSP742, wide screen), kept search box (CRSP738) and `search.autoFocus` (CRSP742). The review's FilterBar.test is kept as is; the console's fold tests moved to `FilterBarFold.test.tsx`.
+- FactGrid: review `dense` plus console `unknownOn` / `FACT_UNKNOWN` (LOOK149).
+- JobLog: review changes plus the console's lazy step lines (`loaded`, `loading`, `onOpenStep`, CRSP724).
+- Table: the review build's sort marks (LOOK223), fold-lines slots (LOOK219) and its always-on HScroll; the console's second HScroll wrapper removed (it would scroll twice); the console's treegrid role and aria-level on open rows kept (valid ARIA). The review build removed the reverse-video selected row (LOOK211 states); that removal stands.
+- Controls Tabs: both `data-section` (console) and the scroll shadows (review).
+- Card, Viz.types, Waterfall: both sides had made the same change (the review copy had CRLF line ends); the console's LF copy is kept.
+- radar Frame: area lookup by page (console, CRSP704); the prompt line only with a command field (review, LOOK222). With the prompt gone the frame no longer passes `placeInBand`, so the shared breadcrumb is drawn over the page (UX-112 one breadcrumb; the oneBreadcrumb test is green). `PlaceTrail` import dropped from the radar frame.
+- `radar/setup/setup.css`: the console had deleted it and nothing imports it; it stays deleted.
+- components.css: merged rule by rule (a line merge mis-aligned blocks both sides had moved). Both changed: review wins (fold-lines cells). Console-only rules kept. Rules the review build deleted are dropped unless they style a class the review CSS no longer has and the console uses. Rules both added since the fork: the console's version wins only where the review rule is still the copied original (job log step head and row timeline line keep `max(var(--ds-row-block), var(--ds-target-min))`, trend bars keep `min-inline-size: 0`).
 
-After the sync, `apps/controller-console` typecheck gives 75 errors in 35 files (lint 86). Most are parts that no longer exist anywhere in the review build, with no renamed replacement (checked by name across `packages/ui/src`):
+## Page and test edits
+- No page source changed: after the merge every console page builds against the merged parts.
+- Tests: `TableFit.test.ts` (HScroll now always wraps the table), `frame.test.tsx` (both sides' tests kept), console tests Insights.waits, SizePage, MachinesPage, Runners read a column head through `src/testing/table.ts headName` (the head now holds a sort mark). No port-agent page file touched.
 
-`@crsp/ui/visuals` (VISUALS, Visual* types: Now, Jobs live, Runs live, Overview radar visuals), PaneColumns, Freshness, RowList/RowItem, ProblemRow, MeterRow, FoldedChecks, ManualSteps/ManualOs/OsId, InlineConfirm/ConfirmWords, JobList/JobRowData, LogStep/LogKind/LogStepState, RangeControl/RangeOption, StatusRow/StatusRows, TrendRow, HelpFlow, ChipsMulti, ProgressList, FACT_UNKNOWN; in `@crsp/ui/lifecycle`: NIGHT_FROM, NIGHT_UNTIL, updateChoiceOf, UpdateChoice. Changed APIs: UpdatesCard (no night window, no `policy.*` words), JobLog (`loaded`), FactGrid (`unknownOn`), SearchBox (`autoFocus`), Link (`external`).
+## For the port agents (CRSP745, CRSP746, CRSP747)
+Their copies of these parts may differ from this branch's bytes: index.ts, components.css, FilterBar, FactGrid, JobLog, Table, Controls, radar Frame, DocsLayout, RowTimeline, MoreSection, SettingRow, TrendBars. At the join take this branch's version of these files.
 
-The brief allows only fixing a page to a part's new API and forbids editing a synced part; design-system rules forbid hand-made UI in a page. For a part that is gone there is no API to fix to, so each of these pages would lose its feature (for example the radar visuals on Now, the update night window in Settings, the manual fix steps in Doctor). Affected files include the port agents' screens: doctor (FixIt, ManualFold, DoctorChecks), analytics (AnalyticsHome, AnalyticsLayout, Charts, Compare, Savings, GuardrailsPane, range), settings (UpdatesLifecycle, settingRows, SettingsList).
-
-## Options for the owner
-1. Three-way merge instead of overwrite: `git merge-tree` of CRSP744-integration and LOOK145-review-1207 conflicts in 22 `packages/ui` files only (components.css, Card, Controls, DocsLayout, FactGrid, FilterBar, JobLog, MoreSection, RowTimeline, SettingRow, Table, TrendBars, Viz.types, Waterfall, index.ts, radar Frame and setup.css, 5 tests). Keeps both sides' work; conflicting hunks resolved toward the review build. Port agents' copies of those 22 files might then differ from the branch bytes.
-2. Overwrite as briefed and accept that the pages above drop the features whose parts are gone (a product regression on Now, Jobs, Runs, Overview, Doctor, Analytics, Settings, Help, Images, Machine, Repositories).
-3. Bring the review build up to the console first (merge CRSP744-integration into LOOK145-review-1207 on the review side), then overwrite.
-
-## Dependency pins
-`packages/ui/package.json` on the review build pins older versions than the console and `apps/web` (react-router-dom 7.18.5 vs 7.18.7; vitest 5.1.0, @types/react 19.3.0, @vitejs/plugin-react 6.3.0, user-event 14.6.12). Two react-router-dom copies would give the package and the app different router contexts. The local sync commit kept the console's pins and took the review build's `exports`.
+## Open items for the owner
+- The review build's new words (phone filter bar: Filters, Filters · n, Clear all, Done, Filters on, Remove …, Search: …; sort words) are in its components but not yet in the console's next-version content.md; C30 names this. Copying the review build's design-system docs is outside this brief (packages/ui only).
