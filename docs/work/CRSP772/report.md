@@ -13,7 +13,8 @@ Branch: CRSP772-parity (base origin/CRSP744-integration 0a7fc590)
 - [x] 5. Settings > Updates (D426): the 'Change it' pane no longer wraps the form's own panes (Pane in Pane = the double frame and cramped overlap)
 - [x] 6. Remaining differences in my files (status per row below)
 - [x] Units: console typecheck, lint, vitest 1879/1879; docs: spec 4.3b bullets, change note, content.md sections, CHANGES C321-C323, docs_check strict 0/0
-- [ ] e2e gate (`--e2e-only`) on the head with the spec changes
+- [x] First e2e gate: 47 failed. Cause 1: `--e2e-only` starts the old `bin/crsp` (built before the tabs commit); rebuilt with `go tool task build`. Cause 2: two spec bodies still assumed the old phone Menu button (the repository tabs spec matched the tab bar's More; the tab row layout test wanted a Menu button and an in-page row on a phone). Fixed in the test bodies, titles kept.
+- [ ] e2e gate (`--e2e-only`) on 695b0b88
 
 ## Differences (screen | what differs | fixed / left + reason)
 | Screen | Differs | Result |
@@ -39,6 +40,7 @@ Branch: CRSP772-parity (base origin/CRSP744-integration 0a7fc590)
 - Repository parts with no place in the prototype went to the closest tab: Extra packages and image profile to Runners, Guardrails to Rules, CI checks and Job slots to Advice. Rules and Runners share one form and one Save bar.
 - GitHub tab bodies load with the Settings chunk: the Wizard chunk passed its 40,000-byte gzip cap (`bundle-size.test.ts`); the cap is unchanged.
 - Go unit flakes in the gate (`internal/api` TestRepositoryListShowsStoredRowsWhileGitHubRefreshes about 2 in 6 runs, TestRepositoryImageProfileGetSetAndRefuse, `machines` TestSessionRefusesUnknownRevokedAndMismatchedKeys): base code, this branch changes no Go; they pass on rerun. Left as is (not skipped); proposed follow-up. The push gate is the e2e step the hook asks for.
+- Phone page tab row: the shared PhoneMenu's row scrolls sideways inside itself (LOOK219), so on a phone the layout test checks that the current tab is in view and the page does not scroll sideways; the section gap and the no-cut rule of component 3 stay for a tab row inside the page.
 - Work split: re-check (parity tool, prototype LOOK145-review-1207 vs console 0a7fc590), Runner page, Repository+GitHub tabs, Settings > Updates run as parallel sub-agents in worktrees; header, docs, words, gate by me.
 
 ## Open questions for owner
