@@ -36,7 +36,9 @@ describe('new addresses', () => {
     ['/', 'CRSP'],
     ['/overview', 'CRSP'],
     ['/pool', 'Repositories'],
-    ['/runs/history', 'Runs history'],
+    // CRSP770: History is a tab of the page; the title stays the page's name.
+    ['/runs/history', 'Runs'],
+    ['/jobs/issues', 'Jobs'],
     ['/jobs', 'Jobs'],
     ['/repositories', 'Repositories'],
     ['/pool/repositories', 'Repositories'],

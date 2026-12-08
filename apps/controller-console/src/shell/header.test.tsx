@@ -62,16 +62,19 @@ describe('Pool pages', () => {
     ['bulletin', 'Pool map'],
   ])('%s names its visual view %s', async (layout, name) => {
     renderApp(api(), '/runs', { layout });
-    const views = await screen.findByRole('group', { name: 'View' });
-    expect(within(views).getByRole('button', { name })).toBeTruthy();
+    const views = await screen.findByRole('tablist', { name: 'View' });
+    expect(within(views).getByRole('tab', { name })).toBeTruthy();
   });
 
-  it.each(['/runs', '/jobs', '/repositories'])('%s opens Live', async (from) => {
+  it.each([
+    ['/runs', 'Runs sections'],
+    ['/jobs', 'Jobs sections'],
+    ['/repositories', 'Repositories sections'],
+  ])('%s opens Live', async (from, label) => {
     renderApp(api(), from, { layout: 'current' });
-    const show = await screen.findByRole('group', { name: 'Show' });
-    expect(
-      within(show).getByRole('button', { name: 'Live', pressed: true }),
-    ).toBeTruthy();
+    // CRSP770: Live and History are the page's tab row.
+    const tabs = await screen.findByRole('tablist', { name: label });
+    expect(within(tabs).getByRole('tab', { name: 'Live', selected: true })).toBeTruthy();
   });
 
   it('opens Queue analysis at /analytics/queue', async () => {
