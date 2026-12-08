@@ -4312,3 +4312,6 @@ The Images page of Setup > Shared services (prototype LOOK145-review-1207 `Image
 | Where it runs; Machine; Folder; New folder; State; not running, read-only while it cleans up, running; Weekly cleanup; Next cleanup; Last 7 days; Pulls; Builds avoided; Time saved; Pulled from the internet | The Settings tab. |
 | Open the images | The link back from an image page and the replace wizard (was Open the registry). |
 
+## Audit log words (CRSP769)
+
+- Audit log: title `Audit log`; lead `Who changed what, newest first.`; columns `When`, `Who`, `What`, `From`; From chips `All`, `People`, `crsp and machines`; Who box `Everyone`; search `Search the audit log`; empty `No changes yet. A change somebody makes in the console shows up here.`; no match `No change matches. Choose All or clear the search.`; count `1 change`, `n changes`.

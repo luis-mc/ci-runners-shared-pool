@@ -1966,16 +1966,16 @@ func (e InstallationAccountType) Valid() bool {
 
 // Defines values for InstallationRepositorySelection.
 const (
-	All      InstallationRepositorySelection = "all"
-	Selected InstallationRepositorySelection = "selected"
+	InstallationRepositorySelectionAll      InstallationRepositorySelection = "all"
+	InstallationRepositorySelectionSelected InstallationRepositorySelection = "selected"
 )
 
 // Valid indicates whether the value is a known member of the InstallationRepositorySelection enum.
 func (e InstallationRepositorySelection) Valid() bool {
 	switch e {
-	case All:
+	case InstallationRepositorySelectionAll:
 		return true
-	case Selected:
+	case InstallationRepositorySelectionSelected:
 		return true
 	default:
 		return false
@@ -6604,6 +6604,7 @@ func (e ListAnalyticsSuggestionsParamsDays) Valid() bool {
 
 // Defines values for ListAuditEventsParamsKind.
 const (
+	ListAuditEventsParamsKindAll     ListAuditEventsParamsKind = "all"
 	ListAuditEventsParamsKindMachine ListAuditEventsParamsKind = "machine"
 	ListAuditEventsParamsKindPerson  ListAuditEventsParamsKind = "person"
 )
@@ -6611,6 +6612,8 @@ const (
 // Valid indicates whether the value is a known member of the ListAuditEventsParamsKind enum.
 func (e ListAuditEventsParamsKind) Valid() bool {
 	switch e {
+	case ListAuditEventsParamsKindAll:
+		return true
 	case ListAuditEventsParamsKindMachine:
 		return true
 	case ListAuditEventsParamsKindPerson:
@@ -14830,7 +14833,7 @@ type ListAuditEventsParams struct {
 	TargetType *string `form:"target_type,omitempty" json:"target_type,omitempty"`
 	TargetId   *string `form:"target_id,omitempty" json:"target_id,omitempty"`
 
-	// Kind `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported.
+	// Kind `person` (the default) keeps what people and crsp itself did. `machine` keeps what the machines' agents reported. `all` keeps both (the Audit log's All chip).
 	Kind *ListAuditEventsParamsKind `form:"kind,omitempty" json:"kind,omitempty"`
 	From *From                      `form:"from,omitempty" json:"from,omitempty"`
 	To   *To                        `form:"to,omitempty" json:"to,omitempty"`
