@@ -1,5 +1,5 @@
 # Full Progress
-**ci-runners-shared-pool** · updated 08 Dec 2026, 23:35 UTC · generated from `docs/project/registry.json`
+**CI Runners Shared Pool** · updated 08 Dec 2026, 23:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -40,7 +40,7 @@ gantt
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 02s</sub> | <sub>[Package run 48181370759 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370759 "Package run 48181370759 · pull request on CRSP764-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:54 UTC</sub> | <sub>1m 24s</sub> | <sub>[website run 48181370730 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48181370730 "website run 48181370730 · pull request on CRSP764-integration")</sub> |
 
-<sub>CI as of 08 Dec 23:34 UTC · CI 4 workflows: 1 failed, 3 passed</sub>
+<sub>CI as of 08 Dec 23:36 UTC · CI 4 workflows: 1 failed, 3 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -58,7 +58,7 @@ gantt
 | <sub>`CRSP773`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Retire console screens the port replaced (redo of stale #894 on RELEASE-131)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP777`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~01:30</sub> | <sub>—</sub> |
 | <sub>`CRSP783`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join RELEASE-134 branches onto main after RELEASE-131 squash (conflicts)</sub> | <sub>08 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP784`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-134 CI fix: phone section tab rows scroll sideways, ~100 e2e</sub> | <sub>09 Dec ~00:24</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
+| <sub>`CRSP784`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>RELEASE-134 CI fix: phone section tab rows scroll sideways, ~100 e2e</sub> | <sub>09 Dec ~00:24</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -94,7 +94,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (85)
+## Shipped in the last 48 hours (84)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -185,7 +185,6 @@ gantt
 | <sub>`CRSP711`</sub> | <sub>Machine page: Get this machine ready entry</sub> | <sub>CRSP713</sub> | <sub>07 Dec 04:03</sub> |
 | <sub>`CRSP713`</sub> | <sub>RELEASE-126: CI only where needed, v0.1.71 console fixes</sub> | <sub>RELEASE-126</sub> | <sub>07 Dec 04:03</sub> |
 | <sub>`LOOK196`</sub> | <sub>Prototype: running and past runs timeline lists</sub> | <sub>—</sub> | <sub>07 Dec 00:50</sub> |
-| <sub>`CRSP703`</sub> | <sub>v0.1.71 console issues from owner video</sub> | <sub>—</sub> | <sub>06 Dec 23:36</sub> |
 
 </details>
 
