@@ -873,8 +873,9 @@ export const REMOVE_WORDS = {
   failedRunner:
     'GitHub did not answer (503). The runner is still registered; nothing else was changed.',
   failedMachine: (machine: string) =>
-    `${machine} stopped answering while crsp was uninstalled. Its runners are off GitHub; Try again finishes the rest.`,
+    `${machine} stopped answering while crsp was uninstalled. Its runners are off GitHub; Retry finishes the rest.`,
   continue: 'Continue',
+  retry: 'Retry',
   doneRunner: (runner: string, machine: string) =>
     `${runner} is removed: off GitHub, its slot on ${machine} is free.`,
   doneMachine: (machine: string, n: number) =>

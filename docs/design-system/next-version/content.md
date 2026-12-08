@@ -119,6 +119,8 @@ Each word is used for one thing in a wizard (UX-30).
 | Pause | The work holds its place and can go on later. |
 | Try again | A failed action is repeated. It repeats that action only. |
 | Start again | The wizard has ended (Done or Stopped) and the user begins a new run. |
+| Retry | The failed primary of the Remove wizards (LOOK229): the same press as Try again (D386). |
+| Stopped | Status word (kind off, ○) on the work step of a stopped wizard; Done is not reached (D386). |
 | Put back | Undo what the run changed, when that can be undone. |
 
 ## App health and left-installation words
@@ -3212,5 +3214,5 @@ Review prototype only (D328; owner decision D379, 07 Dec: "Wizard for both"). So
 | Review, runner | This is what Remove does. · {job} finishes first. / {job} is stopped now. · {runner} is deregistered from GitHub. · Its job container is removed. / Its VM clone is removed. / Its runner service and work folder are removed. · Its slot on {machine} is free: {n} runner(s) take(s) jobs there after. · Add runners brings it back. · Remove {runner} |
 | Review, machine | Running jobs finish first. / {n} running job(s) is / are stopped now. · {n} runner(s) is / are deregistered from GitHub: {names}. · {n} slots leave the pool; {n} stay on your other machines. · crsp is uninstalled from {machine}. / crsp stays installed on {machine}, stopped. Add a machine brings it back. · Images and caches stay ({size}). / Images and caches are deleted ({size}). · What stays: the job history, logs and analytics of the machine. · Remove {machine} |
 | Removing | Removing (busy primary) · {step}: {n} of {all} · Let the running job(s) finish · Stop the running job(s) · Deregister {runner} · Remove the container / Remove the VM clone / Remove the runner service · Free the slot · Uninstall crsp · Stop crsp on the machine · Delete images and caches · Take it off the pool · This last step cannot stop. |
-| Paused, stopped, failed | Waiting for the running job(s) to end. Removing goes on by itself when it does. · Stop the job now · Stopped. What finished stays; Continue picks up where it stopped. · Continue · GitHub did not answer (503). The runner is still registered; nothing else was changed. · {machine} stopped answering while crsp was uninstalled. Its runners are off GitHub; Try again finishes the rest. |
+| Paused, stopped, failed | Waiting for the running job(s) to end. Removing goes on by itself when it does. · Stop the job now · Stopped. What finished stays; Continue picks up where it stopped. · Continue · GitHub did not answer (503). The runner is still registered; nothing else was changed. · {machine} stopped answering while crsp was uninstalled. Its runners are off GitHub; Retry finishes the rest. · Retry (failed primary) |
 | Done | {runner} is removed: off GitHub, its slot on {machine} is free. · {machine} is removed: {n} runner(s) off GitHub, its slots are off the pool. · Finished earlier. This is what the log kept. · Back to runners · Back to machines |
