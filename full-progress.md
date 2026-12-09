@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 19:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 19:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**193**</sub> | <sub>**991**</sub> | <sub>**68**</sub> |
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**186**</sub> | <sub>**999**</sub> | <sub>**68**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,12 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-137
-  R137 join :done, r137p0, 2026-12-09T18:05, 2026-12-09T18:35
-  R137 ci :done, r137p1, 2026-12-09T18:35, 2026-12-09T19:15
-  R137 merge :done, r137p2, 2026-12-09T19:15, 2026-12-09T19:20
-  R137 install :done, r137p3, 2026-12-09T19:20, 2026-12-09T19:30
-  R137 Live :milestone, r137m, 2026-12-09T19:30, 0m
   section RELEASE-140
   R140 join :done, r140p0, 2026-12-09T19:20, 2026-12-09T19:30
   R140 ci :active, r140p1, 2026-12-09T19:30, 2026-12-09T20:10
@@ -30,41 +24,6 @@ gantt
   R140 install :r140p3, 2026-12-09T20:15, 2026-12-09T20:30
   R140 Live :milestone, r140m, 2026-12-09T20:30, 0m
 ```
-
-### RELEASE-137 — CI speed-ups from the LOOK243 audit
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~19:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>11 group agents ~65-75 min; CI after RELEASE-136 CI ends 11:30</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>18:05</sub> | <sub>18:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>18:35</sub> | <sub>19:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:15</sub> | <sub>19:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>19:20</sub> | <sub>19:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP777`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`CRSP788`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK245`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK246`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK247`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>09 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`LOOK248`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>09 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`LOOK249`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`LOOK250`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK251`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK252`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`LOOK253`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK254`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK255`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK256`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-
-</details>
 
 ### RELEASE-140 — CI shard balance fix (CRSP789 plan P0-P2)
 
@@ -130,7 +89,7 @@ gantt
 
 </details>
 
-## Built, not released (178)
+## Built, not released (185)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -315,16 +274,31 @@ gantt
 | <sub>`LOOK193`</sub> | <sub>Settings values (port P39)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK194`</sub> | <sub>Audit lead and Help words (port P40)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK195`</sub> | <sub>Retire per-layout templates (port P41)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK246`</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK249`</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK250`</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK251`</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK252`</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK253`</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK254`</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (63)
+## Shipped in the last 48 hours (71)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK244`</sub> | <sub>RELEASE-137: CI speed-ups from the LOOK243 audit</sub> | <sub>RELEASE-137</sub> | <sub>09 Dec 19:32</sub> |
+| <sub>`CRSP777`</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
+| <sub>`CRSP788`</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
+| <sub>`LOOK245`</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
+| <sub>`LOOK247`</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
+| <sub>`LOOK248`</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
+| <sub>`LOOK255`</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
+| <sub>`LOOK256`</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
 | <sub>`LOOK258`</sub> | <sub>Themes as CSS: creative topbars for the other 7 layouts</sub> | <sub>—</sub> | <sub>09 Dec 18:09</sub> |
 | <sub>`LOOK257`</sub> | <sub>Themes as CSS: own topbar per layout (Bulletin, Pixel, Radar first)</sub> | <sub>—</sub> | <sub>09 Dec 17:37</sub> |
 | <sub>`CRSP785`</sub> | <sub>RELEASE-138: Linux pool repair from the console (OPS102 D1-D5)</sub> | <sub>RELEASE-138</sub> | <sub>09 Dec 17:15</sub> |
@@ -398,8 +372,8 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>134</sub> | <sub>624</sub> | <sub>818</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>2</sub> | <sub>59</sub> | <sub>191</sub> | <sub>257</sub> | <sub>76%</sub> |
+| <sub>project</sub> | <sub>9</sub> | <sub>132</sub> | <sub>626</sub> | <sub>818</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>1</sub> | <sub>54</sub> | <sub>197</sub> | <sub>257</sub> | <sub>78%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
