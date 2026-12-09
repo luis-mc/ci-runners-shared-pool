@@ -24,6 +24,9 @@
   "heavy_commands": [],
   "outbound_deny": ["gh issue create", "gh issue comment", "gh pr comment"],
   "no_attribution": true,
+  "ci_report": {
+    "shard_ratio_max": 1.35
+  },
   "long_pole_globs": [],
   "measure_globs": [],
   "update_state_files": [],
