@@ -110,6 +110,13 @@ func (s *Service) Grant(ctx context.Context, p auth.Principal, in GrantInput) (G
 	if err := auth.Require(p, auth.RoleAdmin); err != nil {
 		return GrantView{}, err
 	}
+	return s.GrantState(ctx, in)
+}
+
+// GrantState is the same read as Grant without a principal. It is for the controller's own code
+// (the job log asks whether the installation holds a permission): the answer is the list of steps to
+// give a permission, not a secret. Never return it from a route that needs a role without Require.
+func (s *Service) GrantState(ctx context.Context, in GrantInput) (GrantView, error) {
 	id := in.InstallationID
 	if in.RepositoryID != 0 {
 		r, err := s.cfg.Store.GetRepository(ctx, in.RepositoryID)
