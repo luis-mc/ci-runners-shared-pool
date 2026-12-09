@@ -275,7 +275,7 @@ export function RepairLine({ r }: { r: Repository }) {
       tone="note"
       action={
         <LinkButton
-          kind="primary"
+          kind="default"
           to={repairPath(r.id, r.full_name, repoPath(r.full_name))}
         >
           {W.repair}
