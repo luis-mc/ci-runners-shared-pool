@@ -132,10 +132,10 @@ function researchState(): Plugin {
 
 // LOOK119 review prototype. A plain client-rendered app with demo data and no API: it never talks to a controller.
 // RES22: the one exception is the Research area's own state file, served by the dev server (above).
-// LOOK240: the Themes as CSS section is its own page (`themes-css/index.html`), so its snapshot of main's console and
-// stylesheets never reach the other sections. `@snap/*` names that snapshot (`src/themes-css/snap`).
+// LOOK240: the Themes as CSS section is its own page (`themes-css/index.html`, built by `vite.themes.config.ts` in a
+// second pass so the chunks of this app stay as they were), so its snapshot of main's console and stylesheets never
+// reach the other sections. `@snap/*` names that snapshot (`src/themes-css/snap`).
 const SNAP = resolve(dirname(fileURLToPath(import.meta.url)), 'src/themes-css/snap');
-const APP = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [react(), researchState()],
@@ -151,14 +151,5 @@ export default defineConfig({
   server: {
     watch: { ignored: ['**/research-state.json', '**/research-state.json.*.tmp'] },
   },
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-    rollupOptions: {
-      input: {
-        main: resolve(APP, 'index.html'),
-        themes: resolve(APP, 'themes-css/index.html'),
-      },
-    },
-  },
+  build: { outDir: 'dist', emptyOutDir: true },
 });

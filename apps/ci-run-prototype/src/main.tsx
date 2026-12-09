@@ -356,7 +356,7 @@ function Shell() {
   );
 }
 
-/** RES22: the Review app has two areas. Prototype is the crsp console mock (every route but /research); Research is
+/** RES22: the Review app has two areas (LOOK240: a fourth, Themes as CSS, is its own page). Prototype is the crsp console mock (every route but /research); Research is
  * the feature research with its own shell, outside the crsp frame. One thin row above everything switches. */
 function ReviewApp() {
   const { pathname } = useLocation();
@@ -374,13 +374,18 @@ function ReviewApp() {
             { id: 'prototype', label: 'Prototype' },
             { id: 'research', label: 'Research' },
             { id: 'examples', label: 'Examples' },
+            { id: 'themes', label: 'Themes as CSS' },
           ]}
           current={research ? 'research' : examples ? 'examples' : 'prototype'}
-          onChange={(id) =>
-            void navigate(
-              id === 'research' ? RESEARCH_PATH : id === 'examples' ? STATES_PATH : '/',
-            )
-          }
+          onChange={(id) => {
+            // LOOK240: Themes as CSS is its own page (`themes-css/index.html`), so its snapshot of main's console and
+            // stylesheets load only there: a full page load, never a route of this app.
+            if (id === 'themes') window.location.assign('/themes-css/');
+            else
+              void navigate(
+                id === 'research' ? RESEARCH_PATH : id === 'examples' ? STATES_PATH : '/',
+              );
+          }}
         />
       </div>
       {research ? <ResearchShell /> : <Shell />}
