@@ -27,7 +27,7 @@ import { MACHINE_ADD_PATH, MACHINES_PATH } from '../crsp/common/paths';
 import { readyAddress } from '../dependencies/ReadyDoor';
 import { DOCTOR_WORDS as W } from './doctorWords';
 import { FIX_WORDS, asksFirst, canFix, type Finding, type useFixes } from './fixClient';
-import { manualContent } from './ManualFold';
+import { checkScope, manualContent } from './ManualFold';
 import {
   blocksRepository,
   doctorProblemPath,
@@ -36,6 +36,7 @@ import {
   problemsOf,
   type Problem,
 } from './problems';
+import { groupAsks, groupFix, groupProblems, type ProblemGroup } from './problemGroups';
 import { consoleAddress } from './serverLinks';
 import type { LeftoversState } from './Leftovers';
 
@@ -52,7 +53,24 @@ export interface ProblemActions {
   ready?: ((machineId: string) => void) | undefined;
 }
 
-type Asking = { p: Problem; text: string; button: string; run: () => Promise<unknown> };
+type Asking = {
+  p: ProblemGroup;
+  text: string;
+  button: string;
+  run: () => Promise<unknown>;
+};
+
+/** The name of the console page a fix link opens, for the row's "Open <page>" (LOOK237). */
+const PLACE_NAME: [RegExp, string][] = [
+  [/^\/pool\/runners/, 'Runners'],
+  [/^\/pool\/machines/, 'Machines'],
+  [/^\/pool\/repositories/, 'Repositories'],
+  [/^\/pool\/configuration/, 'Pool configuration'],
+  [/^\/pool\/shared/, 'Shared services'],
+  [/^\/settings/, 'Settings'],
+];
+const placeName = (to: string): string =>
+  PLACE_NAME.find(([re]) => re.test(to))?.[1] ?? W.open;
 
 const isRegistration = (f: Finding) =>
   (f.action?.id === 'remove_github_runner' || f.action?.id === 'remove_runner_record') &&
@@ -62,29 +80,31 @@ const isLogon = (f: Finding) =>
 
 /** The row's expand: why, what the fix does, the target, the command, the steps by hand. Never shown by default. */
 function FixDetail({
-  p,
+  g,
   cause,
   busy,
   admin,
   onCheck,
   onReady,
 }: {
-  p: Problem;
+  g: ProblemGroup;
   cause?: { to: string; name: string } | undefined;
   busy: boolean;
   admin: boolean;
   onCheck: () => void;
   onReady?: ((machineId: string) => void) | undefined;
 }) {
+  const p = g.head;
   const f = p.f;
   const does = doesSentence(f);
   const fixable = canFix(f) || isRegistration(f) || isLogon(f);
   const why = f.detail ?? f.fix.text;
+  const together = g.members.length > 1;
   const items: { name: string; value: ReactNode }[] = [
     ...(why ? [{ name: W.why, value: why }] : []),
     ...(p.saw ? [{ name: W.saw, value: p.saw }] : []),
     ...(does ? [{ name: W.does, value: does }] : []),
-    { name: W.target, value: f.subject.name },
+    ...(together ? [] : [{ name: W.target, value: f.subject.name }]),
     { name: W.admin, value: f.needs_admin ? W.adminYes : W.adminNo },
     ...(p.topic
       ? [{ name: W.help, value: <TextLink to={`/help/${p.topic}`}>{W.guide}</TextLink> }]
@@ -108,6 +128,13 @@ function FixDetail({
             ),
           },
         ]
+      : []),
+    // LOOK237: the members of a group, one fact each, only here in the expand.
+    ...(together
+      ? g.members.map((m) => ({
+          name: m.obj,
+          value: m.to ? <TextLink to={m.to}>{m.what}</TextLink> : m.what,
+        }))
       : []),
   ];
   const manual = manualContent(f);
@@ -208,36 +235,47 @@ export function ProblemTable({
       }),
     );
   };
-  const check = (p: Problem) => track(`check:${p.id}`, () => act.check(p.f));
+  /** "I did this, check again": one scoped check a different scope of the members (a group checks each once). */
+  const check = (g: ProblemGroup) =>
+    track(`check:${g.id}`, async () => {
+      const seen = new Set<string>();
+      for (const m of g.members) {
+        const key = JSON.stringify(checkScope(m.f));
+        if (seen.has(key)) continue;
+        seen.add(key);
+        await act.check(m.f);
+      }
+    });
 
-  // CRSP763: on a repository page, a problem that blocks it without being about it names its cause (CRSP760 `affects`).
-  const causeOf = (p: Problem): { to: string; name: string } | undefined =>
-    repo && blocksRepository(p.f, repo)
-      ? { to: p.to ?? doctorProblemPath(p.id), name: p.obj }
-      : repo && p.f.subject.kind === 'machine' && p.to
-        ? { to: p.to, name: p.obj }
+  const causeOf = (g: ProblemGroup): { to: string; name: string } | undefined =>
+    repo && blocksRepository(g.head.f, repo)
+      ? { to: g.to ?? doctorProblemPath(g.id), name: g.obj }
+      : repo && g.head.f.subject.kind === 'machine' && g.to
+        ? { to: g.to, name: g.obj }
         : undefined;
 
   const off = admin ? {} : { disabled: true, reason: W.viewer };
-  const press = (p: Problem): RowPress | null => {
+  const press = (g: ProblemGroup): RowPress | null => {
+    const p = g.head;
     const f = p.f;
     const id = f.action?.id;
+    if (g.members.length > 1) return groupPress(g);
     // LOOK241: a missing App permission is allowed on GitHub by the owner: open the page, then check again.
     if (id === 'open_url' && f.action?.url) {
       const url = f.action.url;
-      if (opened[p.id])
+      if (opened[g.id])
         return {
           label: W.checkAgain,
-          busy: Boolean(busy[`check:${p.id}`]),
+          busy: Boolean(busy[`check:${g.id}`]),
           busyLabel: W.checking,
-          onPress: () => void check(p),
+          onPress: () => void check(g),
           ...off,
         };
       return {
         label: W.allowPermission(f.action.permissions ?? []),
         onPress: () => {
           window.open(url, '_blank', 'noopener,noreferrer');
-          setOpened((o) => ({ ...o, [p.id]: true }));
+          setOpened((o) => ({ ...o, [g.id]: true }));
         },
       };
     }
@@ -253,7 +291,7 @@ export function ProblemTable({
         onPress: () =>
           ask
             ? setAsking({
-                p,
+                p: g,
                 text: W.confirmText(words?.does ?? 'fix this'),
                 button: f.action?.label ?? W.fix,
                 run: () => act.fixes.start(f, true),
@@ -267,15 +305,15 @@ export function ProblemTable({
       const record = id === 'remove_runner_record';
       return {
         label: f.action?.label ?? W.fix,
-        busy: Boolean(busy[p.id]),
+        busy: Boolean(busy[g.id]),
         busyLabel: W.removing,
         kind: 'danger',
         onPress: () =>
           setAsking({
-            p,
+            p: g,
             text: record ? W.removeRecordText(name) : W.removeGithubText(name),
             button: f.action?.label ?? W.fix,
-            run: () => track(p.id, () => removeRegistration(f)),
+            run: () => track(g.id, () => removeRegistration(f)),
           }),
         ...off,
       };
@@ -295,45 +333,103 @@ export function ProblemTable({
     if (isLogon(f))
       return {
         label: W.start,
-        busy: Boolean(busy[p.id]),
+        busy: Boolean(busy[g.id]),
         busyLabel: W.starting,
-        onPress: () => void track(p.id, () => startService(f)),
+        onPress: () => void track(g.id, () => startService(f)),
         ...off,
       };
     if (f.capacity_hint)
       return { label: W.addMachine, onPress: () => void nav(MACHINE_ADD_PATH) };
-    if (f.manual && f.manual.length > 0)
-      return {
-        label: W.checkAgain,
-        busy: Boolean(busy[`check:${p.id}`]),
-        busyLabel: W.checking,
-        onPress: () => void check(p),
-        ...off,
-      };
-    return null;
+    return placePress(g, f.manual !== undefined && f.manual.length > 0);
   };
 
-  const cols: Column<Problem>[] = [
+  /** A problem crsp cannot fix by itself (LOOK237): the row still has its one action. By hand steps: "I did this, check
+   * again"; else the place where it is fixed ("Open Runners"); else "I did this, check again". */
+  const placePress = (g: ProblemGroup, byHand: boolean): RowPress => {
+    const place = byHand
+      ? undefined
+      : (g.head.to ?? consoleAddress(g.head.f.fix.link ?? ''));
+    if (place && place.startsWith('/') && place !== '/doctor')
+      return { label: W.openPlace(placeName(place)), onPress: () => void nav(place) };
+    return {
+      label: W.checkAgain,
+      busy: Boolean(busy[`check:${g.id}`]),
+      busyLabel: W.checking,
+      onPress: () => void check(g),
+      ...off,
+    };
+  };
+
+  /** The row of a group acts on all its members (LOOK237). */
+  const groupPress = (g: ProblemGroup): RowPress => {
+    const f = g.head.f;
+    if (g.by === 'leftovers' && act.leftovers) {
+      const lo = act.leftovers;
+      return {
+        label: W.removeLeftovers(lo.phase === 'idle' ? lo.items.length : lo.total),
+        busy: lo.phase === 'running',
+        busyLabel: W.removingLeftovers(lo.done, lo.total),
+        kind: 'danger',
+        disabled: !admin || lo.phase === 'confirm',
+        reason: admin ? undefined : W.viewer,
+        onPress: lo.open,
+      };
+    }
+    if (groupFix(g)) {
+      const words = FIX_WORDS[f.action?.id ?? ''];
+      const ask = groupAsks(g);
+      const list = g.members.map((m) => m.f);
+      const running = g.members.some((m) => act.fixes.states[m.id]?.phase === 'running');
+      return {
+        label: W.fixMany(f.action?.label ?? W.fix, g.members.length),
+        busy: running || act.fixes.all.running,
+        busyLabel: words?.busyLabel,
+        kind: ask ? 'danger' : 'default',
+        onPress: () =>
+          ask
+            ? setAsking({
+                p: g,
+                text: W.confirmText(words?.does ?? 'fix this'),
+                button: W.fixMany(f.action?.label ?? W.fix, g.members.length),
+                run: () => act.fixes.startAll(list, true),
+              })
+            : void act.fixes.startAll(list, false),
+        ...off,
+      };
+    }
+    return placePress(g, g.head.f.manual !== undefined && g.head.f.manual.length > 0);
+  };
+
+  const rows = groupProblems(problems);
+  const cols: Column<ProblemGroup>[] = [
     {
       id: 'what',
       header: W.what,
       grow: 4,
-      cell: (p) => (
-        <span id={problemAnchor(p.id)}>
-          <Status kind={p.kind} word={p.word} iconOnly />{' '}
-          {p.to ? <TextLink to={p.to}>{p.obj}</TextLink> : p.obj} {p.what}
+      cell: (g) => (
+        <span id={problemAnchor(g.head.id)}>
+          {g.members.slice(1).map((m) => (
+            <span key={m.id} id={problemAnchor(m.id)} />
+          ))}
+          <Status kind={g.head.kind} word={g.head.word} iconOnly />{' '}
+          {g.to ? <TextLink to={g.to}>{g.obj}</TextLink> : g.obj} {g.what}
         </span>
       ),
-      sort: (p) => (p.kind === 'failed' ? 0 : 1),
+      sort: (g) => (g.head.kind === 'failed' ? 0 : 1),
       line: 1,
     },
   ];
-  const fails = problems
-    .map((p) => ({
+  const fails = rows
+    .flatMap((g) => g.members.map((p) => ({ g, p })))
+    .map(({ g, p }) => ({
       p,
-      why: failed[p.id] ?? failed[`check:${p.id}`] ?? failedFix(act, p),
+      why: failed[g.id] ?? failed[`check:${g.id}`] ?? failedFix(act, p),
     }))
     .filter((x): x is { p: Problem; why: string } => Boolean(x.why));
+  // The result of a fix that is done: its row left the table, its words stay (progress and result per row).
+  const dones = Object.entries(act.fixes.states).filter(
+    ([, s]) => s.phase === 'done' && s.title,
+  );
   return (
     <>
       {fails.map(({ p, why }) => (
@@ -341,28 +437,33 @@ export function ProblemTable({
           {W.fixFailed(p.f.title, why)}
         </Message>
       ))}
-      <Table<Problem>
+      {dones.map(([id, s]) => (
+        <Message key={id} tone="done">
+          {W.fixDone(s.title ?? '', s.message)}
+        </Message>
+      ))}
+      <Table<ProblemGroup>
         caption={caption}
         columns={cols}
-        rows={problems}
-        rowKey={(p) => p.id}
-        rowLabel={(p) => `${p.obj} ${p.what}`}
+        rows={rows}
+        rowKey={(g) => g.id}
+        rowLabel={(g) => `${g.obj} ${g.what}`}
         fold="lines"
         detail={{
           label: 'Details',
           rowOpen: true,
-          render: (p) => (
+          render: (g) => (
             <FixDetail
-              p={p}
-              cause={causeOf(p)}
-              busy={Boolean(busy[`check:${p.id}`])}
+              g={g}
+              cause={causeOf(g)}
+              busy={Boolean(busy[`check:${g.id}`])}
               admin={admin}
-              onCheck={() => void check(p)}
+              onCheck={() => void check(g)}
               onReady={act.ready}
             />
           ),
         }}
-        action={{ label: W.fix, name: (p) => `${p.obj} ${p.what}`, press, wide: true }}
+        action={{ label: W.fix, name: (g) => `${g.obj} ${g.what}`, press, wide: true }}
       />
       {asking ? (
         <Dialog

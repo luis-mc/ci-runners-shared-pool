@@ -117,7 +117,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=runners',
     );
     const p = await pane();
     expect(await within(p).findByText(/^Checked /)).toBeTruthy();
@@ -137,7 +137,7 @@ describe('the needs pane of a repository', () => {
   });
 
   it('add_runner opens the Add runners wizard prefilled', async () => {
-    renderApp(world(needs()), '/pool/repositories/octo/app');
+    renderApp(world(needs()), '/pool/repositories/octo/app?tab=runners');
     const p = await pane();
     const a = await within(p).findByRole('button', { name: 'Add this runner' });
     expect(a.getAttribute('href')).toBe(
@@ -160,7 +160,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=runners',
     );
     const p = await pane();
     expect(
@@ -279,7 +279,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=runners',
     );
     const p = await pane();
     expect(
@@ -300,7 +300,7 @@ describe('the needs pane of a repository', () => {
     await waitFor(() => expect(document.getElementById('runs-on-pr')).toBeTruthy());
     fireEvent.click(
       within(screen.getByRole('tablist', { name: 'app sections' })).getByRole('tab', {
-        name: 'Overview',
+        name: 'Runners',
       }),
     );
     fireEvent.click(
@@ -327,7 +327,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=runners',
     );
     const sw = (
       await screen.findByRole('heading', { name: 'Switch to crsp runners' })
@@ -347,7 +347,7 @@ describe('the needs pane of a repository', () => {
     TIMING.needsReadMs = 5;
     try {
       const api = world(needs());
-      renderApp(api, '/pool/repositories/octo/app');
+      renderApp(api, '/pool/repositories/octo/app?tab=runners');
       const p = await pane();
       await within(p).findByText('No runner takes Windows jobs.');
       api.on(
@@ -390,7 +390,7 @@ describe('the needs pane of a repository', () => {
           ],
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=runners',
     );
     const p = await pane();
     await within(p).findByText(/^Checked /);
@@ -412,7 +412,7 @@ describe('the needs pane of a repository', () => {
       '/api/v1/repositories/:id/needs/scan',
       () => new Promise((r) => (release = r)),
     );
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runners');
     const p = await pane();
     fireEvent.click(await within(p).findByRole('button', { name: 'Scan again' }));
     const busy = await within(p).findByRole<HTMLButtonElement>('button', {
@@ -442,7 +442,7 @@ describe('the needs pane of a repository', () => {
     const api = world(needs()).on('POST', '/api/v1/repositories/:id/needs/scan', () => {
       throw new Error('GitHub did not answer.');
     });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runners');
     const p = await pane();
     fireEvent.click(await within(p).findByRole('button', { name: 'Scan again' }));
     expect(await within(p).findByText(/^Could not scan\./)).toBeTruthy();
@@ -450,7 +450,10 @@ describe('the needs pane of a repository', () => {
   });
 
   it('a viewer cannot scan again, and the button says why', async () => {
-    renderApp(world(needs(), repo, signedIn(viewer)), '/pool/repositories/octo/app');
+    renderApp(
+      world(needs(), repo, signedIn(viewer)),
+      '/pool/repositories/octo/app?tab=runners',
+    );
     const p = await pane();
     const b = await within(p).findByRole<HTMLButtonElement>('button', {
       name: 'Scan again',
@@ -467,7 +470,7 @@ describe('the needs pane of a repository', () => {
           error: 'The App cannot read contents. Grant it Contents: read.',
         }),
       ),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=runners',
     );
     const p = await pane();
     expect(
@@ -480,7 +483,7 @@ describe('the needs pane of a repository', () => {
   it('not scanned shows an empty state with Scan again as the next step', async () => {
     renderApp(
       world(needs({ status: 'not_scanned', items: [], scanned_at: undefined })),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=runners',
     );
     const p = await pane();
     expect(await within(p).findByText('Not checked yet.')).toBeTruthy();

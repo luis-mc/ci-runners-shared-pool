@@ -67,7 +67,7 @@ describe('Repository insight panes the controller has not built', () => {
     }
     fireEvent.click(
       within(screen.getByRole('tablist', { name: 'app sections' })).getByRole('tab', {
-        name: 'Advice',
+        name: /^Advice/,
       }),
     );
     for (const name of ['CI checks', 'Job slots']) {

@@ -70,6 +70,8 @@ export interface FixState {
   phase: FixPhase;
   /** `DoctorFix.message`, or the reason the call failed. */
   message: string;
+  /** The title of the finding it fixed: a fix that is done leaves the table, its result stays (LOOK237). */
+  title?: string | undefined;
 }
 
 /** How long a running fix waits before it is asked again. */
@@ -118,7 +120,7 @@ export function useFixes(onSettled: () => void) {
       const id = findingId(f);
       const action = fixAction(f);
       if (!action) return { phase: 'failed', message: 'crsp has no fix for this.' };
-      set(id, { phase: 'running', message: '' });
+      set(id, { phase: 'running', message: '', title: f.title });
       let out: FixState;
       try {
         let fix = await unwrap(
@@ -134,9 +136,13 @@ export function useFixes(onSettled: () => void) {
             client.GET('/api/v1/doctor/fixes/{fixId}', { params: { path: { fixId } } }),
           );
         }
-        out = { phase: fix.state === 'done' ? 'done' : 'failed', message: fix.message };
+        out = {
+          phase: fix.state === 'done' ? 'done' : 'failed',
+          message: fix.message,
+          title: f.title,
+        };
       } catch (e) {
-        out = { phase: 'failed', message: errorText(e) };
+        out = { phase: 'failed', message: errorText(e), title: f.title };
       }
       set(id, out);
       onSettled();
@@ -145,17 +151,18 @@ export function useFixes(onSettled: () => void) {
     [client, set, onSettled],
   );
 
-  /** Fix all N (Q-D11): in sequence, skips the ones that ask first, stops on the first failure and says which. */
+  /** Fix all N (Q-D11): in sequence, skips the ones that ask first, stops on the first failure and says which.
+   * `confirmed` (a row of a group that the person said yes to) runs the ones that ask first too (LOOK237). */
   const startAll = useCallback(
-    async (list: readonly Finding[]) => {
+    async (list: readonly Finding[], confirmed = false) => {
       if (busy.current) return;
-      const todo = list.filter((f) => canFix(f) && !asksFirst(f));
+      const todo = list.filter((f) => canFix(f) && (confirmed || !asksFirst(f)));
       busy.current = true;
       setAll({ running: true, done: 0, total: todo.length, finished: false });
       let done = 0;
       let stoppedAt: FixAllState['stoppedAt'];
       for (const f of todo) {
-        const r = await start(f, false);
+        const r = await start(f, confirmed);
         if (!alive.current) break;
         if (r.phase === 'failed') {
           stoppedAt = { title: f.title, message: r.message };

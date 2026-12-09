@@ -724,6 +724,24 @@ The words of the pane *Image profile* on a repository's page (registry R5.77, R5
 | Failure | Could not save. {reason} |
 | Load failure | the image profile |
 
+## Image profile per repository words (LOOK236)
+
+The words of the pane *Image profile per repository* on the Profiles tab of Images (`/pool/shared/images?tab=profiles`); it replaces the fold *Image for each repository*. The row is the shared setting row.
+
+| Where | Word |
+|---|---|
+| Pane title | Image profile per repository (with the count of repositories) |
+| Row name and select label | the short repository name (ci-runners for luis-mc/ci-runners) |
+| First choice, and the default | Let crsp decide |
+| Default line | Default: Let crsp decide |
+| Mark, same | Same as default |
+| Mark, different | Use the default (button) |
+| Row button, opens the extra packages | Extra packages |
+| Extra packages dialog | Title: Extra packages of {repository}; field Extra packages; help: System packages, one for each line, for example ffmpeg. Add packages only when a job needs one the workflows do not install.; Save packages (busy word: Saving) |
+| Action bar | Nothing changed yet. / Unsaved changes ({n}); Cancel; Save profiles (busy word: Saving) |
+| Empty | No repository yet. Add one to choose its image profile. |
+| Failures | Could not save the profiles. {why}; Could not save the packages. {why}; load failure: the repositories |
+
 ## Runs-on pull request words
 
 The words of the pane *Switch to crsp runners* on the Repositories list and on a repository's page (github-integration R5.113, web-console R5.123).
@@ -1405,6 +1423,8 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Allow {permission} | Row action of a problem that needs the owner on GitHub to allow an App permission (Doctor, repository page; LOOK241): *Allow Actions write*, or *Allow 3 permissions* when several are missing. Opens the GitHub installation page in a new tab; the row then says *I did this, check again* (busy word: Checking). Not a fix, so Fix all skips it. A press that opens a page. |
 | Why, Details, Full error | Button inside a cell that has a long text, to read it whole (Full error: the Issues tab of Runners, CRSP767). Not a row action. |
 | Apply to all machines | Row action of a setting row (Machines, Default settings; prototype D306): writes the default into every machine, and asks first which machines to overwrite when some differ. A press. Admin only (busy word: Applying). CRSP767. |
+| I did this, check again | Row action of a problem crsp cannot fix by itself, when no page fixes it (Doctor, Machines Issues; LOOK237): runs the check again. A press. Admin only (busy word: Checking). |
+| Open Runners, Open Machines, Open Repositories, Open Pool configuration, Open Shared services, Open Settings | Row action of a problem crsp cannot fix by itself (Doctor, Machines Issues; LOOK237): opens the page where it is fixed. The page's name follows *Open*. A press that opens the page. |
 
 ## Jobs redesign words (LOOK40, concept A, owner decisions of 20 Nov 2026; feature ci-run-insights)
 
@@ -4233,6 +4253,9 @@ The Doctor of the prototype's LOOK214 (`DOCTOR_WORDS`), ported to the console by
 | Row expand values | yes, on that machine / no; Open the guide |
 | Fix does, by action | the fix engine's own words as a sentence (Let the machine take jobs again. Start the container engine. ...); Removes the runner from the GitHub runner list. Cannot be undone. / Deletes the crsp record only. The machine and its other runners are not touched. / Stops and deletes the services, deletes the folders. The runners that work now are not touched. / Gives the account the right to log on as a service again and starts the service. |
 | Row buttons other than a fix | Remove {n} (busy Removing {done} of {n}); Start (busy Starting); Add a machine; I did this, check again (busy Checking) |
+| Row of similar problems (LOOK237) | {n} runners on {machine} offline on GitHub; {n} repositories: {problem}; {n} machines {k} leftovers of an older install. Its button names the action and the count: {action} {n} (busy as the action), Remove {k}; its expand lists each one. |
+| Row with no automatic fix (LOOK237) | Open {page} (Runners, Machines, Repositories, Pool configuration, Shared services, Settings) or I did this, check again. |
+| Result of a fix that is done (LOOK237) | {title}: fixed. {message} |
 | The fold of the steps by hand | I'll do it myself |
 | The door into the wizard (container engine problem) | Get this machine ready |
 | Status words of a row | offline, draining, problem, GitHub only, crsp only, left over, late, waits |
@@ -4456,3 +4479,43 @@ The words CRSP763 adds for owner decisions D405, D409 and D410 (prototype LOOK14
 | The App is not installed on an account yet. | Empty state of the Permissions tab. |
 | Install the App on more | Button of the Repositories tab; the same word as the Add a repository page (one short line, UX-72). |
 | Loading | A tab body while its data loads. |
+
+## Repository page words (LOOK233, prototype `LOOK145-review-1207`)
+
+The repository page head and Overview. The keys are those of `REPO_PAGE` in `screens/crsp/setup/repositories/repoPageWords.ts`.
+
+| Word | Where |
+|---|---|
+| Uses the pool. / Not using the pool. | The first sentence of the lead. |
+| 1 problem needs you. / N problems need you. / Nothing needs you. | The second sentence of the lead; the reason its jobs wait (the server's sentence) takes its place when a need waits for a fix and there is no problem. |
+| Live. Checked against the machines that are online now (TIME). | The text of the live mark of the head. |
+| Advice N | The fifth tab: N is the failed CI checks plus the job slots advice. |
+| Where its jobs go | The pane of the runs-on lines of its workflows, with a count. |
+| served; no runner; hosted | The state word of each line. |
+| No job has asked for the pool yet. | The pane when no workflow line is known. |
+| runs-on: [self-hosted, LABELS] | The title of each line, as the workflow carries it. |
+| in FILE (JOBS, N more). Runs on MACHINES. | The detail of a served line. |
+| No online machine has these labels: bring one back or change the line. | The detail of a line no online runner serves. |
+| Runs on GitHub-hosted runners. | The detail of a line that asks for a GitHub-hosted runner. |
+| Checked live by crsp | The pane of the live checks, with a count. |
+| All N checks pass; N of N checks need a look | The fold line of the pane; it opens when a check needs a look. |
+| ok; problem; polling | The state word of a check. |
+| Jobs can run; Variables; GitHub App; Forks; Webhook; Capacity | The title of each check. |
+| Every job of this repository has a runner. | Jobs can run, when nothing waits. |
+| Repository variables are set. | Variables, when they are set. |
+| The variables are saved; a need still waits for a fix. | Variables, while a need waits for a fix. |
+| The crsp GitHub App is installed on this repository. | GitHub App. |
+| Fork pull requests do not run on the pool. / Fork pull requests run on the pool: their code is not yours. | Forks. |
+| Webhooks arrive; polling is the backup. / crsp asks GitHub for jobs instead of waiting for webhooks. | Webhook. |
+| Its jobs have a runner that takes them one at a time. / No ephemeral runner capacity: jobs would wait. | Capacity. |
+| Last checked TIME; crsp checks again every N seconds. / Not checked yet. Scan it on the Runners tab. | The line under the checks. |
+| Rollout | The pane of the steps before the first job. |
+| done; next | The state word of a rollout step. |
+| The crsp App is installed on the repository. / A workflow asks for the pool. / Every line has a runner that serves it. / A job has run on the pool. | The four rollout steps. |
+| Repair checks the App, the webhook and the variables again and fixes what it can. | The Repair line; *Repair* opens the repair wizard. |
+| Its last jobs | The pane of the three latest jobs, with a count; *Runs now* and *finished runs* link to the runs of the repository. |
+| No job of this repository ran yet. | The pane when no job ran. |
+| Repository; Machines used; none yet | The fact row at the end of every tab. |
+| How its jobs are routed | The Rules pane of the facts the old State grid held. |
+| Stop using the pool | The Rules pane with the button *Stop using pool*. |
+| NAME is off the pool. Its jobs run on GitHub-hosted runners until you turn it on. | The message of a repository that is off, with *Use pool*. |
