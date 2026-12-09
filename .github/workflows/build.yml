@@ -21,6 +21,18 @@ on:
         required: false
         default: crsp-
         type: string
+      # LOOK251 (OPT-21). Both are JSON arrays of <os>-<arch> as a string, because a workflow_call input
+      # cannot be an array. The defaults are all six targets, so ci.yml and release.yml are unchanged.
+      targets:
+        description: 'Targets to build, as a JSON array of <os>-<arch>'
+        required: false
+        default: '["linux-amd64","linux-arm64","windows-amd64","windows-arm64","darwin-amd64","darwin-arm64"]'
+        type: string
+      upload:
+        description: 'Built targets whose artifact is uploaded, as a JSON array of <os>-<arch>. The others are built as a compile check only.'
+        required: false
+        default: '["linux-amd64","linux-arm64","windows-amd64","windows-arm64","darwin-amd64","darwin-arm64"]'
+        type: string
 
 permissions:
   contents: read
@@ -54,6 +66,7 @@ jobs:
   binary:
     name: ${{ matrix.goos }}-${{ matrix.goarch }}
     needs: web
+    if: ${{ contains(fromJSON(inputs.targets), format('{0}-{1}', matrix.goos, matrix.goarch)) }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
@@ -90,7 +103,8 @@ jobs:
           mkdir -p out
           go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
             -o "out/crsp${exe}" ./apps/controller/cmd/crsp
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - if: ${{ contains(fromJSON(inputs.upload), format('{0}-{1}', matrix.goos, matrix.goarch)) }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ inputs.artifact-prefix }}${{ matrix.goos }}-${{ matrix.goarch }}
           path: out/
