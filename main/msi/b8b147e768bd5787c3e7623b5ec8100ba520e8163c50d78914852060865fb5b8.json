@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "msi",
+  "key": "b8b147e768bd5787c3e7623b5ec8100ba520e8163c50d78914852060865fb5b8",
+  "state": "success",
+  "sha": "9356602c93dd8c96a6278ee16dd0b9714f144632",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-09T10:40:24Z",
+  "copied_from": "LOOK235-integration"
+}

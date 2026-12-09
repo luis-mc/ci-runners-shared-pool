@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "70873ac23d6c25be43af8991053384c1602c80faf4a683b7b59bd928e55bed67",
+  "state": "success",
+  "sha": "9356602c93dd8c96a6278ee16dd0b9714f144632",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-09T10:40:24Z",
+  "copied_from": "LOOK235-integration"
+}
