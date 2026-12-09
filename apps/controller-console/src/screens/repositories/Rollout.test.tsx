@@ -27,7 +27,7 @@ const page = (mode: Schemas['Trial']['mode']) => {
     .on('GET', '/api/v1/repositories/:id', r)
     .on('GET', '/api/v1/repositories/:id/trial', trial(mode))
     .on('PUT', '/api/v1/repositories/:id/trial', trial('shadow'));
-  renderApp(api, '/pool/repositories/octo/app');
+  renderApp(api, '/pool/repositories/octo/app?tab=rules');
   return api;
 };
 

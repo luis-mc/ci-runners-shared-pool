@@ -20,7 +20,6 @@ import {
   Reloadable,
   repoDef,
   useListFilters,
-  useNoCrumbs,
   useWhereDefs,
 } from '../../common/listParts';
 import { RUNS_HISTORY, RUNS_LIVE } from '../../common/links';
@@ -68,7 +67,6 @@ export function RunsLivePage() {
 }
 
 function RunsLive({ reload }: { reload: () => void }) {
-  useNoCrumbs();
   const t = useNow() / 1000;
   const visual = useLayoutVisual();
   const [view, setView] = useView();
