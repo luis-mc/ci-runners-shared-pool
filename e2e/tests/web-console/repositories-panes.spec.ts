@@ -21,12 +21,19 @@ const SCREENS: {
     panes: ['Using the pool', 'Not using the pool'],
     primaries: ['Add a repository'],
   },
-  // LOOK233: the detail page is five tabs; each tab is judged on its own (the Overview of a repository that is off holds the one primary Use pool).
+  // CRSP772: the repository page has the prototype's tabs; each tab at its own address.
   {
-    name: 'detail',
+    name: 'detail overview',
     path: '/pool/repositories/octo/app',
     panes: ['Where its jobs go', 'Checked live by crsp', 'Its last jobs'],
-    primaries: ['Use pool'],
+    // UX-4, UX-71 (CRSP784): the page's one Save bar stands under every tab, so every tab has its one primary.
+    primaries: ['Save'],
+  },
+  {
+    name: 'detail runs-on',
+    path: '/pool/repositories/octo/app?tab=runs-on',
+    panes: ['Job sizes', 'Cost table'],
+    primaries: ['Save'],
   },
   {
     name: 'detail rules',
@@ -39,12 +46,6 @@ const SCREENS: {
     path: '/pool/repositories/octo/app?tab=runners',
     panes: ['Extra packages'],
     primaries: ['Save'],
-  },
-  {
-    name: 'detail runs-on',
-    path: '/pool/repositories/octo/app?tab=runs-on',
-    panes: ['Job sizes', 'Cost table'],
-    primaries: [],
   },
   {
     name: 'turn on the pool',

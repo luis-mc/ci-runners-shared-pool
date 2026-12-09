@@ -7,7 +7,6 @@
 //             the pool, and the one Save
 //   Runners   what the repository needs (the needs table with its next steps), its extra packages, its image
 //   Advice N  the CI checks of its workflow files and the job slots advice
-import { cloneElement, isValidElement } from 'react';
 import { Message, PageHeader, Pane, Text, formatTime, useNow } from '@crsp/ui';
 import type { Schemas } from '../../../../api/api';
 import { unwrap, useClient } from '../../../../api/api';
@@ -111,10 +110,6 @@ function RepositoryTabs({
         ? (r.needs_why?.problem ?? W.jobsWait)
         : W.nothingNeeds;
   const at = formatTime(now);
-  // UX-4: the screen's one primary is Use pool on the Overview of a repository that is off; the other tabs keep their own Save.
-  const offPoolButton = isValidElement<{ kind?: string }>(heads.poolButton)
-    ? cloneElement(heads.poolButton, { kind: tab === 'overview' ? 'primary' : 'default' })
-    : heads.poolButton;
   return (
     <>
       <PageHeader
@@ -125,7 +120,7 @@ function RepositoryTabs({
       <ElementProblems match={onRepository(r.full_name)} repo={r.full_name} />
       {heads.problem}
       {r.pool_on ? null : (
-        <Message tone="problem" action={offPoolButton}>
+        <Message tone="problem" action={heads.poolButton}>
           {`${W.offLead(r.name)}${poolOffWhy(r) ? ` ${poolOffWhy(r)}` : ''}`}
         </Message>
       )}
@@ -164,7 +159,6 @@ function RepositoryTabs({
               <Text>{W.stopLead}</Text>
             </Pane>
           ) : null}
-          {parts.bar}
         </>
       ) : null}
       {tab === 'runners' ? (
@@ -172,7 +166,6 @@ function RepositoryTabs({
           {heads.needs}
           {parts.form(parts.packages)}
           {parts.imageProfile}
-          {parts.bar}
         </>
       ) : null}
       {tab === 'advice' ? (
@@ -181,6 +174,8 @@ function RepositoryTabs({
           {parts.jobSlots}
         </>
       ) : null}
+      {/* UX-4, UX-71: the one bar and its one primary stand under every tab (CRSP784). */}
+      {parts.bar}
       <RepositoryFacts r={r} jobs={jobs} />
       {parts.dialogs}
     </>

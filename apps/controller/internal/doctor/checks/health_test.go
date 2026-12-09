@@ -37,6 +37,7 @@ func runHealth(t *testing.T, env doctor.Env, check string) []doctor.Finding {
 	if err != nil {
 		t.Fatal(err)
 	}
+	needSawA(t, r.Findings)
 	return forCheck(r.Findings, check)
 }
 

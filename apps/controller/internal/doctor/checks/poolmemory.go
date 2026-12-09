@@ -42,6 +42,7 @@ func machinePoolMemory(ctx context.Context, env doctor.Env) []doctor.Finding {
 			continue
 		}
 		f.Severity = doctor.Warn
+		f.Saw = fmt.Sprintf("%s: %s, but the PC can spare %.1f GiB of its %.1f GiB.", m.Name, joinAnd(over), room, totalGiB)
 		f.Title = "The pool on " + m.Name + " is bigger than the PC can spare"
 		f.Detail = fmt.Sprintf("On %s, %s. Windows and the programs of the PC use up to %.1f GiB (p95, 7 days) of its %.1f GiB, so the pool and the WSL cap should stay at or below %.1f GiB. A change to .wslconfig applies after WSL restarts.",
 			m.Name, joinAnd(over), hostGiB, totalGiB, room)

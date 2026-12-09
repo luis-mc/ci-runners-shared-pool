@@ -371,6 +371,7 @@ describe('Repository detail', () => {
     expect(
       await screen.findByText('No crsp machine for Linux is up. Jobs wait for one.'),
     ).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
     const wait1 = screen.getByRole('radio', { name: 'Wait for a crsp machine' });
     expect((wait1 as HTMLInputElement).checked).toBe(true);
   });

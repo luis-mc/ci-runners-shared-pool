@@ -274,10 +274,7 @@ export function RepairLine({ r }: { r: Repository }) {
     <Message
       tone="note"
       action={
-        <LinkButton
-          kind="primary"
-          to={repairPath(r.id, r.full_name, repoPath(r.full_name))}
-        >
+        <LinkButton to={repairPath(r.id, r.full_name, repoPath(r.full_name))}>
           {W.repair}
         </LinkButton>
       }

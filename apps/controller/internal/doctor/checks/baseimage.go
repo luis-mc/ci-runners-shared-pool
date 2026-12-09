@@ -46,6 +46,7 @@ func RegisterBaseImage(reg *doctor.Registry, src BaseImageSource) {
 			}
 			out = append(out, doctor.Finding{Check: id, Subject: s, Severity: doctor.Fail,
 				Title:  "The " + p.Backend + " base image is missing on " + p.MachineName,
+				Saw:    "Base image " + p.Ref + " not found on " + p.MachineName + ".",
 				Detail: p.Ref + " is not there. The machine takes no new jobs (paused: base image missing) until it is back.",
 				Fix:    doctor.Fix{Text: p.Fix, Link: machineLink(doctor.Machine{ID: p.MachineID})}})
 		}

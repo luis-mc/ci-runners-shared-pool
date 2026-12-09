@@ -52,6 +52,10 @@ func machineEngine(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Detail = "The engine answers."
 		default:
 			f.Severity, f.Title = doctor.Warn, "The container engine is not usable on "+s.Machine.Name
+			f.Saw = "The " + name + " engine on " + s.Machine.Name + " does not answer."
+			if s.Reason != "" {
+				f.Saw = "The " + name + " engine on " + s.Machine.Name + " does not answer: " + s.Reason + "."
+			}
 			f.Detail = s.Reason + "."
 			if s.Reason == "" {
 				f.Detail = "The engine does not answer."
