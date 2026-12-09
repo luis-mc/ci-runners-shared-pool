@@ -54,7 +54,9 @@ describe('the frame draws no trail on a top page or a tab (LOOK238)', () => {
     it(`${at}: no "You are here" trail`, async () => {
       renderApp(signedIn(), at);
       await screen.findAllByRole('heading', { level: 1 });
-      expect(screen.queryAllByRole('navigation', { name: 'You are here' })).toHaveLength(0);
+      expect(screen.queryAllByRole('navigation', { name: 'You are here' })).toHaveLength(
+        0,
+      );
     });
   }
 });
