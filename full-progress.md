@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 14:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 14:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**188**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
+| <sub>**2**</sub> | <sub>**5**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**189**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -115,7 +115,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP786`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>09 Dec ~15:30</sub> | <sub>—</sub> |
+| <sub>`CRSP786`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -428,7 +428,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>11</sub> | <sub>131</sub> | <sub>620</sub> | <sub>812</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>10</sub> | <sub>132</sub> | <sub>620</sub> | <sub>812</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>6</sub> | <sub>57</sub> | <sub>188</sub> | <sub>255</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
