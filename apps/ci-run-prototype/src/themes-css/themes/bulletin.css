@@ -51,3 +51,9 @@
 :root[data-layout='bulletin'] .ds-frame .ds-main:has(> .ds-tabs:first-child) {
   margin-block-start: calc(var(--ds-space-1, 4px) * -2.5);
 }
+/* a long tab row in the page controls (the 13 views of Runs) wraps inside the row, never past its right edge */
+:root[data-layout='bulletin'] .ds-frame .ds-page-controls > .ds-tabs {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
