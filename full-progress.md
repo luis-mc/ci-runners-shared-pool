@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 10:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 10:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
-| Running | Waiting | On hold | To do | Built | Live | Dropped |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**7**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**202**</sub> | <sub>**967**</sub> | <sub>**66**</sub> |
+| Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
+|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**202**</sub> | <sub>**967**</sub> | <sub>**66**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content
 
 ## Releases in flight (4)
 
@@ -165,14 +165,14 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Needs you (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~09:05</sub> | <sub>both parts READY; merge into review build + restart 5291</sub> |
+| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~09:05</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
 
 </details>
 
