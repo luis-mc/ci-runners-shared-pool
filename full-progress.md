@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 00:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 00:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -357,7 +357,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (84)
+## Shipped in the last 48 hours (83)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -447,7 +447,6 @@ gantt
 | <sub>`CRSP710`</sub> | <sub>Runners table text overlaps and overflows</sub> | <sub>CRSP713</sub> | <sub>07 Dec 04:03</sub> |
 | <sub>`CRSP711`</sub> | <sub>Machine page: Get this machine ready entry</sub> | <sub>CRSP713</sub> | <sub>07 Dec 04:03</sub> |
 | <sub>`CRSP713`</sub> | <sub>RELEASE-126: CI only where needed, v0.1.71 console fixes</sub> | <sub>RELEASE-126</sub> | <sub>07 Dec 04:03</sub> |
-| <sub>`LOOK196`</sub> | <sub>Prototype: running and past runs timeline lists</sub> | <sub>—</sub> | <sub>07 Dec 00:50</sub> |
 
 </details>
 
