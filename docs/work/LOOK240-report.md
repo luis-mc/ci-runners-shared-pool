@@ -3,7 +3,15 @@
 Branch `LOOK240-themes-css` from `origin/LOOK145-review-1207`. Prototype in the Review app only: no PR, no CI, main,
 `apps/controller-console` and `packages/ui` untouched.
 
-## Status: READY
+## Status: part 2 in progress (D444: every layout)
+
+Part 1: READY (Radar, Bulletin, Phosphor, Neon, Terminal).
+
+## Part 2 (D444): Pixel, Prompt, Mission, Sheet, Gates
+
+- [ ] Five layouts as CSS, in the Layout select and the guard
+- [ ] Screenshots, tsc, vite build, guard
+
 
 - [x] Step 0 toolchain (Node 24.23.0 in /tmp, pnpm 10, gitleaks, golangci-lint for the pre-push hook)
 - [x] Review bar: fourth section **Themes as CSS** after Examples, route **`/themes-css/`**
