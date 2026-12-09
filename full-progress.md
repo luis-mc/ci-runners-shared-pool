@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 17:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 18:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**5**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**191**</sub> | <sub>**990**</sub> | <sub>**68**</sub> |
+| <sub>**2**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**191**</sub> | <sub>**991**</sub> | <sub>**68**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -19,9 +19,9 @@ gantt
   axisFormat %H:%M
   section RELEASE-137
   R137 join :done, r137p0, 2026-12-09T17:15, 2026-12-09T17:25
-  R137 ci :active, r137p1, 2026-12-09T17:25, 2026-12-09T18:05
-  R137 merge :r137p2, 2026-12-09T18:05, 2026-12-09T18:10
-  R137 install :r137p3, 2026-12-09T18:10, 2026-12-09T18:20
+  R137 ci :done, r137p1, 2026-12-09T17:25, 2026-12-09T18:05
+  R137 merge :done, r137p2, 2026-12-09T18:05, 2026-12-09T18:10
+  R137 install :active, r137p3, 2026-12-09T18:10, 2026-12-09T18:20
   R137 Live :milestone, r137m, 2026-12-09T18:20, 0m
   section RELEASE-140
   R140 join :r140p0, 2026-12-09T18:20, 2026-12-09T18:30
@@ -43,9 +43,9 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>17:15</sub> | <sub>17:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>17:25</sub> | <sub>18:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>18:05</sub> | <sub>18:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>18:10</sub> | <sub>18:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>17:25</sub> | <sub>18:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>18:05</sub> | <sub>18:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>18:10</sub> | <sub>18:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -100,17 +100,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~09:05</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>09 Dec ~13:00</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`LOOK258`</sub> | <sub>Themes as CSS: creative topbars for the other 7 layouts</sub> | <sub>09 Dec ~18:45</sub> | <sub>cloud Opus 17:29: setup 10 + 7 themes x 8 + screenshots 15</sub> |
 
 </details>
 
@@ -329,13 +318,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (63)
+## Shipped in the last 48 hours (64)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK258`</sub> | <sub>Themes as CSS: creative topbars for the other 7 layouts</sub> | <sub>—</sub> | <sub>09 Dec 18:09</sub> |
 | <sub>`LOOK257`</sub> | <sub>Themes as CSS: own topbar per layout (Bulletin, Pixel, Radar first)</sub> | <sub>—</sub> | <sub>09 Dec 17:37</sub> |
 | <sub>`CRSP785`</sub> | <sub>RELEASE-138: Linux pool repair from the console (OPS102 D1-D5)</sub> | <sub>RELEASE-138</sub> | <sub>09 Dec 17:15</sub> |
 | <sub>`CRSP786`</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>CRSP785</sub> | <sub>09 Dec 17:15</sub> |
@@ -410,7 +400,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>10</sub> | <sub>133</sub> | <sub>624</sub> | <sub>818</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>58</sub> | <sub>190</sub> | <sub>257</sub> | <sub>75%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>58</sub> | <sub>191</sub> | <sub>257</sub> | <sub>76%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
