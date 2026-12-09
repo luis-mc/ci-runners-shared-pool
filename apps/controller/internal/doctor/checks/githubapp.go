@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 )
@@ -179,6 +180,7 @@ func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 			}
 		}
 		var missing []string
+		var needs []doctor.PermissionNeed
 		for name, want := range need {
 			if level(inst.Permissions[name]) < level(want) {
 				got := inst.Permissions[name]
@@ -186,9 +188,11 @@ func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 					got = "none"
 				}
 				missing = append(missing, fmt.Sprintf("%s (needs %s, has %s)", name, want, got))
+				needs = append(needs, doctor.PermissionNeed{Name: name, Level: want})
 			}
 		}
 		sort.Strings(missing)
+		sort.Slice(needs, func(a, b int) bool { return needs[a].Name < needs[b].Name })
 		f := doctor.Finding{Check: "github.app.permissions", Subject: s}
 		if len(missing) == 0 {
 			f.Severity, f.Title = doctor.OK, "The App has every permission it needs on "+i.owner
@@ -202,6 +206,9 @@ func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 				f.Fix = doctor.Fix{Text: "Accept the new Actions permission for the App in the GitHub settings of " + i.owner + ".", Link: appLink}
 			}
 		}
+		if len(missing) > 0 {
+			f.Action = allowPermissionAction(env, inst, needs)
+		}
 		out = append(out, f)
 		if len(missing) == 0 {
 			if w, ok := switchPermissionWarning(i, inst, repos); ok {
@@ -210,4 +217,15 @@ func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 	}
 	return out
+}
+
+// allowPermissionAction is the one button of a finding about a missing App permission (LOOK241): it opens the GitHub
+// page of the installation, where the owner grants the permission. Only the owner can do it, so it is an open_url action.
+func allowPermissionAction(env doctor.Env, inst github.Installation, needs []doctor.PermissionNeed) *doctor.Action {
+	web := addresses.DefaultGitHubURL
+	if w, ok := env.GitHub.(interface{ WebBase() string }); ok && w.WebBase() != "" {
+		web = w.WebBase()
+	}
+	_, page := github.GrantPages(web, github.App{}, inst)
+	return &doctor.Action{ID: doctor.ActionOpenURL, Label: "allow_permission", URL: page, Permissions: needs}
 }

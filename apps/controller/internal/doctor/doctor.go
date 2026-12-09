@@ -111,6 +111,17 @@ type Action struct {
 	// Args are what the call of the button needs back, for the two registration
 	// actions (R5.50). The server checks them again before it removes anything.
 	Args *ActionArgs `json:"args,omitempty"`
+	// URL is the page an open_url action opens in a new tab (LOOK241): the GitHub installation page where the owner
+	// grants the permission. The button needs the owner on GitHub, so it never runs through the fix engine.
+	URL string `json:"url,omitempty"`
+	// Permissions are the App permissions the page grants, for the label "Allow <permission>" (LOOK241).
+	Permissions []PermissionNeed `json:"permissions,omitempty"`
+}
+
+// PermissionNeed is one App permission the installation lacks: GitHub's name (actions) and the level wanted (read, write).
+type PermissionNeed struct {
+	Name  string `json:"name"`
+	Level string `json:"level"`
 }
 
 // ActionArgs names the one registration an action removes: a GitHub runner no
@@ -131,6 +142,8 @@ const (
 	ActionRemoveRunnerLeftovers = "remove_runner_leftovers"
 	ActionRemoveGitHubRunner    = "remove_github_runner"
 	ActionRemoveRunnerRecord    = "remove_runner_record"
+	// ActionOpenURL opens a GitHub page in a new tab (LOOK241); crsp cannot do the step itself.
+	ActionOpenURL = "open_url"
 )
 
 // Finding is one result for one check and subject (R5.2).

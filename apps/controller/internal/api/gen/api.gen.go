@@ -1169,6 +1169,7 @@ func (e DockerCompactMode) Valid() bool {
 const (
 	DoctorFindingActionIdCleanDisk             DoctorFindingActionId = "clean_disk"
 	DoctorFindingActionIdFixContainerDns       DoctorFindingActionId = "fix_container_dns"
+	DoctorFindingActionIdOpenUrl               DoctorFindingActionId = "open_url"
 	DoctorFindingActionIdReconnectViaPeer      DoctorFindingActionId = "reconnect_via_peer"
 	DoctorFindingActionIdRemoveGithubRunner    DoctorFindingActionId = "remove_github_runner"
 	DoctorFindingActionIdRemoveRunnerLeftovers DoctorFindingActionId = "remove_runner_leftovers"
@@ -1186,6 +1187,8 @@ func (e DoctorFindingActionId) Valid() bool {
 	case DoctorFindingActionIdCleanDisk:
 		return true
 	case DoctorFindingActionIdFixContainerDns:
+		return true
+	case DoctorFindingActionIdOpenUrl:
 		return true
 	case DoctorFindingActionIdReconnectViaPeer:
 		return true
@@ -8414,12 +8417,21 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
 		Id    DoctorFindingActionId   `json:"id"`
 		Label string                  `json:"label"`
+
+		// Permissions For `open_url` about the App, the permissions the page grants (name as GitHub names it, level read or write).
+		Permissions *[]struct {
+			Level string `json:"level"`
+			Name  string `json:"name"`
+		} `json:"permissions,omitempty"`
+
+		// Url For `open_url`, the page to open in a new tab (the installation page on GitHub).
+		Url *string `json:"url,omitempty"`
 	} `json:"action,omitempty"`
 
 	// CapacityHint Present only while jobs wait. Says what the finding costs in waiting jobs.
