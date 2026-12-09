@@ -1,24 +1,44 @@
 /* Owner, 09 Dec 19:05: where the menu ends and the page starts. Every layout marks its page title with a mark at its
-   left in the layout's own ink, subtle: a thin bar the height of the title block. Bulletin keeps its ANSI mark, now
+   left in the layout's own ink, subtle, on the title line only (the lead and command lines under it stay plain): a thin bar the height of the title block. Bulletin keeps its ANSI mark, now
    three even bands (cyan, magenta, yellow) as its banner. */
-:root[data-layout] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout]
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-mark: var(--ds-color-primary);
   --ps-w: 4px;
   padding-inline-start: var(--ds-space-3, 12px);
   border-inline-start: var(--ps-w) solid var(--ps-mark);
 }
-:root[data-layout='current'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='current']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-w: 0.5rem;
 }
-:root[data-layout='radar'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='radar']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-mark: var(--ds-color-note);
 }
-:root[data-layout='phosphor'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='phosphor']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-mark: var(--ds-color-text);
   --ps-w: 3px;
   box-shadow: -6px 0 10px -6px color-mix(in srgb, var(--ds-color-text) 70%, transparent);
 }
-:root[data-layout='neon'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='neon']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   border-image: linear-gradient(
       180deg,
       var(--ds-color-primary),
@@ -27,15 +47,27 @@
     )
     1;
 }
-:root[data-layout='gates'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='gates']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-mark: var(--ds-color-accent);
 }
-:root[data-layout='prompt'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='prompt']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-mark: var(--prompt-s0);
   --ps-w: 6px;
 }
 /* Mission: a green rule with a tick every 6 px, as the header's scale */
-:root[data-layout='mission'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='mission']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   border-image: repeating-linear-gradient(
       180deg,
       var(--ds-color-done) 0 4px,
@@ -43,7 +75,11 @@
     )
     1;
 }
-:root[data-layout='pixel'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='pixel']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-w: 8px;
   border-image: repeating-linear-gradient(
       180deg,
@@ -52,11 +88,19 @@
     )
     1;
 }
-:root[data-layout='sheet'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='sheet']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-mark: var(--ds-color-warm);
   --ps-w: 3px;
 }
-:root[data-layout='bulletin'] .ds-frame .ds-page > .ds-page-header {
+:root[data-layout='bulletin']
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
   --ps-w: 12px;
   padding-inline-start: calc(var(--ds-space-1, 4px) * 4.5);
   border-image: linear-gradient(
@@ -68,8 +112,48 @@
     1;
 }
 @media (max-width: 599px) {
-  :root[data-layout='bulletin'] .ds-frame .ds-page > .ds-page-header {
+  :root[data-layout='bulletin']
+    .ds-frame
+    .ds-page
+    > .ds-page-header
+    :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
     --ps-w: 8px;
     padding-inline-start: var(--ds-space-3, 12px);
   }
+}
+/* Owner, 09 Dec 19:12: the mark lines up with the title's letters. The title's box is trimmed to the cap height and
+   the baseline (no line-box space above or below), and the mark keeps a small even margin round it. */
+:root[data-layout]
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text > .ds-h1) {
+  padding-block: 0.3em;
+}
+:root[data-layout]
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  :is(.ds-page-header__line, .ds-page-header__text)
+  > .ds-h1 {
+  text-box: trim-both cap alphabetic;
+}
+/* the live mark keeps its 44 px tap target, but the target overlaps the line instead of making the title row taller */
+:root[data-layout]
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  .ds-page-header__line
+  > .ds-page-header__live {
+  margin-block: -22px;
+  align-self: center;
+}
+/* the facts beside the title end on the same baseline, so the mark has even room above and below */
+:root[data-layout]
+  .ds-frame
+  .ds-page
+  > .ds-page-header
+  .ds-page-header__line
+  > .ds-page-header__facts {
+  text-box: trim-both cap alphabetic;
 }

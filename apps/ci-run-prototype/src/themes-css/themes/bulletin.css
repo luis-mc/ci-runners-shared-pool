@@ -37,20 +37,6 @@
   min-block-size: 32px;
   padding: 0 var(--ds-space-3, 12px);
 }
-:root[data-layout='bulletin'] .ds-frame .ds-main > .ds-tabs:first-child {
-  border-block-end: 0;
-  margin-block-end: var(--ds-space-4, 16px);
-}
-:root[data-layout='bulletin'] .ds-frame .ds-main > .ds-tabs:first-child .ds-tab {
-  font-weight: var(--ds-weight-regular);
-}
-:root[data-layout='bulletin'] .ds-frame .ds-main:has(> .ds-tabs:first-child) {
-  padding-block-start: 0;
-}
-/* the frame's 16 px row gap less 10: the section row 6 px under the menu, as in the console */
-:root[data-layout='bulletin'] .ds-frame .ds-main:has(> .ds-tabs:first-child) {
-  margin-block-start: calc(var(--ds-space-1, 4px) * -2.5);
-}
 /* a long tab row in the page controls (the 13 views of Runs) wraps inside the row, never past its right edge */
 :root[data-layout='bulletin'] .ds-frame .ds-page-controls > .ds-tabs {
   flex: 1 1 100%;
