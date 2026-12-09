@@ -25,6 +25,10 @@ export const DOCTOR_WORDS = {
   what: 'Problem',
   why: 'Why',
   does: 'Fix does',
+  /** CRSP763 (CRSP760 `saw`): what crsp measured. */
+  saw: 'crsp saw',
+  /** CRSP763 (CRSP760 `affects`): the repositories a problem blocks. */
+  blocks: 'Blocks',
   target: 'Target',
   admin: 'Needs an admin',
   adminYes: 'yes, on that machine',
@@ -33,6 +37,8 @@ export const DOCTOR_WORDS = {
   byHand: "I'll do it myself",
   checkAgain: 'I did this, check again',
   ready: 'Get this machine ready',
+  /** CRSP763 (prototype `ready6.tsx`): the Done primary of the wizard inside Doctor; the checks run again. */
+  readyDone: 'Back to Doctor',
   cause: 'Caused by',
   help: 'Help',
   guide: 'Open the guide',

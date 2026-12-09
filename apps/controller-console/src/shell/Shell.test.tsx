@@ -428,7 +428,8 @@ describe('sessions (R5.8 to R5.12)', () => {
 });
 
 describe('the menu on a phone (UX-15, UX-16)', () => {
-  it('is one Menu button that opens the areas', async () => {
+  // CRSP772 (D367, prototype LOOK224): the shared phone menu, a tab bar at the foot with four areas and More.
+  it('is the tab bar with four areas and More, which opens the rest, Commands and the version', async () => {
     const query = (q: string) =>
       ({
         matches: q.includes('max-width'),
@@ -439,12 +440,20 @@ describe('the menu on a phone (UX-15, UX-16)', () => {
     vi.stubGlobal('matchMedia', query);
     try {
       renderApp(signedIn(), '/');
-      const button = await screen.findByRole('button', { name: 'Menu: CRSP' });
-      expect(screen.queryByRole('navigation', { name: 'Areas' })).toBeNull();
-      fireEvent.click(button);
-      const nav = screen.getByRole('navigation', { name: 'Areas' });
-      expect(within(nav).getAllByRole('link')).toHaveLength(7);
-      expect(screen.getByRole('button', { name: 'Close the menu' })).toBeTruthy();
+      const nav = await screen.findByRole('navigation', { name: 'Areas' });
+      const names = within(nav)
+        .getAllByRole('link')
+        .map((l) => l.textContent);
+      expect(names).toEqual(['CRSP', 'Pool', 'Setup', 'Doctor']);
+      expect(
+        within(nav).getByRole('link', { name: 'CRSP' }).getAttribute('aria-current'),
+      ).toBe('page');
+      expect(screen.queryByRole('button', { name: /^Menu:/ })).toBeNull();
+      fireEvent.click(within(nav).getByRole('button', { name: 'More' }));
+      const sheet = await screen.findByRole('dialog', { name: 'More' });
+      for (const area of ['Analytics', 'Settings', 'Help'])
+        expect(within(sheet).getByRole('link', { name: area })).toBeTruthy();
+      expect(within(sheet).getByRole('button', { name: 'Commands' })).toBeTruthy();
     } finally {
       vi.unstubAllGlobals();
     }

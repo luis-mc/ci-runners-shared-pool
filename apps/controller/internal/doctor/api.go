@@ -39,6 +39,17 @@ func (f Finding) API() gen.DoctorFinding {
 		d := f.Detail
 		out.Detail = &d
 	}
+	if f.Saw != "" {
+		sw := f.Saw
+		out.Saw = &sw
+	}
+	if len(f.Affects) > 0 {
+		af := make([]gen.DoctorFindingAffect, 0, len(f.Affects))
+		for _, a := range f.Affects {
+			af = append(af, gen.DoctorFindingAffect{Kind: gen.DoctorFindingAffectKind(a.Kind), Id: a.ID, Name: a.Name})
+		}
+		out.Affects = &af
+	}
 	out.Fix.Text = f.Fix.Text
 	if f.Fix.Command != "" {
 		c := f.Fix.Command

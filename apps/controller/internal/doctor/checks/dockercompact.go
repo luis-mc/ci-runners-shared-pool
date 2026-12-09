@@ -30,6 +30,7 @@ func machineDockerCompact(ctx context.Context, env doctor.Env) []doctor.Finding 
 			continue
 		}
 		f.Severity = doctor.Warn
+		f.Saw = "Docker's disk file on " + m.Name + " is " + dockercompact.FormatBytes(d.FileBytes) + " and the agent has no administrator rights."
 		f.Title = "The agent on " + m.Name + " cannot make Docker's disk smaller"
 		f.Detail = "Docker's disk file on " + m.Name + " is " + dockercompact.FormatBytes(d.FileBytes) + " on disk and the automatic compact is on, but the agent does not run with administrator rights, so the compact is skipped every night."
 		f.Fix = doctor.Fix{

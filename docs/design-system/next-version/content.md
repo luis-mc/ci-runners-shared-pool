@@ -4407,3 +4407,52 @@ Runners (`/pool/runners`, `/pool/runners/issues`) and Shared services (`/pool/sh
 | The GitHub App is set up. | The Now text of GitHub App when the installations cannot be read. |
 | N of N images up to date, registry X GB of Y GB, caches X GB of Y GB, building NAME. | The Now text of Images (the prototype's line); the caches and building parts are left out when there is none. |
 | needs you; waits for you; building; up to date | The state words of the Images row. |
+
+## CRSP763 Doctor and Analytics extras words
+
+The words CRSP763 adds for owner decisions D405, D409 and D410 (prototype LOOK145-review-1207: `doctor214.tsx`, `ready6.tsx`, `setup6.tsx`, `pool11.tsx`, `analytics215.tsx`). Doctor words live in `apps/controller-console/src/screens/doctor/doctorWords.ts`.
+
+| Where | Words |
+|---|---|
+| Problem row expand: what crsp measured (CRSP760 `saw`) | crsp saw |
+| Problem row expand on Doctor: the repositories the problem blocks, each a link (CRSP760 `affects`) | Blocks |
+| Problem row expand on a repository page: the machine or runner problem that blocks it | Caused by |
+| The Done primary of Get this machine ready inside Doctor | Back to Doctor |
+| Machine page tabs, label "NAME sections" | Overview; Runners; Jobs; Settings; Health |
+| Run failures pane | Passed on a re-run |
+| Run failures chart label | Failed jobs run again, by cause, the last 14 days; Failed jobs run again, by cause, the last 24 hours |
+| Run failures row | N of M passed on a re-run; N of M passed on a re-run, last RESULT D Mon, HH:MM |
+| Run failures row link name | Failed jobs of CAUSE, run again |
+| Charts on the 24 h range | Jobs per hour; Wait per hour, slow end; Run time per hour; Per hour, the last 24 hours. |
+
+## Runner page tabs and action bar words (CRSP772, owner decision D425)
+
+| Word | Where |
+|---|---|
+| Runner sections; Overview, Setup, Health, Events | The tab row of the runner page (`?tab=`). |
+| Live. State and jobs update as the runner reports ({time}). | The live line under the runner page title. |
+| Jobs, last 7 days; Success rate; Average duration; Average queue wait; no finished job | Facts of the Now pane from the runner's job stats. |
+| Runner version; Registration; Pool runner, Organization scope, Repository scope, {n} registrations | Facts of the Setup tab. |
+| Checks for this runner; Test, Result, Detail; Online, Registered with GitHub, Service started, Workspace clean; passes, fails | The checks table of the Health tab. |
+| GitHub shows the runner online. GitHub does not show the runner online. GitHub runner id {id}, {n} registrations. The runner has no registration at GitHub. The service of this runner runs. Cleaning up now. The last job left nothing behind. | Detail sentences of the checks table. |
+| Events of this runner, newest first; When, What, Kind; done, reported, refused; No event is recorded for this runner yet. | The Events tab: its table, the kind words and its empty note. |
+| Runner; Pause, Resume, Drain, Remove; Pausing, Resuming, Removing; Remove {name}?; Cancel | The one action bar of the runner page and its in-place question. |
+| crsp did not make this runner. A one-job runner is not paused. Use Drain. | Reasons a Pause button gives when it is locked. |
+
+## Repository and GitHub App page tab words (CRSP772, owner decision D423)
+
+| Word | Where |
+|---|---|
+| {repository} sections; Overview, runs-on, Rules, Runners, Advice | The tab row of the repository page (`?tab=`). |
+| GitHub App sections; Repositories, Webhooks, Permissions, People, Settings | The tab row of the GitHub App page (`?tab=`). |
+| Repositories; Webhooks; Deliveries; Permissions; The App | Pane titles of the GitHub App page tabs. |
+| Repositories the App sees; Last delivery of each repository; Permissions by installation | Table captions of the GitHub App page. |
+| Repository, The App sees it, Last delivery, Variables, Installed on, Repositories, Permissions | Table columns of the GitHub App page. |
+| yes; all of them; the ones you chose; suspended; missing: {names}; all granted; gone; installed; none yet; polling; webhooks | Cell words of the GitHub App page tables. |
+| Jobs are found by; Webhooks; App; Owners | Fact names of the Webhooks and Settings tabs. |
+| The App sees no repository yet. Install it on one to start. | Empty note of the Repositories tab. |
+| This list is read only. Pool on or off and the rules of a repository are on its page. | Lead of the Repositories tab. |
+| No repository yet, so no delivery. | Empty note of the Deliveries table. |
+| The App is not installed on an account yet. | Empty state of the Permissions tab. |
+| Install the App on more | Button of the Repositories tab; the same word as the Add a repository page (one short line, UX-72). |
+| Loading | A tab body while its data loads. |

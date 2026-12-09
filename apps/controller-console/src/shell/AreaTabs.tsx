@@ -4,6 +4,7 @@
 import { Tabs, useMenuPlacement, type NavItem } from '@crsp/ui';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useFrameDrawsPages } from './areaPages';
+import { useNarrow } from './useNarrow';
 
 const isAt = (pathname: string, to: string, end?: boolean): boolean =>
   end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
@@ -35,7 +36,9 @@ export function AreaTabs({ areas }: { areas: readonly NavItem[] }) {
   const navigate = useNavigate();
   const framed = useFrameDrawsPages();
   const rail = useMenuPlacement() === 'rail';
-  if (framed || rail) return null;
+  // CRSP772: on a phone the shared phone menu draws the area's pages as its own row of tabs (LOOK224).
+  const narrow = useNarrow();
+  if (framed || rail || narrow) return null;
   const area = areaHere(pathname, areas);
   if (!area?.pages) return null;
   const current = pageHere(pathname, area)?.to ?? area.pages[0]?.to ?? '';

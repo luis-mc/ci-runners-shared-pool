@@ -42,6 +42,7 @@ func demandQuiet(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		f.Severity = doctor.Warn
 		f.Title = fmt.Sprintf("%s has %s queued for the pool and the demand source has seen none", r.FullName, plural(q.Queued, "job"))
+		f.Saw = fmt.Sprintf("%s queued, none seen by the demand source since %s.", plural(q.Queued, "job"), clock(q.Since))
 		if q.Restarted {
 			f.Detail = fmt.Sprintf("Quiet since %s. The controller restarted the demand loop once, at %s, and it is still quiet.", clock(q.Since), clock(q.RestartedAt))
 			f.Fix = doctor.Fix{Text: "Restart the controller service. If it stays quiet, check that GitHub is reachable and the App can read Actions (github.app.permissions), then read the controller log for \"poll queued jobs\".", Link: appLink}
@@ -113,6 +114,7 @@ func githubWebhook(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		f.Severity, f.Fix = doctor.Warn, fix
 		f.Title = "No webhook delivery arrived in 24 hours while jobs are open"
+		f.Saw = fmt.Sprintf("0 webhook deliveries in 24 hours, %s open (%s).", plural(jobs, "job"), clock(env.Now))
 		f.Detail = fmt.Sprintf("%s open now. The controller finds jobs by polling instead.", plural(jobs, "job"))
 		return []doctor.Finding{f}
 	}
@@ -131,6 +133,7 @@ func githubWebhook(ctx context.Context, env doctor.Env) []doctor.Finding {
 	if !newest.OK() || failed*2 >= len(recent) {
 		f.Severity, f.Fix = doctor.Warn, fix
 		f.Title = fmt.Sprintf("%d of %d recent webhook deliveries failed", failed, len(recent))
+		f.Saw = fmt.Sprintf("%d of %d webhook deliveries in 24 hours failed; the newest was %s.", failed, len(recent), newest.Status)
 		f.Detail = "The newest was " + newest.Event + " at " + clock(newest.DeliveredAt) + ": " + newest.Status + "."
 		return []doctor.Finding{f}
 	}
@@ -186,6 +189,7 @@ func jobsIngest(ctx context.Context, env doctor.Env) []doctor.Finding {
 	case !h.WaitUntil.IsZero() && h.WaitUntil.After(env.Now):
 		f.Severity = doctor.Warn
 		f.Title = "The job poller waits for the GitHub rate limit to reset"
+		f.Saw = "GitHub rate limit reached; the poller waits until " + clock(h.WaitUntil) + "."
 		f.Detail = "New jobs appear again at " + clock(h.WaitUntil) + "."
 		if !h.LastSuccess.IsZero() {
 			f.Detail += " The last good round was at " + clock(h.LastSuccess) + "."
@@ -198,6 +202,11 @@ func jobsIngest(ctx context.Context, env doctor.Env) []doctor.Finding {
 	default:
 		f.Severity = doctor.Warn
 		f.Title = "The job poller has not read GitHub for " + env.Now.Sub(sinceOr(h.LastSuccess, h.Started)).Round(time.Minute).String()
+		if h.LastSuccess.IsZero() {
+			f.Saw = "No good poll round since the poller started at " + clock(h.Started) + "."
+		} else {
+			f.Saw = "The last good poll round was at " + clock(h.LastSuccess) + ", " + env.Now.Sub(h.LastSuccess).Round(time.Minute).String() + " ago."
+		}
 		if h.LastSuccess.IsZero() {
 			f.Detail = "It has had no good round since it started at " + clock(h.Started) + "."
 		} else {
