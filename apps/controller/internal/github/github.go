@@ -198,6 +198,8 @@ type Job struct {
 	// login and, for a pull_request run, the pull request title (the display title of such a run). Empty when the
 	// source did not carry them: a workflow_job webhook does not, a runs list and a workflow_run webhook do.
 	RunTitle, Actor, PullRequestTitle string
+	// RunNumber is GitHub's run_number of the run (CRSP767); 0 when the source did not carry it.
+	RunNumber int
 }
 
 // OAuth is the web and device sign-in flows (R5.8, R5.14).

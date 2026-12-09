@@ -37,6 +37,7 @@ func TestCapacityHintForTheOneMac(t *testing.T) {
 		t.Fatalf("findings = %+v", fs)
 	}
 	f := fs[0]
+	wantSaw(t, fs...)
 	if f.Severity != doctor.Warn || f.CapacityHint == nil || f.CapacityHint.WaitingJobs != 2 || f.Title != "macOS jobs wait for the one Mac mini" {
 		t.Fatalf("finding = %+v", f)
 	}

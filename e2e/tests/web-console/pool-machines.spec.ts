@@ -39,8 +39,11 @@ for (const width of [360, 393, 1300]) {
       const first = table.getByRole('row').nth(1);
       await expect(first).toContainText('GameRoomPC');
       await expect(first).toContainText('Needs a look');
-      // prototype: the reason of a problem sits above the table
+      // CRSP767: the prototype list has no reason line; the reason is on the Issues tab (machines8 MachinesScreen).
+      await expect(page.getByText('The Docker disk is 93% full.')).toHaveCount(0);
+      await page.getByRole('tab', { name: /^Issues/ }).click();
       await expect(page.getByText('The Docker disk is 93% full.')).toBeVisible();
+      await page.getByRole('tab', { name: 'List' }).click();
       // prototype: the old card and its runner table are gone
       await expect(page.getByRole('region', { name: 'build-1' })).toHaveCount(0);
       expect(
@@ -56,17 +59,24 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
-      for (const name of [
-        // Prototype MachineScreen: Needs a look, Running here, Runners, Disks, Job stats, Jobs over time, Machine facts.
-        'Needs a look',
-        'Running here',
-        'Runners',
-        'Disks',
-        'Job stats',
-        'Jobs over time',
-        'Machine facts',
-      ])
-        await expect(page.getByRole('region', { name })).toBeVisible();
+      // CRSP763 (D410, prototype setup6 MACHINE_TABS): the sections sit on tabs, each at its address.
+      const sections: [string, string[]][] = [
+        ['Overview', ['Job stats', 'Machine facts']],
+        ['Runners', ['Runners']],
+        ['Jobs', ['Running here', 'Jobs over time']],
+        ['Health', ['Needs a look', 'Disks']],
+      ];
+      const tabs = page.getByRole('tablist', { name: 'build-1 sections' });
+      for (const [tab, names] of sections) {
+        await tabs.getByRole('tab', { name: tab, exact: true }).click();
+        await expect(tabs.getByRole('tab', { name: tab, exact: true })).toHaveAttribute(
+          'aria-selected',
+          'true',
+        );
+        for (const name of names)
+          // exact: a table's sideways box (HScroll, LOOK223) is a region named after its pane, "… scroll sideways"
+          await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
+      }
       await expect(page.locator('h1')).toHaveCount(1);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

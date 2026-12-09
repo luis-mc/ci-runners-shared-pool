@@ -1,29 +1,30 @@
-// The routes of Analytics: its tabs, the Insights views, and the finding pages (web-console R5.117, LOOK56, LOOK129).
-// The shell's route table (`App.tsx`) places them as `{analyticsRoutes}`.
+// The routes of Analytics (CRSP746, prototype LOOK215): the seven pages of the area's tab row, one suggestion, and the
+// pages kept by address and listed on the Legacy tab (Tests, Guardrails, Insights, the finding pages). The shell's route table (`App.tsx`) places
+// them as `{analyticsRoutes}`. Each page draws its own page top; there is no shared frame.
 import { Route } from 'react-router-dom';
 import { onDemand } from '../lazy';
 
-// Analytics loads on demand, as one chunk (web-console R6.14). The routes of a
-// chunk share one `load`, so the browser fetches it once.
-const loadAnalytics = () => import('./AnalyticsScreens');
-const AnalyticsLayout = onDemand(() => loadAnalytics().then((m) => m.AnalyticsLayout), {
-  heading: 'Analytics',
-});
-const Compare = onDemand(() => loadAnalytics().then((m) => m.Compare), {
-  loading: 'Loading',
-});
-const Savings = onDemand(() => loadAnalytics().then((m) => m.Savings), {
-  loading: 'Loading',
-});
-const ChartsTab = onDemand(() => loadAnalytics().then((m) => m.ChartsTab), {
-  loading: 'Loading',
-});
-const FailuresTab = onDemand(() => loadAnalytics().then((m) => m.Failures), {
-  loading: 'Loading',
-});
-const ElsewhereTab = onDemand(() => loadAnalytics().then((m) => m.ElsewhereTab), {
-  loading: 'Loading',
-});
+// Analytics loads on demand, as one chunk (web-console R6.14). The routes of a chunk share one `load`, so the browser
+// fetches it once.
+const load = () => import('./AnalyticsScreens');
+const page = <K extends keyof Awaited<ReturnType<typeof load>>>(
+  name: K,
+  heading: string,
+) => onDemand(() => load().then((m) => m[name]), { heading });
+
+const Overview = page('Overview', 'Analytics');
+const Suggestions = page('Suggestions', 'Suggestions');
+const SuggestionPage = page('SuggestionPage', 'Suggestion');
+const Savings = page('Savings', 'Savings');
+const Compare = page('Compare', 'Compare');
+const Charts = page('Charts', 'Charts');
+const Elsewhere = page('Elsewhere', 'Run elsewhere');
+const Failures = page('Failures', 'Run failures');
+const Legacy = page('LegacyPage', 'Legacy');
+const Tests = page('TestsPage', 'Tests');
+const Guardrails = page('GuardrailsPage', 'Guardrails');
+const Insights = page('InsightsPage', 'Insights');
+
 const loadInsights = () => import('../insights/InsightsScreens');
 const FindingPage = onDemand(() => loadInsights().then((m) => m.FindingPage), {
   heading: 'Finding',
@@ -31,40 +32,21 @@ const FindingPage = onDemand(() => loadInsights().then((m) => m.FindingPage), {
 const ActionWizard = onDemand(() => loadInsights().then((m) => m.ActionWizard), {
   heading: 'Review the change',
 });
-const AnalyticsHome = onDemand(() => loadAnalytics().then((m) => m.AnalyticsHome), {
-  loading: 'Loading',
-});
-const Suggestions = onDemand(() => loadAnalytics().then((m) => m.Suggestions), {
-  loading: 'Loading',
-});
-const SuggestionPage = onDemand(() => loadAnalytics().then((m) => m.SuggestionPage), {
-  heading: 'Suggestion',
-});
-const Tests = onDemand(() => loadAnalytics().then((m) => m.TestsPage), {
-  loading: 'Loading',
-});
-const Guardrails = onDemand(() => loadAnalytics().then((m) => m.GuardrailsPage), {
-  loading: 'Loading',
-});
-const Insights = onDemand(() => loadAnalytics().then((m) => m.Insights), {
-  loading: 'Loading',
-});
 
 export const analyticsRoutes = (
   <>
-    <Route path="analytics" element={<AnalyticsLayout />}>
-      <Route index element={<AnalyticsHome />} />
-      <Route path="suggestions" element={<Suggestions />} />
-      <Route path="suggestions/:id" element={<SuggestionPage />} />
-      <Route path="tests" element={<Tests />} />
-      <Route path="guardrails" element={<Guardrails />} />
-      <Route path="insights" element={<Insights />} />
-      <Route path="savings" element={<Savings />} />
-      <Route path="compare" element={<Compare />} />
-      <Route path="charts" element={<ChartsTab />} />
-      <Route path="failures" element={<FailuresTab />} />
-      <Route path="elsewhere" element={<ElsewhereTab />} />
-    </Route>
+    <Route path="analytics" element={<Overview />} />
+    <Route path="analytics/suggestions" element={<Suggestions />} />
+    <Route path="analytics/suggestions/:id" element={<SuggestionPage />} />
+    <Route path="analytics/savings" element={<Savings />} />
+    <Route path="analytics/compare" element={<Compare />} />
+    <Route path="analytics/charts" element={<Charts />} />
+    <Route path="analytics/elsewhere" element={<Elsewhere />} />
+    <Route path="analytics/failures" element={<Failures />} />
+    <Route path="analytics/legacy" element={<Legacy />} />
+    <Route path="analytics/tests" element={<Tests />} />
+    <Route path="analytics/guardrails" element={<Guardrails />} />
+    <Route path="analytics/insights" element={<Insights />} />
     <Route path="analytics/finding/:id" element={<FindingPage />} />
     <Route path="analytics/finding/:id/change" element={<ActionWizard />} />
   </>

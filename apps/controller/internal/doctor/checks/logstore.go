@@ -23,6 +23,7 @@ func LogStoreCheck(stats func() logs.Stats) doctor.Check {
 			return []doctor.Finding{f}
 		}
 		f.Severity = doctor.Warn
+		f.Saw = fmt.Sprintf("%d log line(s) dropped, %d failed write(s).", st.Dropped, st.Failures)
 		f.Title = fmt.Sprintf("%d log line(s) were lost (%d failed write(s))", st.Dropped, st.Failures)
 		f.Detail = "Jobs and runners were not affected. Last error: " + st.LastError
 		f.Fix = doctor.Fix{Text: "Free disk space in the data folder, or check that logs.db is writable."}

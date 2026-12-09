@@ -1,97 +1,121 @@
-// CRSP742 (UX-11): a bar with more than three filters keeps the first three in the row and folds the rest behind a
-// "More filters" button; the folded ones are reached by Tab once it is open, and Select all N and Clear stay in the row.
-import { cleanup, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+// LOOK221 (D362): the filter bar folds to one line on a phone; a wide screen keeps the control row.
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FilterBar, type FilterDef } from './FilterBar';
 
-afterEach(cleanup);
+function phoneWidth(on: boolean) {
+  vi.stubGlobal(
+    'matchMedia',
+    (q: string) =>
+      ({
+        matches: on && q.includes('699px'),
+        media: q,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList,
+  );
+  window.matchMedia = globalThis.matchMedia;
+}
 
-const def = (id: string, label: string, value = ''): FilterDef => ({
-  id,
-  label,
-  value,
-  allLabel: `Any ${id}`,
-  options: [
-    { value: 'a', label: 'A' },
-    { value: 'b', label: 'B' },
-  ],
+function Jobs({ start = {} as Record<string, string>, tick = 0 }) {
+  const [v, setV] = useState<Record<string, string>>(start);
+  const filters: FilterDef[] = [
+    {
+      id: 'state',
+      label: 'State',
+      value: v.state ?? '',
+      allLabel: 'All',
+      kind: 'chips',
+      options: [
+        { value: 'running', label: 'Running' },
+        { value: 'waiting', label: 'Waiting' },
+      ],
+    },
+    {
+      id: 'repo',
+      label: 'Repository',
+      value: v.repo ?? '',
+      allLabel: 'Every repository',
+      options: [{ value: 'api', label: 'api' }],
+    },
+  ];
+  return (
+    <MemoryRouter>
+      <FilterBar
+        label="Jobs"
+        filters={filters}
+        onChange={(id, value) => setV((o) => ({ ...o, [id]: value }))}
+        count={`${12 + tick} jobs`}
+      />
+    </MemoryRouter>
+  );
+}
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
 });
 
-const six = (set: Record<string, string> = {}): FilterDef[] => [
-  def('state', 'State', set.state),
-  def('machine', 'Machine', set.machine),
-  def('os', 'System', set.os),
-  def('iso', 'Isolation', set.iso),
-  def('kind', 'Kind', set.kind),
-  def('size', 'Size', set.size),
-];
+describe('FilterBar on a phone', () => {
+  beforeEach(() => phoneWidth(true));
 
-const bar = (filters: FilterDef[], onChange = vi.fn()) =>
-  render(
-    <FilterBar
-      label="Runners"
-      filters={filters}
-      onChange={onChange}
-      count="3 runners"
-      extra={<button type="button">Select all 3</button>}
-    />,
-  );
-
-describe('FilterBar fold', () => {
-  it('shows three filters or fewer without a fold', () => {
-    bar(six().slice(0, 3));
-    expect(screen.queryByRole('button', { name: /More filters/ })).toBeNull();
-    expect(screen.getByRole('combobox', { name: 'System' })).toBeTruthy();
+  it('is folded to one line: Filters with the number on, the count, a chip per filter on', () => {
+    render(<Jobs start={{ state: 'running', repo: 'api' }} />);
+    const button = screen.getByRole('button', { name: 'Filters · 2' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByText('12 jobs')).toBeTruthy();
+    expect(screen.queryByRole('combobox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Repository: api' }));
+    expect(screen.getByRole('button', { name: 'Filters · 1' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Remove Repository: api' })).toBeNull();
   });
 
-  it('folds the filters after the third behind a closed More filters button', () => {
-    bar(six());
-    for (const n of ['State', 'Machine', 'System'])
-      expect(screen.getByRole('combobox', { name: n })).toBeTruthy();
-    for (const n of ['Isolation', 'Kind', 'Size'])
-      expect(screen.queryByRole('combobox', { name: n })).toBeNull();
-    const more = screen.getByRole('button', { name: 'More filters' });
-    expect(more.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.getByRole('button', { name: 'Select all 3' })).toBeTruthy();
-    expect(screen.getByText('3 runners')).toBeTruthy();
+  it('opens in place, focus moves in, Escape closes and focus returns', () => {
+    render(<Jobs />);
+    const button = screen.getByRole('button', { name: 'Filters' });
+    act(() => button.click());
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    const panel = document.getElementById(button.getAttribute('aria-controls') ?? '');
+    expect(panel?.hidden).toBe(false);
+    expect(panel?.contains(document.activeElement)).toBe(true);
+    expect(screen.getByRole('combobox')).toBeTruthy();
+    fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(button);
   });
 
-  it('opens the folded filters and Tab reaches each of them', async () => {
-    const user = userEvent.setup();
-    bar(six());
-    const more = screen.getByRole('button', { name: 'More filters' });
-    await user.click(more);
-    expect(more.getAttribute('aria-expanded')).toBe('true');
-    const group = screen.getByRole('group', { name: 'More filters' });
-    expect(more.getAttribute('aria-controls')).toBe(group.id);
-    for (const n of ['Isolation', 'Kind', 'Size'])
-      expect(within(group).getByRole('combobox', { name: n })).toBeTruthy();
-    within(group).getByRole('combobox', { name: 'Isolation' }).focus();
-    await user.tab();
-    expect(document.activeElement).toBe(
-      within(group).getByRole('combobox', { name: 'Kind' }),
-    );
-    await user.tab();
-    expect(document.activeElement).toBe(
-      within(group).getByRole('combobox', { name: 'Size' }),
-    );
-    await user.click(more);
-    expect(screen.queryByRole('group', { name: 'More filters' })).toBeNull();
+  it('Clear all turns every filter off; Done folds it', () => {
+    render(<Jobs start={{ state: 'waiting' }} />);
+    act(() => screen.getByRole('button', { name: 'Filters · 1' }).click());
+    act(() => screen.getByRole('button', { name: 'Clear all' }).click());
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy();
+    act(() => screen.getByRole('button', { name: 'Done' }).click());
+    expect(
+      screen.getByRole('button', { name: 'Filters' }).getAttribute('aria-expanded'),
+    ).toBe('false');
   });
 
-  it('counts the folded filters that are set on the button', () => {
-    bar(six({ kind: 'a', size: 'b', state: 'a' }));
-    expect(screen.getByRole('button', { name: 'More filters · 2' })).toBeTruthy();
-    expect(screen.getByText('3 filters on')).toBeTruthy();
+  it('stays open when the data refreshes', () => {
+    const { rerender } = render(<Jobs tick={0} />);
+    act(() => screen.getByRole('button', { name: 'Filters' }).click());
+    rerender(<Jobs tick={1} />);
+    expect(screen.getByText('13 jobs')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Filters' }).getAttribute('aria-expanded'),
+    ).toBe('true');
+    act(() => screen.getByRole('button', { name: 'Done' }).click());
   });
+});
 
-  it('passes a folded filter change to the page', async () => {
-    const onChange = vi.fn();
-    const user = userEvent.setup();
-    bar(six(), onChange);
-    await user.click(screen.getByRole('button', { name: 'More filters' }));
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Size' }), 'b');
-    expect(onChange).toHaveBeenCalledWith('size', 'b');
+describe('FilterBar on a wide screen', () => {
+  beforeEach(() => phoneWidth(false));
+
+  it('keeps the one control row with no Filters button', () => {
+    render(<Jobs start={{ repo: 'api' }} />);
+    expect(screen.queryByRole('button', { name: /^Filters/ })).toBeNull();
+    expect(screen.getByRole('combobox')).toBeTruthy();
+    expect(screen.getByText('1 filter on')).toBeTruthy();
   });
 });

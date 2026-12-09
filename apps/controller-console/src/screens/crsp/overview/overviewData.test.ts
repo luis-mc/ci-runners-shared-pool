@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Schemas } from '../../../api/api';
-import { activeTrend, percentile, runnerBucket, warningsOf } from './overviewData';
+import {
+  activeTrend,
+  groupWarnings,
+  machineLines,
+  percentile,
+  runnerBucket,
+  warningsOf,
+} from './overviewData';
 
 const finding = (severity: string, id: string): Schemas['DoctorFinding'] =>
   ({
@@ -9,6 +16,7 @@ const finding = (severity: string, id: string): Schemas['DoctorFinding'] =>
     severity,
     title: `t-${id}`,
     subject: { kind: 'machine', id, name: id },
+    fix: { text: 'f', link: `/pool/machines/${id}` },
   }) as unknown as Schemas['DoctorFinding'];
 
 describe('percentile', () => {
@@ -39,6 +47,13 @@ describe('warningsOf', () => {
     expect(w.map((x) => x.key)).toEqual(['c', 'a']);
     expect(w[0]?.word).toBe('error');
   });
+
+  it('opens the problem row on the page of its object, else on Doctor (CRSP745)', () => {
+    const [w] = warningsOf([finding('fail', 'm1')]);
+    expect(w?.to).toBe('/pool/machines/m1#problem-m1');
+    const [d] = warningsOf([{ ...finding('warn', 'x'), fix: { text: 'f' } }]);
+    expect(d?.to).toBe('/doctor#problem-x');
+  });
 });
 
 describe('runnerBucket', () => {
@@ -46,5 +61,35 @@ describe('runnerBucket', () => {
     expect(runnerBucket({ state: 'paused' } as never)).toBe('draining');
     expect(runnerBucket({ state: 'busy' } as never)).toBe('busy');
     expect(runnerBucket({ state: 'gone' } as never)).toBe('offline');
+  });
+});
+
+describe('groupWarnings', () => {
+  it('makes one row per problem kind with its count, errors first', () => {
+    const rows = groupWarnings(
+      warningsOf([finding('warn', 'a'), finding('warn', 'a'), finding('fail', 'c')]),
+    );
+    expect(rows.map((r) => [r.title, r.count, r.kind])).toEqual([
+      ['t-c', 1, 'failed'],
+      ['t-a', 2, 'waiting'],
+    ]);
+  });
+});
+
+describe('machineLines', () => {
+  it('says CPU, memory and disk as whole percents', () => {
+    const [line] = machineLines([
+      {
+        id: 'm',
+        name: 'm',
+        online: true,
+        slots_used: 1,
+        settings: { job_slots: 4 },
+        taking: { taking_jobs: true },
+        load: { cpu_known: true, cpu_pct: 23.4, memory_known: true, memory_pct: 58.6 },
+        worst_disk_used_pct: 74.431656,
+      } as never,
+    ]);
+    expect([line?.cpu, line?.mem, line?.disk]).toEqual([23, 59, 74]);
   });
 });

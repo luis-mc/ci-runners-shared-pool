@@ -1,5 +1,5 @@
-// LOOK56: the old addresses are gone, with no redirects. No source file of the console, the shared UI or the e2e
-// specs may link to one. The one file that may name them is the table that turns an address the controller sends
+// LOOK56, CRSP773: the old addresses redirect (`OldAddress.tsx`, table in `serverLinks.ts`), but no source file of the
+// console, the shared UI or the e2e specs may link to one. The one file that may name them is the table that turns an address the controller sends
 // (a Doctor fix) into the address of its screen today.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -78,10 +78,9 @@ describe('old Pool addresses', () => {
   });
 });
 
-// CRSP731 (RELEASE-129, owner decision D320): Setup moved under /pool and the reporting pages out of Pool > Now, with no
-// redirects. Once the console route table of the port is in, no console source may name /setup/<page> (the first-run
-// entry /setup stays) or /pool/now or /pool/history. The console screens still name them until the port lands, so this
-// check is on since the join (CRSP742).
+// CRSP731 (RELEASE-129, owner decision D320): Setup moved under /pool and the reporting pages out of Pool > Now. Since
+// CRSP773 the old addresses redirect, but no console source may link to /setup/<page> (the first-run entry /setup
+// stays) or /pool/now or /pool/history.
 describe('addresses before the CRSP port', () => {
   const RETIRED =
     /['"`](\/setup\/(repos|repositories|machines|runners|pool|shared|images|sizes)|\/pool\/now|\/pool\/history)(?=[/?#'"`$])/;

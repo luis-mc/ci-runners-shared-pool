@@ -11,6 +11,8 @@ export const RUNS_LIVE = '/runs';
 export const RUNS_HISTORY = '/runs/history';
 export const JOBS_LIVE = '/jobs';
 export const JOBS_HISTORY = '/jobs/history';
+/** CRSP770: the Jobs Issues tab (stuck jobs, failures of the last hour). */
+export const JOBS_ISSUES = '/jobs/issues';
 
 // Setup: the management area (its addresses start with /pool).
 export const SETUP_ROOT = '/pool';
@@ -18,7 +20,11 @@ export const REPOSITORIES_PATH = '/pool/repositories';
 export const POOL_PATH = '/pool/configuration';
 export const SIZES_PATH = '/pool/configuration/sizes';
 export const MACHINES_PATH = '/pool/machines';
+export const MACHINES_DEFAULTS_PATH = '/pool/machines/defaults';
+export const MACHINES_ISSUES_PATH = '/pool/machines/issues';
 export const RUNNERS_PATH = '/pool/runners';
+/** The Issues tab of Runners: its own address, matched before `/pool/runners/:id`. */
+export const RUNNERS_ISSUES_PATH = '/pool/runners/issues';
 /** Setup's fifth tab, after Runners. */
 export const SHARED_SERVICES_PATH = '/pool/shared';
 export const GITHUB_PATH = '/pool/shared/github';
