@@ -1,0 +1,75 @@
+/* Owner, 09 Dec 19:05: where the menu ends and the page starts. Every layout marks its page title with a mark at its
+   left in the layout's own ink, subtle: a thin bar the height of the title block. Bulletin keeps its ANSI mark, now
+   three even bands (cyan, magenta, yellow) as its banner. */
+:root[data-layout] .ds-frame .ds-page > .ds-page-header {
+  --ps-mark: var(--ds-color-primary);
+  --ps-w: 4px;
+  padding-inline-start: var(--ds-space-3, 12px);
+  border-inline-start: var(--ps-w) solid var(--ps-mark);
+}
+:root[data-layout='current'] .ds-frame .ds-page > .ds-page-header {
+  --ps-w: 0.5rem;
+}
+:root[data-layout='radar'] .ds-frame .ds-page > .ds-page-header {
+  --ps-mark: var(--ds-color-note);
+}
+:root[data-layout='phosphor'] .ds-frame .ds-page > .ds-page-header {
+  --ps-mark: var(--ds-color-text);
+  --ps-w: 3px;
+  box-shadow: -6px 0 10px -6px color-mix(in srgb, var(--ds-color-text) 70%, transparent);
+}
+:root[data-layout='neon'] .ds-frame .ds-page > .ds-page-header {
+  border-image: linear-gradient(
+      180deg,
+      var(--ds-color-primary),
+      var(--ds-color-accent),
+      var(--ds-color-note)
+    )
+    1;
+}
+:root[data-layout='gates'] .ds-frame .ds-page > .ds-page-header {
+  --ps-mark: var(--ds-color-accent);
+}
+:root[data-layout='prompt'] .ds-frame .ds-page > .ds-page-header {
+  --ps-mark: var(--prompt-s0);
+  --ps-w: 6px;
+}
+/* Mission: a green rule with a tick every 6 px, as the header's scale */
+:root[data-layout='mission'] .ds-frame .ds-page > .ds-page-header {
+  border-image: repeating-linear-gradient(
+      180deg,
+      var(--ds-color-done) 0 4px,
+      transparent 4px 6px
+    )
+    1;
+}
+:root[data-layout='pixel'] .ds-frame .ds-page > .ds-page-header {
+  --ps-w: 8px;
+  border-image: repeating-linear-gradient(
+      180deg,
+      var(--ds-color-primary) 0 8px,
+      color-mix(in srgb, var(--ds-color-primary) 55%, var(--ds-color-page)) 8px 16px
+    )
+    1;
+}
+:root[data-layout='sheet'] .ds-frame .ds-page > .ds-page-header {
+  --ps-mark: var(--ds-color-warm);
+  --ps-w: 3px;
+}
+:root[data-layout='bulletin'] .ds-frame .ds-page > .ds-page-header {
+  --ps-w: 12px;
+  padding-inline-start: calc(var(--ds-space-1, 4px) * 4.5);
+  border-image: linear-gradient(
+      180deg,
+      var(--ds-color-note) 0 33.4%,
+      var(--ds-color-accent) 0 66.7%,
+      var(--ds-color-warm) 0
+    )
+    1;
+}
+@media (max-width: 599px) {
+  :root[data-layout='bulletin'] .ds-frame .ds-page > .ds-page-header {
+    --ps-w: 8px;
+    padding-inline-start: var(--ds-space-3, 12px);
+  }
+}
