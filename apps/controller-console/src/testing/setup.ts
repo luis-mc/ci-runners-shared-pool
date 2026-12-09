@@ -1,48 +1,127 @@
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 
 // Every findBy and waitFor waits up to 5 s: a slow shared runner must not fail a
 // test that only waits for a screen to settle (owner decision D105).
 configure({ asyncUtilTimeout: 5000 });
 
-const STORAGE_KEYS = ['getItem', 'setItem', 'removeItem', 'clear', 'key', 'length'] as const;
-
-// The first look at this worker's jsdom, kept to put back what a test redefines
-// on window or on Storage.prototype (isolate: false shares both across files).
-const pristine = ((globalThis as Record<string, unknown>).__crspPristine ??= {
-  location: Object.getOwnPropertyDescriptor(window, 'location'),
-  storage: STORAGE_KEYS.map((k) => [k, Object.getOwnPropertyDescriptor(Storage.prototype, k)] as const),
-}) as {
-  location: PropertyDescriptor | undefined;
-  storage: (readonly [string, PropertyDescriptor | undefined])[];
+// Files of one worker share one jsdom and one module graph (isolate: false), so
+// every test must leave the world as it found it. The first load of this file
+// records the objects a test may redefine; each test puts them back.
+type Props = Record<PropertyKey, PropertyDescriptor>;
+const TARGETS: Record<string, () => object> = {
+  window: () => window,
+  document: () => document,
+  navigator: () => Object.getPrototypeOf(navigator) as object,
+  location: () => Object.getPrototypeOf(window.location) as object,
+  storage: () => Storage.prototype,
+  eventTarget: () => EventTarget.prototype,
+  node: () => Node.prototype,
+  element: () => Element.prototype,
+  htmlElement: () => HTMLElement.prototype,
+  svgElement: () => SVGElement.prototype,
+  htmlInput: () => HTMLInputElement.prototype,
+  htmlTextArea: () => HTMLTextAreaElement.prototype,
+  htmlDialog: () => HTMLDialogElement.prototype,
 };
+// Only these window properties are put back: the rest of window is jsdom and vitest's own.
+const WINDOW_KEYS = [
+  'location',
+  'matchMedia',
+  'innerWidth',
+  'innerHeight',
+  'devicePixelRatio',
+  'scrollTo',
+  'open',
+  'close',
+  'confirm',
+  'alert',
+  'getComputedStyle',
+  'requestAnimationFrame',
+  'cancelAnimationFrame',
+  'ResizeObserver',
+  'IntersectionObserver',
+  'MutationObserver',
+  'EventSource',
+  'fetch',
+  'Notification',
+  'ClipboardEvent',
+];
+const keysOf = (name: string, o: object): (string | symbol)[] =>
+  name === 'window' ? WINDOW_KEYS : Reflect.ownKeys(o);
+const snap = (name: string): Props => {
+  const o = TARGETS[name]!();
+  const out: Props = {};
+  for (const k of keysOf(name, o)) {
+    const d = Object.getOwnPropertyDescriptor(o, k);
+    if (d) out[k] = d;
+  }
+  return out;
+};
+const same = (a: PropertyDescriptor | undefined, b: PropertyDescriptor | undefined) =>
+  !!a && !!b && a.value === b.value && a.get === b.get && a.set === b.set;
 
-function restoreWindow(): void {
-  if (pristine.location) Object.defineProperty(window, 'location', pristine.location);
-  for (const [k, d] of pristine.storage) {
-    if (d) Object.defineProperty(Storage.prototype, k, d);
-    else delete (Storage.prototype as unknown as Record<string, unknown>)[k];
+// vitest's jsdom environment puts window's properties on the global as accessors whose
+// setter stores the new value, so a changed window property keeps the same descriptor:
+// those are compared and put back by value.
+const windowValues = (): Map<string, unknown> =>
+  new Map(WINDOW_KEYS.map((k) => [k, (window as unknown as Record<string, unknown>)[k]]));
+
+const w = globalThis as {
+  __crspPristine?: { props: Record<string, Props>; win: Map<string, unknown> };
+};
+const pristine = (w.__crspPristine ??= {
+  props: Object.fromEntries(Object.keys(TARGETS).map((n) => [n, snap(n)])),
+  win: windowValues(),
+});
+
+function restoreWorld(): void {
+  for (const [k, was] of pristine.win) {
+    const win = window as unknown as Record<string, unknown>;
+    if (win[k] === was) continue;
+    try {
+      win[k] = was;
+    } catch {
+      // A read-only property cannot have been replaced by a test.
+    }
+  }
+  for (const name of Object.keys(TARGETS)) {
+    if (name === 'window') continue;
+    const o = TARGETS[name]!();
+    const before = pristine.props[name]!;
+    for (const k of keysOf(name, o)) {
+      const now = Object.getOwnPropertyDescriptor(o, k);
+      const was = before[k];
+      if (same(now, was)) continue;
+      try {
+        if (was) Object.defineProperty(o, k, was);
+        else delete (o as Record<PropertyKey, unknown>)[k];
+      } catch {
+        // A property that cannot be redefined cannot have been redefined by a test.
+      }
+    }
   }
 }
 
-// Files share one jsdom and one module graph (isolate: false), so every test
-// leaves the world as it found it: DOM, timers, mocks, globals, storage, URL.
+// Testing Library sets the React act flag in a beforeAll it registers once, when its
+// module first loads; a shared module graph never registers it again for the next file.
+beforeEach(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+});
+
 afterEach(() => {
   cleanup();
-  restoreWindow();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  restoreWorld();
   window.localStorage.clear();
   window.sessionStorage.clear();
   document.body.innerHTML = '';
   document.head.innerHTML = '';
-  document.documentElement.removeAttribute('style');
   for (const a of [...document.documentElement.attributes]) {
-    if (a.name.startsWith('data-') || a.name === 'class' || a.name === 'lang') {
-      document.documentElement.removeAttribute(a.name);
-    }
+    document.documentElement.removeAttribute(a.name);
   }
   window.history.replaceState(null, '', '/');
 });
