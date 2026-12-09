@@ -109,8 +109,45 @@ describe('Images page', () => {
       ),
     ).toBe('true');
     expect(
-      await screen.findByRole('heading', { name: 'Image for each repository' }),
+      await screen.findByRole('heading', { name: /Image profile per repository/ }),
     ).toBeTruthy();
+  });
+
+  it('lists every repository on Profiles with its profile against the default (LOOK236)', async () => {
+    const profile = (id: string, title: string): Schemas['ImageProfile'] =>
+      ({
+        id,
+        title,
+        kind: 'standard',
+        layers: [],
+        toolchains: [],
+        services: [],
+        repositories: [],
+      }) as unknown as Schemas['ImageProfile'];
+    const choice = (chosen: string): Schemas['RepositoryImageProfile'] => ({
+      chosen,
+      profile: profile('base', 'Base'),
+      choices: [profile('base', 'Base'), profile('rust', 'Rust')],
+    });
+    renderApp(
+      api([image()])
+        .on('GET', '/api/v1/github/repositories', {
+          items: [
+            { id: 1, full_name: 'luis-mc/alpha' },
+            { id: 2, full_name: 'luis-mc/beta' },
+          ],
+        })
+        .on('GET', '/api/v1/repositories/1/image-profile', choice(''))
+        .on('GET', '/api/v1/repositories/2/image-profile', choice('rust')),
+      '/pool/shared/images?tab=profiles',
+    );
+    expect(await screen.findByRole('combobox', { name: 'alpha' })).toBeTruthy();
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'beta' }).value).toBe(
+      'rust',
+    );
+    expect(screen.getAllByText('Default: Let crsp decide')).toHaveLength(2);
+    expect(screen.getAllByText('Same as default')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Extra packages' })).toHaveLength(2);
   });
 
   it('puts a failed build above the tabs, with the old image still used, and Build again', async () => {
