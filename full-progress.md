@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 21:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 21:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -284,7 +284,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (66)
+## Shipped in the last 48 hours (65)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -356,7 +356,6 @@ gantt
 | <sub>`LOOK228`</sub> | <sub>Runner page: actions replace Change this runner</sub> | <sub>—</sub> | <sub>07 Dec 23:40</sub> |
 | <sub>`LOOK223`</sub> | <sub>Sortable columns always show arrows, unsorted ones faded</sub> | <sub>—</sub> | <sub>07 Dec 21:34</sub> |
 | <sub>`LOOK225`</sub> | <sub>Inner-tab look for view switches (D372)</sub> | <sub>—</sub> | <sub>07 Dec 21:34</sub> |
-| <sub>`LOOK226`</sub> | <sub>Compact chips (D373)</sub> | <sub>—</sub> | <sub>07 Dec 21:14</sub> |
 
 </details>
 
