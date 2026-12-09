@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 01:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 01:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -48,10 +48,10 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 0m 49s</sub> | <sub>[CI run 48204520612 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520612 "CI run 48204520612 · pull request on CRSP764-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 0m 49s</sub> | <sub>[dev-standards run 48204520400 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520400 "dev-standards run 48204520400 · pull request on CRSP764-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 0m 49s</sub> | <sub>[Package run 48204520378 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520378 "Package run 48204520378 · pull request on CRSP764-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 0m 49s</sub> | <sub>[website run 48204520456 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520456 "website run 48204520456 · pull request on CRSP764-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 1m 23s</sub> | <sub>[CI run 48204520612 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520612 "CI run 48204520612 · pull request on CRSP764-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 1m 23s</sub> | <sub>[dev-standards run 48204520400 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520400 "dev-standards run 48204520400 · pull request on CRSP764-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 1m 23s</sub> | <sub>[Package run 48204520378 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520378 "Package run 48204520378 · pull request on CRSP764-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>elapsed 1m 23s</sub> | <sub>[website run 48204520456 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520456 "website run 48204520456 · pull request on CRSP764-integration")</sub> |
 
 <sub>CI as of 09 Dec 01:24 UTC · CI 4 workflows: 4 running</sub>
 
@@ -135,7 +135,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~04:15</sub> | <sub>D444 all layouts: part 1 ~03:00, part 2 agent 03:05 +65 min, merge 5</sub> |
+| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~02:40</sub> | <sub>part 1 READY 01:24; part 2 agent 01:28 +65 min; merge into review build 5 min</sub> |
 | <sub>`LOOK243`</sub> | <sub>CI test-time audit: every test suite, ranked optimizations</sub> | <sub>09 Dec ~02:21</sub> | <sub>Opus agent from 00:46: setup 5 + timings 20 + read 45 + write 25 min</sub> |
 
 </details>
