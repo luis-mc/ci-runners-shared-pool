@@ -7,7 +7,7 @@ Plan: CRSP789 (`origin/CRSP789-shard-balance:docs/work/CRSP789-report.md`). Owne
 - [~] P1 planner (`--what bulletin`, items `bulletin:<spec>`), ci.yml step, weights from run 48345261095 (65 plain files minus 5 new specs from main with no weight yet = 7 %, limit 10 %), new tests: DONE. BLOCKED: see below.
 - [x] P2 go-tiers seconds: median over 5 full runs (48329066603, 48267978782, 48181370918, 48128325347, 48025923579) of summed per-package `ok` times from job logs (artifact host blocked). Chunk counts unchanged: each chunk re-lists and re-links the test binary, so more chunks add overhead no measurement covers.
 - [x] Part 3 (9 Dec 17:20 owner decision, replaces the 5th shard): 4 shards, Bulletin a11y as 5 Playwright slices (`--fully-parallel --shard=a/5`, same spec and tests). No 5th-shard commits were on the branch (part 2 pushed only its report), nothing to revert.
-- [ ] Proof run on branch
+- [x] Proof run on branch: run 48384419494, head c88046a7, all jobs green (below)
 - [ ] branch_gate, remove docs/work
 
 ## Notes
@@ -46,3 +46,15 @@ Options for the owner: (a) 3 e2e shards: planned 288/288/288, both rules pass, w
 Job times (start to end): e2e 1/4 8:10, 2/4 2:20, 3/4 8:46, 4/4 5:31 (max/mean 1.41, over 1.35). Go race 1/4 9:12, 2/4 9:42, 3/4 8:37, 4/4 8:35 (max/mean 1.06). Shard 3 also had one red test: plain `ux-action-bar.spec.ts:48` `/analytics/failures` "1300 px: content under the bar" (one failure in 796, spec not touched here; see the next run).
 Cause of the e2e spread: the weights came from a run where a11y ran with less load. With four busy workers the plain `a11y.spec.ts` took 472 s on one worker (weight was 235) and its Bulletin copy 642 s of test time (5 slice runs of 31 to 37 s wall each, 175 s on shard 1), `ux-action-bar` Bulletin only 85 s (weight 219). The plain a11y file is indivisible and sat on shard 3 (480 s), shard 2 got 94 s of work. With these measured weights and only the Bulletin copy sliced the planner gives 206 / 472 / 202 / 204 (max/mean 1.74), so no shard plan could pass.
 Scope addition (needs the owner's OK, easy to revert: one set in `PLAIN_SLICED`): the same spec in the default layout is cut the same way, 5 slices `--fully-parallel --shard=a/5`, same file and tests, nothing skipped. `e2e-weights.json` refreshed from run 48369203245 (four busy workers); `routes_wall_seconds` 232. Planned cost 262 / 262 / 262 / 262 s.
+
+## Proof run 3 (48384419494, head c88046a7, 19:19 UTC): GREEN, target met
+All jobs success. Per-shard job times (start to end, from the API; the `ci-run-times` artifact host is blocked from this sandbox, so the report is rebuilt from job times):
+| | 1/4 | 2/4 | 3/4 | 4/4 | max/mean | max/min |
+|---|---|---|---|---|---|---|
+| e2e job | 294 s | 308 s | 286 s | 341 s | 1.11 | 1.19 |
+| e2e Playwright steps only | 234 | 263 | 251 | 254 | 1.05 | 1.12 |
+| Go race job | 524 | 569 | 436 | 513 | 1.12 | 1.31 |
+`shard_balance.py check` of luismc-delivery 1.92.0: not in the pinned dev-standards clone (db9a623e: `shard_balance.py` has no `check`), so not run; the rule it applies (`ci_report.shard_ratio_max` 1.35, slowest over the mean of the `K/4` jobs) holds for both groups: 1.11 and 1.12.
+Earlier samples of the same plan (run 48374338528, head c88046a7): Playwright steps 254 / 260 / 241 / 266 s (max/mean 1.04), but the step `Install Playwright system packages (cached .deb files)` took 812 s and 501 s on shards 1 and 4 (13 to 42 s on the other runs), so job time max/mean was 1.76 in that run. That is the runner's apt mirror, not the plan; it can still push one run over 1.35. The run was cancelled in its last job (`pass records`) by my later dispatch.
+The 1300 px `ux-action-bar` failure of proof run 2 did not repeat in runs 48374338528 and 48384419494 (flake under 4-worker load; spec untouched).
+Final checks: `pytest scripts/ci` 207 passed; docs_check --strict 0 errors 0 warnings.
