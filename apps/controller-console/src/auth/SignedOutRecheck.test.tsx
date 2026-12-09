@@ -1,5 +1,5 @@
 // LOOK232: one 401 from a data call does not sign the user out while /api/v1/me still answers 200.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp, signedIn } from '../testing/mock';
 

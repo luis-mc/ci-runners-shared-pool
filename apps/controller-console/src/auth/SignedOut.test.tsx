@@ -1,6 +1,6 @@
 // D163: a sign-in that ended by time sends the page to the sign-in page with one plain sentence; polling never
 // carries the activity header, input does; a dropped live stream asks the controller again.
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, FakeEventSource, renderApp, signedIn } from '../testing/mock';
 import { signedOutText } from './SignIn';
