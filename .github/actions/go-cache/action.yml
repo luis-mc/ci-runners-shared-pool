@@ -6,6 +6,15 @@ description: >-
   cache: false): setup-go downloads the go.mod toolchain into the module cache,
   and a restore after that collides with it. On Windows (CRSP317) nothing is
   restored: GOCACHE and GOMODCACHE move to the fast D: drive instead.
+  LOOK248 (OPT-5): the key carries a family (from the job id) and an ISO week, so
+  main refreshes each family once a week and the entry no longer freezes until
+  go.sum changes. Every miss or fallback to an older entry logs a ::warning::
+  starting with "go-cache" so misses can be counted.
+inputs:
+  family:
+    description: Cache family (build, lint, types, test). Default is derived from the job id.
+    required: false
+    default: ''
 runs:
   using: composite
   steps:
@@ -22,7 +31,26 @@ runs:
         } else {
           Write-Host 'no D: drive on this runner: Go caches stay on C:'
         }
-    - if: runner.os != 'Windows' && github.ref != 'refs/heads/main'
+    - id: key
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        FAMILY: ${{ inputs.family }}
+        JOB: ${{ github.job }}
+      run: |
+        fam="$FAMILY"
+        if [ -z "$fam" ]; then
+          case "$JOB" in
+            lint*) fam=lint ;;
+            types*|codegen*) fam=types ;;
+            *test*|go-race|shard) fam=test ;;
+            *) fam=build ;;
+          esac
+        fi
+        echo "family=$fam" >> "$GITHUB_OUTPUT"
+        echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+    - id: restore
+      if: runner.os != 'Windows' && github.ref != 'refs/heads/main'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
@@ -30,12 +58,16 @@ runs:
           ~/.cache/go-build
           ~/Library/Caches/go-build
           ~/AppData/Local/go-build
-        key: go-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/go.sum', 'go.mod') }}
+        key: go-${{ steps.key.outputs.family }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/go.sum', 'go.mod') }}-${{ steps.key.outputs.week }}
         restore-keys: |
+          go-${{ steps.key.outputs.family }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/go.sum', 'go.mod') }}-
+          go-${{ steps.key.outputs.family }}-${{ runner.os }}-${{ runner.arch }}-
           go-${{ runner.os }}-${{ runner.arch }}-
           setup-go-${{ runner.os }}-
-    # On main actions/cache restores now and saves in its post step.
-    - if: runner.os != 'Windows' && github.ref == 'refs/heads/main'
+    # On main actions/cache restores now and saves in its post step. A new week is a primary miss, so
+    # main saves a fresh entry then, built on the older one it restored.
+    - id: main
+      if: runner.os != 'Windows' && github.ref == 'refs/heads/main'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
@@ -43,7 +75,23 @@ runs:
           ~/.cache/go-build
           ~/Library/Caches/go-build
           ~/AppData/Local/go-build
-        key: go-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/go.sum', 'go.mod') }}
+        key: go-${{ steps.key.outputs.family }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/go.sum', 'go.mod') }}-${{ steps.key.outputs.week }}
         restore-keys: |
+          go-${{ steps.key.outputs.family }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('**/go.sum', 'go.mod') }}-
+          go-${{ steps.key.outputs.family }}-${{ runner.os }}-${{ runner.arch }}-
           go-${{ runner.os }}-${{ runner.arch }}-
           setup-go-${{ runner.os }}-
+    - if: runner.os != 'Windows'
+      shell: bash
+      env:
+        HIT: ${{ steps.restore.outputs.cache-hit || steps.main.outputs.cache-hit }}
+        MATCHED: ${{ steps.restore.outputs.cache-matched-key || steps.main.outputs.cache-matched-key }}
+        FAMILY: ${{ steps.key.outputs.family }}
+      run: |
+        if [ "$HIT" = "true" ]; then
+          echo "go-cache: hit family=$FAMILY key=$MATCHED"
+        elif [ -n "$MATCHED" ]; then
+          echo "::warning title=go-cache fallback::go-cache fallback family=$FAMILY matched=$MATCHED (exact key for this week missing)"
+        else
+          echo "::warning title=go-cache miss::go-cache miss family=$FAMILY (no entry found, cold build)"
+        fi
