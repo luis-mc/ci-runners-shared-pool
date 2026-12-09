@@ -9,7 +9,7 @@ configure({ asyncUtilTimeout: 5000 });
 // every test must leave the world as it found it. The first load of this file
 // records the objects a test may redefine; each test puts them back.
 type Props = Record<PropertyKey, PropertyDescriptor>;
-const TARGETS: Record<string, () => object> = {
+const MAKE: Record<string, () => object> = {
   window: () => window,
   document: () => document,
   navigator: () => Object.getPrototypeOf(navigator) as object,
@@ -47,6 +47,13 @@ const WINDOW_KEYS = [
   'Notification',
   'ClipboardEvent',
 ];
+// Resolved once, before any test: a test may replace window.location or navigator by a plain object.
+const TARGETS: Record<string, () => object> = (() => {
+  const g = globalThis as { __crspTargets?: Record<string, object> };
+  g.__crspTargets ??= Object.fromEntries(Object.keys(MAKE).map((n) => [n, MAKE[n]!()]));
+  const t = g.__crspTargets;
+  return Object.fromEntries(Object.keys(t).map((n) => [n, () => t[n]!]));
+})();
 const keysOf = (name: string, o: object): (string | symbol)[] =>
   name === 'window' ? WINDOW_KEYS : Reflect.ownKeys(o);
 const snap = (name: string): Props => {
