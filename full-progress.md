@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 09:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 09:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -395,7 +395,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (70)
+## Shipped in the last 48 hours (69)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -471,7 +471,6 @@ gantt
 | <sub>`CRSP721`</sub> | <sub>RELEASE-128: pause/remove machines and runners, needs rescan, one breadcrumb</sub> | <sub>RELEASE-128</sub> | <sub>07 Dec 11:32</sub> |
 | <sub>`CRSP722`</sub> | <sub>Remove references to the two researched runner services</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
 | <sub>`CRSP723`</sub> | <sub>Console breaks after an update: old page loads a deleted chunk</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
-| <sub>`RES22`</sub> | <sub>Feature research: Phoenix and Wolverine vs crsp, pick-and-track report</sub> | <sub>—</sub> | <sub>07 Dec 09:37</sub> |
 
 </details>
 
