@@ -41,7 +41,8 @@ describe('header', () => {
     // CRSP792 (owner rule A, 09 Dec; a spec change, not a loosening): the header names the product CRSP only. The long
     // name is the logo's accessible name and never visible text beside it.
     const logo = within(header).getByRole('img', { name: 'CI Runners Shared Pool' });
-    expect(logo.textContent).toBe('CRSP');
+    // The layout's logo may add glyphs around the name (a prompt, a cursor); its only letters are CRSP.
+    expect(logo.textContent?.replace(/[^A-Za-z]/g, '')).toBe('CRSP');
     expect(within(header).queryByText('CI Runners Shared Pool')).toBeNull();
     expect(header.textContent).not.toMatch(/CI Runners Shared Pool/i);
     const commands = within(header).getByRole('button', { name: /Commands/ });

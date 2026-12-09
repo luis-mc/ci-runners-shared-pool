@@ -82,3 +82,14 @@ export function MissionCaution({
     </section>
   );
 }
+
+/** The mission patch of the topbar (CRSP792): CRSP widely spaced in the green inside HUD bracket corners, with a
+ * pulsing status lamp (still under reduced motion). Decoration; the header's product span carries the name. */
+export function MissionLogo() {
+  return (
+    <span className="mission-patch" aria-hidden="true">
+      <span className="mission-patch__lamp" />
+      <span className="mission-patch__word">CRSP</span>
+    </span>
+  );
+}
