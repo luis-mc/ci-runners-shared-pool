@@ -13,7 +13,7 @@ import {
 } from '@crsp/ui';
 import { Load } from '../../../common';
 import { dur } from '../../common/format';
-import { HistorySwitch, Reloadable, useNoCrumbs } from '../../common/listParts';
+import { HistorySwitch, Reloadable } from '../../common/listParts';
 import { REPOSITORIES_HISTORY, REPOSITORIES_LIVE, RepoLink } from '../../common/links';
 import { LastResults } from '../../common/marks';
 import { passRate, useRepoRows, type RepoRow } from '../../common/model/lists';
@@ -78,7 +78,6 @@ export function RepositoriesHistoryPage() {
 }
 
 function RepositoriesHistory({ reload }: { reload: () => void }) {
-  useNoCrumbs();
   const t = useNow() / 1000;
   const rows = useRepoRows();
   return (

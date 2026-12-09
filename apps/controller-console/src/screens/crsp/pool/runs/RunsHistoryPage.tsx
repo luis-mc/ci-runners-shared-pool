@@ -11,7 +11,6 @@ import {
   repoDef,
   resultDef,
   useListFilters,
-  useNoCrumbs,
 } from '../../common/listParts';
 import { RUNS_HISTORY, RUNS_LIVE } from '../../common/links';
 import { useFinishedRuns } from '../../common/model/hooks';
@@ -26,7 +25,6 @@ export function RunsHistoryPage() {
 }
 
 function RunsHistory({ reload }: { reload: () => void }) {
-  useNoCrumbs();
   const t = useNow() / 1000;
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
