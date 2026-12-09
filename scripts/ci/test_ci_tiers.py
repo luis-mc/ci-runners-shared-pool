@@ -94,6 +94,8 @@ class E2ePlan(unittest.TestCase):
         wf = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("--what bulletin-slices", wf)
         self.assertIn('--fully-parallel --shard="$slice"', wf)
+        self.assertIn("--what file-slices", wf)
+        self.assertEqual(e2e_plan.PLAIN_SLICED, {"e2e/tests/web-console/a11y.spec.ts": 5})
         self.assertIn('playwright-times-bulletin-$(basename "$spec" .spec.ts)-${slice%/*}.json', wf)
 
     def test_every_file_and_slice_runs_exactly_once(self):
@@ -106,7 +108,7 @@ class E2ePlan(unittest.TestCase):
         for k in range(1, 5):
             got += self._run(k, "files", files)
             slices += self._run(k, "slices", files)
-        self.assertEqual(sorted(got), files)
+        self.assertEqual(sorted(got + ["e2e/tests/web-console/a11y.spec.ts"]), files)
         wf = (ROOT / ".github/workflows/ci.yml").read_text()
         n = int(re.search(r'--shard="\$s/(\d+)"', wf).group(1))
         self.assertEqual(sorted(int(s) for s in slices), list(range(1, n + 1)))
@@ -123,12 +125,15 @@ class E2ePlan(unittest.TestCase):
         )
         # One in-process plan (the same call the command makes), not 16 subprocesses: the unit limit is 10 s.
         data = json.loads((ROOT / "scripts/ci/e2e-weights.json").read_text())
-        pf, pb, ps, _cost, pbs = e2e_plan.plan(files, data["seconds"], float(data["routes_wall_seconds"]), 4, 16)
+        pf, pb, ps, _cost, pbs, pfs = e2e_plan.plan(files, data["seconds"], float(data["routes_wall_seconds"]), 4, 16)
         got = [x for g in pf for x in g]
         bulletin = [x for g in pb for x in g]
         bslices = [x for g in pbs for x in g]
         slices = [x for g in ps for x in g]
-        self.assertEqual(sorted(got), files)
+        fslices = [x for g in pfs for x in g]
+        want_files = sorted(f"{a}/{n} {spec}" for spec, n in e2e_plan.PLAIN_SLICED.items() for a in range(1, n + 1))
+        self.assertEqual(sorted(fslices), want_files)
+        self.assertEqual(sorted(got + list(e2e_plan.PLAIN_SLICED)), files)
         whole = [s for s in e2e_plan.BULLETIN_SPECS if s not in e2e_plan.BULLETIN_SLICED]
         self.assertEqual(sorted(bulletin), sorted(whole))
         want = sorted(f"{a}/{n} {spec}" for spec, n in e2e_plan.BULLETIN_SLICED.items() for a in range(1, n + 1))

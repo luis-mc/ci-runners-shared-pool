@@ -1000,7 +1000,8 @@ jobs:
           all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
           files=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what files)
           slices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what slices)
-          if [ -z "$files" ] && [ -z "$slices" ]; then
+          fslices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what file-slices)
+          if [ -z "$files" ] && [ -z "$slices" ] && [ -z "$fslices" ]; then
             echo "::error::nothing to run for shard $SHARD: an empty list would run every spec"
             exit 1
           fi
@@ -1016,6 +1017,14 @@ jobs:
           for s in $slices; do
             PLAYWRIGHT_JSON_OUTPUT_NAME="test-results/playwright-times-routes-$s.json" pnpm exec playwright test --shard="$s/16" e2e/tests/web-console/ux-routes.spec.ts || rc=$?
           done
+          # CRSP791 part 3: the a11y spec in the default layout is sliced the same way as its Bulletin copy
+          # (`--fully-parallel --shard=a/S`, one run per slice); every slice runs on exactly one shard.
+          while read -r slice spec; do
+            [ -n "$slice" ] || continue
+            echo "shard $SHARD slice $slice of $spec"
+            name="test-results/playwright-times-files-$(basename "$spec" .spec.ts)-${slice%/*}.json"
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --fully-parallel --shard="$slice" "$spec" || rc=$?
+          done <<< "$fslices"
           exit "$rc"
 
       # LOOK88: Bulletin is the default layout of a new browser, so the guards that hold for it run on it too:
