@@ -99,10 +99,31 @@ func (f Finding) API() gen.DoctorFinding {
 	}
 	if f.Action != nil {
 		out.Action = &struct {
-			Args  *gen.RegistrationActionArgs `json:"args,omitempty"`
-			Id    gen.DoctorFindingActionId   `json:"id"`
-			Label string                      `json:"label"`
+			Args        *gen.RegistrationActionArgs `json:"args,omitempty"`
+			Id          gen.DoctorFindingActionId   `json:"id"`
+			Label       string                      `json:"label"`
+			Permissions *[]struct {
+				Level string `json:"level"`
+				Name  string `json:"name"`
+			} `json:"permissions,omitempty"`
+			Url *string `json:"url,omitempty"`
 		}{Id: gen.DoctorFindingActionId(f.Action.ID), Label: f.Action.Label}
+		if u := f.Action.URL; u != "" {
+			out.Action.Url = &u
+		}
+		if len(f.Action.Permissions) > 0 {
+			ps := make([]struct {
+				Level string `json:"level"`
+				Name  string `json:"name"`
+			}, 0, len(f.Action.Permissions))
+			for _, p := range f.Action.Permissions {
+				ps = append(ps, struct {
+					Level string `json:"level"`
+					Name  string `json:"name"`
+				}{Level: p.Level, Name: p.Name})
+			}
+			out.Action.Permissions = &ps
+		}
 		if a := f.Action.Args; a != nil {
 			args := &gen.RegistrationActionArgs{}
 			str := func(v string) *string {
