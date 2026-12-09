@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 09:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 09:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -23,8 +23,8 @@ gantt
   R134 Live :milestone, r134m, 2026-12-09T08:55, 0m
   section RELEASE-135
   R135 join :done, r135p0, 2026-12-09T08:33, 2026-12-09T09:10
-  R135 ci :active, r135p1, 2026-12-09T09:12, 2026-12-09T09:45
-  R135 fix :r135p2, 2026-12-09T09:45, 2026-12-09T10:10
+  R135 ci :done, r135p1, 2026-12-09T09:12, 2026-12-09T09:45
+  R135 fix :active, r135p2, 2026-12-09T09:45, 2026-12-09T10:10
   R135 merge :r135p3, 2026-12-09T10:10, 2026-12-09T10:15
   R135 install :r135p4, 2026-12-09T10:15, 2026-12-09T10:30
   R135 Live :milestone, r135m, 2026-12-09T10:30, 0m
@@ -93,8 +93,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>08:33</sub> | <sub>09:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:12</sub> | <sub>09:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>09:45</sub> | <sub>10:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:12</sub> | <sub>09:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>09:45</sub> | <sub>10:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:10</sub> | <sub>10:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>10:15</sub> | <sub>10:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
