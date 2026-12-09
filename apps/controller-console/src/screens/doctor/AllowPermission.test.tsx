@@ -66,16 +66,20 @@ describe('Allow <permission> row action', () => {
     const api = setup([lacking([{ name: 'actions', level: 'write' }])]);
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
-    expect(within(pane).queryByRole('button', { name: 'Open Shared services' })).toBeNull();
+    expect(
+      within(pane).queryByRole('button', { name: 'Open Shared services' }),
+    ).toBeNull();
     fireEvent.click(within(pane).getByRole('button', { name: 'Allow Actions write' }));
     expect(open).toHaveBeenCalledWith(PAGE, '_blank', 'noopener,noreferrer');
     const again = await within(pane).findByRole('button', { name: W.checkAgain });
-    expect(within(pane).queryByRole('button', { name: 'Allow Actions write' })).toBeNull();
+    expect(
+      within(pane).queryByRole('button', { name: 'Allow Actions write' }),
+    ).toBeNull();
     fireEvent.click(again);
     await waitFor(() =>
-      expect(api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/doctor/runs')).toBe(
-        true,
-      ),
+      expect(
+        api.calls.some((c) => c.method === 'POST' && c.path === '/api/v1/doctor/runs'),
+      ).toBe(true),
     );
   });
 });
