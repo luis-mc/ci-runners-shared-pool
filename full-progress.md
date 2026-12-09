@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**7**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**985**</sub> | <sub>**66**</sub> |
+| <sub>**2**</sub> | <sub>**8**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**985**</sub> | <sub>**66**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -158,6 +158,17 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~09:05</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>09 Dec ~13:00</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`CRSP789`</sub> | <sub>Shard balance study: what fails shard_balance.py check (ratio>1.25), fix plan</sub> | <sub>09 Dec ~16:20</sub> | <sub>cloud Opus agent 15:30: setup 5 + data 15 + analysis 15 + plan 15</sub> |
 
 </details>
 
@@ -449,14 +460,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1258)
+## All tasks by feature (1259)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>11</sub> | <sub>132</sub> | <sub>621</sub> | <sub>814</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>12</sub> | <sub>132</sub> | <sub>621</sub> | <sub>815</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>6</sub> | <sub>57</sub> | <sub>188</sub> | <sub>255</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
