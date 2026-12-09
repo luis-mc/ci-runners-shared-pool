@@ -14,12 +14,17 @@ name: Base image
 # The image carries labels the reader checks (a reused image counts only when
 # main pushed it): org.crsp.built-by-ref, org.crsp.run-id, org.crsp.inputs-hash.
 # The first push creates a private package: set it public once (package settings).
+#
+# LOOK245 (OPT-2): the llvm layer (images/layers/llvm, built on the tools stage) is stored the same way, as
+#   ghcr.io/<owner>/<repo>/base-<arch>-llvm:<key>     key = image_key.py key --layer llvm
+# The CI `image` job pulls it on a hit instead of rebuilding it (5.9 to 7.9 min median) and loading it.
 
 on:
   push:
     branches: [main]
     paths:
       - 'images/**'
+      - 'scripts/ci/image_key.py'
       - 'apps/controller/internal/runners/layers.go'
       - '.github/workflows/base-image.yml'
   schedule:
@@ -74,10 +79,25 @@ jobs:
       - name: Nothing to publish
         if: ${{ steps.stored.outputs.hit == 'true' && env.FRESH != 'true' }}
         run: echo "base-${{ matrix.arch }}:${{ steps.key.outputs.key }} already built by main (run ${{ steps.stored.outputs.run_id }})"
+      - name: Key of the llvm layer
+        id: llvm-key
+        run: python3 scripts/ci/image_key.py key --arch "${{ matrix.arch }}" --layer llvm --extra "EXTRA_PACKAGES=zlib1g-dev libc++-dev"
+      - name: llvm layer already stored by main?
+        id: llvm-stored
+        env:
+          KEY: ${{ steps.llvm-key.outputs.key }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}/base-${ARCH}-llvm"
+          echo "repo=${repo}" >> "$GITHUB_OUTPUT"
+          python3 scripts/ci/image_key.py lookup --repo "$repo" --key "$KEY"
+      - name: Nothing to publish (llvm layer)
+        if: ${{ steps.llvm-stored.outputs.hit == 'true' && env.FRESH != 'true' }}
+        run: echo "base-${{ matrix.arch }}-llvm:${{ steps.llvm-key.outputs.key }} already built by main (run ${{ steps.llvm-stored.outputs.run_id }})"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        if: ${{ steps.stored.outputs.hit != 'true' || env.FRESH == 'true' }}
+        if: ${{ steps.stored.outputs.hit != 'true' || steps.llvm-stored.outputs.hit != 'true' || env.FRESH == 'true' }}
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        if: ${{ steps.stored.outputs.hit != 'true' || env.FRESH == 'true' }}
+        if: ${{ steps.stored.outputs.hit != 'true' || steps.llvm-stored.outputs.hit != 'true' || env.FRESH == 'true' }}
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -110,3 +130,32 @@ jobs:
         run: |
           echo "published base-${{ matrix.arch }}:${{ steps.key.outputs.key }} ${{ steps.push.outputs.digest }} (run ${{ github.run_id }}, fresh=${FRESH})"
           echo "- ${{ matrix.arch }}: \`${{ steps.push.outputs.digest }}\` fresh=${FRESH}" >> "$GITHUB_STEP_SUMMARY"
+      # LOOK245 (OPT-2): the llvm layer builds on the tools stage stored above (its tag is on ghcr by now, built
+      # in this run or by an earlier one). Same Dockerfile and build-args as the CI build, so the stored image is
+      # the one CI would have built; the Dockerfile's own self-check (clang-cl, lld-link, llvm-lib) runs here.
+      - name: Build and push the llvm layer
+        id: llvm-push
+        if: ${{ steps.llvm-stored.outputs.hit != 'true' || env.FRESH == 'true' }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: images/layers/llvm
+          build-args: |
+            BASE_IMAGE=${{ steps.stored.outputs.repo }}:${{ steps.key.outputs.key }}
+            TARGETARCH=${{ matrix.arch }}
+          provenance: false
+          sbom: false
+          push: true
+          pull: ${{ env.FRESH == 'true' }}
+          no-cache: ${{ env.FRESH == 'true' }}
+          tags: ${{ steps.llvm-stored.outputs.repo }}:${{ steps.llvm-key.outputs.key }}
+          labels: |
+            org.crsp.built-by-ref=${{ github.ref }}
+            org.crsp.run-id=${{ github.run_id }}
+            org.crsp.inputs-hash=${{ steps.llvm-key.outputs.key }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+      - name: Published (llvm layer)
+        if: ${{ steps.llvm-push.outcome == 'success' }}
+        run: |
+          echo "published base-${{ matrix.arch }}-llvm:${{ steps.llvm-key.outputs.key }} ${{ steps.llvm-push.outputs.digest }} (run ${{ github.run_id }}, fresh=${FRESH})"
+          echo "- ${{ matrix.arch }} llvm: \`${{ steps.llvm-push.outputs.digest }}\` fresh=${FRESH}" >> "$GITHUB_STEP_SUMMARY"

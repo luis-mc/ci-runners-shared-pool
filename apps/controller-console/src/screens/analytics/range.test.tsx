@@ -82,7 +82,12 @@ describe('useAnalyticsRange', () => {
     expect(setup('/analytics?days=1').result.current.range.days).toBe(1);
   });
   it('still works when storage is blocked', () => {
-    const get = window.localStorage.getItem.bind(window.localStorage);
+    // What the test replaces is put back as it was: the next tests of this worker use the same Storage.
+    const proto = window.Storage.prototype;
+    const before = {
+      getItem: Object.getOwnPropertyDescriptor(proto, 'getItem')!,
+      setItem: Object.getOwnPropertyDescriptor(proto, 'setItem')!,
+    };
     const spy = (name: 'getItem' | 'setItem') =>
       Object.defineProperty(window.Storage.prototype, name, {
         configurable: true,
@@ -97,11 +102,8 @@ describe('useAnalyticsRange', () => {
       act(() => result.current.range.setDays(7));
       expect(result.current.range.days).toBe(7);
     } finally {
-      Object.defineProperty(window.Storage.prototype, 'getItem', {
-        configurable: true,
-        value: get,
-      });
-      delete (window.Storage.prototype as unknown as Record<string, unknown>)['setItem'];
+      Object.defineProperty(proto, 'getItem', before.getItem);
+      Object.defineProperty(proto, 'setItem', before.setItem);
     }
   });
 });

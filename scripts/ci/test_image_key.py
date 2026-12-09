@@ -30,6 +30,58 @@ BASE = {
 }
 
 
+LLVM = dict(BASE, **{"images/layers/llvm/Dockerfile": "FROM x\nRUN llvm\n"})
+
+
+class LayerKeyTest(unittest.TestCase):
+    """LOOK245 (OPT-2): the llvm layer is stored by a key over the tools key and its own files."""
+
+    def key(self, files, arch="amd64", **kw):
+        return k.compute_layer_key(make_tree(files, **kw), arch, "llvm")
+
+    def test_deterministic_and_not_the_tools_key(self):
+        self.assertEqual(self.key(LLVM), self.key(LLVM))
+        self.assertEqual(len(self.key(LLVM)), 64)
+        self.assertNotEqual(self.key(LLVM), k.compute_key(make_tree(LLVM), "amd64"))
+
+    def test_the_layer_files_change_the_key(self):
+        edited = dict(LLVM, **{"images/layers/llvm/Dockerfile": "FROM x\nRUN llvm2\n"})
+        added = dict(LLVM, **{"images/layers/llvm/extra.sh": "x"})
+        self.assertNotEqual(self.key(LLVM), self.key(edited))
+        self.assertNotEqual(self.key(LLVM), self.key(added))
+
+    def test_the_tools_inputs_change_the_key(self):
+        # the layer builds on the tools stage: a new tools stage is a new layer
+        base = self.key(LLVM)
+        self.assertNotEqual(base, self.key(dict(LLVM, **{"images/linux-base/Dockerfile": "FROM ubuntu\nRUN b\n"})))
+        self.assertNotEqual(base, self.key(LLVM, pin="1.66.0"))
+        self.assertNotEqual(base, self.key(LLVM, arch="arm64"))
+        self.assertNotEqual(base, k.compute_layer_key(make_tree(LLVM), "amd64", "llvm", ["p=1"]))
+
+    def test_crlf_checkout_gives_the_same_key(self):
+        crlf = {p: c.replace("\n", "\r\n") for p, c in LLVM.items()}
+        self.assertEqual(self.key(LLVM), self.key(crlf))
+
+    def test_an_unknown_layer_is_refused(self):
+        with self.assertRaises(SystemExit):
+            k.compute_layer_key(make_tree(LLVM), "amd64", "kvm")
+
+    def test_the_cli_prints_the_layer_key(self):
+        root = make_tree(LLVM)
+        out = tempfile.mktemp()
+        old = os.environ.get("GITHUB_OUTPUT")
+        os.environ["GITHUB_OUTPUT"] = out
+        try:
+            k.main(["key", "--arch", "amd64", "--layer", "llvm", "--root", root])
+        finally:
+            if old is None:
+                del os.environ["GITHUB_OUTPUT"]
+            else:
+                os.environ["GITHUB_OUTPUT"] = old
+        with open(out) as fh:
+            self.assertEqual(fh.read().strip(), "key=" + k.compute_layer_key(root, "amd64", "llvm"))
+
+
 class KeyTest(unittest.TestCase):
     def test_deterministic(self):
         a = make_tree(BASE)

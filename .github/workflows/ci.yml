@@ -226,7 +226,8 @@ jobs:
           default-branch: ${{ github.event.repository.default_branch }}
       # The base image and the e2e shards download the crsp binary of THIS run, so they need the build job: it runs
       # whenever either of them runs. A change to build.yml (a called workflow, which the plan reads as another
-      # workflow's file) since the proof head re-runs the build too.
+      # workflow's file) since the proof head re-runs the build too; image-build.yml and e2e-shards.yml are
+      # named in `called_workflows` of ci-areas.json, so a change to them runs their jobs (LOOK245).
       - id: adjust
         env:
           PLAN: ${{ steps.plan.outputs.plan }}
@@ -628,450 +629,39 @@ jobs:
     with:
       version: ${{ github.sha }}
 
-  # runners R5.49: the Linux base job image builds. Build only, no push.
-  # runners R5.43: the matrix lists amd64 and arm64. Every layer builds on
-  # amd64; arm64 builds the base image and the llvm layer, the only layer with
-  # an arm64 pin (the others carry amd64-only tools). amd64 took 15 to 18 min
-  # from scratch (20 cancelled it twice on 19 Nov). CRSP209: the limit is 30 (G2): the
-  # llvm layer (10.7 min, rebuilt every run) should now come from the cache, see below.
-  #
-  # OPS41: the job runs only when decide says so (image-scope). Every image is
-  # built with buildx and the GitHub Actions cache, one cache scope per arch
-  # and image, so an unchanged layer is reused. The crsp binary changes on every
-  # commit, so the slow layers sit in the `tools` stage of the base Dockerfile
-  # (built with --target tools, cached) and the tool layers build on that stage
-  # through a local registry on the runner; the base image itself is the tools
-  # stage plus the crsp binary. Every self-check step stays.
+  # LOOK245 (OPT-1, D451): the steps are in image-build.yml and the job is called twice. `needs:` waits for the end
+  # of a needed job whatever the `if:` says, so a release pull request (which must not wait for lint and types)
+  # calls it from `image-release`, which does not name them; every other run calls it from `image`, which does.
+  # CRSP349: a lint or types job skipped by the carry plan passed on an earlier head, so `skipped` counts there.
+  # CRSP376: a pass record of main with the same inputs skips the lane too (lane-records).
   image:
-    name: base image ${{ matrix.arch }} (build only)
     needs: [decide, carry, build, lint, types, lane-records]
-    # A release pull request starts as soon as the build is done; any other run waits for
-    # lint and types to pass (CRSP209, DL-97/DL-98). CRSP349: a lint or types job skipped by the carry plan
-    # passed on an earlier head, so `skipped` counts here (it is skipped for no other reason in this run). CRSP376: a pass record of main with the same inputs skips it too (lane-records).
-    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.image != 'false' && needs.lane-records.outputs.image != 'true' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_image'] != 'false' && (needs.decide.outputs.release == 'true' || ((needs.lint.result == 'success' || needs.lint.result == 'skipped') && (needs.types.result == 'success' || needs.types.result == 'skipped'))) }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { arch: amd64, runner: ubuntu-latest, all: true }
-          - { arch: arm64, runner: ubuntu-24.04-arm, all: false }
-    services:
-      # Holds the tools-stage base image and the linux-packaging layer for the
-      # layers that build on them. Local to the job, never published.
-      registry:
-        image: registry:2
-        ports:
-          - 5000:5000
-    env:
-      REG: localhost:5000
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: crsp-linux-${{ matrix.arch }}
-          path: images/linux-base
-      - run: chmod +x images/linux-base/crsp
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          # host network: the builder reaches the registry service on localhost.
-          driver-opts: network=host
-      # CRSP323: this repository's own CI only (public repo, free). The tools stage is
-      # stored as a public ghcr.io package tagged by a key over its inputs
-      # (scripts/ci/image_key.py). Only a run on main pushes it (base-image.yml, the job
-      # with packages: write); this job only reads, anonymously. Any error is a miss and
-      # the stage builds as before.
-      - name: Key of the stored tools stage
-        id: key
-        run: python3 scripts/ci/image_key.py key --arch "${{ matrix.arch }}" --extra "EXTRA_PACKAGES=zlib1g-dev libc++-dev"
-      - name: Look up the stored tools stage
-        id: stored
-        env:
-          KEY: ${{ steps.key.outputs.key }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          repo="ghcr.io/${GITHUB_REPOSITORY,,}/base-${ARCH}"
-          echo "repo=${repo}" >> "$GITHUB_OUTPUT"
-          start=$(date +%s)
-          python3 scripts/ci/image_key.py lookup --repo "$repo" --key "$KEY"
-          echo "lookup ${repo}:${KEY}: $(( $(date +%s) - start )) s"
-      # A hit: copy the image by digest into the job's local registry, the place the
-      # build below would have put it. The copy keeps the digest, so the layers that build
-      # on it keep their cache keys.
-      - name: Reuse the stored tools stage
-        id: copy
-        if: ${{ steps.stored.outputs.hit == 'true' }}
-        env:
-          REPO: ${{ steps.stored.outputs.repo }}
-          DIGEST: ${{ steps.stored.outputs.digest }}
-          RUN_ID: ${{ steps.stored.outputs.run_id }}
-        run: |
-          src="${REPO}@${DIGEST}"
-          dst="${REG}/crsp-linux-base-tools:ci"
-          start=$(date +%s)
-          if docker buildx imagetools create --tag "$dst" "$src" \
-            || { docker pull "$src" && docker tag "$src" "$dst" && docker push "$dst"; }; then
-            took=$(( $(date +%s) - start ))
-            echo "reused image ${DIGEST} built by main (run ${RUN_ID}), copied in ${took} s"
-            echo "- ${{ matrix.arch }}: reused image \`${DIGEST}\` built by main (run ${RUN_ID}), copied in ${took} s" >> "$GITHUB_STEP_SUMMARY"
-            echo "reused=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "copy failed: the tools stage builds"
-            echo "reused=false" >> "$GITHUB_OUTPUT"
-          fi
-      # The slow part: the tools stage (apt, node, gh, the Actions runner).
-      - name: docker build base tools stage (no publish)
-        if: ${{ steps.copy.outputs.reused != 'true' }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/linux-base
-          target: tools
-          build-args: TARGETARCH=${{ matrix.arch }}
-          tags: ${{ env.REG }}/crsp-linux-base-tools:ci
-          push: true
-          # CRSP209: the layers below build FROM this image. A provenance attestation
-          # carries a timestamp, so the pushed digest changed on every run and every
-          # layer built on it missed its cache (llvm: 10.7 min each run). Without the
-          # attestation the same cached layers push to the same digest.
-          provenance: false
-          sbom: false
-          cache-from: type=gha,scope=base-${{ matrix.arch }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=base-${{ matrix.arch }}' || '' }}
-      - name: docker build base image (no push)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/linux-base
-          # CRSP323: on a reuse the last stage builds on the stored tools stage, else on the stage.
-          build-args: |
-            TARGETARCH=${{ matrix.arch }}
-            BASE_IMAGE=${{ steps.copy.outputs.reused == 'true' && format('{0}/crsp-linux-base-tools:ci', env.REG) || 'tools' }}
-          tags: crsp-linux-base:ci
-          load: true
-          cache-from: type=gha,scope=base-${{ matrix.arch }}
-      # CRSP635 (runners R5.198): the owner step of the pool volumes is scoped and
-      # works with only CAP_CHOWN. This is also the confirmation of the cause of the
-      # `Operation not permitted` on the setuid files of a browsers layer: a chown
-      # of a setuid file must clear the bit, which needs CAP_FSETID, so a walk over
-      # the layers fails, and the scoped step never walks them. EBADMSG cannot be
-      # made here; it is covered by the fake-find unit test.
-      - name: Pool volume owner step is scoped and never touches the layers
-        run: |
-          set -eu
-          S=crsp-ci-owner-state D=crsp-ci-owner-deps
-          docker volume create "$S" >/dev/null; docker volume create "$D" >/dev/null
-          # x-r1: the pool's own folder with an owner-only (0700) folder inside, as apt
-          # makes; x-r2: a runner folder of another owner; the layers hold a setuid file.
-          docker run --rm --user 0:0 -v "$S:/state" -v "$D:/deps" crsp-linux-base:ci bash -ec '
-            mkdir -p /state/x-r1/a/partial /state/x-r2/_work /deps/x-r1 /deps/layers/browsers/1/root/usr/bin
-            chmod 0700 /state/x-r1/a/partial
-            chown -R 1001:1001 /state/x-r1 /deps/x-r1
-            chown -R 1002:1002 /state/x-r2
-            : >/deps/layers/browsers/1/root/usr/bin/su; chmod 4755 /deps/layers/browsers/1/root/usr/bin/su
-            chown 1002:1002 /state /deps'
-          out="$(docker run --rm -i --network none --read-only --cap-drop ALL --cap-add CHOWN --security-opt no-new-privileges --user 0:0 \
-            -v "$S:/state" -v "$D:/deps" crsp-linux-base:ci sh -s -- 1001 <images/persistent/own-volumes.sh)"
-          echo "owner step output: [$out]"
-          test -z "$out"
-          docker run --rm -v "$S:/state" -v "$D:/deps" crsp-linux-base:ci bash -ec '
-            test "$(stat -c %u /state)" = 1001; test "$(stat -c %u /deps)" = 1001
-            test "$(stat -c %u /state/x-r1)" = 1001
-            test "$(stat -c %u /state/x-r2)" = 1001; test "$(stat -c %u /state/x-r2/_work)" = 1001
-            test -u /deps/layers/browsers/1/root/usr/bin/su'
-          docker volume rm "$S" "$D" >/dev/null
-      - name: Job user is not root and tools run
-        run: |
-          docker run --rm crsp-linux-base:ci bash -ec 'test "$(id -u)" != 0; node --version; corepack --version; command -v pnpm; gh --version | head -1; crsp version'
-      - name: Actions runner is in the image and runs as the job user
-        run: |
-          want="$(sed -n 's/^ARG RUNNER_VERSION=//p' images/linux-base/Dockerfile)"
-          # run.sh prints the version, then its exit lines: keep the first line.
-          got="$(docker run --rm crsp-linux-base:ci /opt/actions-runner/run.sh --version | sed -n 1p)"
-          test "$got" = "$want" || { echo "runner version '$got', pinned '$want'"; exit 1; }
-          docker run --rm crsp-linux-base:ci bash -ec 'test "$(id -u)" != 0; test -w /opt/actions-runner; cp -a /opt/actions-runner /tmp/r && /tmp/r/config.sh --version'
-      # runners R5.44: the browsers layer builds on the base image (its build
-      # launches each browser headless as the self-check). Build only, no push.
-      - name: docker build browsers layer (no push)
-        if: ${{ matrix.all }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/layers/browsers
-          build-args: BASE_IMAGE=${{ env.REG }}/crsp-linux-base-tools:ci
-          tags: crsp-linux-browsers:ci
-          load: true
-          cache-from: type=gha,scope=browsers-${{ matrix.arch }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=browsers-${{ matrix.arch }}' || '' }}
-      - name: Browsers sit at the fixed path
-        if: ${{ matrix.all }}
-        run: |
-          docker run --rm crsp-linux-browsers:ci bash -ec 'test "$PLAYWRIGHT_BROWSERS_PATH" = /opt/crsp/browsers; test -n "$(ls /opt/crsp/browsers)"; test "$(id -u)" != 0'
-      # CRSP520: every browser binary finds its system libraries (ldd, no "not found").
-      - name: Browsers find their system libraries
-        if: ${{ matrix.all }}
-        run: |
-          docker run --rm -i --entrypoint sh crsp-linux-browsers:ci -s < scripts/ci/check_browser_libs.sh
-      # runners R5.50: each layer builds on the base image. Build only, no push.
-      # The build runs the layer's self-check, so a missing tool fails here.
-      - name: docker build windows-packaging layer (no push)
-        if: ${{ matrix.all }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/layers/windows-packaging
-          build-args: |
-            BASE_IMAGE=${{ env.REG }}/crsp-linux-base-tools:ci
-            TARGETARCH=${{ matrix.arch }}
-          tags: crsp-layer-windows-packaging:ci
-          load: true
-          cache-from: type=gha,scope=windows-packaging-${{ matrix.arch }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=windows-packaging-${{ matrix.arch }}' || '' }}
-      # The extra packages layer builds on this one, so it goes to the registry.
-      - name: docker build linux-packaging layer (no push)
-        if: ${{ matrix.all }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/layers/linux-packaging
-          build-args: |
-            BASE_IMAGE=${{ env.REG }}/crsp-linux-base-tools:ci
-            TARGETARCH=${{ matrix.arch }}
-          tags: ${{ env.REG }}/crsp-layer-linux-packaging:ci
-          push: true
-          provenance: false
-          sbom: false
-          cache-from: type=gha,scope=linux-packaging-${{ matrix.arch }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=linux-packaging-${{ matrix.arch }}' || '' }}
-      # CRSP209: its own cache scope (llvm-<arch>) read and written here; with the
-      # base digest should now be stable (provenance off above) the 10.7 min layer is a cache hit.
-      - name: docker build llvm layer (no push)
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/layers/llvm
-          provenance: false
-          sbom: false
-          build-args: |
-            BASE_IMAGE=${{ env.REG }}/crsp-linux-base-tools:ci
-            TARGETARCH=${{ matrix.arch }}
-          tags: crsp-layer-llvm:ci
-          load: true
-          cache-from: type=gha,scope=llvm-${{ matrix.arch }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=llvm-${{ matrix.arch }}' || '' }}
-      - name: docker build kvm layer (no push)
-        if: ${{ matrix.all }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/layers/kvm
-          build-args: |
-            BASE_IMAGE=${{ env.REG }}/crsp-linux-base-tools:ci
-            TARGETARCH=${{ matrix.arch }}
-          tags: crsp-layer-kvm:ci
-          load: true
-          cache-from: type=gha,scope=kvm-${{ matrix.arch }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=kvm-${{ matrix.arch }}' || '' }}
-      # runners R5.51: the extra packages layer is last, on top of a packaging
-      # layer, with a list of names (CRSP60). Build only, no push.
-      - name: docker build extra packages layer (no push)
-        if: ${{ matrix.all }}
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: images/layers/extra-packages
-          build-args: |
-            BASE_IMAGE=${{ env.REG }}/crsp-layer-linux-packaging:ci
-            EXTRA_PACKAGES=zlib1g-dev libc++-dev
-          tags: crsp-layer-extra-packages:ci
-          load: true
-          cache-from: type=gha,scope=extra-packages-${{ matrix.arch }}
-          cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=extra-packages-${{ matrix.arch }}' || '' }}
-      - name: Extra packages layer refuses a bad name
-        if: ${{ matrix.all }}
-        run: |
-          if docker buildx build --output type=cacheonly --build-arg "BASE_IMAGE=${REG}/crsp-linux-base-tools:ci" --build-arg "EXTRA_PACKAGES=ok;rm" images/layers/extra-packages; then echo "a bad name was accepted"; exit 1; fi
-      - name: llvm layer tools run as the job user
-        run: |
-          docker run --rm crsp-layer-llvm:ci bash -ec 'test "$(id -u)" != 0; clang-cl --version | head -1; lld-link --version | head -1; command -v llvm-lib'
-      - name: Layer tools run as the job user
-        if: ${{ matrix.all }}
-        run: |
-          docker pull "${REG}/crsp-layer-linux-packaging:ci"
-          docker tag "${REG}/crsp-layer-linux-packaging:ci" crsp-layer-linux-packaging:ci
-          docker run --rm crsp-layer-linux-packaging:ci bash -ec 'test "$(id -u)" != 0; dpkg-buildpackage --version | head -1; fakeroot --version | head -1; rpmbuild --version'
-          docker run --rm crsp-layer-windows-packaging:ci bash -ec 'test "$(id -u)" != 0; dotnet --version; wine --version; command -v xvfb-run xauth msiinfo'
-          docker run --rm crsp-layer-extra-packages:ci bash -ec 'test "$(id -u)" != 0; dpkg -s zlib1g-dev libc++-dev >/dev/null; command -v dpkg-deb'
-          docker run --rm crsp-layer-kvm:ci bash -ec 'test "$(id -u)" != 0; qemu-system-x86_64 --version | head -1; kvm-wait.sh true'
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.image != 'false' && needs.lane-records.outputs.image != 'true' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_image'] != 'false' && needs.decide.outputs.release != 'true' && (needs.lint.result == 'success' || needs.lint.result == 'skipped') && (needs.types.result == 'success' || needs.types.result == 'skipped') }}
+    uses: ./.github/workflows/image-build.yml
+  image-release:
+    needs: [decide, carry, build, lane-records]
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.image != 'false' && needs.lane-records.outputs.image != 'true' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_image'] != 'false' && needs.decide.outputs.release == 'true' }}
+    uses: ./.github/workflows/image-build.yml
 
-  # CRSP192: the layout guards (ux-routes.spec.ts, about 1,700 cases) outgrew one
-  # 30-minute job, so the specs run in 4 shards. Each shard has its own budget.
+  # CRSP192: the layout guards (ux-routes.spec.ts, about 1,700 cases) outgrew one 30-minute job, so the specs run in
+  # 4 shards (steps in e2e-shards.yml, each shard has its own budget). LOOK245 (OPT-1, D451): called twice, for the
+  # reason given at `image` above. A release pull request never waits for lint and types and is never skipped
+  # (CRSP209, DL-97/DL-98); every other run waits for them to pass. CRSP349: `skipped` lint or types is a carry.
   e2e-shards:
-    name: e2e shard ${{ matrix.shard }}
     needs: [decide, carry, build, lint, types]
-    # A release pull request never waits for lint and types and is never skipped; any
-    # other run waits for them to pass (CRSP209, DL-97/DL-98). CRSP349: `skipped` lint or types is a carry.
-    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.e2e-shards != 'false' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_e2e-shards'] != 'false' && (needs.decide.outputs.release == 'true' || ((needs.lint.result == 'success' || needs.lint.result == 'skipped') && (needs.types.result == 'success' || needs.types.result == 'skipped'))) }}
-    # CRSP268: pool first. CRSP_E2E, else CRSP_RUNS_ON_LINUX (crsp-home labels), else GitHub-hosted.
-    runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX || '"ubuntu-latest"') }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-      - uses: ./.github/actions/pnpm-cache
-      - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: crsp-linux-amd64
-          path: bin
-      - run: chmod +x bin/crsp
-      # CRSP201: `playwright install --with-deps` took about 190 s per shard. The browser
-      # download is cached per runner OS and the exact @playwright/test version
-      # from pnpm-lock.yaml; the browser builds are fixed by that version. Playwright's
-      # own installer fetches the browser, so DL-94 (ci_tool.py) does not apply.
-      # CRSP315: the system packages come from a cache of their .deb files, so a hit
-      # reads no Ubuntu mirror (apt-get update and install-deps took 10 to 40 s per shard
-      # and up to 8 min when a mirror served 404s). CRSP319: restore everywhere, save on
-      # main only.
-      - name: Playwright version
-        id: pw
-        run: |
-          echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-          echo "image=${ImageVersion:-none}" >> "$GITHUB_OUTPUT"
-      - name: Restore Playwright browsers
-        id: pw-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
-      - name: Restore Playwright system packages (.deb files)
-        id: pw-deb
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/pw-debs
-          key: playwright-debs-${{ runner.os }}-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}
-      - name: Install Playwright browser
-        if: steps.pw-cache.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install chromium
-      - name: Install Playwright system packages (cached .deb files)
-        if: steps.pw-deb.outputs.cache-hit == 'true'
-        # apt-get orders an upgrade set that a single dpkg call cannot (libasound2-data breaks the
-        # old libasound2t64). The files are local, so no mirror is read; unsafe-io skips fsync on
-        # a runner that is thrown away.
-        run: sudo apt-get install -y --no-install-recommends --no-download -o DPkg::Options::=--force-unsafe-io "$HOME"/pw-debs/*.deb || pnpm exec playwright install-deps chromium
-      - name: Install Playwright system packages (apt, then keep the .deb files)
-        if: steps.pw-deb.outputs.cache-hit != 'true'
-        run: |
-          set -eu
-          sudo rm -f /etc/apt/apt.conf.d/docker-clean
-          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs >/dev/null
-          sudo rm -f /var/cache/apt/archives/*.deb
-          pnpm exec playwright install-deps chromium
-          mkdir -p "$HOME/pw-debs"
-          sudo cp /var/cache/apt/archives/*.deb "$HOME/pw-debs/"
-          sudo chown -R "$USER" "$HOME/pw-debs"
-      - name: Save Playwright browsers (main only)
-        if: github.ref == 'refs/heads/main' && steps.pw-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ steps.pw-cache.outputs.cache-primary-key }}
-      - name: Save Playwright system packages (main only)
-        if: github.ref == 'refs/heads/main' && steps.pw-deb.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/pw-debs
-          key: ${{ steps.pw-deb.outputs.cache-primary-key }}
-
-      # Required. No retries, no continue-on-error (STACKSPEC 11.2, 11.3).
-      # CRSP209: Playwright's own --shard split by test count, so one shard ran 4.9 min
-      # and another 9.5. CRSP313: the split still left 13 and 6 min, because the 223 s a11y
-      # file ran alone while ux-routes.spec.ts (about 1,700 parallel cases) was cut in four
-      # equal quarters. scripts/ci/e2e_plan.py now gives each shard its spec files and its
-      # slices of ux-routes.spec.ts (`--shard=a/16`, one run each) by recorded time
-      # (scripts/ci/e2e-weights.json), so the shards end about together. Every file and
-      # every slice 1..16 belongs to exactly one shard. No run stops another.
-      - name: Playwright (gating specs)
-        env:
-          E2E_BINARY: bin/crsp
-          SHARD: ${{ matrix.shard }}
-        run: |
-          mkdir -p test-results
-          all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
-          files=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what files)
-          slices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what slices)
-          if [ -z "$files" ] && [ -z "$slices" ]; then
-            echo "::error::nothing to run for shard $SHARD: an empty list would run every spec"
-            exit 1
-          fi
-          slices_one_line=$(printf '%s' "$slices" | paste -sd ' ' -)
-          echo "shard $SHARD files:"
-          echo "$files"
-          echo "shard $SHARD ux-routes slices (of 16): ${slices_one_line}"
-          rc=0
-          if [ -n "$files" ]; then
-            # shellcheck disable=SC2086
-            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-files.json pnpm exec playwright test $files || rc=$?
-          fi
-          for s in $slices; do
-            PLAYWRIGHT_JSON_OUTPUT_NAME="test-results/playwright-times-routes-$s.json" pnpm exec playwright test --shard="$s/16" e2e/tests/web-console/ux-routes.spec.ts || rc=$?
-          done
-          exit "$rc"
-
-      # LOOK88: Bulletin is the default layout of a new browser, so the guards that hold for it run on it too:
-      # the action bar, the text size and the accessibility specs, once per run (shard 1), with the pages
-      # starting on Bulletin (E2E_LAYOUT=bulletin). The Terminal runs above stay as they are.
-      - name: Playwright (Bulletin layout guards)
-        if: ${{ matrix.shard == 1 }}
-        env:
-          E2E_BINARY: bin/crsp
-          E2E_LAYOUT: bulletin
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-bulletin.json
-        run: pnpm exec playwright test e2e/tests/web-console/ux-action-bar.spec.ts e2e/tests/web-console/ux-text-size.spec.ts e2e/tests/web-console/a11y.spec.ts
-
-      # Quarantined specs (e2e/quarantine.json) still run and report, but cannot
-      # fail the build. CRSP209: an empty list (it is [] now) skips the step; it
-      # booted the server and Playwright to find 0 specs.
-      - name: Quarantine list
-        id: quarantine
-        run: |
-          n=0
-          if [ -f e2e/quarantine.json ]; then
-            n=$(node -e "console.log(JSON.parse(require('fs').readFileSync('e2e/quarantine.json','utf8')).length)")
-          fi
-          echo "count=$n" >> "$GITHUB_OUTPUT"
-          echo "quarantined specs: $n"
-      - name: Playwright (quarantined specs, non-blocking)
-        if: ${{ steps.quarantine.outputs.count != '0' }}
-        continue-on-error: true
-        env:
-          E2E_BINARY: bin/crsp
-          E2E_QUARANTINE: only
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-quarantine.json
-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
-
-      # Per-test times (Playwright JSON reporter); the e2e-times job merges them into
-      # the artifact ci-run-times.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: ${{ always() }}
-        with:
-          name: ci-e2e-times-${{ matrix.shard }}
-          path: test-results/playwright-times-*.json
-          if-no-files-found: ignore
-
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: failure()
-        with:
-          name: playwright-report-shard-${{ matrix.shard }}
-          path: test-results/artifacts
-          if-no-files-found: ignore
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.e2e-shards != 'false' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_e2e-shards'] != 'false' && needs.decide.outputs.release != 'true' && (needs.lint.result == 'success' || needs.lint.result == 'skipped') && (needs.types.result == 'success' || needs.types.result == 'skipped') }}
+    uses: ./.github/workflows/e2e-shards.yml
+  e2e-shards-release:
+    needs: [decide, carry, build]
+    if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.e2e-shards != 'false' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_e2e-shards'] != 'false' && needs.decide.outputs.release == 'true' }}
+    uses: ./.github/workflows/e2e-shards.yml
 
   # CRSP209 (G7): one artifact with every e2e test's time, stable name ci-run-times
   # (artifact-prune keeps the newest). Not a required check, never fails the run.
   e2e-times:
     name: e2e test times
-    needs: [e2e-shards]
-    if: ${{ always() && needs.e2e-shards.result != 'skipped' }}
+    needs: [e2e-shards, e2e-shards-release]
+    if: ${{ always() && (needs.e2e-shards.result != 'skipped' || needs.e2e-shards-release.result != 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -1092,7 +682,7 @@ jobs:
   # this job is skipped-equivalent (passes), as the single e2e job was.
   e2e:
     name: e2e (Playwright)
-    needs: [decide, carry, build, lint, types, e2e-shards]
+    needs: [decide, carry, build, lint, types, e2e-shards, e2e-shards-release]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1101,7 +691,8 @@ jobs:
         env:
           SKIP: ${{ needs.decide.outputs.skip }}
           BUILD: ${{ needs.build.result }}
-          SHARDS: ${{ needs.e2e-shards.result }}
+          # LOOK245: one of the two callers runs (release or not); the other is skipped.
+          SHARDS: ${{ needs.decide.outputs.release == 'true' && needs.e2e-shards-release.result || needs.e2e-shards.result }}
           RELEASE: ${{ needs.decide.outputs.release }}
           PLAN: ${{ needs.decide.outputs.e2e-shards }}
           LINT: ${{ needs.lint.result }}
@@ -1132,7 +723,7 @@ jobs:
   # the orphan branch ci-pass-records; a failed write never fails the run (a missed record costs one lane run).
   pass-records:
     name: pass records
-    needs: [decide, image, test-os, lifecycle]
+    needs: [decide, image, image-release, test-os, lifecycle]
     if: ${{ always() && github.event_name != 'workflow_dispatch' && (github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1151,7 +742,7 @@ jobs:
       - name: Write the records of the lanes that passed
         continue-on-error: true
         env:
-          IMAGE: ${{ needs.image.result }}
+          IMAGE: ${{ needs.decide.outputs.release == 'true' && needs.image-release.result || needs.image.result }}
           TEST_OS: ${{ needs.test-os.result }}
           MSI: ${{ needs.lifecycle.result }}
         run: |
@@ -1189,7 +780,9 @@ jobs:
         test-os,
         build,
         image,
+        image-release,
         e2e-shards,
+        e2e-shards-release,
       ]
     if: ${{ always() && needs.decide.outputs.skip != 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
     runs-on: ubuntu-latest
@@ -1200,7 +793,8 @@ jobs:
           sparse-checkout: scripts/delivery
       - name: Every needed job passed or was carried
         env:
-          NEEDS: ${{ toJSON(needs) }}
+          NEEDS_RAW: ${{ toJSON(needs) }}
+          RELEASE: ${{ needs.decide.outputs.release }}
           CARRIED: ${{ needs.carry.outputs.carried || '{}' }}
           GO_PLAN: ${{ needs.decide.outputs.go-race }}
           WEB_PLAN: ${{ needs.decide.outputs.web-tests }}
@@ -1211,6 +805,11 @@ jobs:
           RECORD_IMAGE: ${{ needs.lane-records.outputs.image }}
           RECORD_OS: ${{ needs.lane-records.outputs.test_os }}
         run: |
+          # LOOK245: `image` and `e2e-shards` each have a release twin (image-release, e2e-shards-release); only one of
+          # the two runs. The one that applies is checked under the plan's name, so a carried skip still matches.
+          NEEDS=$(echo "$NEEDS_RAW" | jq -c --arg rel "$RELEASE" '
+            (if $rel == "true" then .image = ."image-release" | ."e2e-shards" = ."e2e-shards-release" else . end)
+            | del(."image-release", ."e2e-shards-release")')
           ignore="decide,carry,lane-records"
           # CRSP376: a lane skipped because main holds a pass record with the same inputs is proven, not missing.
           if [ "$RECORD_IMAGE" = "true" ]; then ignore="$ignore,image"; fi

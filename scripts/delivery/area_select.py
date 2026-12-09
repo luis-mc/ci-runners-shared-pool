@@ -177,11 +177,15 @@ def select(changed: list[str], cmap: dict, force_all: bool = False, workflow_tex
         return result("all", [], "no changed paths: run everything")
     areas: list[str] = []
     wf_dir = ".github/workflows/"
+    called = cmap.get("called_workflows") if isinstance(cmap.get("called_workflows"), dict) else {}
     lock_jobs = cmap.get("lock_jobs") if isinstance(cmap.get("lock_jobs"), dict) else {}
     for p in paths:
         if workflow_path:
             if p == re.sub(r"^\./", "", workflow_path):
                 return result("all", [], f"{p} is this workflow: run all its jobs")
+            if p in called:
+                extra.update(called[p])  # LOOK245: a workflow this one calls: its jobs run
+                continue
             if p.startswith(wf_dir) and any_match(p, ["**/*.yml", "**/*.yaml"]):
                 continue  # another workflow file: no change for this one
             if matches(p, ".github/actions"):
