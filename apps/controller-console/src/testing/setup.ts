@@ -85,9 +85,15 @@ const pristine = (w.__crspPristine ??= {
 function restoreWorld(): void {
   for (const [k, was] of pristine.win) {
     const win = window as unknown as Record<string, unknown>;
-    if (win[k] === was) continue;
+    const desc = pristine.props.window![k];
     try {
-      win[k] = was;
+      // A test may have redefined the property itself: put the original accessor back first.
+      const now = Object.getOwnPropertyDescriptor(window, k);
+      if (desc && now && (now.get !== desc.get || now.set !== desc.set)) {
+        Object.defineProperty(window, k, desc);
+      }
+      // Then the value: assigning window.location would navigate, so it is never assigned.
+      if (k !== 'location' && win[k] !== was) win[k] = was;
     } catch {
       // A read-only property cannot have been replaced by a test.
     }
