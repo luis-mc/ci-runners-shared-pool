@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 13:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 13:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -328,7 +328,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (65)
+## Shipped in the last 48 hours (62)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -397,9 +397,6 @@ gantt
 | <sub>`LOOK215`</sub> | <sub>Prototype: Analytics and Settings in the shared parts</sub> | <sub>—</sub> | <sub>07 Dec 15:39</sub> |
 | <sub>`LOOK216`</sub> | <sub>Prototype: Machines and Jobs tabs, no stat cards, no row fill</sub> | <sub>—</sub> | <sub>07 Dec 15:39</sub> |
 | <sub>`LOOK217`</sub> | <sub>Prototype: shared service pages under Setup; full Image registry page</sub> | <sub>—</sub> | <sub>07 Dec 15:39</sub> |
-| <sub>`LOOK211`</sub> | <sub>Prototype cleanup A: shared parts into packages/ui, one type scale, logs flow</sub> | <sub>—</sub> | <sub>07 Dec 13:34</sub> |
-| <sub>`LOOK212`</sub> | <sub>Prototype cleanup B: one data model, states, words, links, facts</sub> | <sub>—</sub> | <sub>07 Dec 13:34</sub> |
-| <sub>`LOOK213`</sub> | <sub>Prototype: top bar version only, simpler Setup wizards with logs, services tab</sub> | <sub>CRSP724</sub> | <sub>07 Dec 13:34</sub> |
 
 </details>
 
