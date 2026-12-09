@@ -16,5 +16,5 @@ Also touched (needed, not in the G13 table): `scripts/ci/test_release_scripts.py
 - No spec/test skipped, no list or secret-scan file touched.
 - D454: nothing removed; every package still built.
 
-## Not provable locally
-The workflow itself (macOS/ubuntu steps) is proven by the release.yml run. release.yml runs on push to main and workflow_dispatch only; run on the branch with `gh workflow run release.yml --ref LOOK255-release-workflow` (see below).
+## Not provable before merge
+release.yml runs on push to main, tags and workflow_dispatch only. A dispatch on this branch would run `publish` and replace the real `edge` pre-release (the publish step runs for any branch ref), so it was NOT run. Checks done instead: YAML parses, pytest above, artifact-name diff above. The first push-to-main run after merge is the proof (jobs `packages ubuntu` and `packages macos` green, `publish` finds 32 assets).
