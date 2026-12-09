@@ -51,6 +51,7 @@ func OpenCounted(ctx context.Context, dataDir string) (*Store, *QueryCount, erro
 	open := func(dsn string) (*sql.DB, error) {
 		return sql.OpenDB(countConnector{dsn: dsn, drv: &sqlite.Driver{}, count: c}), nil
 	}
+	seedFromTemplate(ctx, filepath.Join(dataDir, DatabaseFile))
 	s, err := openPathWith(ctx, filepath.Join(dataDir, DatabaseFile), open, "synchronous(OFF)")
 	return s, c, err
 }

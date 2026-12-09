@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -82,7 +83,57 @@ func OpenForTests(ctx context.Context, dataDir string) (*Store, error) {
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
+	seedFromTemplate(ctx, filepath.Join(dataDir, DatabaseFile))
 	return openPath(ctx, filepath.Join(dataDir, DatabaseFile), "synchronous(OFF)")
+}
+
+// The template is one migrated, closed database per test process, built the first time a test opens a store.
+// Running 100+ migrations on every test took about 75% of the store-using test time. Each test still gets
+// its own file, a byte copy of the template, so tests stay independent and their migrate step has nothing to do.
+var (
+	templateOnce  sync.Once
+	templateBytes []byte // nil when the build failed: callers then migrate from empty, as before
+)
+
+// seedFromTemplate writes the migrated template to path when no database is there yet. It never fails: on any
+// error the file is not left half written and the caller's openPath migrates from empty.
+func seedFromTemplate(ctx context.Context, path string) {
+	if _, err := os.Stat(path); err == nil || !errors.Is(err, fs.ErrNotExist) {
+		return // a database is already there (a reopen): leave it to migrate
+	}
+	templateOnce.Do(func() { templateBytes = buildTemplate(context.WithoutCancel(ctx)) })
+	if templateBytes == nil {
+		return
+	}
+	if err := os.WriteFile(path, templateBytes, 0o600); err != nil {
+		_ = os.Remove(path)
+	}
+}
+
+// buildTemplate migrates a database in a temp dir with the pragmas OpenForTests uses, closes it so the WAL is
+// checkpointed into the main file, and returns that file's bytes. It returns nil on any error.
+func buildTemplate(ctx context.Context) []byte {
+	dir, err := os.MkdirTemp("", "store-template-")
+	if err != nil {
+		return nil
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	path := filepath.Join(dir, DatabaseFile)
+	s, err := openPath(ctx, path, "synchronous(OFF)")
+	if err != nil {
+		return nil
+	}
+	if err := s.Close(); err != nil {
+		return nil
+	}
+	if fi, err := os.Stat(path + "-wal"); err == nil && fi.Size() > 0 {
+		return nil // not checkpointed: the main file alone would miss pages
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil
+	}
+	return b
 }
 
 func openPath(ctx context.Context, path string, extraPragmas ...string) (*Store, error) {
