@@ -29,20 +29,35 @@ describe('repository page tabs', () => {
     const names = within(tablist())
       .getAllByRole('tab')
       .map((t) => t.textContent);
-    expect(names).toEqual(['Overview', 'runs-on', 'Rules', 'Runners', 'Advice']);
+    expect(names).toEqual(['Overview', 'runs-on', 'Rules', 'Runners', 'Advice 0']);
     expect(
       within(tablist()).getByRole('tab', { name: 'Overview', selected: true }),
     ).toBeTruthy();
   });
 
-  it('Overview: its runs and the rollout, no form', async () => {
+  it('Overview: where its jobs go, the live checks, the rollout and its last jobs, no form (LOOK233)', async () => {
     await open('');
-    expect(
-      await screen.findByRole('heading', { level: 2, name: 'Its runs' }),
-    ).toBeTruthy();
-    expect(screen.getByRole('heading', { level: 2, name: 'State' })).toBeTruthy();
+    for (const t of [/^Where its jobs go/, /^Rollout/, /^Its last jobs/])
+      expect(await screen.findByRole('heading', { level: 2, name: t })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Checked live by crsp' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Runs now' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Repair' }) ?? true).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 2, name: 'State' })).toBeNull();
     expect(screen.queryByRole('heading', { level: 2, name: 'Policy' })).toBeNull();
     expect(screen.queryByRole('heading', { level: 2, name: 'More' })).toBeNull();
+  });
+
+  it('the head is the short name with one line of state, and the Live line', async () => {
+    await open('');
+    expect(await screen.findByRole('heading', { level: 1, name: 'app' })).toBeTruthy();
+    expect(screen.getByText(/^Uses the pool\./)).toBeTruthy();
+    expect(
+      screen.getByRole('button', {
+        name: /Checked against the machines that are online now/,
+      }),
+    ).toBeTruthy();
+    expect(screen.getByText('Repository')).toBeTruthy();
+    expect(screen.getByText('Machines used')).toBeTruthy();
   });
 
   it('runs-on: the pull request pane and the job sizes', async () => {
@@ -54,7 +69,9 @@ describe('repository page tabs', () => {
       await screen.findByRole('heading', { level: 2, name: 'Switch to crsp runners' }),
     ).toBeTruthy();
     expect(await screen.findByRole('region', { name: 'Job sizes' })).toBeTruthy();
-    expect(screen.queryByRole('heading', { level: 2, name: 'Its runs' })).toBeNull();
+    expect(
+      screen.queryByRole('heading', { level: 2, name: /^Where its jobs go/ }),
+    ).toBeNull();
   });
 
   it('Rules: policy, hosted fallback, guardrails and the one Save', async () => {
@@ -86,7 +103,7 @@ describe('repository page tabs', () => {
   it('an unknown tab opens Overview; an address with a part opens its tab', async () => {
     await open('nope');
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Its runs' }),
+      await screen.findByRole('heading', { level: 2, name: /^Where its jobs go/ }),
     ).toBeTruthy();
     cleanup();
     renderApp(world(), '/pool/repositories/octo/app#hosted-fallback');
@@ -101,7 +118,7 @@ describe('repository page tabs', () => {
     expect(await screen.findByRole('heading', { level: 2, name: 'Policy' })).toBeTruthy();
     fireEvent.click(within(tablist()).getByRole('tab', { name: 'Overview' }));
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Its runs' }),
+      await screen.findByRole('heading', { level: 2, name: /^Where its jobs go/ }),
     ).toBeTruthy();
   });
 });

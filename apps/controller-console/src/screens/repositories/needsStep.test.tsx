@@ -152,7 +152,7 @@ describe('every action kind has a next step', () => {
       })
       .on('GET', '/api/v1/repositories/:id', repository({ pool_on: true }))
       .on('GET', '/api/v1/repositories/:id/needs', needsOf(items));
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runners');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     for (const [i, k] of kinds.entries()) {
       const row = within(table)
@@ -183,7 +183,7 @@ describe('every action kind has a next step', () => {
         value: '["self-hosted","linux","crsp-home"]',
         needs: needsOf([fixed]),
       });
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runners');
     const table = await screen.findByRole('table', { name: 'What octo/app needs' });
     fireEvent.click(within(table).getByRole('button', { name: 'Set CI_RUNS_ON' }));
     expect(
@@ -356,7 +356,7 @@ describe('"What now?" with an open fix', () => {
   });
 });
 
-describe('State pane and the Switch pane', () => {
+describe('routing facts and the Switch pane', () => {
   it('Variables counts every variable a need names, CI_RUNS_ON included', async () => {
     const r = repository({ pool_on: true });
     expect(variableStatus(r).word).toBe('variables ok');
@@ -373,10 +373,10 @@ describe('State pane and the Switch pane', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([stale]));
-    renderApp(api, '/pool/repositories/octo/app');
-    const state = (await screen.findByRole('heading', { name: 'State' })).closest(
-      '.ds-pane',
-    ) as HTMLElement;
+    renderApp(api, '/pool/repositories/octo/app?tab=rules');
+    const state = (
+      await screen.findByRole('heading', { name: 'How its jobs are routed' })
+    ).closest('.ds-pane') as HTMLElement;
     expect(await within(state).findByText('wrong variable')).toBeTruthy();
     expect(within(state).getByText('CI_RUNS_ON')).toBeTruthy();
   });
@@ -395,7 +395,7 @@ describe('State pane and the Switch pane', () => {
       .on('GET', '/api/v1/github/repositories', { items: [r], stale: { stale: false } })
       .on('GET', '/api/v1/repositories/:id', r)
       .on('GET', '/api/v1/repositories/:id/needs', needsOf([hard]));
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=runners');
     await screen.findByRole('table', { name: 'What octo/app needs' });
     const panes = await waitFor(() => {
       const all = screen.getAllByRole('heading', { name: 'Switch to crsp runners' });

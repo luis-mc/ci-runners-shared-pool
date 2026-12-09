@@ -41,33 +41,34 @@ describe('repository page', () => {
 
   it('shows the title once, and the frame trail names the repository once', async () => {
     renderApp(page(), '/pool/repositories/octo/app');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'octo/app' }),
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: 'app' })).toBeTruthy();
     const trail = screen.getByRole('navigation', { name: 'You are here' });
     expect(within(trail).getByText('octo/app')).toBeTruthy();
     expect(within(trail).getByRole('link', { name: 'Repositories' })).toBeTruthy();
   });
 
-  it('puts What this repository needs before State', async () => {
-    renderApp(page(), '/pool/repositories/octo/app');
+  it('puts What this repository needs first in the Runners tab, before Extra packages', async () => {
+    renderApp(page(), '/pool/repositories/octo/app?tab=runners');
     const needs = (
       await screen.findByRole('heading', { name: 'What this repository needs' })
     ).closest('.ds-pane') as HTMLElement;
-    const state = screen.getByRole('heading', { name: 'State' }).closest('.ds-pane')!;
+    const packages = (
+      await screen.findByRole('heading', { name: 'Extra packages' })
+    ).closest('.ds-pane')!;
     expect(
-      needs.compareDocumentPosition(state) & Node.DOCUMENT_POSITION_FOLLOWING,
+      needs.compareDocumentPosition(packages) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
   it('never says variables ok next to needs a fix', async () => {
     renderApp(page(), '/pool/repositories/octo/app');
-    const state = (await screen.findByRole('heading', { name: 'State' })).closest(
-      '.ds-pane',
-    ) as HTMLElement;
-    await within(state).findByText('needs a fix');
-    await waitFor(() => expect(within(state).getByText('saved')).toBeTruthy());
-    expect(within(state).queryByText('variables ok')).toBeNull();
+    const checks = (await screen.findByRole('region', {
+      name: 'Checked live by crsp',
+    })) as HTMLElement;
+    await within(checks).findByText(
+      'The variables are saved; a need still waits for a fix.',
+    );
+    expect(within(checks).queryByText('Repository variables are set.')).toBeNull();
     const r = repository({ pool_on: true, needs_status: 'needs_fix' });
     expect(variableStatus(r)).toEqual({ kind: 'info', word: 'saved' });
     expect(
