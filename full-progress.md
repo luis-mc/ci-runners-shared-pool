@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 20:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 21:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -284,7 +284,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (70)
+## Shipped in the last 48 hours (66)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -357,10 +357,6 @@ gantt
 | <sub>`LOOK223`</sub> | <sub>Sortable columns always show arrows, unsorted ones faded</sub> | <sub>—</sub> | <sub>07 Dec 21:34</sub> |
 | <sub>`LOOK225`</sub> | <sub>Inner-tab look for view switches (D372)</sub> | <sub>—</sub> | <sub>07 Dec 21:34</sub> |
 | <sub>`LOOK226`</sub> | <sub>Compact chips (D373)</sub> | <sub>—</sub> | <sub>07 Dec 21:14</sub> |
-| <sub>`LOOK224`</sub> | <sub>Phone menu as a bottom tab bar (CRSP, Pool, Setup, Doctor, More)</sub> | <sub>—</sub> | <sub>07 Dec 20:57</sub> |
-| <sub>`LOOK227`</sub> | <sub>Review build: radar views, Live/History tabs, flat run/job lists, Reset</sub> | <sub>—</sub> | <sub>07 Dec 20:57</sub> |
-| <sub>`LOOK220`</sub> | <sub>Jobs and Runs grouped by run, Repository own column, phone 2 lines</sub> | <sub>—</sub> | <sub>07 Dec 20:56</sub> |
-| <sub>`LOOK222`</sub> | <sub>Compact page top: one title line + one control row on every Pool page</sub> | <sub>—</sub> | <sub>07 Dec 20:56</sub> |
 
 </details>
 
