@@ -38,6 +38,10 @@ export const REPO_PAGE = {
   checkVariables: 'Variables',
   checkVariablesOk: 'Repository variables are set.',
   checkVariablesWait: 'The variables are saved; a need still waits for a fix.',
+  checkAppTitle: 'GitHub App',
+  checkForksTitle: 'Forks',
+  checkWebhookTitle: 'Webhook',
+  checkCapacityTitle: 'Capacity',
   checkApp: 'The crsp GitHub App is installed on this repository.',
   checkForks: 'Fork pull requests do not run on the pool.',
   checkForksOn: 'Fork pull requests run on the pool: their code is not yours.',
@@ -72,6 +76,4 @@ export const REPO_PAGE = {
     'Stopping tells crsp to stop serving this repository. You merge the pull request that puts its workflows back.',
   offLead: (name: string): string =>
     `${name} is off the pool. Its jobs run on GitHub-hosted runners until you turn it on.`,
-  // Runners tab.
-  needsTitle: 'What this repository needs',
 } as const;

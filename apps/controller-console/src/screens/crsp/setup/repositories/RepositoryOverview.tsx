@@ -173,25 +173,25 @@ export function checksOf(
         ? W.checkVariablesOk
         : W.checkVariablesWait,
   });
-  out.push({ kind: 'ok', word: W.ok, title: 'GitHub App', detail: W.checkApp });
+  out.push({ kind: 'ok', word: W.ok, title: W.checkAppTitle, detail: W.checkApp });
   out.push({
     kind: r.policy.allow_fork_pull_requests ? 'info' : 'ok',
     word: W.ok,
-    title: 'Forks',
+    title: W.checkForksTitle,
     detail: r.policy.allow_fork_pull_requests ? W.checkForksOn : W.checkForks,
   });
   const polling = learnedBy(r) === 'polling' || r.webhook?.last_result === 'missed';
   out.push({
     kind: polling ? 'waiting' : 'ok',
     word: polling ? W.polling : W.ok,
-    title: 'Webhook',
+    title: W.checkWebhookTitle,
     detail: polling ? W.checkPolling : W.checkWebhook,
   });
   if (r.ephemeral_capacity !== undefined)
     out.push({
       kind: r.ephemeral_capacity ? 'ok' : 'failed',
       word: r.ephemeral_capacity ? W.ok : W.problem,
-      title: 'Capacity',
+      title: W.checkCapacityTitle,
       detail: r.ephemeral_capacity ? W.checkCapacity : W.checkNoCapacity,
     });
   return out;
