@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -142,5 +143,16 @@ func TestContractGetJobLogNotWired(t *testing.T) {
 	rec := do(jobLogMux(nil, auth.RoleViewer), http.MethodGet, "/api/v1/jobs/7/log", "")
 	if rec.Code != http.StatusNotImplemented {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+}
+
+// A 401 raised below the session check must not reach the console as "signed out": the middleware alone
+// decides the session, so a service answering unauthenticated is a server fault (LOOK232).
+func TestContractGetJobLogServiceUnauthenticatedIsNot401(t *testing.T) {
+	for _, err := range []error{auth.ErrUnauthenticated, auth.ErrGitHubSessionExpired, fmt.Errorf("grant: %w", auth.ErrUnauthenticated)} {
+		rec := do(jobLogMux(&fakeJobLog{err: err}, auth.RoleViewer), http.MethodGet, "/api/v1/jobs/7/log", "")
+		if rec.Code != http.StatusInternalServerError || strings.Contains(rec.Body.String(), "unauthenticated") || strings.Contains(rec.Body.String(), "session_expired") {
+			t.Errorf("%v: %d %s", err, rec.Code, rec.Body)
+		}
 	}
 }

@@ -68,9 +68,12 @@ const okClock = (): Finding =>
 describe('doctor words', () => {
   it('names the area of a check by its first part', () => {
     expect(areaOf('machine.online')).toBe('Machines');
-    expect(areaOf('github.app')).toBe('GitHub registration');
-    expect(areaOf('repo.vars')).toBe('Repository variables');
-    expect(areaOf('cache.mirror')).toBe('Cache');
+    expect(areaOf('github.app')).toBe('GitHub and webhook');
+    expect(areaOf('repo.vars')).toBe('Repositories');
+    expect(areaOf('workflow.labels')).toBe('Repositories');
+    expect(areaOf('runner.registered')).toBe('Runners');
+    expect(areaOf('backend.mirror')).toBe('Pool');
+    expect(areaOf('cache.mirror')).toBe('Images and caches');
   });
 
   it('gives every severity a word, a glyph kind and a colour (UX-58)', () => {
@@ -364,7 +367,7 @@ describe('Passing pane and Run checks again', () => {
     const pane = await screen.findByRole('region', { name: 'Passing' });
     expect(within(pane).getByText('3')).toBeTruthy();
     expect(within(pane).getByText('Machines 2 pass')).toBeTruthy();
-    expect(within(pane).getByText('GitHub registration 1 pass')).toBeTruthy();
+    expect(within(pane).getByText('GitHub and webhook 1 pass')).toBeTruthy();
     // The problem is above, not in the passing pane.
     expect(within(pane).queryByText('build-2 is offline')).toBeNull();
     fireEvent.click(within(pane).getByText('Machines 2 pass'));

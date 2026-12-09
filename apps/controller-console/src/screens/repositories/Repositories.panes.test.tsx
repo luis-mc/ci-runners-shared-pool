@@ -89,14 +89,12 @@ describe('Repository detail in panes', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'octo/app' })).toBeTruthy();
   });
 
-  it('puts State, Policy, Hosted fallback and Extra packages in panes', async () => {
-    // CRSP772: the parts are in the prototype's tabs: State in the head, Policy and Hosted fallback in Rules, Extra
-    // packages in Runners.
+  it('puts the routing facts, Policy, Hosted fallback and Extra packages in panes', async () => {
+    // CRSP772, LOOK233: the parts are in the prototype's tabs: the routing facts (the old State), Policy and Hosted
+    // fallback in Rules, Extra packages in Runners.
     renderApp(detail(), '/pool/repositories/octo/app?tab=rules');
     await repoHeading('octo/app');
-    expect(screen.getByRole('heading', { level: 2, name: 'State' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
-    for (const t of ['Policy', 'Hosted fallback'])
+    for (const t of ['How its jobs are routed', 'Policy', 'Hosted fallback'])
       expect(screen.getByRole('heading', { level: 2, name: t })).toBeTruthy();
     fireEvent.click(
       within(screen.getByRole('tablist', { name: 'app sections' })).getByRole('tab', {

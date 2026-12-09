@@ -39,16 +39,18 @@ async function noSideScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
+// LOOK233: Overview's runs pane is "Its last jobs" with a count, and the Advice tab carries its count ("Advice 0").
 const REPO_TABS: {
   query: string;
   tab: string;
-  region: string;
+  name: string | RegExp;
+  region: string | RegExp;
 }[] = [
-  { query: '', tab: 'Overview', region: 'Its runs' },
-  { query: '?tab=runs-on', tab: 'runs-on', region: 'Job sizes' },
-  { query: '?tab=rules', tab: 'Rules', region: 'Policy' },
-  { query: '?tab=runners', tab: 'Runners', region: 'Extra packages' },
-  { query: '?tab=advice', tab: 'Advice', region: 'Job slots' },
+  { query: '', tab: 'Overview', name: 'Overview', region: /^Its last jobs/ },
+  { query: '?tab=runs-on', tab: 'runs-on', name: 'runs-on', region: 'Job sizes' },
+  { query: '?tab=rules', tab: 'Rules', name: 'Rules', region: 'Policy' },
+  { query: '?tab=runners', tab: 'Runners', name: 'Runners', region: 'Extra packages' },
+  { query: '?tab=advice', tab: 'Advice', name: /^Advice( \d+)?$/, region: 'Job slots' },
 ];
 
 for (const width of WIDTHS) {
@@ -59,7 +61,7 @@ for (const width of WIDTHS) {
       await page.goto(`/pool/repositories/octo/app${t.query}`);
       const tabs = page.getByRole('tablist', { name: 'app sections' });
       await expect(tabs).toBeVisible();
-      await expect(tabs.getByRole('tab', { name: t.tab, exact: true })).toHaveAttribute(
+      await expect(tabs.getByRole('tab', { name: t.name, exact: true })).toHaveAttribute(
         'aria-selected',
         'true',
       );
