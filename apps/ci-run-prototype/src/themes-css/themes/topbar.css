@@ -669,3 +669,18 @@
 :root[data-layout] .ds-banner-slot:empty {
   display: none;
 }
+/* Owner, 09 Dec 19:26: B/P/R: the controls are centred in their box (they span the logo's two rows, not only the
+   lower one) */
+@media (min-width: 800px) {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header.ds-header
+    :is(
+      .ds-header__state,
+      .ds-header__login > .ds-link,
+      .ds-header__commands,
+      .ds-usermenu
+    ) {
+    grid-row: 2 / 4;
+    align-self: center;
+  }
+}

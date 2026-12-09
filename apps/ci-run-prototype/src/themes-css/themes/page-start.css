@@ -142,3 +142,27 @@
   > .ds-link {
   margin-inline-start: 0;
 }
+/* Owner, 09 Dec 19:25: the lines under the title (lead, command line, facts that wrap) start where the title's letters
+   start, and keep a clear gap under the title's tails */
+:root[data-layout]
+  .ds-frame
+  .ds-page-header
+  .ds-page-header__text
+  > :not(.ds-h1, .ds-page-header__line) {
+  margin-inline-start: calc(var(--ps-w) + var(--ps-gap));
+}
+:root[data-layout]
+  .ds-frame
+  .ds-page-header
+  .ds-page-header__text
+  > :is(.ds-h1, .ds-page-header__line)
+  + * {
+  margin-block-start: calc(var(--ds-space-3, 12px) + 0.3em);
+}
+/* the console's own header marks (Bulletin's ANSI border, any layout's border on the header box) give way to the
+   one mark on the title */
+:root[data-layout] .ds-frame .ds-page-header.ds-page-header {
+  border-inline-start: 0;
+  border-image: none;
+  padding-inline-start: 0;
+}
