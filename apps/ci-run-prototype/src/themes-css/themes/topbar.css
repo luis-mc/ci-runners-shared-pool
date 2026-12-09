@@ -560,8 +560,9 @@
   order: 3;
 }
 
-@media (max-width: 599px) {
-  /* Bulletin, Pixel, Radar: the logo on its own row, the box under it across the width, controls at its right */
+@media (max-width: 799px) {
+  /* Bulletin, Pixel, Radar (Owner, 09 Dec 18:45: below 800 px the box did not fit beside the logo and was cut off):
+     the logo on its own row, the box under it across the width, controls at its right */
   :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
     .ds-header__frame {
     grid-template-columns: var(--ds-space-2, 8px) minmax(0, 1fr) auto auto auto auto var(

@@ -27,3 +27,27 @@
 
 /* Owner, 09 Dec 18:40: the menu numbers, the section and the inner tabs as the console draws them (Bulletin's own
    layout CSS); the frame's crumb band is gone in every layout. */
+/* the tab rows inside the frame, as the console's section row (bulletin-sections): compact boxes 32 px high, 12 px
+   inside, 8 px apart; the section row sits just under the menu with no rule under it */
+:root[data-layout='bulletin'] .ds-frame .ds-tabs {
+  flex-wrap: wrap;
+  gap: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
+}
+:root[data-layout='bulletin'] .ds-frame .ds-tab {
+  min-block-size: 32px;
+  padding: 0 var(--ds-space-3, 12px);
+}
+:root[data-layout='bulletin'] .ds-frame .ds-main > .ds-tabs:first-child {
+  border-block-end: 0;
+  margin-block-end: var(--ds-space-4, 16px);
+}
+:root[data-layout='bulletin'] .ds-frame .ds-main > .ds-tabs:first-child .ds-tab {
+  font-weight: var(--ds-weight-regular);
+}
+:root[data-layout='bulletin'] .ds-frame .ds-main:has(> .ds-tabs:first-child) {
+  padding-block-start: 0;
+}
+/* the frame's 16 px row gap less 10: the section row 6 px under the menu, as in the console */
+:root[data-layout='bulletin'] .ds-frame .ds-main:has(> .ds-tabs:first-child) {
+  margin-block-start: calc(var(--ds-space-1, 4px) * -2.5);
+}
