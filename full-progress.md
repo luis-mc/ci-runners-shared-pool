@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**8**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**189**</sub> | <sub>**985**</sub> | <sub>**68**</sub> |
+| <sub>**2**</sub> | <sub>**7**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**189**</sub> | <sub>**986**</sub> | <sub>**68**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -79,7 +79,7 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>elapsed 15m 08s</sub> | <sub>[CI run 48336289556 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289556 "CI run 48336289556 · pull request on CRSP785-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>elapsed 20m 41s</sub> | <sub>[CI run 48336289556 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289556 "CI run 48336289556 · pull request on CRSP785-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>0m 56s</sub> | <sub>[dev-standards run 48336289571 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289571 "dev-standards run 48336289571 · pull request on CRSP785-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 06s</sub> | <sub>[Package run 48336289682 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289682 "Package run 48336289682 · pull request on CRSP785-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 10s</sub> | <sub>[website run 48336289539 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289539 "website run 48336289539 · pull request on CRSP785-integration")</sub> |
@@ -111,17 +111,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~09:05</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>09 Dec ~13:00</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`CRSP789`</sub> | <sub>Shard balance study: what fails shard_balance.py check (ratio>1.25), fix plan</sub> | <sub>09 Dec ~16:20</sub> | <sub>cloud Opus agent 15:30: setup 5 + data 15 + analysis 15 + plan 15</sub> |
 
 </details>
 
@@ -340,13 +329,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (59)
+## Shipped in the last 48 hours (60)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP789`</sub> | <sub>Shard balance study: what fails shard_balance.py check (ratio>1.25), fix plan</sub> | <sub>—</sub> | <sub>09 Dec 15:45</sub> |
 | <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>09 Dec 15:34</sub> |
 | <sub>`CRSP760`</sub> | <sub>Doctor API: crsp saw field, cause links to repositories, 3 new checks (D409)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
 | <sub>`CRSP761`</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
@@ -416,7 +406,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>11</sub> | <sub>132</sub> | <sub>621</sub> | <sub>815</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>10</sub> | <sub>132</sub> | <sub>622</sub> | <sub>815</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>57</sub> | <sub>188</sub> | <sub>255</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
