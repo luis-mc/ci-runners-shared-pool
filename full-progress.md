@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 00:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 00:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**8**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**187**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
+| <sub>**8**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**187**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -115,7 +115,7 @@ gantt
 
 </details>
 
-## To do (3)
+## To do (4)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -125,6 +125,7 @@ gantt
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
 | <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -222,7 +223,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1237)
+## All tasks by feature (1238)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -230,7 +231,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>11</sub> | <sub>138</sub> | <sub>611</sub> | <sub>810</sub> | <sub>81%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>49</sub> | <sub>179</sub> | <sub>238</sub> | <sub>76%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>49</sub> | <sub>179</sub> | <sub>239</sub> | <sub>76%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
