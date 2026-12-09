@@ -230,6 +230,10 @@ html.layout-bulletin {
   overflow: hidden;
   font-weight: var(--ds-weight-bold);
 }
+.layout-bulletin .bulletin-banner [data-row] {
+  display: block;
+  block-size: 1.05em;
+}
 .layout-bulletin .bulletin-banner [data-row='0'],
 .layout-bulletin .bulletin-banner [data-row='1'] {
   color: var(--ds-color-note);
