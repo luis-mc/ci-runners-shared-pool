@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 16:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -82,7 +82,7 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>elapsed 31m 37s</sub> | <sub>[CI run 48336289556 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289556 "CI run 48336289556 · pull request on CRSP785-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>elapsed 55m 09s</sub> | <sub>[CI run 48336289556 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289556 "CI run 48336289556 · pull request on CRSP785-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>0m 56s</sub> | <sub>[dev-standards run 48336289571 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289571 "dev-standards run 48336289571 · pull request on CRSP785-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 06s</sub> | <sub>[Package run 48336289682 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289682 "Package run 48336289682 · pull request on CRSP785-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 10s</sub> | <sub>[website run 48336289539 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289539 "website run 48336289539 · pull request on CRSP785-integration")</sub> |
