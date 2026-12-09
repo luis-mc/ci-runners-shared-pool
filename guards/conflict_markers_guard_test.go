@@ -107,6 +107,11 @@ func TestGuardNoConflictMarkers(t *testing.T) {
 		sc.Buffer(make([]byte, 0, 64*1024), 8*1024*1024)
 		for n := 1; sc.Scan(); n++ {
 			line := strings.TrimRight(sc.Text(), "\r")
+			// All three patterns are anchored at ^ and open with '<', '=' or '>', so any other first
+			// byte cannot match: skip the regexps for it.
+			if line == "" || (line[0] != '<' && line[0] != '=' && line[0] != '>') {
+				continue
+			}
 			if markerStart.MatchString(line) || markerSep.MatchString(line) || markerEnd.MatchString(line) {
 				rel, _ := filepath.Rel(root, path)
 				// '/' on every OS, so the report reads the same on Windows.

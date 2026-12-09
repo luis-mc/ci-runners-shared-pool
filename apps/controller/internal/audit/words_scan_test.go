@@ -1,10 +1,12 @@
 package audit
 
 import (
+	"bytes"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -17,6 +19,18 @@ var actionShape = regexp.MustCompile(`^[a-z][a-z_]*(\.[a-z_]+)+$`)
 
 // recordCalls are the calls whose third argument is an audit action.
 var recordCalls = map[string]bool{"Record": true, "RecordRefused": true, "RecordTx": true, "Audit": true, "audit": true}
+
+// actionHints are the words one of which a source must hold to emit an audit action (call names, Act, action).
+var actionHints = [][]byte{[]byte("Record"), []byte("Audit"), []byte("audit"), []byte("Act"), []byte("action"), []byte("Action")}
+
+func hasAny(src []byte, subs [][]byte) bool {
+	for _, s := range subs {
+		if bytes.Contains(src, s) {
+			return true
+		}
+	}
+	return false
+}
 
 // emittedActions walks the controller source and returns every audit action the
 // code emits: literals passed as the action of a record call, constants named
@@ -63,7 +77,16 @@ func emittedActions(t *testing.T) []string {
 		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
 			return nil
 		}
-		f, perr := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+		src, rerr := os.ReadFile(path)
+		if rerr != nil {
+			return rerr
+		}
+		// Every action comes from a record call, an Act*/action* value, an Action: field or an
+		// action assignment; a source with none of these words has nothing to find.
+		if !hasAny(src, actionHints) {
+			return nil
+		}
+		f, perr := parser.ParseFile(token.NewFileSet(), path, src, parser.SkipObjectResolution)
 		if perr != nil {
 			return perr
 		}

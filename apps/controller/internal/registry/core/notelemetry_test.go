@@ -67,6 +67,17 @@ func scanSource(name string, src any) ([]string, error) {
 			bad = append(bad, fmt.Sprintf("%s: imports %s: %s", fset.Position(im.Pos()), p, why))
 		}
 	}
+	// forbiddenCall only matches selectors of these two packages, so a source that does not import
+	// either has nothing for the full parse to find.
+	callPkg := false
+	for _, im := range f.Imports {
+		if p, _ := strconv.Unquote(im.Path.Value); p == "go.opentelemetry.io/otel" || p == "go.opentelemetry.io/otel/log/global" {
+			callPkg = true
+		}
+	}
+	if !callPkg {
+		return bad, nil
+	}
 	f, err = parser.ParseFile(fset, name, src, parser.SkipObjectResolution)
 	if err != nil {
 		return nil, err

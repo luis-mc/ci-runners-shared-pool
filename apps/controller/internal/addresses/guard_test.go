@@ -1,6 +1,7 @@
 package addresses_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"go/ast"
 	"go/parser"
@@ -66,7 +67,9 @@ func skipDir(root, path string, d fs.DirEntry) bool {
 
 // walkGoStrings calls fn for every string literal of the hand-written, non-test
 // Go files of the repository.
-func walkGoStrings(t *testing.T, fn func(rel string, pos token.Position, val string)) {
+//
+// mayMatch is a cheap test on the raw source: a file it rejects holds no literal fn would flag, so it is not parsed.
+func walkGoStrings(t *testing.T, mayMatch func(src []byte) bool, fn func(rel string, pos token.Position, val string)) {
 	t.Helper()
 	root := filepath.Join("..", "..", "..", "..")
 	fset := token.NewFileSet()
@@ -85,7 +88,14 @@ func walkGoStrings(t *testing.T, fn func(rel string, pos token.Position, val str
 		if !strings.HasSuffix(rel, ".go") || strings.HasSuffix(rel, "_test.go") || skipped(rel) {
 			return nil
 		}
-		f, perr := parser.ParseFile(fset, path, nil, parser.SkipObjectResolution)
+		src, rerr := os.ReadFile(path)
+		if rerr != nil {
+			return rerr
+		}
+		if !mayMatch(src) {
+			return nil
+		}
+		f, perr := parser.ParseFile(fset, path, src, parser.SkipObjectResolution)
 		if perr != nil {
 			t.Errorf("%s: %v", rel, perr)
 			return nil
@@ -113,7 +123,19 @@ func walkGoStrings(t *testing.T, fn func(rel string, pos token.Position, val str
 // Go code, with or without a scheme (operations OPS37). The catalogue itself may
 // name only the hosts listed above.
 func TestNoLiteralVMImageHostsInGo(t *testing.T) {
-	walkGoStrings(t, func(rel string, pos token.Position, val string) {
+	// Every flagged literal holds a catalogue host or ends in one of the image/checksum suffixes.
+	suffixes := [][]byte{[]byte(".qcow2"), []byte(".img"), []byte(".iso"), []byte("SUMS"), []byte("CHECKSUM")}
+	for _, h := range catalogueHosts {
+		suffixes = append(suffixes, []byte(h))
+	}
+	walkGoStrings(t, func(src []byte) bool {
+		for _, s := range suffixes {
+			if bytes.Contains(src, s) {
+				return true
+			}
+		}
+		return false
+	}, func(rel string, pos token.Position, val string) {
 		for _, h := range catalogueHosts {
 			if strings.Contains(val, h) {
 				t.Errorf("%s: literal VM image host %q; it belongs in internal/vmcheck/vm-images.json", pos, h)
@@ -178,7 +200,14 @@ func TestNoLiteralAddressesInGo(t *testing.T) {
 		if !strings.HasSuffix(rel, ".go") || strings.HasSuffix(rel, "_test.go") || skipped(rel) {
 			return nil
 		}
-		f, perr := parser.ParseFile(fset, path, nil, parser.SkipObjectResolution)
+		src, rerr := os.ReadFile(path)
+		if rerr != nil {
+			return rerr
+		}
+		if !bytes.Contains(src, []byte("://")) { // literalAddress needs "http(s)://"
+			return nil
+		}
+		f, perr := parser.ParseFile(fset, path, src, parser.SkipObjectResolution)
 		if perr != nil {
 			t.Errorf("%s: %v", rel, perr)
 			return nil
