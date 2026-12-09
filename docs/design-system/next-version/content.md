@@ -1404,6 +1404,8 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Move to the pool | Row action of a job that ran off the pool because of its labels or its repository (Analytics, Run elsewhere; CRSP746): opens the pull request with the runs-on change. Off until the controller can open it; the row detail says why. A press. |
 | Why, Details, Full error | Button inside a cell that has a long text, to read it whole (Full error: the Issues tab of Runners, CRSP767). Not a row action. |
 | Apply to all machines | Row action of a setting row (Machines, Default settings; prototype D306): writes the default into every machine, and asks first which machines to overwrite when some differ. A press. Admin only (busy word: Applying). CRSP767. |
+| I did this, check again | Row action of a problem crsp cannot fix by itself, when no page fixes it (Doctor, Machines Issues; LOOK237): runs the check again. A press. Admin only (busy word: Checking). |
+| Open Runners, Open Machines, Open Repositories, Open Pool configuration, Open Shared services, Open Settings | Row action of a problem crsp cannot fix by itself (Doctor, Machines Issues; LOOK237): opens the page where it is fixed. The page's name follows *Open*. A press that opens the page. |
 
 ## Jobs redesign words (LOOK40, concept A, owner decisions of 20 Nov 2026; feature ci-run-insights)
 
@@ -4232,6 +4234,9 @@ The Doctor of the prototype's LOOK214 (`DOCTOR_WORDS`), ported to the console by
 | Row expand values | yes, on that machine / no; Open the guide |
 | Fix does, by action | the fix engine's own words as a sentence (Let the machine take jobs again. Start the container engine. ...); Removes the runner from the GitHub runner list. Cannot be undone. / Deletes the crsp record only. The machine and its other runners are not touched. / Stops and deletes the services, deletes the folders. The runners that work now are not touched. / Gives the account the right to log on as a service again and starts the service. |
 | Row buttons other than a fix | Remove {n} (busy Removing {done} of {n}); Start (busy Starting); Add a machine; I did this, check again (busy Checking) |
+| Row of similar problems (LOOK237) | {n} runners on {machine} offline on GitHub; {n} repositories: {problem}; {n} machines {k} leftovers of an older install. Its button names the action and the count: {action} {n} (busy as the action), Remove {k}; its expand lists each one. |
+| Row with no automatic fix (LOOK237) | Open {page} (Runners, Machines, Repositories, Pool configuration, Shared services, Settings) or I did this, check again. |
+| Result of a fix that is done (LOOK237) | {title}: fixed. {message} |
 | The fold of the steps by hand | I'll do it myself |
 | The door into the wizard (container engine problem) | Get this machine ready |
 | Status words of a row | offline, draining, problem, GitHub only, crsp only, left over, late, waits |
