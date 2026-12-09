@@ -85,7 +85,7 @@ function restoreWorld(): void {
     if (name === 'window') continue;
     const o = TARGETS[name]!();
     const before = pristine.props[name]!;
-    for (const k of keysOf(name, o)) {
+    for (const k of new Set([...keysOf(name, o), ...Reflect.ownKeys(before)])) {
       const now = Object.getOwnPropertyDescriptor(o, k);
       const was = before[k];
       if (same(now, was)) continue;
