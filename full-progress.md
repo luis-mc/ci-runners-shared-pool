@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 17:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 17:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**5**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**191**</sub> | <sub>**989**</sub> | <sub>**68**</sub> |
+| <sub>**2**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**191**</sub> | <sub>**989**</sub> | <sub>**68**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -103,7 +103,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -111,6 +111,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK257`</sub> | <sub>Themes as CSS: own topbar per layout (Bulletin, Pixel, Radar first)</sub> | <sub>09 Dec ~18:30</sub> | <sub>cloud Opus 17:25: setup 10 + design 20 + build 30 + screenshots 15</sub> |
+| <sub>`LOOK258`</sub> | <sub>Themes as CSS: creative topbars for the other 7 layouts</sub> | <sub>09 Dec ~18:45</sub> | <sub>cloud Opus 17:29: setup 10 + 7 themes x 8 + screenshots 15</sub> |
 
 </details>
 
@@ -401,7 +402,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1263)
+## All tasks by feature (1264)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -409,7 +410,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>10</sub> | <sub>133</sub> | <sub>624</sub> | <sub>818</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>58</sub> | <sub>189</sub> | <sub>256</sub> | <sub>75%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>58</sub> | <sub>189</sub> | <sub>257</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
