@@ -1,0 +1,360 @@
+/* CRSP511: the Bulletin pool page bodies (prototype arrangement). Every rule under `.layout-bulletin`, sizes by
+ * `--ds-size-*`, spacing by `--ds-space-*`, colours from the theme tokens and the `--bulletin-*` hues of bulletin.css. */
+
+/* the row of the sections of a machine, as boxed links with the letter in magenta */
+.layout-bulletin .bulletin-jump,
+.layout-bulletin .bulletin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-2);
+}
+.layout-bulletin .bulletin-actions {
+  justify-content: flex-end;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  margin: 0;
+}
+.layout-bulletin .bulletin-actions--start {
+  justify-content: flex-start;
+}
+.layout-bulletin .bulletin-dim {
+  color: var(--ds-color-text-muted);
+}
+.layout-bulletin .bulletin-jump button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 34px;
+  padding: 0 var(--ds-space-3);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font: inherit;
+  border: 2px solid var(--ds-color-divider);
+  border-radius: 0;
+  cursor: pointer;
+}
+.layout-bulletin .bulletin-jump button span {
+  margin-inline-end: var(--ds-space-2);
+  color: var(--ds-color-accent);
+}
+.layout-bulletin .bulletin-jump button:hover {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-color: var(--bulletin-hot-bar);
+}
+
+/* the sections of a machine: boxes in two columns, the wide ones (a table, the count tiles) across both */
+.layout-bulletin .bulletin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27.5rem), 1fr));
+  gap: var(--ds-space-6) var(--ds-space-5);
+  align-items: start;
+}
+.layout-bulletin .bulletin-grid > .ds-pane:has(.ds-table, .ds-stat-grid) {
+  grid-column: 1 / -1;
+}
+/* the sections that hold the form sit in the grid as if they were its own children */
+.layout-bulletin .bulletin-grid--machine > form,
+.layout-bulletin .bulletin-grid--machine > form > .ds-stack {
+  display: contents;
+}
+.layout-bulletin .bulletin-grid--machine > .ds-pane,
+.layout-bulletin .bulletin-grid--machine > form > .ds-stack > .ds-pane {
+  --bulletin-tone: var(--ds-color-note);
+}
+.layout-bulletin .bulletin-grid--machine > .ds-pane:nth-child(4n + 2),
+.layout-bulletin .bulletin-grid--machine > form > .ds-stack > .ds-pane:nth-child(4n + 2) {
+  --bulletin-tone: var(--ds-color-done);
+}
+.layout-bulletin .bulletin-grid--machine > .ds-pane:nth-child(4n + 3),
+.layout-bulletin .bulletin-grid--machine > form > .ds-stack > .ds-pane:nth-child(4n + 3) {
+  --bulletin-tone: var(--ds-color-accent);
+}
+.layout-bulletin .bulletin-grid--machine > .ds-pane:nth-child(4n),
+.layout-bulletin .bulletin-grid--machine > form > .ds-stack > .ds-pane:nth-child(4n) {
+  --bulletin-tone: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-grid--machine > .ds-pane:last-child {
+  --bulletin-tone: var(--ds-color-problem);
+}
+
+/* the command that reads a list, a line under the title inside its box */
+.layout-bulletin .ds-pane__cli {
+  position: static;
+  inset: auto;
+  padding: 0;
+  transform: none;
+  max-inline-size: 100%;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+  color: var(--ds-color-note);
+  font-size: var(--ds-size-2);
+}
+
+.layout-bulletin .bulletin-jump button {
+  min-block-size: 36px;
+}
+
+/* the four counts of the pool: large tiles, a thick bar on top in the tile colour, a shaded bar under the number */
+.layout-bulletin .bulletin-counts .ds-stat {
+  align-content: start;
+  min-block-size: 8.5rem;
+  padding: var(--ds-space-4) var(--ds-space-4) var(--ds-space-3);
+  border-block-start: 8px solid var(--bulletin-tone);
+}
+.layout-bulletin .bulletin-counts .ds-stat__value {
+  font-size: var(--ds-size-6);
+  line-height: 1;
+}
+.layout-bulletin .bulletin-counts .ds-stat__value::after {
+  content: '░▒▓' / '';
+  display: block;
+  margin-block-start: var(--ds-space-2);
+  color: var(--bulletin-tone);
+  font-size: var(--ds-size-2);
+  letter-spacing: 0;
+}
+
+/* the boxes of the open tab, in the colours of the prototype: the queue yellow, the running jobs green */
+.layout-bulletin .bulletin-pool .ds-pane[aria-label^='Queue plan'] {
+  --bulletin-tone: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-pool .ds-pane[aria-label^='Running'] {
+  --bulletin-tone: var(--ds-color-done);
+}
+
+/* a page body that a template wraps: the boxes keep the page's own spacing */
+.layout-bulletin .bulletin-page {
+  display: grid;
+  gap: var(--ds-space-6);
+}
+.layout-bulletin .bulletin-page .ds-pane__cli {
+  background: transparent;
+}
+
+.layout-bulletin .bulletin-page {
+  padding-block-start: var(--ds-space-4);
+}
+.layout-bulletin:has(.bulletin-page--machines) .bulletin-frame .ds-action-bar {
+  justify-content: flex-end;
+}
+.layout-bulletin:has(.bulletin-page--machines) .bulletin-frame .ds-action-bar .ds-button {
+  inline-size: auto;
+}
+.layout-bulletin:has(.bulletin-page--machines)
+  .bulletin-frame
+  .ds-action-bar
+  .ds-button[data-kind='primary']::after {
+  content: ' ►' / '';
+}
+
+/* the filters of a list: square boxes, as in the prototype */
+.layout-bulletin .bulletin-page--machines .ds-chip {
+  border-radius: 0;
+  border-width: 2px;
+}
+
+/* the Action column: a boxed button with the arrow, as in the prototype */
+.layout-bulletin .bulletin-page--machines .ds-table td:last-child .ds-button {
+  min-block-size: 36px;
+  border-radius: 0;
+  border-width: 2px;
+}
+.layout-bulletin .bulletin-page--machines .ds-table td:last-child .ds-button::after {
+  content: ' ►' / '';
+}
+
+/* the facts of a box: the name, a dotted lead, then the value on the right (a dotted ground behind the row, the words on the box ground) */
+.layout-bulletin .bulletin-grid .ds-facts__row {
+  background: radial-gradient(
+      circle at center,
+      var(--ds-color-divider) 0 1px,
+      transparent 1.5px
+    )
+    0 75% / 8px 6px repeat-x;
+}
+.layout-bulletin .bulletin-grid .ds-facts__row > dt,
+.layout-bulletin .bulletin-grid .ds-facts__row > dd {
+  background: var(--ds-color-surface);
+}
+
+/* the Machines page's one action is the yellow button of the prototype */
+.layout-bulletin:has(.bulletin-page--machines)
+  .bulletin-frame
+  .ds-action-bar
+  .ds-button[data-kind='primary'] {
+  background: var(--bulletin-hot-bar);
+  color: var(--bulletin-on-bright);
+  border-color: var(--bulletin-hot-bar);
+}
+
+/* the edit bar of a machine: one blue bar, the line on the left, Cancel and Save on the right */
+.layout-bulletin:has(.bulletin-grid--machine) .bulletin-frame .ds-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+}
+.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar__main,
+.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar__main .ds-button-wrap {
+  display: contents;
+}
+.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar .ds-button-reason {
+  order: -1;
+  margin-inline-end: auto;
+  color: inherit;
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar__side {
+  order: 1;
+}
+.layout-bulletin:has(.bulletin-grid--machine) .ds-action-bar .ds-button {
+  color: var(--ds-color-on-primary);
+  border-color: var(--ds-color-on-primary);
+}
+.layout-bulletin:has(.bulletin-grid--machine)
+  .ds-action-bar
+  .ds-button[data-kind='primary'] {
+  order: 2;
+}
+
+/* Machine: a short field on one line, as the prototype draws it (name, box, then its help, small and dim). Look only:
+   the field part, its number picker and its words stay the console's. */
+.layout-bulletin .bulletin-grid--machine .ds-field-grid {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--ds-space-3);
+}
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) calc(var(--ds-space-1) * 2.5);
+}
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-field__head {
+  order: 0;
+}
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-number,
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-input {
+  order: 1;
+  inline-size: auto;
+  min-inline-size: 8ch;
+}
+.layout-bulletin .bulletin-grid--machine .ds-field[data-width='short'] > .ds-field__help {
+  order: 2;
+  flex: 1 1 14rem;
+  margin: 0;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+
+/* Pool > Overview: the pool as a map (part 1 of the prototype's PoolTree), in a magenta double box */
+.layout-bulletin .bulletin-map {
+  display: grid;
+  gap: var(--ds-space-3);
+  min-inline-size: 0;
+  padding: calc(var(--ds-space-1) * 6.5) calc(var(--ds-space-1) * 4.5)
+    calc(var(--ds-space-1) * 4.5);
+  background: var(--ds-color-surface);
+  border: 4px double var(--ds-color-accent);
+  box-shadow: 7px 7px 0 var(--bulletin-shadow);
+}
+.layout-bulletin .bulletin-map__gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-bulletin .bulletin-map__gates > li {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--ds-space-1) * 1.5);
+  min-block-size: 32px;
+  padding: 0 var(--ds-space-3);
+  border: 2px solid var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-map__gates > li strong {
+  color: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-map__gates > li[data-zero='true'] {
+  border-color: var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+}
+.layout-bulletin .bulletin-map__gates > li[data-zero='true'] strong {
+  color: inherit;
+  font-weight: var(--ds-weight-regular);
+}
+.layout-bulletin .bulletin-map__no {
+  display: inline-block;
+  min-inline-size: 1.4em;
+  padding: 0 calc(var(--ds-space-1) / 1);
+  border: 1px solid currentcolor;
+  font-size: 0.85em;
+  line-height: 1.35;
+  text-align: center;
+}
+.layout-bulletin .bulletin-map .ds-pooltree__title {
+  color: var(--ds-color-accent);
+  font-size: var(--ds-size-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.layout-bulletin .bulletin-map .ds-pooltree__head {
+  justify-content: space-between;
+  padding-block-end: var(--ds-space-3);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-bulletin .bulletin-map .ds-pooltree__wires {
+  stroke: var(--ds-color-accent);
+  stroke-width: 1px;
+}
+.layout-bulletin .bulletin-map .ds-pooltree__gate[data-tone='warn'] {
+  background: var(--bulletin-k);
+  color: var(--ds-color-warm);
+}
+.layout-bulletin .bulletin-map__legend {
+  display: grid;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: var(--ds-space-4);
+  list-style: none;
+  border: 1px solid var(--ds-color-divider);
+  background: var(--ds-color-page);
+}
+
+.layout-bulletin .bulletin-map {
+  --ds-pooltree-row: calc(var(--ds-size-2) * 1.95);
+}
+.layout-bulletin .bulletin-map__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+  align-items: start;
+  gap: var(--ds-space-4);
+}
+@media (max-width: 1100px) {
+  .layout-bulletin .bulletin-map__body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .layout-bulletin .bulletin-map {
+    padding: var(--ds-space-5) var(--ds-space-3) calc(var(--ds-space-1) * 3.5);
+  }
+  .layout-bulletin .bulletin-map__colh,
+  .layout-bulletin .bulletin-map__demand .bulletin-map__row[data-kind='job'] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+}
+
+/* CRSP552: the machine's health, folded under the Runner boards. */
+.layout-bulletin .bulletin-fold > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: var(--ds-space-1) 0;
+}

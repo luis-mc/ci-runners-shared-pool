@@ -132,10 +132,30 @@ function researchState(): Plugin {
 
 // LOOK119 review prototype. A plain client-rendered app with demo data and no API: it never talks to a controller.
 // RES22: the one exception is the Research area's own state file, served by the dev server (above).
+// LOOK240: the Themes as CSS section is its own page (`themes-css/index.html`), so its snapshot of main's console and
+// stylesheets never reach the other sections. `@snap/*` names that snapshot (`src/themes-css/snap`).
+const SNAP = resolve(dirname(fileURLToPath(import.meta.url)), 'src/themes-css/snap');
+const APP = dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
   plugins: [react(), researchState()],
+  resolve: {
+    alias: [
+      { find: /^@snap\/ui$/, replacement: `${SNAP}/ui/index.ts` },
+      { find: /^@snap\/ui\/visuals$/, replacement: `${SNAP}/ui/layouts/visuals.ts` },
+      { find: /^@snap\/ui\/lifecycle$/, replacement: `${SNAP}/ui/lifecycle.ts` },
+      { find: /^@snap\/ui\/(.*\.css)$/, replacement: `${SNAP}/ui/$1` },
+      { find: /^@snap\/contract$/, replacement: `${SNAP}/contract/index.ts` },
+    ],
+  },
   server: {
     watch: { ignored: ['**/research-state.json', '**/research-state.json.*.tmp'] },
   },
-  build: { outDir: 'dist', emptyOutDir: true },
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+    rollupOptions: {
+      input: { main: resolve(APP, 'index.html'), themes: resolve(APP, 'themes-css/index.html') },
+    },
+  },
 });

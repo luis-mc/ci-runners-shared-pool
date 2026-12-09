@@ -1,0 +1,333 @@
+/*
+ * The Pixel layout (slug `pixel`, "Pixel", CRSP485). The pool as a small yard built of tiles: flat fills, 2 px edges, hard
+ * offset shadows, stepped corners on the plates, a 5 by 7 bitmap face for the product mark and small bots. Shape belongs
+ * to the layout, colour to the theme (tokens.md): colours are in `pixel.tokens.css`; this file holds no raw colour.
+ * Every rule sits under the page root class `layout-pixel`. Sizes come from the type scale (`--ds-size-*`, UX-111) and
+ * the face and the sprites are whole cells that follow it (`--px-k`), so the Text size choice moves them.
+ */
+:root.layout-pixel {
+  --ds-radius-1: 0;
+  --ds-radius-2: 0;
+  --ds-radius-3: 0;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-border-thin: 2px;
+  --px-k: calc(var(--ds-type-scale) / 0.85);
+  --px-hard: 4px 4px 0 var(--ds-color-divider);
+  --px-dither: repeating-conic-gradient(var(--ds-color-divider) 0 25%, transparent 0 50%)
+    0 0 / 8px 8px;
+  --px-cut: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+.layout-pixel body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* the cartridge strip: the face and one bot, decoration only */
+.layout-pixel .px-cartridge {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding-block: var(--ds-space-2);
+  color: var(--ds-color-primary);
+}
+.layout-pixel .px-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.layout-pixel .px-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  --px-cell: 3px;
+}
+.layout-pixel .px-text[data-scale='2'] {
+  --px-cell: 2px;
+}
+.layout-pixel .px-text[data-scale='3'] {
+  --px-cell: 3px;
+}
+.layout-pixel .px-text[data-scale='4'] {
+  --px-cell: 4px;
+}
+.layout-pixel .px-w {
+  display: inline-flex;
+  align-items: flex-end;
+}
+.layout-pixel .px-face {
+  --px-c: max(2px, round(nearest, calc(var(--px-cell) * var(--px-k)), 1px));
+  block-size: calc(7 * var(--px-c));
+  inline-size: calc(var(--cols) * var(--px-c));
+  fill: currentColor;
+}
+.layout-pixel .px-sprite {
+  --px-c: max(2px, round(nearest, calc(var(--px-cell, 2px) * var(--px-k)), 1px));
+  inline-size: calc(8 * var(--px-c));
+  block-size: calc(8 * var(--px-c));
+  flex: none;
+}
+.layout-pixel .px-sprite[data-size='2'] {
+  --px-cell: 2px;
+}
+.layout-pixel .px-sprite[data-size='3'] {
+  --px-cell: 3px;
+}
+.layout-pixel .px-sprite[data-size='4'] {
+  --px-cell: 4px;
+}
+.layout-pixel .px-ink2 {
+  fill: var(--ds-color-page);
+}
+.layout-pixel .px-bot {
+  display: inline-grid;
+}
+.layout-pixel .px-bot > * {
+  grid-area: 1 / 1;
+}
+.layout-pixel .px-bot__b {
+  visibility: hidden;
+}
+/* the two work frames of a bot whose job runs now: 500 ms a frame, stepped (design sheet, section 8) */
+.layout-pixel .px-bot[data-anim] .px-bot__a {
+  animation: px-frame-a 1s steps(1) infinite;
+}
+.layout-pixel .px-bot[data-anim] .px-bot__b {
+  animation: px-frame-b 1s steps(1) infinite;
+}
+@keyframes px-frame-a {
+  0% {
+    visibility: visible;
+  }
+  50% {
+    visibility: hidden;
+  }
+}
+@keyframes px-frame-b {
+  0% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+}
+
+/* the frame: the page colour all the way, 2 px lines between header, menu and page */
+.layout-pixel .ds-header {
+  background: var(--ds-color-page);
+  border-block-end: 2px solid var(--ds-color-divider);
+}
+/* Desk widths (CRSP567): the cartridge face stands in the header row, left of the product name, as the prototype's
+   one-row HUD does; the header is 48 px high. Under 600 px the strip keeps its own row above the header. */
+@media (min-width: 600px) {
+  .layout-pixel .px-frame {
+    position: relative;
+  }
+  .layout-pixel .px-cartridge {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--ds-space-5);
+    block-size: 48px;
+    padding-block: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .layout-pixel .px-cartridge .px-bot {
+    display: none;
+  }
+  .layout-pixel .ds-header {
+    padding-block: 0;
+    min-block-size: 48px;
+    display: flex;
+    align-items: center;
+  }
+  .layout-pixel .ds-topmenu__list {
+    padding-block: calc(var(--ds-space-4) + var(--ds-space-1)) 0;
+  }
+  .layout-pixel .ds-header__frame {
+    inline-size: 100%;
+    padding-inline-start: calc(var(--ds-space-5) + var(--ds-space-7) + var(--ds-space-6));
+  }
+}
+.layout-pixel .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+}
+
+/* menu plates: stepped corners, a hard shadow; the open place is pressed in (2 px right and down, no shadow) */
+.layout-pixel .ds-topmenu__list {
+  gap: var(--ds-space-3);
+  padding-block: var(--ds-space-2);
+}
+.layout-pixel .ds-topmenu__link {
+  padding-inline: var(--ds-space-4);
+  color: var(--ds-color-text);
+  background: var(--ds-color-surface);
+  border: 2px solid var(--ds-color-border);
+  clip-path: var(--px-cut);
+  filter: drop-shadow(4px 4px 0 var(--ds-color-divider));
+  transition: transform 80ms steps(2);
+}
+.layout-pixel .ds-topmenu__link:hover {
+  color: var(--ds-color-text);
+  background: color-mix(in srgb, var(--ds-color-primary) 12%, var(--ds-color-surface));
+}
+.layout-pixel .ds-topmenu__link:active {
+  transform: translate(2px, 2px);
+  filter: none;
+}
+.layout-pixel .ds-topmenu__link[aria-current='page'],
+.layout-pixel .ds-topmenu__link[aria-current='page']:visited,
+.layout-pixel .ds-topmenu__link[aria-current='page']:hover,
+.layout-pixel .ds-topmenu__link[aria-current='page']:focus-visible {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+  border-color: var(--ds-color-primary);
+  transform: translate(2px, 2px);
+  filter: none;
+}
+.layout-pixel .ds-topmenu__link[aria-current='page']::before {
+  content: '▸ ' / '';
+}
+.layout-pixel .ds-topmenu__sublink {
+  color: var(--ds-color-text-muted);
+}
+.layout-pixel .ds-topmenu__sublink[aria-current='page'],
+.layout-pixel .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-pixel .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-pixel .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+  border-block-end: 4px solid var(--ds-color-primary);
+}
+
+/* panels: 2 px edge, no radius, the hard shadow; the things inside a panel have none (depth is two levels) */
+.layout-pixel .ds-pane {
+  background: var(--ds-color-surface);
+  border: 2px solid var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: var(--px-hard);
+}
+.layout-pixel .ds-pane .ds-pane {
+  box-shadow: none;
+}
+.layout-pixel .ds-pane__title {
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* buttons: stepped corners and the same press; the one primary action is solid */
+.layout-pixel .ds-button {
+  border-width: 2px;
+  clip-path: var(--px-cut);
+  filter: drop-shadow(4px 4px 0 var(--ds-color-divider));
+  transition: transform 80ms steps(2);
+}
+.layout-pixel .ds-button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  filter: none;
+}
+/* disabled: the label in the quiet colour on a solid chip over the dither, no shadow, no press */
+.layout-pixel .ds-button:disabled,
+.layout-pixel .ds-button[aria-busy='true'] {
+  opacity: 1;
+  color: var(--ds-color-text-inactive);
+  background: var(--ds-color-surface);
+  background-image: var(--px-dither);
+  border-color: var(--ds-color-divider);
+  filter: none;
+}
+
+/* the foot: the key-hint bar on the surface; keycaps are plain squares with a 2 px bottom edge */
+.layout-pixel .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start: 2px solid var(--ds-color-divider);
+}
+.layout-pixel .ds-kbd {
+  border: 2px solid var(--ds-color-border);
+  border-block-end-color: var(--ds-color-divider);
+  border-radius: 0;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-pixel .ds-statusline {
+  border-block-start: 2px solid var(--ds-color-divider);
+}
+
+/* focus: a 2 px square ring 2 px away, the only outline of that colour */
+.layout-pixel :focus-visible {
+  outline: 2px solid var(--ds-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* Reduced motion (UX-106): the work frames stand still on the first one and the plates press without travel. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-pixel .px-bot[data-anim] .px-bot__a {
+    animation: none;
+    visibility: visible;
+  }
+  .layout-pixel .px-bot[data-anim] .px-bot__b {
+    animation: none;
+    visibility: hidden;
+  }
+  .layout-pixel *,
+  .layout-pixel *::before,
+  .layout-pixel *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A fine pointer at a desk keeps the prototype's density (AC: 44 px targets stay where UX-16 needs them). */
+@media (min-width: 600px) and (pointer: fine) {
+  .layout-pixel .ds-topmenu__link {
+    min-block-size: 40px;
+    block-size: 40px;
+  }
+}
+
+/* Pool > Jobs and the run page (LOOK100): one tile panel round the console's own list */
+.layout-pixel .px-panel {
+  background: var(--ds-color-surface);
+  border: 2px solid var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: var(--px-hard);
+  padding: var(--ds-space-3);
+}
+.layout-pixel .px-panel--jobs .ds-table tbody td {
+  padding-block: var(--ds-space-1);
+  border-bottom: 1px solid var(--ds-color-divider);
+}
+.layout-pixel .px-panel--jobs .ds-table td.ds-table__action .ds-button {
+  min-block-size: 24px;
+  padding-block: 0;
+}

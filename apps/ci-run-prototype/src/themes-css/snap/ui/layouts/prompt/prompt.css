@@ -1,0 +1,929 @@
+/*
+ * The Prompt layout (slug `prompt`, "Prompt", CRSP479). The page is a shell session: the place is a row of path
+ * segments (violet, sky, amber, green, pink) with an arrow tip, the current menu place carries a `❯`, menu entries
+ * read `./name`, the product word has a block caret, panes are plain surfaces with a 1 px edge. Shape belongs to the
+ * layout, colour to the theme (tokens.md): every colour is a theme token or derived from one (UX-103), every size is
+ * in the type scale (`--ds-size-*`), so the Text size choice moves it (UX-111). Every rule sits under the page root
+ * class `layout-prompt`. Colours of the default theme: `prompt.tokens.css`, from `themeData.ts`.
+ */
+:root.layout-prompt {
+  --ds-radius-1: 4px;
+  --ds-radius-2: 6px;
+  --ds-radius-3: 8px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+  /* The prototype's type is drawn at its own pixel sizes: the base step (85 %) is 1, the Text size choice scales it. */
+  --ds-line-height: 1.55;
+  --prompt-scale: calc(var(--ds-type-scale) / 0.85);
+  --ds-size-1: max(0.6875rem, calc(0.75rem * var(--prompt-scale)));
+  --ds-size-2: max(0.6875rem, calc(0.875rem * var(--prompt-scale)));
+  --ds-size-3: max(0.75rem, calc(1rem * var(--prompt-scale)));
+  --ds-size-4: calc(1.125rem * var(--prompt-scale));
+  --ds-size-5: calc(1.25rem * var(--prompt-scale));
+  --ds-size-6: calc(1.75rem * var(--prompt-scale));
+  /* The five path segments: the theme's violet, sky, amber and green, and a pink between the red and the violet. */
+  --prompt-s0: var(--ds-color-accent);
+  --prompt-s1: var(--ds-color-note);
+  --prompt-s2: var(--ds-color-warm);
+  --prompt-s3: var(--ds-color-done);
+  --prompt-s4: oklch(from var(--ds-color-problem) l c calc(h - 28));
+  /* The ink on a coloured segment: black or white by the lightness of the segment. */
+  --prompt-ink: oklch(from var(--ds-color-accent) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+}
+.layout-prompt body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+  /* the prototype's 14 px text line at 100 % */
+  font-size: var(--ds-size-2);
+}
+
+/* the header: plain words on the page colour, the product word with a block caret */
+.layout-prompt .ds-header {
+  background: var(--ds-color-page);
+  border-block-end-color: var(--ds-color-divider);
+}
+.layout-prompt .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.02em;
+}
+.layout-prompt .ds-header__product::before {
+  content: '▍';
+  color: var(--ds-color-accent);
+  margin-inline-end: var(--ds-space-1);
+}
+.layout-prompt .ds-header__live {
+  color: var(--ds-color-done);
+}
+
+/* the menu: `./name` entries, the current place marked with `❯` and a coloured underline */
+.layout-prompt .ds-topmenu__link,
+.layout-prompt .ds-topmenu__sublink {
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .ds-topmenu__link::before,
+.layout-prompt .ds-topmenu__sublink::before {
+  content: './';
+  color: var(--ds-color-divider);
+  margin-inline-end: var(--ds-space-1);
+}
+.layout-prompt .ds-topmenu__link[aria-current='page'],
+.layout-prompt .ds-topmenu__link[aria-current='page']:visited,
+.layout-prompt .ds-topmenu__link[aria-current='page']:hover,
+.layout-prompt .ds-topmenu__link[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+  border-block-end-color: var(--prompt-s0);
+}
+.layout-prompt .ds-topmenu__sublink[aria-current='page'],
+.layout-prompt .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-prompt .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-prompt .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  color: var(--ds-color-text);
+  border-block-end-color: var(--prompt-s1);
+}
+.layout-prompt .ds-topmenu__link[aria-current='page']::before,
+.layout-prompt .ds-topmenu__sublink[aria-current='page']::before {
+  content: '❯';
+  color: var(--ds-color-done);
+  margin-inline-end: var(--ds-space-1);
+}
+
+/* the prompt line (CRSP569): path segments with an arrow tip, then the caret; sticky under the header words */
+.layout-prompt .prompt-line {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-height: 3.5rem;
+  padding-inline: var(--ds-space-5);
+  background: color-mix(in srgb, var(--ds-color-page) 50%, var(--ds-color-surface));
+  border-block: 1px solid var(--ds-color-divider);
+}
+.layout-prompt .prompt-path {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.layout-prompt .prompt-seg {
+  display: inline-flex;
+  align-items: center;
+  height: 2.1rem;
+  padding: 0 var(--ds-space-4) 0 var(--ds-space-3);
+  margin-inline-end: calc(var(--ds-space-2) * -1);
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-bold);
+  text-transform: lowercase;
+  white-space: nowrap;
+  color: var(--prompt-ink);
+  background: var(--prompt-s0);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.7rem) 0,
+    100% 50%,
+    calc(100% - 0.7rem) 100%,
+    0 100%
+  );
+}
+.layout-prompt .prompt-seg[data-i='0'] {
+  border-radius: 6px 0 0 6px;
+}
+.layout-prompt .prompt-seg[data-i='1'] {
+  background: var(--prompt-s1);
+}
+.layout-prompt .prompt-seg[data-i='2'] {
+  background: var(--prompt-s2);
+}
+.layout-prompt .prompt-seg[data-i='3'] {
+  background: var(--prompt-s3);
+}
+.layout-prompt .prompt-seg[data-i='4'] {
+  background: var(--prompt-s4);
+}
+.layout-prompt .prompt-seg:last-child {
+  padding-inline-end: var(--ds-space-5);
+}
+.layout-prompt .prompt-go {
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-bold);
+  font-size: 1.1rem;
+}
+.layout-prompt .prompt-caret {
+  width: 0.6rem;
+  height: 1.2rem;
+  background: var(--ds-color-done);
+  animation: prompt-blink 1.1s steps(1) infinite;
+}
+@keyframes prompt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* the header: small words on one row, like the prototype's top line */
+.layout-prompt .ds-header {
+  font-size: var(--ds-size-2);
+  padding-block: 0;
+}
+.layout-prompt .ds-header__frame {
+  min-height: 2.5rem;
+  padding-block: 0;
+}
+
+/* the menu: tabs with a surface and a coloured foot on the current one */
+.layout-prompt .ds-topmenu__list {
+  gap: var(--ds-space-1);
+  padding-block: var(--ds-space-2) 0;
+}
+.layout-prompt .ds-topmenu__link {
+  min-height: 2.75rem;
+  padding-inline: var(--ds-space-4);
+  border-radius: 8px;
+  font-weight: var(--ds-weight-semibold, 600);
+  border-block-end: 0;
+}
+.layout-prompt .ds-topmenu__link[aria-current='page'],
+.layout-prompt .ds-topmenu__link[aria-current='page']:visited,
+.layout-prompt .ds-topmenu__link[aria-current='page']:hover,
+.layout-prompt .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-surface);
+  box-shadow: inset 0 -3px 0 var(--prompt-s0);
+  border-block-end: 0;
+}
+
+/* panes: the output of a command, a surface with a 1 px edge */
+.layout-prompt .ds-pane {
+  background: var(--ds-color-surface);
+  border-color: var(--ds-color-divider);
+  box-shadow: none;
+}
+
+/* the foot: key hints as keycaps on the surface */
+.layout-prompt .ds-keyhints {
+  background: var(--ds-color-surface);
+  border-block-start-color: var(--ds-color-divider);
+}
+.layout-prompt .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-block-end-width: 2px;
+  border-radius: 5px;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+}
+
+/* focus: a plain 2 px ring in the focus colour */
+.layout-prompt :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* the live mark breathes; reduced motion stops it, and every other motion with it (UX-106) */
+.layout-prompt .ds-header__live {
+  animation: prompt-pulse 2.4s ease-in-out infinite;
+}
+@keyframes prompt-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-prompt *,
+  .layout-prompt *::before,
+  .layout-prompt *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* header buttons: plain, small, like the prototype's words (fine pointer only; coarse pointers keep 44 px, UX-16) */
+@media (pointer: fine) {
+  .layout-prompt .ds-header .ds-button {
+    min-height: 1.75rem;
+    padding-block: 0;
+    border-color: transparent;
+    background: transparent;
+    font-size: var(--ds-size-1);
+  }
+}
+
+/* LOOK101: the frame rows land on the prototype's rows (top words 39 px, prompt line 58 px, menu 52 px, then a 28 px
+   gap above the title); the title takes the prototype's size and line. Desk widths first, phone widths below. */
+.layout-prompt .ds-frame {
+  gap: 0;
+}
+.layout-prompt .ds-header {
+  padding-block: 0;
+  border-block-end: 0;
+}
+.layout-prompt .ds-header__frame {
+  padding-block: calc(var(--ds-space-1) * 1.65);
+  line-height: 1.55;
+}
+@media (pointer: fine) and (min-width: 700px) {
+  .layout-prompt .ds-header {
+    --ds-control-height: calc(var(--ds-space-1) * 4.5);
+    --ds-target-min: calc(var(--ds-space-1) * 4.5);
+  }
+}
+.layout-prompt .ds-header .ds-button {
+  min-height: 0;
+  padding-block: 0;
+  line-height: inherit;
+}
+.layout-prompt .prompt-line {
+  min-height: calc(var(--ds-space-1) * 14.5);
+  border-block-end: 0;
+}
+.layout-prompt .ds-main {
+  padding-block-start: calc(var(--ds-space-1) * 7);
+}
+.layout-prompt .ds-page-header h1,
+.layout-prompt .ds-h1 {
+  font-size: calc(clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem) * var(--prompt-scale));
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.layout-prompt .ds-page-header {
+  margin-block-end: 0;
+}
+.layout-prompt .ds-page-header__lead {
+  margin-block-start: calc(var(--ds-space-1) * 1.6);
+  font-size: calc(0.9375rem * var(--prompt-scale));
+}
+.layout-prompt .ds-header .ds-kbd {
+  min-height: 0;
+  padding-block: 0;
+}
+/* the prototype's rhythm between the title and the first block, and between blocks: 20 px */
+.layout-prompt .ds-page {
+  gap: calc(var(--ds-space-1) * 5);
+}
+/* the key hints are the foot of the page, as in the prototype: in the flow, a dashed rule above, room below */
+.layout-prompt .ds-frame {
+  --ds-keyhints-height: 0px;
+}
+.layout-prompt .ds-frame:has(.ds-keyhints) {
+  padding-block-end: 0;
+}
+.layout-prompt .ds-keyhints {
+  position: static;
+  min-block-size: 0;
+  padding-block: var(--ds-space-4) calc(var(--ds-space-1) * 24);
+  background: none;
+  border-block-start: 1px dashed var(--ds-color-divider);
+  font-size: var(--ds-size-1);
+}
+
+/* Pool > Jobs as the output of `crsp job list` (LOOK102): a green-edged block, the choices as pills each with its
+   command, one search line, the filters in a row, then the table (scoped to `.prompt-jobs`) */
+.layout-prompt .prompt-jobs .ds-search-table[data-board] {
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+}
+.layout-prompt .prompt-jobs .ds-search-table[data-board] .ds-pane__body {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-3) var(--ds-space-3);
+}
+.layout-prompt .prompt-jobs .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-jobs .ds-cmdline > span {
+  color: var(--ds-color-done);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .prompt-jobs .ds-search-table__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-prompt .prompt-jobs .ds-search-table__tools > .ds-segmented[data-board] {
+  flex-basis: 100%;
+}
+.layout-prompt .prompt-jobs .ds-search-table__tools > .ds-search {
+  flex: 1 1 100%;
+  max-inline-size: none;
+}
+.layout-prompt .prompt-jobs .ds-segmented {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+  border: 0;
+  background: transparent;
+}
+.layout-prompt .prompt-jobs .ds-segmented__item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-2);
+}
+.layout-prompt .prompt-jobs .ds-segmented__option {
+  min-block-size: 2.75rem;
+  padding: 0 var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-prompt .prompt-jobs .ds-segmented__option[aria-pressed='true'] {
+}
+
+/* setup pages (CRSP583): a pane is the output of a command, green edge on the left, the title with a count pill */
+.layout-prompt .ds-main .ds-pane {
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+}
+.layout-prompt .ds-main .ds-pane__title {
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .ds-pane__count {
+  margin-inline-start: auto;
+  padding-inline: var(--ds-space-2);
+  border-radius: 999px;
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-h1 {
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: -0.01em;
+}
+.layout-prompt .ds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+.layout-prompt .ds-chip {
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid var(--ds-color-border);
+  font-weight: var(--ds-weight-semibold, 600);
+}
+.layout-prompt .ds-chip[aria-pressed='true'] {
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+  border-color: var(--ds-color-text);
+}
+.layout-prompt .prompt-jobs .ds-segmented__cli {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-jobs .ds-segmented__cli::before {
+  content: '❯ ' / '';
+  color: var(--ds-color-done);
+}
+.layout-prompt .prompt-jobs .ds-filter-fold {
+  display: grid;
+  border: 0;
+  padding: 0;
+}
+.layout-prompt .prompt-jobs .ds-filter-fold > summary {
+  color: var(--ds-color-note);
+  font-weight: var(--ds-weight-semibold);
+  cursor: pointer;
+}
+.layout-prompt
+  .prompt-jobs
+  .ds-search-table[data-board]
+  .ds-table
+  th:not(.ds-table__action),
+.layout-prompt
+  .prompt-jobs
+  .ds-search-table[data-board]
+  .ds-table
+  td:not(.ds-table__action) {
+  inline-size: auto;
+  min-inline-size: 0;
+}
+.layout-prompt .prompt-jobs .ds-search-table[data-board] .ds-table thead th {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .prompt-jobs .ds-search-table[data-board] .ds-table th,
+.layout-prompt .prompt-jobs .ds-search-table[data-board] .ds-table td {
+  padding: var(--ds-space-3) var(--ds-space-3);
+  vertical-align: top;
+}
+.layout-prompt
+  .prompt-jobs
+  .ds-search-table[data-board]
+  .ds-table[data-one-line]
+  tbody
+  tr:not(.ds-table__expanded) {
+  block-size: auto;
+}
+.layout-prompt .prompt-jobs .ds-filter-fold .ds-filter-pane__grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ds-space-3) var(--ds-space-4);
+  padding-block-start: var(--ds-space-2);
+}
+.layout-prompt .prompt-jobs .ds-filter-fold .ds-field {
+  inline-size: auto;
+  min-inline-size: 10rem;
+}
+.layout-prompt .prompt-jobs .ds-filter-fold .ds-field__label {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .prompt-jobs .ds-filter-fold select.ds-input {
+  inline-size: auto;
+  min-inline-size: 10rem;
+}
+
+/* a run as the output of a command: the Step board in a green-edged block, its bar and status line (LOOK102) */
+.layout-prompt .prompt-board {
+  display: grid;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+}
+.layout-prompt .prompt-board__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+.layout-prompt .prompt-board__title {
+  margin: 0;
+  font-size: var(--ds-size-4);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .prompt-board__tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-prompt .prompt-board__status {
+  margin: 0;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-inline-start: 3px solid var(--ds-color-done);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.layout-prompt .ds-table {
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-table th,
+.layout-prompt .ds-table td {
+  vertical-align: top;
+  padding-block: var(--ds-space-3);
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+.layout-prompt .ds-table thead th {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-block-end-color: var(--ds-color-border);
+}
+.layout-prompt .ds-status {
+  padding-inline: var(--ds-space-2);
+  border-radius: 999px;
+  font-weight: var(--ds-weight-bold);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-button {
+  border-radius: 8px;
+}
+.layout-prompt .ds-main .ds-pane {
+  padding-block-start: var(--ds-space-4);
+}
+.layout-prompt .ds-main .ds-pane__title {
+  position: static;
+  transform: none;
+  max-inline-size: none;
+  padding-inline: 0;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-color-text);
+  background: transparent;
+}
+.layout-prompt .ds-main .ds-pane__title::before {
+  content: '✓ 0' / '';
+  padding: 0 var(--ds-space-2);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--ds-color-done) 16%, transparent);
+  color: var(--ds-color-done);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .ds-main .ds-pane__title::after {
+  content: none;
+}
+
+/* Machines (LOOK103): the list in one pane in the left column, the command above the title, the action as a link, one add button */
+.layout-prompt .prompt-page {
+  display: grid;
+  gap: var(--ds-space-4);
+  padding-block-start: var(--ds-space-4);
+}
+@media (min-width: 1100px) {
+  .layout-prompt .prompt-page--machines {
+    max-inline-size: calc(100% - 26rem - var(--ds-space-5));
+  }
+}
+.layout-prompt .prompt-page .ds-pane__cli {
+  position: static;
+  transform: none;
+  padding-inline: 0;
+  margin-block-end: var(--ds-space-1);
+  background: transparent;
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-page .ds-table__action .ds-button,
+.layout-prompt .prompt-page td:last-child .ds-button {
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-link, var(--ds-color-primary));
+  font-weight: var(--ds-weight-regular, 400);
+  text-align: start;
+}
+.layout-prompt:has(.prompt-page--machines) .ds-action-bar {
+  justify-content: flex-end;
+}
+.layout-prompt:has(.prompt-page--machines) .ds-action-bar .ds-button {
+  inline-size: auto;
+}
+
+/* Machine (LOOK103): the numbered list of the sections on the left, the action and the sections on the right */
+.layout-prompt .prompt-split {
+  display: grid;
+  gap: var(--ds-space-4);
+  align-items: start;
+}
+@media (min-width: 900px) {
+  .layout-prompt .prompt-split {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+  .layout-prompt .prompt-side {
+    position: sticky;
+    inset-block-start: var(--ds-space-4);
+  }
+}
+.layout-prompt .prompt-main {
+  display: grid;
+  gap: var(--ds-space-4);
+  min-inline-size: 0;
+}
+.layout-prompt .prompt-sections {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .prompt-stopbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+  margin: 0;
+}
+.layout-prompt .prompt-hint {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-jump {
+  padding: var(--ds-space-3);
+  border: 1px solid var(--ds-color-divider);
+  border-radius: 10px;
+  background: var(--ds-color-surface);
+}
+.layout-prompt .prompt-jump ol {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-prompt .prompt-jump button {
+  min-block-size: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-size-1);
+  text-align: start;
+  cursor: pointer;
+}
+
+/* the prompt line's command field and the second menu row (LOOK104) */
+.layout-prompt .prompt-cmd {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+.layout-prompt .prompt-cmd__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--ds-color-text);
+  font: inherit;
+  font-size: var(--ds-size-3);
+}
+.layout-prompt .prompt-jump button [aria-hidden] {
+  color: var(--ds-color-text-muted);
+  margin-inline-end: var(--ds-space-1);
+}
+
+/* Runner (LOOK103): the two boards, six step columns, a lane per runner */
+.layout-prompt .prompt-board {
+  padding: var(--ds-space-4);
+  border: 1px solid var(--ds-color-divider);
+  border-inline-start: 4px solid var(--ds-color-done);
+  border-radius: 10px;
+  background: var(--ds-color-surface);
+  display: grid;
+  gap: var(--ds-space-2);
+}
+.layout-prompt .prompt-board__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+}
+.layout-prompt .prompt-board__sum {
+  margin: 0;
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-board__head,
+.layout-prompt .prompt-lane {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-prompt .prompt-board__head li {
+  display: flex;
+  justify-content: space-between;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: 2px solid var(--ds-color-border);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .prompt-lane li {
+  display: grid;
+  gap: var(--ds-space-2);
+  align-content: start;
+  min-inline-size: 0;
+}
+.layout-prompt .prompt-lane__name {
+  margin: var(--ds-space-2) 0 0;
+}
+.layout-prompt .prompt-card {
+  display: grid;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 4px;
+  color: var(--ds-color-text);
+  font-size: var(--ds-size-1);
+  text-decoration: none;
+}
+.layout-prompt .prompt-card[data-tone='warn'] {
+  border-color: var(--ds-color-needs-you);
+}
+.layout-prompt .prompt-card[data-tone='ok'] {
+  border-color: var(--ds-color-done);
+}
+.layout-prompt .prompt-card[data-tone='problem'] {
+  border-color: var(--ds-color-problem);
+}
+.layout-prompt .prompt-card__l1 {
+  font-weight: var(--ds-weight-bold);
+}
+.layout-prompt .prompt-card__l2,
+.layout-prompt .prompt-dim {
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .prompt-fold > summary {
+  cursor: pointer;
+}
+@media (max-width: 899px) {
+  .layout-prompt .prompt-board__head,
+  .layout-prompt .prompt-lane {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.layout-prompt .prompt-cmd__field::placeholder {
+  color: var(--ds-color-text-muted);
+}
+.layout-prompt .prompt-hits {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  z-index: 20;
+  margin: 0;
+  padding: var(--ds-space-1);
+  list-style: none;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 8px;
+}
+.layout-prompt .prompt-hits li {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.layout-prompt .prompt-hits li[data-active='true'] {
+  background: var(--ds-color-selection);
+}
+.layout-prompt .prompt-submenu .ds-topmenu__list {
+  padding-block-start: 0;
+}
+.layout-prompt .prompt-submenu .ds-topmenu__link {
+  min-height: 2.5rem;
+  font-size: var(--ds-size-2);
+  font-weight: var(--ds-weight-regular, 400);
+}
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page'],
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page']:visited,
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page']:hover,
+.layout-prompt .prompt-submenu .ds-topmenu__link[aria-current='page']:focus-visible {
+  box-shadow: inset 0 -3px 0 var(--prompt-s1);
+}
+
+/* the two menu rows sit tight under the prompt line, like the prototype's */
+.layout-prompt .ds-topmenu {
+  padding-block: 0;
+}
+.layout-prompt .prompt-submenu {
+  margin-block-start: 0;
+}
+.layout-prompt .ds-frame {
+  gap: 0;
+}
+.layout-prompt .ds-main {
+  margin-block-start: var(--ds-space-5);
+}
+
+.layout-prompt .ds-header__product,
+.layout-prompt .ds-header__status,
+.layout-prompt .ds-header__live,
+.layout-prompt .ds-header .ds-status,
+.layout-prompt .ds-header__group > * {
+  font-size: var(--ds-size-2);
+}
+.layout-prompt .ds-topmenu__list {
+  padding-block: var(--ds-space-2) 0;
+}
+.layout-prompt .ds-main .ds-h1 {
+  font-size: calc(var(--ds-size-6) * 1.3);
+}
+.layout-prompt .ds-main {
+  margin-block-start: var(--ds-space-4);
+}
+
+/* Pool setup (LOOK104): the three groups stacked as command outputs, their rows in columns like the prototype's */
+.layout-prompt .prompt-page {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .prompt-stack {
+  display: grid;
+  gap: var(--ds-space-4);
+}
+.layout-prompt .ds-cmdline {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-prompt .ds-cmdline code {
+  font: inherit;
+}
+.layout-prompt .prompt-page .ds-action-bar {
+  position: relative;
+  inset-block-end: auto;
+  margin: 0;
+  inline-size: auto;
+  max-inline-size: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  flex-wrap: nowrap;
+}
+.layout-prompt
+  .prompt-page
+  .ds-action-bar
+  > .ds-action-bar__status
+  ~ .ds-action-bar__side {
+  margin-inline-start: auto;
+}
+.layout-prompt .prompt-page .ds-action-bar__side > .ds-stack {
+  display: block;
+}
+.layout-prompt .prompt-page .ds-action-bar__side > .ds-stack > .ds-text {
+  position: absolute;
+  inset-inline-end: var(--ds-space-4);
+  inset-block-start: 100%;
+  margin: 0;
+  font-size: var(--ds-size-1);
+  text-align: end;
+}
+.layout-prompt .prompt-stack[data-groups] .ds-pane__body > .ds-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ds-space-2) var(--ds-space-5);
+}
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row,
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row[data-aside] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  min-block-size: 0;
+  padding-block: var(--ds-space-1);
+}
+.layout-prompt .prompt-stack[data-groups] .ds-choice__row .ds-choice__aside {
+  margin: 0;
+  font-size: var(--ds-size-1);
+  text-align: start;
+}
+.layout-prompt .prompt-page .ds-stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-4);
+}
+@media (max-width: 899px) {
+  .layout-prompt .prompt-page .ds-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.layout-prompt .prompt-page .ds-stat {
+  align-content: start;
+  min-block-size: 8.5rem;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+  border-block-start: 3px solid var(--ds-color-warm);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.layout-prompt .prompt-page .ds-action-bar {
+  margin-block-end: var(--ds-space-5);
+}

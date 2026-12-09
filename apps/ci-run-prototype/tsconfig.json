@@ -6,7 +6,13 @@
     "noEmit": true,
     "declaration": false,
     "declarationMap": false,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@snap/ui": ["./src/themes-css/snap/ui/index.ts"],
+      "@snap/ui/visuals": ["./src/themes-css/snap/ui/layouts/visuals.ts"],
+      "@snap/ui/lifecycle": ["./src/themes-css/snap/ui/lifecycle.ts"],
+      "@snap/contract": ["./src/themes-css/snap/contract/index.ts"]
+    }
   },
   "include": ["src", "vite.config.ts"]
 }
