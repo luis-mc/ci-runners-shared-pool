@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 08:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 08:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**16**</sub> | <sub>**194**</sub> | <sub>**967**</sub> | <sub>**66**</sub> |
+| <sub>**15**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**194**</sub> | <sub>**967**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (3)
+## Releases in flight (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -19,10 +19,10 @@ gantt
   axisFormat %H:%M
   section RELEASE-134
   R134 merge :done, r134p0, 2026-12-09T08:28, 2026-12-09T08:29
-  R134 install :active, r134p1, 2026-12-09T08:35, 2026-12-09T08:55
+  R134 install :done, r134p1, 2026-12-09T08:35, 2026-12-09T08:55
   R134 Live :milestone, r134m, 2026-12-09T08:55, 0m
   section RELEASE-135
-  R135 join :r135p0, 2026-12-09T08:55, 2026-12-09T09:10
+  R135 join :active, r135p0, 2026-12-09T08:55, 2026-12-09T09:10
   R135 ci :r135p1, 2026-12-09T09:10, 2026-12-09T09:45
   R135 merge :r135p2, 2026-12-09T09:45, 2026-12-09T09:50
   R135 install :r135p3, 2026-12-09T09:50, 2026-12-09T10:00
@@ -33,6 +33,13 @@ gantt
   R136 merge :r136p2, 2026-12-09T11:30, 2026-12-09T11:35
   R136 install :r136p3, 2026-12-09T11:35, 2026-12-09T11:45
   R136 Live :milestone, r136m, 2026-12-09T11:45, 0m
+  section RELEASE-137
+  R137 agents :r137p0, 2026-12-09T08:58, 2026-12-09T10:20
+  R137 join :r137p1, 2026-12-09T10:20, 2026-12-09T10:40
+  R137 ci :r137p2, 2026-12-09T11:35, 2026-12-09T12:10
+  R137 merge :r137p3, 2026-12-09T12:10, 2026-12-09T12:15
+  R137 install :r137p4, 2026-12-09T12:15, 2026-12-09T12:25
+  R137 Live :milestone, r137m, 2026-12-09T12:25, 0m
 ```
 
 ### RELEASE-134 — Doctor and Analytics extras, settings reload fix
@@ -57,7 +64,7 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Merge</sub> | <sub>08:28</sub> | <sub>08:29</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>08:35</sub> | <sub>08:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>08:35</sub> | <sub>08:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -84,7 +91,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>08:55</sub> | <sub>09:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>08:55</sub> | <sub>09:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>09:10</sub> | <sub>09:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>09:45</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>09:50</sub> | <sub>10:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -123,6 +130,39 @@ gantt
 
 </details>
 
+### RELEASE-137 — CI speed-ups from the LOOK243 audit
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~12:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>11 group agents ~65-75 min; CI after RELEASE-136 CI ends 11:30</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>08:58</sub> | <sub>10:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>10:20</sub> | <sub>10:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>11:35</sub> | <sub>12:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>12:10</sub> | <sub>12:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>12:15</sub> | <sub>12:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`LOOK245`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK246`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK247`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK248`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK249`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec ~10:15</sub> | <sub>—</sub> |
+| <sub>`LOOK250`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK251`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK252`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK253`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK254`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK255`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+
+</details>
+
 </details>
 
 ## Running outside a release (1)
@@ -152,7 +192,7 @@ gantt
 
 </details>
 
-## To do (15)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -162,18 +202,6 @@ gantt
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
 | <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK244`</sub> | <sub>RELEASE-137: CI speed-ups from the LOOK243 audit</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK245`</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK246`</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK247`</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK248`</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK249`</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK250`</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK251`</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK252`</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK253`</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK254`</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK255`</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
