@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**8**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**985**</sub> | <sub>**66**</sub> |
+| <sub>**2**</sub> | <sub>**8**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**189**</sub> | <sub>**985**</sub> | <sub>**68**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (4)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,55 +17,20 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-136
-  R136 join :done, r136p0, 2026-12-09T10:40, 2026-12-09T10:55
-  R136 ci :done, r136p1, 2026-12-09T10:55, 2026-12-09T11:30
-  R136 merge :done, r136p2, 2026-12-09T11:30, 2026-12-09T11:35
-  R136 install :done, r136p3, 2026-12-09T11:35, 2026-12-09T11:45
-  R136 Live :milestone, r136m, 2026-12-09T11:45, 0m
   section RELEASE-137
-  R137 agents :done, r137p0, 2026-12-09T14:22, 2026-12-09T15:15
-  R137 join :done, r137p1, 2026-12-09T15:15, 2026-12-09T15:30
-  R137 ci :active, r137p2, 2026-12-09T15:30, 2026-12-09T16:10
-  R137 merge :r137p3, 2026-12-09T16:10, 2026-12-09T16:15
-  R137 install :r137p4, 2026-12-09T16:15, 2026-12-09T16:30
-  R137 Live :milestone, r137m, 2026-12-09T16:30, 0m
+  R137 agents :active, r137p0, 2026-12-09T14:22, 2026-12-09T15:55
+  R137 join :r137p1, 2026-12-09T16:10, 2026-12-09T16:15
+  R137 ci :r137p2, 2026-12-09T16:15, 2026-12-09T16:55
+  R137 merge :r137p3, 2026-12-09T16:55, 2026-12-09T17:00
+  R137 install :r137p4, 2026-12-09T17:00, 2026-12-09T17:10
+  R137 Live :milestone, r137m, 2026-12-09T17:10, 0m
   section RELEASE-138
   R138 join :done, r138p0, 2026-12-09T14:50, 2026-12-09T15:25
   R138 ci :active, r138p1, 2026-12-09T15:25, 2026-12-09T16:05
   R138 merge :r138p2, 2026-12-09T16:05, 2026-12-09T16:10
   R138 install :r138p3, 2026-12-09T16:10, 2026-12-09T16:25
   R138 Live :milestone, r138m, 2026-12-09T16:25, 0m
-  section RELEASE-139
-  R139 agents :active, r139p0, 2026-12-09T15:00, 2026-12-09T15:40
-  R139 join :r139p1, 2026-12-09T16:30, 2026-12-09T16:40
-  R139 ci :r139p2, 2026-12-09T16:40, 2026-12-09T17:20
-  R139 merge :r139p3, 2026-12-09T17:20, 2026-12-09T17:25
-  R139 install :r139p4, 2026-12-09T17:25, 2026-12-09T17:40
-  R139 Live :milestone, r139m, 2026-12-09T17:40, 0m
 ```
-
-### RELEASE-136 — Allow Actions read fix (LOOK241)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**09 Dec ~11:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>after RELEASE-135 Live ~10:00 and plugin release ~10:40</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>10:40</sub> | <sub>10:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>10:55</sub> | <sub>11:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>11:30</sub> | <sub>11:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>11:35</sub> | <sub>11:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`LOOK241`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor: 'Allow Actions read' fix for a missing GitHub App permission</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-
-</details>
 
 ### RELEASE-137 — CI speed-ups from the LOOK243 audit
 
@@ -74,19 +39,20 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>11 group agents ~65-75 min; CI after RELEASE-136 CI ends 11:30</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~17:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>11 group agents ~65-75 min; CI after RELEASE-136 CI ends 11:30</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:22</sub> | <sub>15:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>15:15</sub> | <sub>15:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>15:30</sub> | <sub>16:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:15</sub> | <sub>16:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:22</sub> | <sub>15:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:15</sub> | <sub>16:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:55</sub> | <sub>17:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>17:00</sub> | <sub>17:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP777`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~15:10</sub> | <sub>—</sub> |
+| <sub>`CRSP788`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>09 Dec ~15:55</sub> | <sub>—</sub> |
 | <sub>`LOOK245`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>09 Dec ~15:15</sub> | <sub>—</sub> |
 | <sub>`LOOK247`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>09 Dec ~15:15</sub> | <sub>—</sub> |
 | <sub>`LOOK256`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>09 Dec ~15:15</sub> | <sub>—</sub> |
@@ -121,29 +87,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP786`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-
-</details>
-
-### RELEASE-139 — Help Settings loading fix (CRSP782)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~17:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>15:00</sub> | <sub>15:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>16:30</sub> | <sub>16:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:40</sub> | <sub>17:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:20</sub> | <sub>17:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>17:25</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP788`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>09 Dec ~15:55</sub> | <sub>—</sub> |
+| <sub>`LOOK241`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor: 'Allow Actions read' fix for a missing GitHub App permission</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -394,7 +338,7 @@ gantt
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
-| <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>09 Dec 15:16</sub> |
+| <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>09 Dec 15:34</sub> |
 | <sub>`CRSP760`</sub> | <sub>Doctor API: crsp saw field, cause links to repositories, 3 new checks (D409)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
 | <sub>`CRSP761`</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
 | <sub>`CRSP762`</sub> | <sub>Find why /settings/console reloads and fix it (D413)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
@@ -467,8 +411,8 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>12</sub> | <sub>132</sub> | <sub>621</sub> | <sub>815</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>57</sub> | <sub>188</sub> | <sub>255</sub> | <sub>75%</sub> |
+| <sub>project</sub> | <sub>11</sub> | <sub>132</sub> | <sub>621</sub> | <sub>815</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>57</sub> | <sub>188</sub> | <sub>255</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
