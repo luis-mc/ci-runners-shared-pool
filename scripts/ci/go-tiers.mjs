@@ -6,7 +6,9 @@
 // an item weighs its `seconds` in go-tiers.json (a chunk: the package's seconds / chunk count, an
 // unlisted package 2 s). Items go longest first to the lightest shard (ties: the lower one). The tiers are in scripts/ci/go-tiers.json. A package that is in no list is in the unit
 // tier (the strictest), so a new package gets the 10 s limit until someone measures it.
-// GO_TEST_OS_ONLY=1 prints only the packages with OS-specific code (go-os-packages.mjs).
+// GO_TEST_OS_ONLY=1 prints only the packages with OS-specific code (go-os-packages.mjs). LOOK247 (OPT-12):
+// there the slow packages are integration packages and `chunks` prints nothing: Windows and macOS run
+// without -race, so each of them fits the 60 s limit whole (the chunks exist only for the -race run time).
 // A listed package that no longer exists is an error: the file must not rot.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -71,8 +73,10 @@ const run =
   process.env.GO_TEST_OS_ONLY === '1' ? rels.filter((p) => isOsSpecific(p)) : rels;
 // The work items, in a stable order: [tier, package, chunk count, chunk index, seconds].
 const items = [];
+const osOnly = process.env.GO_TEST_OS_ONLY === '1';
 for (const p of run) {
-  const t = listed.get(p) ?? 'unit';
+  const listedTier = listed.get(p) ?? 'unit';
+  const t = osOnly && listedTier === 'slow' ? 'integration' : listedTier;
   const secs = tiers.seconds?.[p] ?? 2;
   if (t === 'slow') {
     const n = tiers.chunks?.[p] ?? 2;
