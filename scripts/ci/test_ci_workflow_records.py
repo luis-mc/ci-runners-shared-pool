@@ -125,6 +125,57 @@ class ReleaseRunsDoNotWait(unittest.TestCase):
         self.assertIn('del(."image-release", ."e2e-shards-release")', body)
 
 
+IMAGE_BUILD = (ROOT / ".github" / "workflows" / "image-build.yml").read_text(encoding="utf-8")
+BASE_IMAGE = (ROOT / ".github" / "workflows" / "base-image.yml").read_text(encoding="utf-8")
+
+
+def step(text, name):
+    """The text of one step, found by its `name:`."""
+    m = re.search(r"^      - name: %s\n(.*?)(?=^      - |^      # |\Z)" % re.escape(name), text, re.S | re.M)
+    assert m, name
+    return m.group(1)
+
+
+class StoredLlvmLayer(unittest.TestCase):
+    """LOOK245 (OPT-2): the image job reuses the llvm layer stored by key and still checks it."""
+
+    def test_a_hit_skips_the_build_and_a_miss_builds_as_before(self):
+        build = step(IMAGE_BUILD, "docker build llvm layer (no push)")
+        self.assertIn("steps.llvm-copy.outputs.reused != 'true'", build)
+        self.assertIn("context: images/layers/llvm", build)
+        self.assertIn("load: true", build)
+        self.assertIn("tags: crsp-layer-llvm:ci", build)
+
+    def test_the_lookup_uses_the_layer_key_and_the_layer_package(self):
+        self.assertIn("image_key.py key", step(IMAGE_BUILD, "Key of the stored llvm layer"))
+        self.assertIn("--layer llvm", step(IMAGE_BUILD, "Key of the stored llvm layer"))
+        self.assertIn("base-${ARCH}-llvm", step(IMAGE_BUILD, "Look up the stored llvm layer"))
+        copy = step(IMAGE_BUILD, "Reuse the stored llvm layer")
+        self.assertIn("docker tag", copy)
+        self.assertIn("crsp-layer-llvm:ci", copy)
+        self.assertIn("reused=false", copy)  # a failed pull falls back to the build
+
+    def test_the_job_user_check_runs_on_the_image_whether_built_or_pulled(self):
+        check = step(IMAGE_BUILD, "llvm layer tools run as the job user")
+        self.assertNotIn("if:", check)
+        for cmd in ('test "$(id -u)" != 0', "clang-cl --version", "lld-link --version", "command -v llvm-lib"):
+            self.assertIn(cmd, check)
+
+    def test_main_publishes_the_layer_with_the_labels_the_reader_checks(self):
+        push = step(BASE_IMAGE, "Build and push the llvm layer")
+        self.assertIn("context: images/layers/llvm", push)
+        self.assertIn("BASE_IMAGE=${{ steps.stored.outputs.repo }}:${{ steps.key.outputs.key }}", push)
+        self.assertIn("org.crsp.inputs-hash=${{ steps.llvm-key.outputs.key }}", push)
+        self.assertIn("org.crsp.built-by-ref=${{ github.ref }}", push)
+        self.assertIn("if: ${{ github.ref == 'refs/heads/main' }}", BASE_IMAGE)
+        self.assertIn("images/**", BASE_IMAGE)
+
+    def test_the_image_lane_record_covers_the_new_workflow_file(self):
+        shard = next(s for s in TABLE["shards"] if s["id"] == "image")
+        for f in (".github/workflows/image-build.yml", ".github/workflows/base-image.yml", "scripts/ci"):
+            self.assertIn(f, shard["inputs"])
+
+
 GATE = json.loads((ROOT / "scripts" / "delivery" / "gate.json").read_text(encoding="utf-8"))
 GO_TEST = (ROOT / "scripts" / "ci" / "go-test.sh").read_text(encoding="utf-8")
 

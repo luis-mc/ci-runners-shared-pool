@@ -8,3 +8,5 @@ Status: in progress. Release RELEASE-137. Source: LOOK243 audit (docs/work/LOOK2
 
 ## Log
 - toolchain set up per agent-common.md.
+- OPT-1 pushed (7f167bad): e2e shards and image steps moved to e2e-shards.yml / image-build.yml; two callers each.
+- OPT-2 written: image_key.py --layer llvm, base-image.yml publishes base-<arch>-llvm:<key>, image-build.yml pulls on a hit.

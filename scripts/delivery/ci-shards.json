@@ -8,7 +8,7 @@
       "os": "linux",
       "context": "base image (build only)",
       "inputs": ["images", "apps", "packages", "scripts/ci", "scripts/delivery/tools.json", ".github/workflows/ci.yml", ".github/workflows/image-build.yml", ".github/workflows/build.yml", ".github/workflows/base-image.yml"],
-      "commands": ["ci.yml image: buildx amd64 and arm64, self-checks"]
+      "commands": ["image-build.yml image: buildx amd64 and arm64, self-checks, llvm layer stored by key"]
     },
     {
       "id": "test-os",

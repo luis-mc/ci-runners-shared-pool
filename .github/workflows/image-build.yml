@@ -215,9 +215,47 @@ jobs:
           sbom: false
           cache-from: type=gha,scope=linux-packaging-${{ matrix.arch }}
           cache-to: ${{ github.ref == 'refs/heads/main' && 'type=gha,mode=max,scope=linux-packaging-${{ matrix.arch }}' || '' }}
+      # LOOK245 (OPT-2): the llvm layer is stored on ghcr by a key over the tools key and images/layers/llvm/**
+      # (scripts/ci/image_key.py key --layer llvm), published by base-image.yml on main like the tools stage. Its
+      # gha cache is written on main only and main pushes are mostly skipped, so the build below took 5.9 to 7.9
+      # min (median) plus 4 to 5 min of `load`. A hit pulls the stored image and tags it as the build would; the
+      # job-user check below runs on that same image. A miss, or any error, builds exactly as before.
+      - name: Key of the stored llvm layer
+        id: llvm-key
+        run: python3 scripts/ci/image_key.py key --arch "${{ matrix.arch }}" --layer llvm --extra "EXTRA_PACKAGES=zlib1g-dev libc++-dev"
+      - name: Look up the stored llvm layer
+        id: llvm-stored
+        env:
+          KEY: ${{ steps.llvm-key.outputs.key }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          repo="ghcr.io/${GITHUB_REPOSITORY,,}/base-${ARCH}-llvm"
+          echo "repo=${repo}" >> "$GITHUB_OUTPUT"
+          start=$(date +%s)
+          python3 scripts/ci/image_key.py lookup --repo "$repo" --key "$KEY"
+          echo "lookup ${repo}:${KEY}: $(( $(date +%s) - start )) s"
+      - name: Reuse the stored llvm layer
+        id: llvm-copy
+        if: ${{ steps.llvm-stored.outputs.hit == 'true' }}
+        env:
+          REPO: ${{ steps.llvm-stored.outputs.repo }}
+          DIGEST: ${{ steps.llvm-stored.outputs.digest }}
+          RUN_ID: ${{ steps.llvm-stored.outputs.run_id }}
+        run: |
+          start=$(date +%s)
+          if docker pull "${REPO}@${DIGEST}" && docker tag "${REPO}@${DIGEST}" crsp-layer-llvm:ci; then
+            took=$(( $(date +%s) - start ))
+            echo "reused llvm layer ${DIGEST} built by main (run ${RUN_ID}), pulled in ${took} s"
+            echo "- ${{ matrix.arch }}: reused llvm layer \`${DIGEST}\` built by main (run ${RUN_ID}), pulled in ${took} s" >> "$GITHUB_STEP_SUMMARY"
+            echo "reused=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pull failed: the llvm layer builds"
+            echo "reused=false" >> "$GITHUB_OUTPUT"
+          fi
       # CRSP209: its own cache scope (llvm-<arch>) read and written here; with the
       # base digest should now be stable (provenance off above) the 10.7 min layer is a cache hit.
       - name: docker build llvm layer (no push)
+        if: ${{ steps.llvm-copy.outputs.reused != 'true' }}
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: images/layers/llvm
