@@ -377,6 +377,11 @@
   border-width: 2px;
   box-shadow: 3px 3px 0 var(--ds-color-divider);
 }
+/* Pixel's button rule shadows with filter: drop-shadow, which on a see-through header button also shadows the
+   letters (ghost text). Header buttons keep only the box's hard shadow. */
+:root[data-layout='pixel'] .ds-header .ds-button {
+  filter: none;
+}
 @media (max-width: 599px) {
   :root[data-layout='pixel'] {
     --tb-cell: 4px;
