@@ -89,6 +89,7 @@ func workflowFindings(ctx context.Context, env doctor.Env, id workflows.CheckID)
 			out = append(out, doctor.Finding{Check: check, Subject: s, Severity: doctor.Warn,
 				Title:  fmt.Sprintf("%d %s in %s fail %s", len(fails), jobWord(len(fails)), r.FullName, check),
 				Detail: strings.Join(fails, "\n"),
+				Saw:    fmt.Sprintf("%d %s of %d checked fail %s in %s.", len(fails), jobWord(len(fails)), checked, check, r.FullName),
 				Fix:    doctor.Fix{Text: fixText(id), Link: consolepath.Repository(r.FullName)}})
 		case checked == 0 && skipped > 0:
 			out = append(out, skip(check, s, "The workflow files of "+r.FullName+" could not be checked",

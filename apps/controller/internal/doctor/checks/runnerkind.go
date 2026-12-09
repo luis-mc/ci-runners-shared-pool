@@ -42,6 +42,7 @@ func repoEphemeralCapacity(ctx context.Context, env doctor.Env) []doctor.Finding
 			f.Severity = doctor.Warn
 			f.Title = r.FullName + " runs on ephemeral runners only and the pool has none to make"
 			f.Detail = "Its jobs would wait. No online machine has room set aside for ephemeral runners."
+			f.Saw = "The pool reported no room for ephemeral runners."
 			f.Fix = doctor.Fix{Text: "Add runners and choose Ephemeral, or set the repository to Any runner if it may use a persistent runner.", Link: addRunnersLink}
 		}
 		out = append(out, f)
@@ -73,6 +74,7 @@ func runnerUnclean(ctx context.Context, env doctor.Env) []doctor.Finding {
 		out = append(out, doctor.Finding{Check: "runner.unclean", Subject: runnerSubject(r), Severity: doctor.Fail,
 			Title:  r.Name + " is not clean and takes no new job",
 			Detail: "The clean-up of its last job failed: " + r.UncleanReason + ". It takes no new job until it is clean.",
+			Saw:    "The clean-up of its last job failed: " + r.UncleanReason + ".",
 			Fix:    doctor.Fix{Text: "Open the runner, read why, and use Clear now once the cause is gone. The pool cleans it again before the next job.", Link: consolepath.PoolRunners}})
 	}
 	if len(out) == 0 && len(rs) > 0 {

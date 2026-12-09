@@ -48,6 +48,7 @@ func TestMachineEngineSaysWhichEngineAndWhetherItAnswers(t *testing.T) {
 	if len(fs) != 8 {
 		t.Fatalf("%d findings", len(fs))
 	}
+	wantSaw(t, fs...)
 	for name, want := range map[string]struct {
 		sev doctor.Severity
 		in  string

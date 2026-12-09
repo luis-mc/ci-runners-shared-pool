@@ -397,6 +397,36 @@ func TestIntegrationGroupsAndStats(t *testing.T) {
 	}
 }
 
+func TestIntegrationHourlyStats(t *testing.T) {
+	s := jobsDB(t)
+	ctx := context.Background()
+	now := time.Date(2026, 12, 8, 13, 30, 0, 0, time.UTC)
+	mk := func(id int64, res jobsdata.Result, done time.Time, run int) {
+		j := mkJob(id, "test", jobsdata.Done, res, done.Add(-time.Duration(run+10)*time.Second), 10, run)
+		must(t, s.UpsertJob(ctx, j))
+	}
+	mk(1, jobsdata.Success, now.Add(-10*time.Minute), 100)             // this hour
+	mk(2, jobsdata.Failure, now.Add(-20*time.Minute), 200)             // this hour
+	mk(3, jobsdata.Success, now.Add(-3*time.Hour), 50)                 // 10:xx
+	mk(4, jobsdata.Success, now.Add(-30*time.Hour), 50)                // before the 24 hours
+	mk(5, jobsdata.Success, now.Add(-23*time.Hour-20*time.Minute), 50) // 14:00 yesterday is the first hour
+	pts, err := s.HourlyStats(ctx, now, jobsdata.JobFilter{})
+	must(t, err)
+	if len(pts) != 24 || pts[23].Day != "2026-12-08T13:00:00Z" || pts[0].Day != "2026-12-07T14:00:00Z" {
+		t.Fatalf("points %+v", pts)
+	}
+	if pts[23].Jobs != 2 || pts[23].Failed != 1 || pts[23].RunP50 == 0 || pts[20].Jobs != 1 {
+		t.Errorf("hours %+v / %+v", pts[23], pts[20])
+	}
+	total := 0
+	for _, p := range pts {
+		total += p.Jobs
+	}
+	if total != 4 || pts[0].Jobs != 1 {
+		t.Errorf("total %d, first %+v", total, pts[0])
+	}
+}
+
 func TestIntegrationPruneBoundaries(t *testing.T) {
 	s := jobsDB(t)
 	ctx := context.Background()

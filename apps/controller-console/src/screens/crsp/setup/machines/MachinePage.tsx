@@ -1,16 +1,16 @@
 // CRSP735 (prototype `machine7.tsx`): Setup > Machines > one machine, ONE page that merges the Pool machine page and the
 // Setup one. The prototype's panes come first (what needs a look, the load, the jobs here, runners, disks, job stats,
 // busy slots, machine facts); the actions of the machine (pause, restart the service, remove) and its recovery sit
-// right under what needs a look. The console's other settings (limits, uptime, when it works, Docker disk, backends,
-// budget and slots, pool size) are in the one More section at the end, with the Save bar of the page.
-import { MoreSection, Section } from '@crsp/ui';
+// right under what needs a look. CRSP763 (D410): the panes sit in the prototype's tabs (Overview, Runners, Jobs,
+// Settings, Health); the console's settings (limits, uptime, when it works, Docker disk, backends, budget and slots,
+// pool size) are the Settings tab, with the Save bar of the page.
+import { Section } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { MachineDetail } from '../../../machines/Machines';
 import { MachinePanes } from '../../common/machinePanes';
 import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
-import { WORDS } from '../../common/words';
 
 export function MachinePage() {
   const { id = '' } = useParams();
@@ -26,18 +26,20 @@ export function MachinePage() {
                 {p.recovery}
               </>
             }
+            settings={
+              <>
+                <Section title="Facts">{p.facts}</Section>
+                {p.runners}
+                {p.limits}
+                {p.uptime}
+                {p.policy}
+                {p.docker}
+                {p.form}
+                {p.status}
+              </>
+            }
           />
           {p.actions}
-          <MoreSection title={WORDS.more}>
-            <Section title="Facts">{p.facts}</Section>
-            {p.runners}
-            {p.limits}
-            {p.uptime}
-            {p.policy}
-            {p.docker}
-            {p.form}
-            {p.status}
-          </MoreSection>
           {p.edit}
           {p.dialogs}
         </MachineTrail>

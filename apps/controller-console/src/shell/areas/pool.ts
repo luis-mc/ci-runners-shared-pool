@@ -7,6 +7,7 @@ import { JOBS_LIVE, REPOSITORIES_LIVE, RUNS_LIVE } from '../../screens/crsp/comm
 export const poolArea: NavItem = {
   to: REPOSITORIES_LIVE,
   label: 'Pool',
+  icon: 'pool',
   pages: [
     { to: REPOSITORIES_LIVE, label: 'Repositories' },
     { to: RUNS_LIVE, label: 'Runs' },

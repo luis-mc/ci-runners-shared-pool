@@ -23,6 +23,7 @@ func listenerGate(ctx context.Context, env doctor.Env) []doctor.Finding {
 		Title: "Persistent runners on the machine itself are gated: offline by design until a job needs them"}
 	if !on {
 		f.Severity = doctor.Info
+		f.Saw = "Gate persistent runners is off, so the gate only reports."
 		f.Title = "The listener gate is in observe mode: persistent runners keep their listener on"
 		f.Detail = "The audit log shows when crsp would have started and stopped each listener. No listener is touched until you switch enforcement on."
 		f.Fix = doctor.Fix{Text: "When the reports look right, switch on Gate persistent runners in Settings.", Link: "/settings"}

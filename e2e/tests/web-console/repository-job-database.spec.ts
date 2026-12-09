@@ -15,9 +15,8 @@ test('The rule A database for each job saves and the page says Saved.', async ({
     .on('GET', '/api/v1/repositories/:id', repository())
     .on('PATCH', POLICY, saved);
   await mock.install(page);
-  await page.goto('/pool/repositories/octo/app');
-  // CRSP734: the policy rules are in the page's one More section; open it first.
-  await page.getByText('More', { exact: true }).click();
+  await page.goto('/pool/repositories/octo/app?tab=rules');
+  // CRSP772: the policy rules are in the Rules tab.
   const rule = page.getByRole('checkbox', RULE);
   await expect(rule).not.toBeChecked();
   await rule.check();
@@ -37,9 +36,8 @@ test('A failed save says so, and Cancel puts the rule back', async ({ page }) =>
     .on('GET', '/api/v1/repositories/:id', repository())
     .on('PATCH', POLICY, failure(500, 'internal', 'The controller could not save.'));
   await mock.install(page);
-  await page.goto('/pool/repositories/octo/app');
-  // CRSP734: the policy rules are in the page's one More section; open it first.
-  await page.getByText('More', { exact: true }).click();
+  await page.goto('/pool/repositories/octo/app?tab=rules');
+  // CRSP772: the policy rules are in the Rules tab.
   const rule = page.getByRole('checkbox', RULE);
   await rule.check();
   await page.getByRole('button', { name: 'Save', exact: true }).click();

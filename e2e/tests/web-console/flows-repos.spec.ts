@@ -121,8 +121,7 @@ test('The repository policy asks first before public forks are allowed', async (
     .on('GET', '/api/v1/repositories/:id', repository())
     .on('PATCH', '/api/v1/repositories/:id/policy', repository().policy);
   await mock.install(page);
-  await page.goto('/pool/repositories/octo/app');
-  await openFolds(page); // the Policy pane sits in the page's More fold
+  await page.goto('/pool/repositories/octo/app?tab=rules'); // CRSP772: the Policy pane is in the Rules tab
   await page.getByRole('checkbox', { name: 'Run jobs from public forks' }).check();
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Allow jobs from public forks?' });

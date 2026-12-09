@@ -47,7 +47,7 @@ for (const width of [360, 393, 1300]) {
       for (const name of ['Repository', 'Machine', 'Runner'])
         await expect(page.getByLabel(name, { exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'More filters' })).toHaveCount(0);
-      await page.getByText('More', { exact: true }).click();
+      await page.locator('summary').getByText('More', { exact: true }).click();
       await expect(page.getByLabel('How far back')).toBeVisible();
       expect(await noSideScroll(page)).toBe(true);
       await page.waitForLoadState('networkidle');

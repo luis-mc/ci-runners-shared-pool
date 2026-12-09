@@ -2,6 +2,7 @@ package checks
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -44,6 +45,7 @@ func RegisterPackages(reg *doctor.Registry, src PackageSource) {
 				Subject:  doctor.Subject{Kind: "machine", ID: f.MachineID, Name: f.MachineName},
 				Severity: doctor.Fail,
 				Title:    "Extra packages did not install on " + f.MachineName,
+				Saw:      fmt.Sprintf("%d extra %s did not install on %s (set %s).", len(f.Names), pkgWord(len(f.Names)), f.MachineName, f.SetHash),
 				Detail:   "Packages " + strings.Join(f.Names, ", ") + " (set " + f.SetHash + "): " + f.Error,
 				Fix: doctor.Fix{Text: "Correct the package names of the repository's pool, or install what the package tool needs, then add the runner again.",
 					Command: "crsp repo packages OWNER/NAME"},
@@ -51,4 +53,11 @@ func RegisterPackages(reg *doctor.Registry, src PackageSource) {
 		}
 		return out
 	}))
+}
+
+func pkgWord(n int) string {
+	if n == 1 {
+		return "package"
+	}
+	return "packages"
 }
