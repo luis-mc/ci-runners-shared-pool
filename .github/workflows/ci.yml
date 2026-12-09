@@ -1019,15 +1019,30 @@ jobs:
           exit "$rc"
 
       # LOOK88: Bulletin is the default layout of a new browser, so the guards that hold for it run on it too:
-      # the action bar, the text size and the accessibility specs, once per run (shard 1), with the pages
-      # starting on Bulletin (E2E_LAYOUT=bulletin). The Terminal runs above stay as they are.
+      # the action bar, the text size and the accessibility specs, with the pages starting on Bulletin
+      # (E2E_LAYOUT=bulletin). CRSP791: they are plan items (scripts/ci/e2e_plan.py BULLETIN_SPECS, weighed as
+      # `bulletin:<spec>` in e2e-weights.json), not a fixed step on shard 1: each shard runs the ones it got, in one
+      # run with the same env and the same JSON name. Every one runs on exactly one shard. It also runs when the
+      # gating step of the shard failed, so a red shard never hides a Bulletin guard that another shard's failure
+      # used to leave untouched (the old step ran only on shard 1).
       - name: Playwright (Bulletin layout guards)
-        if: ${{ matrix.shard == 1 }}
+        if: ${{ !cancelled() }}
         env:
           E2E_BINARY: bin/crsp
           E2E_LAYOUT: bulletin
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-bulletin.json
-        run: pnpm exec playwright test e2e/tests/web-console/ux-action-bar.spec.ts e2e/tests/web-console/ux-text-size.spec.ts e2e/tests/web-console/a11y.spec.ts
+          SHARD: ${{ matrix.shard }}
+        run: |
+          all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
+          bulletin=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what bulletin)
+          if [ -z "$bulletin" ]; then
+            echo "shard $SHARD has no Bulletin guard specs"
+            exit 0
+          fi
+          echo "shard $SHARD Bulletin guard specs:"
+          echo "$bulletin"
+          # shellcheck disable=SC2086
+          pnpm exec playwright test $bulletin
 
       # CRSP791: the time of every spec file of this shard, in the job log (`e2e-time` lines), so
       # scripts/ci/e2e-weights.json can be refreshed where the artifact host is not reachable. Report only.

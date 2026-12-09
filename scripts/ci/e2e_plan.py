@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CRSP313: split the e2e suite over the shards by recorded time.
 
-    e2e_plan.py --shard K/N --what files|slices [--files-from FILE|-] [--weights FILE] [--slices S]
+    e2e_plan.py --shard K/N --what files|bulletin|slices|cost [--files-from FILE|-] [--weights FILE] [--slices S]
 
 A shard runs its spec files in one Playwright run (4 workers) and its slices of
 ux-routes.spec.ts (`--shard=a/S`, one run per slice). The old split gave every shard a
@@ -16,6 +16,13 @@ is held up by one long file takes the short ones for free. Then the S slices go 
 cheapest shard. Every file and every slice 1..S is given to exactly one shard: nothing is
 dropped. Deterministic: the same input always gives the same plan. A file with no recorded time
 weighs the median of the recorded ones. Python 3.8+, standard library only.
+
+CRSP791 (LOOK88): Bulletin is the default layout of a new browser, so three guard specs (BULLETIN_SPECS) run a second
+time with the pages starting on Bulletin (E2E_LAYOUT=bulletin). They used to be one fixed CI step on shard 1 that the
+plan did not know (5 min on top of the shard). Now each of them is a plan item of its own, weighed under the key
+`bulletin:<spec path>` in e2e-weights.json, and goes to whichever shard it fits. A shard runs the Bulletin items it got in
+one more Playwright run after its files (`--what bulletin`); that run costs its own wall time plus SLICE_OVERHEAD.
+Every Bulletin item belongs to exactly one shard, like every file and slice.
 """
 from __future__ import annotations
 
@@ -28,10 +35,23 @@ from pathlib import Path
 WORKERS = 4
 SLICES = 16
 SLICE_OVERHEAD = 6.0  # seconds: server start and Playwright start of one more run
+BULLETIN_PREFIX = "bulletin:"
+BULLETIN_SPECS = (
+    "e2e/tests/web-console/ux-action-bar.spec.ts",
+    "e2e/tests/web-console/ux-text-size.spec.ts",
+    "e2e/tests/web-console/a11y.spec.ts",
+)
 
 
 def files_wall(seconds: list[float]) -> float:
     return max(max(seconds), sum(seconds) / WORKERS) if seconds else 0.0
+
+
+def group_wall(keys, w) -> float:
+    """Wall time of what one shard runs besides slices: its files, then its Bulletin run (own server start)."""
+    plain = [w[k] for k in keys if not k.startswith(BULLETIN_PREFIX)]
+    bulletin = [w[k] for k in keys if k.startswith(BULLETIN_PREFIX)]
+    return files_wall(plain) + (files_wall(bulletin) + SLICE_OVERHEAD if bulletin else 0.0)
 
 
 def place_slices(base, slices, slice_cost):
@@ -44,10 +64,13 @@ def place_slices(base, slices, slice_cost):
     return mine, cost
 
 
-def plan(files, timings, routes_wall, shards, slices):
+def plan(files, timings, routes_wall, shards, slices, bulletin=BULLETIN_SPECS):
+    """Returns (files per shard, Bulletin specs per shard, slices per shard, cost per shard)."""
     known = [timings[f] for f in files if f in timings]
     fill = statistics.median(known) if known else 1.0
     w = {f: timings.get(f, fill) for f in sorted(set(files))}
+    for b in bulletin:
+        w[BULLETIN_PREFIX + b] = timings.get(BULLETIN_PREFIX + b, timings.get(b, fill))
     slice_cost = routes_wall / slices + SLICE_OVERHEAD
     # Start: longest first onto the shard with the fewest file seconds.
     got = [[] for _ in range(shards)]
@@ -58,7 +81,7 @@ def plan(files, timings, routes_wall, shards, slices):
         tot[k] += w[f]
 
     def score(g):
-        base = [files_wall([w[x] for x in grp]) for grp in g]
+        base = [group_wall(grp, w) for grp in g]
         _, cost = place_slices(base, slices, slice_cost)
         return (max(cost), sum(c * c for c in cost))
 
@@ -87,15 +110,17 @@ def plan(files, timings, routes_wall, shards, slices):
                     break
             if improved:
                 break
-    base = [files_wall([w[x] for x in grp]) for grp in got]
+    base = [group_wall(grp, w) for grp in got]
     mine, cost = place_slices(base, slices, slice_cost)
-    return [sorted(g) for g in got], mine, cost
+    plain = [sorted(x for x in g if not x.startswith(BULLETIN_PREFIX)) for g in got]
+    bul = [sorted(x[len(BULLETIN_PREFIX):] for x in g if x.startswith(BULLETIN_PREFIX)) for g in got]
+    return plain, bul, mine, cost
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--shard", required=True, help="K/N, K from 1")
-    ap.add_argument("--what", choices=["files", "slices", "cost"], required=True)
+    ap.add_argument("--what", choices=["files", "bulletin", "slices", "cost"], required=True)
     ap.add_argument("--files-from", default="-")
     ap.add_argument("--weights", default="scripts/ci/e2e-weights.json")
     ap.add_argument("--slices", type=int, default=SLICES)
@@ -107,9 +132,11 @@ def main(argv=None) -> int:
     data = json.loads(Path(a.weights).read_text(encoding="utf-8"))
     text = sys.stdin.read() if a.files_from == "-" else Path(a.files_from).read_text(encoding="utf-8")
     files = [x.strip().replace("\\", "/") for x in text.splitlines() if x.strip()]
-    got, mine, cost = plan(files, data["seconds"], float(data["routes_wall_seconds"]), n, a.slices)
+    got, bul, mine, cost = plan(files, data["seconds"], float(data["routes_wall_seconds"]), n, a.slices)
     if a.what == "files":
         print("\n".join(got[k - 1]))
+    elif a.what == "bulletin":
+        print("\n".join(bul[k - 1]))
     elif a.what == "slices":
         print("\n".join(str(s) for s in mine[k - 1]))
     else:

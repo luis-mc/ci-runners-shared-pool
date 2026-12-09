@@ -94,6 +94,49 @@ class E2ePlan(unittest.TestCase):
         n = int(re.search(r'--shard="\$s/(\d+)"', wf).group(1))
         self.assertEqual(sorted(int(s) for s in slices), list(range(1, n + 1)))
 
+    def test_every_file_slice_and_bulletin_item_lands_in_exactly_one_shard(self):
+        """CRSP791: the Bulletin layout guards are plan items; each one runs on exactly one shard."""
+        sys.path.insert(0, str(ROOT / "scripts/ci"))
+        import e2e_plan
+
+        files = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "e2e/tests").rglob("*.spec.ts")
+            if p.name != "ux-routes.spec.ts"
+        )
+        got, bulletin, slices = [], [], []
+        for k in range(1, 5):
+            got += self._run(k, "files", files)
+            bulletin += self._run(k, "bulletin", files)
+            slices += self._run(k, "slices", files)
+        self.assertEqual(sorted(got), files)
+        self.assertEqual(sorted(bulletin), sorted(e2e_plan.BULLETIN_SPECS))
+        self.assertEqual(sorted(int(s) for s in slices), list(range(1, 17)))
+        for spec in e2e_plan.BULLETIN_SPECS:
+            self.assertIn(spec, files, f"{spec} is a Bulletin guard but not a spec file")
+
+    def test_bulletin_guards_are_the_ones_the_workflow_named(self):
+        """The three specs of LOOK88 stay the Bulletin set; the workflow no longer lists them itself."""
+        sys.path.insert(0, str(ROOT / "scripts/ci"))
+        import e2e_plan
+
+        self.assertEqual(
+            sorted(e2e_plan.BULLETIN_SPECS),
+            sorted(f"e2e/tests/web-console/{n}.spec.ts" for n in ("ux-action-bar", "ux-text-size", "a11y")),
+        )
+        wf = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn("--what bulletin", wf)
+        self.assertIn("E2E_LAYOUT: bulletin", wf)
+
+    def test_bulletin_items_are_weighed(self):
+        """Each Bulletin item has a weight of its own (`bulletin:<spec>`), not the plain file's."""
+        sys.path.insert(0, str(ROOT / "scripts/ci"))
+        import e2e_plan
+
+        data = json.loads((ROOT / "scripts/ci/e2e-weights.json").read_text())
+        for spec in e2e_plan.BULLETIN_SPECS:
+            self.assertIn(e2e_plan.BULLETIN_PREFIX + spec, data["seconds"], f"no Bulletin weight for {spec}")
+
     def test_slowest_shard_is_close_to_the_fastest(self):
         files = sorted(
             p.relative_to(ROOT).as_posix()
@@ -108,7 +151,31 @@ class E2eWeights(unittest.TestCase):
     def test_weighted_files_exist(self):
         w = json.loads((ROOT / "scripts/ci/e2e-weights.json").read_text())["seconds"]
         for f in w:
+            f = f[len("bulletin:"):] if f.startswith("bulletin:") else f
             self.assertTrue((ROOT / f).is_file(), f"{f} has a weight but does not exist")
+
+    def test_at_most_a_tenth_of_the_spec_files_have_no_weight(self):
+        """CRSP791: a file with no weight costs the median in the plan; too many and the shards drift apart
+        (33 of 70 had none on 9 Dec and shard 4 ran 38 files). Refresh e2e-weights.json from a full CI run
+        (the `e2e-time` lines of the shard jobs, scripts/ci/e2e_times_log.py)."""
+        w = json.loads((ROOT / "scripts/ci/e2e-weights.json").read_text())["seconds"]
+        files = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "e2e/tests").rglob("*.spec.ts")
+            if p.name != "ux-routes.spec.ts"
+        )
+        missing = [f for f in files if f not in w]
+        self.assertLessEqual(
+            len(missing), len(files) // 10, f"{len(missing)} of {len(files)} spec files have no weight: {missing}"
+        )
+
+    def test_the_weight_check_fails_when_more_than_a_tenth_are_missing(self):
+        """The rule above, shown on made-up data: 8 of 70 pass, 8 of 70 + 1 fail."""
+        files = [f"e2e/tests/f{i}.spec.ts" for i in range(70)]
+        weights = {f: 1.0 for f in files[:63]}  # 7 missing: allowed
+        self.assertLessEqual(len([f for f in files if f not in weights]), len(files) // 10)
+        weights = {f: 1.0 for f in files[:62]}  # 8 missing: more than a tenth
+        self.assertGreater(len([f for f in files if f not in weights]), len(files) // 10)
 
 
 if __name__ == "__main__":
