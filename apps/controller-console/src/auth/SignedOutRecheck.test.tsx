@@ -1,0 +1,53 @@
+// LOOK232: one 401 from a data call does not sign the user out while /api/v1/me still answers 200.
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { apiError, renderApp, signedIn } from '../testing/mock';
+
+afterEach(cleanup);
+
+describe('A 401 from a data call (LOOK232)', () => {
+  it('asks /me once and keeps the page when the session is still good', async () => {
+    const a = signedIn().on('GET', '/api/v1/settings', () =>
+      apiError(401, 'unauthenticated', 'sign in first'),
+    );
+    renderApp(a, '/settings');
+    await waitFor(() => expect(a.count('GET', '/api/v1/settings')).toBeGreaterThan(0));
+    await waitFor(() => expect(a.count('GET', '/api/v1/me')).toBeGreaterThan(1));
+    expect(screen.queryByRole('heading', { name: 'Sign in' })).toBeNull();
+  });
+
+  it('signs out when /me answers 401 too', async () => {
+    let over = false;
+    const a = signedIn()
+      .on('GET', '/api/v1/settings', () =>
+        over ? apiError(401, 'unauthenticated', 'sign in first') : {},
+      )
+      .on('GET', '/api/v1/me', () =>
+        over
+          ? apiError(401, 'unauthenticated', 'sign in first')
+          : {
+              user: {
+                id: 1,
+                login: 'octo',
+                role: 'owner',
+                added_at: '2026-11-01T10:00:00Z',
+              },
+              csrf: 'tok',
+              github_signin: { state: 'active' },
+            },
+      );
+    renderApp(a, '/settings');
+    await screen.findByRole('button', { name: /Audit log/ });
+    over = true;
+    fireEvent.click(screen.getByRole('button', { name: /Audit log/ }));
+    fireEvent.click(
+      within(await screen.findByRole('navigation', { name: 'You are here' })).getByRole(
+        'link',
+        {
+          name: 'Settings',
+        },
+      ),
+    );
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
+  });
+});
