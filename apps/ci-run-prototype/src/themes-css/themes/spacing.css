@@ -1,0 +1,21 @@
+/* Owner, 09 Dec 19:00: in every layout a menu number keeps a space from its word, and a button's words keep a space
+   from its edge (the lit menu item, a boxed tab). Loaded after the layouts, so it sets the floor each one keeps. */
+:root[data-layout] .ds-frame :is(.ds-topmenu__link, .ds-topmenu__sublink) {
+  column-gap: 0.45em;
+}
+:root:is(
+    [data-layout='current'],
+    [data-layout='radar'],
+    [data-layout='phosphor'],
+    [data-layout='gates'],
+    [data-layout='mission']
+  )
+  .ds-frame
+  :is(.ds-topmenu__link, .ds-topmenu__sublink) {
+  padding-inline: var(--ds-space-2, 8px);
+}
+:root[data-layout]:not([data-layout='bulletin'], [data-layout='pixel'])
+  .ds-frame
+  .ds-tab {
+  padding-inline: var(--ds-space-2, 8px);
+}
