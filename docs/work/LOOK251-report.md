@@ -25,5 +25,5 @@ No test or suite touched. Same build step and flags per target; only legs unused
 ## Proof
 - First CI try failed at parse: a job-level `if` cannot read `matrix`. Fixed: the `web` job now builds the matrix (`plan` step, jq filter over the six legs) and `binary` uses `fromJSON(needs.web.outputs.matrix)`; the upload step is `if: matrix.upload`.
 - installer-unix run 48267685668 (workflow_dispatch on this branch, head f7e6c383): success. Matrix had only linux-amd64 and darwin-arm64; deb, rpm, agent deb and macos pkg smokes passed. Build legs: 55 s + 155 s (before: six legs, 362 to 428 s of extra legs). After: 0 min for the four dropped legs.
-- Defaults (all six) used by ci.yml and release.yml: jq filter checked locally with all six (6 legs, all upload), two (2), and upload subset (upload flag false for darwin). ci.yml dispatch on this branch started to show six legs.
+- Defaults (all six) used by ci.yml and release.yml: jq filter checked locally with all six (6 legs, all upload), two (2), and upload subset (upload flag false for darwin). ci.yml run 48268624470 on this branch: all six build legs success.
 - Note: main's generated docs files are CRLF and the pre-push hook builds LF, so the branch carries regenerated docs files (line endings only; no content).
