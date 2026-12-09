@@ -127,18 +127,19 @@ set +e
       rm -f "$bin"
       if ! go test -c "${ldflags[@]}" "${build_args[@]}" -o "$bin" "$pkg"; then
         echo "$?" >> "$rc_file"
-        printf '{"Action":"build-fail","ImportPath":"%s"}\n' "$pkg"
+        printf '{"Action":"build-fail","ImportPath":"%s"}\n' "$(go list -f '{{.ImportPath}}' "$pkg")"
         bin=""
         continue
       fi
       pkg_dir=$(go list -f '{{.Dir}}' "$pkg")
+      pkg_path=$(go list -f '{{.ImportPath}}' "$pkg")
     fi
     [ -n "$bin" ] && [ -x "$bin" ] || continue
     names=$(cd "$pkg_dir" && "$bin" -test.list '.' | grep -E '^(Test|Example|Fuzz)' || true)
     integration_run=$(printf '%s
 ' "$names" | awk -v n="$count" -v k="$k" 'NF && (NR - 1) % n == k { a = a (a ? "|" : "") $0 } END { if (a) print "^(" a ")$" }')
     [ -n "$integration_run" ] || continue
-    (cd "$pkg_dir" && go tool test2json -p "$pkg" -t "$bin" -test.v=test2json -test.paniconexit0 -test.timeout=60s \
+    (cd "$pkg_dir" && go tool test2json -p "$pkg_path" -t "$bin" -test.v=test2json -test.paniconexit0 -test.timeout=60s \
       "${test_args[@]}" -test.run="$integration_run") || echo "$?" >> "$rc_file"
   done <<< "$chunked_pkgs"
 } | node scripts/ci/go-test-summary.mjs "$json"
