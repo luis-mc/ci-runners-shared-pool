@@ -16,6 +16,10 @@ const event = (id: number, action: string) => ({
   result: 'done',
 });
 
+// LOOK249 (OPT-30): the wizards ask for their plan every TIMING.planPollMs (1000 ms). The clock is faked and one poll period
+// is run at once where a test waits for the plan to answer, so the test does not wait for the real second.
+const POLL_MS = 1000;
+
 test('Audit log: Export saves a file named for what it holds, then the stamp (UX-39)', async ({
   page,
 }) => {
@@ -107,6 +111,7 @@ test('Turn on the pool: Stop ends the plan stopped and Done says what is left', 
       return plan('applying');
     });
   await mock.install(page);
+  await page.clock.install();
   await page.goto('/pool/repositories/turn-on');
   await page.getByRole('checkbox', { name: 'Select octo/app' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
@@ -114,6 +119,7 @@ test('Turn on the pool: Stop ends the plan stopped and Done says what is left', 
   // Later steps cannot be pressed while the work runs, and Stop is there.
   await expect(page.locator('[data-primary][aria-busy="true"]')).toBeDisabled();
   await page.getByRole('button', { name: 'Stop' }).click();
+  await page.clock.runFor(POLL_MS);
   await expect(page.getByText(/Stopped\. 0 of 1 repository done, 1 left\./)).toBeVisible({
     timeout: 10_000,
   });
@@ -166,10 +172,12 @@ test('Add runners: Stop ends the plan stopped and Done says what is left', async
       return plan('applying');
     });
   await mock.install(page);
+  await page.clock.install();
   await page.goto('/pool/runners/add');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Add 1 runner' }).click();
   await page.getByRole('button', { name: 'Stop' }).click();
+  await page.clock.runFor(POLL_MS);
   await expect(
     page.getByText(/Stopped\. 1 steps were done and 1 are left\./),
   ).toBeVisible({
@@ -218,11 +226,13 @@ test('Add runners: Linux on a Windows machine is planned and added to the pool',
     .on('POST', '/api/v1/runner-plans/:id/apply', poolPlan('applying', 'running'))
     .on('GET', '/api/v1/runner-plans/:id', poolPlan('done', 'done'));
   await mock.install(page);
+  await page.clock.install();
   await page.goto('/pool/runners/add');
   await page.getByRole('radio', { name: /^Ephemeral/ }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByText('Add ephemeral runner crsp-pool-1')).toBeVisible();
   await page.getByRole('button', { name: 'Allow 1 ephemeral runner' }).click();
+  await page.clock.runFor(POLL_MS);
   await expect(page.getByText('The runners are added.')).toBeVisible({ timeout: 10_000 });
   expect(mock.count('POST', '/api/v1/runner-plans')).toBe(1);
 });
@@ -242,10 +252,12 @@ test('Add runners: a failed runner ends at Done with its reason and a next step'
     .on('POST', '/api/v1/runner-plans/:id/apply', poolPlan('applying', 'running'))
     .on('GET', '/api/v1/runner-plans/:id', failedPlan);
   await mock.install(page);
+  await page.clock.install();
   await page.goto('/pool/runners/add');
   await page.getByRole('radio', { name: /^Ephemeral/ }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Allow 1 ephemeral runner' }).click();
+  await page.clock.runFor(POLL_MS);
   await expect(
     page.getByText(/1 failed, 0 done\. build failed \(exit 1\)\./),
   ).toBeVisible({
@@ -286,10 +298,12 @@ test('Add runners: a failed storage step shows one sentence and Repair and try a
     .on('POST', '/api/v1/runner-plans/:id/apply', poolPlan('applying', 'running'))
     .on('GET', '/api/v1/runner-plans/:id', failedPlan);
   await mock.install(page);
+  await page.clock.install();
   await page.goto('/pool/runners/add');
   await page.getByRole('radio', { name: /^Ephemeral/ }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Allow 1 ephemeral runner' }).click();
+  await page.clock.runFor(POLL_MS);
   await expect(
     page.getByText(
       /1 failed, 0 done\. crsp could not prepare its storage for Linux runners on /,
@@ -348,6 +362,7 @@ test('Add runners: a public repository preselects Ephemeral, with its reason, an
 }) => {
   const mock = addApi('public');
   await mock.install(page);
+  await page.clock.install();
   await page.goto('/pool/runners/add');
   await expect(page.getByRole('radio', { name: /^Ephemeral/ })).toBeChecked();
   await expect(
@@ -359,6 +374,7 @@ test('Add runners: a public repository preselects Ephemeral, with its reason, an
     page.getByText(/Up to 1 ephemeral runner at once on GameRoomPC/),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Allow 1 ephemeral runner' }).click();
+  await page.clock.runFor(POLL_MS);
   await expect(page.getByText('The runners are added.')).toBeVisible({ timeout: 10_000 });
   expect(planned(mock)).toMatchObject({ os: 'linux', kind: 'ephemeral' });
 });
@@ -368,6 +384,7 @@ test('Add runners: a pool of private repositories preselects Persistent and keep
 }) => {
   const mock = addApi('private');
   await mock.install(page);
+  await page.clock.install();
   await page.goto('/pool/runners/add');
   // Persistent runs on the machine itself (runners R5.134): on this Windows machine that is a Windows runner.
   await page.getByRole('radio', { name: /^Windows/ }).click();
@@ -383,6 +400,7 @@ test('Add runners: a pool of private repositories preselects Persistent and keep
   ).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Add 1 runner' }).click();
+  await page.clock.runFor(POLL_MS);
   await expect(page.getByText('The runners are added.')).toBeVisible({ timeout: 10_000 });
   expect(planned(mock)).toMatchObject({
     os: 'windows',

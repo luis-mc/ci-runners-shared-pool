@@ -9,6 +9,8 @@ import {
   queuedJob,
   runningJob,
 } from './jobs-doctor-fixtures';
+// How often the Doctor page asks for its run: POLL_MS in apps/controller-console/src/screens/doctor/Doctor.tsx.
+const DOCTOR_POLL_MS = 3000;
 
 // Waiting and running jobs are on Pool > Jobs (live); the finished jobs are its History switch, with a server search,
 // the Result filter, a range (in More) and the CSV export.
@@ -133,6 +135,9 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
       findings: [finding()],
     }));
   await mock.install(page);
+  // LOOK249 (OPT-30): the page asks for the run every POLL_MS (3000 ms, Doctor.tsx). The clock is faked and a changed answer is
+  // followed by one poll period run at once, so the test does not wait for the real seconds.
+  await page.clock.install();
   await page.goto('/doctor');
   // CRSP745 (prototype LOOK214): one To fix table holds every problem, worst first, the object as a link and its fix
   // on the row; Passing folds the checks that pass by area.
@@ -145,6 +150,7 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
   await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   expect(mock.count('POST', '/api/v1/doctor/runs')).toBe(1);
   state = 'done';
+  await page.clock.runFor(DOCTOR_POLL_MS);
   await expect(page.getByRole('button', { name: 'Run checks again' })).toBeEnabled({
     timeout: 10_000,
   });
@@ -153,6 +159,7 @@ test('Doctor: opens with a run of its own (CRSP665), then Run checks again is bu
   await page.getByRole('button', { name: 'Run checks again' }).click();
   await expect(page.getByRole('button', { name: /Checking/ })).toBeDisabled();
   state = 'done';
+  await page.clock.runFor(DOCTOR_POLL_MS);
   await expect(page.getByRole('button', { name: 'Run checks again' })).toBeEnabled({
     timeout: 10_000,
   });
