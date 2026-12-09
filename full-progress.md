@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 10:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 10:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-134
-  R134 install :r134p0, 2026-12-09T10:30, 2026-12-09T10:45
+  R134 install :active, r134p0, 2026-12-09T10:30, 2026-12-09T10:45
   R134 Live :milestone, r134m, 2026-12-09T10:45, 0m
   section RELEASE-135
   R135 join :done, r135p0, 2026-12-09T08:33, 2026-12-09T09:10
@@ -63,7 +63,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Install</sub> | <sub>10:30</sub> | <sub>10:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:30</sub> | <sub>10:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
