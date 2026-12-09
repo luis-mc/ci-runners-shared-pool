@@ -1029,6 +1029,13 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-bulletin.json
         run: pnpm exec playwright test e2e/tests/web-console/ux-action-bar.spec.ts e2e/tests/web-console/ux-text-size.spec.ts e2e/tests/web-console/a11y.spec.ts
 
+      # CRSP791: the time of every spec file of this shard, in the job log (`e2e-time` lines), so
+      # scripts/ci/e2e-weights.json can be refreshed where the artifact host is not reachable. Report only.
+      - name: Spec file times (log)
+        if: ${{ always() }}
+        continue-on-error: true
+        run: python3 scripts/ci/e2e_times_log.py
+
       # Quarantined specs (e2e/quarantine.json) still run and report, but cannot
       # fail the build. CRSP209: an empty list (it is [] now) skips the step; it
       # booted the server and Playwright to find 0 specs.
