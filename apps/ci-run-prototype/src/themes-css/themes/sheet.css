@@ -154,7 +154,7 @@
 :root[data-layout='sheet']
   .ds-header
   :is(
-    .ds-header__login > .ds-link,
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
     .ds-usermenu > .ds-button,
     .ds-header__role,
     .ds-header__commands
@@ -169,7 +169,9 @@
   font-size: 0.875rem;
   text-decoration: none;
 }
-:root[data-layout='sheet'] .ds-header .ds-header__login > .ds-link {
+:root[data-layout='sheet']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
   min-inline-size: 5.5rem;
   justify-content: center;
   color: var(--ds-color-primary);
@@ -191,7 +193,7 @@
 :root[data-layout='sheet']
   .ds-header
   :is(
-    .ds-header__login > .ds-link,
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
     .ds-usermenu > .ds-button,
     .ds-header__commands
   ):focus-visible {
@@ -209,10 +211,16 @@
   }
   :root[data-layout='sheet']
     .ds-header
-    :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
     padding-inline: var(--ds-space-2);
   }
-  :root[data-layout='sheet'] .ds-header .ds-header__login > .ds-link {
+  :root[data-layout='sheet']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
     min-inline-size: 0;
   }
   :root[data-layout='sheet'] .ds-header :is(.ds-usermenu, .ds-header__commands) {

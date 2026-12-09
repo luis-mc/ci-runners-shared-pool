@@ -130,7 +130,7 @@
 :root[data-layout='prompt']
   .ds-header
   :is(
-    .ds-header__login > .ds-link,
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
     .ds-usermenu > .ds-button,
     .ds-header__role,
     .ds-header__commands
@@ -155,7 +155,9 @@
     0.75rem 50%
   );
 }
-:root[data-layout='prompt'] .ds-header .ds-header__login > .ds-link {
+:root[data-layout='prompt']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
   --tc-seg: var(--prompt-s0);
   padding-inline-start: var(--ds-space-3);
   clip-path: polygon(
@@ -181,7 +183,7 @@
 :root[data-layout='prompt']
   .ds-header
   :is(
-    .ds-header__login > .ds-link,
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
     .ds-usermenu > .ds-button,
     .ds-header__commands
   ):focus-visible {
@@ -207,13 +209,19 @@
   }
   :root[data-layout='prompt']
     .ds-header
-    :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
     padding-inline: calc(2px + 0.75rem);
   }
   :root[data-layout='prompt'] .ds-header :is(.ds-usermenu, .ds-header__commands) {
     margin-inline-start: calc(-1 * var(--ds-space-2) - 0.5rem);
   }
-  :root[data-layout='prompt'] .ds-header .ds-header__login > .ds-link {
+  :root[data-layout='prompt']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
     padding-inline-start: var(--ds-space-2);
   }
 }

@@ -1,5 +1,6 @@
 // Layout primitives. Apps pass data and children; they never write a class or a style (UX-2, R6.8).
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Pane } from './Pane';
 import { CommandLine } from './FrameExtras';
 import { LIVE_WORDS } from './Live';
@@ -121,12 +122,22 @@ function LiveDot({ live }: { live: PageLive }) {
     open,
     () => setOpen(false),
   );
-  return (
+  // Owner, 09 Dec 19:15: the live mark sits in the top bar, before the version, drawn like it; the page header keeps
+  // it only where the frame has no top-bar slot for it.
+  const [slot, setSlot] = useState<Element | null>(null);
+  useEffect(() => {
+    setSlot(document.querySelector('.ds-header .ds-header__live'));
+  }, []);
+  const mark = (
     <span className="ds-page-header__live">
       <button
         ref={buttonRef}
         type="button"
-        className="ds-page-header__live-mark"
+        className={
+          slot
+            ? 'ds-page-header__live-mark ds-header__live-chip'
+            : 'ds-page-header__live-mark'
+        }
         aria-label={`${live.word ?? LIVE_WORDS.live} ${live.at}. ${live.text}`}
         aria-expanded={open}
         title={live.text}
@@ -147,6 +158,7 @@ function LiveDot({ live }: { live: PageLive }) {
       ) : null}
     </span>
   );
+  return slot ? createPortal(mark, slot) : mark;
 }
 
 /** LOOK222: the one control row of a page top: its segmented choices, then its filter part, then the result count at the

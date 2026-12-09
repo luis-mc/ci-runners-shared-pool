@@ -49,7 +49,11 @@
 }
 :root[data-layout='neon']
   .ds-header
-  :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ) {
   padding-inline: var(--ds-space-3);
   border: 1.5px solid var(--ds-color-primary);
   border-radius: 999px;
@@ -79,7 +83,11 @@
   }
   :root[data-layout='neon']
     .ds-header
-    :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
     padding-inline: var(--ds-space-2);
   }
 }

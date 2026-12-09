@@ -102,7 +102,11 @@
 }
 :root[data-layout='gates']
   .ds-header
-  :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ) {
   padding-inline: var(--ds-space-3);
   border: 1px solid color-mix(in srgb, var(--ds-color-text) 25%, var(--ds-color-page));
   border-radius: var(--ds-radius-1);
@@ -119,7 +123,9 @@
   text-transform: uppercase;
   text-decoration: none;
 }
-:root[data-layout='gates'] .ds-header .ds-header__login > .ds-link {
+:root[data-layout='gates']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
   color: var(--ds-color-warm);
 }
 :root[data-layout='gates'] .ds-header .ds-header__role {
@@ -138,7 +144,11 @@
   }
   :root[data-layout='gates']
     .ds-header
-    :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
     padding-inline: var(--ds-space-2);
     letter-spacing: 0.02em;
   }

@@ -113,14 +113,18 @@
 :root[data-layout='mission'] .ds-header .ds-header__frame {
   padding-inline: var(--ds-space-3);
 }
-:root[data-layout='mission'] .ds-header .ds-header__login > .ds-link {
+:root[data-layout='mission']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
   padding-inline: var(--ds-space-2);
   font-family: var(--ds-font-mono);
   letter-spacing: 0.08em;
   color: var(--ds-color-text);
 }
 /* the go lamp */
-:root[data-layout='mission'] .ds-header .ds-header__login > .ds-link::before {
+:root[data-layout='mission']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip)::before {
   content: '';
   inline-size: 0.6rem;
   block-size: 0.6rem;
@@ -169,7 +173,9 @@
     padding-inline: var(--ds-space-2);
     letter-spacing: 0.02em;
   }
-  :root[data-layout='mission'] .ds-header .ds-header__login > .ds-link {
+  :root[data-layout='mission']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
     padding-inline: 0;
     letter-spacing: 0;
   }

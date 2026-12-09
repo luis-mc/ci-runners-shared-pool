@@ -121,7 +121,7 @@
   .ds-header__state:not(:has(> :not(:empty))) {
   display: none;
 }
-:root[data-layout] .ds-header .ds-header__login > .ds-link,
+:root[data-layout] .ds-header :is(.ds-header__login > .ds-link, .ds-header__live-chip),
 :root[data-layout] .ds-header .ds-usermenu > .ds-button,
 :root[data-layout] .ds-header .ds-header__commands {
   display: inline-flex;
