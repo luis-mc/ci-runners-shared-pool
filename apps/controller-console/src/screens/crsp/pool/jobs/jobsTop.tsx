@@ -4,7 +4,7 @@
 // problem tone above 0. Each tab keeps its own address.
 import { PageHeader, useNow } from '@crsp/ui';
 import { useMemo } from 'react';
-import { HistorySwitch, useNoCrumbs } from '../../common/listParts';
+import { HistorySwitch } from '../../common/listParts';
 import { JOBS_HISTORY, JOBS_ISSUES, JOBS_LIVE } from '../../common/links';
 import { useFinishedJobs, useLiveJobs } from '../../common/model/hooks';
 import type { JobItem } from '../../common/model/types';
@@ -40,7 +40,6 @@ export function useJobIssues():
 }
 
 export function JobsTop() {
-  useNoCrumbs();
   const t = useNow() / 1000;
   const issues = useJobIssues();
   const running = issues?.live.filter((j) => j.state === 'running').length ?? 0;

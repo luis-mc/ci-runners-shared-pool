@@ -9,7 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata/reconcile"
@@ -104,7 +103,7 @@ type fakeGrants struct {
 	calls int
 }
 
-func (g *fakeGrants) Grant(_ context.Context, _ auth.Principal, in repos.GrantInput) (repos.GrantView, error) {
+func (g *fakeGrants) GrantState(_ context.Context, in repos.GrantInput) (repos.GrantView, error) {
 	g.calls++
 	if len(in.Needs) != 1 || in.Needs[0] != "actions:read" {
 		return repos.GrantView{}, errors.New("unexpected need")
@@ -366,3 +365,6 @@ func TestSplitEdgeCases(t *testing.T) {
 		t.Fatalf("%d %d %d", len(got[0]), len(got[1]), len(got[2]))
 	}
 }
+
+// The real repos service is the grant reader of the job log; it needs no user principal (LOOK232).
+var _ Granter = (*repos.Service)(nil)
