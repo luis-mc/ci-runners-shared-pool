@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 09:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 09:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**13**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**196**</sub> | <sub>**967**</sub> | <sub>**66**</sub> |
+| <sub>**10**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**199**</sub> | <sub>**967**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -24,10 +24,10 @@ gantt
   section RELEASE-135
   R135 join :done, r135p0, 2026-12-09T08:33, 2026-12-09T09:10
   R135 ci :done, r135p1, 2026-12-09T09:12, 2026-12-09T09:45
-  R135 fix :active, r135p2, 2026-12-09T09:45, 2026-12-09T10:10
-  R135 merge :r135p3, 2026-12-09T10:10, 2026-12-09T10:15
-  R135 install :r135p4, 2026-12-09T10:15, 2026-12-09T10:30
-  R135 Live :milestone, r135m, 2026-12-09T10:30, 0m
+  R135 fix :active, r135p2, 2026-12-09T09:45, 2026-12-09T10:25
+  R135 merge :r135p3, 2026-12-09T10:25, 2026-12-09T10:30
+  R135 install :r135p4, 2026-12-09T10:30, 2026-12-09T10:45
+  R135 Live :milestone, r135m, 2026-12-09T10:45, 0m
   section RELEASE-136
   R136 join :r136p0, 2026-12-09T10:40, 2026-12-09T10:55
   R136 ci :r136p1, 2026-12-09T10:55, 2026-12-09T11:30
@@ -88,15 +88,15 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~10:30**</sub> | <sub>[PR #957](https://github.com/luis-mc/ci-runners-shared-pool/pull/957)</sub> | <sub>guard red on Repair button; fix e24f1c8f waits for CI end, then rerun</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~10:45**</sub> | <sub>[PR #957](https://github.com/luis-mc/ci-runners-shared-pool/pull/957)</sub> | <sub>fix 8fd6eda4 pushed 09:48; CI ~35 min, then merge, tag, install</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>08:33</sub> | <sub>09:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>09:12</sub> | <sub>09:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>09:45</sub> | <sub>10:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>10:10</sub> | <sub>10:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>10:15</sub> | <sub>10:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>09:45</sub> | <sub>10:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>10:25</sub> | <sub>10:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:30</sub> | <sub>10:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -157,10 +157,10 @@ gantt
 | <sub>`LOOK248`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
 | <sub>`LOOK249`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec ~10:15</sub> | <sub>—</sub> |
 | <sub>`LOOK250`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
-| <sub>`LOOK251`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
-| <sub>`LOOK252`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
-| <sub>`LOOK254`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK251`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK252`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK253`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK254`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK255`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
@@ -482,7 +482,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>10</sub> | <sub>139</sub> | <sub>611</sub> | <sub>810</sub> | <sub>81%</sub> |
-| <sub>look</sub> | <sub>13</sub> | <sub>57</sub> | <sub>180</sub> | <sub>254</sub> | <sub>72%</sub> |
+| <sub>look</sub> | <sub>10</sub> | <sub>60</sub> | <sub>180</sub> | <sub>254</sub> | <sub>72%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
