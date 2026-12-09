@@ -8449,6 +8449,12 @@ type DoctorFinding struct {
 	// Items The things the finding lists, for example the runner leftovers of a machine (doctor R5.48).
 	Items *[]RunnerLeftover `json:"items,omitempty"`
 
+	// Machine The machine a runner finding belongs to, so the console can say "3 runners on GameRoomPC are offline" in one row.
+	Machine *struct {
+		Id   string `json:"id"`
+		Name string `json:"name"`
+	} `json:"machine,omitempty"`
+
 	// Manual The steps to do by hand, one entry per operating system. Shown under "I'll do it myself"; first only when crsp cannot fix the finding.
 	Manual     *[]DoctorManualSteps `json:"manual,omitempty"`
 	Milestone  int                  `json:"milestone"`

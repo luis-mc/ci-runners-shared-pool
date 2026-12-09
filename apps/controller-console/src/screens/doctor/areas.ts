@@ -6,17 +6,31 @@ type Severity = Schemas['Severity'];
 type Finding = Schemas['DoctorFinding'];
 
 export const AREAS: [string, string][] = [
+  ['pool', 'Pool'],
+  ['github', 'GitHub and webhook'],
+  ['repo', 'Repositories'],
   ['machine', 'Machines'],
-  ['backend', 'Backends'],
   ['runner', 'Runners'],
-  ['github', 'GitHub registration'],
-  ['repo', 'Repository variables'],
-  ['workflow', 'Workflow labels'],
-  ['controller', 'Controller'],
+  ['cache', 'Images and caches'],
 ];
 
+/** The check prefixes that belong to an area whose name is not their own (prototype's six areas). */
+const AREA_OF_PREFIX: Record<string, string> = {
+  backend: 'pool',
+  controller: 'pool',
+  demand: 'pool',
+  timers: 'pool',
+  security: 'pool',
+  workflow: 'repo',
+  container: 'machine',
+  kvm: 'machine',
+  vm: 'machine',
+  listener: 'runner',
+};
+
 export function areaOf(check: string): string {
-  const prefix = check.split('.')[0] ?? check;
+  const raw = check.split('.')[0] ?? check;
+  const prefix = AREA_OF_PREFIX[raw] ?? raw;
   return (
     AREAS.find(([p]) => p === prefix)?.[1] ??
     prefix.charAt(0).toUpperCase() + prefix.slice(1)

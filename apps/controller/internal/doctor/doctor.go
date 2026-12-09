@@ -149,8 +149,10 @@ type Finding struct {
 	Manual []ManualSteps `json:"manual,omitempty"`
 	// CapacityHint is set only while jobs wait for a label no machine can take soon.
 	CapacityHint *CapacityHint `json:"capacity_hint,omitempty"`
-	Milestone    int           `json:"milestone"`
-	CheckedAt    time.Time     `json:"checked_at"`
+	// Machine is the machine a runner finding belongs to (LOOK237): the console groups the runners of one machine.
+	Machine   *Subject  `json:"machine,omitempty"`
+	Milestone int       `json:"milestone"`
+	CheckedAt time.Time `json:"checked_at"`
 }
 
 // ManualSteps are the steps to do by hand on one system (linux, macos or windows).

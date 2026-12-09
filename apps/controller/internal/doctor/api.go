@@ -35,6 +35,12 @@ func (f Finding) API() gen.DoctorFinding {
 		}
 		out.CapacityHint = ch
 	}
+	if m := f.Machine; m != nil && m.ID != "" {
+		out.Machine = &struct {
+			Id   string `json:"id"`
+			Name string `json:"name"`
+		}{Id: m.ID, Name: m.Name}
+	}
 	if f.Detail != "" {
 		d := f.Detail
 		out.Detail = &d

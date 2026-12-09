@@ -349,6 +349,10 @@ func TestRunnerRegistered(t *testing.T) {
 		if want[f.Subject.Name] != f.Severity {
 			t.Errorf("%s = %s", f.Subject.Name, f.Severity)
 		}
+		// LOOK237: the finding names its runner's machine, so the console can group the runners of one machine.
+		if f.Machine == nil || f.Machine.ID != up.MachineID || f.Machine.ID == "" {
+			t.Errorf("%s: machine = %+v, want the machine %q of the runner", f.Subject.Name, f.Machine, up.MachineID)
+		}
 	}
 	if g.calls["runners"] != 1 {
 		t.Errorf("runner list read %d times, want once per run", g.calls["runners"])

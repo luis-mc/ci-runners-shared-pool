@@ -15934,6 +15934,15 @@ components:
             $ref: '#/components/schemas/DoctorManualSteps'
         capacity_hint:
           $ref: '#/components/schemas/DoctorCapacityHint'
+        machine:
+          type: object
+          description: The machine a runner finding belongs to, so the console can say "3 runners on GameRoomPC are offline" in one row.
+          required: [id, name]
+          properties:
+            id:
+              type: string
+            name:
+              type: string
         milestone:
           type: integer
         checked_at:
