@@ -1,5 +1,5 @@
 import { cleanup, configure } from '@testing-library/react';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
 // Every findBy and waitFor waits up to 5 s: a slow shared runner must not fail a
 // test that only waits for a screen to settle (owner decision D105).
@@ -116,8 +116,15 @@ beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 });
 
-afterEach(() => {
+// A lazy screen whose import is still running when its file ends would fail after the
+// module runner closes, and React would keep that failure for the next file's screen.
+afterAll(async () => {
+  await vi.dynamicImportSettled();
+});
+
+afterEach(async () => {
   cleanup();
+  await vi.dynamicImportSettled();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();

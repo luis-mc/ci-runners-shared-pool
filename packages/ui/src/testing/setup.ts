@@ -1,5 +1,5 @@
 import { cleanup } from '@testing-library/react';
-import { afterEach, beforeEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
 // Files of one worker share one jsdom and one module graph (isolate: false), so
 // every test must leave the world as it found it. The first load of this file
@@ -112,8 +112,15 @@ beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 });
 
-afterEach(() => {
+// A lazy screen whose import is still running when its file ends would fail after the
+// module runner closes, and React would keep that failure for the next file's screen.
+afterAll(async () => {
+  await vi.dynamicImportSettled();
+});
+
+afterEach(async () => {
   cleanup();
+  await vi.dynamicImportSettled();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
