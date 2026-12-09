@@ -17,3 +17,15 @@ Plan: CRSP789 (`origin/CRSP789-shard-balance:docs/work/CRSP789-report.md`). Owne
 Measured Bulletin items (run 48345261095, seconds of test time): a11y 254.8, ux-action-bar 219.3, ux-text-size 14.0. A spec file runs on one worker, so `bulletin:a11y` is an indivisible 255 s (+6 s run start) item. Planned shard cost with the new weights: 184 / 184 / 261 / 235 (max/mean 1.21, below 1.35), but the existing test `scripts/ci/test_ci_tiers.py::E2ePlan::test_slowest_shard_is_close_to_the_fastest` asserts max < 1.25 x min. The other items total 603 s over three shards (avg 201 s), so min cannot reach 209 s: the assertion cannot pass without splitting a spec (not allowed) or loosening the assertion (not allowed). Needed from the owner: allow that test to use the CI rule instead (max <= `ci_report.shard_ratio_max` x mean, read from .delivery/config.json), or allow one more e2e shard, or split the a11y spec.
 Run 48345261095 (old plan, new Go weights, old fixed Bulletin step): Go race 420 / 387 / 587 / 566 s job time, max/mean 1.20; e2e 1/4 472 s, 2/4 351 s, 3/4 192 s, 4/4 191 s (old planner, unmeasured files).
 Not done: proof run of the new plan, shard_balance.py check, branch_gate, removal of docs/work.
+
+## Part 2 (9 Dec): 5th e2e shard, NOT READY
+Tried: ci.yml e2e matrix 1..5, names `K/5`, the three `e2e_plan.py --shard "$SHARD/5"` calls, quarantine `--shard=K/5`, tests parameterised with N=5 (patch: docs/work/CRSP791-5shard-attempt.patch; `e2e_plan.py` needs no change, it reads N from `--shard`). Go race stays 4.
+Planned cost per shard (seconds, same weights, total 864 s whatever N):
+| shards | per shard | max/min | max/mean |
+|---|---|---|---|
+| 3 | 288 / 288 / 288 | 1.00 | 1.00 |
+| 4 | 184 / 184 / 261 / 235 | 1.42 | 1.21 |
+| 5 | 262 / 120 / 120 / 235 / 127 | 2.18 | 1.52 |
+| 6 | 262 / 235 / 96 / 88 / 92 / 92 | 2.98 | 1.82 |
+A 5th shard makes it worse: two indivisible items (a11y 261 s, ux-action-bar 235 s) fix max, while more shards lower the mean and the min. `max < 1.25 x min` cannot hold for 5 shards (min would have to be >= 210 s, total needed >= 1050 s, only 864 s exist), and max/mean 1.52 is above the 1.35 CI limit too. Not pushed as code; no proof run started (it would measure a known-worse plan).
+Options for the owner: (a) 3 e2e shards: planned 288/288/288, both rules pass, wall time per shard about 5 min plus setup; (b) keep 4 shards and let `test_slowest_shard_is_close_to_the_fastest` use the CI rule (max <= shard_ratio_max x mean, 1.21 passes); (c) split the a11y spec (not allowed now).

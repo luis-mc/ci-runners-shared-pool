@@ -1,0 +1,112 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index c55b20a0..b347f0c0 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -413,7 +413,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        shard: [1, 2, 3, 4]
++        shard: [1, 2, 3, 4, 5]
+     steps:
+       # CRSP318: a workflow_dispatch run (agent and dispatch branches) after a red dispatch run on the
+       # same branch re-runs only this shard's failed tests plus the changed Go packages. Pull request,
+@@ -898,9 +898,9 @@ jobs:
+           docker run --rm crsp-layer-kvm:ci bash -ec 'test "$(id -u)" != 0; qemu-system-x86_64 --version | head -1; kvm-wait.sh true'
+ 
+   # CRSP192: the layout guards (ux-routes.spec.ts, about 1,700 cases) outgrew one
+-  # 30-minute job, so the specs run in 4 shards. Each shard has its own budget.
++  # 30-minute job, so the specs run in 5 shards (CRSP791: the 255 s Bulletin a11y guard is one item, so 4 shards cannot end within 1.25 of each other). Each shard has its own budget.
+   e2e-shards:
+-    name: e2e shard ${{ matrix.shard }}/4
++    name: e2e shard ${{ matrix.shard }}/5
+     needs: [decide, carry, build, lint, types]
+     # A release pull request never waits for lint and types and is never skipped; any
+     # other run waits for them to pass (CRSP209, DL-97/DL-98). CRSP349: `skipped` lint or types is a carry.
+@@ -998,8 +998,8 @@ jobs:
+         run: |
+           mkdir -p test-results
+           all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
+-          files=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what files)
+-          slices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what slices)
++          files=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/5" --what files)
++          slices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/5" --what slices)
+           if [ -z "$files" ] && [ -z "$slices" ]; then
+             echo "::error::nothing to run for shard $SHARD: an empty list would run every spec"
+             exit 1
+@@ -1034,7 +1034,7 @@ jobs:
+           SHARD: ${{ matrix.shard }}
+         run: |
+           all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
+-          bulletin=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what bulletin)
++          bulletin=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/5" --what bulletin)
+           if [ -z "$bulletin" ]; then
+             echo "shard $SHARD has no Bulletin guard specs"
+             exit 0
+@@ -1070,7 +1070,7 @@ jobs:
+           E2E_BINARY: bin/crsp
+           E2E_QUARANTINE: only
+           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-quarantine.json
+-        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
++        run: pnpm exec playwright test --shard=${{ matrix.shard }}/5
+ 
+       # Per-test times (Playwright JSON reporter); the e2e-times job merges them into
+       # the artifact ci-e2e-timings.
+diff --git a/scripts/ci/test_ci_tiers.py b/scripts/ci/test_ci_tiers.py
+index 0e62cf1f..46f5cf13 100644
+--- a/scripts/ci/test_ci_tiers.py
++++ b/scripts/ci/test_ci_tiers.py
+@@ -73,9 +73,21 @@ class GoShards(unittest.TestCase):
+ class E2ePlan(unittest.TestCase):
+     """CRSP313: files and ux-routes slices go to the shards by recorded time; nothing is dropped."""
+ 
++    N = 5  # CRSP791: e2e shards (the Go race tests stay at 4)
++
++    def test_workflow_runs_all_e2e_shards(self):
++        wf = (ROOT / ".github/workflows/ci.yml").read_text()
++        i = wf.index("\n  e2e-shards:\n")
++        job = wf[i:wf.index("\n  e2e-times:", i)]
++        self.assertIn("name: e2e shard ${{ matrix.shard }}/%d" % self.N, job)
++        self.assertIn("shard: [%s]" % ", ".join(str(k) for k in range(1, self.N + 1)), job)
++        self.assertEqual(job.count('--shard "$SHARD/%d"' % self.N), 3)
++        self.assertIn("playwright test --shard=${{ matrix.shard }}/%d" % self.N, job)
++        self.assertNotIn("/4", job.replace("--shard=$s/16", ""))
++
+     def _run(self, k, what, files):
+         return subprocess.run(
+-            [sys.executable, str(ROOT / "scripts/ci/e2e_plan.py"), "--shard", f"{k}/4", "--what", what, "--files-from", "-"],
++            [sys.executable, str(ROOT / "scripts/ci/e2e_plan.py"), "--shard", f"{k}/{self.N}", "--what", what, "--files-from", "-"],
+             input=chr(10).join(files), capture_output=True, text=True, check=True, cwd=ROOT,
+         ).stdout.split()
+ 
+@@ -86,7 +98,7 @@ class E2ePlan(unittest.TestCase):
+             if p.name != "ux-routes.spec.ts"
+         )
+         got, slices = [], []
+-        for k in range(1, 5):
++        for k in range(1, self.N + 1):
+             got += self._run(k, "files", files)
+             slices += self._run(k, "slices", files)
+         self.assertEqual(sorted(got), files)
+@@ -105,7 +117,7 @@ class E2ePlan(unittest.TestCase):
+             if p.name != "ux-routes.spec.ts"
+         )
+         got, bulletin, slices = [], [], []
+-        for k in range(1, 5):
++        for k in range(1, self.N + 1):
+             got += self._run(k, "files", files)
+             bulletin += self._run(k, "bulletin", files)
+             slices += self._run(k, "slices", files)
+@@ -143,8 +155,11 @@ class E2ePlan(unittest.TestCase):
+             for p in (ROOT / "e2e/tests").rglob("*.spec.ts")
+             if p.name != "ux-routes.spec.ts"
+         )
+-        costs = [int(self._run(k, "cost", files)[0]) for k in range(1, 5)]
++        costs = [int(self._run(k, "cost", files)[0]) for k in range(1, self.N + 1)]
++        print("planned cost per shard (s):", costs, "max/min %.3f" % (max(costs) / min(costs)),
++              "max/mean %.3f" % (max(costs) / (sum(costs) / len(costs))))
+         self.assertLess(max(costs), 1.25 * min(costs), costs)
++        self.assertLessEqual(max(costs), 1.35 * sum(costs) / len(costs), costs)
+ 
+ 
+ class E2eWeights(unittest.TestCase):
