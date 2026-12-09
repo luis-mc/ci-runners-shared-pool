@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 08:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 09:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -22,11 +22,11 @@ gantt
   R134 install :done, r134p1, 2026-12-09T08:35, 2026-12-09T08:55
   R134 Live :milestone, r134m, 2026-12-09T08:55, 0m
   section RELEASE-135
-  R135 join :active, r135p0, 2026-12-09T08:55, 2026-12-09T09:10
-  R135 ci :r135p1, 2026-12-09T09:10, 2026-12-09T09:45
-  R135 merge :r135p2, 2026-12-09T09:45, 2026-12-09T09:50
-  R135 install :r135p3, 2026-12-09T09:50, 2026-12-09T10:00
-  R135 Live :milestone, r135m, 2026-12-09T10:00, 0m
+  R135 join :done, r135p0, 2026-12-09T08:33, 2026-12-09T09:10
+  R135 ci :r135p1, 2026-12-09T09:12, 2026-12-09T09:47
+  R135 merge :r135p2, 2026-12-09T09:47, 2026-12-09T09:52
+  R135 install :r135p3, 2026-12-09T09:52, 2026-12-09T10:05
+  R135 Live :milestone, r135m, 2026-12-09T10:05, 0m
   section RELEASE-136
   R136 join :r136p0, 2026-12-09T10:40, 2026-12-09T10:55
   R136 ci :r136p1, 2026-12-09T10:55, 2026-12-09T11:30
@@ -87,14 +87,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~10:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>PC restart; join 15, CI 35, merge 5, tag+install 10</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~10:05**</sub> | <sub>[PR #957](https://github.com/luis-mc/ci-runners-shared-pool/pull/957)</sub> | <sub>ready PR #957 09:10; full CI ~35 min; tag v0.1.79 then console install</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>08:55</sub> | <sub>09:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:10</sub> | <sub>09:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>09:45</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>09:50</sub> | <sub>10:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>08:33</sub> | <sub>09:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:12</sub> | <sub>09:47</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>09:47</sub> | <sub>09:52</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>09:52</sub> | <sub>10:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -393,7 +393,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (76)
+## Shipped in the last 48 hours (70)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -470,12 +470,6 @@ gantt
 | <sub>`CRSP722`</sub> | <sub>Remove references to the two researched runner services</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
 | <sub>`CRSP723`</sub> | <sub>Console breaks after an update: old page loads a deleted chunk</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
 | <sub>`RES22`</sub> | <sub>Feature research: Phoenix and Wolverine vs crsp, pick-and-track report</sub> | <sub>—</sub> | <sub>07 Dec 09:37</sub> |
-| <sub>`CRSP714`</sub> | <sub>Memory probe: wsl docker ps calls pile up when WSL hangs</sub> | <sub>CRSP718</sub> | <sub>07 Dec 09:08</sub> |
-| <sub>`CRSP716`</sub> | <sub>Windows runner re-register fails: service already exists</sub> | <sub>CRSP718</sub> | <sub>07 Dec 09:08</sub> |
-| <sub>`CRSP717`</sub> | <sub>Windows runner clean-up blocked by file in use</sub> | <sub>CRSP718</sub> | <sub>07 Dec 09:08</sub> |
-| <sub>`CRSP718`</sub> | <sub>RELEASE-127: Windows runners, pool DNS (CRSP714, 716, 717, 719, 720)</sub> | <sub>RELEASE-127</sub> | <sub>07 Dec 09:08</sub> |
-| <sub>`CRSP719`</sub> | <sub>Pool containers: DNS fails for CNAME chains</sub> | <sub>CRSP718</sub> | <sub>07 Dec 09:08</sub> |
-| <sub>`CRSP720`</sub> | <sub>Windows job hooks cannot reach agent.sock</sub> | <sub>CRSP718</sub> | <sub>07 Dec 09:08</sub> |
 
 </details>
 
