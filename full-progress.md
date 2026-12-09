@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 11:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 12:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -328,7 +328,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (80)
+## Shipped in the last 48 hours (66)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -401,20 +401,6 @@ gantt
 | <sub>`LOOK212`</sub> | <sub>Prototype cleanup B: one data model, states, words, links, facts</sub> | <sub>—</sub> | <sub>07 Dec 13:34</sub> |
 | <sub>`LOOK213`</sub> | <sub>Prototype: top bar version only, simpler Setup wizards with logs, services tab</sub> | <sub>CRSP724</sub> | <sub>07 Dec 13:34</sub> |
 | <sub>`OPS97`</sub> | <sub>Linux pool runners get a home folder</sub> | <sub>CRSP383</sub> | <sub>07 Dec 12:58</sub> |
-| <sub>`LOOK204`</sub> | <sub>Prototype: Live Runs timeline, pick runs, one shared time axis, dense rows</sub> | <sub>—</sub> | <sub>07 Dec 12:06</sub> |
-| <sub>`LOOK205`</sub> | <sub>Prototype: Overview page before Repositories, live status, health, warnings</sub> | <sub>—</sub> | <sub>07 Dec 12:06</sub> |
-| <sub>`LOOK206`</sub> | <sub>Prototype: Expand all / Collapse all for logs, timelines, foldable lists</sub> | <sub>—</sub> | <sub>07 Dec 12:06</sub> |
-| <sub>`LOOK207`</sub> | <sub>Prototype: job page steps as one timeline; run row details fixed</sub> | <sub>—</sub> | <sub>07 Dec 12:06</sub> |
-| <sub>`LOOK208`</sub> | <sub>Prototype: one reusable component per concept, audit + consolidation + guard</sub> | <sub>—</sub> | <sub>07 Dec 12:06</sub> |
-| <sub>`LOOK209`</sub> | <sub>Prototype: States page with real examples of every run and job state</sub> | <sub>—</sub> | <sub>07 Dec 12:06</sub> |
-| <sub>`LOOK210`</sub> | <sub>Prototype menu: Pool holds Repositories, Runs, Jobs, States; old Pool is Setup</sub> | <sub>—</sub> | <sub>07 Dec 12:06</sub> |
-| <sub>`LOOK197`</sub> | <sub>Runs as first screen in the prototype (D302)</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
-| <sub>`LOOK198`</sub> | <sub>IA rebuild prototype: Repositories, Runs, Jobs first; Pool management order</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
-| <sub>`LOOK199`</sub> | <sub>Density pass on LOOK198 screens</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
-| <sub>`LOOK200`</sub> | <sub>Prototype: budget per cloud source, GitHub-hosted settings, job step logs</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
-| <sub>`LOOK201`</sub> | <sub>Prototype: GitHub-like run page with job list and step log viewer</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
-| <sub>`LOOK202`</sub> | <sub>Prototype: machine detail page in tab sections</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
-| <sub>`LOOK203`</sub> | <sub>Prototype: tables fit, settings columns, themed last-runs marks</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
 
 </details>
 
