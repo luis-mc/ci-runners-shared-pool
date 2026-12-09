@@ -114,3 +114,108 @@
     --tc-gut: 1.75rem;
   }
 }
+
+/* LOOK258 topbar: the worksheet's own top rows. CRSP is cell art: the letters are filled cells on a faint grid, like
+   a conditional-format picture; above it runs the column-header strip (grey cells with their gridlines); the controls
+   are cells of the row (square, ruled), and the focused one is the selected cell with its fill handle. */
+:root[data-layout='sheet'] {
+  --tc-logo: var(--tc-logo-cells);
+  --tc-logo-ratio: var(--tc-logo-cells-ratio);
+  --tc-logo-h: 2.6rem;
+  --tc-ctl-h: 2rem;
+}
+:root[data-layout='sheet'] .ds-header,
+:root[data-layout='sheet'] .ds-header .ds-header__frame {
+  min-block-size: 0;
+}
+:root[data-layout='sheet'] .ds-header {
+  padding-block: calc(1.125rem + var(--ds-space-2)) var(--ds-space-2);
+  font-size: 0.875rem;
+  line-height: normal;
+  background:
+    repeating-linear-gradient(90deg, var(--ds-color-border) 0 1px, transparent 1px 5.5rem)
+      left top / 100% 1.125rem no-repeat,
+    linear-gradient(var(--ds-color-border) 0 0) left 1.125rem / 100% 1px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, var(--ds-color-text) 7%, var(--ds-color-surface)) 0 0
+      )
+      left top / 100% 1.125rem no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      var(--ds-color-divider) 0 1px,
+      transparent 1px 5.5rem
+    ),
+    var(--ds-color-surface);
+  border-block-end: 1px solid var(--ds-color-border);
+}
+:root[data-layout='sheet'] .ds-header .ds-header__frame {
+  padding-block: 0;
+}
+:root[data-layout='sheet']
+  .ds-header
+  :is(
+    .ds-header__login > .ds-link,
+    .ds-usermenu > .ds-button,
+    .ds-header__role,
+    .ds-header__commands
+  ) {
+  box-sizing: border-box;
+  block-size: var(--tc-ctl-h);
+  padding-inline: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 0;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+:root[data-layout='sheet'] .ds-header .ds-header__login > .ds-link {
+  min-inline-size: 5.5rem;
+  justify-content: center;
+  color: var(--ds-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-layout='sheet']
+  .ds-header
+  :is(.ds-usermenu, .ds-header__role, .ds-header__commands) {
+  margin-inline-start: calc(-1 * var(--ds-space-3) - 1px);
+}
+:root[data-layout='sheet'] .ds-header .ds-header__role {
+  color: var(--ds-color-text-muted);
+  font-style: italic;
+}
+:root[data-layout='sheet'] .ds-header .ds-header__commands .ds-kbd {
+  font-size: 0.75rem;
+}
+/* the selected cell: a thick border with the fill handle at its corner */
+:root[data-layout='sheet']
+  .ds-header
+  :is(
+    .ds-header__login > .ds-link,
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ):focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: -1px;
+  background:
+    linear-gradient(var(--ds-color-primary) 0 0) right 0 bottom 0 / 6px 6px no-repeat,
+    var(--ds-color-selection);
+}
+@media (max-width: 599px) {
+  :root[data-layout='sheet'] {
+    --tc-logo-h: 1.75rem;
+  }
+  :root[data-layout='sheet']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+    padding-inline: var(--ds-space-2);
+  }
+  :root[data-layout='sheet'] .ds-header .ds-header__login > .ds-link {
+    min-inline-size: 0;
+  }
+  :root[data-layout='sheet'] .ds-header :is(.ds-usermenu, .ds-header__commands) {
+    margin-inline-start: calc(-1 * var(--ds-space-2) - 1px);
+  }
+}
