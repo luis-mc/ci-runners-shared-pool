@@ -5,8 +5,6 @@ export default defineConfig({
   plugins: [react()],
   test: {
     name: 'web',
-    // OPT-9: one jsdom per worker; src/testing/setup.ts cleans up after each test.
-    isolate: false,
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./src/testing/setup.ts'],

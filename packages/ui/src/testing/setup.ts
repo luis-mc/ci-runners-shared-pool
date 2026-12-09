@@ -124,9 +124,8 @@ afterAll(async () => {
   await vi.dynamicImportSettled();
 });
 
-afterEach(async () => {
+afterEach(() => {
   cleanup();
-  await vi.dynamicImportSettled();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
