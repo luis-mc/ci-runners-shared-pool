@@ -113,7 +113,7 @@ describe('the five Setup tabs', () => {
   it('opens the GitHub App page with the pool name and the way to rename it', async () => {
     renderApp(
       api().on('GET', '/api/v1/pool/name', { name: 'home' }),
-      '/pool/shared/github',
+      '/pool/shared/github?tab=settings',
     );
     expect(
       await screen.findByRole('heading', { level: 1, name: 'GitHub App' }),

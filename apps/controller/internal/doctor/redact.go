@@ -25,6 +25,7 @@ func Redact(s string) string {
 func redactFinding(f Finding) Finding {
 	f.Title = Redact(f.Title)
 	f.Detail = Redact(f.Detail)
+	f.Saw = Redact(f.Saw)
 	f.Fix.Text = Redact(f.Fix.Text)
 	f.Fix.Command = Redact(f.Fix.Command)
 	f.Fix.Link = Redact(f.Fix.Link)

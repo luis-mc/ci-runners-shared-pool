@@ -93,6 +93,7 @@ func appInstallation(ctx context.Context, env doctor.Env) []doctor.Finding {
 		switch {
 		case errors.Is(err, github.ErrNotFound):
 			f.Severity, f.Title = doctor.Fail, "The App is not installed on "+i.owner
+			f.Saw = "GitHub answered not found for installation " + s.ID + " of " + i.owner + "."
 			f.Detail = "GitHub has no installation " + s.ID + ". It was removed, or the repositories are no longer shared with the App."
 			f.Fix = doctor.Fix{Text: "Install the App on " + i.owner + " again and select the pool repositories.", Link: appLink}
 		case err != nil:
@@ -100,6 +101,7 @@ func appInstallation(ctx context.Context, env doctor.Env) []doctor.Finding {
 			continue
 		case inst.Suspended:
 			f.Severity, f.Title = doctor.Fail, "The App is suspended on "+i.owner
+			f.Saw = "GitHub reports installation " + s.ID + " of " + i.owner + " as suspended."
 			f.Detail = "GitHub refuses every call for a suspended installation."
 			f.Fix = doctor.Fix{Text: "Unsuspend the App in the GitHub settings of " + i.owner + ".", Link: appLink}
 		default:
@@ -142,6 +144,7 @@ func switchPermissionWarning(i installInfo, inst github.Installation, repos []do
 	}
 	return doctor.Finding{
 		Check: "github.app.permissions", Subject: installSubject(i), Severity: doctor.Warn,
+		Saw:    "The App lacks " + strings.Join(lacks, ", ") + " (needs write) on " + i.owner + ".",
 		Title:  "Switch to crsp runners cannot open its pull request on " + i.owner + " yet",
 		Detail: "The pull request for " + wanted + " changes files under .github/workflows. The App lacks: " + strings.Join(lacks, ", ") + " (each at write).",
 		Fix:    doctor.Fix{Text: "Open Switch to crsp runners on the repository and follow the grant steps; accept the new permissions on the installation.", Link: appLink},
@@ -194,6 +197,7 @@ func appPermissions(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Severity, f.Title = doctor.OK, "The App has every permission it needs on "+i.owner
 		} else {
 			f.Severity, f.Title = doctor.Fail, "The App lacks permissions on "+i.owner
+			f.Saw = fmt.Sprintf("%d permission(s) too low on %s: %s.", len(missing), i.owner, strings.Join(missing, ", "))
 			f.Detail = "Missing: " + strings.Join(missing, ", ") + "."
 			f.Fix = doctor.Fix{Text: "Accept the permission update for the App in the GitHub settings of " + i.owner + ".", Link: appLink}
 			if len(missing) == 1 && strings.HasPrefix(missing[0], "actions ") {

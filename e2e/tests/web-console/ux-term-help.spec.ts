@@ -72,9 +72,8 @@ for (const width of [360, 393, 1300]) {
     test('the term opens its answer by press and by keyboard, and Escape closes it', async ({
       page,
     }) => {
-      await open(page, '/pool/machines/m1');
-      // CRSP735: the machine's Facts (Slots in use) are in the page's one More section; open it first.
-      await page.getByText('More', { exact: true }).click();
+      // CRSP763 (D410): the machine's Facts (Slots in use) are in the page's Settings tab.
+      await open(page, '/pool/machines/m1?tab=settings');
       const term = page.getByRole('button', { name: 'Slots in use', exact: true });
       await term.click();
       const panel = page.getByRole('group', { name: 'Slots', exact: true });

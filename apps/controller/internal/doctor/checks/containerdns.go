@@ -53,6 +53,7 @@ func machineContainerDNS(ctx context.Context, env doctor.Env) []doctor.Finding {
 		for _, p := range bad {
 			pools = append(pools, p.Pool)
 		}
+		f.Saw = plural(len(bad), "pool") + " of " + s.Machine.Name + " cannot resolve " + strings.Join(names, ", ") + "."
 		f.Detail = "The resolver of " + strings.Join(pools, ", ") + " gets no answer for " + strings.Join(names, ", ") +
 			". Downloads such as rustup fail, and the logs of a job are not uploaded. This computer itself resolves them."
 		f.Fix = doctor.Fix{Text: "Make the pool containers again with working DNS. A container with a job running is not touched."}
