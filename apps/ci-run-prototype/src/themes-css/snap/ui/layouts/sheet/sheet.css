@@ -364,7 +364,7 @@
   background: var(--ds-color-surface);
   border-block: 1px solid var(--ds-color-border);
 }
-.layout-sheet .sh-band__t {
+:root .sh-band__t {
   font-size: var(--ds-size-sm);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -375,7 +375,7 @@
   padding: var(--ds-space-1) var(--ds-space-2);
   border: 1px solid var(--ds-color-accent);
 }
-.layout-sheet .sh-blank {
+:root .sh-blank {
   min-height: 28px;
 }
 .layout-sheet .sh-runboard {

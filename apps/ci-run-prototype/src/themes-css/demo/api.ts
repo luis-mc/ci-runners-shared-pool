@@ -113,6 +113,13 @@ export function installDemoApi(): void {
       return page([1, 2, 3].map((i) => doneJob(i)));
     })
     .on('GET', '/api/v1/runs/:id', RUN)
+    // The log of a job, as main's jobs-doctor spec answers it (LOG_STEPS, LOG_LINES there), for the one step of the job fixture.
+    .on('GET', '/api/v1/jobs/:id/log', {
+      available: true,
+      step: 1,
+      steps: [{ number: 1, name: 'Set up job', state: 'passed', lines: 1, seconds: 10 }],
+      lines: [{ n: 1, text: 'Current runner version', kind: 'plain' }],
+    })
     .on('GET', '/api/v1/update/status', {
       state: 'up_to_date',
       current: '1.4.0',

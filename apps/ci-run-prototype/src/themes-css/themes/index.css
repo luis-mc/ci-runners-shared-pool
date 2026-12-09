@@ -2,6 +2,7 @@
    CSS under the root class) + a Colour scheme (main's token files, keyed on data-theme-id / data-theme-name /
    data-pal on the root). Everything here is keyed on the root attributes and draws over the ONE shared DOM: no
    content strings, colours only from the --ds-color-* tokens of the scheme. */
+@import './view-vars.css';
 @import './switcher.css';
 @import './radar.css';
 @import './bulletin.css';

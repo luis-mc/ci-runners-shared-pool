@@ -260,11 +260,11 @@
   .layout-radar .ds-page {
     gap: var(--ds-space-4);
   }
-  .layout-radar .rdr-readout .ds-stat {
+  :root .rdr-readout .ds-stat {
     padding-block-end: var(--ds-space-2);
   }
-  .layout-radar .rdr-readout .ds-stat__go,
-  .layout-radar .rdr-readout .ds-stat__label {
+  :root .rdr-readout .ds-stat__go,
+  :root .rdr-readout .ds-stat__label {
     font-size: var(--ds-size-1);
   }
 }

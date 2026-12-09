@@ -89,15 +89,15 @@
 }
 
 /* data in the mono face: ids, tags, numbers */
-.layout-gates .gb-tag,
-.layout-gates .gb-cell,
-.layout-gates .gb-cell__n,
-.layout-gates .gb-chip {
+:root .gb-tag,
+:root .gb-cell,
+:root .gb-cell__n,
+:root .gb-chip {
   font-family: var(--ds-font-mono);
 }
 
 /* ---- the route strip: the chips of the selected job, one line, a Clear button */
-.layout-gates .gb-strip {
+:root .gb-strip {
   display: flex;
   align-items: center;
   gap: var(--ds-space-2);
@@ -106,7 +106,7 @@
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
   background: var(--ds-color-page);
 }
-.layout-gates .gb-strip__chips {
+:root .gb-strip__chips {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
@@ -115,15 +115,15 @@
   padding: 0;
   list-style: none;
 }
-.layout-gates .gb-strip__chips li {
+:root .gb-strip__chips li {
   display: flex;
   align-items: center;
   gap: var(--ds-space-1);
 }
-.layout-gates .gb-strip__chips li + li {
+:root .gb-strip__chips li + li {
   color: var(--ds-color-text-inactive);
 }
-.layout-gates .gb-chip {
+:root .gb-chip {
   min-block-size: var(--ds-target-min);
   padding: var(--ds-space-1) var(--ds-space-2);
   border: var(--ds-border-thin) solid var(--ds-color-border);
@@ -133,16 +133,16 @@
   font-size: var(--ds-size-2);
   cursor: pointer;
 }
-.layout-gates .gb-chip:hover {
+:root .gb-chip:hover {
   background: var(--ds-color-selection);
 }
-.layout-gates .gb-chip[aria-current='true'] {
+:root .gb-chip[aria-current='true'] {
   border-color: var(--ds-color-primary);
 }
-.layout-gates .gb-chip__sub {
+:root .gb-chip__sub {
   color: var(--ds-color-text-muted);
 }
-.layout-gates .gb-strip__clear {
+:root .gb-strip__clear {
   min-block-size: var(--ds-target-min);
   padding: var(--ds-space-1) var(--ds-space-3);
   border: var(--ds-border-thin) solid var(--ds-color-border);
@@ -153,14 +153,14 @@
   font-size: var(--ds-size-2);
   cursor: pointer;
 }
-.layout-gates .gb-strip__idle {
+:root .gb-strip__idle {
   margin: 0;
   color: var(--ds-color-text-muted);
   font-size: var(--ds-size-2);
 }
 
 /* ---- tags: they appear on the job and on its machine; the route lights them, the rest dims */
-.layout-gates .gb-tag {
+:root .gb-tag {
   display: inline-flex;
   align-items: center;
   min-block-size: var(--ds-target-min);
@@ -172,43 +172,43 @@
   font-size: var(--ds-size-2);
   cursor: pointer;
 }
-.layout-gates .gb-tag:hover,
-.layout-gates .gb-tag[data-hot='true'] {
+:root .gb-tag:hover,
+:root .gb-tag[data-hot='true'] {
   border-color: var(--ds-color-primary);
   background: var(--ds-color-selection);
 }
-.layout-gates .gb-tag[data-route='dim'],
-.layout-gates .gb-cell[data-route='dim'],
-.layout-gates .gb-m[data-route='dim'] {
+:root .gb-tag[data-route='dim'],
+:root .gb-cell[data-route='dim'],
+:root .gb-m[data-route='dim'] {
   opacity: 0.45;
 }
-.layout-gates .gb-tag[data-route='on'],
-.layout-gates .gb-cell[data-route='on'],
-.layout-gates .gb-m[data-route='on'] {
+:root .gb-tag[data-route='on'],
+:root .gb-cell[data-route='on'],
+:root .gb-m[data-route='on'] {
   border-color: var(--ds-color-primary);
   background: var(--ds-color-selection);
 }
 
 /* ---- the machine rack: one fixed block per machine, slot cells, the waiting jobs as tags */
-.layout-gates .gb-rack {
+:root .gb-rack {
   min-inline-size: 0;
   padding: var(--ds-space-3);
   border: var(--ds-border-thin) solid var(--ds-color-divider);
   border-radius: var(--ds-radius-2);
   background: var(--ds-color-surface);
 }
-.layout-gates .gb-rack__t {
+:root .gb-rack__t {
   margin: 0;
   font-size: var(--ds-size-3);
 }
-.layout-gates .gb-rack__list {
+:root .gb-rack__list {
   display: grid;
   gap: var(--ds-space-3);
   margin: var(--ds-space-2) 0 0;
   padding: 0;
   list-style: none;
 }
-.layout-gates .gb-m {
+:root .gb-m {
   display: grid;
   gap: var(--ds-space-2);
   padding: var(--ds-space-2);
@@ -216,7 +216,7 @@
   border-radius: var(--ds-radius-1);
   background: var(--ds-color-page);
 }
-.layout-gates .gb-m__h {
+:root .gb-m__h {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -225,20 +225,20 @@
   margin: 0;
   font-size: var(--ds-size-3);
 }
-.layout-gates .gb-m__state {
+:root .gb-m__state {
   font-weight: var(--ds-weight-regular);
   color: var(--ds-color-text-muted);
 }
-.layout-gates .gb-m__state[data-state='online'] {
+:root .gb-m__state[data-state='online'] {
   color: var(--ds-color-done);
 }
-.layout-gates .gb-m__state[data-state='busy'] {
+:root .gb-m__state[data-state='busy'] {
   color: var(--ds-color-accent);
 }
-.layout-gates .gb-m__state[data-state='drained'] {
+:root .gb-m__state[data-state='drained'] {
   color: var(--ds-color-needs-you);
 }
-.layout-gates .gb-cells {
+:root .gb-cells {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ds-space-1);
@@ -246,11 +246,11 @@
   padding: 0;
   list-style: none;
 }
-.layout-gates .gb-cells li {
+:root .gb-cells li {
   display: grid;
   justify-items: center;
 }
-.layout-gates .gb-cell {
+:root .gb-cell {
   display: inline-grid;
   place-items: center;
   inline-size: var(--ds-target-min);
@@ -262,21 +262,21 @@
   color: var(--ds-color-text-inactive);
   font-size: var(--ds-size-2);
 }
-.layout-gates button.gb-cell {
+:root button.gb-cell {
   color: var(--ds-color-text);
   cursor: pointer;
 }
-.layout-gates .gb-cell[data-held='true'] {
+:root .gb-cell[data-held='true'] {
   border-color: var(--ds-color-accent);
   background: var(--ds-color-selection);
   color: var(--ds-color-accent);
 }
-.layout-gates .gb-cell__n {
+:root .gb-cell__n {
   color: var(--ds-color-text-inactive);
   font-size: var(--ds-size-1);
   line-height: 1;
 }
-.layout-gates .gb-tickets {
+:root .gb-tickets {
   display: flex;
   flex-wrap: wrap;
   gap: var(--ds-space-1);
@@ -284,23 +284,23 @@
   padding: 0;
   list-style: none;
 }
-.layout-gates .gb-m__meters {
+:root .gb-m__meters {
   display: grid;
   gap: var(--ds-space-1);
 }
-.layout-gates .gb-rack__rest {
+:root .gb-rack__rest {
   margin: var(--ds-space-2) 0 0;
   color: var(--ds-color-text-muted);
   font-size: var(--ds-size-2);
 }
 
 /* ---- the one elbow: out of the card, along the gutter, into the machine block (wide windows only) */
-.layout-gates .gb-elbow {
+:root .gb-elbow {
   position: absolute;
   inset: 0 auto auto 0;
   pointer-events: none;
 }
-.layout-gates .gb-elbow path {
+:root .gb-elbow path {
   fill: none;
   stroke: var(--ds-color-primary);
   stroke-width: 1.5;
@@ -867,14 +867,14 @@
 .layout-gates [data-screen='run'] .ds-page {
   gap: var(--ds-space-3);
 }
-.layout-gates .gb-run__rack .gb-cells {
+:root .gb-run__rack .gb-cells {
   flex-wrap: nowrap;
 }
-.layout-gates .gb-run__rack .gb-cell {
+:root .gb-run__rack .gb-cell {
   inline-size: calc(var(--ds-space-1) * 6);
   block-size: calc(var(--ds-space-1) * 6);
 }
-.layout-gates .gb-run__rack .gb-tickets {
+:root .gb-run__rack .gb-tickets {
   display: grid;
 }
 @media (min-width: 1100px) {
@@ -882,7 +882,7 @@
     grid-template-columns: minmax(0, 1fr) 12.5rem;
   }
 }
-.layout-gates .gb-run__rack .gb-tag {
+:root .gb-run__rack .gb-tag {
   min-block-size: 0;
   padding-block: 0;
   font-size: var(--ds-size-1);
@@ -912,7 +912,7 @@
   margin: 0;
   color: var(--ds-color-text-muted);
 }
-.layout-gates .gates-col .gb-strip {
+:root .gates-col .gb-strip {
   margin-inline: calc(var(--ds-page-gutter) * -1);
   min-block-size: 0;
   padding-block: var(--ds-space-2);

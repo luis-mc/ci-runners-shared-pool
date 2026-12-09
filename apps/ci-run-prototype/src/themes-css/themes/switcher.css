@@ -35,5 +35,5 @@ body {
   color: var(--ds-color-text-muted);
 }
 .tc-switch__theme strong {
-  color: var(--ds-color-primary);
+  color: var(--ds-color-text);
 }
