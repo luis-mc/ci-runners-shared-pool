@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -79,7 +79,7 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>elapsed 9m 47s</sub> | <sub>[CI run 48336289556 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289556 "CI run 48336289556 · pull request on CRSP785-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>elapsed 15m 08s</sub> | <sub>[CI run 48336289556 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289556 "CI run 48336289556 · pull request on CRSP785-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>0m 56s</sub> | <sub>[dev-standards run 48336289571 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289571 "dev-standards run 48336289571 · pull request on CRSP785-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 06s</sub> | <sub>[Package run 48336289682 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289682 "Package run 48336289682 · pull request on CRSP785-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 10s</sub> | <sub>[website run 48336289539 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289539 "website run 48336289539 · pull request on CRSP785-integration")</sub> |
@@ -340,7 +340,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (63)
+## Shipped in the last 48 hours (59)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -406,10 +406,6 @@ gantt
 | <sub>`LOOK221`</sub> | <sub>Filters collapsible on phones in the shared filter part</sub> | <sub>—</sub> | <sub>07 Dec 20:17</sub> |
 | <sub>`LOOK219`</sub> | <sub>Phone list rows, phone menu, repository tabs, Add runners, name suggestions</sub> | <sub>—</sub> | <sub>07 Dec 18:36</sub> |
 | <sub>`LOOK218`</sub> | <sub>Prototype: one Images page, read-only GitHub App repos, no beta channel</sub> | <sub>—</sub> | <sub>07 Dec 17:12</sub> |
-| <sub>`LOOK214`</sub> | <sub>Prototype: Doctor, Analytics, Settings, Help in the shared parts (RELEASE-130)</sub> | <sub>—</sub> | <sub>07 Dec 15:39</sub> |
-| <sub>`LOOK215`</sub> | <sub>Prototype: Analytics and Settings in the shared parts</sub> | <sub>—</sub> | <sub>07 Dec 15:39</sub> |
-| <sub>`LOOK216`</sub> | <sub>Prototype: Machines and Jobs tabs, no stat cards, no row fill</sub> | <sub>—</sub> | <sub>07 Dec 15:39</sub> |
-| <sub>`LOOK217`</sub> | <sub>Prototype: shared service pages under Setup; full Image registry page</sub> | <sub>—</sub> | <sub>07 Dec 15:39</sub> |
 
 </details>
 
