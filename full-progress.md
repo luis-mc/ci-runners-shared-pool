@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 11:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 11:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -19,14 +19,14 @@ gantt
   axisFormat %H:%M
   section RELEASE-136
   R136 join :done, r136p0, 2026-12-09T10:40, 2026-12-09T10:55
-  R136 ci :active, r136p1, 2026-12-09T10:55, 2026-12-09T11:30
-  R136 merge :r136p2, 2026-12-09T11:30, 2026-12-09T11:35
-  R136 install :r136p3, 2026-12-09T11:35, 2026-12-09T11:45
+  R136 ci :done, r136p1, 2026-12-09T10:55, 2026-12-09T11:30
+  R136 merge :done, r136p2, 2026-12-09T11:30, 2026-12-09T11:35
+  R136 install :active, r136p3, 2026-12-09T11:35, 2026-12-09T11:45
   R136 Live :milestone, r136m, 2026-12-09T11:45, 0m
   section RELEASE-137
   R137 agents :done, r137p0, 2026-12-09T08:58, 2026-12-09T10:20
   R137 join :done, r137p1, 2026-12-09T10:20, 2026-12-09T10:40
-  R137 ci :r137p2, 2026-12-09T11:35, 2026-12-09T12:10
+  R137 ci :active, r137p2, 2026-12-09T11:35, 2026-12-09T12:10
   R137 merge :r137p3, 2026-12-09T12:10, 2026-12-09T12:15
   R137 install :r137p4, 2026-12-09T12:15, 2026-12-09T12:25
   R137 Live :milestone, r137m, 2026-12-09T12:25, 0m
@@ -44,9 +44,9 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>10:40</sub> | <sub>10:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>10:55</sub> | <sub>11:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>11:30</sub> | <sub>11:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>11:35</sub> | <sub>11:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>10:55</sub> | <sub>11:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>11:30</sub> | <sub>11:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>11:35</sub> | <sub>11:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -67,7 +67,7 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>08:58</sub> | <sub>10:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>10:20</sub> | <sub>10:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>11:35</sub> | <sub>12:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>11:35</sub> | <sub>12:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>12:10</sub> | <sub>12:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>12:15</sub> | <sub>12:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -328,7 +328,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (86)
+## Shipped in the last 48 hours (80)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -415,12 +415,6 @@ gantt
 | <sub>`LOOK201`</sub> | <sub>Prototype: GitHub-like run page with job list and step log viewer</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
 | <sub>`LOOK202`</sub> | <sub>Prototype: machine detail page in tab sections</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
 | <sub>`LOOK203`</sub> | <sub>Prototype: tables fit, settings columns, themed last-runs marks</sub> | <sub>—</sub> | <sub>07 Dec 12:05</sub> |
-| <sub>`CRSP709`</sub> | <sub>Repo needs stay stale after the switch PR merges</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
-| <sub>`CRSP712`</sub> | <sub>Remove or pause machines and runners from the console</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
-| <sub>`CRSP715`</sub> | <sub>One breadcrumb only</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
-| <sub>`CRSP721`</sub> | <sub>RELEASE-128: pause/remove machines and runners, needs rescan, one breadcrumb</sub> | <sub>RELEASE-128</sub> | <sub>07 Dec 11:32</sub> |
-| <sub>`CRSP722`</sub> | <sub>Remove references to the two researched runner services</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
-| <sub>`CRSP723`</sub> | <sub>Console breaks after an update: old page loads a deleted chunk</sub> | <sub>CRSP721</sub> | <sub>07 Dec 11:32</sub> |
 
 </details>
 
