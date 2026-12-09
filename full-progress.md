@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 00:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 00:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**8**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**187**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
+| <sub>**9**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**187**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -98,6 +98,17 @@ gantt
 
 </details>
 
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>09 Dec ~03:00</sub> | <sub>Opus agent from 00:34: setup 5+read 20+build 90+checks 25; merge to review 5</sub> |
+
+</details>
+
 ## Waiting and on hold (7)
 
 <details>
@@ -115,7 +126,7 @@ gantt
 
 </details>
 
-## To do (4)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -125,7 +136,6 @@ gantt
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
 | <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
