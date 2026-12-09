@@ -135,7 +135,12 @@ const layoutsReady = (): Promise<void> => {
           Fragment,
           null,
           lazy.map((l) =>
-            createElement(l.Frame, { key: l.slug, header: null, menu: null }),
+            createElement(l.Frame, {
+              key: l.slug,
+              header: null,
+              menu: null,
+              children: null,
+            }),
           ),
         ),
       ),
