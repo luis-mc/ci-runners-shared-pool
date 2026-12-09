@@ -85,7 +85,7 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP791`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>09 Dec ~18:15</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`CRSP792`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pixel layout header broken in the app: match the original Pixel design</sub> | <sub>09 Dec ~18:30</sub> | <sub>—</sub> |
+| <sub>`CRSP792`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pixel and Phosphor headers broken in the app: match the original designs</sub> | <sub>09 Dec ~18:50</sub> | <sub>—</sub> |
 
 </details>
 
