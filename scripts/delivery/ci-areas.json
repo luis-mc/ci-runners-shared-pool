@@ -15,7 +15,13 @@
   "docs": ["docs/**", "**/*.md", "LICENSE", "NOTICE", ".claude/**", ".delivery/**"],
   "areas": {
     "go": {
-      "paths": ["**/*.go", "apps/controller/cmd/**", "apps/controller/internal/**", "sqlc.yaml"],
+      "paths": [
+        "**/*.go",
+        "apps/controller/cmd/**",
+        "apps/controller/internal/**",
+        "sqlc.yaml",
+        "packages/ui/src/tokens.css"
+      ],
       "jobs": ["types", "go-race", "web-tests", "test-os", "go_win_lint", "build", "image", "e2e-shards"]
     },
     "windows": {
