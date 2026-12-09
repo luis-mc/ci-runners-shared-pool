@@ -1,0 +1,143 @@
+/* Pixel over the shared frame: a small yard of tiles. Main's pixel.css (no corners, 2 px edges, hard offset shadows,
+   tile menu, plates) already applies under `layout-pixel`. Main's frame added a cartridge strip (the product in a
+   5 by 7 bitmap face and one bot): here the bot is drawn in CSS before the product name, one pixel per shadow, and
+   walks in two frames; a dithered rule runs under the header. The bitmap face of the product word is not drawn (it
+   is words). */
+:root[data-layout='pixel'] {
+  --tc-px: 4px;
+}
+:root[data-layout='pixel'] .ds-header {
+  border-block-end: 0;
+  background:
+    repeating-conic-gradient(var(--ds-color-divider) 0 25%, transparent 0 50%) left
+      bottom / 8px 8px repeat-x,
+    var(--ds-color-surface);
+  padding-block-end: 8px;
+}
+:root[data-layout='pixel'] .ds-header__frame {
+  padding-inline-start: var(--ds-page-gutter);
+}
+:root[data-layout='pixel'] .ds-header__product {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: calc(9 * var(--tc-px));
+  color: var(--ds-color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+/* the bot: one cell, its pixels drawn as shadows to the right and below; the margin keeps its 8 by 8 room */
+:root[data-layout='pixel'] .ds-header__product::before {
+  content: '';
+  flex: none;
+  inline-size: var(--tc-px);
+  block-size: var(--tc-px);
+  margin-inline: calc(-1 * var(--tc-px)) calc(8 * var(--tc-px) + var(--ds-space-3));
+  transform: translateY(calc(-4.5 * var(--tc-px)));
+  box-shadow:
+    calc(4 * var(--tc-px)) calc(1 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(2 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(3 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(4 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(5 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(6 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(7 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(2 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(3 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+    calc(4 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+    calc(5 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+    calc(6 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+    calc(7 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(2 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(3 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(4 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(5 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(6 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(7 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(1 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(3 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(4 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(5 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(6 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(2 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(3 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(4 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(5 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(6 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(7 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(3 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(4 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(5 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(6 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(8 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(3 * var(--tc-px)) calc(8 * var(--tc-px)) 0 var(--ds-color-primary),
+    calc(6 * var(--tc-px)) calc(8 * var(--tc-px)) 0 var(--ds-color-primary);
+  animation: tc-bot-walk 0.8s steps(1) infinite;
+}
+@keyframes tc-bot-walk {
+  50% {
+    box-shadow:
+      calc(4 * var(--tc-px)) calc(1 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(2 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(3 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(4 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(5 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(6 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(7 * var(--tc-px)) calc(2 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(2 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(3 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+      calc(4 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+      calc(5 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+      calc(6 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-done),
+      calc(7 * var(--tc-px)) calc(3 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(2 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(3 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(4 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(5 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(6 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(7 * var(--tc-px)) calc(4 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(3 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(4 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(5 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(6 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(8 * var(--tc-px)) calc(5 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(2 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(3 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(4 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(5 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(6 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(7 * var(--tc-px)) calc(6 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(1 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(3 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(4 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(5 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(6 * var(--tc-px)) calc(7 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(3 * var(--tc-px)) calc(8 * var(--tc-px)) 0 var(--ds-color-primary),
+      calc(6 * var(--tc-px)) calc(8 * var(--tc-px)) 0 var(--ds-color-primary);
+  }
+}
+:root[data-layout='pixel'] .ds-pane {
+  clip-path: var(--px-cut);
+}
+:root[data-layout='pixel'] .ds-frame-crumb {
+  display: inline-block;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  box-shadow: var(--px-hard);
+}
+:root[data-layout='pixel'] .ds-tab[aria-selected='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-block-end-color: transparent;
+}
+:root[data-layout='pixel'] .ds-tab {
+  padding-inline: var(--ds-space-2);
+}
+:root[data-layout='pixel'] .ds-keyhints {
+  border-block-start: 0;
+  background:
+    repeating-conic-gradient(var(--ds-color-divider) 0 25%, transparent 0 50%) left top /
+      8px 8px repeat-x,
+    var(--ds-color-page);
+  padding-block-start: calc(var(--ds-space-2) + 8px);
+}

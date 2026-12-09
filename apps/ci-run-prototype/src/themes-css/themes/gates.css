@@ -1,0 +1,59 @@
+/* Gate Board over the shared frame: a control-room board. Main's gates.css (steel surfaces, square corners, mono data,
+   plain focus ring) already applies under `layout-gates`; the rail is `rail.css`. Added here: the thin steel bar of
+   the header with the board mark before the product, the rail's signal-blue current entry, numbered gates in the
+   menu as boxed codes, and the board's table head. */
+:root[data-layout='gates'] .ds-header {
+  padding-block: var(--ds-space-2);
+}
+:root[data-layout='gates'] .ds-header__product {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+:root[data-layout='gates'] .ds-header__product::before {
+  content: '';
+  inline-size: 1em;
+  block-size: 1em;
+  background:
+    linear-gradient(var(--ds-color-surface) 0 0) center / 30% 100% no-repeat,
+    linear-gradient(var(--ds-color-surface) 0 0) center / 100% 30% no-repeat,
+    var(--ds-color-primary);
+  border-radius: var(--ds-radius-1);
+}
+:root[data-layout='gates'] .ds-header__state {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='gates'] .ds-topmenu__link {
+  font-size: var(--ds-size-2);
+}
+:root[data-layout='gates'] .ds-topmenu__num {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.6em;
+  padding-inline: var(--ds-space-1);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='gates'] .ds-topmenu__link[aria-current='page'] .ds-topmenu__num {
+  border-color: var(--ds-color-primary);
+  color: var(--ds-color-primary);
+}
+:root[data-layout='gates'] .ds-table th {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+:root[data-layout='gates'] .ds-frame-crumb {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+}
+:root[data-layout='gates'] .ds-tabs {
+  border-block-end-color: var(--ds-color-divider);
+}

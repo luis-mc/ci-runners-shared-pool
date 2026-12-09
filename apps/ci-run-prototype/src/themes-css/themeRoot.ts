@@ -11,10 +11,15 @@ export const THEME_LAYOUTS = [
   { id: 'bulletin', name: 'Bulletin', rootClass: 'layout-bulletin' },
   { id: 'phosphor', name: 'Phosphor', rootClass: 'layout-phosphor' },
   { id: 'neon', name: 'Neon', rootClass: 'layout-neon' },
+  { id: 'gates', name: 'Gate Board', rootClass: 'layout-gates' },
+  { id: 'prompt', name: 'Prompt', rootClass: 'layout-prompt' },
+  { id: 'mission', name: 'Mission Control', rootClass: 'layout-mission' },
+  { id: 'pixel', name: 'Pixel', rootClass: 'layout-pixel' },
+  { id: 'sheet', name: 'Worksheet', rootClass: 'layout-sheet' },
 ] as const;
 export type ThemeLayoutId = (typeof THEME_LAYOUTS)[number]['id'];
 
-/** The layouts whose own palette the console offers as `<slug>-default` (every layout of main, not only the five above). */
+/** The layouts whose own palette the console offers as `<slug>-default` (every layout of main). */
 const LAYOUT_PALETTES = [
   ['radar', 'Radar'],
   ['bulletin', 'Bulletin'],
@@ -43,6 +48,11 @@ export const DEFAULT_SCHEME: Readonly<Record<ThemeLayoutId, string>> = {
   bulletin: 'bulletin-default',
   phosphor: 'phosphor-default',
   neon: 'neon-default',
+  gates: 'gates-default',
+  prompt: 'prompt-default',
+  mission: 'mission-default',
+  pixel: 'pixel-default',
+  sheet: 'sheet-default',
 };
 
 export interface Theme {

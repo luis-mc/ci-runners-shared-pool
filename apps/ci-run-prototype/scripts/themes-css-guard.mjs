@@ -9,7 +9,18 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const LAYOUTS = ['current', 'radar', 'bulletin', 'phosphor', 'neon'];
+const LAYOUTS = [
+  'current',
+  'radar',
+  'bulletin',
+  'phosphor',
+  'neon',
+  'gates',
+  'prompt',
+  'mission',
+  'pixel',
+  'sheet',
+];
 const ROUTES = [
   '/',
   '/jobs',

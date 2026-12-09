@@ -16,6 +16,16 @@
       inset 0 0 8px color-mix(in srgb, var(--ds-color-accent) 25%, transparent);
   }
 }
+@keyframes tc-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes tc-lamp {
+  50% {
+    opacity: 0.55;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   :root[data-layout] *,
   :root[data-layout] *::before,

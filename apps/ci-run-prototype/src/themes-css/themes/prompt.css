@@ -1,0 +1,91 @@
+/* Prompt over the shared frame: the page is a shell session. Main's prompt.css (mono face, the product's block caret,
+   `./name` menu entries with the `❯` mark on the open one) already applies under `layout-prompt`. Main's frame drew
+   a prompt line of coloured path segments with an arrow tip: here the shared breadcrumb IS that line, its steps
+   coloured violet, sky, amber, green, pink, each cut to an arrow, then a blinking caret. */
+:root[data-layout='prompt'] .ds-frame-crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-block-size: 3rem;
+  margin-inline: calc(-1 * var(--ds-page-gutter));
+  padding-inline: var(--ds-page-gutter);
+  background: color-mix(in srgb, var(--ds-color-page) 50%, var(--ds-color-surface));
+  border-block: 1px solid var(--ds-color-divider);
+}
+:root[data-layout='prompt'] .ds-frame-crumb::after {
+  content: '';
+  inline-size: 0.6rem;
+  block-size: 1.2rem;
+  margin-inline-start: var(--ds-space-3);
+  background: var(--ds-color-done);
+  animation: tc-blink 1.1s steps(1) infinite;
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list {
+  flex-wrap: nowrap;
+  gap: 0;
+  overflow: hidden;
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li {
+  --tc-seg: var(--prompt-s0);
+  position: relative;
+  z-index: 5;
+  block-size: 2.1rem;
+  padding: 0 var(--ds-space-4) 0 var(--ds-space-3);
+  margin-inline-end: calc(var(--ds-space-2) * -1);
+  background: var(--tc-seg);
+  color: var(--prompt-ink);
+  font-weight: var(--ds-weight-bold);
+  text-transform: lowercase;
+  white-space: nowrap;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.7rem) 0,
+    100% 50%,
+    calc(100% - 0.7rem) 100%,
+    0 100%
+  );
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li:first-child {
+  border-radius: 6px 0 0 6px;
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li:nth-child(2) {
+  z-index: 4;
+  --tc-seg: var(--prompt-s1);
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li:nth-child(3) {
+  z-index: 3;
+  --tc-seg: var(--prompt-s2);
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li:nth-child(4) {
+  z-index: 2;
+  --tc-seg: var(--prompt-s3);
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li:nth-child(n + 5) {
+  z-index: 1;
+  --tc-seg: var(--prompt-s4);
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li + li {
+  padding-inline-start: calc(var(--ds-space-3) + 0.7rem);
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list li + li::before {
+  content: none;
+}
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list a,
+:root[data-layout='prompt'] .ds-frame-crumb .ds-breadcrumbs__list a:visited {
+  color: inherit;
+  min-block-size: 0;
+  text-decoration: none;
+}
+/* panes as plain surfaces with a 1 px edge and the shell's prompt mark before each title */
+:root[data-layout='prompt'] .ds-pane__title::before {
+  content: '#';
+  margin-inline-end: var(--ds-space-2);
+  color: var(--ds-color-text-inactive);
+}
+:root[data-layout='prompt'] .ds-tab[aria-selected='true'] {
+  border-block-end-color: var(--prompt-s1);
+}
+/* main's Prompt puts the key hints in the flow at the page foot, so the action bar sticks to the window's own foot */
+:root[data-layout='prompt'] .ds-frame > .ds-bar-slot > .ds-action-bar {
+  inset-block-end: 0;
+}
