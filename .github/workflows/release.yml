@@ -421,16 +421,7 @@ jobs:
 
   publish:
     name: publish
-    needs:
-      [
-        guard,
-        version,
-        build,
-        msi,
-        packages-ubuntu,
-        packages-macos,
-        base-image,
-      ]
+    needs: [guard, version, build, msi, packages-ubuntu, packages-macos, base-image]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
