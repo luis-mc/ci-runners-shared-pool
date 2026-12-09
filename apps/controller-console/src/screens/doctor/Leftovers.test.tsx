@@ -244,7 +244,9 @@ describe('Leftovers on the Doctor page', () => {
     const api = setup();
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
-    expect(within(pane).getAllByRole('button', { name: 'Remove 3' })).toHaveLength(2);
+    // LOOK237: the leftovers of two machines are one row, with the one button.
+    expect(within(pane).getAllByRole('button', { name: 'Remove 3' })).toHaveLength(1);
+    expect(within(pane).getByText(/2 machines/)).toBeTruthy();
     fireEvent.click(
       within(pane).getAllByRole('button', { name: 'Remove 3' })[0] as HTMLElement,
     );

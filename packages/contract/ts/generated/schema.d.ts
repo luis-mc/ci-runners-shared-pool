@@ -9929,6 +9929,11 @@ export interface components {
             /** @description The steps to do by hand, one entry per operating system. Shown under "I'll do it myself"; first only when crsp cannot fix the finding. */
             manual?: components["schemas"]["DoctorManualSteps"][];
             capacity_hint?: components["schemas"]["DoctorCapacityHint"];
+            /** @description The machine a runner finding belongs to, so the console can say "3 runners on GameRoomPC are offline" in one row. */
+            machine?: {
+                id: string;
+                name: string;
+            };
             milestone: number;
             /** Format: date-time */
             checked_at: string;
