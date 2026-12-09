@@ -26,6 +26,8 @@ pwsh installer/controller/build.ps1 -Arch x64 -Exe installer/controller/out/crsp
 
 Needs the .NET SDK (the WiX tool is restored from `dotnet-tools.json`). `-Arch arm64` makes the arm64 MSI from an arm64 `crsp.exe`.
 
+More than one MSI from the same exe: `-Also 0.1.1, 0.0.9, 0.1.2:fail` builds each version into `v<version>` next to `-Out` (`:fail` is `-FailAfterInstall`). The tool restore, the WiX extensions and the installer art run once, then the MSIs build in parallel (CI lanes do this; `-SkipSetup` leaves out the restore and the extension adds).
+
 ### Version stamp
 
 `build.ps1` maps the release version to the MSI `ProductVersion`:
