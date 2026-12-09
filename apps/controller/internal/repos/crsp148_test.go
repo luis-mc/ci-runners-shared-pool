@@ -8,6 +8,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 )
 
@@ -243,5 +244,26 @@ func TestEncodeIsDeterministic(t *testing.T) {
 		if err != nil || string(again) != string(first) {
 			t.Fatalf("encode changed between two saves of the same state: %v", err)
 		}
+	}
+}
+
+// The controller reads the grant without a user (the job log does): GrantState needs no principal, and the
+// user-facing Grant still refuses the system principal (LOOK232).
+func TestGrantStateNeedsNoPrincipal(t *testing.T) {
+	e := newEnv(t)
+	e.world()
+	ctx := context.Background()
+	if err := e.svc.ReconcileInstallations(ctx); err != nil {
+		t.Fatal(err)
+	}
+	g, err := e.svc.GrantState(ctx, GrantInput{Needs: []string{"actions:read"}, InstallationID: 10})
+	if err != nil {
+		t.Fatalf("grant state without a principal: %v", err)
+	}
+	if g.InstallationID != 10 {
+		t.Fatalf("grant %+v", g)
+	}
+	if _, err := e.svc.Grant(ctx, System, GrantInput{Needs: []string{"actions:read"}, InstallationID: 10}); !errors.Is(err, auth.ErrUnauthenticated) {
+		t.Fatalf("Grant with the system principal: %v", err)
 	}
 }
