@@ -871,6 +871,69 @@ func (s *JobsStore) stats(ctx context.Context, days int, f jobsdata.JobFilter) (
 	return st, nil
 }
 
+// HourlyStats is the chart data of the last 24 UTC hours, the hour of now last: finished jobs counted and timed per
+// hour. The query is one range of the (state, completed_at) index, so it never scans the table.
+func (s *JobsStore) HourlyStats(ctx context.Context, now time.Time, f jobsdata.JobFilter) ([]jobsdata.Day, error) {
+	ctx, cancel := withDeadline(ctx)
+	defer cancel()
+	const hours = 24
+	last := now.UTC().Truncate(time.Hour)
+	first := last.Add(-(hours - 1) * time.Hour)
+	end := last.Add(time.Hour)
+	f.State = jobsdata.Done
+	where, args := jobWhere(f)
+	where += " AND completed_at >= ? AND completed_at < ?"
+	rows, err := s.rdb.QueryContext(ctx, `SELECT (result IN ('failure', 'timed_out', 'lost')), created_at, started_at, completed_at
+		FROM jobs`+where+` ORDER BY completed_at`, append(args, fmtTime(first), fmtTime(end))...)
+	if err != nil {
+		return nil, fmt.Errorf("stats hourly: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	type acc struct {
+		jobs, failed int
+		wait, run    []float64
+	}
+	buckets := make([]acc, hours)
+	firstMS := first.UnixMilli()
+	for rows.Next() {
+		var failed bool
+		var created, started, completed string
+		if err := rows.Scan(&failed, &created, &started, &completed); err != nil {
+			return nil, fmt.Errorf("stats hourly scan: %w", err)
+		}
+		doneMS, ok := unixMillisAny(completed)
+		if !ok || doneMS < firstMS {
+			continue
+		}
+		i := int((doneMS - firstMS) / hourMS)
+		if i < 0 || i >= hours {
+			continue
+		}
+		a := &buckets[i]
+		a.jobs++
+		if failed {
+			a.failed++
+		}
+		if w, ok := secondsBetween(created, started); ok {
+			a.wait = append(a.wait, w)
+		}
+		if r, ok := secondsBetween(started, completed); ok {
+			a.run = append(a.run, r)
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("stats hourly: %w", err)
+	}
+	out := make([]jobsdata.Day, hours)
+	for i := range buckets {
+		d := jobsdata.Day{Day: first.Add(time.Duration(i) * time.Hour).Format(time.RFC3339), Jobs: buckets[i].jobs, Failed: buckets[i].failed}
+		d.WaitP50, d.WaitP90 = pct(buckets[i].wait)
+		d.RunP50, d.RunP90 = pct(buckets[i].run)
+		out[i] = d
+	}
+	return out, nil
+}
+
 // sampleForecast caps the points at MaxForecastPoints. The newest points stay whole; of the older ones one real job
 // is kept for each day (the middle one of the day), so the chart still shows jobs and not averages. days is the most
 // days there are, so the older days never take more than days of the slots. day[i] is the day index of points[i].

@@ -63,6 +63,7 @@ func kvmHost(ctx context.Context, env doctor.Env) []doctor.Finding {
 		default:
 			f.Severity, f.Title = doctor.Fail, "/dev/kvm is missing on "+s.Machine.Name
 			f.Detail = "KVM is on for the pool but the host has no /dev/kvm."
+			f.Saw = "/dev/kvm was not found on the host."
 			if s.WaitedOut {
 				f.Detail += " The pool waited for it, gave up, and started without KVM (no kvm label)."
 			}
@@ -95,6 +96,7 @@ func kvmContainer(ctx context.Context, env doctor.Env) []doctor.Finding {
 		default:
 			f.Severity, f.Title = doctor.Fail, "/dev/kvm does not open inside a container on "+s.Machine.Name
 			f.Detail = "The device is on the host but a job container cannot use it. It is passed with --device only, never --privileged; the container user needs the device's group."
+			f.Saw = "/dev/kvm is on the host and did not open inside a container."
 			f.Fix = doctor.Fix{Text: "Rebuild the pool container so it gets --device /dev/kvm and the device group."}
 		}
 		out = append(out, f)
@@ -114,10 +116,12 @@ func kvmLabel(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case s.LabelPresent:
 			f.Severity, f.Title = doctor.Fail, "The kvm label is set on "+s.Machine.Name+" but KVM does not work"
 			f.Detail = "A job that asks for kvm would start and fail."
+			f.Saw = "The kvm label is set and /dev/kvm does not work."
 			f.Fix = doctor.Fix{Text: "Remove the kvm label from the pool's runners until kvm.host and kvm.container are ok."}
 		default:
 			f.Severity, f.Title = doctor.Warn, "KVM works on "+s.Machine.Name+" but the runners have no kvm label"
 			f.Detail = "Jobs that ask for kvm wait for a runner that has it."
+			f.Saw = "/dev/kvm works and no runner has the kvm label."
 			f.Fix = doctor.Fix{Text: "Add the kvm label to the pool's runners."}
 		}
 		out = append(out, f)
@@ -143,6 +147,7 @@ func kvmWslconfig(ctx context.Context, env doctor.Env) []doctor.Finding {
 		default:
 			f.Severity, f.Title = doctor.Fail, "Nested virtualization is off in .wslconfig on "+s.Machine.Name
 			f.Detail = "WSL2 cannot offer /dev/kvm without it. crsp never edits this file without a yes."
+			f.Saw = "nestedVirtualization is not on in .wslconfig."
 			f.Fix = doctor.Fix{Text: "Add these lines to %UserProfile%\\.wslconfig, then run `wsl --shutdown` (this stops every WSL distro):\n[wsl2]\nnestedVirtualization=true", Command: "wsl --shutdown"}
 		}
 		out = append(out, f)
@@ -170,10 +175,12 @@ func kvmModule(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case s.NestedKnown && !s.Nested:
 			f.Severity, f.Title = doctor.Info, "The kvm module is not loaded in the WSL VM on "+s.Machine.Name
 			f.Detail = "It cannot load while nested virtualization is off in .wslconfig; see kvm.wslconfig."
+			f.Saw = "The kvm module is not loaded and nestedVirtualization is off in .wslconfig."
 			f.Fix = doctor.Fix{Text: "Turn on nestedVirtualization first (kvm.wslconfig)."}
 		default:
 			f.Severity, f.Title = doctor.Fail, "The kvm module is not loaded in the WSL VM on "+s.Machine.Name
 			f.Detail = "kvm_intel or kvm_amd is gone after every `wsl --shutdown` or reboot, and /dev/kvm with it. The pool's kvm loader service loads it at each start."
+			f.Saw = "Neither kvm_intel nor kvm_amd is loaded in the WSL VM."
 			f.Fix = doctor.Fix{Text: "Start the pool with the KVM compose file, which holds the loader service. To load it by hand once: `wsl -u root modprobe kvm_intel` (kvm_amd on an AMD CPU). crsp changes nothing by itself.", Command: "docker compose -f compose.yaml -f compose.kvm.yaml up -d"}
 			f.NeedsAdmin = true
 		}

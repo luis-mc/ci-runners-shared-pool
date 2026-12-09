@@ -2,12 +2,12 @@
 import { createApiClient } from '@crsp/contract';
 import { ClockProvider } from '@crsp/ui';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ApiProvider } from '../../api/api';
 import { SessionProvider } from '../../auth/session';
 import { type MockApi, apiError, signedIn } from '../../testing/mock';
-import { checksRoute } from './checksRoutes';
+import { ChecksPage } from './ChecksPage';
 import {
   checkLink,
   leadLine,
@@ -102,7 +102,9 @@ function show(api: MockApi, path = '/runs/checks/a1b2c3d4e5f6') {
       <ApiProvider client={client}>
         <ClockProvider>
           <SessionProvider>
-            <Routes>{checksRoute}</Routes>
+            <Routes>
+              <Route path="runs/checks/:sha" element={<ChecksPage />} />
+            </Routes>
           </SessionProvider>
         </ClockProvider>
       </ApiProvider>

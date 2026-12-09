@@ -49,6 +49,7 @@ func securityReach(ctx context.Context, env doctor.Env, src ReachSource) []docto
 		out = append(out, doctor.Finding{Check: "security.reach", Subject: doctor.Subject{Kind: "repository", ID: fmt.Sprint(r.ID), Name: r.FullName},
 			Severity: doctor.Info, Title: "What a job of " + r.FullName + " can reach",
 			Detail: "Read what a job can reach on the machine before you trust a repository with the pool.",
+			Saw:    r.FullName + " is served by the pool.",
 			Fix:    doctor.Fix{Text: "Read the section What a job can reach.", Link: ReachLink}})
 	}
 	if src == nil {
@@ -65,6 +66,7 @@ func securityReach(ctx context.Context, env doctor.Env, src ReachSource) []docto
 		out = append(out, doctor.Finding{Check: "security.reach", Subject: machineSubject(l.Machine), Severity: doctor.Warn,
 			Title:  fmt.Sprintf("A service on %s listens on loopback port %d", l.Machine.Name, l.Port),
 			Detail: "A container job can reach host loopback services (" + l.Process + "). Jobs may read or call it.",
+			Saw:    fmt.Sprintf("Process %q listens on loopback port %d.", l.Process, l.Port),
 			Fix:    doctor.Fix{Text: "Stop the service, bind it to a private socket, or keep container jobs off this machine. See What a job can reach.", Link: ReachLink}})
 	}
 	return out

@@ -368,6 +368,63 @@ type CauseRow struct {
 	Jobs   int
 	Share  float64
 	Detail []Count // runner only
+	Reruns Reruns
+}
+
+// Reruns is what happened when the failed jobs of one cause were run again (a later attempt of the same run and job).
+type Reruns struct {
+	Failed int // failed jobs of the cause that have a later attempt
+	Passed int // of those, how many had a later attempt that passed
+	// LastResult and LastAt are the newest re-run of the cause (empty and zero when none was run).
+	LastResult string
+	LastAt     time.Time
+}
+
+type attemptKey struct {
+	repo, run int64
+	ident     string
+}
+
+// rerunIndex groups the attempts of every job by run and job identity, so a failed attempt finds its later ones.
+func rerunIndex(jobs []insights.JobFact) map[attemptKey][]insights.JobFact {
+	idx := map[attemptKey][]insights.JobFact{}
+	for _, j := range jobs {
+		k := attemptKey{j.RepositoryID, j.RunID, j.JobIdent}
+		idx[k] = append(idx[k], j)
+	}
+	return idx
+}
+
+// add counts the re-runs of failed attempt j into r.
+func (r *Reruns) add(j insights.JobFact, idx map[attemptKey][]insights.JobFact) {
+	var last *insights.JobFact
+	passed := false
+	for _, a := range idx[attemptKey{j.RepositoryID, j.RunID, j.JobIdent}] {
+		if a.RunAttempt <= j.RunAttempt {
+			continue
+		}
+		if a.Result == "success" {
+			passed = true
+		}
+		if last == nil || a.RunAttempt > last.RunAttempt {
+			a := a
+			last = &a
+		}
+	}
+	if last == nil {
+		return
+	}
+	r.Failed++
+	if passed {
+		r.Passed++
+	}
+	at := last.CompletedAt
+	if at.IsZero() {
+		at = last.CreatedAt
+	}
+	if at.After(r.LastAt) {
+		r.LastAt, r.LastResult = at, last.Result
+	}
 }
 
 // RepoCauses is the failures of one repository by cause.
@@ -415,12 +472,20 @@ func (s *Service) FailureCauses(ctx context.Context, days int) (Causes, error) {
 	counts := map[string]int{}
 	detail := map[string]int{}
 	repos := map[string]*RepoCauses{}
+	reruns := map[string]*Reruns{}
+	idx := rerunIndex(jobs)
 	for _, c := range trends.Classify(jobs) {
 		if c.Job.CompletedAt.Before(w.From) || c.Job.CompletedAt.After(w.To) {
 			continue
 		}
 		counts[c.Cause]++
 		out.TotalFailed++
+		rr := reruns[c.Cause]
+		if rr == nil {
+			rr = &Reruns{}
+			reruns[c.Cause] = rr
+		}
+		rr.add(c.Job, idx)
 		r := repos[c.Job.Repository]
 		if r == nil {
 			r = &RepoCauses{Repository: c.Job.Repository}
@@ -440,6 +505,9 @@ func (s *Service) FailureCauses(ctx context.Context, days int) (Causes, error) {
 	}
 	for _, c := range trends.Causes {
 		row := CauseRow{Cause: c, Jobs: counts[c]}
+		if rr := reruns[c]; rr != nil {
+			row.Reruns = *rr
+		}
 		if out.TotalFailed > 0 {
 			row.Share = float64(row.Jobs) / float64(out.TotalFailed)
 		}

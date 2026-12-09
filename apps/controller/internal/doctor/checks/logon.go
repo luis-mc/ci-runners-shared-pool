@@ -40,10 +40,12 @@ func runnerLogon(ctx context.Context, env doctor.Env) []doctor.Finding {
 			f.Fix = doctor.Fix{Text: "Run the check again from an agent with administrator rights on " + m.Name + ".", Command: "crsp doctor --check runner.logon"}
 		case !p.Held:
 			f.Severity, f.Title = doctor.Fail, "The account "+p.Account+" of "+r.Name+" cannot log on as a service"
+			f.Saw = "The account " + p.Account + " does not hold the log on as a service right on " + m.Name + "."
 			f.Detail = "Service " + p.Service + " cannot start: " + p.Account + " does not hold the right to log on as a service on " + m.Name + ", so the runner stays offline."
 			f.Fix = fix
 		case !p.Running:
 			f.Severity, f.Title = doctor.Fail, "The service "+p.Service+" of "+r.Name+" is not running"
+			f.Saw = "The service " + p.Service + " is stopped, though " + p.Account + " holds the right to log on as a service."
 			f.Detail = p.Account + " holds the right to log on as a service, but the service is stopped. crsp starts it again by itself, and waits longer between tries when it keeps failing."
 			if p.Problem != "" {
 				f.Detail += " Windows said: " + p.Problem

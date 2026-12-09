@@ -439,3 +439,15 @@ describe('Settings > Updates, release notes', () => {
     expect(screen.queryByText('Runners have a filter bar.')).toBeNull();
   });
 });
+
+// CRSP772 (D426): the page's one frame; the form's own panes sit on the page, not inside a Change it pane.
+describe('Updates page frame', () => {
+  it('has the Updates and Machines panes on the page and no pane inside a pane', async () => {
+    renderApp(api(), '/settings/updates');
+    await screen.findByRole('region', { name: 'Updates' });
+    await screen.findByText('build-2');
+    expect(screen.queryByRole('region', { name: 'Change it' })).toBeNull();
+    expect(document.querySelector('.ds-pane .ds-pane')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+  });
+});

@@ -42,6 +42,7 @@ func runnerPostgresLogins(ctx context.Context, env doctor.Env) []doctor.Finding 
 		out = append(out, doctor.Finding{Check: "runner.postgres_logins",
 			Subject: doctor.Subject{Kind: "runner", ID: l.Name, Name: l.Name}, Severity: doctor.Warn,
 			Title:  "The Postgres login " + l.Name + " is used by no runner",
+			Saw:    "The login " + l.Name + " matches no runner.",
 			Detail: "No runner has this login, so its database and password are left over. " + why + " Nothing was removed.",
 			Fix:    doctor.Fix{Text: "Remove the login " + l.Name + " from the Doctor screen when you are sure no job needs it. The doctor never removes it on its own.", Link: "/doctor"}})
 	}
@@ -69,6 +70,7 @@ func loginSettingFindings(logins []doctor.PostgresLogin) []doctor.Finding {
 			out = append(out, doctor.Finding{Check: "runner.postgres_logins",
 				Subject: doctor.Subject{Kind: "runner", ID: l.Name, Name: l.Name}, Severity: doctor.Warn,
 				Title:  "The Postgres login " + l.Name + " lacks createrole_self_grant",
+				Saw:    "The login " + l.Name + " has createrole_self_grant off.",
 				Detail: "The login does not have createrole_self_grant = 'set, inherit', so a job that makes a role cannot SET ROLE to it (error 42501). The setting is added the next time the runner is provisioned.",
 				Fix:    doctor.Fix{Text: "Restart the runner so its login is provisioned again; nothing is changed by the doctor.", Link: "/doctor"}})
 		}
@@ -103,6 +105,7 @@ func loginSettingFindings(logins []doctor.PostgresLogin) []doctor.Finding {
 			out = append(out, doctor.Finding{Check: "runner.postgres_logins",
 				Subject: doctor.Subject{Kind: "runner", ID: l.Name, Name: l.Name}, Severity: doctor.Warn,
 				Title:  "The Postgres login " + l.Name + " differs from the other logins of " + o,
+				Saw:    "The login " + l.Name + " has " + loginSignature(l) + " and its siblings have " + ref + ".",
 				Detail: "Its attributes or role memberships are not those of its siblings (" + loginSignature(l) + " against " + ref + "), so a job may work on one runner and fail on another. Nothing was changed.",
 				Fix:    doctor.Fix{Text: "Remove the login and let the runner provision it again; a new login copies its sibling. The doctor changes nothing on its own.", Link: "/doctor"}})
 		}

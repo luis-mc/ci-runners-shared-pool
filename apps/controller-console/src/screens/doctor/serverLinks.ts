@@ -1,8 +1,9 @@
 // The controller names a console address in each Doctor fix (Fix.link) and in each notice. Since CRSP731 it sends the
 // address of the screen today (apps/controller/internal/consolepath), so most links pass through as they are. A finding
 // saved before that release, or a notice already sent, may still name an address from before the CRSP port (RELEASE-129).
-// The console has no redirects (owner decision D320), so this one table turns such an address into the address of its
-// screen today. An address it does not know is used as it is. This file is the only source file that may name an old
+// This one table turns such an address into the address of its screen today. A bookmark or a saved link opens the same
+// table: `screens/crsp/common/OldAddress.tsx` redirects every old address to the page that replaced it (CRSP773, owner
+// decision D432). An address it does not know is used as it is. This file is the only source file that may name an old
 // address (the guard in oldPaths.test.ts allows it).
 const BEFORE = '(?:\\/setup(?:\\/pool)?|\\/pool)?';
 const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
@@ -25,7 +26,14 @@ const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
   [/^\/jobs\/run\//, '/runs/'],
   [/^\/pool\/history(?=[?#]|$)/, '/runs/history'],
   [/^\/pool\/jobs(?=[/?#]|$)/, '/jobs'],
-  [/^\/pool\/now(?=[?#]|$)/, '/overview'],
+  [/^\/pool\/runs(?=[/?#]|$)/, '/runs'],
+  [/^\/pool\/now(?=[/?#]|$)[^?#]*/, '/overview'],
+  // The old Live, Queue and Insights tabs of Pool, the old Shared Pool page and the old Images tab.
+  [/^\/pool\/live(?=[/?#]|$)[^?#]*/, '/overview'],
+  [/^\/pool\/queue(?=[/?#]|$)[^?#]*/, '/analytics/queue'],
+  [/^\/pool\/insights(?=[/?#]|$)[^?#]*/, '/analytics/insights'],
+  [/^\/shared-pool(?=[/?#]|$)[^?#]*/, '/overview'],
+  [/^\/pool\/images(?=[/?#]|$)[^?#]*/, '/pool/shared'],
 ];
 
 /** The address of a screen for a link the controller sent. */

@@ -26,6 +26,7 @@ func CrashFileCheck(dir string) doctor.Check {
 			return []doctor.Finding{f}
 		}
 		f.Severity = doctor.Warn
+		f.Saw = fmt.Sprintf("%d crash file(s) in the crash folder not reported yet.", len(files))
 		f.Title = fmt.Sprintf("%d crash file(s) not reported yet", len(files))
 		f.Detail = "A crsp process stopped on a panic or a fatal error. Each file holds the version, the system, the redacted message and the stack."
 		f.Fix = doctor.Fix{Text: "Open the newest file in the crash folder and send it with a bug report."}

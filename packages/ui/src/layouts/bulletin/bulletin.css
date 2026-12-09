@@ -1236,3 +1236,8 @@ html.layout-bulletin {
 .layout-bulletin .ds-docs .ds-prose h2 {
   color: var(--bulletin-link);
 }
+
+/* CRSP784: the phone tab bar gives its label the whole tab width; the layout's wider face needs it at 130 % text ("Doctor" at 360 px). */
+.layout-bulletin .ds-tabbar__tab {
+  padding-inline: 0;
+}
