@@ -249,52 +249,126 @@ jobs:
           path: installer/agent/windows/out/crspagent-windows-${{ matrix.goarch }}.msi
           if-no-files-found: error
 
-  # OPS1: native installers (pkg, deb, rpm). Own job, apart from the MSI job.
-  installers-unix:
-    name: installers ${{ matrix.os }}-${{ matrix.arch }}
+  # OPS1, CRSP304, CRSP348 (LOOK255, OPT-34): the native installers and the agent installers, in two jobs
+  # (one ubuntu, one macOS) instead of twelve. Each job downloads the binaries it needs once and builds
+  # its targets one after the other. The artifact names and their contents are the same as before.
+  packages-ubuntu:
+    name: packages ubuntu
     needs: [version, build]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: linux, arch: amd64, runner: ubuntu-latest }
-          - { os: linux, arch: arm64, runner: ubuntu-latest }
-          - { os: darwin, arch: amd64, runner: macos-latest }
-          - { os: darwin, arch: arm64, runner: macos-latest }
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # version.sh reads the latest stable tag
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: release-${{ matrix.os }}-${{ matrix.arch }}
+          pattern: release-*
+          path: bin
+      # OPS1: the Controller .deb and .rpm of each Linux CPU.
+      - name: Build the packages
+        env:
+          VERSION: ${{ needs.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          for arch in amd64 arm64; do
+            chmod +x "bin/release-linux-${arch}/crsp"
+            bash installer/controller/linux/build.sh "$arch" "bin/release-linux-${arch}/crsp" "$VERSION" "$GITHUB_RUN_NUMBER" "pkgs/linux-${arch}"
+            ls -l "pkgs/linux-${arch}"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pkg-linux-amd64
+          path: pkgs/linux-amd64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pkg-linux-arm64
+          path: pkgs/linux-arm64
+          if-no-files-found: error
+      # CRSP304: the agent installers (no user interface): one archive per OS and CPU, built from the same
+      # binary as the Controller installer. They are release assets only; the controller fetches them.
+      - name: Build the agent installers
+        env:
+          VERSION: ${{ needs.version.outputs.value }}
+        run: |
+          set -euo pipefail
+          for target in windows-amd64 windows-arm64 linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+            os="${target%%-*}"; arch="${target#*-}"
+            exe=crsp; [ "$os" = windows ] && exe=crsp.exe
+            bash installer/agent/build.sh "$os" "$arch" "bin/release-${target}/$exe" "agents/${target}"
+            # CRSP348: the .deb next to the archive on Linux.
+            if [ "$os" = linux ]; then
+              chmod +x "bin/release-${target}/crsp"
+              bash installer/agent/linux/build.sh "$arch" "bin/release-${target}/crsp" "$VERSION" "$GITHUB_RUN_NUMBER" "agents/${target}"
+            fi
+            ls -l "agents/${target}"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agent-windows-amd64
+          path: agents/windows-amd64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agent-windows-arm64
+          path: agents/windows-arm64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agent-linux-amd64
+          path: agents/linux-amd64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agent-linux-arm64
+          path: agents/linux-arm64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agent-darwin-amd64
+          path: agents/darwin-amd64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agent-darwin-arm64
+          path: agents/darwin-arm64
+          if-no-files-found: error
+
+  # The macOS packages (pkgbuild and productbuild run on macOS only): the Controller .pkg and the agent .pkg
+  # (CRSP348) of each CPU. Unsigned until CRSP90 is switched on.
+  packages-macos:
+    name: packages macos
+    needs: [version, build]
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # version.sh reads the latest stable tag
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-darwin-*
           path: bin
       - name: Build the packages
         env:
           VERSION: ${{ needs.version.outputs.value }}
-          OS: ${{ matrix.os }}
-          ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          chmod +x bin/crsp
-          if [ "$OS" = linux ]; then
-            bash installer/controller/linux/build.sh "$ARCH" bin/crsp "$VERSION" "$GITHUB_RUN_NUMBER" pkgs
-          else
-            bash installer/controller/macos/build.sh "$ARCH" bin/crsp "$VERSION" "$GITHUB_RUN_NUMBER" pkgs
-          fi
-          ls -l pkgs
+          for arch in amd64 arm64; do
+            chmod +x "bin/release-darwin-${arch}/crsp"
+            bash installer/controller/macos/build.sh "$arch" "bin/release-darwin-${arch}/crsp" "$VERSION" "$GITHUB_RUN_NUMBER" "pkgs/darwin-${arch}"
+            ls -l "pkgs/darwin-${arch}"
+          done
       # CRSP90: Developer ID signing of the .pkg, OFF until the owner has a certificate
       # (repository variable SIGNING_ENABLED=true). On: a missing certificate fails the job.
       # Notarization (needs Apple account credentials) is not done here yet.
       - name: Sign the pkg (Developer ID Installer)
-        if: ${{ vars.SIGNING_ENABLED == 'true' && matrix.os == 'darwin' }}
+        if: ${{ vars.SIGNING_ENABLED == 'true' }}
         env:
           CERT_P12_B64: ${{ secrets.SIGNING_MACOS_CERT_P12_B64 }}
           CERT_PASSWORD: ${{ secrets.SIGNING_MACOS_CERT_PASSWORD }}
           IDENTITY: ${{ vars.SIGNING_MACOS_IDENTITY }}
-          ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
           [ -n "$CERT_P12_B64" ] || { echo "::error::SIGNING_ENABLED is true but the secret SIGNING_MACOS_CERT_P12_B64 is empty"; exit 1; }
@@ -309,92 +383,40 @@ jobs:
           security import "$RUNNER_TEMP/sign.p12" -k "$kc" -P "$CERT_PASSWORD" -T /usr/bin/productsign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$kcpass" "$kc" >/dev/null
           security list-keychains -d user -s "$kc" login.keychain
-          productsign --sign "$IDENTITY" "pkgs/crsp-darwin-${ARCH}.pkg" "pkgs/signed.pkg"
-          mv pkgs/signed.pkg "pkgs/crsp-darwin-${ARCH}.pkg"
-          pkgutil --check-signature "pkgs/crsp-darwin-${ARCH}.pkg"
+          for ARCH in amd64 arm64; do
+            productsign --sign "$IDENTITY" "pkgs/darwin-${ARCH}/crsp-darwin-${ARCH}.pkg" "pkgs/darwin-${ARCH}/signed.pkg"
+            mv "pkgs/darwin-${ARCH}/signed.pkg" "pkgs/darwin-${ARCH}/crsp-darwin-${ARCH}.pkg"
+            pkgutil --check-signature "pkgs/darwin-${ARCH}/crsp-darwin-${ARCH}.pkg"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: pkg-${{ matrix.os }}-${{ matrix.arch }}
-          path: pkgs
+          name: pkg-darwin-amd64
+          path: pkgs/darwin-amd64
           if-no-files-found: error
-
-  # CRSP304: the agent installers (no user interface): one archive per OS and CPU, built from the same
-  # binary as the Controller installer. They are release assets only; the controller fetches them.
-  agent-installers:
-    name: agent installer ${{ matrix.os }}-${{ matrix.arch }}
-    needs: [version, build]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows, arch: amd64 }
-          - { os: windows, arch: arm64 }
-          - { os: linux, arch: amd64 }
-          - { os: linux, arch: arm64 }
-          - { os: darwin, arch: amd64 }
-          - { os: darwin, arch: arm64 }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # version.sh reads the latest stable tag
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: release-${{ matrix.os }}-${{ matrix.arch }}
-          path: bin
-      - name: Build the agent installer
-        env:
-          VERSION: ${{ needs.version.outputs.value }}
-          OS: ${{ matrix.os }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-          exe=crsp; [ "$OS" = windows ] && exe=crsp.exe
-          bash installer/agent/build.sh "$OS" "$ARCH" "bin/$exe" agents
-          # CRSP348: the .deb next to the archive on Linux.
-          if [ "$OS" = linux ]; then
-            chmod +x bin/crsp
-            bash installer/agent/linux/build.sh "$ARCH" bin/crsp "$VERSION" "$GITHUB_RUN_NUMBER" agents
-          fi
-          ls -l agents
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: agent-${{ matrix.os }}-${{ matrix.arch }}
-          path: agents
+          name: pkg-darwin-arm64
+          path: pkgs/darwin-arm64
           if-no-files-found: error
-
-  # CRSP348: the agent .pkg for macOS (pkgbuild runs on macOS only). Unsigned until CRSP90 is switched on.
-  agent-pkg:
-    name: agent pkg darwin-${{ matrix.arch }}
-    needs: [version, build]
-    runs-on: macos-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: [amd64, arm64]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0 # version.sh reads the latest stable tag
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: release-darwin-${{ matrix.arch }}
-          path: bin
+      # CRSP348: the agent .pkg.
       - name: Build the agent pkg
         env:
           VERSION: ${{ needs.version.outputs.value }}
-          ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          chmod +x bin/crsp
-          bash installer/agent/macos/build.sh "$ARCH" bin/crsp "$VERSION" "$GITHUB_RUN_NUMBER" agentpkgs
-          ls -l agentpkgs
+          for arch in amd64 arm64; do
+            bash installer/agent/macos/build.sh "$arch" "bin/release-darwin-${arch}/crsp" "$VERSION" "$GITHUB_RUN_NUMBER" "agentpkgs/${arch}"
+            ls -l "agentpkgs/${arch}"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: agent-pkg-darwin-${{ matrix.arch }}
-          path: agentpkgs
+          name: agent-pkg-darwin-amd64
+          path: agentpkgs/amd64
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: agent-pkg-darwin-arm64
+          path: agentpkgs/arm64
           if-no-files-found: error
 
   publish:
@@ -405,9 +427,8 @@ jobs:
         version,
         build,
         msi,
-        installers-unix,
-        agent-installers,
-        agent-pkg,
+        packages-ubuntu,
+        packages-macos,
         base-image,
       ]
     runs-on: ubuntu-latest
