@@ -84,7 +84,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP791`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>09 Dec ~18:15</sub> | <sub>CI 1 workflows: 1 queued</sub> |
+| <sub>`CRSP791`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>09 Dec ~19:50</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 | <sub>`CRSP792`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
