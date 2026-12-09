@@ -103,10 +103,23 @@ def plan(files, timings, routes_wall, shards, slices, bulletin=BULLETIN_SPECS):
         got[k].append(f)
         tot[k] += w[f]
 
+    seen = {}
+    walls = {}
+
+    def wall(grp):
+        k = frozenset(grp)
+        if k not in walls:
+            walls[k] = group_wall(grp, w)
+        return walls[k]
+
     def score(g):
-        base = [group_wall(grp, w) for grp in g]
-        _, cost = place_slices(base, slices, slice_cost)
-        return (max(cost), sum(c * c for c in cost))
+        # Memoised (the search revisits the same shard contents many times; the unit limit of the plan tests is 10 s).
+        key = tuple(tuple(sorted(grp)) for grp in g)
+        if key not in seen:
+            base = [wall(grp) for grp in g]
+            _, cost = place_slices(base, slices, slice_cost)
+            seen[key] = (max(cost), sum(c * c for c in cost))
+        return seen[key]
 
     # Then move or swap files while the slowest shard gets faster (deterministic order).
     best = score(got)

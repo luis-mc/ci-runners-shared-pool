@@ -121,12 +121,13 @@ class E2ePlan(unittest.TestCase):
             for p in (ROOT / "e2e/tests").rglob("*.spec.ts")
             if p.name != "ux-routes.spec.ts"
         )
-        got, bulletin, bslices, slices = [], [], [], []
-        for k in range(1, 5):
-            got += self._run(k, "files", files)
-            bulletin += self._run(k, "bulletin", files)
-            bslices += [x for x in self._run_lines(k, "bulletin-slices", files) if x]
-            slices += self._run(k, "slices", files)
+        # One in-process plan (the same call the command makes), not 16 subprocesses: the unit limit is 10 s.
+        data = json.loads((ROOT / "scripts/ci/e2e-weights.json").read_text())
+        pf, pb, ps, _cost, pbs = e2e_plan.plan(files, data["seconds"], float(data["routes_wall_seconds"]), 4, 16)
+        got = [x for g in pf for x in g]
+        bulletin = [x for g in pb for x in g]
+        bslices = [x for g in pbs for x in g]
+        slices = [x for g in ps for x in g]
         self.assertEqual(sorted(got), files)
         whole = [s for s in e2e_plan.BULLETIN_SPECS if s not in e2e_plan.BULLETIN_SLICED]
         self.assertEqual(sorted(bulletin), sorted(whole))
