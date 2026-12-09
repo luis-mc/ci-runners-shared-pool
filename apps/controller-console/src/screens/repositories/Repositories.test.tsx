@@ -293,10 +293,9 @@ describe('Repository detail', () => {
     );
 
   it('shows state, variables and the policy form', async () => {
-    renderApp(api(), '/pool/repositories/octo/site');
+    renderApp(api(), '/pool/repositories/octo/site?tab=rules');
     expect(await repoHeading('octo/site')).toBeTruthy();
-    expect(screen.getByText('CRSP_RUNS_ON_LINUX')).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
+    expect(await screen.findByText('CRSP_RUNS_ON_LINUX')).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Labels' })).toBeTruthy();
   });
 
@@ -349,7 +348,7 @@ describe('Repository detail', () => {
         '/api/v1/repositories/:id',
         hosted,
       ),
-      '/pool/repositories/octo/live',
+      '/pool/repositories/octo/live?tab=rules',
     );
     expect(await screen.findByText('GitHub-hosted runners')).toBeTruthy();
   });
@@ -366,13 +365,12 @@ describe('Repository detail', () => {
     });
     renderApp(
       withRepos(signedIn(), [wait]).on('GET', '/api/v1/repositories/:id', wait),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=rules',
     );
     await repoHeading('octo/app');
     expect(
-      screen.getByText('No crsp machine for Linux is up. Jobs wait for one.'),
+      await screen.findByText('No crsp machine for Linux is up. Jobs wait for one.'),
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
     const wait1 = screen.getByRole('radio', { name: 'Wait for a crsp machine' });
     expect((wait1 as HTMLInputElement).checked).toBe(true);
   });
@@ -656,10 +654,10 @@ describe('Webhook health (RES14)', () => {
       '/api/v1/repositories/:id',
       healthy,
     );
-    renderApp(a, '/pool/repositories/octo/fine');
+    renderApp(a, '/pool/repositories/octo/fine?tab=rules');
     await repoHeading('octo/fine');
     expect(screen.queryByText(/now polls GitHub/)).toBeNull();
-    expect(screen.getByText('Last webhook delivery')).toBeTruthy();
+    expect(await screen.findByText('Last webhook delivery')).toBeTruthy();
   });
 });
 
@@ -682,7 +680,7 @@ describe('A repository that left the installation (github-integration R5.22)', (
 
   it('gives the reason on the repository page', async () => {
     const a = withRepos(signedIn(), [left]).on('GET', '/api/v1/repositories/:id', left);
-    renderApp(a, '/pool/repositories/octo/gone');
+    renderApp(a, '/pool/repositories/octo/gone?tab=rules');
     expect(await screen.findByText(reason)).toBeTruthy();
   });
 

@@ -82,4 +82,11 @@ export const DOCTOR_WORDS = {
   startDoes:
     'Gives the account the right to log on as a service again and starts the service.',
   removing: 'Removing',
+  /** LOOK237: the row of a group acts on all its members; a fix that is done leaves its result; a problem with no fix opens its place. */
+  fixMany: (label: string, n: number) => `${label} ${n}`,
+  fixDone: (title: string, message: string) =>
+    message ? `${title}: fixed. ${message}` : `${title}: fixed.`,
+  openPlace: (page: string) => `Open ${page}`,
+  members: 'Together',
+  memberCount: (n: number) => `${n} problems in this row.`,
 } as const;

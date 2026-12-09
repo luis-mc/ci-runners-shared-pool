@@ -6,16 +6,47 @@ const labels = (p: string, name?: (s: string, parent: string) => string | undefi
   placeOf(p, name).trail.map((s) => s.label);
 
 describe('placeOf', () => {
-  it('is the area alone on an area page', () => {
-    expect(placeOf('/')).toEqual({ trail: [{ label: 'CRSP' }], path: '/' });
-    expect(placeOf('/overview').trail).toEqual([{ label: 'CRSP' }]);
+  it('has no trail on the top page of an area or a tab of it (LOOK238)', () => {
+    for (const p of [
+      '/',
+      '/overview',
+      '/repositories',
+      '/repositories/history',
+      '/runs',
+      '/runs/history',
+      '/jobs',
+      '/jobs/history',
+      '/jobs/issues',
+      '/pool',
+      '/pool/repositories',
+      '/pool/configuration',
+      '/pool/configuration/sizes',
+      '/pool/machines',
+      '/pool/machines/defaults',
+      '/pool/machines/issues',
+      '/pool/runners',
+      '/pool/runners/issues',
+      '/pool/shared',
+      '/doctor',
+      '/analytics',
+      '/analytics/suggestions',
+      '/analytics/savings',
+      '/analytics/compare',
+      '/analytics/charts',
+      '/analytics/elsewhere',
+      '/analytics/failures',
+      '/analytics/legacy',
+      '/settings',
+      '/settings/updates',
+      '/settings/audit',
+      '/help',
+      '/help/what',
+    ])
+      expect(placeOf(p), p).toEqual({ trail: [], path: p });
   });
-  it('names the area then its page', () => {
-    expect(placeOf('/runs')).toEqual({
-      trail: [{ label: 'Pool', to: '/repositories' }, { label: 'Runs' }],
-      path: '/runs',
-    });
-    expect(labels('/pool/configuration')).toEqual(['Setup', 'Pool configuration']);
+  it('names the area then its page on a page below a top page', () => {
+    expect(placeOf('/runs/100').trail[0]).toEqual({ label: 'Pool', to: '/repositories' });
+    expect(labels('/pool/shared/github')).toEqual(['Setup', 'Shared services', 'github']);
   });
   it('links each step up and keeps a name deeper down as it is', () => {
     expect(placeOf('/runs/100').trail).toEqual([

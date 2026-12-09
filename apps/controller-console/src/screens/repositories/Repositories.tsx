@@ -533,11 +533,22 @@ export function RepositoriesList({ embedded = false }: { embedded?: boolean } = 
 
 /** What a page that lays the repository out itself gets: the head (title, problem, needs) and the rest (every other part). */
 export interface RepositoryParts {
+  /** The pieces of `head`, one by one, for a page that draws its own head (LOOK233). */
+  heads: RepositoryHeadParts;
   head: ReactNode;
   rest: ReactNode;
   r: Repository;
   /** The parts of `rest`, one by one, for a page that places them in tabs (CRSP772). */
   parts: RepositoryRestParts;
+}
+
+export interface RepositoryHeadParts {
+  /** Stop using pool, or Use pool. */
+  poolButton: ReactNode;
+  /** The repository's own problem with its actions, the public-repositories switch and its notes. */
+  problem: ReactNode;
+  /** The needs table with Scan again and the next step of each need. */
+  needs: ReactNode;
 }
 
 export interface RepositoryRestParts {
@@ -770,39 +781,8 @@ function RepositoryBody({
   const switchUp =
     needs?.needs?.items.some((n) => n.action === 'change_workflow') ?? false;
   useHashScroll(true);
-  const head = (
+  const problemNotice = (
     <>
-      <PageHeader
-        title={r.full_name}
-        lead={`${r.visibility} repository`}
-        action={
-          r.pool_on ? (
-            <Button
-              disabled={!admin}
-              reason={session.whyNot('admin')}
-              onPress={() => void navigate(`/pool/repositories/${r.full_name}/remove`)}
-            >
-              Stop using pool
-            </Button>
-          ) : (
-            <Button
-              disabled={!admin || !mayTry(r) || publicOff}
-              reason={
-                !admin
-                  ? session.whyNot('admin')
-                  : !mayTry(r)
-                    ? 'You need admin rights on this repository in GitHub.'
-                    : publicOff
-                      ? 'Public repositories are off. Turn them on in Settings first.'
-                      : undefined
-              }
-              onPress={() => void navigate(`/pool/repositories/add?repo=${r.id}`)}
-            >
-              Use pool
-            </Button>
-          )
-        }
-      />
       {r.problem ? (
         <Message
           tone="problem"
@@ -866,13 +846,51 @@ function RepositoryBody({
           <TextLink to={PUBLIC_SETTING_PATH}>Turn on public repositories</TextLink>
         </Message>
       ) : null}
-      {/* What the repository needs comes first: it holds the next step (CRSP514, P finding 7). */}
-      <NeedsPane
-        repositoryId={r.id}
-        fullName={r.full_name}
-        onScanned={onChanged}
-        onNeeds={setNeeds}
+    </>
+  );
+  const needsPane = (
+    <NeedsPane
+      repositoryId={r.id}
+      fullName={r.full_name}
+      onScanned={onChanged}
+      onNeeds={setNeeds}
+    />
+  );
+  const poolButton = r.pool_on ? (
+    <Button
+      disabled={!admin}
+      reason={session.whyNot('admin')}
+      onPress={() => void navigate(`/pool/repositories/${r.full_name}/remove`)}
+    >
+      Stop using pool
+    </Button>
+  ) : (
+    <Button
+      disabled={!admin || !mayTry(r) || publicOff}
+      reason={
+        !admin
+          ? session.whyNot('admin')
+          : !mayTry(r)
+            ? 'You need admin rights on this repository in GitHub.'
+            : publicOff
+              ? 'Public repositories are off. Turn them on in Settings first.'
+              : undefined
+      }
+      onPress={() => void navigate(`/pool/repositories/add?repo=${r.id}`)}
+    >
+      Use pool
+    </Button>
+  );
+  const head = (
+    <>
+      <PageHeader
+        title={r.full_name}
+        lead={`${r.visibility} repository`}
+        action={poolButton}
       />
+      {problemNotice}
+      {/* What the repository needs comes first: it holds the next step (CRSP514, P finding 7). */}
+      {needsPane}
       <Pane title="State">
         <FactGrid
           items={[
@@ -1119,7 +1137,13 @@ function RepositoryBody({
     </>
   );
   return compose ? (
-    compose({ head, rest, r, parts })
+    compose({
+      head,
+      rest,
+      r,
+      parts,
+      heads: { poolButton, problem: problemNotice, needs: needsPane },
+    })
   ) : (
     <>
       {head}

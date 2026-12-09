@@ -9,6 +9,7 @@ import (
 	"net/http"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/joblog"
 )
 
@@ -38,6 +39,11 @@ func (s *server) GetJobLog(ctx context.Context, req gen.GetJobLogRequestObject) 
 		return gen.GetJobLogdefaultJSONResponse{StatusCode: http.StatusNotFound, Body: errBody(CodeNotFound, "no such job")}, nil
 	case errors.Is(err, joblog.ErrNotServed):
 		return gen.GetJobLogdefaultJSONResponse{StatusCode: http.StatusConflict, Body: errBody("not_served", "crsp has no GitHub installation for this repository")}, nil
+	case errors.Is(err, auth.ErrUnauthenticated), errors.Is(err, auth.ErrGitHubSessionExpired):
+		// The session was accepted by the middleware before this handler ran; a 401 raised below it is a
+		// controller fault, and a 401 here would make the console sign the user out.
+		s.opts.Logger.Error("job log: a service answered unauthenticated for a signed-in user", "job", req.JobId, "err", err)
+		return gen.GetJobLogdefaultJSONResponse{StatusCode: http.StatusInternalServerError, Body: errBody(CodeInternal, "the job log could not be read")}, nil
 	case err != nil:
 		if st, _, _ := errorFor(err); st != http.StatusInternalServerError {
 			code, body := failure(err)
