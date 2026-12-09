@@ -79,6 +79,23 @@ class E2ePlan(unittest.TestCase):
             input=chr(10).join(files), capture_output=True, text=True, check=True, cwd=ROOT,
         ).stdout.split()
 
+    def _run_lines(self, k, what, files):
+        return subprocess.run(
+            [sys.executable, str(ROOT / "scripts/ci/e2e_plan.py"), "--shard", f"{k}/4", "--what", what, "--files-from", "-"],
+            input=chr(10).join(files), capture_output=True, text=True, check=True, cwd=ROOT,
+        ).stdout.splitlines()
+
+    def test_bulletin_a11y_slices_match_the_workflow(self):
+        """CRSP791 part 3: the a11y guard runs as `--shard=a/S` slices; the workflow runs the planned slices only."""
+        sys.path.insert(0, str(ROOT / "scripts/ci"))
+        import e2e_plan
+
+        self.assertEqual(e2e_plan.BULLETIN_SLICED, {"e2e/tests/web-console/a11y.spec.ts": 5})
+        wf = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn("--what bulletin-slices", wf)
+        self.assertIn('--fully-parallel --shard="$slice"', wf)
+        self.assertIn('playwright-times-bulletin-$(basename "$spec" .spec.ts)-${slice%/*}.json', wf)
+
     def test_every_file_and_slice_runs_exactly_once(self):
         files = sorted(
             p.relative_to(ROOT).as_posix()
@@ -104,13 +121,17 @@ class E2ePlan(unittest.TestCase):
             for p in (ROOT / "e2e/tests").rglob("*.spec.ts")
             if p.name != "ux-routes.spec.ts"
         )
-        got, bulletin, slices = [], [], []
+        got, bulletin, bslices, slices = [], [], [], []
         for k in range(1, 5):
             got += self._run(k, "files", files)
             bulletin += self._run(k, "bulletin", files)
+            bslices += [x for x in self._run_lines(k, "bulletin-slices", files) if x]
             slices += self._run(k, "slices", files)
         self.assertEqual(sorted(got), files)
-        self.assertEqual(sorted(bulletin), sorted(e2e_plan.BULLETIN_SPECS))
+        whole = [s for s in e2e_plan.BULLETIN_SPECS if s not in e2e_plan.BULLETIN_SLICED]
+        self.assertEqual(sorted(bulletin), sorted(whole))
+        want = sorted(f"{a}/{n} {spec}" for spec, n in e2e_plan.BULLETIN_SLICED.items() for a in range(1, n + 1))
+        self.assertEqual(sorted(bslices), want)
         self.assertEqual(sorted(int(s) for s in slices), list(range(1, 17)))
         for spec in e2e_plan.BULLETIN_SPECS:
             self.assertIn(spec, files, f"{spec} is a Bulletin guard but not a spec file")
@@ -145,6 +166,16 @@ class E2ePlan(unittest.TestCase):
         )
         costs = [int(self._run(k, "cost", files)[0]) for k in range(1, 5)]
         self.assertLess(max(costs), 1.25 * min(costs), costs)
+
+    def test_max_over_mean_is_within_the_ci_limit(self):
+        """CRSP791 part 3: the CI rule (ci_report.shard_ratio_max, 1.35) holds for the planned e2e shards."""
+        files = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "e2e/tests").rglob("*.spec.ts")
+            if p.name != "ux-routes.spec.ts"
+        )
+        costs = [int(self._run(k, "cost", files)[0]) for k in range(1, 5)]
+        self.assertLessEqual(max(costs) / (sum(costs) / len(costs)), 1.35, costs)
 
 
 class E2eWeights(unittest.TestCase):

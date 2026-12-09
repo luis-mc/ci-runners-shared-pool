@@ -10,7 +10,7 @@ log (the artifact host is not reachable from agent sandboxes):
     e2e-run  <report> <wall seconds> <test count> wall = the report's own run time (Playwright stats.duration)
 
 The report name is the file name without `playwright-times-` and `.json`: `files`, `routes-<slice>`,
-`bulletin`, `quarantine`. Report only: it never fails the job. Python 3.8+, standard library only.
+`bulletin`, `bulletin-a11y-<slice>`, `quarantine`. Report only: it never fails the job. Python 3.8+, standard library only.
 """
 from __future__ import annotations
 

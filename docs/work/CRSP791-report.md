@@ -6,6 +6,7 @@ Plan: CRSP789 (`origin/CRSP789-shard-balance:docs/work/CRSP789-report.md`). Owne
 - [x] P0 job names K/4, `ci run times` last job (artifact `ci-run-times`), merge artifact `ci-e2e-timings`, `ci_report.shard_ratio_max` 1.35 (pushed). No keep list in this repo: artifact prune keeps the newest of every name; no script reads the old artifact contents. `rerun_plan.py --job-name` updated.
 - [~] P1 planner (`--what bulletin`, items `bulletin:<spec>`), ci.yml step, weights from run 48345261095 (65 plain files minus 5 new specs from main with no weight yet = 7 %, limit 10 %), new tests: DONE. BLOCKED: see below.
 - [x] P2 go-tiers seconds: median over 5 full runs (48329066603, 48267978782, 48181370918, 48128325347, 48025923579) of summed per-package `ok` times from job logs (artifact host blocked). Chunk counts unchanged: each chunk re-lists and re-links the test binary, so more chunks add overhead no measurement covers.
+- [x] Part 3 (9 Dec 17:20 owner decision, replaces the 5th shard): 4 shards, Bulletin a11y as 5 Playwright slices (`--fully-parallel --shard=a/5`, same spec and tests). No 5th-shard commits were on the branch (part 2 pushed only its report), nothing to revert.
 - [ ] Proof run on branch
 - [ ] branch_gate, remove docs/work
 
@@ -29,3 +30,9 @@ Planned cost per shard (seconds, same weights, total 864 s whatever N):
 | 6 | 262 / 235 / 96 / 88 / 92 / 92 | 2.98 | 1.82 |
 A 5th shard makes it worse: two indivisible items (a11y 261 s, ux-action-bar 235 s) fix max, while more shards lower the mean and the min. `max < 1.25 x min` cannot hold for 5 shards (min would have to be >= 210 s, total needed >= 1050 s, only 864 s exist), and max/mean 1.52 is above the 1.35 CI limit too. Not pushed as code; no proof run started (it would measure a known-worse plan).
 Options for the owner: (a) 3 e2e shards: planned 288/288/288, both rules pass, wall time per shard about 5 min plus setup; (b) keep 4 shards and let `test_slowest_shard_is_close_to_the_fastest` use the CI rule (max <= shard_ratio_max x mean, 1.21 passes); (c) split the a11y spec (not allowed now).
+
+## Part 3 (9 Dec): Bulletin a11y as slices
+- `scripts/ci/e2e_plan.py`: `BULLETIN_SLICED = {a11y: 5}`; 254.8 s / 5 = 51 s of test time per slice, a routes slice is 201 s x 4 workers / 16 = 50 s. Slice items `bulletin:<spec>#a/5` are placed like other items; cost of one slice = its seconds / 4 workers + 6 s run overhead. `--what bulletin-slices` prints `a/S <spec>`. ux-action-bar and ux-text-size stay whole.
+- ci.yml: each shard runs its whole Bulletin items in one run, then one run per slice: `--fully-parallel --shard=a/5`, JSON `playwright-times-bulletin-a11y-<a>.json`, E2E_LAYOUT=bulletin.
+- Why `--fully-parallel` (CLI flag only, no spec edit): without it Playwright keeps a file's tests in one group; checked with `--list`: `--shard=2/5` on a11y.spec.ts lists 0 tests (the run would fail), with the flag the five slices list 33/33/32/32/32 tests (162).
+- Planned cost per shard: 228 / 228 / 235 / 232 s, max/min 1.03, max/mean 1.02. New tests: every file, routes slice, whole Bulletin item and Bulletin slice in exactly one shard; workflow matches the plan; max/mean <= 1.35. `pytest scripts/ci`: 207 passed. The assertion of `test_slowest_shard_is_close_to_the_fastest` is unchanged.

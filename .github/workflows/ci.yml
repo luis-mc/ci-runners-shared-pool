@@ -1030,19 +1030,31 @@ jobs:
         env:
           E2E_BINARY: bin/crsp
           E2E_LAYOUT: bulletin
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-bulletin.json
           SHARD: ${{ matrix.shard }}
         run: |
           all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
           bulletin=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what bulletin)
-          if [ -z "$bulletin" ]; then
+          bslices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what bulletin-slices)
+          if [ -z "$bulletin" ] && [ -z "$bslices" ]; then
             echo "shard $SHARD has no Bulletin guard specs"
             exit 0
           fi
-          echo "shard $SHARD Bulletin guard specs:"
-          echo "$bulletin"
-          # shellcheck disable=SC2086
-          pnpm exec playwright test $bulletin
+          rc=0
+          if [ -n "$bulletin" ]; then
+            echo "shard $SHARD Bulletin guard specs:"
+            echo "$bulletin"
+            # shellcheck disable=SC2086
+            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-bulletin.json pnpm exec playwright test $bulletin || rc=$?
+          fi
+          # CRSP791 part 3: the a11y guard is sliced like ux-routes (`--shard=a/S`, one run per slice, its own JSON name).
+          # --fully-parallel lets Playwright cut the one file into slices; the spec and its tests are unchanged.
+          while read -r slice spec; do
+            [ -n "$slice" ] || continue
+            echo "shard $SHARD Bulletin slice $slice of $spec"
+            name="test-results/playwright-times-bulletin-$(basename "$spec" .spec.ts)-${slice%/*}.json"
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --fully-parallel --shard="$slice" "$spec" || rc=$?
+          done <<< "$bslices"
+          exit "$rc"
 
       # CRSP791: the time of every spec file of this shard, in the job log (`e2e-time` lines), so
       # scripts/ci/e2e-weights.json can be refreshed where the artifact host is not reachable. Report only.
