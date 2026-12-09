@@ -2,7 +2,7 @@
 // On every console page that draws an EditBar or an ActionBar, with the page scrolled to the top the bar is inside
 // the viewport, and with the page scrolled to its end the last row of the content ends above the bar.
 import { expect, test } from '@playwright/test';
-import { openRoute } from './ux-guards';
+import { frames, openRoute, WIDTHS as GUARD_WIDTHS } from './ux-guards';
 import { consoleRoutes } from './routes';
 
 /** Runs in the page: the leaf elements of the main content that are partly under the bar. */
@@ -29,7 +29,7 @@ const UNDER_BAR = `(() => {
   return lines;
 })()`;
 
-const WIDTHS = [360, 393, 1300];
+const WIDTHS: [number, ...number[]] = [360, 393, 1300];
 // The machine page has no sample id in the route table; its id in the mocked data is m1.
 const URLS = [
   ...new Set([
@@ -40,29 +40,55 @@ const URLS = [
   ]),
 ];
 
-for (const width of WIDTHS) {
-  test.describe(`action bar at ${width} px`, () => {
-    for (const url of URLS) {
-      test(`${url}: the bar stays at the foot and covers nothing`, async ({ page }) => {
-        await openRoute(page, { url, signedOut: false }, { width });
-        const bar = page.locator('.ds-action-bar[data-sticky="true"]');
-        if ((await bar.count()) === 0) return; // a page without a bar has nothing to guard
-        await expect(bar).toHaveCount(1); // one bar per screen (UX-71)
-        await page.evaluate(() => window.scrollTo(0, 0));
-        const top = await bar.boundingBox();
-        expect(top, 'the bar is drawn').not.toBeNull();
-        const vh = await page.evaluate(() => innerHeight);
-        expect(top!.y).toBeGreaterThanOrEqual(0);
-        expect(top!.y + top!.height).toBeLessThanOrEqual(vh + 1);
-        // Scrolled to the end: the bar is still in view and the last row of the content is not under it.
-        await page.evaluate(() =>
-          window.scrollTo(0, document.documentElement.scrollHeight),
-        );
-        const end = await bar.boundingBox();
-        expect(end!.y + end!.height).toBeLessThanOrEqual(vh + 1);
-        const under = await page.evaluate<string[]>(UNDER_BAR);
-        expect(under).toEqual([]);
-      });
+// LOOK239 (owner pattern D388, CRSP750): one test per url. The page opens once; each width is set on the open page
+// (setViewportSize, the height of the guards' screen table) and the page measured, so every url and width of the one
+// test per width and url it replaces is still checked, with two page loads fewer. Every width runs even when an
+// earlier one fails (soft expects); each failure names its width.
+for (const url of URLS) {
+  test(`${url}: the bar stays at the foot and covers nothing`, async ({ page }) => {
+    await openRoute(page, { url, signedOut: false }, { width: WIDTHS[0] });
+    for (const width of WIDTHS) {
+      const at = `${width} px`;
+      if (width !== WIDTHS[0]) {
+        await page.setViewportSize({
+          width,
+          height: GUARD_WIDTHS.find((w) => w.width === width)?.height ?? 900,
+        });
+        await frames(page);
+      }
+      const bar = page.locator('.ds-action-bar[data-sticky="true"]');
+      if ((await bar.count()) === 0) continue; // a page without a bar has nothing to guard
+      await expect.soft(bar, `${at}: one bar per screen (UX-71)`).toHaveCount(1);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const top = await bar.boundingBox();
+      expect.soft(top, `${at}: the bar is drawn`).not.toBeNull();
+      const vh = await page.evaluate(() => innerHeight);
+      if (top) {
+        expect
+          .soft(top.y, `${at}: the bar starts inside the window`)
+          .toBeGreaterThanOrEqual(0);
+        expect
+          .soft(
+            top.y + top.height,
+            `${at}: the bar ends inside the window (scrolled to the top)`,
+          )
+          .toBeLessThanOrEqual(vh + 1);
+      }
+      // Scrolled to the end: the bar is still in view and the last row of the content is not under it.
+      await page.evaluate(() =>
+        window.scrollTo(0, document.documentElement.scrollHeight),
+      );
+      const end = await bar.boundingBox();
+      expect.soft(end, `${at}: the bar is drawn at the end of the page`).not.toBeNull();
+      if (end)
+        expect
+          .soft(
+            end.y + end.height,
+            `${at}: the bar ends inside the window (scrolled to the end)`,
+          )
+          .toBeLessThanOrEqual(vh + 1);
+      const under = await page.evaluate<string[]>(UNDER_BAR);
+      expect.soft(under, `${at}: content under the bar`).toEqual([]);
     }
   });
 }
