@@ -76,4 +76,14 @@ export const DOCTOR_WORDS = {
   startDoes:
     'Gives the account the right to log on as a service again and starts the service.',
   removing: 'Removing',
+  /** LOOK241: a missing App permission is granted on GitHub; the row opens that page, then checks again. */
+  allowPermission: (permissions: readonly { name: string; level: string }[]) => {
+    const [one, ...rest] = permissions;
+    if (!one) return 'Allow the permission';
+    if (rest.length > 0) return `Allow ${permissions.length} permissions`;
+    const words = one.name.replace(/_/g, ' ');
+    return `Allow ${words.charAt(0).toUpperCase()}${words.slice(1)} ${one.level}`;
+  },
+  allowDoes:
+    'Opens the page on GitHub where you allow the App this permission. You approve it there once; then check again.',
 } as const;
