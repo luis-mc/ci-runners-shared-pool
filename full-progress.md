@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 13:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 14:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**187**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
+| <sub>**1**</sub> | <sub>**8**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content
 
-## Releases in flight (2)
+## Releases in flight (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -30,6 +30,13 @@ gantt
   R137 merge :done, r137p3, 2026-12-09T12:10, 2026-12-09T12:15
   R137 install :done, r137p4, 2026-12-09T12:15, 2026-12-09T12:25
   R137 Live :milestone, r137m, 2026-12-09T12:25, 0m
+  section RELEASE-138
+  R138 agents :done, r138p0, 2026-12-09T11:20, 2026-12-09T12:20
+  R138 join :done, r138p1, 2026-12-09T12:20, 2026-12-09T12:35
+  R138 ci :done, r138p2, 2026-12-09T12:35, 2026-12-09T13:15
+  R138 merge :done, r138p3, 2026-12-09T13:15, 2026-12-09T13:20
+  R138 install :done, r138p4, 2026-12-09T13:20, 2026-12-09T13:35
+  R138 Live :milestone, r138m, 2026-12-09T13:35, 0m
 ```
 
 ### RELEASE-136 — Allow Actions read fix (LOOK241)
@@ -77,6 +84,7 @@ gantt
 | <sub>`LOOK245`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
 | <sub>`LOOK247`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
 | <sub>`LOOK250`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
+| <sub>`LOOK256`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>09 Dec ~12:10</sub> | <sub>—</sub> |
 | <sub>`LOOK246`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK248`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK249`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
@@ -85,6 +93,29 @@ gantt
 | <sub>`LOOK253`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK254`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK255`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-138 — Linux pool repair from the console (OPS102 D1-D5)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**09 Dec ~13:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>11:20</sub> | <sub>12:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>12:20</sub> | <sub>12:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:35</sub> | <sub>13:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>13:15</sub> | <sub>13:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>13:20</sub> | <sub>13:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP786`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>09 Dec ~12:20</sub> | <sub>—</sub> |
 
 </details>
 
@@ -400,15 +431,15 @@ gantt
 
 </details>
 
-## All tasks by feature (1253)
+## All tasks by feature (1256)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>620</sub> | <sub>810</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>56</sub> | <sub>188</sub> | <sub>254</sub> | <sub>75%</sub> |
+| <sub>project</sub> | <sub>11</sub> | <sub>131</sub> | <sub>620</sub> | <sub>812</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>56</sub> | <sub>188</sub> | <sub>255</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
