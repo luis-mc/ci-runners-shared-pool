@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -25,8 +25,8 @@ gantt
   R136 Live :milestone, r136m, 2026-12-09T11:45, 0m
   section RELEASE-137
   R137 agents :done, r137p0, 2026-12-09T14:22, 2026-12-09T15:15
-  R137 join :active, r137p1, 2026-12-09T15:15, 2026-12-09T15:30
-  R137 ci :r137p2, 2026-12-09T15:30, 2026-12-09T16:10
+  R137 join :done, r137p1, 2026-12-09T15:15, 2026-12-09T15:30
+  R137 ci :active, r137p2, 2026-12-09T15:30, 2026-12-09T16:10
   R137 merge :r137p3, 2026-12-09T16:10, 2026-12-09T16:15
   R137 install :r137p4, 2026-12-09T16:15, 2026-12-09T16:30
   R137 Live :milestone, r137m, 2026-12-09T16:30, 0m
@@ -79,8 +79,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>14:22</sub> | <sub>15:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>15:15</sub> | <sub>15:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>15:30</sub> | <sub>16:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>15:15</sub> | <sub>15:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:30</sub> | <sub>16:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>16:15</sub> | <sub>16:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
