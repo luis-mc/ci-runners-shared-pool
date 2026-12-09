@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 00:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 00:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**7**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
+| <sub>**8**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -81,7 +81,7 @@ gantt
 
 </details>
 
-## To do (5)
+## To do (4)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -92,7 +92,6 @@ gantt
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
 | <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK235`</sub> | <sub>RELEASE-135: job log sign-out fix, repository and machine issues parity</sub> | <sub>09 Dec ~02:25</sub> | <sub>last agent 01:32, join 13, CI 35, merge 5 min</sub> |
-| <sub>`LOOK239`</sub> | <sub>e2e time: a11y and action-bar open each page once per screen</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
