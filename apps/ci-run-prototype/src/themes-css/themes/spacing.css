@@ -93,3 +93,12 @@
 :root[data-layout='sheet'] .ds-frame .ds-main::before {
   margin-block-end: var(--ds-space-2, 8px);
 }
+
+/* Owner, 09 Dec 19:30: a page's width does not change with its length (the scroll bar's room is always kept), so the
+   top menu wraps the same on every page; Bulletin's menu keeps 4 px between its keys so its seven fit at 838 px */
+:root[data-layout] {
+  scrollbar-gutter: stable;
+}
+:root[data-layout='bulletin'] .ds-topmenu__list {
+  column-gap: var(--ds-space-1, 4px);
+}

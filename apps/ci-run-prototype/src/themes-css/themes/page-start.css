@@ -174,3 +174,7 @@
 :root[data-layout] .ds-frame .ds-docs .ds-page-header .ds-page-header__lead {
   display: block;
 }
+/* Owner, 09 Dec 19:29: no command line under a page title either */
+:root[data-layout] .ds-frame .ds-page-header .ds-cmdline {
+  display: none;
+}
