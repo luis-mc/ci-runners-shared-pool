@@ -18,9 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-134
-  R134 merge :done, r134p0, 2026-12-09T08:28, 2026-12-09T08:29
-  R134 install :done, r134p1, 2026-12-09T08:35, 2026-12-09T08:55
-  R134 Live :milestone, r134m, 2026-12-09T08:55, 0m
+  R134 install :r134p0, 2026-12-09T10:30, 2026-12-09T10:45
+  R134 Live :milestone, r134m, 2026-12-09T10:45, 0m
   section RELEASE-135
   R135 join :done, r135p0, 2026-12-09T08:33, 2026-12-09T09:10
   R135 ci :done, r135p1, 2026-12-09T09:12, 2026-12-09T09:45
@@ -50,7 +49,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~08:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>PC restart; merged 08:28; tag v0.1.78 + install ~20 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~10:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>merged; installs with v0.1.79 after RELEASE-135 merges ~10:30</sub> |
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -64,8 +63,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Merge</sub> | <sub>08:28</sub> | <sub>08:29</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>08:35</sub> | <sub>08:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:30</sub> | <sub>10:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
