@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 21:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 23:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,11 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-140
-  R140 join :done, r140p0, 2026-12-09T19:20, 2026-12-09T19:30
-  R140 ci :done, r140p1, 2026-12-09T19:30, 2026-12-09T20:10
-  R140 merge :done, r140p2, 2026-12-09T20:10, 2026-12-09T20:15
-  R140 install :done, r140p3, 2026-12-09T20:15, 2026-12-09T20:30
-  R140 Live :milestone, r140m, 2026-12-09T20:30, 0m
+  R140 agents :r140p0, 2026-12-09T23:13, 2026-12-10T00:20
+  R140 join :r140p1, 2026-12-10T00:20, 2026-12-10T00:30
+  R140 ci :r140p2, 2026-12-10T00:30, 2026-12-10T01:00
+  R140 merge :r140p3, 2026-12-10T01:00, 2026-12-10T01:05
+  R140 install :r140p4, 2026-12-10T01:05, 2026-12-10T01:15
+  R140 Live :milestone, r140m, 2026-12-10T01:15, 0m
 ```
 
 ### RELEASE-140 — CI shard balance fix (CRSP789 plan P0-P2)
@@ -32,18 +33,19 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**09 Dec ~20:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**10 Dec ~01:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>19:20</sub> | <sub>19:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>19:30</sub> | <sub>20:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>20:10</sub> | <sub>20:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:15</sub> | <sub>20:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>23:13</sub> | <sub>00:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>00:20</sub> | <sub>00:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:30</sub> | <sub>01:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:00</sub> | <sub>01:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>01:05</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP791`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>09 Dec ~19:50</sub> | <sub>CI 1 workflows: 1 queued</sub> |
+| <sub>`CRSP791`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>10 Dec ~00:20</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 | <sub>`CRSP792`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
