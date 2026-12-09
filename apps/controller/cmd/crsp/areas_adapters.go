@@ -429,6 +429,9 @@ func (f doctorFleet) Machines(ctx context.Context) ([]doctor.Machine, error) {
 			m.DockerCompact = &doctor.DockerCompact{Enabled: v.Compact.Enabled, CanCompact: d.CanCompact,
 				FileBytes: d.FileBytes, UsedBytes: d.UsedBytes, UsedKnown: d.UsedKnown}
 		}
+		if p := v.Policy; p.CPUCapState != "" {
+			m.CPUCap = &doctor.CPUCap{WantedPct: v.Settings.EffectiveCPUCap(), AppliedPct: p.CPUCapPct, State: p.CPUCapState, Detail: p.CPUCapDetail}
+		}
 		if free, total := v.Machine.Facts.DiskFreeBytes, v.Machine.Facts.DiskTotalBytes; total > 0 {
 			m.DiskFreeBytes, m.DiskTotalBytes = &free, &total
 		}

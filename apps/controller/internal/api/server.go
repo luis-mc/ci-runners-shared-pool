@@ -157,6 +157,8 @@ type Options struct {
 	Trial TrialService
 	// Insights serves the CI run insights routes (handlers_insights.go). Nil answers 501.
 	Insights *InsightsArea
+	// Analytics serves the Analytics routes (handlers_analytics.go, CRSP752). Nil answers 501.
+	Analytics AnalyticsService
 	// JobRunners says who ran a job (runner origin, group, labels, steps source, checked at). Nil leaves
 	// those fields of a job absent (ci-run-insights R5.39 to R5.41).
 	JobRunners JobRunnerReader

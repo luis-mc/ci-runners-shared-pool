@@ -536,6 +536,29 @@ export interface RepositoryParts {
   head: ReactNode;
   rest: ReactNode;
   r: Repository;
+  /** The parts of `rest`, one by one, for a page that places them in tabs (CRSP772). */
+  parts: RepositoryRestParts;
+}
+
+export interface RepositoryRestParts {
+  /** The webhook or polling notice (nothing while deliveries work). */
+  notice: ReactNode;
+  policy: ReactNode;
+  cloud: ReactNode;
+  packages: ReactNode;
+  imageProfile: ReactNode;
+  ciChecks: ReactNode;
+  guardrails: ReactNode;
+  jobSlots: ReactNode;
+  rollout: ReactNode;
+  runsOnPr: ReactNode;
+  jobSizes: ReactNode;
+  /** Wraps the fields in the one form that saves them all. */
+  form: (children: ReactNode) => ReactNode;
+  /** The saved or failed message and the edit bar. */
+  bar: ReactNode;
+  /** The questions Save and Turn off can ask. */
+  dialogs: ReactNode;
 }
 
 export function RepositoryDetail({
@@ -905,9 +928,121 @@ function RepositoryBody({
       </Pane>
     </>
   );
-  const rest = (
-    <>
-      {r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null}
+  const policyPane = (
+    <Pane title="Policy">
+      <Stack>
+        <TextField
+          label="Labels"
+          help="Separate labels with commas."
+          value={labels}
+          changed={diff.labels}
+          onChange={setLabels}
+          width="full"
+        />
+        <TextField
+          label="Runner groups"
+          optional
+          value={groups}
+          changed={diff.groups}
+          onChange={setGroups}
+          width="full"
+        />
+        <Cluster>
+          <NumberField
+            label="Maximum parallel jobs"
+            value={max}
+            changed={diff.max}
+            min={1}
+            max={64}
+            onChange={setMax}
+          />
+          <NumberField
+            label="Priority"
+            value={priority}
+            changed={diff.priority}
+            min={0}
+            max={100}
+            onChange={setPriority}
+          />
+        </Cluster>
+        <CheckRow
+          label="Run jobs from public forks"
+          checked={forks}
+          changed={diff.forks}
+          onChange={setForks}
+        />
+        <CheckRow
+          label="A database for each job"
+          help="crsp starts a database for each job of this repository and writes the old pool's db.env. The database is removed when the job ends."
+          checked={jobDb}
+          changed={diff.jobDb}
+          onChange={setJobDb}
+        />
+        <ChoiceField
+          label="Runner type"
+          help="Which runners take this repository's jobs."
+          value={kinds}
+          changed={diff.kinds}
+          onChange={(v) => setKinds(v as KindSelection)}
+          choices={kindChoices(r)}
+        />
+        {kinds === 'any_runner' && r.visibility === 'public' ? (
+          <Message tone="needs-you">{ANY_RUNNER_WARNING}</Message>
+        ) : null}
+        {r.pool_on && r.ephemeral_capacity === false ? (
+          <Message
+            tone="needs-you"
+            action={<LinkButton to="/pool/runners/add">Add runners</LinkButton>}
+          >
+            {NO_CAPACITY}
+          </Message>
+        ) : null}
+        {forks ? (
+          <Message tone="needs-you">
+            Jobs from public forks run code you did not write. Save asks once more before
+            this takes effect.
+          </Message>
+        ) : null}
+      </Stack>
+    </Pane>
+  );
+  const packagesPane = (
+    <Pane title="Extra packages">
+      <Stack>
+        <TextAreaField
+          label="Extra packages"
+          help="Distribution packages added to the pool image, one name per line."
+          value={packages}
+          changed={diff.packages}
+          onChange={setPackages}
+          rows={6}
+          width="full"
+          mono
+          optional
+          error={packageMistakes(packages)[0]}
+        />
+        <Message tone="note">
+          A changed list builds a new image aside. Running jobs keep the old image until
+          they end.
+        </Message>
+      </Stack>
+    </Pane>
+  );
+  const parts: RepositoryRestParts = {
+    notice: r.pool_on ? <PollingNotice r={r} onChanged={onChanged} /> : null,
+    policy: policyPane,
+    cloud: <RepoCloud r={r} value={hosted} onChange={setHosted} />,
+    packages: packagesPane,
+    imageProfile: <ImageProfilePane repositoryId={r.id} />,
+    ciChecks: <CiChecksPane repositoryId={r.id} />,
+    guardrails: <GuardrailsPane fullName={r.full_name} />,
+    jobSlots: <JobSlotsPane repositoryId={r.id} />,
+    rollout: r.pool_on ? (
+      <RolloutPane repositoryId={r.id} fullName={r.full_name} poolOn={r.pool_on} />
+    ) : null,
+    runsOnPr: r.pool_on && !switchUp ? <RunsOnPrPane repositoryId={r.id} /> : null,
+    jobSizes: <JobSizesPane fullName={r.full_name} />,
+    form: (children) => (
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -916,149 +1051,75 @@ function RepositoryBody({
       >
         <Stack>
           <ErrorSummary errors={errors} />
-          <Pane title="Policy">
-            <Stack>
-              <TextField
-                label="Labels"
-                help="Separate labels with commas."
-                value={labels}
-                changed={diff.labels}
-                onChange={setLabels}
-                width="full"
-              />
-              <TextField
-                label="Runner groups"
-                optional
-                value={groups}
-                changed={diff.groups}
-                onChange={setGroups}
-                width="full"
-              />
-              <Cluster>
-                <NumberField
-                  label="Maximum parallel jobs"
-                  value={max}
-                  changed={diff.max}
-                  min={1}
-                  max={64}
-                  onChange={setMax}
-                />
-                <NumberField
-                  label="Priority"
-                  value={priority}
-                  changed={diff.priority}
-                  min={0}
-                  max={100}
-                  onChange={setPriority}
-                />
-              </Cluster>
-              <CheckRow
-                label="Run jobs from public forks"
-                checked={forks}
-                changed={diff.forks}
-                onChange={setForks}
-              />
-              <CheckRow
-                label="A database for each job"
-                help="crsp starts a database for each job of this repository and writes the old pool's db.env. The database is removed when the job ends."
-                checked={jobDb}
-                changed={diff.jobDb}
-                onChange={setJobDb}
-              />
-              <ChoiceField
-                label="Runner type"
-                help="Which runners take this repository's jobs."
-                value={kinds}
-                changed={diff.kinds}
-                onChange={(v) => setKinds(v as KindSelection)}
-                choices={kindChoices(r)}
-              />
-              {kinds === 'any_runner' && r.visibility === 'public' ? (
-                <Message tone="needs-you">{ANY_RUNNER_WARNING}</Message>
-              ) : null}
-              {r.pool_on && r.ephemeral_capacity === false ? (
-                <Message
-                  tone="needs-you"
-                  action={<LinkButton to="/pool/runners/add">Add runners</LinkButton>}
-                >
-                  {NO_CAPACITY}
-                </Message>
-              ) : null}
-              {forks ? (
-                <Message tone="needs-you">
-                  Jobs from public forks run code you did not write. Save asks once more
-                  before this takes effect.
-                </Message>
-              ) : null}
-            </Stack>
-          </Pane>
-          <RepoCloud r={r} value={hosted} onChange={setHosted} />
-          <Pane title="Extra packages">
-            <Stack>
-              <TextAreaField
-                label="Extra packages"
-                help="Distribution packages added to the pool image, one name per line."
-                value={packages}
-                changed={diff.packages}
-                onChange={setPackages}
-                rows={6}
-                width="full"
-                mono
-                optional
-                error={packageMistakes(packages)[0]}
-              />
-              <Message tone="note">
-                A changed list builds a new image aside. Running jobs keep the old image
-                until they end.
-              </Message>
-            </Stack>
-          </Pane>
+          {children}
         </Stack>
       </form>
-      <ImageProfilePane repositoryId={r.id} />
-      <CiChecksPane repositoryId={r.id} />
-      <GuardrailsPane fullName={r.full_name} />
-      <JobSlotsPane repositoryId={r.id} />
-      {r.pool_on ? (
-        <RolloutPane repositoryId={r.id} fullName={r.full_name} poolOn={r.pool_on} />
-      ) : null}
-      {r.pool_on && !switchUp ? <RunsOnPrPane repositoryId={r.id} /> : null}
-      <JobSizesPane fullName={r.full_name} />
-      {saved ? <Message tone="done">{saved}</Message> : null}
-      {save.error ? <Message tone="problem">Could not save. {save.error}</Message> : null}
-      <EditBar
-        changes={changeCount}
-        submit={false}
-        onSave={() => void save.run()}
-        onCancel={cancel}
-        busy={save.busy}
-        blocked={!admin}
-        why={session.whyNot('admin')}
-      />
-      <Ask
-        title={riskTitle}
-        action={risks > 1 ? 'Save' : costRisk ? 'Turn on' : 'Allow'}
-        busyLabel="Saving"
-        q={riskQ.question}
-        busy={riskQ.busy}
-        error={riskQ.error}
-        onCancel={riskQ.cancel}
-        onConfirm={() => void riskQ.confirm()}
-      />
-      <Ask
-        title={`Turn off ${r.full_name}?`}
-        action="Turn off"
-        busyLabel="Turning off"
-        q={offQ.question}
-        busy={offQ.busy}
-        error={offQ.error}
-        onCancel={offQ.cancel}
-        onConfirm={() => void offQ.confirm()}
-      />
+    ),
+    bar: (
+      <>
+        {saved ? <Message tone="done">{saved}</Message> : null}
+        {save.error ? (
+          <Message tone="problem">Could not save. {save.error}</Message>
+        ) : null}
+        <EditBar
+          changes={changeCount}
+          submit={false}
+          onSave={() => void save.run()}
+          onCancel={cancel}
+          busy={save.busy}
+          blocked={!admin}
+          why={session.whyNot('admin')}
+        />
+      </>
+    ),
+    dialogs: (
+      <>
+        <Ask
+          title={riskTitle}
+          action={risks > 1 ? 'Save' : costRisk ? 'Turn on' : 'Allow'}
+          busyLabel="Saving"
+          q={riskQ.question}
+          busy={riskQ.busy}
+          error={riskQ.error}
+          onCancel={riskQ.cancel}
+          onConfirm={() => void riskQ.confirm()}
+        />
+        <Ask
+          title={`Turn off ${r.full_name}?`}
+          action="Turn off"
+          busyLabel="Turning off"
+          q={offQ.question}
+          busy={offQ.busy}
+          error={offQ.error}
+          onCancel={offQ.cancel}
+          onConfirm={() => void offQ.confirm()}
+        />
+      </>
+    ),
+  };
+  const rest = (
+    <>
+      {parts.notice}
+      {parts.form(
+        <>
+          {parts.policy}
+          {parts.cloud}
+          {parts.packages}
+        </>,
+      )}
+      {parts.imageProfile}
+      {parts.ciChecks}
+      {parts.guardrails}
+      {parts.jobSlots}
+      {parts.rollout}
+      {parts.runsOnPr}
+      {parts.jobSizes}
+      {parts.bar}
+      {parts.dialogs}
     </>
   );
   return compose ? (
-    compose({ head, rest, r })
+    compose({ head, rest, r, parts })
   ) : (
     <>
       {head}

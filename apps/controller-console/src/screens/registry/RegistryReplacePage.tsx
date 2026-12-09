@@ -296,8 +296,8 @@ function ReplaceBody({
               }
         }
         donePrimary={{
-          label: 'Open the registry',
-          onPress: () => void navigate('/pool/shared/registry'),
+          label: 'Open the images',
+          onPress: () => void navigate('/pool/shared/images'),
         }}
         onStartAgain={() => void navigate(`/pool/shared/registry/${imageId}`)}
         onTryAgain={() => void start.run()}

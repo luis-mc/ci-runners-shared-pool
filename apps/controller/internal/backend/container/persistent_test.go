@@ -570,3 +570,35 @@ func TestHealPersistentVolumesSkipsNoPoolAndStoppedPool(t *testing.T) {
 		t.Fatalf("stopped pool: fixed=%v err=%v chowned=%v", fixed, err, r.f.chowned)
 	}
 }
+
+// CRSP755: after a controller restart nothing in memory knows the pool caps;
+// the swap keeps those of the container it replaces.
+func TestSwapKeepsThePoolCaps(t *testing.T) {
+	r := newRig(t, func(c *Config) { c.Limits = Limits{} }) // the machine pool size is not known yet
+	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
+		args: []string{"run", "--user", "64000:64000", "--memory", "8192m", "--memory-swap", "8192m", "--cpus", "4"}}
+	var res RefreshResult
+	if err := r.b.swap(ctx, "", "", PersistentPool, "old", "crsp-pool:new0001", &res); err != nil {
+		t.Fatal(err)
+	}
+	got := runArgsOf(t, r.f.containers[PersistentPool])
+	if !strings.Contains(got, "--cpus 4") || !strings.Contains(got, "--memory 8192m") {
+		t.Fatalf("the swapped pool lost its caps: %s", got)
+	}
+}
+
+// CRSP755: caps the controller knows win over those of the old container.
+func TestSwapPrefersTheKnownCaps(t *testing.T) {
+	r := newRig(t, func(c *Config) { c.Limits = Limits{} }) // the machine pool size is not known yet
+	r.b.rec.limits = &Limits{CPUs: 2, MemoryMB: 4096}
+	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
+		args: []string{"run", "--user", "64000:64000", "--memory", "8192m", "--memory-swap", "8192m", "--cpus", "4"}}
+	var res RefreshResult
+	if err := r.b.swap(ctx, "", "", PersistentPool, "old", "crsp-pool:new0001", &res); err != nil {
+		t.Fatal(err)
+	}
+	got := runArgsOf(t, r.f.containers[PersistentPool])
+	if !strings.Contains(got, "--cpus 2") || !strings.Contains(got, "--memory 4096m") {
+		t.Fatalf("known caps not used: %s", got)
+	}
+}

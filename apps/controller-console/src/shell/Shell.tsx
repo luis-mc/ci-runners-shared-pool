@@ -4,26 +4,19 @@ import { useNarrow } from './useNarrow';
 import {
   ActivityStrip,
   BannerSlot,
-  Cluster,
   Dialog,
   Header,
   Message,
   ArrowNavigation,
   SearchList,
-  KeyHints,
   LinkButton,
   ShortcutTable,
-  Status,
   TextLink,
   TopMenu,
-  TopMenuButton,
+  PhoneMenu,
   UserMenu,
   useLayout,
-  formatAgo,
-  formatDateTime,
   useMenuPlacement,
-  useNow,
-  formatTime,
   type ActivityJob,
   type FramePlace,
   type FrameTrailStep,
@@ -36,7 +29,6 @@ import { setupSteps } from '../api/setupSteps';
 import { signInUrl, useSession } from '../auth/session';
 import { useMachines, useRefreshTick } from '../api/machines';
 import { useUpdate } from './UpdateBannerHost';
-import { UpdateLine } from './UpdateLine';
 import { useNewBuild } from './useNewBuild';
 import { useLiveSelect, useLiveState, useVersion } from '../live/LiveProvider';
 import { attentionOf } from './attention';
@@ -62,10 +54,10 @@ import { CrumbContext, type Crumb } from './pageCrumbs';
 import { settingsArea } from './areas/settings';
 import { setupArea } from './areas/setup';
 import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
-import { NeedsYou, useNeedsCount } from './NeedsCount';
-import { READY_WORDS, usePoolReady } from './PoolReady';
+import { usePoolReady } from './PoolReady';
+import { BUILD_VERSION } from './buildVersion';
 import { useAutoDoctor } from './AutoDoctor';
-import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
+import { SHORTCUTS, handleKey, isMac } from './shortcuts';
 
 /** The first first-run step that is still to do, in the words of the setup page; none when all are done. */
 export function firstOpenStep(setup: Schemas['SetupState']): string | undefined {
@@ -87,34 +79,36 @@ export function withFirstRepository(
 }
 
 /**
- * The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). A layout that
- * stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail menu at every width: it has its own Menu
- * button on a phone. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
+ * The areas: a row on a wide screen; on a phone the shared phone menu, a tab bar at the window foot with More (CRSP772,
+ * prototype LOOK224, D367): the open area's pages are a row of tabs at the top of the page, and the More sheet keeps
+ * Commands and the app version. A layout that stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail
+ * menu at every width. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
  */
 function AreaMenu({
   areas,
   numberKeys = false,
+  onCommands,
+  version,
 }: {
   areas: readonly NavItem[];
   numberKeys?: boolean;
+  onCommands: () => void;
+  version: string | undefined;
 }) {
   const narrow = useNarrow();
   const placement = useMenuPlacement();
-  const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
   if (!narrow || placement === 'rail')
     return <TopMenu items={areas} numberKeys={numberKeys} />;
-  const here = areaOf(pathname, areas);
   return (
-    <>
-      <TopMenuButton
-        open={open}
-        here={here?.label ?? 'Areas'}
-        onToggle={() => setOpen((o) => !o)}
-      />
-      {open ? <TopMenu items={areas} numberKeys={numberKeys} /> : null}
-    </>
+    <PhoneMenu
+      items={areas}
+      onCommands={onCommands}
+      // UX-68: a tab row never scrolls sideways; the area's pages wrap onto more rows.
+      pagesScroll={false}
+      footer={
+        version ? <TextLink to="/settings/updates">{`v${version}`}</TextLink> : null
+      }
+    />
   );
 }
 
@@ -234,60 +228,6 @@ interface Command {
   to: string;
 }
 
-/** Pool status as a word, a glyph and a colour (UX-58). */
-function PoolStatus() {
-  const pool = usePoolReady();
-  useAutoDoctor(pool);
-  // The same list the Machines page reads (UX-19): one source of truth.
-  const { result, reconnecting } = useMachines();
-  const machines =
-    result.state === 'loading' ? undefined : (result.data?.items ?? undefined);
-  // A restart is its own state, not "no machines" (CORE-3, UX-6, UX-29).
-  if (reconnecting) return <Status kind="waiting" word="reconnecting" />;
-  if (!machines) return <Status kind="waiting" word="reading" />;
-  if (machines.length === 0) return <Status kind="waiting" word="no machines" />;
-  // Online is the heartbeat (machines R5.62, R5.83): a machine that is not taking jobs is still online. Whether it
-  // takes jobs is said by its own state word (UX-58), never by this count.
-  const online = machines.filter((m) => m.online).length;
-  if (online === 0) return <Status kind="failed" word="machines offline" />;
-  // A machine that is online can still have no usable runner (its container engine is down): say it, and link to why.
-  if (pool && pool.total > 0 && pool.ready < pool.total)
-    return (
-      <Cluster>
-        <Status
-          kind={pool.ready === 0 ? 'failed' : 'waiting'}
-          word={READY_WORDS.count(pool)}
-        />
-        <LinkButton to="/doctor">{READY_WORDS.fix}</LinkButton>
-      </Cluster>
-    );
-  // "2 of 3 machines online, 1 draining." (Q-N8, LOOK176): a machine that finishes its jobs and takes no new ones is said.
-  const draining = machines.filter((m) => m.online && m.state === 'draining').length;
-  return (
-    <Status
-      kind="ok"
-      word={`${online} of ${machines.length} ${machines.length === 1 ? 'machine' : 'machines'} online${draining > 0 ? `, ${draining} draining` : ''}.`}
-    />
-  );
-}
-
-function LiveState() {
-  // Only a paused stream shows its age, so a live one does not render again for every event (CRSP290).
-  const live = useLiveSelect((s) => ({
-    status: s.status,
-    lastEventAt: s.status === 'paused' ? s.lastEventAt : undefined,
-  }));
-  const now = useNow();
-  if (live.status === 'live') return <Status kind="ok" word="live updates" />;
-  if (live.status === 'connecting') return <Status kind="waiting" word="connecting" />;
-  return (
-    <Status
-      kind="waiting"
-      word={`updates paused${live.lastEventAt ? `, data from ${formatAgo(live.lastEventAt, now)}` : ''}`}
-    />
-  );
-}
-
 type Client = ReturnType<typeof useClient>;
 type Session = ReturnType<typeof useSession>;
 
@@ -371,14 +311,6 @@ function paletteItems(
   return items;
 }
 
-/** "Data as of 2026-11-29 14:32": when the data on screen arrived (the last live event, else the page's own load). The
- * header shows it where the layout asks for it (`FrameExtras.headerFacts`, Bulletin). */
-function DataAsOfDate() {
-  const lastEventAt = useLiveSelect((s) => s.lastEventAt);
-  const [loaded] = useState(() => Date.now());
-  return <>{`Data as of ${formatDateTime(lastEventAt ?? loaded)}`}</>;
-}
-
 function Palette({ onClose }: { onClose: () => void }) {
   const session = useSession();
   const client = useClient();
@@ -421,22 +353,11 @@ function Palette({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** When the data on screen is from: the last event of the live stream. Only this part draws again when one arrives. */
-function DataAsOf() {
-  const at = useLiveSelect((s) => s.lastEventAt);
-  if (at === undefined) return null;
-  return (
-    <>
-      Data as of <b>{formatTime(at)}</b>
-    </>
-  );
-}
-
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
   const { Frame, numberKeys } = useLayout();
-  // Needs you shows in the header of every layout and links to Doctor (Q-N9, LOOK176).
-  const needs = useNeedsCount(true);
+  // The doctor runs by itself when runners that were ready are not (CRSP665); the header no longer says it.
+  useAutoDoctor(usePoolReady());
   // The console opens on `/`, which is CRSP: its item is the open one there (and links to `/`).
   const atRoot = useLocation().pathname === '/';
   const areas = useMemo(
@@ -447,6 +368,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
     [atRoot],
   );
   const session = useSession();
+  const update = useUpdate();
   const live = useLiveSelect((s) => ({ progress: s.progress, status: s.status }));
   const queued = useLiveSelect((s) => s.overview?.queued);
   const navigate = useNavigate();
@@ -555,7 +477,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
     .filter((j): j is ActivityJob => j !== undefined);
 
   const banners: ReactNode[] = [];
-  const update = useUpdate();
+  const version = update.status?.current ?? BUILD_VERSION;
   const newBuild = useNewBuild(update.status?.current);
   if (newBuild) banners.push(newBuild);
   if (update.banner) banners.push(update.banner);
@@ -610,57 +532,60 @@ export function AppShell({ children }: { children?: ReactNode }) {
           header={
             <Header
               product="CI Runners Shared Pool"
-              status={<PoolStatus />}
-              live={
-                <>
-                  <LiveState /> <UpdateLine status={update.status} />
-                </>
-              }
-              {...(needs ? { needs: <NeedsYou count={needs} /> } : {})}
-              asOf={<DataAsOfDate />}
-              role={user.role}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
               onPalette={() => setPalette(true)}
               menu={
-                <UserMenu
-                  login={user.login}
-                  role={user.role}
-                  busy={signingOut}
-                  githubSignIn={
-                    session.state.session.github_signin.state === 'active'
-                      ? {
-                          state: 'active',
-                          expiresAt: session.state.session.github_signin.expires_at,
-                        }
-                      : { state: 'ended' }
-                  }
-                  signInAgainBusy={signingInAgain}
-                  onSignInAgain={() => {
-                    // Sign out first so GitHub is really asked, then come back to this page.
-                    setSigningInAgain(true);
-                    const back = location.pathname + location.search;
-                    void session.signOut().finally(() => {
-                      window.location.assign(signInUrl(back));
-                    });
-                  }}
-                  onSignOut={() => {
-                    setSigningOut(true);
-                    void session.signOut().finally(() => {
-                      setSigningOut(false);
-                      void navigate('/sign-in');
-                    });
-                  }}
-                />
+                <>
+                  {version ? (
+                    <TextLink to="/settings/updates">{`v${version}`}</TextLink>
+                  ) : null}
+                  <UserMenu
+                    login={user.login}
+                    role={user.role}
+                    busy={signingOut}
+                    githubSignIn={
+                      session.state.session.github_signin.state === 'active'
+                        ? {
+                            state: 'active',
+                            expiresAt: session.state.session.github_signin.expires_at,
+                          }
+                        : { state: 'ended' }
+                    }
+                    signInAgainBusy={signingInAgain}
+                    onSignInAgain={() => {
+                      // Sign out first so GitHub is really asked, then come back to this page.
+                      setSigningInAgain(true);
+                      const back = location.pathname + location.search;
+                      void session.signOut().finally(() => {
+                        window.location.assign(signInUrl(back));
+                      });
+                    }}
+                    onSignOut={() => {
+                      setSigningOut(true);
+                      void session.signOut().finally(() => {
+                        setSigningOut(false);
+                        void navigate('/sign-in');
+                      });
+                    }}
+                  />
+                </>
               }
             />
           }
-          menu={<AreaMenu areas={areas} numberKeys={numberKeys === true} />}
+          menu={
+            <AreaMenu
+              areas={areas}
+              numberKeys={numberKeys === true}
+              onCommands={() => setPalette(true)}
+              version={version}
+            />
+          }
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
-          hints={<KeyHints items={KEY_HINTS} />}
+          // CRSP772 (D424): no footer, as the prototype: no key strip and no "Data as of" line under the page. The
+          // header is one row: the version, the person's menu and Commands (the role is in the person's menu).
           areas={areas}
-          asOf={<DataAsOf />}
           // CRSP759: no command line under the menu, as in the review build (LOOK222, D363); Ctrl+K opens Commands.
           place={
             crumbs

@@ -228,7 +228,7 @@ func (r *Recorder) OnJob(ctx context.Context, gj github.Job) error {
 			r.log.Warn("store a job wait reason", "job", j.ID, "err", err)
 		}
 	}
-	r.setMeta(ctx, j.RepositoryID, j.RunID, jobsdata.RunMeta{Title: gj.RunTitle, Actor: gj.Actor, PullRequestTitle: gj.PullRequestTitle})
+	r.setMeta(ctx, j.RepositoryID, j.RunID, jobsdata.RunMeta{Title: gj.RunTitle, Actor: gj.Actor, PullRequestTitle: gj.PullRequestTitle, RunNumber: gj.RunNumber})
 	if firstDone && r.cfg.OnJobCompleted != nil {
 		r.cfg.OnJobCompleted()
 	}

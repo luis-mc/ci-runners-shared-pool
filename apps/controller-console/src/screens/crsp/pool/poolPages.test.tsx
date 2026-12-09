@@ -1,0 +1,54 @@
+// CRSP770: the Pool Repositories, Runs and Jobs pages have the prototype's top: the title with no lead sentence and no
+// separate freshness line, Live and History as a tab row (Jobs adds Issues), one View tab row, and the empty wording
+// inside the titled pane.
+import { cleanup, screen, within } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { renderApp, signedIn } from '../../../testing/mock';
+
+afterEach(cleanup);
+
+const api = () =>
+  signedIn()
+    .on('GET', '/api/v1/runs', { items: [] })
+    .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } })
+    .on('GET', '/api/v1/machines', { items: [] });
+
+describe('Pool pages (CRSP770)', () => {
+  it('Runs: tabs, one view row, the empty wording in the pane, no freshness line', async () => {
+    renderApp(api(), '/runs', { layout: 'radar' });
+    const sections = await screen.findByRole('tablist', { name: 'Runs sections' });
+    expect(
+      within(sections).getByRole('tab', { name: 'Live', selected: true }),
+    ).toBeTruthy();
+    const views = screen.getByRole('tablist', { name: 'View' });
+    expect(
+      within(views)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['List', 'Timeline', 'Radar', 'Tree', 'Table']);
+    expect(await screen.findByText(/No run is waiting or running here/)).toBeTruthy();
+    expect(screen.queryByText(/Last change .*, from the runner/)).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
+  });
+
+  it('Jobs: Live, History and Issues tabs', async () => {
+    renderApp(api(), '/jobs/issues');
+    const sections = await screen.findByRole('tablist', { name: 'Jobs sections' });
+    expect(
+      within(sections)
+        .getAllByRole('tab')
+        .map((t) => t.textContent),
+    ).toEqual(['Live', 'History', 'Issues 0']);
+    expect(await screen.findByText(TAB_STUCK_EMPTY)).toBeTruthy();
+  });
+
+  it('Repositories: title with no lead sentence', async () => {
+    renderApp(api(), '/repositories');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Repositories' }),
+    ).toBeTruthy();
+    expect(screen.queryByText(/active across/)).toBeNull();
+  });
+});
+
+const TAB_STUCK_EMPTY = 'No job is stuck. Every waiting job waits for a free slot.';

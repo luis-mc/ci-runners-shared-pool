@@ -47,67 +47,8 @@ describe('the shell (R5.3)', () => {
     ).toBe('page');
   });
 
-  it('shows the pool status as a word and a glyph (UX-58)', async () => {
-    renderApp(signedIn(), '/');
-    await screen.findByRole('heading', { name: 'CRSP' });
-    // The live stream opens in an effect after the first paint; wait for it.
-    await waitFor(() => FakeEventSource.latest());
-    act(() =>
-      FakeEventSource.latest().emit({
-        id: '1',
-        type: 'snapshot',
-        at: 'x',
-        snapshot: overview(),
-      }),
-    );
-    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
-    expect(screen.getByText('live updates')).toBeTruthy();
-  });
-
-  it('says how many runners are ready when the machine is online but no runner can run (CRSP665)', async () => {
-    const r = (id: string) => ({ id, name: id, state: 'offline' });
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [machine()] })
-      .on('GET', '/api/v1/runners', { items: [r('a'), r('b'), r('c')] });
-    renderApp(api, '/');
-    expect(await screen.findByText('0 of 3 runners ready')).toBeTruthy();
-    expect(screen.getByText('See why').closest('a')?.getAttribute('href')).toBe(
-      '/doctor',
-    );
-    expect(screen.queryByText('1 of 1 machine online.')).toBeNull();
-  });
-
-  it('reads the header count from the machines list, not the overview (UX-19)', async () => {
-    const api = signedIn().on('GET', '/api/v1/machines', {
-      items: [machine(), machine({ id: 'm2', name: 'GameRoomPC-2' })],
-    });
-    renderApp(api, '/');
-    expect(await screen.findByText('2 of 2 machines online.')).toBeTruthy();
-    expect(screen.queryByText('no machines')).toBeNull();
-  });
-
-  // CRSP529: the prototype's pool has five machines, one drained and one offline: 4 of 5 are online. A machine that
-  // is not taking jobs is online (machines R5.62, R5.83); its own state word says it does not take jobs.
-  it('counts a drained machine as online and an offline one as not', async () => {
-    const api = signedIn().on('GET', '/api/v1/machines', {
-      items: [
-        machine({ id: 'm1', name: 'build-linux-01' }),
-        machine({ id: 'm2', name: 'build-linux-02' }),
-        machine({ id: 'm3', name: 'win-build-01' }),
-        machine({ id: 'm4', name: 'mac-mini-01', state: 'drained' }),
-        machine({ id: 'm5', name: 'build-linux-03', online: false }),
-      ],
-    });
-    renderApp(api, '/');
-    expect(await screen.findByText('4 of 5 machines online.')).toBeTruthy();
-  });
-
-  it('says no machines only when the machines list is empty', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines', { items: [] }), '/');
-    expect(await screen.findByText('no machines')).toBeTruthy();
-  });
-
-  it('says reconnecting, never no machines or the first-run banner, while the service restarts (CRSP205)', async () => {
+  // CRSP767: the header no longer says the pool status; the Machines card of the overview does.
+  it('never shows the first-run banner while the service restarts (CRSP205)', async () => {
     let phase: 'up' | 'down' | 'back-empty' | 'back' = 'up';
     const api = signedIn()
       .on('GET', '/api/v1/machines', () => {
@@ -127,34 +68,30 @@ describe('the shell (R5.3)', () => {
         },
       }));
     renderApp(api, '/');
-    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
+    expect(await screen.findByText(/^1 of 1 online,/)).toBeTruthy();
 
-    // The service goes away: the header waits, it does not claim an empty pool.
+    // The service goes away: no first-run banner, the page does not claim an empty pool.
     phase = 'down';
     act(() => void window.dispatchEvent(new Event('focus')));
-    expect(await screen.findByText('reconnecting')).toBeTruthy();
-    expect(screen.queryByText('no machines')).toBeNull();
+    await waitFor(() => expect(api.count('GET', '/api/v1/machines')).toBeGreaterThan(1));
 
     // The controller listens again, its machine list not loaded yet: still reconnecting.
     phase = 'back-empty';
     act(() => void window.dispatchEvent(new Event('focus')));
     await waitFor(() => expect(api.count('GET', '/api/v1/machines')).toBeGreaterThan(2));
     await waitFor(() => expect(api.count('GET', '/api/v1/setup')).toBeGreaterThan(2));
-    expect(screen.getByText('reconnecting')).toBeTruthy();
-    expect(screen.queryByText('no machines')).toBeNull();
     expect(screen.queryByText(/First run is not finished\./)).toBeNull();
 
     // The machine joins again.
     phase = 'back';
     act(() => void window.dispatchEvent(new Event('focus')));
-    expect(await screen.findByText('1 of 1 machine online.')).toBeTruthy();
-    expect(screen.queryByText('reconnecting')).toBeNull();
+    expect(await screen.findByText(/^1 of 1 online,/)).toBeTruthy();
   });
 
   it('hides the first-run banner when all three steps are done', async () => {
     renderApp(signedIn(), '/');
     await screen.findByRole('heading', { name: 'CRSP' });
-    await screen.findByText('1 of 1 machine online.');
+    await screen.findByText(/^1 of 1 online,/);
     expect(screen.queryByText(/First run is not finished\./)).toBeNull();
   });
 
@@ -491,7 +428,8 @@ describe('sessions (R5.8 to R5.12)', () => {
 });
 
 describe('the menu on a phone (UX-15, UX-16)', () => {
-  it('is one Menu button that opens the areas', async () => {
+  // CRSP772 (D367, prototype LOOK224): the shared phone menu, a tab bar at the foot with four areas and More.
+  it('is the tab bar with four areas and More, which opens the rest, Commands and the version', async () => {
     const query = (q: string) =>
       ({
         matches: q.includes('max-width'),
@@ -502,12 +440,20 @@ describe('the menu on a phone (UX-15, UX-16)', () => {
     vi.stubGlobal('matchMedia', query);
     try {
       renderApp(signedIn(), '/');
-      const button = await screen.findByRole('button', { name: 'Menu: CRSP' });
-      expect(screen.queryByRole('navigation', { name: 'Areas' })).toBeNull();
-      fireEvent.click(button);
-      const nav = screen.getByRole('navigation', { name: 'Areas' });
-      expect(within(nav).getAllByRole('link')).toHaveLength(7);
-      expect(screen.getByRole('button', { name: 'Close the menu' })).toBeTruthy();
+      const nav = await screen.findByRole('navigation', { name: 'Areas' });
+      const names = within(nav)
+        .getAllByRole('link')
+        .map((l) => l.textContent);
+      expect(names).toEqual(['CRSP', 'Pool', 'Setup', 'Doctor']);
+      expect(
+        within(nav).getByRole('link', { name: 'CRSP' }).getAttribute('aria-current'),
+      ).toBe('page');
+      expect(screen.queryByRole('button', { name: /^Menu:/ })).toBeNull();
+      fireEvent.click(within(nav).getByRole('button', { name: 'More' }));
+      const sheet = await screen.findByRole('dialog', { name: 'More' });
+      for (const area of ['Analytics', 'Settings', 'Help'])
+        expect(within(sheet).getByRole('link', { name: area })).toBeTruthy();
+      expect(within(sheet).getByRole('button', { name: 'Commands' })).toBeTruthy();
     } finally {
       vi.unstubAllGlobals();
     }

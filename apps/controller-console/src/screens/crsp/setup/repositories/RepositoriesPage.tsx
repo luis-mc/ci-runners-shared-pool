@@ -2,6 +2,7 @@
 // sees: its state, where its jobs run, its jobs today (when the controller reports them), Fix or Turn on, and Remove
 // (which opens the short Remove wizard). The console's own list (turn several on or off at once, repair, the App,
 // organisation pools, runs-on pull requests, the GitHub sync notes) is kept in the one More section at the end.
+import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
 import {
   ActionBar,
   Empty,
@@ -233,6 +234,11 @@ export function RepositoriesPage() {
                   />
                 </Pane>
               )}
+              <ElementProblems
+                match={ofKinds('repository')}
+                title="Repository issues"
+                emptyText="No repository has an issue."
+              />
               <ActionBar
                 label={W.listTitle}
                 primary={

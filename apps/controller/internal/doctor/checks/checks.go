@@ -60,6 +60,11 @@ func Register(reg *doctor.Registry) {
 		doctor.NewCheck("github.app.installation", doctor.GroupGitHub, M1, false, appInstallation),
 		doctor.NewCheck("github.app.permissions", doctor.GroupGitHub, M1, false, appPermissions),
 		doctor.NewCheck("github.webhook", doctor.GroupGitHub, M1, false, githubWebhook),
+		doctor.NewCheck("github.webhook_late", doctor.GroupGitHub, M1, false, githubWebhookLate),
+		doctor.NewCheck("github.app.repo_permission", doctor.GroupGitHub, M1, false, githubRepoPermission),
+		doctor.NewCheck("assign.unservable", doctor.GroupRepository, M1, false, assignUnservable),
+		doctor.NewCheck("machine.cpucap", doctor.GroupMachine, M1, false, machineCPUCap),
+		doctor.NewCheck("runner.labels.expected", doctor.GroupRunner, M1, false, runnerLabelsExpected),
 		doctor.NewCheck("runner.pin_age", doctor.GroupRunner, M1, false, runnerPinAge),
 		doctor.NewCheck("install.agent_packages", doctor.GroupController, M1, false, agentPackages),
 		doctor.NewCheck("timers.mode", doctor.GroupMachine, M1, false, timersMode),
@@ -101,6 +106,12 @@ func skip(check string, s doctor.Subject, title, detail string) doctor.Finding {
 
 // skipFor turns a source error into a skip finding (R5.5). A rate limit names its reset time (R6.2).
 func skipFor(check string, s doctor.Subject, what string, err error) doctor.Finding {
+	f := skipForText(check, s, what, err)
+	f.Saw = what + ": " + err.Error()
+	return f
+}
+
+func skipForText(check string, s doctor.Subject, what string, err error) doctor.Finding {
 	var rl *github.RateLimitError
 	switch {
 	case errors.As(err, &rl):

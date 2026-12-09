@@ -125,11 +125,13 @@ func (b *Backend) refresh(ctx context.Context, pool, owner, repo string, spec ba
 // poolArgs gives the `docker run` arguments of a pool on an image. A job pool
 // is pinned to its CPUs first; the persistent pool keeps the caps of its last
 // start.
-func (b *Backend) poolArgs(ctx context.Context, owner, repo, pool string, uid int, tag, key string) ([]string, error) {
+// keep holds the caps of the container a swap replaces; they apply only when
+// the controller remembers none (CRSP755).
+func (b *Backend) poolArgs(ctx context.Context, owner, repo, pool string, uid int, tag, key string, keep Limits) ([]string, error) {
 	// The resolver is probed again whenever the container is made again (CRSP719).
 	dns := b.ProbeDNS(ctx, tag).Servers
 	if IsPersistentPool(pool) {
-		return PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.rec.limitsOr(b.cfg.Limits), UID: uid, DNS: dns})
+		return PersistentRunArgs(PersistentSpec{ImageTag: tag, ImageKey: key, Limits: b.rec.limitsOr(b.persistentDefault(keep)), UID: uid, DNS: dns})
 	}
 	nu := PoolSpec{Owner: owner, Repo: repo, Limits: b.cfg.Limits, KVM: b.cfg.KVM, CrspHostPath: b.cfg.CrspHostPath, UID: uid,
 		ImageTag: tag, ImageKey: key, DNS: dns}
@@ -163,6 +165,12 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 			uid = JobUID
 		}
 	}
+	// Read the caps of the container before it is removed: after a controller
+	// restart nothing in memory knows them (CRSP755).
+	var keep Limits
+	if IsPersistentPool(pool) {
+		keep = b.persistentCaps(ctx)
+	}
 	grace := fmt.Sprintf("%d", int(b.cfg.StopGrace.Seconds()))
 	if err := b.step(ctx, "pool stop", []string{"stop", "-t", grace, pool}, ""); err != nil {
 		return err
@@ -183,7 +191,7 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 		}
 	}
 	newKey := keyOf(newTag)
-	args, err := b.poolArgs(ctx, owner, repo, pool, uid, newTag, newKey)
+	args, err := b.poolArgs(ctx, owner, repo, pool, uid, newTag, newKey, keep)
 	if err == nil {
 		err = b.step(ctx, "pool create", args, "")
 	}
@@ -197,7 +205,7 @@ func (b *Backend) swap(ctx context.Context, owner, repo, pool, oldKey, newTag st
 		return nil
 	}
 	// The new container did not start. Put the old image back.
-	oargs, oerr := b.poolArgs(ctx, owner, repo, pool, uid, ImageTag(oldKey), oldKey)
+	oargs, oerr := b.poolArgs(ctx, owner, repo, pool, uid, ImageTag(oldKey), oldKey, keep)
 	if oerr == nil {
 		oerr = b.step(ctx, "pool create", oargs, "")
 	}

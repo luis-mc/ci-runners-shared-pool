@@ -1,14 +1,22 @@
-// Tabs (3), filter chips (12), search bar (21), code block with Copy, number field with the keypad (37).
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+// Tabs (3), filter chips and the one chip (12, LOOK226), search bar (21), code block with Copy, number field with the keypad (37).
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { NumberKeypad } from '../pickers/NumberKeypad';
 import { commitValue } from '../pickers/number-keypad-logic';
 import { Button } from './Button';
-import { Dialog } from './Dialog';
+import { PickerSheet } from './PickerSheet';
 import { HScroll } from './HScroll';
 import { CaretInput } from './CaretInput';
 import { ChangedMark } from './Fields';
 import { useFrameExtras } from './FrameExtras';
+import { usePhone } from './Shell';
 
 export function SearchBar({
   value,
@@ -180,6 +188,166 @@ export function Segmented<T extends string>({
   );
 }
 
+/** LOOK226 (D373): the one chip. Compact (one text line, about 28 px tall, small side padding) with an invisible 44 px
+ *  hit area (UX-16). A toggle chip sets `pressed` (outline and accent words when on, a muted border when off; never a
+ *  solid fill); a chip that only acts (a filter that is on, pressed to turn it off) leaves it out and sets `removes`.
+ *  `clip` ends a long text in an ellipsis at about 28 characters; `name` and `tip` then carry the whole text. */
+export function Chip({
+  pressed,
+  onPress,
+  children,
+  count,
+  mark,
+  meta,
+  clip = false,
+  removes = false,
+  name,
+  tip,
+}: {
+  pressed?: boolean | undefined;
+  onPress: () => void;
+  /** The chip's words. */
+  children: ReactNode;
+  /** A number after the words, in bold ("Every run 6"). */
+  count?: number | undefined;
+  /** A state mark before the words (a `Status` icon: ✕ failed, ◷ waiting). */
+  mark?: ReactNode;
+  /** Muted words after the words ("1/3 · 1 min 16 s"). */
+  meta?: ReactNode;
+  clip?: boolean | undefined;
+  removes?: boolean | undefined;
+  /** The accessible name when it differs from the words (the whole title of a clipped chip). */
+  name?: string | undefined;
+  /** The tooltip: the whole text of a clipped chip. */
+  tip?: string | undefined;
+}) {
+  return (
+    <button
+      type="button"
+      className="ds-chip"
+      aria-pressed={pressed}
+      aria-label={name}
+      title={tip}
+      data-clip={clip || undefined}
+      onClick={onPress}
+    >
+      {mark}
+      <span className="ds-chip__text">{children}</span>
+      {count === undefined ? null : (
+        <>
+          {' '}
+          <b className="ds-chip__count">{count}</b>
+        </>
+      )}
+      {meta === undefined || meta === null ? null : (
+        <>
+          {' '}
+          <span className="ds-chip__meta">{meta}</span>
+        </>
+      )}
+      {removes ? (
+        <span className="ds-chip__x" aria-hidden="true">
+          ×
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+/** How many lines of chips a `scroll` row may wrap to before it scrolls sideways instead: two at a desk, one on a phone. */
+export const CHIP_ROW_LINES = { desk: 2, phone: 1 } as const;
+
+/** The number of lines a row of items of these widths takes when it wraps in `room` px with `gap` px between items. */
+export function chipLines(widths: readonly number[], room: number, gap: number): number {
+  let lines = widths.length ? 1 : 0;
+  let used = 0;
+  for (const w of widths) {
+    if (used > 0 && used + gap + w > room + 0.5) {
+      lines += 1;
+      used = w;
+    } else used += (used > 0 ? gap : 0) + w;
+  }
+  return lines;
+}
+
+/** LOOK226 (D373): a row of chips, named for a screen reader (`label`), with an optional short word before it
+ *  (`lead`: "Show"). The chips wrap; with `scroll` a row that would pass two lines at a desk (one on a phone) stays one
+ *  line and scrolls sideways in its own box (`HScroll`) with faded edges, the first chip first. */
+export function ChipRow({
+  label,
+  lead,
+  scroll = false,
+  children,
+}: {
+  label: string;
+  lead?: ReactNode;
+  scroll?: boolean | undefined;
+  children: ReactNode;
+}) {
+  const phone = usePhone();
+  const area = useRef<HTMLDivElement | null>(null);
+  const box = useRef<HTMLDivElement | null>(null);
+  const [over, setOver] = useState(false);
+
+  const fade = (el: HTMLDivElement | null) => {
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    el.toggleAttribute('data-fade-start', el.scrollLeft > 1);
+    el.toggleAttribute('data-fade-end', max - el.scrollLeft > 1);
+  };
+
+  const measure = () => {
+    const a = area.current;
+    if (!scroll || !a) return;
+    const chips = Array.from(a.querySelectorAll<HTMLElement>('.ds-chip'));
+    const first = chips[0]?.parentElement;
+    const gap = first ? parseFloat(getComputedStyle(first).columnGap) || 0 : 0;
+    const lines = chipLines(
+      chips.map((c) => c.getBoundingClientRect().width),
+      a.clientWidth,
+      gap,
+    );
+    const next = lines > (phone ? CHIP_ROW_LINES.phone : CHIP_ROW_LINES.desk);
+    setOver((o) => (o === next ? o : next));
+    fade(box.current);
+  };
+  // The chips' words change while runs go on (the time), so the row is measured after every draw; state changes only on a flip.
+  useLayoutEffect(measure);
+  useEffect(() => {
+    const a = area.current;
+    if (!scroll || !a || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => measure());
+    watch.observe(a);
+    return () => watch.disconnect();
+  });
+
+  return (
+    <div
+      className="ds-chips ds-chip-row"
+      role="group"
+      aria-label={label}
+      data-layout-group
+    >
+      {lead ? <span className="ds-chip-row__lead">{lead}</span> : null}
+      <div className="ds-chip-row__area" ref={area}>
+        {scroll && over ? (
+          <HScroll
+            label={label}
+            className="ds-chip-row__scroll"
+            boxClassName="ds-chip-row__box"
+            boxRef={box}
+            onScroll={fade}
+          >
+            {children}
+          </HScroll>
+        ) : (
+          <div className="ds-chip-row__wrap">{children}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Filter chips: a few named answers, one chosen or none. */
 export function Chips<T extends string>({
   label,
@@ -196,35 +364,23 @@ export function Chips<T extends string>({
   allLabel?: string | undefined;
 }) {
   return (
-    <div className="ds-chips" role="group" aria-label={label} data-layout-group>
+    <ChipRow label={label}>
       {allLabel ? (
-        <button
-          type="button"
-          className="ds-chip"
-          aria-pressed={value === ''}
-          onClick={() => onChange('')}
-        >
+        <Chip pressed={value === ''} onPress={() => onChange('')}>
           {allLabel}
-        </button>
+        </Chip>
       ) : null}
       {options.map((o) => (
-        <button
+        <Chip
           key={o.value}
-          type="button"
-          className="ds-chip"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(value === o.value ? '' : o.value)}
+          pressed={value === o.value}
+          count={o.count}
+          onPress={() => onChange(value === o.value ? '' : o.value)}
         >
           {o.label}
-          {o.count === undefined ? null : (
-            <>
-              {' '}
-              <b className="ds-chip__count">{o.count}</b>
-            </>
-          )}
-        </button>
+        </Chip>
       ))}
-    </div>
+    </ChipRow>
   );
 }
 
@@ -285,23 +441,55 @@ export function Tabs({
   current,
   onChange,
   section = false,
+  scroll = false,
 }: {
   label: string;
-  tabs: readonly { id: string; label: string }[];
+  /** `tone: 'problem'` (LOOK216): a tab that holds problems (Issues with a count above 0) shows the problem sign and
+   * colour, so it reads as a problem by sign and word, not colour alone (UX-58). */
+  tabs: readonly { id: string; label: string; tone?: 'problem' | undefined }[];
   current: string;
   onChange: (id: string) => void;
   /** The row is the area's sections: a frame that has a place for it (`FrameExtras.sectionSlot`) draws it there. */
   section?: boolean | undefined;
+  /** On a phone the row stays one line and scrolls sideways (LOOK219); a faded edge says there is more on that side. */
+  scroll?: boolean | undefined;
 }) {
   const { sectionSlot } = useFrameExtras();
   const inPage = section && !sectionSlot;
+  const ref = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState('');
+  useEffect(() => {
+    const el = ref.current;
+    if (!scroll || !el) return;
+    const sees = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setMore([start ? 'start' : '', end ? 'end' : ''].filter(Boolean).join(' '));
+    };
+    // The selected tab is in view when the row is drawn.
+    const tab = el.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (tab && tab.offsetLeft + tab.offsetWidth > el.scrollLeft + el.clientWidth) {
+      el.scrollLeft = tab.offsetLeft + tab.offsetWidth - el.clientWidth;
+    }
+    sees();
+    el.addEventListener('scroll', sees, { passive: true });
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(sees);
+    watch?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', sees);
+      watch?.disconnect();
+    };
+  }, [scroll, current, tabs.length]);
   const row = (
     <div
+      ref={ref}
       className="ds-tabs"
       role="tablist"
       aria-label={label}
       data-layout-group
       data-section={inPage || undefined}
+      data-scroll={scroll || undefined}
+      data-more={more || undefined}
     >
       {tabs.map((t) => (
         <button
@@ -309,10 +497,16 @@ export function Tabs({
           role="tab"
           type="button"
           className="ds-tab"
+          data-tone={t.tone}
           aria-selected={current === t.id}
           tabIndex={current === t.id ? 0 : -1}
           onClick={() => onChange(t.id)}
         >
+          {t.tone === 'problem' ? (
+            <span className="ds-tab__sign" aria-hidden="true">
+              ✕{' '}
+            </span>
+          ) : null}
           {t.label}
         </button>
       ))}
@@ -470,19 +664,14 @@ export function NumberField({
         </span>
       </button>
       {open ? (
-        <Dialog
+        <PickerSheet
           title={label}
-          size="keypad"
-          onClose={() => setOpen(false)}
-          initialFocus="first"
-          primary={{
-            label: 'Done',
-            onPress: () => {
-              const r = commitValue(buffer, { min, max, decimals });
-              if (r.ok) commit(r.value);
-            },
-            disabled: !commitValue(buffer, { min, max, decimals }).ok,
+          onCancel={() => setOpen(false)}
+          onDone={() => {
+            const r = commitValue(buffer, { min, max, decimals });
+            if (r.ok) commit(r.value);
           }}
+          doneDisabled={!commitValue(buffer, { min, max, decimals }).ok}
         >
           <NumberKeypad
             embedded
@@ -496,7 +685,7 @@ export function NumberField({
             onDone={commit}
             onCancel={() => setOpen(false)}
           />
-        </Dialog>
+        </PickerSheet>
       ) : null}
     </div>
   );

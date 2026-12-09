@@ -88,7 +88,7 @@ describe('the five Setup tabs', () => {
     ).toBeTruthy();
   });
 
-  it('lists the four shared services on Shared services', async () => {
+  it('lists the three shared services on Shared services', async () => {
     // CRSP738: the page reads the images, the registry, the settings and the pool name; Cloud overflow is "Cloud
     // connectors" and Images and caches is "Images" in the table of today.
     renderApp(
@@ -106,14 +106,14 @@ describe('the five Setup tabs', () => {
         }),
       '/pool/shared',
     );
-    for (const title of ['Cloud connectors', 'Image registry', 'Images', 'GitHub App'])
+    for (const title of ['Cloud connectors', 'Images', 'GitHub App'])
       expect(await screen.findByRole('link', { name: title })).toBeTruthy();
   });
 
   it('opens the GitHub App page with the pool name and the way to rename it', async () => {
     renderApp(
       api().on('GET', '/api/v1/pool/name', { name: 'home' }),
-      '/pool/shared/github',
+      '/pool/shared/github?tab=settings',
     );
     expect(
       await screen.findByRole('heading', { level: 1, name: 'GitHub App' }),

@@ -235,7 +235,7 @@ func (j apiJob) job(repo string, run apiRun) Job {
 	if j.CompletedAt != nil {
 		out.CompletedAt = *j.CompletedAt
 	}
-	out.RunTitle, out.Actor = run.DisplayTitle, run.Actor.Login
+	out.RunTitle, out.Actor, out.RunNumber = run.DisplayTitle, run.Actor.Login, run.RunNumber
 	if run.Event == "pull_request" || run.Event == "pull_request_target" {
 		out.PullRequestTitle = run.DisplayTitle
 	}
@@ -244,6 +244,7 @@ func (j apiJob) job(repo string, run apiRun) Job {
 
 type apiRun struct {
 	ID           int64     `json:"id"`
+	RunNumber    int       `json:"run_number"`
 	Event        string    `json:"event"`
 	Path         string    `json:"path"`
 	Name         string    `json:"name"`

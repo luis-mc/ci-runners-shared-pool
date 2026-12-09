@@ -1,4 +1,5 @@
-// The one range of Analytics (LOOK173, Q-A2, Q-A3): 1, 7, 14, 30 or 90 days, 14 by default. It lives in the address
+// The one range of Analytics (LOOK173, Q-A3; CRSP746: the words of LOOK215, "24 h" first): 1, 7, 14, 30 or 90 days,
+// 14 by default. It lives in the address
 // (`?days=7`, left out when it is 14) so a reload and a shared link keep it, and is remembered for this viewer. Every
 // Analytics page and sub-page reads it here and sends it as the API's `days`.
 import { useCallback, useEffect } from 'react';
@@ -11,9 +12,9 @@ export const DEFAULT_DAYS: RangeDays = 14;
 export const RANGE_PARAM = 'days';
 const REMEMBER_AS = 'crsp.analytics.days';
 
-/** The buttons of the range bar. The first is "1 day", not "24 h" (Q-A2). */
+/** The choices of the Range filter, as the prototype says them (LOOK215 `RANGES`). */
 export const ANALYTICS_RANGE_OPTIONS: readonly RangeOption<string>[] = [
-  { value: '1', label: '1 day' },
+  { value: '1', label: '24 h' },
   { value: '7', label: '7 days' },
   { value: '14', label: '14 days' },
   { value: '30', label: '30 days' },
@@ -26,9 +27,9 @@ export function parseDays(raw: string | null | undefined): RangeDays | undefined
   return RANGE_DAYS.find((d) => String(d) === raw);
 }
 
-/** The range in words, for a sentence: "the last 14 days", "the last day". */
+/** The range in words, for a sentence: "the last 14 days", "the last 24 hours". */
 export function rangeWords(days: number): string {
-  return days === 1 ? 'the last day' : `the last ${days} days`;
+  return days === 1 ? 'the last 24 hours' : `the last ${days} days`;
 }
 
 function readStored(): RangeDays | undefined {

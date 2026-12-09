@@ -26,6 +26,7 @@ func runnerLightLeftover(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		out = append(out, doctor.Finding{Check: "runner.light_leftover", Subject: runnerSubject(r), Severity: doctor.Warn,
 			Title:  "The old light runner " + r.Name + " could not be removed",
+			Saw:    "The removal of the old light runner failed: " + r.LightRemovalProblem + ".",
 			Detail: "Light runners are gone: jobs run on the pool runners. The removal failed: " + r.LightRemovalProblem + ". The reconcile that runs every 10 minutes tries again, up to 5 times.",
 			Fix:    doctor.Fix{Text: "Fix the cause named above. If it is still here after 5 tries, remove the runner by hand.", Link: consolepath.PoolRunners}})
 	}

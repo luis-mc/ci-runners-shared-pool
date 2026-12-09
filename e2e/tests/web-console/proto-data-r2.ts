@@ -198,7 +198,8 @@ export function protoFindings(preset: string) {
         ? { text: p.fix.label, ...(p.link ? { link: p.link.to } : {}) }
         : p.outside
           ? { text: p.outside.summary }
-          : undefined,
+          : // CRSP772: `fix` is required by the contract; a problem with no fix in the prototype says what it is.
+            { text: p.title },
       needs_admin: false,
       milestone: 1,
       checked_at: atT(d.t),

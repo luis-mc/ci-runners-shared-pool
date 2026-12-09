@@ -5,7 +5,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { expectDomLayout } from '../../../scripts/design/dom-layout';
-import { failure, openFolds, signedIn } from './fixtures';
+import { failure, signedIn } from './fixtures';
 import { jobsAndDoctor } from './jobs-doctor-fixtures';
 
 const WIDTHS = [360, 393, 1300] as const;
@@ -42,20 +42,20 @@ const STATES: {
     primaries: 1,
   },
   {
-    // LOOK187, prototype ImagesScreen: one page at /pool/shared/images, h1 'Images and caches', pane 'Images'.
+    // CRSP768 (D346): one Images page at /pool/shared/images, h1 'Images'; the machine images are on Builds.
     name: 'images empty',
-    path: '/pool/shared/images',
-    h1: 'Images and caches',
-    pane: 'Images',
+    path: '/pool/shared/images?tab=builds',
+    h1: 'Images',
+    pane: 'Image of each machine',
     empty: ['/api/v1/images', { items: [] }],
     primaries: 1,
   },
   {
-    // LOOK187: no ?tab= row; Caches is the pane beside Images (prototype ImagesScreen).
+    // CRSP768: Caches is the fourth tab of the Images page.
     name: 'caches empty',
-    path: '/pool/shared/images',
-    h1: 'Images and caches',
-    pane: 'Caches',
+    path: '/pool/shared/images?tab=caches',
+    h1: 'Images',
+    pane: 'Caches of each machine',
     empty: ['/api/v1/caches', { items: [] }],
     primaries: 1,
   },
@@ -68,8 +68,8 @@ const STATES: {
   },
   {
     name: 'images failed',
-    path: '/pool/shared/images',
-    h1: 'Images and caches',
+    path: '/pool/shared/images?tab=builds',
+    h1: 'Images',
     failed: '/api/v1/images',
     primaries: 1,
   },
@@ -77,7 +77,6 @@ const STATES: {
     name: 'doctor empty',
     path: '/doctor',
     h1: 'Doctor',
-    pane: 'Findings',
     empty: ['/api/v1/doctor/findings', { items: [], last_run_at: null }],
     primaries: 1,
   },
@@ -107,8 +106,6 @@ for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(s.path);
       await expect(page.getByRole('heading', { level: 1, name: s.h1 })).toBeVisible();
-      // The Caches pane sits in the fold Cache use (prototype ImagesScreen).
-      if (s.pane === 'Caches') await openFolds(page);
       if (s.pane)
         await expect(
           page.getByRole('region', { name: s.pane, exact: true }),
@@ -133,24 +130,16 @@ for (const width of WIDTHS) {
   }
 }
 
-test('runners: Select all N and Clear sit in the toolbar inside the pane (UX-12)', async ({
+// CRSP767 (prototype): the Runners list has no row tick, no Select all and no Pause, Resume, Remove bar; the filter row
+// holds the State chips and the Machine select, and the table carries the Type column.
+test('runners: no row tick or Select all, State chips and the Type column (CRSP767)', async ({
   page,
 }) => {
   const mock = jobsAndDoctor(signedIn());
   await mock.install(page);
   await page.goto('/pool/runners');
-  // CRSP735 (prototype pool11.RunnersScreen): one toolbar holds the search, the filters, Select all N and Clear; the
-  // table "Every runner of the pool" sits in the pane "All runners" under it, and carries the Type column.
-  const toolbar = page.getByRole('group', { name: 'All runners toolbar' });
-  await expect(toolbar.getByRole('button', { name: /^Select all \d+$/ })).toBeVisible();
-  await expect(
-    page
-      .getByRole('region', { name: 'All runners' })
-      .getByRole('columnheader', { name: 'Type' }),
-  ).toBeVisible();
-  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeDisabled();
-  await toolbar.getByRole('button', { name: /^Select all \d+$/ }).click();
-  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeEnabled();
-  await toolbar.getByRole('button', { name: 'Clear' }).click();
-  await expect(toolbar.getByRole('button', { name: 'Clear' })).toBeDisabled();
+  await expect(page.getByRole('columnheader', { name: /Type$/ }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Select all/ })).toHaveCount(0);
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Every state' })).toBeVisible();
 });
