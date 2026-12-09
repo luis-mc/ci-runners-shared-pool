@@ -65,6 +65,20 @@ interface ApiContextValue {
 
 const ApiContext = createContext<ApiContextValue | null>(null);
 
+const ME_PATH = '/api/v1/me';
+
+/** One shared re-check of the session. /api/v1/me runs the same response check, so a 401 there signs out. */
+let recheck: Promise<unknown> | undefined;
+function askMe(client: ApiClient): Promise<unknown> {
+  recheck ??= client
+    .GET(ME_PATH)
+    .catch(() => undefined)
+    .finally(() => {
+      recheck = undefined;
+    });
+  return recheck;
+}
+
 export function ApiProvider({
   children,
   client: given,
@@ -103,7 +117,7 @@ export function ApiProvider({
         }
         return request;
       },
-      async onResponse({ response }) {
+      async onResponse({ request, response }) {
         if (response.status === 401) {
           const body = (await response
             .clone()
@@ -112,8 +126,13 @@ export function ApiProvider({
             error?: { code?: string; details?: { kind?: string; id?: string }[] };
           } | null;
           if (body?.error?.code === 'session_expired') ended.current?.();
-          if (body?.error?.code === 'unauthenticated')
-            signedOut.current?.(signedOutReason(body.error.details));
+          if (body?.error?.code === 'unauthenticated') {
+            // Only the session check decides the sign-in: another call that answers 401 asks /me once
+            // before the page leaves, and /me signs out when it answers 401 too (LOOK232).
+            if (new URL(request.url).pathname === ME_PATH)
+              signedOut.current?.(signedOutReason(body.error.details));
+            else await askMe(client);
+          }
         }
         return response;
       },

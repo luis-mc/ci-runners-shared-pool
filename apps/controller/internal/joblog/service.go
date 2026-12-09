@@ -8,7 +8,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata/reconcile"
@@ -56,7 +55,7 @@ type GitHub interface {
 
 // Granter reads the grant state of a permission: *repos.Service.
 type Granter interface {
-	Grant(ctx context.Context, p auth.Principal, in repos.GrantInput) (repos.GrantView, error)
+	GrantState(ctx context.Context, in repos.GrantInput) (repos.GrantView, error)
 }
 
 // Service serves job logs.
@@ -386,7 +385,7 @@ func views(steps []Step, lines [][]Line) []StepView {
 }
 
 // checkGrant fails with NeedsPermissionError when the installation does not hold actions:read. A yes is
-// remembered for a minute. The grant is read with the controller's own principal: the answer is the list
+// remembered for a minute. The grant is read without a principal: the answer is the list
 // of steps to give a permission, not a secret, and the route is open to every signed-in user.
 func (s *Service) checkGrant(ctx context.Context, inst int64) error {
 	s.mu.Lock()
@@ -395,7 +394,7 @@ func (s *Service) checkGrant(ctx context.Context, inst int64) error {
 	if ok && s.Now().Before(until) {
 		return nil
 	}
-	v, err := s.Grants.Grant(ctx, repos.System, repos.GrantInput{Needs: []string{"actions:read"}, InstallationID: inst})
+	v, err := s.Grants.GrantState(ctx, repos.GrantInput{Needs: []string{"actions:read"}, InstallationID: inst})
 	if err != nil {
 		return err
 	}
@@ -416,7 +415,7 @@ func (s *Service) mapGitHubError(ctx context.Context, inst int64, err error) err
 	s.mu.Lock()
 	delete(s.grants, inst)
 	s.mu.Unlock()
-	v, gerr := s.Grants.Grant(ctx, repos.System, repos.GrantInput{Needs: []string{"actions:read"}, InstallationID: inst})
+	v, gerr := s.Grants.GrantState(ctx, repos.GrantInput{Needs: []string{"actions:read"}, InstallationID: inst})
 	if gerr != nil {
 		return gerr
 	}
