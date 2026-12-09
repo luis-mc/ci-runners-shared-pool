@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 23:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 23:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**186**</sub> | <sub>**999**</sub> | <sub>**68**</sub> |
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**187**</sub> | <sub>**999**</sub> | <sub>**68**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -18,12 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-140
-  R140 agents :active, r140p0, 2026-12-09T23:13, 2026-12-10T00:20
-  R140 join :r140p1, 2026-12-10T00:20, 2026-12-10T00:30
-  R140 ci :r140p2, 2026-12-10T00:30, 2026-12-10T01:00
-  R140 merge :r140p3, 2026-12-10T01:00, 2026-12-10T01:05
-  R140 install :r140p4, 2026-12-10T01:05, 2026-12-10T01:15
-  R140 Live :milestone, r140m, 2026-12-10T01:15, 0m
+  R140 ci :active, r140p0, 2026-12-09T23:55, 2026-12-10T00:25
+  R140 merge :r140p1, 2026-12-10T00:25, 2026-12-10T00:30
+  R140 install :r140p2, 2026-12-10T00:30, 2026-12-10T00:40
+  R140 Live :milestone, r140m, 2026-12-10T00:40, 0m
 ```
 
 ### RELEASE-140 — CI shard balance fix (CRSP789 plan P0-P2)
@@ -33,19 +31,17 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**10 Dec ~01:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~00:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>23:13</sub> | <sub>00:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>00:20</sub> | <sub>00:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:30</sub> | <sub>01:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:00</sub> | <sub>01:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>01:05</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>23:55</sub> | <sub>00:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:25</sub> | <sub>00:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>00:30</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP791`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>10 Dec ~00:20</sub> | <sub>CI 1 workflows: 1 queued</sub> |
+| <sub>`CRSP791`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>09 Dec</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 | <sub>`CRSP792`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
@@ -365,7 +361,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>132</sub> | <sub>626</sub> | <sub>818</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>8</sub> | <sub>133</sub> | <sub>626</sub> | <sub>818</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>1</sub> | <sub>54</sub> | <sub>197</sub> | <sub>257</sub> | <sub>78%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
