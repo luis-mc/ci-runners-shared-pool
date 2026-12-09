@@ -237,8 +237,23 @@ describe('Machines > Issues', () => {
   it('shows each finding with its title and counts them on the tab', async () => {
     const api = list().on('GET', '/api/v1/doctor/findings', { items: [finding()] });
     renderApp(api, '/pool/machines/issues');
-    expect(await screen.findByText('22 leftovers of an older install')).toBeTruthy();
+    // CRSP763 (D410): the one problem table of the Doctor, its row the object and the short what, the fix on the row.
+    const [pane] = await screen.findAllByRole('region', {
+      name: /Machine and runner setup issues/,
+    });
+    if (!pane) throw new Error('no Issues pane');
+    expect(
+      await within(pane).findByText(/22 leftovers of an older install/),
+    ).toBeTruthy();
+    expect(within(pane).getByRole('treegrid')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Issues 1' })).toBeTruthy();
+  });
+
+  it('says no machine has a setup issue when there is none', async () => {
+    renderApp(list([machine()]), '/pool/machines/issues');
+    expect(
+      await screen.findByText('No machine or runner has a setup issue.'),
+    ).toBeTruthy();
   });
 
   it('lists a machine the controller flags with a link to it', async () => {

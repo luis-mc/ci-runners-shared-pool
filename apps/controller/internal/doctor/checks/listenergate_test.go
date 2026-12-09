@@ -17,6 +17,7 @@ func TestListenerGateMode(t *testing.T) {
 	if len(off) != 1 || off[0].Severity != doctor.Info || off[0].Fix.Link != "/settings" {
 		t.Fatalf("observe: %+v", off)
 	}
+	wantSaw(t, off...)
 	on := run(t, doctor.Env{ListenerGate: gateFake{on: true}}, "listener.gate")
 	if len(on) != 1 || on[0].Severity != doctor.OK {
 		t.Fatalf("enforce: %+v", on)

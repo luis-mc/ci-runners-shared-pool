@@ -89,7 +89,7 @@ describe('SlotTimeline on the machine page', () => {
         asked.push(c.query.get('machine_id') ?? '');
         return page({ bars: [bar('a', { label: 'unit tests' })] });
       });
-    renderApp(api, '/pool/machines/m1');
+    renderApp(api, '/pool/machines/m1?tab=jobs');
     await waitFor(() => expect(asked).toContain('m1'));
   });
 });

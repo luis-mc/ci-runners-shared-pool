@@ -191,6 +191,7 @@ func (e *Engine) execute(ctx context.Context, run Run) {
 	}
 	wg.Wait()
 
+	run.Findings = ComputeAffects(ctx, env, run.Findings)
 	SortFindings(run.Findings)
 	run.Counts = map[Severity]int{}
 	run.Worst = OK
@@ -220,6 +221,7 @@ func (e *Engine) runCheck(parent context.Context, c Check, env Env) (out []Findi
 				e.log().Error("doctor: check crashed", "check", c.ID(), "panic", fmt.Sprint(v), "stack", string(debug.Stack()))
 				ch <- result{[]Finding{{
 					Check: c.ID(), Subject: subj, Severity: Fail, Title: "Check crashed", Detail: fmt.Sprint(v),
+					Saw: "The check " + c.ID() + " stopped on a panic.",
 					Fix: Fix{Text: "This is a bug in the doctor. Report it with the controller log."},
 				}}}
 			}
@@ -251,6 +253,7 @@ func (e *Engine) stamp(c Check, now time.Time, f Finding) Finding {
 	f.NeedsAdmin = f.NeedsAdmin || (c.NeedsAdmin() && f.Severity == Skip)
 	f.CheckedAt = now
 	if !f.Severity.Valid() {
+		f.Saw = fmt.Sprintf("The check returned the severity %q, which doctor does not know.", string(f.Severity))
 		f.Severity = Fail
 		f.Detail = "The check returned an unknown severity. " + f.Detail
 	}

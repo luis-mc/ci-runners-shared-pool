@@ -87,7 +87,7 @@ test('the term Slots in use opens a short answer that links to its place in Help
   page,
 }) => {
   await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
-  await page.goto('/pool/machines/m1');
+  await page.goto('/pool/machines/m1?tab=settings');
   // The machine's facts sit in folds.
   await openFolds(page);
   await page.getByRole('button', { name: 'Slots in use', exact: true }).click();
@@ -101,7 +101,7 @@ test('the term Slots in use opens a short answer that links to its place in Help
 test('Escape closes the term answer', async ({ page }) => {
   // LOOK61: the Overview no longer carries the Queue term; the machine page's Slots term shows the same.
   await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
-  await page.goto('/pool/machines/m1');
+  await page.goto('/pool/machines/m1?tab=settings');
   // The machine's facts sit in folds.
   await openFolds(page);
   await page.getByRole('button', { name: 'Slots in use', exact: true }).click();

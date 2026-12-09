@@ -2,6 +2,7 @@ package checks
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
@@ -26,11 +27,13 @@ func agentPackages(ctx context.Context, env doctor.Env) []doctor.Finding {
 	case len(st.MissingArchives) > 0:
 		f.Severity = doctor.Fail
 		f.Title = "Release " + st.Version + " lacks agent installers for " + strings.Join(st.MissingArchives, ", ")
+		f.Saw = fmt.Sprintf("%d agent archives are missing from release %s.", len(st.MissingArchives), st.Version)
 		f.Detail = "A machine of that system cannot get the agent from this controller."
 		f.Fix = doctor.Fix{Text: "Update the controller to a release that has them, or import the file in Machines.", Link: "/settings/updates"}
 	case len(st.MissingNative) > 0:
 		f.Severity = doctor.Warn
 		f.Title = "Release " + st.Version + " lacks native agent packages: " + strings.Join(st.MissingNative, ", ")
+		f.Saw = fmt.Sprintf("%d native agent packages are missing from release %s.", len(st.MissingNative), st.Version)
 		f.Detail = "The archives still install the agent; only the native packages are missing."
 		f.Fix = doctor.Fix{Text: "Update the controller to a newer release.", Link: "/settings/updates"}
 	}
