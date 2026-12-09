@@ -36,3 +36,8 @@ Options for the owner: (a) 3 e2e shards: planned 288/288/288, both rules pass, w
 - ci.yml: each shard runs its whole Bulletin items in one run, then one run per slice: `--fully-parallel --shard=a/5`, JSON `playwright-times-bulletin-a11y-<a>.json`, E2E_LAYOUT=bulletin.
 - Why `--fully-parallel` (CLI flag only, no spec edit): without it Playwright keeps a file's tests in one group; checked with `--list`: `--shard=2/5` on a11y.spec.ts lists 0 tests (the run would fail), with the flag the five slices list 33/33/32/32/32 tests (162).
 - Planned cost per shard: 228 / 228 / 235 / 232 s, max/min 1.03, max/mean 1.02. New tests: every file, routes slice, whole Bulletin item and Bulletin slice in exactly one shard; workflow matches the plan; max/mean <= 1.35. `pytest scripts/ci`: 207 passed. The assertion of `test_slowest_shard_is_close_to_the_fastest` is unchanged.
+
+## Proof run 1 (48366377053, head db58159a, 17:49 UTC): red, not a valid proof
+- lint failed: my new test `test_every_file_slice_and_bulletin_item_lands_in_exactly_one_shard` hit the 10 s pytest timeout (16 planner calls of ~1 s on the runner). Fixed: the plan is computed once in-process (`E2ePlan._plan`), one CLI smoke test remains. `pytest scripts/ci`: 208 passed in 24 s.
+- Go tests (windows-latest) failed in `apps/controller/internal/doctor/checks` (no Go file touched by this branch; main's run at the same base was green). Looking at the rerun.
+- e2e shards were skipped because lint was red, so no e2e timings yet.

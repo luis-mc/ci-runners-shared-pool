@@ -178,6 +178,20 @@ class E2ePlan(unittest.TestCase):
         costs = [int(self._run(k, "cost", files)[0]) for k in range(1, 5)]
         self.assertLessEqual(max(costs) / (sum(costs) / len(costs)), 1.35, costs)
 
+    def test_max_over_mean_is_within_the_ci_limit(self):
+        """CRSP791 part 3: the CI rule (ci_report.shard_ratio_max 1.35: slowest over the mean) holds for the e2e plan."""
+        sys.path.insert(0, str(ROOT / "scripts/ci"))
+        import e2e_plan
+
+        files = sorted(
+            p.relative_to(ROOT).as_posix()
+            for p in (ROOT / "e2e/tests").rglob("*.spec.ts")
+            if p.name != "ux-routes.spec.ts"
+        )
+        data = json.loads((ROOT / "scripts/ci/e2e-weights.json").read_text())
+        cost = e2e_plan.plan(files, data["seconds"], float(data["routes_wall_seconds"]), 4, 16)[3]
+        self.assertLessEqual(max(cost) / (sum(cost) / len(cost)), 1.35, cost)
+
 
 class E2eWeights(unittest.TestCase):
     def test_weighted_files_exist(self):
