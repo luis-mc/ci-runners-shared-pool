@@ -19,3 +19,31 @@
   .ds-tab {
   padding-inline: var(--ds-space-2, 8px);
 }
+/* Owner, 09 Dec 19:00: Phosphor's menu reads as one bar: one screen-ink frame round the list, the items side by side
+   with a thin rule between them, the lit item filling its cell; its number keeps the lit ink. */
+:root[data-layout='phosphor'] .ds-frame .ds-topmenu__list {
+  gap: 0;
+  border: 1px solid color-mix(in srgb, var(--ds-color-text) 45%, transparent);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  /* the list's own side padding is the page gutter: it moves outside the frame */
+  margin-inline: var(--ds-page-gutter, 24px) 0;
+  padding-inline: 0;
+  justify-self: start;
+}
+:root[data-layout='phosphor'] .ds-frame .ds-topmenu__list > li + li {
+  border-inline-start: 1px solid color-mix(in srgb, var(--ds-color-text) 30%, transparent);
+}
+:root[data-layout='phosphor'] .ds-frame .ds-topmenu__link {
+  margin: 0;
+  padding: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
+  border: 0;
+  outline-offset: -2px;
+}
+:root[data-layout='phosphor']
+  .ds-frame
+  .ds-topmenu__link[aria-current='page']
+  .ds-topmenu__num {
+  color: inherit;
+  opacity: 0.75;
+}
