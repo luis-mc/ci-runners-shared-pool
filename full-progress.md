@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 12:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 13:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -328,7 +328,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (66)
+## Shipped in the last 48 hours (65)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -400,7 +400,6 @@ gantt
 | <sub>`LOOK211`</sub> | <sub>Prototype cleanup A: shared parts into packages/ui, one type scale, logs flow</sub> | <sub>—</sub> | <sub>07 Dec 13:34</sub> |
 | <sub>`LOOK212`</sub> | <sub>Prototype cleanup B: one data model, states, words, links, facts</sub> | <sub>—</sub> | <sub>07 Dec 13:34</sub> |
 | <sub>`LOOK213`</sub> | <sub>Prototype: top bar version only, simpler Setup wizards with logs, services tab</sub> | <sub>CRSP724</sub> | <sub>07 Dec 13:34</sub> |
-| <sub>`OPS97`</sub> | <sub>Linux pool runners get a home folder</sub> | <sub>CRSP383</sub> | <sub>07 Dec 12:58</sub> |
 
 </details>
 
