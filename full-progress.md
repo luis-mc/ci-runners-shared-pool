@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**7**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
+| <sub>**2**</sub> | <sub>**7**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**985**</sub> | <sub>**66**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -24,8 +24,8 @@ gantt
   R136 install :done, r136p3, 2026-12-09T11:35, 2026-12-09T11:45
   R136 Live :milestone, r136m, 2026-12-09T11:45, 0m
   section RELEASE-137
-  R137 agents :active, r137p0, 2026-12-09T14:22, 2026-12-09T15:15
-  R137 join :r137p1, 2026-12-09T15:15, 2026-12-09T15:30
+  R137 agents :done, r137p0, 2026-12-09T14:22, 2026-12-09T15:15
+  R137 join :active, r137p1, 2026-12-09T15:15, 2026-12-09T15:30
   R137 ci :r137p2, 2026-12-09T15:30, 2026-12-09T16:10
   R137 merge :r137p3, 2026-12-09T16:10, 2026-12-09T16:15
   R137 install :r137p4, 2026-12-09T16:15, 2026-12-09T16:30
@@ -78,8 +78,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:22</sub> | <sub>15:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>15:15</sub> | <sub>15:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:22</sub> | <sub>15:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>15:15</sub> | <sub>15:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>15:30</sub> | <sub>16:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>16:10</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>16:15</sub> | <sub>16:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -143,7 +143,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP782`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>09 Dec ~15:40</sub> | <sub>—</sub> |
+| <sub>`CRSP788`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>09 Dec ~15:55</sub> | <sub>—</sub> |
 
 </details>
 
@@ -376,13 +376,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (62)
+## Shipped in the last 48 hours (63)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>09 Dec 15:16</sub> |
 | <sub>`CRSP760`</sub> | <sub>Doctor API: crsp saw field, cause links to repositories, 3 new checks (D409)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
 | <sub>`CRSP761`</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
 | <sub>`CRSP762`</sub> | <sub>Find why /settings/console reloads and fix it (D413)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
@@ -448,14 +449,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1257)
+## All tasks by feature (1258)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>11</sub> | <sub>132</sub> | <sub>620</sub> | <sub>813</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>11</sub> | <sub>132</sub> | <sub>621</sub> | <sub>814</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>6</sub> | <sub>57</sub> | <sub>188</sub> | <sub>255</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
