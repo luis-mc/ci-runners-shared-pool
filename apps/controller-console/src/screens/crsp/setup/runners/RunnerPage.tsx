@@ -25,7 +25,7 @@ import { useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { Load } from '../../../common';
-import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+import { KIND_NAMES, OS_WORD, typeText } from '../../../runners/kinds';
 import { RunnerDetail, keepsText, uncleanText } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
 import { JobDetail, jobColumns } from '../../common/JobRows';
@@ -358,7 +358,7 @@ function RunnerBodyView({
     { name: 'System', value: SYSTEM(r) },
     {
       name: 'Type',
-      value: [KIND_NAMES[r.kind], keepsText(r)].filter(Boolean).join('. '),
+      value: [typeText(r), keepsText(r)].filter(Boolean).join('. '),
     },
     ...(r.size_class ? [{ name: 'Size', value: r.size_class }] : []),
     { name: 'State', value: <Status kind={s.kind} word={s.word} /> },

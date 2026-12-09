@@ -164,9 +164,17 @@ export const blocksRepository = (f: Finding, fullName: string): boolean =>
 
 /** The problems of a list of findings, worst first, the order of the doctor kept within a level. */
 export function problemsOf(items: readonly Finding[]): Problem[] {
+  // A failed repair says the same thing again for the same object: one row (CRSP786).
+  const seen = new Set<string>();
   return items
     .filter(isProblem)
     .map(toProblem)
+    .filter((p) => {
+      const key = [p.kind, p.obj, p.what, p.saw ?? ''].join('\u0000');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
     .sort((a, b) => Number(b.kind === 'failed') - Number(a.kind === 'failed'));
 }
 
