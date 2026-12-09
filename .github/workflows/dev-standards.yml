@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: luis-mc/dev-standards
-          ref: 97a87cc862be002a9824aca2a2e53c3670d62ac8
+          ref: dab0c98f369dd8265c6f1424f036965abe0c7839
           path: .dev-standards-tools
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
