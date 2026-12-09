@@ -52,7 +52,7 @@ class ShouldBuild(unittest.TestCase):
         self.assertTrue(s.should_build("pull_request", REPO, "7", "OPS1-x", get)[0])
 
     def test_workflow_change_builds(self):
-        for f in (".github/workflows/ci.yml", ".github/workflows/build.yml"):
+        for f in (".github/workflows/ci.yml", ".github/workflows/build.yml", ".github/workflows/image-build.yml"):
             get = files_api([named(f)])
             self.assertTrue(s.should_build("pull_request", REPO, "7", "OPS1-x", get)[0], f)
 

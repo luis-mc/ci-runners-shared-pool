@@ -68,6 +68,63 @@ class PassRecords(unittest.TestCase):
         self.assertNotIn("--read-from", CI + LIFECYCLE)
 
 
+class ReleaseRunsDoNotWait(unittest.TestCase):
+    """LOOK245 (OPT-1, D451): a release run starts the e2e shards and the image at once; other runs keep lint and types first."""
+
+    PAIRS = (("e2e-shards", "e2e-shards-release", "e2e-shards.yml"), ("image", "image-release", "image-build.yml"))
+
+    @staticmethod
+    def needs(body):
+        m = re.search(r"^    needs: \[(.*?)\]", body, re.M)
+        assert m
+        return [n.strip() for n in m.group(1).split(",")]
+
+    def test_the_release_caller_never_names_lint_or_types(self):
+        for normal, release, _ in self.PAIRS:
+            self.assertNotIn("lint", self.needs(job(CI, release)), release)
+            self.assertNotIn("types", self.needs(job(CI, release)), release)
+            self.assertIn("build", self.needs(job(CI, release)), release)
+            self.assertTrue({"lint", "types"} <= set(self.needs(job(CI, normal))), normal)
+
+    def test_exactly_one_caller_runs_for_a_run(self):
+        for normal, release, _ in self.PAIRS:
+            self.assertIn("needs.decide.outputs.release != 'true'", job(CI, normal), normal)
+            self.assertIn("needs.decide.outputs.release == 'true'", job(CI, release), release)
+            self.assertNotIn("needs.decide.outputs.release == 'true' ||", job(CI, normal), normal)
+
+    def test_both_callers_run_the_same_workflow_with_the_same_other_conditions(self):
+        for normal, release, wf in self.PAIRS:
+            for name in (normal, release):
+                self.assertIn("uses: ./.github/workflows/" + wf, job(CI, name), name)
+            def common(body):
+                cond = re.search(r"^    if: \$\{\{ (.*) \}\}$", body, re.M).group(1)
+                parts = [x.strip() for x in cond.split(" && ")]
+                return [x for x in parts if "release" not in x and "lint" not in x and "types" not in x]
+            self.assertEqual(common(job(CI, normal)), common(job(CI, release)), normal)
+
+    def test_the_called_workflows_are_leaf_workflows_without_needs(self):
+        for _, _, wf in self.PAIRS:
+            text = (ROOT / ".github" / "workflows" / wf).read_text(encoding="utf-8")
+            self.assertRegex(text, r"(?m)^on:\n  workflow_call:")
+            self.assertNotIn("needs.", text, wf)
+            self.assertNotIn("\n    needs:", text, wf)
+            self.assertNotIn("uses: ./.github/workflows", text, wf)
+
+    def test_every_consumer_reads_both_results(self):
+        for name in ("e2e", "e2e-times", "carry-ok"):
+            self.assertIn("e2e-shards-release", job(CI, name), name)
+        for name in ("pass-records", "carry-ok"):
+            self.assertIn("image-release", job(CI, name), name)
+        self.assertIn("needs.e2e-shards-release.result", job(CI, "e2e"))
+        self.assertIn("needs.image-release.result", job(CI, "pass-records"))
+
+    def test_a_release_run_checks_the_release_twins_under_the_plans_names(self):
+        body = job(CI, "carry-ok")
+        self.assertIn('.image = ."image-release"', body)
+        self.assertIn('."e2e-shards" = ."e2e-shards-release"', body)
+        self.assertIn('del(."image-release", ."e2e-shards-release")', body)
+
+
 GATE = json.loads((ROOT / "scripts" / "delivery" / "gate.json").read_text(encoding="utf-8"))
 GO_TEST = (ROOT / "scripts" / "ci" / "go-test.sh").read_text(encoding="utf-8")
 
