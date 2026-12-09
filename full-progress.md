@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 00:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 00:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.43.0
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**7**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**187**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
+| <sub>**8**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**187**</sub> | <sub>**966**</sub> | <sub>**66**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -22,6 +22,12 @@ gantt
   R134 ci2 :r134p1, 2026-12-09T00:24, 2026-12-09T00:59
   R134 merge :r134p2, 2026-12-09T00:59, 2026-12-09T01:04
   R134 Live :milestone, r134m, 2026-12-09T01:04, 0m
+  section RELEASE-135
+  R135 agents :active, r135p0, 2026-12-08T23:55, 2026-12-09T01:32
+  R135 join :r135p1, 2026-12-09T01:32, 2026-12-09T01:45
+  R135 ci :r135p2, 2026-12-09T01:45, 2026-12-09T02:20
+  R135 merge :r135p3, 2026-12-09T02:20, 2026-12-09T02:25
+  R135 Live :milestone, r135m, 2026-12-09T02:25, 0m
 ```
 
 ### RELEASE-134 — Doctor and Analytics extras, settings reload fix
@@ -62,6 +68,34 @@ gantt
 
 </details>
 
+### RELEASE-135 — job log sign-out fix, repository and machine issues parity
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~02:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>last agent 01:32, join 13, CI 35, merge 5 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>23:55</sub> | <sub>01:32</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>01:32</sub> | <sub>01:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>01:45</sub> | <sub>02:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>02:20</sub> | <sub>02:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`LOOK232`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Job log 401 signs the console out: run and job pages jump to Sign in</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK233`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Repository detail page as in prototype LOOK122 (tabs, jobs go, rollout)</sub> | <sub>09 Dec ~01:22</sub> | <sub>—</sub> |
+| <sub>`LOOK234`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Machines Issues tab as in prototype: one Problem table, one row per issue</sub> | <sub>09 Dec ~01:32</sub> | <sub>—</sub> |
+| <sub>`LOOK236`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Images Profiles: per-repository image profile grid as in prototype</sub> | <sub>09 Dec ~00:57</sub> | <sub>—</sub> |
+| <sub>`LOOK237`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Doctor To fix: action per row, grouped rows, Passing groups, Fix all</sub> | <sub>09 Dec ~01:32</sub> | <sub>—</sub> |
+| <sub>`LOOK238`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>No breadcrumb on area top pages (Setup tabs, Doctor, Analytics, Settings)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK239`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>e2e time: a11y and action-bar open each page once per screen</sub> | <sub>09 Dec ~01:24</sub> | <sub>—</sub> |
+
+</details>
+
 </details>
 
 ## Waiting and on hold (7)
@@ -81,7 +115,7 @@ gantt
 
 </details>
 
-## To do (4)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -91,7 +125,6 @@ gantt
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
 | <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK235`</sub> | <sub>RELEASE-135: job log sign-out fix, repository and machine issues parity</sub> | <sub>09 Dec ~02:25</sub> | <sub>last agent 01:32, join 13, CI 35, merge 5 min</sub> |
 
 </details>
 
