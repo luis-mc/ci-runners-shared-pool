@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 08 Dec 2026, 23:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 00:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.42.1
 
 | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -77,7 +77,7 @@ gantt
 | <sub>`CRSP678`</sub> | <sub>Apply luismc plugin update config (delivery 1.80, docs 2.38, setup 1.26)</sub> | <sub>07 Dec</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
 | <sub>`CRSP705`</sub> | <sub>Pool setup: CI_RUNS_ON labels + Linux runner via console</sub> | <sub>07 Dec; waits on owner</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
 | <sub>`CRSP777`</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~01:30</sub> | <sub>after RELEASE-134 merge ~01:04 (kept out of red CI), setup ~25m</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>07 Dec ~16:00</sub> | <sub>Paused: CI runs only after owner approves RELEASE-129 Live (D325)</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>09 Dec ~03:00</sub> | <sub>Owner 09 Dec: starts once R131, R134, R135 are Live (R135 ~02:25)</sub> |
 
 </details>
 
