@@ -20,3 +20,8 @@ Logs of the 3 latest full CI runs on `*-integration` PRs (48030082014 on 08 Dec 
 
 ## Does it pay
 Low confidence, as the audit says. Gain only if main runs save: main pushes skipped by `same_tree_gate.py` do not run the cache job, so a week with no real main push keeps last week's entry (still a hit through restore-keys, and a warning counts it). Cost: up to 4 families x ~0.7 GB x (Linux, macOS) per live week; two weeks live is about 6-11 GB against the 10 GB repo budget, so LRU eviction could drop warm entries. Check the warning count after a week; if fallbacks dominate or evictions show, drop families to 2.
+
+## After (this PR, dispatch run 48267212875 on 9feabe53, plus the website run on the PR)
+- 14 cache restores (Go and pnpm, Linux and macOS, families lint, types, test, build) all printed `::warning::go-cache|pnpm-cache fallback` and restored the old family-less entry (708 MB Go Linux, 788 MB macOS, 59 MB pnpm) at the same speed as before. 0 cold misses, all jobs green.
+- No fresh-entry hit or speed gain can show until main runs once this week and saves the new weekly key. So "does it pay" is not proven yet; only that it is safe (no cold start, warnings count fallbacks). Next check: first main CI after merge saves 4 family entries; the PR runs after it must show `go-cache: hit` and shorter cross-build and codegen steps (audit: 57-80 s and 94 s).
+- Windows untouched.
