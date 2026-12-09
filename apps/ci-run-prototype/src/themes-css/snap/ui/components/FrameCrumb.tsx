@@ -24,7 +24,9 @@ export function FrameCrumb({
   place: FramePlace | undefined;
   placeInBand?: boolean | undefined;
 }) {
-  if (placeInBand || !place || place.trail.length === 0) return null;
+  // Owner, 09 Dec 18:40: an area or a section page (one or two steps) is already lit in the menu, so the crumb only
+  // repeats it; it shows on deeper pages, where its parent step is the way up.
+  if (placeInBand || !place || place.trail.length < 3) return null;
   return (
     <div className="ds-frame-crumb" data-frame-crumb>
       <PlaceTrail place={place} />

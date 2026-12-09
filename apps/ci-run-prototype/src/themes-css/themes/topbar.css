@@ -525,8 +525,9 @@
     :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   )
   .ds-header
-  .ds-header__frame::before {
-  margin-inline-end: auto;
+  .ds-header__login
+  > .ds-link {
+  margin-inline-start: auto;
 }
 :root[data-layout]:not(
     :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
@@ -619,4 +620,51 @@
     .ds-header__state {
     order: 9;
   }
+}
+
+/* Owner, 09 Dec 18:40: the status dot in the Bulletin, Pixel and Radar box had no words (the page shows the live
+   stamp), so the box holds only version, Commands and account. */
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header
+  .ds-header__state {
+  display: none;
+}
+/* Bulletin as the console draws it: a shaded rule (░▒▓█▓▒░ in the border ink) under the header, not a checker; the
+   block-letter banner solid, its rows cyan, cyan, magenta, yellow, yellow. */
+:root[data-layout='bulletin'] {
+  --tb-logo: var(--tb-logo-banner);
+  --tb-cell: 9px;
+  --tb-bar-h: 12px;
+}
+:root[data-layout='bulletin'] .ds-header__frame::before {
+  inline-size: calc(30 * var(--tb-cell));
+  block-size: calc(5 * var(--tb-cell) * 1.6);
+  background: linear-gradient(
+    180deg,
+    var(--tb-band-1) 0 40%,
+    var(--tb-band-2) 0 60%,
+    var(--tb-band-3) 0
+  );
+}
+:root[data-layout='bulletin'] .ds-header::after {
+  margin-inline: var(--ds-page-gutter, 16px);
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ds-color-border) 30%, transparent) 0 0.6em,
+    color-mix(in srgb, var(--ds-color-border) 55%, transparent) 0.6em 1.2em,
+    color-mix(in srgb, var(--ds-color-border) 80%, transparent) 1.2em 1.8em,
+    var(--ds-color-border) 1.8em 2.4em,
+    color-mix(in srgb, var(--ds-color-border) 80%, transparent) 2.4em 3em,
+    color-mix(in srgb, var(--ds-color-border) 55%, transparent) 3em 3.6em,
+    color-mix(in srgb, var(--ds-color-border) 30%, transparent) 3.6em 4.2em
+  );
+}
+@media (max-width: 599px) {
+  :root[data-layout='bulletin'] {
+    --tb-cell: 5px;
+  }
+}
+/* an empty banner slot took two frame gaps above the page (Owner, 09 Dec 18:40) */
+:root[data-layout] .ds-banner-slot:empty {
+  display: none;
 }

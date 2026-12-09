@@ -16,21 +16,6 @@
     )
     1;
 }
-/* The numbered menu: each number in a box. */
-:root[data-layout='bulletin'] .ds-topmenu__num {
-  border: 1px solid var(--ds-color-warm);
-  color: var(--ds-color-warm);
-  padding-inline: 0.25em;
-  margin-inline-end: 0.35em;
-}
-/* The blue place bar: the shared crumb as a full-width band. */
-:root[data-layout='bulletin'] .ds-frame-crumb {
-  background: var(--ds-color-note-bg);
-  border-inline-start: 6px solid var(--ds-color-note);
-  padding: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
-  margin-bottom: var(--ds-space-3, 12px);
-  font-family: var(--ds-font-mono);
-}
 :root[data-layout='bulletin'] .ds-pane {
   border: 2px double var(--ds-color-border);
   border-radius: 0;
@@ -39,8 +24,6 @@
   background: var(--ds-color-note-bg);
   color: var(--ds-color-note);
 }
-:root[data-layout='bulletin'] .ds-tabs [aria-selected='true'],
-:root[data-layout='bulletin'] .ds-tab[aria-selected='true'] {
-  background: var(--ds-color-primary);
-  color: var(--ds-color-on-primary);
-}
+
+/* Owner, 09 Dec 18:40: the menu numbers, the section and the inner tabs as the console draws them (Bulletin's own
+   layout CSS); the frame's crumb band is gone in every layout. */
