@@ -3,9 +3,9 @@
 Branch `LOOK240-themes-css` from `origin/LOOK145-review-1207`. Prototype in the Review app only: no PR, no CI, main,
 `apps/controller-console` and `packages/ui` untouched.
 
-## Status: part 2 in progress (D444: every layout), checks running
+## Status: READY (part 2, D444: every layout)
 
-Part 1: READY (Radar, Bulletin, Phosphor, Neon, Terminal).
+Part 1: READY (Radar, Bulletin, Phosphor, Neon, Terminal). Part 2: READY (Gate Board, Prompt, Mission Control, Pixel, Worksheet).
 
 ## Part 2 (D444): Gate Board, Prompt, Mission Control, Pixel, Worksheet
 
@@ -16,7 +16,7 @@ Layout select writes `data-layout` + the root class only; per-layout stylesheets
 parts; colours only from `--ds-color-*`; no letters in `content:` (glyph marks and CSS counters of digits only).
 
 - [x] Five layouts as CSS (`rail.css`, `gates.css`, `prompt.css`, `mission.css`, `pixel.css`, `sheet.css`), in the Layout select (`themeRoot.ts`, each opens in its own palette) and in the guard's layout list
-- [x] Screenshots (30 more), tsc, vite build, guard: see Checks
+- [x] Screenshots (30 more), tsc, vite build, guard: see Checks (part 2 run: `PASS: 1470 theme checks (7 routes x 10 layouts x every scheme)`)
 
 | Layout | Same DOM; CSS adds |
 |---|---|
@@ -62,9 +62,9 @@ Screens covered on demo data (all load with no error): CRSP overview `/`, Pool >
 
 ## Checks
 
-- `pnpm --filter ci-run-prototype typecheck`: clean.
-- `pnpm --filter ci-run-prototype build` (tsc + both vite passes): clean (the >500 kB chunk notice is the Review app's own, as before).
-- `pnpm --filter ci-run-prototype themes-guard`: PASS, 735 theme checks, no content with letters.
+- `pnpm --filter ci-run-prototype typecheck`: clean (part 1 and part 2).
+- `pnpm --filter ci-run-prototype build` (tsc + both vite passes): clean in part 1 and part 2 (the >500 kB chunk notice is the Review app's own, as before).
+- `pnpm --filter ci-run-prototype themes-guard`: part 1 PASS, 735 theme checks; part 2 (10 layouts) PASS, 1470 theme checks, no content with letters.
 - Pre-push hook (secret scan, guards, lint, prettier, typecheck): passed on every push.
 
 ## Screenshots (`docs/work/LOOK240-shots/`)
