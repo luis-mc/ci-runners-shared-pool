@@ -680,3 +680,76 @@
   padding-block: var(--ds-space-1);
   vertical-align: top;
 }
+
+/* CRSP792: the logo is four cells of the sheet (C R S P) with the last one selected: a 2 px frame and the fill handle.
+   The version, the person and Commands stand left beside it in one row of cells (each a boxed control of one height);
+   on a phone the row may wrap under the logo as one group. */
+.layout-sheet .ds-header {
+  padding-block: var(--ds-space-2);
+}
+.layout-sheet .ds-header__frame {
+  flex-wrap: wrap;
+  gap: var(--ds-space-2) var(--ds-space-5);
+  min-block-size: 0;
+}
+.layout-sheet .ds-header__group {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+.layout-sheet .ds-header__frame > .ds-header__group:last-child,
+.layout-sheet .ds-header__login {
+  flex-wrap: wrap;
+}
+.layout-sheet .ds-header__group > .ds-header__product {
+  font-size: 1.375rem;
+  line-height: 1;
+}
+.layout-sheet .sh-logo {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 2px;
+}
+.layout-sheet .sh-logo__cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  margin-inline-start: -1px;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ds-color-text);
+  background: var(--ds-color-page);
+  border: 1px solid var(--ds-color-border);
+}
+.layout-sheet .sh-logo__cell:first-child {
+  margin-inline-start: 0;
+}
+.layout-sheet .sh-logo__cell[data-selected='true'] {
+  z-index: 1;
+  color: var(--ds-color-text);
+  background: var(--ds-color-selection);
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: -1px;
+}
+.layout-sheet .sh-logo__cell[data-selected='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -4px;
+  inset-block-end: -4px;
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--ds-color-primary);
+  border: 1px solid var(--ds-color-surface);
+}
+.layout-sheet .ds-header .ds-header__login .ds-button,
+.layout-sheet .ds-header .ds-header__commands {
+  min-block-size: 2.4rem;
+  block-size: 2.4rem;
+  box-sizing: border-box;
+  border: 1px solid var(--ds-color-border);
+  background: var(--ds-color-page);
+}

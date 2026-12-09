@@ -1,11 +1,12 @@
 // The Radar layout's window (slug `radar`, "Radar", CRSP489, CRSP508): the pool as a radar scope. The frame is the
-// prototype's (concept 14): one top block with the brand mark and product, the pool status, the Commands button and the
-// account; the real main menu on top with the sub-menu of the current area under it; the prompt line (`❯ crsp Setup >
+// prototype's (concept 14): one top block: the shared header as the radar topbar (CRSP792: the scope mark and CRSP, the version, the account
+// and Commands, the pool status); the real main menu on top with the sub-menu of the current area under it; the prompt line (`❯ crsp Setup >
 // Machines /setup/pool`) with its command field, which takes a node name or a command; then the page; and one foot
 // line with the key hints and the time the data is from. The areas and the menu are the shared `TopMenu`, the header
 // words and the account are the shared header's own; this frame only places them. The page passes data and nodes only.
 // Without `areas` (a test, another host) the frame is the plain shared window.
 import {
+  cloneElement,
   isValidElement,
   useEffect,
   useId,
@@ -14,9 +15,12 @@ import {
   useState,
   type ComponentProps,
   type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
   type RefObject,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { FrameExtrasContext, useFrameExtras } from '../../components/FrameExtras';
 import {
   Frame,
   Header,
@@ -29,6 +33,20 @@ import {
 } from '../../components/Shell';
 
 type HeaderProps = ComponentProps<typeof Header>;
+
+/** The radar scope mark of the topbar (CRSP792): a small scope with rings and a rotating conic sweep (still under
+ * reduced motion), beside the wide-spaced word CRSP. Decoration; the header's product span carries the name. */
+function RadarLogo() {
+  return (
+    <span className="radar-logo" aria-hidden="true">
+      <span className="radar-scope">
+        <span className="radar-scope__sweep" />
+        <span className="radar-scope__blip" />
+      </span>
+      <span className="radar-logo__word">CRSP</span>
+    </span>
+  );
+}
 
 const HITS = 10;
 
@@ -222,10 +240,12 @@ function CommandLine({
 }
 
 function Top({
+  header,
   head,
   areas,
   commands,
 }: {
+  header: ReactNode;
   head: HeaderProps;
   areas: readonly NavItem[];
   commands: FrameProps['commands'];
@@ -240,39 +260,20 @@ function Top({
     label: p.label,
     ...(p.end ? { end: true } : {}),
   }));
+  const extras = useFrameExtras();
+  const logo = useMemo(() => ({ ...extras, logo: <RadarLogo /> }), [extras]);
+  // The page's own shared header is the topbar (CRSP792); its Commands button goes to the field when there is one.
+  const bar = isValidElement(header)
+    ? cloneElement(header as ReactElement<HeaderProps>, {
+        onPalette: () => (commands ? field.current?.focus() : head.onPalette()),
+      })
+    : header;
   return (
-    <header className="radar-top">
-      <div className="radar-top__row ds-band" data-frame-band>
-        <span className="radar-brand">
-          <span aria-hidden="true" className="radar-brand__mark">
-            ◎
-          </span>{' '}
-          {head.product}
-        </span>
-        <span className="radar-state" role="status">
-          {head.status ? <span>{head.status}</span> : null}
-          {head.live ? <span className="radar-live">{head.live}</span> : null}
-          {head.needs ? <span className="radar-need">{head.needs}</span> : null}
-        </span>
-        <span className="radar-tools">
-          <button
-            type="button"
-            className="ds-button radar-commands"
-            aria-keyshortcuts="Control+K Meta+K"
-            onClick={() => (commands ? field.current?.focus() : head.onPalette())}
-          >
-            Commands <kbd className="ds-kbd">{head.paletteHint}</kbd>
-          </button>
-          <span className="radar-login">{head.menu}</span>
-        </span>
-      </div>
+    <div className="radar-top">
+      <FrameExtrasContext.Provider value={logo}>{bar}</FrameExtrasContext.Provider>
       <div className="radar-menu">
         {phone ? (
-          <PhoneMenu
-            items={areas}
-            footer={head.menu}
-            onCommands={() => (commands ? field.current?.focus() : head.onPalette())}
-          />
+          <PhoneMenu items={areas} />
         ) : (
           <div className="radar-menu__panel">
             <TopMenu items={areas} />
@@ -300,7 +301,7 @@ function Top({
           </div>
         </div>
       ) : null}
-    </header>
+    </div>
   );
 }
 
@@ -322,7 +323,7 @@ export function RadarFrame(props: FrameProps) {
   return (
     <Frame
       {...rest}
-      header={<Top head={head} areas={areas} commands={commands} />}
+      header={<Top header={header} head={head} areas={areas} commands={commands} />}
       menu={null}
       hints={foot}
     />
