@@ -28,7 +28,14 @@ import { readyAddress } from '../dependencies/ReadyDoor';
 import { DOCTOR_WORDS as W } from './doctorWords';
 import { FIX_WORDS, asksFirst, canFix, type Finding, type useFixes } from './fixClient';
 import { manualContent } from './ManualFold';
-import { doesSentence, problemAnchor, problemsOf, type Problem } from './problems';
+import {
+  blocksRepository,
+  doctorProblemPath,
+  doesSentence,
+  problemAnchor,
+  problemsOf,
+  type Problem,
+} from './problems';
 import { consoleAddress } from './serverLinks';
 import type { LeftoversState } from './Leftovers';
 
@@ -41,6 +48,8 @@ export interface ProblemActions {
   leftovers?: LeftoversState | undefined;
   /** Something changed outside the fix engine (a registration removed, a service started): read again. */
   changed: () => void;
+  /** CRSP763 (D410): opens "Get this machine ready" inside the page (Doctor); without it the row opens the wizard's page. */
+  ready?: ((machineId: string) => void) | undefined;
 }
 
 type Asking = { p: Problem; text: string; button: string; run: () => Promise<unknown> };
@@ -58,12 +67,14 @@ function FixDetail({
   busy,
   admin,
   onCheck,
+  onReady,
 }: {
   p: Problem;
   cause?: { to: string; name: string } | undefined;
   busy: boolean;
   admin: boolean;
   onCheck: () => void;
+  onReady?: ((machineId: string) => void) | undefined;
 }) {
   const f = p.f;
   const does = doesSentence(f);
@@ -71,6 +82,7 @@ function FixDetail({
   const why = f.detail ?? f.fix.text;
   const items: { name: string; value: ReactNode }[] = [
     ...(why ? [{ name: W.why, value: why }] : []),
+    ...(p.saw ? [{ name: W.saw, value: p.saw }] : []),
     ...(does ? [{ name: W.does, value: does }] : []),
     { name: W.target, value: f.subject.name },
     { name: W.admin, value: f.needs_admin ? W.adminYes : W.adminNo },
@@ -79,6 +91,23 @@ function FixDetail({
       : []),
     ...(cause
       ? [{ name: W.cause, value: <TextLink to={cause.to}>{cause.name}</TextLink> }]
+      : []),
+    ...(!cause && p.blocks.length > 0
+      ? [
+          {
+            name: W.blocks,
+            value: (
+              <>
+                {p.blocks.map((b, i) => (
+                  <span key={b.to}>
+                    {i > 0 ? ', ' : null}
+                    <TextLink to={b.to}>{b.name}</TextLink>
+                  </span>
+                ))}
+              </>
+            ),
+          },
+        ]
       : []),
   ];
   const manual = manualContent(f);
@@ -89,9 +118,13 @@ function FixDetail({
         <CodeBlock label={`${W.command}: ${p.obj}`} text={f.fix.command} />
       ) : null}
       {f.action?.id === 'start_engine' && f.subject.kind === 'machine' ? (
-        <LinkButton to={readyAddress(f.subject.id, 'linux', 'ephemeral', '/doctor')}>
-          {W.ready}
-        </LinkButton>
+        onReady ? (
+          <Button onPress={() => onReady(f.subject.id)}>{W.ready}</Button>
+        ) : (
+          <LinkButton to={readyAddress(f.subject.id, 'linux', 'ephemeral', '/doctor')}>
+            {W.ready}
+          </LinkButton>
+        )
       ) : null}
       {manual ? (
         <Disclosure summary={W.byHand}>
@@ -175,10 +208,13 @@ export function ProblemTable({
   };
   const check = (p: Problem) => track(`check:${p.id}`, () => act.check(p.f));
 
+  // CRSP763: on a repository page, a problem that blocks it without being about it names its cause (CRSP760 `affects`).
   const causeOf = (p: Problem): { to: string; name: string } | undefined =>
-    repo && p.f.subject.kind === 'machine' && p.to
-      ? { to: p.to, name: p.obj }
-      : undefined;
+    repo && blocksRepository(p.f, repo)
+      ? { to: p.to ?? doctorProblemPath(p.id), name: p.obj }
+      : repo && p.f.subject.kind === 'machine' && p.to
+        ? { to: p.to, name: p.obj }
+        : undefined;
 
   const off = admin ? {} : { disabled: true, reason: W.viewer };
   const press = (p: Problem): RowPress | null => {
@@ -301,6 +337,7 @@ export function ProblemTable({
               busy={Boolean(busy[`check:${p.id}`])}
               admin={admin}
               onCheck={() => void check(p)}
+              onReady={act.ready}
             />
           ),
         }}

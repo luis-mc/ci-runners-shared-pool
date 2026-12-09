@@ -9860,6 +9860,13 @@ export interface components {
                 steps: string[];
             }[];
         };
+        /** @description One repository or runner a doctor finding blocks. */
+        DoctorFindingAffect: {
+            /** @enum {string} */
+            kind: "repository" | "runner";
+            id: string;
+            name: string;
+        };
         /**
          * @example {
          *       "check": "workflow.labels",
@@ -9891,6 +9898,10 @@ export interface components {
             severity: components["schemas"]["Severity"];
             title: string;
             detail?: string;
+            /** @description The plain fact crsp measured, with its value and time, for example "disk 94% full, 6 GB free". Set by every check that is not ok and measured something; never invented. */
+            saw?: string;
+            /** @description The repositories and runners this finding blocks, from the pool's routing (which repository's jobs can land on the machine or runner). A repository's problem list includes the findings that name it here, so the console can show "Caused by ...". Set on machine and runner findings that are not ok. */
+            affects?: components["schemas"]["DoctorFindingAffect"][];
             fix: {
                 text: string;
                 /** @description The crsp command that does the fix, when there is one. */

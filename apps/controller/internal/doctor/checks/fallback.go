@@ -37,6 +37,7 @@ func repoWaiting(ctx context.Context, env doctor.Env) []doctor.Finding {
 			continue
 		}
 		out = append(out, doctor.Finding{Check: "repo.waiting", Subject: repoSubject(r), Severity: doctor.Info,
+			Saw:    "No crsp machine is up for " + osList(r.WaitingOSes) + ", and the hosted fallback is off.",
 			Title:  "Jobs of " + r.FullName + " wait: no crsp machine is up for " + osList(r.WaitingOSes),
 			Detail: "Every machine for " + osList(r.WaitingOSes) + " is offline, asleep or paused. GitHub keeps the jobs queued for up to 24 hours. This costs nothing. The repository could instead run on GitHub-hosted runners while no machine is up, which GitHub may bill for a private repository.",
 			Fix:    doctor.Fix{Text: "Start or resume a machine, or turn on the hosted fallback for the repository.", Link: consolepath.PoolRepositories}})
@@ -57,6 +58,7 @@ func repoFallback(ctx context.Context, env doctor.Env) []doctor.Finding {
 		if r.Where == "hosted" {
 			f.Severity = doctor.Warn
 			f.Title = "Jobs of " + r.FullName + " run on GitHub-hosted runners (" + osList(r.HostedOSes) + ")"
+			f.Saw = "Jobs run on GitHub-hosted runners for " + osList(r.HostedOSes) + "; no crsp machine for them is up."
 			f.Detail = "No crsp machine for " + osList(r.HostedOSes) + " is up, so the hosted fallback is on. GitHub may bill these minutes for a private repository. crsp switches back as soon as a machine is up."
 			f.Fix = doctor.Fix{Text: "Start or resume a machine for " + osList(r.HostedOSes) + ".", Link: consolepath.PoolMachines}
 		} else {

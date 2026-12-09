@@ -1211,6 +1211,24 @@ func (e DoctorFindingActionId) Valid() bool {
 	}
 }
 
+// Defines values for DoctorFindingAffectKind.
+const (
+	DoctorFindingAffectKindRepository DoctorFindingAffectKind = "repository"
+	DoctorFindingAffectKindRunner     DoctorFindingAffectKind = "runner"
+)
+
+// Valid indicates whether the value is a known member of the DoctorFindingAffectKind enum.
+func (e DoctorFindingAffectKind) Valid() bool {
+	switch e {
+	case DoctorFindingAffectKindRepository:
+		return true
+	case DoctorFindingAffectKindRunner:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DoctorFixRequestActionId.
 const (
 	DoctorFixRequestActionIdCleanDisk        DoctorFixRequestActionId = "clean_disk"
@@ -8474,6 +8492,9 @@ type DoctorFinding struct {
 		Label string                  `json:"label"`
 	} `json:"action,omitempty"`
 
+	// Affects The repositories and runners this finding blocks, from the pool's routing (which repository's jobs can land on the machine or runner). A repository's problem list includes the findings that name it here, so the console can show "Caused by ...". Set on machine and runner findings that are not ok.
+	Affects *[]DoctorFindingAffect `json:"affects,omitempty"`
+
 	// CapacityHint Present only while jobs wait. Says what the finding costs in waiting jobs.
 	CapacityHint *DoctorCapacityHint `json:"capacity_hint,omitempty"`
 	Check        string              `json:"check"`
@@ -8505,8 +8526,11 @@ type DoctorFinding struct {
 	Manual     *[]DoctorManualSteps `json:"manual,omitempty"`
 	Milestone  int                  `json:"milestone"`
 	NeedsAdmin bool                 `json:"needs_admin"`
-	Severity   Severity             `json:"severity"`
-	Subject    struct {
+
+	// Saw The plain fact crsp measured, with its value and time, for example "disk 94% full, 6 GB free". Set by every check that is not ok and measured something; never invented.
+	Saw      *string  `json:"saw,omitempty"`
+	Severity Severity `json:"severity"`
+	Subject  struct {
 		Id   string `json:"id"`
 		Kind string `json:"kind"`
 		Name string `json:"name"`
@@ -8516,6 +8540,16 @@ type DoctorFinding struct {
 
 // DoctorFindingActionId defines model for DoctorFinding.Action.Id.
 type DoctorFindingActionId string
+
+// DoctorFindingAffect One repository or runner a doctor finding blocks.
+type DoctorFindingAffect struct {
+	Id   string                  `json:"id"`
+	Kind DoctorFindingAffectKind `json:"kind"`
+	Name string                  `json:"name"`
+}
+
+// DoctorFindingAffectKind defines model for DoctorFindingAffect.Kind.
+type DoctorFindingAffectKind string
 
 // DoctorFindingList defines model for DoctorFindingList.
 type DoctorFindingList struct {

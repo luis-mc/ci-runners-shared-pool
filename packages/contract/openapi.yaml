@@ -15886,6 +15886,18 @@ components:
                 type: array
                 items:
                   type: string
+    DoctorFindingAffect:
+      type: object
+      description: One repository or runner a doctor finding blocks.
+      required: [kind, id, name]
+      properties:
+        kind:
+          type: string
+          enum: [repository, runner]
+        id:
+          type: string
+        name:
+          type: string
     DoctorFinding:
       type: object
       required: [check, subject, severity, title, fix, needs_admin, milestone, checked_at]
@@ -15909,6 +15921,14 @@ components:
           type: string
         detail:
           type: string
+        saw:
+          type: string
+          description: The plain fact crsp measured, with its value and time, for example "disk 94% full, 6 GB free". Set by every check that is not ok and measured something; never invented.
+        affects:
+          type: array
+          description: The repositories and runners this finding blocks, from the pool's routing (which repository's jobs can land on the machine or runner). A repository's problem list includes the findings that name it here, so the console can show "Caused by ...". Set on machine and runner findings that are not ok.
+          items:
+            $ref: '#/components/schemas/DoctorFindingAffect'
         fix:
           type: object
           required: [text]

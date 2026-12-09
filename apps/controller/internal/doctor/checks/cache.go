@@ -59,6 +59,7 @@ func cacheCap(ctx context.Context, env doctor.Env) []doctor.Finding {
 		f := doctor.Finding{Check: "cache.cap", Subject: doctor.Subject{Kind: "runner", ID: u.MachineID + "/" + u.RunnerName + "/" + u.Kind, Name: name}}
 		if u.Size > u.Cap {
 			f.Severity, f.Title = doctor.Warn, "The "+name+" on "+m.Name+" is over its cap"
+			f.Saw = fmt.Sprintf("%s held, cap %s.", caches.FormatBytes(u.Size), caches.FormatBytes(u.Cap))
 			f.Detail = fmt.Sprintf("%s held, cap %s. It is brought under the cap before and after the next job of this runner.",
 				caches.FormatBytes(u.Size), caches.FormatBytes(u.Cap))
 			f.Fix = doctor.Fix{
@@ -109,6 +110,7 @@ func cacheDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 		f := doctor.Finding{Check: "cache.disk", Subject: s}
 		if d.FreePct() < runnercache.DefaultMinFreePct {
 			f.Severity, f.Title = doctor.Warn, "The disk of "+m.Name+" is low and it holds caches"
+			f.Saw = fmt.Sprintf("Disk %.1f%% free (limit %d%%), caches hold %s.", d.FreePct(), runnercache.DefaultMinFreePct, caches.FormatBytes(total))
 			f.Detail = fmt.Sprintf("%.1f%% free, under %d%%. The runner caches on it hold %s.",
 				d.FreePct(), runnercache.DefaultMinFreePct, caches.FormatBytes(total))
 			f.Fix = doctor.Fix{Text: "Lower the cache budget or cap in the settings, or wipe a cache on the Images and caches screen.", Link: machineLink(m)}

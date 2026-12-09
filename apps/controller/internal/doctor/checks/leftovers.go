@@ -52,6 +52,7 @@ func leftoversFinding(m doctor.Machine, scan leftovers.Scan) doctor.Finding {
 	} else {
 		f.Title = fmt.Sprintf("%d runner leftovers no controller owns on %s", n, m.Name)
 	}
+	f.Saw = f.Title + "."
 	lines := make([]string, 0, n+2)
 	lines = append(lines, "No runner of this controller owns these, and they lie in the crsp folders or carry the crsp names:")
 	for _, it := range scan.Items {

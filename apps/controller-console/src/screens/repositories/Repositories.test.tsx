@@ -296,12 +296,13 @@ describe('Repository detail', () => {
     renderApp(api(), '/pool/repositories/octo/site');
     expect(await repoHeading('octo/site')).toBeTruthy();
     expect(screen.getByText('CRSP_RUNS_ON_LINUX')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
     expect(screen.getByRole('textbox', { name: 'Labels' })).toBeTruthy();
   });
 
   it('asks first before jobs from public forks are turned on (UX-9)', async () => {
     const a = api().on('PATCH', '/api/v1/repositories/:id/policy', on.policy);
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, '/pool/repositories/octo/app?tab=rules');
     await repoHeading('octo/app');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Run jobs from public forks' }));
     expect(
@@ -371,13 +372,14 @@ describe('Repository detail', () => {
     expect(
       screen.getByText('No crsp machine for Linux is up. Jobs wait for one.'),
     ).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Rules' }));
     const wait1 = screen.getByRole('radio', { name: 'Wait for a crsp machine' });
     expect((wait1 as HTMLInputElement).checked).toBe(true);
   });
 
   it('asks first before the hosted fallback is turned on (UX-9, R5.42)', async () => {
     const a = api().on('PATCH', '/api/v1/repositories/:id/policy', on.policy);
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, '/pool/repositories/octo/app?tab=rules');
     await repoHeading('octo/app');
     fireEvent.click(screen.getByRole('radio', { name: 'Run on GitHub-hosted runners' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -402,7 +404,7 @@ describe('Repository detail', () => {
     const pub = repository({ visibility: 'public' });
     renderApp(
       withRepos(signedIn(), [pub]).on('GET', '/api/v1/repositories/:id', pub),
-      '/pool/repositories/octo/app',
+      '/pool/repositories/octo/app?tab=rules',
     );
     await repoHeading('octo/app');
     const r = screen.getByRole('radio', { name: /Run on GitHub-hosted runners/ });
@@ -410,14 +412,14 @@ describe('Repository detail', () => {
   });
 
   it('has no light runner setting in the policy form (OPS49)', async () => {
-    renderApp(api(), '/pool/repositories/octo/app');
+    renderApp(api(), '/pool/repositories/octo/app?tab=rules');
     await repoHeading('octo/app');
     expect(screen.queryByRole('checkbox', { name: /light runner/i })).toBeNull();
     expect(screen.queryByText(/RUNS_ON_LIGHT/)).toBeNull();
   });
 
   it('shows every mistake above its box and in a list after Save (UX-21)', async () => {
-    renderApp(api(), '/pool/repositories/octo/app');
+    renderApp(api(), '/pool/repositories/octo/app?tab=rules');
     await repoHeading('octo/app');
     fireEvent.change(screen.getByRole('textbox', { name: 'Labels' }), {
       target: { value: '' },
@@ -442,7 +444,7 @@ describe('Repository detail', () => {
         packages: ['zlib1g-dev'],
         text: 'zlib1g-dev',
       });
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, '/pool/repositories/octo/app?tab=runners');
     await repoHeading('octo/app');
     const box = screen.getByRole<HTMLTextAreaElement>('textbox', {
       name: /Extra packages/,
@@ -462,7 +464,7 @@ describe('Repository detail', () => {
       packages: [],
       text: '',
     });
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, '/pool/repositories/octo/app?tab=runners');
     await repoHeading('octo/app');
     fireEvent.change(screen.getByRole('textbox', { name: /Extra packages/ }), {
       target: { value: 'zlib1g-dev\n# a note\n-evil' },
@@ -480,7 +482,7 @@ describe('Repository detail', () => {
       '/api/v1/repositories/:id/extra-packages',
       apiError(400, 'invalid', 'line 1: "a b" is not a package name'),
     );
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, '/pool/repositories/octo/app?tab=runners');
     await repoHeading('octo/app');
     fireEvent.change(screen.getByRole('textbox', { name: /Extra packages/ }), {
       target: { value: 'ok-name' },
@@ -511,7 +513,7 @@ describe('Repository detail', () => {
       '/api/v1/repositories/:id',
       repository(),
     );
-    renderApp(a, '/pool/repositories/octo/app');
+    renderApp(a, '/pool/repositories/octo/app?tab=rules');
     await repoHeading('octo/app');
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(
       true,

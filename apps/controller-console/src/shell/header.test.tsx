@@ -47,6 +47,17 @@ describe('header', () => {
       expect(within(header).queryByText(gone)).toBeNull();
   });
 
+  // CRSP772 (D424): one header row (version, the person's menu, Commands; no role beside the login) and no footer.
+  it('is one row with no role beside the login, and the frame has no footer', async () => {
+    renderApp(api(), '/');
+    await screen.findByRole('heading', { level: 1, name: 'CRSP' });
+    const header = document.querySelector('header.ds-header') as HTMLElement;
+    expect(header.querySelector('.ds-header__role')).toBeNull();
+    expect(document.querySelector('.ds-keyhints')).toBeNull();
+    expect(screen.queryByRole('contentinfo', { name: 'Keys' })).toBeNull();
+    expect(screen.queryByText(/^Data as of/)).toBeNull();
+  });
+
   it('draws no command line under the title', async () => {
     renderApp(api(), '/');
     await screen.findByRole('heading', { level: 1, name: 'CRSP' });

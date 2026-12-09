@@ -21,6 +21,7 @@ func timersMode(ctx context.Context, env doctor.Env) []doctor.Finding {
 	f := doctor.Finding{Check: "timers.mode", Subject: controllerSubject, Severity: doctor.OK, Title: "Timers stop jobs and cancel runs that run over"}
 	if !on {
 		f.Severity = doctor.Info
+		f.Saw = "Enforce timers is off, so timers only report."
 		f.Title = "Timers are in observe mode: jobs over the limit are reported, not stopped"
 		f.Detail = "The countdowns run and the audit log shows what crsp would have stopped or cancelled. Nothing is stopped until you switch enforcement on."
 		f.Fix = doctor.Fix{Text: "When the reports look right, switch on Enforce timers in Settings.", Link: "/settings"}

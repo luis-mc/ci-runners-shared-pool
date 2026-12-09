@@ -16,6 +16,7 @@ import {
 export const analyticsArea: NavItem = {
   to: ANALYTICS_PATH,
   label: 'Analytics',
+  icon: 'analytics',
   pages: [
     { to: ANALYTICS_PATH, label: 'Overview', end: true },
     { to: SUGGESTIONS_PATH, label: 'Suggestions' },
