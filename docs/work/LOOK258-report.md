@@ -6,9 +6,9 @@ Branch `LOOK258-topbars` from `origin/LOOK240-themes-css`. Prototype only: no PR
 - [x] Step 0: toolchain per agent-common.md (Node 24.23.0 in /tmp/n24, `core.hooksPath .githooks`, gitleaks + golangci-lint (go1.27.4) in ~/bin; nothing global)
 - [x] Step 1: branch pushed
 - [x] Step 2: seven layouts, one commit + push each
-- [ ] Step 3: LOOK257-topbars merged + rules A-D on Bulletin, Pixel, Radar
-- [ ] Step 4: screenshots (docs/work/LOOK258/) at 1300 and 393 px
-- [ ] Step 5: build
+- [x] Step 3: LOOK257-topbars (4229b302) merged, no conflicts (LOOK258's shared file is `topbar-rules.css`, LOOK257's stays `topbar.css`); rules A-D applied to Bulletin, Pixel, Radar
+- [x] Step 4: screenshots `docs/work/LOOK258/<layout>-<1300|393>.png` (header only, 2x)
+- [x] Step 5: `pnpm --filter ci-run-prototype build` passes (tsc + both vite passes)
 
 ## How it is built (CSS only, LOOK240)
 - No DOM change. The shared header already had every hook needed: the logo is the `.ds-header__frame::before`
@@ -44,3 +44,41 @@ Branch `LOOK258-topbars` from `origin/LOOK240-themes-css`. Prototype only: no PR
 ## Checks (Playwright, every layout x 1300/393/360)
 Measured: product not visible; version < user < Commands left to right; the three centred on one row; user and
 Commands same height; no element past the viewport; no document horizontal scroll.
+
+## Bulletin, Pixel, Radar (LOOK257's topbar, minimal changes in its `topbar.css`)
+LOOK257's look kept: 16 colour-stripe blocks, big pixel CRSP (fine squares / chunky / dots), the framed box, the
+checker bar. Changes for A-D only:
+- A: the box's title row ("CI RUNNERS SHARED POOL") is now hidden visually by the shared rule; the box holds the
+  controls row.
+- B: user button min height = Commands height (`--tc-ctl-h`, was 44 vs 36 px); Commands moved beside the user
+  (grid column 5, was after the status dot; on phone it was on its own row 4); the status dot follows Commands
+  (desktop) or sits under the row (phone).
+- LOOK258's flex row and mark rules are scoped away from these three (`:not(:where(...))`) so LOOK257's grid stays.
+
+## Results (Playwright, header of the Overview page)
+| Layout | 1300 A/B/D | 393 A/B/D | 360 A/B/D | Mark (1300 / 393) | Focus |
+|---|---|---|---|---|---|
+| Terminal | ok | ok | ok | 118x36 / 68x21 | outline |
+| Gate Board | ok | ok | ok | 138x40 / 96x28 | outline |
+| Mission Control | ok | ok | ok | 118x36 / 84x26 | outline |
+| Neon | ok | ok | ok | 134x44 / 92x30 | outline |
+| Phosphor | ok | ok | ok | 118x40 / 83x28 | outline |
+| Prompt | ok | ok | ok | 128x34 / 79x21 | inset bar + inverse (inside the arrow shape) |
+| Worksheet | ok | ok | ok | 115x42 / 77x28 | selected-cell outline + fill handle |
+| Bulletin | ok | ok | ok | 184x56 / 92x28 | outline |
+| Pixel | ok | ok | ok | 184x56 / 92x28 | outline |
+| Radar | ok | ok | ok | 184x56 / 92x28 | outline |
+
+Rule C: controls 13.6-14 px text, 36 px tall in every layout.
+
+## Notes for the owner
+- Phone (< 600 px): the role ("owner") is visually hidden (still read out) so version, user and Commands fit one row
+  at 360 px; the Ctrl+K hint is hidden on phone as before (UX-69).
+- Terminal and Prompt marks are the smallest on phone (about 21 px tall) to keep the row at 360 px.
+- The concurrent push of the per-layout commits interleaved (Mission before the shared-rules commit in history);
+  content is complete, each layout still has its own commit.
+- Themes guard (`pnpm --filter ci-run-prototype themes-guard`): PASS, 1470 theme checks (7 routes x 10 layouts x
+  every scheme), no `content:` with letters: the DOM, text and tabs are identical in every Theme.
+
+## Verdict
+READY. Head sha in the final message of the run.
