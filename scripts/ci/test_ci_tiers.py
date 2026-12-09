@@ -92,6 +92,8 @@ class GoShards(unittest.TestCase):
         self.assertIn("go tool test2json", sh)
         self.assertNotIn("-list '.' \"$pkg\"", sh)
         self.assertIn("-ldflags='-s -w'", sh)
+        # packaging/hooks builds crsp inside a test; its build is warmed before the chunks (outside the 60 s limit)
+        self.assertIn("./packaging/hooks) go build -o /dev/null ./apps/controller/cmd/crsp", sh)
         for line in sh.splitlines():
             if re.search(r"\bgo test\b", line) and not line.lstrip().startswith("#") and "-json" in line:
                 self.assertIn("ldflags", line, line)

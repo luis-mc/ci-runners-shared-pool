@@ -131,6 +131,9 @@ set +e
         bin=""
         continue
       fi
+      # packaging/hooks builds crsp inside a test (`go build`, no -race). The old `-list` pass, which compiled without
+      # -race, left that build cached; now it is warmed here, outside the 60 s test limit, as before.
+      case "$pkg" in ./packaging/hooks) go build -o /dev/null ./apps/controller/cmd/crsp || true ;; esac
       pkg_dir=$(go list -f '{{.Dir}}' "$pkg")
       pkg_path=$(go list -f '{{.ImportPath}}' "$pkg")
     fi
