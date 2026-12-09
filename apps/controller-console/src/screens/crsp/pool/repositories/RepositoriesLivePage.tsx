@@ -23,7 +23,6 @@ import {
   HistorySwitch,
   Reloadable,
   useListFilters,
-  useNoCrumbs,
 } from '../../common/listParts';
 import { REPOSITORIES_HISTORY, REPOSITORIES_LIVE, RepoLink } from '../../common/links';
 import { LastResults } from '../../common/marks';
@@ -63,7 +62,6 @@ export function RepositoriesLivePage() {
 }
 
 function RepositoriesLive({ reload }: { reload: () => void }) {
-  useNoCrumbs();
   const t = useNow() / 1000;
   const rows = useRepoRows();
   const [fv, setFv] = useListFilters();

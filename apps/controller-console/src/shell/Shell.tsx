@@ -157,6 +157,37 @@ const PAGE_WORDS: Record<string, string> = {
   '/analytics/finding/:id/change': 'Review the change',
 };
 
+/** The in-page tabs of an area's pages (Live/History, Issues, Defaults, Sizes, Updates, Audit log): a tab is no deeper page. */
+const TAB_PATHS = new Set([
+  '/repositories/history',
+  '/runs/history',
+  '/jobs/history',
+  '/jobs/issues',
+  '/pool/configuration/sizes',
+  '/pool/machines/defaults',
+  '/pool/machines/issues',
+  '/pool/runners/issues',
+  '/settings',
+  '/settings/updates',
+  '/settings/audit',
+]);
+
+/**
+ * LOOK238: a top page of an area (the area's own address, a tab of its menu, or a tab inside one of its pages) carries no
+ * trail, as the approved prototype: the title says where you are. A trail shows only on a page below a top page. Help
+ * topics (`/help/<topic>`) are the sections of Help, so they are top pages too.
+ */
+function isTopPage(pathname: string, area: NavItem): boolean {
+  const at = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return (
+    at === '/' ||
+    at === area.to ||
+    (area.pages ?? []).some((p) => p.to === at) ||
+    TAB_PATHS.has(at) ||
+    /^\/help\/[^/]+$/.test(at)
+  );
+}
+
 /**
  * Where a page is (`FramePlace`): its area, its page in the area, then each further part of the address, the last one the
  * page itself. A page that knows better words hands them up (`usePageCrumbs`, `pageCrumbs.tsx`).
@@ -167,7 +198,7 @@ export function placeOf(
   nameOf: (segment: string, parent: string) => string | undefined = () => undefined,
 ): FramePlace {
   const area = areaOf(pathname);
-  if (!area) return { trail: [], path: pathname };
+  if (!area || isTopPage(pathname, area)) return { trail: [], path: pathname };
   const page = pageHere(pathname, area);
   const trail: FrameTrailStep[] = [{ label: area.label, to: area.to }];
   let at = area.to;

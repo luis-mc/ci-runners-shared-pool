@@ -31,12 +31,30 @@ describe('no page draws its own trail', () => {
 });
 
 describe('the frame draws the one trail on a page', () => {
-  for (const at of ['/settings/audit', '/analytics/savings', '/runs/100']) {
+  // LOOK238: a top page of an area or a tab of it has no trail; the pages below one keep it.
+  for (const at of ['/pool/shared/github', '/analytics/tests', '/runs/100']) {
     it(`${at}: one "You are here" trail and no "Back to" link`, async () => {
       renderApp(signedIn(), at);
       await screen.findAllByRole('heading', { level: 1 });
       expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(1);
       expect(screen.queryAllByRole('link', { name: /^(← )?Back to / })).toHaveLength(0);
+    });
+  }
+});
+
+describe('the frame draws no trail on a top page or a tab (LOOK238)', () => {
+  for (const at of [
+    '/settings/audit',
+    '/analytics/savings',
+    '/doctor',
+    '/pool/configuration',
+    '/pool/machines/issues',
+    '/runs',
+  ]) {
+    it(`${at}: no "You are here" trail`, async () => {
+      renderApp(signedIn(), at);
+      await screen.findAllByRole('heading', { level: 1 });
+      expect(screen.queryAllByRole('navigation', { name: 'You are here' })).toHaveLength(0);
     });
   }
 });
