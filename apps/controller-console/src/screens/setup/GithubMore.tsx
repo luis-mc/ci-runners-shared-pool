@@ -2,6 +2,7 @@
 // with the page's tab row; the people, the CLI tokens and the App key are Settings parts, so this is fetched with them and
 // the page's own chunk stays within its budget (R6.12).
 import {
+  ActionBar,
   Button,
   Empty,
   Facts,
@@ -94,27 +95,34 @@ function RepositoriesTab({
     },
   ];
   return (
-    <Pane title="Repositories" count={items.length}>
-      {items.length === 0 ? (
-        <Empty title="The App sees no repository yet. Install it on one to start." />
-      ) : (
-        <Table
-          caption="Repositories the App sees"
-          columns={columns}
-          rows={items}
-          rowKey={(r) => String(r.id)}
-        />
-      )}
-      <Text tone="muted">
-        This list is read only. Pool on or off and the rules of a repository are on its
-        page.
-      </Text>
-      <InstallAppButton
-        primary
-        label="Install the App on more"
-        onReturn={onReturn}
+    <>
+      <Pane title="Repositories" count={items.length}>
+        {items.length === 0 ? (
+          <Empty title="The App sees no repository yet. Install it on one to start." />
+        ) : (
+          <Table
+            caption="Repositories the App sees"
+            columns={columns}
+            rows={items}
+            rowKey={(r) => String(r.id)}
+          />
+        )}
+        <Text tone="muted">
+          This list is read only. Pool on or off and the rules of a repository are on its
+          page.
+        </Text>
+      </Pane>
+      <ActionBar
+        label="Repositories"
+        primary={
+          <InstallAppButton
+            kind="primary"
+            label="Install the App on more"
+            onReturn={onReturn}
+          />
+        }
       />
-    </Pane>
+    </>
   );
 }
 

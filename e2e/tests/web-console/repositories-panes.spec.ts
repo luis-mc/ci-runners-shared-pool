@@ -26,13 +26,14 @@ const SCREENS: {
     name: 'detail overview',
     path: '/pool/repositories/octo/app',
     panes: ['State', 'Its runs'],
-    primaries: [],
+    // UX-4, UX-71 (CRSP784): the page's one Save bar stands under every tab, so every tab has its one primary.
+    primaries: ['Save'],
   },
   {
     name: 'detail runs-on',
     path: '/pool/repositories/octo/app?tab=runs-on',
     panes: ['Job sizes', 'Cost table'],
-    primaries: [],
+    primaries: ['Save'],
   },
   {
     name: 'detail rules',

@@ -1,7 +1,7 @@
 // Installing the App on more repositories, in the console (web-console 4.3, UX-6). The button opens GitHub's
 // install page for the App in a new tab. When the user comes back to this tab, the page reads the list again.
 // GitHub's own return (the App's setup URL, with setup_action) lands on /repositories and is told there.
-import { Button, Message, Stack, Text } from '@crsp/ui';
+import { Button, type ButtonKind, Message, Stack, Text } from '@crsp/ui';
 import { useEffect, useRef, useState } from 'react';
 import { unwrap, useClient } from '../../api/api';
 import { useCommand } from '../../api/hooks';
@@ -9,13 +9,13 @@ import { useSession } from '../../auth/session';
 
 export function InstallAppButton({
   label = 'Add a repository',
-  primary = false,
+  kind = 'default',
   onReturn,
   onOpen,
 }: {
   label?: string;
-  /** True when this is the one action of the page (UX-4): the button is drawn as its primary. */
-  primary?: boolean;
+  /** The look of the button; the page that makes it its one primary passes it inside its action bar (UX-4, UX-71). */
+  kind?: ButtonKind;
   /** Called when GitHub's page opened in its new tab: the page starts reading its list every 5 s (CRSP497). */
   onOpen?: (() => void) | undefined;
   /** Called once each time the user comes back to this tab after opening GitHub. */
@@ -51,7 +51,7 @@ export function InstallAppButton({
   return (
     <Stack gap="tight">
       <Button
-        kind={primary ? 'primary' : 'default'}
+        kind={kind}
         onPress={() => void open.run()}
         busy={open.busy}
         busyLabel="Opening GitHub"

@@ -80,14 +80,12 @@ function RepositoryTabs({
             </>,
           )}
           {parts.guardrails}
-          {parts.bar}
         </>
       ) : null}
       {tab === 'runners' ? (
         <>
           {parts.form(parts.packages)}
           {parts.imageProfile}
-          {parts.bar}
         </>
       ) : null}
       {tab === 'advice' ? (
@@ -96,6 +94,8 @@ function RepositoryTabs({
           {parts.jobSlots}
         </>
       ) : null}
+      {/* UX-4, UX-71: the one bar and its one primary stand under every tab, as the page had them before the tabs. */}
+      {parts.bar}
       {parts.dialogs}
     </>
   );
