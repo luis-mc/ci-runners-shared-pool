@@ -19,12 +19,7 @@ import {
 } from '@crsp/ui';
 import { Load } from '../../../common';
 import { repoShort } from '../../common/format';
-import {
-  HistorySwitch,
-  Reloadable,
-  useListFilters,
-  useNoCrumbs,
-} from '../../common/listParts';
+import { HistorySwitch, Reloadable, useListFilters } from '../../common/listParts';
 import { REPOSITORIES_HISTORY, REPOSITORIES_LIVE, RepoLink } from '../../common/links';
 import { LastResults } from '../../common/marks';
 import { useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
@@ -63,7 +58,6 @@ export function RepositoriesLivePage() {
 }
 
 function RepositoriesLive({ reload }: { reload: () => void }) {
-  useNoCrumbs();
   const t = useNow() / 1000;
   const rows = useRepoRows();
   const [fv, setFv] = useListFilters();
