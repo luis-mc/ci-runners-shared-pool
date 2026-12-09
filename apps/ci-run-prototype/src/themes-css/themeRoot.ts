@@ -30,7 +30,10 @@ const LAYOUT_PALETTES = [
 /** Every colour scheme the console offers: its twelve themes, then each layout's own palette, now free of its layout. */
 export const THEME_SCHEMES: readonly { id: string; name: string }[] = [
   ...THEME_CHOICES.map((t) => ({ id: t.id, name: t.name })),
-  ...LAYOUT_PALETTES.map(([slug, name]) => ({ id: `${slug}-default`, name: `${name} palette` })),
+  ...LAYOUT_PALETTES.map(([slug, name]) => ({
+    id: `${slug}-default`,
+    name: `${name} palette`,
+  })),
 ];
 
 /** The scheme a layout used to paint in by default: the Theme the switcher opens with for that layout. */
@@ -49,7 +52,8 @@ export interface Theme {
 
 export const isLayoutId = (v: unknown): v is ThemeLayoutId =>
   THEME_LAYOUTS.some((l) => l.id === v);
-export const isSchemeId = (v: unknown): v is string => THEME_SCHEMES.some((s) => s.id === v);
+export const isSchemeId = (v: unknown): v is string =>
+  THEME_SCHEMES.some((s) => s.id === v);
 
 /** The Theme's name: layout + scheme. */
 export function themeName(t: Theme): string {
@@ -61,13 +65,20 @@ export function themeName(t: Theme): string {
 /** The theme of the address, else Radar in its own palette (the console's default layout, D326). */
 export function themeOfSearch(search: string): Theme {
   const p = new URLSearchParams(search);
-  const layout = isLayoutId(p.get('layout')) ? (p.get('layout') as ThemeLayoutId) : 'radar';
-  const scheme = isSchemeId(p.get('scheme')) ? (p.get('scheme') as string) : DEFAULT_SCHEME[layout];
+  const layout = isLayoutId(p.get('layout'))
+    ? (p.get('layout') as ThemeLayoutId)
+    : 'radar';
+  const scheme = isSchemeId(p.get('scheme'))
+    ? (p.get('scheme') as string)
+    : DEFAULT_SCHEME[layout];
   return { layout, scheme };
 }
 
 /** Writes the theme on the root: the layout class and `data-layout`, then the scheme's attributes. Nothing else. */
-export function applyThemeRoot(t: Theme, root: HTMLElement = document.documentElement): void {
+export function applyThemeRoot(
+  t: Theme,
+  root: HTMLElement = document.documentElement,
+): void {
   for (const l of THEME_LAYOUTS) root.classList.remove(l.rootClass);
   const layout = THEME_LAYOUTS.find((l) => l.id === t.layout) ?? THEME_LAYOUTS[0];
   root.classList.add(layout.rootClass);
@@ -92,7 +103,9 @@ export function applyThemeRoot(t: Theme, root: HTMLElement = document.documentEl
 }
 
 // The theme on screen, shared by the switcher and the console's Settings (`lookPreferences.applyLook`).
-let current: Theme = themeOfSearch(typeof window === 'undefined' ? '' : window.location.search);
+let current: Theme = themeOfSearch(
+  typeof window === 'undefined' ? '' : window.location.search,
+);
 const listeners = new Set<() => void>();
 
 export function getTheme(): Theme {
@@ -119,5 +132,6 @@ export function setTheme(t: Theme): void {
 export function setThemeFromLook(slug: string, themeId: string): void {
   const layout = isLayoutId(slug) ? slug : current.layout;
   const scheme = isSchemeId(themeId) ? themeId : current.scheme;
-  if (layout !== current.layout || scheme !== current.scheme) setTheme({ layout, scheme });
+  if (layout !== current.layout || scheme !== current.scheme)
+    setTheme({ layout, scheme });
 }

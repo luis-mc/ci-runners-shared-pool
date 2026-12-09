@@ -155,7 +155,10 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     rollupOptions: {
-      input: { main: resolve(APP, 'index.html'), themes: resolve(APP, 'themes-css/index.html') },
+      input: {
+        main: resolve(APP, 'index.html'),
+        themes: resolve(APP, 'themes-css/index.html'),
+      },
     },
   },
 });

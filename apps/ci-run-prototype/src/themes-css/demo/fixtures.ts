@@ -364,7 +364,8 @@ export class Mock {
       const req = input instanceof Request ? input : new Request(input, init);
       const url = new URL(req.url, window.location.href);
       if (!url.pathname.startsWith('/api/v1/')) return real(input, init);
-      const text = req.method === 'GET' || req.method === 'HEAD' ? '' : await req.clone().text();
+      const text =
+        req.method === 'GET' || req.method === 'HEAD' ? '' : await req.clone().text();
       const r = await this.answer({
         method: req.method,
         path: url.pathname,
@@ -382,7 +383,12 @@ export class Mock {
             headers: { 'content-type': 'application/json' },
           });
     };
-    const snapshot = JSON.stringify({ id: '1', type: 'snapshot', at: new Date().toISOString(), snapshot: this.snapshot() });
+    const snapshot = JSON.stringify({
+      id: '1',
+      type: 'snapshot',
+      at: new Date().toISOString(),
+      snapshot: this.snapshot(),
+    });
     class DemoEvents extends EventTarget {
       readonly url: string;
       readyState = 1;
@@ -408,8 +414,20 @@ export class Mock {
 
   /** The overview the event stream opens with: the reply of GET /api/v1/overview. */
   private snapshot(): unknown {
-    const h = this.handlers.find((x) => x.method === 'GET' && x.parts.join('/') === '/api/v1/overview');
-    return h ? h.fn({ method: 'GET', path: '/api/v1/overview', query: new URLSearchParams(), body: undefined }, {}) : {};
+    const h = this.handlers.find(
+      (x) => x.method === 'GET' && x.parts.join('/') === '/api/v1/overview',
+    );
+    return h
+      ? h.fn(
+          {
+            method: 'GET',
+            path: '/api/v1/overview',
+            query: new URLSearchParams(),
+            body: undefined,
+          },
+          {},
+        )
+      : {};
   }
 
   private async answer(call: Call): Promise<{ status: number; json?: unknown }> {
@@ -429,7 +447,10 @@ export class Mock {
       const out = await h.fn(call, params);
       if (out === undefined) return { status: 204 };
       if (out && typeof out === 'object' && 'status' in out && 'error' in out)
-        return { status: (out as { status: number }).status, json: { error: (out as { error: unknown }).error } };
+        return {
+          status: (out as { status: number }).status,
+          json: { error: (out as { error: unknown }).error },
+        };
       return { status: 200, json: out };
     }
     if (call.method === 'PUT' && call.path === '/api/v1/me/preferences') {
@@ -437,12 +458,20 @@ export class Mock {
         (h) => h.method === 'GET' && h.parts.join('/') === '/api/v1/me/preferences',
       );
       const record = saved ? ((await saved.fn(call, {})) as object) : {};
-      return { status: 200, json: { ...record, ...((call.body as object | undefined) ?? {}) } };
+      return {
+        status: 200,
+        json: { ...record, ...((call.body as object | undefined) ?? {}) },
+      };
     }
     if (call.method !== 'GET') return { status: 200, json: {} };
     return {
       status: 404,
-      json: { error: { code: 'not_found', message: `No demo data for ${call.method} ${call.path}` } },
+      json: {
+        error: {
+          code: 'not_found',
+          message: `No demo data for ${call.method} ${call.path}`,
+        },
+      },
     };
   }
 }

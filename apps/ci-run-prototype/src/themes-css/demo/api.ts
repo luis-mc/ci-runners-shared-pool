@@ -19,7 +19,7 @@ function busyPool() {
     repository: repo,
     machine_id: m,
     slot,
-    started_at: ago(id % 7 + 1),
+    started_at: ago((id % 7) + 1),
   });
   const running = [
     run(6, 'build', 'octo/app', 'm1', 1),
@@ -35,7 +35,14 @@ function busyPool() {
       os: 'linux',
       arch: 'arm64',
       slots_used: 1,
-      load: { memory_pct: 62, cpu_pct: 71, memory_known: true, cpu_known: true, sampled_at: ago(0), stale: false },
+      load: {
+        memory_pct: 62,
+        cpu_pct: 71,
+        memory_known: true,
+        cpu_known: true,
+        sampled_at: ago(0),
+        stale: false,
+      },
       running_jobs: running.slice(2, 3),
     }),
     machine({
@@ -44,25 +51,53 @@ function busyPool() {
       os: 'macos',
       arch: 'arm64',
       slots_used: 1,
-      load: { memory_pct: 35, cpu_pct: 18, memory_known: true, cpu_known: true, sampled_at: ago(0), stale: false },
+      load: {
+        memory_pct: 35,
+        cpu_pct: 18,
+        memory_known: true,
+        cpu_known: true,
+        sampled_at: ago(0),
+        stale: false,
+      },
       running_jobs: running.slice(3),
     }),
   ];
   const queued = [
     { ...queuedJob, queued_at: ago(3), created_at: ago(4) },
-    { ...queuedJob, id: 10, job_name: 'package', node_id: 'package', repository: 'octo/site', queued_at: ago(1), created_at: ago(2), wait_reason: 'no_runner', wait_text: 'no runner has the label gpu' },
+    {
+      ...queuedJob,
+      id: 10,
+      job_name: 'package',
+      node_id: 'package',
+      repository: 'octo/site',
+      queued_at: ago(1),
+      created_at: ago(2),
+      wait_reason: 'no_runner',
+      wait_text: 'no runner has the label gpu',
+    },
   ];
   return { machines, running, queued };
 }
 
 export function installDemoApi(): void {
   const pool = busyPool();
-  const page = (items: unknown[]) => ({ items, total: items.length, stale: { stale: false } });
+  const page = (items: unknown[]) => ({
+    items,
+    total: items.length,
+    stale: { stale: false },
+  });
   const mock = reviewApi(insightsApi(jobsAndDoctor(signedIn())))
-    .on('GET', '/api/v1/overview', { ...overview(pool.machines), running: pool.running, queued_count: pool.queued.length })
+    .on('GET', '/api/v1/overview', {
+      ...overview(pool.machines),
+      running: pool.running,
+      queued_count: pool.queued.length,
+    })
     .on('GET', '/api/v1/machines', { items: pool.machines })
-    .on('GET', '/api/v1/machines/:id', (_c: unknown, p: Record<string, string>) =>
-      pool.machines.find((m) => m.id === p.id) ?? pool.machines[0],
+    .on(
+      'GET',
+      '/api/v1/machines/:id',
+      (_c: unknown, p: Record<string, string>) =>
+        pool.machines.find((m) => m.id === p.id) ?? pool.machines[0],
     )
     .on('GET', '/api/v1/jobs', (c: { query: URLSearchParams }) => {
       const s = c.query.get('state');
