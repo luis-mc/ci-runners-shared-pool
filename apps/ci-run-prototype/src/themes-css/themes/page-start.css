@@ -166,3 +166,11 @@
   border-image: none;
   padding-inline-start: 0;
 }
+/* Owner, 09 Dec 19:27: a page title carries no description line under it; what is useful goes beside the title as
+   short facts. A Help article keeps its lead (it is the article's first sentence). */
+:root[data-layout] .ds-frame .ds-page-header .ds-page-header__lead {
+  display: none;
+}
+:root[data-layout] .ds-frame .ds-docs .ds-page-header .ds-page-header__lead {
+  display: block;
+}
