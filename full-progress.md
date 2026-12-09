@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 10:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
+**CI Runners Shared Pool** · updated 09 Dec 2026, 10:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.44.0
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**4**</sub> | <sub>**202**</sub> | <sub>**967**</sub> | <sub>**66**</sub> |
+| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**187**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content
 
-## Releases in flight (4)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,15 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-134
-  R134 install :done, r134p0, 2026-12-09T10:30, 2026-12-09T10:45
-  R134 Live :milestone, r134m, 2026-12-09T10:45, 0m
-  section RELEASE-135
-  R135 join :done, r135p0, 2026-12-09T08:33, 2026-12-09T09:10
-  R135 ci :done, r135p1, 2026-12-09T09:12, 2026-12-09T10:45
-  R135 merge :active, r135p2, 2026-12-09T10:45, 2026-12-09T10:50
-  R135 install :r135p3, 2026-12-09T10:50, 2026-12-09T11:10
-  R135 Live :milestone, r135m, 2026-12-09T11:10, 0m
   section RELEASE-136
   R136 join :active, r136p0, 2026-12-09T10:40, 2026-12-09T10:55
   R136 ci :r136p1, 2026-12-09T10:55, 2026-12-09T11:30
@@ -40,71 +31,6 @@ gantt
   R137 install :r137p4, 2026-12-09T12:15, 2026-12-09T12:25
   R137 Live :milestone, r137m, 2026-12-09T12:25, 0m
 ```
-
-### RELEASE-134 — Doctor and Analytics extras, settings reload fix
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~10:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>merged; installs with v0.1.79 after RELEASE-135 merges ~10:30</sub> |
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>22m 41s</sub> | <sub>[CI run 48204520612 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520612 "CI run 48204520612 · pull request on CRSP764-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>0m 47s</sub> | <sub>[dev-standards run 48204520400 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520400 "dev-standards run 48204520400 · pull request on CRSP764-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>1m 09s</sub> | <sub>[Package run 48204520378 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520378 "Package run 48204520378 · pull request on CRSP764-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:28 UTC</sub> | <sub>0m 27s</sub> | <sub>[Train cleanup run 48261210513 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48261210513 "Train cleanup run 48261210513 · pull request on CRSP764-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>01:24 UTC</sub> | <sub>1m 19s</sub> | <sub>[website run 48204520456 · pull request on CRSP764-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48204520456 "website run 48204520456 · pull request on CRSP764-integration")</sub> |
-
-<sub>CI as of 09 Dec 08:29 UTC · CI 5 workflows: 5 passed</sub>
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Install</sub> | <sub>10:30</sub> | <sub>10:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP777`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~10:30</sub> | <sub>—</sub> |
-| <sub>`CRSP760`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor API: crsp saw field, cause links to repositories, 3 new checks (D409)</sub> | <sub>08 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP761`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>08 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`CRSP762`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Find why /settings/console reloads and fix it (D413)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`CRSP763`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor and Analytics UI for the extras (D409, D410, D404, D405)</sub> | <sub>08 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
-| <sub>`CRSP772`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console parity after RELEASE-131 (merged into RELEASE-134, D433)</sub> | <sub>08 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`CRSP773`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Retire console screens the port replaced (redo of stale #894 on RELEASE-131)</sub> | <sub>08 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`CRSP783`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Join RELEASE-134 branches onto main after RELEASE-131 squash (conflicts)</sub> | <sub>08 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
-| <sub>`CRSP784`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>RELEASE-134 CI fix: phone section tab rows scroll sideways, ~100 e2e</sub> | <sub>09 Dec</sub> | <sub>CI 5 workflows: 4 passed, 1 cancelled</sub> |
-
-</details>
-
-### RELEASE-135 — job log sign-out fix, repository and machine issues parity
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~11:10**</sub> | <sub>[PR #957](https://github.com/luis-mc/ci-runners-shared-pool/pull/957)</sub> | <sub>merged 7d7d40f0, v0.1.79 tagged 10:50; release build ~15 min, then install</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>08:33</sub> | <sub>09:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:12</sub> | <sub>10:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>10:45</sub> | <sub>10:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>10:50</sub> | <sub>11:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`LOOK232`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Job log 401 signs the console out: run and job pages jump to Sign in</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`LOOK233`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Repository detail page as in prototype LOOK122 (tabs, jobs go, rollout)</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK234`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Machines Issues tab as in prototype: one Problem table, one row per issue</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`LOOK236`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Images Profiles: per-repository image profile grid as in prototype</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK237`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor To fix: action per row, grouped rows, Passing groups, Fix all</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK238`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>No breadcrumb on area top pages (Setup tabs, Doctor, Analytics, Settings)</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK239`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>e2e time: a11y and action-bar open each page once per screen</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-
-</details>
 
 ### RELEASE-136 — Allow Actions read fix (LOOK241)
 
@@ -147,6 +73,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`CRSP777`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~12:30</sub> | <sub>—</sub> |
 | <sub>`LOOK245`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
 | <sub>`LOOK247`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
 | <sub>`LOOK250`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec ~10:05</sub> | <sub>—</sub> |
@@ -174,7 +101,18 @@ gantt
 
 </details>
 
-## Waiting and on hold (6)
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>09 Dec ~13:00</sub> | <sub>v0.1.79 Live 10:50; Linux runners stopped, Windows not clean: fix, then CI loops</sub> |
+
+</details>
+
+## Waiting and on hold (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -186,7 +124,6 @@ gantt
 | <sub>`CRSP662`</sub> | <sub>Real-use sweep after v0.1.66: all repos' CI, gh, console as a user</sub> | <sub>06 Dec ~10:00</sub> | <sub>Owner D330: rerun sweep after RELEASE-129 is approved Live</sub> |
 | <sub>`CRSP678`</sub> | <sub>Apply luismc plugin update config (delivery 1.80, docs 2.38, setup 1.26)</sub> | <sub>07 Dec</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
 | <sub>`CRSP705`</sub> | <sub>Pool setup: CI_RUNS_ON labels + Linux runner via console</sub> | <sub>07 Dec; waits on owner</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>09 Dec ~03:00</sub> | <sub>Owner 09 Dec: starts once R131, R134, R135 are Live (R135 ~02:25)</sub> |
 
 </details>
 
@@ -391,13 +328,30 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (69)
+## Shipped in the last 48 hours (86)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP760`</sub> | <sub>Doctor API: crsp saw field, cause links to repositories, 3 new checks (D409)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP761`</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP762`</sub> | <sub>Find why /settings/console reloads and fix it (D413)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP763`</sub> | <sub>Doctor and Analytics UI for the extras (D409, D410, D404, D405)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP772`</sub> | <sub>Console parity after RELEASE-131 (merged into RELEASE-134, D433)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP773`</sub> | <sub>Retire console screens the port replaced (redo of stale #894 on RELEASE-131)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP783`</sub> | <sub>Join RELEASE-134 branches onto main after RELEASE-131 squash (conflicts)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP784`</sub> | <sub>RELEASE-134 CI fix: phone section tab rows scroll sideways, ~100 e2e</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`LOOK232`</sub> | <sub>Job log 401 signs the console out: run and job pages jump to Sign in</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`LOOK233`</sub> | <sub>Repository detail page as in prototype LOOK122 (tabs, jobs go, rollout)</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`LOOK234`</sub> | <sub>Machines Issues tab as in prototype: one Problem table, one row per issue</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`LOOK236`</sub> | <sub>Images Profiles: per-repository image profile grid as in prototype</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`LOOK237`</sub> | <sub>Doctor To fix: action per row, grouped rows, Passing groups, Fix all</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`LOOK238`</sub> | <sub>No breadcrumb on area top pages (Setup tabs, Doctor, Analytics, Settings)</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`LOOK239`</sub> | <sub>e2e time: a11y and action-bar open each page once per screen</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
+| <sub>`CRSP764`</sub> | <sub>RELEASE-134: Doctor and Analytics extras, settings reload fix</sub> | <sub>RELEASE-134</sub> | <sub>09 Dec 10:50</sub> |
+| <sub>`LOOK235`</sub> | <sub>RELEASE-135: job log sign-out fix, repository and machine issues parity</sub> | <sub>RELEASE-135</sub> | <sub>09 Dec 10:50</sub> |
 | <sub>`LOOK243`</sub> | <sub>CI test-time audit: every test suite, ranked optimizations</sub> | <sub>—</sub> | <sub>09 Dec 08:29</sub> |
 | <sub>`CRSP778`</sub> | <sub>Full Progress published by code (no model turn)</sub> | <sub>—</sub> | <sub>08 Dec 18:14</sub> |
 | <sub>`CRSP740`</sub> | <sub>Port Help from the review prototype to the console</sub> | <sub>CRSP724</sub> | <sub>08 Dec 15:00</sub> |
@@ -477,8 +431,8 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>10</sub> | <sub>139</sub> | <sub>611</sub> | <sub>810</sub> | <sub>81%</sub> |
-| <sub>look</sub> | <sub>7</sub> | <sub>63</sub> | <sub>180</sub> | <sub>254</sub> | <sub>72%</sub> |
+| <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>620</sub> | <sub>810</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>6</sub> | <sub>56</sub> | <sub>188</sub> | <sub>254</sub> | <sub>75%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
