@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -52,18 +52,18 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP777`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>09 Dec ~15:10</sub> | <sub>—</sub> |
-| <sub>`CRSP788`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>09 Dec ~15:55</sub> | <sub>—</sub> |
-| <sub>`LOOK245`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>09 Dec ~15:15</sub> | <sub>—</sub> |
-| <sub>`LOOK247`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>09 Dec ~15:15</sub> | <sub>—</sub> |
-| <sub>`LOOK256`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>09 Dec ~15:15</sub> | <sub>—</sub> |
-| <sub>`LOOK246`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK248`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK249`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK250`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK251`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK252`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK253`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK254`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`CRSP788`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>09 Dec ~15:55</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK245`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G1a: CI pipeline shape: release e2e and base image start at once,</sub> | <sub>09 Dec ~15:15</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK247`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>CI speed-up G3: Go CI script: build chunked test binaries once, no -race chu</sub> | <sub>09 Dec ~15:15</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK256`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>09 Dec ~15:15</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK246`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK248`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK249`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK250`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK251`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK252`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK253`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK254`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK255`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
@@ -77,6 +77,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**09 Dec ~16:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>elapsed 9m 47s</sub> | <sub>[CI run 48336289556 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289556 "CI run 48336289556 · pull request on CRSP785-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>0m 56s</sub> | <sub>[dev-standards run 48336289571 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289571 "dev-standards run 48336289571 · pull request on CRSP785-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 06s</sub> | <sub>[Package run 48336289682 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289682 "Package run 48336289682 · pull request on CRSP785-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:26 UTC</sub> | <sub>1m 10s</sub> | <sub>[website run 48336289539 · pull request on CRSP785-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48336289539 "website run 48336289539 · pull request on CRSP785-integration")</sub> |
+
+<sub>CI as of 09 Dec 15:35 UTC · CI 4 workflows: 1 running, 3 passed</sub>
+
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>14:50</sub> | <sub>15:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
@@ -86,7 +95,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP786`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
+| <sub>`CRSP786`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK241`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Doctor: 'Allow Actions read' fix for a missing GitHub App permission</sub> | <sub>09 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
