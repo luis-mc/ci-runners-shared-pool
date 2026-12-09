@@ -48,26 +48,26 @@ export function PixelFrame({
     <KeyHintsProvider>
       <ActionBarSlotContext.Provider value={host}>
         <FrameExtrasContext.Provider value={extras}>
-        <div
-          className="ds-frame px-frame"
-          data-menu={menuPlacement === 'rail' ? 'rail' : undefined}
-        >
-          {header}
-          {menuPlacement === 'rail' ? (
-            <div className="ds-frame__body">
-              {menu}
-              <div className="ds-frame__page">{page}</div>
-            </div>
-          ) : (
-            <>
-              {menu}
-              {page}
-            </>
-          )}
-          <div className="ds-bar-slot" ref={setSlot} />
-          {status}
-          {hints}
-        </div>
+          <div
+            className="ds-frame px-frame"
+            data-menu={menuPlacement === 'rail' ? 'rail' : undefined}
+          >
+            {header}
+            {menuPlacement === 'rail' ? (
+              <div className="ds-frame__body">
+                {menu}
+                <div className="ds-frame__page">{page}</div>
+              </div>
+            ) : (
+              <>
+                {menu}
+                {page}
+              </>
+            )}
+            <div className="ds-bar-slot" ref={setSlot} />
+            {status}
+            {hints}
+          </div>
         </FrameExtrasContext.Provider>
       </ActionBarSlotContext.Provider>
     </KeyHintsProvider>

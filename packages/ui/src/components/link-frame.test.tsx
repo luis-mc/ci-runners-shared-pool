@@ -103,7 +103,9 @@ describe('phone header', () => {
   // CRSP792 (owner rule D, 09 Dec): the version, menu and Commands row wraps as one group under the logo, so the
   // status no longer has a grid column beside Commands; it still wraps inside its own box and never pushes the row out.
   it('lets the status wrap inside its own box and the header row wrap as one group', () => {
-    const phone = css.slice(css.indexOf('@media (max-width: 599px) {\n  .ds-header__state {'));
+    const phone = css.slice(
+      css.indexOf('@media (max-width: 599px) {\n  .ds-header__state {'),
+    );
     const state = phone.slice(phone.indexOf('.ds-header__state {'));
     const block = state.slice(0, state.indexOf('}'));
     expect(block).toContain('min-inline-size: 0');

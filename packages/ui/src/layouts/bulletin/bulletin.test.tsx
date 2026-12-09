@@ -177,7 +177,9 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
     expect(product).toBeLessThan(banner);
     expect(banner).toBeLessThan(box);
     expect(html).toContain('role="img" aria-label="CI Runners Shared Pool"');
-    expect(html.replace(/aria-label="[^"]*"/g, '')).not.toMatch(/CI Runners Shared Pool/i);
+    expect(html.replace(/aria-label="[^"]*"/g, '')).not.toMatch(
+      /CI Runners Shared Pool/i,
+    );
     expect(css).toMatch(
       /\.bulletin-top \.ds-header__frame \{[^}]*grid-template-columns: auto minmax\(0, 1fr\)/,
     );

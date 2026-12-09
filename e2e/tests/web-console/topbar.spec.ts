@@ -94,14 +94,21 @@ function measure(page: Page): Promise<Topbar> {
     const shown = (e: Element) => {
       const r = e.getBoundingClientRect();
       const s = getComputedStyle(e);
-      return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+      return (
+        r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'
+      );
     };
     const h = box(header);
     const outside: string[] = [];
     for (const e of header.querySelectorAll('*')) {
       if (!shown(e)) continue;
       const b = box(e);
-      if (b.left < h.left - 1 || b.right > h.right + 1 || b.top < h.top - 1 || b.bottom > h.bottom + 1)
+      if (
+        b.left < h.left - 1 ||
+        b.right > h.right + 1 ||
+        b.top < h.top - 1 ||
+        b.bottom > h.bottom + 1
+      )
         outside.push(
           `${e.tagName.toLowerCase()}.${(e.getAttribute('class') ?? '').split(' ').join('.')} ` +
             `${Math.round(b.left)},${Math.round(b.top)}-${Math.round(b.right)},${Math.round(b.bottom)} ` +
@@ -119,7 +126,8 @@ function measure(page: Page): Promise<Topbar> {
       const own = Array.from(e.childNodes).some(
         (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
       );
-      if (own && shown(e)) logoFont = Math.max(logoFont, parseFloat(getComputedStyle(e).fontSize));
+      if (own && shown(e))
+        logoFont = Math.max(logoFont, parseFloat(getComputedStyle(e).fontSize));
     }
     return {
       header: h,
