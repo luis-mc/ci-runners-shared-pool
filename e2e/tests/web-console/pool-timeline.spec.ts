@@ -13,7 +13,7 @@ for (const width of [360, 393, 1300, 1920]) {
         page,
       }) => {
         await signedIn().install(page);
-        await page.goto(path);
+        await page.goto(`${path}?tab=jobs`);
         // Prototype JobsOverTimePane: the machine page shows one busy-slots strip until Show slots is pressed.
         await page.getByRole('button', { name: 'Show slots' }).click();
         await expect(page.getByText('slot 1').first()).toBeVisible();
@@ -28,7 +28,7 @@ for (const width of [360, 393, 1300, 1920]) {
       page,
     }) => {
       await signedIn().install(page);
-      await page.goto('/pool/machines/m1');
+      await page.goto('/pool/machines/m1?tab=jobs');
       await page.getByRole('button', { name: 'Show slots' }).click();
       const chart = page.getByRole('region', { name: /Jobs of this machine/ });
       await chart.focus();

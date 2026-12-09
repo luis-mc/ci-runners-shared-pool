@@ -39,6 +39,7 @@ func runnerRegistrations(ctx context.Context, env doctor.Env) []doctor.Finding {
 		if n > MaxRegistrationsPerMachine {
 			f.Severity = doctor.Warn
 			f.Title = fmt.Sprintf("%s holds %d runner registrations, more than %d", m.Name, n, MaxRegistrationsPerMachine)
+			f.Saw = fmt.Sprintf("%d registrations on %s, the limit is %d.", n, m.Name, MaxRegistrationsPerMachine)
 			f.Detail = "Each repository that uses the pool adds one hidden registration to every long-lived runner of this machine. Many registrations slow the machine and can reach GitHub's runner limits."
 			f.Fix = doctor.Fix{Text: "Remove long-lived runners from " + m.Name + ", or stop using the pool for repositories that do not need them.", Link: consolepath.PoolRunners}
 		} else {

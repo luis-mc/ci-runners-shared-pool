@@ -16,7 +16,7 @@ test('runner page: Keep downloaded dependencies saves on click and says Saved, w
       return {};
     });
   await mock.install(page);
-  await page.goto('/pool/runners/r1');
+  await page.goto('/pool/runners/r1?tab=setup');
   const box = page.getByRole('checkbox', { name: /Keep downloaded dependencies/ });
   await expect(box).toBeChecked();
   await expect(page.getByRole('button', { name: 'Save' })).toHaveCount(0);
@@ -39,7 +39,7 @@ test('runner page: a failed save puts Keep downloaded dependencies back', async 
       error: { code: 'internal', message: 'The store is busy.' },
     });
   await mock.install(page);
-  await page.goto('/pool/runners/r1');
+  await page.goto('/pool/runners/r1?tab=setup');
   const box = page.getByRole('checkbox', { name: /Keep downloaded dependencies/ });
   await expect(box).toBeChecked();
   await box.click();

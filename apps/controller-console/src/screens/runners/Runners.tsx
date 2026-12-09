@@ -40,6 +40,10 @@ import { WORDS } from '../crsp/common/words';
 import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
 import { RunnersByMachine } from './RunnersByMachine';
+import { isProblem } from '../doctor/areas';
+import { ProblemLeftovers, useProblemActions } from '../doctor/ElementProblems';
+import type { Finding } from '../doctor/fixClient';
+import { ProblemTable } from '../doctor/ProblemTable';
 
 type Runner = Schemas['Runner'];
 
@@ -241,8 +245,39 @@ const tabsOf = (issues: number): PageTab[] => [
   },
 ];
 
+/** CRSP763 (D410, prototype `pool11.RunnersScreen` Issues tab): the Doctor's problems about a runner, drawn by the
+ * Doctor's one problem table, so a fix here is the Doctor's fix. */
+const isRunnerFinding = (f: Finding): boolean =>
+  isProblem(f) && f.subject.kind === 'runner';
+
+function RunnerFindings({
+  findings,
+  reload,
+}: {
+  findings: readonly Finding[];
+  reload: () => void;
+}) {
+  const act = useProblemActions(findings, reload);
+  if (findings.length === 0) return null;
+  return (
+    <>
+      <ProblemTable findings={findings} caption={W.issuesTitle} act={act} />
+      <ProblemLeftovers act={act} findings={findings} />
+    </>
+  );
+}
+
 export function RunnersList() {
   const client = useClient();
+  const dv = useVersion('doctor');
+  const doctor = useLoad(
+    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
+    [client, dv],
+  );
+  const runnerFindings =
+    doctor.result.state === 'ready'
+      ? doctor.result.data.items.filter(isRunnerFinding)
+      : [];
   const navigate = useNavigate();
   const session = useSession();
   const now = useNow();
@@ -623,7 +658,10 @@ export function RunnersList() {
           const c = stateCounts(data.items);
           const notTaking = c.paused + c.other;
           const issues = data.items.filter(hasIssue);
-          const tabs = tabsOf(issues.length);
+          // A runner the Doctor names is one issue, not two: its controller row is left out of the second table.
+          const named = new Set(runnerFindings.map((f) => f.subject.name));
+          const own = issues.filter((r) => !named.has(r.name));
+          const tabs = tabsOf(own.length + runnerFindings.length);
           const shown = data.items.filter(
             (r) =>
               (!machineId || r.machine_id === machineId) &&
@@ -659,16 +697,17 @@ export function RunnersList() {
               {tab === 'issues' ? (
                 <Pane
                   title={W.issuesTitle}
-                  count={issues.length}
-                  tone={issues.length > 0 ? 'problem' : undefined}
+                  count={own.length + runnerFindings.length}
+                  tone={own.length + runnerFindings.length > 0 ? 'problem' : undefined}
                 >
-                  {issues.length === 0 ? (
+                  <RunnerFindings findings={runnerFindings} reload={doctor.reload} />
+                  {own.length + runnerFindings.length === 0 ? (
                     <Message tone="note">{W.issuesEmpty}</Message>
-                  ) : (
+                  ) : own.length === 0 ? null : (
                     <Table
                       caption={W.issuesTitle}
                       columns={issueColumns}
-                      rows={issues}
+                      rows={own}
                       rowKey={(r) => r.id}
                       expandLabel="Full error"
                       rowLabel={(r) => `${r.name} on ${r.machine_name}`}

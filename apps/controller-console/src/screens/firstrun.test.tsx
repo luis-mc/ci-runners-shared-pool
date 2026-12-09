@@ -222,13 +222,19 @@ describe('the machine page (findings 7, 8, 9)', () => {
   });
 
   it('writes a backend reason once', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/pool/machines/m1');
+    renderApp(
+      signedIn().on('GET', '/api/v1/machines/m1', m),
+      '/pool/machines/m1?tab=settings',
+    );
     await screen.findByRole('heading', { name: 'build-1' });
     expect(screen.getAllByText(/no \/dev\/kvm/)).toHaveLength(1);
   });
 
   it('says an installed backend is not turned on and ticks it on request', async () => {
-    renderApp(signedIn().on('GET', '/api/v1/machines/m1', m), '/pool/machines/m1');
+    renderApp(
+      signedIn().on('GET', '/api/v1/machines/m1', m),
+      '/pool/machines/m1?tab=settings',
+    );
     const tick = await screen.findByRole('button', { name: 'Tick docker' });
     fireEvent.click(tick);
     const box = screen.getByRole<HTMLInputElement>('checkbox', { name: /docker/ });

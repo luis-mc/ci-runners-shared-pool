@@ -135,13 +135,21 @@ const (
 
 // Finding is one result for one check and subject (R5.2).
 type Finding struct {
-	Check      string   `json:"check"`
-	Subject    Subject  `json:"subject"`
-	Severity   Severity `json:"severity"`
-	Title      string   `json:"title"`
-	Detail     string   `json:"detail,omitempty"`
-	Fix        Fix      `json:"fix"`
-	NeedsAdmin bool     `json:"needs_admin"`
+	Check    string   `json:"check"`
+	Subject  Subject  `json:"subject"`
+	Severity Severity `json:"severity"`
+	Title    string   `json:"title"`
+	Detail   string   `json:"detail,omitempty"`
+	// Saw is the plain fact crsp measured, with its value and time ("disk 94%
+	// full, 6 GB free"). A check sets it from what it read and never invents
+	// it; a finding that is not ok and measured nothing leaves it empty.
+	Saw string `json:"saw,omitempty"`
+	// Affects are the repositories and runners the finding blocks, from the
+	// pool's routing. The engine fills it for a machine or runner finding that
+	// is not ok (see ComputeAffects).
+	Affects    []Subject `json:"affects,omitempty"`
+	Fix        Fix       `json:"fix"`
+	NeedsAdmin bool      `json:"needs_admin"`
 	// Items and Action are set by a finding that lists things and offers a button (R5.48).
 	Items  []Item  `json:"items,omitempty"`
 	Action *Action `json:"action,omitempty"`

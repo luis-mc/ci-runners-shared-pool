@@ -613,3 +613,44 @@ func TestRunDetailAndListCarryTheFollowUps(t *testing.T) {
 		t.Fatalf("overall after follow-up: %s", run.OverallState)
 	}
 }
+
+// fakeHourly is a fakeData that also gives hourly points (jobsdata.HourlyReader).
+type fakeHourly struct {
+	*fakeData
+	now time.Time
+}
+
+func (f *fakeHourly) HourlyStats(_ context.Context, now time.Time, _ jobsdata.JobFilter) ([]jobsdata.Day, error) {
+	f.now = now
+	out := make([]jobsdata.Day, 24)
+	for i := range out {
+		out[i] = jobsdata.Day{Day: now.UTC().Truncate(time.Hour).Add(time.Duration(i-23) * time.Hour).Format(time.RFC3339), Jobs: i}
+	}
+	return out, nil
+}
+
+func TestJobStatsHourBucket(t *testing.T) {
+	h := &fakeHourly{fakeData: &fakeData{}}
+	mux := dataMux(h, auth.RoleViewer, nil)
+	rec := get(t, mux, "/api/v1/jobs/stats?days=1&bucket=hour")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	out := decode[gen.JobStats](t, rec)
+	if out.Bucket == nil || *out.Bucket != gen.JobStatsBucketHour || len(out.Days) != 24 || out.Days[23].Jobs != 23 || !h.now.Equal(testNow) {
+		t.Fatalf("hourly %+v", out)
+	}
+	for _, target := range []string{"/api/v1/jobs/stats?days=7&bucket=hour", "/api/v1/jobs/stats?bucket=hour", "/api/v1/jobs/stats?days=1&bucket=week"} {
+		if rec := get(t, mux, target); rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: status %d, want 400", target, rec.Code)
+		}
+	}
+	// A store with no hourly reader answers 501, and the default bucket is unchanged.
+	plain := dataMux(&fakeData{}, auth.RoleViewer, nil)
+	if rec := get(t, plain, "/api/v1/jobs/stats?days=1&bucket=hour"); rec.Code != http.StatusNotImplemented {
+		t.Errorf("no reader: %d", rec.Code)
+	}
+	if rec := get(t, mux, "/api/v1/jobs/stats?days=1"); rec.Code != http.StatusOK || decode[gen.JobStats](t, rec).Bucket != nil {
+		t.Errorf("default bucket changed: %d", rec.Code)
+	}
+}

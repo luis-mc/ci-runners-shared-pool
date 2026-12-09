@@ -364,6 +364,7 @@ export function PhoneMenu({
   onCommands,
   footer,
   slots = PHONE_TAB_SLOTS,
+  pagesScroll = true,
 }: {
   items: readonly NavItem[];
   label?: string;
@@ -374,6 +375,8 @@ export function PhoneMenu({
   footer?: ReactNode;
   /** How many areas get a slot of their own before More. With no Commands, no footer and one area more at most, there is no More. */
   slots?: number | undefined;
+  /** True (LOOK219): the page row stays one line and scrolls sideways. False: it wraps onto more rows, as UX-68 says of every tab row. */
+  pagesScroll?: boolean | undefined;
 }) {
   const w = { ...DEFAULT_PHONE_MENU_WORDS, ...words };
   const { pathname } = useLocation();
@@ -396,7 +399,7 @@ export function PhoneMenu({
         <div className="ds-band" data-frame-band>
           <Tabs
             label={w.pages.replace('{area}', here.label)}
-            scroll
+            scroll={pagesScroll}
             tabs={here.pages.map((p) => ({ id: p.to, label: p.label }))}
             current={pageHere(pathname, here)}
             onChange={(to) => void navigate(to)}

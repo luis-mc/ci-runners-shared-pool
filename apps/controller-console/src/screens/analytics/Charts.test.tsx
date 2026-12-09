@@ -1,6 +1,6 @@
 // Charts (CRSP746): the Range filter, the prototype's panes, each chart with a text alternative, the forecast hit in the
 // lead, the busiest hours and the daily summaries export.
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp } from '../../testing/mock';
 import { jobsApi } from '../../testing/jobsData';
@@ -158,5 +158,41 @@ describe('Charts', () => {
       '/analytics/charts',
     );
     expect(await screen.findByText(/Could not load the charts/)).toBeTruthy();
+  });
+
+  const hourly = {
+    ...stats,
+    bucket: 'hour' as const,
+    days: Array.from({ length: 24 }, (_, h) => ({
+      ...stats.days[0]!,
+      day: `2026-11-18T${String(h).padStart(2, '0')}:00:00Z`,
+      jobs: h,
+    })),
+  };
+
+  it('asks for hourly points on 24 h and draws 24 of them with hour labels', async () => {
+    const api = jobsApi({ stats: hourly });
+    renderApp(api, '/analytics/charts?days=1');
+    const pane = await screen.findByRole('region', { name: 'Jobs per hour' });
+    const q = api.calls.find((c) => c.path === PATH)?.query;
+    expect(q?.get('days')).toBe('1');
+    expect(q?.get('bucket')).toBe('hour');
+    fireEvent.click(within(pane).getAllByText(/Show as table/i)[0]!);
+    expect(within(pane).getAllByText('13:00').length).toBeGreaterThan(0);
+    expect(within(pane).getAllByText('23:00').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Per hour, the last 24 hours\./)).toBeTruthy();
+  });
+
+  it('keeps 7 days daily and sends no bucket', async () => {
+    const api = jobsApi({ stats });
+    renderApp(api, '/analytics/charts?days=7');
+    await screen.findByRole('region', { name: 'Jobs per day' });
+    expect(api.calls.find((c) => c.path === PATH)?.query.has('bucket')).toBe(false);
+  });
+
+  it('draws days when an older controller answers 24 h without a bucket', async () => {
+    renderApp(jobsApi({ stats }), '/analytics/charts?days=1');
+    await screen.findByRole('region', { name: 'Jobs per day' });
+    expect(screen.getByText(/Per day, the last 24 hours\./)).toBeTruthy();
   });
 });

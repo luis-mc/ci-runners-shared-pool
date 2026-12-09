@@ -6,6 +6,7 @@ import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useVersion } from '../../live/LiveProvider';
 import { useFixes, type Finding } from './fixClient';
+import { blocksRepository } from './problems';
 import { useLeftovers, LeftoverPane } from './Leftovers';
 import { checkScope } from './ManualFold';
 import { ProblemsPane, type ProblemActions } from './ProblemTable';
@@ -29,7 +30,9 @@ export const onRunner =
 export const onRepository =
   (fullName: string): FindingMatch =>
   (f) =>
-    f.subject.kind === 'repository' && f.subject.name === fullName;
+    (f.subject.kind === 'repository' && f.subject.name === fullName) ||
+    // CRSP763: a machine or runner problem that blocks this repository's jobs (CRSP760 `affects`).
+    blocksRepository(f, fullName);
 
 export const ofKinds =
   (...kinds: string[]): FindingMatch =>

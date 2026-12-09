@@ -55,12 +55,14 @@ func workflowPerJob(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		f.Severity = doctor.Info
 		f.Title = fmt.Sprintf("%d jobs in %s still read only the shared variable", n, r.FullName)
+		f.Saw = fmt.Sprintf("%d runs-on line(s) still read only the shared variable.", n)
 		f.Detail = strings.Join(lines, "\n")
 		fixText := "crsp opens one pull request that changes each routed runs-on to the per-job form."
 		if h := len(patch.Hosted); h > 0 {
 			// CRSP407: a job that names a GitHub-hosted runner is not on crsp until
 			// the pull request moves it, and then it runs on crsp only.
 			f.Severity = doctor.Warn
+			f.Saw = fmt.Sprintf("%d job(s) name a GitHub-hosted runner.", h)
 			f.Title = fmt.Sprintf("%d jobs in %s run on GitHub-hosted, not crsp", h, r.FullName)
 			fixText = "crsp opens one pull request that moves each of them to crsp only (no GitHub-hosted fallback); they then need CRSP_RUNS_ON_<OS>, which crsp writes while the repository uses the pool."
 		}

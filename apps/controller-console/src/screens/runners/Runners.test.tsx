@@ -264,6 +264,50 @@ describe('Runners list', () => {
     expect(screen.getByText('lx-busy')).toBeTruthy();
   });
 
+  // CRSP763 (D410, prototype `pool11.RunnersScreen`): the Doctor's runner problems sit in the Issues tab in the Doctor's
+  // one problem table; a runner the Doctor names is counted once, not again in the controller's own table.
+  it('shows the Doctor runner problems in the one problem table and counts each runner once', async () => {
+    const api = signedIn()
+      .on('GET', '/api/v1/runners', {
+        items: [
+          runner({ state: 'stopped', can_start: true }),
+          runner({ id: 'r2', name: 'crsp-2', state: 'offline' }),
+        ],
+      })
+      .on('GET', '/api/v1/doctor/findings', {
+        items: [
+          {
+            check: 'runner.labels.expected',
+            subject: { kind: 'runner', id: 'r2', name: 'crsp-2' },
+            severity: 'warn',
+            title: 'crsp-2 has labels the pool did not give it',
+            saw: 'GitHub lists "linux" for crsp-2, the pool gave it "linux, arm64".',
+            fix: { text: 'Register the runner again.' },
+            needs_admin: false,
+            milestone: 1,
+            checked_at: '2026-12-08T10:00:00Z',
+          },
+          {
+            check: 'machine.online',
+            subject: { kind: 'machine', id: 'm1', name: 'pc' },
+            severity: 'fail',
+            title: 'pc is offline',
+            fix: { text: 'Start the agent.' },
+            needs_admin: false,
+            milestone: 1,
+            checked_at: '2026-12-08T10:00:00Z',
+          },
+        ],
+      });
+    renderApp(api, '/pool/runners/issues');
+    expect(await screen.findByText(/labels the pool did not give it/)).toBeTruthy();
+    expect(await screen.findByRole('tab', { name: 'Issues 2' })).toBeTruthy();
+    // The machine problem stays on Machines > Issues.
+    expect(screen.queryByText(/pc is offline/)).toBeNull();
+    const table = screen.getByRole('table', { name: 'Runner setup issues' });
+    expect(within(table).getAllByRole('row').slice(1)).toHaveLength(1);
+  });
+
   // CRSP767, UX-72: the fixes sit on the rows of the Issues tab, one press in the row action column.
   it('puts the press of a problem runner in the row action column of the Issues tab', async () => {
     renderApp(

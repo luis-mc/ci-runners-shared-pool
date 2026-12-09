@@ -1,14 +1,16 @@
 // The routes of the CRSP, Pool and Setup areas (CRSP724 WP0): the overview, Pool (Repositories, Runs, Jobs, each with a
 // History page, a run, a job and the checks of a commit) and Setup (every address starts with /pool: Repositories, Pool
 // configuration, Machines, Runners, Shared services, and every wizard that opens from them). `/` is the overview as its
-// own index route and `/pool` is Setup's first page (no redirects). Every address of the old Now, History, Setup and
-// Pool tabs answers Not found (owner decision). The shell's route table (`App.tsx`) places them as `{crspRoutes}`;
+// own index route and `/pool` is Setup's first page. Every address of the old Now, History, Setup and Pool tabs
+// redirects to the page that replaced it (`OLD_ADDRESSES` below, table in `doctor/serverLinks.ts`; CRSP773, D432).
+// The shell's route table (`App.tsx`) places them as `{crspRoutes}`;
 // `e2e/tests/web-console/routes.ts` reads this file. Each page loads on its own, so the first JavaScript stays within
 // its budget (R6.12). The page files are owned by the packages in `docs/work/CRSP724/wp0-report.md`.
 import { ClockProvider } from '@crsp/ui';
 import { Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
 import { ImagesRedirect } from '../images/ImagesRedirect';
+import { OldAddress } from './common/OldAddress';
 import { WIZARD_NAME } from '../repositories/wizardName';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
@@ -193,6 +195,29 @@ function EverySecond() {
   );
 }
 
+// The addresses from before the port. They name no leading slash, so they are not links; the guard in
+// `oldPaths.test.ts` reads links. `setup` itself is the first-run page (App.tsx), so only its children are here.
+const OLD_ADDRESSES = [
+  'shared-pool/*',
+  'machines/*',
+  'runners/*',
+  'images/*',
+  'caches/*',
+  'repositories/:id',
+  'setup/*',
+  'pool/now/*',
+  'pool/history',
+  'pool/live',
+  'pool/queue',
+  'pool/insights',
+  'pool/images/*',
+  'pool/size',
+  'pool/sizes',
+  'pool/jobs/*',
+  'pool/runs/*',
+  'jobs/run/*',
+];
+
 export const crspRoutes = (
   <Route element={<EverySecond />}>
     <Route index element={<OverviewPage />} />
@@ -244,6 +269,9 @@ export const crspRoutes = (
     <Route path="pool/shared/registry/mirror" element={<ImagesRedirect tab="mirror" />} />
     <Route path="pool/shared/registry/:id" element={<RegistryImagePage />} />
     <Route path="pool/shared/registry/:id/replace" element={<RegistryReplacePage />} />
+    {OLD_ADDRESSES.map((path) => (
+      <Route key={path} path={path} element={<OldAddress />} />
+    ))}
     {/* Cloud overflow: `pool/shared/cloud` is wired in `screens/settings/routes.tsx` with `settings/cloud` (LOOK190). */}
   </Route>
 );
