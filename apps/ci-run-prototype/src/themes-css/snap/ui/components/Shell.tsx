@@ -579,12 +579,24 @@ export function UserMenu({
         aria-controls="ds-usermenu-panel"
         onClick={() => setOpen((o) => !o)}
       >
+        <svg
+          className="ds-usermenu__icon"
+          viewBox="0 0 16 16"
+          width="16"
+          height="16"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <circle cx="8" cy="5" r="3" fill="currentColor" />
+          <path d="M2 15c0-3.3 2.7-6 6-6s6 2.7 6 6z" fill="currentColor" />
+        </svg>
         {login}
-        {ended ? (
+        {githubSignIn ? (
           <span
             className="ds-usermenu__dot"
+            data-github={githubSignIn.state}
             role="img"
-            aria-label="GitHub sign-in ended"
+            aria-label={ended ? 'GitHub sign-in ended' : 'Signed in to GitHub'}
           />
         ) : null}
       </button>
@@ -637,7 +649,6 @@ export function Header({
   onPalette,
   menu,
   asOf,
-  role,
 }: {
   product: string;
   status?: ReactNode | undefined;
@@ -674,10 +685,7 @@ export function Header({
           >
             Commands <kbd className="ds-kbd">{paletteHint}</kbd>
           </button>
-          <span className="ds-header__login">
-            {menu}
-            {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
-          </span>
+          <span className="ds-header__login">{menu}</span>
         </div>
       </div>
     </header>

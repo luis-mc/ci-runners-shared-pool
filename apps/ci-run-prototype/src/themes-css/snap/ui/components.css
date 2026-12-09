@@ -358,6 +358,10 @@ body {
   border-radius: 50%;
   background: var(--ds-color-needs-you);
 }
+/* signed in to GitHub: the done colour; ended: the needs-you colour (above) */
+.ds-usermenu__dot[data-github='active'] {
+  background: var(--ds-color-done);
+}
 .ds-popover {
   position: absolute;
   inset-inline-end: 0;
