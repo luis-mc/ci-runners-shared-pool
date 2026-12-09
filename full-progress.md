@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 15:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 15:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**6**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**4**</sub> | <sub>**189**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
+| <sub>**2**</sub> | <sub>**7**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**984**</sub> | <sub>**66**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -141,6 +141,10 @@ gantt
 | <sub>Merge</sub> | <sub>17:20</sub> | <sub>17:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>17:25</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP782`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>09 Dec ~15:40</sub> | <sub>—</sub> |
+
 </details>
 
 </details>
@@ -172,7 +176,7 @@ gantt
 
 </details>
 
-## To do (3)
+## To do (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -181,7 +185,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
-| <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
