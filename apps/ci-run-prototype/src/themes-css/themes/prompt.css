@@ -89,3 +89,131 @@
 :root[data-layout='prompt'] .ds-frame > .ds-bar-slot > .ds-action-bar {
   inset-block-end: 0;
 }
+
+/* LOOK258 topbar: a shell prompt line. The mark is the prompt itself: a `❯` chevron in the accent, then CRSP in
+   block pixels in the done green, then the blinking block caret; the controls are the prompt's powerline segments
+   (the version, the user, Commands), each a coloured block cut to an arrow tip; a dim dashed rule ends the line. */
+:root[data-layout='prompt'] {
+  --tc-logo: var(--tc-logo-prompt);
+  --tc-logo-ratio: var(--tc-logo-prompt-ratio);
+  --tc-logo-h: 2.1rem;
+  --tc-logo-paint: linear-gradient(
+    90deg,
+    var(--ds-color-accent) 0 13.5%,
+    var(--ds-color-done) 13.5%
+  );
+  --tc-ctl-h: 2.25rem;
+}
+:root[data-layout='prompt'] .ds-header {
+  padding-block: var(--ds-space-3);
+  background:
+    repeating-linear-gradient(90deg, var(--ds-color-divider) 0 6px, transparent 6px 10px)
+      left bottom / 100% 1px no-repeat,
+    var(--ds-color-page);
+}
+:root[data-layout='prompt'] .ds-header .ds-header__frame {
+  padding-block: 0;
+}
+:root[data-layout='prompt'] .ds-header .ds-header__frame::before {
+  margin-inline-end: 0;
+}
+:root[data-layout='prompt'] .ds-header .ds-header__frame::after {
+  content: '';
+  order: -1;
+  flex: none;
+  inline-size: calc(var(--tc-logo-h) * 0.3);
+  block-size: var(--tc-logo-h);
+  margin-inline-end: var(--ds-space-2);
+  background: var(--ds-color-done);
+  animation: tc-blink 1.1s steps(1) infinite;
+}
+:root[data-layout='prompt']
+  .ds-header
+  :is(
+    .ds-header__login > .ds-link,
+    .ds-usermenu > .ds-button,
+    .ds-header__role,
+    .ds-header__commands
+  ) {
+  --tc-seg: var(--prompt-s1);
+  box-sizing: border-box;
+  block-size: var(--tc-ctl-h);
+  padding-inline: calc(var(--ds-space-2) + 0.75rem) calc(var(--ds-space-2) + 0.75rem);
+  font-size: 0.875rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--tc-seg);
+  color: var(--ds-color-page);
+  font-weight: var(--ds-weight-bold);
+  text-decoration: none;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.75rem) 0,
+    100% 50%,
+    calc(100% - 0.75rem) 100%,
+    0 100%,
+    0.75rem 50%
+  );
+}
+:root[data-layout='prompt'] .ds-header .ds-header__login > .ds-link {
+  --tc-seg: var(--prompt-s0);
+  padding-inline-start: var(--ds-space-3);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.75rem) 0,
+    100% 50%,
+    calc(100% - 0.75rem) 100%,
+    0 100%
+  );
+}
+:root[data-layout='prompt'] .ds-header .ds-usermenu > .ds-button {
+  --tc-seg: var(--prompt-s1);
+}
+:root[data-layout='prompt'] .ds-header .ds-header__commands {
+  --tc-seg: var(--prompt-s2);
+}
+:root[data-layout='prompt'] .ds-header .ds-header__commands .ds-kbd {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+/* the segments are cut to arrows: focus is drawn inside the shape */
+:root[data-layout='prompt']
+  .ds-header
+  :is(
+    .ds-header__login > .ds-link,
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ):focus-visible {
+  outline: 0;
+  background: var(--ds-color-text);
+  box-shadow: inset 0 -4px 0 var(--ds-color-focus);
+}
+:root[data-layout='prompt'] .ds-header .ds-header__role {
+  --tc-seg: var(--prompt-s3);
+  font-weight: var(--ds-weight-regular);
+}
+:root[data-layout='prompt']
+  .ds-header
+  :is(.ds-usermenu, .ds-header__role, .ds-header__commands) {
+  margin-inline-start: calc(-1 * var(--ds-space-3) - 0.5rem);
+}
+@media (max-width: 599px) {
+  :root[data-layout='prompt'] {
+    --tc-logo-h: 1.3rem;
+  }
+  :root[data-layout='prompt'] .ds-header .ds-header__frame::after {
+    margin-inline-end: 0;
+  }
+  :root[data-layout='prompt']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+    padding-inline: calc(2px + 0.75rem);
+  }
+  :root[data-layout='prompt'] .ds-header :is(.ds-usermenu, .ds-header__commands) {
+    margin-inline-start: calc(-1 * var(--ds-space-2) - 0.5rem);
+  }
+  :root[data-layout='prompt'] .ds-header .ds-header__login > .ds-link {
+    padding-inline-start: var(--ds-space-2);
+  }
+}
