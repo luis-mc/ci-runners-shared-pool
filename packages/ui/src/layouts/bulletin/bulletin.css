@@ -212,15 +212,16 @@ html.layout-bulletin {
   background: var(--bulletin-w);
 }
 
-/* the header frame: the block-letter banner at the left, the sysop box (the shared header) at the right */
+/* the header frame (the shared header, CRSP792): the block-letter banner (its CRSP logo) at the left, the sysop box
+   at the right holding one row: the version, the person and Commands, left-aligned (owner rules A-D) */
 .layout-bulletin .bulletin-top {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-6);
   padding-block: var(--ds-space-4) var(--ds-space-3);
 }
+.layout-bulletin .bulletin-top .ds-header__frame {
+  grid-template-columns: auto minmax(0, 1fr);
+}
 .layout-bulletin .bulletin-banner {
+  display: block;
   margin: 0;
   font-family: var(--ds-font-mono);
   font-size: var(--ds-size-2);
@@ -241,33 +242,34 @@ html.layout-bulletin {
   color: var(--ds-color-warm);
 }
 .layout-bulletin .bulletin-top .ds-header {
-  justify-self: stretch;
-  max-inline-size: 62rem;
-  padding: var(--ds-space-2) calc(var(--ds-space-1) * 3.5);
-  background: var(--ds-color-surface);
-  border: 3px double var(--ds-color-border);
-  box-shadow: 6px 6px 0 var(--bulletin-shadow);
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 .layout-bulletin .bulletin-top .ds-header__frame {
   display: grid;
-  justify-items: start;
-  gap: var(--ds-space-1);
+  align-items: center;
+  gap: var(--ds-space-3) var(--ds-space-6);
   padding-inline: 0;
   max-inline-size: none;
 }
 .layout-bulletin .bulletin-top .ds-header__group {
   gap: var(--ds-space-1) var(--ds-space-5);
 }
-.layout-bulletin .bulletin-top .ds-header__group:first-child {
-  display: grid;
-  gap: var(--ds-space-1);
-}
-.layout-bulletin .ds-header__product {
-  font-size: var(--ds-size-4);
-  color: var(--ds-color-warm);
-  font-weight: var(--ds-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+/* the sysop box: the double rule and the hard shadow of the prototype, around the one row of controls */
+.layout-bulletin .bulletin-top .ds-header__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  justify-self: stretch;
+  max-inline-size: 62rem;
+  min-block-size: calc(var(--ds-target-min) + var(--ds-space-4));
+  box-sizing: border-box;
+  padding: var(--ds-space-2) calc(var(--ds-space-1) * 3.5);
+  background: var(--ds-color-surface);
+  border: 3px double var(--ds-color-border);
+  box-shadow: 6px 6px 0 var(--bulletin-shadow);
 }
 .layout-bulletin .ds-header__state {
   gap: var(--ds-space-1) var(--ds-space-5);
@@ -600,22 +602,15 @@ html.layout-bulletin {
 
 /* the sysop box, three lines as in the prototype: the product; the state, live mark and data time; the user and role,
    then the Commands button */
-.layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
+.layout-bulletin .ds-header__login {
+  display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1) var(--ds-space-5);
 }
-.layout-bulletin .ds-header__login {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--ds-space-2);
-}
+/* the person: the prototype's plain ☻ name, on a box as tall as Commands so the two share one line (rule B) */
 .layout-bulletin .ds-header__login .ds-usermenu > .ds-button {
-  min-block-size: 0;
-  padding: 0;
-  border: 0;
+  padding-inline: var(--ds-space-1);
+  border-color: transparent;
   background: transparent;
   font-weight: var(--ds-weight-regular);
 }
@@ -1012,30 +1007,12 @@ html.layout-bulletin {
   gap: var(--ds-space-2);
 }
 
-/* the phone: the sysop box keeps the prototype's three lines (name; state and data time; user, role and Commands);
-   the menu is one full-width toggle, and the area's sections show inside the open menu only */
+/* the phone: the sysop box holds the one row (it wraps as a group); the menu is one full-width toggle, and the area's
+   sections show inside the open menu only */
 @media (max-width: 599px) {
-  .layout-bulletin .bulletin-top .ds-header__frame {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'product product'
-      'state state'
-      'login commands';
-  }
-  .layout-bulletin .bulletin-top .ds-header__group,
-  .layout-bulletin .bulletin-top .ds-header__group:first-child,
-  .layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
-    display: contents;
-  }
-  .layout-bulletin .bulletin-top .ds-header__login {
-    justify-self: start;
-  }
   .layout-bulletin .bulletin-top .ds-header__state {
     flex-wrap: wrap;
     gap: var(--ds-space-1) var(--ds-space-3);
-  }
-  .layout-bulletin .bulletin-top .ds-header__commands {
-    justify-self: start;
   }
   .layout-bulletin .ds-topmenu__toggle,
   .layout-bulletin .ds-topmenu__toggle .ds-button-wrap,
@@ -1054,12 +1031,9 @@ html.layout-bulletin {
 
 /* the phone: the banner shrinks and sits over the sysop box */
 @media (max-width: 860px) {
-  .layout-bulletin .bulletin-top {
+  .layout-bulletin .bulletin-top .ds-header__frame {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-space-3);
-  }
-  .layout-bulletin .bulletin-top .ds-header {
-    justify-self: stretch;
   }
 }
 /* the phone: the title's stripe narrows to 8 px with 12 px before the words, as the prototype's under 700 px (the

@@ -10,6 +10,7 @@ import { LAYOUTS, TERMINAL_LAYOUT } from '../registry';
 import { BULLETIN_LAYOUT } from './index';
 import { BANNER, BulletinFrame } from './Frame';
 import { BulletinPreview } from './Preview';
+import { Header } from '../../components/Shell';
 import {
   BULLETIN_THEME_ID,
   bulletinTheme,
@@ -145,19 +146,43 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
     expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
     expect(html).toContain('id="main"');
   });
-  it('puts the ANSI strip first, then the header frame: the banner at the left of the sysop box', () => {
-    const html = draw();
+  // CRSP792 (owner rules A and B, 09 Dec): the banner is the shared header's CRSP logo; the sysop box holds only the
+  // row of the version, the person and Commands. No long product name.
+  it('puts the ANSI strip first, then the header frame: the banner as the logo at the left of the sysop box', () => {
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <BulletinFrame
+          header={
+            <Header
+              product="CI Runners Shared Pool"
+              paletteHint="Ctrl+K"
+              onPalette={() => undefined}
+              menu={<a href="/settings/updates">v1.4.0</a>}
+            />
+          }
+          menu={<nav data-s="menu" />}
+        >
+          <p data-s="page" />
+        </BulletinFrame>
+      </MemoryRouter>,
+    );
     const ansi = html.indexOf('bulletin-ansi');
     const top = html.indexOf('bulletin-top');
+    const product = html.indexOf('ds-header__product');
     const banner = html.indexOf('bulletin-banner');
-    const header = html.indexOf('data-s="header"');
+    const box = html.indexOf('ds-header__controls');
     expect(ansi).toBeGreaterThan(-1);
     expect(ansi).toBeLessThan(top);
-    expect(top).toBeLessThan(banner);
-    expect(banner).toBeLessThan(header);
+    expect(top).toBeLessThan(product);
+    expect(product).toBeLessThan(banner);
+    expect(banner).toBeLessThan(box);
+    expect(html).toContain('role="img" aria-label="CI Runners Shared Pool"');
+    expect(html.replace(/aria-label="[^"]*"/g, '')).not.toMatch(/CI Runners Shared Pool/i);
     expect(css).toMatch(
-      /\.bulletin-top \{[^}]*grid-template-columns: auto minmax\(0, 1fr\)/,
+      /\.bulletin-top \.ds-header__frame \{[^}]*grid-template-columns: auto minmax\(0, 1fr\)/,
     );
+    expect(css).toMatch(/\.bulletin-top \.ds-header__controls \{[^}]*border: 3px double/);
+    expect(css).not.toMatch(/flex-direction: row-reverse/);
   });
   it('draws the CRSP block letters of the prototype, five rows', () => {
     expect(BANNER).toEqual([
