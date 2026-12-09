@@ -1,0 +1,23 @@
+/* Phosphor: main's phosphor.css already draws its CRT over this same frame (inverse title bars, box-drawing frames,
+   caret). Added here: the scan lines and the screen glow, as a fixed overlay that takes no clicks. */
+:root[data-layout='phosphor'] .ds-frame {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--ds-color-primary) 55%, transparent);
+}
+:root[data-layout='phosphor'] .ds-frame::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--ds-color-page) 35%, transparent) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 60%,
+      color-mix(in srgb, var(--ds-color-page) 60%, transparent) 100%
+    );
+  animation: tc-flicker 6s steps(2) infinite;
+}

@@ -1,0 +1,14 @@
+/* Neon: main's neon.css already lights this same frame (horizon line, lit keys, halos). Added here: the tube glow on
+   pane borders and the active tab, breathing slowly. */
+:root[data-layout='neon'] .ds-pane {
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--ds-color-accent) 45%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--ds-color-accent) 20%, transparent);
+  animation: tc-breathe 5s ease-in-out infinite;
+}
+:root[data-layout='neon'] .ds-topmenu__link[aria-current='page'],
+:root[data-layout='neon'] [role='tab'][aria-selected='true'] {
+  text-shadow:
+    0 0 4px var(--ds-color-primary),
+    0 0 12px color-mix(in srgb, var(--ds-color-primary) 60%, transparent);
+}

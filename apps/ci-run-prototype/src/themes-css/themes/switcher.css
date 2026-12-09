@@ -1,0 +1,39 @@
+/* The section's own rows above the console: the Review bar and the Theme switcher. */
+body {
+  margin: 0;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+[data-tc-review] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3, 12px);
+  padding: var(--ds-space-1, 4px) var(--ds-space-4, 16px);
+  border-bottom: 1px solid var(--ds-color-divider);
+  font-size: var(--ds-size-0, 0.875rem);
+}
+.tc-review__name {
+  color: var(--ds-color-text-muted);
+  font-weight: var(--ds-weight-bold, 700);
+}
+[data-tc-switch] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ds-space-2, 8px) var(--ds-space-4, 16px);
+  padding: var(--ds-space-2, 8px) var(--ds-space-4, 16px);
+  border-bottom: 1px solid var(--ds-color-divider);
+  background: var(--ds-color-surface);
+}
+[data-tc-switch] .ds-field {
+  margin: 0;
+  min-width: min(100%, 220px);
+}
+.tc-switch__theme {
+  margin: 0 0 var(--ds-space-2, 8px);
+  color: var(--ds-color-text-muted);
+}
+.tc-switch__theme strong {
+  color: var(--ds-color-primary);
+}

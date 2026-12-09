@@ -11,7 +11,14 @@ const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
 /** Three machines, four jobs running and two waiting: enough for every view to show something. */
 function busyPool() {
-  const run = (id: number, name: string, repo: string, m: string, slot: number) => ({
+  const run = (
+    id: number,
+    name: string,
+    repo: string,
+    m: string,
+    slot: number,
+    min: number,
+  ) => ({
     ...runningJob,
     id,
     job_name: name,
@@ -19,13 +26,13 @@ function busyPool() {
     repository: repo,
     machine_id: m,
     slot,
-    started_at: ago((id % 7) + 1),
+    started_at: ago(min),
   });
   const running = [
-    run(6, 'build', 'octo/app', 'm1', 1),
-    run(7, 'unit tests', 'octo/app', 'm1', 2),
-    run(8, 'lint', 'octo/site', 'm2', 1),
-    run(9, 'e2e', 'octo/api', 'm3', 1),
+    run(6, 'build', 'octo/app', 'm1', 1, 7.1),
+    run(7, 'unit tests', 'octo/app', 'm1', 2, 5.3),
+    run(8, 'lint', 'octo/site', 'm2', 1, 2.6),
+    run(9, 'e2e', 'octo/api', 'm3', 1, 3.7),
   ];
   const machines = [
     machine({ slots_used: 2, running_jobs: running.slice(0, 2) }),

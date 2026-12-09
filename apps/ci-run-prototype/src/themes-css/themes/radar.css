@@ -1,0 +1,67 @@
+/* Radar over the shared frame. Main's Radar drew its own top (brand mark, state, tools), a submenu row and a prompt
+   row; here the shared header, menu and crumb take that look. The rings behind the page are main's radar.css. */
+:root[data-layout='radar'] .ds-header__frame {
+  border-bottom: 1px solid var(--ds-color-border);
+  box-shadow: 0 1px 0 0 color-mix(in srgb, var(--ds-color-primary) 35%, transparent);
+}
+/* The brand mark: a small radar scope drawn before the product name, its sweep turning. */
+:root[data-layout='radar'] .ds-header__product {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2, 8px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-layout='radar'] .ds-header__product::before {
+  content: '';
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  border-radius: 50%;
+  border: 1px solid var(--ds-color-primary);
+  background:
+    radial-gradient(
+      circle,
+      var(--ds-color-primary) 0 12%,
+      transparent 13% 45%,
+      color-mix(in srgb, var(--ds-color-primary) 40%, transparent) 46% 48%,
+      transparent 49%
+    ),
+    conic-gradient(
+      from 0deg,
+      color-mix(in srgb, var(--ds-color-primary) 70%, transparent),
+      transparent 25%
+    );
+  animation: tc-sweep 4s linear infinite;
+}
+:root[data-layout='radar'] .ds-topmenu__list {
+  border-bottom: 1px solid var(--ds-color-divider);
+}
+:root[data-layout='radar'] .ds-topmenu__link[aria-current='page'] {
+  color: var(--ds-color-primary);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--ds-color-primary) 60%, transparent);
+}
+/* The prompt row: the shared crumb, set as a dim command line with a caret mark drawn as a shape. */
+:root[data-layout='radar'] .ds-frame-crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2, 8px);
+  font-family: var(--ds-font-mono);
+  color: var(--ds-color-text-muted);
+  border-bottom: 1px dashed var(--ds-color-divider);
+  padding-block: var(--ds-space-1, 4px);
+  margin-bottom: var(--ds-space-3, 12px);
+}
+:root[data-layout='radar'] .ds-frame-crumb::before {
+  content: '';
+  inline-size: 0;
+  block-size: 0;
+  border-block: 0.35em solid transparent;
+  border-inline-start: 0.5em solid var(--ds-color-primary);
+}
+:root[data-layout='radar'] .ds-pane {
+  border-color: var(--ds-color-border);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
+}
+:root[data-layout='radar'] .ds-keyhints {
+  border-top: 1px solid var(--ds-color-border);
+}
