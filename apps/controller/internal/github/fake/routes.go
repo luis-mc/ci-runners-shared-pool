@@ -818,7 +818,7 @@ func (s *Server) runs(w http.ResponseWriter, r *http.Request, full string) {
 		if ev == "" {
 			ev = "push"
 		}
-		items = append(items, map[string]any{"id": j.RunID, "event": ev, "status": j.Status, "conclusion": j.conclusion(),
+		items = append(items, map[string]any{"id": j.RunID, "run_number": j.RunID, "event": ev, "status": j.Status, "conclusion": j.conclusion(),
 			"name": j.workflow(), "head_branch": j.branch(), "created_at": j.created(),
 			"html_url":        fmt.Sprintf("https://github.com/%s/actions/runs/%d", full, j.RunID),
 			"head_repository": map[string]any{"full_name": head}})

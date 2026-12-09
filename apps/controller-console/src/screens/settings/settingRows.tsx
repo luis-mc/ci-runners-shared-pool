@@ -24,15 +24,7 @@ import { MetricsSettings } from './MetricsSettings';
 import { NetworkSettings } from './ListenAddress';
 import { NotificationsSettings } from './Notifications';
 import { OverflowSettings } from './Overflow';
-import { PublicRepositoriesSettings } from './PublicRepositoriesSettings';
-import {
-  JobTimeoutSetting,
-  PoolShareSetting,
-  QueueOrderSetting,
-  RetentionSetting,
-  updateChoiceOf,
-  queueChoiceOf,
-} from './SettingFields';
+import { RetentionSetting, updateChoiceOf } from './SettingFields';
 import { SignInLengthSettings } from './SignInLength';
 import { TrayLinksSettings } from './TrayLinks';
 import { WebhooksSettings } from './Webhooks';
@@ -59,8 +51,8 @@ function AgentInstallersBody() {
   );
 }
 
-export type SettingGroup = 'Pool' | 'You' | 'System' | 'Advanced';
-export const GROUPS: readonly SettingGroup[] = ['Pool', 'You', 'System', 'Advanced'];
+export type SettingGroup = 'You' | 'System' | 'Advanced';
+export const GROUPS: readonly SettingGroup[] = ['You', 'System', 'Advanced'];
 
 /** What the list shows, by key: the value form of each row (content.md). */
 export type Values = Record<string, string>;
@@ -83,42 +75,11 @@ export interface SettingRow {
   to?: string;
   /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
   savesAtOnce?: boolean;
+  /** The form draws its own panes (Updates): the page adds no Change it frame around them (CRSP772, D426). */
+  ownPanes?: boolean;
 }
 
 export const SETTING_ROWS: readonly SettingRow[] = [
-  {
-    key: 'memory',
-    anchor: 'pool-memory',
-    group: 'Pool',
-    name: 'Memory jobs may use',
-    why: "The share of each machine's memory that CI jobs may fill. At the limit, new jobs wait for a job to end.",
-    effect: 'New jobs start only while a machine is under this share.',
-    aside: 'Change',
-    fallback: 'Open to see',
-    form: (r) => <PoolShareSetting which="memory" onSaved={r} />,
-  },
-  {
-    key: 'cpu',
-    anchor: 'pool-cpu',
-    group: 'Pool',
-    name: 'CPU jobs may use',
-    why: "The share of each machine's processor that CI jobs may use. At the limit, new jobs wait.",
-    effect: 'Takes effect for the next job that starts; jobs already running keep going.',
-    aside: 'Change',
-    fallback: 'Open to see',
-    form: (r) => <PoolShareSetting which="cpu" onSaved={r} />,
-  },
-  {
-    key: 'public',
-    anchor: 'public-repositories',
-    group: 'Pool',
-    name: 'Public repositories',
-    why: 'Code from strangers can run on your machines in a public repository. The pool serves private repositories only unless you turn this on.',
-    effect: 'Public repositories may or may not send jobs to the pool.',
-    aside: 'Change',
-    fallback: 'Off',
-    form: () => <PublicRepositoriesSettings />,
-  },
   {
     key: 'look',
     anchor: 'appearance',
@@ -152,6 +113,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     aside: 'Change',
     fallback: 'Open to see',
     form: () => <UpdatesSettings />,
+    ownPanes: true,
   },
   {
     key: 'notices',
@@ -245,17 +207,6 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     form: () => <AgentInstallersBody />,
   },
   {
-    key: 'timeout',
-    anchor: 'job-timeout',
-    group: 'Advanced',
-    name: 'Job timeout',
-    why: 'A job that runs longer than this is stopped, so a stuck job cannot hold a slot for ever.',
-    effect: 'Applies to jobs that start after you save.',
-    aside: 'Change',
-    fallback: 'Open to see',
-    form: (r) => <JobTimeoutSetting onSaved={r} />,
-  },
-  {
     key: 'logs',
     anchor: 'log-retention',
     group: 'Advanced',
@@ -265,17 +216,6 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     aside: 'Change',
     fallback: 'Open to see',
     form: (r) => <RetentionSetting which="logs" onSaved={r} />,
-  },
-  {
-    key: 'order',
-    anchor: 'queue-order',
-    group: 'Advanced',
-    name: 'Queue order',
-    why: 'Which waiting job gets the next free slot when several wait.',
-    effect: 'Applies to the jobs that wait from now on.',
-    aside: 'Change',
-    fallback: 'Oldest first',
-    form: (r) => <QueueOrderSetting shortest onSaved={r} />,
   },
   {
     key: 'cloud',
@@ -424,12 +364,10 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       settings,
       signIn,
       status,
-      pub,
       backups,
       tokens,
       trays,
       metrics,
-      timers,
       users,
       audit,
       channels,
@@ -442,12 +380,10 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       unwrap(client.GET('/api/v1/settings')),
       unwrap(client.GET('/api/v1/settings/sign-in')),
       lifecycle.status(),
-      unwrap(client.GET('/api/v1/settings/public-repositories')),
       unwrap(client.GET('/api/v1/backups')),
       unwrap(client.GET('/api/v1/auth/cli/tokens')),
       unwrap(client.GET('/api/v1/auth/tray-links')),
       unwrap(client.GET('/api/v1/settings/metrics')),
-      unwrap(client.GET('/api/v1/timer-settings')),
       unwrap(client.GET('/api/v1/users')),
       unwrap(
         client.GET('/api/v1/audit', { params: { query: { limit: 1, kind: 'person' } } }),
@@ -462,16 +398,8 @@ export function useSettingValues(): { values: Values; reload: () => void } {
       r.status === 'fulfilled' ? r.value : undefined;
     const p = ok(pool);
     if (p) {
-      v['memory'] = `${p.budget_memory_pct}% of each machine`;
-      v['cpu'] = `${p.budget_cpu_pct}% of each machine`;
       v['budgets'] =
         `Job slots ${p.default_job_slots}, longest wait ${ok(queue)?.no_runner_wait_minutes ?? '?'} min`;
-    }
-    const q = ok(queue);
-    if (q) {
-      const c = queueChoiceOf(q);
-      v['order'] =
-        c === 'short' ? 'Shortest first' : c === 'fair' ? 'Fair share' : 'Oldest first';
     }
     const s = ok(settings);
     if (s) {
@@ -497,8 +425,6 @@ export function useSettingValues(): { values: Values; reload: () => void } {
             ? lw('policy.idle')
             : lw('policy.manual');
     }
-    const pr = ok(pub);
-    if (pr) v['public'] = pr.enabled ? 'On' : 'Off';
     const b = ok(backups);
     if (b)
       v['backups'] = b.items[0]
@@ -510,8 +436,6 @@ export function useSettingValues(): { values: Values; reload: () => void } {
     if (tl) v['tray-links'] = `${tl.items.length} trays linked`;
     const m = ok(metrics);
     if (m) v['metrics'] = m.running ? `On, ${m.address ?? ''}`.trim() : 'Off';
-    const t = ok(timers);
-    if (t) v['timeout'] = `${t.job_minutes} minutes`;
     const u = ok(users);
     if (u) {
       const admins = u.items.filter((x) => x.role !== 'viewer');

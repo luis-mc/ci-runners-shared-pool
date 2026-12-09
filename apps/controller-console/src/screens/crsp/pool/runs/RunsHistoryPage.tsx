@@ -1,7 +1,9 @@
 // CRSP732 (WP-A; prototype `reporting11.RunsHistoryScreen`): the runs that finished, newest first, filtered by result and
 // repository. The controller sends the newest 100 of a filter; the lead says how many match in all. A row opens its facts
 // and its jobs on a clock. Workflow and actor filters appear when the controller can filter on them (CRSP729/730).
-import { FilterBar, Message, Page, PageHeader, Pane, Table } from '@crsp/ui';
+// CRSP770 (owner 08 Dec): the prototype's title line (counts, live mark), Live/History tabs, the filters in the page's
+// control row, the one run list (a row opens the run's page) and the empty wording inside the pane.
+import { Empty, FilterBar, Page, PageControls, PageHeader, Pane, useNow } from '@crsp/ui';
 import { Load } from '../../../common';
 import {
   HistorySwitch,
@@ -14,14 +16,16 @@ import { RUNS_HISTORY, RUNS_LIVE } from '../../common/links';
 import { useFinishedRuns } from '../../common/model/hooks';
 import { listFilterOf, useRepoNames } from '../../common/model/lists';
 import { useRunTextFilters } from '../../common/model/seams';
-import { RunDetail, runColumns } from '../../common/RunRows';
-import { WORDS, runLabel } from '../../common/words';
+import { RunJobsTable } from '../../common/runJobs';
+import { fact, liveAt } from '../../common/titleLine';
+import { TOP_WORDS, WORDS } from '../../common/words';
 
 export function RunsHistoryPage() {
   return <Reloadable>{(reload) => <RunsHistory reload={reload} />}</Reloadable>;
 }
 
 function RunsHistory({ reload }: { reload: () => void }) {
+  const t = useNow() / 1000;
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const text = useRunTextFilters();
@@ -32,8 +36,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
     names.map((n) => ({ value: n, label: n }));
   return (
     <Page>
-      <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} now="history" />
-      <Load result={finished} what="finished runs" reload={reload} heading="Runs history">
+      <Load result={finished} what="finished runs" reload={reload} heading="Runs">
         {({ rows, total }) => {
           const past = rows.filter(
             (r) =>
@@ -43,55 +46,57 @@ function RunsHistory({ reload }: { reload: () => void }) {
           return (
             <>
               <PageHeader
-                title="Runs history"
-                lead={`The runs that finished, newest first${total > rows.length ? ` (${total} in all, the newest ${rows.length} shown)` : ` (${total})`}. A row opens its facts and its jobs on its clock.`}
-              />
-              <FilterBar
-                label="Finished runs"
-                filters={[
-                  resultDef(f.result ?? '', false),
-                  repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                  ...(text
-                    ? [
-                        {
-                          id: 'workflow',
-                          label: 'Workflow',
-                          value: f.workflow ?? '',
-                          allLabel: 'Every workflow',
-                          options: choices(text.workflows),
-                        },
-                        {
-                          id: 'actor',
-                          label: 'Started by',
-                          value: f.actor ?? '',
-                          allLabel: 'Anyone',
-                          options: choices(text.actors),
-                        },
-                      ]
-                    : []),
+                title="Runs"
+                facts={[
+                  fact(total, TOP_WORDS.finished),
+                  fact(
+                    rows.filter((r) => r.state === 'failed').length,
+                    TOP_WORDS.failed,
+                    'danger',
+                  ),
                 ]}
-                onChange={setF}
-                count={`${past.length} of ${total} runs`}
+                live={liveAt(t)}
               />
+              <HistorySwitch
+                live={RUNS_LIVE}
+                history={RUNS_HISTORY}
+                label="Runs sections"
+              />
+              <PageControls>
+                <FilterBar
+                  label="Finished runs"
+                  filters={[
+                    resultDef(f.result ?? '', false),
+                    repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+                    ...(text
+                      ? [
+                          {
+                            id: 'workflow',
+                            label: 'Workflow',
+                            value: f.workflow ?? '',
+                            allLabel: 'Every workflow',
+                            options: choices(text.workflows),
+                          },
+                          {
+                            id: 'actor',
+                            label: 'Started by',
+                            value: f.actor ?? '',
+                            allLabel: 'Anyone',
+                            options: choices(text.actors),
+                          },
+                        ]
+                      : []),
+                  ]}
+                  onChange={setF}
+                  fold={false}
+                  count={`${past.length} of ${total} runs`}
+                />
+              </PageControls>
               <Pane title="Finished runs" count={past.length}>
                 {past.length === 0 ? (
-                  <Message tone="note" dismissible={false}>
-                    {WORDS.noFinishedRun}
-                  </Message>
+                  <Empty title={WORDS.noFinishedRun} />
                 ) : (
-                  <Table
-                    caption="Finished runs"
-                    columns={runColumns(true)}
-                    rows={past}
-                    rowKey={(r) => String(r.def.id)}
-                    rowLabel={(r) => runLabel(r.def)}
-                    fold="lines"
-                    detail={{
-                      label: WORDS.jobs,
-                      rowOpen: true,
-                      render: (r) => <RunDetail run={r} />,
-                    }}
-                  />
+                  <RunJobsTable caption="Finished runs" runs={past} time="history" />
                 )}
               </Pane>
             </>

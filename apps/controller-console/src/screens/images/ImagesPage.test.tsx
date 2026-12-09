@@ -1,5 +1,5 @@
-// LOOK187 (prototype `ImagesScreen`, `ImageProblems`, `ImageFolds`): one page, no tab row; what needs you first,
-// Images beside Caches, then four folds. The route is wired at the Setup switch (LOOK192): /setup/shared/images.
+// CRSP768 (prototype LOOK145-review-1207 `ImagesScreen`, D346): one Images page with eight tabs, each its own
+// address; a failed build waits for the owner above the tabs; Rebuild now sits on Builds, Clear on Caches.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
@@ -61,6 +61,9 @@ const api = (images: Schemas['Image'][], caches: Schemas['Cache'][] = []) =>
     .on('GET', '/api/v1/caches/hub', hub())
     .on('GET', '/api/v1/github/repositories', { items: [] })
     .on('GET', '/api/v1/dependencies/store', { items: [] })
+    .on('GET', '/api/v1/registry/images', { items: [] })
+    .on('GET', '/api/v1/registry/builds', { items: [] })
+    .on('GET', '/api/v1/image-profiles', { items: [] })
     .on('GET', '/api/v1/registry/overview', {
       where: { host: 'h:1', folder: '/r', read_only: false, running: true },
       budgets: [],
@@ -70,51 +73,113 @@ const api = (images: Schemas['Image'][], caches: Schemas['Cache'][] = []) =>
       in_flight: { builds: 0, pulls: 0, pushes: 0 },
     });
 
-describe('Images and caches page', () => {
-  it('is one page with no tab row and the four folds', async () => {
-    // CRSP738: Setup moved under /pool (OLD_TO_NEW)
-    renderApp(api([image()], [cache()]), '/pool/shared/images');
-    await screen.findByRole('heading', { name: 'Images and caches', level: 1 });
-    expect(screen.queryByRole('tab', { name: 'Caches' })).toBeNull();
-    expect(screen.queryByRole('tab', { name: 'Registry' })).toBeNull();
-    for (const t of ['Image for each repository', 'Cache use', 'Registry', 'Downloads'])
-      expect(await screen.findByRole('heading', { name: t })).toBeTruthy();
-    expect(screen.queryByText('Needs you')).toBeNull();
-  });
-
-  it('groups images by system with the prototype row words', async () => {
+describe('Images page', () => {
+  it('has the eight tabs of the prototype, Images first, and the count of images up to date', async () => {
     renderApp(
-      api([image(), image({ id: 'i2', os: 'macos', machine_id: 'm1' })]),
+      api([image(), image({ id: 'i2', needs_rebuild: true })]),
       '/pool/shared/images',
     );
-    const linux = await screen.findByRole('heading', { name: /^Linux/ });
-    expect(linux).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /^macOS/ })).toBeTruthy();
-    expect(screen.getAllByText('up to date').length).toBe(2);
-    expect(screen.getAllByRole('button', { name: 'Rebuild now' }).length).toBe(2);
+    await screen.findByRole('heading', { name: 'Images', level: 1 });
+    const row = await screen.findByRole('tablist', { name: 'Images tabs' });
+    const tabs = within(row).getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      'Images',
+      'Builds',
+      'Profiles',
+      'Caches',
+      'Mirror',
+      'Retention',
+      'Scans',
+      'Settings',
+    ]);
+    expect(tabs[0]?.getAttribute('aria-selected')).toBe('true');
+    expect(await screen.findByText(/of 2 images up to date/)).toBeTruthy();
+    expect(screen.queryByText('Image registry')).toBeNull();
   });
 
-  it('puts a failed build first, with the old image still used, and Build again', async () => {
+  it('gives each tab its own address', async () => {
+    renderApp(api([image()]), '/pool/shared/images?tab=scans');
+    expect(
+      (await screen.findByRole('tab', { name: 'Scans' })).getAttribute('aria-selected'),
+    ).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Profiles' }));
+    expect(
+      (await screen.findByRole('tab', { name: 'Profiles' })).getAttribute(
+        'aria-selected',
+      ),
+    ).toBe('true');
+    expect(
+      await screen.findByRole('heading', { name: /Image profile per repository/ }),
+    ).toBeTruthy();
+  });
+
+  it('lists every repository on Profiles with its profile against the default (LOOK236)', async () => {
+    const profile = (id: string, title: string): Schemas['ImageProfile'] =>
+      ({
+        id,
+        title,
+        kind: 'standard',
+        layers: [],
+        toolchains: [],
+        services: [],
+        repositories: [],
+      }) as unknown as Schemas['ImageProfile'];
+    const choice = (chosen: string): Schemas['RepositoryImageProfile'] => ({
+      chosen,
+      profile: profile('base', 'Base'),
+      choices: [profile('base', 'Base'), profile('rust', 'Rust')],
+    });
+    renderApp(
+      api([image()])
+        .on('GET', '/api/v1/github/repositories', {
+          items: [
+            { id: 1, full_name: 'luis-mc/alpha' },
+            { id: 2, full_name: 'luis-mc/beta' },
+          ],
+        })
+        .on('GET', '/api/v1/repositories/1/image-profile', choice(''))
+        .on('GET', '/api/v1/repositories/2/image-profile', choice('rust')),
+      '/pool/shared/images?tab=profiles',
+    );
+    expect(await screen.findByRole('combobox', { name: 'alpha' })).toBeTruthy();
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'beta' }).value).toBe(
+      'rust',
+    );
+    expect(screen.getAllByText('Default: Let crsp decide')).toHaveLength(2);
+    expect(screen.getAllByText('Same as default')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Extra packages' })).toHaveLength(2);
+  });
+
+  it('puts a failed build above the tabs, with the old image still used, and Build again', async () => {
     renderApp(
       api([image({ state: 'failed', error: 'the download timed out' })]),
       '/pool/shared/images',
     );
-    const needs = await screen.findByRole('heading', { name: /Needs you/ });
-    expect(needs).toBeTruthy();
-    expect(screen.getByText(/the download timed out/)).toBeTruthy();
+    expect(await screen.findByText(/the download timed out/)).toBeTruthy();
     expect(screen.getByText(/is still used\./)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Build again' })).toBeTruthy();
   });
 
-  it('clears a cache after asking, and says what it keeps', async () => {
+  it('keeps Rebuild now on the Builds tab, one for each machine image', async () => {
+    renderApp(
+      api([image(), image({ id: 'i2', os: 'macos' })]),
+      '/pool/shared/images?tab=builds',
+    );
+    expect(await screen.findByText(/No builds yet\./)).toBeTruthy();
+    expect((await screen.findAllByRole('button', { name: /^Rebuild now/ })).length).toBe(
+      2,
+    );
+    expect(screen.getAllByText('up to date').length).toBe(2);
+  });
+
+  it('clears a cache on the Caches tab after asking', async () => {
     const a = api([image()], [cache()]).on('POST', '/api/v1/caches/:id/wipe', () =>
       apiError(409, 'needs_confirmation', 'Needs a yes.', [
         { kind: 'cache', id: 'c1', text: 'Tool cache of crsp-linux-1, 3.2 GB' },
       ]),
     );
-    // CRSP738: Setup moved under /pool (OLD_TO_NEW)
-    renderApp(a, '/pool/shared/images');
-    fireEvent.click(await screen.findByRole('button', { name: 'Clear' }));
+    renderApp(a, '/pool/shared/images?tab=caches');
+    fireEvent.click(await screen.findByRole('button', { name: /^Clear/ }));
     const dialog = await screen.findByRole('dialog', {
       name: 'Clear Tool cache of crsp-linux-1?',
     });
@@ -122,10 +187,5 @@ describe('Images and caches page', () => {
     expect(a.calls.filter((c) => c.query.get('confirm')).length).toBe(0);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(
-      screen.getByText(
-        /crsp clears the oldest entries by itself when a machine runs low/,
-      ),
-    ).toBeTruthy();
   });
 });

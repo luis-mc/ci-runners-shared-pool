@@ -54,9 +54,6 @@
 .layout-radar .radar-menu {
   border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
 }
-.layout-radar .radar-menu .ds-topmenu__toggle {
-  display: none;
-}
 .layout-radar .radar-menu .ds-topmenu__list {
   gap: 0 var(--ds-space-1);
 }
@@ -233,28 +230,10 @@
   }
 }
 
-/* phone: one Menu button opens the areas and the sub-pages as a column */
+/* phone: the shared phone menu (`PhoneMenu`): one Menu button, the area's pages as a row, the areas in a sheet */
 @media (max-width: 699px) {
   .layout-radar .radar-menu .ds-topmenu__toggle {
-    display: block;
     padding-block: var(--ds-space-2);
-  }
-  .layout-radar .radar-menu__panel[data-open='false'] {
-    display: none;
-  }
-  .layout-radar .radar-menu__panel {
-    padding-block-end: var(--ds-space-2);
-  }
-  .layout-radar .radar-menu .ds-topmenu__list {
-    flex-direction: column;
-  }
-  .layout-radar .radar-menu .ds-topmenu__link {
-    justify-content: flex-start;
-    border-block-end: 0;
-    border-inline-start: var(--ds-border-thick) solid transparent;
-  }
-  .layout-radar .radar-menu .ds-topmenu__link[aria-current='page'] {
-    border-inline-start-color: var(--ds-color-primary);
   }
   .layout-radar .radar-tools {
     margin-inline-start: 0;
@@ -263,8 +242,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .layout-radar .radar-cmd,
-  .layout-radar .radar-hits,
-  .layout-radar .radar-menu__panel {
+  .layout-radar .radar-hits {
     transition: none;
   }
 }

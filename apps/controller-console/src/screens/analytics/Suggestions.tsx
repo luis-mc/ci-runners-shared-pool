@@ -1,160 +1,68 @@
-// Analytics > Suggestions (LOOK181, prototype SuggestionsScreen): the ranked list with a Review before applying fold
-// per row, Details, Hide is on the suggestion page, and the "Hidden for 7 days" fold with Show it again (P9).
-// Minutes are the API's estimate a week (Q-A7). No repository chips (Q-A4).
-import {
-  Button,
-  Disclosure,
-  Empty,
-  LinkButton,
-  Message,
-  Page,
-  PageHeader,
-  Pane,
-  Section,
-  Stack,
-  Status,
-  Strong,
-  Text,
-  TextLink,
-} from '@crsp/ui';
-import { useState } from 'react';
-import { useClient } from '../../api/api';
-import { useCommand } from '../../api/hooks';
+// Analytics > Suggestions (CRSP746, prototype LOOK215 `SuggestionsScreen`): every suggestion ranked by the minutes it
+// saves, with the Status chips (All, open, applied, hidden), its one action and a row detail. Nothing changes until
+// a person presses an action. A suggestion is a finding of the insights API.
+import { Message, Page, PageHeader, Pane, useQueryFilters } from '@crsp/ui';
 import { Load } from '../common';
-import { unhideFinding, useFindings } from '../insights/api';
-import {
-  BACKLOG_WORDS,
-  SUGGESTION_WORDS as W,
-  confidenceOf,
-  ranked,
-  savesWords,
-  suggestionsLead,
-  titleWithRepository,
-  type Finding,
-} from '../insights/words';
-import { ReviewBlock } from './ReviewBlock';
+import { useFindings } from '../insights/api';
+import { ranked, type Finding } from '../insights/words';
+import { ANALYTICS_WORDS as W, plural } from './analyticsWords';
+import { AnalyticsFilters } from './filters';
+import { SuggestionTable, stateOf, type SuggestionState } from './SuggestionParts';
 
-export const suggestionPath = (f: Pick<Finding, 'id'>): string =>
-  `/analytics/suggestions/${f.id}`;
-
-function Row({
-  f,
-  rank,
-  applied,
-  onApplied,
-}: {
-  f: Finding;
-  rank: number;
-  applied: boolean;
-  onApplied: () => void;
-}) {
-  return (
-    <Stack gap="tight">
-      <Text>
-        <Status kind={applied ? 'ok' : 'info'} word={applied ? 'applied' : `#${rank}`} />{' '}
-        <TextLink to={suggestionPath(f)}>
-          <Strong>{titleWithRepository(f)}</Strong>
-        </TextLink>
-      </Text>
-      <Text tone="muted">
-        {`${f.fix} ${savesWords(f.minutes_saved_week)} Confidence: ${confidenceOf(f)}.`}
-      </Text>
-      <Text>
-        <LinkButton to={suggestionPath(f)}>{W.details}</LinkButton>
-      </Text>
-      {f.action_kind && !applied ? (
-        <Disclosure summary={`${W.review}: ${f.title}`}>
-          <ReviewBlock finding={f} onApplied={onApplied} />
-        </Disclosure>
-      ) : null}
-    </Stack>
-  );
-}
-
-function HiddenRow({ f, onShown }: { f: Finding; onShown: () => void }) {
-  const client = useClient();
-  const show = useCommand(async () => {
-    await unhideFinding(client, f.id);
-    onShown();
-  });
-  return (
-    <Stack gap="tight">
-      <Text>
-        {titleWithRepository(f)}{' '}
-        <Button onPress={() => void show.run()} busy={show.busy} busyLabel={W.showing}>
-          {W.showAgain}
-        </Button>
-      </Text>
-      {show.error ? (
-        <Message tone="problem" dismissible={false}>
-          {show.error}
-        </Message>
-      ) : null}
-    </Stack>
-  );
-}
+export const SUGGESTIONS_LEAD =
+  'Ranked by minutes saved a week. Nothing changes until you press its action.';
 
 export function Suggestions() {
   const open = useFindings(undefined);
   const hidden = useFindings(undefined, 'hidden');
-  const [applied, setApplied] = useState<ReadonlySet<number>>(new Set());
-  const reloadAll = () => {
+  const resolved = useFindings(undefined, 'resolved');
+  const [fv, setFv] = useQueryFilters(['status']);
+  const status = (fv.status || 'open') as SuggestionState | 'all';
+  const reload = () => {
     open.reload();
     hidden.reload();
+    resolved.reload();
   };
+  const items = (r: typeof open): Finding[] =>
+    r.result.state === 'ready' ? r.result.data.items : [];
+  const byId = new Map<number, Finding>();
+  for (const f of [...items(resolved), ...items(hidden), ...items(open)])
+    byId.set(f.id, f);
+  const all = ranked([...byId.values()]);
+  const count = (st: SuggestionState) => all.filter((f) => stateOf(f) === st).length;
+  const rows = all.filter((f) => status === 'all' || stateOf(f) === status);
   return (
     <Page>
-      <Load
-        result={open.result}
-        what="the suggestions"
-        reload={open.reload}
-        heading={W.title}
-      >
-        {(page) => {
-          const items = ranked(page.items);
-          const still = items.filter((f) => !applied.has(f.id)).length;
-          const list = hidden.result.state === 'ready' ? hidden.result.data.items : [];
-          return (
-            <>
-              <PageHeader title={W.title} lead={suggestionsLead(still)} />
-              {page.not_read_yet ? (
-                <Message tone="note" dismissible={false}>
-                  {BACKLOG_WORDS(page.not_read_yet.jobs, page.not_read_yet.until)}
-                </Message>
-              ) : null}
-              <Section title={W.ranked} count={items.length}>
-                {items.length === 0 ? (
-                  <Empty title="Nothing to do. crsp found no waste in the last 7 days." />
-                ) : (
-                  <Stack>
-                    {items.map((f, i) => (
-                      <Row
-                        key={f.id}
-                        f={f}
-                        rank={i + 1}
-                        applied={applied.has(f.id)}
-                        onApplied={() => setApplied((s) => new Set(s).add(f.id))}
-                      />
-                    ))}
-                  </Stack>
-                )}
-              </Section>
-              {list.length > 0 ? (
-                <Pane
-                  title={W.hidden}
-                  count={list.length}
-                  fold={{ summary: list.map((f) => f.title).join('; ') }}
-                >
-                  <Stack>
-                    {list.map((f) => (
-                      <HiddenRow key={f.id} f={f} onShown={reloadAll} />
-                    ))}
-                  </Stack>
-                </Pane>
-              ) : null}
-            </>
-          );
-        }}
+      <PageHeader title={W.suggestions} lead={SUGGESTIONS_LEAD} />
+      <AnalyticsFilters
+        label={W.suggestions}
+        filters={[
+          {
+            id: 'status',
+            label: W.status,
+            kind: 'chips',
+            value: status,
+            options: [
+              { value: 'all', label: 'All', count: all.length },
+              { value: 'open', label: W.open, count: count('open') },
+              { value: 'applied', label: W.applied, count: count('applied') },
+              { value: 'hidden', label: W.hidden, count: count('hidden') },
+            ],
+          },
+        ]}
+        onChange={(id, v) => setFv(id, v === 'open' ? '' : v)}
+        count={plural(rows.length, 'suggestion', 'suggestions')}
+      />
+      <Load result={open.result} what="the suggestions" reload={reload}>
+        {() => (
+          <Pane title={W.suggestions} count={rows.length}>
+            {rows.length === 0 ? (
+              <Message tone="note">{W.noSuggestion}</Message>
+            ) : (
+              <SuggestionTable rows={rows} onChanged={reload} detail />
+            )}
+          </Pane>
+        )}
       </Load>
     </Page>
   );

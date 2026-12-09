@@ -1,12 +1,14 @@
-// Analytics > Run failures (LOOK183, Q-A12): the workflows that fail most, and how many of those failures pass on a
-// second try, over the one shared range. This file passes data only.
+// Analytics > Run failures (CRSP746, prototype LOOK215 `Failures7Screen`): the workflows that fail most, and how many
+// of those failures pass on a second try, over the one shared range. Like the prototype the page has no filter row;
+// it follows the range chosen on the other Analytics pages. This file passes data only.
 import {
   ActionBar,
   BarList,
   LinkButton,
   Message,
+  Page,
+  PageHeader,
   Pane,
-  Stack,
   Text,
   TrendChart,
   formatNumber,
@@ -19,8 +21,10 @@ import { rangeWords, useAnalyticsRange } from './range';
 import { JOBS_HISTORY, listPath, runPath } from '../crsp/common/paths';
 
 type Item = Schemas['WorkflowFailure'];
+type Cause = Schemas['AnalyticsCauseRow'];
 
 export const FAILURES_WORDS = {
+  title: 'Run failures',
   lead: 'Which repositories and workflows fail most, and how many of those failures pass on a second try.',
   ratePane: 'Failure rate by workflow',
   rateLabel: 'Workflows ranked by the share of runs that failed',
@@ -36,9 +40,54 @@ export const FAILURES_WORDS = {
   bar: (i: Item) =>
     `${pct(i)}% failed (${formatNumber(i.failed)} of ${formatNumber(i.runs)} runs, ${formatNumber(i.flaky)} flaky)`,
   linkName: (i: Item) => `failed runs of ${i.repository} ${i.workflow}`,
+  rerunPane: 'Passed on a re-run',
+  rerunLabel: (days: number) => `Failed jobs run again, by cause, ${rangeWords(days)}`,
+  rerunText: (c: Cause['reruns']) =>
+    `${formatNumber(c.rerun_passed)} of ${formatNumber(c.failed_rerun)} passed on a re-run${lastRerun(c)}`,
+  rerunLinkName: (label: string) => `Failed jobs of ${label.toLowerCase()}, run again`,
   covered: (have: number, want: number) =>
     `History reaches back ${have} of ${want} days.`,
 } as const;
+
+const CAUSE_LABELS: Record<Cause['cause'], string> = {
+  code: 'The code',
+  flaky: 'A flaky test',
+  runner: 'The runner or machine',
+  cancelled: 'Cancelled by a newer push',
+};
+
+/** ", last passed 8 Dec, 13:05" from the newest re-run; nothing when none carries a result or a time. */
+function lastRerun(r: Cause['reruns']): string {
+  const at = r.last_at === undefined ? undefined : new Date(r.last_at);
+  const when =
+    at === undefined || Number.isNaN(at.getTime())
+      ? ''
+      : ` ${at.toLocaleString('en-GB', {
+          day: 'numeric',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          timeZone: 'UTC',
+        })}`;
+  const what = r.last_result ?? '';
+  return what === '' && when === ''
+    ? ''
+    : `, last ${what}${when}`.replace('last  ', 'last ');
+}
+
+/** The causes whose failed jobs were run again: only real counts become a row. */
+export function rerunItems(causes: readonly Cause[]): BarItem[] {
+  return causes
+    .filter((c) => c.reruns.failed_rerun > 0)
+    .map((c) => ({
+      key: c.cause,
+      label: CAUSE_LABELS[c.cause],
+      value: c.reruns.rerun_passed,
+      text: FAILURES_WORDS.rerunText(c.reruns),
+      linkName: FAILURES_WORDS.rerunLinkName(CAUSE_LABELS[c.cause]),
+      to: listPath(JOBS_HISTORY, { result: 'failed' }),
+    }));
+}
 
 const pct = (i: Item): number => Math.round((i.failed / Math.max(1, i.runs)) * 100);
 const share = (i: Item): number => i.failed / Math.max(1, i.runs);
@@ -69,10 +118,22 @@ export function Failures() {
       ),
     [client, days],
   );
+  const causes = useLoad(
+    (signal) =>
+      unwrap(
+        client.GET('/api/v1/analytics/failure-causes', {
+          params: { query: { days } },
+          signal,
+        }),
+      ),
+    [client, days],
+  );
+  const reruns =
+    causes.result.state === 'ready' ? rerunItems(causes.result.data.causes) : [];
   const W = FAILURES_WORDS;
   return (
-    <Stack gap="section">
-      <Text tone="muted">{W.lead}</Text>
+    <Page>
+      <PageHeader title={W.title} lead={W.lead} />
       <Load result={result} what="the run failures" reload={reload}>
         {(f) => {
           const ranked = rankFailures(f.items);
@@ -100,9 +161,36 @@ export function Failures() {
                   )}
                 </Message>
               ) : null}
+              <Pane title={W.ratePane} count={items.length}>
+                <BarList label={W.rateLabel} items={items} empty={W.noWorkflows} />
+              </Pane>
+              <Pane title={W.flakePane}>
+                <TrendChart
+                  label={W.flakeLabel(days)}
+                  unit="percent"
+                  emptyText={W.empty}
+                  series={[
+                    {
+                      id: 'flake',
+                      label: 'Flaky share of failures',
+                      points: (f.flake_trend ?? []).map((d) => ({
+                        x: Date.parse(`${d.day}T00:00:00Z`),
+                        y: d.value * 100,
+                      })),
+                    },
+                  ]}
+                />
+                <Text>{W.explain(flaky, failed)}</Text>
+              </Pane>
+              {reruns.length > 0 ? (
+                <Pane title={W.rerunPane} count={reruns.length}>
+                  <BarList label={W.rerunLabel(days)} items={reruns} />
+                </Pane>
+              ) : null}
               {worst?.latest_failed_run_id === undefined ? null : (
+                // The screen's next step, so its one primary, in the action bar (UX-4, UX-71).
                 <ActionBar
-                  label="Open the latest failed run"
+                  label={W.title}
                   primary={
                     <LinkButton kind="primary" to={runPath(worst.latest_failed_run_id)}>
                       {W.openLatest}
@@ -110,33 +198,10 @@ export function Failures() {
                   }
                 />
               )}
-              <Pane title={W.ratePane} count={items.length}>
-                <BarList label={W.rateLabel} items={items} empty={W.noWorkflows} />
-              </Pane>
-              <Pane title={W.flakePane}>
-                <Stack>
-                  <TrendChart
-                    label={W.flakeLabel(days)}
-                    unit="percent"
-                    emptyText={W.empty}
-                    series={[
-                      {
-                        id: 'flake',
-                        label: 'Flaky share of failures',
-                        points: (f.flake_trend ?? []).map((d) => ({
-                          x: Date.parse(`${d.day}T00:00:00Z`),
-                          y: d.value * 100,
-                        })),
-                      },
-                    ]}
-                  />
-                  <Text>{W.explain(flaky, failed)}</Text>
-                </Stack>
-              </Pane>
             </>
           );
         }}
       </Load>
-    </Stack>
+    </Page>
   );
 }

@@ -1,4 +1,4 @@
-// LOOK176: the header (status, update line, Needs you) and the Pool tabs per layout.
+// LOOK176, CRSP767: the header and the Pool tabs per layout.
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../testing/mock';
@@ -31,18 +31,37 @@ const api = () =>
     .on('GET', '/api/v1/jobs', { items: [] })
     .on('GET', '/api/v1/github/repositories', { items: [], stale: { stale: false } });
 
+// CRSP767: the header is the prototype's: the brand, Commands and the version link. The pool status, the update line and
+// Needs you moved to the overview (its title line and its panes).
 describe('header', () => {
-  it('says how many machines are online and draining', async () => {
+  it('holds the brand, Commands and the version link to Updates, and no status line', async () => {
     renderApp(api(), '/');
-    expect(await screen.findByText('2 of 2 machines online, 1 draining.')).toBeTruthy();
+    await screen.findByRole('heading', { level: 1, name: 'CRSP' });
+    const header = document.querySelector('header.ds-header') as HTMLElement;
+    expect(within(header).getByText('CI Runners Shared Pool')).toBeTruthy();
+    expect(within(header).getByRole('button', { name: /Commands/ })).toBeTruthy();
+    expect(
+      (await within(header).findByRole('link', { name: 'v1.4.0' })).getAttribute('href'),
+    ).toBe('/settings/updates');
+    for (const gone of [/machines? online/, /up to date/, /live updates/, /Needs you/])
+      expect(within(header).queryByText(gone)).toBeNull();
   });
 
-  it('shows the update line with a link to Updates', async () => {
+  // CRSP772 (D424): one header row (version, the person's menu, Commands; no role beside the login) and no footer.
+  it('is one row with no role beside the login, and the frame has no footer', async () => {
     renderApp(api(), '/');
-    expect(await screen.findByText('v1.4.0, up to date.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Updates' }).getAttribute('href')).toBe(
-      '/settings/updates',
-    );
+    await screen.findByRole('heading', { level: 1, name: 'CRSP' });
+    const header = document.querySelector('header.ds-header') as HTMLElement;
+    expect(header.querySelector('.ds-header__role')).toBeNull();
+    expect(document.querySelector('.ds-keyhints')).toBeNull();
+    expect(screen.queryByRole('contentinfo', { name: 'Keys' })).toBeNull();
+    expect(screen.queryByText(/^Data as of/)).toBeNull();
+  });
+
+  it('draws no command line under the title', async () => {
+    renderApp(api(), '/');
+    await screen.findByRole('heading', { level: 1, name: 'CRSP' });
+    expect(screen.queryByText(/^crsp /)).toBeNull();
   });
 });
 
@@ -54,16 +73,19 @@ describe('Pool pages', () => {
     ['bulletin', 'Pool map'],
   ])('%s names its visual view %s', async (layout, name) => {
     renderApp(api(), '/runs', { layout });
-    const views = await screen.findByRole('group', { name: 'View' });
-    expect(within(views).getByRole('button', { name })).toBeTruthy();
+    const views = await screen.findByRole('tablist', { name: 'View' });
+    expect(within(views).getByRole('tab', { name })).toBeTruthy();
   });
 
-  it.each(['/runs', '/jobs', '/repositories'])('%s opens Live', async (from) => {
+  it.each([
+    ['/runs', 'Runs sections'],
+    ['/jobs', 'Jobs sections'],
+    ['/repositories', 'Repositories sections'],
+  ])('%s opens Live', async (from, label) => {
     renderApp(api(), from, { layout: 'current' });
-    const show = await screen.findByRole('group', { name: 'Show' });
-    expect(
-      within(show).getByRole('button', { name: 'Live', pressed: true }),
-    ).toBeTruthy();
+    // CRSP770: Live and History are the page's tab row.
+    const tabs = await screen.findByRole('tablist', { name: label });
+    expect(within(tabs).getByRole('tab', { name: 'Live', selected: true })).toBeTruthy();
   });
 
   it('opens Queue analysis at /analytics/queue', async () => {

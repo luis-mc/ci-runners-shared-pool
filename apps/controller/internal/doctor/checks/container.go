@@ -86,7 +86,7 @@ func machineSubjectOf(p ContainerPool) doctor.Subject {
 }
 
 func cannotProbe(check string, s doctor.Subject, what, why string) doctor.Finding {
-	return doctor.Finding{Check: check, Subject: s, Severity: doctor.Warn, Title: what + ": cannot probe",
+	return doctor.Finding{Check: check, Subject: s, Severity: doctor.Warn, Title: what + ": cannot probe", Saw: why,
 		Detail: why + " The probe could not run, so nothing is known about it.",
 		Fix:    doctor.Fix{Text: "Check that the container engine answers, then run the doctor again.", Command: "crsp doctor --check container.engine"}}
 }
@@ -151,6 +151,7 @@ func (c *containerChecks) engine(ctx context.Context, env doctor.Env) []doctor.F
 		case !st.Usable:
 			out = append(out, doctor.Finding{Check: "container.engine", Subject: s, Severity: doctor.Fail,
 				Title: "The container engine does not answer", Detail: st.Reason + ".",
+				Saw: "The engine of " + p.MachineName + " is not usable: " + st.Reason + ".",
 				Fix: doctor.Fix{Text: "Start or install the container engine. Container runners need it.", Link: machineLink(doctor.Machine{ID: p.MachineID})}})
 		default:
 			out = append(out, doctor.Finding{Check: "container.engine", Subject: s, Severity: doctor.OK,
@@ -179,13 +180,13 @@ func (c *containerChecks) imageCurrent(ctx context.Context, env doctor.Env) []do
 			out = append(out, cannotProbe("container.image.current", s, "The image of "+p.Name, "The engine call failed ("+firstLineOf(err.Error())+")."))
 		case res.ExitCode != 0 && strings.Contains(strings.ToLower(res.Stderr), "no such image"):
 			out = append(out, doctor.Finding{Check: "container.image.current", Subject: s, Severity: doctor.Fail,
-				Title: "The image of " + p.Name + " is not built", Detail: p.Image + " is not on " + p.MachineName + ".",
+				Title: "The image of " + p.Name + " is not built", Saw: "Image " + p.Image + " was not found on " + p.MachineName + ".", Detail: p.Image + " is not on " + p.MachineName + ".",
 				Fix: doctor.Fix{Text: "Build the image for this pool.", Command: "crsp images build " + p.Name}})
 		case res.ExitCode != 0:
 			out = append(out, cannotProbe("container.image.current", s, "The image of "+p.Name, "The engine said: "+firstLineOf(res.Stderr)+"."))
 		case strings.TrimSpace(res.Stdout) != p.ImageKey:
 			out = append(out, doctor.Finding{Check: "container.image.current", Subject: s, Severity: doctor.Fail,
-				Title: "The image of " + p.Name + " is out of date", Detail: "The image was built from another set of layers or pinned versions than the pool declares now.",
+				Title: "The image of " + p.Name + " is out of date", Saw: "The image of " + p.Name + " carries key " + shortKey(strings.TrimSpace(res.Stdout)) + ", the pool declares " + shortKey(p.ImageKey) + ".", Detail: "The image was built from another set of layers or pinned versions than the pool declares now.",
 				Fix: doctor.Fix{Text: "Rebuild the image for this pool.", Command: "crsp images build " + p.Name}})
 		default:
 			out = append(out, doctor.Finding{Check: "container.image.current", Subject: s, Severity: doctor.OK,
@@ -234,7 +235,7 @@ func (c *containerChecks) layerTools(ctx context.Context, env doctor.Env) []doct
 			tools, known := container.LayerTools(name)
 			if !known {
 				out = append(out, doctor.Finding{Check: "container.layer.tools", Subject: s, Severity: doctor.Fail,
-					Title: "The layer " + name + " is not known", Detail: "Known layers: " + strings.Join(container.LayerNames(), ", ") + ".",
+					Title: "The layer " + name + " is not known", Saw: "Layer " + name + " is not one of the " + strconv.Itoa(len(container.LayerNames())) + " known layers.", Detail: "Known layers: " + strings.Join(container.LayerNames(), ", ") + ".",
 					Fix: doctor.Fix{Text: "Remove the layer from the pool settings or fix its name."}})
 				continue
 			}
@@ -267,7 +268,8 @@ func probeLayer(ctx context.Context, eng container.Engine, p ContainerPool, s do
 	}
 	if len(missing) > 0 {
 		return doctor.Finding{Check: "container.layer.tools", Subject: s, Severity: doctor.Fail,
-			Title: "The image of " + p.Name + " lacks tools of layer " + name, Detail: "Not found in the image: " + strings.Join(missing, ", ") + ".",
+			Title: "The image of " + p.Name + " lacks tools of layer " + name,
+			Saw:   fmt.Sprintf("%d of %d tools of layer %s are missing: %s.", len(missing), len(tools), name, strings.Join(missing, ", ")), Detail: "Not found in the image: " + strings.Join(missing, ", ") + ".",
 			Fix: doctor.Fix{Text: "Rebuild the image for this pool.", Command: "crsp images build " + p.Name}}
 	}
 	return doctor.Finding{Check: "container.layer.tools", Subject: s, Severity: doctor.OK, Title: "Every tool of layer " + name + " is in the image of " + p.Name}
@@ -297,7 +299,7 @@ func (c *containerChecks) toolCache(ctx context.Context, env doctor.Env) []docto
 			out = append(out, cannotProbe("container.toolcache", s, "The tool cache of "+p.Name, "The engine call failed ("+firstLineOf(err.Error())+")."))
 		case res.ExitCode == 0 && strings.Contains(res.Stdout, "not-writable"):
 			out = append(out, doctor.Finding{Check: "container.toolcache", Subject: s, Severity: doctor.Fail,
-				Title: "The tool cache of " + p.Name + " cannot be written", Detail: "The job user " + p.JobUser + " cannot create a file in " + p.CacheDir + " on " + p.MachineName + ". Jobs would download every tool again, or fail.",
+				Title: "The tool cache of " + p.Name + " cannot be written", Saw: "A test file could not be created in " + p.CacheDir + " as user " + p.JobUser + ".", Detail: "The job user " + p.JobUser + " cannot create a file in " + p.CacheDir + " on " + p.MachineName + ". Jobs would download every tool again, or fail.",
 				Fix: doctor.Fix{Text: "Give the job user write access to the folder, or let the agent make it again.", Command: "crsp pool repair-cache " + p.Name}})
 		case res.ExitCode == 0 && strings.Contains(res.Stdout, "writable"):
 			out = append(out, doctor.Finding{Check: "container.toolcache", Subject: s, Severity: doctor.OK, Title: "The tool cache of " + p.Name + " is writable"})
@@ -319,6 +321,7 @@ func (c *containerChecks) records(ctx context.Context, env doctor.Env) []doctor.
 		}
 		out = append(out, doctor.Finding{Check: "container.records", Subject: s, Severity: doctor.Warn,
 			Title:  "The settings and records of " + p.Name + " differ",
+			Saw:    fmt.Sprintf("The pool says %d runners, %d are recorded.", p.DeclaredRunners, p.RecordedRunners),
 			Detail: fmt.Sprintf("The pool says %d runners; %d are recorded.", p.DeclaredRunners, p.RecordedRunners),
 			Fix:    doctor.Fix{Text: "Apply the pool settings again so the runners match.", Command: "crsp pool apply " + p.Name}})
 	}
@@ -364,6 +367,7 @@ func (c *containerChecks) memoryCap(ctx context.Context, env doctor.Env) []docto
 			}
 			out = append(out, doctor.Finding{Check: "container.memory-cap", Subject: s, Severity: doctor.Fail,
 				Title:  "The pool " + p.Name + " was " + container.MemoryCapText,
+				Saw:    "The engine reports the container as killed for memory; " + capText + ".",
 				Detail: "The engine reports the container as killed for memory on " + p.MachineName + "; " + capText + ".",
 				Fix:    doctor.Fix{Text: "Give the machine's pool more memory (fewer parallel slots), or make the job lighter."}})
 		default:
@@ -388,6 +392,7 @@ func (c *containerChecks) warm(ctx context.Context, env doctor.Env) []doctor.Fin
 			f.Severity, f.Title = doctor.OK, fmt.Sprintf("%s holds %d warm runner(s)", p.Name, p.WarmReady)
 		} else {
 			f.Severity, f.Title = doctor.Warn, fmt.Sprintf("%s holds %d of %d warm runner(s)", p.Name, p.WarmReady, p.WarmWanted)
+			f.Saw = fmt.Sprintf("%d of %d warm runners are ready.", p.WarmReady, p.WarmWanted)
 			f.Detail = "The next job on " + p.MachineName + " starts from a cold container, which can take longer than 15 seconds."
 			f.Fix = doctor.Fix{Text: "Check the pool image (container.image.current) and the free slots of the machine; the controller makes the warm runner again by itself.",
 				Link: consolepath.Machine(p.MachineID)}
@@ -453,6 +458,7 @@ func (c *containerChecks) browsers(ctx context.Context, env doctor.Env) []doctor
 		case len(missing) > 0:
 			out = append(out, doctor.Finding{Check: id, Subject: s, Severity: doctor.Fail,
 				Title:  "Browsers cannot start in " + p.Name,
+				Saw:    fmt.Sprintf("%d libraries are missing for %d browser binaries: %s.", len(missing), checked, strings.Join(missing, ", ")),
 				Detail: "A browser in the pool needs libraries the image does not have: " + strings.Join(missing, ", ") + ". Every browser test fails at launch until they are there.",
 				Fix:    doctor.Fix{Text: "Rebuild the pool image from the console (Machines, the pool, Rebuild image).", Link: machineLink(doctor.Machine{ID: p.MachineID})}})
 		case checked == 0:
@@ -462,4 +468,15 @@ func (c *containerChecks) browsers(ctx context.Context, env doctor.Env) []doctor
 		}
 	}
 	return out
+}
+
+// shortKey shortens an image key for a sentence.
+func shortKey(k string) string {
+	if k == "" {
+		return "(none)"
+	}
+	if len(k) > 12 {
+		return k[:12]
+	}
+	return k
 }

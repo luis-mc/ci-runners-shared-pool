@@ -35,9 +35,9 @@ describe('a one-line table fits its pane', () => {
     expect(r).toMatch(/24ch/);
   });
 
-  it('scrolls a one-line table inside its own HScroll box, never the page (CRSP710)', () => {
+  it('scrolls a table inside its own HScroll box, never the page (CRSP710, LOOK223)', () => {
     const src = readFileSync(join(import.meta.dirname, 'Table.tsx'), 'utf8');
-    expect(src).toMatch(/oneLine \? \(\s*<HScroll/);
+    expect(src).toMatch(/<HScroll label=\{`\$\{caption\}, scroll sideways`\}>/);
   });
 
   it('keeps the wide row-action column at 12rem, the same width for every button', () => {

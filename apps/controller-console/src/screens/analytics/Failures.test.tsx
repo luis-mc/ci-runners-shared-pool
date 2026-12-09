@@ -1,5 +1,6 @@
-// Run failures (LOOK183, Q-A12): workflows ranked by the share of runs that failed, the flake rate per day, one range.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+// Run failures (CRSP746): workflows ranked by the share of runs that failed, the flake rate per day. No filter row;
+// the page follows `?days=`.
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { apiError, renderApp } from '../../testing/mock';
 import { jobsApi } from '../../testing/jobsData';
@@ -58,25 +59,20 @@ describe('Run failures', () => {
     expect(screen.getAllByText(/Show as table/i).length).toBeGreaterThan(0);
   });
 
-  it('follows the shared range', async () => {
-    const api = jobsApi().on('GET', PATH, answer);
-    renderApp(api, '/analytics/failures');
+  it('has no range control of its own and follows ?days=', async () => {
+    const api = jobsApi().on('GET', PATH, { ...answer, days: 30 });
+    renderApp(api, '/analytics/failures?days=30');
     await screen.findByRole('region', { name: 'Flake rate' });
-    expect(api.calls.find((c) => c.path === PATH)?.query.get('days')).toBe('14');
-    fireEvent.click(
-      within(screen.getByRole('group', { name: 'Range for all of Analytics' })).getByRole(
-        'button',
-        { name: '30 days' },
-      ),
+    expect(api.calls.find((c) => c.path === PATH)?.query.get('days')).toBe('30');
+    expect(screen.queryByRole('combobox', { name: 'Range' })).toBeNull();
+  });
+
+  it('says how far the history reaches when it is shorter than the range', async () => {
+    renderApp(
+      jobsApi().on('GET', PATH, { ...answer, covered_days: 9 }),
+      '/analytics/failures',
     );
-    await waitFor(() =>
-      expect(
-        api.calls
-          .filter((c) => c.path === PATH)
-          .at(-1)
-          ?.query.get('days'),
-      ).toBe('30'),
-    );
+    expect(await screen.findByText('History reaches back 9 of 14 days.')).toBeTruthy();
   });
 
   it('says so when nothing failed', async () => {
@@ -101,5 +97,61 @@ describe('Run failures', () => {
     expect(failedRunsLink(answer.items[0]!)).toBe(
       '/jobs/history?q=octo%2Fapp&result=failed',
     );
+  });
+
+  const CAUSES = '/api/v1/analytics/failure-causes';
+  const causeAnswer = (reruns: object, jobs = 4) => ({
+    days: 14,
+    total_failed: jobs,
+    by_repository: [],
+    generated_at: '2026-11-18T12:00:00Z',
+    causes: [{ cause: 'flaky', jobs, share: 1, reruns }],
+  });
+
+  it('shows what happened when failed jobs were run again', async () => {
+    renderApp(
+      jobsApi()
+        .on('GET', PATH, answer)
+        .on(
+          'GET',
+          CAUSES,
+          causeAnswer({
+            failed_rerun: 3,
+            rerun_passed: 2,
+            last_result: 'passed',
+            last_at: '2026-11-18T10:05:00Z',
+          }),
+        ),
+      '/analytics/failures',
+    );
+    const pane = await screen.findByRole('region', { name: 'Passed on a re-run' });
+    expect(
+      within(pane).getByText('2 of 3 passed on a re-run, last passed 18 Nov, 10:05'),
+    ).toBeTruthy();
+    expect(within(pane).getByText('A flaky test')).toBeTruthy();
+  });
+
+  it('shows no re-run pane when no failed job was run again', async () => {
+    renderApp(
+      jobsApi()
+        .on('GET', PATH, answer)
+        .on('GET', CAUSES, causeAnswer({ failed_rerun: 0, rerun_passed: 0 })),
+      '/analytics/failures',
+    );
+    await screen.findByRole('region', { name: 'Flake rate' });
+    await waitFor(() =>
+      expect(screen.queryByText(/\d+ of \d+ passed on a re-run/)).toBeNull(),
+    );
+    expect(screen.queryByRole('region', { name: 'Passed on a re-run' })).toBeNull();
+  });
+
+  it('leaves the last re-run out when the controller names none', async () => {
+    renderApp(
+      jobsApi()
+        .on('GET', PATH, answer)
+        .on('GET', CAUSES, causeAnswer({ failed_rerun: 2, rerun_passed: 0 })),
+      '/analytics/failures',
+    );
+    expect(await screen.findByText('0 of 2 passed on a re-run')).toBeTruthy();
   });
 });

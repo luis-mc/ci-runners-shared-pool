@@ -1,5 +1,6 @@
 // CRSP732 (WP-A; prototype `reporting11.RepositoriesHistoryScreen`): how each repository did over its last 10 finished
-// runs. A name opens its finished runs. Average run and last run ended are shown when the numbers are known.
+// runs. A name opens its finished runs. Average run and last run ended are shown when the numbers are known. CRSP770: the
+// prototype's title line (the count and the live mark), no lead and no breadcrumb, Live/History tabs.
 import {
   DateTime,
   Page,
@@ -7,6 +8,7 @@ import {
   Pane,
   PercentMeter,
   Table,
+  useNow,
   type Column,
 } from '@crsp/ui';
 import { Load } from '../../../common';
@@ -15,7 +17,8 @@ import { HistorySwitch, Reloadable } from '../../common/listParts';
 import { REPOSITORIES_HISTORY, REPOSITORIES_LIVE, RepoLink } from '../../common/links';
 import { LastResults } from '../../common/marks';
 import { passRate, useRepoRows, type RepoRow } from '../../common/model/lists';
-import { WORDS } from '../../common/words';
+import { fact, liveAt } from '../../common/titleLine';
+import { TOP_WORDS, WORDS } from '../../common/words';
 
 const columns: Column<RepoRow>[] = [
   {
@@ -75,17 +78,21 @@ export function RepositoriesHistoryPage() {
 }
 
 function RepositoriesHistory({ reload }: { reload: () => void }) {
+  const t = useNow() / 1000;
   const rows = useRepoRows();
   return (
     <Page>
       <PageHeader
-        title="Repositories history"
-        lead="How each repository did over its last 10 finished runs. A name opens its finished runs."
+        title="Repositories"
+        facts={
+          rows.state === 'ready' ? [fact(rows.data.length, TOP_WORDS.repositories)] : []
+        }
+        live={liveAt(t)}
       />
       <HistorySwitch
         live={REPOSITORIES_LIVE}
         history={REPOSITORIES_HISTORY}
-        now="history"
+        label="Repositories sections"
       />
       <Load result={rows} what="repositories" reload={reload}>
         {(all) => (

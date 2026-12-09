@@ -20,6 +20,7 @@ const routePaths = (): string[] => [
   '/jobs',
   '/jobs/history',
   '/pool/machines',
+  '/pool/machines/defaults',
   '/pool/configuration',
   '/pool/configuration/sizes',
   '/pool/runners',
@@ -131,9 +132,11 @@ describe('Help (CRSP740)', () => {
     renderApp(signedIn(), '/help/settings');
     expect(
       await screen
-        .findByRole('link', { name: 'Job timeout' })
+        .findByRole('link', { name: 'Budgets' })
         .then((a) => a.getAttribute('href')),
-    ).toBe('/settings/timeout');
+    ).toBe('/settings/budgets');
+    // CRSP767: Job timeout, Queue order, Public repositories, Memory and CPU left the Settings list.
+    expect(screen.queryByRole('link', { name: 'Job timeout' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Network ports' }).getAttribute('href')).toBe(
       '/settings/port',
     );
@@ -184,7 +187,7 @@ describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
   it('opens a short answer with a link to its Help section and closes with Escape', async () => {
     renderApp(
       signedIn().on('GET', '/api/v1/machines/:id', machine()),
-      '/pool/machines/m1',
+      '/pool/machines/m1?tab=settings',
     );
     const ask = await screen.findByRole('button', { name: 'Slots in use' });
     expect(ask.getAttribute('aria-expanded')).toBe('false');
