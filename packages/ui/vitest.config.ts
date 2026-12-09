@@ -5,6 +5,9 @@ export default defineConfig({
   plugins: [react()],
   test: {
     name: 'ui',
+    // OPT-9: one jsdom per worker; src/testing/setup.ts cleans up after each test.
+    isolate: false,
+    setupFiles: ['./src/testing/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     // STACKSPEC 11.3: a suite that finds no tests fails.
