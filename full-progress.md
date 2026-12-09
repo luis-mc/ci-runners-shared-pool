@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 20:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 20:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -21,7 +21,7 @@ gantt
   R140 join :done, r140p0, 2026-12-09T19:20, 2026-12-09T19:30
   R140 ci :done, r140p1, 2026-12-09T19:30, 2026-12-09T20:10
   R140 merge :done, r140p2, 2026-12-09T20:10, 2026-12-09T20:15
-  R140 install :active, r140p3, 2026-12-09T20:15, 2026-12-09T20:30
+  R140 install :done, r140p3, 2026-12-09T20:15, 2026-12-09T20:30
   R140 Live :milestone, r140m, 2026-12-09T20:30, 0m
 ```
 
@@ -39,7 +39,7 @@ gantt
 | <sub>Join</sub> | <sub>19:20</sub> | <sub>19:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>19:30</sub> | <sub>20:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>20:10</sub> | <sub>20:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:15</sub> | <sub>20:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>20:15</sub> | <sub>20:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
