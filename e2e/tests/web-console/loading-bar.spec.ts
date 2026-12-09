@@ -60,36 +60,47 @@ for (const layout of LAYOUTS)
             .and(page.locator(':visible'))
             .first();
           await expect(state).toBeVisible();
-          const bar = state.locator('.ds-progress');
-          await expect(bar).toBeVisible();
-          const m = await state.evaluate((box) => {
-            const w = (el: Element | null) => el?.getBoundingClientRect().width ?? 0;
-            const inner =
-              box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft);
-            const bar = box.querySelector('.ds-progress');
-            const segs = bar?.querySelector('.ds-segs');
-            const shown = !!segs && getComputedStyle(segs).display !== 'none';
-            const cells = shown ? [...bar!.querySelectorAll('.ds-segs__cell')] : [];
-            return {
-              inner,
-              bar: w(bar),
-              shown,
-              cells: cells.map(w),
-              theme: document.documentElement.getAttribute('data-theme-name'),
-            };
-          });
-          // The bar spans the state box (within 1 px), so it is never the width of its content.
-          expect(m.bar).toBeGreaterThan(m.inner - 1);
-          expect(m.bar).toBeGreaterThan(100);
-          // Where the theme draws segments, all 20 of them have width. Terminal always does.
-          if (layout === 'current') {
-            expect(m.theme).toBe('terminal');
-            expect(m.shown).toBe(true);
-          }
-          if (m.shown) {
-            expect(m.cells).toHaveLength(20);
-            for (const c of m.cells) expect(c).toBeGreaterThan(0);
-          }
+          await expect(state.locator('.ds-progress')).toBeVisible();
+          // The layout may swap the page's frame once while its own chunk arrives; the measure re-reads the live loading
+          // part until its facts hold (it waits on the DOM, never on time) and the assertion itself is not loosened.
+          await expect
+            .poll(
+              () =>
+                state.evaluate((box, forTerminal) => {
+                  const w = (el: Element | null) =>
+                    el?.getBoundingClientRect().width ?? 0;
+                  const inner =
+                    box.clientWidth - 2 * parseFloat(getComputedStyle(box).paddingLeft);
+                  const bar = box.querySelector('.ds-progress');
+                  const segs = bar?.querySelector('.ds-segs');
+                  const shown = !!segs && getComputedStyle(segs).display !== 'none';
+                  const cells: Element[] = shown
+                    ? Array.from(bar!.querySelectorAll('.ds-segs__cell'))
+                    : [];
+                  const problems: string[] = [];
+                  // The bar spans the state box (within 1 px), so it is never the width of its content.
+                  if (!(w(bar) > inner - 1)) problems.push(`bar ${w(bar)} of ${inner}`);
+                  if (!(w(bar) > 100)) problems.push(`bar ${w(bar)} is narrow`);
+                  // Where the theme draws segments, all 20 of them have width. Terminal always does.
+                  if (forTerminal) {
+                    if (
+                      document.documentElement.getAttribute('data-theme-name') !==
+                      'terminal'
+                    )
+                      problems.push('not the terminal theme');
+                    if (!shown) problems.push('no segments shown');
+                  }
+                  if (shown) {
+                    if (cells.length !== 20) problems.push(`${cells.length} cells`);
+                    cells.forEach((c, i) => {
+                      if (!(w(c) > 0)) problems.push(`cell ${i} is ${w(c)} wide`);
+                    });
+                  }
+                  return problems;
+                }, layout === 'current'),
+              { message: `loading bar in ${layout} at ${width} px` },
+            )
+            .toEqual([]);
         } finally {
           release();
         }
