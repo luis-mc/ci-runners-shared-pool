@@ -724,6 +724,24 @@ The words of the pane *Image profile* on a repository's page (registry R5.77, R5
 | Failure | Could not save. {reason} |
 | Load failure | the image profile |
 
+## Image profile per repository words (LOOK236)
+
+The words of the pane *Image profile per repository* on the Profiles tab of Images (`/pool/shared/images?tab=profiles`); it replaces the fold *Image for each repository*. The row is the shared setting row.
+
+| Where | Word |
+|---|---|
+| Pane title | Image profile per repository (with the count of repositories) |
+| Row name and select label | the short repository name (ci-runners for luis-mc/ci-runners) |
+| First choice, and the default | Let crsp decide |
+| Default line | Default: Let crsp decide |
+| Mark, same | Same as default |
+| Mark, different | Use the default (button) |
+| Row button, opens the extra packages | Extra packages |
+| Extra packages dialog | Title: Extra packages of {repository}; field Extra packages; help: System packages, one for each line, for example ffmpeg. Add packages only when a job needs one the workflows do not install.; Save packages (busy word: Saving) |
+| Action bar | Nothing changed yet. / Unsaved changes ({n}); Cancel; Save profiles (busy word: Saving) |
+| Empty | No repository yet. Add one to choose its image profile. |
+| Failures | Could not save the profiles. {why}; Could not save the packages. {why}; load failure: the repositories |
+
 ## Runs-on pull request words
 
 The words of the pane *Switch to crsp runners* on the Repositories list and on a repository's page (github-integration R5.113, web-console R5.123).
