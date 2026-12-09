@@ -3,22 +3,38 @@
 Branch `LOOK240-themes-css` from `origin/LOOK145-review-1207`. Prototype in the Review app only: no PR, no CI, main,
 `apps/controller-console` and `packages/ui` untouched.
 
-## Status: part 2 in progress (D444: every layout)
+## Status: part 2 in progress (D444: every layout), checks running
 
 Part 1: READY (Radar, Bulletin, Phosphor, Neon, Terminal).
 
-## Part 2 (D444): Pixel, Prompt, Mission, Sheet, Gates
+## Part 2 (D444): Gate Board, Prompt, Mission Control, Pixel, Worksheet
 
-- [ ] Five layouts as CSS, in the Layout select and the guard
-- [ ] Screenshots, tsc, vite build, guard
+Every layout folder of `packages/ui/src/layouts` on main is now a Theme: `current` (Terminal), `radar`, `bulletin`,
+`phosphor`, `neon` (part 1) and `gates`, `prompt`, `mission`, `pixel`, `sheet` (part 2). Same rule: one DOM; the
+Layout select writes `data-layout` + the root class only; per-layout stylesheets in `src/themes-css/themes/` keyed on
+`:root[data-layout=…]`; main's own layout CSS (already in the snapshot, under `.layout-<x>`) applies to the shared
+parts; colours only from `--ds-color-*`; no letters in `content:` (glyph marks and CSS counters of digits only).
 
+- [x] Five layouts as CSS (`rail.css`, `gates.css`, `prompt.css`, `mission.css`, `pixel.css`, `sheet.css`), in the Layout select (`themeRoot.ts`, each opens in its own palette) and in the guard's layout list
+- [x] Screenshots (30 more), tsc, vite build, guard: see Checks
 
-- [x] Step 0 toolchain (Node 24.23.0 in /tmp, pnpm 10, gitleaks, golangci-lint for the pre-push hook)
-- [x] Review bar: fourth section **Themes as CSS** after Examples, route **`/themes-css/`**
-- [x] Snapshot of main's console + `packages/ui` + contract on main's e2e fixtures (no backend)
-- [x] One DOM for every Theme; Layout and Colour scheme are root attributes + CSS only; switcher + deep link
-- [x] Guard green: 735 theme checks, no `content:` with letters
-- [x] `tsc` clean, `vite build` clean, 30 screenshots
+| Layout | Same DOM; CSS adds |
+|---|---|
+| **Gate Board** (`gates-*`) | From 1100 px the frame is two columns by CSS grid (`rail.css`): header across the top, the shared menu as a left rail on the steel surface with a signal-blue edge on the open area, boxed gate numbers; a board mark (CSS squares) before the product; mono status and crumb; upper-case mono table heads. Main's `gates.css` gives the square steel panes, plain focus ring, mono data. Under 1100 px: the shared top menu / phone Menu. |
+| **Prompt** (`prompt-*`) | The shared breadcrumb becomes the prompt line: full-width band, each step a coloured segment (violet, sky, amber, green, pink) cut to an arrow, then a blinking block caret; `#` mark before pane titles. Main's `prompt.css` gives `./name` menu entries with `❯` on the open one, the product's block caret, mono type, the key hints in the flow. The action bar is pinned to the window foot (main's Prompt hints are in the flow). |
+| **Mission Control** (`mission-*`) | The rail (as Gate Board) of numbered key caps, the open area filled with the accent; a lit accent line over the header and the key-hint legend; a diamond mark before the upper-case product; header statuses as round lamps with a halo, the live one pulsing; the crumb as a dim telemetry line. Main's `mission.css` gives the console frames with corner marks, mono face, boxed numbers. |
+| **Pixel** (`pixel-*`) | The bot of main's cartridge strip drawn in CSS before the product (one cell, 8 by 8 pixels as box shadows, two walking frames); dithered rules under the header and over the key hints; stepped-corner panes; the crumb as a plate with a hard shadow; filled selected tabs. Main's `pixel.css` gives the tile menu with hard shadows, 2 px edges, no corners. |
+| **Worksheet** (`sheet-*`) | The rail (as Gate Board), the menu numbers as its gutter cells, the open area as the selected cell; a ruler of column cells over the page; a gutter that numbers every block of the page with a CSS counter; the row holding the focus lit in the gutter (`:focus-within`); faint column lines under the page. Main's `sheet.css` gives the compact header, square cells, tabular figures. |
+
+What could not be pure CSS in part 2 (listed; the DOM was not forked):
+
+6. **The full-height rail of Gate Board and Mission Control with the product and pool status at its top** (main's `GatesFrame`/`MissionFrame` take the header apart into rail and bar): the header and the menu are two siblings; CSS grid can stack them in one column only by fixed heights, so the header runs across the top and the rail starts under it. Moving the header's parts (status to a bar, Commands and account to the rail foot) is moving nodes.
+7. **Mission Control's clock and caution banner** (`MissionClock`, `MissionCaution`): a ticking clock and a big state sentence are content. The page's own banner slot and header status stay; CSS lights them as lamps.
+8. **Pixel's product word in the 5 by 7 bitmap face** (`PixelText "CRSP"`): letters drawn as pixels are words. The bot is drawn in CSS; the product name stays text.
+9. **Prompt's command field and its second menu row** (`PromptLine` `CommandLine`, the `prompt-submenu` `TopMenu`): a working search box is behaviour, an extra menu is structure. The shared Commands button and the section tabs stay.
+10. **Worksheet's cursor bar and column letters** (`SheetGrid`: the address `B4`, `=`, the text under the cursor, the ruler letters A..L, the cursor's column tracked by JS): the bar's text is content and the column tracking is JS; letters in CSS are words. CSS draws the ruler cells, the row numbers (digits) and the lit row of the focus.
+11. **Per-layout React forms of shared parts**: `TimelineFormContext` `lanes`, `MachineCardFormContext` `unit`, `MachineListFormContext` `actions`, `StateStripContext` (Gate Board, Mission Control): they pick a different component tree. One value for every Theme (the shared defaults).
+12. **Screen-keyed rules of these layouts** (`data-screen` = `jobs`, `run`, `repositories`, `machines`, … in main's `gates.css`/`mission.css`): the shared frame names only `overview`, `pool`, `page`, so those page-body rules do not fire. If the owner wants them, the shared frame can name every screen (one attribute, the same for every Theme).
 
 ## Open it
 
@@ -62,6 +78,14 @@ Each layout in its own palette. In all 30: the same words, the same view row of 
 - **Bulletin** (`bulletin-*`): same DOM; CSS draws the 16-colour ANSI strip (frame background), the product name in block-shadow letters, dithered rules under the header and above the keys, boxed menu numbers, the crumb as the blue place bar, double-line panes, filled tabs, upper-case titles (main's `bulletin.css`).
 - **Phosphor** (`phosphor-*`): same DOM; main's `phosphor.css` (inverse title bars, box frames, block caret) plus CSS scan lines, vignette and a slow flicker over the page, text glow.
 - **Neon** (`neon-*`): same DOM; main's `neon.css` (horizon, lit keys, pill menu) plus breathing tube glow on panes and a glow on the current menu item and tab.
+
+Part 2 (same pages and widths, each layout in its own palette; 30 more, 60 in all; all 60 show the same words and the same row of 13 view tabs):
+
+- **Gate Board** (`gates-*`): same DOM; left rail of boxed gate numbers on steel with a blue open-area edge, board mark before the product, mono status and table heads.
+- **Prompt** (`prompt-*`): same DOM; the crumb as coloured arrow segments with a blinking caret, `./name` menu with `❯` on the open area, `#` before pane titles.
+- **Mission Control** (`mission-*`): same DOM; rail of key caps with the open area filled, accent line over the header and keys, diamond mark, lamp statuses, corner-marked console panes.
+- **Pixel** (`pixel-*`): same DOM; the CSS-drawn walking bot before the product, dithered rules, tile menu with hard shadows, stepped-corner panes, plate crumb.
+- **Worksheet** (`sheet-*`): same DOM; rail as the sheet's first column, ruler of column cells, numbered gutter rows with the focus row lit, faint column lines.
 
 ## What could not be pure CSS (listed, the DOM was not forked)
 
