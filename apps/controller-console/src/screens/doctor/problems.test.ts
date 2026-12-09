@@ -146,3 +146,20 @@ describe('problemsOf and anchors', () => {
     );
   });
 });
+
+// CRSP786: a failed repair says the same thing again; the table shows it once.
+describe('problemsOf with repeated findings', () => {
+  it('shows a finding that says the same about the same object once', () => {
+    const same = f({
+      check: 'runner.service',
+      subject: { kind: 'runner', id: 'r1', name: 'gameroompc-pool-1' },
+      saw: 'removal failed: stop failed (exit 1): container is not running',
+    });
+    const again = f({
+      ...same,
+      subject: { kind: 'runner', id: 'r2', name: 'gameroompc-pool-1' },
+    });
+    const other = f({ ...same, saw: 'a different sentence' });
+    expect(problemsOf([same, again, other])).toHaveLength(2);
+  });
+});

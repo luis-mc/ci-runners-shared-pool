@@ -13,6 +13,13 @@ export const KIND_NAMES: Record<Kind, string> = {
   ephemeral: 'Ephemeral',
 };
 
+/** The Type a runner page shows says the same isolation word as the list (CRSP786): "Persistent, container". */
+export function typeText(r: { kind: Kind; isolation: string }): string {
+  return r.isolation === r.kind
+    ? KIND_NAMES[r.kind]
+    : `${KIND_NAMES[r.kind]}, ${r.isolation}`;
+}
+
 export const KIND_HELP: Record<Kind, string> = {
   persistent: 'Keeps its tools and caches between jobs. Starts jobs faster.',
   ephemeral:
