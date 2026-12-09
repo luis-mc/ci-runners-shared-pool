@@ -4453,5 +4453,5 @@ The words CRSP763 adds for owner decisions D405, D409 and D410 (prototype LOOK14
 | This list is read only. Pool on or off and the rules of a repository are on its page. | Lead of the Repositories tab. |
 | No repository yet, so no delivery. | Empty note of the Deliveries table. |
 | The App is not installed on an account yet. | Empty state of the Permissions tab. |
-| Install the App on more repositories | Button of the Repositories tab. |
+| Install the App on more | Button of the Repositories tab; the same word as the Add a repository page (one short line, UX-72). |
 | Loading | A tab body while its data loads. |

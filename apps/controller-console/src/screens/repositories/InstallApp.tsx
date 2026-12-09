@@ -9,10 +9,13 @@ import { useSession } from '../../auth/session';
 
 export function InstallAppButton({
   label = 'Add a repository',
+  primary = false,
   onReturn,
   onOpen,
 }: {
   label?: string;
+  /** True when this is the one action of the page (UX-4): the button is drawn as its primary. */
+  primary?: boolean;
   /** Called when GitHub's page opened in its new tab: the page starts reading its list every 5 s (CRSP497). */
   onOpen?: (() => void) | undefined;
   /** Called once each time the user comes back to this tab after opening GitHub. */
@@ -48,6 +51,7 @@ export function InstallAppButton({
   return (
     <Stack gap="tight">
       <Button
+        kind={primary ? 'primary' : 'default'}
         onPress={() => void open.run()}
         busy={open.busy}
         busyLabel="Opening GitHub"

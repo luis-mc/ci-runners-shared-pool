@@ -110,7 +110,8 @@ function RepositoriesTab({
         page.
       </Text>
       <InstallAppButton
-        label="Install the App on more repositories"
+        primary
+        label="Install the App on more"
         onReturn={onReturn}
       />
     </Pane>

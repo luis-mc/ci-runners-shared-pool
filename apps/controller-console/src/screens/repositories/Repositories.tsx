@@ -770,6 +770,9 @@ function RepositoryBody({
   const switchUp =
     needs?.needs?.items.some((n) => n.action === 'change_workflow') ?? false;
   useHashScroll(true);
+  // UX-4: the Rules and Runners tabs draw the Save bar, which holds the one primary; on the other tabs Use pool is it.
+  const [tabQuery] = useSearchParams();
+  const tabHasBar = ['rules', 'runners'].includes(tabQuery.get('tab') ?? '');
   const head = (
     <>
       <PageHeader
@@ -786,6 +789,7 @@ function RepositoryBody({
             </Button>
           ) : (
             <Button
+              kind={tabHasBar ? 'default' : 'primary'}
               disabled={!admin || !mayTry(r) || publicOff}
               reason={
                 !admin
