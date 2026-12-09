@@ -222,7 +222,7 @@
   .ds-header__login
   .ds-usermenu
   > .ds-button {
-  min-block-size: var(--ds-target-min, 24px);
+  min-block-size: var(--tc-ctl-h);
   padding: 0 var(--ds-space-1, 4px);
   border: 1px solid transparent;
   background: transparent;
@@ -246,7 +246,7 @@
 /* the state, after a status dot */
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header__state {
-  grid-area: 3 / 5 / 4 / 6;
+  grid-area: 3 / 6 / 4 / 7;
   justify-self: start;
   display: inline-flex;
   flex-wrap: wrap;
@@ -267,9 +267,9 @@
 }
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header__commands {
-  grid-area: 3 / 6 / 4 / 7;
+  grid-area: 3 / 5 / 4 / 6;
   justify-self: start;
-  min-block-size: var(--ds-target-min, 24px);
+  min-block-size: var(--tc-ctl-h);
   padding: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
   font-family: var(--ds-font-mono);
   font-weight: var(--ds-weight-regular, 400);
@@ -332,13 +332,13 @@
   }
   :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
     .ds-header__state {
-    grid-area: 3 / 5 / 4 / 6;
-    margin-inline: var(--ds-space-2, 8px) 0;
+    grid-area: 4 / 4 / 5 / 6;
+    margin-inline: 0;
   }
   :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
     .ds-header__commands {
-    grid-area: 4 / 4 / 5 / 6;
-    margin-block-start: var(--ds-space-1, 4px);
+    grid-area: 3 / 5 / 4 / 6;
+    margin-inline-start: var(--ds-space-2, 8px);
   }
 }
 
