@@ -458,8 +458,14 @@ test('Doctor: the leftovers pane asks first and says removed, kept and already g
     ),
   ).toBe(false);
   await page.getByRole('button', { name: 'Remove 2 items' }).click();
-  await expect(page.getByText('Leftovers: 1 of 2 removed')).toBeVisible();
-  await expect(page.getByText('kept', { exact: true })).toBeVisible();
+  // CRSP763 (D410, prototype LOOK214): once done, Doctor hides the pane and keeps the done line.
+  await expect(page.getByText('The 2 leftovers are handled.')).toBeVisible();
+  await expect(page.getByText('Leftovers: 1 of 2 removed')).toHaveCount(0);
+  expect(
+    mock.calls.some(
+      (c) => c.method === 'POST' && c.path.endsWith('runner-leftovers/remove'),
+    ),
+  ).toBe(true);
 });
 
 // CRSP745 (prototype LOOK214): a problem's row opens its expand (why, what the fix does, the steps by hand), a fix that

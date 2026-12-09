@@ -246,7 +246,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
         },
       ],
     });
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=setup');
     expect(await screen.findByText('gated: offline by design')).toBeTruthy();
     expect(screen.getByText('Weekly wake-up')).toBeTruthy();
     expect(screen.getByText('waiting for room on M1: needs 6 CPU, 5 free')).toBeTruthy();
@@ -259,14 +259,14 @@ describe('Runner page (runners R5.89, R5.90)', () => {
       wake_every_days: 7,
       runners: [],
     });
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=setup');
     await screen.findByText('Dependency cache size');
     expect(screen.queryByText('Weekly wake-up')).toBeNull();
   });
 
   it('saves the keep-dependencies setting when it is clicked and says Saved, with no Save bar', async () => {
     const api = page({ keep_dependencies: true });
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=setup');
     const box = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: /Keep downloaded dependencies/,
     });
@@ -287,7 +287,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
 
   it('clears the cache now, and says it waits for a running job', async () => {
     const api = page({ state: 'busy' });
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=setup');
     expect(
       await screen.findByText('A job is running. Clearing waits for it to finish.'),
     ).toBeTruthy();
@@ -309,7 +309,7 @@ describe('Runner page (runners R5.89, R5.90)', () => {
 
   it('has no dependency setting for an ephemeral runner', async () => {
     const api = page({ kind: 'ephemeral', keeps_state: false });
-    renderApp(api, '/pool/runners/r1');
+    renderApp(api, '/pool/runners/r1?tab=setup');
     await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' });
     expect(screen.queryByRole('checkbox', { name: /Keep downloaded/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Clear now' })).toBeNull();
@@ -334,7 +334,10 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       .on('PATCH', '/api/v1/repositories/:id/policy', r);
 
   it('shows the kind with (default) and the capacity line on the repository page', async () => {
-    renderApp(apiFor({ ...pub, visibility: 'private' }), '/pool/repositories/octo/app');
+    renderApp(
+      apiFor({ ...pub, visibility: 'private' }),
+      '/pool/repositories/octo/app?tab=rules',
+    );
     expect(await screen.findByText('Ephemeral only (default)')).toBeTruthy();
     expect(
       screen.getByText('No ephemeral runner capacity: jobs would wait.'),
@@ -350,12 +353,12 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
         runner_kinds_set: true,
       },
     });
-    renderApp(apiFor(r), '/pool/repositories/octo/app');
+    renderApp(apiFor(r), '/pool/repositories/octo/app?tab=rules');
     expect((await screen.findAllByText('Ephemeral only')).length).toBeGreaterThan(0);
   });
 
   it('links to Add runners from the repository page when there is no capacity', async () => {
-    renderApp(apiFor(), '/pool/repositories/octo/app');
+    renderApp(apiFor(), '/pool/repositories/octo/app?tab=rules');
     const note = await screen.findByText(
       'No ephemeral runner capacity: jobs would wait.',
     );
@@ -368,7 +371,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
 
   it('asks before a public repository takes Any runner, then saves it', async () => {
     const api = apiFor();
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=rules');
     fireEvent.click(await screen.findByRole('radio', { name: /^Any runner/ }));
     expect(
       screen.getAllByText(/Anyone who can open a pull request may reach it/).length,
@@ -397,7 +400,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       },
     });
     const api = apiFor(chosen);
-    renderApp(api, '/pool/repositories/octo/app');
+    renderApp(api, '/pool/repositories/octo/app?tab=rules');
     fireEvent.click(
       await screen.findByRole('radio', { name: /^Use the default \(Any runner\)/ }),
     );

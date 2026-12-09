@@ -252,3 +252,36 @@ func TestRunElsewhereNoHistory(t *testing.T) {
 		t.Fatalf("%+v %v", l, err)
 	}
 }
+
+func TestFailureCausesReruns(t *testing.T) {
+	at := t0.Add(-3 * time.Hour)
+	mk := func(id int64, attempt int, result string, done time.Time) insights.JobFact {
+		j := job(id, "o/r", "a", "s1", result, done)
+		j.RunID, j.RunAttempt = 50, attempt
+		return j
+	}
+	other := job(9, "o/r", "z", "s9", "failure", at) // never re-run
+	other.RunID, other.RunAttempt = 51, 1
+	jobs := []insights.JobFact{
+		mk(1, 1, "failure", at),
+		mk(2, 2, "failure", at.Add(time.Hour)),
+		mk(3, 3, "success", at.Add(2*time.Hour)),
+		other,
+	}
+	c, err := newSvc(&fakeState{}, fakeFindings{}, jobs...).FailureCauses(context.Background(), 14)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tot Reruns
+	for _, r := range c.Causes {
+		tot.Failed += r.Reruns.Failed
+		tot.Passed += r.Reruns.Passed
+		if r.Reruns.LastResult != "" {
+			tot.LastResult, tot.LastAt = r.Reruns.LastResult, r.Reruns.LastAt
+		}
+	}
+	// attempts 1 and 2 failed and were re-run; attempt 3 passed after both.
+	if tot.Failed != 2 || tot.Passed != 2 || tot.LastResult != "success" || !tot.LastAt.Equal(at.Add(2*time.Hour)) {
+		t.Fatalf("reruns %+v", tot)
+	}
+}

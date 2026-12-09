@@ -2,6 +2,7 @@ package checks
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"strings"
 
@@ -144,6 +145,7 @@ func runnerToolsSame(ctx context.Context, env doctor.Env) []doctor.Finding {
 			for _, t := range lacks {
 				parts = append(parts, t+" is on "+strings.Join(have[t], ", "))
 			}
+			f.Saw = fmt.Sprintf("%s lacks %d of the tools the other %d runners share: %s.", r.Name, len(lacks), len(probed)-1, strings.Join(lacks, ", "))
 			f.Detail = "GitHub can send a job to any of these runners, so a job that needs " + strings.Join(lacks, ", ") +
 				" passes or fails by luck. " + strings.Join(parts, "; ") + "."
 			f.Fix = doctor.Fix{
@@ -202,6 +204,7 @@ func runnerToolsPlan(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		f := doctor.Finding{Check: id, Subject: sub, Severity: doctor.Warn,
 			Title: r.Name + " lacks " + strings.Join(lacks, ", ") + ", which the workflow uses"}
+		f.Saw = fmt.Sprintf("%d of %d planned tools are not in the tool store: %s.", len(lacks), len(p.Items), strings.Join(lacks, ", "))
 		f.Detail = "The tool store on " + m.Name + " has no " + strings.Join(lacks, ", ") + "."
 		if len(have) > 0 {
 			f.Detail += " It has " + strings.Join(have, ", ") + "."

@@ -1,6 +1,9 @@
 package store
 
-const dayMS = 24 * 60 * 60 * 1000
+const (
+	dayMS  = 24 * 60 * 60 * 1000
+	hourMS = 60 * 60 * 1000
+)
 
 // unixMillis is the Unix time in milliseconds of a stored time, without the cost of time.Parse: ok is false when s is
 // empty or has another layout.

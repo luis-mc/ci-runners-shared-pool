@@ -9,16 +9,14 @@ import {
   Message,
   ArrowNavigation,
   SearchList,
-  KeyHints,
   LinkButton,
   ShortcutTable,
   TextLink,
   TopMenu,
-  TopMenuButton,
+  PhoneMenu,
   UserMenu,
   useLayout,
   useMenuPlacement,
-  formatTime,
   type ActivityJob,
   type FramePlace,
   type FrameTrailStep,
@@ -59,7 +57,7 @@ import { RunnerProblemBanner, runnerProblems } from './RunnerProblems';
 import { usePoolReady } from './PoolReady';
 import { BUILD_VERSION } from './buildVersion';
 import { useAutoDoctor } from './AutoDoctor';
-import { KEY_HINTS, SHORTCUTS, handleKey, isMac } from './shortcuts';
+import { SHORTCUTS, handleKey, isMac } from './shortcuts';
 
 /** The first first-run step that is still to do, in the words of the setup page; none when all are done. */
 export function firstOpenStep(setup: Schemas['SetupState']): string | undefined {
@@ -81,34 +79,36 @@ export function withFirstRepository(
 }
 
 /**
- * The areas: a row on a wide screen; on a phone one Menu button that opens the list (UX-15, UX-16). A layout that
- * stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail menu at every width: it has its own Menu
- * button on a phone. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
+ * The areas: a row on a wide screen; on a phone the shared phone menu, a tab bar at the window foot with More (CRSP772,
+ * prototype LOOK224, D367): the open area's pages are a row of tabs at the top of the page, and the More sheet keeps
+ * Commands and the app version. A layout that stands the menu in a rail (CRSP509, `useMenuPlacement`) gets the rail
+ * menu at every width. A layout that numbers its menu (Bulletin, CRSP511) passes `numberKeys`.
  */
 function AreaMenu({
   areas,
   numberKeys = false,
+  onCommands,
+  version,
 }: {
   areas: readonly NavItem[];
   numberKeys?: boolean;
+  onCommands: () => void;
+  version: string | undefined;
 }) {
   const narrow = useNarrow();
   const placement = useMenuPlacement();
-  const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
   if (!narrow || placement === 'rail')
     return <TopMenu items={areas} numberKeys={numberKeys} />;
-  const here = areaOf(pathname, areas);
   return (
-    <>
-      <TopMenuButton
-        open={open}
-        here={here?.label ?? 'Areas'}
-        onToggle={() => setOpen((o) => !o)}
-      />
-      {open ? <TopMenu items={areas} numberKeys={numberKeys} /> : null}
-    </>
+    <PhoneMenu
+      items={areas}
+      onCommands={onCommands}
+      // UX-68: a tab row never scrolls sideways; the area's pages wrap onto more rows.
+      pagesScroll={false}
+      footer={
+        version ? <TextLink to="/settings/updates">{`v${version}`}</TextLink> : null
+      }
+    />
   );
 }
 
@@ -384,17 +384,6 @@ function Palette({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** When the data on screen is from: the last event of the live stream. Only this part draws again when one arrives. */
-function DataAsOf() {
-  const at = useLiveSelect((s) => s.lastEventAt);
-  if (at === undefined) return null;
-  return (
-    <>
-      Data as of <b>{formatTime(at)}</b>
-    </>
-  );
-}
-
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
   const { Frame, numberKeys } = useLayout();
@@ -574,7 +563,6 @@ export function AppShell({ children }: { children?: ReactNode }) {
           header={
             <Header
               product="CI Runners Shared Pool"
-              role={user.role}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
               onPalette={() => setPalette(true)}
               menu={
@@ -615,13 +603,20 @@ export function AppShell({ children }: { children?: ReactNode }) {
               }
             />
           }
-          menu={<AreaMenu areas={areas} numberKeys={numberKeys === true} />}
+          menu={
+            <AreaMenu
+              areas={areas}
+              numberKeys={numberKeys === true}
+              onCommands={() => setPalette(true)}
+              version={version}
+            />
+          }
           banner={<BannerSlot>{banners.length ? banners : undefined}</BannerSlot>}
           attention={attentionOf(machineItems, queued ?? [])}
           strip={<ActivityStrip jobs={jobs} />}
-          hints={<KeyHints items={KEY_HINTS} />}
+          // CRSP772 (D424): no footer, as the prototype: no key strip and no "Data as of" line under the page. The
+          // header is one row: the version, the person's menu and Commands (the role is in the person's menu).
           areas={areas}
-          asOf={<DataAsOf />}
           // CRSP759: no command line under the menu, as in the review build (LOOK222, D363); Ctrl+K opens Commands.
           place={
             crumbs

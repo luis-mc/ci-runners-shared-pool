@@ -95,7 +95,7 @@ const SCREENS: {
   { name: 'repository detail', path: '/pool/repositories/octo/app', ready: 'octo/app' },
   {
     name: 'repository policy',
-    path: '/pool/repositories/octo/app',
+    path: '/pool/repositories/octo/app?tab=rules',
     ready: 'octo/app',
     policy: true,
   },
@@ -540,22 +540,25 @@ test('settings access shows panes', async ({ page }) => {
   await expect(page.locator('.ds-pane').first()).toBeVisible();
 });
 
-// CRSP159, UX-15, UX-16: on a phone the areas are one Menu button, not four rows of links; every area is
-// reachable by opening it.
+// CRSP159, UX-15, UX-16: on a phone the areas are not four rows of links; every area is reachable. CRSP772 (D367,
+// prototype LOOK224): the phone menu is the shared tab bar at the window foot, four areas and More (the test keeps its
+// name; the one Menu button became the tab bar).
 for (const width of [360, 393]) {
   test(`the areas are one Menu button at ${width} px`, async ({ page }) => {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/');
-    const button = page.getByRole('button', { name: /^Menu:/ });
-    await expect(button).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Areas' })).toHaveCount(0);
-    expect((await button.boundingBox())?.height ?? 99).toBeLessThanOrEqual(60);
-    await button.click();
-    await expect(
-      page.getByRole('navigation', { name: 'Areas' }).getByRole('link'),
-    ).toHaveCount(7); // CRSP, Pool, Setup, Doctor, Analytics, Settings, Help
+    const bar = page.getByRole('navigation', { name: 'Areas' });
+    await expect(bar).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Menu:/ })).toHaveCount(0);
+    await expect(bar.getByRole('link')).toHaveCount(4); // CRSP, Pool, Setup, Doctor
+    const more = bar.getByRole('button', { name: 'More' });
+    expect((await more.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await more.click();
+    const sheet = page.getByRole('dialog', { name: 'More' });
+    for (const area of ['Analytics', 'Settings', 'Help'])
+      await expect(sheet.getByRole('link', { name: area })).toBeVisible();
   });
 }
 
@@ -592,8 +595,11 @@ test('setup without a link names the tray, not a terminal', async ({ page }) => 
 });
 
 // LOOK36, UX-69, tokens (spacing): a tab row and the page under it. At every width the page title is one section gap
-// (--ds-space-6) under the tab row, and the phone's Menu button, the first tab label of every row and the title
-// start on the frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut.
+// (--ds-space-6) under a tab row drawn in the page, and the first tab label of every row and the title start on the
+// frame's one left edge. A tab row follows component 3: it wraps onto more rows, no label is cut. CRSP772 (D367): on a
+// phone the area's tab row is the shared phone menu's row at the top of the frame (the notes may sit between it and
+// the title, so the gap rule is for a row inside the page), and the areas are its tab bar, not a Menu button. That row
+// scrolls inside itself (LOOK219): the current tab is in view and the page never scrolls sideways.
 for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']) {
   for (const width of [1300, 393, 360]) {
     test(`tab row, title gap and left edges at ${width} px: ${path}`, async ({
@@ -636,6 +642,15 @@ for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']
         }
         return {
           gapToken,
+          inPage: main.contains(list),
+          currentInView: (() => {
+            const c = list.querySelector('[role=tab][aria-selected=true]');
+            if (!c) return false;
+            const r = c.getBoundingClientRect();
+            return r.left >= lr.left - 1 && r.right <= lr.right + 1;
+          })(),
+          pageSideScroll: document.documentElement.scrollWidth > window.innerWidth + 1,
+          bar: document.querySelector('nav[aria-label=Areas]') !== null,
           titleBelowTabs: h1r.top >= lr.bottom - 1,
           gap: h1r.top - lr.bottom,
           frameLeft,
@@ -648,14 +663,20 @@ for (const path of ['/pool/repositories', '/pool/configuration', '/pool/shared']
           ).length,
         };
       });
-      if (m.titleBelowTabs) expect(Math.abs(m.gap - m.gapToken)).toBeLessThan(1.5);
+      if (m.inPage && m.titleBelowTabs)
+        expect(Math.abs(m.gap - m.gapToken)).toBeLessThan(1.5);
       expect(Math.abs(m.h1Left - m.frameLeft)).toBeLessThan(1);
-      for (const l of m.tabLeft) expect(Math.abs(l - m.frameLeft)).toBeLessThan(1);
       if (width < 600) {
-        expect(m.menuBox).not.toBeNull();
-        expect(Math.abs((m.menuBox ?? 0) - m.frameLeft)).toBeLessThan(1);
+        expect(m.menuBox).toBeNull();
+        expect(m.bar).toBe(true);
       }
-      expect(m.cut).toBe(0);
+      if (m.inPage) {
+        for (const l of m.tabLeft) expect(Math.abs(l - m.frameLeft)).toBeLessThan(1);
+        expect(m.cut).toBe(0);
+      } else {
+        expect(m.currentInView).toBe(true);
+        expect(m.pageSideScroll).toBe(false);
+      }
       expect(m.wrapped).toBe(0);
     });
   }
@@ -738,7 +759,8 @@ for (const width of [1300, 393, 360]) {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/pool/machines/m1');
+    // CRSP763: the machine page has tabs; Budget and slots is on Settings.
+    await page.goto('/pool/machines/m1?tab=settings');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
     // The panes of the machine page are folded; the fields are measured open.
     await page.evaluate(() =>

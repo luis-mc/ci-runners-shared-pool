@@ -50,6 +50,7 @@ func RegisterAssign(reg *doctor.Registry, src AssignSource) {
 		for _, l := range ls {
 			out = append(out, doctor.Finding{Check: id, Subject: jobSubject(l), Severity: doctor.Fail,
 				Title:  fmt.Sprintf("No machine can ever run %s in %s", l.JobName, l.Repository),
+				Saw:    "Job " + l.JobName + " is queued in " + l.Repository + ": " + l.Reason,
 				Detail: l.Reason + " GitHub cancels the job after 24 hours in the queue.",
 				Fix:    doctor.Fix{Text: "Add a runner of that class, label or system, or change the job's runs-on.", Link: consolepath.PoolRunners}})
 		}
@@ -68,6 +69,7 @@ func RegisterAssign(reg *doctor.Registry, src AssignSource) {
 		for _, l := range ls {
 			out = append(out, doctor.Finding{Check: id, Subject: jobSubject(l), Severity: doctor.Warn,
 				Title:  fmt.Sprintf("%s in %s has waited 12 hours or more", l.JobName, l.Repository),
+				Saw:    "Job " + l.JobName + " has waited 12 hours or more: " + l.Reason,
 				Detail: l.Reason + " GitHub cancels a job queued for 24 hours.",
 				Fix:    doctor.Fix{Text: "Free room on a machine or cancel the run.", Link: consolepath.Jobs}})
 		}
@@ -115,10 +117,12 @@ func repoRunsOnAlways(ctx context.Context, env doctor.Env) []doctor.Finding {
 			switch got, set := vars[name]; {
 			case !set:
 				f.Severity, f.Title = doctor.Fail, name+" is missing on "+r.FullName
+				f.Saw = "The variable " + name + " is not set on " + r.FullName + "."
 				f.Detail = "Its jobs read a per-job variable first and this one when that is not set, so a job with neither gets no labels and never starts."
 				f.Fix = doctor.Fix{Text: "Set it from the Repositories screen.", Command: ghCommand(r, name, r.Expected[name]), Link: consolepath.PoolRepositories}
 			case strings.TrimSpace(got) == "":
 				f.Severity, f.Title = doctor.Fail, name+" is empty on "+r.FullName
+				f.Saw = "The variable " + name + " on " + r.FullName + " has an empty value."
 				f.Detail = "GitHub refuses an empty variable, so something blanked it by another route."
 				f.Fix = doctor.Fix{Text: "Set it again from the Repositories screen.", Command: ghCommand(r, name, r.Expected[name]), Link: consolepath.PoolRepositories}
 			default:

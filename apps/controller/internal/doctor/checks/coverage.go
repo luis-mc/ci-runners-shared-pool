@@ -261,6 +261,7 @@ func coverageRows(r doctor.Repository, jobs []JobNeeds) []doctor.Finding {
 			parts = append(parts, m+": "+strings.Join(missing[m], ", "))
 		}
 		f.Severity, f.Title = doctor.Info, "missing: "+strings.Join(names, ", ")
+		f.Saw = fmt.Sprintf("%d of %d %s jobs of %s need what the pool lacks: %s.", countJobs(missing), len(js), osTitle(os), r.FullName, strings.Join(names, ", "))
 		f.Detail = "These jobs need what the pool does not offer yet: " + strings.Join(parts, "; ") + "."
 		f.Fix = doctor.Fix{Text: "Keep the " + osTitle(os) + " jobs of this repository on the old pool until these releases (see the move runbook)."}
 		out = append(out, f)
@@ -269,8 +270,20 @@ func coverageRows(r doctor.Repository, jobs []JobNeeds) []doctor.Finding {
 		sort.Strings(unknown)
 		out = append(out, doctor.Finding{Check: "repo.coverage", Subject: repoSubject(r), Severity: doctor.Info,
 			Title:  "not checked",
+			Saw:    fmt.Sprintf("%d job(s) of %s have a runs-on that cannot be read.", len(unknown), r.FullName),
 			Detail: "The doctor cannot tell what these jobs need: " + strings.Join(unknown, ", ") + ".",
 			Fix:    doctor.Fix{Text: "Write runs-on with a variable (fromJSON(vars.CRSP_RUNS_ON_<OS>)) or labels so the job can be read."}})
 	}
 	return out
+}
+
+// countJobs is the number of distinct jobs in a missing-label map.
+func countJobs(missing map[string][]string) int {
+	seen := map[string]bool{}
+	for _, jobs := range missing {
+		for _, j := range jobs {
+			seen[j] = true
+		}
+	}
+	return len(seen)
 }

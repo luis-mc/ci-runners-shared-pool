@@ -103,6 +103,10 @@ export function SettingPage() {
       />
       {row.savesAtOnce ? (
         <div id={row.anchor}>{row.form(reload)}</div>
+      ) : row.ownPanes ? (
+        <SettingHost nowLine={now} onSaved={reload}>
+          <div id={row.anchor}>{row.form(reload)}</div>
+        </SettingHost>
       ) : (
         <Pane title="Change it">
           <SettingHost nowLine={now} onSaved={reload}>
