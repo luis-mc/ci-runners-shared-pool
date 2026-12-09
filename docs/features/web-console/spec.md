@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-08
+last_verified: 2026-12-09
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -312,7 +312,7 @@ Owner 08 Dec 2026: the CRSP Setup screens match the review build (prototype `LOO
 - **Tabs (component 3), each its own address `?tab=`:** Images, Builds, Profiles, Caches, Mirror, Retention, Scans, Settings.
   - *Images:* one table of the image versions in the registry: Image, Key (short key and arch), State, Size, Pulls 7 d (with the last pull), Used by (the source repository), Build (the newest build of that key: queued, building n of m, build failed, built {when}), Scan. Row action *Replace* on a version with a newer one found (opens the replace wizard), else *Open* (the image page with layers, machines, scan and Delete).
   - *Builds:* every image build (`listImageBuilds`): Image, State, Step, Time (against the typical time), Machine, Reason, Failure class, When; a row opens its facts and log tail; *Build again* rebuilds the image of that machine. Below, *Image of each machine* with *Rebuild now* (the console's existing rebuild, LOOK187).
-  - *Profiles:* the image profiles (`listImageProfiles`): Profile, Kind, Layers, Toolchains, Used by; a row opens its facts (services too). Below, *Image for each repository* (the extra packages of a repository, saved with *Save packages*).
+  - *Profiles:* the image profiles (`listImageProfiles`): Profile, Kind, Layers, Toolchains, Used by; a row opens its facts (services too). Below, the pane *Image profile per repository* (LOOK236, review build LOOK145-review-1207): one shared setting row for every repository in a two-column grid (`SettingRows`, `SettingRow`; UX-4, CORE-3, CORE-5), each with the short repository name as a select (*Let crsp decide* or a profile the repository can use), on the right *Default: Let crsp decide* and *Same as default* or *Use the default*, and the button *Extra packages* that opens a dialog with the repository's package list (*Save packages*, busy *Saving*). The rows read `GET /api/v1/repositories/{repositoryId}/image-profile` and save changed rows with `PUT` of the same path from one action bar (*Unsaved changes (N)*, *Cancel*, *Save profiles*); a viewer sees *Save profiles* and *Use the default* disabled with the reason.
   - *Caches:* the shared cache hub (hit rate, used against the budget, one card per kind) and *Caches of each machine* with *Clear* (asked first, UX-62).
   - *Mirror:* the pull-through mirror of upstream images (on or off, upstreams, budget, recheck time; saved with the edit bar) and *Downloads* for a machine without internet.
   - *Retention:* the disk of standard and custom images against their budgets, the budgets and cleanup days (edit bar), *Recommendations* and *Clean up now*.
