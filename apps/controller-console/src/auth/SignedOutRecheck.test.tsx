@@ -40,14 +40,8 @@ describe('A 401 from a data call (LOOK232)', () => {
     await screen.findByRole('button', { name: /Audit log/ });
     over = true;
     fireEvent.click(screen.getByRole('button', { name: /Audit log/ }));
-    fireEvent.click(
-      within(await screen.findByRole('navigation', { name: 'You are here' })).getByRole(
-        'link',
-        {
-          name: 'Settings',
-        },
-      ),
-    );
+    // LOOK238: Audit log is a tab of Settings, so the frame draws no breadcrumb; the Settings link of the menu is the next request.
+    fireEvent.click(screen.getAllByRole('link', { name: 'Settings' })[0]!);
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
   });
 });

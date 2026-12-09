@@ -172,6 +172,7 @@ function RepositoryTabs({
           {heads.needs}
           {parts.form(parts.packages)}
           {parts.imageProfile}
+          {parts.bar}
         </>
       ) : null}
       {tab === 'advice' ? (

@@ -11,7 +11,7 @@ const f = (over: Partial<Finding> & { id: string }): Finding => {
     subject: { kind: 'runner', id, name: id },
     severity: 'fail',
     title: `${id} is offline on GitHub`,
-    fix: { text: 'Restart the runner service.', link: '/runners' },
+    fix: { text: 'Restart the runner service.', link: '/pool/runners' },
     needs_admin: false,
     milestone: 1,
     checked_at: '2026-12-08T10:00:00Z',

@@ -14,7 +14,7 @@ const runner = (name: string, machine: { id: string; name: string }): Finding =>
   subject: { kind: 'runner', id: name, name },
   severity: 'fail',
   title: `${name} is offline on GitHub`,
-  fix: { text: `Restart the runner service on ${machine.name}.`, link: '/runners' },
+  fix: { text: `Restart the runner service on ${machine.name}.`, link: '/pool/runners' },
   needs_admin: false,
   finding_id: `runner.registered:${name}`,
   machine,
@@ -55,7 +55,7 @@ describe('problem rows with no automatic fix', () => {
       setup(
         ['o/a', 'o/b']
           .map(repoVar)
-          .map((f) => ({ ...f, fix: { ...f.fix, link: '/runners' } })),
+          .map((f) => ({ ...f, fix: { ...f.fix, link: '/pool/runners' } })),
       ),
       '/doctor',
     );

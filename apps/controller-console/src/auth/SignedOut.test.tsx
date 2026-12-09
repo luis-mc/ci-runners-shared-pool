@@ -60,14 +60,8 @@ describe('Signed out by time (D163)', () => {
     await screen.findByRole('button', { name: /Audit log/ }); // the list of settings is drawn (settings6.tsx)
     over = true;
     fireEvent.click(screen.getByRole('button', { name: /Audit log/ })); // the Audit log row opens its page
-    fireEvent.click(
-      within(await screen.findByRole('navigation', { name: 'You are here' })).getByRole(
-        'link',
-        {
-          name: 'Settings',
-        },
-      ),
-    );
+    // LOOK238: Audit log is a tab of Settings, so the frame draws no breadcrumb; the Settings link of the menu is the next request.
+    fireEvent.click(screen.getAllByRole('link', { name: 'Settings' })[0]!);
     expect(await screen.findByText('Your sign-in reached its maximum age.')).toBeTruthy();
   });
 
