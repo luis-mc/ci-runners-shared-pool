@@ -348,7 +348,7 @@ func (s *Service) beginRemovePool(ctx context.Context, r Record, confirm bool, a
 		}
 		if len(errs) > 0 {
 			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+plainRemoveErrors(errs))
-			return errors.Join(errs...)
+			return errors.New(plainRemoveErrors(errs))
 		}
 		if err := s.Store.DeleteRunner(ctx, r.ID); err != nil {
 			return err
@@ -647,10 +647,21 @@ func (s *Service) plainReason(ctx context.Context, machineID, reason string) str
 }
 
 // plainRemoveErrors joins the removal errors for the runner's row.
+// The same failure of several registrations (one pool container behind them
+// all) is said once (CRSP786).
 func plainRemoveErrors(errs []error) string {
-	parts := make([]string, len(errs))
-	for i, e := range errs {
-		parts[i] = e.Error()
+	return strings.Join(uniqueMessages(errs), "; ")
+}
+
+// uniqueMessages gives the text of each error once, in order.
+func uniqueMessages(errs []error) []string {
+	seen := map[string]bool{}
+	var parts []string
+	for _, e := range errs {
+		if m := e.Error(); !seen[m] {
+			seen[m] = true
+			parts = append(parts, m)
+		}
 	}
-	return strings.Join(parts, "; ")
+	return parts
 }

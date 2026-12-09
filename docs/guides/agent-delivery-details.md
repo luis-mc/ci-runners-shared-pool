@@ -11,9 +11,9 @@ The rules a project reads in every session are in `.claude/rules/agents-and-inte
 ## Integrate once, deploy once
 - Trust an agent branch's gate only via `gate-result.json` matching the current head and base (`scripts/delivery/gate_verify.py`); the join checks it per branch, and no gate result is needed for the joined head or the ready PR. <!-- check: DL-13 -->
 - The branch gate runs the always-on guards first, then typecheck + lint of the touched packages and their dependents, then unit / integration / e2e; a time-limited run always covers lint and types, and the pre-push hook runs them too. <!-- check: DL-84 -->
-- A join is light: `scripts/delivery/join.py` merges the branches, resolves conflicts, folds spec notes, then checks typecheck and lint of what the merges touched and the fast guards; push and open the ready PR at once. Never run the branch gate or a full suite on the joined head, wait for a sandbox gate before the ready PR, or re-gate after a join fix. <!-- check: DL-11 -->
+- A join is light: `scripts/delivery/join.py` merges the branches, resolves conflicts, then checks typecheck and lint of what the merges touched and the fast guards; push and open the ready PR at once. Never run the branch gate or a full suite on the joined head, wait for a sandbox gate before the ready PR, or re-gate after a join fix. <!-- check: DL-11 -->
 - On the CI-gate path the orchestrator joins urgent work at code push (a light join, `scripts/delivery/join.py --ci-gate`, no gate result needed) and sizes each ETA from coding time plus the branch CI run, not from a padded local gate. <!-- check: DL-83, DL-30 -->
-- CI scope (`scripts/delivery/ci_scope.py`, patterns in `scripts/delivery/ci-scope.json`): a release PR runs the full suite on its first run and later pushes carry the jobs they do not reach (`carry_plan.py`); a change of CI files only runs the CI tests and the named smoke set; root configuration or the lockfile runs the full suite; everything else runs what it affects. Each run reports its time as the artifact `ci-run-times` (the last job `ci run times`); the merged Playwright times are the artifact `ci-e2e-timings`. <!-- check: DL-80, DL-82 -->
+- CI scope (`scripts/delivery/ci_scope.py`, patterns in `scripts/delivery/ci-scope.json`): a release PR runs the full suite on its first run only (DL-80), and later pushes carry the jobs they do not reach (`carry_plan.py`); a change of CI files only runs the CI tests and the named smoke set; root configuration or the lockfile runs the full suite; everything else runs what it affects. Each run reports its time as the artifact `ci-run-times` (the last job `ci run times`); the merged Playwright times are the artifact `ci-e2e-timings`. <!-- check: DL-80, DL-82 -->
 
 ## Leaner CI (RELEASE-73)
 - The local gate is a smoke: `gate.json` `local_gate` is `smoke`, and the pre-push hook runs `go test -short` on the touched packages. CI is the one full run; `CRSP_PREPUSH_FULL=1` runs the touched packages in full, and `branch_gate.py --full` runs everything. <!-- check: DL-12, DL-122 -->
@@ -42,20 +42,3 @@ The rules a project reads in every session are in `.claude/rules/agents-and-inte
 - After the ready PR merges, run `scripts/delivery/cleanup.py --pr <N>`: it removes the release's branches, gate-result refs and worktrees. Leave nothing behind. <!-- check: DL-14 -->
 - Build artifacts on GitHub (installers such as MSI, bundles, reports): keep only the newest of each name. Give each kind a stable name; `artifact-prune.yml` deletes the older ones once a day. <!-- check: DL-22 -->
 - CI jobs fetch pinned tools through `scripts/delivery/ci_tool.py`: a per-runner cache, sha256-checked, with retries; never a bare download into RUNNER_TEMP. <!-- check: DL-94 -->
-
-## Agent setup (OPS98)
-
-Every cloud agent runs `bash scripts/delivery/agent_setup.sh` first, then cuts its branch, pushes it and opens its draft PR before any work.
-
-- The script makes the sandbox's tools equal CI's: Node (`engines.node`), pnpm (`packageManager`), the Go toolchain of `go.mod`, golangci-lint built with that toolchain (the version `ci.yml` pins), and gitleaks (`tools.json`). It runs `pnpm install --frozen-lockfile`, then the pre-push guards once and prints one line per guard.
-- It prints the path of a sourceable env file on stdout. In every new shell: `. "$(bash scripts/delivery/agent_setup.sh)"`, or source the path it printed.
-- A pre-push refusal that names a tool version means the setup was skipped. Run it again; never push with `--no-verify`.
-- `scripts/ci/test_agent_setup_pins.py` fails when a pin in the script differs from `ci.yml`.
-
-## Generated docs check (CRSP699)
-
-- The pre-push hook refuses a push that changes a file under `docs/` while a generated docs file is stale (`docs/index.html`, `docs/llms.txt`, `docs/features/index.md`, `docs/architecture/decisions.md`, `docs/docs-map.json`, `docs/reference/`). It is the same test as the CI job G1. A push that leaves `docs/` untouched skips it.
-- Fix: run `docs_index.py build` from the dev-standards checkout, then commit the files it changed. The message is `generated docs are stale: run docs_index.py build and commit`.
-- The hook builds in a temporary worktree of the pushed commit, so it never edits your working tree. `scripts/ci/prepush_docs_fresh.py` holds the logic; `scripts/ci/test_prepush_docs_fresh.py` tests it.
-- One pin: the `ref:` of the `luis-mc/dev-standards` checkout step in `.github/workflows/dev-standards.yml`. The checkout is cached in `.dev-standards-tools/` (gitignored) and fetched again only when the pin changes.
-- No git or network: the hook prints a warning and lets the push go on (fail open). CI still runs G1.

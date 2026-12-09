@@ -1,7 +1,7 @@
 // CRSP457 (registry R5.77, R5.78; owner decision D197): the repository page lets the owner pick the image profile and
 // shows the layers it adds, so comics-organizer takes Rust and cross builds and gets LLVM. The button that starts the
 // save is off until a choice changes, says why, and is busy while the save runs.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { layersLine } from './ImageProfile';
 import { renderApp as baseRenderApp, repository, signedIn } from '../../testing/mock';
@@ -81,10 +81,13 @@ function world(chosen: string) {
       choices: [base, rust, go, node, python],
     });
 }
-const pane = async () =>
-  (await screen.findByRole('heading', { level: 2, name: 'Image profile' })).closest(
-    '.ds-pane',
-  ) as HTMLElement;
+const pane = async () => {
+  const heading = await screen.findByRole('heading', { level: 2, name: 'Image profile' });
+  // The form copies the saved choice into its state in an effect after it mounts. That effect runs on the next
+  // scheduler tick, so a click that comes first is overwritten by it (the radio snaps back). Let it run first.
+  await act(async () => {});
+  return heading.closest('.ds-pane') as HTMLElement;
+};
 
 describe('layersLine (CRSP620)', () => {
   it('names the toolchains of Go, Node and Python and never says no layers', () => {

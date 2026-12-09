@@ -415,11 +415,22 @@ func (b *Backend) writePersistentFile(ctx context.Context, n string, body []byte
 		`mkdir -p "$(dirname "$1")" && cat >"$1.new" && chmod 0755 "$1.new" && mv -f "$1.new" "$1"`, "sh", StateDir + "/bin/" + n}, string(body))
 }
 
+// notRunning says a docker answer means the pool container is stopped or gone:
+// there is nothing running to stop, so a stop has already happened (CRSP786).
+func notRunning(stderr string) bool {
+	return noSuchContainer(stderr) || strings.Contains(strings.ToLower(stderr), "is not running")
+}
+
 // stopPersistent holds the runner: the supervisor ends it and does not start it
 // again until the marker is removed. A job that runs is never cut; callers
-// drain first (runners R6.4).
+// drain first (runners R6.4). A pool container that is stopped or gone counts as
+// stopped: nothing runs, so there is nothing to hold (CRSP786).
 func (b *Backend) stopPersistent(ctx context.Context, name string) error {
-	return b.step(ctx, "stop", []string{"exec", PersistentPool, "sh", "-c", `: >"$1"`, "sh", StateDir + "/runners.d/" + name + ".stopped"}, "")
+	err := b.step(ctx, "stop", []string{"exec", PersistentPool, "sh", "-c", `: >"$1"`, "sh", StateDir + "/runners.d/" + name + ".stopped"}, "")
+	if err != nil && notRunning(err.Error()) {
+		return nil
+	}
+	return err
 }
 
 // cleanUpPersistent removes the runner's entry, its folder and its dependency
@@ -443,11 +454,63 @@ func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken 
 		return nil
 	}
 	b.learn(removeToken)
+	// A stopped pool container is started first, so the runner is taken off
+	// GitHub with its token; a container that is gone has no registration of
+	// its own to remove (CRSP786).
+	exists, running, _, err := b.poolState(ctx, PersistentPool)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return nil
+	}
+	if !running {
+		if err := b.step(ctx, "pool start", []string{"start", PersistentPool}, ""); err != nil {
+			return err
+		}
+	}
 	if err := b.stopPersistent(ctx, name); err != nil {
 		return err
 	}
-	return b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
+	err = b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
 		`IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && cd "$1/$2" && ./config.sh remove`, "sh", StateDir, name}, removeToken+"\n")
+	if err != nil && notRunning(err.Error()) {
+		return nil
+	}
+	return err
+}
+
+// StartPersistentPool brings the persistent pool container up: a stopped one is
+// started, one that is gone is made again from the last image the machine
+// wanted. The runner folders are in the pool's volumes, so the supervisor
+// starts the runners again by itself (CRSP786).
+func (b *Backend) StartPersistentPool(ctx context.Context) error {
+	r := backend.RunnerSpec{OS: "linux"}
+	if w, ok := b.LastWant(); ok {
+		r.Arch, r.Pool.Layers, r.ExtraPackages = w.Spec.Arch, w.Spec.Layers, w.Spec.Extras
+	}
+	exists, _, _, err := b.poolState(ctx, PersistentPool)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		if r, err = b.withImage(ctx, r); err != nil {
+			return err
+		}
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.draining[PersistentPool] {
+		return ErrDraining
+	}
+	_, err = b.ensurePersistentPool(ctx, r)
+	return err
+}
+
+// PersistentPoolRunning says whether the persistent pool container runs.
+func (b *Backend) PersistentPoolRunning(ctx context.Context) (bool, error) {
+	_, running, _, err := b.poolState(ctx, PersistentPool)
+	return running, err
 }
 
 // PersistentState is one persistent runner as the pool container reports it.

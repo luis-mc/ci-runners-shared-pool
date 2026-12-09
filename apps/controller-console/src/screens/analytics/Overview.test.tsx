@@ -187,8 +187,13 @@ describe('Overview', () => {
 
   it('folds the rest into More: waits by label, tests, guardrails and the other pages', async () => {
     renderApp(overviewApi(), '/analytics');
+    // The fold's summary counts the label sets once the waits have loaded: query the pane afresh until it says 2.
+    await waitFor(async () =>
+      expect((await pane('More')).textContent).toContain(
+        'Tests, guardrails, waits by 2 label sets',
+      ),
+    );
     const more = await pane('More');
-    expect(more.textContent).toContain('Tests, guardrails, waits by 2 label sets');
     const t = await within(more).findByRole('table', { name: 'Waits by runner label' });
     const rows = within(t).getAllByRole('row');
     expect(rows[1]?.textContent).toContain('crsp-build-c4a7');

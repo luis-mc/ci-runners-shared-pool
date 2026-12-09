@@ -192,6 +192,8 @@ export function ProblemTable({
   const { hash } = useLocation();
   const [asking, setAsking] = useState<Asking | null>(null);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
+  // LOOK241: the rows whose GitHub page was opened: their button now says Check again.
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
   const [failed, setFailed] = useState<Record<string, string>>({});
   const problems = problemsOf(findings);
   const ids = problems.map((p) => p.id).join();
@@ -258,6 +260,25 @@ export function ProblemTable({
     const f = p.f;
     const id = f.action?.id;
     if (g.members.length > 1) return groupPress(g);
+    // LOOK241: a missing App permission is allowed on GitHub by the owner: open the page, then check again.
+    if (id === 'open_url' && f.action?.url) {
+      const url = f.action.url;
+      if (opened[g.id])
+        return {
+          label: W.checkAgain,
+          busy: Boolean(busy[`check:${g.id}`]),
+          busyLabel: W.checking,
+          onPress: () => void check(g),
+          ...off,
+        };
+      return {
+        label: W.allowPermission(f.action.permissions ?? []),
+        onPress: () => {
+          window.open(url, '_blank', 'noopener,noreferrer');
+          setOpened((o) => ({ ...o, [g.id]: true }));
+        },
+      };
+    }
     if (canFix(f)) {
       const words = FIX_WORDS[id ?? ''];
       const fixState = act.fixes.states[p.id];

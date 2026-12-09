@@ -1,0 +1,221 @@
+name: e2e shards
+
+# LOOK245 (OPT-1): the e2e shards of ci.yml, as a reusable workflow. ci.yml calls it twice: `e2e-shards`
+# (needs lint and types, for every run that is not a release pull request) and `e2e-shards-release` (needs only
+# the build, for a release pull request). A job's `needs:` waits for the end of the needed job whatever its
+# `if:` says, so a job that must not wait for lint and types on a release run cannot name them; two callers
+# of one workflow keep the steps in one place. Same jobs, same steps, same specs on every run.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # CRSP192: the layout guards (ux-routes.spec.ts, about 1,700 cases) outgrew one
+  # 30-minute job, so the specs run in 4 shards. Each shard has its own budget.
+  e2e-shards:
+    name: e2e shard ${{ matrix.shard }}/4
+    # CRSP268: pool first. CRSP_E2E, else CRSP_RUNS_ON_LINUX (crsp-home labels), else GitHub-hosted.
+    runs-on: ${{ fromJSON(vars.CRSP_E2E || vars.CRSP_RUNS_ON_LINUX || '"ubuntu-latest"') }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: ./.github/actions/pnpm-cache
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: crsp-linux-amd64
+          path: bin
+      - run: chmod +x bin/crsp
+      # CRSP201: `playwright install --with-deps` took about 190 s per shard. The browser
+      # download is cached per runner OS and the exact @playwright/test version
+      # from pnpm-lock.yaml; the browser builds are fixed by that version. Playwright's
+      # own installer fetches the browser, so DL-94 (ci_tool.py) does not apply.
+      # CRSP315: the system packages come from a cache of their .deb files, so a hit
+      # reads no Ubuntu mirror (apt-get update and install-deps took 10 to 40 s per shard
+      # and up to 8 min when a mirror served 404s). CRSP319: restore everywhere, save on
+      # main only.
+      - name: Playwright version
+        id: pw
+        run: |
+          echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageVersion:-none}" >> "$GITHUB_OUTPUT"
+      - name: Restore Playwright browsers
+        id: pw-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+      - name: Restore Playwright system packages (.deb files)
+        id: pw-deb
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/pw-debs
+          key: playwright-debs-${{ runner.os }}-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}
+      - name: Install Playwright browser
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+      - name: Install Playwright system packages (cached .deb files)
+        if: steps.pw-deb.outputs.cache-hit == 'true'
+        # apt-get orders an upgrade set that a single dpkg call cannot (libasound2-data breaks the
+        # old libasound2t64). The files are local, so no mirror is read; unsafe-io skips fsync on
+        # a runner that is thrown away.
+        run: sudo apt-get install -y --no-install-recommends --no-download -o DPkg::Options::=--force-unsafe-io "$HOME"/pw-debs/*.deb || pnpm exec playwright install-deps chromium
+      - name: Install Playwright system packages (apt, then keep the .deb files)
+        if: steps.pw-deb.outputs.cache-hit != 'true'
+        run: |
+          set -eu
+          sudo rm -f /etc/apt/apt.conf.d/docker-clean
+          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99keep-debs >/dev/null
+          sudo rm -f /var/cache/apt/archives/*.deb
+          pnpm exec playwright install-deps chromium
+          mkdir -p "$HOME/pw-debs"
+          sudo cp /var/cache/apt/archives/*.deb "$HOME/pw-debs/"
+          sudo chown -R "$USER" "$HOME/pw-debs"
+      - name: Save Playwright browsers (main only)
+        if: github.ref == 'refs/heads/main' && steps.pw-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.pw-cache.outputs.cache-primary-key }}
+      - name: Save Playwright system packages (main only)
+        if: github.ref == 'refs/heads/main' && steps.pw-deb.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/pw-debs
+          key: ${{ steps.pw-deb.outputs.cache-primary-key }}
+
+      # Required. No retries, no continue-on-error (STACKSPEC 11.2, 11.3).
+      # CRSP209: Playwright's own --shard split by test count, so one shard ran 4.9 min
+      # and another 9.5. CRSP313: the split still left 13 and 6 min, because the 223 s a11y
+      # file ran alone while ux-routes.spec.ts (about 1,700 parallel cases) was cut in four
+      # equal quarters. scripts/ci/e2e_plan.py now gives each shard its spec files and its
+      # slices of ux-routes.spec.ts (`--shard=a/16`, one run each) by recorded time
+      # (scripts/ci/e2e-weights.json), so the shards end about together. Every file and
+      # every slice 1..16 belongs to exactly one shard. No run stops another.
+      - name: Playwright (gating specs)
+        env:
+          E2E_BINARY: bin/crsp
+          SHARD: ${{ matrix.shard }}
+        run: |
+          mkdir -p test-results
+          all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
+          files=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what files)
+          slices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what slices)
+          fslices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what file-slices)
+          if [ -z "$files" ] && [ -z "$slices" ] && [ -z "$fslices" ]; then
+            echo "::error::nothing to run for shard $SHARD: an empty list would run every spec"
+            exit 1
+          fi
+          slices_one_line=$(printf '%s' "$slices" | paste -sd ' ' -)
+          echo "shard $SHARD files:"
+          echo "$files"
+          echo "shard $SHARD ux-routes slices (of 16): ${slices_one_line}"
+          rc=0
+          if [ -n "$files" ]; then
+            # shellcheck disable=SC2086
+            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-files.json pnpm exec playwright test $files || rc=$?
+          fi
+          for s in $slices; do
+            PLAYWRIGHT_JSON_OUTPUT_NAME="test-results/playwright-times-routes-$s.json" pnpm exec playwright test --shard="$s/16" e2e/tests/web-console/ux-routes.spec.ts || rc=$?
+          done
+          # CRSP791 part 3: the a11y spec in the default layout is sliced the same way as its Bulletin copy
+          # (`--fully-parallel --shard=a/S`, one run per slice); every slice runs on exactly one shard.
+          while read -r slice spec; do
+            [ -n "$slice" ] || continue
+            echo "shard $SHARD slice $slice of $spec"
+            name="test-results/playwright-times-files-$(basename "$spec" .spec.ts)-${slice%/*}.json"
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --fully-parallel --shard="$slice" "$spec" || rc=$?
+          done <<< "$fslices"
+          exit "$rc"
+
+      # LOOK88: Bulletin is the default layout of a new browser, so the guards that hold for it run on it too:
+      # the action bar, the text size and the accessibility specs, with the pages starting on Bulletin
+      # (E2E_LAYOUT=bulletin). CRSP791: they are plan items (scripts/ci/e2e_plan.py BULLETIN_SPECS, weighed as
+      # `bulletin:<spec>` in e2e-weights.json), not a fixed step on shard 1: each shard runs the ones it got, in one
+      # run with the same env and the same JSON name. Every one runs on exactly one shard. It also runs when the
+      # gating step of the shard failed, so a red shard never hides a Bulletin guard that another shard's failure
+      # used to leave untouched (the old step ran only on shard 1).
+      - name: Playwright (Bulletin layout guards)
+        if: ${{ !cancelled() }}
+        env:
+          E2E_BINARY: bin/crsp
+          E2E_LAYOUT: bulletin
+          SHARD: ${{ matrix.shard }}
+        run: |
+          all=$(find e2e/tests -name '*.spec.ts' ! -name ux-routes.spec.ts | sort)
+          bulletin=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what bulletin)
+          bslices=$(echo "$all" | python3 scripts/ci/e2e_plan.py --shard "$SHARD/4" --what bulletin-slices)
+          if [ -z "$bulletin" ] && [ -z "$bslices" ]; then
+            echo "shard $SHARD has no Bulletin guard specs"
+            exit 0
+          fi
+          rc=0
+          if [ -n "$bulletin" ]; then
+            echo "shard $SHARD Bulletin guard specs:"
+            echo "$bulletin"
+            # shellcheck disable=SC2086
+            PLAYWRIGHT_JSON_OUTPUT_NAME=test-results/playwright-times-bulletin.json pnpm exec playwright test $bulletin || rc=$?
+          fi
+          # CRSP791 part 3: the a11y guard is sliced like ux-routes (`--shard=a/S`, one run per slice, its own JSON name).
+          # --fully-parallel lets Playwright cut the one file into slices; the spec and its tests are unchanged.
+          while read -r slice spec; do
+            [ -n "$slice" ] || continue
+            echo "shard $SHARD Bulletin slice $slice of $spec"
+            name="test-results/playwright-times-bulletin-$(basename "$spec" .spec.ts)-${slice%/*}.json"
+            PLAYWRIGHT_JSON_OUTPUT_NAME="$name" pnpm exec playwright test --fully-parallel --shard="$slice" "$spec" || rc=$?
+          done <<< "$bslices"
+          exit "$rc"
+
+      # CRSP791: the time of every spec file of this shard, in the job log (`e2e-time` lines), so
+      # scripts/ci/e2e-weights.json can be refreshed where the artifact host is not reachable. Report only.
+      - name: Spec file times (log)
+        if: ${{ always() }}
+        continue-on-error: true
+        run: python3 scripts/ci/e2e_times_log.py
+
+      # Quarantined specs (e2e/quarantine.json) still run and report, but cannot
+      # fail the build. CRSP209: an empty list (it is [] now) skips the step; it
+      # booted the server and Playwright to find 0 specs.
+      - name: Quarantine list
+        id: quarantine
+        run: |
+          n=0
+          if [ -f e2e/quarantine.json ]; then
+            n=$(node -e "console.log(JSON.parse(require('fs').readFileSync('e2e/quarantine.json','utf8')).length)")
+          fi
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          echo "quarantined specs: $n"
+      - name: Playwright (quarantined specs, non-blocking)
+        if: ${{ steps.quarantine.outputs.count != '0' }}
+        continue-on-error: true
+        env:
+          E2E_BINARY: bin/crsp
+          E2E_QUARANTINE: only
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/playwright-times-quarantine.json
+        run: pnpm exec playwright test --shard=${{ matrix.shard }}/4
+
+      # Per-test times (Playwright JSON reporter); the e2e-times job merges them into
+      # the artifact ci-e2e-timings.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: ci-e2e-times-${{ matrix.shard }}
+          path: test-results/playwright-times-*.json
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: failure()
+        with:
+          name: playwright-report-shard-${{ matrix.shard }}
+          path: test-results/artifacts
+          if-no-files-found: ignore

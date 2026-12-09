@@ -1,6 +1,6 @@
 // CRSP715 guard (UX-112): the console has ONE breadcrumb, the frame's. A page never draws a second trail
 // (`Breadcrumbs`) or a "Back to <parent>" link that repeats the frame's parent step.
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -36,7 +36,12 @@ describe('the frame draws the one trail on a page', () => {
     it(`${at}: one "You are here" trail and no "Back to" link`, async () => {
       renderApp(signedIn(), at);
       await screen.findAllByRole('heading', { level: 1 });
-      expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(1);
+      // A page that loads as a chunk draws its heading first and its trail with the page: wait for the trail.
+      await waitFor(() =>
+        expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(
+          1,
+        ),
+      );
       expect(screen.queryAllByRole('link', { name: /^(← )?Back to / })).toHaveLength(0);
     });
   }
