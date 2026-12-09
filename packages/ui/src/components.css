@@ -1174,6 +1174,12 @@ body {
   border: var(--ds-border-thin) dashed var(--ds-color-border);
   border-radius: var(--ds-radius-3);
 }
+/* CRSP788: a state's grid keeps its words at the start, but its progress bar spans the state: a bar sized by its content
+   is a few pixels wide, and the Terminal look's segments (flex 1 1 0) are then 0 px wide and draw nothing. */
+.ds-state > .ds-progress {
+  justify-self: stretch;
+  min-inline-size: 0;
+}
 .ds-state-page {
   display: grid;
   gap: var(--ds-space-4);

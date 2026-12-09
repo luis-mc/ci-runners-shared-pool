@@ -59,6 +59,45 @@ class GoShards(unittest.TestCase):
             self.assertEqual(sorted(got), whole, tier)
             self.assertTrue(whole, tier)
 
+    def _os_tiers(self, tier):
+        import os
+
+        args = ["node", str(ROOT / "scripts/ci/go-tiers.mjs"), tier]
+        env = dict(os.environ, GO_TEST_OS_ONLY="1")
+        return subprocess.run(args, input=self._all_packages(), capture_output=True, text=True, check=True, cwd=ROOT, env=env).stdout.splitlines()
+
+    def test_os_only_runs_slow_packages_whole_without_chunks(self):
+        """LOOK247 OPT-12: Windows and macOS (no -race) run the slow packages whole; none is lost or doubled."""
+        self.assertEqual([x for x in self._os_tiers("chunks") if x], [])
+        tiers = json.loads((ROOT / "scripts/ci/go-tiers.json").read_text())
+        os_packages = subprocess.run(
+            ["node", str(ROOT / "scripts/ci/go-os-packages.mjs")], input=self._all_packages(), capture_output=True, text=True, check=True, cwd=ROOT
+        ).stdout.split()
+        got = [x for t in ("unit", "integration") for x in self._os_tiers(t) if x]
+        self.assertEqual(sorted(got), sorted(os_packages))
+        self.assertEqual(len(got), len(set(got)))
+        for pkg in tiers["slow"]:
+            if pkg in os_packages:
+                self.assertIn(pkg, self._os_tiers("integration"))
+
+    def test_linux_still_chunks_the_slow_packages(self):
+        chunked = {x.split()[0] for x in self._tiers("chunks") if x}
+        tiers = json.loads((ROOT / "scripts/ci/go-tiers.json").read_text())
+        self.assertEqual(chunked, set(tiers["slow"]))
+
+    def test_go_test_script_builds_chunk_binaries_once_and_strips_links(self):
+        """LOOK247 OPT-4 and OPT-19: one `go test -c` per chunked package, chunks through test2json, -s -w links."""
+        sh = (ROOT / "scripts/ci/go-test.sh").read_text()
+        self.assertEqual(sh.count("go test -c "), 1)
+        self.assertIn("go tool test2json", sh)
+        self.assertNotIn("-list '.' \"$pkg\"", sh)
+        self.assertIn("-ldflags='-s -w'", sh)
+        # packaging/hooks builds crsp inside a test; its build is warmed before the chunks (outside the 60 s limit)
+        self.assertIn("./packaging/hooks) go build -o /dev/null ./apps/controller/cmd/crsp", sh)
+        for line in sh.splitlines():
+            if re.search(r"\bgo test\b", line) and not line.lstrip().startswith("#") and "-json" in line:
+                self.assertIn("ldflags", line, line)
+
     def test_every_shard_has_work(self):
         for k in range(1, self.N + 1):
             n = sum(len([x for x in self._tiers(t, f"{k}/{self.N}") if x]) for t in ("unit", "integration", "chunks"))
@@ -90,7 +129,7 @@ class E2ePlan(unittest.TestCase):
             got += self._run(k, "files", files)
             slices += self._run(k, "slices", files)
         self.assertEqual(sorted(got), files)
-        wf = (ROOT / ".github/workflows/ci.yml").read_text()
+        wf = (ROOT / ".github/workflows/e2e-shards.yml").read_text()  # LOOK245: the steps moved out of ci.yml
         n = int(re.search(r'--shard="\$s/(\d+)"', wf).group(1))
         self.assertEqual(sorted(int(s) for s in slices), list(range(1, n + 1)))
 

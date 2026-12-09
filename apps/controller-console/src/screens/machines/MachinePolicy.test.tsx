@@ -1,9 +1,12 @@
 // R5.61 to R5.64: the Machines screen shows and saves the mode, the battery pause and the CPU cap, and says why a machine takes no job.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { machine, renderApp, signedIn, viewer } from '../../testing/mock';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const withSettings = (over: Record<string, unknown>, rest = {}) => {
   const m = machine(rest);
@@ -154,6 +157,8 @@ describe('Machine policy section', () => {
     api
       .on('GET', '/api/v1/machines/:id', applying)
       .on('PATCH', '/api/v1/machines/:id', applying);
+    // Only the interval is faked: the page reads again every 2 s while applying.
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
     fireEvent.click(screen.getByRole('radio', { name: '50%' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save CPU cap' }));
     expect(await screen.findByText('Setting the CPU cap.')).toBeTruthy();
@@ -164,9 +169,11 @@ describe('Machine policy section', () => {
       '/api/v1/machines/:id',
       withSettings({ cpu_cap_pct: 50 }, { policy: pol('applied') }),
     );
-    await waitFor(() => expect(screen.queryByText('Setting the CPU cap.')).toBeNull(), {
-      timeout: 5000,
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2000);
     });
+    vi.useRealTimers();
+    await waitFor(() => expect(screen.queryByText('Setting the CPU cap.')).toBeNull());
     expect(screen.queryByText(/The CPU cap was not set/)).toBeNull();
   });
 

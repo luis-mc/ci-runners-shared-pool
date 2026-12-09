@@ -17,7 +17,7 @@ import sys
 import urllib.request
 
 API = "https://api.github.com"
-WATCHED_FILES = (".github/workflows/ci.yml", ".github/workflows/build.yml")
+WATCHED_FILES = (".github/workflows/ci.yml", ".github/workflows/build.yml", ".github/workflows/image-build.yml")
 WATCHED_PREFIX = "images/"
 MAX_PAGES = 30
 
