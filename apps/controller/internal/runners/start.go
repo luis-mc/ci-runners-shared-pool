@@ -2,6 +2,7 @@ package runners
 
 import (
 	"context"
+	"sort"
 	"strings"
 )
 
@@ -19,11 +20,26 @@ func CanStart(r Record, shown State) bool {
 	return r.Managed && r.Kind == "persistent" && shown == Stopped
 }
 
+// poolRefs is the machines whose container pool a runner's members live in,
+// each named once with the first container ref found there.
+func poolRefs(ms []Record) map[string]string {
+	out := map[string]string{}
+	for _, k := range ms {
+		if k.ServiceName != "" && isContainerRef(k.ServiceName) {
+			if _, seen := out[k.MachineID]; !seen {
+				out[k.MachineID] = k.ServiceName
+			}
+		}
+	}
+	return out
+}
+
 // StartRunner starts the service of a persistent runner on the owner's request
 // (the Start button and `crsp runner start`). A pool runner starts the service
 // of each of its registrations. The agent tells the owner when a service starts
-// and stops again at once, and why (runners R5.156). A runner CRSP did not make,
-// an ephemeral runner and a runner in a container are refused.
+// and stops again at once, and why (runners R5.156). A container runner starts
+// the pool container it lives in, made again when it is gone (CRSP786). A runner
+// CRSP did not make and an ephemeral runner are refused.
 func (s *Service) StartRunner(ctx context.Context, id, actor string) (View, error) {
 	r, err := s.find(ctx, id)
 	if err != nil {
@@ -45,6 +61,17 @@ func (s *Service) StartRunner(ctx context.Context, id, actor string) (View, erro
 	}
 	did := 0
 	var errs []string
+	// The pool container comes up once for the machine; its supervisor starts
+	// the runners again by itself.
+	pools := poolRefs(ms)
+	for _, machine := range sortedKeys(pools) {
+		if err := st.StartService(ctx, machine, pools[machine]); err != nil {
+			errs = append(errs, "the runner pool container: "+err.Error())
+			continue
+		}
+		did++
+		s.audit(ctx, actor, "runner.started", machine, r.ID, r.Name+": pool container started by request")
+	}
 	for _, k := range ms {
 		if IsPoolRunner(k) || k.ServiceName == "" || isContainerRef(k.ServiceName) {
 			continue
@@ -60,9 +87,18 @@ func (s *Service) StartRunner(ctx context.Context, id, actor string) (View, erro
 	case did == 0 && len(errs) > 0:
 		return View{}, refuse("%s", strings.Join(errs, "; "))
 	case did == 0:
-		return View{}, refuse("runner %s has no service of its own to start; a container runner is kept by the pool", r.Name)
+		return View{}, refuse("runner %s has no service to start on its machine", r.Name)
 	case len(errs) > 0:
 		return View{}, refuse("started %d, but %s", did, strings.Join(errs, "; "))
 	}
 	return s.GetView(ctx, id)
+}
+
+func sortedKeys(m map[string]string) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }

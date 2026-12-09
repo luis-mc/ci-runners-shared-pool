@@ -157,9 +157,14 @@ func TestItemsAreListedAndCarried(t *testing.T) {
 	}
 	f.Items = &items
 	f.Action = &struct {
-		Args  *gen.RegistrationActionArgs `json:"args,omitempty"`
-		Id    gen.DoctorFindingActionId   `json:"id"`
-		Label string                      `json:"label"`
+		Args        *gen.RegistrationActionArgs `json:"args,omitempty"`
+		Id          gen.DoctorFindingActionId   `json:"id"`
+		Label       string                      `json:"label"`
+		Permissions *[]struct {
+			Level string `json:"level"`
+			Name  string `json:"name"`
+		} `json:"permissions,omitempty"`
+		Url *string `json:"url,omitempty"`
 	}{Id: gen.DoctorFindingActionIdRemoveRunnerLeftovers, Label: "Remove"}
 	run := runWith(gen.SeverityFail, f)
 	var buf bytes.Buffer
