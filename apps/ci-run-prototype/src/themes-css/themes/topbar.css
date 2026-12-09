@@ -461,30 +461,42 @@
 }
 
 /* Bulletin, Pixel, Radar: logo | room | the box with state, version, Commands, account */
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__frame {
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__frame {
   grid-template-columns:
     auto minmax(var(--ds-space-4, 16px), 1fr) var(--ds-space-3, 12px) auto auto auto auto
     var(--ds-space-3, 12px);
 }
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__frame::after {
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__frame::after {
   grid-area: 1 / 3 / 5 / 9;
 }
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__login {
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__login {
   display: contents;
 }
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header .ds-header__state {
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header
+  .ds-header__state {
   grid-area: 3 / 4 / 4 / 5;
   margin-inline: 0 var(--ds-space-3, 12px);
 }
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header .ds-header__login > .ds-link {
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header
+  .ds-header__login
+  > .ds-link {
   grid-area: 3 / 5 / 4 / 6;
   margin-inline-end: var(--ds-space-3, 12px);
 }
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header .ds-header__commands {
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header
+  .ds-header__commands {
   grid-area: 3 / 6 / 4 / 7;
   margin-inline-end: var(--ds-space-3, 12px);
 }
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__login .ds-usermenu {
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__login
+  .ds-usermenu {
   grid-area: 3 / 7 / 4 / 8;
 }
 /* the account looks like a button, the same box as Commands */
@@ -509,29 +521,39 @@
 }
 
 /* the other layouts: the mark pushes the controls right; state (when any) first, then version, Commands, account */
-:root[data-layout]:not(:where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']))
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
   .ds-header
   .ds-header__frame::before {
   margin-inline-end: auto;
 }
-:root[data-layout]:not(:where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']))
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
   .ds-header
   .ds-header__state {
   order: 0;
   margin-inline-start: 0;
 }
-:root[data-layout]:not(:where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']))
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
   .ds-header
   .ds-header__login
   > .ds-link {
   order: 1;
 }
-:root[data-layout]:not(:where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']))
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
   .ds-header
   .ds-header__commands {
   order: 2;
 }
-:root[data-layout]:not(:where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']))
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
   .ds-header
   .ds-usermenu {
   order: 3;
@@ -539,31 +561,48 @@
 
 @media (max-width: 599px) {
   /* Bulletin, Pixel, Radar: the logo on its own row, the box under it across the width, controls at its right */
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__frame {
-    grid-template-columns:
-      var(--ds-space-2, 8px) minmax(0, 1fr) auto auto auto auto var(--ds-space-2, 8px);
-    grid-template-rows: auto var(--ds-space-2, 8px) var(--ds-space-2, 8px) auto var(--ds-space-2, 8px);
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header__frame {
+    grid-template-columns: var(--ds-space-2, 8px) minmax(0, 1fr) auto auto auto auto var(
+        --ds-space-2,
+        8px
+      );
+    grid-template-rows: auto var(--ds-space-2, 8px) var(--ds-space-2, 8px) auto var(
+        --ds-space-2,
+        8px
+      );
   }
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__frame::before {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header__frame::before {
     grid-area: 1 / 1 / 2 / 8;
     justify-self: start;
   }
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__frame::after {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header__frame::after {
     grid-area: 3 / 1 / 6 / 8;
   }
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header .ds-header__state {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header
+    .ds-header__state {
     grid-area: 4 / 3 / 5 / 4;
     margin-inline: 0 var(--ds-space-2, 8px);
   }
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header .ds-header__login > .ds-link {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header
+    .ds-header__login
+    > .ds-link {
     grid-area: 4 / 4 / 5 / 5;
     margin-inline-end: var(--ds-space-2, 8px);
   }
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header .ds-header__commands {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header
+    .ds-header__commands {
     grid-area: 4 / 5 / 5 / 6;
     margin-inline: 0 var(--ds-space-2, 8px);
   }
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) .ds-header__login .ds-usermenu {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header__login
+    .ds-usermenu {
     grid-area: 4 / 6 / 5 / 7;
   }
   :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
@@ -573,7 +612,9 @@
     padding-inline: var(--ds-space-2, 8px);
   }
   /* the other layouts: state on its own last line */
-  :root[data-layout]:not(:where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']))
+  :root[data-layout]:not(
+      :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    )
     .ds-header
     .ds-header__state {
     order: 9;
