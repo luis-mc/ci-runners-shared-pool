@@ -127,6 +127,8 @@ export function doesSentence(f: Finding): string | undefined {
       return W.removeRecordDoes;
     case 'remove_runner_leftovers':
       return W.leftoversDoes;
+    case 'open_url':
+      return W.allowDoes;
     default:
       break;
   }
