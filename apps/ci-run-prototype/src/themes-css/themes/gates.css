@@ -57,3 +57,89 @@
 :root[data-layout='gates'] .ds-tabs {
   border-block-end-color: var(--ds-color-divider);
 }
+
+/* LOOK258 topbar: a departure board. CRSP as four split-flap tiles in the signal colour (letters cut out, the flap's
+   split across the middle, the lower flap a shade darker); the controls are flaps too, mono and upper case, each with
+   its split line; the brushed-steel bar ends in a barrier stripe, the gate the runs flow through. */
+:root[data-layout='gates'] {
+  --tc-logo: var(--tc-logo-flaps);
+  --tc-logo-ratio: var(--tc-logo-flaps-ratio);
+  --tc-logo-h: 2.5rem;
+  --tc-logo-paint: linear-gradient(
+    var(--ds-color-primary) 0 50%,
+    color-mix(in srgb, var(--ds-color-primary) 72%, var(--ds-color-page)) 50%
+  );
+}
+:root[data-layout='gates'] .ds-header {
+  padding-block: var(--ds-space-3);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 3px,
+      color-mix(in srgb, var(--ds-color-text) 4%, transparent) 3px 4px
+    ),
+    linear-gradient(
+      color-mix(in srgb, var(--ds-color-text) 6%, var(--ds-color-surface)),
+      var(--ds-color-surface)
+    );
+  border-block-end: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+      -45deg,
+      var(--ds-color-warm) 0 10px,
+      var(--ds-color-page) 10px 20px
+    )
+    1;
+}
+:root[data-layout='gates'] .ds-header .ds-header__frame::after {
+  content: '';
+  order: -1;
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1rem;
+  background: var(--ds-color-primary);
+  clip-path: path('M0 0H7L14 8L7 16H0L7 8ZM13 0H20L27 8L20 16H13L20 8Z');
+  opacity: 0.8;
+}
+:root[data-layout='gates']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+  padding-inline: var(--ds-space-3);
+  border: 1px solid color-mix(in srgb, var(--ds-color-text) 25%, var(--ds-color-page));
+  border-radius: var(--ds-radius-1);
+  background:
+    linear-gradient(color-mix(in srgb, var(--ds-color-page) 80%, transparent) 0 0)
+      center / 100% 2px no-repeat,
+    linear-gradient(
+      var(--ds-color-page),
+      color-mix(in srgb, var(--ds-color-text) 10%, var(--ds-color-page))
+    );
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+:root[data-layout='gates'] .ds-header .ds-header__login > .ds-link {
+  color: var(--ds-color-warm);
+}
+:root[data-layout='gates'] .ds-header .ds-header__role {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+@media (max-width: 599px) {
+  :root[data-layout='gates'] {
+    --tc-logo-h: 1.75rem;
+  }
+  :root[data-layout='gates'] .ds-header .ds-header__frame::after {
+    display: none;
+  }
+  :root[data-layout='gates']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-usermenu > .ds-button, .ds-header__commands) {
+    padding-inline: var(--ds-space-2);
+    letter-spacing: 0.02em;
+  }
+}
