@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 18:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 09 Dec 2026, 18:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-137
-  R137 join :active, r137p0, 2026-12-09T18:05, 2026-12-09T18:35
-  R137 ci :r137p1, 2026-12-09T18:35, 2026-12-09T19:15
+  R137 join :done, r137p0, 2026-12-09T18:05, 2026-12-09T18:35
+  R137 ci :active, r137p1, 2026-12-09T18:35, 2026-12-09T19:15
   R137 merge :r137p2, 2026-12-09T19:15, 2026-12-09T19:20
   R137 install :r137p3, 2026-12-09T19:20, 2026-12-09T19:30
   R137 Live :milestone, r137m, 2026-12-09T19:30, 0m
@@ -42,8 +42,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>18:05</sub> | <sub>18:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>18:35</sub> | <sub>19:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>18:05</sub> | <sub>18:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>18:35</sub> | <sub>19:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>19:15</sub> | <sub>19:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>19:20</sub> | <sub>19:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -318,7 +318,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (64)
+## Shipped in the last 48 hours (63)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -388,7 +388,6 @@ gantt
 | <sub>`LOOK220`</sub> | <sub>Jobs and Runs grouped by run, Repository own column, phone 2 lines</sub> | <sub>—</sub> | <sub>07 Dec 20:56</sub> |
 | <sub>`LOOK222`</sub> | <sub>Compact page top: one title line + one control row on every Pool page</sub> | <sub>—</sub> | <sub>07 Dec 20:56</sub> |
 | <sub>`LOOK221`</sub> | <sub>Filters collapsible on phones in the shared filter part</sub> | <sub>—</sub> | <sub>07 Dec 20:17</sub> |
-| <sub>`LOOK219`</sub> | <sub>Phone list rows, phone menu, repository tabs, Add runners, name suggestions</sub> | <sub>—</sub> | <sub>07 Dec 18:36</sub> |
 
 </details>
 
