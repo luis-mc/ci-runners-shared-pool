@@ -80,3 +80,97 @@
   border-block-start: 2px solid var(--ds-color-primary);
   letter-spacing: 0.04em;
 }
+
+/* LOOK258 topbar: the flight console's readout. CRSP on an LED matrix (lit dots in the primary, the unlit grid
+   faint behind them); a green "go" lamp before the version; the controls as console key caps with a hard under-edge;
+   corner brackets frame the console; a telemetry tick ruler runs along the bottom. */
+:root[data-layout='mission'] {
+  --tc-logo: var(--tc-logo-leds);
+  --tc-logo-ratio: var(--tc-logo-leds-ratio);
+  --tc-logo-h: 2.25rem;
+}
+:root[data-layout='mission'] .ds-header {
+  position: relative;
+  padding-block: var(--ds-space-3) calc(var(--ds-space-3) + 10px);
+  background:
+    /* corner brackets */
+    linear-gradient(var(--ds-color-primary) 0 0) 6px 6px / 14px 2px no-repeat,
+    linear-gradient(var(--ds-color-primary) 0 0) 6px 6px / 2px 14px no-repeat,
+    linear-gradient(var(--ds-color-primary) 0 0) right 6px top 6px / 14px 2px no-repeat,
+    linear-gradient(var(--ds-color-primary) 0 0) right 6px top 6px / 2px 14px no-repeat,
+    /* the tick ruler: long ticks every 40 px, short every 8 px */
+    repeating-linear-gradient(90deg, var(--ds-color-primary) 0 1px, transparent 1px 40px)
+      left bottom / 100% 10px no-repeat,
+    repeating-linear-gradient(90deg, var(--ds-color-border) 0 1px, transparent 1px 8px)
+      left bottom / 100% 5px no-repeat,
+    radial-gradient(
+      ellipse at 20% 0%,
+      color-mix(in srgb, var(--ds-color-primary) 10%, transparent),
+      transparent 60%
+    ),
+    var(--ds-color-surface);
+}
+:root[data-layout='mission'] .ds-header .ds-header__frame {
+  padding-inline: var(--ds-space-3);
+}
+:root[data-layout='mission'] .ds-header .ds-header__login > .ds-link {
+  padding-inline: var(--ds-space-2);
+  font-family: var(--ds-font-mono);
+  letter-spacing: 0.08em;
+  color: var(--ds-color-text);
+}
+/* the go lamp */
+:root[data-layout='mission'] .ds-header .ds-header__login > .ds-link::before {
+  content: '';
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  margin-inline-end: var(--ds-space-1);
+  border-radius: 50%;
+  background: var(--ds-color-done);
+  box-shadow: 0 0 6px var(--ds-color-done);
+  animation: tc-lamp 2s ease-in-out infinite;
+}
+:root[data-layout='mission']
+  .ds-header
+  :is(.ds-usermenu > .ds-button, .ds-header__commands) {
+  padding-inline: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--ds-color-page) 70%, transparent);
+  background: linear-gradient(
+    color-mix(in srgb, var(--ds-color-text) 10%, var(--ds-color-surface)),
+    var(--ds-color-surface)
+  );
+  font-family: var(--ds-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-layout='mission'] .ds-header .ds-header__commands {
+  border-color: var(--ds-color-primary);
+  color: var(--ds-color-primary);
+}
+:root[data-layout='mission'] .ds-header .ds-header__role {
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+@media (max-width: 599px) {
+  :root[data-layout='mission'] {
+    --tc-logo-h: 1.6rem;
+  }
+  :root[data-layout='mission'] .ds-header .ds-header__frame {
+    padding-inline: var(--ds-space-2);
+  }
+  :root[data-layout='mission']
+    .ds-header
+    :is(.ds-usermenu > .ds-button, .ds-header__commands) {
+    padding-inline: var(--ds-space-2);
+    letter-spacing: 0.02em;
+  }
+  :root[data-layout='mission'] .ds-header .ds-header__login > .ds-link {
+    padding-inline: 0;
+    letter-spacing: 0;
+  }
+}
