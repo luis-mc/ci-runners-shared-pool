@@ -1,6 +1,6 @@
 // CRSP514: the repository page shows its title once, the needs first, and one meaning per word; the pool list's
 // bar counts every ticked row.
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { renderApp, repository, signedIn } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
@@ -62,9 +62,9 @@ describe('repository page', () => {
 
   it('never says variables ok next to needs a fix', async () => {
     renderApp(page(), '/pool/repositories/octo/app');
-    const checks = (await screen.findByRole('region', {
+    const checks = await screen.findByRole('region', {
       name: 'Checked live by crsp',
-    })) as HTMLElement;
+    });
     await within(checks).findByText(
       'The variables are saved; a need still waits for a fix.',
     );
