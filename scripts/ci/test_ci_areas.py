@@ -46,6 +46,16 @@ class AreaMap(unittest.TestCase):
         self.assertEqual(on(pick("apps/controller/cmd/crsp/rsrc_windows_amd64.syso")), sorted(EVERY))  # under apps/controller/cmd/: go area too
         self.assertEqual(on(pick("scripts/install/x.ps1")), ["build", "go_win_lint", "lint", "test-os"])
 
+    def test_called_workflow_runs_its_jobs(self):
+        # LOOK245: the e2e shards and the image steps live in workflows ci.yml calls; another workflow file is no
+        # change for ci.yml, except these two, which switch on the jobs they hold (and the build they download).
+        for path, jobs in ((".github/workflows/e2e-shards.yml", ["build", "e2e-shards", "lint"]),
+                           (".github/workflows/image-build.yml", ["build", "image", "lint"])):
+            r = a.select([path], MAP, workflow_path=".github/workflows/ci.yml")
+            self.assertEqual(on(r), jobs, path)
+        r = a.select([".github/workflows/lifecycle.yml"], MAP, workflow_path=".github/workflows/ci.yml")
+        self.assertEqual(on(r), ["lint"])
+
     def test_shared_files_run_everything(self):
         for p in ("go.mod", "go.sum", "pnpm-lock.yaml", "package.json", ".github/workflows/ci.yml",
                   "scripts/delivery/ci-areas.json", "scripts/ci/go-test.sh"):

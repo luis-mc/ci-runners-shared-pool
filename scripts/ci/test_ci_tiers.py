@@ -90,7 +90,7 @@ class E2ePlan(unittest.TestCase):
             got += self._run(k, "files", files)
             slices += self._run(k, "slices", files)
         self.assertEqual(sorted(got), files)
-        wf = (ROOT / ".github/workflows/ci.yml").read_text()
+        wf = (ROOT / ".github/workflows/e2e-shards.yml").read_text()  # LOOK245: the steps moved out of ci.yml
         n = int(re.search(r'--shard="\$s/(\d+)"', wf).group(1))
         self.assertEqual(sorted(int(s) for s in slices), list(range(1, n + 1)))
 
