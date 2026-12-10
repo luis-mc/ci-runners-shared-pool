@@ -1,25 +1,24 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 22:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 22:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**42**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**10**</sub> | <sub>**42**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK278`</sub> | <sub>Prototype: Terminal as a real 80s terminal, 3 machines x 2 CRT levels</sub> | <sub>10 Dec ~22:40</sub> | <sub>local agent: 3 schemes + CRT layer + font ~50 min, shots 15 min</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~23:15</sub> | <sub>starts 21:25 after v0.1.90 Live; comics CI loop ~1 h 50</sub> |
+| <sub>`LOOK278`</sub> | <sub>Prototype: Terminal as a real 80s terminal, 3 machines x 2 CRT levels</sub> | <sub>10 Dec ~23:15</sub> | <sub>second local agent from 22:12, ~60 min</sub> |
 
 </details>
 
-## Waiting and on hold (5)
+## Waiting and on hold (4)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -30,11 +29,10 @@
 | <sub>`CRSP305`</sub> | <sub>PARKED: remote web app via tunnel</sub> | <sub>31 Dec; parked, no date</sub> | <sub>waits on lan-link and Comiclex migration</sub> |
 | <sub>`CRSP662`</sub> | <sub>Real-use sweep after v0.1.66: all repos' CI, gh, console as a user</sub> | <sub>on hold</sub> | <sub>Owner D330: rerun sweep after RELEASE-129 is approved Live</sub> |
 | <sub>`CRSP678`</sub> | <sub>Apply luismc plugin update config (delivery 1.80, docs 2.38, setup 1.26)</sub> | <sub>on hold</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
-| <sub>`CRSP705`</sub> | <sub>Pool setup: CI_RUNS_ON labels + Linux runner via console</sub> | <sub>on hold</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
 
 </details>
 
-## To do (8)
+## To do (10)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -43,10 +41,12 @@
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
+| <sub>`CRSP705`</sub> | <sub>Pool setup: CI_RUNS_ON labels + Linux runner via console</sub> | <sub>07 Dec; waits on owner</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
 | <sub>`LOOK267`</sub> | <sub>Console frame parity with prototype in every layout (audit, fix, guard)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK273`</sub> | <sub>Prototype data gaps: Doctor problems, Tests/Guardrails, fixture-only APIs</sub> | <sub>10 Dec ~22:30</sub> | <sub>after LOOK271 ~20:35, then ~110 min local agent</sub> |
 | <sub>`LOOK274`</sub> | <sub>Pixel: logo + palette bar left-aligned; one bar fill colour, clear vs track</sub> | <sub>10 Dec ~21:15</sub> | <sub>after LOOK271 ~20:35, then ~40 min local CSS fix</sub> |
 | <sub>`LOOK275`</sub> | <sub>Port Prototype changes to console: timeline, Runs tabs, top-bar live mark</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-142 ~21:15 + LOOK274 ~21:15; cloud port ~2 h + CI ~45 min</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~23:15</sub> | <sub>starts 21:25 after v0.1.90 Live; comics CI loop ~1 h 50</sub> |
 | <sub>`OPS104`</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-152 install ~20:20; cloud agent ~2 h + CI ~45 min</sub> |
 | <sub>`OPS105`</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-152 Live ~21:30; cloud agent ~1 h + CI 30 min</sub> |
 
