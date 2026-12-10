@@ -1219,3 +1219,50 @@ html.layout-bulletin {
 .layout-bulletin .ds-tabbar__tab {
   padding-inline: 0;
 }
+
+/* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/bulletin.css). */
+/* Bulletin over the shared frame. Main's Bulletin drew a 16-colour ANSI strip, a block-letter banner, shaded rules,
+   a blue place bar and boxed sections; here each is a background, border or band on the shared parts. */
+:root[data-layout='bulletin'] .ds-frame {
+  border: 2px double var(--ds-color-border);
+}
+/* The ANSI strip, the banner and the header box are the Terminal topbar (LOOK257, `topbar.css`). */
+/* The shaded rule (░▒▓ in main): a dithered band above the key strip (the header's is the topbar's bar). */
+:root[data-layout='bulletin'] .ds-keyhints {
+  border-top: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ds-color-note) 25%, transparent) 0 3px,
+      color-mix(in srgb, var(--ds-color-note) 55%, transparent) 3px 6px,
+      color-mix(in srgb, var(--ds-color-note) 85%, transparent) 6px 9px,
+      color-mix(in srgb, var(--ds-color-note) 55%, transparent) 9px 12px
+    )
+    1;
+}
+:root[data-layout='bulletin'] .ds-pane {
+  border: 2px double var(--ds-color-border);
+  border-radius: 0;
+}
+:root[data-layout='bulletin'] .ds-pane__title {
+  background: var(--ds-color-note-bg);
+  color: var(--ds-color-note);
+}
+
+/* Owner, 09 Dec 18:40: the menu numbers, the section and the inner tabs as the console draws them (Bulletin's own
+   layout CSS); the frame's crumb band is gone in every layout. */
+/* the tab rows inside the frame, as the console's section row (bulletin-sections): compact boxes 32 px high, 12 px
+   inside, 8 px apart; the section row sits just under the menu with no rule under it */
+:root[data-layout='bulletin'] .ds-frame .ds-tabs {
+  flex-wrap: wrap;
+  gap: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
+}
+:root[data-layout='bulletin'] .ds-frame .ds-tab {
+  min-block-size: 32px;
+  padding: 0 var(--ds-space-3, 12px);
+}
+/* a long tab row in the page controls (the 13 views of Runs) wraps inside the row, never past its right edge */
+:root[data-layout='bulletin'] .ds-frame .ds-page-controls > .ds-tabs {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
