@@ -150,13 +150,21 @@
   max-inline-size: var(--ds-frame-wide);
 }
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
-  .ds-header__group,
-:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
-  .ds-header__group:first-child,
+  .ds-header__group:first-child {
+  display: contents;
+}
+/* D466 (LOOK266): the controls are one box at the right of the header, in one row that never breaks: the version, Commands,
+   the account last. The login span is transparent so the three are the box's own items, ordered below. */
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header__group
   + .ds-header__group {
-  display: contents;
+  grid-area: 2 / 8 / 4 / 9;
+  justify-self: end;
+  align-self: center;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ds-space-2, 8px);
 }
 /* the logo */
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
@@ -203,13 +211,22 @@
 }
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header__login {
-  grid-area: 3 / 4 / 4 / 5;
-  justify-self: start;
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
+  display: contents;
   font-family: var(--ds-font-mono);
+}
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__login
+  > .ds-link {
+  order: 1;
+}
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__commands {
+  order: 2;
+}
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__login
+  .ds-usermenu {
+  order: 3;
 }
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header__login
@@ -246,7 +263,7 @@
 /* the state, after a status dot */
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header__state {
-  grid-area: 3 / 6 / 4 / 7;
+  grid-area: 3 / 4 / 4 / 7;
   justify-self: start;
   display: inline-flex;
   flex-wrap: wrap;
@@ -267,8 +284,6 @@
 }
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header__commands {
-  grid-area: 3 / 5 / 4 / 6;
-  justify-self: start;
   min-block-size: var(--tc-ctl-h);
   padding: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
   font-family: var(--ds-font-mono);
@@ -312,7 +327,7 @@
     grid-template-columns:
       auto var(--ds-space-3, 12px) var(--ds-space-2, 8px) auto minmax(0, 1fr)
       var(--ds-space-2, 8px);
-    grid-template-rows: var(--ds-space-2, 8px) auto auto auto var(--ds-space-2, 8px);
+    grid-template-rows: var(--ds-space-2, 8px) auto auto auto var(--ds-space-2, 8px) auto;
   }
   :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
     .ds-header__frame::before {
@@ -327,19 +342,17 @@
     grid-area: 2 / 4 / 3 / 6;
   }
   :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
-    .ds-header__login {
-    grid-area: 3 / 4 / 4 / 5;
+    .ds-header__group
+    + .ds-header__group {
+    grid-area: 6 / 1 / 7 / -1;
+    margin-block-start: var(--ds-space-2, 8px);
   }
   :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
     .ds-header__state {
     grid-area: 4 / 4 / 5 / 6;
     margin-inline: 0;
   }
-  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
-    .ds-header__commands {
-    grid-area: 3 / 5 / 4 / 6;
-    margin-inline-start: var(--ds-space-2, 8px);
-  }
+
 }
 
 /* ---- Bulletin: the Terminal console topbar as it is: ANSI blocks, fine-square logo in cyan, pink and yellow,
@@ -381,13 +394,6 @@
    letters (ghost text). Header buttons keep only the box's hard shadow. */
 :root[data-layout='pixel'] .ds-header .ds-button {
   filter: none;
-}
-@media (max-width: 599px) {
-  :root[data-layout='pixel'] {
-    --tb-cell: 4px;
-    --tb-stripe-h: 10px;
-    --tb-stripe-gap: 2px;
-  }
 }
 
 /* ---- Radar: a thin stripe of the scope's tones on the scope ground, a dot-matrix logo that glows, a thin
@@ -660,11 +666,6 @@
     color-mix(in srgb, var(--ds-color-border) 30%, transparent) 3.6em 4.2em
   );
 }
-@media (max-width: 599px) {
-  :root[data-layout='bulletin'] {
-    --tb-cell: 5px;
-  }
-}
 /* an empty banner slot took two frame gaps above the page (Owner, 09 Dec 18:40) */
 :root[data-layout] .ds-banner-slot:empty {
   display: none;
@@ -682,5 +683,35 @@
     ) {
     grid-row: 2 / 4;
     align-self: center;
+  }
+}
+
+/* D466 (LOOK266), final placement: the live mark sits before the version, left of the controls box, in the
+   template that applies at each width (the earlier area lines name tracks of templates it replaced). */
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header
+  .ds-header__state {
+  grid-area: 2 / 4 / 4 / 5;
+  justify-self: end;
+  align-self: center;
+  margin-inline: 0 var(--ds-space-2, 8px);
+}
+:root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  .ds-header__group
+  + .ds-header__group {
+  grid-area: 2 / 5 / 4 / -1;
+  margin-block-start: 0;
+}
+@media (max-width: 799px) {
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header
+    .ds-header__state {
+    grid-area: 4 / 3 / 5 / 4;
+    margin-inline: 0 var(--ds-space-2, 8px);
+  }
+  :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+    .ds-header__group
+    + .ds-header__group {
+    grid-area: 4 / 4 / 5 / -1;
   }
 }

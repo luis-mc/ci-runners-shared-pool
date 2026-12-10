@@ -38,13 +38,27 @@
     :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   )
   .ds-header
-  .ds-header__group,
+  .ds-header__group:first-child,
 :root[data-layout]:not(
     :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   )
   .ds-header
   .ds-header__login {
   display: contents;
+}
+/* D466 (LOOK266): the controls are one box at the right: version, Commands, account last. The box never breaks, so on a
+   phone it drops under the mark whole and the three keep one row, right-aligned. */
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header
+  .ds-header__group:last-child {
+  order: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-inline-start: auto;
 }
 /* A: the mark */
 :root[data-layout]:not(
@@ -89,14 +103,14 @@
   )
   .ds-header
   .ds-usermenu {
-  order: 2;
+  order: 3;
 }
 :root[data-layout]:not(
     :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   )
   .ds-header
   .ds-header__role {
-  order: 3;
+  order: 4;
   margin-inline-start: calc(-1 * var(--ds-space-2));
 }
 :root[data-layout]:not(
@@ -104,15 +118,14 @@
   )
   .ds-header
   .ds-header__commands {
-  order: 4;
+  order: 2;
 }
 :root[data-layout]:not(
     :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   )
   .ds-header
   .ds-header__state {
-  order: 5;
-  margin-inline-start: auto;
+  order: 0;
 }
 :root[data-layout]:not(
     :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])

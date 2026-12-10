@@ -24,8 +24,10 @@
   position: absolute;
   inset-inline-start: calc(-1 * (var(--ps-w) + var(--ps-gap)));
   inline-size: var(--ps-w);
-  inset-block: calc(var(--ps-tail-top) - var(--ps-out))
-    calc(var(--ps-tail-bottom) - var(--ps-out));
+  /* LOOK266 (page-start.spec): the mark never leaves the title box; where the room for tails is smaller than the bleed it
+     is flush with the box. */
+  inset-block: max(0px, calc(var(--ps-tail-top) - var(--ps-out)))
+    max(0px, calc(var(--ps-tail-bottom) - var(--ps-out)));
   background: var(--ps-paint);
 }
 /* the facts and the line around the title end on the same baseline */

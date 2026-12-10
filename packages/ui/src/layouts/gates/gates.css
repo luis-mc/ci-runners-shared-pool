@@ -942,12 +942,11 @@
   }
 }
 
-/* CRSP792 (owner rule B): the person and Commands are one height on one line at every width, whatever the board's
+/* CRSP792 (owner rule B), D466: the person and Commands are one height on one line at every width, whatever the board's
    denser button size elsewhere does; the hit area stays 44 px (UX-16). */
-.layout-gates header.ds-header .ds-header__login .ds-usermenu > .ds-button,
-.layout-gates header.ds-header .ds-header__commands {
-  min-block-size: max(var(--ds-target-min), 2.25rem);
-  block-size: auto;
+:root[data-layout='gates'] .ds-header :is(.ds-usermenu > .ds-button, .ds-header__commands) {
+  min-block-size: var(--tc-ctl-h);
+  block-size: var(--tc-ctl-h);
 }
 
 /* Gate Board over the shared frame: a control-room board. Main's gates.css (steel surfaces, square corners, mono data,
