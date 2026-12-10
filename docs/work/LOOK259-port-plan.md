@@ -66,6 +66,14 @@ Everything else under `P/snap/` is the old main snapshot and is NOT ported (main
 | fb3537d6 live mark: `LiveDot` portals into `.ds-header .ds-header__live` via `querySelector` | `packages/ui/src/components/layout.tsx` + `Shell.tsx`: a `HeaderLiveSlot` context: the page publishes its `PageLive`, the Header draws it in `.ds-header__live` before the version, styled as the version chip. No `document.querySelector`, no portal |
 | `P/themes/spacing.css`: rhythm menu->tabs 8, tabs->title 16, title->page tabs 16, page tabs->view tabs 12 (`--sp-gap`, `--sp-frame` per layout); menu numbers spaced from words; button words off borders; Phosphor menu one bar; `scrollbar-gutter: stable`; Bulletin keys gap 4 px at 838 px | new `packages/ui/src/layouts/spacing.css`; `scrollbar-gutter: stable` on `html` in `packages/ui/src/components.css` |
 
+### 1.6 Console TSX edits inside the prototype snapshot (LOOK240, marked `LOOK240`/`D442` in `P/snap/console`)
+| Prototype file | Change | Console target |
+|---|---|---|
+| `P/snap/console/App.tsx:170` | one layout for the React tree whatever the Theme | `apps/controller-console/src/App.tsx` (or the shell that picks `layoutOf(slug).Frame`): always the shared frame |
+| `P/snap/console/shell/ThemeApplier.tsx`, `lookPreferences.ts:80` | the Theme of the review address owns the root | NOT ported (review-app only); the console keeps `applyLook` -> `applyLookRoot`, reworked in section 3 |
+| `P/snap/console/screens/crsp/common/views.tsx` | `PICTURE_VIEWS`: every picture is a view in every Theme, fixed order | `apps/controller-console/src/screens/crsp/common/views.tsx` (section 2) |
+| `P/snap/console/screens/crsp/common/BoardVisual.tsx` | Bulletin's board as a picture view | new `apps/controller-console/src/screens/crsp/common/BoardVisual.tsx` (section 2) |
+
 ### 1.5 Deleted (with the test fate)
 - `packages/ui/src/layouts/{bulletin,gates,mission,neon,phosphor,pixel,prompt,radar,sheet}/Frame.tsx` and their
   frame-only helpers (`gates/parts.tsx` logo/rail, `mission/parts.tsx` bar/lamps, `pixel/Sprite.tsx` header use,
@@ -78,3 +86,62 @@ Everything else under `P/snap/` is the old main snapshot and is NOT ported (main
   e2e CSS check per layout (look) - never dropped. A test of a removed per-layout DOM path is deleted only with a line in
   the PR body naming the shared test that now covers the same promise (proof rule).
 - Prototype-only: `P/demo/*`, `P/ThemesPage.tsx`, `P/main.tsx`, `P/themes/switcher.css`, `P/snap/**` text.
+
+## 2. The layout-only views (D458)
+
+Today (main): the Pool > Runs and Pool > Jobs view tab row (`apps/controller-console/src/screens/crsp/common/views.tsx:46-66`
+`ViewTabs`) shows List, Timeline, then the CURRENT layout's picture only (`useLayoutVisual()` = `VISUALS[useLayout().slug]`,
+`views.tsx:14-16`; `useView` forces `list` when the layout has none, `:32`). Six layouts also register an Overview
+template (`registry.ts` `OVERVIEW_ONLY`, :352-382, wired in `lazy.tsx:75-92`), but no console code reads
+`LayoutInfo.screens`: those six Overview templates are NOT on screen today (checked: no consumer in
+`apps/controller-console/src`). Unit tests cover the pictures; no e2e spec opens a picture tab.
+
+Target (prototype `P/snap/console/screens/crsp/common/views.tsx`): ONE fixed tab row on Runs and Jobs in every layout:
+**List, Timeline, Steps, Board, Radar, Tree, Table, Pool map, Gates, Telemetry, Yard, Session, Worksheet** (13). Each picture
+is one shared part, styled by every layout's CSS (its view CSS re-keyed to `:root`, section 1.2). The choice stays in the
+address (`?view=<id>`), default List.
+
+| # | View (tab label, `?view=`) | Today: only in | Shows | Shared part (after) | Pages | Specs that cover it (keep, run once) |
+|---|---|---|---|---|---|---|
+| 1 | Steps (`steps`) | Terminal, Neon, Phosphor (`plain`) | jobs as slots per step (StepBoard, SlotRow) | `packages/ui/src/layouts/plainVisual.tsx` `PlainVisual` | Runs, Jobs | `packages/ui/src/layouts/visuals.test.tsx:172-174,198` |
+| 2 | Board (`board`) | Bulletin Overview template (unmounted) | each repository a lane, jobs as chips by step | `packages/ui/src/layouts/bulletin/overview/Board.tsx` `BulletinBoard` via new console `common/BoardVisual.tsx` | Runs, Jobs | `packages/ui/src/layouts/bulletin/overview/overview.test.tsx`, `bulletin.test.tsx` (board parts) |
+| 3 | Radar (`radar`) | Radar | orbit map: machines as rings, jobs as blips | `layouts/radar/visual.tsx` -> `Workspace.tsx`, `OrbitMap.tsx` | Runs, Jobs | `radar/radar.test.tsx`, `orbitData.test.ts`, `sections.test.tsx`; `apps/controller-console/.../poolPages.test.tsx:17-28` |
+| 4 | Tree (`tree`) | Radar | pool as a tree (machine > runner > job) | same `Workspace` inner `tree` | Runs, Jobs | `radar/poolTreeData.test.ts`, `poolPages.test.tsx` |
+| 5 | Table (`table`) | Radar | pool as a dense table | same `Workspace` inner `table` | Runs, Jobs | `radar/radar.test.tsx`, `poolPages.test.tsx` |
+| 6 | Pool map (`map`) | Bulletin | the pool drawn as an ANSI map | `layouts/bulletin/pool/BulletinPoolMap.tsx` | Runs, Jobs | `bulletin/pool/map.test.tsx`, `bulletin.test.tsx` |
+| 7 | Gates (`gates`) | Gate Board | departure board + route trace (Elbow, Rack, RouteStrip) | `layouts/gates/overview/GatesOverview.tsx` `LiveView` + `gates/Trace.tsx` | Runs, Jobs | `gates/gates.test.tsx:181` "Gate Board trace parts", `gates/overview/overview.test.tsx` |
+| 8 | Telemetry (`telemetry`) | Mission Control | segment numerals + timeline | `layouts/mission/visual.tsx` (Seg from `mission/parts.tsx`; Seg stays, the bar/lamp parts go with the frame) | Runs, Jobs | `mission/mission.test.tsx` (telemetry cases) |
+| 9 | Yard (`yard`) | Pixel | rows, bays, sprites | `layouts/pixel/visual.tsx` (Yard, Bays, `Sprite.tsx`, `bitmaps.ts`) | Runs, Jobs | `pixel/pixel.test.tsx` (no Yard-only test today; G3 adds one) |
+| 10 | Session (`session`) | Prompt | the pool as shell output | `layouts/prompt/visual.tsx` (`prompt/overview/parts.tsx`) | Runs, Jobs | `prompt/prompt.test.tsx`, `prompt/overview/overview.test.tsx` |
+| 11 | Worksheet (`worksheet`) | Worksheet | rows/cells grid | `layouts/sheet/visual.tsx` (`rows.tsx`, `grid.ts`) | Runs, Jobs | `sheet/sheet.test.tsx`, `sheet/overview/SheetOverview.test.tsx` |
+
+Plus List and Timeline (shared already). The six Overview templates (Bulletin, Radar `RadarOverview`, Gate Board, Pixel,
+Prompt, Sheet) are not mounted today; the prototype does not mount them either. Their pictures reach the user through
+rows 2-11. Proposal: keep their files only where a view above imports them (Board, GatesOverview `LiveView`), delete the
+`OVERVIEW_ONLY` registry wiring and `lazy.tsx` screen wrapping, and keep their unit tests on the parts that stay. A
+template file that nothing imports is deleted together with its own test only with the proof line (Q7.2 asks the owner
+whether any Overview template should instead become a view of the Overview page).
+
+How each becomes shared (all in group G3):
+- `views.tsx`: replace `useLayoutVisual()` with `PICTURE_VIEWS` (prototype text, fixed order); `useView` accepts `list`,
+  `timeline` or a picture id; an unknown id -> List (today's `?view=visual|tree|table` bookmarks fall back to List;
+  `visual` mapped to `radar` so Radar users' links keep working).
+- `packages/ui/src/layouts/visuals.ts`: `VISUALS` stays the registry of pictures, keyed by picture id instead of layout
+  slug (rename the key type, keep entries); drop `plain:`; lazy chunks per picture stay (bundle size, R6.14).
+- Every picture's CSS keyed on `:root` (section 1.2), so it draws in every layout; each layout CSS may restyle it.
+- Words: tab labels move to `apps/controller-console/src/screens/crsp/common/words.ts` `TAB_WORDS` (Steps, Board, Radar,
+  Tree, Table, Pool map, Gates, Telemetry, Yard, Session, Worksheet) and into design-system content (section 5).
+- 13 tabs on a phone: the shared `Tabs` row wraps (prototype `bulletin.css` "the 13 views of Runs wraps inside the row");
+  at 360 px that is 3-4 rows. Q7.5 asks whether the phone gets a select instead (the shared `Tabs` already has an overflow
+  mode? to check in G3; if not, the row wraps as the prototype does).
+
+Tests run once, not per layout:
+- `packages/ui/src/layouts/visuals.test.tsx:178-196` today loops slug x light/dark x FACTS: becomes picture id x
+  light/dark x FACTS (same number of cases or more, each picture once). The "exactly 3 plain" assertion (:172-174)
+  becomes "Steps is one picture, in the fixed order".
+- `poolPages.test.tsx:17-28` (List, Timeline, Radar, Tree, Table under Radar) becomes: the 13 tabs in the fixed order
+  under ANY layout, run once with the default layout, plus one case with `radar` asserting the same row (proof that the
+  layout does not change the row, D442).
+- New e2e `e2e/tests/web-console/pool-views.spec.ts` (G3): opens each of the 13 views once on Runs and once on Jobs
+  under the default layout (no per-layout loop), asserts the tab is selected, the picture's landmark renders, no
+  console error; the per-layout look is the parity run's job (section 6).
