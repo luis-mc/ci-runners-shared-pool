@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 18:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 19:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**9**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**31**</sub> |
+| <sub>**0**</sub> | <sub>**8**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**32**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -48,7 +48,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~19:40**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>CI ~50 min from 17:00, merge, tag, install 20</sub> |
 
-**RELEASE-142 CI as of 18:59 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-142 CI as of 19:04 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -68,7 +68,7 @@ gantt
 | <sub>`LOOK260`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK261`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 11:31 UTC, 7 h old</sub> |
 | <sub>`LOOK262`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 11:31 UTC, 7 h old</sub> |
-| <sub>`LOOK263`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 15:03 UTC, 3 h old</sub> |
+| <sub>`LOOK263`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 15:03 UTC, 4 h old</sub> |
 | <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 16:06 UTC, 2 h old</sub> |
 | <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 16:19 UTC, 2 h old</sub> |
 
@@ -83,11 +83,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:55**</sub> | <sub>[PR #984](https://github.com/luis-mc/ci-runners-shared-pool/pull/984)</sub> | <sub>agent 50 min, CI ~50, merge 5</sub> |
 
-**RELEASE-149 CI as of 18:59 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-149 CI as of 19:04 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>elapsed 7m 11s</sub> | <sub>[CI run 48621245936 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621245936 "CI run 48621245936 · pull request on CRSP801-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 11m 29s</sub> | <sub>[CI run 48621245936 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621245936 "CI run 48621245936 · pull request on CRSP801-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 42s</sub> | <sub>[dev-standards run 48621245758 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621245758 "dev-standards run 48621245758 · pull request on CRSP801-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 1m 00s</sub> | <sub>[Package run 48621245637 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621245637 "Package run 48621245637 · pull request on CRSP801-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:48 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[website run 48608648432 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48608648432 "website run 48608648432 · pull request on CRSP801-integration")</sub> |
@@ -109,7 +109,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:10**</sub> | <sub>[PR #988](https://github.com/luis-mc/ci-runners-shared-pool/pull/988)</sub> | <sub>release build ~20 min, install ~10 min</sub> |
 
-**RELEASE-151 CI as of 18:59 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-151 CI as of 19:04 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -142,11 +142,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:37**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 18:59 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-152 CI as of 19:04 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>elapsed 7m 24s</sub> | <sub>[CI run 48621203719 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203719 "CI run 48621203719 · pull request on CRSP803-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>elapsed 12m 24s</sub> | <sub>[CI run 48621203719 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203719 "CI run 48621203719 · pull request on CRSP803-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 49s</sub> | <sub>[dev-standards run 48621203432 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203432 "dev-standards run 48621203432 · pull request on CRSP803-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 1m 01s</sub> | <sub>[Package run 48621203477 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203477 "Package run 48621203477 · pull request on CRSP803-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 3m 38s</sub> | <sub>[website run 48621203456 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203456 "website run 48621203456 · pull request on CRSP803-integration")</sub> |
@@ -165,7 +165,7 @@ gantt
 
 </details>
 
-## Running outside a release (5)
+## Running outside a release (4)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -175,7 +175,6 @@ gantt
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~19:40</sub> | <sub>RELEASE-142 rerun ~25 min from 18:47, merge, tag v0.1.89, install ~20 min</sub> |
 | <sub>`LOOK270`</sub> | <sub>Prototype data baseline + adapter: prototype sample data served to Themes as CSS</sub> | <sub>10 Dec ~21:14</sub> | <sub>19:05 + baseline 30 + adapter 110 min</sub> |
 | <sub>`LOOK271`</sub> | <sub>Themes as CSS Runs: LOOK268 timeline in shared RowTimeline, D507 tabs</sub> | <sub>10 Dec ~20:24</sub> | <sub>19:05 + RowTimeline 40 + screens 50 min</sub> |
-| <sub>`LOOK272`</sub> | <sub>Review app: Themes as CSS becomes Prototype; delete old + Examples + 7 layouts</sub> | <sub>10 Dec ~20:14</sub> | <sub>waits baseline ~19:35, then swap 45 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~19:10</sub> | <sub>waits RELEASE-152 install ~18:37, then comics CI rerun ~30 min</sub> |
 
 </details>
@@ -396,13 +395,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (56)
+## Shipped in the last 48 hours (57)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK272`</sub> | <sub>Review app: Themes as CSS becomes Prototype; delete old + Examples + 7 layouts</sub> | <sub>—</sub> | <sub>10 Dec 19:02</sub> |
 | <sub>`LOOK269`</sub> | <sub>Plan: Themes as CSS becomes the Prototype, keeping its sample data and changes</sub> | <sub>—</sub> | <sub>10 Dec 17:33</sub> |
 | <sub>`CRSP803`</sub> | <sub>Pool container restart killed comics jobs; stale runner restart loop</sub> | <sub>—</sub> | <sub>10 Dec 17:28</sub> |
 | <sub>`LOOK268`</sub> | <sub>One run timeline on Run page and Runs > Timeline (prototype)</sub> | <sub>—</sub> | <sub>10 Dec 16:37</sub> |
@@ -470,7 +470,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>10</sub> | <sub>134</sub> | <sub>639</sub> | <sub>834</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>53</sub> | <sub>207</sub> | <sub>271</sub> | <sub>78%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>53</sub> | <sub>208</sub> | <sub>271</sub> | <sub>78%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
