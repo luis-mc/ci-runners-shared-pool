@@ -1,7 +1,7 @@
 // The Sheet layout (CRSP486): the registry entry, the default theme (data, CSS and contrast), the scope of the CSS,
 // the column planner and the frame, which renders the shared window with the rail menu, the bar, the ruler and the
 // row numbers around the page of every route.
-import { cleanup, } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';

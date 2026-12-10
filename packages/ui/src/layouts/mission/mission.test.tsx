@@ -206,4 +206,3 @@ describe('Mission Control type face (CRSP509 wave 4)', () => {
     expect(main).toContain("import '@crsp/ui/mission-font.css';");
   });
 });
-

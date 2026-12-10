@@ -171,7 +171,6 @@ describe('Pixel parts', () => {
   });
 });
 
-
 describe('Pixel arranges Pool > Jobs and the run page (LOOK100)', () => {
   it('no registry entry opts in to the job list or its own screens (D474, D467)', async () => {
     const { LAYOUTS } = await import('../registry');

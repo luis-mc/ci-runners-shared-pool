@@ -77,7 +77,9 @@ describe('the top bar (D466)', () => {
       />,
     );
     expect(
-      screen.getByRole('img', { name: 'GitHub sign-in ended' }).getAttribute('data-github'),
+      screen
+        .getByRole('img', { name: 'GitHub sign-in ended' })
+        .getAttribute('data-github'),
     ).toBe('ended');
   });
 
@@ -131,7 +133,9 @@ describe('the live mark (LOOK258)', () => {
 
   it('stays on the title line when no frame is around the page', () => {
     const { container } = render(<PageHeader title="Jobs" live={LIVE} />);
-    expect(container.querySelector('.ds-page-header .ds-page-header__live')).not.toBeNull();
+    expect(
+      container.querySelector('.ds-page-header .ds-page-header__live'),
+    ).not.toBeNull();
     expect(container.querySelector('.ds-header__live-chip')).toBeNull();
   });
 });

@@ -85,7 +85,9 @@ describe('Run elsewhere', () => {
     renderApp(mock, '/analytics/elsewhere');
     await screen.findByRole('table', { name: 'Run elsewhere' });
     // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
-    expect(screen.queryByText('2 jobs ran off the pool in the last 14 days, $4.20.')).toBeNull();
+    expect(
+      screen.queryByText('2 jobs ran off the pool in the last 14 days, $4.20.'),
+    ).toBeNull();
     const table = await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(within(table).getByText('$4.20')).toBeTruthy();
     expect(within(table).getByText('no crsp label')).toBeTruthy();

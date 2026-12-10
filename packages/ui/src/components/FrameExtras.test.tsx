@@ -144,7 +144,9 @@ describe('FrameExtras: turned on (Bulletin)', () => {
     // D468 (LOOK258; replaces "a title shows its command line"): a title shows no command line, even where the frame
     // shows them; the pane and choice commands stay, and a Help article keeps its line.
     expect(container.querySelector('.ds-page-header .ds-cmdline')).toBeNull();
-    expect(container.querySelector('.ds-cmdline')?.textContent).toContain('crsp job list');
+    expect(container.querySelector('.ds-cmdline')?.textContent).toContain(
+      'crsp job list',
+    );
   });
   it('a list with a filter pane is one board: hint, command, choices, search, filter summary, table', () => {
     const { container } = render(

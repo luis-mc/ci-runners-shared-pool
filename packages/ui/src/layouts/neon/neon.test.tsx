@@ -2,7 +2,7 @@
 // the motion rules and the frame, which renders the shared window with the content of every kind of page.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';

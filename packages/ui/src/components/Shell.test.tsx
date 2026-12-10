@@ -295,9 +295,7 @@ describe('StatusLine', () => {
 describe('Header slots', () => {
   it('shows the needs-you slot after the live mark, and nothing when it is empty', () => {
     const base = { product: 'crsp', paletteHint: 'Ctrl K', onPalette: () => undefined };
-    const { container, rerender } = render(
-      <Header {...base} needs="Needs you 2" />,
-    );
+    const { container, rerender } = render(<Header {...base} needs="Needs you 2" />);
     expect(container.querySelector('.ds-header__needs')?.textContent).toBe('Needs you 2');
     rerender(<Header {...base} />);
     expect(container.querySelector('.ds-header__needs')).toBeNull();

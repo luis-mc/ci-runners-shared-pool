@@ -67,9 +67,7 @@ describe('header', () => {
     expect(user.querySelector('.ds-usermenu__dot')?.getAttribute('data-github')).toBe(
       'active',
     );
-    expect(
-      within(header).getByRole('img', { name: 'Signed in to GitHub' }),
-    ).toBeTruthy();
+    expect(within(header).getByRole('img', { name: 'Signed in to GitHub' })).toBeTruthy();
     for (const gone of [/machines? online/, /up to date/, /live updates/, /Needs you/])
       expect(within(header).queryByText(gone)).toBeNull();
   });
