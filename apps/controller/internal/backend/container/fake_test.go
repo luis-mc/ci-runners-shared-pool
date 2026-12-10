@@ -547,6 +547,14 @@ found:
 			delete(f.damaged, n)
 			return sys.Result{Stdout: "DAMAGED|" + n + "|" + n + "/_work: Bad message|" + StateDir + "/.damaged/" + n + ".20261205T100000Z\n"}
 		}
+		if len(rest) == 2 && rest[1] == StateDir+"/bin/manifest.sh" { // the names crsp lists (CRSP802)
+			c.files[StateDir+"/runners.manifest"] = stdin
+			return ok0()
+		}
+		if len(rest) == 3 && rest[1] == StateDir+"/bin/remove-runner.sh" { // a removal (CRSP802)
+			delete(c.folders, rest[2])
+			return ok0()
+		}
 		if len(rest) == 2 && rest[1] == StateDir+"/bin/list.sh" {
 			return sys.Result{Stdout: c.files[StateDir+"/list.out"]}
 		}
