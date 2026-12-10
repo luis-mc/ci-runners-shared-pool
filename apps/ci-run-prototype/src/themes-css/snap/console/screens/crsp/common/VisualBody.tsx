@@ -12,7 +12,7 @@ import {
   type OverviewScreenData,
 } from '@snap/ui';
 import { type LayoutVisual, type VisualPool } from '@snap/ui/visuals';
-import { Suspense, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { useMachines, useRefreshTick } from '../../../api/machines';
@@ -85,8 +85,11 @@ export function VisualBody({
   visual,
   view,
   where,
+  onCount,
 }: {
   where?: WhereFilter | undefined;
+  /** The number of jobs the picture shows (the board: every card; the others: the jobs that wait or run). */
+  onCount?: ((n: number) => void) | undefined;
   visual: LayoutVisual;
   /** CRSP770: which of the visual's own views the view row picked. */
   view?: string | undefined;
@@ -189,6 +192,14 @@ export function VisualBody({
     where?.runner,
   ]);
 
+  const shownCount = props
+    ? view === 'board'
+      ? props.pool.jobs.length
+      : props.data.running.length + props.data.queued.length
+    : undefined;
+  useEffect(() => {
+    if (shownCount !== undefined) onCount?.(shownCount);
+  }, [shownCount, onCount]);
   if (failed && !overview)
     return (
       <Message tone="problem">

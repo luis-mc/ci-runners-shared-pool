@@ -14,6 +14,7 @@ import {
   Pane,
   useNow,
 } from '@snap/ui';
+import { useState } from 'react';
 import { Load } from '../../../common';
 import {
   Reloadable,
@@ -69,7 +70,7 @@ function RunsLive({ reload }: { reload: () => void }) {
   const live = useLiveRuns(listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }));
   const ids = useRunsWhere(f.machine ?? '', f.runner ?? '');
   const picture = runsPictureOf(view);
-  const jobsInView = useLiveJobs(listFilterOf(f));
+  const [shown, setShown] = useState<number | undefined>(undefined);
   return (
     <Page>
       <Load result={live} what="runs" reload={reload} heading="Runs">
@@ -100,9 +101,9 @@ function RunsLive({ reload }: { reload: () => void }) {
                   fold={false}
                   count={
                     picture
-                      ? jobsInView.state === 'ready'
-                        ? plural(jobsInView.data.rows.length, 'job', 'jobs')
-                        : ''
+                      ? shown === undefined
+                        ? ''
+                        : plural(shown, 'job', 'jobs')
                       : plural(running.length, 'run', 'runs')
                   }
                 />
@@ -112,6 +113,7 @@ function RunsLive({ reload }: { reload: () => void }) {
                   visual={picture.visual}
                   view={picture.inner}
                   where={{ repo: f.repo, machine: f.machine, runner: f.runner }}
+                  onCount={setShown}
                 />
               ) : ids === null ? (
                 <Loading what="Loading the jobs" />

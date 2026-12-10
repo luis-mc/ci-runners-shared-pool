@@ -6,10 +6,12 @@ import type { VisualProps } from '../visuals';
 
 export function Visual({ data, view, jobPath, machinePath }: VisualProps) {
   // CRSP770: a page that picks the Map (`view` set) gets the map without its own Map / Tree / Table switch.
-  return <BulletinPoolMap
+  return (
+    <BulletinPoolMap
       data={data}
       fixedMap={view === 'map'}
       jobPath={jobPath}
       machinePath={machinePath}
-    />;
+    />
+  );
 }

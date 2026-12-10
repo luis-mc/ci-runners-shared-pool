@@ -445,7 +445,14 @@ const FIRST_JOBS: readonly JobDef[] = [
     runner: 'gameroompc-pool-1-r1298238811',
     slot: 1,
     needsText: 'go test (linux) and web e2e (shard 2 of 4)',
-    steps: GO_STEPS,
+    steps: [
+      ...setup,
+      checkout(12),
+      { name: 'Download artifacts', secs: 14, log: ['2 artifacts, 41 MB'] },
+      { name: 'Build packages', secs: 60, log: ['3 packages built'] },
+      { name: 'Upload artifact', secs: 6 },
+      { name: 'Complete job', secs: 2 },
+    ],
   },
   {
     id: 3001,

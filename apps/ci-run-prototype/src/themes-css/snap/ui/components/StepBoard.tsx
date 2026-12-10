@@ -53,7 +53,8 @@ export const STEP_BOARD_WORDS: StepBoardWords = {
   },
   empty: 'Nothing here',
   more: (n) => `+${n} more`,
-  moreName: (n, step, group) => `Show ${n} more ${step} jobs${group ? ` of ${group}` : ''}`,
+  moreName: (n, step, group) =>
+    `Show ${n} more ${step} jobs${group ? ` of ${group}` : ''}`,
   fewer: 'Show fewer',
   fewerName: (step, group) => `Show fewer ${step} jobs${group ? ` of ${group}` : ''}`,
   laneName: (group, open) => `${open ? 'Fold' : 'Open'} ${group}`,
@@ -287,7 +288,10 @@ export function StepBoard({
                         <span className="ds-stepboard__lanecount">
                           {lanesOf(mine)
                             .filter((l) => l.jobs.length > 0)
-                            .map((l) => `${l.jobs.length} ${words.steps[l.step].toLowerCase()}`)
+                            .map(
+                              (l) =>
+                                `${l.jobs.length} ${words.steps[l.step].toLowerCase()}`,
+                            )
                             .join(' · ')}
                         </span>
                       </button>

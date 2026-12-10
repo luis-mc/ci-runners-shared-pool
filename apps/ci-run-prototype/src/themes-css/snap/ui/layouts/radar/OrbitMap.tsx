@@ -4,6 +4,7 @@
 // no idle motion: a token moves only when the data moves it.
 import {
   memo,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -45,16 +46,63 @@ export interface OrbitMapProps {
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
-/** LOOK276: a rim label stays inside the drawing: the repository without its owner, cut with an ellipsis when it still
- * would pass the edge (the full name is the title of the text). One character of the map's text is about 13.5 units. */
-function rimLabel(name: string, x: number, side: 'start' | 'end' | 'middle'): string {
+/** LOOK276: a rim label stays inside the drawing. The repository without its owner is drawn whole, measured, and cut with
+ * an ellipsis only when it would pass the drawing's edge (the full name is the title of the text). */
+function RimName({
+  name,
+  x,
+  y,
+  side,
+}: {
+  name: string;
+  x: number;
+  y: number;
+  side: 'start' | 'end' | 'middle';
+}) {
   const short = name.replace(/^[^/]+\//, '');
-  const left = x - VIEW_ORBIT.x;
-  const right = VIEW_ORBIT.x + VIEW_ORBIT.w - x;
-  const room =
-    side === 'start' ? right : side === 'end' ? left : 2 * Math.min(left, right);
-  const fit = Math.max(6, Math.floor((room - 8) / 13.5));
-  return short.length <= fit ? short : `${short.slice(0, fit - 1)}…`;
+  const ref = useRef<SVGTextElement>(null);
+  const [shown, setShown] = useState(short);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const svg = el?.ownerSVGElement;
+    if (!el || !svg) return;
+    const fit = () => {
+      const probe = el.cloneNode(false) as SVGTextElement;
+      probe.textContent = short;
+      svg.appendChild(probe);
+      const w = probe.getComputedTextLength();
+      probe.remove();
+      // The visible part of the drawing, in drawing units (the picture can be cropped by its box).
+      const m = svg.getScreenCTM();
+      const box = svg.getBoundingClientRect();
+      const seen = m
+        ? {
+            from: Math.max(VIEW_ORBIT.x, (box.left - m.e) / m.a),
+            to: Math.min(VIEW_ORBIT.x + VIEW_ORBIT.w, (box.right - m.e) / m.a),
+          }
+        : { from: VIEW_ORBIT.x, to: VIEW_ORBIT.x + VIEW_ORBIT.w };
+      const left = x - seen.from - 6;
+      const right = seen.to - x - 6;
+      const room =
+        side === 'start' ? right : side === 'end' ? left : 2 * Math.min(left, right);
+      if (w <= room) {
+        setShown(short);
+        return;
+      }
+      const keep = Math.max(3, Math.floor((short.length * room) / w) - 1);
+      setShown(`${short.slice(0, keep)}…`);
+    };
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(svg);
+    return () => watch.disconnect();
+  }, [short, x, side]);
+  return (
+    <text ref={ref} x={x} y={y} textAnchor={side} className="rdr-name">
+      <title>{name}</title>
+      {shown}
+    </text>
+  );
 }
 
 function OrbitMapView({
@@ -242,10 +290,7 @@ function OrbitMapView({
             <text x={r.at.x} y={r.at.y + 7} textAnchor="middle" className="rdr-glyph">
               {d?.glyph}
             </text>
-            <text x={tx} y={ty} textAnchor={side} className="rdr-name">
-              <title>{r.repo.name}</title>
-              {rimLabel(r.repo.name, tx, side)}
-            </text>
+            <RimName name={r.repo.name} x={tx} y={ty} side={side} />
             {marks?.get(r.repo.id) ? (
               <g className="rdr-mark">
                 <rect x={r.at.x + 12} y={r.at.y - 36} width="26" height="22" />

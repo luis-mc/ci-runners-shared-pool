@@ -43,15 +43,23 @@ export function PlainVisual({ pool, jobPath, machinePath, view }: VisualProps) {
     tag: `#${j.runNumber}`,
     // LOOK276 (D512): the board's lane is the repository; the card names its run, where it runs and for how long.
     group: j.repo,
-    lines: [
-      `${j.runTitle ? shortTitle(j.runTitle) : `Run #${j.runNumber}`} · ${j.repo.replace(/^[^/]+\//, '')}`,
-      j.slot ? `Slot ${j.slot} on ${machineName(j.machineId)}` : 'Not on a slot yet',
-      j.state === 'waiting'
-        ? `Waiting ${secs(Math.max(0, Math.round((pool.nowMs - j.queuedAt) / 1000)))}`
-        : j.state === 'running'
-          ? `Running ${secs(Math.max(0, Math.round((pool.nowMs - (j.startedAt ?? j.queuedAt)) / 1000)))}`
-          : `Ran ${secs(Math.max(0, Math.round(((j.endedAt ?? pool.nowMs) - (j.startedAt ?? j.queuedAt)) / 1000)))}`,
-    ],
+    lines: (
+      [
+        `${j.runTitle ? shortTitle(j.runTitle) : `Run #${j.runNumber}`} · ${j.repo.replace(/^[^/]+\//, '')}`,
+        j.slot
+          ? `Slot ${j.slot} on ${machineName(j.machineId)}`
+          : j.state === 'waiting'
+            ? 'Not on a slot yet'
+            : j.machineId
+              ? `On ${machineName(j.machineId)}`
+              : '',
+        j.state === 'waiting'
+          ? `Waiting ${secs(Math.max(0, Math.round((pool.nowMs - j.queuedAt) / 1000)))}`
+          : j.state === 'running'
+            ? `Running ${secs(Math.max(0, Math.round((pool.nowMs - (j.startedAt ?? j.queuedAt)) / 1000)))}`
+            : `Ran ${secs(Math.max(0, Math.round(((j.endedAt ?? pool.nowMs) - (j.startedAt ?? j.queuedAt)) / 1000)))}`,
+      ] as string[]
+    ).filter(Boolean),
     facts: [
       ['Run', `${j.repo} #${j.runNumber}`],
       [
