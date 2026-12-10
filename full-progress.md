@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 08:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 11:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**50**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**33**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK266` Themes as CSS in the console (LOOK240 port)
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -18,11 +18,16 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 agents :done, r142p0, 2026-12-10T06:42, 2026-12-10T08:45
-  R142 ci :active, r142p1, 2026-12-10T08:45, 2026-12-10T09:30
-  R142 merge :r142p2, 2026-12-10T09:30, 2026-12-10T09:35
-  R142 install :r142p3, 2026-12-10T09:35, 2026-12-10T09:50
-  R142 Live :milestone, r142m, 2026-12-10T09:50, 0m
+  R142 agents :r142p0, 2026-12-10T11:24, 2026-12-10T12:15
+  R142 ci :r142p1, 2026-12-10T12:15, 2026-12-10T13:00
+  R142 merge :r142p2, 2026-12-10T13:00, 2026-12-10T13:05
+  R142 install :r142p3, 2026-12-10T13:05, 2026-12-10T13:20
+  R142 Live :milestone, r142m, 2026-12-10T13:20, 0m
+  section RELEASE-149
+  R149 agents :r149p0, 2026-12-10T11:25, 2026-12-10T12:25
+  R149 ci :r149p1, 2026-12-10T12:25, 2026-12-10T13:05
+  R149 merge :r149p2, 2026-12-10T13:05, 2026-12-10T13:10
+  R149 Live :milestone, r149m, 2026-12-10T13:10, 0m
 ```
 
 ### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
@@ -32,14 +37,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**10 Dec ~09:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>plan LOOK259 timeline from G0 start 01:24</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~13:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>merge-main agent ~50 min, full CI ~45 min, tag+install ~15 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>06:42</sub> | <sub>08:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>08:45</sub> | <sub>09:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>09:30</sub> | <sub>09:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>09:35</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>11:24</sub> | <sub>12:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:15</sub> | <sub>13:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>13:00</sub> | <sub>13:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>13:05</sub> | <sub>13:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -49,6 +54,23 @@ gantt
 | <sub>`LOOK263`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+
+</details>
+
+### RELEASE-149 — Delivery 1.94.1 CI installer applied in full (D481)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~13:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min (setup 10, apply 20, gate 30), CI ~40 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>11:25</sub> | <sub>12:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:25</sub> | <sub>13:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>13:05</sub> | <sub>13:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
@@ -349,14 +371,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1280)
+## All tasks by feature (1281)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>7</sub> | <sub>132</sub> | <sub>636</sub> | <sub>826</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>8</sub> | <sub>132</sub> | <sub>636</sub> | <sub>827</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
