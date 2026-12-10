@@ -79,10 +79,49 @@
 }
 .layout-neon .ds-header__product {
   font-weight: var(--ds-weight-bold);
+}
+/* CRSP792: the sign. Four tubes in the pink-to-cyan gradient with a halo, held by two clips (the old two dashes). */
+.layout-neon .nn-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.layout-neon .nn-logo__tube {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 800;
+  --neon-track: 0.14em;
+  letter-spacing: var(--neon-track);
+  padding-inline-start: var(--neon-track);
   background: var(--nn-tube);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ds-color-text) 40%, transparent);
+  filter: drop-shadow(
+    0 0 6px
+      color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 100%), transparent)
+  );
+}
+.layout-neon .nn-logo__clip {
+  inline-size: 10px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--ds-color-note);
+  box-shadow: 0 0 8px
+    color-mix(in srgb, var(--ds-color-note) calc(var(--nn-glow) * 100%), transparent);
+}
+.layout-neon .nn-logo__clip:first-child {
+  background: var(--ds-color-primary);
+  box-shadow: 0 0 8px
+    color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 100%), transparent);
+}
+/* the controls: pills on one line, the same height, lit edges */
+.layout-neon .ds-header__login .ds-usermenu > .ds-button,
+.layout-neon .ds-header__commands {
+  border-radius: 999px;
+  box-shadow: 0 0 10px
+    color-mix(in srgb, var(--ds-color-accent) calc(var(--nn-glow) * 60%), transparent);
 }
 .layout-neon .ds-header__status,
 .layout-neon .ds-header__live,
@@ -572,7 +611,7 @@
 
 /* Forced colours: tube text becomes plain text, halos and gradients go, edges stay. */
 @media (forced-colors: active) {
-  .layout-neon .ds-header__product,
+  .layout-neon .nn-logo__tube,
   .layout-neon .ds-page-header h1,
   .layout-neon .ds-stat__value {
     background: none;

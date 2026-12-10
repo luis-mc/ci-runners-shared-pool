@@ -34,17 +34,39 @@ const api = () =>
 // CRSP767: the header is the prototype's: the brand, Commands and the version link. The pool status, the update line and
 // Needs you moved to the overview (its title line and its panes).
 describe('header', () => {
-  it('holds the brand, Commands and the version link to Updates, and no status line', async () => {
+  it('names the product CRSP only, then the version, the person and Commands, and no status line', async () => {
     renderApp(api(), '/');
     await screen.findByRole('heading', { level: 1, name: 'CRSP' });
     const header = document.querySelector('header.ds-header') as HTMLElement;
-    expect(within(header).getByText('CI Runners Shared Pool')).toBeTruthy();
-    expect(within(header).getByRole('button', { name: /Commands/ })).toBeTruthy();
-    expect(
-      (await within(header).findByRole('link', { name: 'v1.4.0' })).getAttribute('href'),
-    ).toBe('/settings/updates');
+    // CRSP792 (owner rule A, 09 Dec; a spec change, not a loosening): the header names the product CRSP only. The long
+    // name is the logo's accessible name and never visible text beside it.
+    const logo = within(header).getByRole('img', { name: 'CI Runners Shared Pool' });
+    // The layout's logo may add glyphs around the name (a prompt, a cursor); its only letters are CRSP.
+    expect(logo.textContent?.replace(/[^A-Za-z]/g, '')).toBe('CRSP');
+    expect(within(header).queryByText('CI Runners Shared Pool')).toBeNull();
+    expect(header.textContent).not.toMatch(/CI Runners Shared Pool/i);
+    const commands = within(header).getByRole('button', { name: /Commands/ });
+    const version = await within(header).findByRole('link', { name: 'v1.4.0' });
+    expect(version.getAttribute('href')).toBe('/settings/updates');
+    // Owner rule B: the version, then the person's menu, then Commands, in that order.
+    const user = within(header).getByRole('button', { name: /octo/ });
+    const follows = (a: Element, b: Element) =>
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(follows(version, user)).toBe(true);
+    expect(follows(user, commands)).toBe(true);
     for (const gone of [/machines? online/, /up to date/, /live updates/, /Needs you/])
       expect(within(header).queryByText(gone)).toBeNull();
+  });
+
+  // CRSP772 (D424): one header row (version, the person's menu, Commands; no role beside the login) and no footer.
+  it('is one row with no role beside the login, and the frame has no footer', async () => {
+    renderApp(api(), '/');
+    await screen.findByRole('heading', { level: 1, name: 'CRSP' });
+    const header = document.querySelector('header.ds-header') as HTMLElement;
+    expect(header.querySelector('.ds-header__role')).toBeNull();
+    expect(document.querySelector('.ds-keyhints')).toBeNull();
+    expect(screen.queryByRole('contentinfo', { name: 'Keys' })).toBeNull();
+    expect(screen.queryByText(/^Data as of/)).toBeNull();
   });
 
   it('draws no command line under the title', async () => {

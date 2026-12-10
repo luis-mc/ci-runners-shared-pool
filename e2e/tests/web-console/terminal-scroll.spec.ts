@@ -13,7 +13,7 @@ for (const width of [360, 393, 1300]) {
         page,
       }) => {
         await signedIn().install(page);
-        await page.goto(path);
+        await page.goto(`${path}?tab=jobs`);
         await page.getByRole('button', { name: 'Show slots' }).click();
         await expect(page.getByText('slot 1').first()).toBeVisible();
         const bad = await page.evaluate(() =>
@@ -37,7 +37,7 @@ for (const width of [360, 393, 1300]) {
         page,
       }) => {
         await signedIn().install(page);
-        await page.goto(path);
+        await page.goto(`${path}?tab=jobs`);
         await page.getByRole('button', { name: 'Show slots' }).click();
         const chart = page.getByRole('region', {
           name: /Jobs of (the pool|this machine)/,
@@ -63,7 +63,7 @@ for (const width of [360, 393, 1300]) {
       page,
     }) => {
       await signedIn().install(page);
-      await page.goto('/pool/machines/m1');
+      await page.goto('/pool/machines/m1?tab=jobs');
       await page.getByRole('button', { name: 'Show slots' }).click();
       const chart = page.getByRole('region', { name: /Jobs of (the pool|this machine)/ });
       const auto = page.getByRole('button', { name: '● Auto' });

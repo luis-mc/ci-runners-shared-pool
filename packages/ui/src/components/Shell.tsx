@@ -364,6 +364,7 @@ export function PhoneMenu({
   onCommands,
   footer,
   slots = PHONE_TAB_SLOTS,
+  pagesScroll = true,
 }: {
   items: readonly NavItem[];
   label?: string;
@@ -374,6 +375,8 @@ export function PhoneMenu({
   footer?: ReactNode;
   /** How many areas get a slot of their own before More. With no Commands, no footer and one area more at most, there is no More. */
   slots?: number | undefined;
+  /** True (LOOK219): the page row stays one line and scrolls sideways. False: it wraps onto more rows, as UX-68 says of every tab row. */
+  pagesScroll?: boolean | undefined;
 }) {
   const w = { ...DEFAULT_PHONE_MENU_WORDS, ...words };
   const { pathname } = useLocation();
@@ -396,7 +399,7 @@ export function PhoneMenu({
         <div className="ds-band" data-frame-band>
           <Tabs
             label={w.pages.replace('{area}', here.label)}
-            scroll
+            scroll={pagesScroll}
             tabs={here.pages.map((p) => ({ id: p.to, label: p.label }))}
             current={pageHere(pathname, here)}
             onChange={(to) => void navigate(to)}
@@ -628,6 +631,9 @@ export function UserMenu({
   );
 }
 
+/** The product's short name: the only product name the topbar shows (CRSP792, owner rule A). */
+export const PRODUCT_SHORT = 'CRSP';
+
 export function Header({
   product,
   status,
@@ -652,12 +658,17 @@ export function Header({
   /** The signed-in user's role, beside the login; shown where the frame asks (`FrameExtras`). */
   role?: string | undefined;
 }) {
-  const { headerFacts } = useFrameExtras();
+  const { headerFacts, logo } = useFrameExtras();
+  // CRSP792 (owner rules A-D, 09 Dec): the topbar names the product by its short name only, as the layout's own logo
+  // (`FrameExtras.logo`; the plain word CRSP without one); the long name is the logo's accessible name, never visible
+  // text beside it. The version, the person's menu and Commands follow it in one row, in that order, on the left.
   return (
     <header className="ds-header">
       <div className="ds-header__frame ds-band" data-frame-band>
         <div className="ds-header__group" data-layout-group>
-          <span className="ds-header__product">{product}</span>
+          <span className="ds-header__product" role="img" aria-label={product}>
+            {logo ?? <span className="ds-header__wordmark">{PRODUCT_SHORT}</span>}
+          </span>
           <span className="ds-header__state">
             <span className="ds-header__status">{status}</span>
             <span className="ds-header__live">{live}</span>
@@ -665,7 +676,11 @@ export function Header({
             {headerFacts && asOf ? <span className="ds-header__asof">{asOf}</span> : null}
           </span>
         </div>
-        <div className="ds-header__group" data-layout-group>
+        <div className="ds-header__group ds-header__controls" data-layout-group>
+          <span className="ds-header__login">
+            {menu}
+            {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
+          </span>
           <button
             type="button"
             className="ds-button ds-header__commands"
@@ -674,10 +689,6 @@ export function Header({
           >
             Commands <kbd className="ds-kbd">{paletteHint}</kbd>
           </button>
-          <span className="ds-header__login">
-            {menu}
-            {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
-          </span>
         </div>
       </div>
     </header>

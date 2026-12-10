@@ -209,7 +209,7 @@ func runnerRegistered(ctx context.Context, env doctor.Env) []doctor.Finding {
 				break
 			}
 		}
-		f := doctor.Finding{Check: "runner.registered", Subject: s}
+		f := doctor.Finding{Check: "runner.registered", Subject: s, Machine: &doctor.Subject{Kind: "machine", ID: r.MachineID, Name: r.MachineName}}
 		switch {
 		case got == nil:
 			f.Severity, f.Title = doctor.Fail, r.Name+" is not registered on GitHub"

@@ -84,15 +84,31 @@ function frame(
 }
 
 describe('Radar frame: the top block', () => {
-  it('draws the brand mark and the product, the pool status and the account', () => {
+  it('draws the scope mark and CRSP, the pool status and the account; the long name is not visible text (CRSP792, owner rule A)', () => {
     frame('/setup/machines');
-    expect(screen.getByText('◎').getAttribute('aria-hidden')).toBe('true');
-    expect(screen.getByText('CI Runners Shared Pool')).toBeTruthy();
-    const state = document.querySelector('.radar-state')?.textContent;
+    expect(document.querySelector('.radar-logo')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(document.querySelector('.radar-logo__word')?.textContent).toBe('CRSP');
+    expect(screen.getByRole('img', { name: 'CI Runners Shared Pool' })).toBeTruthy();
+    expect(screen.queryByText('CI Runners Shared Pool')).toBeNull();
+    const state = document.querySelector('.ds-header__state')?.textContent;
     expect(state).toContain('1 of 1 machine online');
     expect(state).toContain('Needs you 2');
     expect(screen.getByRole('button', { name: 'octo' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Commands/ })).toBeTruthy();
+  });
+  it('is the shared header, not nested in another header, with the version side of the account before Commands (CRSP792, owner rule B)', () => {
+    frame('/setup/machines');
+    expect(document.querySelectorAll('header')).toHaveLength(1);
+    expect(document.querySelector('.radar-top > header.ds-header')).not.toBeNull();
+    expect(screen.getAllByRole('button', { name: 'octo' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Commands/ })).toHaveLength(1);
+    const user = screen.getByRole('button', { name: 'octo' });
+    const cmd = screen.getByRole('button', { name: /Commands/ });
+    expect(
+      user.compareDocumentPosition(cmd) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
   it('shows the real main menu and the sub-menu of the open area, each marking its open item', () => {
     frame('/setup/machines');
@@ -171,11 +187,11 @@ describe('Radar frame: the top block', () => {
       expect(
         within(bar).getByRole('link', { name: 'Setup' }).getAttribute('aria-current'),
       ).toBe('page');
-      fireEvent.click(within(bar).getByRole('button', { name: 'More' }));
-      // More keeps Commands and the account link (the app version) in its sheet.
-      const sheet = screen.getByRole('dialog', { name: 'More' });
-      expect(sheet.textContent).toContain('Commands');
-      expect(sheet.textContent).toContain('octo');
+      // CRSP792: Commands and the account stay once on the page, in the header; the tab bar has no More sheet that
+      // repeats them.
+      expect(within(bar).queryByRole('button', { name: 'More' })).toBeNull();
+      expect(screen.getAllByRole('button', { name: /Commands/ })).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'octo' })).toHaveLength(1);
     } finally {
       if (was) Object.defineProperty(window, 'matchMedia', was);
       else Reflect.deleteProperty(window, 'matchMedia');

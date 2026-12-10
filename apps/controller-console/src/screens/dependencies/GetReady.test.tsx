@@ -525,9 +525,6 @@ describe('Get this machine ready (spec 4)', () => {
   it('a job still going is resumed when the page opens (DEP11)', async () => {
     const a = api((x) => x.on('GET', `${BASE}/jobs`, () => [job('verifying')]));
     mount(a);
-    await screen
-      .findByRole('button', { name: 'Get Office PC ready', hidden: true })
-      .catch(() => undefined);
     await waitFor(() =>
       expect(
         screen

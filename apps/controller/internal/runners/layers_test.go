@@ -361,19 +361,17 @@ func checkLLVMPinsMatchToolsJSON(t *testing.T, dockerfile string, pins map[strin
 // TestImageBuildMatrixListsArm64: the CI image job builds the llvm layer for
 // amd64 and arm64 (R5.43), the arm64 entry on an arm64 runner.
 func TestImageBuildMatrixListsArm64(t *testing.T) {
-	raw, err := os.ReadFile("../../../../.github/workflows/ci.yml")
+	// LOOK245: the image job's steps live in image-build.yml, which ci.yml calls from `image` and `image-release`.
+	raw, err := os.ReadFile("../../../../.github/workflows/image-build.yml")
 	if err != nil {
 		t.Fatal(err)
 	}
 	w := strings.ReplaceAll(string(raw), "\r\n", "\n") // a Windows checkout has CRLF
 	i := strings.Index(w, "\n  image:\n")
 	if i < 0 {
-		t.Fatal("no image job in ci.yml")
+		t.Fatal("no image job in image-build.yml")
 	}
 	job := w[i+1:]
-	if j := strings.Index(job[1:], "\n  e2e:"); j >= 0 {
-		job = job[:j+1]
-	}
 	for _, want := range []string{"arch: amd64", "arch: arm64", "ubuntu-24.04-arm", "context: images/layers/llvm", "scope=llvm-${{ matrix.arch }}", "crsp-linux-${{ matrix.arch }}"} {
 		if !strings.Contains(job, want) {
 			t.Errorf("image job lacks %q", want)
@@ -384,7 +382,10 @@ func TestImageBuildMatrixListsArm64(t *testing.T) {
 	if j := strings.Index(llvm[1:], "\n      - name:"); j >= 0 {
 		llvm = llvm[:j+1]
 	}
-	if regexp.MustCompile(`(?m)^\s+if:`).MatchString(llvm) {
-		t.Error("the llvm layer must build on every architecture, with no `if`")
+	// The only `if` allowed is the reuse of the stored layer (LOOK245, OPT-2): it is the same on both architectures.
+	for _, m := range regexp.MustCompile(`(?m)^\s+if:.*$`).FindAllString(llvm, -1) {
+		if strings.TrimSpace(m) != "if: ${{ steps.llvm-copy.outputs.reused != 'true' }}" {
+			t.Errorf("the llvm layer must build on every architecture, with no `if` but the reuse check: %q", m)
+		}
 	}
 }

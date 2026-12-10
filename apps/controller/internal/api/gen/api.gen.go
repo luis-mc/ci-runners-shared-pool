@@ -1169,6 +1169,7 @@ func (e DockerCompactMode) Valid() bool {
 const (
 	DoctorFindingActionIdCleanDisk             DoctorFindingActionId = "clean_disk"
 	DoctorFindingActionIdFixContainerDns       DoctorFindingActionId = "fix_container_dns"
+	DoctorFindingActionIdOpenUrl               DoctorFindingActionId = "open_url"
 	DoctorFindingActionIdReconnectViaPeer      DoctorFindingActionId = "reconnect_via_peer"
 	DoctorFindingActionIdRemoveGithubRunner    DoctorFindingActionId = "remove_github_runner"
 	DoctorFindingActionIdRemoveRunnerLeftovers DoctorFindingActionId = "remove_runner_leftovers"
@@ -1186,6 +1187,8 @@ func (e DoctorFindingActionId) Valid() bool {
 	case DoctorFindingActionIdCleanDisk:
 		return true
 	case DoctorFindingActionIdFixContainerDns:
+		return true
+	case DoctorFindingActionIdOpenUrl:
 		return true
 	case DoctorFindingActionIdReconnectViaPeer:
 		return true
@@ -2353,6 +2356,24 @@ func (e JobSizeSource) Valid() bool {
 	case JobSizeSourceOverride:
 		return true
 	case JobSizeSourceScan:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for JobStatsBucket.
+const (
+	JobStatsBucketDay  JobStatsBucket = "day"
+	JobStatsBucketHour JobStatsBucket = "hour"
+)
+
+// Valid indicates whether the value is a known member of the JobStatsBucket enum.
+func (e JobStatsBucket) Valid() bool {
+	switch e {
+	case JobStatsBucketDay:
+		return true
+	case JobStatsBucketHour:
 		return true
 	default:
 		return false
@@ -7111,6 +7132,24 @@ func (e GetJobStatsParamsDays) Valid() bool {
 	}
 }
 
+// Defines values for GetJobStatsParamsBucket.
+const (
+	GetJobStatsParamsBucketDay  GetJobStatsParamsBucket = "day"
+	GetJobStatsParamsBucketHour GetJobStatsParamsBucket = "hour"
+)
+
+// Valid indicates whether the value is a known member of the GetJobStatsParamsBucket enum.
+func (e GetJobStatsParamsBucket) Valid() bool {
+	switch e {
+	case GetJobStatsParamsBucketDay:
+		return true
+	case GetJobStatsParamsBucketHour:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetJobStatsParamsState.
 const (
 	GetJobStatsParamsStateDone    GetJobStatsParamsState = "done"
@@ -7361,7 +7400,22 @@ type AnalyticsCauseRow struct {
 		Jobs   int                           `json:"jobs"`
 		Reason AnalyticsCauseRowDetailReason `json:"reason"`
 	} `json:"detail,omitempty"`
-	Jobs  int     `json:"jobs"`
+	Jobs int `json:"jobs"`
+
+	// Reruns CRSP761. What happened when the failed jobs of this cause were run again (a later attempt of the same run and job). Read from the job attempts created in the range and the day after it.
+	Reruns struct {
+		// FailedRerun Failed jobs of the cause that have a later attempt.
+		FailedRerun int `json:"failed_rerun"`
+
+		// LastAt When the newest re-run finished. Absent when none was run.
+		LastAt *time.Time `json:"last_at,omitempty"`
+
+		// LastResult The result of the newest re-run of the cause. Absent when none was run.
+		LastResult *string `json:"last_result,omitempty"`
+
+		// RerunPassed Of those
+		RerunPassed int `json:"rerun_passed"`
+	} `json:"reruns"`
 	Share float32 `json:"share"`
 }
 
@@ -8432,12 +8486,21 @@ type DoctorCapacityHint struct {
 
 // DoctorFinding defines model for DoctorFinding.
 type DoctorFinding struct {
-	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
+	// Action The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
 	Action *struct {
 		// Args What a registration action needs back (doctor R5.50).
 		Args  *RegistrationActionArgs `json:"args,omitempty"`
 		Id    DoctorFindingActionId   `json:"id"`
 		Label string                  `json:"label"`
+
+		// Permissions For `open_url` about the App, the permissions the page grants (name as GitHub names it, level read or write).
+		Permissions *[]struct {
+			Level string `json:"level"`
+			Name  string `json:"name"`
+		} `json:"permissions,omitempty"`
+
+		// Url For `open_url`, the page to open in a new tab (the installation page on GitHub).
+		Url *string `json:"url,omitempty"`
 	} `json:"action,omitempty"`
 
 	// Affects The repositories and runners this finding blocks, from the pool's routing (which repository's jobs can land on the machine or runner). A repository's problem list includes the findings that name it here, so the console can show "Caused by ...". Set on machine and runner findings that are not ok.
@@ -8469,6 +8532,12 @@ type DoctorFinding struct {
 
 	// Items The things the finding lists, for example the runner leftovers of a machine (doctor R5.48).
 	Items *[]RunnerLeftover `json:"items,omitempty"`
+
+	// Machine The machine a runner finding belongs to, so the console can say "3 runners on GameRoomPC are offline" in one row.
+	Machine *struct {
+		Id   string `json:"id"`
+		Name string `json:"name"`
+	} `json:"machine,omitempty"`
 
 	// Manual The steps to do by hand, one entry per operating system. Shown under "I'll do it myself"; first only when crsp cannot fix the finding.
 	Manual     *[]DoctorManualSteps `json:"manual,omitempty"`
@@ -10074,7 +10143,9 @@ type JobSizeUnits struct {
 
 // JobStats defines model for JobStats.
 type JobStats struct {
-	Days []DayStat `json:"days"`
+	// Bucket CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z. Absent from an older controller, which means day.
+	Bucket *JobStatsBucket `json:"bucket,omitempty"`
+	Days   []DayStat       `json:"days"`
 
 	// ForecastNext Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high.
 	ForecastNext *[]DemandForecastDay `json:"forecast_next,omitempty"`
@@ -10089,6 +10160,9 @@ type JobStats struct {
 	ForecastTotal *int       `json:"forecast_total,omitempty"`
 	Hours         []HourStat `json:"hours"`
 }
+
+// JobStatsBucket CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z. Absent from an older controller, which means day.
+type JobStatsBucket string
 
 // JobStatsCounts defines model for JobStatsCounts.
 type JobStatsCounts struct {
@@ -15227,12 +15301,15 @@ type ListJobGroupsParamsBy string
 // GetJobStatsParams defines parameters for GetJobStats.
 type GetJobStatsParams struct {
 	// Days The range of every analytics number and chart, in days: 1, 7, 14, 30 or 90 (owner decisions D167, D177, D186). 14 when absent. Any other value answers 400.
-	Days         *GetJobStatsParamsDays  `form:"days,omitempty" json:"days,omitempty"`
-	State        *GetJobStatsParamsState `form:"state,omitempty" json:"state,omitempty"`
-	RepositoryId *int64                  `form:"repository_id,omitempty" json:"repository_id,omitempty"`
-	MachineId    *string                 `form:"machine_id,omitempty" json:"machine_id,omitempty"`
-	Backend      *string                 `form:"backend,omitempty" json:"backend,omitempty"`
-	Result       *JobResult              `form:"result,omitempty" json:"result,omitempty"`
+	Days *GetJobStatsParamsDays `form:"days,omitempty" json:"days,omitempty"`
+
+	// Bucket The size of one point of the days array: day (default) or hour. hour is allowed only when days is 1 and answers 24 points, the current hour last.
+	Bucket       *GetJobStatsParamsBucket `form:"bucket,omitempty" json:"bucket,omitempty"`
+	State        *GetJobStatsParamsState  `form:"state,omitempty" json:"state,omitempty"`
+	RepositoryId *int64                   `form:"repository_id,omitempty" json:"repository_id,omitempty"`
+	MachineId    *string                  `form:"machine_id,omitempty" json:"machine_id,omitempty"`
+	Backend      *string                  `form:"backend,omitempty" json:"backend,omitempty"`
+	Result       *JobResult               `form:"result,omitempty" json:"result,omitempty"`
 
 	// Runner The runner name (OPS34 D9).
 	Runner     *JobRunner     `form:"runner,omitempty" json:"runner,omitempty"`
@@ -15247,6 +15324,9 @@ type GetJobStatsParams struct {
 
 // GetJobStatsParamsDays defines parameters for GetJobStats.
 type GetJobStatsParamsDays int
+
+// GetJobStatsParamsBucket defines parameters for GetJobStats.
+type GetJobStatsParamsBucket string
 
 // GetJobStatsParamsState defines parameters for GetJobStats.
 type GetJobStatsParamsState string
@@ -20358,6 +20438,19 @@ func (siw *ServerInterfaceWrapper) GetJobStats(w http.ResponseWriter, r *http.Re
 			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "days"})
 		} else {
 			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "days", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "bucket" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "bucket", r.URL.Query(), &params.Bucket, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "bucket"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "bucket", Err: err})
 		}
 		return
 	}

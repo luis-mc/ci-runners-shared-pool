@@ -152,7 +152,7 @@ func only(t *testing.T, fs []doctor.Finding, check string) doctor.Finding {
 func TestEveryRegisteredCheckIsM1AndHasAnID(t *testing.T) {
 	reg := doctor.NewRegistry()
 	Register(reg)
-	if len(reg.All()) != 64 {
+	if len(reg.All()) != 65 {
 		t.Fatalf("checks: %v", reg.SortedIDs())
 	}
 	for _, c := range reg.All() {
@@ -370,6 +370,10 @@ func TestRunnerRegistered(t *testing.T) {
 	for _, f := range fs {
 		if want[f.Subject.Name] != f.Severity {
 			t.Errorf("%s = %s", f.Subject.Name, f.Severity)
+		}
+		// LOOK237: the finding names its runner's machine, so the console can group the runners of one machine.
+		if f.Machine == nil || f.Machine.ID != up.MachineID || f.Machine.ID == "" {
+			t.Errorf("%s: machine = %+v, want the machine %q of the runner", f.Subject.Name, f.Machine, up.MachineID)
 		}
 	}
 	if g.calls["runners"] != 1 {

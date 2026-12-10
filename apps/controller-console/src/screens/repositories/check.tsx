@@ -245,7 +245,12 @@ export function NextAction({
       return (
         <Button
           onPress={() =>
-            document.getElementById(switchId)?.scrollIntoView?.({ block: 'start' })
+            // On the repository page the pane is in its runs-on tab (CRSP772): open the tab, then scroll there.
+            switchId === 'runs-on-pr'
+              ? void navigate(`/pool/repositories/${r.fullName}?tab=runs-on#runs-on-pr`, {
+                  replace: true,
+                })
+              : document.getElementById(switchId)?.scrollIntoView?.({ block: 'start' })
           }
         >
           {word}
@@ -253,7 +258,7 @@ export function NextAction({
       );
     case 'hosted_fallback':
       return (
-        <LinkButton to={`/pool/repositories/${r.fullName}#hosted-fallback`}>
+        <LinkButton to={`/pool/repositories/${r.fullName}?tab=rules#hosted-fallback`}>
           {word}
         </LinkButton>
       );

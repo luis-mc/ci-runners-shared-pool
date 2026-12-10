@@ -25,6 +25,10 @@ export const DOCTOR_WORDS = {
   what: 'Problem',
   why: 'Why',
   does: 'Fix does',
+  /** CRSP763 (CRSP760 `saw`): what crsp measured. */
+  saw: 'crsp saw',
+  /** CRSP763 (CRSP760 `affects`): the repositories a problem blocks. */
+  blocks: 'Blocks',
   target: 'Target',
   admin: 'Needs an admin',
   adminYes: 'yes, on that machine',
@@ -33,6 +37,8 @@ export const DOCTOR_WORDS = {
   byHand: "I'll do it myself",
   checkAgain: 'I did this, check again',
   ready: 'Get this machine ready',
+  /** CRSP763 (prototype `ready6.tsx`): the Done primary of the wizard inside Doctor; the checks run again. */
+  readyDone: 'Back to Doctor',
   cause: 'Caused by',
   help: 'Help',
   guide: 'Open the guide',
@@ -76,4 +82,21 @@ export const DOCTOR_WORDS = {
   startDoes:
     'Gives the account the right to log on as a service again and starts the service.',
   removing: 'Removing',
+  /** LOOK237: the row of a group acts on all its members; a fix that is done leaves its result; a problem with no fix opens its place. */
+  fixMany: (label: string, n: number) => `${label} ${n}`,
+  fixDone: (title: string, message: string) =>
+    message ? `${title}: fixed. ${message}` : `${title}: fixed.`,
+  openPlace: (page: string) => `Open ${page}`,
+  members: 'Together',
+  memberCount: (n: number) => `${n} problems in this row.`,
+  /** LOOK241: a missing App permission is granted on GitHub; the row opens that page, then checks again. */
+  allowPermission: (permissions: readonly { name: string; level: string }[]) => {
+    const [one, ...rest] = permissions;
+    if (!one) return 'Allow the permission';
+    if (rest.length > 0) return `Allow ${permissions.length} permissions`;
+    const words = one.name.replace(/_/g, ' ');
+    return `Allow ${words.charAt(0).toUpperCase()}${words.slice(1)} ${one.level}`;
+  },
+  allowDoes:
+    'Opens the page on GitHub where you allow the App this permission. You approve it there once; then check again.',
 } as const;

@@ -42,7 +42,7 @@
   font-size: var(--ds-size-2);
 }
 
-/* the header: plain words on the page colour, the product word with a block caret */
+/* the header: plain words on the page colour; the logo is a powerline segment (CRSP792) */
 .layout-prompt .ds-header {
   background: var(--ds-color-page);
   border-block-end-color: var(--ds-color-divider);
@@ -50,11 +50,6 @@
 .layout-prompt .ds-header__product {
   font-weight: var(--ds-weight-bold);
   letter-spacing: 0.02em;
-}
-.layout-prompt .ds-header__product::before {
-  content: '▍';
-  color: var(--ds-color-accent);
-  margin-inline-end: var(--ds-space-1);
 }
 .layout-prompt .ds-header__live {
   color: var(--ds-color-done);
@@ -926,4 +921,65 @@
 
 .layout-prompt .prompt-page .ds-action-bar {
   margin-block-end: var(--ds-space-5);
+}
+
+/* CRSP792: the logo is a powerline segment: CRSP on the violet with an arrow tail, a sky tip and a blinking block caret;
+   the version, the person and Commands stand left beside it in one row, as chips with a 1 px edge. */
+.layout-prompt .ds-header__group > .ds-header__product .prompt-logo {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--ds-size-6);
+  line-height: 1;
+}
+.layout-prompt .prompt-logo__seg {
+  display: inline-flex;
+  align-items: center;
+  block-size: 2.4rem;
+  padding-inline: var(--ds-space-4) var(--ds-space-5);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.06em;
+  color: var(--prompt-ink);
+  background: var(--prompt-s0);
+  border-radius: 6px 0 0 6px;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.9rem) 0,
+    100% 50%,
+    calc(100% - 0.9rem) 100%,
+    0 100%
+  );
+}
+.layout-prompt .prompt-logo__tail {
+  inline-size: 1.2rem;
+  block-size: 2.4rem;
+  margin-inline-start: calc(var(--ds-space-3) * -1);
+  background: var(--prompt-s1);
+  clip-path: polygon(0 0, 0.3rem 0, 100% 50%, 0.3rem 100%, 0 100%, 0.6rem 50%);
+}
+.layout-prompt .prompt-logo__caret {
+  inline-size: 0.45em;
+  block-size: 0.85em;
+  margin-inline-start: var(--ds-space-2);
+  background: var(--prompt-s3);
+  animation: prompt-blink 1.1s steps(1) infinite;
+}
+@keyframes prompt-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.layout-prompt .ds-header__frame {
+  padding-block: var(--ds-space-2);
+}
+.layout-prompt .ds-header__login {
+  gap: var(--ds-space-3);
+}
+.layout-prompt .ds-header .ds-header__login .ds-button,
+.layout-prompt .ds-header .ds-header__commands {
+  min-height: calc(var(--ds-space-1) * 7);
+  box-sizing: border-box;
+  border: 1px solid var(--ds-color-border);
+  border-radius: 6px;
+  background: var(--ds-color-surface);
+  padding-block: 0;
 }

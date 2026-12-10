@@ -1,6 +1,6 @@
 // CRSP715 guard (UX-112): the console has ONE breadcrumb, the frame's. A page never draws a second trail
 // (`Breadcrumbs`) or a "Back to <parent>" link that repeats the frame's parent step.
-import { cleanup, screen } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -31,12 +31,37 @@ describe('no page draws its own trail', () => {
 });
 
 describe('the frame draws the one trail on a page', () => {
-  for (const at of ['/settings/audit', '/analytics/savings', '/runs/100']) {
+  // LOOK238: a top page of an area or a tab of it has no trail; the pages below one keep it.
+  for (const at of ['/pool/shared/github', '/analytics/tests', '/runs/100']) {
     it(`${at}: one "You are here" trail and no "Back to" link`, async () => {
       renderApp(signedIn(), at);
       await screen.findAllByRole('heading', { level: 1 });
-      expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(1);
+      // A page that loads as a chunk draws its heading first and its trail with the page: wait for the trail.
+      await waitFor(() =>
+        expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(
+          1,
+        ),
+      );
       expect(screen.queryAllByRole('link', { name: /^(← )?Back to / })).toHaveLength(0);
+    });
+  }
+});
+
+describe('the frame draws no trail on a top page or a tab (LOOK238)', () => {
+  for (const at of [
+    '/settings/audit',
+    '/analytics/savings',
+    '/doctor',
+    '/pool/configuration',
+    '/pool/machines/issues',
+    '/runs',
+  ]) {
+    it(`${at}: no "You are here" trail`, async () => {
+      renderApp(signedIn(), at);
+      await screen.findAllByRole('heading', { level: 1 });
+      expect(screen.queryAllByRole('navigation', { name: 'You are here' })).toHaveLength(
+        0,
+      );
     });
   }
 });

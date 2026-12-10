@@ -244,7 +244,9 @@ describe('Leftovers on the Doctor page', () => {
     const api = setup();
     renderApp(api, '/doctor');
     const pane = await screen.findByRole('region', { name: 'To fix' });
-    expect(within(pane).getAllByRole('button', { name: 'Remove 3' })).toHaveLength(2);
+    // LOOK237: the leftovers of two machines are one row, with the one button.
+    expect(within(pane).getAllByRole('button', { name: 'Remove 3' })).toHaveLength(1);
+    expect(within(pane).getByText(/2 machines/)).toBeTruthy();
     fireEvent.click(
       within(pane).getAllByRole('button', { name: 'Remove 3' })[0] as HTMLElement,
     );
@@ -265,9 +267,10 @@ describe('Leftovers on the Doctor page', () => {
       within(pane).getAllByRole('button', { name: 'Remove 3' })[0] as HTMLElement,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Remove 3 items' }));
-    expect(await screen.findByText('Leftovers: 2 of 3 removed')).toBeTruthy();
-    expect(screen.getByText(/Result: kept: a file in it is open/)).toBeTruthy();
-    expect(screen.getByText('The 3 leftovers are handled.')).toBeTruthy();
+    // CRSP763 (D410, prototype LOOK214): once done, Doctor hides the pane and keeps the done line.
+    expect(await screen.findByText('The 3 leftovers are handled.')).toBeTruthy();
+    expect(screen.queryByText('Leftovers: 2 of 3 removed')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Remove 3 items' })).toBeNull();
     expect(api.count('POST', REMOVE('m1'))).toBe(1);
     expect(api.count('POST', REMOVE('m2'))).toBe(1);
     await waitFor(() =>
