@@ -1,20 +1,22 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 22:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 22:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**42**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**42**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Running outside a release (1)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK278`</sub> | <sub>Prototype: Terminal as a real 80s terminal, 3 machines x 2 CRT levels</sub> | <sub>10 Dec ~23:15</sub> | <sub>second local agent from 22:12, ~60 min</sub> |
+| <sub>`LOOK278`</sub> | <sub>Prototype: Terminal as a real 80s terminal, 3 machines x 2 CRT levels</sub> | <sub>10 Dec ~23:20</sub> | <sub>defaults Micro + Full after LOOK279 full-width agent (~40 min from 22:35)</sub> |
+| <sub>`LOOK279`</sub> | <sub>Every layout uses the full window width</sub> | <sub>10 Dec ~23:20</sub> | <sub>local agent from 22:35, ~40 min</sub> |
+| <sub>`LOOK280`</sub> | <sub>CRT as the third theme axis (Off/Subtle/Full), per-layout defaults</sub> | <sub>10 Dec ~23:40</sub> | <sub>same local agent after LOOK279 (~23:20) + ~20 min</sub> |
 
 </details>
 
@@ -324,7 +326,7 @@
 
 </details>
 
-## All tasks by feature (1303)
+## All tasks by feature (1305)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -332,7 +334,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>220</sub> | <sub>277</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>220</sub> | <sub>279</sub> | <sub>80%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>96</sub> | <sub>106</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
