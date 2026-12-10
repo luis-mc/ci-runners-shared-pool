@@ -26,7 +26,9 @@
 /* the box hangs into the gutter, so the first label of every row stays on the frame's one left edge (UX-69) and the
    labels keep the row's gap; a phone's tab bar scrolls inside itself and keeps its boxes inside */
 @media (min-width: 600px) {
-  :root[data-layout]:not([data-layout='bulletin'], [data-layout='pixel']) .ds-frame .ds-tab {
+  :root[data-layout]:not([data-layout='bulletin'], [data-layout='pixel'])
+    .ds-frame
+    .ds-tab {
     margin-inline: calc(-1 * var(--ds-space-2, 8px));
   }
 }
