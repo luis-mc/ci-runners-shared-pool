@@ -62,7 +62,9 @@ const ON_DEMAND_FILE = /\/(Analytics|Insights|Settings|Wizard)Screens(\.ts)?$/;
 // folder (`import('./<slug>/index')` in `packages/ui/src/layouts/registry.ts`); every other dynamic import is inlined.
 // LOOK176: a layout's visual page (`visuals.ts`, `import('./<slug>/visual')`) is a chunk of its own too, fetched with the visual page.
 const LAYOUT_REGISTRY = /\/packages\/ui\/src\/layouts\/(registry|visuals)\.ts$/;
-const LAYOUT_CHUNK = /^\.\/[a-z]+\/(index|visual)$/;
+// LOOK260 (D442): a layout's Preview (the picker's picture) is its chunk now that every layout draws the shared frame;
+// `index` stays for the layout folders that still have one until LOOK261 deletes the frames.
+const LAYOUT_CHUNK = /^\.\/[a-z]+\/(index|visual|Preview)$/;
 
 /**
  * Turns every other `import('./screen')` of the app into a static import, so Analytics, Insights and Settings are the

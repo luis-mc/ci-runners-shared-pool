@@ -20,6 +20,34 @@ test.describe('parity table', () => {
         expect(/[?&](preset|t)=/.test(e.protoUrl), e.id).toBe(true);
       }
   });
+
+  // LOOK260 (Themes as CSS, D442): the `themes` scope is 10 layouts x every page x 360, 393 and 1300 px, in the default
+  // colours (D469). The prototype is the Themes as CSS page, which fixes its own clock.
+  test('holds the themes scope: 10 layouts x every page x 360, 393 and 1300 px, in the default colours', () => {
+    const list = entries('themes');
+    expect(new Set(list.map((e) => e.layout))).toEqual(new Set(LAYOUT_SLUGS));
+    expect(new Set(list.map((e) => e.width))).toEqual(new Set([360, 393, 1300]));
+    const pages = new Set(list.map((e) => e.page.id));
+    for (const want of [
+      'overview',
+      'runs',
+      'jobs',
+      'runs-timeline',
+      'runs-worksheet',
+      'settings-look',
+    ])
+      expect(pages.has(want), want).toBe(true);
+    // Every layout sees every page at every width, once.
+    expect(list.length).toBe(LAYOUT_SLUGS.length * pages.size * 3);
+    expect(new Set(list.map((e) => e.id)).size).toBe(list.length);
+    for (const e of list) {
+      expect(e.protoUrl, e.id).toMatch(/^\/themes-css\/\?/);
+      const q = new URLSearchParams(e.protoUrl.split('?')[1]);
+      expect(q.get('layout'), e.id).toBe(e.layout);
+      expect(q.get('scheme'), e.id).toBe('terminal-dracula');
+      expect(q.get('page'), e.id).toBe(e.consoleUrl);
+    }
+  });
 });
 
 // The pairs: only when a prototype and a console are served (never in the pull request gate).

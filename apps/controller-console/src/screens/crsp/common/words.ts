@@ -160,6 +160,18 @@ export const TAB_WORDS = {
   failedHour: 'Failed in the last hour',
   failedHourEmpty: 'No job failed or timed out in the last hour.',
   allFailed: 'Every failed job',
+  // LOOK260 (D458): the picture views of Runs and Jobs, after List and Timeline, in the fixed order of the row.
+  steps: 'Steps',
+  board: 'Board',
+  radar: 'Radar',
+  tree: 'Tree',
+  table: 'Table',
+  map: 'Pool map',
+  gates: 'Gates',
+  telemetry: 'Telemetry',
+  yard: 'Yard',
+  session: 'Session',
+  worksheet: 'Worksheet',
 } as const;
 
 /** The live mark's sentence of a list page (its tooltip and accessible name). */
