@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-153
-  R153 agents :r153p0, 2026-12-10T22:47, 2026-12-11T00:15
+  R153 agents :active, r153p0, 2026-12-10T22:47, 2026-12-11T00:15
   R153 ci :r153p1, 2026-12-11T00:15, 2026-12-11T00:40
   R153 merge :r153p2, 2026-12-11T00:40, 2026-12-11T00:45
   R153 Live :milestone, r153m, 2026-12-11T00:45, 0m
@@ -35,7 +35,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:47</sub> | <sub>00:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>22:47</sub> | <sub>00:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>00:15</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
