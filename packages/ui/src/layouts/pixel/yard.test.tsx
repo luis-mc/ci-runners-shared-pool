@@ -63,7 +63,7 @@ const props = (m: VisualMachine): VisualProps => {
     data: { machines: [], running: [], queued: [], queuedCount: 0, asOf: NOW },
     jobPath: (id) => `/jobs/${id}`,
     runPath: (id) => `/runs/${id}`,
-    machinePath: (id) => `/machines/${id}`,
+    machinePath: (id) => `/pool/machines/${id}`,
   };
 };
 
@@ -82,7 +82,7 @@ describe('the Yard picture', () => {
     expect(container.querySelector('a[href="/jobs/1"]')).not.toBeNull();
     expect(container.querySelector('a[href="/jobs/2"]')).not.toBeNull();
     expect(screen.getByText('Open build-1').getAttribute('href')).toBe(
-      '/machines/build-1',
+      '/pool/machines/build-1',
     );
     expect(screen.getByRole('group', { name: 'build-1: 2 of 3' })).toBeTruthy();
   });

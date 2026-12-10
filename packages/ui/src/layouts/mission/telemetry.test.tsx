@@ -62,7 +62,7 @@ const props = (m: VisualMachine): VisualProps => {
     data: { machines: [], running: [], queued: [], queuedCount: 0, asOf: NOW },
     jobPath: (id) => `/jobs/${id}`,
     runPath: (id) => `/runs/${id}`,
-    machinePath: (id) => `/machines/${id}`,
+    machinePath: (id) => `/pool/machines/${id}`,
   };
 };
 
@@ -86,6 +86,6 @@ describe('the Telemetry picture', () => {
   });
   it('leads the busy-slots pane to the machine', () => {
     const { container } = draw(machine());
-    expect(container.querySelector('a[href="/machines/build-1"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/pool/machines/build-1"]')).not.toBeNull();
   });
 });

@@ -104,6 +104,9 @@ export interface LayoutVisual {
 
 type Loader = () => Promise<{ Visual: ComponentType<VisualProps> }>;
 const lz = (load: Loader) => lazy(() => load().then((m) => ({ default: m.Visual })));
+type BoardLoader = () => Promise<{ BoardVisual: ComponentType<VisualProps> }>;
+const lzBoard = (load: BoardLoader) =>
+  lazy(() => load().then((m) => ({ default: m.BoardVisual })));
 
 const radar = lz(() => import('./radar/visual'));
 const RADAR_LEAD =
@@ -115,13 +118,13 @@ export const VISUALS: Readonly<Record<PictureId, LayoutVisual>> = {
     name: 'Steps',
     path: 'steps',
     lead: 'Each machine’s slots, then every job by the step it is in. Open a job for its screen.',
-    Visual: lz(() => import('./plainVisual').then((m) => ({ Visual: m.PlainVisual }))),
+    Visual: lz(() => import('./current/visual')),
   },
   board: {
     name: 'Board',
     path: 'board',
     lead: 'Each repository as a lane, its jobs as chips in the step they are in.',
-    Visual: lz(() => import('./bulletin/overview/BoardVisual')),
+    Visual: lzBoard(() => import('./bulletin/visual')),
   },
   radar: {
     name: 'Radar',

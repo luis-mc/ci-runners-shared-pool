@@ -2322,6 +2322,13 @@ legend > .ds-field__changed {
   overflow: visible;
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
+/* LOOK264 (D470): the 13 views of Runs and Jobs are one tab row in the page controls; it wraps inside the row, never past
+   its right edge, at any width. */
+.ds-page-controls > .ds-tabs {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
 /* The area's section row drawn above the page (no frame slot for it): the page starts one page gap under it (UX-69). */
 .ds-tabs[data-section] {
   margin-block-end: var(--ds-space-6);
