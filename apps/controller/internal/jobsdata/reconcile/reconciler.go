@@ -17,6 +17,8 @@ const (
 	PassEvery    = 5 * time.Minute  // how often Pass runs
 	StaleAfter   = 10 * time.Minute // a queued or running row with no update this long is stale
 	MaxRunsPass  = 100              // run attempts read in one pass
+	MaxDonePass  = 20               // run attempts with a done job that has no result, read in one pass (CRSP804)
+	DoneRecheck  = time.Hour        // a done job with no result is read again after this long
 	WatchEvery   = 60 * time.Second // steps of a running job, while its page is open (R5.40)
 	GoneReason   = "GitHub no longer has this job"
 	RunGoneWhy   = "GitHub no longer has this run"
@@ -163,6 +165,51 @@ func (r *reconciler) Pass(ctx context.Context, now time.Time) (int, error) {
 		}
 		checked++
 	}
+	n, err := r.passDone(ctx, now, runs)
+	return checked + n, err
+}
+
+// passDone gives done jobs with no result or end time GitHub's own answer: the conclusion, the end time and the
+// steps. It takes the same budget as the stale pass, one call per run, and skips runs the stale pass just read
+// (CRSP804). A job GitHub no longer has is marked checked and left as it is.
+func (r *reconciler) passDone(ctx context.Context, now time.Time, read []StaleRun) (int, error) {
+	runs, err := r.cfg.Store.DoneWithoutResult(ctx, now.Add(-DoneRecheck), MaxDonePass)
+	if err != nil {
+		return 0, fmt.Errorf("reconcile: list done jobs without result: %w", err)
+	}
+	did := map[[3]int64]bool{}
+	for _, s := range read {
+		did[[3]int64{s.RepositoryID, s.RunID, int64(s.RunAttempt)}] = true
+	}
+	checked := 0
+	for _, run := range runs {
+		if err := ctx.Err(); err != nil {
+			return checked, err
+		}
+		if did[[3]int64{run.RepositoryID, run.RunID, int64(run.RunAttempt)}] {
+			continue
+		}
+		inst, ok := r.cfg.Installation(ctx, run.RepositoryID)
+		owner, repo, valid := splitRepo(run.Repository)
+		if !ok || !valid {
+			continue
+		}
+		if ok, _ := r.cfg.Budget.Take(ctx, inst, share.PriorityReconcile, 1); !ok {
+			break
+		}
+		if err := r.reconcileRun(ctx, now, inst, owner, repo, run); err != nil {
+			if ctx.Err() != nil {
+				return checked, ctx.Err()
+			}
+			if isRateLimited(err) {
+				r.cfg.Log.Warn("reconcile: GitHub limit reached, the pass stops", "err", err)
+				break
+			}
+			r.cfg.Log.Warn("reconcile: done jobs not read", "repository", run.Repository, "run", run.RunID, "err", err)
+			continue
+		}
+		checked++
+	}
 	return checked, nil
 }
 
@@ -173,6 +220,9 @@ func (r *reconciler) reconcileRun(ctx context.Context, now time.Time, inst int64
 	}
 	remote, err := r.cfg.GitHub.RunJobs(ctx, inst, owner, repo, run.RunID, run.RunAttempt)
 	if errors.Is(err, ErrGone) {
+		if err := r.markChecked(ctx, run.DoneIDs, now); err != nil {
+			return err
+		}
 		for _, id := range open {
 			if err := r.cfg.Store.MarkLost(ctx, id, RunGoneWhy, now); err != nil {
 				return err
@@ -189,6 +239,10 @@ func (r *reconciler) reconcileRun(ctx context.Context, now time.Time, inst int64
 	for _, id := range open {
 		wasOpen[id] = true
 	}
+	noResult := make(map[int64]bool, len(run.DoneIDs))
+	for _, id := range run.DoneIDs {
+		noResult[id] = true
+	}
 	for _, j := range remote {
 		seen[j.ID] = true
 		origin, err := r.cfg.Classify.Origin(ctx, j.RunnerName, j.RunnerGroupName)
@@ -201,6 +255,16 @@ func (r *reconciler) reconcileRun(ctx context.Context, now time.Time, inst int64
 		if wasOpen[j.ID] && j.Status == "completed" {
 			r.corrected(ctx, j.ID, run.Repository, "completed on GitHub: "+j.Conclusion)
 		}
+		if noResult[j.ID] && j.Status == "completed" && j.Conclusion != "" {
+			r.corrected(ctx, j.ID, run.Repository, "result from GitHub: "+j.Conclusion)
+		}
+	}
+	for _, id := range run.DoneIDs {
+		if !seen[id] {
+			if err := r.markChecked(ctx, []int64{id}, now); err != nil {
+				return err
+			}
+		}
 	}
 	for _, id := range open {
 		if !seen[id] {
@@ -208,6 +272,16 @@ func (r *reconciler) reconcileRun(ctx context.Context, now time.Time, inst int64
 				return err
 			}
 			r.corrected(ctx, id, run.Repository, GoneReason)
+		}
+	}
+	return nil
+}
+
+// markChecked stamps jobs as read, so a job GitHub does not answer for is not asked about again at once.
+func (r *reconciler) markChecked(ctx context.Context, ids []int64, now time.Time) error {
+	for _, id := range ids {
+		if err := r.cfg.Jobs.ApplySteps(ctx, id, nil, now); err != nil {
+			return err
 		}
 	}
 	return nil
