@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Components 94 (Layout picker), 96 (Look settings) and the Theme choice extension (42 with 95).
+// Components 94 (Layout picker), 96 (Look settings: Layout and Colour scheme, D459) and the Theme choice extension (42 with 95).
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -115,10 +115,10 @@ describe('Layout picker', () => {
 });
 
 describe('Look settings', () => {
-  it('lists the layout, theme, graphs, text size and mode in that order, one change per pick', () => {
+  it('lists the layout, colour scheme, graphs, text size and mode in that order, one change per pick', () => {
     const onChange = vi.fn();
     render(<LookSettings look={look} layouts={two} onChange={onChange} />);
-    const names = ['Layout', 'Theme', 'Graphs', 'Text size', 'Mode'];
+    const names = ['Layout', 'Colour themes', 'Graphs', 'Text size', 'Mode'];
     const els = names.map((n) =>
       n === 'Text size'
         ? screen.getByRole('radiogroup', { name: n })
@@ -140,44 +140,96 @@ describe('Look settings', () => {
     expect(onChange).toHaveBeenLastCalledWith({ mode: 'light' });
   });
 
-  it("puts the layout's own theme first as {layout} (Default) and does not list it twice", () => {
-    render(
+  it('offers the 22 colour schemes in three groups, whatever the layout (D459, D461)', () => {
+    const group = (name: string) =>
+      within(screen.getByRole('group', { name }))
+        .getAllByRole('radio')
+        .map((r) => (r as HTMLInputElement).value);
+    for (const layout of ['current', 'neon']) {
+      cleanup();
+      render(
+        <LookSettings look={{ ...look, layout }} layouts={two} onChange={() => {}} />,
+      );
+      expect(group('Colour themes')).toEqual([
+        'default',
+        'phosphor',
+        'tokyo-night',
+        'catppuccin',
+        'gruvbox',
+        'solarized',
+        'nord',
+      ]);
+      expect(group('Terminal palettes')).toHaveLength(6);
+      expect(group('Layout palettes')).toEqual([
+        'radar-default',
+        'bulletin-default',
+        'phosphor-default',
+        'neon-default',
+        'gates-default',
+        'prompt-default',
+        'mission-default',
+        'pixel-default',
+        'sheet-default',
+      ]);
+    }
+    expect(screen.getByRole('radio', { name: /^Default colours/ })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /^Phosphor CRT palette/ })).toBeTruthy();
+  });
+
+  it('picking a layout sends the layout only, picking a scheme sends the scheme only (D469)', () => {
+    const onChange = vi.fn();
+    render(<LookSettings look={look} layouts={two} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('radio', { name: /^Radar palette/ }));
+    expect(onChange).toHaveBeenLastCalledWith({ theme: 'radar-default' });
+    fireEvent.click(screen.getByRole('button', { name: /Neon/ }));
+    expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon' });
+  });
+
+  it('names the Theme under the two lists: layout · scheme', () => {
+    const { rerender } = render(
+      <LookSettings look={look} layouts={two} onChange={() => {}} />,
+    );
+    expect(screen.getByText('Theme: Terminal · Dracula')).toBeTruthy();
+    rerender(
       <LookSettings
-        look={{ ...look, layout: 'neon', theme: 'nord' }}
+        look={{ ...look, layout: 'sheet', theme: 'radar-default' }}
         layouts={two}
         onChange={() => {}}
       />,
     );
-    const values = within(screen.getByRole('group', { name: 'Theme' }))
-      .getAllByRole('radio')
-      .map((r) => (r as HTMLInputElement).value);
-    expect(values[0]).toBe('nord');
-    expect(values.filter((v) => v === 'nord')).toHaveLength(1);
-    expect(values).toHaveLength(12);
-    expect(screen.getByRole('radio', { name: /^Neon \(Default\)/ })).toBeTruthy();
+    expect(screen.getByText('Theme: Worksheet · Radar palette')).toBeTruthy();
+    rerender(
+      <LookSettings
+        look={{ ...look, theme: 'nord' }}
+        layouts={two}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByText('Theme: Terminal · Nord')).toBeTruthy();
   });
 
-  it('shows a dark and a light swatch on every theme card', () => {
-    render(<LookSettings look={look} layouts={two} onChange={() => {}} />);
-    const group = screen.getByRole('group', { name: 'Theme' });
-    expect(group.querySelectorAll('.ds-theme-swatch[data-theme="dark"]')).toHaveLength(
-      12,
+  it('shows a dark and a light swatch on every scheme card', () => {
+    const { container } = render(
+      <LookSettings look={look} layouts={two} onChange={() => {}} />,
     );
-    expect(group.querySelectorAll('.ds-theme-swatch[data-theme="light"]')).toHaveLength(
-      12,
-    );
+    expect(
+      container.querySelectorAll('.ds-theme-swatch[data-theme="dark"]'),
+    ).toHaveLength(22);
+    expect(
+      container.querySelectorAll('.ds-theme-swatch[data-theme="light"]'),
+    ).toHaveLength(22);
   });
 });
 
 describe('Look settings frames (CRSP658)', () => {
-  it('draws one frame for each of Layout, Theme, Graphs, Text size and Mode, with no frame inside a frame', () => {
+  it('draws one frame for each of Layout, Colour scheme, Graphs, Text size and Mode, with no frame inside a frame', () => {
     const { container } = render(
       <LookSettings look={look} layouts={two} onChange={() => undefined} />,
     );
     const titles = [
       ...container.querySelectorAll('.ds-pane > .ds-pane__head h2, .ds-pane h2'),
     ].map((h) => h.textContent);
-    expect(titles).toEqual(['Layout', 'Theme', 'Graphs', 'Text size', 'Mode']);
+    expect(titles).toEqual(['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode']);
     expect(container.querySelectorAll('.ds-pane .ds-pane').length).toBe(0);
     expect(screen.queryByRole('heading', { name: 'Look' })).toBeNull();
   });
@@ -191,7 +243,10 @@ describe('Look settings frames (CRSP658)', () => {
       />,
     );
     expect(
-      screen.getByText('The colours of the console. The choice is saved at once.'),
+      screen.getByText('How the console is drawn. Every layout shows the same pages.'),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('The colours. Any scheme works with any layout.'),
     ).toBeTruthy();
     const marks = screen.getAllByText('✓ Current');
     expect(marks.length).toBe(1);
