@@ -117,6 +117,19 @@ function OrbitMapView({
   lit,
 }: OrbitMapProps) {
   const svg = useRef<SVGSVGElement>(null);
+  // The text keeps its size on screen: the CSS turns a label size into drawing units with this factor.
+  useLayoutEffect(() => {
+    const el = svg.current;
+    if (!el) return;
+    const tell = () => {
+      const w = el.getBoundingClientRect().width;
+      if (w > 0) el.style.setProperty('--rdr-k', String(VIEW_ORBIT.w / w));
+    };
+    tell();
+    const watch = new ResizeObserver(tell);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   const [focusId, setFocusId] = useState<string | null>(null);
   const route = useMemo(() => routeOf(model, layout, sel), [model, layout, sel]);
   const any = sel !== null;

@@ -457,7 +457,7 @@
 
 /* 11. fields: a pill for search, 10 px corners elsewhere, a cyan lit edge on focus (G5) */
 .layout-neon .ds-input,
-.layout-neon .ds-field input,
+.layout-neon .ds-field input:not([type='radio'], [type='checkbox']),
 .layout-neon .ds-field select {
   min-block-size: var(--ds-control-height);
   background: var(--ds-color-page);
@@ -465,7 +465,7 @@
   border-radius: 10px;
 }
 .layout-neon .ds-input:focus-within,
-.layout-neon .ds-field input:focus,
+.layout-neon .ds-field input:not([type='radio'], [type='checkbox']):focus,
 .layout-neon .ds-field select:focus {
   border-color: var(--ds-color-note);
   box-shadow: 0 0 16px

@@ -16,7 +16,9 @@
   --rdr-ring-hot: var(--ds-color-border);
   --rdr-grid: color-mix(in srgb, var(--ds-color-border) 14%, transparent);
   /* One unit of map text: 22 user units at the default Text size. */
-  --rdr-u: calc(var(--ds-size-3) * 1.6);
+  /* the map's text keeps its size on screen: `--rdr-k` (1260 / the drawing's width in px, set by the map) turns the label
+     size into user units, so labels never shrink with the drawing; the smallest is 0.9 of a label (12 px) */
+  --rdr-u: calc(var(--ds-size-3) * var(--rdr-k, 1.6));
 }
 
 /* what a tone means: the colour a node, a chip, a tile or the pane takes */
@@ -217,7 +219,7 @@
   /* The stage is as wide as the picture fits: the viewport height minus the drawing's top, the footer bar and one gap
      (the picture is 1.26 times wider than high), at most about the old size; a phone takes the full width. */
   --rdr-fit: calc((100svh - var(--rdr-top, 30rem) - 4.5rem) * 1.26);
-  inline-size: min(100%, 62rem, max(28rem, var(--rdr-fit)));
+  inline-size: min(100%, 62rem, max(41rem, var(--rdr-fit)));
   margin-inline: auto;
   position: relative;
   background-color: var(--rdr-scope);
@@ -565,16 +567,16 @@
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-sysname {
-  font-size: calc(var(--rdr-u) * 0.727);
+  font-size: calc(var(--rdr-u) * 0.9);
 }
 :root .rdr-svg .rdr-gate text {
-  font-size: calc(var(--rdr-u) * 0.727);
+  font-size: calc(var(--rdr-u) * 0.9);
 }
 :root .rdr-svg .rdr-pool__name {
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-pool__label {
-  font-size: calc(var(--rdr-u) * 0.727);
+  font-size: calc(var(--rdr-u) * 0.9);
 }
 :root .rdr-svg .rdr-glyph {
   font-size: calc(var(--rdr-u) * 0.955);
@@ -586,13 +588,13 @@
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-name--small {
-  font-size: calc(var(--rdr-u) * 0.773);
+  font-size: calc(var(--rdr-u) * 0.9);
 }
 :root .rdr-svg .rdr-num {
-  font-size: calc(var(--rdr-u) * 0.727);
+  font-size: calc(var(--rdr-u) * 0.9);
 }
 :root .rdr-svg .rdr-callout text {
-  font-size: calc(var(--rdr-u) * 0.864);
+  font-size: calc(var(--rdr-u) * 0.9);
 }
 
 /* ------------------------------------------------------------------------------------ Where the jobs are */
@@ -990,4 +992,9 @@
   :root .rdr-stage {
     inline-size: 100%;
   }
+}
+
+/* `--rdr-u` is resolved where it is used, so the map's own `--rdr-k` reaches it */
+:root .rdr-svg {
+  --rdr-u: calc(var(--ds-size-3) * var(--rdr-k, 1.6));
 }

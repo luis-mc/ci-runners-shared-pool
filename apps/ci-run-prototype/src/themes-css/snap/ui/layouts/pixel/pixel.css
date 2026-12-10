@@ -233,6 +233,15 @@
 .layout-pixel .ds-pane .ds-pane {
   box-shadow: none;
 }
+/* the drawn title is one line high; the press area is still 44 px (an invisible area around the link, no layout height) */
+.layout-pixel .ds-pane__title .ds-link {
+  position: relative;
+}
+.layout-pixel .ds-pane__title .ds-link::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--ds-target-min) - 1lh) / -2) calc(var(--ds-space-2) * -1);
+}
 .layout-pixel .ds-pane__title .ds-link {
   min-block-size: 0;
   min-inline-size: 0;
