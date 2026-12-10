@@ -75,9 +75,9 @@ describe('PageHeader: compact page top', () => {
     );
     expect(container.querySelector('.ds-page-header__line')).toBeNull();
     expect(container.querySelector('.ds-page-controls')).toBeNull();
-    expect(container.querySelector('.ds-page-header__lead')?.textContent).toBe(
-      'App-wide settings.',
-    );
+    // D468 (LOOK258; replaces "the lead is drawn"): a page that is not a Help article shows its title alone.
+    expect(container.querySelector('.ds-page-header__lead')).toBeNull();
+    expect(container.textContent).not.toContain('App-wide settings.');
   });
 
   it('PageControls stands alone under section tabs', () => {

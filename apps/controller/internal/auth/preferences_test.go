@@ -58,8 +58,8 @@ func TestThemeIDsMatchTheConsoleThemes(t *testing.T) {
 }
 
 // A saved record that names a layout the console no longer has (Frames, Tree, Pulse, Ledger, Greenhouse, Pool Map;
-// LOOK175) reads as Bulletin with the default theme; a record that still holds valid choices is returned as stored.
-func TestPreferencesOfARemovedLayoutFallBackToBulletin(t *testing.T) {
+// LOOK175) reads as Terminal ("current") with the default theme (D461, LOOK259: the default layout is Terminal, was Bulletin); a record that still holds valid choices is returned as stored.
+func TestPreferencesOfARemovedLayoutFallBackToTerminal(t *testing.T) {
 	ctx := context.Background()
 	for _, gone := range []string{"classic", "tree", "pulse", "ledger", "greenhouse", "poolmap"} {
 		store := NewMemStore()
@@ -70,7 +70,7 @@ func TestPreferencesOfARemovedLayoutFallBackToBulletin(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := Preferences{Layout: "bulletin", Theme: "default", Mode: "dark", TextSize: 120, Graphs: "dots"}
+		want := Preferences{Layout: "current", Theme: "default", Mode: "dark", TextSize: 120, Graphs: "dots"}
 		if got != want {
 			t.Errorf("%s: got %+v, want %+v", gone, got, want)
 		}
@@ -82,5 +82,32 @@ func TestPreferencesOfARemovedLayoutFallBackToBulletin(t *testing.T) {
 	_ = store.SetPreferences(ctx, 7, kept)
 	if got, _ := svc.Preferences(ctx, p); got != kept {
 		t.Errorf("a record with valid choices changed: %+v", got)
+	}
+}
+
+// LOOK259 D461/D469: a user with no record reads Terminal with the default colours, and "current-default" (Terminal's
+// own palette, which is the default colours) reads as "default".
+func TestPreferencesNoRecordReadsTerminalDefault(t *testing.T) {
+	ctx := context.Background()
+	store := NewMemStore()
+	svc := New(store, Config{})
+	p := Principal{UserID: 7, Login: "ann", Role: RoleViewer}
+	got, err := svc.Preferences(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Preferences{Layout: "current", Theme: "default", Mode: "system", TextSize: 100, Graphs: "blocks"}
+	if got != want {
+		t.Errorf("got %+v, want %+v", got, want)
+	}
+	_ = store.SetPreferences(ctx, 7, Preferences{Layout: "radar", Theme: "current-default", Mode: "light", TextSize: 90, Graphs: "dots"})
+	got, _ = svc.Preferences(ctx, p)
+	if got.Layout != "radar" || got.Theme != "default" {
+		t.Errorf("current-default must read as default and keep the layout: %+v", got)
+	}
+	// current-default stays accepted on save.
+	cd := "current-default"
+	if _, err := svc.UpdatePreferences(ctx, p, PreferencesUpdate{Theme: &cd}); err != nil {
+		t.Errorf("current-default refused: %v", err)
 	}
 }

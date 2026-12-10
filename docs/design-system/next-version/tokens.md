@@ -282,6 +282,15 @@ Each role names its weight. The ceiling is the heaviest weight the role may use.
 | `--ds-target-min` | `44px` | smallest touch target (UX-16)                                                |
 | `--ds-chip-on-ink-mix` | `85%` | how much of the primary the selected compact chip's words keep; the rest is the text ink, for 4.5:1 on the chip tint (component 12, D397) |
 
+### Layout rhythm tokens (LOOK260, UX-122)
+
+| Token | Value | Use |
+| ----- | ----- | --- |
+| `--sp-gap` | per layout, `8px` at the menu and `16px` below it | the gap of the page start rhythm; set by a layout's own file, read by `spacing.css` |
+| `--sp-frame` | per layout | the frame's own padding; set by a layout's own file |
+
+These are tokens of the layout, not values an app sets (UX-122, UX-103). The rhythm is menu to section tabs 8 px, tabs to title 16, title to page tabs 16, page tabs to view tabs 12.
+
 ## Radius
 
 | Token               | Value   | Use             |

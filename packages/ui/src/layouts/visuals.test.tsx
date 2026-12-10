@@ -1,13 +1,16 @@
-// LOOK154: every layout's visual renders from pool facts alone, with an empty pool, a busy pool and an offline machine,
-// in both themes; each layout loads only its own visual; the registry lists the 16 slugs with unique page addresses.
+// LOOK154, LOOK264 (D458): every picture renders from pool facts alone, with an empty pool, a busy pool and an offline
+// machine, in both themes; each picture loads on its own; the registry lists the 11 pictures in the fixed order of the
+// tab row, each once, with unique page addresses.
 import { Suspense } from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LAYOUT_SLUGS, type LayoutSlug, type OverviewScreenData } from './registry';
+import type { OverviewScreenData } from './registry';
 import { fixtureData } from './radar/overviewFixture';
 import {
+  PICTURE_IDS,
   VISUALS,
+  type PictureId,
   type VisualJob,
   type VisualMachine,
   type VisualPool,
@@ -160,30 +163,39 @@ afterEach(() => {
 });
 
 describe('the visuals registry', () => {
-  it('has one entry per layout slug, each with a name, a lead and a Visual', () => {
-    expect(Object.keys(VISUALS).sort()).toEqual([...LAYOUT_SLUGS].sort());
-    for (const slug of LAYOUT_SLUGS) {
-      const v = VISUALS[slug];
+  it('has one entry per picture id, in the fixed order of the tab row, each with a name, a lead and a Visual', () => {
+    expect(Object.keys(VISUALS)).toEqual([...PICTURE_IDS]);
+    for (const id of PICTURE_IDS) {
+      const v = VISUALS[id];
       expect(v.name.length).toBeGreaterThan(0);
       expect(v.lead.length).toBeGreaterThan(0);
       expect(v.path).toMatch(/^[a-z]+$/);
     }
+    const paths = PICTURE_IDS.map((id) => VISUALS[id].path);
+    expect(new Set(paths).size).toBe(paths.length);
   });
-  it('marks exactly the three layouts without a picture of their own as plain', () => {
-    const plain = LAYOUT_SLUGS.filter((s) => VISUALS[s].plain !== undefined).sort();
-    expect(plain).toEqual(['current', 'neon', 'phosphor']);
+  it('has Steps as one picture, first of the row, and Radar, Tree and Table as three views of one visual', () => {
+    expect(PICTURE_IDS[0]).toBe('steps');
+    expect(VISUALS.steps.name).toBe('Steps');
+    expect(VISUALS.tree.Visual).toBe(VISUALS.radar.Visual);
+    expect(VISUALS.table.Visual).toBe(VISUALS.radar.Visual);
+    expect([VISUALS.radar.inner, VISUALS.tree.inner, VISUALS.table.inner]).toEqual([
+      'visual',
+      'tree',
+      'table',
+    ]);
   });
 });
 
 describe.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
-  describe.each(LAYOUT_SLUGS.map((s) => [s] as [LayoutSlug]))('%s visual', (slug) => {
+  describe.each(PICTURE_IDS.map((id) => [id] as [PictureId]))('%s picture', (id) => {
     it.each(FACTS)('renders with %s facts', async (_name, p, data) => {
       document.documentElement.setAttribute('data-theme', theme);
-      const V = VISUALS[slug].Visual;
+      const V = VISUALS[id].Visual;
       const { container } = render(
         <MemoryRouter>
           <Suspense fallback={<p>loading</p>}>
-            <V {...props(p, data as OverviewScreenData)} />
+            <V {...props(p, data as OverviewScreenData)} view={VISUALS[id].inner} />
           </Suspense>
         </MemoryRouter>,
       );
@@ -197,7 +209,7 @@ describe.each(['light', 'dark'] as const)('in the %s theme', (theme) => {
 
 describe('the plain visual', () => {
   it('names the machine of a job and links each job to its screen', async () => {
-    const V = VISUALS.current.Visual;
+    const V = VISUALS.steps.Visual;
     render(
       <MemoryRouter>
         <Suspense fallback={<p>loading</p>}>

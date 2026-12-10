@@ -52,10 +52,11 @@ const api = (r = report()) =>
 describe('Savings', () => {
   it('says the range in the lead and shows the three tiles', async () => {
     renderApp(api(), '/analytics/savings');
-    expect(
-      await screen.findByText('Against GitHub-hosted runners, the last 14 days.'),
-    ).toBeTruthy();
     expect(await screen.findByText('$12.50')).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(
+      screen.queryByText('Against GitHub-hosted runners, the last 14 days.'),
+    ).toBeNull();
     expect(screen.getByText('250')).toBeTruthy();
     expect(screen.getByText('30')).toBeTruthy();
     for (const name of ['Saved', 'Minutes', 'Jobs'])
@@ -121,8 +122,8 @@ describe('Savings', () => {
       ).toBe('90'),
     );
     expect(
-      await screen.findByText('Against GitHub-hosted runners, the last 90 days.'),
-    ).toBeTruthy();
+      screen.queryByText('Against GitHub-hosted runners, the last 90 days.'),
+    ).toBeNull();
   });
 
   it('says No finished job yet when the pool saved nothing for lack of jobs', async () => {

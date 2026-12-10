@@ -29,7 +29,7 @@ import type { RunView } from '../../common/model/types';
 import { RunJobsTable } from '../../common/runJobs';
 import { RunPicker, RunsTimeline, usePickedRuns } from '../../common/runsTimeline';
 import { fact, liveAt } from '../../common/titleLine';
-import { ViewTabs, isVisualView, useLayoutVisual, useView } from '../../common/views';
+import { ViewTabs, pictureOf, useView } from '../../common/views';
 import { VisualBody } from '../../common/VisualBody';
 import { TOP_WORDS, WORDS } from '../../common/words';
 
@@ -68,14 +68,13 @@ export function RunsLivePage() {
 
 function RunsLive({ reload }: { reload: () => void }) {
   const t = useNow() / 1000;
-  const visual = useLayoutVisual();
   const [view, setView] = useView();
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
   const live = useLiveRuns(listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }));
   const ids = useRunsWhere(f.machine ?? '', f.runner ?? '');
-  const picture = isVisualView(view, visual);
+  const picture = pictureOf(view);
   return (
     <Page>
       <Load result={live} what="runs" reload={reload} heading="Runs">
@@ -114,8 +113,8 @@ function RunsLive({ reload }: { reload: () => void }) {
                   />
                 )}
               </PageControls>
-              {picture && visual ? (
-                <VisualBody visual={visual} view={view} />
+              {picture ? (
+                <VisualBody visual={picture.visual} />
               ) : ids === null ? (
                 <Loading what="Loading the jobs" />
               ) : view === 'timeline' && running.length > 0 ? (

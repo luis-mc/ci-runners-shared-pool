@@ -79,7 +79,8 @@ describe('Audit log', () => {
     renderApp(a, '/settings/audit');
     const table = await screen.findByRole('table', { name: 'Audit log' });
     expect(screen.getByRole('heading', { name: 'Audit log' })).toBeTruthy();
-    expect(screen.getByText('Who changed what, newest first.')).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText('Who changed what, newest first.')).toBeNull();
     expect(within(table).getByText('octo did machine.pause.')).toBeTruthy();
     expect(a.calls.find((c) => c.path === '/api/v1/audit')?.query.get('kind')).toBe(
       'person',

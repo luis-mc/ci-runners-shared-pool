@@ -133,3 +133,45 @@ describe('parity table', () => {
       expect(button.test(label), label).toBe(false);
   });
 });
+
+describe('parity themes scope (LOOK260, D442)', () => {
+  it('is 10 layouts x every page x 360, 393 and 1300 px, in the default colours', () => {
+    const list = entries('themes');
+    expect(new Set(list.map((e) => e.layout))).toEqual(new Set(LAYOUT_SLUGS));
+    expect(new Set(list.map((e) => e.width))).toEqual(new Set([360, 393, 1300]));
+    const pages = new Set(list.map((e) => e.page.id));
+    expect(list).toHaveLength(LAYOUT_SLUGS.length * pages.size * 3);
+    expect(new Set(list.map((e) => e.id)).size).toBe(list.length);
+    for (const e of list) {
+      const q = new URLSearchParams(e.protoUrl.split('?')[1]);
+      expect(e.protoUrl.startsWith('/themes-css/?'), e.id).toBe(true);
+      expect(q.get('scheme'), e.id).toBe('terminal-dracula');
+      expect(q.get('page'), e.id).toBe(e.consoleUrl);
+    }
+  });
+
+  it('puts the 13 views of Runs in the fixed order', () => {
+    const views = entries('themes')
+      .filter((e) => e.layout === 'current' && e.width === 1300)
+      .map((e) => e.page.id)
+      .filter((id) => id.startsWith('runs-'));
+    expect(views).toEqual([
+      'runs-timeline',
+      'runs-steps',
+      'runs-board',
+      'runs-radar',
+      'runs-tree',
+      'runs-table',
+      'runs-map',
+      'runs-gates',
+      'runs-telemetry',
+      'runs-yard',
+      'runs-session',
+      'runs-worksheet',
+    ]);
+  });
+
+  it('stays out of allEntries, which holds the legacy scopes with a paused prototype', () => {
+    expect(allEntries().some((e) => e.scope === 'themes')).toBe(false);
+  });
+});

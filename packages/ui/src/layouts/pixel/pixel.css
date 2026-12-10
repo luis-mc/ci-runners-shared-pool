@@ -43,7 +43,7 @@
   color: var(--ds-color-text);
 }
 
-.layout-pixel .px-sr {
+:root .px-sr {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -51,66 +51,66 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.layout-pixel .px-text {
+:root .px-text {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--ds-space-2);
   --px-cell: 3px;
 }
-.layout-pixel .px-text[data-scale='2'] {
+:root .px-text[data-scale='2'] {
   --px-cell: 2px;
 }
-.layout-pixel .px-text[data-scale='3'] {
+:root .px-text[data-scale='3'] {
   --px-cell: 3px;
 }
-.layout-pixel .px-text[data-scale='4'] {
+:root .px-text[data-scale='4'] {
   --px-cell: 4px;
 }
 .layout-pixel .px-text[data-scale='5'] {
   --px-cell: 5px;
 }
-.layout-pixel .px-w {
+:root .px-w {
   display: inline-flex;
   align-items: flex-end;
 }
-.layout-pixel .px-face {
+:root .px-face {
   --px-c: max(2px, round(nearest, calc(var(--px-cell) * var(--px-k)), 1px));
   block-size: calc(7 * var(--px-c));
   inline-size: calc(var(--cols) * var(--px-c));
   fill: currentColor;
 }
-.layout-pixel .px-sprite {
+:root .px-sprite {
   --px-c: max(2px, round(nearest, calc(var(--px-cell, 2px) * var(--px-k)), 1px));
   inline-size: calc(8 * var(--px-c));
   block-size: calc(8 * var(--px-c));
   flex: none;
 }
-.layout-pixel .px-sprite[data-size='2'] {
+:root .px-sprite[data-size='2'] {
   --px-cell: 2px;
 }
-.layout-pixel .px-sprite[data-size='3'] {
+:root .px-sprite[data-size='3'] {
   --px-cell: 3px;
 }
-.layout-pixel .px-sprite[data-size='4'] {
+:root .px-sprite[data-size='4'] {
   --px-cell: 4px;
 }
-.layout-pixel .px-ink2 {
+:root .px-ink2 {
   fill: var(--ds-color-page);
 }
-.layout-pixel .px-bot {
+:root .px-bot {
   display: inline-grid;
 }
-.layout-pixel .px-bot > * {
+:root .px-bot > * {
   grid-area: 1 / 1;
 }
-.layout-pixel .px-bot__b {
+:root .px-bot__b {
   visibility: hidden;
 }
 /* the two work frames of a bot whose job runs now: 500 ms a frame, stepped (design sheet, section 8) */
-.layout-pixel .px-bot[data-anim] .px-bot__a {
+:root .px-bot[data-anim] .px-bot__a {
   animation: px-frame-a 1s steps(1) infinite;
 }
-.layout-pixel .px-bot[data-anim] .px-bot__b {
+:root .px-bot[data-anim] .px-bot__b {
   animation: px-frame-b 1s steps(1) infinite;
 }
 @keyframes px-frame-a {
@@ -298,11 +298,11 @@
 
 /* Reduced motion (UX-106): the work frames stand still on the first one and the plates press without travel. */
 @media (prefers-reduced-motion: reduce) {
-  .layout-pixel .px-bot[data-anim] .px-bot__a {
+  :root .px-bot[data-anim] .px-bot__a {
     animation: none;
     visibility: visible;
   }
-  .layout-pixel .px-bot[data-anim] .px-bot__b {
+  :root .px-bot[data-anim] .px-bot__b {
     animation: none;
     visibility: hidden;
   }
@@ -325,7 +325,7 @@
 }
 
 /* Pool > Jobs and the run page (LOOK100): one tile panel round the console's own list */
-.layout-pixel .px-panel {
+:root .px-panel {
   background: var(--ds-color-surface);
   border: 2px solid var(--ds-color-border);
   border-radius: 0;
@@ -339,4 +339,34 @@
 .layout-pixel .px-panel--jobs .ds-table td.ds-table__action .ds-button {
   min-block-size: 24px;
   padding-block: 0;
+}
+
+/* Pixel over the shared frame: a small yard of tiles. Main's pixel.css (no corners, 2 px edges, hard offset shadows,
+   tile menu, plates) already applies under `layout-pixel`. Main's frame added a cartridge strip (the product in a
+   5 by 7 bitmap face and one bot); here the header is the Terminal topbar in Pixel's colours (LOOK257). */
+:root[data-layout='pixel'] .ds-pane {
+  clip-path: var(--px-cut);
+}
+:root[data-layout='pixel'] .ds-frame-crumb {
+  display: inline-block;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  box-shadow: var(--px-hard);
+}
+:root[data-layout='pixel'] .ds-tab[aria-selected='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-block-end-color: transparent;
+}
+:root[data-layout='pixel'] .ds-tab {
+  padding-inline: var(--ds-space-2);
+}
+:root[data-layout='pixel'] .ds-keyhints {
+  border-block-start: 0;
+  background:
+    repeating-conic-gradient(var(--ds-color-divider) 0 25%, transparent 0 50%) left top /
+      8px 8px repeat-x,
+    var(--ds-color-page);
+  padding-block-start: calc(var(--ds-space-2) * 2);
 }

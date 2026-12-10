@@ -3,13 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { layoutScope } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
-import { Pane } from '../../components/Pane';
-import { StatTile } from '../../components/StatTile';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { ADVANCE, glyphCells, hasGlyph, spriteRows } from './bitmaps';
-import { PixelFrame } from './Frame';
 import { PIXEL_LAYOUT } from './index';
 import { PixelPreview } from './Preview';
 import { Bot, PixelText, Sprite } from './Sprite';
@@ -100,7 +97,7 @@ describe('Pixel CSS', () => {
     expect(rules.length).toBeGreaterThan(20);
     for (const sel of rules)
       for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-pixel/);
+        expect(part.trim(), part).toMatch(layoutScope('pixel'));
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
@@ -175,50 +172,13 @@ describe('Pixel parts', () => {
   });
 });
 
-describe('Pixel frame', () => {
-  const frame = (placement?: 'top' | 'rail') =>
-    renderToStaticMarkup(
-      <MemoryRouter>
-        <PixelFrame
-          header={<header data-s="header" />}
-          menu={<nav data-s="menu" />}
-          banner={<div data-s="banner" />}
-          status={<footer data-s="status" />}
-          hints={<footer data-s="hints" />}
-          {...(placement ? { menuPlacement: placement } : {})}
-        >
-          <Pane title="Machines">
-            <StatTile label="Online" value="4" />
-          </Pane>
-        </PixelFrame>
-      </MemoryRouter>,
-    );
-  it('renders the slots of the shared window in order, around one main column', () => {
-    const html = frame();
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'menu', 'banner', 'status', 'hints']);
-    expect(html.match(/id="main"/g)).toHaveLength(1);
-    expect(html).toContain('ds-pane');
-    expect(html).toContain('ds-stat');
-  });
-  it('puts the menu in a column with the page beside it when asked for a rail', () => {
-    const html = frame('rail');
-    expect(html).toContain('data-menu="rail"');
-    expect(html).toContain('ds-frame__body');
-  });
-  it('has no separate cartridge strip: the logo is the header logo (CRSP792)', () => {
-    expect(frame()).not.toContain('px-cartridge');
-  });
-});
-
 describe('Pixel arranges Pool > Jobs and the run page (LOOK100)', () => {
-  it('opts in to the job list and its own screens; no other layout does', async () => {
+  it('no registry entry opts in to the job list or its own screens (D474, D467)', async () => {
     const { LAYOUTS } = await import('../registry');
     const pixel = LAYOUTS.find((l) => l.slug === 'pixel');
-    expect(pixel?.jobsBoard).toBe(true);
-    // LOOK195: the Overview is the only page body a layout arranges.
-    expect(Object.keys(pixel?.screens ?? {}).sort()).toEqual(['overview']);
-    const others = LAYOUTS.filter((l) => l.slug !== 'pixel').filter((l) => l.jobsBoard);
-    expect(others).toEqual([]);
+    // D474, D467: no registry entry opts in to the job list or arranges a screen (registry.test.ts checks every layout).
+    expect(pixel?.jobsBoard).toBeUndefined();
+    expect(Object.keys(pixel?.screens ?? {})).toEqual([]);
+    expect(LAYOUTS.filter((l) => l.jobsBoard)).toEqual([]);
   });
 });

@@ -71,11 +71,11 @@ describe('Compare', () => {
   it('opens the slowest repository first and says so in the lead', async () => {
     const mock = api();
     renderApp(mock, '/analytics/compare');
+    await screen.findByRole('heading', { level: 1 });
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
     expect(
-      await screen.findByText(
-        'app on crsp and on GitHub-hosted runners, the last 14 days.',
-      ),
-    ).toBeTruthy();
+      screen.queryByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
+    ).toBeNull();
     expect(await screen.findByRole('table', { name: 'Jobs of app' })).toBeTruthy();
     expect(
       mock.calls.find((c) => c.path === '/api/v1/compare')?.query.get('repository'),

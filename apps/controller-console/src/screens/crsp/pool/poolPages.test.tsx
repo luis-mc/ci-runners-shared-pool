@@ -13,9 +13,43 @@ const api = () =>
     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } })
     .on('GET', '/api/v1/machines', { items: [] });
 
+/** LOOK264 (D458, D470): the 13 views of Runs and Jobs, in the fixed order, in every layout. */
+const VIEW_ROW = [
+  'List',
+  'Timeline',
+  'Steps',
+  'Board',
+  'Radar',
+  'Tree',
+  'Table',
+  'Pool map',
+  'Gates',
+  'Telemetry',
+  'Yard',
+  'Session',
+  'Worksheet',
+];
+
 describe('Pool pages (CRSP770)', () => {
+  it('Runs and Jobs: the same 13 views whatever the layout (D442)', async () => {
+    for (const [path, layout] of [
+      ['/runs', 'radar'],
+      ['/jobs', 'radar'],
+      ['/jobs', 'pixel'],
+    ] as const) {
+      renderApp(api(), path, { layout });
+      const views = await screen.findByRole('tablist', { name: 'View' });
+      expect(
+        within(views)
+          .getAllByRole('tab')
+          .map((t) => t.textContent),
+      ).toEqual(VIEW_ROW);
+      cleanup();
+    }
+  });
+
   it('Runs: tabs, one view row, the empty wording in the pane, no freshness line', async () => {
-    renderApp(api(), '/runs', { layout: 'radar' });
+    renderApp(api(), '/runs');
     const sections = await screen.findByRole('tablist', { name: 'Runs sections' });
     expect(
       within(sections).getByRole('tab', { name: 'Live', selected: true }),
@@ -25,10 +59,22 @@ describe('Pool pages (CRSP770)', () => {
       within(views)
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['List', 'Timeline', 'Radar', 'Tree', 'Table']);
+    ).toEqual(VIEW_ROW);
     expect(await screen.findByText(/No run is waiting or running here/)).toBeTruthy();
     expect(screen.queryByText(/Last change .*, from the runner/)).toBeNull();
     expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
+  });
+
+  it('an old ?view=visual address opens the Radar picture; an unknown view opens the List', async () => {
+    renderApp(api(), '/runs?view=visual');
+    const views = await screen.findByRole('tablist', { name: 'View' });
+    expect(
+      within(views).getByRole('tab', { name: 'Radar', selected: true }),
+    ).toBeTruthy();
+    cleanup();
+    renderApp(api(), '/runs?view=nope');
+    const again = await screen.findByRole('tablist', { name: 'View' });
+    expect(within(again).getByRole('tab', { name: 'List', selected: true })).toBeTruthy();
   });
 
   it('Jobs: Live, History and Issues tabs', async () => {

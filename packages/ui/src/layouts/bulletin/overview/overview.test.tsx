@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
+import { layoutScope } from '../../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { KeyHints, KeyHintsProvider } from '../../../components/KeyHints';
 import type { OverviewScreenData, OverviewSlots, OverviewView } from '../../registry';
@@ -23,7 +24,7 @@ describe('overview.css', () => {
     const bad = rules
       .flatMap((sel) => sel.replace(/\([^)]*\)/g, '()').split(','))
       .map((x) => x.trim())
-      .filter((x) => x !== '' && !x.startsWith('.layout-bulletin'));
+      .filter((x) => x !== '' && !layoutScope('bulletin').test(x));
     expect(bad).toEqual([]);
   });
   it('sets no raw colour', () => {

@@ -7,6 +7,13 @@
 html {
   background: var(--ds-color-page);
 }
+/* The scroll bar's room is always kept where the top menu wraps (600 px and wider); a phone's content keeps the
+   room the scroll bar would take (UX-122). */
+@media (min-width: 600px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
 body {
   margin: 0;
   background: var(--ds-color-page);
@@ -56,6 +63,12 @@ body {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-4);
   padding-block-end: var(--ds-space-6);
+}
+/* The frame's two optional slots (D477): the status sentence over the page and the ruler row over the main column. Both are
+   drawn by the one frame in every layout and are off; a look turns one on in its own CSS, keyed on the root. */
+.ds-frame-status,
+.ds-frame-ruler {
+  display: none;
 }
 /* One frame (UX-69): the header, menu, banner, main and key-hint bar each hold a `.ds-band`: one wide frame
    centred, one gutter. Their left and right edges are the same line. */
@@ -354,6 +367,9 @@ body {
   margin-inline-start: var(--ds-space-2);
   border-radius: 50%;
   background: var(--ds-color-needs-you);
+}
+.ds-usermenu__dot[data-github='active'] {
+  background: var(--ds-color-done);
 }
 .ds-popover {
   position: absolute;
@@ -2321,6 +2337,13 @@ legend > .ds-field__changed {
   gap: 0 var(--ds-space-5);
   overflow: visible;
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+/* LOOK264 (D470): the 13 views of Runs and Jobs are one tab row in the page controls; it wraps inside the row, never past
+   its right edge, at any width. */
+.ds-page-controls > .ds-tabs {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 /* The area's section row drawn above the page (no frame slot for it): the page starts one page gap under it (UX-69). */
 .ds-tabs[data-section] {

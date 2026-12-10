@@ -13,7 +13,7 @@ import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
 import { Tabs } from './Controls';
 import { Icon, type IconName } from './Icon';
-import { useFrameExtras } from './FrameExtras';
+import { useHeaderLive } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
 import { formatDateTime } from './format';
@@ -582,12 +582,14 @@ export function UserMenu({
         aria-controls="ds-usermenu-panel"
         onClick={() => setOpen((o) => !o)}
       >
+        <Icon name="person" />
         {login}
-        {ended ? (
+        {githubSignIn ? (
           <span
             className="ds-usermenu__dot"
+            data-github={githubSignIn.state}
             role="img"
-            aria-label="GitHub sign-in ended"
+            aria-label={ended ? 'GitHub sign-in ended' : 'Signed in to GitHub'}
           />
         ) : null}
       </button>
@@ -637,50 +639,41 @@ export const PRODUCT_SHORT = 'CRSP';
 export function Header({
   product,
   status,
-  live,
   needs,
   paletteHint,
   onPalette,
   menu,
   asOf,
-  role,
 }: {
   product: string;
   status?: ReactNode | undefined;
-  live?: ReactNode | undefined;
   /** The Needs-you count (component 100, `count`), after the live mark. */
   needs?: ReactNode | undefined;
   paletteHint: string;
   onPalette: () => void;
   menu?: ReactNode | undefined;
-  /** When the data on screen is from ("Data as of 2026-11-29 14:32"); shown where the frame asks (`FrameExtras`). */
+  /** When the data on screen is from ("Data as of 2026-11-29 14:32"). */
   asOf?: ReactNode | undefined;
-  /** The signed-in user's role, beside the login; shown where the frame asks (`FrameExtras`). */
-  role?: string | undefined;
 }) {
-  const { headerFacts, logo } = useFrameExtras();
-  // CRSP792 (owner rules A-D, 09 Dec): the topbar names the product by its short name only, as the layout's own logo
-  // (`FrameExtras.logo`; the plain word CRSP without one); the long name is the logo's accessible name, never visible
-  // text beside it. The version, the person's menu and Commands follow it in one row, in that order, on the left.
+  const { live } = useHeaderLive();
+  // D442, D466 (LOOK258): the one top bar of every layout. The product is the CRSP mark the layout's CSS draws
+  // (`topbar-logos.css`); its long name is the accessible name, never visible text. Left: the version, then the page's
+  // live mark (`HeaderLive`). Right, in one box: Commands, then the account last. No role text.
   return (
     <header className="ds-header">
       <div className="ds-header__frame ds-band" data-frame-band>
         <div className="ds-header__group" data-layout-group>
           <span className="ds-header__product" role="img" aria-label={product}>
-            {logo ?? <span className="ds-header__wordmark">{PRODUCT_SHORT}</span>}
+            <span className="ds-header__wordmark">{PRODUCT_SHORT}</span>
           </span>
           <span className="ds-header__state">
             <span className="ds-header__status">{status}</span>
             <span className="ds-header__live">{live}</span>
             {needs ? <span className="ds-header__needs">{needs}</span> : null}
-            {headerFacts && asOf ? <span className="ds-header__asof">{asOf}</span> : null}
+            {asOf ? <span className="ds-header__asof">{asOf}</span> : null}
           </span>
         </div>
-        <div className="ds-header__group ds-header__controls" data-layout-group>
-          <span className="ds-header__login">
-            {menu}
-            {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
-          </span>
+        <div className="ds-header__group" data-layout-group>
           <button
             type="button"
             className="ds-button ds-header__commands"
@@ -689,6 +682,7 @@ export function Header({
           >
             Commands <kbd className="ds-kbd">{paletteHint}</kbd>
           </button>
+          <span className="ds-header__login">{menu}</span>
         </div>
       </div>
     </header>

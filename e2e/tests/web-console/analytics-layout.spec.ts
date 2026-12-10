@@ -209,9 +209,6 @@ for (const width of [360, 393, 1300]) {
         page.getByRole('heading', { name: 'Add a slot to linux-box', level: 1 }),
       ).toBeVisible();
       await expect(
-        page.getByText(/^Saves about 40 min a week\. Confidence /),
-      ).toBeVisible();
-      await expect(
         page.getByRole('tablist', { name: 'Analytics sections' }),
       ).toBeVisible();
       const measured = page.getByRole('region', { name: 'Measured', exact: true });
@@ -238,9 +235,6 @@ for (const width of [360, 393, 1300]) {
       await analyticsApi().install(page);
       await page.goto('/analytics/savings');
       await frame(page, 'Savings', 'Savings');
-      await expect(
-        page.getByText('Against GitHub-hosted runners, the last 14 days.'),
-      ).toBeVisible();
       for (const tile of ['Saved', 'Minutes', 'Jobs'])
         await expect(page.getByText(tile, { exact: true }).first()).toBeVisible();
       const view = page.getByRole('tablist', { name: 'View' });
@@ -284,9 +278,6 @@ for (const width of [360, 393, 1300]) {
       )
         .getByRole('combobox', { name: 'Range' })
         .selectOption({ label: '7 days' });
-      await expect(
-        page.getByText('Against GitHub-hosted runners, the last 7 days.'),
-      ).toBeVisible();
       await expect(page).toHaveURL(/days=7/);
       // The words and the address change at once; the request follows, and the mock records it when it answers.
       await expect
@@ -298,9 +289,9 @@ for (const width of [360, 393, 1300]) {
         .toBe(true);
       // The tab row keeps it: the next page speaks of the same range.
       await page.getByRole('tab', { name: 'Run elsewhere' }).click();
-      await expect(
-        page.getByText(/^2 jobs ran off the pool in the last 7 days, \$5\.60\.$/),
-      ).toBeVisible();
+      // The page is ready once its own frame is in: the address, title and marked tab of Run elsewhere.
+      await expect(page).toHaveURL(/\/analytics\/elsewhere/);
+      await frame(page, 'Run elsewhere', 'Run elsewhere', { range: false });
       await expect(
         (await filters(page, 'Run elsewhere')).getByRole('combobox', { name: 'Range' }),
       ).toHaveValue('7');
@@ -317,9 +308,6 @@ for (const width of [360, 393, 1300]) {
       const bar = await filters(page, 'Compare');
       const repo = bar.getByRole('combobox', { name: 'Repository' });
       await expect(repo).toBeVisible();
-      await expect(
-        page.getByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
-      ).toBeVisible();
       // No Compare button: nothing is pressed for the numbers to show.
       await expect(
         page.getByRole('button', { name: 'Compare', exact: true }),
@@ -375,9 +363,6 @@ for (const width of [360, 393, 1300]) {
       await analyticsApi().install(page);
       await page.goto('/analytics/elsewhere');
       await frame(page, 'Run elsewhere', 'Run elsewhere');
-      await expect(
-        page.getByText('2 jobs ran off the pool in the last 14 days, $5.60.'),
-      ).toBeVisible();
       await filters(page, 'Run elsewhere');
       const chips = page.getByRole('group', { name: 'Reason' });
       for (const chip of ['no crsp label 1', 'Cloud overflow 1', 'not on the pool 0'])

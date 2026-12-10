@@ -4,13 +4,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { layoutScope, topLevelParts } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
-import { Pane } from '../../components/Pane';
-import { StatTile } from '../../components/StatTile';
-import { KeyHints } from '../../components/KeyHints';
-import { PHOSPHOR_LAYOUT, PhosphorFrame, PhosphorPreview } from './index';
+import { PHOSPHOR_LAYOUT, PhosphorPreview } from './index';
 import {
   PHOSPHOR_THEME_ID,
   phosphorTheme,
@@ -98,8 +95,8 @@ describe('Phosphor CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
-      for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-phosphor/);
+      for (const part of topLevelParts(sel))
+        expect(part.trim(), part).toMatch(layoutScope('phosphor'));
   });
   it('has its own reduced motion block (UX-106) that stops the caret and the band', () => {
     const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
@@ -111,43 +108,7 @@ describe('Phosphor CSS', () => {
   });
 });
 
-describe('Phosphor frame', () => {
-  it('renders the slots of the shared window in order', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <PhosphorFrame
-          header={<header data-s="header" />}
-          menu={<nav data-s="menu" />}
-          banner={<div data-s="banner" />}
-          hints={<footer data-s="hints" />}
-        >
-          <p data-s="page" />
-        </PhosphorFrame>
-      </MemoryRouter>,
-    );
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
-    expect(html).toContain('id="main"');
-  });
-  it('holds the shared parts: a pane with a numbered title, a tile and the key hints', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <PhosphorFrame
-          header={<header />}
-          menu={<nav />}
-          hints={<KeyHints items={[{ keys: '?', does: 'Help' }]} />}
-        >
-          <Pane title="Jobs" number={1} tone="needs">
-            <StatTile label="Waiting" value="3" tone="warn" />
-          </Pane>
-        </PhosphorFrame>
-      </MemoryRouter>,
-    );
-    expect(html).toContain('class="ds-pane"');
-    expect(html).toContain('data-tone="needs"');
-    expect(html).toContain('class="ds-stat"');
-    expect(html).toContain('ds-keyhints');
-  });
+describe('Phosphor preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<PhosphorPreview mode={mode} />)).toContain(

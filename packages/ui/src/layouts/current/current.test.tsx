@@ -13,8 +13,7 @@ import { CURRENT_DEFAULT_THEME } from './theme';
 afterEach(cleanup);
 
 describe('Terminal layout (current)', () => {
-  it('is registered with its own Frame, Preview and default theme', () => {
-    expect(TERMINAL_LAYOUT.Frame).toBe(Frame);
+  it("is registered with its Preview and default theme, and the shell's Frame is the one frame", () => {
     expect(TERMINAL_LAYOUT.Preview).toBe(Preview);
     expect(ShellFrame).toBe(Frame);
     expect(TERMINAL_LAYOUT.theme).toBe(CURRENT_DEFAULT_THEME.themeId);

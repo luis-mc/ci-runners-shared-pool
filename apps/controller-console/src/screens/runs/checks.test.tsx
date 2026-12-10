@@ -122,7 +122,8 @@ describe('Checks page', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Retry the upload' }),
     ).toBeTruthy();
-    expect(screen.getByText(/octo\/app · pull request #42/)).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText(/octo\/app · pull request #42/)).toBeNull();
     expect(screen.getByText('not ready to merge')).toBeTruthy();
     expect(
       screen.getByText(/1 failed, 1 waiting, 1 skipped, 1 passed of 4 checks\./),

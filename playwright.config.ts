@@ -80,15 +80,15 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   use: {
     baseURL: `http://127.0.0.1:${port}`,
-    // CRSP558 made Bulletin the layout of a browser with no saved look. The specs and guards were written for the
-    // Terminal layout (`current`), so every page starts with it mirrored, as a visit leaves it; a spec that saves a
+    // A mirror holds `v: 2` (LOOK265, D461): an older one is dropped. The specs and guards were written for the Terminal
+    // layout (`current`), so every page starts with it mirrored, as a visit leaves it; a spec that saves a
     // look of its own (the preferences record) still wins once it loads.
     storageState: {
       cookies: [],
       origins: [
         {
           origin: `http://127.0.0.1:${port}`,
-          localStorage: [{ name: 'crsp.look', value: JSON.stringify({ layout }) }],
+          localStorage: [{ name: 'crsp.look', value: JSON.stringify({ v: 2, layout }) }],
         },
       ],
     },

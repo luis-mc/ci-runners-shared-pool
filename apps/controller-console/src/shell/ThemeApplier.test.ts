@@ -1,4 +1,4 @@
-// CRSP469: the look is read from the server, saved at once, mirrored, and the old keys move to the server once.
+// CRSP469: the look is read from the server, saved at once and mirrored (version 2, LOOK265). D461: the old keys and a mirror without `v: 2` are dropped, never sent.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
@@ -67,6 +67,7 @@ describe('ThemeApplier', () => {
     expect(root.getAttribute('data-text-size')).toBe('120');
     expect(root.getAttribute('data-graphs')).toBe('dotted');
     expect(mirrored()).toEqual({
+      v: 2,
       layout: 'current',
       theme: 'nord',
       mode: 'light',
@@ -84,7 +85,7 @@ describe('ThemeApplier', () => {
   });
 
   it('keeps the mirrored look when the server cannot be reached', async () => {
-    window.localStorage.setItem(LOOK_STORAGE, JSON.stringify({ theme: 'gruvbox' }));
+    window.localStorage.setItem(LOOK_STORAGE, JSON.stringify({ v: 2, theme: 'gruvbox' }));
     const api = new MockApi().on('GET', '/api/v1/me/preferences', () =>
       apiError(503, 'unavailable', 'down'),
     );
@@ -93,7 +94,7 @@ describe('ThemeApplier', () => {
     expect(root.getAttribute('data-theme-id')).toBe('gruvbox');
   });
 
-  it('sends the old keys once, then removes them', async () => {
+  it('sends the old mode, graphs and text size, drops the old scheme and removes the keys (D461, D473)', async () => {
     window.localStorage.setItem('crsp.theme-name', 'nord');
     window.localStorage.setItem('crsp.theme-mode', 'light');
     window.localStorage.setItem('crsp.theme-graphs', 'dotted');
@@ -101,15 +102,17 @@ describe('ThemeApplier', () => {
     window.localStorage.setItem('crsp.theme-last', 'nord');
     const api = new MockApi()
       .on('GET', '/api/v1/me/preferences', record)
-      .on('PUT', '/api/v1/me/preferences', (c) => ({ ...record, ...(c.body as object) }));
+      .on('PUT', '/api/v1/me/preferences', {
+        ...record,
+        mode: 'light',
+        graphs: 'dots',
+        textSize: 90,
+      });
     mount(api);
-    await waitFor(() => expect(root.getAttribute('data-theme-id')).toBe('nord'));
-    expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({
-      theme: 'nord',
-      mode: 'light',
-      graphs: 'dots',
-      textSize: 90,
-    });
+    await waitFor(() => expect(api.count('GET', '/api/v1/me/preferences')).toBe(1));
+    await waitFor(() =>
+      expect(window.localStorage.getItem('crsp.theme-name')).toBeNull(),
+    );
     for (const k of [
       'crsp.theme-name',
       'crsp.theme-palette',
@@ -120,27 +123,52 @@ describe('ThemeApplier', () => {
     ])
       expect(window.localStorage.getItem(k)).toBeNull();
     expect(api.count('PUT', '/api/v1/me/preferences')).toBe(1);
-  });
-
-  it('keeps the old keys when the server did not take them', async () => {
-    window.localStorage.setItem('crsp.theme-name', 'nord');
-    const api = new MockApi()
-      .on('GET', '/api/v1/me/preferences', record)
-      .on('PUT', '/api/v1/me/preferences', () => apiError(400, 'invalid', 'refused'));
-    mount(api);
-    await waitFor(() => expect(api.count('PUT', '/api/v1/me/preferences')).toBe(1));
-    expect(window.localStorage.getItem('crsp.theme-name')).toBe('nord');
+    expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({
+      mode: 'light',
+      graphs: 'dots',
+      textSize: 90,
+    });
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-text-size')).toBe('90');
   });
 });
 
-describe('the first screen of a browser with old keys', () => {
-  it('shows what the old keys stand for, not the defaults, while the server answers', () => {
+describe('the first screen of a browser with a look from before version 2', () => {
+  it('paints Terminal Dracula with the old text size while the server answers (D473)', () => {
     window.localStorage.removeItem(LOOK_STORAGE);
     window.localStorage.setItem('crsp.theme-name', 'gruvbox');
     window.localStorage.setItem('crsp.text-size', '120');
     showMirroredLook();
-    expect(root.getAttribute('data-theme-id')).toBe('gruvbox');
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-layout')).toBe('current');
     expect(root.getAttribute('data-text-size')).toBe('120');
+  });
+
+  it('drops a mirror without v: 2 and never sends it', async () => {
+    window.localStorage.setItem(
+      LOOK_STORAGE,
+      JSON.stringify({ layout: 'bulletin', theme: 'nord', mode: 'light' }),
+    );
+    showMirroredLook();
+    expect(root.getAttribute('data-layout')).toBe('current');
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    const api = new MockApi().on('GET', '/api/v1/me/preferences', () =>
+      apiError(503, 'unavailable', 'down'),
+    );
+    mount(api);
+    await waitFor(() => expect(api.count('GET', '/api/v1/me/preferences')).toBe(1));
+    expect(api.count('PUT', '/api/v1/me/preferences')).toBe(0);
+    expect(root.getAttribute('data-layout')).toBe('current');
+  });
+
+  it('paints a mirror that holds v: 2', () => {
+    window.localStorage.setItem(
+      LOOK_STORAGE,
+      JSON.stringify({ v: 2, layout: 'bulletin', theme: 'nord' }),
+    );
+    showMirroredLook();
+    expect(root.getAttribute('data-layout')).toBe('bulletin');
+    expect(root.getAttribute('data-theme-id')).toBe('nord');
   });
 });
 
@@ -148,8 +176,9 @@ describe('a reply from before CRSP468', () => {
   it('reads the mode that came as the theme', async () => {
     mount(new MockApi().on('GET', '/api/v1/me/preferences', { theme: 'light' }));
     await waitFor(() => expect(root.getAttribute('data-theme')).toBe('light'));
-    expect(root.getAttribute('data-layout')).toBe('radar');
-    expect(root.getAttribute('data-theme-id')).toBe('radar-default');
+    expect(root.getAttribute('data-layout')).toBe('current');
+    // D461, D469: a scheme is free of the layout; no saved scheme paints Terminal Dracula under every layout.
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
   });
 });
 

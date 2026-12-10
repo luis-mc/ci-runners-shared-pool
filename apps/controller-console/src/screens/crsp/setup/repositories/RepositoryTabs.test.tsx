@@ -50,7 +50,8 @@ describe('repository page tabs', () => {
   it('the head is the short name with one line of state, and the Live line', async () => {
     await open('');
     expect(await screen.findByRole('heading', { level: 1, name: 'app' })).toBeTruthy();
-    expect(screen.getByText(/^Uses the pool\./)).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText(/^Uses the pool\./)).toBeNull();
     expect(
       screen.getByRole('button', {
         name: /Checked against the machines that are online now/,
