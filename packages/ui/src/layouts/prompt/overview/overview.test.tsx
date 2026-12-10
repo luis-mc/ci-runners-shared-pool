@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
+import { layoutScope } from '../../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import type { OverviewScreenData, OverviewSlots, OverviewView } from '../../registry';
 import { PromptOverview } from './PromptOverview';
@@ -20,7 +21,7 @@ describe('overview.css', () => {
     const bad = rules
       .flatMap((sel) => sel.replace(/\([^)]*\)/g, '()').split(','))
       .map((x) => x.trim())
-      .filter((x) => x !== '' && !x.startsWith('.layout-prompt'));
+      .filter((x) => x !== '' && !layoutScope('prompt').test(x));
     expect(bad).toEqual([]);
   });
   it('sets no raw colour and has its own reduced motion block (UX-106)', () => {

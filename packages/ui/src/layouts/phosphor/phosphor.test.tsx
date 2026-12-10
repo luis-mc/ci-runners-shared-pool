@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope, topLevelParts } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { PHOSPHOR_LAYOUT, PhosphorPreview } from './index';
@@ -94,8 +95,8 @@ describe('Phosphor CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
-      for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-phosphor/);
+      for (const part of topLevelParts(sel))
+        expect(part.trim(), part).toMatch(layoutScope('phosphor'));
   });
   it('has its own reduced motion block (UX-106) that stops the caret and the band', () => {
     const block = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));

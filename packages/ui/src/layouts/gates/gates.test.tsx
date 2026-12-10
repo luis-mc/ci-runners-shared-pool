@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope, topLevelParts } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { defaultThemeAlias, layoutOf, resolveLook, TERMINAL_LAYOUT } from '../registry';
 import { GATES_LAYOUT, GatesPreview, Rack, RouteStrip, Tag } from './index';
@@ -94,8 +95,8 @@ describe('Gate Board CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
-      for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-gates/);
+      for (const part of topLevelParts(sel))
+        expect(part.trim(), part).toMatch(layoutScope('gates'));
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');

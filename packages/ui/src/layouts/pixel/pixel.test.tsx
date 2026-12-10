@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { ADVANCE, glyphCells, hasGlyph, spriteRows } from './bitmaps';
@@ -96,7 +97,7 @@ describe('Pixel CSS', () => {
     expect(rules.length).toBeGreaterThan(20);
     for (const sel of rules)
       for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-pixel/);
+        expect(part.trim(), part).toMatch(layoutScope('pixel'));
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');

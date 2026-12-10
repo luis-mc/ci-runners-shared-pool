@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope, topLevelParts } from '../../testing/layoutScope';
 import { afterEach, describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { NEON_LAYOUT, NeonPreview } from './index';
@@ -100,7 +101,8 @@ describe('Neon CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(40);
     for (const sel of rules)
-      for (const part of sel.split(',')) expect(part.trim(), part).toMatch(/layout-neon/);
+      for (const part of topLevelParts(sel))
+        expect(part.trim(), part).toMatch(layoutScope('neon'));
   });
   it('has its own reduced motion block (UX-106) that stops animation and the horizon light', () => {
     const block = plain.slice(plain.indexOf('@media (prefers-reduced-motion: reduce)'));

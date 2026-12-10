@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope, topLevelParts } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { PROMPT_LAYOUT } from './index';
@@ -93,8 +94,8 @@ describe('Prompt CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
-      for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-prompt/);
+      for (const part of topLevelParts(sel))
+        expect(part.trim(), part).toMatch(layoutScope('prompt'));
   });
   it('keeps its keyframes under its own prefix', () => {
     for (const m of css.matchAll(/@keyframes\s+([\w-]+)/g))

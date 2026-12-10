@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { RADAR_LAYOUT } from './index';
@@ -92,7 +93,7 @@ describe('Radar CSS', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
       for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-radar/);
+        expect(part.trim(), part).toMatch(layoutScope('radar'));
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
@@ -112,7 +113,7 @@ describe('Radar Overview CSS', () => {
     expect(rules.length).toBeGreaterThan(50);
     for (const sel of rules)
       for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-radar/);
+        expect(part.trim(), part).toMatch(layoutScope('radar'));
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(overviewCss).toContain('@media (prefers-reduced-motion: reduce)');
@@ -123,7 +124,7 @@ describe('Radar Overview CSS', () => {
     expect(overviewCss).not.toMatch(/font-size:\s*\d+px/);
   });
   it('draws the gate strip as cells with no list numbers beside them (the numbers are in the cells)', () => {
-    const rule = /\.layout-radar \.rdr-gates \{([^}]*)\}/.exec(overviewCss)?.[1] ?? '';
+    const rule = /:root \.rdr-gates \{([^}]*)\}/.exec(overviewCss)?.[1] ?? '';
     expect(rule).toMatch(/list-style:\s*none/);
     expect(rule).toMatch(/padding:\s*0/);
   });

@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { LAYOUTS, TERMINAL_LAYOUT } from '../registry';
@@ -92,7 +93,7 @@ describe('Bulletin CSS', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
       for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-bulletin/);
+        expect(part.trim(), part).toMatch(layoutScope('bulletin'));
   });
   it('ships JetBrains Mono with the layout (the prototype font), from files in its own folder', () => {
     const faces = [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map((m) => m[1] ?? '');
@@ -174,7 +175,8 @@ describe('Bulletin frame rhythm (V.md: the 20 px offset)', () => {
     expect(narrow).toContain('border-inline-start-width: 8px');
   });
   it('draws 36 px menu and Commands boxes at desk width while their hit area stays 44 px (UX-16)', () => {
-    const desk = css.split('@media (min-width: 1101px) {')[1] ?? '';
+    // D476: the check stops at the end of its @media block (the block closes at a `}` in column 0).
+    const desk = css.split('@media (min-width: 1101px) {')[1]?.split('\n}')[0] ?? '';
     expect(desk).toContain('margin-block: calc(var(--ds-space-1) * -1)');
     expect(desk).toMatch(
       /\.ds-topmenu__link::before,\s*\.layout-bulletin \.bulletin-top \.ds-header__commands::before \{[^}]*inset: calc\(var\(--ds-space-1\) \/ 2\)/,

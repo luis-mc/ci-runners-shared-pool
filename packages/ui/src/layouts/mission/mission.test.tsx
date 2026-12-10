@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { layoutScope } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { MISSION_LAYOUT } from './index';
@@ -109,7 +110,7 @@ describe('Mission Control CSS', () => {
     for (const sel of rules)
       // a comma inside :is( ) or [ ] does not start a new selector
       for (const part of topLevelParts(sel))
-        expect(part.trim(), part).toMatch(/layout-mission/);
+        expect(part.trim(), part).toMatch(layoutScope('mission'));
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
