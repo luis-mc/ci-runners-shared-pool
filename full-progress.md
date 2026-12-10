@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 16:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 16:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**5**</sub> | <sub>**33**</sub> |
+| <sub>**0**</sub> | <sub>**8**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**33**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 ci :active, r142p0, 2026-12-10T15:48, 2026-12-10T16:40
-  R142 merge :r142p1, 2026-12-10T16:40, 2026-12-10T16:45
-  R142 install :r142p2, 2026-12-10T16:45, 2026-12-10T17:05
-  R142 Live :milestone, r142m, 2026-12-10T17:05, 0m
+  R142 fix :r142p0, 2026-12-10T16:16, 2026-12-10T17:46
+  R142 ci2 :r142p1, 2026-12-10T17:46, 2026-12-10T18:36
+  R142 merge :r142p2, 2026-12-10T18:36, 2026-12-10T18:41
+  R142 install :r142p3, 2026-12-10T18:41, 2026-12-10T18:56
+  R142 Live :milestone, r142m, 2026-12-10T18:56, 0m
   section RELEASE-149
   R149 agents :active, r149p0, 2026-12-10T15:50, 2026-12-10T16:55
   R149 ci :r149p1, 2026-12-10T16:55, 2026-12-10T17:35
@@ -36,7 +37,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~17:05**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>CI ~50 min, merge 5, tag+release build 10, install 10</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:56**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>agent 90 min (fixes 45, whole e2e 35), CI ~50, merge+tag+install 20</sub> |
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -49,12 +50,15 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>15:48</sub> | <sub>16:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>16:40</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>16:45</sub> | <sub>17:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>16:16</sub> | <sub>17:46</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>17:46</sub> | <sub>18:36</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>18:36</sub> | <sub>18:41</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>18:41</sub> | <sub>18:56</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`CRSP804`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Done job with no result shows failed, 0 s; GitHub result never filled in</sub> | <sub>10 Dec ~16:35</sub> | <sub>—</sub> |
+| <sub>`CRSP805`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Removed Windows runner accounts leave their C:\Users profile folders</sub> | <sub>10 Dec ~16:35</sub> | <sub>—</sub> |
 | <sub>`LOOK260`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK261`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`LOOK262`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
@@ -120,7 +124,7 @@ gantt
 
 </details>
 
-## To do (5)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -129,8 +133,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
-| <sub>`CRSP804`</sub> | <sub>Done job with no result shows failed, 0 s; GitHub result never filled in</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`CRSP805`</sub> | <sub>Removed Windows runner accounts leave their C:\Users profile folders</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK267`</sub> | <sub>Console frame parity with prototype in every layout (audit, fix, guard)</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
