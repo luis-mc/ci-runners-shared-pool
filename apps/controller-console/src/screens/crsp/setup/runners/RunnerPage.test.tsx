@@ -213,7 +213,7 @@ describe('Runner page', () => {
       await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' }),
     ).toBeTruthy();
     expect(screen.queryByText('Loading the runner')).toBeNull();
-    expect(screen.getByRole('region', { name: 'More' })).toBeTruthy();
-    expect(screen.getAllByRole('button', { name: /^Remove/ }).length).toBeGreaterThan(0);
+    const bar = await screen.findByRole('region', { name: 'Runner' });
+    expect(within(bar).getByRole('button', { name: 'Remove' })).toBeTruthy();
   });
 });
