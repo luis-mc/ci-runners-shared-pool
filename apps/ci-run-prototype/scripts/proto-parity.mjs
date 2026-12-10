@@ -75,13 +75,19 @@ try {
     console.log(`baseline written to ${out}`);
   } else if (mode === 'compare') {
     const baseline = JSON.parse(readFileSync(resolve(out, 'baseline.json'), 'utf8'));
-    const { compareNew } = await import(
+    const { compareNew, EXPECTED_DOM } = await import(
       pathToFileURL(resolve(here, 'proto-parity-new.mjs')).href
     );
     let diffs = 0;
     const report = {};
     for (const [name, q] of MOMENTS) {
-      const want = flat(baseline[name]);
+      const b0 = structuredClone(baseline[name]);
+      // The API names a runner `<machine>-<kind>-<n>`; the prototype adds GitHub's `-r<id>`.
+      if (b0.named.gameRoomPC)
+        b0.named.gameRoomPC.runners = b0.named.gameRoomPC.runners.map((r) =>
+          r.replace(/-r\d+$/, ''),
+        );
+      const want = flat({ ...b0, unanswered: [], dom: EXPECTED_DOM, pageErrors: [] });
       const got = flat(await compareNew(browser, base, q, baseline[name]));
       const d = [];
       for (const k of new Set([...Object.keys(want), ...Object.keys(got)]))

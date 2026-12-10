@@ -240,11 +240,12 @@ export function apiJobDetail(v: JobView, t: number): Schemas['JobDetail'] {
     history: [],
     attempts: [{ attempt: v.run.attempt, job_id: v.def.id, state: 'done' }].map((a) => ({
       ...a,
-      state: (v.state === 'running'
-        ? 'running'
-        : v.state === 'waiting' || v.state === 'upcoming'
-          ? 'queued'
-          : 'done'),
+      state:
+        v.state === 'running'
+          ? 'running'
+          : v.state === 'waiting' || v.state === 'upcoming'
+            ? 'queued'
+            : 'done',
       ...(RESULT[v.state] ? { result: RESULT[v.state] as Schemas['JobResult'] } : {}),
     })),
     ...(siblings.length ? {} : {}),

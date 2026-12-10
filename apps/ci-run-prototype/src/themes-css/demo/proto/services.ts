@@ -412,6 +412,23 @@ export function installServices(mock: Mock): void {
       items: apiFindings(),
       last_run_at: isoOf(t() - 30),
     }))
+    .on('POST', '/api/v1/doctor/runs', () => {
+      const findings = apiFindings();
+      const counts: Record<string, number> = {};
+      for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
+      return {
+        id: `run-${Math.round(t())}`,
+        trigger: 'web' as const,
+        state: 'done' as const,
+        started_at: isoOf(t()),
+        finished_at: isoOf(t()),
+        worst: findings.some((f) => f.severity === 'fail')
+          ? ('fail' as const)
+          : ('ok' as const),
+        counts,
+        findings,
+      } satisfies Schemas['DoctorRun'];
+    })
     .on('GET', '/api/v1/images', () => ({ items: apiImages() }))
     .on('GET', '/api/v1/caches', () => ({ items: apiCaches() }))
     .on('GET', '/api/v1/caches/hub', () => {
