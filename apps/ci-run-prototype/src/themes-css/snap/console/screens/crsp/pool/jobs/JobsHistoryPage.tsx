@@ -21,7 +21,7 @@ import { Load } from '../../../common';
 import {
   Reloadable,
   repoDef,
-  resultDef,
+  doneStateDef,
   useListFilters,
   useWhereDefs,
 } from '../../common/listParts';
@@ -62,7 +62,8 @@ function JobsHistory({ reload }: { reload: () => void }) {
   );
   const repos = useRepoNames();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
-  const filter = listFilterOf(f, { from });
+  // LOOK281: the State buttons count every result, so the list is read without the result and narrowed here.
+  const filter = listFilterOf({ ...f, result: '' }, { from });
   const finished = useFinishedJobs(filter);
   const { query } = useJobsExportQuery(f, from);
 
@@ -86,58 +87,61 @@ function JobsHistory({ reload }: { reload: () => void }) {
       <JobsTop />
       <JobsTabs current="history" />
       <Load result={finished} what="finished jobs" reload={reload}>
-        {({ rows, total }) => (
-          <>
-            <PageControls>
-              <FilterBar
-                label="Finished jobs"
-                search={{
-                  value: f.q ?? '',
-                  onChange: (v) => setF('q', v),
-                  label: 'Search jobs',
-                  placeholder: 'Search, or repo: job: branch: machine: result: label:',
-                  // Component 67: focus starts in the search box when the list opens.
-                  autoFocus: true,
-                }}
-                filters={[
-                  resultDef(f.result ?? '', true),
-                  repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                  ...where,
-                ]}
-                onChange={setF}
-                fold={false}
-                count={`${plural(rows.length, 'job', 'jobs')}, newest first, of ${total}`}
-              />
-            </PageControls>
-            <Pane title="Finished jobs" count={rows.length}>
-              {rows.length === 0 ? (
-                <Empty title={WORDS.noFinishedJob} />
-              ) : (
-                <JobsByRun caption="Finished jobs" jobs={rows} time="history" />
-              )}
-            </Pane>
-            <MoreSection>
-              <SelectField
-                label="How far back"
-                value={days}
-                onChange={setDays}
-                choices={RANGES}
-              />
-              <Text>
-                The file holds every job that matches the search and filters, {total}{' '}
-                rows.
-              </Text>
-              <ExportButton
-                what="job history"
-                label="Export as CSV"
-                primary
-                disabled={total === 0}
-                reason={NO_EXPORT}
-                run={exportAll}
-              />
-            </MoreSection>
-          </>
-        )}
+        {({ rows: all, total }) => {
+          const rows = f.result ? all.filter((j) => j.state === f.result) : all;
+          return (
+            <>
+              <PageControls>
+                <FilterBar
+                  label="Finished jobs"
+                  search={{
+                    value: f.q ?? '',
+                    onChange: (v) => setF('q', v),
+                    label: 'Search jobs',
+                    placeholder: 'Search, or repo: job: branch: machine: result: label:',
+                    // Component 67: focus starts in the search box when the list opens.
+                    autoFocus: true,
+                  }}
+                  filters={[
+                    doneStateDef(f.result ?? '', all, true),
+                    repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+                    ...where,
+                  ]}
+                  onChange={setF}
+                  fold={false}
+                  count={`${plural(rows.length, 'job', 'jobs')}, newest first, of ${total}`}
+                />
+              </PageControls>
+              <Pane title="Finished jobs" count={rows.length}>
+                {rows.length === 0 ? (
+                  <Empty title={WORDS.noFinishedJob} />
+                ) : (
+                  <JobsByRun caption="Finished jobs" jobs={rows} time="history" />
+                )}
+              </Pane>
+              <MoreSection>
+                <SelectField
+                  label="How far back"
+                  value={days}
+                  onChange={setDays}
+                  choices={RANGES}
+                />
+                <Text>
+                  The file holds every job that matches the search and filters, {total}{' '}
+                  rows.
+                </Text>
+                <ExportButton
+                  what="job history"
+                  label="Export as CSV"
+                  primary
+                  disabled={total === 0}
+                  reason={NO_EXPORT}
+                  run={exportAll}
+                />
+              </MoreSection>
+            </>
+          );
+        }}
       </Load>
     </Page>
   );

@@ -122,7 +122,7 @@ export function waitEnd(j: JobView, t: number): number {
 }
 
 /** One job as a line on the clock. */
-function jobLine(
+export function jobLine(
   j: JobView,
   t: number,
   from: number,

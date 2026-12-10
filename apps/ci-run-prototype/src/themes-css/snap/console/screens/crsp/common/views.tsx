@@ -94,7 +94,7 @@ export function ViewTabs({
  * Worksheet are not Runs views. */
 export type RunsView = 'timeline' | 'radar' | 'map' | 'board';
 
-const RUNS_PICTURES: Readonly<Record<Exclude<RunsView, 'timeline'>, PictureView>> = {
+const RUNS_PICTURES: Readonly<Record<'radar' | 'map', PictureView>> = {
   radar: {
     id: 'radar',
     label: WORDS.runsViewRadar,
@@ -102,12 +102,6 @@ const RUNS_PICTURES: Readonly<Record<Exclude<RunsView, 'timeline'>, PictureView>
     inner: 'visual',
   },
   map: { id: 'map', label: WORDS.runsViewMap, visual: VISUALS.bulletin, inner: 'map' },
-  board: {
-    id: 'board',
-    label: WORDS.runsViewBoard,
-    visual: VISUALS.current,
-    inner: 'board',
-  },
 };
 
 /** The Runs view in the address; the timeline when the address names none or another one. */
@@ -118,15 +112,17 @@ export function useRunsView(): RunsView {
   return raw === 'radar' || raw === 'map' || raw === 'board' ? raw : 'timeline';
 }
 
-/** The picture of a Runs view; undefined for the timeline. */
+/** The picture of a Runs view; undefined for the timeline and the board (LOOK281: state boards, not pictures). */
 export const runsPictureOf = (view: RunsView): PictureView | undefined =>
-  view === 'timeline' ? undefined : RUNS_PICTURES[view];
+  view === 'radar' || view === 'map' ? RUNS_PICTURES[view] : undefined;
 
-/** D514 (10 Dec): Jobs has the same views as Runs; `?view=` of a removed view (and Steps) falls back to the timeline. */
-export function useJobsView(): RunsView {
+/** D522 (10 Dec): Jobs keeps Timeline, Board and History. A link with `?view=radar` or `?view=map` (or any other
+ * view) lands on the timeline, never a blank page. */
+export type JobsView = 'timeline' | 'board';
+export function useJobsView(): JobsView {
   const [p] = useSearchParams();
   const raw = p.get('view') ?? '';
-  return raw === 'radar' || raw === 'map' || raw === 'board' ? raw : 'timeline';
+  return raw === 'board' || raw === 'steps' ? 'board' : 'timeline';
 }
 
 export function RunsTabs({ current }: { current: RunsView | 'history' }) {
@@ -136,42 +132,50 @@ export function RunsTabs({ current }: { current: RunsView | 'history' }) {
       current={current}
       live={RUNS_LIVE}
       history={RUNS_HISTORY}
+      views={['timeline', 'radar', 'map', 'board']}
     />
   );
 }
 
-/** The same tab row on Jobs: Timeline, Radar, Pool map, Board, History. */
-export function JobsTabs({ current }: { current: RunsView | 'history' }) {
+/** The tab row of Jobs: Timeline, Board, History (D522). */
+export function JobsTabs({ current }: { current: JobsView | 'history' }) {
   return (
     <ViewsRow
       label={TAB_WORDS.jobsSections}
       current={current}
       live={JOBS_LIVE}
       history={JOBS_HISTORY}
+      views={['timeline', 'board']}
     />
   );
 }
+
+const ROWS: readonly { id: RunsView; label: string }[] = [
+  { id: 'timeline', label: WORDS.runsViewTimeline },
+  { id: 'radar', label: WORDS.runsViewRadar },
+  { id: 'map', label: WORDS.runsViewMap },
+  { id: 'board', label: WORDS.runsViewBoard },
+];
 
 function ViewsRow({
   label,
   current,
   live,
   history,
+  views,
 }: {
   label: string;
   current: RunsView | 'history';
   live: string;
   history: string;
+  views: readonly RunsView[];
 }) {
   const navigate = useNavigate();
   return (
     <Tabs
       label={label}
       tabs={[
-        { id: 'timeline', label: WORDS.runsViewTimeline },
-        { id: 'radar', label: WORDS.runsViewRadar },
-        { id: 'map', label: WORDS.runsViewMap },
-        { id: 'board', label: WORDS.runsViewBoard },
+        ...ROWS.filter((r) => views.includes(r.id)),
         { id: 'history', label: TAB_WORDS.history },
       ]}
       current={current}

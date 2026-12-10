@@ -50,6 +50,9 @@ export interface TLItem {
   onPress?: (() => void) | undefined;
   /** LOOK207: the line is the one picked (with `onPress`). */
   selected?: boolean | undefined;
+  /** LOOK281: a second line under the label (a job: "run title · CI #n · repo") and a third (where it runs). */
+  sub?: string | undefined;
+  where?: string | undefined;
 }
 
 export interface TLGroup {
@@ -350,7 +353,13 @@ function Line({
               <span className="ds-row-timeline__glyph" aria-hidden="true">
                 {STATUS_GLYPH[it.status]}
               </span>
-              <span className="ds-row-timeline__label">{it.label}</span>
+              <span className="ds-row-timeline__text">
+                <span className="ds-row-timeline__label">{it.label}</span>
+                {it.sub ? <span className="ds-row-timeline__sub">{it.sub}</span> : null}
+                {it.where ? (
+                  <span className="ds-row-timeline__sub">{it.where}</span>
+                ) : null}
+              </span>
             </span>{' '}
             <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
               {hasWait ? <span className="ds-row-timeline__wait" /> : null}
@@ -373,7 +382,13 @@ function Line({
               <span className="ds-row-timeline__glyph" aria-hidden="true">
                 {STATUS_GLYPH[it.status]}
               </span>
-              <span className="ds-row-timeline__label">{it.label}</span>
+              <span className="ds-row-timeline__text">
+                <span className="ds-row-timeline__label">{it.label}</span>
+                {it.sub ? <span className="ds-row-timeline__sub">{it.sub}</span> : null}
+                {it.where ? (
+                  <span className="ds-row-timeline__sub">{it.where}</span>
+                ) : null}
+              </span>
             </span>{' '}
             <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
               {hasWait ? <span className="ds-row-timeline__wait" /> : null}

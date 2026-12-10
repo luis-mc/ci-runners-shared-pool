@@ -5,56 +5,30 @@
 import {
   Empty,
   FilterBar,
-  Loading,
-  Message,
   MoreSection,
   Page,
   PageControls,
   Pane,
   useNow,
 } from '@snap/ui';
-import { useState } from 'react';
 import { Load } from '../../../common';
 import { useOverview } from '../../../pool/livePool';
 import { TimerAlert, UntrackedBusyNotice } from '../../../pool/poolPanes';
 import {
   Reloadable,
+  liveStateDef,
   repoDef,
   useListFilters,
   useWhereDefs,
 } from '../../common/listParts';
-import { useLiveJobs, useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
+import { useFinishedJobs, useLiveJobs } from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
-import type { JobItem } from '../../common/model/types';
-import { RunsTimeline } from '../../common/runsTimeline';
-import { JobsTabs, runsPictureOf, useJobsView } from '../../common/views';
-import { VisualBody } from '../../common/VisualBody';
+import { JobsBoard } from '../../common/stateBoards';
+import { JobsTimeline } from '../../common/jobsTimeline';
+import { JobsTabs, useJobsView } from '../../common/views';
 import { WORDS } from '../../common/words';
 import { JobIssuesPanes } from './JobsIssuesPage';
 import { JobsTop, useJobIssues } from './jobsTop';
-
-/** Every active job on one clock axis, grouped by its run: the same RunsTimeline as Runs > Timeline. */
-function ActiveJobsTimeline({ items, t }: { items: readonly JobItem[]; t: number }) {
-  const live = useLiveRuns();
-  const ids = new Set(items.map((i) => i.run.id));
-  const runs =
-    live.state === 'ready' ? live.data.rows.filter((r) => ids.has(r.def.id)) : [];
-  const withJobs = useRunsWithJobs(runs);
-  const keep = new Set(items.map((i) => i.id));
-  if (live.state === 'failed' || withJobs.state === 'failed')
-    return <Message tone="problem">The active jobs could not be read.</Message>;
-  if (live.state !== 'ready' || withJobs.state !== 'ready')
-    return <Loading what="Loading the jobs" />;
-  return (
-    <RunsTimeline
-      runs={withJobs.data}
-      t={t}
-      keep={(j) => keep.has(j.def.id)}
-      label="Active jobs"
-      emptyText={WORDS.noLiveJob}
-    />
-  );
-}
 
 /** The timer alert and the busy runners the pool does not track, in the More section (only when there is one). */
 function LiveNotices() {
@@ -79,24 +53,50 @@ function JobsLive({ reload }: { reload: () => void }) {
   const t = useNow() / 1000;
   const view = useJobsView();
   const issues = useJobIssues();
-  const [shown, setShown] = useState<number | undefined>(undefined);
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
   const live = useLiveJobs(listFilterOf(f));
+  const finished = useFinishedJobs(listFilterOf(f), 30);
   const jobState = f.state ?? '';
-  const picture = runsPictureOf(view);
   const failedCount = issues ? issues.stuck.length + issues.failed.length : 0;
   return (
     <Page>
       <JobsTop />
       <Load result={live} what="jobs" reload={reload}>
         {({ rows }) => {
-          const items = rows
-            .filter((j) => !jobState || jobState === 'failed' || j.state === jobState)
-            .sort(
-              (a, b) => Number(b.state === 'running') - Number(a.state === 'running'),
-            );
+          const running = rows.filter((j) => j.state === 'running');
+          const waiting = rows.filter((j) => j.state === 'waiting');
+          const stuck = new Set((issues?.stuck ?? []).map((j) => j.id));
+          const shown =
+            jobState === 'running'
+              ? running
+              : jobState === 'waiting'
+                ? waiting
+                : jobState === 'failed'
+                  ? []
+                  : rows;
+          const done = finished.state === 'ready' ? finished.data : undefined;
+          const doneRows = !done
+            ? []
+            : jobState === 'failed'
+              ? (issues?.failed ?? [])
+              : jobState
+                ? []
+                : done.rows;
+          const doneTotal =
+            jobState === 'failed' ? doneRows.length : jobState ? 0 : (done?.total ?? 0);
+          const count =
+            view === 'board'
+              ? plural(
+                  (jobState === 'running' ? 0 : waiting.length) +
+                    (jobState === 'waiting' ? 0 : running.length),
+                  'job',
+                  'jobs',
+                )
+              : jobState === 'failed'
+                ? plural(failedCount, 'job', 'jobs')
+                : plural(shown.length, 'job', 'jobs');
           return (
             <>
               <JobsTabs current={view} />
@@ -104,57 +104,46 @@ function JobsLive({ reload }: { reload: () => void }) {
                 <FilterBar
                   label="Jobs"
                   filters={[
-                    ...(picture
-                      ? []
-                      : [
-                          {
-                            id: 'state',
-                            label: 'State',
-                            kind: 'chips' as const,
-                            allLabel: 'All',
-                            value: jobState,
-                            options: [
-                              { value: 'running', label: 'Running' },
-                              { value: 'waiting', label: 'Waiting' },
-                              {
-                                value: 'failed',
-                                label: `Failed ${failedCount}`,
-                                ...(failedCount ? { tone: 'problem' as const } : {}),
-                              },
-                            ],
-                          },
-                        ]),
+                    liveStateDef(jobState, {
+                      all: rows.length,
+                      running: running.length,
+                      waiting: waiting.length,
+                      failed: failedCount,
+                    }),
                     repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
                     ...where,
                   ]}
                   onChange={setF}
                   fold={false}
-                  count={
-                    picture
-                      ? shown === undefined
-                        ? ''
-                        : plural(shown, 'job', 'jobs')
-                      : jobState === 'failed'
-                        ? plural(failedCount, 'job', 'jobs')
-                        : plural(items.length, 'job', 'jobs')
-                  }
+                  count={count}
                 />
               </PageControls>
-              {picture ? (
-                <VisualBody
-                  visual={picture.visual}
-                  view={picture.inner}
-                  where={{ repo: f.repo, machine: f.machine, runner: f.runner }}
-                  onCount={setShown}
+              {view === 'board' ? (
+                <JobsBoard
+                  waiting={
+                    jobState === 'failed'
+                      ? waiting.filter((j) => stuck.has(j.id))
+                      : jobState === 'running'
+                        ? []
+                        : waiting
+                  }
+                  running={jobState === 'waiting' || jobState === 'failed' ? [] : running}
+                  done={doneRows}
+                  doneTotal={doneTotal}
                 />
               ) : jobState === 'failed' ? (
                 <JobIssuesPanes />
               ) : (
-                <Pane title="Active jobs" count={items.length}>
-                  {items.length === 0 ? (
+                <Pane title="Active jobs" count={shown.length}>
+                  {shown.length === 0 ? (
                     <Empty title={WORDS.noLiveJob} />
                   ) : (
-                    <ActiveJobsTimeline items={items} t={t} />
+                    <JobsTimeline
+                      jobs={shown}
+                      t={t}
+                      label="Active jobs"
+                      emptyText={WORDS.noLiveJob}
+                    />
                   )}
                 </Pane>
               )}

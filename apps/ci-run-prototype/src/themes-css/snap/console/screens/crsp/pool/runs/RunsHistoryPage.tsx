@@ -8,7 +8,7 @@ import { Load } from '../../../common';
 import {
   Reloadable,
   repoDef,
-  resultDef,
+  doneStateDef,
   useListFilters,
   useNoCrumbs,
   useWhereDefs,
@@ -48,7 +48,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
         ? new Set(there.data.rows.map((j) => j.run.id))
         : null;
   const finished = useFinishedRuns(
-    listFilterOf(f, f.workflow ? { workflow: f.workflow } : {}),
+    listFilterOf({ ...f, result: '' }, f.workflow ? { workflow: f.workflow } : {}),
   );
   const choices = (names: readonly string[]) =>
     names.map((n) => ({ value: n, label: n }));
@@ -58,6 +58,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
         {({ rows, total }) => {
           const past = rows.filter(
             (r) =>
+              (!f.result || r.state === f.result) &&
               (ids === undefined || (ids !== null && ids.has(r.def.id))) &&
               (!f.workflow || r.def.workflow === f.workflow) &&
               (!f.actor || r.def.actor === f.actor),
@@ -81,7 +82,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
                 <FilterBar
                   label="Finished runs"
                   filters={[
-                    resultDef(f.result ?? '', false),
+                    doneStateDef(f.result ?? '', rows, false),
                     repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
                     ...where,
                     ...(text

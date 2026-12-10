@@ -18,14 +18,21 @@ import { useState } from 'react';
 import { Load } from '../../../common';
 import {
   Reloadable,
+  liveStateDef,
   repoDef,
   useListFilters,
   useNoCrumbs,
   useWhereDefs,
 } from '../../common/listParts';
-import { useLiveJobs, useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
+import {
+  useFinishedRuns,
+  useLiveJobs,
+  useLiveRuns,
+  useRunsWithJobs,
+} from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import type { RunView } from '../../common/model/types';
+import { RunsBoard } from '../../common/stateBoards';
 import { RunsTimeline } from '../../common/runsTimeline';
 import { fact, liveAt } from '../../common/titleLine';
 import { RunsTabs, runsPictureOf, useRunsView } from '../../common/views';
@@ -70,6 +77,10 @@ function RunsLive({ reload }: { reload: () => void }) {
   const live = useLiveRuns(listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }));
   const ids = useRunsWhere(f.machine ?? '', f.runner ?? '');
   const picture = runsPictureOf(view);
+  const doneList = useFinishedRuns(
+    listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }),
+    30,
+  );
   const [shown, setShown] = useState<number | undefined>(undefined);
   return (
     <Page>
@@ -78,6 +89,20 @@ function RunsLive({ reload }: { reload: () => void }) {
           const running = ids ? rows.filter((r) => ids.has(r.def.id)) : rows;
           const failing = running.filter((r) => r.state === 'failing').length;
           const waiting = running.filter((r) => r.state === 'waiting').length;
+          const going = running.filter((r) => r.state === 'running').length;
+          const runState = f.state ?? '';
+          const byState = (s: string) => running.filter((r) => r.state === s);
+          // LOOK281 (D521): the State buttons narrow Timeline and Board (Radar and Pool map draw the whole pool).
+          const shownRuns =
+            runState === 'running'
+              ? byState('running')
+              : runState === 'waiting'
+                ? byState('waiting')
+                : runState === 'failed'
+                  ? byState('failing')
+                  : running;
+          const doneRuns =
+            runState || !doneList || doneList.state !== 'ready' ? [] : doneList.data.rows;
           return (
             <>
               <PageHeader
@@ -94,6 +119,16 @@ function RunsLive({ reload }: { reload: () => void }) {
                 <FilterBar
                   label="Runs"
                   filters={[
+                    ...(picture
+                      ? []
+                      : [
+                          liveStateDef(runState, {
+                            all: running.length,
+                            running: going,
+                            waiting,
+                            failed: failing,
+                          }),
+                        ]),
                     repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
                     ...where,
                   ]}
@@ -104,7 +139,7 @@ function RunsLive({ reload }: { reload: () => void }) {
                       ? shown === undefined
                         ? ''
                         : plural(shown, 'job', 'jobs')
-                      : plural(running.length, 'run', 'runs')
+                      : plural(shownRuns.length, 'run', 'runs')
                   }
                 />
               </PageControls>
@@ -117,8 +152,21 @@ function RunsLive({ reload }: { reload: () => void }) {
                 />
               ) : ids === null ? (
                 <Loading what="Loading the jobs" />
-              ) : running.length > 0 ? (
-                <LiveTimeline running={running} t={t} />
+              ) : view === 'board' ? (
+                <RunsBoard
+                  waiting={shownRuns.filter((r) => r.state === 'waiting')}
+                  running={shownRuns.filter(
+                    (r) => r.state === 'running' || r.state === 'failing',
+                  )}
+                  done={doneRuns}
+                  doneTotal={
+                    runState || !doneList || doneList.state !== 'ready'
+                      ? 0
+                      : doneList.data.total
+                  }
+                />
+              ) : shownRuns.length > 0 ? (
+                <LiveTimeline running={shownRuns} t={t} />
               ) : (
                 <Pane title="Timeline" count={0}>
                   <Empty title={WORDS.noLiveRun} />
