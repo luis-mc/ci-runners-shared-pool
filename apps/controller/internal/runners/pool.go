@@ -351,6 +351,7 @@ func (s *Service) beginRemovePool(ctx context.Context, r Record, confirm bool, a
 			return errors.Join(errs...)
 		}
 		if err := s.Store.DeleteRunner(ctx, r.ID); err != nil {
+			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+err.Error())
 			return err
 		}
 		s.audit(ctx, actor, "runner.pool_remove", r.MachineID, r.ID, r.Name)
@@ -648,9 +649,13 @@ func (s *Service) plainReason(ctx context.Context, machineID, reason string) str
 
 // plainRemoveErrors joins the removal errors for the runner's row.
 func plainRemoveErrors(errs []error) string {
-	parts := make([]string, len(errs))
-	for i, e := range errs {
-		parts[i] = e.Error()
+	var parts []string
+	seen := map[string]bool{}
+	for _, e := range errs {
+		if t := e.Error(); !seen[t] { // one clear reason, never the same text again (CRSP795)
+			seen[t] = true
+			parts = append(parts, t)
+		}
 	}
 	return strings.Join(parts, "; ")
 }

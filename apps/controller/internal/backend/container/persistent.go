@@ -388,7 +388,21 @@ func (b *Backend) writePersistentFile(ctx context.Context, n string, body []byte
 // again until the marker is removed. A job that runs is never cut; callers
 // drain first (runners R6.4).
 func (b *Backend) stopPersistent(ctx context.Context, name string) error {
-	return b.step(ctx, "stop", []string{"exec", PersistentPool, "sh", "-c", `: >"$1"`, "sh", StateDir + "/runners.d/" + name + ".stopped"}, "")
+	err := b.step(ctx, "stop", []string{"exec", PersistentPool, "sh", "-c", `: >"$1"`, "sh", StateDir + "/runners.d/" + name + ".stopped"}, "")
+	if notRunningText(err) {
+		return nil // a pool container that is not running holds no runner: the stop is done (CRSP795)
+	}
+	return err
+}
+
+// notRunningText reports whether err says the pool container is not running or
+// is not there. Stopping a runner in such a container is success: nothing runs.
+func notRunningText(err error) bool {
+	if err == nil {
+		return false
+	}
+	s := strings.ToLower(err.Error())
+	return strings.Contains(s, "is not running") || strings.Contains(s, "no such container") || strings.Contains(s, "no such object")
 }
 
 // cleanUpPersistent removes the runner's entry, its folder and its dependency
@@ -415,8 +429,14 @@ func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken 
 	if err := b.stopPersistent(ctx, name); err != nil {
 		return err
 	}
-	return b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
+	err := b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
 		`IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && cd "$1/$2" && ./config.sh remove`, "sh", StateDir, name}, removeToken+"\n")
+	if notRunningText(err) {
+		// config.sh cannot run in a stopped container; the controller deletes
+		// the GitHub registration itself when it still lists it (CRSP795).
+		return nil
+	}
+	return err
 }
 
 // PersistentState is one persistent runner as the pool container reports it.
