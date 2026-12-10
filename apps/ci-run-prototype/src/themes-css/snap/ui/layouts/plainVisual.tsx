@@ -42,11 +42,14 @@ export function PlainVisual({ pool, jobPath, machinePath, view }: VisualProps) {
   }));
   return (
     <>
-      {pool.machines.map((m) => (
-        <Pane key={m.id} title={m.name} to={machinePath(m.id)} machine>
-          <SlotRow used={m.used} total={m.slots.length} />
-        </Pane>
-      ))}
+      {/* Runs > Steps (the page picked the Board) shows the step board only, not the machines. */}
+      {view === 'board'
+        ? null
+        : pool.machines.map((m) => (
+            <Pane key={m.id} title={m.name} to={machinePath(m.id)} machine>
+              <SlotRow used={m.used} total={m.slots.length} />
+            </Pane>
+          ))}
       <StepBoard
         jobs={jobs}
         id="p-steps"
