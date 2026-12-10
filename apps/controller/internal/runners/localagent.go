@@ -255,6 +255,22 @@ func (l *LocalAgent) controlPool(ctx context.Context, action string) (backend.Li
 	return backend.ListenerOffline, nil
 }
 
+// SyncWanted tells the persistent pool's supervisor which runners crsp lists, so
+// it starts no other (CRSP802). A machine without a container backend has none.
+func (l *LocalAgent) SyncWanted(ctx context.Context, names []string) error {
+	b, err := l.container()
+	if err != nil {
+		return nil //nolint:nilerr // no container backend: no pool to tell
+	}
+	w, ok := b.(interface {
+		SyncWanted(ctx context.Context, names []string) error
+	})
+	if !ok {
+		return nil
+	}
+	return w.SyncWanted(ctx, names)
+}
+
 // PersistentFolders lists the runner folders the machine's persistent pool holds
 // (CRSP635). A machine without a container backend, or a backend that cannot
 // say, reports an error, and the controller names runners by its records alone.
