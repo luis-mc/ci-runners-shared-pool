@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 07:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 07:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**49**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**49**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (3)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -23,12 +23,6 @@ gantt
   R142 merge :r142p2, 2026-12-10T09:30, 2026-12-10T09:35
   R142 install :r142p3, 2026-12-10T09:35, 2026-12-10T09:50
   R142 Live :milestone, r142m, 2026-12-10T09:50, 0m
-  section RELEASE-146
-  R146 agents :done, r146p0, 2026-12-10T05:45, 2026-12-10T06:45
-  R146 ci :done, r146p1, 2026-12-10T06:45, 2026-12-10T07:25
-  R146 merge :done, r146p2, 2026-12-10T07:25, 2026-12-10T07:30
-  R146 install :done, r146p3, 2026-12-10T07:30, 2026-12-10T07:40
-  R146 Live :milestone, r146m, 2026-12-10T07:40, 0m
   section RELEASE-148
   R148 agents :active, r148p0, 2026-12-10T07:05, 2026-12-10T08:20
   R148 ci :r148p1, 2026-12-10T08:20, 2026-12-10T09:00
@@ -60,37 +54,6 @@ gantt
 | <sub>`LOOK263`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-
-</details>
-
-### RELEASE-146 — Clean up now ends: done or failed with a reason, never 'Cleaning up' forever
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~07:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>elapsed 70m 16s</sub> | <sub>[CI run 48488121940 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121940 "CI run 48488121940 · pull request on CRSP798-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>0m 55s</sub> | <sub>[dev-standards run 48488121984 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121984 "dev-standards run 48488121984 · pull request on CRSP798-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>1m 16s</sub> | <sub>[Package run 48488121989 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121989 "Package run 48488121989 · pull request on CRSP798-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>1m 19s</sub> | <sub>[website run 48488121968 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121968 "website run 48488121968 · pull request on CRSP798-integration")</sub> |
-
-<sub>CI as of 10 Dec 06:49 UTC · CI 4 workflows: 1 running, 3 passed</sub>
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>05:45</sub> | <sub>06:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>06:45</sub> | <sub>07:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>07:25</sub> | <sub>07:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>07:30</sub> | <sub>07:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP799`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Starting a mirror wipe answers 'wiping', never a stale 'ready'</sub> | <sub>10 Dec ~07:00</sub> | <sub>—</sub> |
 
 </details>
 
@@ -152,7 +115,7 @@ gantt
 
 </details>
 
-## Built, not released (178)
+## Built, not released (180)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -290,6 +253,8 @@ gantt
 | <sub>`CRSP779`</sub> | <sub>RELEASE-131 CI fix (codegen drift, docs T2, 13 e2e)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP780`</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP781`</sub> | <sub>RELEASE-131 CI fix 3: /help/settings scrolls sideways 4 px at 360 px</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
+| <sub>`CRSP798`</sub> | <sub>Clean up now ends: done or failed with a reason, never 'Cleaning up' forever</sub> | <sub>10 Dec ~08:30</sub> | <sub>—</sub> |
+| <sub>`CRSP799`</sub> | <sub>Starting a mirror wipe answers 'wiping', never a stale 'ready'</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK69`</sub> | <sub>Setup section header above tabs</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK70`</sub> | <sub>Pool Overview and Queue Analysis match LOOK54</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK71`</sub> | <sub>Runners list: tags, grouped filters, resize</sub> | <sub>25 Nov ~07:00</sub> | <sub>—</sub> |
@@ -412,7 +377,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>10</sub> | <sub>131</sub> | <sub>634</sub> | <sub>826</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>8</sub> | <sub>133</sub> | <sub>634</sub> | <sub>826</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
