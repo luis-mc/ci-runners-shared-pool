@@ -174,7 +174,7 @@ describe('Settings list columns and Look page (CRSP658)', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
-    ).toEqual(['Layout', 'Theme', 'Graphs', 'Text size', 'Mode']);
+    ).toEqual(['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode']);
   });
 
   it('Now says the layout name and mode, the same words as the list row; Current marks the layout in use only', async () => {

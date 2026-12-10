@@ -333,10 +333,10 @@ export function renderApp(
       textSize: 100,
       graphs: 'blocks',
     });
-  // The default layout is Bulletin (CRSP558). A test of another screen runs as a user who chose Terminal, as
+  // The default layout is Terminal (D461). A test of another screen runs as a user who chose Terminal, as
   // `signedIn()` serves, so the first paint is the one the server record gives; `freshInstall` keeps nothing mirrored.
   if (!opts.freshInstall) {
-    window.localStorage.setItem('crsp.look', JSON.stringify({ layout }));
+    window.localStorage.setItem('crsp.look', JSON.stringify({ v: 2, layout }));
     showMirroredLook();
   }
   const client = createApiClient('http://controller.test', api.fetch as typeof fetch);

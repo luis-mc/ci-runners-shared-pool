@@ -1,30 +1,39 @@
-// CRSP430: a browser with nothing saved opens in Terminal Dracula, dark; a saved choice keeps winning. CRSP494: on
-// Settings, Look the Terminal layout's own theme (Terminal Dracula) is listed first as "Terminal (Default)" (UX-109).
+// CRSP430, LOOK265 (D461, D469): a new user opens in Terminal with Dracula, dark; a saved choice keeps winning. On
+// Settings, Look the Colour scheme lists Terminal Dracula as a Terminal palette and the Theme line says "Terminal · Dracula".
+// D461 replaces the old assertions that a saved look was read from the old browser keys: those keys and a mirror
+// without `v: 2` are ignored once, and nothing is sent to the server for them.
 import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
 import { headingShown } from './ux-guards';
 
+const saved = (theme: string) => ({
+  layout: 'current',
+  theme,
+  mode: 'dark',
+  textSize: 100,
+  graphs: 'blocks',
+});
+
 test.describe('default theme', () => {
-  test('nothing saved: Terminal Dracula, dark, and the Theme choice says so', async ({
+  test('nothing saved: Terminal, Dracula, dark, and the Colour scheme says so', async ({
     page,
   }) => {
     await signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' }).install(page);
+    // A new user: no mirror at all (the config mirrors Terminal for every page; a new browser has none).
+    await page.addInitScript(() => window.localStorage.removeItem('crsp.look'));
     await page.goto('/settings/appearance');
     await headingShown(page);
     const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-layout', 'current');
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-theme', 'dark');
-    await expect(
-      page.getByRole('radio', { name: /^Terminal \(Default\)/ }),
-    ).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    await expect(page.getByText('Theme: Terminal · Dracula')).toBeVisible();
   });
 
   test('a saved colour theme keeps winning', async ({ page }) => {
-    await signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' }).install(page);
-    await page.addInitScript(() =>
-      window.localStorage.setItem('crsp.theme-name', 'nord'),
-    );
+    await signedIn().on('GET', '/api/v1/me/preferences', saved('nord')).install(page);
     await page.goto('/settings/appearance');
     await headingShown(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'nord');
@@ -33,14 +42,32 @@ test.describe('default theme', () => {
   });
 
   test('a saved Terminal Green keeps winning', async ({ page }) => {
-    await signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' }).install(page);
-    await page.addInitScript(() => {
-      window.localStorage.setItem('crsp.theme-name', 'terminal');
-      window.localStorage.setItem('crsp.theme-palette', 'green');
-    });
+    await signedIn()
+      .on('GET', '/api/v1/me/preferences', saved('terminal-green'))
+      .install(page);
     await page.goto('/settings/appearance');
     await headingShown(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-pal', /.*/);
     await expect(page.getByRole('radio', { name: /^Terminal Green/ })).toBeChecked();
+  });
+
+  test('the old browser keys are ignored and never sent (D461)', async ({ page }) => {
+    const puts: string[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'PUT' && r.url().includes('/api/v1/me/preferences'))
+        puts.push(r.url());
+    });
+    await signedIn().on('GET', '/api/v1/me/preferences', { theme: 'dark' }).install(page);
+    await page.addInitScript(() => {
+      window.localStorage.removeItem('crsp.look');
+      window.localStorage.setItem('crsp.theme-name', 'nord');
+      window.localStorage.setItem('crsp.theme-palette', 'amber');
+    });
+    await page.goto('/settings/appearance');
+    await headingShown(page);
+    await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'terminal');
+    await expect(page.locator('html')).toHaveAttribute('data-pal', 'dracula');
+    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    expect(puts).toEqual([]);
   });
 });

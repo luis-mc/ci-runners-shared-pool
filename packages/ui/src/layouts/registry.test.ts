@@ -37,11 +37,11 @@ function goList(name: string): string[] {
 }
 
 describe('layout slugs', () => {
-  it('are the 10, Terminal first, Radar the default (D326)', () => {
+  it('are the 10, Terminal first and the default (D461, D469; was Radar, D326)', () => {
     expect(LAYOUT_SLUGS).toHaveLength(10);
     expect(new Set(LAYOUT_SLUGS).size).toBe(10);
     expect(LAYOUT_SLUGS[0]).toBe('current');
-    expect(DEFAULT_LAYOUT_SLUG).toBe('radar');
+    expect(DEFAULT_LAYOUT_SLUG).toBe('current');
   });
 
   it('match the server list, in the same order', () => {
@@ -122,11 +122,11 @@ describe('registry', () => {
     expect(LAYOUTS).not.toContain(TEST_LAYOUT);
   });
 
-  it('falls back to Radar for an unknown or missing slug, and keeps a chosen one', () => {
+  it('falls back to Terminal for an unknown or missing slug, and keeps a chosen one (D461)', () => {
     expect(layoutOf('current').slug).toBe('current');
-    expect(layoutOf('nope').slug).toBe('radar');
-    expect(layoutOf(undefined).slug).toBe('radar');
-    expect(layoutOf(42).slug).toBe('radar');
+    expect(layoutOf('nope').slug).toBe('current');
+    expect(layoutOf(undefined).slug).toBe('current');
+    expect(layoutOf(42).slug).toBe('current');
     expect(layoutOf('neon').slug).toBe('neon');
     expect(layoutOf('radar').slug).toBe('radar');
   });
@@ -135,9 +135,9 @@ describe('registry', () => {
     expect(LAYOUT_SLUGS).toHaveLength(10);
     for (const gone of ['classic', 'tree', 'pulse', 'ledger', 'greenhouse', 'poolmap']) {
       expect(isLayoutSlug(gone)).toBe(false);
-      expect(layoutOf(gone).slug).toBe('radar');
+      expect(layoutOf(gone).slug).toBe('current');
       const look = resolveLook({ layout: gone, theme: `${gone}-default` });
-      expect(look.layout.slug).toBe('radar');
+      expect(look.layout.slug).toBe('current');
       expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
     }
   });
@@ -206,10 +206,10 @@ describe('picture ids (D458)', () => {
 });
 
 describe('resolveLook', () => {
-  it('gives the contract defaults with no record', () => {
+  it('gives the contract defaults with no record: Terminal, default colours (D461, D469)', () => {
     for (const none of [undefined, null, {}]) {
       const look = resolveLook(none);
-      expect(look.layout.slug).toBe('radar');
+      expect(look.layout.slug).toBe('current');
       expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
       expect(look.mode).toBe('system');
       expect(look.textSize).toBe(100);
@@ -239,7 +239,7 @@ describe('resolveLook', () => {
       textSize: 75,
       graphs: 'lines',
     });
-    expect(look.layout.slug).toBe('radar');
+    expect(look.layout.slug).toBe('current');
     expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
     expect(look.mode).toBe('system');
     expect(look.textSize).toBe(100);

@@ -1,16 +1,13 @@
 // The look of the console (CRSP469, web-console 4.9; design system tokens.md, Stored choices). The record lives on
 // the server (`/api/v1/me/preferences`: layout, theme, mode, textSize, graphs); this module is the one place the
 // console reads and writes it. The resolved look is mirrored in one localStorage key so `public/theme-init.js`
-// can paint it before anything loads; a browser with nothing mirrored paints the defaults.
+// can paint it before anything loads; a browser with nothing mirrored paints the defaults. The mirror carries
+// `v: 2` (LOOK265, D461): a mirror without it is a look saved before Themes as CSS, which reset once on update, so it
+// is dropped and never sent to the server.
 import {
   TEXT_SIZE_DEFAULT,
-  TEXT_SIZE_STEPS,
-  TERMINAL_PALETTE_CHOICES,
   applyLookRoot,
   resolveLook,
-  themeChoiceOf,
-  isTerminalChoice,
-  terminalChoicePalette,
   type Look,
   type LookRecord,
 } from '@crsp/ui';
@@ -21,7 +18,7 @@ import { errorText, unwrap, type Schemas } from '../api/api';
 /** The one mirror key. `public/theme-init.js` reads the same name. */
 export const LOOK_STORAGE = 'crsp.look';
 
-/** The keys before CRSP469: read once, sent to the server, removed. */
+/** The keys before CRSP469: removed once and not sent to the server (D461 resets every look saved before the port). */
 export const OLD_LOOK_KEYS = [
   'crsp.theme-name',
   'crsp.theme-palette',
@@ -33,6 +30,9 @@ export const OLD_LOOK_KEYS = [
 
 type Preferences = Schemas['Preferences'];
 
+/** The version of the mirror record. `public/theme-init.js` reads a mirror only when it holds this number. */
+export const LOOK_MIRROR_VERSION = 2;
+
 /** What a change may carry; a field left out keeps its value (the server merges). */
 export interface LookPatch {
   layout?: string;
@@ -43,8 +43,9 @@ export interface LookPatch {
 }
 
 /** The record a look is saved as in the mirror and on the server. */
-function recordOf(look: Look): LookRecord & Preferences {
+function recordOf(look: Look): LookRecord & Preferences & { v: number } {
   return {
+    v: LOOK_MIRROR_VERSION,
     layout: look.layout.slug,
     theme: look.themeId,
     mode: look.mode,
@@ -53,13 +54,14 @@ function recordOf(look: Look): LookRecord & Preferences {
   };
 }
 
-/** The mirrored look of this browser, or null when none is kept or it cannot be read. */
+/** The mirrored look of this browser, or null when none is kept, it is not version 2 or it cannot be read. */
 export function readMirror(): Look | null {
   try {
     const raw = window.localStorage.getItem(LOOK_STORAGE);
     if (!raw) return null;
     const rec: unknown = JSON.parse(raw);
     if (typeof rec !== 'object' || rec === null) return null;
+    if ((rec as { v?: unknown }).v !== LOOK_MIRROR_VERSION) return null;
     return resolveLook(rec);
   } catch {
     return null;
@@ -78,16 +80,6 @@ function writeMirror(look: Look): void {
 export function applyLook(look: Look): void {
   const root = document.documentElement;
   applyLookRoot(look, root);
-  const id = look.themeId;
-  if (isTerminalChoice(id)) {
-    root.setAttribute('data-theme-name', 'terminal');
-    const pal = terminalChoicePalette(id);
-    if (pal === 'green') root.removeAttribute('data-pal');
-    else root.setAttribute('data-pal', pal);
-  } else {
-    root.setAttribute('data-theme-name', id);
-    root.removeAttribute('data-pal');
-  }
   if (look.textSize === TEXT_SIZE_DEFAULT) root.removeAttribute('data-text-size');
   else root.setAttribute('data-text-size', String(look.textSize));
   writeMirror(look);
@@ -121,41 +113,9 @@ export function useLookSaveError(): string | undefined {
   return useSyncExternalStore(subscribe, () => saveError);
 }
 
-/**
- * Shows the mirrored look before the server answers. A browser with no mirror yet shows what its old keys stand for
- * (the first paint did the same), else the defaults.
- */
+/** Shows the mirrored (version 2) look before the server answers; a browser with none shows the defaults (Terminal, default colours). */
 export function showMirroredLook(): void {
-  const mirrored = readMirror();
-  if (mirrored) return show(mirrored);
-  const old = oldKeysPatch();
-  show(resolveLook(Object.keys(old).length > 0 ? { ...old } : undefined));
-}
-
-/** The patch the old keys stand for; empty when none of them is kept. */
-export function oldKeysPatch(): LookPatch {
-  const patch: LookPatch = {};
-  try {
-    const get = (k: string) => window.localStorage.getItem(k);
-    const name = get('crsp.theme-name');
-    const palette = get('crsp.theme-palette');
-    if (name !== null || palette !== null) {
-      const pal = TERMINAL_PALETTE_CHOICES.some((p) => p.id === palette)
-        ? (palette as string)
-        : 'dracula';
-      patch.theme = themeChoiceOf(name ?? 'terminal', pal);
-    }
-    const mode = get('crsp.theme-mode');
-    if (mode === 'system' || mode === 'dark' || mode === 'light') patch.mode = mode;
-    const graphs = get('crsp.theme-graphs');
-    if (graphs === 'dotted') patch.graphs = 'dots';
-    else if (graphs === 'blocks') patch.graphs = 'blocks';
-    const size = Number(get('crsp.text-size'));
-    if ((TEXT_SIZE_STEPS as readonly number[]).includes(size)) patch.textSize = size;
-  } catch {
-    // Storage is blocked: nothing to move.
-  }
-  return patch;
+  show(readMirror() ?? resolveLook());
 }
 
 function removeOldKeys(): void {
@@ -183,18 +143,13 @@ export function recordOfReply(reply: LookRecord): LookRecord {
 }
 
 /**
- * Loads the user's record once signed in and shows it. A browser that still holds the old keys sends what they
- * stand for first, then removes them (only after the server took them). A failed load keeps the mirrored look.
+ * Loads the user's record once signed in and shows it. The old keys of a browser (before CRSP469) are removed and
+ * not sent: the look they stand for is reset once (D461). A failed load keeps the mirrored look.
  */
 export async function loadLook(client: ApiClient, live: () => boolean): Promise<void> {
   try {
-    let record: LookRecord = await unwrap(client.GET('/api/v1/me/preferences'));
-    if (hasOldKeys()) {
-      const patch = oldKeysPatch();
-      if (Object.keys(patch).length > 0)
-        record = await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
-      removeOldKeys();
-    }
+    const record: LookRecord = await unwrap(client.GET('/api/v1/me/preferences'));
+    if (hasOldKeys()) removeOldKeys();
     if (live()) show(resolveLook(recordOfReply(record)));
   } catch {
     // The mirrored look stays on screen.

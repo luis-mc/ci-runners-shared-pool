@@ -1,14 +1,21 @@
-// Component 96 (Look settings, CRSP470): the whole of Settings, Look in every layout: Layout picker (94), Theme
-// choice (42 with the swatch 95), Graphs, Text size (105) and Mode, in that order, each saved at once. The part holds
-// no server call: the page gives it the look on screen and takes each change as one patch (`lookPreferences`). The
-// words are the "Layout words" and "Theme words" of content.md.
+// Component 96 (Look settings, CRSP470, LOOK265): the whole of Settings, Look in every layout: the Layout picker (94),
+// the Colour scheme lists (42 with the swatch 95: Colour themes, Terminal palettes, Layout palettes), Graphs, Text size
+// (105) and Mode, in that order, each saved at once. A Theme is a layout plus a colour scheme and both are only root
+// attributes (D442, D459), so a pick shows on the whole page at once and a layout never changes the scheme (D469). The
+// part holds no server call: the page gives it the look on screen and takes each change as one patch
+// (`lookPreferences`). The words are the "Layout words" and "Look picker words (LOOK259)" of content.md.
 import type { ReactNode } from 'react';
 import { ChoiceField } from './Fields';
 import { LayoutPicker } from './LayoutPicker';
 import { TextSizeChoice } from './TextSizeChoice';
-import { Section, Stack } from './layout';
+import { Section, Stack, Text } from './layout';
 
-import { THEME_CHOICES } from '../themes';
+import {
+  SCHEME_CHOICES,
+  SCHEME_DEFAULT,
+  TERMINAL_CHOICE_PREFIX,
+  THEMES,
+} from '../themes';
 
 /** What a change may carry; a field left out keeps its value. */
 export interface LookChange {
@@ -68,7 +75,7 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
     line: '8-bit and playful: chunky pixels, game-like badges and bars.',
   },
   sheet: {
-    name: 'Sheet',
+    name: 'Worksheet',
     line: 'A keyboard-first spreadsheet: rows, cells, and a cursor.',
   },
   radar: {
@@ -93,10 +100,15 @@ const W = {
   title: 'Look',
   lead: 'The layout, the colours and the size of the text. Each choice is saved at once.',
   layout: 'Layout',
-  layoutHelp: 'How the console is arranged. The choice is saved at once.',
+  layoutHelp: 'How the console is drawn. Every layout shows the same pages.',
   current: 'Current',
+  scheme: 'Colour scheme',
+  schemeHelp: 'The colours. Any scheme works with any layout.',
+  colourThemes: 'Colour themes',
+  terminalPalettes: 'Terminal palettes',
+  layoutPalettes: 'Layout palettes',
+  defaultColours: 'Default colours',
   theme: 'Theme',
-  themeHelp: 'The colours of the console. The choice is saved at once.',
   dark: 'Dark',
   light: 'Light',
   graphs: 'Graphs',
@@ -118,14 +130,33 @@ export function LookSettings({
   status,
   sampleMachine = 'home-pc',
 }: LookSettingsProps) {
-  const own = layouts.find((l) => l.slug === look.layout) ?? layouts[0];
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
-  // The layout's own theme comes first, as "{layout} (Default)"; the same theme is not listed twice.
-  const themes = [
-    ...(own ? [{ id: own.theme, name: `${nameOf(own.slug)} (Default)` }] : []),
-    ...THEME_CHOICES.filter((t) => t.id !== own?.theme),
+  // The three scheme lists (D459). `default` paints Terminal Dracula, so it leads the colour themes.
+  const choice = (id: string, name: string) => ({
+    value: id,
+    label: name,
+    swatches: {
+      theme: id === SCHEME_DEFAULT ? `${TERMINAL_CHOICE_PREFIX}dracula` : id,
+      dark: W.dark,
+      light: W.light,
+    },
+  });
+  const colourThemes = [
+    choice(SCHEME_DEFAULT, W.defaultColours),
+    ...THEMES.map((t) => choice(t.id, t.name)),
   ];
-  // One frame per section, none inside another (CRSP658): Layout, Theme, Graphs, Text size and Mode, each with its help line.
+  const terminalPalettes = SCHEME_CHOICES.filter((t) =>
+    t.id.startsWith(TERMINAL_CHOICE_PREFIX),
+  ).map((t) => choice(t.id, t.name));
+  const layoutPalettes = SCHEME_CHOICES.filter((t) => t.id.endsWith('-default')).map(
+    (t) => choice(t.id, t.name),
+  );
+  const schemeId =
+    look.theme === SCHEME_DEFAULT ? `${TERMINAL_CHOICE_PREFIX}dracula` : look.theme;
+  const schemeName = (
+    SCHEME_CHOICES.find((t) => t.id === schemeId)?.name ?? schemeId
+  ).replace(/^Terminal /, '');
+  // One frame per section, none inside another (CRSP658): Layout, Colour scheme, Graphs, Text size and Mode, each with its help line.
   return (
     <Stack gap="section">
       <Section title={W.layout}>
@@ -145,19 +176,23 @@ export function LookSettings({
           />
         </div>
       </Section>
-      <Section title={W.theme}>
-        <ChoiceField
-          label={W.theme}
-          hideLabel
-          help={W.themeHelp}
-          value={look.theme}
-          onChange={(v) => onChange({ theme: v })}
-          choices={themes.map((t) => ({
-            value: t.id,
-            label: t.name,
-            swatches: { theme: t.id, dark: W.dark, light: W.light },
-          }))}
-        />
+      <Section title={W.scheme} hint={W.schemeHelp}>
+        {[
+          [W.colourThemes, colourThemes],
+          [W.terminalPalettes, terminalPalettes],
+          [W.layoutPalettes, layoutPalettes],
+        ].map(([group, choices]) => (
+          <ChoiceField
+            key={group as string}
+            label={group as string}
+            value={schemeId}
+            onChange={(v) => onChange({ theme: v })}
+            choices={choices as ReturnType<typeof choice>[]}
+          />
+        ))}
+        <Text tone="muted">
+          {W.theme}: {nameOf(look.layout)} · {schemeName}
+        </Text>
       </Section>
       <Section title={W.graphs}>
         <ChoiceField
