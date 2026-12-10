@@ -411,6 +411,7 @@ func (f doctorFleet) Machines(ctx context.Context) ([]doctor.Machine, error) {
 			m.RunningJobs = append(m.RunningJobs, strings.TrimSpace(j.Repository+" "+j.Job))
 		}
 		m.RunnerPeak, m.RunnerPeakRepo = f.runnerPeak(ctx, v.Machine.ID, allRunners)
+		m.LinuxRunners, m.LinuxRunnersUsable = runners.LinuxPoolRunners(allRunners, v.Machine.ID)
 		m.ResetSigns = signs[v.Machine.ID]
 		if v.Machine.IsController && orphans > 0 {
 			m.ResetSigns = append(m.ResetSigns, fmt.Sprintf("%d runner records belong to a machine that is not in the pool", orphans))

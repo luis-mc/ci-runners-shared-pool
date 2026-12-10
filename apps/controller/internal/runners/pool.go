@@ -351,6 +351,7 @@ func (s *Service) beginRemovePool(ctx context.Context, r Record, confirm bool, a
 			return errors.New(plainRemoveErrors(errs))
 		}
 		if err := s.Store.DeleteRunner(ctx, r.ID); err != nil {
+			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+err.Error())
 			return err
 		}
 		s.audit(ctx, actor, "runner.pool_remove", r.MachineID, r.ID, r.Name)
