@@ -21,7 +21,7 @@ gantt
   R140 install :active, r140p0, 2026-12-10T01:20, 2026-12-10T01:45
   R140 Live :milestone, r140m, 2026-12-10T01:45, 0m
   section RELEASE-142
-  R142 agents :r142p0, 2026-12-10T01:24, 2026-12-10T05:35
+  R142 agents :active, r142p0, 2026-12-10T01:24, 2026-12-10T05:35
   R142 join :r142p1, 2026-12-10T05:35, 2026-12-10T06:05
   R142 fix :r142p2, 2026-12-10T06:05, 2026-12-10T08:50
   R142 ci :r142p3, 2026-12-10T08:50, 2026-12-10T09:15
@@ -61,7 +61,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>01:24</sub> | <sub>05:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>01:24</sub> | <sub>05:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>05:35</sub> | <sub>06:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Fix</sub> | <sub>06:05</sub> | <sub>08:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>08:50</sub> | <sub>09:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -319,7 +319,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (68)
+## Shipped in the last 48 hours (67)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -393,7 +393,6 @@ gantt
 | <sub>`CRSP731`</sub> | <sub>Controller, tray, Doctor send the new console addresses</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
 | <sub>`CRSP732`</sub> | <sub>Console port WP-A: CRSP overview and Pool lists (repos, runs, jobs)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
 | <sub>`CRSP733`</sub> | <sub>Console port WP-B: run page and job page</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
-| <sub>`LOOK230`</sub> | <sub>Wizard part: failed label prop, stopped stays on its step (D386)</sub> | <sub>—</sub> | <sub>08 Dec 01:22</sub> |
 
 </details>
 
