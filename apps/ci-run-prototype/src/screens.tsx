@@ -366,7 +366,7 @@ function RunLogs({ run, t }: { run: RunView; t: number }) {
   return (
     <>
       <Pane title="Timeline" count={run.jobs.length}>
-        <RunsTimeline runs={[run]} t={t} header={false} />
+        <RunsTimeline runs={[run]} t={t} header="summary" />
       </Pane>
       <div className="jl-run">
         <SearchBar

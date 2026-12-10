@@ -53,6 +53,8 @@ export interface TLGroup extends UiGroup {
   lead?: string | undefined;
   /** The elapsed time at the right end of the header row. */
   value?: string | undefined;
+  /** The header row without its name line (the run page, whose title is the run): counts, run bar and time only. */
+  nameless?: boolean | undefined;
 }
 
 export interface RowTimelineProps extends Omit<UiProps, 'groups'> {
@@ -171,16 +173,21 @@ export function RowTimeline({
                     )
                   }
                 >
-                  <span className="p-rt-head__name">
-                    <span className="ds-row-timeline__fold p-rt-caret" aria-hidden="true">
-                      {isFolded ? '▸' : '▾'}
+                  {g.nameless ? null : (
+                    <span className="p-rt-head__name">
+                      <span
+                        className="ds-row-timeline__fold p-rt-caret"
+                        aria-hidden="true"
+                      >
+                        {isFolded ? '▸' : '▾'}
+                      </span>
+                      {g.status ? (
+                        <Status kind={g.status} word={g.statusWord ?? g.status} />
+                      ) : null}
+                      <span className="ds-row-timeline__runname">{g.title}</span>
+                      {g.lead ? <span className="p-rt-head__lead">{g.lead}</span> : null}
                     </span>
-                    {g.status ? (
-                      <Status kind={g.status} word={g.statusWord ?? g.status} />
-                    ) : null}
-                    <span className="ds-row-timeline__runname">{g.title}</span>
-                    {g.lead ? <span className="p-rt-head__lead">{g.lead}</span> : null}
-                  </span>
+                  )}
                   {g.bar ? (
                     <span
                       className="ds-row-timeline__track p-rt-head__track"

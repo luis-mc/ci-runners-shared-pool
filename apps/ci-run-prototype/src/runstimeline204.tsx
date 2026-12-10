@@ -173,8 +173,9 @@ export function RunsTimeline({
   keep?: ((j: JobView) => boolean) | undefined;
   label?: string | undefined;
   emptyText?: string | undefined;
-  /** Show the run header row (Runs > Timeline) or hide it (the run page: its title is the run). */
-  header: boolean;
+  /** The run header row: `true` in full (Runs > Timeline); `'summary'` keeps its counts, run bar and time but not the
+   *  name line (the run page: its title is the run, owner 10 Dec); `false` hides it. */
+  header: boolean | 'summary';
 }) {
   const groups: TLGroup[] = runs
     .map((run): TLGroup => {
@@ -198,6 +199,7 @@ export function RunsTimeline({
         meta: counts(jobs),
         value: dur(run.elapsed),
         bar: { start: Math.min(first, run.startAt), end: edge, live: open },
+        nameless: header === 'summary' || undefined,
       };
     })
     .filter((g) => g.items.length > 0);
