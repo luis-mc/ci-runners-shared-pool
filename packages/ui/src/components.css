@@ -6,7 +6,13 @@
 }
 html {
   background: var(--ds-color-page);
-  scrollbar-gutter: stable;
+}
+/* The scroll bar's room is always kept where the top menu wraps (600 px and wider); a phone's content keeps the
+   room the scroll bar would take (UX-122). */
+@media (min-width: 600px) {
+  html {
+    scrollbar-gutter: stable;
+  }
 }
 body {
   margin: 0;

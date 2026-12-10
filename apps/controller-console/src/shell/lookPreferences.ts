@@ -76,10 +76,27 @@ function writeMirror(look: Look): void {
   }
 }
 
+let watchingName = false;
+/**
+ * The scheme is painted through `data-theme-id` (UX-120). A colour theme named on the root by hand (`data-theme-name`,
+ * the old pair, still readable) brings its id with it, so the root never carries the id of one scheme and the name of
+ * another. Terminal keeps its id: its palette and the layout palettes live in `data-theme-id` and `data-pal`.
+ */
+function keepIdWithName(root: HTMLElement): void {
+  if (watchingName || typeof MutationObserver === 'undefined') return;
+  watchingName = true;
+  new MutationObserver(() => {
+    const name = root.getAttribute('data-theme-name');
+    if (name && name !== 'terminal' && root.getAttribute('data-theme-id') !== name)
+      root.setAttribute('data-theme-id', name);
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme-name'] });
+}
+
 /** Puts a look on the page root and mirrors it for the next first paint. */
 export function applyLook(look: Look): void {
   const root = document.documentElement;
   applyLookRoot(look, root);
+  keepIdWithName(root);
   if (look.textSize === TEXT_SIZE_DEFAULT) root.removeAttribute('data-text-size');
   else root.setAttribute('data-text-size', String(look.textSize));
   writeMirror(look);
