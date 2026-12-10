@@ -68,6 +68,10 @@ type Service struct {
 	Sleep                         func(ctx context.Context, d time.Duration) error
 	Now                           func() time.Time
 	NewID                         func() string
+	// ErrorTimeout is how long a removal keeps asking when GitHub's runner list
+	// cannot be read, and StepTimeout bounds each slow step of a removal (the
+	// agent, the container engine). Zero reads as the defaults below (CRSP797).
+	ErrorTimeout, StepTimeout time.Duration
 	// OnDrainWarn is called once at the warn time with the blocking job.
 	OnDrainWarn func(runnerID, job string)
 	// OnDrainStep gets each drain decision before the slow step it leads to
@@ -126,6 +130,7 @@ type Service struct {
 	asideMu    sync.Mutex // guards asideNotes
 	asideNotes []string   // plain notes about state set aside, for the step that ran
 	draining   map[string]bool
+	removals   map[string]*removal // the removal now running for a runner id (CRSP797)
 	paused     map[string]bool
 
 	hygMu        sync.Mutex      // guards clearPending
@@ -896,7 +901,9 @@ func (s *Service) removeRegistration(ctx context.Context, r Record, actor, actio
 	if err != nil {
 		return fmt.Errorf("remove token: %w", err)
 	}
-	if err := s.Agent.RemoveRunner(ctx, r.MachineID, RemoveRequest{RunnerID: r.ID, ServiceName: r.ServiceName, RemoveToken: token, KeepFiles: keepFiles}); err != nil {
+	if err := s.step(ctx, "the container engine or agent of "+r.Name, func(ctx context.Context) error {
+		return s.Agent.RemoveRunner(ctx, r.MachineID, RemoveRequest{RunnerID: r.ID, ServiceName: r.ServiceName, RemoveToken: token, KeepFiles: keepFiles})
+	}); err != nil {
 		return fmt.Errorf("removal failed, the runner is left as it was: %w", err)
 	}
 	if err := s.deleteLeftRegistration(ctx, t, r); err != nil {
@@ -972,7 +979,17 @@ func (s *Service) BeginRemove(ctx context.Context, id string, confirm bool, acto
 		r.State = Draining
 	}
 	finish := func(ctx context.Context) error {
-		return s.finishRemove(ctx, r, prev, actor)
+		ctx, current, end := s.startRemoval(ctx, id)
+		defer end()
+		s.removeNote(ctx, actor, r, "remove asked; checking GitHub for a job")
+		err := s.finishRemove(ctx, r, prev, actor)
+		if err != nil && !current() {
+			return err // a newer Remove took over and owns the row
+		}
+		if err != nil {
+			s.removeNote(ctx, actor, r, "the removal failed: "+err.Error())
+		}
+		return err
 	}
 	return r, finish, nil
 }
@@ -985,10 +1002,15 @@ func (s *Service) finishRemove(ctx context.Context, r Record, prev State, actor 
 		// `finishing jobs`; a job GitHub still shows ends this with one reason.
 		err = s.discardFailed(ctx, r, actor, "runner.remove")
 	} else {
-		err = s.drainFor(r).Act(ctx, func(ctx context.Context) error {
+		d := s.drainFor(r)
+		d.ErrorTimeout = s.errorTimeout()
+		err = d.Act(ctx, func(ctx context.Context) error {
 			_ = s.Store.SetRunnerState(ctx, r.ID, Removing, "idle; removing")
 			return s.removeRegistration(ctx, r, actor, "runner.remove", false)
 		})
+	}
+	if err != nil && ctx.Err() != nil && errors.Is(err, ctx.Err()) {
+		return err // superseded by a newer Remove; it owns the row now
 	}
 	if err != nil {
 		// The runner still works: put it back. A timeout asks the user; it never
@@ -1025,6 +1047,21 @@ func restoreState(prev State) State {
 // idle asks GitHub, right now, whether the runner has a job. An unreadable
 // list is an error (fail closed).
 func (s *Service) idle(ctx context.Context, r Record) (bool, string, error) {
+	if IsPoolRunner(r) {
+		// A pool runner has no repository of its own; its facts are those of its
+		// registrations (CRSP797).
+		kids, err := s.registrationsOf(ctx, r.ID)
+		if err != nil {
+			return false, "", err
+		}
+		for _, k := range kids {
+			ok, job, err := s.idle(ctx, k)
+			if err != nil || !ok {
+				return ok, job, err
+			}
+		}
+		return true, "", nil
+	}
 	t, err := s.Resolver.Resolve(ctx, r.Scope)
 	if err != nil {
 		return false, "", err
