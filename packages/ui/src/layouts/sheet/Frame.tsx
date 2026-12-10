@@ -107,10 +107,23 @@ function SheetGrid({
   );
 }
 
+// CRSP792: the header logo is four cells of the sheet, C R S P, in the layout's grid ink; the last one is the selected
+// cell (a thick border and the fill handle). Decoration: the header gives the product its name.
+const LOGO = (
+  <span className="sh-logo" aria-hidden="true">
+    <span className="sh-logo__cell">C</span>
+    <span className="sh-logo__cell">R</span>
+    <span className="sh-logo__cell">S</span>
+    <span className="sh-logo__cell" data-selected="true">
+      P
+    </span>
+  </span>
+);
+
 export function SheetFrame(props: FrameProps) {
   const [sections, setSections] = useState<HTMLElement | null>(null);
   const extras = useMemo<FrameExtras>(
-    () => ({ sectionSlot: sections, headerFacts: true }),
+    () => ({ sectionSlot: sections, headerFacts: true, logo: LOGO }),
     [sections],
   );
   return (

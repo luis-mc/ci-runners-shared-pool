@@ -52,7 +52,7 @@ export function runsOf(word: string): Run[] {
  * Text drawn in the 5 by 7 face. The real text sits in a visually hidden span (read, found and copied as text); the
  * drawing is hidden from assistive technology. `scale` is the size of a cell in whole CSS pixels at 100 % text.
  */
-export function PixelText({ text, scale = 3 }: { text: string; scale?: 2 | 3 | 4 }) {
+export function PixelText({ text, scale = 3 }: { text: string; scale?: 2 | 3 | 4 | 5 }) {
   const words = useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
   return (
     <span className="px-text" data-scale={scale}>
