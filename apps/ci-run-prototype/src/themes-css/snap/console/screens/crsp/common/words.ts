@@ -11,6 +11,10 @@ export const WORDS = {
   jobWaitsForRunner: 'waiting for a runner',
   jobNeedsLabels: 'needs',
   jobOn: 'on',
+  // LOOK283: the Full screen button of the live views.
+  fullScreen: 'Full screen',
+  exitFullScreen: 'Exit full screen',
+  fullScreenFilters: 'Filters on',
   boardWaiting: 'Waiting',
   boardRunning: 'Running',
   boardDone: 'Done',

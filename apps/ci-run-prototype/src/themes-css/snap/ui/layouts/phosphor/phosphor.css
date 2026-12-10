@@ -17,7 +17,6 @@
   --ph-glow:
     0 0 6px color-mix(in srgb, var(--ds-color-text) 60%, transparent),
     0 0 18px color-mix(in srgb, var(--ds-color-text) 25%, transparent);
-  --ph-scan: color-mix(in srgb, var(--ds-color-page) 13%, transparent);
   --ds-font-body:
     'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
     'Liberation Mono', monospace;
@@ -26,13 +25,11 @@
 }
 :root.layout-phosphor[data-theme='light'] {
   --ph-glow: none;
-  --ph-scan: color-mix(in srgb, var(--ds-color-text) 5%, transparent);
   --ph-halo: none;
 }
 @media (prefers-color-scheme: light) {
   :root.layout-phosphor:not([data-theme='dark']) {
     --ph-glow: none;
-    --ph-scan: color-mix(in srgb, var(--ds-color-text) 5%, transparent);
     --ph-halo: none;
   }
 }
@@ -48,37 +45,11 @@
   color: var(--ds-color-primary);
 }
 
-/* the glass: faint scanlines and one slow band; it never takes a click */
-.layout-phosphor body::before,
-.layout-phosphor body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: var(--ds-z-toast);
-  pointer-events: none;
-  overflow: hidden;
-}
-.layout-phosphor body::before {
-  background: repeating-linear-gradient(0deg, transparent 0 2px, var(--ph-scan) 2px 3px);
-}
-.layout-phosphor body::after {
-  inset: 0 0 auto 0;
-  block-size: 18vh;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--ds-color-text) 5%, transparent),
-    transparent
-  );
-  animation: ph-roll 9s linear infinite;
-}
-@keyframes ph-roll {
-  from {
-    transform: translateY(-20vh);
-  }
-  to {
-    transform: translateY(110vh);
-  }
+/* the glass (scanlines, band, glow) is the CRT layer's: themes/eighties.css, keyed on data-crt (LOOK284). With CRT Off the
+   glow tokens are empty. */
+:root.layout-phosphor[data-crt='off'] {
+  --ph-glow: none;
+  --ph-halo: none;
 }
 @keyframes ph-blink {
   50% {
@@ -280,8 +251,5 @@
     animation: none !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .layout-phosphor body::after {
-    display: none;
   }
 }

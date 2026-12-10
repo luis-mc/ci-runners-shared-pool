@@ -9423,3 +9423,47 @@ button.ds-stepboard__more {
 .ds-state-board__card[data-status='failed'] .ds-state-board__line {
   color: inherit;
 }
+
+/* LOOK283: the frame of a live view with a Full screen button in its top-right corner. In full screen (the browser's own,
+   or a fixed layer under the CRT overlay) only the view shows and it fills the screen; the radar fits the height. */
+.ds-view-frame {
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.ds-view-frame__bar {
+  display: flex;
+  gap: var(--ds-space-3);
+  align-items: center;
+  justify-content: flex-end;
+}
+.ds-view-frame__filters {
+  margin-inline-end: auto;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+}
+.ds-view-frame__body {
+  min-inline-size: 0;
+}
+.ds-view-frame[data-full] {
+  box-sizing: border-box;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  padding: var(--ds-space-3);
+  overflow: auto;
+  align-content: start;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+.ds-view-frame[data-full='layer'] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+}
+/* The radar draws as large as fits: the whole picture within the screen's height, never cut. */
+.ds-view-frame[data-full] .rdr-svg {
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: calc(100dvh - 7rem);
+  margin-inline: auto;
+}

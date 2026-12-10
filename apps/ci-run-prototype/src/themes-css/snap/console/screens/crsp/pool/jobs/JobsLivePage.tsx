@@ -9,12 +9,14 @@ import {
   Page,
   PageControls,
   Pane,
+  ViewFrame,
   useNow,
 } from '@snap/ui';
 import { Load } from '../../../common';
 import { useOverview } from '../../../pool/livePool';
 import { TimerAlert, UntrackedBusyNotice } from '../../../pool/poolPanes';
 import {
+  FRAME_WORDS,
   Reloadable,
   liveStateDef,
   repoDef,
@@ -94,54 +96,59 @@ function JobsLive({ reload }: { reload: () => void }) {
                   'jobs',
                 )
               : plural(shown.length, 'job', 'jobs');
+          const defs = [
+            liveStateDef(jobState, {
+              all: rows.length,
+              running: running.length,
+              waiting: waiting.length,
+              failed: failedCount,
+            }),
+            repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+            ...where,
+          ];
           return (
             <>
               <JobsTabs current={view} />
               <PageControls>
                 <FilterBar
                   label="Jobs"
-                  filters={[
-                    liveStateDef(jobState, {
-                      all: rows.length,
-                      running: running.length,
-                      waiting: waiting.length,
-                      failed: failedCount,
-                    }),
-                    repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                    ...where,
-                  ]}
+                  filters={defs}
                   onChange={setF}
                   fold={false}
                   count={count}
                 />
               </PageControls>
-              {view === 'board' ? (
-                <JobsBoard
-                  waiting={
-                    jobState === 'failed'
-                      ? waiting.filter((j) => stuck.has(j.id))
-                      : jobState === 'running'
-                        ? []
-                        : waiting
-                  }
-                  running={jobState === 'waiting' || jobState === 'failed' ? [] : running}
-                  done={doneRows}
-                  doneTotal={doneTotal}
-                />
-              ) : (
-                <Pane title="Active jobs" count={shown.length}>
-                  {shown.length === 0 ? (
-                    <Empty title={WORDS.noLiveJob} />
-                  ) : (
-                    <JobsTimeline
-                      jobs={shown}
-                      t={t}
-                      label="Active jobs"
-                      emptyText={WORDS.noLiveJob}
-                    />
-                  )}
-                </Pane>
-              )}
+              <ViewFrame filters={defs} words={FRAME_WORDS}>
+                {view === 'board' ? (
+                  <JobsBoard
+                    waiting={
+                      jobState === 'failed'
+                        ? waiting.filter((j) => stuck.has(j.id))
+                        : jobState === 'running'
+                          ? []
+                          : waiting
+                    }
+                    running={
+                      jobState === 'waiting' || jobState === 'failed' ? [] : running
+                    }
+                    done={doneRows}
+                    doneTotal={doneTotal}
+                  />
+                ) : (
+                  <Pane title="Active jobs" count={shown.length}>
+                    {shown.length === 0 ? (
+                      <Empty title={WORDS.noLiveJob} />
+                    ) : (
+                      <JobsTimeline
+                        jobs={shown}
+                        t={t}
+                        label="Active jobs"
+                        emptyText={WORDS.noLiveJob}
+                      />
+                    )}
+                  </Pane>
+                )}
+              </ViewFrame>
               <LiveNotices />
             </>
           );

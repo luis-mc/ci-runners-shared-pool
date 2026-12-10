@@ -12,11 +12,13 @@ import {
   PageControls,
   PageHeader,
   Pane,
+  ViewFrame,
   useNow,
 } from '@snap/ui';
 import { useState } from 'react';
 import { Load } from '../../../common';
 import {
+  FRAME_WORDS,
   Reloadable,
   liveStateDef,
   repoDef,
@@ -103,6 +105,20 @@ function RunsLive({ reload }: { reload: () => void }) {
                   : running;
           const doneRuns =
             runState || !doneList || doneList.state !== 'ready' ? [] : doneList.data.rows;
+          const defs = [
+            ...(picture
+              ? []
+              : [
+                  liveStateDef(runState, {
+                    all: running.length,
+                    running: going,
+                    waiting,
+                    failed: failing,
+                  }),
+                ]),
+            repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+            ...where,
+          ];
           return (
             <>
               <PageHeader
@@ -118,20 +134,7 @@ function RunsLive({ reload }: { reload: () => void }) {
               <PageControls>
                 <FilterBar
                   label="Runs"
-                  filters={[
-                    ...(picture
-                      ? []
-                      : [
-                          liveStateDef(runState, {
-                            all: running.length,
-                            running: going,
-                            waiting,
-                            failed: failing,
-                          }),
-                        ]),
-                    repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                    ...where,
-                  ]}
+                  filters={defs}
                   onChange={setF}
                   fold={false}
                   count={
@@ -143,35 +146,37 @@ function RunsLive({ reload }: { reload: () => void }) {
                   }
                 />
               </PageControls>
-              {picture ? (
-                <VisualBody
-                  visual={picture.visual}
-                  view={picture.inner}
-                  where={{ repo: f.repo, machine: f.machine, runner: f.runner }}
-                  onCount={setShown}
-                />
-              ) : ids === null ? (
-                <Loading what="Loading the jobs" />
-              ) : view === 'board' ? (
-                <RunsBoard
-                  waiting={shownRuns.filter((r) => r.state === 'waiting')}
-                  running={shownRuns.filter(
-                    (r) => r.state === 'running' || r.state === 'failing',
-                  )}
-                  done={doneRuns}
-                  doneTotal={
-                    runState || !doneList || doneList.state !== 'ready'
-                      ? 0
-                      : doneList.data.total
-                  }
-                />
-              ) : shownRuns.length > 0 ? (
-                <LiveTimeline running={shownRuns} t={t} />
-              ) : (
-                <Pane title="Timeline" count={0}>
-                  <Empty title={WORDS.noLiveRun} />
-                </Pane>
-              )}
+              <ViewFrame filters={defs} words={FRAME_WORDS}>
+                {picture ? (
+                  <VisualBody
+                    visual={picture.visual}
+                    view={picture.inner}
+                    where={{ repo: f.repo, machine: f.machine, runner: f.runner }}
+                    onCount={setShown}
+                  />
+                ) : ids === null ? (
+                  <Loading what="Loading the jobs" />
+                ) : view === 'board' ? (
+                  <RunsBoard
+                    waiting={shownRuns.filter((r) => r.state === 'waiting')}
+                    running={shownRuns.filter(
+                      (r) => r.state === 'running' || r.state === 'failing',
+                    )}
+                    done={doneRuns}
+                    doneTotal={
+                      runState || !doneList || doneList.state !== 'ready'
+                        ? 0
+                        : doneList.data.total
+                    }
+                  />
+                ) : shownRuns.length > 0 ? (
+                  <LiveTimeline running={shownRuns} t={t} />
+                ) : (
+                  <Pane title="Timeline" count={0}>
+                    <Empty title={WORDS.noLiveRun} />
+                  </Pane>
+                )}
+              </ViewFrame>
             </>
           );
         }}

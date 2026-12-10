@@ -163,3 +163,10 @@ export function Reloadable({
   const [n, setN] = useState(0);
   return <Fragment key={n}>{children(() => setN((x) => x + 1))}</Fragment>;
 }
+
+/** The words of the Full screen button of every live view (LOOK283). */
+export const FRAME_WORDS = {
+  enter: WORDS.fullScreen,
+  exit: WORDS.exitFullScreen,
+  filters: WORDS.fullScreenFilters,
+};

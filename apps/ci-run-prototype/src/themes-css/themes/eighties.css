@@ -104,43 +104,104 @@
   color: inherit;
 }
 
-/* ---- the CRT layer (every layout, not only Terminal): one fixed overlay (scanlines, then the vignette), glow on the text; pointer-events none ---- */
+/* ---- the CRT layer (every layout; the ONE source of CRT effects, keyed on `data-crt`, never on a palette; LOOK284) ----
+   Off: nothing. Subtle: calm lit scanlines, a small halo on text, a mild vignette. Full: stronger lit lines with dark gaps,
+   bloom on text and bright fills, a deep vignette, a curved-glass sheen top-left, the rounded inset frame, a slow rolling
+   band and a gentle flicker. Two fixed overlays that take no clicks: :root::before the lit lines, :root::after the glass.
+   The tints come from the scheme's own text and primary tokens, so a dark page shows lit lines and a light one dark lines. */
+:root:is([data-crt='subtle'], [data-crt='full'])::before,
 :root:is([data-crt='subtle'], [data-crt='full'])::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: 2147483000;
   pointer-events: none;
 }
-:root[data-crt='subtle'] body {
-  text-shadow: 0 0 2px color-mix(in srgb, var(--ds-color-text) 40%, transparent);
+:root:is([data-crt='subtle'], [data-crt='full'])::before {
+  z-index: 2147482999;
+}
+:root:is([data-crt='subtle'], [data-crt='full'])::after {
+  z-index: 2147483000;
 }
 /* the browser sets text-shadow: none on buttons and form fields; let them take the glow like all other text */
 :root:is([data-crt='subtle'], [data-crt='full']) :is(button, input, select, textarea) {
   text-shadow: inherit;
 }
+/* an inverse bar (dark letters on a lit fill) keeps clean letters; the fill itself blooms instead */
+:root:is([data-crt='subtle'], [data-crt='full'])
+  :is(.ds-pane__title, .ds-kbd, .ds-header__product, .ds-button:hover, .ds-stat[data-tone='problem'] *) {
+  text-shadow: none;
+}
+:root[data-crt='subtle'] body {
+  text-shadow: 0 0 3px color-mix(in srgb, var(--ds-color-text) 45%, transparent);
+}
+:root[data-crt='subtle']::before {
+  background: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--ds-color-text) 5%, transparent) 0 1px,
+    transparent 1px 2px,
+    rgba(0, 0, 0, 0.1) 2px 3px
+  );
+}
 :root[data-crt='subtle']::after {
-  background:
-    radial-gradient(ellipse at center, transparent 70%, rgba(0, 0, 0, 0.16) 100%),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 3px);
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.22) 100%);
 }
 :root[data-crt='full'] body {
   text-shadow:
-    0 0 3px color-mix(in srgb, var(--ds-color-text) 70%, transparent),
-    0 0 9px color-mix(in srgb, var(--ds-color-primary) 35%, transparent);
+    0 0 3px color-mix(in srgb, var(--ds-color-text) 75%, transparent),
+    0 0 10px color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+:root[data-crt='full']::before {
+  background:
+    linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--ds-color-primary) 6%, transparent) 50%,
+      transparent
+    )
+      0 0 / 100% 18vh no-repeat,
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--ds-color-text) 7%, transparent) 0 1px,
+      transparent 1px 2px,
+      rgba(0, 0, 0, 0.28) 2px 3px
+    );
+  animation: e-roll 9s linear infinite;
 }
 :root[data-crt='full']::after {
   border-radius: 22px / 18px;
   background:
-    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.2) 100%),
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.14) 0 1px, transparent 1px 3px);
+    radial-gradient(
+      ellipse 60% 45% at 18% 12%,
+      rgba(255, 255, 255, 0.04),
+      transparent 70%
+    ),
+    radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.36) 100%);
   box-shadow:
-    inset 0 0 0 4px rgba(0, 0, 0, 0.4),
-    inset 0 0 70px rgba(0, 0, 0, 0.18);
+    inset 0 0 0 4px rgba(0, 0, 0, 0.5),
+    inset 0 0 50px rgba(0, 0, 0, 0.2);
   animation: e-flicker 0.14s steps(2) infinite;
+}
+/* bloom: bright fills (inverse bars, buttons, chips, key caps, the product mark) glow in the scheme's primary */
+:root[data-crt='subtle'] :is(.ds-pane__title, .ds-button, .ds-chip, .ds-kbd, .ds-header__product) {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ds-color-primary) 35%, transparent));
+}
+:root[data-crt='full'] :is(.ds-pane__title, .ds-button, .ds-chip, .ds-kbd, .ds-header__product) {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ds-color-primary) 70%, transparent));
 }
 :root[data-crt='full'] .ds-h1::after {
   animation: tc-blink 1.1s steps(1) infinite;
+}
+@keyframes e-roll {
+  from {
+    background-position:
+      0 -20vh,
+      0 0;
+  }
+  to {
+    background-position:
+      0 110vh,
+      0 0;
+  }
 }
 @keyframes e-flicker {
   0% {
@@ -152,6 +213,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :root:is([data-crt='subtle'], [data-crt='full'])::after,
+  :root:is([data-crt='subtle'], [data-crt='full']) .ds-view-frame__crt,
   :root[data-layout='current'] .ds-h1::after {
     animation: none;
   }
