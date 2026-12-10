@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 03:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 03:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**6**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**45**</sub> |
+| <sub>**2**</sub> | <sub>**5**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**46**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK262` Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks; `LOOK263` Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -25,10 +25,6 @@ gantt
   R142 merge :r142p4, 2026-12-10T09:15, 2026-12-10T09:20
   R142 install :r142p5, 2026-12-10T09:20, 2026-12-10T09:30
   R142 Live :milestone, r142m, 2026-12-10T09:30, 0m
-  section RELEASE-143
-  R143 merge :done, r143p0, 2026-12-10T03:04, 2026-12-10T03:05
-  R143 install :active, r143p1, 2026-12-10T03:05, 2026-12-10T03:40
-  R143 Live :milestone, r143m, 2026-12-10T03:40, 0m
 ```
 
 ### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
@@ -60,33 +56,6 @@ gantt
 
 </details>
 
-### RELEASE-143 — Runner removal finishes when the pool container is stopped
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~03:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent 60 + CI 30 + merge/install 15</sub> |
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>elapsed 53m 33s</sub> | <sub>[CI run 48455101348 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101348 "CI run 48455101348 · pull request on CRSP795-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>0m 53s</sub> | <sub>[dev-standards run 48455101041 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101041 "dev-standards run 48455101041 · pull request on CRSP795-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>4m 33s</sub> | <sub>[Installer packages run 48455100940 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455100940 "Installer packages run 48455100940 · pull request on CRSP795-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>1m 15s</sub> | <sub>[Package run 48455101057 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101057 "Package run 48455101057 · pull request on CRSP795-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>2m 45s</sub> | <sub>[Tray smoke run 48455101070 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101070 "Tray smoke run 48455101070 · pull request on CRSP795-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>1m 31s</sub> | <sub>[website run 48455101086 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101086 "website run 48455101086 · pull request on CRSP795-integration")</sub> |
-
-<sub>CI as of 10 Dec 02:23 UTC · CI 6 workflows: 1 queued, 5 passed</sub>
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Merge</sub> | <sub>03:04</sub> | <sub>03:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>03:05</sub> | <sub>03:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-
-</details>
-
 </details>
 
 ## Running outside a release (2)
@@ -97,7 +66,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~09:30</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~04:30</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~05:00</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
 
 </details>
 
@@ -317,13 +286,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (70)
+## Shipped in the last 48 hours (71)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP795`</sub> | <sub>Runner removal finishes when the pool container is stopped</sub> | <sub>RELEASE-143</sub> | <sub>10 Dec 03:20</sub> |
 | <sub>`CRSP790`</sub> | <sub>RELEASE-140: CI shard balance fix (CRSP789 plan P0-P2)</sub> | <sub>RELEASE-140</sub> | <sub>10 Dec 01:28</sub> |
 | <sub>`CRSP791`</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
 | <sub>`CRSP792`</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
@@ -404,7 +374,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>630</sub> | <sub>821</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>8</sub> | <sub>131</sub> | <sub>631</sub> | <sub>821</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>6</sub> | <sub>49</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
