@@ -53,7 +53,7 @@ func Truth(r Record, f Facts) (State, string) {
 		// list the runner: it is not idle, however its service looks (R5.152).
 		return NotRegistered, RegistrationLostReason
 	}
-	if f.Service != nil && f.Service.Problem != "" && !(f.GitHub != nil && f.GitHub.Status == "online") {
+	if f.Service != nil && f.Service.Problem != "" && (f.GitHub == nil || f.GitHub.Status != "online") {
 		// The supervisor ended a listener that could not reach GitHub; the
 		// reason is the runner's problem on the Runners page (CRSP802).
 		return Offline, f.Service.Problem
