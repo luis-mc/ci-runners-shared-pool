@@ -24,6 +24,10 @@
 # again only every CRSP_PROBLEM_RETRY seconds (default 600), so no listener
 # ever spins. A listener that was ended is tracked in `.dying` until its
 # session is gone, so one that ignores TERM is killed, never left untracked.
+# CRSP803: a listener that ends within CRSP_QUICK_EXIT seconds (default 15),
+# CRSP_QUICK_EXITS times in a row (default 5), has damaged files (a VM that died
+# right after the runner was copied leaves empty files): check-runner.sh sets the
+# folder aside and leaves the `.lost` marker, so crsp registers the runner again.
 # The runners register with
 # `config.sh --unattended --replace` (never --ephemeral) when they are added by
 # add-runner.sh, so a restart only runs them.
@@ -36,6 +40,8 @@ MANIFEST=$STATE/runners.manifest
 CONNECT_TIMEOUT=${CRSP_CONNECT_TIMEOUT:-300}
 PROBLEM_RETRY=${CRSP_PROBLEM_RETRY:-600}
 KILL_AFTER=${CRSP_KILL_AFTER:-10}
+QUICK_EXIT=${CRSP_QUICK_EXIT:-15}
+QUICK_EXITS=${CRSP_QUICK_EXITS:-5}
 mkdir -p "$RUN" "$STATE/busy"
 
 now() { date +%s; }
@@ -223,6 +229,7 @@ tick() {
     if alive "$n"; then
       since=$(cat "$RUN/$n.since" 2>/dev/null || now)
       [ $(($(now) - since)) -ge 300 ] && rm -f "$RUN/$n.fails"
+      [ $(($(now) - since)) -ge "$QUICK_EXIT" ] && rm -f "$RUN/$n.quick"
       if registration_lost "$n"; then
         # alive but with dead credentials: it would retry for ever
         echo "the registration of this runner was deleted at GitHub" >"$STATE/runners.d/$n.lost"
@@ -263,6 +270,21 @@ tick() {
       echo "crsp supervisor: runner $n ended, starting it again in $delay s"
       echo $(($(now) + delay)) >"$RUN/$n.next"
       rm -f "$RUN/$n.pid"
+      # CRSP803: ended within seconds, again and again: its files are damaged
+      since=$(cat "$RUN/$n.since" 2>/dev/null || echo 0)
+      if [ $(($(now) - since)) -lt "$QUICK_EXIT" ]; then
+        q=0
+        [ -f "$RUN/$n.quick" ] && q=$(cat "$RUN/$n.quick")
+        q=$((q + 1))
+        echo "$q" >"$RUN/$n.quick"
+        if [ "$q" -ge "$QUICK_EXITS" ]; then
+          echo "crsp supervisor: runner $n ended within $QUICK_EXIT s, $q times in a row; setting its files aside"
+          CRSP_DAMAGED_REASON="its listener ended within $QUICK_EXIT seconds, $q times in a row" sh "$BIN/check-runner.sh" "$n"
+          rm -f "$RUN/$n.quick" "$RUN/$n.next" "$RUN/$n.fails" "$RUN/$n.since" "$RUN/$n.since.file"
+        fi
+      else
+        rm -f "$RUN/$n.quick"
+      fi
       continue
     fi
     # a runner ended for a restart starts once its old session is gone, so two

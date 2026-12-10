@@ -59,6 +59,9 @@ fresh=0
 if [ ! -x "$dir/config.sh" ]; then
   fresh=1
   mkdir -p "$dir" && cp -a "$SRC/." "$dir/" || { rm -rf "$dir"; exit 1; }
+  # CRSP803: the copy reaches the disk before anything else runs. A VM that
+  # died right after the copy left run.sh and safe_sleep.sh with 0 bytes.
+  sync
 fi
 # Files of an old registration (deleted at GitHub) would make config.sh refuse
 # or the listener use dead credentials: they go before the registration. The
@@ -82,6 +85,8 @@ if ! (export ACTIONS_RUNNER_INPUT_TOKEN && cd "$dir" && ./config.sh "$@"); then
   fi
   exit 1
 fi
+# CRSP803: the registration files reach the disk before the runner is listed
+sync
 if [ "$keep" = 0 ]; then k=0; else k=1; fi
 printf 'CRSP_KEEP_DEPENDENCIES=%s\n' "$k" >"$dir/crsp-hygiene.env"
 rm -f "$STATE/runners.d/$name.stopped" "$STATE/runners.d/$name.lost"
