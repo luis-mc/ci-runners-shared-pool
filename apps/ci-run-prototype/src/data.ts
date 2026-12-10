@@ -275,7 +275,7 @@ const FIRST_RUNS: readonly RunDef[] = [
     workflow: 'CI',
     workflowFile: '.github/workflows/ci.yml',
     sha: 'f4bb956',
-    jobs: [1000, 1001, 1002],
+    jobs: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008],
     artifacts: [{ name: 'playwright-report', size: '4.03 MB' }],
   },
   {
@@ -352,6 +352,59 @@ const FIRST_JOBS: readonly JobDef[] = [
     failHint:
       'Every test failed in about 1 ms on pool-4: probably the runner, not the code. Likely.',
     steps: E2E_STEPS,
+  },
+  // LOOK276: the rest of the CI graph of run #777: three unit-test systems after the lint job, two more e2e shards,
+  // and the package job that never ran because the gating e2e failed.
+  ...(['linux', 'windows', 'macos'] as const).map((os, i): JobDef => ({
+    id: 1003 + i,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
+    name: `unit tests (${os})`,
+    runId: 46929866464,
+    queuedAt: -16,
+    startAt: -14 + i,
+    runner: [
+      'gameroompc-pool-1-r1298238811',
+      'gameroompc-pool-3-r1298230001',
+      'gameroompc-pool-2-r1298239042',
+    ][i] as string,
+    slot: [1, 3, 2][i] as number,
+    matrix: os,
+    steps: [
+      ...setup,
+      checkout(6),
+      { name: 'Unit tests', secs: 40 + i * 9 },
+      { name: 'Complete job', secs: 2 },
+    ],
+  })),
+  ...[2, 3].map((n, i): JobDef => ({
+    id: 1006 + i,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
+    name: `web E2E (shard ${n} of 3)`,
+    runId: 46929866464,
+    queuedAt: -21,
+    startAt: -18,
+    runner: ['gameroompc-pool-1-r1298238811', 'gameroompc-pool-3-r1298230001'][
+      i
+    ] as string,
+    slot: [1, 3][i] as number,
+    matrix: `shard ${n}`,
+    steps: E2E_STEPS.map((st) => ({ ...st, fail: false })),
+  })),
+  {
+    id: 1008,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
+    name: 'package',
+    runId: 46929866464,
+    queuedAt: -21,
+    startAt: -21,
+    runner: '',
+    slot: 0,
+    steps: [],
+    skipped: true,
+    needsText: 'web E2E',
   },
   {
     id: 2001,

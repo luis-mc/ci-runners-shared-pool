@@ -175,7 +175,7 @@ export const NEW_RUNS: readonly RunDef[] = [
     workflow: 'CI',
     workflowFile: '.github/workflows/ci.yml',
     sha: 'c40f8b3',
-    jobs: [4211, 4212, 4213, 4214, 4215],
+    jobs: [4211, 4212, 4213, 4214, 4215, 4216],
   }),
   run({
     id: R(200003),
@@ -500,6 +500,19 @@ const SPECS: readonly Spec[] = [
         'Running 74 tests using 2 workers',
         '  ✓  74 passed',
       ]),
+    ]),
+  },
+  {
+    id: 4216,
+    name: 'package',
+    runId: R(200002),
+    machine: 'linuxsrv',
+    labels: ['linux', 'x64'],
+    needs: [4213, 4214, 4215],
+    needsText: 'e2e',
+    steps: body('linuxsrv', 'padevia', 'c40f8b3', 5, [
+      st('Build packages', 24, ['3 packages built']),
+      st('Upload artifact', 6),
     ]),
   },
   // ---------------------------------------------------------------- lan-link: one job per system
@@ -867,13 +880,18 @@ const SPECS: readonly Spec[] = [
     steps: body('linuxsrv', 'ci-runners-shared-pool', '6d1b0c4', 5, [
       st('Set up Go 1.27', 8),
       st('go vet', 24),
-      st('go test ./... (short)', 38, [
-        'ok  internal/assign  3.1s',
-        '--- FAIL: TestRetryLostJob (0.42s)',
-        '    retry_test.go:88: attempts = 2, want 1',
-        'FAIL  internal/scheduler  12.9s',
-        'Error: Process completed with exit code 1.',
-      ], true),
+      st(
+        'go test ./... (short)',
+        38,
+        [
+          'ok  internal/assign  3.1s',
+          '--- FAIL: TestRetryLostJob (0.42s)',
+          '    retry_test.go:88: attempts = 2, want 1',
+          'FAIL  internal/scheduler  12.9s',
+          'Error: Process completed with exit code 1.',
+        ],
+        true,
+      ),
       { name: 'Upload test report', secs: 0, skip: true },
     ]),
   },
@@ -923,14 +941,19 @@ const SPECS: readonly Spec[] = [
       'The step used its whole 4-minute limit (timeout-minutes: 4) while one test waited for a port that never opened: a stuck test, not the runner. Likely.',
     steps: body('linuxsrv', 'comics-organizer', '2a7f9e3', 5, [
       st('Set up Swift 6', 12),
-      st('swift test (integration, 4 min limit)', 240, [
-        'Test Suite IntegrationTests started',
-        '  ✓ testImportsFlatZip (0.8s)',
-        '  ✓ testImportsOneLevel (1.1s)',
-        '  … testImportsDeepFolders is still running',
-        '##[error]The action has timed out after 4 minutes.',
-        'Error: The operation was canceled: the job exceeded its time limit (timeout-minutes: 4).',
-      ], true),
+      st(
+        'swift test (integration, 4 min limit)',
+        240,
+        [
+          'Test Suite IntegrationTests started',
+          '  ✓ testImportsFlatZip (0.8s)',
+          '  ✓ testImportsOneLevel (1.1s)',
+          '  … testImportsDeepFolders is still running',
+          '##[error]The action has timed out after 4 minutes.',
+          'Error: The operation was canceled: the job exceeded its time limit (timeout-minutes: 4).',
+        ],
+        true,
+      ),
       { name: 'Upload test results', secs: 0, skip: true },
     ]),
   },
@@ -942,7 +965,9 @@ const SPECS: readonly Spec[] = [
     labels: ['linux', 'x64'],
     needs: [4411],
     needsText: 'integration tests',
-    steps: body('linuxsrv', 'comics-organizer', '2a7f9e3', 5, [st('Build the archive', 30)]),
+    steps: body('linuxsrv', 'comics-organizer', '2a7f9e3', 5, [
+      st('Build the archive', 30),
+    ]),
   },
 ];
 

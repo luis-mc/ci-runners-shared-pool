@@ -82,6 +82,7 @@ export const WORDS = {
   runsViewFlow: 'Flow',
   flowLabel: 'Flow of the run',
   flowEmpty: 'This run has no jobs yet.',
+  flowAllJobs: 'All jobs',
   flowShowAll: 'Show all jobs',
   flowHide: 'Hide jobs',
   flowBlocked: 'Waiting for pending jobs',

@@ -31,7 +31,7 @@ import { useRunLogSearch, type RunLogHit } from '../../common/model/seams';
 import type { RunDef, RunView } from '../../common/model/types';
 import { RUN_WORDS } from '../../common/runPageWords';
 import { WORDS } from '../../common/words';
-import { RunFlowView } from '../../common/runFlow';
+import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RunsTimeline } from '../../common/runsTimeline';
 import { runLabel } from '../../common/words';
 import { RunMore } from './RunMore';
@@ -202,6 +202,9 @@ function RunLogs({ run, now }: { run: RunView; now: number }) {
       </Pane>
       <Pane title={WORDS.runsViewFlow} count={run.jobs.length}>
         <RunFlowView run={run} />
+      </Pane>
+      <Pane title={WORDS.flowAllJobs} count={run.jobs.length}>
+        <RunJobsView run={run} currentId={job.def.id} />
       </Pane>
       {found !== undefined ? (
         <SearchBar

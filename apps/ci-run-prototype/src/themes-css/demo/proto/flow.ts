@@ -50,25 +50,30 @@ export function flowOf(runId: number): ReadonlyMap<string, readonly string[]> {
   const jobs = JOB_RECS.filter((j) => j.runId === runId);
   const names = jobs.map((j) => j.name);
   const out = new Map<string, readonly string[]>();
-  if (runId === 46929866464) {
-    // run #777: decide, then the checks, then the browser tests.
-    out.set('lint-typecheck-test', ['decide: skip a tree already tested']);
-    out.set('web E2E', ['lint-typecheck-test']);
-  } else if (jobs.some((j) => j.needsText)) {
-    for (const j of jobs)
-      if (j.needsText) out.set(j.name, resolveText(j.needsText, names));
-  } else {
-    const rank = new Map(names.map((n) => [n, stageOf(n)] as const));
-    const present = [...new Set(rank.values())].sort((a, b) => a - b);
-    for (const n of names) {
-      const r = rank.get(n) ?? 1;
-      const before = [...present].reverse().find((s) => s < r);
-      if (before === undefined) continue;
+  const rank = new Map(names.map((n) => [n, stageOf(n)] as const));
+  const present = [...new Set(rank.values())].sort((x, y) => x - y);
+  for (const n of names) {
+    const r = rank.get(n) ?? 1;
+    const before = [...present].reverse().find((st) => st < r);
+    if (before !== undefined)
       out.set(
         n,
         names.filter((m) => rank.get(m) === before),
       );
-    }
+  }
+  // A job whose sample data says what it waits for keeps that.
+  for (const j of jobs) if (j.needsText) out.set(j.name, resolveText(j.needsText, names));
+  if (runId === 46929866464) {
+    // run #777: decide, the checks, then tests and browser tests, then the package that never ran.
+    const lint = ['lint-typecheck-test'];
+    out.clear();
+    out.set('lint-typecheck-test', ['decide: skip a tree already tested']);
+    for (const n of names.filter((m) => /^(unit tests|web E2E)/.test(m)))
+      out.set(n, lint);
+    out.set(
+      'package',
+      names.filter((m) => /^(unit tests|web E2E)/.test(m)),
+    );
   }
   cache.set(runId, out);
   return out;

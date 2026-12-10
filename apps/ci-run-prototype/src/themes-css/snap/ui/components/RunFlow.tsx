@@ -117,6 +117,23 @@ export function RunFlow({
   if (nodes.length === 0) return <p className="ds-runflow__empty">{empty}</p>;
   const after = (id: string) =>
     kept.filter(([, b]) => b === id).map(([a]) => byId.get(a)?.label ?? a);
+  const labelOfBox = new Map<string, string>();
+  columns.forEach((c) =>
+    c.forEach((b) =>
+      labelOfBox.set(
+        b.key,
+        b.members.length > 1 ? (b.members[0]?.group ?? '') : (b.members[0]?.label ?? ''),
+      ),
+    ),
+  );
+  /** What a folded box waits for: the boxes its jobs need (a folded group by its name). */
+  const afterBox = (b: Box): string[] => {
+    const ids = new Set(b.members.map((m) => m.id));
+    const out = new Set<string>();
+    for (const [a, to] of kept)
+      if (ids.has(to) && !ids.has(a)) out.add(labelOfBox.get(boxOf.get(a) ?? '') ?? a);
+    return [...out];
+  };
   const setEl = (k: string) => (el: HTMLElement | null) => {
     if (el) els.current.set(k, el);
     else els.current.delete(k);
@@ -197,6 +214,11 @@ export function RunFlow({
                           ? words.blocked
                           : words.group(b.members.length, [...counts])}
                       </span>
+                      {afterBox(b).length > 0 ? (
+                        <span className="ds-runflow__after">
+                          {words.after}: {afterBox(b).join(', ')}
+                        </span>
+                      ) : null}
                     </span>
                     <button
                       type="button"
