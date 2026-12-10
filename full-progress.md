@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 16:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 16:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -39,7 +39,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:56**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>agent 90 min (fixes 45, whole e2e 35), CI ~50, merge+tag+install 20</sub> |
 
-**RELEASE-142 CI as of 16:06 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-142 CI as of 16:13 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -77,13 +77,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~17:40**</sub> | <sub>[PR #984](https://github.com/luis-mc/ci-runners-shared-pool/pull/984)</sub> | <sub>agent 65 min (setup 10, apply 25, gate 30), CI ~40, merge 5</sub> |
 
-**RELEASE-149 CI as of 16:06 UTC** · CI 3 workflows: 3 passed
+**RELEASE-149 CI as of 16:13 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:34 UTC</sub> | <sub>in 17s</sub> | <sub>[CI run 48536692328 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536692328 "CI run 48536692328 · pull request on CRSP801-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:34 UTC</sub> | <sub>in 4s</sub> | <sub>[dev-standards run 48536692354 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536692354 "dev-standards run 48536692354 · pull request on CRSP801-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:34 UTC</sub> | <sub>in 1m 22s</sub> | <sub>[website run 48536692495 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536692495 "website run 48536692495 · pull request on CRSP801-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>in 21s</sub> | <sub>[CI run 48588877805 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877805 "CI run 48588877805 · pull request on CRSP801-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>in 2s</sub> | <sub>[dev-standards run 48588877795 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877795 "dev-standards run 48588877795 · pull request on CRSP801-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>in 2s</sub> | <sub>[Package run 48588877796 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877796 "Package run 48588877796 · pull request on CRSP801-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>elapsed 4m 52s</sub> | <sub>[website run 48588877874 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877874 "website run 48588877874 · pull request on CRSP801-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
