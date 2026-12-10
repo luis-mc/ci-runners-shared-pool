@@ -736,7 +736,10 @@
   margin-block-start: 0;
 }
 .ds-row-timeline__group[data-run]:nth-child(even) {
-  background: color-mix(in srgb, var(--ds-color-divider) 45%, var(--ds-color-surface));
+  background: color-mix(in srgb, var(--ds-color-divider) 75%, var(--ds-color-surface));
+}
+.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
   display: grid;

@@ -81,6 +81,8 @@ export const WORDS = {
   runPickerAll: 'Every run',
   /** Run header of a timeline: "started 07:58:12". */
   timelineStarted: 'started',
+  runsLiveTimeline: 'Live timeline',
+  runsLiveRadar: 'Live radar',
 } as const;
 
 /** How the run was started: `ready PR #866`, `push to main`. */

@@ -4,7 +4,7 @@
 // id is the page it opens. Facts come from facts.tsx, timelines from the two adapters, states from states.ts, links
 // from links.tsx, words from words.ts. No CPU or memory in a run or job list (owner, 07 Dec): resource use is per job,
 // on the job page.
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DateTime,
   Message,
@@ -147,6 +147,32 @@ function HistorySwitch({
         { id: 'live', label: TAB_WORDS.live, to: live },
         { id: 'history', label: TAB_WORDS.history, to: history },
       ]}
+    />
+  );
+}
+
+/** Owner 10 Dec: Runs has ONE tab row: the live timeline, the live radar, and History (List, Tree and Table dropped;
+ *  the timeline carries what the list showed). Shared `Tabs` part; the live views keep `?view=`, History its own address. */
+function RunsTabs({ current }: { current: 'timeline' | 'visual' | 'history' }) {
+  const navigate = useNavigate();
+  return (
+    <Tabs
+      label="Runs sections"
+      tabs={[
+        { id: 'timeline', label: WORDS.runsLiveTimeline },
+        { id: 'visual', label: WORDS.runsLiveRadar },
+        { id: 'history', label: TAB_WORDS.history },
+      ]}
+      current={current}
+      onChange={(id) =>
+        void navigate(
+          id === 'history'
+            ? RUNS_HISTORY
+            : id === 'visual'
+              ? `${RUNS_LIVE}?view=visual`
+              : RUNS_LIVE,
+        )
+      }
     />
   );
 }
@@ -500,13 +526,13 @@ const jobsOf = (runs: readonly RunView[], t: number): JobItem[] => {
 
 export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
   const { t } = useSim();
-  const [view, setView] = useParam('view');
+  const [view] = useParam('view');
   const [f, setF] = useFilters();
   const running = runFilter(liveRuns(t), f.repo ?? '', f.machine ?? '', f.runner ?? '');
   const [picked, setPicked] = usePickedRuns(running);
   const failing = running.filter((r) => r.state === 'failing').length;
   const waiting = running.filter((r) => r.state === 'waiting').length;
-  const v: View = view === 'timeline' || isVisual(view, visual) ? view : 'list';
+  const v: View = isVisual(view, visual) ? 'visual' : 'timeline';
   const shown = running.filter((r) => picked.includes(r.def.id));
   return (
     <Page>
@@ -519,14 +545,9 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
         ]}
         live={freshLive(clock(t), 'runner')}
       />
-      <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} label="Runs sections" />
+      <RunsTabs current={v === 'visual' ? 'visual' : 'timeline'} />
       <PageControls>
-        <ViewSwitch
-          view={v}
-          onChange={(x) => setView(x === 'list' ? '' : x)}
-          visual={visual}
-        />
-        {isVisual(v, visual) ? null : (
+        {v === 'visual' ? null : (
           <FilterBar
             label="Runs"
             filters={[
@@ -544,7 +565,7 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
         <>
           {running.length === 0 ? (
             <Message tone="note">{WORDS.noLiveRun}</Message>
-          ) : v === 'timeline' ? (
+          ) : (
             <Pane title="Timeline" count={shown.length}>
               <RunPicker runs={running} picked={picked} onPick={setPicked} />
               {shown.length === 0 ? (
@@ -553,15 +574,6 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
                 <RunsTimeline runs={shown} t={t} header folded />
               )}
             </Pane>
-          ) : (
-            <RunJobsTable
-              title="Going now"
-              caption="Runs that wait or run now"
-              runs={running}
-              jobs={jobsOf(running, t)}
-              time="live"
-              closed
-            />
           )}
         </>
       )}
@@ -594,7 +606,7 @@ export function RunsHistoryScreen() {
         ]}
         live={freshLive(clock(t), 'runner')}
       />
-      <HistorySwitch live={RUNS_LIVE} history={RUNS_HISTORY} label="Runs sections" />
+      <RunsTabs current="history" />
       <PageControls>
         <FilterBar
           label="Finished runs"
