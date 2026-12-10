@@ -289,6 +289,9 @@ for (const width of [360, 393, 1300]) {
         .toBe(true);
       // The tab row keeps it: the next page speaks of the same range.
       await page.getByRole('tab', { name: 'Run elsewhere' }).click();
+      // The page is ready once its own frame is in: the address, title and marked tab of Run elsewhere.
+      await expect(page).toHaveURL(/\/analytics\/elsewhere/);
+      await frame(page, 'Run elsewhere', 'Run elsewhere', { range: false });
       await expect(
         (await filters(page, 'Run elsewhere')).getByRole('combobox', { name: 'Range' }),
       ).toHaveValue('7');
