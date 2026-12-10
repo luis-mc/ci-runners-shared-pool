@@ -123,9 +123,13 @@ function measure(page: Page): Promise<Topbar> {
     const product = header.querySelector<HTMLElement>('.ds-header__product');
     if (!product) throw new Error('no .ds-header__product in the header');
     let logoFont = 0;
-    for (const e of [product, ...Array.from(product.querySelectorAll<HTMLElement>('*'))]) {
+    for (const e of [
+      product,
+      ...Array.from(product.querySelectorAll<HTMLElement>('*')),
+    ]) {
       const own = Array.from(e.childNodes).some(
-        (n: ChildNode) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
+        (n: ChildNode) =>
+          n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
       );
       if (own && shown(e))
         logoFont = Math.max(logoFont, parseFloat(getComputedStyle(e).fontSize));
