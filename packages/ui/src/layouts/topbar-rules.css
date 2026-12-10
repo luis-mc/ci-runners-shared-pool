@@ -16,7 +16,7 @@
   --tc-logo-ratio: var(--tc-logo-blocks-ratio);
   --tc-logo-h: 2rem;
   --tc-logo-paint: var(--ds-color-primary);
-  --tc-ctl-h: 2.25rem;
+  --tc-ctl-h: 2.75rem;
 }
 :root[data-layout] .ds-header {
   overflow-x: clip;
@@ -163,7 +163,7 @@
 @media (max-width: 599px) {
   :root[data-layout] {
     --tc-logo-h: 1.5rem;
-    --tc-ctl-h: 2.25rem;
+    --tc-ctl-h: 2.75rem;
   }
   :root[data-layout]:not(
       :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])

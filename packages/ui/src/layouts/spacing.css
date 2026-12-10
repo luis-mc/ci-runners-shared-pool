@@ -18,17 +18,15 @@
   :is(.ds-topmenu__link, .ds-topmenu__sublink) {
   padding-inline: var(--ds-space-2, 8px);
 }
-:root[data-layout]:not([data-layout='bulletin'], [data-layout='pixel'])
-  .ds-frame
-  .ds-tab {
+/* Only the layouts that draw a box round a tab (Sheet, Prompt) give its words room from the box's edge. Elsewhere a tab
+   has no box, its label starts on the tab's edge and so on the frame's edge (UX-69). The box of those two hangs into the
+   gutter, so the first label of every row stays on the frame's one left edge and the labels keep the row's gap; a
+   phone's tab bar scrolls inside itself and keeps its boxes inside. */
+:root:is([data-layout='sheet'], [data-layout='prompt']) .ds-frame .ds-tab {
   padding-inline: var(--ds-space-2, 8px);
 }
-/* the box hangs into the gutter, so the first label of every row stays on the frame's one left edge (UX-69) and the
-   labels keep the row's gap; a phone's tab bar scrolls inside itself and keeps its boxes inside */
 @media (min-width: 600px) {
-  :root[data-layout]:not([data-layout='bulletin'], [data-layout='pixel'])
-    .ds-frame
-    .ds-tab {
+  :root:is([data-layout='sheet'], [data-layout='prompt']) .ds-frame .ds-tab {
     margin-inline: calc(-1 * var(--ds-space-2, 8px));
   }
 }

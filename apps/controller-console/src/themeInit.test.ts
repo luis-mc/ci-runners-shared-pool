@@ -1,5 +1,5 @@
 // CRSP430, CRSP469, LOOK265: the first-paint script. A browser with nothing saved opens in Terminal with Dracula, dark
-// (D461, D469); the mirrored look (`crsp.look`, `v: 2`) wins; an older mirror and the old keys are ignored (D461).
+// (D461, D469); the mirrored look (`crsp.look`, `v: 2`) wins; an older mirror is ignored and an old key keeps only its mode, graphs and text size (D461, D473).
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -150,7 +150,7 @@ describe('theme-init.js', () => {
     });
   });
 
-  it('ignores the old keys: a look saved before Themes as CSS was reset (D461)', () => {
+  it('resets the old layout and scheme but keeps the old mode, graphs and text size (D461, D473)', () => {
     boot({
       'crsp.theme-name': 'terminal',
       'crsp.theme-palette': 'ice',
@@ -159,9 +159,9 @@ describe('theme-init.js', () => {
       'crsp.text-size': '110',
     });
     expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
-    expect(root.getAttribute('data-theme')).toBe('dark');
-    expect(root.hasAttribute('data-graphs')).toBe(false);
-    expect(root.hasAttribute('data-text-size')).toBe(false);
+    expect(root.getAttribute('data-theme')).toBe('light');
+    expect(root.getAttribute('data-graphs')).toBe('dotted');
+    expect(root.getAttribute('data-text-size')).toBe('110');
   });
 
   it('ignores a mirror without v: 2 (D461)', () => {

@@ -94,13 +94,20 @@ describe('ThemeApplier', () => {
     expect(root.getAttribute('data-theme-id')).toBe('gruvbox');
   });
 
-  it('removes the old keys and sends nothing: D461 resets that look', async () => {
+  it('sends the old mode, graphs and text size, drops the old scheme and removes the keys (D461, D473)', async () => {
     window.localStorage.setItem('crsp.theme-name', 'nord');
     window.localStorage.setItem('crsp.theme-mode', 'light');
     window.localStorage.setItem('crsp.theme-graphs', 'dotted');
     window.localStorage.setItem('crsp.text-size', '90');
     window.localStorage.setItem('crsp.theme-last', 'nord');
-    const api = new MockApi().on('GET', '/api/v1/me/preferences', record);
+    const api = new MockApi()
+      .on('GET', '/api/v1/me/preferences', record)
+      .on('PUT', '/api/v1/me/preferences', {
+        ...record,
+        mode: 'light',
+        graphs: 'dots',
+        textSize: 90,
+      });
     mount(api);
     await waitFor(() => expect(api.count('GET', '/api/v1/me/preferences')).toBe(1));
     await waitFor(() =>
@@ -115,20 +122,26 @@ describe('ThemeApplier', () => {
       'crsp.text-size',
     ])
       expect(window.localStorage.getItem(k)).toBeNull();
-    expect(api.count('PUT', '/api/v1/me/preferences')).toBe(0);
+    expect(api.count('PUT', '/api/v1/me/preferences')).toBe(1);
+    expect(api.calls.find((c) => c.method === 'PUT')?.body).toEqual({
+      mode: 'light',
+      graphs: 'dots',
+      textSize: 90,
+    });
     expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-text-size')).toBe('90');
   });
 });
 
 describe('the first screen of a browser with a look from before version 2', () => {
-  it('ignores the old keys and paints Terminal Dracula while the server answers', () => {
+  it('paints Terminal Dracula with the old text size while the server answers (D473)', () => {
     window.localStorage.removeItem(LOOK_STORAGE);
     window.localStorage.setItem('crsp.theme-name', 'gruvbox');
     window.localStorage.setItem('crsp.text-size', '120');
     showMirroredLook();
     expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
     expect(root.getAttribute('data-layout')).toBe('current');
-    expect(root.getAttribute('data-text-size')).toBeNull();
+    expect(root.getAttribute('data-text-size')).toBe('120');
   });
 
   it('drops a mirror without v: 2 and never sends it', async () => {

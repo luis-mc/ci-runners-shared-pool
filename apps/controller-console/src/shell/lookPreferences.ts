@@ -6,6 +6,7 @@
 // is dropped and never sent to the server.
 import {
   TEXT_SIZE_DEFAULT,
+  TEXT_SIZE_STEPS,
   applyLookRoot,
   resolveLook,
   type Look,
@@ -130,9 +131,34 @@ export function useLookSaveError(): string | undefined {
   return useSyncExternalStore(subscribe, () => saveError);
 }
 
-/** Shows the mirrored (version 2) look before the server answers; a browser with none shows the defaults (Terminal, default colours). */
+/**
+ * Shows the mirrored (version 2) look before the server answers. A browser with none shows the defaults (Terminal,
+ * default colours) and what its old keys stand for in mode, graphs and text size: the reset covers layout and scheme
+ * only (D461, D473).
+ */
 export function showMirroredLook(): void {
-  show(readMirror() ?? resolveLook());
+  const mirrored = readMirror();
+  if (mirrored) return show(mirrored);
+  const old = oldKeysPatch();
+  show(resolveLook(Object.keys(old).length > 0 ? { ...old } : undefined));
+}
+
+/** The patch the old keys stand for in mode, graphs and text size; the old layout and scheme are reset (D461, D473). */
+export function oldKeysPatch(): LookPatch {
+  const patch: LookPatch = {};
+  try {
+    const get = (k: string) => window.localStorage.getItem(k);
+    const mode = get('crsp.theme-mode');
+    if (mode === 'system' || mode === 'dark' || mode === 'light') patch.mode = mode;
+    const graphs = get('crsp.theme-graphs');
+    if (graphs === 'dotted') patch.graphs = 'dots';
+    else if (graphs === 'blocks') patch.graphs = 'blocks';
+    const size = Number(get('crsp.text-size'));
+    if ((TEXT_SIZE_STEPS as readonly number[]).includes(size)) patch.textSize = size;
+  } catch {
+    // Storage is blocked: nothing to move.
+  }
+  return patch;
 }
 
 function removeOldKeys(): void {
@@ -160,13 +186,19 @@ export function recordOfReply(reply: LookRecord): LookRecord {
 }
 
 /**
- * Loads the user's record once signed in and shows it. The old keys of a browser (before CRSP469) are removed and
- * not sent: the look they stand for is reset once (D461). A failed load keeps the mirrored look.
+ * Loads the user's record once signed in and shows it. A browser that still holds the old keys (before CRSP469) sends
+ * their mode, graphs and text size first, then removes them (only after the server took them); the old layout and
+ * scheme are reset once and never sent (D461, D473). A failed load keeps the mirrored look.
  */
 export async function loadLook(client: ApiClient, live: () => boolean): Promise<void> {
   try {
-    const record: LookRecord = await unwrap(client.GET('/api/v1/me/preferences'));
-    if (hasOldKeys()) removeOldKeys();
+    let record: LookRecord = await unwrap(client.GET('/api/v1/me/preferences'));
+    if (hasOldKeys()) {
+      const patch = oldKeysPatch();
+      if (Object.keys(patch).length > 0)
+        record = await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
+      removeOldKeys();
+    }
     if (live()) show(resolveLook(recordOfReply(record)));
   } catch {
     // The mirrored look stays on screen.

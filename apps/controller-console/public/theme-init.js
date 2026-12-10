@@ -36,16 +36,26 @@
     }
   }
 
-  // The look the page paints: the mirrored record of version 2, else the defaults.
+  // The look the page paints: the mirrored record of version 2, else the defaults. A browser with no such mirror keeps
+  // the mode, graphs and text size of its old keys (the reset covers layout and scheme only, D461, D473).
   var rec = {};
   var raw = get('crsp.look');
+  var mirrored = false;
   if (raw) {
     try {
       var parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object' && parsed.v === 2) rec = parsed;
+      if (parsed && typeof parsed === 'object' && parsed.v === 2) {
+        rec = parsed;
+        mirrored = true;
+      }
     } catch (e) {
       rec = {};
     }
+  }
+  if (!mirrored) {
+    rec.mode = get('crsp.theme-mode');
+    rec.graphs = get('crsp.theme-graphs') === 'dotted' ? 'dots' : 'blocks';
+    rec.textSize = Number(get('crsp.text-size'));
   }
 
   var layout = LAYOUTS.indexOf(rec.layout) >= 0 ? rec.layout : 'current';
