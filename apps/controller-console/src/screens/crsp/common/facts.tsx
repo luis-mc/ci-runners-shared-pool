@@ -138,11 +138,13 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
     value: (
       <>
         <Status kind={st.kind} word={st.word} />{' '}
-        {job.state === 'unknown' ? null : job.state === 'running' || isDone(job)
-          ? open
-            ? dur(job.elapsed)
-            : `took ${dur(job.elapsed)}`
-          : jobTimeWord(job)}
+        {job.state === 'unknown'
+          ? null
+          : job.state === 'running' || isDone(job)
+            ? open
+              ? dur(job.elapsed)
+              : `took ${dur(job.elapsed)}`
+            : jobTimeWord(job)}
       </>
     ),
   };

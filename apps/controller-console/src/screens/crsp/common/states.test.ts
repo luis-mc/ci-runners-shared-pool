@@ -21,7 +21,9 @@ describe('states from the API', () => {
     expect(jobStateFromApi({ state: 'done' })).toBe('unknown');
     expect(jobStatus('unknown')).toEqual({ kind: 'info', word: 'result not known yet' });
     expect(jobStatus('unknown').word).not.toMatch(/fail/);
-    expect(jobTimeWord({ state: 'unknown', elapsed: 0 } as JobView)).toBe('result not known yet');
+    expect(jobTimeWord({ state: 'unknown', elapsed: 0 } as JobView)).toBe(
+      'result not known yet',
+    );
     // a job with a result is read as before
     expect(jobStateFromApi({ state: 'done', result: 'failure' })).toBe('failed');
   });
