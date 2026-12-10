@@ -7,7 +7,7 @@ import { Tabs } from '@snap/ui';
 import { VISUALS, type LayoutVisual } from '@snap/ui/visuals';
 import { lazy } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { RUNS_HISTORY, RUNS_LIVE } from './paths';
+import { JOBS_HISTORY, JOBS_LIVE, RUNS_HISTORY, RUNS_LIVE } from './paths';
 import { TAB_WORDS, WORDS } from './words';
 
 /** 'list', 'timeline', or the id of one picture view. */
@@ -122,11 +122,51 @@ export function useRunsView(): RunsView {
 export const runsPictureOf = (view: RunsView): PictureView | undefined =>
   view === 'timeline' ? undefined : RUNS_PICTURES[view];
 
+/** D514 (10 Dec): Jobs has the same views as Runs; `?view=` of a removed view (and Steps) falls back to the timeline. */
+export function useJobsView(): RunsView {
+  const [p] = useSearchParams();
+  const raw = p.get('view') ?? '';
+  return raw === 'radar' || raw === 'map' || raw === 'board' ? raw : 'timeline';
+}
+
 export function RunsTabs({ current }: { current: RunsView | 'history' }) {
+  return (
+    <ViewsRow
+      label={TAB_WORDS.runsSections}
+      current={current}
+      live={RUNS_LIVE}
+      history={RUNS_HISTORY}
+    />
+  );
+}
+
+/** The same tab row on Jobs: Timeline, Radar, Pool map, Board, History. */
+export function JobsTabs({ current }: { current: RunsView | 'history' }) {
+  return (
+    <ViewsRow
+      label={TAB_WORDS.jobsSections}
+      current={current}
+      live={JOBS_LIVE}
+      history={JOBS_HISTORY}
+    />
+  );
+}
+
+function ViewsRow({
+  label,
+  current,
+  live,
+  history,
+}: {
+  label: string;
+  current: RunsView | 'history';
+  live: string;
+  history: string;
+}) {
   const navigate = useNavigate();
   return (
     <Tabs
-      label={TAB_WORDS.runsSections}
+      label={label}
       tabs={[
         { id: 'timeline', label: WORDS.runsViewTimeline },
         { id: 'radar', label: WORDS.runsViewRadar },
@@ -137,11 +177,7 @@ export function RunsTabs({ current }: { current: RunsView | 'history' }) {
       current={current}
       onChange={(id) =>
         void navigate(
-          id === 'history'
-            ? RUNS_HISTORY
-            : id === 'timeline'
-              ? RUNS_LIVE
-              : `${RUNS_LIVE}?view=${id}`,
+          id === 'history' ? history : id === 'timeline' ? live : `${live}?view=${id}`,
         )
       }
     />

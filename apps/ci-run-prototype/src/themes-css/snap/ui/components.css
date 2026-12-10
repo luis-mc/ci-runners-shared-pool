@@ -1860,7 +1860,13 @@ body {
    starts on the same edge as the fields above it (LOOK25, CORE-7). LOOK144: a row with a description is pulled the
    same, so it no longer sits 15 px right of the plain rows beside it. */
 .ds-choice__row:not([data-card]) > :is(.ds-checkbox, .ds-radio) {
-  margin-inline-start: calc((var(--ds-icon-size) - var(--ds-target-min)) / 2);
+  margin-inline: calc((var(--ds-icon-size) - var(--ds-target-min)) / 2);
+}
+/* LOOK277: the label follows the drawn circle at the small inline gap (the 44 px hit area is pulled in on both sides),
+   and the circle sits on the middle of the label's first line (the label's own padding centres the line in the same 44 px). */
+.ds-choice__row[data-structured] {
+  gap: var(--ds-space-2);
+  align-items: flex-start;
 }
 .ds-field[data-width='full'] {
   max-inline-size: var(--ds-width-field-full);
@@ -2147,18 +2153,15 @@ legend > .ds-field__changed {
 }
 .ds-choice__row[data-structured] {
   align-items: flex-start;
-  padding-inline-end: var(--ds-space-3);
-  border-inline-start: var(--ds-border-thick, 4px) solid transparent;
-  /* LOOK144: the start bar hangs in the margin, so it never pushes the radio and the label right: every row of a
-     list, with or without a description, keeps the radio on the list's own left edge. */
-  margin-inline-start: calc(-1 * var(--ds-border-thick, 4px));
+  padding-inline: var(--ds-space-3);
+  /* LOOK277 (owner 10 Dec): no bar on the chosen row; the filled radio and the bold name mark it. */
   cursor: pointer;
 }
 .ds-choice__row[data-structured]:hover {
   background: var(--ds-color-surface-hover, var(--ds-color-surface));
 }
 .ds-choice__row[data-structured][data-selected] {
-  border-inline-start-color: var(--ds-color-primary);
+  background: color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
 }
 .ds-choice__row[data-structured][data-disabled] {
   cursor: not-allowed;
@@ -5636,9 +5639,6 @@ a.ds-stat:focus-visible {
    tokens; these rules add what btop and abtop draw on top: a different outline per pane, a number in each pane
    title, meters that run green to yellow to red along their length, and a hi-colour edge on the selected row.
    --------------------------------------------------------------------------------------------------------------- */
-[data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha']) {
-  counter-reset: look-pane;
-}
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   :is(.ds-pane, .ds-panel:not([data-tone])):nth-child(4n + 1) {
   --look-box: var(--ds-look-box-1);
@@ -5669,12 +5669,7 @@ a.ds-stat:focus-visible {
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-pane__title::before {
-  content: counter(look-pane) ' ' / '';
-  counter-increment: look-pane;
   color: var(--look-box, var(--ds-color-border));
-  font-size: 0.75em;
-  font-weight: 700;
-  vertical-align: super;
 }
 /* A meter's segments run along the gradient, left to right (btop's green to yellow to red); the value is the length. */
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
@@ -5735,10 +5730,6 @@ a.ds-stat:focus-visible {
 }
 /* Boxes: the outline is the accent, the title is bold in a brighter tint of it, the number is the highlight. */
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
-  :is(.ds-pane, .ds-panel:not([data-tone])) {
-  border-width: 1px;
-}
-[data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-pane__title,
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-panel__title {
@@ -5747,7 +5738,6 @@ a.ds-stat:focus-visible {
     var(--look-box, var(--ds-color-text)) 62%,
     var(--ds-look-title)
   );
-  font-weight: 700;
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-pane__title[data-machine] {
@@ -5764,13 +5754,11 @@ a.ds-stat:focus-visible {
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-pane__count {
   color: var(--look-box, var(--ds-color-text-muted));
-  font-weight: 700;
 }
 /* Headings and table headers: bold and bright; secondary text stays dim. */
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   :is(.ds-h1, .ds-h2, .ds-h3) {
   color: var(--ds-look-title);
-  font-weight: 700;
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-page-header__lead {
@@ -5782,7 +5770,6 @@ a.ds-stat:focus-visible {
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-table__sort {
   color: var(--ds-look-title);
-  font-weight: 700;
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-table
@@ -5792,7 +5779,6 @@ a.ds-stat:focus-visible {
 /* Stat tiles: a muted label, a big bold value coloured by meaning, a zero lowlit. */
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha']) .ds-stat {
   border-color: var(--ds-color-border);
-  border-radius: 0;
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-stat__label {
@@ -5801,7 +5787,6 @@ a.ds-stat:focus-visible {
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-stat__value {
   color: var(--look-bright);
-  font-weight: 700;
 }
 /* The number of a tile takes the colour of what it means (the tone prop, UX-96); a tile without a tone is plain. */
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
@@ -5857,7 +5842,6 @@ a.ds-stat:focus-visible {
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   :is(.ds-level__text, .ds-segmeter__text) {
   color: var(--look-pct);
-  font-weight: 700;
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-level__name {
@@ -5868,17 +5852,10 @@ a.ds-stat:focus-visible {
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-link:visited {
   color: var(--ds-color-note);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-link:hover {
   color: var(--look-bright);
-}
-[data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
-  .ds-pane__title
-  .ds-link {
-  text-decoration: none;
 }
 /* The top menu and the tabs: the current one is bright with a highlight underline. */
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
@@ -5896,8 +5873,6 @@ a.ds-stat:focus-visible {
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-message {
   background: transparent;
-  border-radius: 0;
-  border-inline-start-width: 3px;
   color: var(--ds-color-text);
 }
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
@@ -5929,17 +5904,10 @@ a.ds-stat:focus-visible {
 [data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha'])
   .ds-keyhints
   .ds-kbd {
-  border: 0;
-  padding: 0;
   background: none;
   color: var(--ds-look-hi);
-  font-weight: 700;
-  font-size: inherit;
 }
 /* A header status word and a tag keep their tone. */
-[data-layout]:is([data-pal='btop'], [data-pal='dracula'], [data-pal='mocha']) .ds-status {
-  font-weight: 700;
-}
 /* ===== LOOK211: parts promoted from the review prototype (row timeline, job log, filter bar, fold, setting rows, trend bars) ===== */
 /* LOOK206: Expand all / Collapse all (ExpandAll in parts.tsx): two shared Buttons side by side. */
 .ds-expand-all {
@@ -6837,7 +6805,7 @@ a.ds-row-timeline__line {
   margin-block-start: 0;
 }
 .ds-row-timeline__group[data-run]:nth-child(even) {
-  background: color-mix(in srgb, var(--ds-color-divider) 75%, var(--ds-color-surface));
+  background: color-mix(in srgb, var(--ds-color-accent) 9%, var(--ds-color-surface));
 }
 .ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);

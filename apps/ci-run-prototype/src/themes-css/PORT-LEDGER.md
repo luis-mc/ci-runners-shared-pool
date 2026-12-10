@@ -59,3 +59,16 @@ Other ledger additions of this task: Pool map has no Map / Tree / Table switch o
 | A finished or running card says where it ran ("Slot n on M" or "On M"), never "Not on a slot yet"; that words stay for waiting jobs only | `plainVisual.tsx` |
 | Step words on a card come from the card's own job: sample job "package (linux)" now has its own steps (Download artifacts, Build packages, Upload artifact) instead of the Go test steps | `data.ts` |
 | Radar rim labels are measured and cut only where they would pass the visible edge of the drawing (full name stays in the title) | `radar/OrbitMap.tsx` |
+
+### LOOK277 (D513 to D515 and owner items, 10 Dec)
+
+| Change | Where |
+|---|---|
+| Runs > Timeline: the alternate run band is a faint accent tint (9% accent into the surface); dimmest text on a banded row now 5.65:1 or better in all ten layouts (phosphor 2.5 before, 6.2 after) | `ds-row-timeline__group` in `components.css` |
+| Radar: the stage is as wide as the visible height allows (viewport height minus the drawing's top, the footer and one gap; 28 rem floor, 62 rem cap, full width on a phone) | `radar/Workspace.tsx` (`--rdr-top`), `radar/overview.css` |
+| D513 Repositories: one table (Status, Repository, Active runs, Waiting jobs, Last 10 runs, Passed, Average run, Last run ended; the last two fold on a phone), no Live/History tabs; `/repositories/history` redirects | `RepositoriesLivePage.tsx`, `routes.tsx` (Controller: `useRepoRows` as before) |
+| D514 Jobs: tab row Timeline, Radar, Pool map, Board, History (shared `ViewsRow`), the Runs filter line, one row per job on the Timeline; State chips All / Running / Waiting / Failed n (stuck jobs plus failures of the last hour), the old Issues tab is the Failed chip (`/jobs/issues` redirects to `/jobs?state=failed`); removed `?view=` ids fall back to Timeline | `JobsLivePage.tsx`, `JobsHistoryPage.tsx`, `jobsTop.tsx`, `JobsIssuesPage.tsx` (`JobIssuesPanes`), `views.tsx` (`JobsTabs`, `useJobsView`) |
+| Pixel: pane titles are no longer clipped by the stepped corner cut (the cut shape runs up past the title) and the title backing hugs the text (page colour above the line, pane colour below, no extra height) | `themes/pixel.css`, `layouts/pixel/pixel.css` |
+| D515 palettes: every non-colour rule under `[data-pal]` is gone (font-weight, pane counter, border radius and width, text decoration, padding); guard `scratchpad/look269/flow/round4/palette_guard.cjs` fails on any non-colour declaration in a palette-scoped selector (run it on `src/themes-css`); proven by element boxes identical across Terminal Dracula, btop, Mocha, Green, Amber, Ice | `components.css` |
+| Top bar (Bulletin, Pixel, Radar): strip and dither bar span the content width (frame limit, page gutter each side), the Pixel logo starts at the page edge, the open tab's number keeps its label colour, the first swatch (colour 0) is pulled 30% toward the text colour so it shows | `themes/topbar.css`, `themes/pixel.css` |
+| Option list (shared): no bar on the chosen row (faint accent tint instead), equal 12 px side padding, the circle 8 px from the label, circle centred on the label's first line (checked within 1 px in six layouts) | `components.css` (`.ds-choice__row`) |

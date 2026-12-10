@@ -233,8 +233,25 @@
 .layout-pixel .ds-pane .ds-pane {
   box-shadow: none;
 }
+.layout-pixel .ds-pane__title .ds-link {
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: 0;
+  line-height: 1;
+}
 .layout-pixel .ds-pane__title {
-  background: var(--ds-color-surface);
+  /* LOOK277: the border line pauses for the title and nothing more: the backing hugs the text (about half a character
+     each side, no extra height), the page colour above the line and the pane colour below it. */
+  background: linear-gradient(
+    to bottom,
+    var(--ds-color-page) 0 50%,
+    var(--ds-color-surface) 50% 100%
+  );
+  min-block-size: 0;
+  align-items: center;
+  padding-inline: 0.5ch;
+  padding-block: 0;
+  line-height: 1;
   color: var(--ds-color-text);
   font-weight: var(--ds-weight-bold);
   text-transform: uppercase;

@@ -4,11 +4,9 @@
 // problem tone above 0. Each tab keeps its own address.
 import { PageHeader, useNow } from '@snap/ui';
 import { useMemo } from 'react';
-import { HistorySwitch, useNoCrumbs } from '../../common/listParts';
-import { JOBS_HISTORY, JOBS_ISSUES, JOBS_LIVE } from '../../common/links';
+import { useNoCrumbs } from '../../common/listParts';
 import { useFinishedJobs, useLiveJobs } from '../../common/model/hooks';
 import type { JobItem } from '../../common/model/types';
-import { issuesLabel } from '../../common/pageTabs';
 import { fact, liveAt } from '../../common/titleLine';
 import { TOP_WORDS } from '../../common/words';
 
@@ -46,7 +44,6 @@ export function JobsTop() {
   const running = issues?.live.filter((j) => j.state === 'running').length ?? 0;
   const waiting = issues?.live.filter((j) => j.state === 'waiting').length ?? 0;
   const stuck = issues?.stuck.length ?? 0;
-  const count = issues ? stuck + issues.failed.length : 0;
   return (
     <>
       <PageHeader
@@ -61,19 +58,6 @@ export function JobsTop() {
             : []
         }
         live={liveAt(t)}
-      />
-      <HistorySwitch
-        live={JOBS_LIVE}
-        history={JOBS_HISTORY}
-        label="Jobs sections"
-        more={[
-          {
-            id: 'issues',
-            label: issuesLabel(count),
-            to: JOBS_ISSUES,
-            tone: count ? 'problem' : undefined,
-          },
-        ]}
       />
     </>
   );

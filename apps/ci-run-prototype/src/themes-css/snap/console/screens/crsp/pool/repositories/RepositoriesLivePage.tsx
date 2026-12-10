@@ -4,6 +4,7 @@
 // `useRepoActivity`). CRSP770 (owner 08 Dec): the prototype's title line (runs going, jobs waiting, live mark), no
 // sentence under the title and no breadcrumb, Live/History tabs, search, Status chips and the count on one control row.
 import {
+  DateTime,
   Empty,
   FilterBar,
   Loading,
@@ -18,14 +19,9 @@ import {
   type Column,
 } from '@snap/ui';
 import { Load } from '../../../common';
-import { repoShort } from '../../common/format';
-import {
-  HistorySwitch,
-  Reloadable,
-  useListFilters,
-  useNoCrumbs,
-} from '../../common/listParts';
-import { REPOSITORIES_HISTORY, REPOSITORIES_LIVE, RepoLink } from '../../common/links';
+import { dur, repoShort } from '../../common/format';
+import { Reloadable, useListFilters, useNoCrumbs } from '../../common/listParts';
+import { RepoLink } from '../../common/links';
 import { LastResults } from '../../common/marks';
 import { useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
 import { passRate, plural, useRepoRows, type RepoRow } from '../../common/model/lists';
@@ -136,6 +132,26 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
                 ) : (
                   'no run yet'
                 ),
+              sort: (r) => passRate(r.last),
+              secondary: true,
+            },
+            {
+              id: 'took',
+              header: 'Average run',
+              cell: (r) => (r.avgSecs === undefined ? '' : dur(r.avgSecs)),
+              sort: (r) => r.avgSecs ?? 0,
+              secondary: true,
+            },
+            {
+              id: 'when',
+              header: 'Last run ended',
+              cell: (r) =>
+                r.lastEndedAt === undefined ? (
+                  'never'
+                ) : (
+                  <DateTime value={r.lastEndedAt * 1000} />
+                ),
+              sort: (r) => r.lastEndedAt ?? 0,
               secondary: true,
             },
           ];
@@ -148,11 +164,6 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
                   fact(queued, TOP_WORDS.jobsWaiting, 'warning'),
                 ]}
                 live={liveAt(t)}
-              />
-              <HistorySwitch
-                live={REPOSITORIES_LIVE}
-                history={REPOSITORIES_HISTORY}
-                label="Repositories sections"
               />
               <PageControls>
                 <FilterBar

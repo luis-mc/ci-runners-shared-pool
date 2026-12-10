@@ -214,6 +214,11 @@
   align-items: center;
 }
 :root .rdr-stage {
+  /* The stage is as wide as the picture fits: the viewport height minus the drawing's top, the footer bar and one gap
+     (the picture is 1.26 times wider than high), at most about the old size; a phone takes the full width. */
+  --rdr-fit: calc((100svh - var(--rdr-top, 30rem) - 4.5rem) * 1.26);
+  inline-size: min(100%, 62rem, max(28rem, var(--rdr-fit)));
+  margin-inline: auto;
   position: relative;
   background-color: var(--rdr-scope);
   background-image:
@@ -979,4 +984,10 @@
 }
 :root .rdr-trio > .ds-pane:has(> h3.ds-pane__title) > .ds-pane__body {
   padding-block-start: 0;
+}
+
+@media (max-width: 700px) {
+  :root .rdr-stage {
+    inline-size: 100%;
+  }
 }

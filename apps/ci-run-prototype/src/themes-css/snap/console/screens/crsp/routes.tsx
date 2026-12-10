@@ -6,7 +6,7 @@
 // `e2e/tests/web-console/routes.ts` reads this file. Each page loads on its own, so the first JavaScript stays within
 // its budget (R6.12). The page files are owned by the packages in `docs/work/CRSP724/wp0-report.md`.
 import { ClockProvider } from '@snap/ui';
-import { Outlet, Route } from 'react-router-dom';
+import { Navigate, Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
 import { ImagesRedirect } from '../images/ImagesRedirect';
 import { WIZARD_NAME } from '../repositories/wizardName';
@@ -24,13 +24,6 @@ const RepositoriesLivePage = later(
   () =>
     import('./pool/repositories/RepositoriesLivePage').then(
       (m) => m.RepositoriesLivePage,
-    ),
-  { heading: 'Repositories' },
-);
-const RepositoriesHistoryPage = later(
-  () =>
-    import('./pool/repositories/RepositoriesHistoryPage').then(
-      (m) => m.RepositoriesHistoryPage,
     ),
   { heading: 'Repositories' },
 );
@@ -54,12 +47,6 @@ const JobsLivePage = later(
 );
 const JobsHistoryPage = later(
   () => import('./pool/jobs/JobsHistoryPage').then((m) => m.JobsHistoryPage),
-  {
-    heading: 'Jobs',
-  },
-);
-const JobsIssuesPage = later(
-  () => import('./pool/jobs/JobsIssuesPage').then((m) => m.JobsIssuesPage),
   {
     heading: 'Jobs',
   },
@@ -198,14 +185,17 @@ export const crspRoutes = (
     <Route index element={<OverviewPage />} />
     <Route path="overview" element={<OverviewPage />} />
     <Route path="repositories" element={<RepositoriesLivePage />} />
-    <Route path="repositories/history" element={<RepositoriesHistoryPage />} />
+    <Route
+      path="repositories/history"
+      element={<Navigate to="/repositories" replace />}
+    />
     <Route path="runs" element={<RunsLivePage />} />
     <Route path="runs/history" element={<RunsHistoryPage />} />
     <Route path="runs/checks/:sha" element={<ChecksPage />} />
     <Route path="runs/:runId" element={<RunPage />} />
     <Route path="jobs" element={<JobsLivePage />} />
     <Route path="jobs/history" element={<JobsHistoryPage />} />
-    <Route path="jobs/issues" element={<JobsIssuesPage />} />
+    <Route path="jobs/issues" element={<Navigate to="/jobs?state=failed" replace />} />
     <Route path="jobs/:id" element={<JobPage />} />
     <Route path="pool" element={<RepositoriesPage />} />
     <Route path="pool/repositories" element={<RepositoriesPage />} />

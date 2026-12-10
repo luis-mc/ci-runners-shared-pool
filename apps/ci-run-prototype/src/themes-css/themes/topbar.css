@@ -20,7 +20,13 @@
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar']) {
   /* stripe colours: the bright half from the scheme, the dark half the same tokens sunk into the page */
   --tb-dark: 48%;
-  --tb-s1: var(--ds-color-page);
+  /* colour 0 is the page's own colour and would vanish into the bar: it is drawn pulled toward the text colour, the only
+     block that is not its true colour (LOOK277) */
+  --tb-s1: color-mix(
+    in srgb,
+    var(--ds-color-text) var(--tb-s1-pull, 30%),
+    var(--ds-color-page)
+  );
   --tb-s2: color-mix(
     in srgb,
     var(--ds-color-problem) var(--tb-dark),
@@ -85,7 +91,13 @@
   .ds-header::before {
   content: '';
   display: block;
+  box-sizing: border-box;
   block-size: var(--tb-stripe-h);
+  /* LOOK277: the strip and the bar span the content width (the frame's wide limit, the page gutter each side), the
+     same left and right edges as the tab row and the page, not the window. */
+  inline-size: min(100%, var(--ds-frame-wide));
+  margin-inline: auto;
+  padding-inline: var(--ds-page-gutter);
   background: linear-gradient(
     90deg,
     var(--tb-s1) 0 calc(6.25% - var(--tb-stripe-gap)),
@@ -121,15 +133,25 @@
     var(--tb-s16) 0 calc(100% - var(--tb-stripe-gap)),
     transparent 0 100%
   );
+  background-origin: content-box;
+  background-clip: content-box;
 }
 /* the bar under the whole header: a checker */
 :root:is([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
   .ds-header::after {
   content: '';
   display: block;
+  box-sizing: border-box;
+  inline-size: min(100%, var(--ds-frame-wide));
+  margin-inline: auto;
+  padding-inline: var(--ds-page-gutter);
+  background-origin: content-box;
+  background-clip: content-box;
   block-size: var(--tb-bar-h);
   background: repeating-conic-gradient(var(--tb-bar-a) 0 25%, var(--tb-bar-b) 0 50%) 0 0 /
     calc(2 * var(--tb-bar-check)) calc(2 * var(--tb-bar-check));
+  background-origin: content-box;
+  background-clip: content-box;
 }
 
 /* the row: logo | box (title over facts) | room. Columns: 1 logo, 2 gap, 3 pad, 4-6 facts, 7 pad, 8 room. */

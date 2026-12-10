@@ -1,22 +1,17 @@
 // CRSP770 (prototype LOOK216 `reporting11.JobsIssues`, owner 08 Dec): the Jobs Issues tab. Stuck jobs first (no free
 // slot will take them: they need the owner), with why each waits; then the jobs that failed or timed out in the last
 // hour, and a link to every failed job in History. A pane with problems takes the problem tone.
-import { Empty, Loading, Page, Pane, TextLink } from '@snap/ui';
-import { Reloadable } from '../../common/listParts';
+import { Empty, Loading, Pane, TextLink } from '@snap/ui';
 import { JOBS_HISTORY, listPath } from '../../common/links';
 import { JobsByRun } from '../../common/runJobs';
 import { TAB_WORDS } from '../../common/words';
-import { JobsTop, useJobIssues } from './jobsTop';
+import { useJobIssues } from './jobsTop';
 
-export function JobsIssuesPage() {
-  return <Reloadable>{() => <JobsIssues />}</Reloadable>;
-}
-
-function JobsIssues() {
+/** The Failed state of Jobs (D514): the jobs that are stuck, and the ones that failed in the last hour. */
+export function JobIssuesPanes() {
   const issues = useJobIssues();
   return (
-    <Page>
-      <JobsTop />
+    <>
       {!issues ? (
         <Loading what="Loading the jobs" />
       ) : (
@@ -52,6 +47,6 @@ function JobsIssues() {
           </Pane>
         </>
       )}
-    </Page>
+    </>
   );
 }

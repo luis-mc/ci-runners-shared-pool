@@ -173,6 +173,7 @@ export const TAB_WORDS = {
   timeline: 'Timeline',
   view: 'View',
   runsSections: 'Runs sections',
+  jobsSections: 'Jobs sections',
   stuck: 'Stuck jobs',
   stuckEmpty: 'No job is stuck. Every waiting job waits for a free slot.',
   failedHour: 'Failed in the last hour',

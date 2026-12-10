@@ -460,6 +460,20 @@ export function Workspace({
   /** The minutes saved today, drawn at the end of the control row; left out while not loaded. */
   savedMinutes?: number | undefined;
 }) {
+  // The drawing fits the visible height: its top is told to the CSS, which sizes the stage from what is left.
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const tell = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.setProperty('--rdr-top', `${Math.round(top)}px`);
+    };
+    tell();
+    const watch = new ResizeObserver(tell);
+    watch.observe(document.documentElement);
+    return () => watch.disconnect();
+  }, []);
   const pause = usePausable(live);
   // A page-picked Tree or Table is always live; the Map (own switch or page-picked) can be paused.
   const pausable = !fixedView || fixedView === 'map';
@@ -564,7 +578,7 @@ export function Workspace({
             ) : null}
           </div>
         )}
-        <div className="rdr-stage">
+        <div className="rdr-stage" ref={stageRef}>
           {fixedView === 'map' ? (
             <div className="rdr-stage__pause">
               <PauseButton pause={pause} />
