@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 10 Dec 2026, 00:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 10 Dec 2026, 00:13 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**187**</sub> | <sub>**999**</sub> | <sub>**68**</sub> |
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**180**</sub> | <sub>**1006**</sub> | <sub>**68**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK240` Themes as CSS prototype: layout + colour scheme = Theme, same content; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -89,7 +89,7 @@ gantt
 
 </details>
 
-## Built, not released (185)
+## Built, not released (178)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -274,23 +274,23 @@ gantt
 | <sub>`LOOK193`</sub> | <sub>Settings values (port P39)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK194`</sub> | <sub>Audit lead and Help words (port P40)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK195`</sub> | <sub>Retire per-layout templates (port P41)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK246`</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK249`</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK250`</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK251`</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK252`</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK253`</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
-| <sub>`LOOK254`</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>09 Dec</sub> | <sub>—</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (61)
+## Shipped in the last 48 hours (68)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK246`</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
+| <sub>`LOOK249`</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
+| <sub>`LOOK250`</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
+| <sub>`LOOK251`</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
+| <sub>`LOOK252`</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
+| <sub>`LOOK253`</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
+| <sub>`LOOK254`</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
 | <sub>`LOOK244`</sub> | <sub>RELEASE-137: CI speed-ups from the LOOK243 audit</sub> | <sub>RELEASE-137</sub> | <sub>09 Dec 19:32</sub> |
 | <sub>`CRSP777`</sub> | <sub>Plugin config update (merged into RELEASE-134, D434)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
 | <sub>`CRSP788`</sub> | <sub>Loading bar draws nothing in the Terminal look (0 px cells)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
@@ -363,7 +363,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>8</sub> | <sub>133</sub> | <sub>626</sub> | <sub>818</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>1</sub> | <sub>54</sub> | <sub>197</sub> | <sub>257</sub> | <sub>78%</sub> |
+| <sub>look</sub> | <sub>1</sub> | <sub>47</sub> | <sub>204</sub> | <sub>257</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
