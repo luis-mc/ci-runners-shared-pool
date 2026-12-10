@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 08:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 08:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**51**</sub> |
+| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**51**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK266` Themes as CSS in the console (LOOK240 port)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -23,11 +23,6 @@ gantt
   R142 merge :r142p2, 2026-12-10T09:30, 2026-12-10T09:35
   R142 install :r142p3, 2026-12-10T09:35, 2026-12-10T09:50
   R142 Live :milestone, r142m, 2026-12-10T09:50, 0m
-  section RELEASE-148
-  R148 agents :done, r148p0, 2026-12-10T07:05, 2026-12-10T08:20
-  R148 ci :active, r148p1, 2026-12-10T08:20, 2026-12-10T09:00
-  R148 merge :r148p2, 2026-12-10T09:00, 2026-12-10T09:05
-  R148 Live :milestone, r148m, 2026-12-10T09:05, 0m
 ```
 
 ### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
@@ -54,23 +49,6 @@ gantt
 | <sub>`LOOK263`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed</sub> |
 | <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-
-</details>
-
-### RELEASE-148 — Four flaky console e2e tests pass every time, with the same strictness
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~09:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>07:05</sub> | <sub>08:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>08:20</sub> | <sub>09:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>09:00</sub> | <sub>09:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
@@ -115,7 +93,7 @@ gantt
 
 </details>
 
-## Built, not released (178)
+## Built, not released (179)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -253,6 +231,7 @@ gantt
 | <sub>`CRSP779`</sub> | <sub>RELEASE-131 CI fix (codegen drift, docs T2, 13 e2e)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP780`</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP781`</sub> | <sub>RELEASE-131 CI fix 3: /help/settings scrolls sideways 4 px at 360 px</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
+| <sub>`CRSP800`</sub> | <sub>Four flaky console e2e tests pass every time, with the same strictness</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK69`</sub> | <sub>Setup section header above tabs</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK70`</sub> | <sub>Pool Overview and Queue Analysis match LOOK54</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK71`</sub> | <sub>Runners list: tags, grouped filters, resize</sub> | <sub>25 Nov ~07:00</sub> | <sub>—</sub> |
@@ -377,7 +356,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>8</sub> | <sub>131</sub> | <sub>636</sub> | <sub>826</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>7</sub> | <sub>132</sub> | <sub>636</sub> | <sub>826</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
