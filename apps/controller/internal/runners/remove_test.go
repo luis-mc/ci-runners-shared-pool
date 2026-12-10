@@ -151,3 +151,58 @@ func TestRemoveWritesOneAuditRow(t *testing.T) {
 		t.Fatalf("audit rows %v", r.au.entries)
 	}
 }
+
+// CRSP795: a runner with no job whose pool container is already stopped is
+// removed at once: the agent finishes, the GitHub registration it could not
+// remove itself is deleted once, and the record goes.
+func TestRemovingAnIdleRunnerWhoseContainerIsStoppedFinishes(t *testing.T) {
+	ctx := context.Background()
+	repos := []PoolRepo{repo(1, "a")}
+	r, p := poolRig(t, &repos)
+	var kid Record
+	for _, k := range r.list(t) {
+		if k.PoolRunnerID == p.ID {
+			kid = k
+		}
+	}
+	r.gh.runners = []github.Runner{{ID: 77, Name: kid.Name, Status: "offline"}}
+	_, finish, err := r.svc.BeginRemove(ctx, p.ID, true, "u")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := finish(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if left := r.list(t); len(left) != 0 {
+		t.Errorf("records left: %+v", left)
+	}
+	if len(r.gh.deleted) != 1 || r.gh.deleted[0] != 77 {
+		t.Errorf("GitHub delete calls = %v, want one for 77", r.gh.deleted)
+	}
+}
+
+// CRSP795: when the agent fails, the row returns to failed with one reason,
+// the same text never twice, and it is not left in `finishing jobs`.
+func TestFailedRemovalReturnsTheRowWithOneReason(t *testing.T) {
+	ctx := context.Background()
+	repos := []PoolRepo{repo(1, "a"), repo(2, "b"), repo(3, "c")}
+	r, p := poolRig(t, &repos)
+	r.ag.rmErr = errors.New("stop failed (exit 1): container is not running")
+	_, finish, err := r.svc.BeginRemove(ctx, p.ID, true, "u")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := finish(ctx); err == nil {
+		t.Fatal("the failure was swallowed")
+	}
+	rec, err := r.store.GetRunner(ctx, p.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec.State == Draining || rec.State == Removing {
+		t.Fatalf("the row stays %s", rec.State)
+	}
+	if n := strings.Count(rec.Reason, "is not running"); n != 1 {
+		t.Errorf("reason says it %d times: %s", n, rec.Reason)
+	}
+}

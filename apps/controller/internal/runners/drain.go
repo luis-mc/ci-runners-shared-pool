@@ -37,6 +37,10 @@ type Drain struct {
 	WarnAfter time.Duration
 	// Timeout of zero means wait until ctx ends.
 	Timeout time.Duration
+	// ErrorTimeout, when set, makes an unreadable idle answer retry every poll
+	// until it has lasted this long; then the drain ends with the one reason.
+	// Zero fails at the first error (fail closed, no retry).
+	ErrorTimeout time.Duration
 	// OnWarn is called once, at WarnAfter, with the blocking job.
 	OnWarn func(job string)
 	// OnStep is told each decision before the slow step it leads to: before the
@@ -88,11 +92,23 @@ func (d Drain) Act(ctx context.Context, act func(ctx context.Context) error) err
 	warned := false
 	lastJob := ""
 	step("asking whether the runner is idle (polls every %s, the warning comes at %s)", poll, warnAfter)
+	var errSince time.Time
 	for {
 		idle, job, err := d.Idle(ctx)
 		if err != nil {
-			return fmt.Errorf("the runner list cannot be read, so no change is made: %w", err)
+			if errSince.IsZero() {
+				errSince = now()
+			}
+			if d.ErrorTimeout <= 0 || now().Sub(errSince) >= d.ErrorTimeout || ctx.Err() != nil {
+				return fmt.Errorf("the runner list cannot be read, so no change is made: %w", err)
+			}
+			step("the runner list cannot be read (%v); asking again", err)
+			if err := sleep(ctx, poll); err != nil {
+				return err
+			}
+			continue
 		}
+		errSince = time.Time{}
 		if idle {
 			step("the runner is idle; acting now")
 			return act(ctx)

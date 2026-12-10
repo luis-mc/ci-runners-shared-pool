@@ -54,6 +54,7 @@ func Register(reg *doctor.Registry) {
 		doctor.NewCheck("runner.labels.generic", doctor.GroupRunner, M1, false, runnerLabelsGeneric),
 		doctor.NewCheck("runner.registrations", doctor.GroupRunner, M1, false, runnerRegistrations),
 		doctor.NewCheck("runner.slots", doctor.GroupRunner, M1, false, runnerSlots),
+		doctor.NewCheck("runner.linux", doctor.GroupRunner, M1, false, runnerLinux),
 		doctor.NewCheck("machine.reset", doctor.GroupMachine, M1, false, machineReset),
 		doctor.NewCheck("runner.tools.plan", doctor.GroupRunner, M1, false, runnerToolsPlan),
 		doctor.NewCheck("runner.tools.same", doctor.GroupRunner, M1, false, runnerToolsSame),

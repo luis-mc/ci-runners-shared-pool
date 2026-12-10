@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 // Peak is the most runners one repository can use on a machine: the pool
@@ -72,4 +73,37 @@ func (s *Service) checkSlotCap(ctx context.Context, m Machine, req AddRequest) e
 // SlotCapText is the doctor's wording for a machine over its slots.
 func SlotCapText(machine string, runners, slots int) string {
 	return fmt.Sprintf("%s has %d runners for one repository and only %d job slots", machine, runners, slots)
+}
+
+// LinuxPoolRunners counts the Linux pool runners of a machine and how many of
+// them can take a job. A runner that is failed, being removed, or whose
+// registrations are all failed takes none (CRSP795). Records only, so the
+// answer is the same one the console shows.
+func LinuxPoolRunners(rs []Record, machineID string) (total, usable int) {
+	kids := map[string][]Record{}
+	for _, r := range rs {
+		if r.PoolRunnerID != "" {
+			kids[r.PoolRunnerID] = append(kids[r.PoolRunnerID], r)
+		}
+	}
+	for _, r := range rs {
+		if r.MachineID != machineID || !IsPoolRunner(r) || r.OS != "linux" {
+			continue
+		}
+		total++
+		if r.State == Failed || r.State == Removing || r.State == Draining || strings.HasPrefix(r.Reason, RemoveFailedPrefix) {
+			continue
+		}
+		ks := kids[r.ID]
+		ok := len(ks) == 0
+		for _, k := range ks {
+			if k.State != Failed && k.State != NotRegistered {
+				ok = true
+			}
+		}
+		if ok {
+			usable++
+		}
+	}
+	return total, usable
 }
