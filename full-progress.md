@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 22:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 22:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**10**</sub> | <sub>**42**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**42**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -30,7 +30,7 @@
 
 </details>
 
-## To do (10)
+## To do (11)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -47,6 +47,7 @@
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~23:15</sub> | <sub>starts 21:25 after v0.1.90 Live; comics CI loop ~1 h 50</sub> |
 | <sub>`OPS104`</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-152 install ~20:20; cloud agent ~2 h + CI ~45 min</sub> |
 | <sub>`OPS105`</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-152 Live ~21:30; cloud agent ~1 h + CI 30 min</sub> |
+| <sub>`OPS106`</sub> | <sub>Apply luismc plugin config delivery 1.98, docs 2.49, setup 1.29</sub> | <sub>11 Dec ~00:30</sub> | <sub>after the radar fix; claude-setup ~30 min + CI ~25 min</sub> |
 
 </details>
 
@@ -323,7 +324,7 @@
 
 </details>
 
-## All tasks by feature (1302)
+## All tasks by feature (1303)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -332,7 +333,7 @@
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>220</sub> | <sub>277</sub> | <sub>81%</sub> |
-| <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>96</sub> | <sub>105</sub> | <sub>97%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>96</sub> | <sub>106</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
