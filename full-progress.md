@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 07:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 08:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**49**</sub> |
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**51**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK266` Themes as CSS in the console (LOOK240 port)
 
 ## Releases in flight (2)
 
@@ -37,7 +37,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~09:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>plan LOOK259 timeline from G0 start 01:24</sub> |
+| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**10 Dec ~09:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>plan LOOK259 timeline from G0 start 01:24</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -115,7 +115,7 @@ gantt
 
 </details>
 
-## Built, not released (180)
+## Built, not released (178)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -253,8 +253,6 @@ gantt
 | <sub>`CRSP779`</sub> | <sub>RELEASE-131 CI fix (codegen drift, docs T2, 13 e2e)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP780`</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP781`</sub> | <sub>RELEASE-131 CI fix 3: /help/settings scrolls sideways 4 px at 360 px</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
-| <sub>`CRSP798`</sub> | <sub>Clean up now ends: done or failed with a reason, never 'Cleaning up' forever</sub> | <sub>10 Dec ~08:30</sub> | <sub>—</sub> |
-| <sub>`CRSP799`</sub> | <sub>Starting a mirror wipe answers 'wiping', never a stale 'ready'</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK69`</sub> | <sub>Setup section header above tabs</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK70`</sub> | <sub>Pool Overview and Queue Analysis match LOOK54</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK71`</sub> | <sub>Runners list: tags, grouped filters, resize</sub> | <sub>25 Nov ~07:00</sub> | <sub>—</sub> |
@@ -305,13 +303,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (55)
+## Shipped in the last 48 hours (57)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP798`</sub> | <sub>Clean up now ends: done or failed with a reason, never 'Cleaning up' forever</sub> | <sub>RELEASE-146</sub> | <sub>10 Dec 08:08</sub> |
+| <sub>`CRSP799`</sub> | <sub>Starting a mirror wipe answers 'wiping', never a stale 'ready'</sub> | <sub>CRSP798</sub> | <sub>10 Dec 08:08</sub> |
 | <sub>`CRSP794`</sub> | <sub>CI: mark narrowed Go reruns with CI_RERUN_FAILED_ONLY for ci-run-times</sub> | <sub>RELEASE-147</sub> | <sub>10 Dec 07:33</sub> |
 | <sub>`CRSP797`</sub> | <sub>Removing an idle pool runner finishes: no endless 'finishing jobs'</sub> | <sub>RELEASE-145</sub> | <sub>10 Dec 05:16</sub> |
 | <sub>`CRSP796`</sub> | <sub>Runner page answers in time: live checks run side by side under one deadline</sub> | <sub>RELEASE-144</sub> | <sub>10 Dec 03:59</sub> |
@@ -377,7 +377,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>8</sub> | <sub>133</sub> | <sub>634</sub> | <sub>826</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>8</sub> | <sub>131</sub> | <sub>636</sub> | <sub>826</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
