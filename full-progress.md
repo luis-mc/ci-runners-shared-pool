@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 22:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 22:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**45**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**46**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -239,13 +239,14 @@
 
 </details>
 
-## Shipped in the last 48 hours (78)
+## Shipped in the last 48 hours (79)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK282`</sub> | <sub>CRT glow missing on buttons (job rows, tabs, filters)</sub> | <sub>—</sub> | <sub>10 Dec 22:37</sub> |
 | <sub>`LOOK278`</sub> | <sub>Prototype: Terminal as a real 80s terminal, 3 machines x 2 CRT levels</sub> | <sub>—</sub> | <sub>10 Dec 22:30</sub> |
 | <sub>`LOOK279`</sub> | <sub>Every layout uses the full window width</sub> | <sub>—</sub> | <sub>10 Dec 22:30</sub> |
 | <sub>`LOOK280`</sub> | <sub>CRT as the third theme axis (Off/Subtle/Full), per-layout defaults</sub> | <sub>—</sub> | <sub>10 Dec 22:30</sub> |
@@ -327,7 +328,7 @@
 
 </details>
 
-## All tasks by feature (1306)
+## All tasks by feature (1307)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -335,7 +336,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>223</sub> | <sub>280</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>224</sub> | <sub>281</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>96</sub> | <sub>106</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
