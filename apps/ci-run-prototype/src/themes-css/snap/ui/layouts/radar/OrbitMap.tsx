@@ -45,6 +45,18 @@ export interface OrbitMapProps {
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
+/** LOOK276: a rim label stays inside the drawing: the repository without its owner, cut with an ellipsis when it still
+ * would pass the edge (the full name is the title of the text). One character of the map's text is about 13.5 units. */
+function rimLabel(name: string, x: number, side: 'start' | 'end' | 'middle'): string {
+  const short = name.replace(/^[^/]+\//, '');
+  const left = x - VIEW_ORBIT.x;
+  const right = VIEW_ORBIT.x + VIEW_ORBIT.w - x;
+  const room =
+    side === 'start' ? right : side === 'end' ? left : 2 * Math.min(left, right);
+  const fit = Math.max(6, Math.floor((room - 8) / 13.5));
+  return short.length <= fit ? short : `${short.slice(0, fit - 1)}…`;
+}
+
 function OrbitMapView({
   model,
   layout,
@@ -231,7 +243,8 @@ function OrbitMapView({
               {d?.glyph}
             </text>
             <text x={tx} y={ty} textAnchor={side} className="rdr-name">
-              {r.repo.name}
+              <title>{r.repo.name}</title>
+              {rimLabel(r.repo.name, tx, side)}
             </text>
             {marks?.get(r.repo.id) ? (
               <g className="rdr-mark">

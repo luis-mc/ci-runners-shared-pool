@@ -43,3 +43,15 @@ Other ledger additions of this task: Pool map has no Map / Tree / Table switch o
 | `RunJobsList` shared part (`ds-jobslist*`) + `RunJobsView`: "All jobs" pane on the run page, matrix groups fold behind a chevron with the worst state, same rule as `RunFlow` | Same part; the job opened is the page's `?job=` |
 | Group boxes of `RunFlow` say `after: <boxes>`; chips longer than the line wrap (`.ds-chip` normal white space, `.ds-chips` min-inline-size 0): nothing overflows at 360/393 | Same CSS |
 | Sample data: run #777 has 9 jobs (decide, lint, 3 unit tests, 3 e2e, package skipped); padevia run gets a `package` job needing the e2e jobs | Prototype data only |
+
+## LOOK276 round 3 (D511, D512)
+
+| Prototype change | Main port |
+| --- | --- |
+| Runs tab row is Timeline · Radar · Pool map · Board · History; the Flow tab is gone (Flow only on the run page); Steps is renamed Board (`?view=board`, `steps` falls back to it) | Same routes and words (`runsViewBoard`) |
+| Timeline: the run chips above it are removed (the filter line already narrows the runs) | Same |
+| Board (`StepBoard` `rich`): one lane per repository (foldable header with counts), six step columns across with one sticky header, no title or detail box; cards carry job, run, slot/machine, wait or elapsed and "Open job page"; a crowded cell has a "+N more" button (accessible name, "Show fewer"); names wrap to two lines; phone stacks lanes and groups cards by step | Shared part change; `VisualJob.runTitle` from `Job.run_title` |
+| Pool map: no side legend, no detail box; the seven step tabs explain themselves by title and aria-label, the legend is one fold "How a job finds a runner"; a picked row opens its facts and "Open job page" in place (overlay over the rows below in the map so the wires keep their rows); no header block (`bare`) | `PoolTree` `info` prop replaces `action` and `facts` |
+| Radar: Pause sits inside the drawing (top-left), a picked node shows a small card inside the drawing (top-right; below on a phone) with Reset and Open; no side column; rim labels drop the owner and are cut inside the drawing (full name in the title) | Same CSS and markup |
+| Filter line (Repository, Machine, Runner + count) on every Runs view; Board and Pool map are narrowed by it in `VisualBody` (`where`); History gains Machine and Runner (runs with a finished job there) | Controller: `machine` and `runner` on the runs list would replace the job look-up |
+| Every Runs view starts one page gap under the tab row, and the content one gap under the filter line (checked by `look269/flow/round3/gap.mjs`); chips wrap, pool-tree rows never widen the page | Same CSS |

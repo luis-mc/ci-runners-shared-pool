@@ -69,10 +69,24 @@ function overviewViewOf(
   };
 }
 
+/** LOOK276 (D512): the filter line of Runs (repository, machine, runner) narrows what a picture draws. */
+export interface WhereFilter {
+  repo?: string | undefined;
+  machine?: string | undefined;
+  runner?: string | undefined;
+}
+
+const keeps = (w: WhereFilter | undefined) => (j: Job) =>
+  (!w?.repo || j.repository === w.repo) &&
+  (!w?.machine || j.machine_id === w.machine) &&
+  (!w?.runner || j.runner_name === w.runner);
+
 export function VisualBody({
   visual,
   view,
+  where,
 }: {
+  where?: WhereFilter | undefined;
   visual: LayoutVisual;
   /** CRSP770: which of the visual's own views the view row picked. */
   view?: string | undefined;
@@ -123,10 +137,23 @@ export function VisualBody({
   const seen = useRef<VisualPool[]>([]);
   const props = useMemo(() => {
     if (!overview || !list) return undefined;
-    const finishedJobs = done ?? [];
+    const keep = keeps(where);
+    const finishedJobs = (done ?? []).filter(keep);
+    const shownMachines = where?.machine
+      ? list.filter((m) => m.id === where.machine)
+      : list;
+    const o = {
+      ...overview,
+      running: overview.running.filter(keep),
+      queued: (overview.queued ?? []).filter(keep),
+    };
+    o.queued_count =
+      where?.repo || where?.machine || where?.runner
+        ? o.queued.length
+        : overview.queued_count;
     const now = visualPool(
-      overview,
-      list.map((m) => withLiveLoad(m, overview)),
+      o,
+      shownMachines.map((m) => withLiveLoad(m, o)),
       finishedJobs,
       nowMs,
       changedAt,
@@ -137,8 +164,8 @@ export function VisualBody({
     return {
       pool: { ...now, history },
       data: overviewViewOf(
-        overview,
-        list,
+        o,
+        shownMachines,
         finishedJobs,
         names ?? [],
         tl,
@@ -149,7 +176,18 @@ export function VisualBody({
       runPath,
       machinePath,
     };
-  }, [overview, list, done, names, tl, nowMs, changedAt]);
+  }, [
+    overview,
+    list,
+    done,
+    names,
+    tl,
+    nowMs,
+    changedAt,
+    where?.repo,
+    where?.machine,
+    where?.runner,
+  ]);
 
   if (failed && !overview)
     return (

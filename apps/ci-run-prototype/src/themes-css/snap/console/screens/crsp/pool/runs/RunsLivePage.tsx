@@ -25,52 +25,20 @@ import {
 import { useLiveJobs, useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import type { RunView } from '../../common/model/types';
-import { RunFlowView } from '../../common/runFlow';
-import { RunPicker, RunsTimeline, usePickedRuns } from '../../common/runsTimeline';
+import { RunsTimeline } from '../../common/runsTimeline';
 import { fact, liveAt } from '../../common/titleLine';
 import { RunsTabs, runsPictureOf, useRunsView } from '../../common/views';
 import { VisualBody } from '../../common/VisualBody';
 import { TOP_WORDS, WORDS } from '../../common/words';
 
-function PickedTimeline({ running, t }: { running: readonly RunView[]; t: number }) {
-  const [picked, setPicked] = usePickedRuns(running);
-  const shown = running.filter((r) => picked.includes(r.def.id));
-  const withJobs = useRunsWithJobs(shown);
+function LiveTimeline({ running, t }: { running: readonly RunView[]; t: number }) {
+  const withJobs = useRunsWithJobs(running);
   return (
-    <Pane title="Timeline" count={shown.length}>
-      <RunPicker runs={running} picked={picked} onPick={setPicked} />
-      {shown.length === 0 ? (
-        <Empty title={WORDS.noPickedRun} />
-      ) : withJobs.state === 'ready' ? (
+    <Pane title="Timeline" count={running.length}>
+      {withJobs.state === 'ready' ? (
         <RunsTimeline runs={withJobs.data} t={t} header folded />
       ) : withJobs.state === 'failed' ? (
         <Message tone="problem">The jobs of these runs could not be read.</Message>
-      ) : (
-        <Loading what="Loading the jobs" />
-      )}
-    </Pane>
-  );
-}
-
-/** LOOK276 (D510): the flow of one run: the first run picked in `?runs=`, else the latest. */
-function FlowPane({ running }: { running: readonly RunView[] }) {
-  const [picked, setPicked] = usePickedRuns(running);
-  const one = running.find((r) => r.def.id === picked[0]) ?? running[0];
-  const withJobs = useRunsWithJobs(one ? [one] : []);
-  const run = withJobs.state === 'ready' ? withJobs.data[0] : undefined;
-  return (
-    <Pane title={WORDS.runsViewFlow} count={run?.jobs.length}>
-      <RunPicker
-        runs={running}
-        picked={one ? [one.def.id] : []}
-        onPick={(ids) => setPicked(ids.slice(-1))}
-      />
-      {!one ? (
-        <Empty title={WORDS.flowNoRun} />
-      ) : run ? (
-        <RunFlowView run={run} />
-      ) : withJobs.state === 'failed' ? (
-        <Message tone="problem">The jobs of this run could not be read.</Message>
       ) : (
         <Loading what="Loading the jobs" />
       )}
@@ -101,6 +69,7 @@ function RunsLive({ reload }: { reload: () => void }) {
   const live = useLiveRuns(listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }));
   const ids = useRunsWhere(f.machine ?? '', f.runner ?? '');
   const picture = runsPictureOf(view);
+  const jobsInView = useLiveJobs(listFilterOf(f));
   return (
     <Page>
       <Load result={live} what="runs" reload={reload} heading="Runs">
@@ -121,27 +90,33 @@ function RunsLive({ reload }: { reload: () => void }) {
               />
               <RunsTabs current={view} />
               <PageControls>
-                {picture ? null : (
-                  <FilterBar
-                    label="Runs"
-                    filters={[
-                      repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                      ...where,
-                    ]}
-                    onChange={setF}
-                    fold={false}
-                    count={plural(running.length, 'run', 'runs')}
-                  />
-                )}
+                <FilterBar
+                  label="Runs"
+                  filters={[
+                    repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+                    ...where,
+                  ]}
+                  onChange={setF}
+                  fold={false}
+                  count={
+                    picture
+                      ? jobsInView.state === 'ready'
+                        ? plural(jobsInView.data.rows.length, 'job', 'jobs')
+                        : ''
+                      : plural(running.length, 'run', 'runs')
+                  }
+                />
               </PageControls>
               {picture ? (
-                <VisualBody visual={picture.visual} view={picture.inner} />
+                <VisualBody
+                  visual={picture.visual}
+                  view={picture.inner}
+                  where={{ repo: f.repo, machine: f.machine, runner: f.runner }}
+                />
               ) : ids === null ? (
                 <Loading what="Loading the jobs" />
-              ) : view === 'flow' ? (
-                <FlowPane running={running} />
               ) : running.length > 0 ? (
-                <PickedTimeline running={running} t={t} />
+                <LiveTimeline running={running} t={t} />
               ) : (
                 <Pane title="Timeline" count={0}>
                   <Empty title={WORDS.noLiveRun} />

@@ -13,7 +13,6 @@ import {
   type Ref,
 } from 'react';
 import { Segmented } from '../Controls';
-import { DetailPane, DETAIL_PANE_WORDS, type DetailPaneWords } from '../DetailPane';
 import { LiveMark, useLiveOptional, useReducedMotion, type LiveWords } from '../Live';
 import {
   NODE_TONE_GLYPH,
@@ -52,7 +51,6 @@ export interface PoolTreeWords {
   views: Record<PoolView, string>;
   /** The table view: the columns job, gate, machine, slot. */
   columns: { job: string; gate: string; machine: string; slot: string };
-  pane: DetailPaneWords;
 }
 
 export type PoolView = 'map' | 'tree' | 'table';
@@ -78,7 +76,6 @@ export const POOL_TREE_WORDS: PoolTreeWords = {
   view: 'View',
   views: { map: 'Map', tree: 'Tree', table: 'Table' },
   columns: { job: 'Job', gate: 'Gate', machine: 'Machine', slot: 'Slot' },
-  pane: DETAIL_PANE_WORDS,
 };
 
 export interface PoolTreeHandle {
@@ -113,10 +110,8 @@ export interface PoolTreeProps {
   headingLevel?: 2 | 3;
   bare?: boolean;
   id?: string;
-  /** The one action of the selected node, for the detail pane. */
-  action?: (node: PoolNode) => ReactNode;
-  /** Facts of the selected node for the detail pane. */
-  facts?: (node: PoolNode) => readonly (readonly [string, string])[];
+  /** LOOK276 (D512): what the selected row shows in place, under itself (no side box): its facts and its link. */
+  info?: (node: PoolNode) => ReactNode;
 }
 
 function Outline({
@@ -132,7 +127,9 @@ function Outline({
   onToggle,
   compact,
   gates,
+  info,
 }: {
+  info?: ((node: PoolNode) => ReactNode) | undefined;
   gates?: Readonly<Record<string, PoolGate>> | undefined;
   rows: readonly TreeRow[];
   side: Side;
@@ -214,6 +211,9 @@ function Outline({
                   {gates[r.node.id]?.label}
                 </span>
               ) : null}
+              {info && r.node.id === selected ? (
+                <div className="ds-pooltree__info">{info(r.node)}</div>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -242,8 +242,7 @@ export function PoolTree({
   headingLevel = 2,
   bare = false,
   id = 'pooltree',
-  action,
-  facts,
+  info,
 }: PoolTreeProps) {
   const live = useLiveOptional();
   const reduced = useReducedMotion();
@@ -286,7 +285,6 @@ export function PoolTree({
   const wires = wireLinks
     .map((l) => ({ l, a: rowIndex(workRows, l.from), b: rowIndex(poolRows, l.to) }))
     .filter((w) => w.a >= 0 && w.b >= 0);
-  const chosen = nodes.find((n) => n.id === selected) ?? null;
   const toggle = (nid: string, o: boolean) =>
     setState((s) => ({ ...s, open: { ...s.open, [nid]: o } }));
   const byId = new Map(nodes.map((n) => [n.id, n] as const));
@@ -302,6 +300,7 @@ export function PoolTree({
     onToggle: toggle,
     compact,
     gates,
+    info,
   };
 
   return (
@@ -429,16 +428,6 @@ export function PoolTree({
                 ))
               )}
             </div>
-          ) : null}
-          {chosen ? (
-            <DetailPane
-              title={chosen.label}
-              tone={chosen.tone}
-              facts={facts?.(chosen) ?? (chosen.note ? [[chosen.kind, chosen.note]] : [])}
-              action={action?.(chosen)}
-              onClose={() => select(null)}
-              words={words.pane}
-            />
           ) : null}
         </div>
       )}

@@ -6,7 +6,11 @@ import { Link } from 'react-router-dom';
 import { LinkButton } from '../../components/Button';
 import { Segmented } from '../../components/Controls';
 import { formatDuration } from '../../components/format';
-import { StepBoard, type StepBoardWords } from '../../components/StepBoard';
+import {
+  STEP_BOARD_WORDS,
+  StepBoard,
+  type StepBoardWords,
+} from '../../components/StepBoard';
 import type { StepJob, StepView } from '../../components/StepBoard.model';
 import {
   STEP_IDS,
@@ -86,6 +90,10 @@ const BOARD_WORDS: StepBoardWords = {
   steps: STEP_NAMES,
   empty: WORDS.board.empty,
   more: WORDS.board.more,
+  moreName: STEP_BOARD_WORDS.moreName,
+  fewer: STEP_BOARD_WORDS.fewer,
+  fewerName: STEP_BOARD_WORDS.fewerName,
+  laneName: STEP_BOARD_WORDS.laneName,
   columns: WORDS.board.columns,
   pane: { close: WORDS.pane.close },
 };

@@ -75,7 +75,7 @@ export const WORDS = {
   runsViewTimeline: 'Timeline',
   runsViewRadar: 'Radar',
   runsViewMap: 'Pool map',
-  runsViewSteps: 'Steps',
+  runsViewBoard: 'Board',
   /** Run header of a timeline: "started 07:58:12". */
   timelineStarted: 'started',
   /** LOOK276 (D510): the Flow tab and the flow of a run. */

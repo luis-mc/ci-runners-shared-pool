@@ -86,6 +86,7 @@ export function visualJobs(
       state,
       repo: j.repository,
       runNumber: j.run_id,
+      runTitle: j.run_title,
       machineId: j.machine_id,
       slot,
       line: runLine(j),

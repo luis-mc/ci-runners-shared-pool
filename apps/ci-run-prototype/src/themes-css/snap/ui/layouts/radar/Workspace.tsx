@@ -518,11 +518,7 @@ export function Workspace({
   return (
     <section className="rdr-ws" aria-label={WORDS.title} data-view={view}>
       <div className="rdr-ws__main">
-        {fixedView === 'map' ? (
-          <div className="rdr-controls">
-            <PauseButton pause={pause} />
-          </div>
-        ) : fixedView ? null : (
+        {fixedView === 'map' ? null : fixedView ? null : (
           <div className="rdr-controls">
             <Segmented<View>
               label={WORDS.view.label}
@@ -568,49 +564,52 @@ export function Workspace({
             ) : null}
           </div>
         )}
-        <div className="rdr-stage">{main}</div>
-        <GateStrip model={model} gate={gate} onGate={setGate} />
-      </div>
-      <div
-        className="rdr-ws__side"
-        data-empty={chosen ? undefined : 'true'}
-        data-tone={chosen?.tone}
-      >
-        <DetailPane
-          title={chosen ? `${chosen.kindWord} ${chosen.name}` : WORDS.pane.title}
-          tone={chosen?.tone}
-          action={
-            target ? (
-              <LinkButton to={target} kind="primary">
-                {WORDS.pane.open} ›
-              </LinkButton>
-            ) : undefined
-          }
-          onClose={() => setSel(null)}
-          words={{ close: WORDS.pane.close }}
-          always
-        >
+        <div className="rdr-stage">
+          {fixedView === 'map' ? (
+            <div className="rdr-stage__pause">
+              <PauseButton pause={pause} />
+            </div>
+          ) : null}
+          {main}
           {chosen ? (
-            <>
-              <p className="rdr-pane__state">
-                <span aria-hidden="true">{chosen.glyph}</span> {chosen.state}
-              </p>
-              {chosen.why ? <p className="rdr-why">{chosen.why}</p> : null}
-              {facts.length > 0 ? (
-                <dl className="ds-detail__facts">
-                  {facts.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-            </>
-          ) : (
-            <p className="rdr-pane__empty">{WORDS.pane.pick}</p>
-          )}
-        </DetailPane>
+            <div className="rdr-ws__card" data-tone={chosen.tone}>
+              <DetailPane
+                title={chosen ? `${chosen.kindWord} ${chosen.name}` : WORDS.pane.title}
+                tone={chosen?.tone}
+                action={
+                  target ? (
+                    <LinkButton to={target} kind="primary">
+                      {WORDS.pane.open} ›
+                    </LinkButton>
+                  ) : undefined
+                }
+                onClose={() => setSel(null)}
+                words={{ close: WORDS.pane.close }}
+                always
+              >
+                {chosen ? (
+                  <>
+                    <p className="rdr-pane__state">
+                      <span aria-hidden="true">{chosen.glyph}</span> {chosen.state}
+                    </p>
+                    {chosen.why ? <p className="rdr-why">{chosen.why}</p> : null}
+                    {facts.length > 0 ? (
+                      <dl className="ds-detail__facts">
+                        {facts.map(([k, v]) => (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd>{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : null}
+                  </>
+                ) : null}
+              </DetailPane>
+            </div>
+          ) : null}
+        </div>
+        <GateStrip model={model} gate={gate} onGate={setGate} />
       </div>
     </section>
   );

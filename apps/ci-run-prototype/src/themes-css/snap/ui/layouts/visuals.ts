@@ -14,6 +14,8 @@ export interface VisualJob {
   state: VisualJobState;
   repo: string;
   runNumber: number;
+  /** LOOK276: the title of its run, when the controller sends it (a card names its run). */
+  runTitle?: string | undefined;
   /** The machine and slot that hold it (running or finished); undefined while it waits. */
   machineId?: string | undefined;
   slot?: number | undefined;

@@ -11,9 +11,10 @@ import {
   resultDef,
   useListFilters,
   useNoCrumbs,
+  useWhereDefs,
 } from '../../common/listParts';
 import { RunsTabs } from '../../common/views';
-import { useFinishedRuns } from '../../common/model/hooks';
+import { useFinishedJobs, useFinishedRuns } from '../../common/model/hooks';
 import { listFilterOf, useRepoNames } from '../../common/model/lists';
 import { useRunTextFilters } from '../../common/model/seams';
 import { RunJobsTable } from '../../common/runJobs';
@@ -30,6 +31,22 @@ function RunsHistory({ reload }: { reload: () => void }) {
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const text = useRunTextFilters();
+  const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
+  // The runs list cannot say where a run's jobs ran: machine and runner narrow the runs to those with a finished job
+  // there (read from the finished jobs), as Runs > Timeline does with the live ones.
+  const there = useFinishedJobs(
+    listFilterOf({
+      ...(f.machine ? { machine: f.machine } : {}),
+      ...(f.runner ? { runner: f.runner } : {}),
+    }),
+    500,
+  );
+  const ids =
+    !f.machine && !f.runner
+      ? undefined
+      : there.state === 'ready'
+        ? new Set(there.data.rows.map((j) => j.run.id))
+        : null;
   const finished = useFinishedRuns(
     listFilterOf(f, f.workflow ? { workflow: f.workflow } : {}),
   );
@@ -41,6 +58,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
         {({ rows, total }) => {
           const past = rows.filter(
             (r) =>
+              (ids === undefined || (ids !== null && ids.has(r.def.id))) &&
               (!f.workflow || r.def.workflow === f.workflow) &&
               (!f.actor || r.def.actor === f.actor),
           );
@@ -65,6 +83,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
                   filters={[
                     resultDef(f.result ?? '', false),
                     repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+                    ...where,
                     ...(text
                       ? [
                           {

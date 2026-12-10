@@ -856,9 +856,39 @@
 }
 
 /* ------------------------------------------------------------------------------------ widths */
-@media (min-width: 1100px) {
-  :root .rdr-ws {
-    grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 27.5rem);
+/* LOOK276 (D512): no column at the side. The drawing takes the full width; Pause sits in its top-left corner and a picked
+   node shows a small card in its top-right corner (below the drawing on a phone). */
+:root .rdr-stage__pause {
+  position: absolute;
+  inset-block-start: var(--ds-space-2);
+  inset-inline-start: var(--ds-space-2);
+  z-index: var(--ds-z-base);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+:root .rdr-ws__card {
+  position: absolute;
+  inset-block-start: var(--ds-space-2);
+  inset-inline-end: var(--ds-space-2);
+  z-index: var(--ds-z-base);
+  inline-size: clamp(15rem, 26%, 21rem);
+  max-block-size: calc(100% - var(--ds-space-4));
+  overflow: auto;
+}
+:root .rdr-ws__card .ds-detail {
+  border-top: 4px solid var(--t, var(--ds-color-border));
+  border-radius: 0;
+  background: var(--ds-color-surface);
+  font-size: var(--ds-size-2);
+}
+@media (max-width: 699px) {
+  :root .rdr-ws__card {
+    position: static;
+    inline-size: auto;
+    max-block-size: none;
+    margin: var(--ds-space-2);
   }
 }
 @media (max-width: 899px) {

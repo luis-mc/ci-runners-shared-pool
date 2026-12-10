@@ -88,6 +88,9 @@ export interface ScreenJob {
   readonly repository: string;
   readonly job_name: string;
   readonly workflow?: string | undefined;
+  /** LOOK276: the run the job belongs to, for a card or a row that names it. */
+  readonly run_id?: number | undefined;
+  readonly run_title?: string | undefined;
   readonly labels: readonly string[];
   readonly state: 'queued' | 'running' | 'done';
   readonly wait_reason?: string | undefined;

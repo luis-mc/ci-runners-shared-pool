@@ -31,6 +31,10 @@ export interface StepJob {
   update: string;
   /** A short label that tells jobs of different groups apart (a run tag). */
   tag?: string | undefined;
+  /** LOOK276 (D512): the lane (repository) a rich board puts the card in. */
+  group?: string | undefined;
+  /** LOOK276: the lines a rich card carries itself (run, where, time); the page words them. */
+  lines?: readonly string[] | undefined;
   /** Facts for the detail pane, as label and value. */
   facts?: readonly (readonly [string, string])[] | undefined;
 }
