@@ -22,6 +22,7 @@ func (s *sup) tickWith(extra ...string) string {
 	s.t.Helper()
 	cmd := exec.CommandContext(s.t.Context(), "sh", script(s.t, "pool-supervisor.sh"))
 	cmd.Env = append(s.env(), extra...)
+	cmd.WaitDelay = 3 * time.Second // an orphan that holds the pipe never blocks the test
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		s.t.Fatalf("%v\n%s", err, out)
@@ -215,6 +216,7 @@ func TestSupervisorEndsAListenerThatStaysAliveButNeverConnects(t *testing.T) {
 	// the console sees it through list.sh
 	l := exec.CommandContext(t.Context(), "sh", script(t, "list.sh"))
 	l.Env = s.env()
+	l.WaitDelay = 3 * time.Second
 	got, err := l.CombinedOutput()
 	if err != nil || !strings.HasPrefix(string(got), "r1|0||its listener could not connect to GitHub") {
 		t.Fatalf("list.sh: %q %v", got, err)
@@ -298,6 +300,7 @@ func TestRemoveRunnerEndsTheListenerThenDeletesTheFolderAndEveryMarker(t *testin
 	}
 	cmd := exec.CommandContext(t.Context(), "sh", rm, "r1")
 	cmd.Env = append(s.env(), "CRSP_KILL_AFTER=1", "CRSP_REMOVE_WAIT=20")
+	cmd.WaitDelay = 3 * time.Second
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
@@ -318,6 +321,7 @@ func TestRemoveRunnerEndsTheListenerThenDeletesTheFolderAndEveryMarker(t *testin
 	// removing twice is fine
 	cmd2 := exec.CommandContext(t.Context(), "sh", rm, "r1")
 	cmd2.Env = cmd.Env
+	cmd2.WaitDelay = 3 * time.Second
 	if out, err := cmd2.CombinedOutput(); err != nil {
 		t.Fatalf("second remove: %v\n%s", err, out)
 	}
@@ -364,6 +368,7 @@ func TestHelpersRunOneAtATimeAndAreBounded(t *testing.T) {
 		start := time.Now()
 		cmd := exec.CommandContext(t.Context(), "sh", l)
 		cmd.Env = append(s.env(), extra...)
+		cmd.WaitDelay = 3 * time.Second // the killed helper's child may still hold the pipe
 		out, err := cmd.CombinedOutput()
 		return string(out), time.Since(start), err
 	}
@@ -391,7 +396,7 @@ func TestHelpersRunOneAtATimeAndAreBounded(t *testing.T) {
 	}
 	// a helper that hangs is killed at its bound
 	fake := t.TempDir()
-	(&pool{t: t}).write(filepath.Join(fake, "head"), "#!/bin/sh\nexec sleep 60\n")
+	(&pool{t: t}).write(filepath.Join(fake, "head"), "#!/bin/sh\nexec sleep 15\n")
 	if err := os.Chmod(filepath.Join(fake, "head"), 0o755); err != nil {
 		t.Fatal(err)
 	}
