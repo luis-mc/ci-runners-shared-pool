@@ -27,7 +27,7 @@ import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import type { JobItem } from '../../common/model/types';
 import { JobsByRun } from '../../common/runJobs';
 import { RunsTimeline } from '../../common/runsTimeline';
-import { ViewTabs, isVisualView, useLayoutVisual, useView } from '../../common/views';
+import { ViewTabs, pictureOf, useView } from '../../common/views';
 import { VisualBody } from '../../common/VisualBody';
 import { WORDS } from '../../common/words';
 import { JobsTop } from './jobsTop';
@@ -76,14 +76,13 @@ export function JobsLivePage() {
 
 function JobsLive({ reload }: { reload: () => void }) {
   const t = useNow() / 1000;
-  const visual = useLayoutVisual();
   const [view, setView] = useView();
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
   const live = useLiveJobs(listFilterOf(f));
   const jobState = f.state ?? '';
-  const picture = isVisualView(view, visual);
+  const picture = pictureOf(view);
   return (
     <Page>
       <JobsTop />
@@ -122,8 +121,8 @@ function JobsLive({ reload }: { reload: () => void }) {
                   />
                 )}
               </PageControls>
-              {picture && visual ? (
-                <VisualBody visual={visual} view={view} />
+              {picture ? (
+                <VisualBody visual={picture.visual} />
               ) : (
                 <Pane title="Active jobs" count={items.length}>
                   {items.length === 0 ? (
