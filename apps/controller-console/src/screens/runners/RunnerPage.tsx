@@ -60,7 +60,7 @@ export function cleanOutcomeText(
   if (timedOut) {
     return {
       tone: 'problem',
-      text: 'Clean up did not finish in 90 seconds. A job may still run, or the machine did not answer. The runner stays not clean.',
+      text: 'Clean up did not finish in 4 minutes. A job may still run, or the machine did not answer. The runner stays not clean.',
     };
   }
   const t = uncleanReason?.trim().replace(/[.!?]$/, '');
@@ -68,8 +68,8 @@ export function cleanOutcomeText(
   return { tone: 'done', text: 'Cleaned up. The runner takes jobs again.' };
 }
 
-/** How long Clean up now may stay pending before the page says it did not finish. */
-export const CLEAN_WAIT_MS = 90_000;
+/** How long Clean up now may stay pending before the page says it did not finish: a little over the three minutes the controller gives it (CRSP798). */
+export const CLEAN_WAIT_MS = 240_000;
 
 export const TEMP_LINE = 'Temporary files of each job are always removed.';
 

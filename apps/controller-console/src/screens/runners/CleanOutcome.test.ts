@@ -21,7 +21,7 @@ describe('cleanOutcomeText', () => {
   it('says so when no result came in time', () => {
     const o = cleanOutcomeText('left C:\\work\\x', true);
     expect(o.tone).toBe('problem');
-    expect(o.text).toContain('did not finish in 90 seconds');
+    expect(o.text).toContain('did not finish in 4 minutes');
   });
 });
 

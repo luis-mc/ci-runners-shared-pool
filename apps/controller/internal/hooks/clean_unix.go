@@ -15,7 +15,7 @@ func NewCleaner(getenv func(string) string, phase string, log func(string)) *Cle
 	return &Cleaner{
 		Getenv: getenv, Phase: phase, Self: strconv.Itoa(os.Getuid()), Pid: int64(os.Getpid()),
 		Procs: runnerprocs.List, Owner: fileOwner, Shared: []string{"/tmp"}, Log: log,
-		End: runnerprocs.End,
+		End: runnerprocs.End, Locker: runnerprocs.LockedBy,
 	}
 }
 
