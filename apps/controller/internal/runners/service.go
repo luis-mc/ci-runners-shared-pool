@@ -111,6 +111,10 @@ type Service struct {
 	rereg   map[string]reregTry // runner id to its failed tries
 	held    map[string]string   // runner id to the reason it was last held
 
+	// CleanNowTimeout is how long a Clean up now may take before it ends as
+	// failed with a reason; zero is DefaultCleanNowTimeout (CRSP798).
+	CleanNowTimeout time.Duration
+
 	// LogInfo writes one INFO line; nil writes nothing.
 	LogInfo func(line string)
 	// Services lists the OS services of a machine, from its agent. Nil means
@@ -133,9 +137,9 @@ type Service struct {
 	removals   map[string]*removal // the removal now running for a runner id (CRSP797)
 	paused     map[string]bool
 
-	hygMu        sync.Mutex      // guards clearPending
-	clearPending map[string]bool // machine|runner name -> a cache clear was asked
-	cleanNow     map[string]bool // machine|runner name -> a Clean up now was asked (CRSP717)
+	hygMu        sync.Mutex           // guards clearPending
+	clearPending map[string]bool      // machine|runner name -> a cache clear was asked
+	cleanNow     map[string]*cleanAsk // machine|runner name -> the Clean up now it waits for (CRSP717, CRSP798)
 
 	legacyMu    sync.Mutex     // guards legacyTries
 	legacyTries map[string]int // runner id -> failed tries to remove a light runner left by an older version

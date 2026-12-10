@@ -16,7 +16,7 @@ func NewCleaner(getenv func(string) string, phase string, log func(string)) *Cle
 	self := currentSID()
 	return &Cleaner{
 		Getenv: getenv, Phase: phase, Self: self, Pid: int64(os.Getpid()),
-		Procs: runnerprocs.List, Log: log,
+		Procs: runnerprocs.List, Log: log, Locker: runnerprocs.LockedBy,
 		Owner: func(fs.FileInfo) string { return self },
 		End:   runnerprocs.End,
 	}

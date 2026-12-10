@@ -396,6 +396,7 @@ var templates = map[string]string{
 	"runner.clean":                               "crsp cleaned a runner[: {note}]",
 	"runner.clear_cache":                         "{who} cleared a runner's cache",
 	"runner.clean_now":                           "{who} asked a runner to clean up now",
+	"runner.clean_step":                          "crsp took a step to clean up a runner[: {note}]",
 	"runner.creating_settled":                    "A runner finished being created[: {note}]",
 	"runner.delete_offline":                      "crsp deleted an offline runner[: {note}]",
 	"runner.draining":                            "{who} set a runner to finish its job and stop[: {note}]",
