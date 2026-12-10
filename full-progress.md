@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 01:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 02:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**45**</sub> |
+| <sub>**0**</sub> | <sub>**9**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**45**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -53,12 +53,12 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK260`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec ~02:35</sub> | <sub>—</sub> |
-| <sub>`LOOK261`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK262`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK263`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK264`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK265`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK261`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec ~05:10</sub> | <sub>—</sub> |
+| <sub>`LOOK262`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>—</sub> |
+| <sub>`LOOK263`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>—</sub> |
+| <sub>`LOOK264`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec ~04:30</sub> | <sub>—</sub> |
+| <sub>`LOOK265`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec ~04:25</sub> | <sub>—</sub> |
+| <sub>`LOOK260`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -398,7 +398,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>630</sub> | <sub>821</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>48</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
