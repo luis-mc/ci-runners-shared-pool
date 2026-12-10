@@ -261,8 +261,8 @@
     {
       "name": "unit-ts",
       "scope": "changed+dependents",
-      "run": "pnpm vitest run --project unit --testTimeout=10000 --passWithNoTests {affected_dirs}",
-      "run_full": "pnpm vitest run --project unit --testTimeout=10000",
+      "run": "pnpm vitest run --project web --project site --project ui --project design --testTimeout=10000 --passWithNoTests {affected_dirs}",
+      "run_full": "pnpm vitest run --project web --project site --project ui --project design --testTimeout=10000",
       "env": {
         "CI": "true"
       },
