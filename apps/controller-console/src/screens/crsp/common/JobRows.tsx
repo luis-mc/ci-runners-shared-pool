@@ -80,7 +80,12 @@ export function jobColumns(history: boolean): Column<JobItem>[] {
     {
       id: 'time',
       header: history ? WORDS.took : WORDS.runningFor,
-      cell: (r) => (r.state === 'waiting' ? 'not started' : dur(r.ran)),
+      cell: (r) =>
+        r.state === 'waiting'
+          ? 'not started'
+          : r.state === 'unknown'
+            ? WORDS.resultUnknown
+            : dur(r.ran),
       sort: (r) => r.ran,
       line: 1,
     },

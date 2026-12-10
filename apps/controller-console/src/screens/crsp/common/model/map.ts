@@ -227,6 +227,7 @@ function runViewOf(
     RunView['counts']
   >;
   for (const j of jobs) {
+    if (j.state === 'unknown') continue; // result not known yet: counted nowhere until GitHub says
     const k =
       j.state === 'timed out' ? 'failed' : j.state === 'upcoming' ? 'waiting' : j.state;
     if (k in counts) counts[k] += 1;
