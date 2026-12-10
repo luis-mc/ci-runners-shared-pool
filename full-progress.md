@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 20:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 20:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**7**</sub> | <sub>**38**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**7**</sub> | <sub>**39**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -20,7 +20,7 @@ gantt
   section RELEASE-152
   R152 ci :done, r152p0, 2026-12-10T19:12, 2026-12-10T19:57
   R152 merge :done, r152p1, 2026-12-10T19:57, 2026-12-10T20:00
-  R152 install :active, r152p2, 2026-12-10T20:00, 2026-12-10T20:20
+  R152 install :done, r152p2, 2026-12-10T20:00, 2026-12-10T20:20
   R152 Live :milestone, r152m, 2026-12-10T20:20, 0m
 ```
 
@@ -33,7 +33,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~20:20**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 20:17 UTC** · CI 4 workflows: 4 passed
+**RELEASE-152 CI as of 20:21 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -46,7 +46,7 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Ci</sub> | <sub>19:12</sub> | <sub>19:57</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>19:57</sub> | <sub>20:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:00</sub> | <sub>20:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>20:00</sub> | <sub>20:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -56,15 +56,14 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK276`</sub> | <sub>Flow view: run job graph (needs arrows, matrix box) on Runs tab + run page</sub> | <sub>10 Dec ~21:15</sub> | <sub>from 19:58: edits 10, cards/map 25, repo lanes 20, filters 20, checks 10 min</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~19:10</sub> | <sub>waits RELEASE-152 install ~18:37, then comics CI rerun ~30 min</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~23:00</sub> | <sub>RELEASE-152 CI+install ~21:15, then comics CI loop ~1 h 45</sub> |
 
 </details>
 
@@ -288,13 +287,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (71)
+## Shipped in the last 48 hours (72)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK276`</sub> | <sub>Flow view: run job graph (needs arrows, matrix box) on Runs tab + run page</sub> | <sub>—</sub> | <sub>10 Dec 20:20</sub> |
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>—</sub> | <sub>10 Dec 20:17</sub> |
 | <sub>`LOOK262`</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:17</sub> |
 | <sub>`LOOK263`</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:17</sub> |
@@ -377,7 +377,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>8</sub> | <sub>132</sub> | <sub>643</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>218</sub> | <sub>275</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>47</sub> | <sub>219</sub> | <sub>275</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>2</sub> | <sub>0</sub> | <sub>96</sub> | <sub>104</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
