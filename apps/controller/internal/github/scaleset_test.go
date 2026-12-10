@@ -192,7 +192,7 @@ func TestScaleSetDemandJobs(t *testing.T) {
 	if s := nextJob(t, ch); s.Status != "in_progress" || s.RunnerName != "crsp-job-7" {
 		t.Fatalf("started job = %+v", s)
 	}
-	if c := nextJob(t, ch); c.Status != "completed" || c.Conclusion != "succeeded" {
+	if c := nextJob(t, ch); c.Status != "completed" || c.Conclusion != "success" {
 		t.Fatalf("completed job = %+v", c)
 	}
 	// The last message is acknowledged right after its job was handed on.
@@ -264,5 +264,14 @@ func TestScaleSetAPIChangeEndsStream(t *testing.T) {
 func TestScaleSetNeedsSetup(t *testing.T) {
 	if _, err := (&ScaleSetDemand{}).Jobs(context.Background()); err == nil {
 		t.Fatal("a source with no setup must refuse to start")
+	}
+}
+
+func TestScaleSetConclusionWords(t *testing.T) { // CRSP804: a completed scale-set job always carries a conclusion
+	for in, want := range map[string]string{"succeeded": "success", "Failed": "failure", "canceled": "cancelled",
+		"abandoned": "cancelled", "ignored": "skipped", "": "", "odd": "odd"} {
+		if got := scaleSetConclusion(in); got != want {
+			t.Errorf("scaleSetConclusion(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

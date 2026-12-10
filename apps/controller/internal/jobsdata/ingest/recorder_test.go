@@ -510,3 +510,25 @@ func TestFactsCarryTheLoadAtStartToTheUsageStore(t *testing.T) {
 		t.Fatal("usage written without a load")
 	}
 }
+
+// CRSP804: the poller reports a job that left the open list as "completed" with no conclusion and no end time.
+// That is not GitHub's result: the job must not become done without a result.
+func TestOnJobCompletedWithoutConclusionDoesNotFinishJob(t *testing.T) {
+	st := newStore()
+	r := newRecorder(st, nil, nil)
+	ctx := context.Background()
+	run := ghJob(1, "in_progress")
+	run.StartedAt = t0.Add(time.Minute)
+	_ = r.OnJob(ctx, run)
+	n := st.upserts
+	_ = r.OnJob(ctx, ghJob(1, "completed")) // gone from the open list
+	if st.upserts != n || st.jobs[1].State != jobsdata.Running || st.jobs[1].Result != "" {
+		t.Fatalf("a completion with no result finished the job: %+v", st.jobs[1])
+	}
+	done := ghJob(1, "completed")
+	done.Conclusion, done.CompletedAt = "success", t0.Add(5*time.Minute)
+	_ = r.OnJob(ctx, done)
+	if j := st.jobs[1]; j.State != jobsdata.Done || j.Result != jobsdata.Success || j.CompletedAt.IsZero() {
+		t.Fatalf("GitHub's own end must finish the job: %+v", j)
+	}
+}

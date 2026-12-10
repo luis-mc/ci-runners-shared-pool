@@ -10,6 +10,7 @@ export const WORDS = {
   notStarted: 'not started',
   notQueued: 'not queued yet',
   skipped: 'skipped',
+  resultUnknown: 'result not known yet',
   // Fact and column names.
   queueWait: 'Queue wait',
   queueWaitAll: 'Queue wait in all',
@@ -99,6 +100,7 @@ export const runWord = (run: Pick<RunDef, 'number' | 'title'>): string =>
 export function jobTimeWord(j: JobView): string {
   if (j.state === 'upcoming') return WORDS.notQueued;
   if (j.state === 'skipped') return WORDS.skipped;
+  if (j.state === 'unknown') return WORDS.resultUnknown;
   if (j.state === 'waiting') return `waits ${dur(j.waited)}`;
   if (j.state === 'cancelled' && !j.elapsed) return 'cancelled in the queue';
   return dur(j.elapsed);
