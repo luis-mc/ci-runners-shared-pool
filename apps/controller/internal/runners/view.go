@@ -212,6 +212,12 @@ func (s *Service) machineNames(ctx context.Context, recs []Record) map[string]st
 	return names
 }
 
+// liveLookupTimeout bounds each live read (GitHub, the agent) of a runner
+// lookup: a machine whose agent or pool container does not answer must not keep
+// the runner page on "Loading the runner". The view then shows what is stored
+// and says the live facts are not known (CRSP795).
+var liveLookupTimeout = 8 * time.Second
+
 type ghList struct {
 	ok   bool
 	list []github.Runner
@@ -243,7 +249,9 @@ func (s *Service) views(ctx context.Context, recs []Record, live bool) []View {
 				key := ghKey(r.Scope)
 				l, seen := gh[key]
 				if !seen {
-					l = s.githubList(ctx, r.Scope)
+					lctx, cancel := context.WithTimeout(ctx, liveLookupTimeout)
+					l = s.githubList(lctx, r.Scope)
+					cancel()
 					gh[key] = l
 				}
 				f.GitHubKnown = l.ok
@@ -251,9 +259,11 @@ func (s *Service) views(ctx context.Context, recs []Record, live bool) []View {
 				if r.Kind == "persistent" && s.Services != nil {
 					m, seen := svc[r.MachineID]
 					if !seen {
-						if found, err := s.Services(ctx, r.MachineID); err == nil {
+						sctx, cancel := context.WithTimeout(ctx, liveLookupTimeout)
+						if found, err := s.Services(sctx, r.MachineID); err == nil {
 							m = serviceMap(found)
 						}
+						cancel()
 						svc[r.MachineID] = m
 					}
 					if m != nil {
