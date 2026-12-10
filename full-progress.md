@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 20:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 20:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**7**</sub> | <sub>**39**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**39**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~20:20**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 20:46 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-152 CI as of 20:55 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>elapsed 14m 33s</sub> | <sub>[CI run 48640937167 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640937167 "CI run 48640937167 · pull request on CRSP803-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>elapsed 23m 33s</sub> | <sub>[CI run 48640937167 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640937167 "CI run 48640937167 · pull request on CRSP803-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 45s</sub> | <sub>[dev-standards run 48640936701 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936701 "dev-standards run 48640936701 · pull request on CRSP803-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 1m 14s</sub> | <sub>[Package run 48640936697 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936697 "Package run 48640936697 · pull request on CRSP803-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 1m 22s</sub> | <sub>[website run 48640936747 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936747 "website run 48640936747 · pull request on CRSP803-integration")</sub> |
@@ -83,7 +83,7 @@ gantt
 
 </details>
 
-## To do (7)
+## To do (8)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -97,6 +97,7 @@ gantt
 | <sub>`LOOK274`</sub> | <sub>Pixel: logo + palette bar left-aligned; one bar fill colour, clear vs track</sub> | <sub>10 Dec ~21:15</sub> | <sub>after LOOK271 ~20:35, then ~40 min local CSS fix</sub> |
 | <sub>`LOOK275`</sub> | <sub>Port Prototype changes to console: timeline, Runs tabs, top-bar live mark</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-142 ~21:15 + LOOK274 ~21:15; cloud port ~2 h + CI ~45 min</sub> |
 | <sub>`OPS104`</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-152 install ~20:20; cloud agent ~2 h + CI ~45 min</sub> |
+| <sub>`OPS105`</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-152 Live ~21:30; cloud agent ~1 h + CI 30 min</sub> |
 
 </details>
 
@@ -370,7 +371,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1300)
+## All tasks by feature (1301)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -379,7 +380,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>8</sub> | <sub>132</sub> | <sub>643</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>219</sub> | <sub>276</sub> | <sub>81%</sub> |
-| <sub>operations</sub> | <sub>2</sub> | <sub>0</sub> | <sub>96</sub> | <sub>104</sub> | <sub>98%</sub> |
+| <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>96</sub> | <sub>105</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
