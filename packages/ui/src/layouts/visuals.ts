@@ -3,12 +3,12 @@
 // the last minute, the clock and the console-shaped `data` a layout's own parts read); it fetches nothing and holds no
 // demo data. `Visual` is lazy per layout, so a layout loads only its own visual. Subpath export `@crsp/ui/visuals`.
 import { lazy, type ComponentType } from 'react';
-import type { LayoutSlug, OverviewScreenData } from './registry';
+import type { OverviewScreenData } from './registry';
 
 /**
  * LOOK260 (D458): the 11 pictures every layout offers as a view of Pool > Runs and Jobs, after List and Timeline, in
- * the fixed order of the tab row (web-console 4.6). `VISUALS` below is still keyed by layout slug; group LOOK264 re-keys
- * it by `PictureId` (entries unchanged).
+ * the fixed order of the tab row (web-console 4.6). `VISUALS` below is keyed by picture id (LOOK264): a picture is
+ * drawn the same in every layout; each layout's CSS only restyles it.
  */
 export const PICTURE_IDS = [
   'steps',
@@ -91,89 +91,87 @@ export interface VisualProps {
 }
 
 export interface LayoutVisual {
-  /** The tab name under Pool, and the page title: "Radar", "Pool map", "Gates". */
+  /** The tab name of the picture on Runs and Jobs, and its title: "Radar", "Pool map", "Gates". */
   name: string;
   /** The last part of the address: `/pool/<path>`. */
   path: string;
-  /** One line under the title: what the picture shows. */
+  /** One line: what the picture shows. */
   lead: string;
-  /** Set when the layout has no visual of its own and this is the plainest fitting form: why. */
-  plain?: string | undefined;
-  /** CRSP770 (prototype LOOK227, D374): more than one picture; each is its own tab of the page's view row (value,
-   * label). The first is the default. Left out: one tab, named `name`, value `visual`. */
-  views?: readonly { value: string; label: string }[] | undefined;
+  /** The `view` the visual is handed when it draws more than one picture (Radar: `visual`, `tree`, `table`). */
+  inner?: string | undefined;
   Visual: ComponentType<VisualProps>;
 }
 
 type Loader = () => Promise<{ Visual: ComponentType<VisualProps> }>;
 const lz = (load: Loader) => lazy(() => load().then((m) => ({ default: m.Visual })));
+type BoardLoader = () => Promise<{ BoardVisual: ComponentType<VisualProps> }>;
+const lzBoard = (load: BoardLoader) =>
+  lazy(() => load().then((m) => ({ default: m.BoardVisual })));
 
-const PLAIN_LEAD =
-  'Each machine’s slots, then every job by the step it is in. Open a job for its screen.';
-/** The plainest fitting form (one shared visual) for a layout with no picture of its own: why. */
-const plain = (why: string, Visual: LayoutVisual['Visual']): LayoutVisual => ({
-  name: 'Steps',
-  path: 'steps',
-  lead: PLAIN_LEAD,
-  plain: why,
-  Visual,
-});
+const radar = lz(() => import('./radar/visual'));
+const RADAR_LEAD =
+  'The pool as a radar: machines and their slots on the inner ring, repositories on the rim, a waiting job on the ring of the gate that stops it. Pick a node, then Open.';
 
-export const VISUALS: Readonly<Record<LayoutSlug, LayoutVisual>> = {
-  bulletin: {
+/** The pictures, by id (LOOK264, D458). Each `Visual` is lazy, so a page loads only the picture it draws. */
+export const VISUALS: Readonly<Record<PictureId, LayoutVisual>> = {
+  steps: {
+    name: 'Steps',
+    path: 'steps',
+    lead: 'Each machine’s slots, then every job by the step it is in. Open a job for its screen.',
+    Visual: lz(() => import('./current/visual')),
+  },
+  board: {
+    name: 'Board',
+    path: 'board',
+    lead: 'Each repository as a lane, its jobs as chips in the step they are in.',
+    Visual: lzBoard(() => import('./bulletin/visual')),
+  },
+  radar: {
+    name: 'Radar',
+    path: 'radar',
+    lead: RADAR_LEAD,
+    inner: 'visual',
+    Visual: radar,
+  },
+  tree: { name: 'Tree', path: 'tree', lead: RADAR_LEAD, inner: 'tree', Visual: radar },
+  table: {
+    name: 'Table',
+    path: 'table',
+    lead: RADAR_LEAD,
+    inner: 'table',
+    Visual: radar,
+  },
+  map: {
     name: 'Pool map',
     path: 'map',
     lead: 'The seven gates a job passes, the jobs on one side and the machine slots on the other, a wire from each running job to its slot.',
     Visual: lz(() => import('./bulletin/visual')),
   },
-  current: plain(
-    'Current (Terminal) has no picture of its own: its Overview is the step board, so this page shows the same plain form, each machine’s slots and the jobs by step.',
-    lz(() => import('./current/visual')),
-  ),
   gates: {
     name: 'Gates',
     path: 'gates',
     lead: 'Each job in the column of the gate it is at, the machine rack beside it. Press a job to light its route to its slot.',
     Visual: lz(() => import('./gates/visual')),
   },
-  mission: {
+  telemetry: {
     name: 'Telemetry',
     path: 'telemetry',
     lead: 'The counts as big numerals, then every slot’s jobs over time in one view. Open a bar for its job.',
     Visual: lz(() => import('./mission/visual')),
   },
-  neon: plain(
-    'Neon has no template of its own, only a frame and a skin: the shared slot rows and step board are what its tubes light.',
-    lz(() => import('./neon/visual')),
-  ),
-  phosphor: plain(
-    'Phosphor has no template of its own, only a frame and a skin: the shared slot rows and step board are what its glow paints.',
-    lz(() => import('./phosphor/visual')),
-  ),
-  pixel: {
+  yard: {
     name: 'Yard',
     path: 'yard',
     lead: 'Each machine as a yard row: sprite, block meters and one bay per slot with a bot in the busy ones. Below, every job in the step it is in.',
     Visual: lz(() => import('./pixel/visual')),
   },
-  prompt: {
+  session: {
     name: 'Session',
     path: 'session',
     lead: 'The pool as shell output: the counts, then one command block per machine with its jobs as lines. Open a line for its job.',
     Visual: lz(() => import('./prompt/visual')),
   },
-  radar: {
-    name: 'Radar',
-    path: 'radar',
-    views: [
-      { value: 'visual', label: 'Radar' },
-      { value: 'tree', label: 'Tree' },
-      { value: 'table', label: 'Table' },
-    ],
-    lead: 'The pool as a radar: machines and their slots on the inner ring, repositories on the rim, a waiting job on the ring of the gate that stops it. Pick a node, then Open.',
-    Visual: lz(() => import('./radar/visual')),
-  },
-  sheet: {
+  worksheet: {
     name: 'Worksheet',
     path: 'worksheet',
     lead: 'The pool as worksheet rows: a band per machine, a row per slot with its job, then the jobs that wait.',
