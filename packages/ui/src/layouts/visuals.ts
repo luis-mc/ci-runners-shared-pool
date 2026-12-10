@@ -123,9 +123,21 @@ export const VISUALS: Readonly<Record<PictureId, LayoutVisual>> = {
     lead: 'Each repository as a lane, its jobs as chips in the step they are in.',
     Visual: lz(() => import('./bulletin/overview/BoardVisual')),
   },
-  radar: { name: 'Radar', path: 'radar', lead: RADAR_LEAD, inner: 'visual', Visual: radar },
+  radar: {
+    name: 'Radar',
+    path: 'radar',
+    lead: RADAR_LEAD,
+    inner: 'visual',
+    Visual: radar,
+  },
   tree: { name: 'Tree', path: 'tree', lead: RADAR_LEAD, inner: 'tree', Visual: radar },
-  table: { name: 'Table', path: 'table', lead: RADAR_LEAD, inner: 'table', Visual: radar },
+  table: {
+    name: 'Table',
+    path: 'table',
+    lead: RADAR_LEAD,
+    inner: 'table',
+    Visual: radar,
+  },
   map: {
     name: 'Pool map',
     path: 'map',

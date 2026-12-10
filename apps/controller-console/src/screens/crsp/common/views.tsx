@@ -3,7 +3,12 @@
 // Radar, Tree, Table, Pool map, Gates, Telemetry, Yard, Session, Worksheet). The shared `Tabs` part wraps the 13 tabs
 // on a phone (D470). The page keeps the choice in the address (`?view=`) so a link opens the page as it was.
 import { Tabs } from '@crsp/ui';
-import { PICTURE_IDS, VISUALS, type LayoutVisual, type PictureId } from '@crsp/ui/visuals';
+import {
+  PICTURE_IDS,
+  VISUALS,
+  type LayoutVisual,
+  type PictureId,
+} from '@crsp/ui/visuals';
 import { useSearchParams } from 'react-router-dom';
 import { TAB_WORDS } from './words';
 
