@@ -188,14 +188,14 @@ Tests run once, not per layout:
   -- LOOK259 / D461: Themes as CSS (D442) give every layout every view; a look saved before it resets once to the
   -- default Theme (Terminal + default colours). Mode, text size and graphs are kept.
   UPDATE user_preferences SET layout = 'current', theme_id = 'default';
-  ALTER TABLE user_preferences ALTER COLUMN layout SET DEFAULT 'current';  -- only if the dialect allows; else skip
   -- +goose Down
   SELECT 1; -- the old choices are not kept; nothing to restore
   ```
-  (SQLite and Postgres both? check `store` dialect at build; goose runs it once per database, so a reset happens once.)
+  The store is SQLite (`goose.DialectSQLite3`): no column-default change (SQLite cannot alter a default; the service always
+  writes `layout`, so the 00055 default `current` is already right). Goose runs it once per database: one reset.
 - Go tests (`internal/auth/preferences_test.go`, `internal/store/authstore_test.go`): new cases "no record reads Terminal
   + default", "a record saved as bulletin/radar reads current/default after migration 00062", "mode/text size/graphs
-  survive the migration". Existing cases that assert `bulletin` as the default are owner-changed by D461 (assertion
+  survive the migration". Existing cases that assert `bulletin` as the default (e.g. `preferences_test.go:73`) are owner-changed by D461 (assertion
   replaced by `current`, not loosened; PR body cites D461).
 
 ### 3.4 Browser side (group G4)
@@ -232,3 +232,124 @@ Tests run once, not per layout:
   works with any layout.*
 - View tabs (section 2): *Steps, Board, Radar, Tree, Table, Pool map, Gates, Telemetry, Yard, Session, Worksheet*.
 - Account: *Signed in to GitHub*, *GitHub sign-in ended* (dot labels).
+
+## 4. Build groups (parallel cloud agents)
+
+Task ids are proposals (orchestrator assigns): G0 LOOK260, G1 LOOK261, G2a LOOK262, G2b LOOK263, G3 LOOK264, G4 LOOK265.
+All branch from the integration branch AFTER G0 is committed there (DL-45). Every agent: Sonnet, effort medium, cloud;
+setup per `docs/work/agent-common.md` (Node 24, gitleaks, pnpm install, docs scripts ~5 min).
+
+**Files no group edits** (the orchestrator rebuilds them at the join): `docs/index.html`, `docs/llms.txt`,
+`docs/features/index.md`, `docs/architecture/decisions.md`, `docs/docs-map.json`. Each group still runs `docs_index.py
+build` before its pushes (pre-push needs it) but the join takes main's version and rebuilds once.
+**One owner per shared list file**: `scripts/design/layout.known.json` and other `*.known.json` -> G2a only (others name
+entries in their report). `packages/ui/src/ui.css` -> G0 only. `docs/design-system/next-version/*` -> G0 only (all
+entries written up front, section 5); a group that needs a new word asks the orchestrator, never edits content.md.
+
+### G0 Shared contracts (lands FIRST, alone) - LOOK260
+Owns: `packages/ui/src/layouts/registry.ts` (LayoutInfo trimmed to slug, rootClass, Preview, theme; `LAYOUTS` in
+prototype order; every layout's `Frame` = the Terminal frame with every `FrameExtras` switch on except `commandLines`
+and `logo` - prototype `sharedLayout.tsx`, one line per layout; files are NOT deleted yet), `packages/ui/src/themes.ts`
+(`SCHEME_CHOICES`, `SchemeId`), `packages/ui/src/layouts/visuals.ts` key type only (`PictureId` = the 11 ids; entries
+unchanged), `packages/ui/src/ui.css` (import order, section 1.2), the new shared CSS files copied verbatim from the
+prototype (`layouts/view-vars.css`, `topbar-logos.css`, `topbar-rules.css`, `topbar.css`, `rail.css`, `spacing.css`,
+`page-start.css`, `motion.css`), `scripts/design/topbar-logos.py` (generator, from the prototype's), the `HeaderLive`
+context type (`packages/ui/src/components/FrameExtras.tsx`: type + provider only), `TAB_WORDS` additions
+(`apps/controller-console/src/screens/crsp/common/words.ts`), `docs/features/web-console/spec.md` (section 5),
+`docs/design-system/next-version/*` (section 5), parity kit scope `themes` (`scripts/design/parity/presets.ts`,
+`run.ts`, `.github/workflows/parity.yml` input text, `e2e/tests/web-console/parity.spec.ts` new test case only).
+Steps: 1 registry + themes types; 2 frame switch; 3 CSS copies + ui.css; 4 words, spec, design-system next-version;
+5 parity scope; 6 docs build/check, push.
+Tests: `registry.test.ts` (new: every layout mounts the same Frame; LAYOUTS order), parity.spec new case (`themes` scope
+= 10 layouts x every page x 360/393/1300). Existing registry tests that assert a layout's own Frame or `numberKeys`
+flag are owner-changed by D442 (assertion replaced by "same frame for all", PR body cites D442).
+Local checks: `pnpm --filter @crsp/ui test`, `pnpm --filter controller-console test`, tsc, eslint, docs_check --strict.
+ETA: setup 5 + work 45 (registry/themes 10, frame switch 5, CSS copies + imports 10, words/spec/design-system 15,
+parity scope 5) + checks 20 (two vitest suites ~8, tsc/eslint 4, docs 2, pre-push ~6) = **70 min**.
+
+### G1 One frame and the top bar (TSX) - LOOK261 (after G0)
+Owns: `packages/ui/src/components/Shell.tsx` (Header: controls right, order version, Commands, account; live slot
+before version; no role; UserMenu icon + GitHub dot), `components/Icon.tsx` (`person`), `components/FrameCrumb.tsx`,
+`components/layout.tsx` (PageHeader: live mark to the header slot, no lead/command line unless `article`),
+`components/FrameExtras.tsx` (delete `logo`, `role` bits, provider wiring), `components/components.css` (dot colour,
+`scrollbar-gutter`; the ONLY non-layout CSS this port touches), `layouts/current/Frame.tsx` (the one frame),
+delete `layouts/{bulletin,gates,mission,neon,phosphor,pixel,prompt,radar,sheet}/Frame.tsx` and the frame-only exports of
+`gates/parts.tsx`, `mission/parts.tsx` (KEEP `Seg`: G3's Telemetry imports it), `layouts/lazy.tsx` (no Frame chunk,
+no `screens` wrapping), `layouts/index.ts`, every per-layout frame test `layouts/*/*.test.tsx` and `layouts.test.tsx`,
+`oneBreadcrumb.test.tsx`, `components/link-frame.test.tsx`, `apps/controller-console/src/shell/**` (Shell, header.test),
+`apps/controller-console/src/App.tsx`, Help article pages (pass `article`), `e2e/tests/web-console/topbar.spec.ts`,
+new `e2e/tests/web-console/page-start.spec.ts`.
+Steps: 1 Header/UserMenu/Icon; 2 live slot + PageHeader; 3 FrameCrumb; 4 delete frames, move frame assertions;
+5 topbar.spec to the owner's 09 Dec rule; 6 page-start.spec; 7 push after each.
+Tests to add/update: topbar.spec (still 10 layouts x 360/393/1050/1300, now: Commands left of account, controls box ends
+at header right +-1 px, account has icon, dot `data-github`, no role text, no "CI Runners Shared Pool", logo height >=
+original; CRSP792 order assertion replaced per owner, Q7.1); page-start.spec (every page header: one title mark, mark
+inside the title box top/bottom +-1 px, no lead under a non-Help title, no command line, live chip inside header before
+version; 10 layouts x 393/1300 over 6 pages); header.test (order, icon, no role); oneBreadcrumb (1-2 steps none, 3 shown).
+Proof rule for each deleted per-layout frame test: PR body table "old test -> shared test that now covers it".
+Local checks: ui + console vitest, tsc, eslint, `topbar.spec` + `page-start.spec` via the cloud e2e gate recipe.
+ETA: setup 5 + work 130 (Header/UserMenu 20, live slot 20, FrameCrumb 5, delete 9 frames + move ~9 test files 50,
+topbar.spec 15, page-start.spec 20) + checks 35 (vitest 10, tsc/eslint 5, branch gate with e2e ~15, pre-push 5) = **170 min**.
+
+### G2a Looks, part A: Terminal, Radar, Bulletin, Phosphor, Neon + shared CSS - LOOK262 (after G0)
+Owns: `layouts/current/{current,screens}.css`, `layouts/radar/*.css`, `layouts/bulletin/**/*.css`,
+`layouts/phosphor/phosphor.css`, `layouts/neon/neon.css`, and after G0 the shared files `view-vars.css`,
+`topbar-logos.css`, `topbar-rules.css`, `topbar.css`, `spacing.css`, `page-start.css`, `motion.css`;
+`scripts/design/*.known.json`; `e2e/tests/design-layout.spec.ts`.
+Steps per layout: 1 append the prototype's `themes/<x>.css` (LOOK240 look + LOOK258 topbar); 2 re-key that layout's view
+selectors `.layout-<x> .view` -> `:root .view` (selector list from prototype commit cf628c3c, applied to main's text);
+3 delete selectors of the removed Frame DOM (grep each class in `packages/ui/src` + `apps/`; a class with no TSX user
+goes); 4 compare with the prototype at 360/393/1300 (section 6); push.
+Tests: no-app-CSS scan, `design-layout.spec.ts` DOM layout at 360/393/1300 for the 5 layouts (E2E_LAYOUT loop in
+the gate, not in the spec), contrast test (`scripts/design/contrast.test.ts`) for the 9 layout palettes under every
+layout; no `*.known.json` entry added, fixed entries removed.
+ETA: setup 5 + work 110 (5 layouts x 18 + shared files 20) + checks 25 (scans 5, DOM layout 3 widths x 5 layouts ~12,
+pre-push 8) = **140 min**.
+
+### G2b Looks, part B: Gate Board, Prompt, Mission Control, Pixel, Worksheet + rail - LOOK263 (after G0)
+Owns: `layouts/gates/**/*.css`, `layouts/prompt/**/*.css`, `layouts/mission/{mission,font}.css`,
+`layouts/pixel/**/*.css`, `layouts/sheet/*.css`, `layouts/rail.css`.
+Steps, tests, checks: as G2a for its 5 layouts (+ rail at >= 1050 px for gates, mission, sheet). Known-list entries it
+fixes or finds go in its report for G2a/orchestrator.
+ETA: setup 5 + work 110 (5 x 18 + rail 20) + checks 25 = **140 min**.
+
+### G3 Shared views (TSX) - LOOK264 (after G0)
+Owns: `apps/controller-console/src/screens/crsp/common/{views.tsx,VisualBody.tsx,BoardVisual.tsx(new)}`,
+`screens/crsp/pool/runs/RunsLivePage.tsx`, `screens/crsp/pool/jobs/JobsLivePage.tsx`, `poolPages.test.tsx`,
+`packages/ui/src/layouts/visuals.ts` entries, `visuals.test.tsx`, `plainVisual.tsx`, every `layouts/<x>/visual.tsx`,
+`layouts/<x>/overview/**/*.tsx`, `bulletin/pool/*.tsx`, `gates/Trace.tsx`, `pixel/{Sprite.tsx,bitmaps.ts}`,
+`registry.ts` `OVERVIEW_ONLY` removal (one hunk; G0 leaves a `// G3` marker), new `layouts/pixel/yard.test.tsx`,
+new `layouts/mission/telemetry.test.tsx`, new `e2e/tests/web-console/pool-views.spec.ts`.
+Steps: 1 PICTURE_VIEWS + useView (old `?view=visual` -> radar); 2 BoardVisual; 3 visuals keyed by picture id;
+4 Overview templates: keep what a view imports, delete the rest with proof; 5 tests; 6 spec.
+Tests: section 2 list; nothing deleted without the proof line.
+ETA: setup 5 + work 95 (views/useView 20, BoardVisual 10, visuals rekey 15, overview cleanup 20, unit tests 15, e2e
+spec 15) + checks 30 (vitest 10, tsc/eslint 5, gate with pool-views.spec ~10, pre-push 5) = **130 min**.
+
+### G4 Look picker, reset, Go - LOOK265 (after G0)
+Owns: `apps/controller/internal/auth/preferences{,_test}.go`, `internal/store/migrations/00062_look_reset.sql`,
+`internal/store/authstore_test.go` (new case), `apps/controller-console/src/shell/{lookPreferences.ts,ThemeApplier*}`,
+`apps/controller-console/public/theme-init.js`, `src/themeInit.test.ts`, `screens/settings/{Settings.tsx,Settings.test.tsx}`,
+`packages/ui/src/components/LookSettings.tsx`, `settings-shared.test.tsx`, `packages/ui/src/layouts/index.ts`
+`applyLookRoot` (one function; G1 touches only exports of index.ts: G1 goes first in that file at the join, Q-free
+rule: G4 edits only the function body), `playwright.config.ts:86-92`, `e2e/tests/web-console/{default-theme,
+terminal-palettes}.spec.ts`, new `e2e/tests/web-console/look-picker.spec.ts`.
+Steps: 1 Go default + migration + tests; 2 mirror v2 + theme-init; 3 applyLookRoot scheme mapping; 4 LookSettings two
+pickers; 5 specs (look-picker: pick each layout keeps scheme, pick scheme keeps layout, reload keeps both, old mirror
+ignored, Theme line words; default-theme: Terminal + Dracula for a new user - assertion changed per D461).
+Local checks: `GOTOOLCHAIN=go1.27.4 go test -race ./apps/controller/internal/auth/... ./apps/controller/internal/store/...`,
+golangci-lint on touched packages, vitest ui + console, e2e via gate.
+ETA: setup 8 (Go toolchain) + work 85 (Go 25, mirror/theme-init 15, applyLookRoot 10, picker 20, specs 15) + checks 30
+(go test -race 8, lint 5, vitest 8, gate e2e ~10) = **125 min**.
+
+### Order and timeline (durations from the real start T of G0)
+- T+0 G0 starts; T+70 G0 pushed to the integration branch (shared contracts committed, DL-45).
+- T+75 G1, G2a, G2b, G3, G4 start together (5 cloud agents, disjoint files).
+- T+245 slowest (G1, 170 min) done; G2a/G2b T+215, G3 T+205, G4 T+200.
+- Join + orchestrator rebuild of generated docs + branch gate: ~30 min -> T+275.
+- Parity pass (section 6, 10 layouts x pages x 3 widths) ~45 min -> T+320; fix waves budget 2 x 60 min (last port took 6
+  waves; the parity kit now runs per wave, so the plan budgets 2 and reports the rest as they come) -> T+440.
+- Ready PR (RELEASE-n), full CI ~25 min -> merge on green ~T+465. Shown to the owner as clock times when T is known.
+Collisions to watch at the join: `registry.ts` (G0 then G3 hunk), `layouts/index.ts` (G1 exports, G4 body),
+`mission/parts.tsx` (G1 keeps `Seg`), layout CSS classes G1 deletes from DOM vs G2 deletes from CSS (G2 greps after
+G1's branch is visible; any leftover dead selector is a join fix, not a revert).
