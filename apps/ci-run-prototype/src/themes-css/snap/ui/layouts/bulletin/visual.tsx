@@ -4,6 +4,7 @@
 import { BulletinPoolMap } from './pool/BulletinPoolMap';
 import type { VisualProps } from '../visuals';
 
-export function Visual({ data }: VisualProps) {
-  return <BulletinPoolMap data={data} />;
+export function Visual({ data, view }: VisualProps) {
+  // CRSP770: a page that picks the Map (`view` set) gets the map without its own Map / Tree / Table switch.
+  return <BulletinPoolMap data={data} fixedMap={view === 'map'} />;
 }

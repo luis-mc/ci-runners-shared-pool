@@ -60,6 +60,8 @@ export interface StepBoardProps {
   headingLevel?: 2 | 3;
   /** Hide the title and the view switch (a layout that draws its own frame). */
   bare?: boolean;
+  /** The page picked the view (Runs > Steps shows the Board only): the Board / Tree / Table switch is not drawn. */
+  noSwitch?: boolean;
   /** Prefix of the element ids; give each board on a page its own. */
   id?: string;
   view?: StepView;
@@ -132,6 +134,7 @@ export function StepBoard({
   liveWords,
   headingLevel = 2,
   bare = false,
+  noSwitch = false,
   id = 'stepboard',
   view: viewProp,
   defaultView = 'board',
@@ -191,13 +194,15 @@ export function StepBoard({
             {words.title}
           </H>
           {live ? <LiveMark {...(liveWords ? { words: liveWords } : {})} /> : null}
-          <Segmented<StepView>
-            label={words.views}
-            options={STEP_VIEWS.map((v) => ({ value: v, label: words.view[v] }))}
-            value={view}
-            onChange={setView}
-            allLabel={null}
-          />
+          {noSwitch ? null : (
+            <Segmented<StepView>
+              label={words.views}
+              options={STEP_VIEWS.map((v) => ({ value: v, label: words.view[v] }))}
+              value={view}
+              onChange={setView}
+              allLabel={null}
+            />
+          )}
         </div>
       )}
       <div className="ds-stepboard__body">

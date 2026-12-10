@@ -21,7 +21,14 @@ const TREE_WORDS: PoolTreeWords = {
   pool: W.supply,
 };
 
-export function BulletinPoolMap({ data }: { data: OverviewScreenData }) {
+export function BulletinPoolMap({
+  data,
+  fixedMap = false,
+}: {
+  data: OverviewScreenData;
+  /** The page picked the Map (Runs > Pool map, owner D507): the Map / Tree / Table switch is not drawn. */
+  fixedMap?: boolean | undefined;
+}) {
   const [view, setView] = useState<PoolView>('map');
   const map = poolMap(data);
   const { data: tree, gates } = poolTreeData(map, {
@@ -51,8 +58,8 @@ export function BulletinPoolMap({ data }: { data: OverviewScreenData }) {
             words={TREE_WORDS}
             wires="all"
             gates={gates}
-            view={view}
-            onViewChange={setView}
+            view={fixedMap ? 'map' : view}
+            {...(fixedMap ? {} : { onViewChange: setView })}
           />
         </LiveProvider>
         <ol className="bulletin-map__legend" aria-label={W.details}>

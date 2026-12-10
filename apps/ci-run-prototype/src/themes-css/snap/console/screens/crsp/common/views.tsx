@@ -6,8 +6,9 @@
 import { Tabs } from '@snap/ui';
 import { VISUALS, type LayoutVisual } from '@snap/ui/visuals';
 import { lazy } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { TAB_WORDS } from './words';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { RUNS_HISTORY, RUNS_LIVE } from './paths';
+import { TAB_WORDS, WORDS } from './words';
 
 /** 'list', 'timeline', or the id of one picture view. */
 export type ViewKind = string;
@@ -83,6 +84,65 @@ export function ViewTabs({
       ]}
       current={value}
       onChange={(v) => onChange(v || 'list')}
+    />
+  );
+}
+
+/** The one tab row of Runs (owner D507, 10 Dec): Timeline, Radar, Pool map, Steps and History. Each live view keeps
+ * `?view=` (the timeline none), History its own address. Pool map and Steps are one picture each: the map without its
+ * own Map / Tree / Table switch, the step board. List, Board, Tree, Table, Gates, Telemetry, Yard, Session and
+ * Worksheet are not Runs views. */
+export type RunsView = 'timeline' | 'radar' | 'map' | 'steps';
+
+const RUNS_PICTURES: Readonly<Record<Exclude<RunsView, 'timeline'>, PictureView>> = {
+  radar: {
+    id: 'radar',
+    label: WORDS.runsViewRadar,
+    visual: VISUALS.radar,
+    inner: 'visual',
+  },
+  map: { id: 'map', label: WORDS.runsViewMap, visual: VISUALS.bulletin, inner: 'map' },
+  steps: {
+    id: 'steps',
+    label: WORDS.runsViewSteps,
+    visual: VISUALS.current,
+    inner: 'board',
+  },
+};
+
+/** The Runs view in the address; the timeline when the address names none or another one. */
+export function useRunsView(): RunsView {
+  const [p] = useSearchParams();
+  const raw = p.get('view') ?? '';
+  return raw === 'radar' || raw === 'map' || raw === 'steps' ? raw : 'timeline';
+}
+
+/** The picture of a Runs view; undefined for the timeline. */
+export const runsPictureOf = (view: RunsView): PictureView | undefined =>
+  view === 'timeline' ? undefined : RUNS_PICTURES[view];
+
+export function RunsTabs({ current }: { current: RunsView | 'history' }) {
+  const navigate = useNavigate();
+  return (
+    <Tabs
+      label={TAB_WORDS.runsSections}
+      tabs={[
+        { id: 'timeline', label: WORDS.runsViewTimeline },
+        { id: 'radar', label: WORDS.runsViewRadar },
+        { id: 'map', label: WORDS.runsViewMap },
+        { id: 'steps', label: WORDS.runsViewSteps },
+        { id: 'history', label: TAB_WORDS.history },
+      ]}
+      current={current}
+      onChange={(id) =>
+        void navigate(
+          id === 'history'
+            ? RUNS_HISTORY
+            : id === 'timeline'
+              ? RUNS_LIVE
+              : `${RUNS_LIVE}?view=${id}`,
+        )
+      }
     />
   );
 }

@@ -71,6 +71,13 @@ export const WORDS = {
   moreLead: 'Everything else crsp keeps for this page.',
   // Pool configuration: only "Only my machines" works (CRSP724).
   notBuilt: 'Not built yet',
+  // LOOK268 / LOOK271 (owner D507): the one tab row of Runs and the run header of a timeline.
+  runsViewTimeline: 'Timeline',
+  runsViewRadar: 'Radar',
+  runsViewMap: 'Pool map',
+  runsViewSteps: 'Steps',
+  /** Run header of a timeline: "started 07:58:12". */
+  timelineStarted: 'started',
 } as const;
 
 /** How the run was started: `ready PR` and its number, `push to main`. */
@@ -155,6 +162,7 @@ export const TAB_WORDS = {
   list: 'List',
   timeline: 'Timeline',
   view: 'View',
+  runsSections: 'Runs sections',
   stuck: 'Stuck jobs',
   stuckEmpty: 'No job is stuck. Every waiting job waits for a free slot.',
   failedHour: 'Failed in the last hour',

@@ -22,7 +22,7 @@ const TONE: Record<VisualJob['state'], StepJob['tone']> = {
   failed: 'problem',
 };
 
-export function PlainVisual({ pool, jobPath, machinePath }: VisualProps) {
+export function PlainVisual({ pool, jobPath, machinePath, view }: VisualProps) {
   const [sel, setSel] = useState<string | null>(null);
   const machineName = (id?: string) => pool.machines.find((m) => m.id === id)?.name ?? '';
   const jobs: StepJob[] = pool.jobs.map((j) => ({
@@ -50,6 +50,8 @@ export function PlainVisual({ pool, jobPath, machinePath }: VisualProps) {
       <StepBoard
         jobs={jobs}
         id="p-steps"
+        // A page that picks the Board (Runs > Steps) gets the board without its Board / Tree / Table switch.
+        {...(view === 'board' ? { view: 'board' as const, noSwitch: true } : {})}
         selected={sel}
         onSelect={setSel}
         action={(j) => <LinkButton to={jobPath(Number(j.id))}>Open {j.name}</LinkButton>}

@@ -16,21 +16,18 @@ import {
 } from '@snap/ui';
 import { Load } from '../../../common';
 import {
-  HistorySwitch,
   Reloadable,
   repoDef,
   useListFilters,
   useNoCrumbs,
   useWhereDefs,
 } from '../../common/listParts';
-import { RUNS_HISTORY, RUNS_LIVE } from '../../common/links';
 import { useLiveJobs, useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import type { RunView } from '../../common/model/types';
-import { RunJobsTable } from '../../common/runJobs';
 import { RunPicker, RunsTimeline, usePickedRuns } from '../../common/runsTimeline';
 import { fact, liveAt } from '../../common/titleLine';
-import { ViewTabs, pictureOf, useView } from '../../common/views';
+import { RunsTabs, runsPictureOf, useRunsView } from '../../common/views';
 import { VisualBody } from '../../common/VisualBody';
 import { TOP_WORDS, WORDS } from '../../common/words';
 
@@ -44,7 +41,7 @@ function PickedTimeline({ running, t }: { running: readonly RunView[]; t: number
       {shown.length === 0 ? (
         <Empty title={WORDS.noPickedRun} />
       ) : withJobs.state === 'ready' ? (
-        <RunsTimeline runs={withJobs.data} t={t} />
+        <RunsTimeline runs={withJobs.data} t={t} header folded />
       ) : withJobs.state === 'failed' ? (
         <Message tone="problem">The jobs of these runs could not be read.</Message>
       ) : (
@@ -70,13 +67,13 @@ export function RunsLivePage() {
 function RunsLive({ reload }: { reload: () => void }) {
   useNoCrumbs();
   const t = useNow() / 1000;
-  const [view, setView] = useView();
+  const view = useRunsView();
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
   const live = useLiveRuns(listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }));
   const ids = useRunsWhere(f.machine ?? '', f.runner ?? '');
-  const picture = pictureOf(view);
+  const picture = runsPictureOf(view);
   return (
     <Page>
       <Load result={live} what="runs" reload={reload} heading="Runs">
@@ -95,13 +92,8 @@ function RunsLive({ reload }: { reload: () => void }) {
                 ]}
                 live={liveAt(t)}
               />
-              <HistorySwitch
-                live={RUNS_LIVE}
-                history={RUNS_HISTORY}
-                label="Runs sections"
-              />
+              <RunsTabs current={view} />
               <PageControls>
-                <ViewTabs value={view} onChange={setView} />
                 {picture ? null : (
                   <FilterBar
                     label="Runs"
@@ -119,19 +111,11 @@ function RunsLive({ reload }: { reload: () => void }) {
                 <VisualBody visual={picture.visual} view={picture.inner} />
               ) : ids === null ? (
                 <Loading what="Loading the jobs" />
-              ) : view === 'timeline' && running.length > 0 ? (
+              ) : running.length > 0 ? (
                 <PickedTimeline running={running} t={t} />
               ) : (
-                <Pane title="Going now" count={running.length}>
-                  {running.length === 0 ? (
-                    <Empty title={WORDS.noLiveRun} />
-                  ) : (
-                    <RunJobsTable
-                      caption="Runs that wait or run now"
-                      runs={running}
-                      time="live"
-                    />
-                  )}
+                <Pane title="Timeline" count={0}>
+                  <Empty title={WORDS.noLiveRun} />
                 </Pane>
               )}
             </>

@@ -14,6 +14,7 @@ import {
   ShortcutTable,
   TextLink,
   TopMenu,
+  TopLiveMark,
   TopMenuButton,
   UserMenu,
   useLayout,
@@ -364,6 +365,27 @@ function DataAsOf() {
   );
 }
 
+/** D508 (10 Dec): the top bar's one live mark, the same on every page: 'live' and the time of the last live event, or
+ * 'paused' while the stream is down. Only this part draws again when an event arrives. */
+function TopLive() {
+  const at = useLiveSelect((s) => s.lastEventAt);
+  const status = useLiveSelect((s) => s.status);
+  if (at === undefined) return null;
+  const time = formatTime(at);
+  const paused = status === 'paused';
+  return (
+    <TopLiveMark
+      live={{
+        at: time,
+        word: paused ? 'paused' : 'live',
+        text: paused
+          ? `Paused. The stream is down; the data is from ${time}. crsp keeps trying.`
+          : `Live. Last change ${time}, from the runner (GitHub confirms in a few seconds).`,
+      }}
+    />
+  );
+}
+
 export function AppShell({ children }: { children?: ReactNode }) {
   // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
   const { Frame, numberKeys } = useLayout();
@@ -543,6 +565,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
           header={
             <Header
               product="CI Runners Shared Pool"
+              live={<TopLive />}
               role={user.role}
               paletteHint={isMac() ? 'Cmd+K' : 'Ctrl+K'}
               onPalette={() => setPalette(true)}

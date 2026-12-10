@@ -213,7 +213,7 @@ body {
   padding-block: var(--ds-space-2);
   color: var(--ds-color-text-muted);
   background: var(--ds-color-page);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
   box-sizing: border-box;
   min-block-size: var(--ds-target-min);
@@ -467,7 +467,7 @@ body {
 }
 .ds-code {
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-list {
   margin: 0;
@@ -538,6 +538,29 @@ body {
 .ds-page-header__live-mark:focus-visible {
   outline: var(--ds-border-medium) solid var(--ds-color-focus);
   outline-offset: var(--ds-border-medium);
+}
+/* D508: the top bar's live mark is the same size as the version and Commands beside it, in every layout. */
+/* D508, phone: in a grid top bar the live mark has its own line, so it never lies over the version or Commands. */
+@media (max-width: 599px) {
+  :root[data-layout]
+    .ds-header
+    .ds-header__frame
+    > .ds-header__group
+    > .ds-header__state:has(.ds-header__live-chip),
+  :root[data-layout]
+    .ds-header
+    .ds-header__frame
+    > .ds-header__state:has(.ds-header__live-chip) {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+}
+/* (the version link and Commands use --ds-size-row) */
+:root[data-layout] .ds-header .ds-header__live-chip {
+  font-size: var(--ds-size-row);
+}
+:root[data-layout='bulletin'] .ds-header .ds-header__live-chip {
+  font-size: inherit;
 }
 .ds-page-header__live-dot {
   color: var(--ds-color-done);
@@ -707,7 +730,7 @@ body {
 }
 .ds-button-reason {
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-button {
   display: inline-flex;
@@ -1027,7 +1050,7 @@ body {
   grid-template-columns: subgrid;
   grid-column: 1 / -1;
   align-items: center;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-level__name {
   /* break-word, not anywhere: the label track never shrinks below the longest word, so a word is never cut over lines. */
@@ -1285,7 +1308,7 @@ body {
   overflow: visible;
   padding: var(--ds-space-3);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   background: var(--ds-color-page);
   border: var(--ds-border-thin) solid var(--ds-color-divider);
   border-radius: var(--ds-radius-2);
@@ -1396,7 +1419,7 @@ body {
 .ds-table {
   inline-size: 100%;
   border-collapse: collapse;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-table th {
   white-space: nowrap;
@@ -1865,7 +1888,7 @@ body {
 .ds-field__changed {
   flex: none;
   color: var(--ds-color-primary);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-weight: var(--ds-weight-semibold);
   white-space: nowrap;
 }
@@ -1882,12 +1905,12 @@ legend > .ds-field__changed {
   margin: 0;
   max-inline-size: 100%;
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-field__error {
   margin: 0;
   color: var(--ds-color-problem);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-input {
   inline-size: 100%;
@@ -2152,7 +2175,7 @@ legend > .ds-field__changed {
 }
 .ds-choice__description {
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-choice__extra {
   /* LOOK144: the radio's hit area is pulled left, so its net width is the mean of the area and the drawn box. */
@@ -2163,7 +2186,7 @@ legend > .ds-field__changed {
 }
 .ds-choice__reason {
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 /* The box is drawn 16 px inside a 44 px hit area (UX-16). */
 .ds-checkbox,
@@ -2344,7 +2367,7 @@ legend > .ds-field__changed {
   padding-block: 0;
   padding-inline: var(--ds-space-2);
   font: inherit;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   line-height: 1.2;
   color: var(--ds-color-text);
   background: transparent;
@@ -2410,7 +2433,7 @@ legend > .ds-field__changed {
   align-items: center;
   min-block-size: calc(var(--ds-space-5) + var(--ds-space-1));
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-chip-row__area {
   flex: 1 1 auto;
@@ -2914,7 +2937,7 @@ legend > .ds-field__changed {
 }
 .ds-file__size {
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-file__actions {
   display: flex;
@@ -3052,7 +3075,7 @@ legend > .ds-field__changed {
 .ds-viz-table {
   inline-size: 100%;
   border-collapse: collapse;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-viz-table th,
 .ds-viz-table td {
@@ -3866,7 +3889,7 @@ button.ds-jobgraph__node:hover {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-trend__key {
   display: flex;
@@ -4679,7 +4702,7 @@ a.ds-stat:focus-visible {
   line-height: var(--ds-line-height-tight);
 }
 .ds-stat__unit {
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-weight: var(--ds-weight-regular);
   color: var(--ds-color-text-muted);
 }
@@ -4925,7 +4948,7 @@ a.ds-stat:focus-visible {
   transform: translateY(-50%);
   color: var(--ds-color-text-muted);
   background: var(--ds-color-page);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-panel__footer {
   display: flex;
@@ -5101,7 +5124,7 @@ a.ds-stat:focus-visible {
   gap: var(--ds-space-2);
   margin: 0;
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-terminal__cmd,
 .ds-terminal__line {
@@ -5440,7 +5463,7 @@ a.ds-stat:focus-visible {
   border-radius: var(--ds-radius-2);
 }
 .ds-shot__caption {
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   color: var(--ds-color-text-muted);
 }
 .ds-prose {
@@ -5495,7 +5518,7 @@ a.ds-stat:focus-visible {
 }
 .ds-prose code {
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-prose pre {
   margin: 0;
@@ -5505,7 +5528,7 @@ a.ds-stat:focus-visible {
   overflow-wrap: anywhere;
   padding: var(--ds-space-3);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   background: var(--ds-color-page);
   border: var(--ds-border-thin) solid var(--ds-color-divider);
   border-radius: var(--ds-radius-2);
@@ -5534,7 +5557,7 @@ a.ds-stat:focus-visible {
 }
 .ds-prose table {
   border-collapse: collapse;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-prose th,
 .ds-prose td {
@@ -7047,6 +7070,206 @@ a.ds-stat:focus-visible {
 a.ds-row-timeline__line {
   text-decoration: none;
 }
+/* LOOK268 (ported from the prototype's proto.css, run header of RowTimeline): the run header row is the PARENT of the job rows under it. No box per run; the run bar (first job start to last job end, or now) on the header row itself, the jobs nested behind
+   a tree rule with a connector at each row, a caret that folds them. Tokens only. */
+.ds-row-timeline__group[data-run] {
+  border: 0;
+  background: none;
+}
+/* Owner 10 Dec ("too many boxes"): no box per run; one rule between runs, the open run's jobs on the surface tone. */
+/* Owner 10 Dec: the runs are told apart by alternate shading (the run's two lines read as one band), not by rules. */
+.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+  margin-block-start: 0;
+}
+.ds-row-timeline__group[data-run]:nth-child(even) {
+  background: color-mix(in srgb, var(--ds-color-divider) 75%, var(--ds-color-surface));
+}
+.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 11ch;
+  gap: 0 var(--ds-space-3);
+  margin-block-start: 0;
+  padding: 0 var(--ds-space-2) var(--ds-space-2);
+  background: none;
+  border: 0;
+}
+.ds-row-timeline__group[data-run]:not([data-folded]) {
+  border-block: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.ds-row-timeline__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+/* Owner 10 Dec: one size and one centre line for caret, status, repo and run name; the link keeps its 44 px target. */
+.ds-row-timeline__head > .ds-status,
+.ds-row-timeline__head > .ds-row-timeline__lead,
+.ds-row-timeline__head > .ds-row-timeline__runname {
+  font-size: var(--ds-size-row);
+}
+.ds-row-timeline__head > .ds-row-timeline__runname {
+  display: block;
+  line-height: var(--ds-target-min);
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-row-timeline__head > .ds-row-timeline__lead {
+  flex: 0 1 auto;
+  max-inline-size: 45%;
+}
+.ds-row-timeline__aside {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+@container (max-inline-size: 559px) {
+  .ds-row-timeline__aside {
+    display: none;
+  }
+  .ds-row-timeline__head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .ds-row-timeline__head > .ds-row-timeline__runname {
+    flex-basis: 100%;
+  }
+  .ds-row-timeline__head > .ds-row-timeline__lead {
+    max-inline-size: none;
+  }
+  .ds-row-timeline__lead::after {
+    content: none;
+  }
+}
+.ds-row-timeline__head > .ds-status::after,
+.ds-row-timeline__lead::after {
+  content: ' ›';
+  color: var(--ds-color-text-muted);
+}
+.ds-row-timeline__caret {
+  flex: none;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  inline-size: var(--ds-size-4);
+  text-align: center;
+  color: var(--ds-color-text);
+}
+.ds-row-timeline__lead {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ds-row-timeline__runfoot {
+  display: contents;
+}
+.ds-row-timeline__head {
+  grid-column: 1 / -1;
+}
+.ds-row-timeline__runfoot > .ds-row-timeline__runmeta {
+  grid-column: 1;
+  grid-row: 2;
+}
+.ds-row-timeline__runtrack {
+  grid-column: 2;
+  grid-row: 2;
+}
+.ds-row-timeline__runvalue {
+  grid-column: 3;
+  grid-row: 2;
+  font-size: var(--ds-size-row);
+  font-weight: var(--ds-weight-semibold);
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ds-row-timeline__runtrack {
+  block-size: var(--ds-size-5);
+}
+.ds-row-timeline__runbar {
+  position: absolute;
+  inset-block: var(--ds-space-1);
+  inset-inline-start: var(--ds-rt-b);
+  inline-size: max(var(--ds-border-thick), calc(var(--ds-rt-c) - var(--ds-rt-b)));
+  box-sizing: border-box;
+  background: var(--ds-color-primary);
+  border-inline: var(--ds-border-thick) solid var(--ds-color-text);
+  border-block-end: var(--ds-border-medium) solid var(--ds-color-text);
+}
+.ds-row-timeline__runtrack[data-status='ok'] .ds-row-timeline__runbar {
+  background: var(--ds-color-done);
+}
+.ds-row-timeline__runtrack[data-status='failed'] .ds-row-timeline__runbar {
+  background: var(--ds-color-problem);
+}
+.ds-row-timeline__runtrack[data-status='off'] .ds-row-timeline__runbar {
+  background: var(--ds-color-text-muted);
+}
+.ds-row-timeline__runtrack[data-live] .ds-row-timeline__runbar {
+  border-inline-end-style: dashed;
+}
+/* The jobs: indented under the header, a tree rule on the left, a connector into each row. */
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs {
+  margin-inline-start: var(--ds-space-4);
+  padding-block: var(--ds-space-1);
+  border-inline-start: var(--ds-border-medium) solid var(--ds-color-border);
+}
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job {
+  position: relative;
+}
+.ds-row-timeline__group[data-run]
+  > .ds-row-timeline__jobs
+  > .ds-row-timeline__job::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: var(--ds-space-2);
+  border-block-start: var(--ds-border-medium) solid var(--ds-color-border);
+  pointer-events: none;
+}
+.ds-row-timeline__group[data-run]
+  > .ds-row-timeline__jobs
+  > .ds-row-timeline__job
+  > .ds-row-timeline__line {
+  padding-inline-start: var(--ds-space-3);
+}
+@container (max-inline-size: 559px) {
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run > .ds-row-timeline__runtrack {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .ds-row-timeline__runvalue {
+    grid-column: 2;
+  }
+}
+/* LOOK268: a waiting job's time ("waits 1 min 13 s") needs more than 11ch on the wide grid; axis, job rows and run header share it. */
+@container (min-inline-size: 560px) {
+  .ds-row-timeline__axis,
+  .ds-row-timeline__line,
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 17ch;
+  }
+}
 /* LOOK211: the job log part (JobLog.tsx; first drawn by LOOK201): GitHub-like steps and log lines. Tokens only.
    One type scale with the row timeline: step rows and their times use --ds-size-row, log lines (code) --ds-size-code.
    No inner scrollbar: the lines flow with the page and long lines wrap. */
@@ -7279,7 +7502,7 @@ a.ds-row-timeline__line {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-2);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-live__mark {
   display: inline-flex;
@@ -7300,7 +7523,7 @@ a.ds-row-timeline__line {
 }
 .ds-stepboard,
 .ds-pooltree {
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   color: var(--ds-color-text);
   min-width: 0;
 }
@@ -7340,7 +7563,7 @@ a.ds-row-timeline__line {
   margin: 0;
   padding-block-end: var(--ds-space-1);
   border-block-end: var(--ds-border-width) solid var(--ds-color-border);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-weight: 700;
 }
 .ds-stepboard__cellhead span {
@@ -7472,7 +7695,7 @@ a.ds-row-timeline__line {
 .ds-pooltree__sidehead {
   margin: 0;
   height: var(--ds-pooltree-row);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   color: var(--ds-color-text-muted);
 }
 .ds-pooltree__rows {
@@ -7650,7 +7873,7 @@ a.ds-row-timeline__line {
   border: var(--ds-border-width) solid var(--ds-color-border);
   background: var(--ds-color-surface);
   color: var(--ds-color-text);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   overflow-y: auto;
   position: fixed;
   inset: auto 0 0 0;
@@ -7818,7 +8041,7 @@ a.ds-row-timeline__line {
   min-inline-size: 0;
   color: var(--ds-color-text-muted);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   overflow-wrap: anywhere;
 }
 .ds-slotrow {
@@ -7839,7 +8062,7 @@ a.ds-row-timeline__line {
   color: var(--ds-color-text-muted);
   background: var(--ds-color-page);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .ds-statusline__row {
@@ -8049,7 +8272,7 @@ body:has(.ds-tabbar) {
   min-block-size: calc(var(--ds-target-min) + var(--ds-space-4));
   padding: var(--ds-space-1);
   font: inherit;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   color: var(--ds-color-text-muted);
   text-decoration: none;
   background: none;
@@ -8301,7 +8524,7 @@ body:has(.ds-tabbar) {
   transform: translateY(-50%);
   overflow: hidden;
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   line-height: var(--ds-line-height-tight);
   color: var(--ds-color-text-muted);
   text-overflow: ellipsis;
@@ -8485,7 +8708,7 @@ body:has(.ds-tabbar) {
   font-size: calc(var(--ds-size-2) * 0.9);
 }
 .ds-textsize__button[data-step='100'] {
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-textsize__button[data-step='110'] {
   font-size: calc(var(--ds-size-2) * 1.1);
@@ -8645,7 +8868,7 @@ fieldset.ds-chips {
   padding: 0;
   margin-block-end: var(--ds-space-1);
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-variant-caps: small-caps;
   letter-spacing: 0.04em;
 }
@@ -8757,7 +8980,7 @@ fieldset.ds-chips {
 }
 .ds-fact-grid__label {
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-variant-caps: small-caps;
   letter-spacing: 0.04em;
 }
@@ -8823,7 +9046,7 @@ fieldset.ds-chips {
 }
 .ds-docs__group-title {
   margin: 0;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-variant-caps: small-caps;
   color: var(--ds-color-text-muted);
 }
@@ -8852,7 +9075,7 @@ fieldset.ds-chips {
 }
 .ds-docs__toc-title {
   margin: 0;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-variant-caps: small-caps;
   color: var(--ds-color-text-muted);
 }
@@ -8908,7 +9131,7 @@ fieldset.ds-chips {
   text-align: end;
 }
 .ds-docs__pager-way {
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-variant-caps: small-caps;
   color: var(--ds-color-text-muted);
 }

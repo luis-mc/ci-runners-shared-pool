@@ -197,15 +197,7 @@ function RunLogs({ run, now }: { run: RunView; now: number }) {
   return (
     <>
       <Pane title={RUN_WORDS.timeline} count={run.jobs.length}>
-        <RunsTimeline
-          runs={[run]}
-          t={now}
-          picked={job.def.id}
-          onPick={(id) => {
-            select(id);
-            setResults(false);
-          }}
-        />
+        <RunsTimeline runs={[run]} t={now} header="summary" />
       </Pane>
       {found !== undefined ? (
         <SearchBar

@@ -1,6 +1,5 @@
 // Layout primitives. Apps pass data and children; they never write a class or a style (UX-2, R6.8).
-import { useEffect, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, type ReactNode } from 'react';
 import { Pane } from './Pane';
 import { CommandLine } from './FrameExtras';
 import { LIVE_WORDS } from './Live';
@@ -116,28 +115,20 @@ export interface PageLive {
   word?: string | undefined;
 }
 
-function LiveDot({ live }: { live: PageLive }) {
+/** D508 (10 Dec): the top bar owns the live mark. The shell draws this one mark in the top bar's live slot on every page
+ * (the time of the last live event, or paused); a page no longer draws its own (`PageHeader`'s `live` is not drawn). */
+export function TopLiveMark({ live }: { live: PageLive }) {
   const [open, setOpen] = useState(false);
   const { buttonRef, panelRef } = usePopoverDismiss<HTMLButtonElement, HTMLSpanElement>(
     open,
     () => setOpen(false),
   );
-  // Owner, 09 Dec 19:15: the live mark sits in the top bar, before the version, drawn like it; the page header keeps
-  // it only where the frame has no top-bar slot for it.
-  const [slot, setSlot] = useState<Element | null>(null);
-  useEffect(() => {
-    setSlot(document.querySelector('.ds-header .ds-header__live'));
-  }, []);
   const mark = (
     <span className="ds-page-header__live">
       <button
         ref={buttonRef}
         type="button"
-        className={
-          slot
-            ? 'ds-page-header__live-mark ds-header__live-chip'
-            : 'ds-page-header__live-mark'
-        }
+        className="ds-page-header__live-mark ds-header__live-chip"
         aria-label={`${live.word ?? LIVE_WORDS.live} ${live.at}. ${live.text}`}
         aria-expanded={open}
         title={live.text}
@@ -158,7 +149,7 @@ function LiveDot({ live }: { live: PageLive }) {
       ) : null}
     </span>
   );
-  return slot ? createPortal(mark, slot) : mark;
+  return mark;
 }
 
 /** LOOK222: the one control row of a page top: its segmented choices, then its filter part, then the result count at the
@@ -180,7 +171,7 @@ export function PageControls({
   );
 }
 
-/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). With `facts` or `live` the title line also carries the page's counts and the live mark (LOOK222, CRSP745). */
+/** Component 1: the headline, an optional line, and the page's one primary action. The action sits at the end of the title row, right-aligned; its optional `hint` is one muted line right-aligned under it and never widens the slot, so a page that swaps the action for another (Stop new jobs, Resume) keeps its header height (LOOK32, UX-3). With `facts` the title line also carries the page's counts (LOOK222, CRSP745). */
 export function PageHeader({
   title,
   lead,
@@ -188,7 +179,6 @@ export function PageHeader({
   hint,
   cli,
   facts,
-  live,
   controls,
   count,
 }: {
@@ -201,7 +191,7 @@ export function PageHeader({
   /** LOOK222 (D363): the page's counts on the title line, muted ` · ` between them; a tone only on a count that means
    * a state (waiting, failed). Replaces a summary sentence. */
   facts?: readonly SummaryItem[] | undefined;
-  /** LOOK222 (D364): the live dot with the time of the last change, at the end of the title line. */
+  /** Not drawn since D508: the top bar owns the live mark (`TopLiveMark`, drawn by the shell). Kept so pages compile. */
   live?: PageLive | undefined;
   /** LOOK222: the one control row under the title: the page's segmented choices and its filter part, in that order.
    * It wraps on a phone; a segmented choice in it is the compact size. */
@@ -209,7 +199,7 @@ export function PageHeader({
   /** The result count at the end of the control row ("11 runs"), when the filter part does not show it. */
   count?: string | undefined;
 }) {
-  const line = (facts && facts.length > 0) || live;
+  const line = facts && facts.length > 0;
   return (
     <header className="ds-page-header" data-compact={controls || line ? '' : undefined}>
       <div className="ds-page-header__text">
@@ -221,7 +211,6 @@ export function PageHeader({
                 <SummaryItems items={facts} />
               </p>
             ) : null}
-            {live ? <LiveDot live={live} /> : null}
           </div>
         ) : (
           <h1 className="ds-h1">{title}</h1>

@@ -6,14 +6,13 @@
 import { Empty, FilterBar, Page, PageControls, PageHeader, Pane, useNow } from '@snap/ui';
 import { Load } from '../../../common';
 import {
-  HistorySwitch,
   Reloadable,
   repoDef,
   resultDef,
   useListFilters,
   useNoCrumbs,
 } from '../../common/listParts';
-import { RUNS_HISTORY, RUNS_LIVE } from '../../common/links';
+import { RunsTabs } from '../../common/views';
 import { useFinishedRuns } from '../../common/model/hooks';
 import { listFilterOf, useRepoNames } from '../../common/model/lists';
 import { useRunTextFilters } from '../../common/model/seams';
@@ -59,11 +58,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
                 ]}
                 live={liveAt(t)}
               />
-              <HistorySwitch
-                live={RUNS_LIVE}
-                history={RUNS_HISTORY}
-                label="Runs sections"
-              />
+              <RunsTabs current="history" />
               <PageControls>
                 <FilterBar
                   label="Finished runs"
