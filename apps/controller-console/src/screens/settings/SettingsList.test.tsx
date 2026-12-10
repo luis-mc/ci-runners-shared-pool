@@ -107,8 +107,11 @@ describe('One setting alone (settings6.tsx SettingScreen)', () => {
     renderApp(api(), '/settings/budgets');
     await screen.findByRole('heading', { name: 'Budgets', level: 1 });
     expect(screen.queryByRole('link', { name: /Back to Settings/ })).toBeNull();
-    expect(screen.getAllByRole('navigation', { name: 'You are here' })).toHaveLength(1);
-    expect(screen.getByText(/The defaults a new machine starts with/)).toBeTruthy();
+    // LOOK258 (owner, 09 Dec 18:40; replaces "one frame trail"): a page of two steps is lit in the menu, the trail
+    // shows from three; there is still never a second trail.
+    expect(screen.queryAllByRole('navigation', { name: 'You are here' })).toHaveLength(0);
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText(/The defaults a new machine starts with/)).toBeNull();
     expect(screen.getAllByText('Now').length).toBeGreaterThan(0);
     expect(screen.getByText('After Save')).toBeTruthy();
     expect(screen.getByText(/Applies to machines added after you save/)).toBeTruthy();
@@ -171,7 +174,7 @@ describe('Settings list columns and Look page (CRSP658)', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent),
-    ).toEqual(['Layout', 'Theme', 'Graphs', 'Text size', 'Mode']);
+    ).toEqual(['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode']);
   });
 
   it('Now says the layout name and mode, the same words as the list row; Current marks the layout in use only', async () => {

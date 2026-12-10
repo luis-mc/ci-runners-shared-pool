@@ -68,7 +68,9 @@ describe('Runner under Radar', () => {
       .on('GET', '/api/v1/me/preferences', radar)
       .on('GET', '/api/v1/machines/:id', machine());
     const { container } = renderApp(api, '/pool/machines/m1');
-    await waitFor(() => expect(container.querySelector('.radar-top')).not.toBeNull());
+    // D442: Radar draws the one shared frame; its own top (`.radar-top`) is CSS over that frame now.
+    await waitFor(() => expect(container.querySelector('.ds-frame')).not.toBeNull());
+    expect(container.querySelector('.radar-top')).toBeNull();
     // the machine's own sections stay the console's parts, inside the page's disclosure
     expect(
       await screen.findByRole('heading', { level: 1, name: 'build-1' }),

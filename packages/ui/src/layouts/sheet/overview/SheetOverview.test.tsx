@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { layoutScope } from '../../../testing/layoutScope';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OverviewScreenData, OverviewSlots, OverviewView } from '../../registry';
 import { SheetOverview } from './SheetOverview';
@@ -187,7 +188,7 @@ describe('sheet.rows.css', () => {
       .filter((sel) => sel !== '' && !sel.startsWith('@'))
       .flatMap((sel) => sel.split(','))
       .map((x) => x.trim())
-      .filter((x) => x !== '' && !x.startsWith('.layout-sheet'));
+      .filter((x) => x !== '' && !layoutScope('sheet').test(x));
     expect(bad).toEqual([]);
   });
 });

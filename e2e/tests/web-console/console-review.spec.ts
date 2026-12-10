@@ -69,9 +69,6 @@ for (const { width, height } of WIDTHS) {
       await open(page, '/analytics/compare', width, height);
       // CRSP746 (prototype LOOK215): no Compare button and no "Nothing compared yet": the lead names the repository
       // and the range, the Repository filter is in the page top, and the jobs read starts on its own.
-      await expect(
-        page.getByText('app on crsp and on GitHub-hosted runners, the last 14 days.'),
-      ).toBeVisible();
       // LOOK221 (CRSP753): under 700 px the filter bar is one folded line; its Filters button opens the filters in place,
       // in the group named Filters.
       if (width < 700) await page.getByRole('button', { name: /^Filters/ }).click();

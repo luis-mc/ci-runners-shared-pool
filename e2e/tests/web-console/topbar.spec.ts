@@ -1,7 +1,9 @@
-// CRSP792 (owner rules A-D, 09 Dec 2026): every layout's topbar, at 360, 393, 1050 and 1300 px.
-// A. The topbar names the product CRSP only: no visible "CI Runners Shared Pool" text in it.
-// B. The version link, the person's menu and Commands sit in one row in that order; the person and Commands share their
-//    top and bottom edges (within 1 px); from 1050 px the row starts left of the header's middle.
+// CRSP792 (owner rules A-D, 09 Dec 2026) as changed by D466 (LOOK261: the prototype's top-bar order wins): every layout's
+// topbar, at 360, 393, 1050 and 1300 px.
+// A. The topbar names the product CRSP only: no visible "CI Runners Shared Pool" text and no role text in it.
+// B. D466: the controls sit on the right, the version link, then Commands, then the person's menu last (version left of
+//    Commands left of account); Commands and the account button share their top and bottom edges (within 1 px); the
+//    account button has the person icon and the GitHub dot; the controls end at the header's right padding edge.
 // C. The logo is not smaller than the original design's title.
 // D. Every item of the header lies inside the header box: nothing drops below or overlaps its bottom rule.
 import { expect, test, type Page } from '@playwright/test';
@@ -41,6 +43,11 @@ const ORIGINAL_LOGO_HEIGHT: Partial<Readonly<Record<Slug, number>>> = {
   bulletin: 73,
   pixel: 48,
 };
+
+/** The smallest drawn mark height: the original's block art where it had one, else its title size. */
+function tallOrFont(layout: Slug): number {
+  return ORIGINAL_LOGO_HEIGHT[layout] ?? ORIGINAL_FONT[layout];
+}
 
 async function open(page: Page, layout: Slug, width: number) {
   await page.setViewportSize({ width, height: 800 });
@@ -82,6 +89,10 @@ interface Topbar {
   commands: Box;
   logoFont: number;
   logoHeight: number;
+  padRight: number;
+  hasIcon: boolean;
+  hasDot: boolean;
+  role: number;
 }
 
 function measure(page: Page): Promise<Topbar> {
@@ -115,6 +126,9 @@ function measure(page: Page): Promise<Topbar> {
             `outside ${Math.round(h.left)},${Math.round(h.top)}-${Math.round(h.right)},${Math.round(h.bottom)}`,
         );
     }
+    const frame = header.querySelector<HTMLElement>('.ds-header__frame') ?? header;
+    const mark = getComputedStyle(frame, '::before');
+    const markHeight = mark.content === 'none' ? 0 : parseFloat(mark.height) || 0;
     const one = (sel: string) => {
       const e = header.querySelector(sel);
       if (!e) throw new Error(`no ${sel} in the header`);
@@ -135,6 +149,11 @@ function measure(page: Page): Promise<Topbar> {
         logoFont = Math.max(logoFont, parseFloat(getComputedStyle(e).fontSize));
     }
     return {
+      padRight: parseFloat(getComputedStyle(frame).paddingRight) || 0,
+      hasIcon: header.querySelector('.ds-usermenu > .ds-button svg') !== null,
+      hasDot:
+        header.querySelector('.ds-usermenu .ds-usermenu__dot[data-github]') !== null,
+      role: header.querySelectorAll('.ds-header__role').length,
       header: h,
       outside,
       text: header.innerText,
@@ -142,14 +161,14 @@ function measure(page: Page): Promise<Topbar> {
       user: one('.ds-usermenu > .ds-button'),
       commands: one('.ds-header__commands'),
       logoFont,
-      logoHeight: product.getBoundingClientRect().height,
+      logoHeight: markHeight,
     };
   });
 }
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
-    test(`${layout} topbar at ${width} px: CRSP only, one left row, nothing outside the header`, async ({
+    test(`${layout} topbar at ${width} px: CRSP only, controls right in the D466 order, nothing outside the header`, async ({
       page,
     }) => {
       await open(page, layout, width);
@@ -160,19 +179,19 @@ for (const layout of LAYOUTS)
         'aria-label',
         'CI Runners Shared Pool',
       );
-      // B
-      expect(t.version.left).toBeLessThan(t.user.left);
-      expect(t.user.left).toBeLessThan(t.commands.left);
+      expect(t.role).toBe(0);
+      // B (D466: replaces the CRSP792 order version, account, Commands)
+      expect(t.version.left).toBeLessThan(t.commands.left);
+      expect(t.commands.left).toBeLessThan(t.user.left);
       expect(Math.abs(t.user.top - t.commands.top)).toBeLessThanOrEqual(1);
       expect(Math.abs(t.user.bottom - t.commands.bottom)).toBeLessThanOrEqual(1);
+      expect(Math.abs(t.header.right - t.padRight - t.user.right)).toBeLessThanOrEqual(1);
       if (width >= 1050)
-        expect(t.version.left).toBeLessThan((t.header.left + t.header.right) / 2);
-      // C
-      // A drawn logo (no text of its own) is measured by its height against the original's drawn mark.
-      const tall = ORIGINAL_LOGO_HEIGHT[layout];
-      if (t.logoFont > 0 || tall === undefined)
-        expect(t.logoFont).toBeGreaterThanOrEqual(ORIGINAL_FONT[layout]);
-      if (tall !== undefined) expect(t.logoHeight).toBeGreaterThanOrEqual(tall - 1);
+        expect(t.version.left).toBeGreaterThan((t.header.left + t.header.right) / 2);
+      expect(t.hasIcon).toBe(true);
+      expect(t.hasDot).toBe(true);
+      // C: the logo is now a CSS mask on the frame; its drawn height is measured, not the title text.
+      expect(t.logoHeight).toBeGreaterThanOrEqual(tallOrFont(layout) - 1);
       // D
       expect(t.outside).toEqual([]);
     });

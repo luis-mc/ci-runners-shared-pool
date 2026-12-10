@@ -249,7 +249,8 @@ describe('Overview', () => {
         /No finished job yet\. Analytics fills in as jobs finish\./,
       ),
     ).toBeTruthy();
-    expect(screen.getByText('No history yet.')).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText('No history yet.')).toBeNull();
     expect(screen.queryByText('Pass rate')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Suggestions' })).toBeNull();
   });

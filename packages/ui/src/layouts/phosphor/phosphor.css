@@ -300,3 +300,128 @@
     display: none;
   }
 }
+
+/* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/phosphor.css). */
+/* Phosphor: main's phosphor.css already draws its CRT over this same frame (inverse title bars, box-drawing frames,
+   caret). Added here: the scan lines and the screen glow, as a fixed overlay that takes no clicks. */
+:root[data-layout='phosphor'] .ds-frame {
+  text-shadow: 0 0 2px color-mix(in srgb, var(--ds-color-primary) 55%, transparent);
+}
+:root[data-layout='phosphor'] .ds-frame::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--ds-color-page) 35%, transparent) 0 1px,
+      transparent 1px 3px
+    ),
+    radial-gradient(
+      ellipse at center,
+      transparent 60%,
+      color-mix(in srgb, var(--ds-color-page) 60%, transparent) 100%
+    );
+  animation: tc-flicker 6s steps(2) infinite;
+}
+
+/* LOOK258 topbar: an amber CRT's sign-on line. CRSP in block pixels cut by scan lines with a phosphor bloom (both in
+   the mask, painted in the primary), then a glowing block cursor; the controls are plain screen text that turns
+   inverse on hover and focus, the version prompted by `>`; a double rule (the screen's ═) closes the bar. */
+:root[data-layout='phosphor'] {
+  --tc-logo: var(--tc-logo-scan);
+  --tc-logo-ratio: var(--tc-logo-scan-ratio);
+  --tc-logo-h: 2.5rem;
+  --tc-logo-paint: color-mix(in srgb, var(--ds-color-primary) 70%, var(--ds-color-text));
+}
+:root[data-layout='phosphor'] .ds-header {
+  padding-block: var(--ds-space-3);
+  background:
+    radial-gradient(
+      ellipse at 15% 50%,
+      color-mix(in srgb, var(--ds-color-primary) 12%, transparent),
+      transparent 70%
+    ),
+    var(--ds-color-page);
+  border-block-end: 6px double var(--ds-color-primary);
+}
+:root[data-layout='phosphor'] .ds-header .ds-header__frame::before {
+  margin-inline-end: 0;
+}
+:root[data-layout='phosphor'] .ds-header .ds-header__frame::after {
+  content: '';
+  order: -1;
+  flex: none;
+  inline-size: calc(var(--tc-logo-h) * 0.3);
+  block-size: calc(var(--tc-logo-h) * 0.72);
+  margin-inline-end: var(--ds-space-3);
+  background: var(--ds-color-primary);
+  box-shadow: 0 0 8px var(--ds-color-primary);
+  animation: tc-blink 1s steps(1) infinite;
+}
+:root[data-layout='phosphor']
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ) {
+  padding-inline: var(--ds-space-2);
+  border: 1px solid var(--ds-color-primary);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-color-primary);
+  font-family: var(--ds-font-mono);
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: 0 0 4px color-mix(in srgb, var(--ds-color-primary) 70%, transparent);
+}
+:root[data-layout='phosphor']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
+  border-color: transparent;
+}
+:root[data-layout='phosphor']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip)::before {
+  content: '>';
+}
+:root[data-layout='phosphor']
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ):is(:hover, :focus-visible) {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-page);
+  text-shadow: none;
+}
+:root[data-layout='phosphor'] .ds-header .ds-header__commands .ds-kbd {
+  color: inherit;
+  border-color: currentColor;
+  background: transparent;
+}
+:root[data-layout='phosphor'] .ds-header .ds-header__role {
+  font-family: var(--ds-font-mono);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ds-color-primary) 65%, var(--ds-color-page));
+}
+@media (max-width: 599px) {
+  :root[data-layout='phosphor'] {
+    --tc-logo-h: 1.75rem;
+  }
+  :root[data-layout='phosphor'] .ds-header .ds-header__frame::after {
+    margin-inline-end: 0;
+  }
+  :root[data-layout='phosphor']
+    .ds-header
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
+    padding-inline: var(--ds-space-1);
+  }
+}

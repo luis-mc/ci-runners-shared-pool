@@ -21,9 +21,9 @@ type PreferencesUpdate struct {
 	Graphs   *string
 }
 
-// DefaultPreferences is what a user with no saved record reads. The default layout is Bulletin (owner decision
-// 2 Dec 2026, CRSP558); a saved layout is kept.
-var DefaultPreferences = Preferences{Layout: "bulletin", Theme: "default", Mode: "system", TextSize: 100, Graphs: "blocks"}
+// DefaultPreferences is what a user with no saved record reads: Terminal with the default colours, which resolve to
+// Dracula (owner decisions D461 and D469, LOOK259; before them the default layout was Bulletin, CRSP558).
+var DefaultPreferences = Preferences{Layout: "current", Theme: "default", Mode: "system", TextSize: 100, Graphs: "blocks"}
 
 // Modes the console offers (web-console 4.9).
 var Modes = []string{"system", "dark", "light"}
@@ -64,7 +64,7 @@ func oneOf[T comparable](v T, list []T) bool {
 }
 
 // Preferences reads the user's own record, or the defaults when none was saved. A stored layout the console no
-// longer has (a removed layout, LOOK175) reads as Bulletin, and a stored theme it no longer has reads as the default
+// longer has (a removed layout, LOOK175) reads as Terminal, and a stored theme it no longer has reads as the default
 // theme; the other fields are returned as stored. The stored record is not rewritten until the next save.
 func (s *Service) Preferences(ctx context.Context, p Principal) (Preferences, error) {
 	if err := Require(p, RoleViewer); err != nil {
@@ -80,13 +80,14 @@ func (s *Service) Preferences(ctx context.Context, p Principal) (Preferences, er
 	return withoutRemovedChoices(got), nil
 }
 
-// withoutRemovedChoices maps a layout or theme id the console no longer offers to the default one (LOOK175): a
-// layout not in LayoutSlugs reads as Bulletin, a theme not in ThemeIDs as "default" (the layout's own default theme).
+// withoutRemovedChoices maps a layout or theme id the console no longer offers to the default one (LOOK175, D461): a
+// layout not in LayoutSlugs reads as Terminal ("current"), a theme not in ThemeIDs as "default". "current-default" is
+// Terminal's own palette, which is the default colours, so it reads as "default" too.
 func withoutRemovedChoices(p Preferences) Preferences {
 	if !oneOf(p.Layout, LayoutSlugs) {
 		p.Layout = DefaultPreferences.Layout
 	}
-	if !oneOf(p.Theme, ThemeIDs) {
+	if !oneOf(p.Theme, ThemeIDs) || p.Theme == "current-default" {
 		p.Theme = DefaultPreferences.Theme
 	}
 	return p

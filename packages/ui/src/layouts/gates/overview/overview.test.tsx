@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { layoutScope } from '../../../testing/layoutScope';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OverviewScreenData, OverviewSlots } from '../../registry';
 import { GatesOverview } from './GatesOverview';
@@ -20,7 +21,7 @@ describe('overview.css', () => {
       .filter((sel) => sel !== '' && !sel.startsWith('@'))
       .flatMap((sel) => sel.split(','))
       .map((x) => x.trim())
-      .filter((x) => x !== '' && !x.startsWith('.layout-gates'));
+      .filter((x) => x !== '' && !layoutScope('gates').test(x));
     expect(bad).toEqual([]);
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/font-size:\s*[\d.]+(px|rem)/);

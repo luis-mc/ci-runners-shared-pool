@@ -202,3 +202,52 @@ export function applyThemeChoice(id: string): void {
     applyThemeName(TERMINAL_THEME_ID);
   } else applyThemeName(id);
 }
+
+/**
+ * LOOK260 (D442, D459, D461): the colour scheme of a Theme (Theme = Layout + Colour scheme, both only CSS). A scheme is
+ * free of its layout: the layout never changes it. The wire field stays `theme` (no contract rename). 22 ids: `default`,
+ * the 12 `THEME_CHOICES`, and one `<slug>-default` palette per layout but Terminal (its palette is Terminal Dracula,
+ * already in the list). The server keeps the same ids (`auth.ThemeIDs`).
+ */
+export const SCHEME_DEFAULT = 'default';
+/** What the word `default` paints: Terminal Dracula (D461 "default colours"; D469 replaces D326). */
+export const DEFAULT_SCHEME_ID = TERMINAL_CHOICE_PREFIX + 'dracula';
+
+/** The layouts whose own palette is offered as a scheme: slug, and the name the palette is called by (words: content "Look picker words"). */
+const LAYOUT_PALETTE_NAMES: readonly (readonly [string, string])[] = [
+  ['radar', 'Radar'],
+  ['bulletin', 'Bulletin'],
+  ['phosphor', 'Phosphor CRT'],
+  ['neon', 'Neon'],
+  ['gates', 'Gate Board'],
+  ['prompt', 'Prompt'],
+  ['mission', 'Mission Control'],
+  ['pixel', 'Pixel'],
+  ['sheet', 'Worksheet'],
+];
+
+/** The 21 schemes a pick offers, after `default`: the 12 themes, then each layout's own palette (`<slug>-default`). */
+export const SCHEME_CHOICES: readonly ThemeInfo[] = [
+  ...THEME_CHOICES,
+  ...LAYOUT_PALETTE_NAMES.map(([slug, name]) => ({
+    id: `${slug}-default`,
+    name: `${name} palette`,
+  })),
+];
+
+export type SchemeId = typeof SCHEME_DEFAULT | (string & {});
+
+/** True for `default` and every id of `SCHEME_CHOICES`. */
+export function isSchemeId(value: unknown): value is SchemeId {
+  return value === SCHEME_DEFAULT || SCHEME_CHOICES.some((s) => s.id === value);
+}
+
+/**
+ * The scheme id that paints for a saved value: `default`, `current-default` (Terminal's own palette), a missing or an
+ * unknown value paint Terminal Dracula; any scheme id paints itself. Never depends on the layout.
+ */
+export function resolveSchemeId(value: unknown): string {
+  return typeof value === 'string' && SCHEME_CHOICES.some((s) => s.id === value)
+    ? value
+    : DEFAULT_SCHEME_ID;
+}

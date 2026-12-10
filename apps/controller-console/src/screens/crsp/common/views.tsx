@@ -1,35 +1,47 @@
-// CRSP724 WP0, CRSP770 (prototype LOOK227 `reporting11.ViewSwitch`): how Runs and Jobs are drawn, as ONE underlined tab
-// row: List, Timeline, then the layout's own pictures (Radar: Radar, Tree, Table, each a view of its own). The shared
-// `Tabs` part; the page keeps the choice in the address (`?view=`) so a link opens the page as it was. The layout's
-// pictures are offered only where the layout has one.
-import { Tabs, useLayout } from '@crsp/ui';
-import { VISUALS, type LayoutVisual } from '@crsp/ui/visuals';
+// CRSP724 WP0, CRSP770, LOOK264 (D442, D458, Themes as CSS): how Runs and Jobs are drawn, as ONE underlined tab row that
+// does not depend on the layout: List, Timeline, then the 11 pictures of the pool in one fixed order (Steps, Board,
+// Radar, Tree, Table, Pool map, Gates, Telemetry, Yard, Session, Worksheet). The shared `Tabs` part wraps the 13 tabs
+// on a phone (D470). The page keeps the choice in the address (`?view=`) so a link opens the page as it was.
+import { Tabs } from '@crsp/ui';
+import {
+  PICTURE_IDS,
+  VISUALS,
+  type LayoutVisual,
+  type PictureId,
+} from '@crsp/ui/visuals';
 import { useSearchParams } from 'react-router-dom';
 import { TAB_WORDS } from './words';
 
-/** 'list', 'timeline', or one of the layout visual's own views ('visual' when it has one picture). */
+/** 'list', 'timeline', or the id of one picture. */
 export type ViewKind = string;
 
-/** The layout's visual, when it has one. */
-export function useLayoutVisual(): LayoutVisual | undefined {
-  const slug = useLayout().slug;
-  return (VISUALS as Record<string, LayoutVisual | undefined>)[slug];
+/** A picture view: the tab word and the visual that draws it. */
+export interface PictureView {
+  readonly id: PictureId;
+  readonly label: string;
+  readonly visual: LayoutVisual;
 }
 
-/** The picture tabs of a visual: its own views, else one tab named after it. */
-const visualTabs = (visual: LayoutVisual | undefined) =>
-  visual ? (visual.views ?? [{ value: 'visual', label: visual.name }]) : [];
+/** Every picture, in the one fixed order of the tab row. The same list in every layout. */
+export const PICTURE_VIEWS: readonly PictureView[] = PICTURE_IDS.map((id) => ({
+  id,
+  label: TAB_WORDS[id],
+  visual: VISUALS[id],
+}));
 
-/** True when the view is one of the layout's pictures. */
-export const isVisualView = (view: ViewKind, visual: LayoutVisual | undefined): boolean =>
-  visualTabs(visual).some((v) => v.value === view);
+/** The picture of a view, or undefined for List, Timeline and an unknown view. */
+export const pictureOf = (view: ViewKind): PictureView | undefined =>
+  PICTURE_VIEWS.find((v) => v.id === view);
 
-/** The view in the address; List when the address names none or one this layout does not have. */
+/** Old addresses: `?view=visual` was the picture of the Radar layout (CRSP770), now the Radar picture. */
+const OLD_VIEWS: Readonly<Record<string, PictureId>> = { visual: 'radar' };
+
+/** The view in the address; List when the address names none or an unknown one. */
 export function useView(): [ViewKind, (v: ViewKind) => void] {
-  const visual = useLayoutVisual();
   const [p, setP] = useSearchParams();
   const raw = p.get('view') ?? '';
-  const view = raw === 'timeline' || isVisualView(raw, visual) ? raw : 'list';
+  const named = OLD_VIEWS[raw] ?? raw;
+  const view = named === 'timeline' || pictureOf(named) ? named : 'list';
   const set = (v: ViewKind) =>
     setP(
       (old) => {
@@ -50,14 +62,13 @@ export function ViewTabs({
   value: ViewKind;
   onChange: (v: ViewKind) => void;
 }) {
-  const visual = useLayoutVisual();
   return (
     <Tabs
       label={TAB_WORDS.view}
       tabs={[
         { id: 'list', label: TAB_WORDS.list },
         { id: 'timeline', label: TAB_WORDS.timeline },
-        ...visualTabs(visual).map((v) => ({ id: v.value, label: v.label })),
+        ...PICTURE_VIEWS.map((v) => ({ id: v.id, label: v.label })),
       ]}
       current={value}
       onChange={(v) => onChange(v || 'list')}

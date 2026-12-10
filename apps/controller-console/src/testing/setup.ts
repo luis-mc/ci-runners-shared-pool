@@ -1,7 +1,4 @@
-import { LAYOUTS } from '@crsp/ui';
-import { createElement, Fragment } from 'react';
-import { MemoryRouter } from 'react-router-dom';
-import { act, cleanup, configure, render } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeEach, vi } from 'vitest';
 
 // Files of one worker share one jsdom and one module graph (isolate: false), so
@@ -117,46 +114,8 @@ function restoreWorld(): void {
 
 // Testing Library sets the React act flag in a beforeAll it registers once, when its
 // module first loads; a shared module graph never registers it again for the next file.
-// A layout other than Terminal is a chunk (packages/ui layouts/lazy.tsx): the first page drawn in it is drawn inside
-// Terminal's frame, and when the chunk arrives React throws that page away and draws it again inside the layout's own
-// frame (after its reveal throttle, about 300 ms). The elements a test took, and what it typed, are gone. A file ran in
-// its own jsdom and module graph before, so this happened in every file's first test and never mid-test; a worker
-// that shares its modules does it in whichever test draws a layout first. Each worker draws every layout once, before
-// its first test, and waits for the swap, so no test sees it.
-const layoutsReady = (): Promise<void> => {
-  const g = globalThis as { __crspLayoutsReady?: Promise<void> };
-  g.__crspLayoutsReady ??= (async () => {
-    const lazy = LAYOUTS.filter((l) => l.slug !== 'current');
-    const view = render(
-      createElement(
-        MemoryRouter,
-        null,
-        createElement(
-          Fragment,
-          null,
-          lazy.map((l) =>
-            createElement(l.Frame, {
-              key: l.slug,
-              header: null,
-              menu: null,
-              children: null,
-            }),
-          ),
-        ),
-      ),
-    );
-    await vi.dynamicImportSettled();
-    await act(async () => {
-      await new Promise((done) => setTimeout(done, 500));
-    });
-    view.unmount();
-  })();
-  return g.__crspLayoutsReady;
-};
-
-beforeEach(async () => {
+beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  await layoutsReady();
 });
 
 // A lazy screen whose import is still running when its file ends would fail after the

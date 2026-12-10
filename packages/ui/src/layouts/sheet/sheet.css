@@ -364,7 +364,7 @@
   background: var(--ds-color-surface);
   border-block: 1px solid var(--ds-color-border);
 }
-.layout-sheet .sh-band__t {
+:root .sh-band__t {
   font-size: var(--ds-size-sm);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -375,7 +375,7 @@
   padding: var(--ds-space-1) var(--ds-space-2);
   border: 1px solid var(--ds-color-accent);
 }
-.layout-sheet .sh-blank {
+:root .sh-blank {
   min-height: 28px;
 }
 .layout-sheet .sh-runboard {
@@ -752,4 +752,283 @@
   box-sizing: border-box;
   border: 1px solid var(--ds-color-border);
   background: var(--ds-color-page);
+}
+
+/* Worksheet over the shared frame: the console as one sheet. Main's sheet.css (no corners, 1 px rules, the page
+   colour all the way, tabular figures) already applies under `layout-sheet`; the rail menu (D161) is `rail.css`.
+   Main's frame added a ruler, a gutter of row numbers and a cursor bar by React. Here: the ruler is the shared
+   ruler row slot, the gutter numbers every block of the page with a CSS counter (digits only), the row
+   that holds the focus is lit in the gutter, and faint cell lines run under the page. The column letters and the
+   cursor bar (address and the text under it) are the frame's ruler row slot (D477), turned on below. */
+:root[data-layout='sheet'] {
+  --tc-gut: 2.75rem;
+  --tc-col: 7.5rem;
+}
+:root[data-layout='sheet'] .ds-main {
+  position: relative;
+  padding-inline: calc(var(--ds-page-gutter) + var(--tc-gut)) var(--ds-page-gutter);
+  background: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ds-color-divider) 45%, transparent) 0 1px,
+      transparent 1px var(--tc-col)
+    )
+    calc(var(--ds-page-gutter) + var(--tc-gut)) 0 / 100% 100% no-repeat;
+}
+/* the ruler row slot (D477), turned on here only: the address of the cursor and the text under it, over a ruler of column
+   cells. The cells are `--tc-col` wide, as the lines under the page; the one under the cursor is lit. */
+:root[data-layout='sheet'] .ds-frame-ruler {
+  display: block;
+  padding-inline: var(--ds-page-gutter);
+  box-sizing: border-box;
+}
+:root[data-layout='sheet'] .ds-frame-ruler__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-block-size: 1.5rem;
+  padding-inline-start: var(--tc-gut);
+  border-block-start: 1px solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__addr::before,
+:root[data-layout='sheet'] .ds-frame-ruler__text::before {
+  content: attr(data-v);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__eq::before {
+  content: '=';
+}
+:root[data-layout='sheet'] .ds-frame-ruler__addr {
+  min-inline-size: 3ch;
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ds-color-text);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__row {
+  display: flex;
+  counter-reset: ds-frame-ruler-col;
+  block-size: 1.25rem;
+  border-block: 1px solid var(--ds-color-divider);
+  background: var(--ds-color-surface);
+  overflow: hidden;
+}
+:root[data-layout='sheet'] .ds-frame-ruler__corner {
+  flex: 0 0 var(--tc-gut);
+  border-inline-end: 1px solid var(--ds-color-divider);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__l {
+  flex: 0 0 var(--tc-col);
+  box-sizing: border-box;
+  border-inline-end: 1px solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  line-height: 1.25rem;
+  text-align: center;
+  counter-increment: ds-frame-ruler-col;
+}
+:root[data-layout='sheet'] .ds-frame-ruler__l::before {
+  content: counter(ds-frame-ruler-col, upper-alpha);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__l[data-lit='true'] {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+/* the gutter: every block of the page gets its row number */
+:root[data-layout='sheet'] .ds-main {
+  counter-reset: tc-row;
+}
+:root[data-layout='sheet'] .ds-main > .ds-tabs,
+:root[data-layout='sheet'] .ds-page > *,
+:root[data-layout='sheet'] .ds-frame-crumb {
+  position: relative;
+  counter-increment: tc-row;
+}
+:root[data-layout='sheet'] .ds-main > .ds-tabs::after,
+:root[data-layout='sheet'] .ds-page > *::after,
+:root[data-layout='sheet'] .ds-frame-crumb::after {
+  content: counter(tc-row);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: calc(-1 * var(--tc-gut));
+  inline-size: calc(var(--tc-gut) - var(--ds-space-2));
+  padding-inline-end: var(--ds-space-1);
+  box-sizing: border-box;
+  border-inline-end: 1px solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  text-align: end;
+  pointer-events: none;
+}
+:root[data-layout='sheet'] .ds-main > .ds-tabs:focus-within::after,
+:root[data-layout='sheet'] .ds-page > :focus-within::after {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+:root[data-layout='sheet'] .ds-page > * {
+  border-block-end: 1px solid var(--ds-color-divider);
+}
+:root[data-layout='sheet'] .ds-pane {
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-layout='sheet'] :focus-visible {
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: 0;
+}
+:root[data-layout='sheet'] .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+}
+:root[data-layout='sheet'] .ds-tab[aria-selected='true'] {
+  background: var(--ds-color-selection);
+}
+/* the menu as the sheet's first column: the area's key number is its row number, in a gutter cell */
+:root[data-layout='sheet'] .ds-topmenu__list > li::before {
+  content: none;
+}
+:root[data-layout='sheet'] .ds-topmenu__num {
+  display: inline-block;
+  min-inline-size: 1.75rem;
+  margin-inline-end: var(--ds-space-2);
+  padding-inline-end: var(--ds-space-1);
+  border-inline-end: 1px solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-regular);
+  text-align: end;
+}
+/* the open area: the selected cell, lit in the accent */
+:root[data-layout='sheet'] .ds-topmenu__link[aria-current='page'],
+:root[data-layout='sheet'] .ds-topmenu__link[aria-current='page']:visited,
+:root[data-layout='sheet'] .ds-topmenu__link[aria-current='page']:hover,
+:root[data-layout='sheet'] .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-primary);
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: -2px;
+}
+@media (max-width: 599px) {
+  :root[data-layout='sheet'] {
+    --tc-gut: 1.75rem;
+  }
+}
+
+/* LOOK258 topbar: the worksheet's own top rows. CRSP is cell art: the letters are filled cells on a faint grid, like
+   a conditional-format picture; above it runs the column-header strip (grey cells with their gridlines); the controls
+   are cells of the row (square, ruled), and the focused one is the selected cell with its fill handle. */
+:root[data-layout='sheet'] {
+  --tc-logo: var(--tc-logo-cells);
+  --tc-logo-ratio: var(--tc-logo-cells-ratio);
+  --tc-logo-h: 2.6rem;
+  --tc-ctl-h: 2rem;
+}
+:root[data-layout='sheet'] .ds-header,
+:root[data-layout='sheet'] .ds-header .ds-header__frame {
+  min-block-size: 0;
+}
+:root[data-layout='sheet'] .ds-header {
+  padding-block: calc(var(--ds-space-1) * 4.5 + var(--ds-space-2)) var(--ds-space-2);
+  font-size: 0.875rem;
+  line-height: normal;
+  background:
+    repeating-linear-gradient(90deg, var(--ds-color-border) 0 1px, transparent 1px 5.5rem)
+      left top / 100% 1.125rem no-repeat,
+    linear-gradient(var(--ds-color-border) 0 0) left 1.125rem / 100% 1px no-repeat,
+    linear-gradient(
+        color-mix(in srgb, var(--ds-color-text) 7%, var(--ds-color-surface)) 0 0
+      )
+      left top / 100% 1.125rem no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      var(--ds-color-divider) 0 1px,
+      transparent 1px 5.5rem
+    ),
+    var(--ds-color-surface);
+  border-block-end: 1px solid var(--ds-color-border);
+}
+:root[data-layout='sheet'] .ds-header .ds-header__frame {
+  padding-block: 0;
+}
+:root[data-layout='sheet']
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__role,
+    .ds-header__commands
+  ) {
+  box-sizing: border-box;
+  block-size: var(--tc-ctl-h);
+  padding-inline: var(--ds-space-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: 0;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+:root[data-layout='sheet']
+  .ds-header
+  :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
+  min-inline-size: 5.5rem;
+  justify-content: center;
+  color: var(--ds-color-primary);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-layout='sheet']
+  .ds-header
+  :is(.ds-usermenu, .ds-header__role, .ds-header__commands) {
+  margin-inline-start: calc(-1 * var(--ds-space-3) - var(--ds-space-1) * 0.25);
+}
+:root[data-layout='sheet'] .ds-header .ds-header__role {
+  color: var(--ds-color-text-muted);
+  font-style: italic;
+}
+:root[data-layout='sheet'] .ds-header .ds-header__commands .ds-kbd {
+  font-size: 0.75rem;
+}
+/* the selected cell: a thick border with the fill handle at its corner */
+:root[data-layout='sheet']
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ):focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--ds-color-primary);
+  outline-offset: -1px;
+  background:
+    linear-gradient(var(--ds-color-primary) 0 0) right 0 bottom 0 / 6px 6px no-repeat,
+    var(--ds-color-selection);
+}
+@media (max-width: 599px) {
+  :root[data-layout='sheet'] {
+    --tc-logo-h: 1.75rem;
+  }
+  :root[data-layout='sheet']
+    .ds-header
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
+    padding-inline: var(--ds-space-2);
+  }
+  :root[data-layout='sheet']
+    .ds-header
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip) {
+    min-inline-size: 0;
+  }
+  :root[data-layout='sheet'] .ds-header :is(.ds-usermenu, .ds-header__commands) {
+    margin-inline-start: calc(-1 * var(--ds-space-2) - var(--ds-space-1) * 0.25);
+  }
 }

@@ -16,7 +16,18 @@ describe('PageHeader title line', () => {
     expect(container.querySelector('.ds-page-header__line')).toBeNull();
     expect(container.querySelector('[data-compact]')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Doctor' })).toBeTruthy();
-    expect(screen.getByText('No check has run yet.')).toBeTruthy();
+    // D468 (LOOK258; replaces "the lead is drawn"): only a Help article keeps its lead under the title.
+    expect(screen.queryByText('No check has run yet.')).toBeNull();
+    expect(container.querySelector('.ds-page-header__lead')).toBeNull();
+  });
+
+  it('keeps the lead under the title of a Help article only (D468)', () => {
+    const { container } = render(
+      <PageHeader title="Runners" lead="What a runner is." article />,
+    );
+    expect(container.querySelector('.ds-page-header__lead')?.textContent).toBe(
+      'What a runner is.',
+    );
   });
 
   it('shows the counts with their tone only above zero, and a zero dim', () => {

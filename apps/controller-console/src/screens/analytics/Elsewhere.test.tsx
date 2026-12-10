@@ -83,9 +83,11 @@ describe('Run elsewhere', () => {
   it('says in the lead how many jobs ran off the pool and what it cost, and lists them', async () => {
     const mock = jobsApi({ jobs: queued }).on('GET', PATH, answer);
     renderApp(mock, '/analytics/elsewhere');
+    await screen.findByRole('table', { name: 'Run elsewhere' });
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
     expect(
-      await screen.findByText('2 jobs ran off the pool in the last 14 days, $4.20.'),
-    ).toBeTruthy();
+      screen.queryByText('2 jobs ran off the pool in the last 14 days, $4.20.'),
+    ).toBeNull();
     const table = await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(within(table).getByText('$4.20')).toBeTruthy();
     expect(within(table).getByText('no crsp label')).toBeTruthy();
@@ -148,8 +150,8 @@ describe('Run elsewhere', () => {
     await screen.findByRole('table', { name: 'Run elsewhere' });
     expect(mock.calls.find((c) => c.path === PATH)?.query.get('days')).toBe('30');
     expect(
-      screen.getByText('2 jobs ran off the pool in the last 30 days, $4.20.'),
-    ).toBeTruthy();
+      screen.queryByText('2 jobs ran off the pool in the last 30 days, $4.20.'),
+    ).toBeNull();
   });
 
   it('says so when nothing runs elsewhere', async () => {

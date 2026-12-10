@@ -6,7 +6,8 @@
 // LOOK221 (D362): at phone width (under 700 px) the bar folds to one line: a Filters button with the number of filters
 // on ("Filters · 2") and the count, then the values that are on as small chips that each remove their filter. The
 // button opens the controls in place (a disclosure: aria-expanded, focus moves in and back, Escape closes) with Clear
-// all and Done. Folded by default; the open state outlives a data refresh (and a remount of the same list) until reload.
+// all and Done. Folded by default; the open state outlives a data refresh, a remount of the same list and the page's own
+// reload for a new build, for as long as the tab stays open.
 import {
   useEffect,
   useId,
@@ -48,8 +49,29 @@ export const DEFAULT_FILTER_BAR_WORDS: FilterBarWords = {
   searchChip: (q) => `Search: ${q}`,
 };
 
-/** Open or folded per list (page address + list name), kept while the app runs: a refresh never folds it. */
-const openMemory = new Map<string, boolean>();
+/** Open or folded per list (page address + list name), kept while the tab is open: a refresh never folds it, and the
+ * reload the console makes for a new build keeps it (the tab's session storage; blocked storage keeps it in memory). */
+const openMemory = {
+  map: new Map<string, boolean>(),
+  get(key: string): boolean | undefined {
+    const kept = this.map.get(key);
+    if (kept !== undefined) return kept;
+    try {
+      const saved = window.sessionStorage.getItem(`crsp.filters-open ${key}`);
+      return saved === null ? undefined : saved === '1';
+    } catch {
+      return undefined;
+    }
+  },
+  set(key: string, open: boolean): void {
+    this.map.set(key, open);
+    try {
+      window.sessionStorage.setItem(`crsp.filters-open ${key}`, open ? '1' : '0');
+    } catch {
+      // Storage is blocked: the list keeps it for this visit only.
+    }
+  },
+};
 
 /** CRSP742 (UX-11): a bar with more filters than this keeps the first ones in the row and folds the rest behind
  * "More filters". Every list uses the same number. */
@@ -102,6 +124,9 @@ export interface FilterBarProps {
   /** CRSP770 (owner 08 Dec): false keeps every filter in the row on a wide screen, no "More filters" (the Pool Runs
    * and Jobs lists: State, Repository, Machine, Runner). Default true: more than three fold (D369). */
   fold?: boolean | undefined;
+  /** A phone's folded bar remembers if it is open under the address and the list name; pages of one area whose bar is
+   * the same one (Analytics: the Range) pass one name here, so it stays open from page to page. */
+  openKey?: string | undefined;
 }
 
 /**
@@ -325,7 +350,9 @@ function PhoneFilterBar(props: FilterBarProps) {
   const words = props.words ?? DEFAULT_FILTER_BAR_WORDS;
   const { optional, on, clear } = useFilterControls(props);
   const panelId = useId();
-  const key = `${typeof window === 'undefined' ? '' : window.location.pathname} ${label}`;
+  const key =
+    props.openKey ??
+    `${typeof window === 'undefined' ? '' : window.location.pathname} ${label}`;
   const [open, setOpenState] = useState(() => openMemory.get(key) ?? false);
   const toggleRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
