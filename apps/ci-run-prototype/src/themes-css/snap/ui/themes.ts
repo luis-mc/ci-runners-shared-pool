@@ -39,12 +39,12 @@ export const FALLBACK_COLOUR_THEME_ID = 'phosphor';
 
 /** The id of a Terminal choice: `terminal-green` to `terminal-mocha` (CRSP358). */
 export const TERMINAL_CHOICE_PREFIX = 'terminal-';
-/** The one Theme list of Settings, Appearance: the six colour themes, then the six Terminal palettes (CRSP358). */
+/** The one colour scheme list: the six colour themes, then the six palettes, named without the word Terminal (LOOK287; ids stay `terminal-<palette>`). */
 export const THEME_CHOICES: readonly ThemeInfo[] = [
   ...THEMES,
   ...TERMINAL_PALETTE_CHOICES.map((p) => ({
     id: TERMINAL_CHOICE_PREFIX + p.id,
-    name: `Terminal ${p.name}`,
+    name: p.name,
   })),
 ];
 

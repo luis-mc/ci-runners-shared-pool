@@ -118,13 +118,9 @@ export function LookSettings({
   status,
   sampleMachine = 'home-pc',
 }: LookSettingsProps) {
-  const own = layouts.find((l) => l.slug === look.layout) ?? layouts[0];
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
-  // The layout's own theme comes first, as "{layout} (Default)"; the same theme is not listed twice.
-  const themes = [
-    ...(own ? [{ id: own.theme, name: `${nameOf(own.slug)} (Default)` }] : []),
-    ...THEME_CHOICES.filter((t) => t.id !== own?.theme),
-  ];
+  // One scheme list, no "Default" entry (LOOK287): each layout applies its own scheme when it is picked.
+  const themes = THEME_CHOICES;
   // One frame per section, none inside another (CRSP658): Layout, Theme, Graphs, Text size and Mode, each with its help line.
   return (
     <Stack gap="section">
