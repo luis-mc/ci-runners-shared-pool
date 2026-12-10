@@ -1124,7 +1124,8 @@
   --tc-seg: var(--prompt-s1);
   box-sizing: border-box;
   block-size: var(--tc-ctl-h);
-  padding-inline: calc(var(--ds-space-2) + var(--ds-space-3)) calc(var(--ds-space-2) + var(--ds-space-3));
+  padding-inline: calc(var(--ds-space-2) + var(--ds-space-3))
+    calc(var(--ds-space-2) + var(--ds-space-3));
   font-size: 0.875rem;
   border: 0;
   border-radius: 0;
