@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 22:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 22:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
-| Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**2**</sub> | <sub>**10**</sub> | <sub>**42**</sub> |
+| Needs you | Running | Built | Waiting | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**10**</sub> | <sub>**42**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,7 +18,7 @@
 
 </details>
 
-## Waiting and on hold (4)
+## Waiting and on hold (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -27,8 +27,6 @@
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`CRSP305`</sub> | <sub>PARKED: remote web app via tunnel</sub> | <sub>31 Dec; parked, no date</sub> | <sub>waits on lan-link and Comiclex migration</sub> |
-| <sub>`CRSP662`</sub> | <sub>Real-use sweep after v0.1.66: all repos' CI, gh, console as a user</sub> | <sub>on hold</sub> | <sub>Owner D330: rerun sweep after RELEASE-129 is approved Live</sub> |
-| <sub>`CRSP678`</sub> | <sub>Apply luismc plugin update config (delivery 1.80, docs 2.38, setup 1.26)</sub> | <sub>on hold</sub> | <sub>Owner D330-332: starts after RELEASE-129 is approved Live</sub> |
 
 </details>
 
@@ -332,7 +330,7 @@
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>7</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>220</sub> | <sub>277</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>96</sub> | <sub>105</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
