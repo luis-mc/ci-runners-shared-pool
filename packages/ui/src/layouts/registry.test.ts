@@ -1,9 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { THEME_CHOICES } from '../themes';
+import {
+  DEFAULT_SCHEME_ID,
+  SCHEME_CHOICES,
+  THEME_CHOICES,
+  isSchemeId,
+  resolveSchemeId,
+} from '../themes';
+import { TERMINAL_LAYOUT } from './registry';
+import { SharedFrame } from './sharedFrame';
+import { PICTURE_IDS } from './visuals';
 import {
   DEFAULT_LAYOUT_SLUG,
+  LAYOUT_ORDER,
   LAYOUT_SLUGS,
   LAYOUTS,
   PENDING_LAYOUT_SLUGS,
@@ -53,23 +63,58 @@ describe('layout slugs', () => {
 });
 
 describe('registry', () => {
-  it('holds the registered layouts, each slug once, and the rest pending', () => {
-    expect(LAYOUTS.map((l) => l.slug)).toEqual([...LAYOUT_SLUGS]);
+  it('holds the registered layouts, each slug once, in the picker order (Terminal first), and none pending', () => {
+    expect(LAYOUTS.map((l) => l.slug)).toEqual([...LAYOUT_ORDER]);
+    expect([...LAYOUT_ORDER].sort()).toEqual([...LAYOUT_SLUGS].sort());
+    expect(LAYOUT_ORDER).toEqual([
+      'current',
+      'radar',
+      'bulletin',
+      'phosphor',
+      'neon',
+      'gates',
+      'prompt',
+      'mission',
+      'pixel',
+      'sheet',
+    ]);
     expect(PENDING_LAYOUT_SLUGS).toHaveLength(LAYOUT_SLUGS.length - LAYOUTS.length);
     expect(PENDING_LAYOUT_SLUGS).not.toContain('current');
     expect(PENDING_LAYOUT_SLUGS).toEqual([]);
   });
 
-  it('gives each entry a known default theme and a root class', () => {
+  it('gives each entry the one default scheme (free of the layout, D461) and a root class', () => {
     for (const l of LAYOUTS) {
-      // A layout paints in a THEME_CHOICES id (Terminal) or in its own `<slug>-default` theme (theme.ts of its folder).
-      expect([...THEME_CHOICES.map((t) => t.id), defaultThemeAlias(l.slug)]).toContain(
-        l.theme,
-      );
+      expect(l.theme).toBe(DEFAULT_SCHEME_ID);
+      expect(THEME_CHOICES.map((t) => t.id)).toContain(l.theme);
       expect(l.rootClass).toMatch(/^layout-[a-z]+$/);
     }
     expect(LAYOUTS[0]?.rootClass).toBe('layout-terminal');
     expect(LAYOUTS[0]?.theme).toBe('terminal-dracula');
+  });
+
+  it('mounts the same Frame for every layout, with the same frame features, and no screen or Jobs flag (D442, D467, D474)', () => {
+    for (const l of LAYOUTS) {
+      expect(l.Frame).toBe(SharedFrame);
+      expect(l.numberKeys).toBe(true);
+      expect(l.statTile).toEqual({ glyph: true, linkLine: true });
+      expect(l.headerNeeds).toBe(true);
+      expect(l.screens).toBeUndefined();
+      expect(l.jobsView).toBeUndefined();
+      expect(l.jobsFirst).toBeUndefined();
+      expect(l.jobsBoard).toBeUndefined();
+      expect(typeof l.Preview).toBe('function');
+    }
+    expect(new Set(LAYOUTS.map((l) => l.Frame)).size).toBe(1);
+    expect(LAYOUTS.map((l) => l.rootClass)).toEqual([
+      'layout-terminal',
+      ...LAYOUT_ORDER.slice(1).map((s) => `layout-${s}`),
+    ]);
+  });
+
+  it("keeps Terminal's own bare entry for the layout context default", () => {
+    expect(TERMINAL_LAYOUT.slug).toBe('current');
+    expect(TERMINAL_LAYOUT.theme).toBe(DEFAULT_SCHEME_ID);
   });
 
   it('keeps the test layout out of the registry', () => {
@@ -92,8 +137,70 @@ describe('registry', () => {
       expect(layoutOf(gone).slug).toBe('radar');
       const look = resolveLook({ layout: gone, theme: `${gone}-default` });
       expect(look.layout.slug).toBe('radar');
-      expect(look.themeId).toBe('radar-default');
+      expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
     }
+  });
+});
+
+describe('colour schemes (D459, D461)', () => {
+  it('are default + the 12 themes + the 9 layout palettes (21 choices, 22 ids)', () => {
+    expect(SCHEME_CHOICES).toHaveLength(21);
+    expect(new Set(SCHEME_CHOICES.map((s) => s.id)).size).toBe(21);
+    expect(SCHEME_CHOICES.slice(0, 12).map((s) => s.id)).toEqual(
+      THEME_CHOICES.map((t) => t.id),
+    );
+    const palettes = SCHEME_CHOICES.slice(12);
+    expect(palettes.map((s) => s.id)).toEqual(
+      LAYOUT_ORDER.slice(1).map((slug) => `${slug}-default`),
+    );
+    for (const p of palettes) expect(p.name).toMatch(/ palette$/);
+    expect(isSchemeId('default')).toBe(true);
+    expect(isSchemeId('current-default')).toBe(false);
+  });
+
+  it('are the ids the server accepts; the server alone adds current-default, which reads as default', () => {
+    const src = readFileSync(goFile, 'utf8');
+    // The server builds `ids` as "default", the 12 themes, then `<slug>-default` for each of its 10 layouts.
+    expect(src).toContain('ids = append(ids, l+"-default")');
+    expect(src).toContain('ids := []string{"default",');
+    for (const t of THEME_CHOICES) expect(src).toContain(`"${t.id}"`);
+    for (const s of SCHEME_CHOICES.slice(12))
+      expect(LAYOUT_SLUGS).toContain(s.id.replace(/-default$/, '') as never);
+    expect(resolveSchemeId('current-default')).toBe(DEFAULT_SCHEME_ID);
+    expect(resolveSchemeId('default')).toBe(DEFAULT_SCHEME_ID);
+    expect(resolveSchemeId('nord')).toBe('nord');
+    expect(resolveSchemeId('radar-default')).toBe('radar-default');
+  });
+
+  it('are free of the layout: every registered layout resolves the same scheme for the same record', () => {
+    for (const theme of [
+      'default',
+      'nord',
+      'pixel-default',
+      'terminal-amber',
+      undefined,
+    ]) {
+      const ids = LAYOUT_ORDER.map((layout) => resolveLook({ layout, theme }).themeId);
+      expect(new Set(ids).size).toBe(1);
+    }
+  });
+});
+
+describe('picture ids (D458)', () => {
+  it('are the 11 pictures after List and Timeline, in the fixed order of the tab row', () => {
+    expect([...PICTURE_IDS]).toEqual([
+      'steps',
+      'board',
+      'radar',
+      'tree',
+      'table',
+      'map',
+      'gates',
+      'telemetry',
+      'yard',
+      'session',
+      'worksheet',
+    ]);
   });
 });
 
@@ -102,7 +209,7 @@ describe('resolveLook', () => {
     for (const none of [undefined, null, {}]) {
       const look = resolveLook(none);
       expect(look.layout.slug).toBe('radar');
-      expect(look.themeId).toBe('radar-default');
+      expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
       expect(look.mode).toBe('system');
       expect(look.textSize).toBe(100);
       expect(look.graphs).toBe('blocks');
@@ -132,7 +239,7 @@ describe('resolveLook', () => {
       graphs: 'lines',
     });
     expect(look.layout.slug).toBe('radar');
-    expect(look.themeId).toBe('radar-default');
+    expect(look.themeId).toBe(DEFAULT_SCHEME_ID);
     expect(look.mode).toBe('system');
     expect(look.textSize).toBe(100);
     expect(look.graphs).toBe('blocks');

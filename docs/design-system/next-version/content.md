@@ -4519,3 +4519,32 @@ The repository page head and Overview. The keys are those of `REPO_PAGE` in `scr
 | How its jobs are routed | The Rules pane of the facts the old State grid held. |
 | Stop using the pool | The Rules pane with the button *Stop using pool*. |
 | NAME is off the pool. Its jobs run on GitHub-hosted runners until you turn it on. | The message of a repository that is off, with *Use pool*. |
+
+## Look picker words (LOOK259)
+
+The Look settings page (Layout and Colour scheme), added by LOOK260 for the Themes as CSS port (D459).
+
+| Word | Where |
+|---|---|
+| Layout | The row title of the layout picker. |
+| Colour scheme | The row title of the scheme list. |
+| How the console is drawn. Every layout shows the same pages. | The hint of the Layout row. |
+| The colours. Any scheme works with any layout. | The hint of the Colour scheme row. |
+| Terminal; Radar; Bulletin; Phosphor; Neon; Gate Board; Prompt; Mission Control; Pixel; Worksheet | The ten layout names, in this order (existing words, listed once here). |
+| Colour themes | The group of the 12 colour themes. |
+| Terminal palettes | The group of the six Terminal palettes. |
+| Layout palettes | The group of the nine palettes that were each layout's own. |
+| Default colours | The scheme `default`: Terminal Dracula. |
+| Radar palette; Bulletin palette; Phosphor CRT palette; Neon palette; Gate Board palette; Prompt palette; Mission Control palette; Pixel palette; Worksheet palette | The name of each layout palette: *{Layout} palette*. |
+| Theme: {layout} · {scheme} | The line under the two lists that names the Theme in force. |
+| Signed in to GitHub | The accessible label of the account button's dot while the GitHub sign-in is active. |
+| GitHub sign-in ended | The accessible label of the account button's dot when the sign-in ended (existing word, now also shown while it is active). |
+
+## Pool view words (LOOK259)
+
+The view tab row of Pool > Runs and Pool > Jobs (component 139), added by LOOK260 (D458). *List* and *Timeline* are existing words.
+
+| Word | Where |
+|---|---|
+| Steps; Board; Radar; Tree; Table; Pool map; Gates; Telemetry; Yard; Session; Worksheet | The tab names after List and Timeline, in this order. The keys are `TAB_WORDS` in `apps/controller-console/src/screens/crsp/common/words.ts`. |
+

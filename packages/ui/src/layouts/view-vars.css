@@ -1,0 +1,89 @@
+/* LOOK240: the private values of each layout's pictures (sizes, fonts, glows), defined at :root so a view keeps its
+   shape in every layout. A layout's own root rule (:root.layout-<x>) is more specific and still wins under it.
+   Generated once from main's layout CSS. */
+:root {
+  --bulletin-scale: calc(var(--ds-type-scale) / 0.85);
+  --bulletin-k: oklch(from var(--ds-color-page) 0 0 0);
+  --bulletin-w: oklch(from var(--ds-color-page) 1 0 0);
+  --bulletin-n-red: oklch(from var(--ds-color-problem) calc(l * 0.6) c h);
+  --bulletin-n-green: oklch(from var(--ds-color-done) calc(l * 0.6) c h);
+  --bulletin-n-brown: oklch(from var(--ds-color-warm) calc(l * 0.6) c h);
+  --bulletin-n-magenta: oklch(from var(--ds-color-accent) calc(l * 0.6) c h);
+  --bulletin-n-cyan: oklch(from var(--ds-color-note) calc(l * 0.6) c h);
+  --bulletin-n-grey: oklch(from var(--ds-color-text-inactive) calc(l * 1) 0 h);
+  --bulletin-b-grey: oklch(from var(--ds-color-text-inactive) calc(l * 0.6) 0 h);
+  --bulletin-b-red: oklch(from var(--ds-color-problem) calc(l * 1) c h);
+  --bulletin-b-green: oklch(from var(--ds-color-done) calc(l * 1) c h);
+  --bulletin-b-yellow: oklch(from var(--ds-color-warm) calc(l * 1) c h);
+  --bulletin-b-blue: oklch(from var(--ds-color-primary) calc(l * 1) c h);
+  --bulletin-b-magenta: oklch(from var(--ds-color-accent) calc(l * 1) c h);
+  --bulletin-b-cyan: oklch(from var(--ds-color-note) calc(l * 1) c h);
+  --bulletin-shadow: color-mix(in srgb, var(--ds-color-page) 50%, var(--bulletin-k));
+  --bulletin-link: var(--ds-color-note);
+  --bulletin-hot-bar: oklch(from var(--ds-color-warm) max(l, 0.9) max(c, 0.15) h);
+  --bulletin-on-warm: var(--ds-color-page);
+  --bulletin-on-bright: var(--bulletin-k);
+  --nn-glow: 0.55;
+  --nn-tube: linear-gradient(
+    100deg,
+    var(--ds-color-primary) 0%,
+    var(--ds-color-accent) 45%,
+    var(--ds-color-note) 100%
+  );
+  --nn-halo:
+    radial-gradient(
+      60rem 28rem at 12% -6%,
+      color-mix(in srgb, var(--ds-color-primary) 16%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      50rem 26rem at 95% 0%,
+      color-mix(in srgb, var(--ds-color-note) 12%, transparent),
+      transparent 60%
+    );
+  --nn-row: color-mix(in srgb, var(--ds-color-page) 50%, var(--ds-color-surface));
+  --ph-halo: 0 0 0 5px color-mix(in srgb, var(--ds-color-text) 35%, transparent);
+  --ph-glow:
+    0 0 6px color-mix(in srgb, var(--ds-color-text) 60%, transparent),
+    0 0 18px color-mix(in srgb, var(--ds-color-text) 25%, transparent);
+  --ph-scan: color-mix(in srgb, var(--ds-color-page) 13%, transparent);
+  --px-fill: var(--ds-color-surface);
+  --px-line: var(--ds-color-border);
+  --px-step: 4px;
+  --px-k: calc(var(--ds-type-scale) / 0.85);
+  --px-hard: 4px 4px 0 var(--ds-color-divider);
+  --px-dither: repeating-conic-gradient(var(--ds-color-divider) 0 25%, transparent 0 50%)
+    0 0 / 8px 8px;
+  --px-cut: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  --prompt-scale: calc(var(--ds-type-scale) / 0.85);
+  --prompt-s0: var(--ds-color-accent);
+  --prompt-s1: var(--ds-color-note);
+  --prompt-s2: var(--ds-color-warm);
+  --prompt-s3: var(--ds-color-done);
+  --prompt-s4: oklch(from var(--ds-color-problem) l c calc(h - 28));
+  --prompt-ink: oklch(from var(--ds-color-accent) clamp(0, (0.6 - l) * 1000, 1) 0 0);
+  --rdr-tile: var(--ds-color-surface);
+  --rdr-mono: var(--rdr-font);
+  --rdr-dim: var(--ds-color-text-muted);
+  --rdr-scope: color-mix(in srgb, var(--ds-color-page) 82%, var(--ds-color-surface));
+  --rdr-ring: color-mix(in srgb, var(--ds-color-border) 55%, transparent);
+  --rdr-ring-hot: var(--ds-color-border);
+  --rdr-grid: color-mix(in srgb, var(--ds-color-border) 14%, transparent);
+  --rdr-u: calc(var(--ds-size-3) * 1.6);
+  --rdr-font: var(--ds-font-body);
+  --rdr-px: calc(1px * var(--ds-type-scale) / 0.85);
+  --rdr-gap: calc(var(--rdr-px) * 16);
+}

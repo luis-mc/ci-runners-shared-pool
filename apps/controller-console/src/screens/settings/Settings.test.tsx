@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { owner, renderApp, signedIn, viewer } from '../../testing/mock';
 import { section } from './testSection';
 import { showMirroredLook } from '../../shell/lookPreferences';
-import { LAYOUT_SLUGS } from '@crsp/ui';
+import { LAYOUT_ORDER } from '@crsp/ui';
 
 afterEach(cleanup);
 
@@ -269,7 +269,8 @@ describe('Colour themes (UX-60)', () => {
     renderApp(signedIn(), '/settings/look');
     const layout = await screen.findByRole('group', { name: 'Layout' });
     const cards = within(layout).getAllByRole('button');
-    expect(cards.map((c) => c.getAttribute('data-slug'))).toEqual([...LAYOUT_SLUGS]);
+    // LOOK260: the picker lists the layouts in the prototype's order, Terminal first.
+    expect(cards.map((c) => c.getAttribute('data-slug'))).toEqual([...LAYOUT_ORDER]);
     expect(cards[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(within(layout).getByText('✓ Current')).toBeTruthy();
   });

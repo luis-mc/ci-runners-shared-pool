@@ -1755,3 +1755,23 @@ button[aria-checked="true"] { /* pressed = filled */ }
 ### Amended by CRSP767
 
 - **Component 8 (Pane):** `bare` draws the pane frame without its title; the title still names the region for a screen reader. For a page whose header already says what the one table is (Shared services, as the review build draws it), so the table stays inside a pane (UX-10) without repeating the page title.
+
+## 139. Picture views
+
+- **Status:** proposed (LOOK260, owner decisions D458, D470, D474); built in `packages/ui` and the console by LOOK264.
+- **Used for:** the view tab row of Pool > Runs and Pool > Jobs: the pictures that once belonged to one layout are shared views, drawn in every layout.
+- **Looks:** one fixed tab row of 13 (component 3), the same in every layout: *List*, *Timeline*, *Steps*, *Board*, *Radar*, *Tree*, *Table*, *Pool map*, *Gates*, *Telemetry*, *Yard*, *Session*, *Worksheet*. Each picture is one shared part; its CSS is keyed on `:root` so it draws in every layout, and a layout's CSS may restyle it. The choice is in the address (`?view=<id>`, ids `list`, `timeline`, `steps`, `board`, `radar`, `tree`, `table`, `map`, `gates`, `telemetry`, `yard`, `session`, `worksheet`); the default is List and an unknown id shows List.
+- **Narrow screens:** the 13 tabs wrap into rows (3 to 4 rows at 360 px), never a sideways scroll (UX-16, UX-49; D470).
+- **Props:** a picture takes pool facts only (`VisualProps`: machines, slots, jobs, the clock and the console-shaped data); it fetches nothing and holds no demo data. `PICTURE_IDS` lists the 11 pictures after List and Timeline.
+- **Source:** `packages/ui/src/layouts/visuals.ts` (`PICTURE_IDS`, `PictureId`), `apps/controller-console/src/screens/crsp/common/views.tsx`.
+- **Rules:** UX-120, UX-49, UX-16, CORE-3, CORE-7.
+- **Guard:** `packages/ui/src/layouts/visuals.test.tsx` and `e2e/tests/web-console/pool-views.spec.ts` (LOOK264).
+
+### Amended by LOOK260
+
+- **Top bar (the app header, component 1 in the shell, UX-69 note; owner decision D466):** every layout draws the same header. The product mark is CSS (an SVG mask in the scheme's ink, never text); the long name is its accessible name. The controls sit in one box at the right, in the order version, live mark, Commands, account last. A phone wraps the box as one group under the mark. No role text is drawn. The breadcrumb shows from the third step (UX-112).
+- **User menu (account button):** a person icon, then the login; a dot for the GitHub sign-in whenever the sign-in exists (`data-github` active in the done colour, ended in the needs-you colour); its accessible label is *Signed in to GitHub* or *GitHub sign-in ended*. The icon is from the shared icon set.
+- **Component 99 Live mark:** on a list page the live mark is drawn in the top bar before the version, styled as the version chip. The page publishes it and the header draws it; a page without one draws none.
+- **Component 3 Tabs (view tab row):** see 139 Picture views.
+- **Components 94, 95, 96 (Look settings):** the first two rows are **Layout** (94, the 10 layouts with their picture) and **Colour scheme** (the list of 22 schemes, with 95 swatches), each applied at once to the whole page as the live preview and saved; a line under them names the Theme (*Theme: Terminal · Dracula*). Picking a layout keeps the scheme. With no record the defaults are Terminal and Default colours (D469).
+

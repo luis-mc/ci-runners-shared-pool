@@ -246,8 +246,9 @@ describe('gates jobs seam (LOOK96)', () => {
     const { GATES_LAYOUT } = await import('./index');
     expect(GATES_LAYOUT.jobsFirst).toBe(true);
   });
-  it('no other layout opts in to the jobs view', async () => {
+  it('no registry entry opts in to the jobs view (D474)', async () => {
     const { LAYOUTS } = await import('../registry');
-    expect(LAYOUTS.filter((l) => l.jobsFirst).map((l) => l.slug)).toEqual(['gates']);
+    // D474: Pool > Jobs behaves as Terminal's in every layout, so no registry entry sets the flag.
+    expect(LAYOUTS.filter((l) => l.jobsFirst).map((l) => l.slug)).toEqual([]);
   });
 });
