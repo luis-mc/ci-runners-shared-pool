@@ -1,6 +1,6 @@
 # LOOK259: port plan for LOOK240 (Themes as CSS) into the console
 
-Status: in progress. Plan only, no product code.
+Status: complete (sections 1-7). Plan only, no product code.
 Base of every build branch: main (7d78eb26) **after RELEASE-140 merges** (ready PR #969, CRSP790-integration, which
 carries CRSP792 "own topbar per layout"). If #969 is not merged when the build starts, branch from CRSP790-integration.
 Prototype: LOOK258-topbars 203692ea, folder `apps/ci-run-prototype/src/themes-css/` (below: `P/`).
@@ -331,8 +331,7 @@ Owns: `apps/controller/internal/auth/preferences{,_test}.go`, `internal/store/mi
 `internal/store/authstore_test.go` (new case), `apps/controller-console/src/shell/{lookPreferences.ts,ThemeApplier*}`,
 `apps/controller-console/public/theme-init.js`, `src/themeInit.test.ts`, `screens/settings/{Settings.tsx,Settings.test.tsx}`,
 `packages/ui/src/components/LookSettings.tsx`, `settings-shared.test.tsx`, `packages/ui/src/layouts/index.ts`
-`applyLookRoot` (one function; G1 touches only exports of index.ts: G1 goes first in that file at the join, Q-free
-rule: G4 edits only the function body), `playwright.config.ts:86-92`, `e2e/tests/web-console/{default-theme,
+`applyLookRoot` (G4 edits only the body of `applyLookRoot`; G1 edits only the exports of `index.ts`), `playwright.config.ts:86-92`, `e2e/tests/web-console/{default-theme,
 terminal-palettes}.spec.ts`, new `e2e/tests/web-console/look-picker.spec.ts`.
 Steps: 1 Go default + migration + tests; 2 mirror v2 + theme-init; 3 applyLookRoot scheme mapping; 4 LookSettings two
 pickers; 5 specs (look-picker: pick each layout keeps scheme, pick scheme keeps layout, reload keeps both, old mirror
@@ -353,3 +352,109 @@ ETA: setup 8 (Go toolchain) + work 85 (Go 25, mirror/theme-init 15, applyLookRoo
 Collisions to watch at the join: `registry.ts` (G0 then G3 hunk), `layouts/index.ts` (G1 exports, G4 body),
 `mission/parts.tsx` (G1 keeps `Seg`), layout CSS classes G1 deletes from DOM vs G2 deletes from CSS (G2 greps after
 G1's branch is visible; any leftover dead selector is a join fix, not a revert).
+
+## 5. Spec and design-system changes (written by G0, before the build wave)
+
+### 5.1 Feature spec `docs/features/web-console/spec.md`
+- 4.0 The shell: one frame for every layout (D442); the top bar: CRSP logo (layout's mask), controls box at the right in
+  the order version, Commands, account (icon + GitHub dot, no role text); the live mark in the top bar before the
+  version, drawn like it; crumb only from the third step; menu -> section tabs 8 px, tabs -> title 16, title -> page tabs
+  16, page tabs -> view tabs 12; scroll bar room always kept; every page title has the title mark; no description or
+  command line under a page title (Help articles keep their lead).
+- 4.6 Pool: Runs and Jobs show the same 13 view tabs in every layout (section 2 list and order), `?view=` keeps the choice.
+- 4.9a Settings, Look: rewritten: "Theme = Layout + Colour scheme, both CSS only; a layout or scheme never changes page
+  content" (D442); two pickers with live preview (D459); the 22 schemes; default Terminal + default colours (D461,
+  replaces D326 Radar and CRSP558 Bulletin defaults); saved choices reset once on the update (D461).
+- Change notes (one file per task, so groups never collide), e.g.
+  `python3 $D/docs_fold.py note --doc features/web-console --task LOOK260 --change minor --text "Themes as CSS: one frame, every view in every layout, Layout + Colour scheme pickers, look reset to Terminal (D442, D458-D461)"`;
+  LOOK261 (top bar, title mark, no lead under titles), LOOK264 (13 views), LOOK265 (pickers, reset). G2a/G2b: `Docs: none,
+  CSS of the look already specified in LOOK260`.
+- `docs/architecture/` ADR for D442 (Theme = root attributes, one frame): added by G0 as a decision record source
+  (not the generated `decisions.md`).
+
+### 5.2 Design system `docs/design-system/next-version/` (highest released: v5), each with a CHANGES entry
+| Change | File | ID | Entry |
+|---|---|---|---|
+| Theme = Layout + Colour scheme, CSS only; a layout never changes content, DOM or words | ux-rules.md | **UX-120** (new) | C331 |
+| Every page title carries the title mark (title box only, even, never clipping glyphs); no description/command line under a page title, Help article lead kept | ux-rules.md | **UX-121** (new) | C332 |
+| Spacing rhythm menu->tabs 8, tabs->title 16, title->page tabs 16, page tabs->view tabs 12; scroll bar gutter always kept; words never touch a button border | ux-rules.md + tokens.md (`--sp-*` as tokens of the layout, not app values) | **UX-122** (new) | C333 |
+| Top bar: CRSP mask logo, controls right (version, Commands, account last), live chip before version, no role text, crumb from step 3 | components.md 1 Header/Shell entry (existing number) + UX-69 note | update | C334 |
+| Account button: person icon + GitHub sign-in dot (done colour when active, needs-you when ended) | components.md user menu entry | update | C335 |
+| Live mark placement in the top bar | components.md 99 Live mark | update | C336 |
+| View tabs: one fixed row of 13 on Runs and Jobs, same in every layout | components.md (view tab row entry) + new component **139 Picture views** (the list of shared pictures, each one part) | new 139 | C337 |
+| Look settings: Layout picker (94) + Colour scheme list (95) with live preview; Theme line | components.md 96 (update), 94, 95 | update | C338 |
+| Words: section 3.6 list | content.md "Look picker words (LOOK259)" + "Pool view words (LOOK259)" | content | C339 |
+| Layout CSS rule: a layout file may key only on `:root[data-layout=<x>]` / `.layout-<x>` and shared classes; no layout DOM | ux-rules.md UX-120 note + guard idea (G2 adds a scan only if cheap; else "Guard: none yet") | with UX-120 | C331 |
+IDs are the next free ones on the base (UX-119, component 138, C330 are the highest today); G0 re-checks them at build.
+After editing next-version: `python3 $D/design_system.py visuals next-version --apply`.
+
+## 6. Parity checklist (before READY; the last port needed 6 fix waves)
+
+Tool: `scripts/design/parity/` (presets.ts table, run.ts, parity.run.ts, report.mjs, workflow `parity.yml`). G0 adds the
+scope **`themes`**: prototype side = the LOOK258 prototype at `/themes-css/?layout=<x>&scheme=<default of D461>&page=<p>`
+(pause/fixed clock as the kit requires; the themes-css demo uses fixtures, so `t` is fixed by the demo), console side =
+the built console with the look set by the mirror `{v:2, layout:<x>, theme:'default'}`. Run: `gh workflow run parity.yml
+--ref <join branch> -f scope=themes` (one run, CI), report = side-by-side PNG pairs + pixel diff % + DOM box diff.
+
+Matrix: 10 layouts x every console page in the prototype's page list (Overview, Pool Runs/Jobs + each of the 13 views on
+Runs, Run, Job, Repositories, Machines, Machine, Setup pages, Analytics pages, Doctor, Settings Look, Help index + one
+article) x 360 / 393 / 1300 px. Sizes: ~10 x ~30 x 3 = ~900 pairs; the run shards by layout.
+
+Compare per pair (pass = all true; any miss is a fix-wave item with the pair id):
+1. Top bar: logo shape and height, controls box right-aligned, order version/live/Commands/account, one row at 1300,
+   wraps as one group at 360/393, nothing outside the header box, focus ring.
+2. Menu: numbers spaced from words, lit item, Phosphor single bar, Bulletin `[n]` menu fits one row at 838, rail at
+   >= 1050 for Gate Board, Mission Control, Worksheet.
+3. Page start: title mark position/size/colour, no lead or command line (except Help article), crumb only on 3+ steps.
+4. Rhythm: the four gaps 8/16/16/12 +-1 px (DOM boxes, not pixels).
+5. Views: the 13 tabs in order, the picture draws in that layout (not empty, no overflow past the page).
+6. Colours: every pair uses the scheme tokens only (no hard colour: no-app-CSS scan + contrast test).
+7. No horizontal scroll at 360; scroll gutter kept (menu wraps the same on a short and a long page).
+8. Reduced motion: animations stilled (one pair per layout with `prefers-reduced-motion`).
+Also a human pass (not testable): one frame with its siblings, words read as a person says them, next action obvious.
+
+Exit rule: READY only when the `themes` scope shows 0 open items or each remaining item is an owner-accepted
+difference listed in the PR body; the DOM-layout and wizard-free enforcement kit is green at 360/393/1300.
+
+## 7. Risks and open questions for the owner
+
+Questions (the orchestrator asks them all at once):
+1. **Top bar order vs RELEASE-140.** CRSP792 (in #969) ships controls LEFT, order version, user, Commands, and its
+   `topbar.spec.ts` asserts it. Your 09 Dec prototype requests: controls box RIGHT, order version, Commands, account last.
+   The port changes those assertions to the newer rule. Confirm the prototype order wins?
+2. **Overview templates.** Six layouts (Bulletin, Radar, Gate Board, Pixel, Prompt, Worksheet) have an Overview template
+   that is not on screen today and is not in the prototype. Delete them (their pictures live on as Runs/Jobs views), or
+   make any of them a view of the Overview page?
+3. **Words under page titles.** The prototype hides the description and the command line with CSS. The port removes them
+   from the page (no hidden words for screen readers). Any page besides Help articles that keeps its lead?
+4. **Defaults.** "Default colours" = Terminal Dracula (today's Terminal default)? Does D461 also change the default for new
+   users from Radar (D326) to Terminal? Picking a layout keeps the current scheme (prototype switcher switched to the
+   layout's own palette): OK?
+5. **13 view tabs on a phone.** At 360 px the row wraps to 3-4 lines (as in the prototype). Keep the wrap, or a select
+   on phones?
+6. **Bundle size.** One frame means all ten layouts' CSS loads up front (~13.6k lines today, split per layout chunk).
+   Keep per-layout CSS chunks (loaded on pick), or one CSS file?
+7. **Reset notice.** After the reset, show a one-time line in Settings > Look ("Your look was reset to Terminal")
+   or nothing?
+8. **What the reset covers.** Only layout + colour scheme (plan), or also mode, text size and graphs?
+9. **Per-layout Pool > Jobs behaviour.** Gate Board opens Jobs on the list of jobs (`jobsFirst`), Terminal has a
+   Jobs/Runs choice (`jobsView`), others list runs. D442 makes it one behaviour: which one (prototype = Terminal's)?
+10. **Release base.** Build on main after #969 merges (plan), or start now on CRSP790-integration?
+
+Risks:
+- R1 Conflict with RELEASE-140's topbar work: G1 replaces CRSP792's per-layout logos and order; if #969 is not merged
+  first, the join has double conflicts. Mitigation: start the wave after #969 merges (Q10).
+- R2 CSS specificity: layout CSS re-keyed to `:root` can now leak across layouts (a Bulletin view rule meant for
+  Bulletin only). Mitigation: only view selectors re-keyed, frame selectors stay `.layout-<x>`; parity runs every
+  layout x every view.
+- R3 Dead CSS after deleting nine frames (~3-5k lines) left behind or deleted too eagerly. Mitigation: G2 greps every
+  class against TSX after G1's branch is visible; coverage via DOM-layout spec.
+- R4 Test count drops when per-layout frame tests go. Mitigation: proof table per deleted test; per-layout look checks
+  move to e2e/parity; vitest total in each PR body (before/after).
+- R5 `text-box: trim-both` (title mark) needs a recent Chromium; Playwright's cloud Chromium 1243 must support it, else
+  the mark fallback (padding) must look the same. Check in G1.
+- R6 The live chip via context instead of the prototype's portal: one more render path; covered by page-start.spec.
+- R7 Server default mismatch today (server Bulletin vs console Radar) disappears with D461; old clients during rollout
+  read `current` from the server; harmless.
+- R8 Parity effort: ~900 pairs; fix waves may exceed the 2 budgeted (last port: 6). Shown as clock times per wave.
+- R9 e2e `E2E_LAYOUT` injection key change (`v:2`) must land with G4 or every Bulletin guard shard runs as Terminal.
