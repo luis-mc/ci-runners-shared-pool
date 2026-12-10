@@ -27,7 +27,7 @@ gantt
   R146 agents :done, r146p0, 2026-12-10T05:45, 2026-12-10T06:45
   R146 ci :done, r146p1, 2026-12-10T06:45, 2026-12-10T07:25
   R146 merge :done, r146p2, 2026-12-10T07:25, 2026-12-10T07:30
-  R146 install :active, r146p3, 2026-12-10T07:30, 2026-12-10T07:40
+  R146 install :done, r146p3, 2026-12-10T07:30, 2026-12-10T07:40
   R146 Live :milestone, r146m, 2026-12-10T07:40, 0m
   section RELEASE-148
   R148 agents :active, r148p0, 2026-12-10T07:05, 2026-12-10T08:20
@@ -74,7 +74,7 @@ gantt
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>elapsed 61m 13s</sub> | <sub>[CI run 48488121940 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121940 "CI run 48488121940 · pull request on CRSP798-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>elapsed 70m 16s</sub> | <sub>[CI run 48488121940 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121940 "CI run 48488121940 · pull request on CRSP798-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>0m 55s</sub> | <sub>[dev-standards run 48488121984 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121984 "dev-standards run 48488121984 · pull request on CRSP798-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>1m 16s</sub> | <sub>[Package run 48488121989 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121989 "Package run 48488121989 · pull request on CRSP798-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>06:32 UTC</sub> | <sub>1m 19s</sub> | <sub>[website run 48488121968 · pull request on CRSP798-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48488121968 "website run 48488121968 · pull request on CRSP798-integration")</sub> |
@@ -86,7 +86,7 @@ gantt
 | <sub>Agents</sub> | <sub>05:45</sub> | <sub>06:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>06:45</sub> | <sub>07:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>07:25</sub> | <sub>07:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>07:30</sub> | <sub>07:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>07:30</sub> | <sub>07:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
