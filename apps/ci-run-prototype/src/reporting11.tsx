@@ -62,7 +62,7 @@ import { useStore } from './store';
 import { FilterBar, useQueryFilters, type FilterDef } from './filterbar';
 import { RunPicker, RunsTimeline, usePickedRuns } from './runstimeline204';
 import { VisualBody } from './visual';
-import type { LayoutVisual } from './visuals';
+import type { LayoutVisual } from './visuals/types';
 import { JobsByRun, RunJobsTable } from './runjobs220';
 
 export {

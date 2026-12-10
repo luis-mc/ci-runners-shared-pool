@@ -1,7 +1,10 @@
-// LOOK240: the frame of the section: the Review bar (the four sections), then the Theme switcher (Layout, Colour
-// scheme, the Theme's name), then main's console. The switcher writes root attributes only (`themeRoot.ts`).
+// LOOK240, LOOK272: the frame of the Prototype: the Review bar (Prototype, Research, and the clock: Pause or Play, the
+// second of the recording, Restart, a named moment), then the Theme switcher (Layout, Colour scheme, the Theme's name),
+// then the console. The switcher writes root attributes only (`themeRoot.ts`). The clock is `sim.tsx`: `?t=`, `?pause=1`
+// and `?preset=` open it at a moment, as they did in the old prototype.
 import { useSyncExternalStore, type ReactNode } from 'react';
-import { SelectField, Tabs } from '@snap/ui';
+import { Button, SelectField, Tabs } from '@snap/ui';
+import { PRESETS, useSim } from '../sim';
 import {
   DEFAULT_SCHEME,
   THEME_LAYOUTS,
@@ -30,9 +33,45 @@ export function writePage(page: string): void {
 const SECTIONS = [
   { id: 'prototype', label: 'Prototype', to: '/' },
   { id: 'research', label: 'Research', to: '/research' },
-  { id: 'examples', label: 'Examples', to: '/states' },
-  { id: 'themes', label: 'Themes as CSS', to: '/themes-css/' },
 ];
+
+/** The clock of the simulated pool, in the Review chrome: it is not part of the product screen. */
+function SimBar() {
+  const { t, paused, setPaused, restart, jump } = useSim();
+  const here = [...PRESETS].reverse().find((p) => t >= p.t - 12 && t <= p.t + 40);
+  return (
+    <div className="tc-sim" data-tc-sim>
+      <Button kind="default" onPress={() => setPaused(!paused)}>
+        {paused ? 'Play' : 'Pause'}
+      </Button>
+      <span className="tc-sim__t" data-tc-sim-t>
+        t = {t} s
+      </span>
+      <Button kind="default" onPress={restart}>
+        Restart
+      </Button>
+      <SelectField
+        label="Moment"
+        value={here?.id ?? ''}
+        choices={[
+          { value: '', label: 'Pick a moment' },
+          ...PRESETS.map((p) => ({ value: p.id, label: p.label })),
+        ]}
+        onChange={(v) => {
+          const p = PRESETS.find((x) => x.id === v);
+          if (!p) return;
+          const u = new URL(window.location.href);
+          u.searchParams.set('preset', p.id);
+          const problem = (p as { problem?: string }).problem;
+          if (problem) u.searchParams.set('problem', problem);
+          else u.searchParams.delete('problem');
+          window.history.replaceState(window.history.state, '', u);
+          jump(p.t);
+        }}
+      />
+    </div>
+  );
+}
 
 export function ThemesPage({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(subscribeTheme, getTheme);
@@ -43,12 +82,13 @@ export function ThemesPage({ children }: { children: ReactNode }) {
         <Tabs
           label="Review app areas"
           tabs={SECTIONS.map(({ id, label }) => ({ id, label }))}
-          current="themes"
+          current="prototype"
           onChange={(id) => {
             const to = SECTIONS.find((s) => s.id === id)?.to;
-            if (to && id !== 'themes') window.location.assign(to);
+            if (to && id !== 'prototype') window.location.assign(to);
           }}
         />
+        <SimBar />
       </div>
       <div className="tc-switch" data-tc-switch>
         <SelectField

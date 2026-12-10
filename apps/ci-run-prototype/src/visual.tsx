@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { jobPath, machinePath, overviewOf, poolAt, runPath } from './pool';
 import { useSim } from './sim';
-import type { LayoutVisual } from './visuals';
+import type { LayoutVisual } from './visuals/types';
 
 export function VisualBody({
   visual,

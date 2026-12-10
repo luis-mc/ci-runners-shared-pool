@@ -4,7 +4,6 @@
 // `?preset=burst` opens a named moment (see PRESETS) and, with `?pause=1`, holds it.
 // The clock runs from t = -25 to END (960 s, about 16 minutes) and then starts over.
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Button, Pane } from '@crsp/ui';
 import { END } from './data';
 import { DEMO_T } from './demo';
 
@@ -123,6 +122,8 @@ interface Sim {
   t: number;
   paused: boolean;
   restart: () => void;
+  /** LOOK272: hold or release the clock (the Review bar's Pause / Play). */
+  setPaused: (paused: boolean) => void;
   /** Go to a second of the recording. */
   jump: (t: number) => void;
 }
@@ -131,6 +132,7 @@ const SimContext = createContext<Sim>({
   t: 0,
   paused: false,
   restart: () => undefined,
+  setPaused: () => undefined,
   jump: () => undefined,
 });
 
@@ -147,8 +149,9 @@ function initial(): { t: number; paused: boolean } {
 }
 
 export function SimProvider({ children }: { children: ReactNode }) {
-  const [{ t: start, paused }] = useState(initial);
+  const [{ t: start, paused: startPaused }] = useState(initial);
   const [t, setT] = useState(start);
+  const [paused, setPaused] = useState(startPaused);
   useEffect(() => {
     if (paused) return undefined;
     const id = window.setInterval(() => setT((x) => (x >= END ? -25 : x + 1)), 1000);
@@ -156,7 +159,7 @@ export function SimProvider({ children }: { children: ReactNode }) {
   }, [paused]);
   return (
     <SimContext.Provider
-      value={{ t, paused, restart: () => setT(-25), jump: (to) => setT(to) }}
+      value={{ t, paused, restart: () => setT(-25), setPaused, jump: (to) => setT(to) }}
     >
       {children}
     </SimContext.Provider>
@@ -165,33 +168,4 @@ export function SimProvider({ children }: { children: ReactNode }) {
 
 export function useSim() {
   return useContext(SimContext);
-}
-
-/** Prototype scaffolding, not a product screen: jump to a named moment of the timeline. Folded by default. */
-export function SimMoments() {
-  const { t, jump } = useSim();
-  const here = [...PRESETS].reverse().find((p) => t >= p.t - 12 && t <= p.t + 40);
-  return (
-    <Pane
-      title="Scenario moments (prototype)"
-      fold={{
-        summary: here
-          ? `Near: ${here.label}. ${here.note}`
-          : 'Jump to burst, Mac queue, failure, offline …',
-      }}
-    >
-      <div className="p-moments">
-        {PRESETS.map((p) => (
-          <Button
-            key={p.id}
-            kind="default"
-            pressed={here?.id === p.id}
-            onPress={() => jump(p.t)}
-          >
-            {p.label}
-          </Button>
-        ))}
-      </div>
-    </Pane>
-  );
 }

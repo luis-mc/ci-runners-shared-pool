@@ -37,3 +37,18 @@ body {
 .tc-switch__theme strong {
   color: var(--ds-color-text);
 }
+.tc-sim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2, 8px) var(--ds-space-3, 12px);
+  margin-left: auto;
+}
+.tc-sim .ds-field {
+  margin: 0;
+  min-width: 10rem;
+}
+.tc-sim__t {
+  color: var(--ds-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
