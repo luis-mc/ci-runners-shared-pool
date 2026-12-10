@@ -756,10 +756,10 @@
 
 /* Worksheet over the shared frame: the console as one sheet. Main's sheet.css (no corners, 1 px rules, the page
    colour all the way, tabular figures) already applies under `layout-sheet`; the rail menu (D161) is `rail.css`.
-   Main's frame added a ruler, a gutter of row numbers and a cursor bar by React. Here: the ruler is a strip of
-   column cells over the page, the gutter numbers every block of the page with a CSS counter (digits only), the row
+   Main's frame added a ruler, a gutter of row numbers and a cursor bar by React. Here: the ruler is the shared
+   ruler row slot, the gutter numbers every block of the page with a CSS counter (digits only), the row
    that holds the focus is lit in the gutter, and faint cell lines run under the page. The column letters and the
-   cursor bar (address and the text under it) are not drawn: letters are words, the bar's text is content. */
+   cursor bar (address and the text under it) are the frame's ruler row slot (D477), turned on below. */
 :root[data-layout='sheet'] {
   --tc-gut: 2.75rem;
   --tc-col: 7.5rem;
@@ -774,22 +774,71 @@
     )
     calc(var(--ds-page-gutter) + var(--tc-gut)) 0 / 100% 100% no-repeat;
 }
-/* the ruler: a row of column cells across the top of the sheet */
-:root[data-layout='sheet'] .ds-main::before {
-  content: '';
+/* the ruler row slot (D477), turned on here only: the address of the cursor and the text under it, over a ruler of column
+   cells. The cells are `--tc-col` wide, as the lines under the page; the one under the cursor is lit. */
+:root[data-layout='sheet'] .ds-frame-ruler {
   display: block;
+  padding-inline: var(--ds-page-gutter);
+  box-sizing: border-box;
+}
+:root[data-layout='sheet'] .ds-frame-ruler__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-block-size: 1.5rem;
+  padding-inline-start: var(--tc-gut);
+  border-block-start: 1px solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__addr::before,
+:root[data-layout='sheet'] .ds-frame-ruler__text::before {
+  content: attr(data-v);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__eq::before {
+  content: '=';
+}
+:root[data-layout='sheet'] .ds-frame-ruler__addr {
+  min-inline-size: 3ch;
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ds-color-text);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__row {
+  display: flex;
+  counter-reset: ds-frame-ruler-col;
   block-size: 1.25rem;
-  margin-inline-start: calc(-1 * var(--tc-gut));
-  margin-block-end: var(--ds-space-3);
   border-block: 1px solid var(--ds-color-divider);
-  background:
-    linear-gradient(var(--ds-color-surface) 0 0) 0 0 / var(--tc-gut) 100% no-repeat,
-    repeating-linear-gradient(
-        90deg,
-        var(--ds-color-divider) 0 1px,
-        var(--ds-color-surface) 1px var(--tc-col)
-      )
-      var(--tc-gut) 0 / 100% 100% no-repeat;
+  background: var(--ds-color-surface);
+  overflow: hidden;
+}
+:root[data-layout='sheet'] .ds-frame-ruler__corner {
+  flex: 0 0 var(--tc-gut);
+  border-inline-end: 1px solid var(--ds-color-divider);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__l {
+  flex: 0 0 var(--tc-col);
+  box-sizing: border-box;
+  border-inline-end: 1px solid var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+  line-height: 1.25rem;
+  text-align: center;
+  counter-increment: ds-frame-ruler-col;
+}
+:root[data-layout='sheet'] .ds-frame-ruler__l::before {
+  content: counter(ds-frame-ruler-col, upper-alpha);
+}
+:root[data-layout='sheet'] .ds-frame-ruler__l[data-lit='true'] {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
 }
 /* the gutter: every block of the page gets its row number */
 :root[data-layout='sheet'] .ds-main {

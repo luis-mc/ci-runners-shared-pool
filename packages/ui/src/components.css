@@ -58,6 +58,12 @@ body {
   gap: var(--ds-space-4);
   padding-block-end: var(--ds-space-6);
 }
+/* The frame's two optional slots (D477): the status sentence over the page and the ruler row over the main column. Both are
+   drawn by the one frame in every layout and are off; a look turns one on in its own CSS, keyed on the root. */
+.ds-frame-status,
+.ds-frame-ruler {
+  display: none;
+}
 /* One frame (UX-69): the header, menu, banner, main and key-hint bar each hold a `.ds-band`: one wide frame
    centred, one gutter. Their left and right edges are the same line. */
 .ds-band {

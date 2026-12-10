@@ -1,5 +1,6 @@
 // THE window of the console (D442, LOOK261): header, menu, banner, strip, main column, action bar slot, status line and
-// key hints, built from the shared parts. Every layout mounts this one frame; its look is CSS keyed on the page root. The
+// key hints, and (D477, LOOK266) the two optional slots, the status sentence over the page and the ruler row over the main
+// column, both hidden until a look turns them on in its CSS. Built from the shared parts. Every layout mounts this one frame; its look is CSS keyed on the page root. The
 // page passes the slots; this frame only places them.
 import { useMemo, useState } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
@@ -7,6 +8,7 @@ import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import type { FrameProps } from '../../components/Shell';
 import { FrameCrumb } from '../../components/FrameCrumb';
+import { FrameRuler, FrameStatusLine } from './FrameSlots';
 import {
   FrameExtrasContext,
   HeaderLiveProvider,
@@ -44,6 +46,7 @@ export function Frame({
   status,
   place,
   placeInBand,
+  attention,
   menuPlacement = 'top',
   children,
 }: FrameProps) {
@@ -52,8 +55,11 @@ export function Frame({
   const host = useMemo(() => ({ slot }), [slot]);
   const page = (
     <>
+      {/* D477: the two optional slots; the shared CSS hides them and a look turns one on in its CSS only. */}
+      <FrameStatusLine attention={attention} big={screen === 'overview'} />
       {banner}
       {strip}
+      <FrameRuler />
       <main className="ds-main ds-band" id="main" data-frame-band>
         <FrameCrumb place={place} placeInBand={placeInBand} />
         {children}
