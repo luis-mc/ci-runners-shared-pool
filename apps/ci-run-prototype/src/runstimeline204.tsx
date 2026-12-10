@@ -203,7 +203,12 @@ export function RunsTimeline({
     .filter((g) => g.items.length > 0);
   return (
     <RowTimeline
-      label={label ?? (runs.length === 1 && runs[0] ? `Jobs of ${runs[0].def.title}` : 'Jobs of the picked runs')}
+      label={
+        label ??
+        (runs.length === 1 && runs[0]
+          ? `Jobs of ${runs[0].def.title}`
+          : 'Jobs of the picked runs')
+      }
       groups={groups}
       now={runs.some((r) => isOpenRun(r.state)) ? t : undefined}
       tick={(x) => clock(x)}

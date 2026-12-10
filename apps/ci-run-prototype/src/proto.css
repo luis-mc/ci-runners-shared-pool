@@ -823,7 +823,9 @@
 .ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job {
   position: relative;
 }
-.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job::before {
+.ds-row-timeline__group[data-run]
+  > .ds-row-timeline__jobs
+  > .ds-row-timeline__job::before {
   content: '';
   position: absolute;
   inset-block-start: 50%;
@@ -832,7 +834,10 @@
   border-block-start: var(--ds-border-medium) solid var(--ds-color-border);
   pointer-events: none;
 }
-.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job > .ds-row-timeline__line {
+.ds-row-timeline__group[data-run]
+  > .ds-row-timeline__jobs
+  > .ds-row-timeline__job
+  > .ds-row-timeline__line {
   padding-inline-start: var(--ds-space-3);
 }
 @container (max-inline-size: 559px) {
