@@ -944,7 +944,9 @@
 
 /* CRSP792 (owner rule B), D466: the person and Commands are one height on one line at every width, whatever the board's
    denser button size elsewhere does; the hit area stays 44 px (UX-16). */
-:root[data-layout='gates'] .ds-header :is(.ds-usermenu > .ds-button, .ds-header__commands) {
+:root[data-layout='gates']
+  .ds-header
+  :is(.ds-usermenu > .ds-button, .ds-header__commands) {
   min-block-size: var(--tc-ctl-h);
   block-size: var(--tc-ctl-h);
 }
