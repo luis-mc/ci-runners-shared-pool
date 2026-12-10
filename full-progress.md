@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 19:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 19:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**6**</sub> | <sub>**30**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**7**</sub> | <sub>**30**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -38,6 +38,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~21:15**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>CI ~50 min from 17:00, merge, tag, install 20</sub> |
 
+**RELEASE-142 CI as of 19:52 UTC** · CI 4 workflows: 1 running, 3 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>elapsed 5m 20s</sub> | <sub>[CI run 48632140486 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140486 "CI run 48632140486 · pull request on LOOK240-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>in 58s</sub> | <sub>[dev-standards run 48632140489 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140489 "dev-standards run 48632140489 · pull request on LOOK240-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>in 1m 05s</sub> | <sub>[Package run 48632140500 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140500 "Package run 48632140500 · pull request on LOOK240-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>in 1m 25s</sub> | <sub>[website run 48632140728 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140728 "website run 48632140728 · pull request on LOOK240-integration")</sub> |
+
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Fix</sub> | <sub>18:47</sub> | <sub>20:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
@@ -64,7 +73,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~20:20**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 19:45 UTC** · CI 4 workflows: 4 passed
+**RELEASE-152 CI as of 19:52 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -115,7 +124,7 @@ gantt
 
 </details>
 
-## To do (6)
+## To do (7)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -128,6 +137,7 @@ gantt
 | <sub>`LOOK273`</sub> | <sub>Prototype data gaps: Doctor problems, Tests/Guardrails, fixture-only APIs</sub> | <sub>10 Dec ~22:30</sub> | <sub>after LOOK271 ~20:35, then ~110 min local agent</sub> |
 | <sub>`LOOK274`</sub> | <sub>Pixel: logo + palette bar left-aligned; one bar fill colour, clear vs track</sub> | <sub>10 Dec ~21:15</sub> | <sub>after LOOK271 ~20:35, then ~40 min local CSS fix</sub> |
 | <sub>`LOOK275`</sub> | <sub>Port Prototype changes to console: timeline, Runs tabs, top-bar live mark</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-142 ~21:15 + LOOK274 ~21:15; cloud port ~2 h + CI ~45 min</sub> |
+| <sub>`OPS104`</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>11 Dec ~01:00</sub> | <sub>after RELEASE-152 install ~20:20; cloud agent ~2 h + CI ~45 min</sub> |
 
 </details>
 
@@ -392,7 +402,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1298)
+## All tasks by feature (1299)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -401,7 +411,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>8</sub> | <sub>132</sub> | <sub>643</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>7</sub> | <sub>53</sub> | <sub>210</sub> | <sub>275</sub> | <sub>78%</sub> |
-| <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
+| <sub>operations</sub> | <sub>2</sub> | <sub>0</sub> | <sub>96</sub> | <sub>104</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
