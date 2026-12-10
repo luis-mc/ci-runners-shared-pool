@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 17:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 17:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,9 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 ci :active, r142p0, 2026-12-10T17:00, 2026-12-10T17:50
-  R142 merge :r142p1, 2026-12-10T17:50, 2026-12-10T17:55
-  R142 install :r142p2, 2026-12-10T17:55, 2026-12-10T18:15
+  R142 ci :done, r142p0, 2026-12-10T17:00, 2026-12-10T17:50
+  R142 merge :done, r142p1, 2026-12-10T17:50, 2026-12-10T17:55
+  R142 install :active, r142p2, 2026-12-10T17:55, 2026-12-10T18:15
   R142 Live :milestone, r142m, 2026-12-10T18:15, 0m
   section RELEASE-149
   R149 agents :active, r149p0, 2026-12-10T17:10, 2026-12-10T18:00
@@ -28,9 +28,9 @@ gantt
   R149 merge :r149p2, 2026-12-10T18:50, 2026-12-10T18:55
   R149 Live :milestone, r149m, 2026-12-10T18:55, 0m
   section RELEASE-151
-  R151 ci :active, r151p0, 2026-12-10T16:56, 2026-12-10T17:46
-  R151 merge :r151p1, 2026-12-10T17:46, 2026-12-10T17:50
-  R151 install :r151p2, 2026-12-10T17:50, 2026-12-10T18:10
+  R151 ci :done, r151p0, 2026-12-10T16:56, 2026-12-10T17:46
+  R151 merge :done, r151p1, 2026-12-10T17:46, 2026-12-10T17:50
+  R151 install :active, r151p2, 2026-12-10T17:50, 2026-12-10T18:10
   R151 Live :milestone, r151m, 2026-12-10T18:10, 0m
   section RELEASE-152
   R152 ci :active, r152p0, 2026-12-10T17:23, 2026-12-10T18:13
@@ -48,7 +48,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:15**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>CI ~50 min from 17:00, merge, tag, install 20</sub> |
 
-**RELEASE-142 CI as of 17:45 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-142 CI as of 17:55 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -59,9 +59,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>17:00</sub> | <sub>17:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:50</sub> | <sub>17:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>17:55</sub> | <sub>18:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>17:00</sub> | <sub>17:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:50</sub> | <sub>17:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>17:55</sub> | <sub>18:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -83,14 +83,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:55**</sub> | <sub>[PR #984](https://github.com/luis-mc/ci-runners-shared-pool/pull/984)</sub> | <sub>agent 50 min, CI ~50, merge 5</sub> |
 
-**RELEASE-149 CI as of 17:45 UTC** · CI 4 workflows: 4 passed
+**RELEASE-149 CI as of 17:55 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>in 21s</sub> | <sub>[CI run 48588877805 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877805 "CI run 48588877805 · pull request on CRSP801-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>in 2s</sub> | <sub>[dev-standards run 48588877795 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877795 "dev-standards run 48588877795 · pull request on CRSP801-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>in 2s</sub> | <sub>[Package run 48588877796 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877796 "Package run 48588877796 · pull request on CRSP801-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:08 UTC</sub> | <sub>in 13m 38s</sub> | <sub>[website run 48588877874 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48588877874 "website run 48588877874 · pull request on CRSP801-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:48 UTC</sub> | <sub>in 25s</sub> | <sub>[CI run 48608648631 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48608648631 "CI run 48608648631 · pull request on CRSP801-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:48 UTC</sub> | <sub>in 9s</sub> | <sub>[dev-standards run 48608647658 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48608647658 "dev-standards run 48608647658 · pull request on CRSP801-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:48 UTC</sub> | <sub>in 1s</sub> | <sub>[Package run 48608647741 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48608647741 "Package run 48608647741 · pull request on CRSP801-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:48 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[website run 48608648432 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48608648432 "website run 48608648432 · pull request on CRSP801-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -109,7 +109,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:10**</sub> | <sub>[PR #988](https://github.com/luis-mc/ci-runners-shared-pool/pull/988)</sub> | <sub>release build ~20 min, install ~10 min</sub> |
 
-**RELEASE-151 CI as of 17:45 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-151 CI as of 17:55 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -122,9 +122,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>16:56</sub> | <sub>17:46</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:46</sub> | <sub>17:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>17:50</sub> | <sub>18:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:56</sub> | <sub>17:46</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:46</sub> | <sub>17:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>17:50</sub> | <sub>18:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
