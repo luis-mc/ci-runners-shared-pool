@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~20:20**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 20:45 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-152 CI as of 20:45 UTC** · CI 4 workflows: 1 queued, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>elapsed 13m 33s</sub> | <sub>[CI run 48640937167 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640937167 "CI run 48640937167 · pull request on CRSP803-integration")</sub> |
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>—</sub> | <sub>[CI run 48640937167 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640937167 "CI run 48640937167 · pull request on CRSP803-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 45s</sub> | <sub>[dev-standards run 48640936701 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936701 "dev-standards run 48640936701 · pull request on CRSP803-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 1m 14s</sub> | <sub>[Package run 48640936697 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936697 "Package run 48640936697 · pull request on CRSP803-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 1m 22s</sub> | <sub>[website run 48640936747 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936747 "website run 48640936747 · pull request on CRSP803-integration")</sub> |
