@@ -181,16 +181,18 @@ export function subscribeTheme(l: () => void): () => void {
 
 /** Puts a theme on the root and in the address. */
 export function setTheme(input: Omit<Theme, 'crt'> & { crt?: CrtStrength }): void {
-  // A layout change resets the CRT to the layout's default, unless `?crt=` is in the address.
+  // Picking a layout always applies that layout's default CRT (LOOK284); `?crt=` and `?scheme=` override only on a fresh
+  // page load. A scheme picked by hand keeps the layout and its CRT.
   const t: Theme = {
     ...input,
-    crt: input.crt ?? crtOfSearch(window.location.search, input.layout),
+    crt: input.crt ?? (input.layout === current.layout ? current.crt : DEFAULT_CRT[input.layout]),
   };
   current = t;
   applyThemeRoot(t);
   const u = new URL(window.location.href);
   u.searchParams.set('layout', t.layout);
   u.searchParams.set('scheme', t.scheme);
+  u.searchParams.set('crt', t.crt);
   window.history.replaceState(window.history.state, '', u);
   for (const l of listeners) l();
 }
