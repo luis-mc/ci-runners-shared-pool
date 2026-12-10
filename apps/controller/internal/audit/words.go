@@ -412,6 +412,7 @@ var templates = map[string]string{
 	"runner.pool_registration_removed":           "crsp removed a pool registration[: {note}]",
 	"runner.pool_remove":                         "crsp removed a runner from the pool[: {note}]",
 	"runner.pool_remove_failed":                  "crsp could not remove a runner from the pool[: {note}]",
+	"runner.remove_step":                         "crsp took a step to remove a runner[: {note}]",
 	"runner.pool_sync_failed":                    "crsp could not sync the runner pool[: {note}]",
 	"runner.state_set_aside":                     "crsp set aside damaged files of a runner and started it clean[: {note}]",
 	"runner.record_without_registration_removed": "crsp removed a runner record that had no registration[: {note}]",
