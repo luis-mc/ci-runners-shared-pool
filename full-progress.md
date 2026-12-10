@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 19:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 19:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -38,11 +38,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~21:15**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>CI ~50 min from 17:00, merge, tag, install 20</sub> |
 
-**RELEASE-142 CI as of 19:52 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-142 CI as of 19:53 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>elapsed 5m 20s</sub> | <sub>[CI run 48632140486 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140486 "CI run 48632140486 · pull request on LOOK240-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>elapsed 6m 20s</sub> | <sub>[CI run 48632140486 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140486 "CI run 48632140486 · pull request on LOOK240-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>in 58s</sub> | <sub>[dev-standards run 48632140489 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140489 "dev-standards run 48632140489 · pull request on LOOK240-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>in 1m 05s</sub> | <sub>[Package run 48632140500 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140500 "Package run 48632140500 · pull request on LOOK240-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>19:46 UTC</sub> | <sub>in 1m 25s</sub> | <sub>[website run 48632140728 · pull request on LOOK240-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48632140728 "website run 48632140728 · pull request on LOOK240-integration")</sub> |
@@ -73,7 +73,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~20:20**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 19:52 UTC** · CI 4 workflows: 4 passed
+**RELEASE-152 CI as of 19:53 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -104,7 +104,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~19:40</sub> | <sub>RELEASE-142 rerun ~25 min from 18:47, merge, tag v0.1.89, install ~20 min</sub> |
-| <sub>`LOOK276`</sub> | <sub>Flow view: run job graph (needs arrows, matrix box) on Runs tab + run page</sub> | <sub>10 Dec ~21:45</sub> | <sub>~2 h local agent from 19:45: graph part, sample edges, tab, run page</sub> |
+| <sub>`LOOK276`</sub> | <sub>Flow view: run job graph (needs arrows, matrix box) on Runs tab + run page</sub> | <sub>10 Dec ~21:15</sub> | <sub>from 19:58: edits 10, cards/map 25, repo lanes 20, filters 20, checks 10 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~19:10</sub> | <sub>waits RELEASE-152 install ~18:37, then comics CI rerun ~30 min</sub> |
 
 </details>
