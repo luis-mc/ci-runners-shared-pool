@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 20:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 20:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**7**</sub> | <sub>**39**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**7**</sub> | <sub>**39**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~20:20**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 20:35 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-152 CI as of 20:37 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>elapsed 3m 33s</sub> | <sub>[CI run 48640937167 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640937167 "CI run 48640937167 · pull request on CRSP803-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>elapsed 5m 33s</sub> | <sub>[CI run 48640937167 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640937167 "CI run 48640937167 · pull request on CRSP803-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 45s</sub> | <sub>[dev-standards run 48640936701 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936701 "dev-standards run 48640936701 · pull request on CRSP803-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 1m 14s</sub> | <sub>[Package run 48640936697 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936697 "Package run 48640936697 · pull request on CRSP803-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 1m 22s</sub> | <sub>[website run 48640936747 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936747 "website run 48640936747 · pull request on CRSP803-integration")</sub> |
@@ -56,13 +56,14 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK277`</sub> | <sub>Prototype: Repositories as one table, Live/History tabs dropped (D513)</sub> | <sub>10 Dec ~21:50</sub> | <sub>after radar+zebra ~21:00; repos 20 + jobs views 30 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~23:00</sub> | <sub>RELEASE-152 CI+install ~21:15, then comics CI loop ~1 h 45</sub> |
 
 </details>
@@ -369,7 +370,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1299)
+## All tasks by feature (1300)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -377,7 +378,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>8</sub> | <sub>132</sub> | <sub>643</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>47</sub> | <sub>219</sub> | <sub>275</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>219</sub> | <sub>276</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>2</sub> | <sub>0</sub> | <sub>96</sub> | <sub>104</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
