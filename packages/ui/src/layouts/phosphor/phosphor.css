@@ -99,7 +99,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.2em;
+  --ph-gap: 0.2em;
+  gap: var(--ph-gap);
   padding-inline: var(--ds-space-2);
   font-family: var(--ds-font-mono);
   font-size: 2rem;

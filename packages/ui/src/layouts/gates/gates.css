@@ -45,8 +45,8 @@
 }
 .layout-gates .gates-flaps {
   display: inline-flex;
-  gap: 3px;
-  padding: 3px;
+  gap: calc(var(--ds-space-1) * 0.75);
+  padding: calc(var(--ds-space-1) * 0.75);
   background: var(--ds-color-divider);
   border-radius: var(--ds-radius-2);
 }

@@ -279,7 +279,7 @@
   line-height: 1.1;
   font-weight: var(--ds-weight-bold);
   letter-spacing: 0.04em;
-  padding-block-end: 2px;
+  padding-block-end: calc(var(--ds-space-1) * 0.5);
   border-block-end: var(--ds-border-medium) solid var(--ds-color-primary);
 }
 .layout-terminal .term-logo__prompt {

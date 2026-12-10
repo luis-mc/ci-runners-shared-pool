@@ -355,8 +355,9 @@
 .layout-mission .mission-patch__word {
   font-size: var(--ds-size-6);
   font-weight: var(--ds-weight-bold);
-  letter-spacing: 0.32em;
-  margin-inline-end: -0.32em;
+  --ms-track: 0.32em;
+  letter-spacing: var(--ms-track);
+  margin-inline-end: calc(var(--ms-track) * -1);
   line-height: 1;
 }
 .layout-mission .mission-patch__lamp {

@@ -90,8 +90,9 @@
   font-size: 2rem;
   line-height: 1.1;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  padding-inline-start: 0.14em;
+  --neon-track: 0.14em;
+  letter-spacing: var(--neon-track);
+  padding-inline-start: var(--neon-track);
   background: var(--nn-tube);
   -webkit-background-clip: text;
   background-clip: text;
