@@ -27,7 +27,6 @@ import { JobsBoard } from '../../common/stateBoards';
 import { JobsTimeline } from '../../common/jobsTimeline';
 import { JobsTabs, useJobsView } from '../../common/views';
 import { WORDS } from '../../common/words';
-import { JobIssuesPanes } from './JobsIssuesPage';
 import { JobsTop, useJobIssues } from './jobsTop';
 
 /** The timer alert and the busy runners the pool does not track, in the More section (only when there is one). */
@@ -74,7 +73,7 @@ function JobsLive({ reload }: { reload: () => void }) {
               : jobState === 'waiting'
                 ? waiting
                 : jobState === 'failed'
-                  ? []
+                  ? [...waiting.filter((j) => stuck.has(j.id)), ...(issues?.failed ?? [])]
                   : rows;
           const done = finished.state === 'ready' ? finished.data : undefined;
           const doneRows = !done
@@ -94,9 +93,7 @@ function JobsLive({ reload }: { reload: () => void }) {
                   'job',
                   'jobs',
                 )
-              : jobState === 'failed'
-                ? plural(failedCount, 'job', 'jobs')
-                : plural(shown.length, 'job', 'jobs');
+              : plural(shown.length, 'job', 'jobs');
           return (
             <>
               <JobsTabs current={view} />
@@ -131,8 +128,6 @@ function JobsLive({ reload }: { reload: () => void }) {
                   done={doneRows}
                   doneTotal={doneTotal}
                 />
-              ) : jobState === 'failed' ? (
-                <JobIssuesPanes />
               ) : (
                 <Pane title="Active jobs" count={shown.length}>
                   {shown.length === 0 ? (
