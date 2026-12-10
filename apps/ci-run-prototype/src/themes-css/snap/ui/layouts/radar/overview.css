@@ -216,8 +216,9 @@
   align-items: center;
 }
 :root .rdr-stage {
-  /* LOOK277: the drawing is drawn at its own size, one unit one pixel, centred; a narrower frame pans sideways. A band
-     above it is the corner of Pause, so no rim label can sit under the button. */
+  /* LOOK279: the drawing is as wide as the frame (from 700 px, one unit one pixel: text keeps its size, the distances
+     adapt); a band above it is the corner of Pause, so no rim label can sit under the button. "Open full size" (a
+     phone) shows the native 1260 and pans. */
   inline-size: 100%;
   overflow-x: auto;
   padding-block-start: 3.25rem;
@@ -236,11 +237,15 @@
 }
 :root .rdr-svg {
   display: block;
-  inline-size: 1260px;
+  inline-size: 100%;
   max-inline-size: none;
-  block-size: 1000px;
+  block-size: auto;
   min-height: 0;
   margin: 0 auto;
+}
+:root .rdr-stage[data-full] .rdr-svg {
+  inline-size: 1260px;
+  block-size: 1000px;
 }
 :root .rdr-ws__side {
   min-width: 0;
@@ -568,16 +573,16 @@
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-sysname {
-  font-size: calc(var(--rdr-u) * 0.9);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-gate text {
-  font-size: calc(var(--rdr-u) * 0.9);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-pool__name {
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-pool__label {
-  font-size: calc(var(--rdr-u) * 0.9);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-glyph {
   font-size: calc(var(--rdr-u) * 0.955);
@@ -589,13 +594,13 @@
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-name--small {
-  font-size: calc(var(--rdr-u) * 0.9);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-num {
-  font-size: calc(var(--rdr-u) * 0.9);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-callout text {
-  font-size: calc(var(--rdr-u) * 0.9);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 
 /* ------------------------------------------------------------------------------------ Where the jobs are */

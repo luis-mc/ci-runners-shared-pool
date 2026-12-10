@@ -34,6 +34,83 @@ export interface Pt {
   y: number;
 }
 
+/** LOOK279: the shape of the drawing for a frame: the centre, and how far the rings are drawn across (`sx`) and down
+ * (`sy`) against the native 1260 by 1000 design. Node boxes and text keep their pixel size; only the distances change. */
+export interface Geo {
+  cx: number;
+  cy: number;
+  sx: number;
+  sy: number;
+  /** The frame, in drawing units; 0 for the native drawing. */
+  w: number;
+  h: number;
+}
+/** The scale of the inner part (the system sectors and the machines on them): boxes and names do not shrink, so it keeps
+ * more of its native size than the rings and the rim do. */
+export const innerGeo = (g: Geo): Geo => {
+  const k = Math.max(g.sx, 0.85);
+  return { ...g, sx: k, sy: k };
+};
+export const NATIVE_GEO: Geo = { cx: CX, cy: CY, sx: 1, sy: 1, w: 0, h: 0 };
+
+/** The width of a run of text at the label size (the drawing measures its own type face). */
+export interface Metrics {
+  /** The label size in drawing units (one unit is one pixel in the adaptive drawing). */
+  fs: number;
+  w: (text: string) => number;
+}
+export interface Rect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** A point on a ring of the drawing: the ring is an ellipse when the frame is narrower than the design. */
+export function ring(angle: number, r: number, g: Geo = NATIVE_GEO): Pt {
+  const a = (angle * Math.PI) / 180;
+  return { x: g.cx + r * g.sx * Math.sin(a), y: g.cy - r * g.sy * Math.cos(a) };
+}
+const area = (a: Rect, b: Rect, pad = 2): number => {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) + pad;
+  const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) + pad;
+  return w > 0 && h > 0 ? w * h : 0;
+};
+const box = (x: number, y: number, hw: number, hh = hw): Rect => ({
+  x0: x - hw,
+  y0: y - hh,
+  x1: x + hw,
+  y1: y + hh,
+});
+/** The baseline of a machine's name under its box: up for a large type, so the name and the load number never touch. */
+export const nameDy = (fs: number): number =>
+  Math.min(80, Math.floor(95 - 1.25 * 0.9 * fs));
+
+/** What a machine takes: its box, its name, its load bar and the ring of its slots. */
+export function machineRects(
+  at: Pt,
+  name: string,
+  slotCount: number,
+  m: Metrics,
+  g: Geo,
+): Rect[] {
+  const side = at.x > g.cx + 20 ? 1 : at.x < g.cx - 20 ? -1 : 0;
+  const nw = m.w(name) * 0.9;
+  const x0 = side > 0 ? at.x - 26 : side < 0 ? at.x + 26 - nw : at.x - nw / 2;
+  const sr = slotRadius(slotCount) + 10;
+  return [
+    box(at.x, at.y, 26),
+    {
+      x0,
+      y0: at.y + nameDy(m.fs) - m.fs * 0.9,
+      x1: x0 + nw,
+      y1: at.y + nameDy(m.fs) + 5,
+    },
+    { x0: at.x - 36, y0: at.y + 85, x1: at.x + 44 + m.w('00▲') * 0.9, y1: at.y + 100 },
+    box(at.x, at.y, sr),
+  ];
+}
+
 /** Angle in degrees, 0 at the top, clockwise. */
 export function polar(angle: number, r: number, c: Pt = { x: CX, y: CY }): Pt {
   const a = (angle * Math.PI) / 180;
@@ -424,6 +501,7 @@ export interface TokenPlace {
   docked: boolean;
 }
 export interface OrbitLayout {
+  geo: Geo;
   repos: readonly RepoPlace[];
   sectors: readonly SectorPlace[];
   machines: readonly MachinePlace[];
@@ -439,60 +517,38 @@ export function tokenAt(
   lane: number,
   lanes: number,
   gate: GateId,
+  geo: Geo = NATIVE_GEO,
 ): Pt {
   const n = Math.max(1, lanes);
   const span = Math.min(360 / Math.max(1, repoCount) - 6, 2 + n * 7.5);
   const angle = repo.angle - span / 2 + ((lane + 0.5) / n) * span;
-  return polar(angle, GATE_R[gate]);
+  return ring(angle, GATE_R[gate], geo);
 }
 
-export function layoutOrbit(model: OrbitModel): OrbitLayout {
+export function layoutOrbit(
+  model: OrbitModel,
+  geo: Geo = NATIVE_GEO,
+  met: Metrics = { fs: 22, w: (t) => t.length * 13 },
+): OrbitLayout {
   const idx = indexOrbit(model);
   const at = new Map<string, Pt>();
 
   const repos: RepoPlace[] = model.repos.map((repo, i) => {
     const angle = ((i + 0.5) * 360) / Math.max(1, model.repos.length);
-    const place = { repo, angle, at: polar(angle, RIM_R) };
+    const place = { repo, angle, at: ring(angle, RIM_R, geo) };
     at.set(repo.id, place.at);
     return place;
   });
 
-  // a sector for each system, with one place kept free for the next machine
-  const cap = model.systems.map((s) => s.machines.length + 1);
-  const total = cap.reduce((a, b) => a + b, 0) || 1;
-  let start = 0;
-  const machines: MachinePlace[] = [];
-  const sectors: SectorPlace[] = model.systems.map((system, si) => {
-    const span = (360 * (cap[si] ?? 1)) / total;
-    system.machines.forEach((mid, i) => {
-      const machine = idx.machine.get(mid);
-      if (!machine) return;
-      const angle = start + ((i + 0.5) / (cap[si] ?? 1)) * span;
-      const pt = polar(angle, MACHINE_R);
-      const radius = slotRadius(machine.slots.length);
-      const slots = machine.slots.map((slot, k) => {
-        const a = (360 * k) / Math.max(1, machine.slots.length) + 180;
-        const place = { slot, angle: a, at: polar(a, radius, pt) };
-        at.set(slot.id, place.at);
-        return place;
-      });
-      at.set(machine.id, pt);
-      machines.push({ machine, angle, at: pt, slots });
-    });
-    const out = { system, from: start, to: start + span, mid: start + span / 2 };
-    start += span;
-    return out;
-  });
-
+  // the waiting jobs sit on the rings of their gates, in the lane of their repository: they do not move
   const tokens: TokenPlace[] = [];
   const repoPlace = new Map(repos.map((r) => [r.repo.id, r]));
+  const fixed: Rect[] = [
+    box(geo.cx, geo.cy, 56, 27),
+    ...repos.map((r) => box(r.at.x, r.at.y, 19)),
+  ];
   for (const j of model.jobs) {
-    if (j.running) {
-      const m = j.machineId ? idx.machine.get(j.machineId) : undefined;
-      const slot = m?.slots.find((s) => s.job === j.id);
-      const pt = slot ? at.get(slot.id) : undefined;
-      if (pt) tokens.push({ job: j, at: pt, docked: true });
-    } else if (j.gate) {
+    if (!j.running && j.gate) {
       const rp = repoPlace.get(j.repoId);
       if (!rp) continue;
       const lane = rp.repo.waiting.indexOf(j.id);
@@ -502,12 +558,212 @@ export function layoutOrbit(model: OrbitModel): OrbitLayout {
         Math.max(0, lane),
         rp.repo.waiting.length,
         j.gate,
+        geo,
       );
       at.set(j.id, pt);
       tokens.push({ job: j, at: pt, docked: false });
+      fixed.push(box(pt.x, pt.y, 16));
     }
   }
-  return { repos, sectors, machines, tokens, at };
+
+  // a sector for each system, with one place kept free for the next machine; a machine is moved along its sector (and a
+  // little in or out) to the first place where its box, name, bar and slots touch no token, repository or other machine
+  // the machines keep more of their own ring than the gate rings keep: their boxes and names do not shrink
+  const mgeo = innerGeo(geo);
+  const cap = model.systems.map((s) => s.machines.length + 1);
+  const total = cap.reduce((a, b) => a + b, 0) || 1;
+  let start = 0;
+  const machines: MachinePlace[] = [];
+  const taken: Rect[] = [];
+  const sectors: SectorPlace[] = model.systems.map((system, si) => {
+    const span = (360 * (cap[si] ?? 1)) / total;
+    system.machines.forEach((mid, i) => {
+      const machine = idx.machine.get(mid);
+      if (!machine) return;
+      const base = start + ((i + 0.5) / (cap[si] ?? 1)) * span;
+      let best = { angle: base, pt: ring(base, MACHINE_R, mgeo), cost: Infinity };
+      const offs = [0];
+      for (let d = 3; d <= span / 2; d += 3) offs.push(d, -d);
+      outer: for (const rk of [1, 0.88, 1.12, 0.76, 1.24]) {
+        for (const d of offs) {
+          const angle = base + d;
+          const pt = ring(angle, MACHINE_R * rk, mgeo);
+          const rects = machineRects(pt, machine.name, machine.slots.length, met, geo);
+          let cost = (Math.abs(d) + Math.abs(rk - 1) * 40) * 0.01;
+          for (const r of rects) for (const o of [...fixed, ...taken]) cost += area(r, o);
+          if (geo.w) {
+            for (const r of rects) {
+              cost += Math.max(0, 4 - r.x0) * 400 + Math.max(0, r.x1 - (geo.w - 4)) * 400;
+              cost += Math.max(0, 4 - r.y0) * 400 + Math.max(0, r.y1 - (geo.h - 4)) * 400;
+            }
+          }
+          if (cost < best.cost) best = { angle, pt, cost };
+          if (cost < 1) break outer;
+        }
+      }
+      const pt = best.pt;
+      taken.push(...machineRects(pt, machine.name, machine.slots.length, met, geo));
+      const radius = slotRadius(machine.slots.length);
+      const slots = machine.slots.map((slot, k) => {
+        const a = (360 * k) / Math.max(1, machine.slots.length) + 180;
+        const place = { slot, angle: a, at: polar(a, radius, pt) };
+        at.set(slot.id, place.at);
+        return place;
+      });
+      at.set(machine.id, pt);
+      machines.push({ machine, angle: best.angle, at: pt, slots });
+    });
+    const out = { system, from: start, to: start + span, mid: start + span / 2 };
+    start += span;
+    return out;
+  });
+
+  for (const j of model.jobs) {
+    if (!j.running) continue;
+    const m = j.machineId ? idx.machine.get(j.machineId) : undefined;
+    const slot = m?.slots.find((s) => s.job === j.id);
+    const pt = slot ? at.get(slot.id) : undefined;
+    if (pt) tokens.push({ job: j, at: pt, docked: true });
+  }
+  return { geo, repos, sectors, machines, tokens, at };
+}
+
+export interface LabelPlace {
+  x: number;
+  y: number;
+  anchor: 'start' | 'end' | 'middle';
+  text: string;
+}
+
+/** Where the words of the drawing go once the nodes are placed: every repository's name (right, left, above or below its
+ * node, or shortened with an ellipsis at the frame's edge, whichever touches least) and every system's name (the first
+ * free place in its sector). Nothing else of the drawing moves. */
+export function placeLabels(
+  model: OrbitModel,
+  layout: OrbitLayout,
+  met: Metrics,
+): {
+  repo: ReadonlyMap<string, LabelPlace>;
+  sys: ReadonlyMap<string, { x: number; y: number }>;
+} {
+  const g = layout.geo;
+  const fs = met.fs;
+  const obstacles: Rect[] = [
+    box(g.cx, g.cy, 56, 27),
+    ...layout.repos.map((r) => box(r.at.x, r.at.y, 19)),
+    ...layout.tokens.filter((t) => !t.docked).map((t) => box(t.at.x, t.at.y, 16)),
+    ...layout.machines.flatMap((m) =>
+      machineRects(m.at, m.machine.name, m.slots.length, met, g),
+    ),
+    ...GATES.map((gid) => {
+      const w = met.w(String(gid)) * 0.9;
+      const y = g.cy - GATE_R[gid] * g.sy + 4;
+      return { x0: g.cx - w / 2, y0: y - fs * 0.9, x1: g.cx + w / 2, y1: y + 3 };
+    }),
+  ];
+  const frame = g.w
+    ? { x0: 4, y0: 4, x1: g.w - 4, y1: g.h - 4 }
+    : { x0: -1e6, y0: -1e6, x1: 1e6, y1: 1e6 };
+  const outside = (r: Rect) =>
+    Math.max(0, frame.x0 - r.x0) +
+    Math.max(0, r.x1 - frame.x1) +
+    Math.max(0, frame.y0 - r.y0) +
+    Math.max(0, r.y1 - frame.y1);
+
+  const sys = new Map<string, { x: number; y: number }>();
+  const placed: Rect[] = [];
+  for (const s of layout.sectors) {
+    const [w1, ...rest] = s.system.name.split(' ');
+    const wmax = Math.max(met.w(w1 ?? ''), met.w(rest.join(' '))) * 0.9;
+    const span = s.to - s.from;
+    let best: { p: Pt; cost: number; rect: Rect } | null = null;
+    outer: for (const r of [92, 108, 124, 140, 156, 172, 188, 204, 220, 236, 252]) {
+      for (const f of [
+        0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9, 0.42, 0.58, 0.28, 0.72, 0.05, 0.95,
+      ]) {
+        const p = ring(s.from + span * f, r, innerGeo(g));
+        const rect = {
+          x0: p.x - wmax / 2,
+          y0: p.y - 2 - fs * 0.9,
+          x1: p.x + wmax / 2,
+          y1: p.y + 22,
+        };
+        let cost = outside(rect) * 100;
+        for (const o of [...obstacles, ...placed]) cost += area(rect, o);
+        if (!best || cost < best.cost) best = { p, cost, rect };
+        if (cost < 1) break outer;
+      }
+    }
+    const p = best?.p ?? ring(s.mid, 222, innerGeo(g));
+    if (best) placed.push(best.rect);
+    sys.set(s.system.id, p);
+  }
+
+  const repo = new Map<string, LabelPlace>();
+  const lh = fs;
+  for (const r of layout.repos) {
+    const full = r.repo.name.replace(/^[^/]+\//, '');
+    const out = Math.sin((r.angle * Math.PI) / 180);
+    const up = Math.cos((r.angle * Math.PI) / 180) > 0;
+    const { x, y } = r.at;
+    type Cand = { anchor: 'start' | 'end' | 'middle'; x: number; y: number };
+    const cands: Cand[] = [
+      { anchor: 'start', x: x + 26, y: y + 7 },
+      { anchor: 'end', x: x - 26, y: y + 7 },
+      { anchor: 'middle', x, y: up ? y - 26 : y + 36 },
+      { anchor: 'middle', x, y: up ? y + 36 : y - 26 },
+      { anchor: 'start', x: x + 22, y: y - 24 },
+      { anchor: 'end', x: x - 22, y: y - 24 },
+      { anchor: 'start', x: x + 22, y: y + 40 },
+      { anchor: 'end', x: x - 22, y: y + 40 },
+    ];
+    // the side the node faces comes first
+    const pref = (c: Cand) =>
+      Math.abs(out) < 0.3
+        ? c.anchor === 'middle' && c.y === (up ? y - 26 : y + 36)
+          ? 0
+          : 1
+        : out > 0 === (c.anchor === 'start') && c.anchor !== 'middle' && c.y === y + 7
+          ? 0
+          : 1;
+    let best: { c: Cand; text: string; cost: number; rect: Rect } | null = null;
+    cands.forEach((c, ci) => {
+      const tw = met.w(full);
+      const left =
+        c.anchor === 'start' ? c.x : c.anchor === 'end' ? c.x - tw : c.x - tw / 2;
+      const avail = g.w
+        ? c.anchor === 'start'
+          ? frame.x1 - c.x
+          : c.anchor === 'end'
+            ? c.x - frame.x0
+            : 2 * Math.min(c.x - frame.x0, frame.x1 - c.x)
+        : tw;
+      let text = full;
+      let w = tw;
+      let cut = 0;
+      if (tw > avail) {
+        const keep = Math.max(3, Math.floor((full.length * avail) / tw) - 1);
+        text = `${full.slice(0, keep)}…`;
+        w = met.w(text);
+        cut = 1 - keep / full.length;
+      }
+      const x0 = c.anchor === 'start' ? c.x : c.anchor === 'end' ? c.x - w : c.x - w / 2;
+      void left;
+      const rect = { x0, y0: c.y - lh * 0.85, x1: x0 + w, y1: c.y + 4 };
+      let cost = outside(rect) * 100 + cut * 30 + ci * 0.5 + pref(c) * 0.2;
+      for (const o of [...obstacles, ...placed]) {
+        // a node's own box is next to its label, never under it
+        cost += area(rect, o, 0);
+      }
+      if (!best || cost < best.cost) best = { c, text, cost, rect };
+    });
+    if (best) {
+      const b = best as { c: Cand; text: string; cost: number; rect: Rect };
+      placed.push(b.rect);
+      repo.set(r.repo.id, { x: b.c.x, y: b.c.y, anchor: b.c.anchor, text: b.text });
+    }
+  }
+  return { repo, sys };
 }
 
 /** The nodes that stay lit for a chosen node, and the lines between them. */
