@@ -16,4 +16,4 @@ D442/D467/D474: registry.test.ts (new: same Frame for all, flags, order), lazy.t
 - Frame files, `lazy.tsx`, `lazyLayout` stay (G1). Terminal frame still injects its React logo (G1 removes `logo`).
 - D471 (layout CSS in per-layout chunks) is not built: CSS is still one stylesheet (`cssCodeSplit: false`). Needs an owner group.
 - `D475` text is not in this repo (decisions.json stops at D80); the spec records it by number only.
-- The `themes` parity run (`gh workflow run parity.yml -f scope=themes`) not run yet; report.mjs unchanged (pixel diff / DOM box diff are the plan's section 6, to check at the join).
+- Branch gate (incl. full e2e) PASS; themes parity workflow run left for the orchestrator at the join.
