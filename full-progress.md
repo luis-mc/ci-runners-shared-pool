@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 00:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 00:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**41**</sub> |
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**9**</sub> | <sub>**41**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -18,11 +18,14 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-140
-  R140 fix :active, r140p0, 2026-12-10T00:15, 2026-12-10T00:50
-  R140 ci :r140p1, 2026-12-10T00:50, 2026-12-10T01:20
-  R140 merge :r140p2, 2026-12-10T01:20, 2026-12-10T01:25
-  R140 install :r140p3, 2026-12-10T01:25, 2026-12-10T01:35
-  R140 Live :milestone, r140m, 2026-12-10T01:35, 0m
+  R140 ci :r140p0, 2026-12-10T00:45, 2026-12-10T01:15
+  R140 merge :r140p1, 2026-12-10T01:15, 2026-12-10T01:20
+  R140 install :r140p2, 2026-12-10T01:20, 2026-12-10T01:30
+  R140 Live :milestone, r140m, 2026-12-10T01:30, 0m
+  section RELEASE-141
+  R141 ci :r141p0, 2026-12-10T00:45, 2026-12-10T01:15
+  R141 merge :r141p1, 2026-12-10T01:15, 2026-12-10T01:20
+  R141 Live :milestone, r141m, 2026-12-10T01:20, 0m
 ```
 
 ### RELEASE-140 — CI shard balance fix (CRSP789 plan P0-P2)
@@ -32,19 +35,34 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>00:15</sub> | <sub>00:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:50</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:20</sub> | <sub>01:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>01:25</sub> | <sub>01:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:45</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:15</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>01:20</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP791`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>09 Dec</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 | <sub>`CRSP792`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+
+</details>
+
+### RELEASE-141 — Plugin config: delivery 1.93.0, docs 2.46.3, project-setup 1.29.0
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>PR #970 CI ~30 min from 00:45</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Ci</sub> | <sub>00:45</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:15</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
@@ -87,7 +105,7 @@ gantt
 
 </details>
 
-## To do (8)
+## To do (9)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -96,6 +114,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
+| <sub>`CRSP794`</sub> | <sub>CI: mark narrowed Go reruns with CI_RERUN_FAILED_ONLY for ci-run-times</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK260`</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK261`</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK262`</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>—</sub> | <sub>—</sub> |
@@ -372,14 +391,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1271)
+## All tasks by feature (1273)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>8</sub> | <sub>133</sub> | <sub>626</sub> | <sub>818</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>10</sub> | <sub>133</sub> | <sub>626</sub> | <sub>820</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>205</sub> | <sub>264</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
