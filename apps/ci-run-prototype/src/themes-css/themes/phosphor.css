@@ -1,26 +1,5 @@
-/* Phosphor: main's phosphor.css already draws its CRT over this same frame (inverse title bars, box-drawing frames,
-   caret). Added here: the scan lines and the screen glow, as a fixed overlay that takes no clicks. */
-:root[data-layout='phosphor'] .ds-frame {
-  text-shadow: 0 0 2px color-mix(in srgb, var(--ds-color-primary) 55%, transparent);
-}
-:root[data-layout='phosphor'] .ds-frame::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--ds-color-page) 35%, transparent) 0 1px,
-      transparent 1px 3px
-    ),
-    radial-gradient(
-      ellipse at center,
-      transparent 60%,
-      color-mix(in srgb, var(--ds-color-page) 60%, transparent) 100%
-    );
-  animation: tc-flicker 6s steps(2) infinite;
-}
+/* Phosphor's scan lines, glass and glow are the CRT layer's (eighties.css, keyed on data-crt; LOOK284): with CRT Off this
+   layout has none of them. What stays here is shape and colour. */
 
 /* LOOK258 topbar: an amber CRT's sign-on line. CRSP in block pixels cut by scan lines with a phosphor bloom (both in
    the mask, painted in the primary), then a glowing block cursor; the controls are plain screen text that turns
@@ -53,8 +32,10 @@
   block-size: calc(var(--tc-logo-h) * 0.72);
   margin-inline-end: var(--ds-space-3);
   background: var(--ds-color-primary);
-  box-shadow: 0 0 8px var(--ds-color-primary);
   animation: tc-blink 1s steps(1) infinite;
+}
+:root[data-layout='phosphor']:not([data-crt='off']) .ds-header .ds-header__frame::after {
+  box-shadow: 0 0 8px var(--ds-color-primary);
 }
 :root[data-layout='phosphor']
   .ds-header
@@ -71,6 +52,14 @@
   font-family: var(--ds-font-mono);
   text-transform: uppercase;
   text-decoration: none;
+}
+:root[data-layout='phosphor']:not([data-crt='off'])
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ) {
   text-shadow: 0 0 4px color-mix(in srgb, var(--ds-color-primary) 70%, transparent);
 }
 :root[data-layout='phosphor']

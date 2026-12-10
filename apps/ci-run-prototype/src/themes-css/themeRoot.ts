@@ -71,12 +71,12 @@ export const CRT_NAMES: Readonly<Record<CrtStrength, string>> = {
   subtle: 'Subtle',
   full: 'Full',
 };
-/** The CRT a layout opens with: Terminal Full (D517), Phosphor Subtle, every other layout Off. */
+/** The CRT a layout opens with: Terminal Full (D517), Phosphor Full (LOOK284), every other layout Off. */
 export const DEFAULT_CRT: Readonly<Record<ThemeLayoutId, CrtStrength>> = {
   current: 'full',
   radar: 'off',
   bulletin: 'off',
-  phosphor: 'subtle',
+  phosphor: 'full',
   neon: 'off',
   gates: 'off',
   prompt: 'off',
