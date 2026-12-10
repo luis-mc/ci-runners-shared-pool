@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 06:26 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 06:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**3**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**48**</sub> |
+| <sub>**4**</sub> | <sub>**4**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**48**</sub> |
 
 ![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `LOOK261` Themes as CSS port G1: one frame, top bar, page start, live chip (TSX); `LOOK262` Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks; `LOOK263` Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -77,6 +77,10 @@ gantt
 | <sub>Ci</sub> | <sub>06:45</sub> | <sub>07:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>07:25</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>07:30</sub> | <sub>07:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP799`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Starting a mirror wipe answers 'wiping', never a stale 'ready'</sub> | <sub>10 Dec ~07:00</sub> | <sub>—</sub> |
 
 </details>
 
@@ -403,14 +407,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1278)
+## All tasks by feature (1279)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>633</sub> | <sub>824</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>10</sub> | <sub>131</sub> | <sub>633</sub> | <sub>825</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>50</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
