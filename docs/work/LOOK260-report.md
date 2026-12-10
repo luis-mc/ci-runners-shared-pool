@@ -17,3 +17,6 @@ D442/D467/D474: registry.test.ts (new: same Frame for all, flags, order), lazy.t
 - D471 (layout CSS in per-layout chunks) is not built: CSS is still one stylesheet (`cssCodeSplit: false`). Needs an owner group.
 - `D475` text is not in this repo (decisions.json stops at D80); the spec records it by number only.
 - Branch gate (incl. full e2e) PASS; themes parity workflow run left for the orchestrator at the join.
+
+## Correction (gate on the merge with main, 10 Dec)
+The first gate pass was on an embedded console built before the CSS reached it. The re-run after merging main failed `pool-jobs.spec.ts` (Pool > History, 360/393/1300): the DOM-layout guard saw uneven gaps in `.ds-page` (16, 12, 32). Cause: two prototype rules in `spacing.css`: `.ds-page { row-gap: var(--sp-gap) }` (default 32 px) and the 12 px between page tabs and view tabs. They are left out of G0 (a comment in the file says why) and go to G2a with the guard's rhythm rule; no assertion or known list was touched. UX-122 and the spec keep the target rhythm (8, 16, 16, 12). The other spacing rules (menu to tabs, main start, Sheet ruler) stay.

@@ -66,9 +66,10 @@
 :root[data-layout='sheet'] {
   --sp-frame: 0px;
 }
-:root[data-layout] .ds-frame .ds-page {
-  row-gap: var(--sp-gap);
-}
+/* LOOK260 (G0): two rules of the prototype wait for G2a, which owns the DOM-layout guard and its rhythm test: the page row gap
+   (`.ds-page { row-gap: var(--sp-gap) }`) and the 12 px between the page tabs and the view tabs (`.ds-tabs + .ds-page-controls`,
+   with the 16 px title-to-tabs margin). Both change the gaps inside `.ds-page`, and the guard measures one gap size there, so
+   landing them here turns Pool > History red at 360, 393 and 1300 px. G2a adds them with the guard's rhythm rule (UX-122). */
 :root[data-layout] .ds-frame .ds-main {
   padding-block-start: 0;
   margin-block-start: calc(var(--ds-space-2, 8px) - var(--sp-frame));
@@ -78,12 +79,6 @@
 }
 :root[data-layout] .ds-frame .ds-main:not(:has(> .ds-tabs:first-child)) {
   margin-block-start: calc(var(--ds-space-4, 16px) - var(--sp-frame));
-}
-:root[data-layout] .ds-frame .ds-page > .ds-page-header + .ds-tabs {
-  margin-block-start: calc(var(--ds-space-4, 16px) - var(--sp-gap));
-}
-:root[data-layout] .ds-frame .ds-page > .ds-tabs + .ds-page-controls {
-  margin-block-start: calc(var(--ds-space-3, 12px) - var(--sp-gap));
 }
 /* Sheet: its ruler row is the line between the menu and the page; it sits right under the menu, 8 px above the tabs */
 :root[data-layout='sheet'] .ds-frame .ds-main,
