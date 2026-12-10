@@ -1,158 +1,158 @@
 /* LOOK99: the Pixel Overview arrangement (prototype: design/pixel.md, section 3.1). Colours are tokens; spacing is the
    --ds-space scale. Every rule sits under `layout-pixel`. */
-.layout-pixel .px-ov {
+:root .px-ov {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-5);
   min-width: 0;
 }
-.layout-pixel .px-ov > * {
+:root .px-ov > * {
   min-width: 0;
 }
 /* the prototype's resets: no list marks, no stray margins inside the page parts */
-.layout-pixel .px-ov :is(ul, ol, p, h2, h3, dl, dd) {
+:root .px-ov :is(ul, ol, p, h2, h3, dl, dd) {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.layout-pixel .px-ov code {
+:root .px-ov code {
   font-size: inherit;
 }
-.layout-pixel .px-scores > * {
+:root .px-scores > * {
   min-width: 0;
 }
-.layout-pixel .px-board__lane[data-empty='true'] {
+:root .px-board__lane[data-empty='true'] {
   padding-top: var(--ds-space-1);
 }
-.layout-pixel .px-scores {
+:root .px-scores {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @media (min-width: 720px) {
-  .layout-pixel .px-scores {
+  :root .px-scores {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
-  .layout-pixel .px-pair {
+  :root .px-pair {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   }
-  .layout-pixel .px-yard__row {
+  :root .px-yard__row {
     grid-template-columns: auto minmax(0, 1.2fr) auto minmax(0, 1.4fr) auto;
     grid-template-areas:
       'sprite name state meters bays'
       'link link link meters bays'
       'why why why why why';
   }
-  .layout-pixel .px-yard__row > .px-yard__sprite {
+  :root .px-yard__row > .px-yard__sprite {
     grid-area: sprite;
   }
-  .layout-pixel .px-yard__row > .px-yard__name {
+  :root .px-yard__row > .px-yard__name {
     grid-area: name;
   }
-  .layout-pixel .px-yard__row > .px-yard__state {
+  :root .px-yard__row > .px-yard__state {
     grid-area: state;
   }
-  .layout-pixel .px-yard__row > .px-yard__meters {
+  :root .px-yard__row > .px-yard__meters {
     grid-area: meters;
     flex-direction: column;
     gap: var(--ds-space-1);
   }
-  .layout-pixel .px-yard__row > .px-bays {
+  :root .px-yard__row > .px-bays {
     grid-area: bays;
     grid-column: auto;
     justify-self: end;
     flex-wrap: nowrap;
   }
-  .layout-pixel .px-yard__row > .px-yard__link {
+  :root .px-yard__row > .px-yard__link {
     grid-area: link;
     grid-column: auto;
   }
-  .layout-pixel .px-yard__row {
+  :root .px-yard__row {
     padding: var(--ds-space-3) var(--ds-space-3);
     row-gap: var(--ds-space-3);
   }
-  .layout-pixel .px-yard__row > .px-yard__why {
+  :root .px-yard__row > .px-yard__why {
     grid-area: why;
     grid-column: auto;
   }
 }
-.layout-pixel .px-tl__bar,
-.layout-pixel .px-tl__track--axis > span:not([class]),
-.layout-pixel .px-tl__now {
+:root .px-tl__bar,
+:root .px-tl__track--axis > span:not([class]),
+:root .px-tl__now {
   left: var(--at);
 }
-.layout-pixel .px-tl__bar {
+:root .px-tl__bar {
   width: var(--len);
 }
-.layout-pixel .px-tl__machine {
+:root .px-tl__machine {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-1);
   margin-top: var(--ds-space-2);
 }
-.layout-pixel .px-board {
+:root .px-board {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-3);
 }
-.layout-pixel .px-board__bar {
+:root .px-board__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--ds-space-2) var(--ds-space-4);
 }
-.layout-pixel .px-board__ctl {
+:root .px-board__ctl {
   display: inline-flex;
   align-items: center;
   gap: var(--ds-space-3);
 }
-.layout-pixel .px-board__status {
+:root .px-board__status {
   padding: var(--ds-space-1) var(--ds-space-3);
   border-left: 4px solid var(--ds-color-primary);
   background: var(--ds-color-surface);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-.layout-pixel .px-board__grid {
+:root .px-board__grid {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-3);
   overflow-x: auto;
 }
-.layout-pixel .px-board__heads,
-.layout-pixel .px-board__cells {
+:root .px-board__heads,
+:root .px-board__cells {
   display: grid;
   grid-template-columns: repeat(6, minmax(9rem, 1fr));
   gap: var(--ds-space-2);
   list-style: none;
   padding: 0;
 }
-.layout-pixel .px-board__heads li {
+:root .px-board__heads li {
   padding-bottom: var(--ds-space-1);
   border-bottom: 2px solid var(--ds-color-border);
   font-size: 0.8rem;
   color: var(--ds-color-text-muted);
 }
-.layout-pixel .px-board__lane {
+:root .px-board__lane {
   display: flex;
   flex-direction: column;
   gap: var(--ds-space-1);
   padding-top: var(--ds-space-2);
   border-top: 2px solid var(--ds-color-divider);
 }
-.layout-pixel .px-board__name a {
+:root .px-board__name a {
   color: var(--ds-color-primary);
 }
-.layout-pixel .px-board__cell {
+:root .px-board__cell {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--ds-space-1);
   min-width: 0;
 }
-.layout-pixel .px-board__done {
+:root .px-board__done {
   color: var(--ds-color-done);
 }
-.layout-pixel .px-chip {
+:root .px-chip {
   display: inline-block;
   max-width: 100%;
   padding: 0 var(--ds-space-2);
@@ -164,17 +164,17 @@
   overflow-wrap: anywhere;
 }
 
-.layout-pixel .px-yard__link .px-link {
+:root .px-yard__link .px-link {
   color: var(--ds-color-text-muted);
   text-decoration: none;
 }
-.layout-pixel .px-tl__track {
+:root .px-tl__track {
   overflow: hidden;
 }
-.layout-pixel .px-tl__track--axis {
+:root .px-tl__track--axis {
   overflow: visible;
 }
-.layout-pixel .px-tile__value {
+:root .px-tile__value {
   flex-wrap: wrap;
   min-width: 0;
 }
