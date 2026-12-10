@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 00:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 01:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**9**</sub> | <sub>**42**</sub> |
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**42**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -18,10 +18,16 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-140
-  R140 ci :active, r140p0, 2026-12-10T01:00, 2026-12-10T01:30
-  R140 merge :r140p1, 2026-12-10T01:30, 2026-12-10T01:35
-  R140 install :r140p2, 2026-12-10T01:35, 2026-12-10T01:45
+  R140 install :active, r140p0, 2026-12-10T01:20, 2026-12-10T01:45
   R140 Live :milestone, r140m, 2026-12-10T01:45, 0m
+  section RELEASE-142
+  R142 agents :r142p0, 2026-12-10T01:24, 2026-12-10T05:35
+  R142 join :r142p1, 2026-12-10T05:35, 2026-12-10T06:05
+  R142 fix :r142p2, 2026-12-10T06:05, 2026-12-10T08:50
+  R142 ci :r142p3, 2026-12-10T08:50, 2026-12-10T09:15
+  R142 merge :r142p4, 2026-12-10T09:15, 2026-12-10T09:20
+  R142 install :r142p5, 2026-12-10T09:20, 2026-12-10T09:30
+  R142 Live :milestone, r142m, 2026-12-10T09:30, 0m
 ```
 
 ### RELEASE-140 — CI shard balance fix (CRSP789 plan P0-P2)
@@ -35,14 +41,41 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>01:00</sub> | <sub>01:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>01:30</sub> | <sub>01:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>01:35</sub> | <sub>01:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>01:20</sub> | <sub>01:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP791`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>09 Dec</sub> | <sub>CI 1 workflows: 1 queued</sub> |
 | <sub>`CRSP792`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>09 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+
+</details>
+
+### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~09:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>plan LOOK259 timeline from G0 start 01:24</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>01:24</sub> | <sub>05:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>05:35</sub> | <sub>06:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>06:05</sub> | <sub>08:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>08:50</sub> | <sub>09:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>09:15</sub> | <sub>09:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`LOOK260`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec ~02:35</sub> | <sub>—</sub> |
+| <sub>`LOOK261`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK262`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK263`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK264`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK265`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -85,7 +118,7 @@ gantt
 
 </details>
 
-## To do (9)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -95,12 +128,6 @@ gantt
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
 | <sub>`CRSP794`</sub> | <sub>CI: mark narrowed Go reruns with CI_RERUN_FAILED_ONLY for ci-run-times</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK260`</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK261`</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK262`</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK263`</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK264`</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>—</sub> | <sub>—</sub> |
-| <sub>`LOOK265`</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -292,7 +319,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (69)
+## Shipped in the last 48 hours (68)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -367,11 +394,10 @@ gantt
 | <sub>`CRSP732`</sub> | <sub>Console port WP-A: CRSP overview and Pool lists (repos, runs, jobs)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
 | <sub>`CRSP733`</sub> | <sub>Console port WP-B: run page and job page</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
 | <sub>`LOOK230`</sub> | <sub>Wizard part: failed label prop, stopped stays on its step (D386)</sub> | <sub>—</sub> | <sub>08 Dec 01:22</sub> |
-| <sub>`LOOK231`</sub> | <sub>Prototype page remounts 0.5 s after load (D387)</sub> | <sub>—</sub> | <sub>08 Dec 01:19</sub> |
 
 </details>
 
-## All tasks by feature (1273)
+## All tasks by feature (1274)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -379,7 +405,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>9</sub> | <sub>133</sub> | <sub>627</sub> | <sub>820</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>205</sub> | <sub>264</sub> | <sub>79%</sub> |
+| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
