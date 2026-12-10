@@ -731,21 +731,24 @@
   background: none;
 }
 /* Owner 10 Dec ("too many boxes"): no box per run; one rule between runs, the open run's jobs on the surface tone. */
+/* Owner 10 Dec: the runs are told apart by alternate shading (the run's two lines read as one band), not by rules. */
 .ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
   margin-block-start: 0;
-  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-row-timeline__group[data-run]:nth-child(even) {
+  background: color-mix(in srgb, var(--ds-color-divider) 45%, var(--ds-color-surface));
 }
 .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
   display: grid;
   grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 11ch;
   gap: 0 var(--ds-space-3);
   margin-block-start: 0;
-  padding: 0 var(--ds-space-2) var(--ds-space-1);
+  padding: 0 var(--ds-space-2) var(--ds-space-2);
   background: none;
   border: 0;
 }
-.ds-row-timeline__group[data-run]:not([data-folded]) > .ds-row-timeline__jobs {
-  background: var(--ds-color-surface);
+.ds-row-timeline__group[data-run]:not([data-folded]) {
+  border-block: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 .p-rt-head__name {
   display: flex;
@@ -762,7 +765,7 @@
 .p-rt-head__name > .ds-row-timeline__runname {
   display: block;
   line-height: var(--ds-target-min);
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-inline-size: 0;
   overflow: hidden;
   text-align: start;
@@ -775,6 +778,7 @@
 }
 .p-rt-head__aside {
   flex: none;
+  margin-inline-start: auto;
   font-size: var(--ds-size-caption);
   color: var(--ds-color-text-muted);
   white-space: nowrap;
