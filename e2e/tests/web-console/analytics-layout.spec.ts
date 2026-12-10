@@ -288,11 +288,14 @@ for (const width of [360, 393, 1300]) {
         page.getByText('Against GitHub-hosted runners, the last 7 days.'),
       ).toBeVisible();
       await expect(page).toHaveURL(/days=7/);
-      expect(
-        mock.calls.some(
-          (c) => c.path === '/api/v1/savings' && c.query.get('days') === '7',
-        ),
-      ).toBe(true);
+      // The words and the address change at once; the request follows, and the mock records it when it answers.
+      await expect
+        .poll(() =>
+          mock.calls.some(
+            (c) => c.path === '/api/v1/savings' && c.query.get('days') === '7',
+          ),
+        )
+        .toBe(true);
       // The tab row keeps it: the next page speaks of the same range.
       await page.getByRole('tab', { name: 'Run elsewhere' }).click();
       await expect(

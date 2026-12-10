@@ -71,6 +71,14 @@ type Cleaner struct {
 	// of the owner are never touched.
 	ByAgent       bool
 	RunnerAccount string
+	// Deadline, when set, ends the retries of a locked folder: no try starts
+	// and no wait runs past it (Clean up now, CRSP798).
+	Deadline time.Time
+	// Attempts is how many tries remove what a job left; zero is cleanAttempts.
+	Attempts int
+	// Locker names the processes that hold a path open (Windows Restart
+	// Manager); nil, or an answer with no name, leaves the plain reason.
+	Locker func(path string) []runnerprocs.Holder
 }
 
 // CleanResult is what one clean-up did.
@@ -78,6 +86,8 @@ type CleanResult struct {
 	Removed []string
 	Failed  []string
 	Err     error
+	// locked are the paths that stayed because another process held them.
+	locked []string
 }
 
 // Unclean is the reason in plain words, or "" when the runner is clean.
@@ -189,21 +199,29 @@ func (c *Cleaner) Clean() (res CleanResult) {
 	// process that still holds the files is named.
 	work := workDir(c.Getenv, folder)
 	wait := 200 * time.Millisecond
-	for attempt := 0; attempt < cleanAttempts; attempt++ {
+	attempts := c.Attempts
+	if attempts <= 0 {
+		attempts = cleanAttempts
+	}
+	for attempt := 0; attempt < attempts; attempt++ {
 		pass := CleanResult{}
 		c.endProcesses(work, &pass)
 		c.sweep(folder, keep, &pass)
-		if len(pass.Failed) == 0 || attempt == cleanAttempts-1 {
+		if len(pass.Failed) == 0 || attempt == attempts-1 || !c.canWait(wait) {
 			res.Removed = append(res.Removed, pass.Removed...)
 			res.Failed = append(res.Failed, pass.Failed...)
+			res.locked = append(res.locked, pass.locked...)
 			if len(pass.Failed) > 0 {
 				c.nameHolders(work, &res)
+				if attempt < attempts-1 {
+					res.Failed[len(res.Failed)-1] += " (the time limit ended the tries)"
+				}
 			}
 			break
 		}
 		res.Removed = append(res.Removed, pass.Removed...)
 		c.sleep(wait)
-		wait *= 2
+		wait = min(wait*2, maxCleanWait)
 	}
 	if !keep {
 		c.emptyDependencies(folder, &res)
@@ -215,6 +233,14 @@ func (c *Cleaner) Clean() (res CleanResult) {
 // cleanAttempts is how many times a clean-up tries to remove what a job left;
 // the waits between tries are 0.2, 0.4, 0.8, 1.6 and 3.2 seconds.
 const cleanAttempts = 6
+
+// maxCleanWait caps the wait between tries when Attempts asks for more tries.
+const maxCleanWait = 10 * time.Second
+
+// canWait is false when waiting d would run past the Deadline.
+func (c *Cleaner) canWait(d time.Duration) bool {
+	return c.Deadline.IsZero() || c.now().Add(d).Before(c.Deadline)
+}
 
 // underFolder is true when path lies inside dir (case does not matter).
 func underFolder(path, dir string) bool {
@@ -274,7 +300,13 @@ func (c *Cleaner) holders(work string, all []ProcInfo) []ProcInfo {
 // nameHolders adds to the last failed entry the processes that still hold the
 // job's files, so the owner sees who it is.
 func (c *Cleaner) nameHolders(work string, res *CleanResult) {
-	if c.Procs == nil || c.rootOrUnknown() || len(res.Failed) == 0 {
+	if len(res.Failed) == 0 {
+		return
+	}
+	if c.nameLockers(res) {
+		return
+	}
+	if c.Procs == nil || c.rootOrUnknown() {
 		return
 	}
 	all, err := c.Procs()
@@ -292,6 +324,32 @@ func (c *Cleaner) nameHolders(work string, res *CleanResult) {
 		names = append(names[:3], fmt.Sprintf("and %d more", len(names)-3))
 	}
 	res.Failed[0] += ", held by " + strings.Join(names, ", ")
+}
+
+// nameLockers asks which processes hold the paths that stayed, and adds them to
+// the first failed entry as "held by NAME (pid N)". False when it found none.
+func (c *Cleaner) nameLockers(res *CleanResult) bool {
+	if c.Locker == nil || len(res.locked) == 0 {
+		return false
+	}
+	seen := map[int64]bool{}
+	var names []string
+	for _, p := range res.locked {
+		for _, h := range c.Locker(p) {
+			if !seen[h.PID] {
+				seen[h.PID] = true
+				names = append(names, h.String())
+			}
+		}
+	}
+	if len(names) == 0 {
+		return false
+	}
+	if len(names) > 3 {
+		names = append(names[:3], fmt.Sprintf("and %d more", len(names)-3))
+	}
+	res.Failed[0] += ", held by " + strings.Join(names, ", ")
+	return true
 }
 
 func (c *Cleaner) endProcesses(work string, res *CleanResult) {
@@ -439,6 +497,7 @@ func (c *Cleaner) empty(dir, owner string, emptyKeep, protect map[string]bool, s
 		}
 		if err := c.remove(p); err != nil {
 			res.Failed = append(res.Failed, p+" ("+shortReason(err)+")")
+			res.locked = append(res.locked, p)
 			continue
 		}
 		res.Removed = append(res.Removed, p)
