@@ -323,9 +323,37 @@ export const machineStats = (window = '24h') => ({
   runners: [{ runner_id: 'r1', runner_name: 'crsp-linux-1', stats: statsSet() }],
 });
 
+interface DemoLog {
+  /** /api/v1 calls no handler answered (a gap of the adapter). */
+  unanswered: string[];
+  /** Calls answered by an e2e fixture only, not by the prototype's data. */
+  fixtureOnly: string[];
+}
+const demoLog = (): DemoLog => {
+  const w = window as unknown as { __demo?: Partial<DemoLog> };
+  const d = (w.__demo ??= {});
+  d.unanswered ??= [];
+  d.fixtureOnly ??= [];
+  return d as DemoLog;
+};
+const keyOf = (c: Call) => `${c.method} ${c.path}`;
+function noteUnanswered(c: Call): void {
+  const l = demoLog().unanswered;
+  if (!l.includes(keyOf(c))) l.push(keyOf(c));
+}
+function noteFixtureOnly(key: string): void {
+  const l = demoLog().fixtureOnly;
+  if (!l.includes(key)) l.push(key);
+}
+
 export class Mock {
   readonly calls: Call[] = [];
-  private handlers: { method: string; parts: string[]; fn: Handler }[] = [];
+  private handlers: { method: string; parts: string[]; fn: Handler; proto: boolean }[] =
+    [];
+  /** LOOK270: handlers added while this is true are the prototype's sample data (they override the e2e fixtures). */
+  protoMode = false;
+  /** LOOK270: the open event streams of this page, so the adapter can push live events. */
+  private streams = new Set<{ dispatchEvent(e: Event): boolean }>();
 
   on(method: string, path: string, reply: unknown): this {
     // CRSP558 made Bulletin the default layout; a spec that sets only a mode or a theme in the saved look still
@@ -349,12 +377,20 @@ export class Mock {
       method,
       parts: path.split('/'),
       fn: typeof reply === 'function' ? (reply as Handler) : () => reply,
+      proto: this.protoMode,
     });
     return this;
   }
 
   count(method: string, path: string): number {
     return this.calls.filter((c) => c.method === method && c.path === path).length;
+  }
+
+  /** LOOK270: sends one live event to every open event stream (what the controller's SSE would send). */
+  emit(ev: { id: string; type: string }): void {
+    const data = JSON.stringify(ev);
+    for (const s of this.streams)
+      s.dispatchEvent(new MessageEvent(ev.type, { data, lastEventId: ev.id }));
   }
 
   /** LOOK240: answers every /api/v1 call of this page from the handlers (fetch), and the event stream with one snapshot. */
@@ -383,12 +419,14 @@ export class Mock {
             headers: { 'content-type': 'application/json' },
           });
     };
-    const snapshot = JSON.stringify({
-      id: '1',
-      type: 'snapshot',
-      at: new Date().toISOString(),
-      snapshot: this.snapshot(),
-    });
+    const snapshotOf = () =>
+      JSON.stringify({
+        id: '1',
+        type: 'snapshot',
+        at: new Date().toISOString(),
+        snapshot: this.snapshot(),
+      });
+    const streams = this.streams;
     class DemoEvents extends EventTarget {
       readonly url: string;
       readyState = 1;
@@ -398,15 +436,20 @@ export class Mock {
       constructor(url: string | URL) {
         super();
         this.url = String(url);
+        streams.add(this);
         setTimeout(() => {
           this.onopen?.(new Event('open'));
           this.dispatchEvent(new Event('open'));
-          const m = new MessageEvent('snapshot', { data: snapshot, lastEventId: '1' });
+          const m = new MessageEvent('snapshot', {
+            data: snapshotOf(),
+            lastEventId: '1',
+          });
           this.dispatchEvent(m);
         }, 0);
       }
       close(): void {
         this.readyState = 2;
+        streams.delete(this);
       }
     }
     (window as unknown as { EventSource: unknown }).EventSource = DemoEvents;
@@ -444,6 +487,7 @@ export class Mock {
         return p === parts[i];
       });
       if (!ok) continue;
+      if (!h.proto) noteFixtureOnly(`${call.method} ${h.parts.join('/')}`);
       const out = await h.fn(call, params);
       if (out === undefined) return { status: 204 };
       if (out && typeof out === 'object' && 'status' in out && 'error' in out)
@@ -463,6 +507,7 @@ export class Mock {
         json: { ...record, ...((call.body as object | undefined) ?? {}) },
       };
     }
+    noteUnanswered(call);
     if (call.method !== 'GET') return { status: 200, json: {} };
     return {
       status: 404,

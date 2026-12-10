@@ -6,6 +6,7 @@ import { doneJob, jobsAndDoctor, queuedJob, runningJob } from './jobs-doctor-fix
 import { insightsApi } from './insights-fixtures';
 import { reviewApi } from './review-fixtures';
 import { RUN } from './run-page-fixture';
+import { installProtoApi } from './proto';
 
 const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
 
@@ -134,5 +135,6 @@ export function installDemoApi(): void {
     .on('GET', '/api/v1/update/history', [])
     .on('GET', '/api/v1/update/fleet', [])
     .on('GET', '/api/v1/update/policy', []);
+  installProtoApi(mock);
   mock.install();
 }

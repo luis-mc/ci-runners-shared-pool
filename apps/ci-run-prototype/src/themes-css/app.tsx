@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { installDemoApi } from './demo/api';
 import { SimProvider } from '../sim';
+import { ProtoClockBridge } from './demo/proto';
 import { applyThemeRoot, getTheme } from './themeRoot';
 import { ThemesPage, pageOfSearch, writePage } from './ThemesPage';
 import { App } from './snap/console/App';
@@ -29,6 +30,7 @@ if (!container) throw new Error('#root is missing');
 createRoot(container).render(
   <StrictMode>
     <SimProvider>
+      <ProtoClockBridge />
       <ThemesPage>
         <RouterProvider router={router} />
       </ThemesPage>

@@ -17,7 +17,10 @@ const base = arg('base', 'http://127.0.0.1:5291');
 const out = resolve(arg('out', resolve(worktree, '../look269')));
 const pw = await import(
   pathToFileURL(
-    resolve(worktree, 'node_modules/.pnpm/playwright@1.65.1/node_modules/playwright/index.mjs'),
+    resolve(
+      worktree,
+      'node_modules/.pnpm/playwright@1.65.1/node_modules/playwright/index.mjs',
+    ),
   ).href
 );
 
@@ -38,7 +41,9 @@ const SHOTS = [
 async function oldDump(browser, query) {
   const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
   await page.goto(`${base}/?${query}`, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => typeof window.__protoDump === 'function', null, { timeout: 30000 });
+  await page.waitForFunction(() => typeof window.__protoDump === 'function', null, {
+    timeout: 30000,
+  });
   const dump = await page.evaluate(() => window.__protoDump());
   await page.close();
   return dump;
@@ -70,7 +75,9 @@ try {
     console.log(`baseline written to ${out}`);
   } else if (mode === 'compare') {
     const baseline = JSON.parse(readFileSync(resolve(out, 'baseline.json'), 'utf8'));
-    const { compareNew } = await import(pathToFileURL(resolve(here, 'proto-parity-new.mjs')).href);
+    const { compareNew } = await import(
+      pathToFileURL(resolve(here, 'proto-parity-new.mjs')).href
+    );
     let diffs = 0;
     const report = {};
     for (const [name, q] of MOMENTS) {
