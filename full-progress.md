@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 23:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 23:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
+| <sub>**0**</sub> | <sub>**8**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -41,14 +41,14 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>10 Dec ~23:45</sub> | <sub>—</sub> |
+| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~00:15</sub> | <sub>—</sub> |
 | <sub>`LOOK287`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec ~00:15</sub> | <sub>—</sub> |
 
 </details>
 
 </details>
 
-## Running outside a release (4)
+## Running outside a release (5)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -59,6 +59,7 @@ gantt
 | <sub>`LOOK290`</sub> | <sub>Radar and Pool map become Pool tabs next to Runs and Jobs</sub> | <sub>11 Dec ~00:40</sub> | <sub>same local agent after LOOK289 (~00:10) + ~30 min</sub> |
 | <sub>`LOOK292`</sub> | <sub>Run page: Timeline and Flow as tabs, no All jobs list, steps panel titled</sub> | <sub>11 Dec ~00:50</sub> | <sub>local agent ~45 min with LOOK289/290</sub> |
 | <sub>`LOOK293`</sub> | <sub>Radar: room between sections and frames</sub> | <sub>11 Dec ~01:10</sub> | <sub>same local agent after LOOK292/289/290 (~00:50) + ~20 min</sub> |
+| <sub>`LOOK294`</sub> | <sub>Job page: pressing a step opens its log below; no repeat panel</sub> | <sub>11 Dec ~01:00</sub> | <sub>same local agent with LOOK292 (~00:50) + ~10 min</sub> |
 
 </details>
 
@@ -377,7 +378,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1318)
+## All tasks by feature (1319)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -385,7 +386,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>11</sub> | <sub>47</sub> | <sub>229</sub> | <sub>292</sub> | <sub>80%</sub> |
+| <sub>look</sub> | <sub>12</sub> | <sub>47</sub> | <sub>229</sub> | <sub>293</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>96</sub> | <sub>106</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
