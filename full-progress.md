@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 23:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 23:36 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**9**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**57**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -48,19 +48,14 @@ gantt
 
 </details>
 
-## Running outside a release (6)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK289`</sub> | <sub>Open and hovered timeline rows use the scheme's tint, not grey</sub> | <sub>11 Dec ~00:10</sub> | <sub>same local agent after LOOK288 (~23:50) + ~20 min</sub> |
-| <sub>`LOOK290`</sub> | <sub>Radar and Pool map become Pool tabs next to Runs and Jobs</sub> | <sub>11 Dec ~00:40</sub> | <sub>same local agent after LOOK289 (~00:10) + ~30 min</sub> |
-| <sub>`LOOK292`</sub> | <sub>Run page: Timeline and Flow as tabs, no All jobs list, steps panel titled</sub> | <sub>11 Dec ~00:50</sub> | <sub>local agent ~45 min with LOOK289/290</sub> |
-| <sub>`LOOK293`</sub> | <sub>Radar: room between sections and frames</sub> | <sub>11 Dec ~01:10</sub> | <sub>same local agent after LOOK292/289/290 (~00:50) + ~20 min</sub> |
-| <sub>`LOOK294`</sub> | <sub>Job page: pressing a step opens its log below; no repeat panel</sub> | <sub>11 Dec ~01:00</sub> | <sub>same local agent with LOOK292 (~00:50) + ~10 min</sub> |
-| <sub>`LOOK295`</sub> | <sub>Run and Job pages: job list left, picked job's steps and log right</sub> | <sub>11 Dec ~00:45</sub> | <sub>same local agent after LOOK292-294 (~00:15) + ~30 min</sub> |
+| <sub>`LOOK296`</sub> | <sub>Run/Job frame follow-ups: axis labels, side list width, header row, step logs</sub> | <sub>11 Dec ~00:20</sub> | <sub>same local agent, ~30 min</sub> |
 
 </details>
 
@@ -285,13 +280,19 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (84)
+## Shipped in the last 48 hours (90)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK290`</sub> | <sub>Radar and Pool map become Pool tabs next to Runs and Jobs</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
+| <sub>`LOOK292`</sub> | <sub>Run page: Timeline and Flow as tabs, no All jobs list, steps panel titled</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
+| <sub>`LOOK293`</sub> | <sub>Radar: room between sections and frames</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
+| <sub>`LOOK294`</sub> | <sub>Job page: pressing a step opens its log below; no repeat panel</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
+| <sub>`LOOK295`</sub> | <sub>Run and Job pages: job list left, picked job's steps and log right</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
+| <sub>`LOOK289`</sub> | <sub>Open and hovered timeline rows use the scheme's tint, not grey</sub> | <sub>—</sub> | <sub>10 Dec 23:35</sub> |
 | <sub>`LOOK291`</sub> | <sub>Runs and Jobs timelines share one row anatomy and expand</sub> | <sub>—</sub> | <sub>10 Dec 23:12</sub> |
 | <sub>`LOOK288`</sub> | <sub>Full screen control inside the view, like Pause</sub> | <sub>—</sub> | <sub>10 Dec 23:10</sub> |
 | <sub>`LOOK284`</sub> | <sub>CRT effect clearly visible on dark layouts; one CRT source</sub> | <sub>—</sub> | <sub>10 Dec 22:49</sub> |
@@ -379,7 +380,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1320)
+## All tasks by feature (1321)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -387,7 +388,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>13</sub> | <sub>47</sub> | <sub>229</sub> | <sub>294</sub> | <sub>79%</sub> |
+| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>235</sub> | <sub>295</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>96</sub> | <sub>106</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
