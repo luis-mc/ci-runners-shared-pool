@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 02:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 02:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -53,12 +53,12 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK261`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec ~05:10</sub> | <sub>—</sub> |
-| <sub>`LOOK262`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>—</sub> |
-| <sub>`LOOK263`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>—</sub> |
-| <sub>`LOOK264`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec ~04:30</sub> | <sub>—</sub> |
-| <sub>`LOOK265`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec ~04:25</sub> | <sub>—</sub> |
-| <sub>`LOOK260`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK261`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec ~05:10</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK262`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK263`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`LOOK264`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec ~04:30</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
+| <sub>`LOOK265`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec ~04:25</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
+| <sub>`LOOK260`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
 
@@ -70,6 +70,17 @@ gantt
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~03:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent 60 + CI 30 + merge/install 15</sub> |
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>elapsed 7m 56s</sub> | <sub>[CI run 48455101348 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101348 "CI run 48455101348 · pull request on CRSP795-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>0m 53s</sub> | <sub>[dev-standards run 48455101041 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101041 "dev-standards run 48455101041 · pull request on CRSP795-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>4m 33s</sub> | <sub>[Installer packages run 48455100940 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455100940 "Installer packages run 48455100940 · pull request on CRSP795-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>1m 15s</sub> | <sub>[Package run 48455101057 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101057 "Package run 48455101057 · pull request on CRSP795-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>2m 45s</sub> | <sub>[Tray smoke run 48455101070 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101070 "Tray smoke run 48455101070 · pull request on CRSP795-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:16 UTC</sub> | <sub>1m 31s</sub> | <sub>[website run 48455101086 · pull request on CRSP795-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48455101086 "website run 48455101086 · pull request on CRSP795-integration")</sub> |
+
+<sub>CI as of 10 Dec 02:23 UTC · CI 6 workflows: 1 queued, 5 passed</sub>
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -89,7 +100,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~01:15</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
+| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~09:30</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~04:30</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
 
 </details>
