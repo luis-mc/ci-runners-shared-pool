@@ -1,20 +1,59 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 22:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 22:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**47**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**48**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Running outside a release (2)
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-153
+  R153 agents :r153p0, 2026-12-10T23:58, 2026-12-11T00:50
+  R153 ci :r153p1, 2026-12-11T00:50, 2026-12-11T01:15
+  R153 merge :r153p2, 2026-12-11T01:15, 2026-12-11T01:20
+  R153 Live :milestone, r153m, 2026-12-11T01:20, 0m
+```
+
+### RELEASE-153 — Release: console Look settings fix
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~01:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>23:58</sub> | <sub>00:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:50</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>01:15</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~00:50</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
+
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK283`</sub> | <sub>Full screen for Timeline, Radar, Pool map and Board</sub> | <sub>11 Dec ~00:30</sub> | <sub>same local agent after LOOK281 (~23:55) + ~35 min</sub> |
 | <sub>`LOOK284`</sub> | <sub>CRT effect clearly visible on dark layouts; one CRT source</sub> | <sub>11 Dec ~00:30</sub> | <sub>local agent from 23:50, ~40 min</sub> |
 
 </details>
@@ -240,13 +279,14 @@
 
 </details>
 
-## Shipped in the last 48 hours (80)
+## Shipped in the last 48 hours (81)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK283`</sub> | <sub>Full screen for Timeline, Radar, Pool map and Board</sub> | <sub>—</sub> | <sub>10 Dec 22:45</sub> |
 | <sub>`LOOK281`</sub> | <sub>Jobs views list jobs, not runs; State buttons on Runs and Jobs</sub> | <sub>—</sub> | <sub>10 Dec 22:38</sub> |
 | <sub>`LOOK282`</sub> | <sub>CRT glow missing on buttons (job rows, tabs, filters)</sub> | <sub>—</sub> | <sub>10 Dec 22:37</sub> |
 | <sub>`LOOK278`</sub> | <sub>Prototype: Terminal as a real 80s terminal, 3 machines x 2 CRT levels</sub> | <sub>—</sub> | <sub>10 Dec 22:30</sub> |
@@ -330,7 +370,7 @@
 
 </details>
 
-## All tasks by feature (1309)
+## All tasks by feature (1311)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -338,7 +378,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>47</sub> | <sub>225</sub> | <sub>283</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>226</sub> | <sub>285</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>96</sub> | <sub>106</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
