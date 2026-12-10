@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 15:46 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 15:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,13 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 agents :active, r142p0, 2026-12-10T14:53, 2026-12-10T16:35
-  R142 ci :r142p1, 2026-12-10T16:35, 2026-12-10T17:25
-  R142 merge :r142p2, 2026-12-10T17:25, 2026-12-10T17:30
-  R142 install :r142p3, 2026-12-10T17:30, 2026-12-10T17:45
-  R142 Live :milestone, r142m, 2026-12-10T17:45, 0m
+  R142 ci :active, r142p0, 2026-12-10T15:48, 2026-12-10T16:40
+  R142 merge :r142p1, 2026-12-10T16:40, 2026-12-10T16:45
+  R142 install :r142p2, 2026-12-10T16:45, 2026-12-10T17:05
+  R142 Live :milestone, r142m, 2026-12-10T17:05, 0m
   section RELEASE-149
-  R149 agents :r149p0, 2026-12-10T15:50, 2026-12-10T16:55
+  R149 agents :active, r149p0, 2026-12-10T15:50, 2026-12-10T16:55
   R149 ci :r149p1, 2026-12-10T16:55, 2026-12-10T17:35
   R149 merge :r149p2, 2026-12-10T17:35, 2026-12-10T17:40
   R149 Live :milestone, r149m, 2026-12-10T17:40, 0m
@@ -37,7 +36,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~17:45**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>fix round 2 agent 14:53 ~100 min (D483/D484), CI ~50, tag+install 15</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~17:05**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>CI ~50 min, merge 5, tag+release build 10, install 10</sub> |
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -50,10 +49,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:53</sub> | <sub>16:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>16:35</sub> | <sub>17:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>17:25</sub> | <sub>17:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>17:30</sub> | <sub>17:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:48</sub> | <sub>16:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>16:40</sub> | <sub>16:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>16:45</sub> | <sub>17:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -85,7 +83,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>15:50</sub> | <sub>16:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>15:50</sub> | <sub>16:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>16:55</sub> | <sub>17:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>17:35</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
