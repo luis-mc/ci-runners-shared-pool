@@ -88,6 +88,26 @@ func healthyMachine() doctor.Machine {
 		DiskFreeBytes: i64(300 * gib), DiskTotalBytes: i64(500 * gib)}
 }
 
+// sawChecksA are the check IDs (prefixes) whose findings that are not ok must say what crsp measured.
+var sawChecksA = []string{"container.", "machine.health.", "repo.vars", "workflow.labels", "workflow.generic", "workflow.unresolved",
+	"workflow.perjob", "demand.quiet", "github.webhook", "jobs.ingest", "github.app.", "assign.", "repo.runson_always",
+	"repo.waiting", "repo.fallback", "runner.logon", "cache.", "machine.container.dns", "machine.cpucap"}
+
+// needSawA fails a Warn, Fail or Info finding of the checks in sawChecksA that has an empty Saw.
+func needSawA(t *testing.T, fs []doctor.Finding) {
+	t.Helper()
+	for _, f := range fs {
+		if f.Severity == doctor.OK || f.Severity == doctor.Skip {
+			continue
+		}
+		for _, p := range sawChecksA {
+			if strings.HasPrefix(f.Check, p) && strings.TrimSpace(f.Saw) == "" {
+				t.Errorf("%s (%s) is %s and has no Saw: %q", f.Check, f.Subject.ID, f.Severity, f.Title)
+			}
+		}
+	}
+}
+
 // run runs the registered checks whose ID starts with prefix through the real engine.
 func run(t *testing.T, env doctor.Env, prefix string) []doctor.Finding {
 	t.Helper()
@@ -99,6 +119,8 @@ func run(t *testing.T, env doctor.Env, prefix string) []doctor.Finding {
 	if err != nil {
 		t.Fatal(err)
 	}
+	needSawA(t, r.Findings)
+	requireSaw(t, r.Findings)
 	return r.Findings
 }
 
@@ -130,7 +152,7 @@ func only(t *testing.T, fs []doctor.Finding, check string) doctor.Finding {
 func TestEveryRegisteredCheckIsM1AndHasAnID(t *testing.T) {
 	reg := doctor.NewRegistry()
 	Register(reg)
-	if len(reg.All()) != 60 {
+	if len(reg.All()) != 65 {
 		t.Fatalf("checks: %v", reg.SortedIDs())
 	}
 	for _, c := range reg.All() {
@@ -348,6 +370,10 @@ func TestRunnerRegistered(t *testing.T) {
 	for _, f := range fs {
 		if want[f.Subject.Name] != f.Severity {
 			t.Errorf("%s = %s", f.Subject.Name, f.Severity)
+		}
+		// LOOK237: the finding names its runner's machine, so the console can group the runners of one machine.
+		if f.Machine == nil || f.Machine.ID != up.MachineID || f.Machine.ID == "" {
+			t.Errorf("%s: machine = %+v, want the machine %q of the runner", f.Subject.Name, f.Machine, up.MachineID)
 		}
 	}
 	if g.calls["runners"] != 1 {
@@ -1148,6 +1174,20 @@ func TestDoctorWarnsSwitchWithoutWorkflowsWrite(t *testing.T) {
 	for _, f := range run(t, env, "github.app.permissions") {
 		if f.Severity == doctor.Warn {
 			t.Errorf("warned with no switch open: %+v", f)
+		}
+	}
+}
+
+// wantSaw fails when a finding that is warn, fail or info has no Saw: the plain
+// fact crsp measured (skips get theirs from skipFor).
+func wantSaw(t *testing.T, fs ...doctor.Finding) {
+	t.Helper()
+	for _, f := range fs {
+		switch f.Severity {
+		case doctor.Warn, doctor.Fail, doctor.Info:
+			if strings.TrimSpace(f.Saw) == "" {
+				t.Errorf("%s (%s): %s finding has no Saw", f.Check, f.Subject.Name, f.Severity)
+			}
 		}
 	}
 }

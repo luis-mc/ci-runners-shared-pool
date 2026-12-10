@@ -24,6 +24,9 @@
   "heavy_commands": [],
   "outbound_deny": ["gh issue create", "gh issue comment", "gh pr comment"],
   "no_attribution": true,
+  "ci_report": {
+    "shard_ratio_max": 1.35
+  },
   "long_pole_globs": [],
   "measure_globs": [],
   "update_state_files": [],
@@ -65,5 +68,15 @@
   },
   "deploy": {
     "serial": true
+  },
+  "cleanup": {
+    "keep_branches": [
+      "CRSP590-work-notes",
+      "LOOK145-review-1207",
+      "review-1207*",
+      "R129-join",
+      "CRSP747-port-settings",
+      "CRSP7[4-7]*-*"
+    ]
   }
 }

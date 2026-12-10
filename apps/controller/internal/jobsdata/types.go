@@ -78,10 +78,14 @@ type Run struct {
 	// Title, Actor and PullRequestTitle are GitHub's display_title, the actor's login and the pull request title
 	// (port P5). Empty until an event carried them; nothing is backfilled.
 	Title, Actor, PullRequestTitle string
+	RunNumber                      int // GitHub's run_number (CRSP767); 0 until an event or the runs list carried it
 }
 
 // RunMeta is the part of a run's own words an event can carry (port P5): a field left empty keeps its stored value.
-type RunMeta struct{ Title, Actor, PullRequestTitle string }
+type RunMeta struct {
+	Title, Actor, PullRequestTitle string
+	RunNumber                      int // GitHub's run_number (CRSP767); 0 keeps the stored value
+}
 
 // StepRef names one step of a job (port P5).
 type StepRef struct {
@@ -140,6 +144,7 @@ type Job struct {
 	// The run's own words and the step progress (port P5). Read from run_meta and job_progress; empty for a row
 	// older than the migration.
 	RunTitle, Actor, PullRequestTitle string
+	RunNumber                         int // GitHub's run number of the job's run (CRSP767); 0 when unknown
 	StepsTotal                        int
 	StepCurrent, FailedStep           *StepRef
 }
@@ -446,6 +451,14 @@ type CommitReader interface {
 	// RunsOfCommit gives the latest attempt of every run whose head commit starts with headSHA, oldest first,
 	// with its jobs. A zero repositoryID looks in every repository.
 	RunsOfCommit(ctx context.Context, repositoryID int64, headSHA string) ([]RunDetail, error)
+}
+
+// HourlyReader is the optional half of a Reader that gives the chart points of the last 24 hours, one per UTC hour
+// (CRSP761). Each Day.Day holds the hour start as RFC3339, such as 2026-12-08T13:00:00Z. The SQLite store implements it.
+type HourlyReader interface {
+	// HourlyStats gives 24 points, the hour of now last, of the jobs that completed in them. It reads one range of the
+	// completed-at index.
+	HourlyStats(ctx context.Context, now time.Time, f JobFilter) ([]Day, error)
 }
 
 // Store is both halves.

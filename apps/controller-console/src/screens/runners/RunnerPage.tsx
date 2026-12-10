@@ -4,6 +4,7 @@ import {
   ActionBar,
   Button,
   CheckRow,
+  Cluster,
   DateTime,
   Facts,
   FactGrid,
@@ -16,7 +17,7 @@ import {
   TextLink,
   formatSize,
 } from '@crsp/ui';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -31,7 +32,7 @@ import {
   listenerText,
   waitingText,
 } from './gateWords';
-import { KIND_NAMES } from './kinds';
+import { typeText } from './kinds';
 import { RunnerActions } from './MachineRunners';
 import { RunnerJobs } from './RunnerJobs';
 
@@ -51,10 +52,29 @@ export function uncleanText(reason: string): string {
   return `Not clean: ${t}. It takes no new job until it is clean.`;
 }
 
+/** The end of a Clean up now (CRSP786): clean, or still not clean with what holds the folder, or no answer in time. */
+export function cleanOutcomeText(
+  uncleanReason: string | undefined,
+  timedOut: boolean,
+): { tone: 'done' | 'problem'; text: string } {
+  if (timedOut) {
+    return {
+      tone: 'problem',
+      text: 'Clean up did not finish in 90 seconds. A job may still run, or the machine did not answer. The runner stays not clean.',
+    };
+  }
+  const t = uncleanReason?.trim().replace(/[.!?]$/, '');
+  if (t) return { tone: 'problem', text: `Could not clean up. ${t}.` };
+  return { tone: 'done', text: 'Cleaned up. The runner takes jobs again.' };
+}
+
+/** How long Clean up now may stay pending before the page says it did not finish. */
+export const CLEAN_WAIT_MS = 90_000;
+
 export const TEMP_LINE = 'Temporary files of each job are always removed.';
 
 /** What the new page (crsp/setup/runners/RunnerPage) gets to place: the runner, the notes that need the person, the
- * "Keep downloaded dependencies" setting as one control, and the console's own sections for the More section. */
+ * "Keep downloaded dependencies" setting as one control, and the listener gate and Dependencies sections (CRSP772). */
 export interface RunnerParts {
   r: Runner;
   reload: () => void;
@@ -66,7 +86,10 @@ export interface RunnerParts {
   /** The value of the dependency setting as shown now, and a save of it. */
   keeps: boolean;
   saveKeeps: (next: boolean) => void;
-  rest: ReactNode;
+  /** The listener gate section; null when the gate does not hold this runner. */
+  gate: ReactNode;
+  /** The Dependencies section (cache size, Clear now); null for an ephemeral runner. */
+  dependencies: ReactNode;
 }
 
 export function RunnerPage() {
@@ -183,14 +206,51 @@ function RunnerBody({
     );
     onChanged();
   });
+  // A Clean up now always ends with a message (CRSP786): when the agent has reported, the reason it left is the
+  // result; when it does not report in time, the page says so.
+  const [cleanAsked, setCleanAsked] = useState(false);
+  const [cleanDone, setCleanDone] = useState<
+    ReturnType<typeof cleanOutcomeText> | undefined
+  >(undefined);
   const cleanNow = useCommand(async () => {
-    await unwrap(
-      client.POST('/api/v1/runners/{runnerId}/cleanup', {
-        params: { path: { runnerId: r.id } },
-      }),
-    );
+    setCleanDone(undefined);
+    setCleanAsked(true);
+    try {
+      await unwrap(
+        client.POST('/api/v1/runners/{runnerId}/cleanup', {
+          params: { path: { runnerId: r.id } },
+        }),
+      );
+    } catch (e) {
+      setCleanAsked(false);
+      throw e;
+    }
     onChanged();
   });
+  const sawPending = useRef(false);
+  useEffect(() => {
+    if (!cleanAsked) {
+      sawPending.current = false;
+      return;
+    }
+    if (r.cleanup_pending) {
+      sawPending.current = true;
+      return;
+    }
+    if (sawPending.current) {
+      setCleanDone(cleanOutcomeText(r.unclean_reason, false));
+      setCleanAsked(false);
+    }
+  }, [cleanAsked, r.cleanup_pending, r.unclean_reason]);
+  useEffect(() => {
+    if (!cleanAsked) return;
+    const t = setTimeout(() => {
+      setCleanDone(cleanOutcomeText(r.unclean_reason, true));
+      setCleanAsked(false);
+    }, CLEAN_WAIT_MS);
+    return () => clearTimeout(t);
+    // The timer runs once per ask; a changed reason does not restart it.
+  }, [cleanAsked]);
   // The result of a Clean up now is the reason above; read the runner again until it is in (CRSP717).
   useEffect(() => {
     if (!r.cleanup_pending) return;
@@ -226,6 +286,7 @@ function RunnerBody({
           {uncleanText(r.unclean_reason)}
         </Message>
       ) : null}
+      {cleanDone ? <Message tone={cleanDone.tone}>{cleanDone.text}</Message> : null}
       {cleanNow.error ? (
         <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
       ) : null}
@@ -297,106 +358,65 @@ function RunnerBody({
       keepControl,
       keeps,
       saveKeeps: (next) => void save.run(next),
-      rest: (
-        <Stack>
-          <Section title="Runner">
-            <FactGrid
-              items={[
-                { name: 'Type', value: KIND_NAMES[r.kind] },
-                { name: 'State', value: r.state },
-                {
-                  name: 'Machine',
-                  value: (
-                    <TextLink to={`/pool/machines/${r.machine_id}`}>
-                      {r.machine_name}
-                    </TextLink>
-                  ),
-                },
-                { name: 'System', value: `${r.os} ${r.arch}` },
-                { name: 'Labels', value: r.labels.join(', ') },
-                ...(r.created_at
-                  ? [{ name: 'Created', value: <DateTime value={r.created_at} /> }]
-                  : []),
-              ]}
-            />
-          </Section>
-          <Section title="Runner actions">
+      gate:
+        gate && gateRow ? (
+          <Section title={GATE_SECTION}>
             <Stack>
-              <Text tone="muted">
-                Pause stops new jobs and keeps the runner. Drain lets its job finish, then
-                stops. Remove deletes it from the machine and GitHub; crsp can make it
-                again.
-              </Text>
-              <RunnerActions r={r} admin={admin} why={why} onChanged={onChanged} />
+              {!gate.enforce ? <Message tone="note">{GATE_OBSERVE_NOTE}</Message> : null}
+              <FactGrid
+                items={[
+                  { name: 'Listener', value: listenerText(gateRow) },
+                  {
+                    name: 'Weekly wake-up',
+                    value: <DateTime value={gateRow.next_wake} />,
+                  },
+                  { name: 'Jobs waiting', value: waitingText(gateRow) },
+                ]}
+              />
+              <Text tone="muted">{GATE_WAKE_HELP}</Text>
             </Stack>
           </Section>
-          {gate && gateRow ? (
-            <Section title={GATE_SECTION}>
-              <Stack>
-                {!gate.enforce ? (
-                  <Message tone="note">{GATE_OBSERVE_NOTE}</Message>
-                ) : null}
-                <FactGrid
-                  items={[
-                    { name: 'Listener', value: listenerText(gateRow) },
-                    {
-                      name: 'Weekly wake-up',
-                      value: <DateTime value={gateRow.next_wake} />,
-                    },
-                    { name: 'Jobs waiting', value: waitingText(gateRow) },
-                  ]}
-                />
-                <Text tone="muted">{GATE_WAKE_HELP}</Text>
-              </Stack>
-            </Section>
-          ) : null}
-          {persistent ? (
-            <Section title="Dependencies">
-              <Stack>
-                <Text>
-                  {keeps
-                    ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
-                    : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
-                </Text>
-                <Facts
-                  items={[
-                    {
-                      name: 'Dependency cache size',
-                      value:
-                        r.dependency_cache_bytes === undefined
-                          ? 'Not measured yet'
-                          : formatSize(r.dependency_cache_bytes),
-                    },
-                  ]}
-                />
-                {/* UX-4: the page's one primary sits in the sticky action bar (CRSP654 removed Save). */}
-                <ActionBar
-                  primary={
-                    <Button
-                      kind="primary"
-                      onPress={() => void clear.run()}
-                      busy={clear.busy}
-                      busyLabel="Clearing"
-                      disabled={!admin}
-                      reason={why}
-                    >
-                      Clear now
-                    </Button>
-                  }
-                />
-                {r.state === 'busy' ? (
-                  <Text tone="muted">
-                    A job is running. Clearing waits for it to finish.
-                  </Text>
-                ) : null}
-                {clear.error ? (
-                  <Message tone="problem">Could not clear. {clear.error}</Message>
-                ) : null}
-              </Stack>
-            </Section>
-          ) : null}
-        </Stack>
-      ),
+        ) : null,
+      dependencies: persistent ? (
+        <Section title="Dependencies">
+          <Stack>
+            <Text>
+              {keeps
+                ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
+                : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
+            </Text>
+            <Facts
+              items={[
+                {
+                  name: 'Dependency cache size',
+                  value:
+                    r.dependency_cache_bytes === undefined
+                      ? 'Not measured yet'
+                      : formatSize(r.dependency_cache_bytes),
+                },
+              ]}
+            />
+            {/* UX-4: the runner page's one ActionBar is at its end; Clear now is a plain button here. */}
+            <Cluster>
+              <Button
+                onPress={() => void clear.run()}
+                busy={clear.busy}
+                busyLabel="Clearing"
+                disabled={!admin}
+                reason={why}
+              >
+                Clear now
+              </Button>
+            </Cluster>
+            {r.state === 'busy' ? (
+              <Text tone="muted">A job is running. Clearing waits for it to finish.</Text>
+            ) : null}
+            {clear.error ? (
+              <Message tone="problem">Could not clear. {clear.error}</Message>
+            ) : null}
+          </Stack>
+        </Section>
+      ) : null,
     });
   return (
     <Stack>
@@ -406,7 +426,7 @@ function RunnerBody({
       <Section title="Runner">
         <FactGrid
           items={[
-            { name: 'Type', value: KIND_NAMES[r.kind] },
+            { name: 'Type', value: typeText(r) },
             { name: 'State', value: r.state },
             {
               name: 'Machine',

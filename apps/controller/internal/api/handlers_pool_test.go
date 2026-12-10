@@ -82,3 +82,28 @@ func TestQueueSettingsGetPutAndRefuse(t *testing.T) {
 		t.Fatalf("a refused change was applied: %s", rec.Body)
 	}
 }
+
+// CRSP767: the pool default of Keep free on disk is absent until set, a PUT sets it, a PUT without it keeps it,
+// 0 clears it and a value above 2000 is refused.
+func TestPoolSettingsDiskFloorDefault(t *testing.T) {
+	e := newOpsEnv(t)
+	if rec := e.do("GET", "/api/v1/settings/pool", ""); strings.Contains(rec.Body.String(), "disk_floor_gib") {
+		t.Fatalf("default: %s", rec.Body)
+	}
+	base := `"budget_memory_pct":85,"budget_cpu_pct":60,"size_slots_from_machine":true,"default_job_slots":2,"drain_timeout_minutes":60`
+	rec := e.do("PUT", "/api/v1/settings/pool", `{`+base+`,"disk_floor_gib":50}`)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"disk_floor_gib":50`) {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	rec = e.do("PUT", "/api/v1/settings/pool", `{`+strings.Replace(base, `"default_job_slots":2`, `"default_job_slots":3`, 1)+`}`)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"disk_floor_gib":50`) {
+		t.Fatalf("without the field: %d %s", rec.Code, rec.Body)
+	}
+	if rec := e.do("PUT", "/api/v1/settings/pool", `{`+base+`,"disk_floor_gib":2001}`); rec.Code != 400 {
+		t.Fatalf("too big: %d %s", rec.Code, rec.Body)
+	}
+	rec = e.do("PUT", "/api/v1/settings/pool", `{`+base+`,"disk_floor_gib":0}`)
+	if rec.Code != 200 || strings.Contains(rec.Body.String(), "disk_floor_gib") {
+		t.Fatalf("cleared: %d %s", rec.Code, rec.Body)
+	}
+}

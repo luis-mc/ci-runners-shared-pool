@@ -74,6 +74,7 @@ func vmAccel(ctx context.Context, env doctor.Env) []doctor.Finding {
 		f.Severity, f.Title = doctor.Fail, name+" is not available on "+st.Machine.Name
 		f.Detail = st.AccelDetail
 		f.Fix = vmAccelFix(st.Accelerator)
+		f.Saw = name + " is not available on " + st.Machine.Name + "."
 		f.NeedsAdmin = true
 	}
 	return []doctor.Finding{f}
@@ -108,6 +109,7 @@ func vmTools(ctx context.Context, env doctor.Env) []doctor.Finding {
 	}
 	f.Severity, f.Title = doctor.Fail, "VM tools are missing on "+st.Machine.Name+": "+strings.Join(missing, ", ")
 	f.Detail = "`crsp vm` starts these programs and cannot run without them."
+	f.Saw = fmt.Sprintf("%d of %d VM tools are not on the PATH: %s.", len(missing), len(st.Tools), strings.Join(missing, ", "))
 	f.Fix = doctor.Fix{Text: "Install the qemu and openssh packages of the distribution (the kvm layer of the image has them).", Command: "sudo apt-get install -y qemu-system-x86 qemu-utils openssh-client"}
 	return []doctor.Finding{f}
 }
@@ -129,6 +131,7 @@ func vmSeedTool(ctx context.Context, env doctor.Env) []doctor.Finding {
 	}
 	f.Severity, f.Title = doctor.Fail, name+" is missing on "+st.Machine.Name
 	f.Detail = "`crsp vm run` builds the cloud-init seed disk with it; without it no guest gets its user and key."
+	f.Saw = name + " is not on the PATH."
 	f.Fix = doctor.Fix{Text: "Install the cloud-init image tools (cloud-image-utils on Debian and Ubuntu, cloud-utils on Fedora and Rocky).", Command: "sudo apt-get install -y cloud-image-utils"}
 	return []doctor.Finding{f}
 }
@@ -144,6 +147,7 @@ func vmBaseDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 		return []doctor.Finding{{Check: "vm.basedisk", Subject: vmSubject(st), Severity: doctor.Info, Milestone: M2,
 			Title:  "No base disk in the VM cache on " + st.Machine.Name,
 			Detail: "The cache " + st.CacheDir + " holds no image yet. The first `crsp vm run` downloads one.",
+			Saw:    "0 images in the VM cache.",
 			Fix:    doctor.Fix{Text: "Nothing to do now. To have one ready, prepare a distro.", Command: "crsp vm prepare <distro>"}}}
 	}
 	disks := append([]doctor.VMDisk(nil), st.Disks...)
@@ -155,6 +159,7 @@ func vmBaseDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case !d.ImagePresent:
 			f.Severity, f.Title = doctor.Fail, "The "+d.Distro+" image is not in the VM cache"
 			f.Detail = "A run of this distro would download it first."
+			f.Saw = "The " + d.Distro + " image file is not in the cache."
 			f.Fix = prepare
 		case !d.ImageChecked:
 			f.Severity, f.Title = doctor.Skip, "The "+d.Distro+" image could not be read"
@@ -162,10 +167,12 @@ func vmBaseDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case !d.ImageOK:
 			f.Severity, f.Title = doctor.Fail, "The "+d.Distro+" image does not match its digest"
 			f.Detail = "The file is damaged or was changed. A VM on it would not be the image that was published."
+			f.Saw = "The digest of the " + d.Distro + " image file differs from the one in its name."
 			f.Fix = doctor.Fix{Text: "Remove the image file and the base disk of this distro from the cache, then prepare it again.", Command: "crsp vm prepare " + d.Distro}
 		case !d.BasePresent:
 			f.Severity, f.Title = doctor.Warn, "The "+d.Distro+" base disk is not made yet"
 			f.Detail = "The image is there and its digest matches; the first run makes the base disk."
+			f.Saw = "The " + d.Distro + " image is there and its base disk is not."
 			f.Fix = prepare
 		default:
 			f.Severity, f.Title = doctor.OK, "The "+d.Distro+" image and base disk are there and the digest matches"
@@ -190,6 +197,7 @@ func vmDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 	case st.FreeBytes < st.FloorBytes:
 		f.Severity, f.Title = doctor.Fail, fmt.Sprintf("Only %d GiB are free for the VM cache on %s, the floor is %d GiB", st.FreeBytes/gib, st.Machine.Name, st.FloorBytes/gib)
 		f.Detail = "A run's overlay and a new image need room; a full disk stops the guest in the middle of a job."
+		f.Saw = fmt.Sprintf("%d GiB free, floor %d GiB.", st.FreeBytes/gib, st.FloorBytes/gib)
 		f.Fix = doctor.Fix{Text: "Remove old images and base disks, or move the cache with CRSP_VM_CACHE to a bigger disk.", Command: "crsp vm prune --keep 1"}
 	default:
 		f.Severity, f.Title = doctor.OK, fmt.Sprintf("%d GiB are free for the VM cache on %s (floor %d GiB)", st.FreeBytes/gib, st.Machine.Name, st.FloorBytes/gib)
@@ -215,6 +223,7 @@ func vmNetwork(ctx context.Context, env doctor.Env) []doctor.Finding {
 	default:
 		f.Severity, f.Title = doctor.Warn, "The bridge "+st.Bridge+" is missing on "+st.Machine.Name
 		f.Detail = "Guests still start with user-mode networking (`-nic user`), which reaches out but cannot be reached from the network."
+		f.Saw = "The bridge " + st.Bridge + " was not found."
 		f.Fix = doctor.Fix{Text: "Make the bridge (libvirt makes virbr0 with its default network), or set CRSP_VM_BRIDGE to the bridge you have."}
 	}
 	return []doctor.Finding{f}
@@ -231,6 +240,7 @@ func vmPackages(ctx context.Context, env doctor.Env) []doctor.Finding {
 		return []doctor.Finding{{Check: "vm.packages", Subject: vmSubject(st), Severity: doctor.Info, Milestone: M2,
 			Title:  "No package is asked for in the VM base disks on " + st.Machine.Name,
 			Detail: "No needed package was given, so there is nothing to compare with the base disk manifests.",
+			Saw:    "0 needed packages were given.",
 			Fix:    doctor.Fix{Text: "Nothing to do. List the packages with --need or CRSP_VM_PACKAGES to have them compared."}}}
 	}
 	var disks []doctor.VMDisk
@@ -242,6 +252,7 @@ func vmPackages(ctx context.Context, env doctor.Env) []doctor.Finding {
 	if len(disks) == 0 {
 		return []doctor.Finding{{Check: "vm.packages", Subject: vmSubject(st), Severity: doctor.Info, Milestone: M2,
 			Title: "No base disk to compare packages with on " + st.Machine.Name,
+			Saw:   fmt.Sprintf("0 of %d base disks are made.", len(st.Disks)),
 			Fix:   doctor.Fix{Text: "Nothing to do now. See vm.basedisk."}}}
 	}
 	sort.Slice(disks, func(i, j int) bool { return disks[i].Distro < disks[j].Distro })
@@ -263,6 +274,7 @@ func vmPackages(ctx context.Context, env doctor.Env) []doctor.Finding {
 		} else {
 			f.Severity, f.Title = doctor.Warn, "The "+d.Distro+" base disk drifted: "+strings.Join(missing, ", ")+" missing"
 			f.Detail = "The manifest of the base disk does not list " + strings.Join(missing, ", ") + ". Jobs that need it install it in every run."
+			f.Saw = fmt.Sprintf("%d of %d needed packages are not in the manifest: %s.", len(missing), len(st.Needed), strings.Join(missing, ", "))
 			f.Fix = doctor.Fix{Text: "crsp does not install packages into a base disk yet. Install the package in the job with `crsp vm run " + d.Distro + " --install <command>`, or take it off the needed list."}
 		}
 		out = append(out, f)

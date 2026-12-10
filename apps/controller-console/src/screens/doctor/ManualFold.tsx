@@ -1,6 +1,6 @@
 // The "I'll do it myself" fold of a Doctor problem (LOOK171): the steps per system from `finding.manual[]`, shown by the
-// shared ManualSteps part; a finding without them shows its fix text and command. The fold is closed when crsp can fix
-// the problem and open first when it cannot (ProblemRow decides). "I did this, check again" runs the scoped check.
+// shared ManualSteps part; a finding without them shows its fix text and command. The fold sits in the row's expand of
+// the problem table, closed (LOOK214, CRSP745). "I did this, check again" runs the scoped check.
 import { ManualSteps, Text, type ManualOs, type OsId } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import type { Finding } from './fixClient';

@@ -35,11 +35,13 @@ func runnerSlots(ctx context.Context, env doctor.Env) []doctor.Finding {
 				who = m.RunnerPeakRepo
 			}
 			f.Severity = doctor.Warn
+			f.Saw = fmt.Sprintf("%d runners, %d job slots.", m.RunnerPeak, m.JobSlots)
 			f.Title = fmt.Sprintf("%s has %d runners for %s and only %d job slots", m.Name, m.RunnerPeak, who, m.JobSlots)
 			f.Detail = "A runner with no free slot still takes a job from GitHub and holds it before checkout. That wait counts against the job's timeout-minutes, so a job can be cancelled after little real work, and the extra runners add no parallel jobs."
 			f.Fix = doctor.Fix{Text: fmt.Sprintf("On the machine page remove runners from %s until there are at most %d, or raise Job slots (Pool size sets how many fit).", m.Name, m.JobSlots), Link: machineLink(m)}
 		case m.GateMaxWaitMin > slots.MaxHoldMin:
 			f.Severity = doctor.Warn
+			f.Saw = fmt.Sprintf("The longest hold is %d min, the cap is %d min.", m.GateMaxWaitMin, slots.MaxHoldMin)
 			f.Title = fmt.Sprintf("%s holds a job up to %d min, above the %d min hold cap", m.Name, m.GateMaxWaitMin, slots.MaxHoldMin)
 			f.Detail = fmt.Sprintf("The hold counts against the job's timeout-minutes. The hook cuts any wait to %d min, but the saved setting should say so.", slots.MaxHoldMin)
 			f.Fix = doctor.Fix{Text: fmt.Sprintf("On the machine page set Longest wait for a slot to %d minutes or less.", slots.MaxHoldMin), Link: machineLink(m) + GateMaxWaitAnchor}

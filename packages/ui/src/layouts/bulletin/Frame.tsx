@@ -1,7 +1,7 @@
 // The Bulletin layout's window (slug `bulletin`, "Bulletin", CRSP481; ported from the approved prototype in CRSP511,
 // D162): a 1990s bulletin board with today's usability. The arrangement is the prototype's, top to bottom: the
-// 16-colour ANSI strip, the header frame (block-letter banner at the left, the sysop box at the right: the shared
-// header), a shaded rule, the numbered menu, the blue place bar, the page (breadcrumb trail, then the page itself), a
+// 16-colour ANSI strip, the header frame (the shared header: the block-letter banner as its CRSP logo at the left, the
+// sysop box with the version, the person and Commands at its right; CRSP792), a shaded rule, the numbered menu, the blue place bar, the page (breadcrumb trail, then the page itself), a
 // shaded rule and the numbered key strip. The slots are the shared ones (header, menu, banner, strip, status, hints);
 // the place comes as data (`FrameProps.place`). The decoration is glyphs and colour, hidden from assistive
 // technology. The look is `bulletin.css` under `layout-bulletin`.
@@ -37,16 +37,17 @@ function Ansi() {
   );
 }
 
+/** The block-letter banner: the header's CRSP logo (CRSP792; the header gives it the product's name). */
 function Banner() {
   return (
-    <pre className="bulletin-banner" aria-hidden="true">
+    <span className="bulletin-banner" aria-hidden="true">
       {BANNER.map((row, i) => (
         <span key={i} data-row={i}>
           {row}
           {'\n'}
         </span>
       ))}
-    </pre>
+    </span>
   );
 }
 
@@ -101,6 +102,7 @@ export function BulletinFrame({
       headerFacts: true,
       commandLines: true,
       listBoard: true,
+      logo: <Banner />,
     }),
     [sections],
   );
@@ -111,7 +113,6 @@ export function BulletinFrame({
           <div className="ds-frame bulletin-frame">
             <Ansi />
             <div className="bulletin-top ds-band" data-layout-group>
-              <Banner />
               {header}
             </div>
             <Shade />

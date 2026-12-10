@@ -21,7 +21,7 @@ code:
   - apps/controller-console/src/features/repositories/**
   - apps/controller-console/src/features/users/**
 design_system: [CORE-3, CORE-5, components 4, components 9, components 15, components 18, components 19, rules UX-5, rules UX-6, rules UX-9, rules UX-22, rules UX-26, rules UX-28, rules UX-29, rules UX-30, rules UX-38, rules UX-58, rules UX-62]
-last_verified: 2026-12-07
+last_verified: 2026-12-09
 artifact:
 generator: luismc-docs 2.6.1
 ---

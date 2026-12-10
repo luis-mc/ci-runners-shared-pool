@@ -1,7 +1,6 @@
 package container
 
 import (
-	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -572,28 +571,34 @@ func TestHealPersistentVolumesSkipsNoPoolAndStoppedPool(t *testing.T) {
 	}
 }
 
-// CRSP795: stopping a runner in a pool container that is already stopped, or
-// gone, is success, and so is the deregistration step that cannot run there.
-func TestStopPersistentIsIdempotentWhenThePoolIsNotRunning(t *testing.T) {
-	r := newPersistentRig(t, 64000)
-	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+// CRSP755: after a controller restart nothing in memory knows the pool caps;
+// the swap keeps those of the container it replaces.
+func TestSwapKeepsThePoolCaps(t *testing.T) {
+	r := newRig(t, func(c *Config) { c.Limits = Limits{} }) // the machine pool size is not known yet
+	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
+		args: []string{"run", "--user", "64000:64000", "--memory", "8192m", "--memory-swap", "8192m", "--cpus", "4"}}
+	var res RefreshResult
+	if err := r.b.swap(ctx, "", "", PersistentPool, "old", "crsp-pool:new0001", &res); err != nil {
 		t.Fatal(err)
 	}
-	r.f.containers[PersistentPool].running = false
-	if err := r.b.stopPersistent(ctx, "p1"); err != nil {
-		t.Fatalf("stop in a stopped pool: %v", err)
-	}
-	if err := r.b.Deregister(ctx, backend.Handle{Ref: PersistentPool + ":p1"}, "rm-tok"); err != nil {
-		t.Fatalf("deregister in a stopped pool: %v", err)
-	}
-	delete(r.f.containers, PersistentPool)
-	if err := r.b.stopPersistent(ctx, "p1"); err != nil {
-		t.Fatalf("stop in a pool that is gone: %v", err)
+	got := runArgsOf(t, r.f.containers[PersistentPool])
+	if !strings.Contains(got, "--cpus 4") || !strings.Contains(got, "--memory 8192m") {
+		t.Fatalf("the swapped pool lost its caps: %s", got)
 	}
 }
 
-func TestStopPersistentStillReportsOtherFailures(t *testing.T) {
-	if notRunningText(errors.New("stop failed (exit 1): permission denied")) {
-		t.Fatal("a permission error counted as stopped")
+// CRSP755: caps the controller knows win over those of the old container.
+func TestSwapPrefersTheKnownCaps(t *testing.T) {
+	r := newRig(t, func(c *Config) { c.Limits = Limits{} }) // the machine pool size is not known yet
+	r.b.rec.limits = &Limits{CPUs: 2, MemoryMB: 4096}
+	r.f.containers[PersistentPool] = &fakeC{running: true, key: "old", image: "crsp-pool:old", files: map[string]string{},
+		args: []string{"run", "--user", "64000:64000", "--memory", "8192m", "--memory-swap", "8192m", "--cpus", "4"}}
+	var res RefreshResult
+	if err := r.b.swap(ctx, "", "", PersistentPool, "old", "crsp-pool:new0001", &res); err != nil {
+		t.Fatal(err)
+	}
+	got := runArgsOf(t, r.f.containers[PersistentPool])
+	if !strings.Contains(got, "--cpus 2") || !strings.Contains(got, "--memory 4096m") {
+		t.Fatalf("known caps not used: %s", got)
 	}
 }

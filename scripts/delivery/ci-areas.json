@@ -1,6 +1,10 @@
 {
   "jobs": ["lint", "types", "go-race", "web-tests", "test-os", "go_win_lint", "build", "image", "e2e-shards"],
   "always_jobs": ["lint"],
+  "called_workflows": {
+    ".github/workflows/e2e-shards.yml": ["build", "e2e-shards"],
+    ".github/workflows/image-build.yml": ["build", "image"]
+  },
   "run_everything": [
     "package.json",
     "pnpm-lock.yaml",

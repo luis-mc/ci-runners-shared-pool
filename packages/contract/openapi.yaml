@@ -5539,11 +5539,22 @@ paths:
       description: >-
         OPS34 D2. Jobs, wait and run time per day, jobs per weekday and hour
         (UTC), and the forecasts next to the actual times. Takes the filters of
-        listJobs.
+        listJobs. CRSP761: with bucket=hour (days=1 only) the days array holds
+        the last 24 hours, one point per hour, and the day-only extras are left out.
       x-auth: user
       x-rate-limit: 600/minute/user
       parameters:
         - $ref: '#/components/parameters/Days'
+        - name: bucket
+          in: query
+          required: false
+          description: >-
+            The size of one point of the days array: day (default) or hour. hour is allowed only when days is 1 and
+            answers 24 points, the current hour last.
+          schema:
+            type: string
+            enum: [day, hour]
+            default: day
         - name: state
           in: query
           required: false
@@ -6369,9 +6380,10 @@ paths:
           description: >-
             `person` (the default) keeps what people and crsp itself did.
             `machine` keeps what the machines' agents reported.
+            `all` keeps both (the Audit log's All chip).
           schema:
             type: string
-            enum: [person, machine]
+            enum: [person, machine, all]
             default: person
         - $ref: '#/components/parameters/From'
         - $ref: '#/components/parameters/To'
@@ -8242,6 +8254,138 @@ paths:
                 $ref: '#/components/schemas/JobResources'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions:
+    get:
+      operationId: listAnalyticsSuggestions
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Suggestions with their state
+      description: >-
+        CRSP752. The open findings of the pool as suggestions, newest saving first, hidden and applied ones included with their state. `days` sets the range of the basis and of enough_data (finished jobs in the range, at least 50). An id is stable while its finding is open.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestionList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions/{suggestionId}/apply:
+    post:
+      operationId: applyAnalyticsSuggestion
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Record that a suggestion was applied
+      description: >-
+        CRSP752. Sets the state to applied (it stays applied). The change itself is made by the action plan of the finding (createInsightPlan). 404 unknown id, 409 when the suggestion is hidden.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SuggestionId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestion'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions/{suggestionId}/hide:
+    post:
+      operationId: hideAnalyticsSuggestion
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Hide a suggestion for 7 days
+      description: >-
+        CRSP752. Sets the state to hidden until now + 7 days; after that it is open again if the finding still holds. 404 unknown id, 409 when it is applied.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SuggestionId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestion'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/suggestions/{suggestionId}/show:
+    post:
+      operationId: showAnalyticsSuggestion
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Show a hidden suggestion again
+      description: >-
+        CRSP752. Clears the hide. 404 unknown id, 409 when the suggestion is not hidden now.
+      x-auth: admin
+      x-rate-limit: 60/minute/user
+      parameters:
+        - $ref: '#/components/parameters/SuggestionId'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSuggestion'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/run-elsewhere:
+    get:
+      operationId: listAnalyticsRunElsewhere
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Jobs that ran off the pool and the pool machines that could take them
+      description: >-
+        CRSP752. For each repository job that ran on a GitHub-hosted or other runner in the range: where it ran, and each pool machine of the same system with the expected wait and run time and the change, from the pool's own runs of that job on that machine. A machine has numbers only after 5 successful runs of the job on it in the range; an item with no machine that has numbers is `known: false` with the reason.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsRunElsewhereList'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/analytics/failure-causes:
+    get:
+      operationId: getAnalyticsFailureCauses
+      x-cli: none
+      x-cli-reason: 'A console page of the Analytics port; the CLI gets its own command in a later task.'
+      tags: [insights]
+      summary: Failed jobs by cause, with the runner detail and by repository
+      description: >-
+        CRSP752. The classifier of getInsightFailureCauses (cancelled, runner, flaky, code; one cause per job, first that fits), with the runner split into runner_lost, machine_offline and setup_step (timed out before the job started), and the counts by repository.
+      x-auth: user
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/Days'
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsFailureCauses'
+        default:
+          $ref: '#/components/responses/Error'
 components:
   parameters:
     Days:
@@ -8477,6 +8621,14 @@ components:
       schema:
         type: integer
         minimum: 1
+    SuggestionId:
+      name: suggestionId
+      in: path
+      required: true
+      description: The id of a suggestion, as listAnalyticsSuggestions gives it.
+      schema:
+        type: string
+        maxLength: 40
     FindingId:
       name: findingId
       in: path
@@ -9169,6 +9321,203 @@ components:
             crsp yet.
         cost_usd:
           type: number
+    AnalyticsSuggestionState:
+      type: object
+      required: [state]
+      properties:
+        state: { type: string, enum: [open, applied, hidden] }
+        hidden_until: { type: string, format: date-time }
+        applied_at: { type: string, format: date-time }
+    AnalyticsSuggestion:
+      type: object
+      required:
+        [
+          id,
+          kind,
+          title,
+          why,
+          target,
+          saving,
+          basis,
+          confidence,
+          state,
+          first_seen,
+          last_seen,
+        ]
+      properties:
+        id: { type: string }
+        kind:
+          {
+            type: string,
+            enum: [second_machine, cache, move_job, flaky_test, slots, other],
+          }
+        title: { type: string }
+        why: { type: string }
+        target:
+          type: object
+          properties:
+            repository: { type: string }
+            subject: { type: string }
+        saving:
+          type: object
+          required: [minutes_week]
+          properties:
+            minutes_week: { type: integer }
+        basis:
+          type: object
+          required: [text, jobs, from, to]
+          properties:
+            text: { type: string }
+            jobs: { type: integer }
+            from: { type: string, format: date-time }
+            to: { type: string, format: date-time }
+        confidence: { type: string, enum: [high, medium, low] }
+        apply:
+          description: Present when the finding has a setup change; start it with createInsightPlan for `finding_id`.
+          type: object
+          required: [action, finding_id]
+          properties:
+            action:
+              { type: string, enum: [machine_slots, repo_parallel_limit, light_lane] }
+            finding_id: { type: integer, format: int64 }
+        finding_id: { type: integer, format: int64 }
+        state: { $ref: '#/components/schemas/AnalyticsSuggestionState' }
+        first_seen: { type: string, format: date-time }
+        last_seen: { type: string, format: date-time }
+    AnalyticsSuggestionList:
+      type: object
+      required: [items, open_count, open_minutes_week, enough_data, generated_at]
+      properties:
+        items:
+          { type: array, items: { $ref: '#/components/schemas/AnalyticsSuggestion' } }
+        open_count: { type: integer }
+        open_minutes_week: { type: integer }
+        enough_data: { type: boolean }
+        generated_at: { type: string, format: date-time }
+    AnalyticsRanOn:
+      type: object
+      required: [kind, label, runs]
+      properties:
+        kind: { type: string, enum: [hosted, other] }
+        label: { type: string }
+        runs: { type: integer }
+        run_p50_seconds:
+          { type: integer, description: Absent when no run had both times. }
+        wait_p50_seconds: { type: integer }
+        cost_week:
+          {
+            type: number,
+            description: Dollars a week at the savings rates; absent without a price.,
+          }
+    AnalyticsCandidate:
+      type: object
+      required: [machine_id, machine, os, arch, online, runs]
+      properties:
+        machine_id: { type: string }
+        machine: { type: string }
+        os: { type: string }
+        arch: { type: string }
+        online: { type: boolean }
+        runs:
+          {
+            type: integer,
+            description: Successful pool runs of this job on this machine in the range.,
+          }
+        expected_wait_seconds: { type: integer }
+        expected_run_seconds: { type: integer }
+        change_seconds:
+          {
+            type: integer,
+            description: Negative is faster. Absent with fewer than 5 runs.,
+          }
+        change_money_week:
+          { type: number, description: Negative is cheaper. Absent without a price. }
+    AnalyticsRunElsewhereItem:
+      type: object
+      required: [repository, job, ran_on, known, candidates]
+      properties:
+        repository: { type: string }
+        job: { type: string }
+        ran_on: { $ref: '#/components/schemas/AnalyticsRanOn' }
+        known: { type: boolean }
+        unknown_reason:
+          { type: string, enum: [no_history_on_pool, too_few_runs, no_matching_machine] }
+        candidates:
+          { type: array, items: { $ref: '#/components/schemas/AnalyticsCandidate' } }
+    AnalyticsRunElsewhereList:
+      type: object
+      required: [items, days, generated_at]
+      properties:
+        items:
+          {
+            type: array,
+            items: { $ref: '#/components/schemas/AnalyticsRunElsewhereItem' },
+          }
+        days: { type: integer }
+        generated_at: { type: string, format: date-time }
+    AnalyticsCauseRow:
+      type: object
+      required: [cause, jobs, share, reruns]
+      properties:
+        cause: { type: string, enum: [code, flaky, runner, cancelled] }
+        jobs: { type: integer }
+        share: { type: number }
+        reruns:
+          type: object
+          description: >-
+            CRSP761. What happened when the failed jobs of this cause were run again (a later attempt of the same run and job).
+            Read from the job attempts created in the range and the day after it.
+          required: [failed_rerun, rerun_passed]
+          properties:
+            failed_rerun:
+              {
+                type: integer,
+                description: Failed jobs of the cause that have a later attempt.,
+              }
+            rerun_passed:
+              {
+                type: integer,
+                description: Of those,
+                how many had a later attempt that passed.,
+              }
+            last_result:
+              {
+                type: string,
+                description: The result of the newest re-run of the cause. Absent when none was run.,
+              }
+            last_at:
+              {
+                type: string,
+                format: date-time,
+                description: When the newest re-run finished. Absent when none was run.,
+              }
+        detail:
+          type: array
+          items:
+            type: object
+            required: [reason, jobs]
+            properties:
+              reason: { type: string, enum: [runner_lost, machine_offline, setup_step] }
+              jobs: { type: integer }
+    AnalyticsRepoCauses:
+      type: object
+      required: [repository, code, flaky, runner, cancelled]
+      properties:
+        repository: { type: string }
+        code: { type: integer }
+        flaky: { type: integer }
+        runner: { type: integer }
+        cancelled: { type: integer }
+    AnalyticsFailureCauses:
+      type: object
+      required: [days, total_failed, causes, by_repository, generated_at]
+      properties:
+        days: { type: integer }
+        total_failed: { type: integer }
+        causes: { type: array, items: { $ref: '#/components/schemas/AnalyticsCauseRow' } }
+        by_repository:
+          { type: array, items: { $ref: '#/components/schemas/AnalyticsRepoCauses' } }
+        generated_at: { type: string, format: date-time }
     ElsewhereReport:
       type: object
       description: Port P9. Jobs of the range that did not run on the pool, and why.
@@ -13563,6 +13912,11 @@ components:
           type: integer
           minimum: 5
           maximum: 1440
+        disk_floor_gib:
+          type: integer
+          minimum: 0
+          maximum: 2000
+          description: "The default of Keep free on disk, in GiB (the free disk a machine keeps before it starts a job). A machine keeps its own value until the default is applied to it with a PATCH of the machine's disk_floor_gib. 0 means no default is set. A PUT without it keeps the stored value (machines R5.22, CRSP767)."
         layers_from_job_needs:
           $ref: '#/components/schemas/LayerNeedsMode'
       example:
@@ -14145,6 +14499,12 @@ components:
           overall_state,
         ]
       properties:
+        workflow_name:
+          type: string
+          description: CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+        run_number:
+          type: integer
+          description: CRSP767. GitHub's run number of the workflow (the `#777` in `CI #777`). Absent until an event or the runs list carried it.
         title:
           type: string
           description: Port P5. The run's title as GitHub shows it.
@@ -14556,6 +14916,12 @@ components:
           started_next,
         ]
       properties:
+        workflow_name:
+          type: string
+          description: CRSP767. The workflow's `name:` as GitHub shows it. Absent when unknown.
+        run_number:
+          type: integer
+          description: CRSP767. GitHub's run number of the workflow (the `#777` in `CI #777`). Absent until an event or the runs list carried it.
         title:
           type: string
           description: Port P5. The run's title as GitHub shows it.
@@ -14775,6 +15141,12 @@ components:
       type: object
       required: [days, hours, forecast_points]
       properties:
+        bucket:
+          type: string
+          enum: [day, hour]
+          description: >-
+            CRSP761. What one point of days is. For hour, day holds the UTC hour start, such as 2026-12-08T13:00:00Z.
+            Absent from an older controller, which means day.
         forecast_next:
           type: array
           description: Port P9. The pool-wide forecast of jobs for the next 7 days, with a low and a high.
@@ -15523,6 +15895,18 @@ components:
                 type: array
                 items:
                   type: string
+    DoctorFindingAffect:
+      type: object
+      description: One repository or runner a doctor finding blocks.
+      required: [kind, id, name]
+      properties:
+        kind:
+          type: string
+          enum: [repository, runner]
+        id:
+          type: string
+        name:
+          type: string
     DoctorFinding:
       type: object
       required: [check, subject, severity, title, fix, needs_admin, milestone, checked_at]
@@ -15546,6 +15930,14 @@ components:
           type: string
         detail:
           type: string
+        saw:
+          type: string
+          description: The plain fact crsp measured, with its value and time, for example "disk 94% full, 6 GB free". Set by every check that is not ok and measured something; never invented.
+        affects:
+          type: array
+          description: The repositories and runners this finding blocks, from the pool's routing (which repository's jobs can land on the machine or runner). A repository's problem list includes the findings that name it here, so the console can show "Caused by ...". Set on machine and runner findings that are not ok.
+          items:
+            $ref: '#/components/schemas/DoctorFindingAffect'
         fix:
           type: object
           required: [text]
@@ -15554,8 +15946,18 @@ components:
               type: string
             command:
               type: string
+              description: The crsp command that does the fix, when there is one.
             link:
               type: string
+            what:
+              type: string
+              description: What the fix does, one sentence.
+            target:
+              type: string
+              description: The object the fix changes, for example a machine, a runner or a repository name.
+            admin:
+              type: boolean
+              description: True when the fix needs administrator rights on the machine.
         needs_admin:
           type: boolean
         finding_id:
@@ -15568,7 +15970,7 @@ components:
             $ref: '#/components/schemas/RunnerLeftover'
         action:
           type: object
-          description: The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes.
+          description: The one button the finding offers. `resume_machine`, `restart_agent`, `reconnect_via_peer` (another machine or the tray sends wake or restart), `start_engine`, `fix_container_dns`, `clean_disk` (fixed allowlist, latest check only) and `rerun_job` run through POST /api/v1/doctor/fixes. `remove_runner_leftovers` removes `items` through POST /api/v1/machines/{machineId}/runner-leftovers/remove (the subject is the machine). `remove_github_runner` and `remove_runner_record` send `args` through POST /api/v1/doctor/registration-fixes. `open_url` runs nothing, the console opens `url` in a new tab (the GitHub page where the owner allows the App `permissions`) and then offers Check again.
           required: [id, label]
           properties:
             id:
@@ -15586,11 +15988,26 @@ components:
                   clean_disk,
                   rerun_job,
                   send_test_webhook,
+                  open_url,
                 ]
             label:
               type: string
             args:
               $ref: '#/components/schemas/RegistrationActionArgs'
+            url:
+              type: string
+              description: For `open_url`, the page to open in a new tab (the installation page on GitHub).
+            permissions:
+              type: array
+              description: For `open_url` about the App, the permissions the page grants (name as GitHub names it, level read or write).
+              items:
+                type: object
+                required: [name, level]
+                properties:
+                  name:
+                    type: string
+                  level:
+                    type: string
         manual:
           type: array
           description: The steps to do by hand, one entry per operating system. Shown under "I'll do it myself"; first only when crsp cannot fix the finding.
@@ -15598,6 +16015,15 @@ components:
             $ref: '#/components/schemas/DoctorManualSteps'
         capacity_hint:
           $ref: '#/components/schemas/DoctorCapacityHint'
+        machine:
+          type: object
+          description: The machine a runner finding belongs to, so the console can say "3 runners on GameRoomPC are offline" in one row.
+          required: [id, name]
+          properties:
+            id:
+              type: string
+            name:
+              type: string
         milestone:
           type: integer
         checked_at:

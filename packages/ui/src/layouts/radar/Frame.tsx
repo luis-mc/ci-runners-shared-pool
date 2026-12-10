@@ -1,11 +1,12 @@
 // The Radar layout's window (slug `radar`, "Radar", CRSP489, CRSP508): the pool as a radar scope. The frame is the
-// prototype's (concept 14): one top block with the brand mark and product, the pool status, the Commands button and the
-// account; the real main menu on top with the sub-menu of the current area under it; the prompt line (`❯ crsp Setup >
+// prototype's (concept 14): one top block: the shared header as the radar topbar (CRSP792: the scope mark and CRSP, the version, the account
+// and Commands, the pool status); the real main menu on top with the sub-menu of the current area under it; the prompt line (`❯ crsp Setup >
 // Machines /setup/pool`) with its command field, which takes a node name or a command; then the page; and one foot
 // line with the key hints and the time the data is from. The areas and the menu are the shared `TopMenu`, the header
 // words and the account are the shared header's own; this frame only places them. The page passes data and nodes only.
 // Without `areas` (a test, another host) the frame is the plain shared window.
 import {
+  cloneElement,
   isValidElement,
   useEffect,
   useId,
@@ -14,21 +15,38 @@ import {
   useState,
   type ComponentProps,
   type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
   type RefObject,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { PlaceTrail } from '../../components/FrameCrumb';
+import { FrameExtrasContext, useFrameExtras } from '../../components/FrameExtras';
 import {
   Frame,
   Header,
   TopMenu,
-  TopMenuButton,
+  PhoneMenu,
+  usePhone,
   type FrameCommand,
   type FrameProps,
   type NavItem,
 } from '../../components/Shell';
 
 type HeaderProps = ComponentProps<typeof Header>;
+
+/** The radar scope mark of the topbar (CRSP792): a small scope with rings and a rotating conic sweep (still under
+ * reduced motion), beside the wide-spaced word CRSP. Decoration; the header's product span carries the name. */
+function RadarLogo() {
+  return (
+    <span className="radar-logo" aria-hidden="true">
+      <span className="radar-scope">
+        <span className="radar-scope__sweep" />
+        <span className="radar-scope__blip" />
+      </span>
+      <span className="radar-logo__word">CRSP</span>
+    </span>
+  );
+}
 
 const HITS = 10;
 
@@ -222,21 +240,19 @@ function CommandLine({
 }
 
 function Top({
+  header,
   head,
   areas,
   commands,
-  place,
 }: {
+  header: ReactNode;
   head: HeaderProps;
   areas: readonly NavItem[];
   commands: FrameProps['commands'];
-  place: FrameProps['place'];
 }) {
   const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
+  const phone = usePhone();
   const field = useRef<HTMLInputElement>(null);
-  const panel = useId();
-  useEffect(() => setOpen(false), [pathname]);
   const { area, page } = placeOf(areas, pathname);
   const words = placeWords(area?.label, page?.label);
   const sub = (area?.pages ?? []).map((p) => ({
@@ -244,49 +260,33 @@ function Top({
     label: p.label,
     ...(p.end ? { end: true } : {}),
   }));
+  const extras = useFrameExtras();
+  const logo = useMemo(() => ({ ...extras, logo: <RadarLogo /> }), [extras]);
+  // The page's own shared header is the topbar (CRSP792); its Commands button goes to the field when there is one.
+  const bar = isValidElement(header)
+    ? cloneElement(header as ReactElement<HeaderProps>, {
+        onPalette: () => (commands ? field.current?.focus() : head.onPalette()),
+      })
+    : header;
   return (
-    <header className="radar-top">
-      <div className="radar-top__row ds-band" data-frame-band>
-        <span className="radar-brand">
-          <span aria-hidden="true" className="radar-brand__mark">
-            ◎
-          </span>{' '}
-          {head.product}
-        </span>
-        <span className="radar-state" role="status">
-          {head.status ? <span>{head.status}</span> : null}
-          {head.live ? <span className="radar-live">{head.live}</span> : null}
-          {head.needs ? <span className="radar-need">{head.needs}</span> : null}
-        </span>
-        <span className="radar-tools">
-          <button
-            type="button"
-            className="ds-button radar-commands"
-            aria-keyshortcuts="Control+K Meta+K"
-            onClick={() => (commands ? field.current?.focus() : head.onPalette())}
-          >
-            Commands <kbd className="ds-kbd">{head.paletteHint}</kbd>
-          </button>
-          <span className="radar-login">{head.menu}</span>
-        </span>
-      </div>
+    <div className="radar-top">
+      <FrameExtrasContext.Provider value={logo}>{bar}</FrameExtrasContext.Provider>
       <div className="radar-menu">
-        <TopMenuButton
-          open={open}
-          here={area?.label ?? 'Areas'}
-          onToggle={() => setOpen((o) => !o)}
-        />
-        <div id={panel} className="radar-menu__panel" data-open={open ? 'true' : 'false'}>
-          <TopMenu items={areas} />
-          {sub.length > 0 ? (
-            <div className="radar-submenu">
-              <TopMenu items={sub} label={`${area?.label ?? ''} sections`} />
-            </div>
-          ) : null}
-        </div>
+        {phone ? (
+          <PhoneMenu items={areas} />
+        ) : (
+          <div className="radar-menu__panel">
+            <TopMenu items={areas} />
+            {sub.length > 0 ? (
+              <div className="radar-submenu">
+                <TopMenu items={sub} label={`${area?.label ?? ''} sections`} />
+              </div>
+            ) : null}
+          </div>
+        )}
       </div>
-      {/* LOOK222 (D363), CRSP759: the prompt line names the place the menu and its section row already mark, so it is
-          drawn only with its command field, as in the review build. */}
+      {/* LOOK222 (D363): the prompt line names the place the menu and its section row already mark, so it is drawn only
+          with its command field; a detail page's trail is the shared breadcrumb over the page. */}
       {commands ? (
         <div className="radar-prompt">
           <div className="radar-prompt__row ds-band" data-frame-band>
@@ -294,28 +294,14 @@ function Top({
               <span aria-hidden="true" className="radar-sign">
                 ❯
               </span>{' '}
-              <span>crsp</span>{' '}
-              {place && place.trail.length > 0 ? (
-                <b>
-                  <PlaceTrail place={place} />
-                </b>
-              ) : words ? (
-                <b>{words}</b>
-              ) : null}{' '}
+              <span>crsp</span> {words ? <b>{words}</b> : null}{' '}
               <code className="radar-dim">{pathname}</code>
             </span>
             <CommandLine commands={commands} fieldRef={field} />
           </div>
         </div>
-      ) : place && place.trail.length > 1 ? (
-        // CRSP759: without the command field a detail page still shows its one trail (UX-112), with no prompt or path.
-        <div className="radar-prompt">
-          <div className="radar-prompt__row ds-band" data-frame-band>
-            <PlaceTrail place={place} />
-          </div>
-        </div>
       ) : null}
-    </header>
+    </div>
   );
 }
 
@@ -337,8 +323,7 @@ export function RadarFrame(props: FrameProps) {
   return (
     <Frame
       {...rest}
-      placeInBand
-      header={<Top head={head} areas={areas} commands={commands} place={rest.place} />}
+      header={<Top header={header} head={head} areas={areas} commands={commands} />}
       menu={null}
       hints={foot}
     />

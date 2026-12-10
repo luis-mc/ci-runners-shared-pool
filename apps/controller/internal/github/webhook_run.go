@@ -15,6 +15,7 @@ type WorkflowRunEvent struct {
 	RunTitle         string
 	Actor            string
 	PullRequestTitle string
+	RunNumber        int
 }
 
 // WorkflowRunEvents is implemented by an events receiver that wants the `workflow_run` webhook.
@@ -28,6 +29,7 @@ func ParseWorkflowRunEvent(body []byte) (WorkflowRunEvent, error) {
 		Action      string `json:"action"`
 		WorkflowRun struct {
 			ID           int64  `json:"id"`
+			RunNumber    int    `json:"run_number"`
 			Event        string `json:"event"`
 			DisplayTitle string `json:"display_title"`
 			Actor        struct {
@@ -45,7 +47,8 @@ func ParseWorkflowRunEvent(body []byte) (WorkflowRunEvent, error) {
 		return WorkflowRunEvent{}, errors.New("github: workflow_run event without run or repository")
 	}
 	out := WorkflowRunEvent{Action: ev.Action, Repository: ev.Repository.FullName, RunID: ev.WorkflowRun.ID,
-		Event: ev.WorkflowRun.Event, RunTitle: ev.WorkflowRun.DisplayTitle, Actor: ev.WorkflowRun.Actor.Login}
+		Event: ev.WorkflowRun.Event, RunTitle: ev.WorkflowRun.DisplayTitle, Actor: ev.WorkflowRun.Actor.Login,
+		RunNumber: ev.WorkflowRun.RunNumber}
 	if out.Event == "pull_request" || out.Event == "pull_request_target" {
 		out.PullRequestTitle = out.RunTitle
 	}

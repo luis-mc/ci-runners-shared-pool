@@ -16,6 +16,11 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
       stale: { stale: false },
     })
     .install(page);
+  // CRSP723: the mocked service reports 1.4.0 and the e2e build is stamped with its own version, so the first route
+  // change would reload the page once (racing Back). This tab has already had that reload.
+  await page.addInitScript(() =>
+    window.sessionStorage.setItem('crsp-version-reload', '1.4.0'),
+  );
   await page.goto('/pool/repositories');
   // CRSP734 (prototype elements9.RepositoriesScreen): the row is the focus target and Enter opens it.
   const row = page.getByRole('row', { name: /^app\b/ });
@@ -24,6 +29,7 @@ test('a Pool setup row opens its repository page; an unmet need links to #needs'
   await expect(page).toHaveURL(
     (u) => u.pathname + u.hash === '/pool/repositories/octo/app',
   );
+  await expect(page.getByRole('heading', { level: 1, name: 'octo/app' })).toBeVisible();
   await page.goBack();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Repositories' }),

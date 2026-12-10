@@ -107,7 +107,7 @@ class Workflow(unittest.TestCase):
         jobs = [j.strip() for j in needs.replace("[", " ").replace("]", " ").split(",") if j.strip()]
         self.assertEqual(
             jobs,
-            ["guard", "version", "build", "msi", "installers-unix", "agent-installers", "agent-pkg", "base-image"],
+            ["guard", "version", "build", "msi", "packages-ubuntu", "packages-macos", "base-image"],
         )
         self.assertIn("release-notes-fallback.sh", text)
 
@@ -126,7 +126,8 @@ class Workflow(unittest.TestCase):
         self.assertNotIn("_${VERSION}", text)
         # The CI artifacts keep their stable names (artifact-prune, DL-22).
         self.assertIn("name: msi-windows-${{ matrix.goarch }}", text)
-        self.assertIn("name: pkg-${{ matrix.os }}-${{ matrix.arch }}", text)
+        for pkg in ("linux-amd64", "linux-arm64", "darwin-amd64", "darwin-arm64"):
+            self.assertIn("name: pkg-" + pkg, text)
 
     def test_release_signs_the_manifest(self):
         text = open(WORKFLOW).read()
@@ -282,7 +283,8 @@ class AgentInstallers(unittest.TestCase):
             "bash installer/agent/macos/build.sh",
             "./installer/agent/windows/build.ps1",
             "name: agent-msi-windows-${{ matrix.goarch }}",
-            "name: agent-pkg-darwin-${{ matrix.arch }}",
+            "name: agent-pkg-darwin-amd64",
+            "name: agent-pkg-darwin-arm64",
             "-eq 12 ]",
             "-eq 26 ]",
             "-eq 32 ]",
@@ -333,9 +335,14 @@ class AgentInstallers(unittest.TestCase):
     def test_release_builds_checksums_and_attests_the_agent_installers(self):
         text = open(WORKFLOW).read()
         for want in (
-            "agent-installers:",
+            "packages-ubuntu:",
             "bash installer/agent/build.sh",
-            "name: agent-${{ matrix.os }}-${{ matrix.arch }}",
+            "name: agent-windows-amd64",
+            "name: agent-windows-arm64",
+            "name: agent-linux-amd64",
+            "name: agent-linux-arm64",
+            "name: agent-darwin-amd64",
+            "name: agent-darwin-arm64",
             'agent_stable_to_asset "$VERSION" "$f"',
             "sha256sum Crsp-* CrspAgent-* install.sh install.ps1 crsp-sbom-*",
             "dist/CrspAgent-*",

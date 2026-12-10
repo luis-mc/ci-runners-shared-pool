@@ -19,7 +19,18 @@ import {
 
 const HITS = 8;
 /** The prototype shows the `crsp` command of a title, pane or choice as a prompt line. */
-const EXTRAS: FrameExtras = { commandLines: true };
+// CRSP792: the header logo is the first powerline segment, `CRSP` on the layout's violet with an arrow tail and a
+// block caret; the second, thin segment in the sky colour is the tail of the same prompt.
+const EXTRAS: FrameExtras = {
+  commandLines: true,
+  logo: (
+    <span className="prompt-logo" aria-hidden="true">
+      <span className="prompt-logo__seg">CRSP</span>
+      <span className="prompt-logo__tail" />
+      <span className="prompt-logo__caret" />
+    </span>
+  ),
+};
 
 /** The path segments of the place: the product command, then the area and the page, from the address. */
 export function promptSegments(pathname: string): string[] {

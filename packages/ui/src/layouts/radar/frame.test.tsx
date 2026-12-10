@@ -1,6 +1,13 @@
 // CRSP508: the Radar frame is the prototype's frame (concept 14): brand mark and product, the real main menu with the
 // sub-menu of the current area, the prompt line with its command field, the page, and the foot line.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MemoryRouter, useLocation } from 'react-router-dom';
@@ -77,15 +84,31 @@ function frame(
 }
 
 describe('Radar frame: the top block', () => {
-  it('draws the brand mark and the product, the pool status and the account', () => {
+  it('draws the scope mark and CRSP, the pool status and the account; the long name is not visible text (CRSP792, owner rule A)', () => {
     frame('/setup/machines');
-    expect(screen.getByText('◎').getAttribute('aria-hidden')).toBe('true');
-    expect(screen.getByText('CI Runners Shared Pool')).toBeTruthy();
-    const state = document.querySelector('.radar-state')?.textContent;
+    expect(document.querySelector('.radar-logo')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(document.querySelector('.radar-logo__word')?.textContent).toBe('CRSP');
+    expect(screen.getByRole('img', { name: 'CI Runners Shared Pool' })).toBeTruthy();
+    expect(screen.queryByText('CI Runners Shared Pool')).toBeNull();
+    const state = document.querySelector('.ds-header__state')?.textContent;
     expect(state).toContain('1 of 1 machine online');
     expect(state).toContain('Needs you 2');
     expect(screen.getByRole('button', { name: 'octo' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Commands/ })).toBeTruthy();
+  });
+  it('is the shared header, not nested in another header, with the version side of the account before Commands (CRSP792, owner rule B)', () => {
+    frame('/setup/machines');
+    expect(document.querySelectorAll('header')).toHaveLength(1);
+    expect(document.querySelector('.radar-top > header.ds-header')).not.toBeNull();
+    expect(screen.getAllByRole('button', { name: 'octo' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /Commands/ })).toHaveLength(1);
+    const user = screen.getByRole('button', { name: 'octo' });
+    const cmd = screen.getByRole('button', { name: /Commands/ });
+    expect(
+      user.compareDocumentPosition(cmd) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
   it('shows the real main menu and the sub-menu of the open area, each marking its open item', () => {
     frame('/setup/machines');
@@ -138,13 +161,41 @@ describe('Radar frame: the top block', () => {
       '❯ crsp Now /pool/now',
     );
   });
-  it('toggles the phone menu with one button that says where you are', () => {
+  it('leaves the prompt line out without a command field: the menu and its section row name the place (LOOK222)', () => {
+    frame('/setup/machines', { commands: undefined });
+    expect(document.querySelector('.radar-prompt')).toBeNull();
+    const sub = screen.getByRole('navigation', { name: 'Setup sections' });
+    expect(sub.querySelector('[aria-current="page"]')?.textContent).toBe('Machines');
+  });
+  it('draws the wide menu on a wide window and the phone tab bar on a phone', () => {
     frame('/setup/machines');
-    const panel = document.querySelector('.radar-menu__panel');
-    expect(panel?.getAttribute('data-open')).toBe('false');
-    fireEvent.click(screen.getByRole('button', { name: 'Menu: Setup' }));
-    expect(panel?.getAttribute('data-open')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Close the menu' })).toBeTruthy();
+    expect(document.querySelector('.radar-menu__panel')).not.toBeNull();
+    expect(document.querySelector('[data-tabbar]')).toBeNull();
+    cleanup();
+    const was = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    window.matchMedia = ((q: string) => ({
+      matches: true,
+      media: q,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+    try {
+      frame('/setup/machines');
+      expect(document.querySelector('.radar-menu__panel')).toBeNull();
+      // LOOK224 (D367): the areas are the bottom tab bar, the open one marked.
+      const bar = screen.getByRole('navigation', { name: 'Areas' });
+      expect(
+        within(bar).getByRole('link', { name: 'Setup' }).getAttribute('aria-current'),
+      ).toBe('page');
+      // CRSP792: Commands and the account stay once on the page, in the header; the tab bar has no More sheet that
+      // repeats them.
+      expect(within(bar).queryByRole('button', { name: 'More' })).toBeNull();
+      expect(screen.getAllByRole('button', { name: /Commands/ })).toHaveLength(1);
+      expect(screen.getAllByRole('button', { name: 'octo' })).toHaveLength(1);
+    } finally {
+      if (was) Object.defineProperty(window, 'matchMedia', was);
+      else Reflect.deleteProperty(window, 'matchMedia');
+    }
   });
 });
 

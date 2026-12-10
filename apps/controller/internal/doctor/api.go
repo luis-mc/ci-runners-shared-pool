@@ -35,9 +35,26 @@ func (f Finding) API() gen.DoctorFinding {
 		}
 		out.CapacityHint = ch
 	}
+	if m := f.Machine; m != nil && m.ID != "" {
+		out.Machine = &struct {
+			Id   string `json:"id"`
+			Name string `json:"name"`
+		}{Id: m.ID, Name: m.Name}
+	}
 	if f.Detail != "" {
 		d := f.Detail
 		out.Detail = &d
+	}
+	if f.Saw != "" {
+		sw := f.Saw
+		out.Saw = &sw
+	}
+	if len(f.Affects) > 0 {
+		af := make([]gen.DoctorFindingAffect, 0, len(f.Affects))
+		for _, a := range f.Affects {
+			af = append(af, gen.DoctorFindingAffect{Kind: gen.DoctorFindingAffectKind(a.Kind), Id: a.ID, Name: a.Name})
+		}
+		out.Affects = &af
 	}
 	out.Fix.Text = f.Fix.Text
 	if f.Fix.Command != "" {
@@ -47,6 +64,18 @@ func (f Finding) API() gen.DoctorFinding {
 	if f.Fix.Link != "" {
 		l := f.Fix.Link
 		out.Fix.Link = &l
+	}
+	if f.Fix.What != "" {
+		w := f.Fix.What
+		out.Fix.What = &w
+	}
+	if f.Fix.Target != "" {
+		t := f.Fix.Target
+		out.Fix.Target = &t
+	}
+	if f.Fix.Admin {
+		a := true
+		out.Fix.Admin = &a
 	}
 	if len(f.Items) > 0 {
 		items := make([]gen.RunnerLeftover, 0, len(f.Items))
@@ -70,10 +99,31 @@ func (f Finding) API() gen.DoctorFinding {
 	}
 	if f.Action != nil {
 		out.Action = &struct {
-			Args  *gen.RegistrationActionArgs `json:"args,omitempty"`
-			Id    gen.DoctorFindingActionId   `json:"id"`
-			Label string                      `json:"label"`
+			Args        *gen.RegistrationActionArgs `json:"args,omitempty"`
+			Id          gen.DoctorFindingActionId   `json:"id"`
+			Label       string                      `json:"label"`
+			Permissions *[]struct {
+				Level string `json:"level"`
+				Name  string `json:"name"`
+			} `json:"permissions,omitempty"`
+			Url *string `json:"url,omitempty"`
 		}{Id: gen.DoctorFindingActionId(f.Action.ID), Label: f.Action.Label}
+		if u := f.Action.URL; u != "" {
+			out.Action.Url = &u
+		}
+		if len(f.Action.Permissions) > 0 {
+			ps := make([]struct {
+				Level string `json:"level"`
+				Name  string `json:"name"`
+			}, 0, len(f.Action.Permissions))
+			for _, p := range f.Action.Permissions {
+				ps = append(ps, struct {
+					Level string `json:"level"`
+					Name  string `json:"name"`
+				}{Level: p.Level, Name: p.Name})
+			}
+			out.Action.Permissions = &ps
+		}
 		if a := f.Action.Args; a != nil {
 			args := &gen.RegistrationActionArgs{}
 			str := func(v string) *string {

@@ -49,6 +49,7 @@ func TestWorkflowFindings(t *testing.T) {
 			failed = f
 		}
 	}
+	wantSaw(t, fs...)
 	if failed.Severity != doctor.Warn || !strings.Contains(failed.Detail, ".github/workflows/ci.yml:3 (job a)") || failed.Fix.Text == "" {
 		t.Fatalf("timeout: %+v", timeout)
 	}

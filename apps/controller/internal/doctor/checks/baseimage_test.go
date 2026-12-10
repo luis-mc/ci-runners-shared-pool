@@ -32,6 +32,7 @@ func TestBaseImageCheck(t *testing.T) {
 		{MachineID: "m1", MachineName: "box", Backend: "docker", Ref: "crsp-pool:abc", Present: true},
 		{MachineID: "m1", MachineName: "box", Backend: "kvm", Ref: "/cache/bases/x.qcow2", Fix: "Prepare the base disk again."},
 	}})
+	wantSaw(t, got...)
 	if len(got) != 2 || got[0].Severity != doctor.OK || got[1].Severity != doctor.Fail || got[1].Fix.Text == "" {
 		t.Fatalf("findings %+v", got)
 	}

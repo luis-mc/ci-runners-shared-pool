@@ -106,6 +106,7 @@ export function runSummary(over: Over<RunSummary> = {}): RunSummary {
 export function runItem(over: Over<RunItem> = {}): RunItem {
   return {
     id: 100,
+    run_number: 100,
     attempt: 1,
     attempts: [1],
     repository: 'octo/app',

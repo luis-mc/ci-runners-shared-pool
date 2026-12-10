@@ -206,8 +206,8 @@ describe('Pixel frame', () => {
     expect(html).toContain('data-menu="rail"');
     expect(html).toContain('ds-frame__body');
   });
-  it('adds a cartridge strip that assistive technology skips', () => {
-    expect(frame()).toMatch(/class="px-cartridge" aria-hidden="true"/);
+  it('has no separate cartridge strip: the logo is the header logo (CRSP792)', () => {
+    expect(frame()).not.toContain('px-cartridge');
   });
 });
 

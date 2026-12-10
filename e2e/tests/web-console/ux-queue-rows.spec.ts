@@ -34,7 +34,11 @@ for (const size of [
     await expect(page.getByText('waits to be placed')).toHaveCount(0);
 
     // The running pane is as wide as the queue pane (it was a 280 px column in the form field grid).
-    const queuePane = page.getByRole('region', { name: 'Queue, in start order' });
+    // exact: the table's sideways box (HScroll, LOOK223) is a region named "Queue, in start order, scroll sideways"
+    const queuePane = page.getByRole('region', {
+      name: 'Queue, in start order',
+      exact: true,
+    });
     const runPane = page.getByRole('region', { name: 'Where running jobs are going' });
     const qw = (await queuePane.boundingBox())!.width;
     const rw = (await runPane.boundingBox())!.width;

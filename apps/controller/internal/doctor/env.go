@@ -201,6 +201,18 @@ type Machine struct {
 	// to the defaults: a rejoin, default settings after chosen ones, runner
 	// records of a machine that is not in the pool (machine.reset, R5.61).
 	ResetSigns []string
+	// CPUCap is what the agent last said about the CPU cap; nil when it said nothing (machine.cpucap).
+	CPUCap *CPUCap
+}
+
+// CPUCap is the CPU cap of a machine as its agent reported it (machines R5.64).
+type CPUCap struct {
+	// WantedPct is the cap chosen in the settings; AppliedPct the one the report is about.
+	WantedPct, AppliedPct int
+	// State is applied, applying, failed or not_supported.
+	State string
+	// Detail is the agent's sentence for a failed or unsupported cap.
+	Detail string
 }
 
 // PoolMemory is what the machine.pool.memory check reads (machines R5.68).

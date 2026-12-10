@@ -1,13 +1,14 @@
 // CRSP732 (WP-A; prototype `reporting11.RepositoriesLiveScreen`): Pool opens here. Every repository with its active runs,
 // waiting jobs and last 10 runs; a repository name opens Runs filtered to it; a row opens that repository's runs on a
 // timeline. Counts come from the live runs and jobs (CRSP728's repository activity replaces the aggregate through
-// `useRepoActivity`).
+// `useRepoActivity`). CRSP770 (owner 08 Dec): the prototype's title line (runs going, jobs waiting, live mark), no
+// sentence under the title and no breadcrumb, Live/History tabs, search, Status chips and the count on one control row.
 import {
+  Empty,
   FilterBar,
-  Freshness,
   Loading,
-  Message,
   Page,
+  PageControls,
   PageHeader,
   Pane,
   PercentMeter,
@@ -17,7 +18,7 @@ import {
   type Column,
 } from '@crsp/ui';
 import { Load } from '../../../common';
-import { clock, repoShort } from '../../common/format';
+import { repoShort } from '../../common/format';
 import { HistorySwitch, Reloadable, useListFilters } from '../../common/listParts';
 import { REPOSITORIES_HISTORY, REPOSITORIES_LIVE, RepoLink } from '../../common/links';
 import { LastResults } from '../../common/marks';
@@ -26,7 +27,8 @@ import { passRate, plural, useRepoRows, type RepoRow } from '../../common/model/
 import type { RunView } from '../../common/model/types';
 import { RunsTimeline } from '../../common/runsTimeline';
 import { repoStatus, type RepoState } from '../../common/states';
-import { WORDS } from '../../common/words';
+import { fact, liveAt } from '../../common/titleLine';
+import { TOP_WORDS, WORDS } from '../../common/words';
 
 /** The detail under a repository row: its live runs on one clock. */
 function RepoRuns({ repo }: { repo: string }) {
@@ -35,9 +37,7 @@ function RepoRuns({ repo }: { repo: string }) {
     <Load result={live} what="the runs of this repository" reload={() => undefined}>
       {(p) =>
         p.rows.length === 0 ? (
-          <Message tone="note" dismissible={false}>
-            {WORDS.noRepoRun}
-          </Message>
+          <Empty title={WORDS.noRepoRun} />
         ) : (
           <RepoRunsTimeline runs={p.rows} repo={repo} />
         )
@@ -137,52 +137,61 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
             <>
               <PageHeader
                 title="Repositories"
-                lead={`${active} ${active === 1 ? 'run is' : 'runs are'} active across ${all.filter((r) => r.active).length} of ${all.length} repositories, ${queued} ${queued === 1 ? 'job waits' : 'jobs wait'} for a runner.`}
+                facts={[
+                  fact(active, TOP_WORDS.runsGoing),
+                  fact(queued, TOP_WORDS.jobsWaiting, 'warning'),
+                ]}
+                live={liveAt(t)}
               />
               <HistorySwitch
                 live={REPOSITORIES_LIVE}
                 history={REPOSITORIES_HISTORY}
-                now="live"
+                label="Repositories sections"
               />
-              <Freshness at={clock(t)} by="runner" />
-              <FilterBar
-                label="Repositories"
-                search={{
-                  value: q,
-                  onChange: (v) => setFv('q', v),
-                  label: 'Search repositories',
-                }}
-                filters={[
-                  {
-                    id: 'state',
-                    label: WORDS.status,
-                    kind: 'chips',
-                    allLabel: 'All',
-                    value: f,
-                    options: [
-                      { value: 'active', label: 'Running' },
-                      { value: 'waiting', label: 'Waiting' },
-                      { value: 'idle', label: 'Idle' },
-                    ],
-                  },
-                ]}
-                onChange={(_id, v) => setFv('state', v)}
-                count={plural(shown.length, 'repository', 'repositories')}
-              />
-              <Pane title="Repositories" count={shown.length}>
-                <Table
-                  caption="Repositories with their active runs, waiting jobs and last 10 runs"
-                  columns={columns}
-                  rows={shown}
-                  rowKey={(r) => r.repo}
-                  rowLabel={(r) => r.name}
-                  fold="lines"
-                  detail={{
-                    label: 'Runs',
-                    rowOpen: true,
-                    render: (r) => <RepoRuns repo={r.repo} />,
+              <PageControls>
+                <FilterBar
+                  label="Repositories"
+                  search={{
+                    value: q,
+                    onChange: (v) => setFv('q', v),
+                    label: 'Search repositories',
                   }}
+                  filters={[
+                    {
+                      id: 'state',
+                      label: WORDS.status,
+                      kind: 'chips',
+                      allLabel: 'All',
+                      value: f,
+                      options: [
+                        { value: 'active', label: 'Running' },
+                        { value: 'waiting', label: 'Waiting' },
+                        { value: 'idle', label: 'Idle' },
+                      ],
+                    },
+                  ]}
+                  onChange={(_id, v) => setFv('state', v)}
+                  count={plural(shown.length, 'repository', 'repositories')}
                 />
+              </PageControls>
+              <Pane title="Repositories" count={shown.length}>
+                {shown.length === 0 ? (
+                  <Empty title={WORDS.noRepoMatch} />
+                ) : (
+                  <Table
+                    caption="Repositories with their active runs, waiting jobs and last 10 runs"
+                    columns={columns}
+                    rows={shown}
+                    rowKey={(r) => r.repo}
+                    rowLabel={(r) => r.name}
+                    fold="lines"
+                    detail={{
+                      label: 'Runs',
+                      rowOpen: true,
+                      render: (r) => <RepoRuns repo={r.repo} />,
+                    }}
+                  />
+                )}
               </Pane>
             </>
           );

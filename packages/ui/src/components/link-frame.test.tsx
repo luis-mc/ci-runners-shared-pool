@@ -100,12 +100,17 @@ describe('page frame (UX-84)', () => {
 });
 
 describe('phone header', () => {
-  it('lets the status wrap in its own column instead of running under Commands', () => {
-    const phone = css.slice(css.indexOf('.ds-header__frame {\n    display: grid'));
+  // CRSP792 (owner rule D, 09 Dec): the version, menu and Commands row wraps as one group under the logo, so the
+  // status no longer has a grid column beside Commands; it still wraps inside its own box and never pushes the row out.
+  it('lets the status wrap inside its own box and the header row wrap as one group', () => {
+    const phone = css.slice(
+      css.indexOf('@media (max-width: 599px) {\n  .ds-header__state {'),
+    );
     const state = phone.slice(phone.indexOf('.ds-header__state {'));
     const block = state.slice(0, state.indexOf('}'));
-    expect(block).toContain('grid-area: state');
     expect(block).toContain('min-inline-size: 0');
     expect(block).toContain('overflow-wrap: anywhere');
+    expect(blocks('.ds-header__frame')).toContain('flex-wrap: wrap');
+    expect(blocks('.ds-header__frame')).toContain('justify-content: flex-start');
   });
 });

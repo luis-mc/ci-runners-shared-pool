@@ -33,15 +33,15 @@ describe('parseDays', () => {
 });
 
 describe('the buttons and words', () => {
-  it('say 1 day, not 24 h', () => {
+  it('say 24 h for one day, as the prototype does', () => {
     expect(ANALYTICS_RANGE_OPTIONS.map((o) => o.label)).toEqual([
-      '1 day',
+      '24 h',
       '7 days',
       '14 days',
       '30 days',
       '90 days',
     ]);
-    expect(rangeWords(1)).toBe('the last day');
+    expect(rangeWords(1)).toBe('the last 24 hours');
     expect(rangeWords(14)).toBe('the last 14 days');
   });
 });
@@ -82,7 +82,12 @@ describe('useAnalyticsRange', () => {
     expect(setup('/analytics?days=1').result.current.range.days).toBe(1);
   });
   it('still works when storage is blocked', () => {
-    const get = window.localStorage.getItem.bind(window.localStorage);
+    // What the test replaces is put back as it was: the next tests of this worker use the same Storage.
+    const proto = window.Storage.prototype;
+    const before = {
+      getItem: Object.getOwnPropertyDescriptor(proto, 'getItem')!,
+      setItem: Object.getOwnPropertyDescriptor(proto, 'setItem')!,
+    };
     const spy = (name: 'getItem' | 'setItem') =>
       Object.defineProperty(window.Storage.prototype, name, {
         configurable: true,
@@ -97,11 +102,8 @@ describe('useAnalyticsRange', () => {
       act(() => result.current.range.setDays(7));
       expect(result.current.range.days).toBe(7);
     } finally {
-      Object.defineProperty(window.Storage.prototype, 'getItem', {
-        configurable: true,
-        value: get,
-      });
-      delete (window.Storage.prototype as unknown as Record<string, unknown>)['setItem'];
+      Object.defineProperty(proto, 'getItem', before.getItem);
+      Object.defineProperty(proto, 'setItem', before.setItem);
     }
   });
 });

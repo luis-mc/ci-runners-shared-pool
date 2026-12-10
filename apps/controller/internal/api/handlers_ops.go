@@ -184,6 +184,9 @@ func (s *server) ListAuditEvents(ctx context.Context, req gen.ListAuditEventsReq
 	f.Kind = audit.KindPerson // the page shows what people did unless it asks for the machines
 	if p.Kind != nil {
 		f.Kind = string(*p.Kind)
+		if *p.Kind == gen.ListAuditEventsParamsKindAll {
+			f.Kind = "" // both kinds (CRSP747: the All chip)
+		}
 	}
 	if p.From != nil {
 		f.From = *p.From

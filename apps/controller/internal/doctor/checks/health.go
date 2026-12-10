@@ -70,11 +70,11 @@ func healthRows(ctx context.Context, env doctor.Env, check string, withOffline b
 	return rows, th, out
 }
 
-func healthFinding(check string, r healthRow, sev doctor.Severity, title, detail string, fix doctor.Fix) doctor.Finding {
+func healthFinding(check string, r healthRow, sev doctor.Severity, title, detail, saw string, fix doctor.Fix) doctor.Finding {
 	if fix.Link == "" {
 		fix.Link = machineLink(r.m)
 	}
-	return doctor.Finding{Check: check, Subject: machineSubject(r.m), Severity: sev, Title: title, Detail: detail, Fix: fix}
+	return doctor.Finding{Check: check, Subject: machineSubject(r.m), Severity: sev, Title: title, Detail: detail, Saw: saw, Fix: fix}
 }
 
 func okFinding(check string, r healthRow, title string) doctor.Finding {
@@ -106,6 +106,7 @@ func healthDisk(ctx context.Context, env doctor.Env) []doctor.Finding {
 			bad++
 			out = append(out, healthFinding(check, r, doctor.Fail, fmt.Sprintf("The %s disk of %s is filling up", strings.ReplaceAll(d.Role, "_", " "), r.m.Name),
 				fmt.Sprintf("%s (%s, %s free): %s.", d.Path, d.Role, fmtGiB(d.FreeBytes), strings.Join(why, "; ")),
+				fmt.Sprintf("%s has %.0f%% free, %s of space.", d.Path, d.FreePct, fmtGiB(d.FreeBytes)),
 				doctor.Fix{Text: "Free space on that volume: remove old images and build cache, or add disk. Jobs stop when it is full."}))
 		}
 		if bad == 0 {
@@ -126,6 +127,7 @@ func healthRestart(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		out = append(out, healthFinding(check, r, doctor.Warn, "A restart on "+r.m.Name+" is pending and may start while jobs run",
 			strings.Join(r.h.RestartReasons, "; ")+". The OS may restart by itself now, and a job on this machine would be cut off.",
+			fmt.Sprintf("A restart is pending (%d reason(s)) and may hit running jobs.", len(r.h.RestartReasons)),
 			doctor.Fix{Text: "Drain the machine and restart it yourself, or set the OS active hours or automatic restart so it cannot restart during jobs."}))
 	}
 	return out
@@ -146,6 +148,7 @@ func healthSleep(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		out = append(out, healthFinding(check, r, doctor.Warn, r.m.Name+" can go to sleep",
 			"A sleep or hibernate setting is on ("+strings.Join(r.h.SleepModes, ", ")+"). A sleeping machine takes no jobs and drops the ones it runs.",
+			"Sleep modes on: "+strings.Join(r.h.SleepModes, ", ")+".",
 			doctor.Fix{Text: "Turn sleep and hibernate off on this machine: Windows power plan, `pmset -a sleep 0` on macOS, mask the systemd sleep targets on Linux."}))
 	}
 	return out
@@ -162,6 +165,7 @@ func healthBattery(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case r.h.OnBattery:
 			out = append(out, healthFinding(check, r, doctor.Warn, r.m.Name+" is on battery",
 				"The machine runs on battery, so it may shut down or slow down in the middle of a job.",
+				"The machine reports it runs on battery.",
 				doctor.Fix{Text: "Plug the machine in. The machine setting to pause on battery stops new jobs meanwhile."}))
 		default:
 			out = append(out, okFinding(check, r, r.m.Name+" is on mains power"))
@@ -193,6 +197,7 @@ func healthClock(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		out = append(out, healthFinding(check, r, doctor.Warn, fmt.Sprintf("The clock of %s is %.0f s off", r.m.Name, abs),
 			fmt.Sprintf("It is %.0f s %s the controller (limit %d s). Certificates, tokens and job times go wrong with a clock like this.", abs, dir, th.ClockSkewSeconds),
+			fmt.Sprintf("The clock is %.0f s %s the controller (limit %d s).", abs, dir, th.ClockSkewSeconds),
 			doctor.Fix{Text: "Turn on automatic time on that machine (Windows Time, chrony or systemd-timesyncd, macOS Set time automatically)."}))
 	}
 	return out
@@ -215,7 +220,7 @@ func healthVersions(ctx context.Context, env doctor.Env) []doctor.Finding {
 			continue
 		}
 		out = append(out, healthFinding(check, r, doctor.Warn, "Something on "+r.m.Name+" is out of date",
-			strings.Join(why, "; ")+".", doctor.Fix{Text: "Update the agent from the Machine page; runners take the new runner app when they are replaced."}))
+			strings.Join(why, "; ")+".", strings.Join(why, "; ")+".", doctor.Fix{Text: "Update the agent from the Machine page; runners take the new runner app when they are replaced."}))
 	}
 	return out
 }
@@ -246,6 +251,7 @@ func healthHeartbeat(ctx context.Context, env doctor.Env) []doctor.Finding {
 			continue
 		}
 		out = append(out, doctor.Finding{Check: check, Subject: s, Severity: doctor.Fail, Title: "No heartbeat from " + m.Name,
+			Saw:    fmt.Sprintf("The last heartbeat was %s ago (limit %s).", age.Round(time.Second), limit),
 			Detail: fmt.Sprintf("The last heartbeat was %s ago (limit %s).", age.Round(time.Second), limit),
 			Fix:    doctor.Fix{Text: "Check that the machine is on and the agent service runs; see machine.online.", Link: machineLink(m)}})
 	}
@@ -263,6 +269,7 @@ func healthOOM(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		out = append(out, healthFinding(check, r, doctor.Warn, "Memory ran out on "+r.m.Name,
 			fmt.Sprintf("The OS killed a process for memory at %s (inside the last %d minutes).", r.h.OOMLastAt.UTC().Format("15:04 MST"), th.OOMWindowMinutes),
+			fmt.Sprintf("The OS killed a process for memory at %s.", r.h.OOMLastAt.UTC().Format("15:04 MST")),
 			doctor.Fix{Text: "Lower the pool size or the slots of this machine, or give the heavy job a bigger size class."}))
 	}
 	return out
@@ -277,7 +284,7 @@ func healthThrottle(ctx context.Context, env doctor.Env) []doctor.Finding {
 		case !r.h.ThrottleKnown:
 			out = append(out, skip(check, machineSubject(r.m), "The CPU temperature of "+r.m.Name+" is not read", "This OS does not give it without more rights, or the machine has no sensors."))
 		case r.h.Throttled:
-			out = append(out, healthFinding(check, r, doctor.Warn, "The CPU of "+r.m.Name+" is throttled", r.h.ThrottleDetail+". Jobs run slower and may time out.",
+			out = append(out, healthFinding(check, r, doctor.Warn, "The CPU of "+r.m.Name+" is throttled", r.h.ThrottleDetail+". Jobs run slower and may time out.", "The CPU is throttled: "+r.h.ThrottleDetail+".",
 				doctor.Fix{Text: "Clean the fans and give the machine air, or lower its CPU cap."}))
 		default:
 			out = append(out, okFinding(check, r, "The CPU of "+r.m.Name+" is not throttled"))

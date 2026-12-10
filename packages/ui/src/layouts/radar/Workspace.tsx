@@ -426,21 +426,46 @@ export function usePausable(model: OrbitModel): {
   };
 }
 
+/** Pause and Resume of the map, with the held-updates line while paused. */
+function PauseButton({ pause }: { pause: ReturnType<typeof usePausable> }) {
+  return (
+    <>
+      <Button pressed={pause.paused} onPress={pause.toggle}>
+        <span aria-hidden="true">{pause.paused ? '▶' : '‖'}</span>{' '}
+        {pause.paused ? WORDS.live.resume : WORDS.live.pause}{' '}
+        <kbd className="ds-kbd">p</kbd>
+      </Button>
+      {pause.paused ? (
+        <span className="rdr-paused" role="status">
+          {WORDS.live.paused} · {pause.held} {WORDS.live.held}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 export function Workspace({
   model: live,
   product,
   centre,
   savedMinutes,
+  view: fixedView,
 }: {
   model: OrbitModel;
   product: string;
   centre: string;
+  /** LOOK227 (D374): the page picks Map, Tree or Table in its own view switch; the workspace then draws no switch.
+   * CRSP770 (owner 08 Dec): Pause stays inside the Map view. */
+  view?: View | undefined;
   /** The minutes saved today, drawn at the end of the control row; left out while not loaded. */
   savedMinutes?: number | undefined;
 }) {
   const pause = usePausable(live);
-  const model = pause.shown;
-  const [view, setView] = useState<View>(initialView);
+  // A page-picked Tree or Table is always live; the Map (own switch or page-picked) can be paused.
+  const pausable = !fixedView || fixedView === 'map';
+  const model = pausable ? pause.shown : live;
+  const [ownView, setView] = useState<View>(initialView);
+  const view = fixedView ?? ownView;
   const [gate, setGate] = useState<GateId | null>(null);
   // Preselect the waiting job that needs the owner (a job no runner fits), as the prototype does; not on a phone.
   const [sel, setSel] = useState<string | null>(() => {
@@ -461,12 +486,13 @@ export function Workspace({
       )
         return;
       if (e.key === 'Escape') setSel(null);
+      if (fixedView && fixedView !== 'map') return;
       if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey)
         toggleRef.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [fixedView]);
 
   const chosen = sel ? describeNode(model, sel) : undefined;
   // The prototype's order: the state and the reason first, then the facts.
@@ -492,59 +518,56 @@ export function Workspace({
   return (
     <section className="rdr-ws" aria-label={WORDS.title} data-view={view}>
       <div className="rdr-ws__main">
-        <div className="rdr-controls">
-          <Segmented<View>
-            label={WORDS.view.label}
-            options={[
-              {
-                value: 'map',
-                label: (
-                  <>
-                    <span aria-hidden="true">◎</span> {WORDS.view.map}
-                  </>
-                ),
-              },
-              {
-                value: 'tree',
-                label: (
-                  <>
-                    <span aria-hidden="true">├</span> {WORDS.view.tree}
-                  </>
-                ),
-              },
-              {
-                value: 'table',
-                label: (
-                  <>
-                    <span aria-hidden="true">▦</span> {WORDS.view.table}
-                  </>
-                ),
-              },
-            ]}
-            value={view}
-            allLabel={null}
-            onChange={(v) => {
-              if (v === '') return;
-              keepView(v);
-              setView(v);
-            }}
-          />
-          <Button pressed={pause.paused} onPress={pause.toggle}>
-            <span aria-hidden="true">{pause.paused ? '▶' : '‖'}</span>{' '}
-            {pause.paused ? WORDS.live.resume : WORDS.live.pause}{' '}
-            <kbd className="ds-kbd">p</kbd>
-          </Button>
-          {pause.paused ? (
-            <span className="rdr-paused" role="status">
-              {WORDS.live.paused} · {pause.held} {WORDS.live.held}
-            </span>
-          ) : null}
-          {savedMinutes !== undefined ? (
-            <span className="rdr-saved">
-              <span aria-hidden="true">▲</span> {WORDS.live.saved} <b>{savedMinutes}</b>
-            </span>
-          ) : null}
-        </div>
+        {fixedView === 'map' ? (
+          <div className="rdr-controls">
+            <PauseButton pause={pause} />
+          </div>
+        ) : fixedView ? null : (
+          <div className="rdr-controls">
+            <Segmented<View>
+              label={WORDS.view.label}
+              options={[
+                {
+                  value: 'map',
+                  label: (
+                    <>
+                      <span aria-hidden="true">◎</span> {WORDS.view.map}
+                    </>
+                  ),
+                },
+                {
+                  value: 'tree',
+                  label: (
+                    <>
+                      <span aria-hidden="true">├</span> {WORDS.view.tree}
+                    </>
+                  ),
+                },
+                {
+                  value: 'table',
+                  label: (
+                    <>
+                      <span aria-hidden="true">▦</span> {WORDS.view.table}
+                    </>
+                  ),
+                },
+              ]}
+              value={view}
+              allLabel={null}
+              onChange={(v) => {
+                if (v === '') return;
+                keepView(v);
+                setView(v);
+              }}
+            />
+            <PauseButton pause={pause} />
+            {savedMinutes !== undefined ? (
+              <span className="rdr-saved">
+                <span aria-hidden="true">▲</span> {WORDS.live.saved} <b>{savedMinutes}</b>
+              </span>
+            ) : null}
+          </div>
+        )}
         <div className="rdr-stage">{main}</div>
         <GateStrip model={model} gate={gate} onGate={setGate} />
       </div>

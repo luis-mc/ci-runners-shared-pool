@@ -11,51 +11,79 @@
   background: var(--ds-color-surface);
   border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
 }
-.layout-radar .radar-top__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-5);
+/* the topbar is the shared header (CRSP792): the radar scope mark beside a wide-spaced CRSP, then the version, the
+   account and Commands in one row on the left; a faint range-ring grid behind it */
+.layout-radar .radar-top .ds-header {
+  background:
+    repeating-radial-gradient(
+      circle at 2.2rem 50%,
+      transparent 0 14px,
+      color-mix(in srgb, var(--ds-color-primary) 5%, transparent) 14px 15px
+    ),
+    var(--ds-color-surface);
+  border-block-end: 0;
   padding-block: calc(var(--rdr-px) * 8);
 }
-.layout-radar .radar-brand {
-  font-size: calc(var(--rdr-px) * 15);
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: 0.02em;
-}
-.layout-radar .radar-brand__mark {
-  color: var(--ds-color-primary);
-}
-.layout-radar .radar-state {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-1) var(--ds-space-4);
+.layout-radar .radar-top .ds-header__state {
   color: var(--ds-color-text-muted);
   font-size: calc(var(--rdr-px) * 13);
 }
-.layout-radar .radar-live {
-  color: var(--ds-color-done);
-}
-.layout-radar .radar-need {
-  color: var(--ds-color-needs-you);
-  font-weight: var(--ds-weight-bold);
-}
-.layout-radar .radar-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-2);
-  margin-inline-start: auto;
-}
-.layout-radar .radar-login {
+.layout-radar .radar-logo {
   display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-radar .radar-logo__word {
+  color: var(--ds-color-primary);
+  font-size: calc(var(--rdr-px) * 24);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.3em;
+  line-height: 1;
+}
+.layout-radar .radar-scope {
+  position: relative;
+  flex: none;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border: var(--ds-border-medium) solid var(--ds-color-primary);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      var(--ds-color-primary) 0 2px,
+      transparent 2px 7px,
+      color-mix(in srgb, var(--ds-color-primary) 55%, transparent) 7px 8px,
+      transparent 8px 14px,
+      color-mix(in srgb, var(--ds-color-primary) 35%, transparent) 14px 15px,
+      transparent 15px
+    ),
+    var(--ds-color-page);
+  overflow: hidden;
+}
+.layout-radar .radar-scope__sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 250deg,
+    color-mix(in srgb, var(--ds-color-primary) 70%, transparent) 360deg
+  );
+  animation: radar-sweep 3.2s linear infinite;
+}
+.layout-radar .radar-scope__blip {
+  position: absolute;
+  inset-block-start: 22%;
+  inset-inline-start: 64%;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--ds-color-needs-you);
 }
 
 /* the areas and the sub-pages: a row each, the open one underlined and tinted */
 .layout-radar .radar-menu {
   border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.layout-radar .radar-menu .ds-topmenu__toggle {
-  display: none;
 }
 .layout-radar .radar-menu .ds-topmenu__list {
   gap: 0 var(--ds-space-1);
@@ -233,38 +261,19 @@
   }
 }
 
-/* phone: one Menu button opens the areas and the sub-pages as a column */
+/* phone: the shared phone menu (`PhoneMenu`): one Menu button, the area's pages as a row, the areas in a sheet */
 @media (max-width: 699px) {
   .layout-radar .radar-menu .ds-topmenu__toggle {
-    display: block;
     padding-block: var(--ds-space-2);
-  }
-  .layout-radar .radar-menu__panel[data-open='false'] {
-    display: none;
-  }
-  .layout-radar .radar-menu__panel {
-    padding-block-end: var(--ds-space-2);
-  }
-  .layout-radar .radar-menu .ds-topmenu__list {
-    flex-direction: column;
-  }
-  .layout-radar .radar-menu .ds-topmenu__link {
-    justify-content: flex-start;
-    border-block-end: 0;
-    border-inline-start: var(--ds-border-thick) solid transparent;
-  }
-  .layout-radar .radar-menu .ds-topmenu__link[aria-current='page'] {
-    border-inline-start-color: var(--ds-color-primary);
-  }
-  .layout-radar .radar-tools {
-    margin-inline-start: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .layout-radar .radar-scope__sweep {
+    animation: none;
+  }
   .layout-radar .radar-cmd,
-  .layout-radar .radar-hits,
-  .layout-radar .radar-menu__panel {
+  .layout-radar .radar-hits {
     transition: none;
   }
 }

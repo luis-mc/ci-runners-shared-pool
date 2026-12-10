@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { withInsights } from '../../testing/jobsData';
 import { renderApp, signedIn } from '../../testing/mock';
 import { backendRows } from './SizePage';
+import { headName } from '../../testing/table';
 
 afterEach(cleanup);
 
@@ -51,7 +52,7 @@ describe('Size and backends', () => {
     expect(
       within(sizes)
         .getAllByRole('columnheader')
-        .map((h) => h.textContent),
+        .map((h) => headName(h)),
     ).toEqual(['Class', 'CPU', 'Memory', 'Good for']);
     expect(within(sizes).getByText('Linting and small tests')).toBeTruthy();
     expect(within(sizes).getByText('16')).toBeTruthy();
@@ -60,7 +61,7 @@ describe('Size and backends', () => {
     expect(
       within(backends)
         .getAllByRole('columnheader')
-        .map((h) => h.textContent),
+        .map((h) => headName(h)),
     ).toEqual(['Backend', 'Allowed', 'Version']);
     const order = [
       sizes,

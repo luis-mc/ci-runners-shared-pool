@@ -185,13 +185,13 @@ describe('RadarOverview', () => {
     expect(container.querySelector('svg')).toBeNull();
     expect(container.querySelector('[data-s="notices"]')).not.toBeNull();
   });
-  it('shows the details of a node pressed on the map, and Close lets go', () => {
+  it('shows the details of a node pressed on the map, and Reset lets go', () => {
     show();
     const node = screen.getByRole('button', { name: /^Job lint:/ });
     fireEvent.click(node);
     expect(screen.getByRole('complementary', { name: 'Job lint' })).toBeTruthy();
     expect(screen.getAllByText(/Gate/).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.queryByRole('complementary', { name: 'Job lint' })).toBeNull();
   });
   it('selects with the keyboard', () => {

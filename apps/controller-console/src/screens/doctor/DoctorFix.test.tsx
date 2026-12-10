@@ -1,10 +1,10 @@
-// LOOK171 (port P23): "Fix it" first, ask first for a fix that removes something (Q-D1), the busy word per action,
-// the result from the fix, "I'll do it myself" with the steps per system, "I did this, check again" and Fix all
-// one by one (Q-D11).
+// LOOK171 (port P23), CRSP745 (LOOK214 rows): the fix on the row of the To fix table, ask first for a fix that removes
+// or restarts something (Q-D1), the busy word per action, a failed fix as a problem, registration removals,
+// "I'll do it myself" with the steps per system, "I did this, check again" and Fix all one by one (Q-D11).
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
-import { renderApp, signedIn, viewer } from '../../testing/mock';
+import { apiError, renderApp, signedIn, viewer } from '../../testing/mock';
 import { FIX_WORDS, asksFirst, canFix, findingId } from './fixClient';
 import { checkScope, manualBody } from './ManualFold';
 
@@ -76,6 +76,11 @@ const setup = (items: Finding[], who = signedIn()) =>
       findings: [],
     });
 
+const rowOf = async (text: RegExp) => {
+  const pane = await screen.findByRole('region', { name: 'To fix' });
+  return { pane, row: within(pane).getByText(text).closest('tr') as HTMLElement };
+};
+
 describe('fix words', () => {
   it('knows which actions run through the fix engine and which ask first', () => {
     expect(canFix(problem())).toBe(true);
@@ -117,20 +122,19 @@ const containerDns = (): Finding =>
   });
 
 describe('Container DNS fix (CRSP719)', () => {
-  it('is a fix of the engine that does not ask first and says what crsp will do', async () => {
+  it('is a fix of the engine that does not ask first and says what crsp will do in the row expand', async () => {
     expect(canFix(containerDns())).toBe(true);
     expect(asksFirst(containerDns())).toBe(false);
     renderApp(setup([containerDns()]), '/doctor');
-    const needs = await screen.findByRole('region', { name: 'Needs you' });
-    expect(within(needs).getByRole('button', { name: 'Fix container DNS' })).toBeTruthy();
+    const { pane, row } = await rowOf(/Containers on GameRoomPC/);
+    expect(within(pane).getByRole('button', { name: 'Fix container DNS' })).toBeTruthy();
+    fireEvent.click(row);
     expect(
-      within(needs).getByText(
-        'Fix it: crsp will make the pool containers again with working DNS.',
-      ),
+      within(pane).getByText('Make the pool containers again with working DNS.'),
     ).toBeTruthy();
   });
 
-  it('says Fixing while it runs and shows the message of the fix', async () => {
+  it('says Fixing while it runs and reloads the findings when it is done', async () => {
     const api = setup([containerDns()])
       .on('POST', FIXES, () => ({ ...done(), state: 'running' }))
       .on('GET', `${FIXES}/fx1`, () =>
@@ -140,34 +144,37 @@ describe('Container DNS fix (CRSP719)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Fix container DNS' }));
     const busy = await screen.findByRole<HTMLButtonElement>('button', { name: 'Fixing' });
     expect(busy.disabled).toBe(true);
-    expect(
-      await screen.findByText(
-        'crsp-persistent-pool was made again with working resolvers',
-      ),
-    ).toBeTruthy();
+    await waitFor(() => expect(api.count('GET', `${FIXES}/fx1`)).toBe(1));
+    await waitFor(() =>
+      expect(api.count('GET', '/api/v1/doctor/findings')).toBeGreaterThan(1),
+    );
   });
 });
 
-describe('Fix it first (UX-116)', () => {
-  it('shows a primary Fix it that says what crsp will do, with the manual fold closed', async () => {
+describe('Fix it on the row (UX-116)', () => {
+  it('shows the action label on the row and, in the expand, why, what the fix does, the command and the fold', async () => {
     renderApp(setup([problem()]), '/doctor');
-    const needs = await screen.findByRole('region', { name: 'Needs you' });
-    const fix = within(needs).getByRole('button', { name: 'Start Docker' });
-    expect(fix.getAttribute('data-primary')).toBe('true');
+    const { pane, row } = await rowOf(/Docker is not running/);
+    expect(within(row).getByRole('button', { name: 'Start Docker' })).toBeTruthy();
     expect(
-      within(needs).getByText('Fix it: crsp will start the container engine.'),
-    ).toBeTruthy();
-    const fold = [...needs.querySelectorAll('details')].find((d) =>
-      d.textContent?.includes("I'll do it myself"),
-    ) as HTMLDetailsElement;
-    expect(fold.open).toBe(false);
-    expect(within(fold).getByText('Windows')).toBeTruthy();
+      within(pane).getByRole('link', { name: 'GameRoomPC' }).getAttribute('href'),
+    ).toBe('/pool/machines/m1');
+    fireEvent.click(row);
+    expect(within(pane).getByText('The engine does not answer.')).toBeTruthy();
+    expect(within(pane).getByText('Fix does')).toBeTruthy();
+    expect(within(pane).getByText('Start the container engine.')).toBeTruthy();
+    expect(within(pane).getByText('Needs an admin')).toBeTruthy();
+    expect(within(pane).getByText("I'll do it myself")).toBeTruthy();
+    fireEvent.click(within(pane).getByText("I'll do it myself"));
+    expect(within(pane).getByText('Windows')).toBeTruthy();
+    expect(within(pane).getByText('Open Docker Desktop.')).toBeTruthy();
+    // crsp can fix it, so the fold has no second check button.
     expect(
-      within(fold).getByRole('button', { name: 'I did this, check again' }),
-    ).toBeTruthy();
+      within(pane).queryByRole('button', { name: 'I did this, check again' }),
+    ).toBeNull();
   });
 
-  it('starts the fix, says it is busy, reads it until it is done and shows its message', async () => {
+  it('starts the fix, says it is busy, reads it until it is done and sends confirm false', async () => {
     let polls = 0;
     const api = setup([problem()])
       .on('POST', FIXES, () => ({ ...done(), state: 'running' }))
@@ -181,8 +188,7 @@ describe('Fix it first (UX-116)', () => {
       name: 'Starting',
     });
     expect(busy.disabled).toBe(true);
-    expect(await screen.findByText('Docker is running on GameRoomPC.')).toBeTruthy();
-    expect(polls).toBe(1);
+    await waitFor(() => expect(polls).toBe(1));
     expect(api.calls.find((c) => c.path === FIXES)?.body).toEqual({
       finding_id: 'machine.engine:m1',
       action_id: 'start_engine',
@@ -190,7 +196,7 @@ describe('Fix it first (UX-116)', () => {
     });
   });
 
-  it('shows the message of a failed fix as a problem', async () => {
+  it('shows a failed fix as a problem with the title and the reason', async () => {
     const api = setup([problem()]).on('POST', FIXES, {
       ...done('Docker Desktop in a user session cannot be started from here.'),
       state: 'failed',
@@ -199,19 +205,18 @@ describe('Fix it first (UX-116)', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Start Docker' }));
     expect(
       await screen.findByText(
-        'Docker Desktop in a user session cannot be started from here.',
+        'Docker is not running on GameRoomPC: the fix failed. Docker Desktop in a user session cannot be started from here.',
       ),
     ).toBeTruthy();
   });
 
-  it('opens the "I\'ll do it myself" fold first when crsp cannot fix it', async () => {
+  it('has no fix button when crsp cannot fix it, only the check again button', async () => {
     renderApp(setup([offline()]), '/doctor');
-    const needs = await screen.findByRole('region', { name: 'Needs you' });
-    expect(within(needs).queryByRole('button', { name: 'Start Docker' })).toBeNull();
-    const fold = [...needs.querySelectorAll('details')].find((d) =>
-      d.textContent?.includes("I'll do it myself"),
-    ) as HTMLDetailsElement;
-    expect(fold.open).toBe(true);
+    const { pane } = await rowOf(/rpi5/);
+    expect(within(pane).queryByRole('button', { name: 'Start Docker' })).toBeNull();
+    expect(
+      within(pane).getByRole('button', { name: 'I did this, check again' }),
+    ).toBeTruthy();
   });
 
   it('asks first for a fix that removes something and sends confirm only after the yes (Q-D1)', async () => {
@@ -219,20 +224,42 @@ describe('Fix it first (UX-116)', () => {
     renderApp(api, '/doctor');
     fireEvent.click(await screen.findByRole('button', { name: 'Clean up now' }));
     expect(api.count('POST', FIXES)).toBe(0);
-    const pane = await screen.findByRole('region', { name: 'Clean up now?' });
+    const dialog = await screen.findByRole('dialog');
     expect(
-      within(pane).getByText(/remove unused images and the build cache/),
+      within(dialog).getByText(
+        'crsp will remove unused images and the build cache, never volumes. This cannot be undone.',
+      ),
     ).toBeTruthy();
-    fireEvent.click(within(pane).getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('region', { name: 'Clean up now?' })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(api.count('POST', FIXES)).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: 'Clean up now' }));
-    const again = await screen.findByRole('region', { name: 'Clean up now?' });
+    const again = await screen.findByRole('dialog');
     fireEvent.click(within(again).getByRole('button', { name: 'Clean up now' }));
     await waitFor(() => expect(api.count('POST', FIXES)).toBe(1));
     expect(api.calls.find((c) => c.path === FIXES)?.body).toMatchObject({
       confirm: true,
     });
-    expect(await screen.findByText('Freed 4 GB.')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('asks first for a restart too', async () => {
+    const restart = problem({
+      check: 'machine.online',
+      finding_id: 'machine.online:m1',
+      action: { id: 'restart_agent', label: 'Restart agent' },
+    });
+    const api = setup([restart]).on('POST', FIXES, done('Restarted.'));
+    renderApp(api, '/doctor');
+    fireEvent.click(await screen.findByRole('button', { name: 'Restart agent' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(api.count('POST', FIXES)).toBe(0);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Restart agent' }));
+    await waitFor(() => expect(api.count('POST', FIXES)).toBe(1));
+    expect(api.calls.find((c) => c.path === FIXES)?.body).toMatchObject({
+      action_id: 'restart_agent',
+      confirm: true,
+    });
   });
 
   it('keeps a viewer from fixing and says why (UX-38)', async () => {
@@ -241,6 +268,103 @@ describe('Fix it first (UX-116)', () => {
       name: 'Start Docker',
     });
     expect(button.disabled).toBe(true);
+    expect(screen.getAllByText('Admins only.').length).toBeGreaterThan(0);
+  });
+});
+
+describe('Registration removals (doctor R5.50)', () => {
+  const REG = '/api/v1/doctor/registration-fixes';
+  const args = {
+    github_runner_id: 555,
+    name: 'crsp-stray',
+    installation_id: 7,
+    owner: 'o',
+    repo: 'r',
+  };
+  const stray = (id: 'remove_github_runner' | 'remove_runner_record'): Finding =>
+    problem({
+      check: 'runner.orphan',
+      severity: 'warn',
+      title: 'crsp-stray is half registered',
+      subject: { kind: 'github_runner', id: '555', name: 'crsp-stray' },
+      finding_id: 'runner.orphan:555',
+      fix: { text: 'Press Remove.' },
+      manual: [],
+      action: { id, label: 'Remove', args },
+    });
+
+  it.each([
+    ['remove_github_runner', /Remove the runner crsp-stray from GitHub\?/],
+    ['remove_runner_record', /Delete the crsp record of crsp-stray\?/],
+  ] as const)(
+    'asks first for %s and sends the args with confirm=true',
+    async (id, text) => {
+      const api = setup([stray(id)]).on('POST', REG, {
+        removed: true,
+        name: 'crsp-stray',
+      });
+      renderApp(api, '/doctor');
+      fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText(text)).toBeTruthy();
+      expect(api.count('POST', REG)).toBe(0);
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
+      await waitFor(() => expect(api.count('POST', REG)).toBe(1));
+      const call = api.calls.find((c) => c.path === REG);
+      expect(call?.query.get('confirm')).toBe('true');
+      expect(call?.body).toEqual({ action: id, args });
+    },
+  );
+
+  it('sends nothing on Cancel', async () => {
+    const api = setup([stray('remove_github_runner')]).on('POST', REG, {});
+    renderApp(api, '/doctor');
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }),
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(api.count('POST', REG)).toBe(0);
+  });
+
+  it('shows a failed removal as a problem', async () => {
+    const api = setup([stray('remove_github_runner')]).on(
+      'POST',
+      REG,
+      apiError(502, 'github', 'GitHub refused it.'),
+    );
+    renderApp(api, '/doctor');
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    fireEvent.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Remove' }),
+    );
+    expect(
+      await screen.findByText(
+        /crsp-stray is half registered: the fix failed\. .*GitHub refused it\./,
+      ),
+    ).toBeTruthy();
+  });
+});
+
+describe('Start on a runner whose account lost the logon right', () => {
+  it('posts a redetect to the machine of the fix link', async () => {
+    const { action: _a, ...base } = problem();
+    const api = setup([
+      {
+        ...base,
+        check: 'runner.logon',
+        title: 'The account of crsp-a cannot log on as a service',
+        subject: { kind: 'runner', id: 'r1', name: 'crsp-a' },
+        finding_id: 'runner.logon:r1',
+        fix: { text: 'Press Start.', link: '/pool/machines/m9' },
+        manual: [],
+      },
+    ]).on('POST', '/api/v1/machines/:id/redetect', { status: 202 });
+    renderApp(api, '/doctor');
+    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    await waitFor(() =>
+      expect(api.count('POST', '/api/v1/machines/m9/redetect')).toBe(1),
+    );
   });
 });
 
@@ -256,6 +380,16 @@ describe('I did this, check again', () => {
       scope: { machines: ['m3'], checks: ['machine.online'] },
     });
   });
+
+  it('is in the expand fold too, for a finding crsp cannot fix', async () => {
+    renderApp(setup([offline()]), '/doctor');
+    const { pane, row } = await rowOf(/rpi5/);
+    fireEvent.click(row);
+    fireEvent.click(within(pane).getByText("I'll do it myself"));
+    expect(
+      within(pane).getAllByRole('button', { name: 'I did this, check again' }),
+    ).toHaveLength(2);
+  });
 });
 
 describe('Fix all (Q-D11)', () => {
@@ -268,19 +402,24 @@ describe('Fix all (Q-D11)', () => {
       action: { id: 'resume_machine', label: 'Stop draining' },
     });
 
-  it('runs the fixes one by one, skips the ones that ask first and says how many', async () => {
+  it('has no action bar with one safe fix or none', async () => {
+    renderApp(setup([problem(), disk()]), '/doctor');
+    await screen.findByRole('region', { name: 'To fix' });
+    expect(screen.queryByRole('button', { name: /^Fix all/ })).toBeNull();
+  });
+
+  it('runs the fixes one by one and skips the ones that ask first', async () => {
     const api = setup([problem(), resume(), disk()]).on('POST', FIXES, done());
     renderApp(api, '/doctor');
-    const bar = await screen.findByRole('region', { name: 'Actions' });
-    expect(within(bar).getByText('2 problems crsp can fix for you.')).toBeTruthy();
-    fireEvent.click(within(bar).getByRole('button', { name: 'Fix all 2' }));
+    expect(await screen.findByText('2 safe to fix at once.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Fix all 2' }));
     await waitFor(() => expect(api.count('POST', FIXES)).toBe(2));
     expect(
       api.calls
         .filter((c) => c.path === FIXES)
         .map((c) => (c.body as { finding_id: string }).finding_id),
     ).toEqual(['machine.engine:m1', 'machine.draining:m4']);
-    expect(await screen.findByText('Fixed 2 of 2.')).toBeTruthy();
+    expect(screen.queryByText(/Fix all stopped/)).toBeNull();
   });
 
   it('stops on the first failure and says which', async () => {
@@ -296,5 +435,11 @@ describe('Fix all (Q-D11)', () => {
       ),
     ).toBeTruthy();
     expect(api.count('POST', FIXES)).toBe(1);
+  });
+
+  it('is disabled for a viewer with the reason', async () => {
+    renderApp(setup([problem(), resume()], signedIn(viewer)), '/doctor');
+    const b = await screen.findByRole<HTMLButtonElement>('button', { name: 'Fix all 2' });
+    expect(b.disabled).toBe(true);
   });
 });

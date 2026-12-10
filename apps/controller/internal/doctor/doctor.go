@@ -82,6 +82,12 @@ type Fix struct {
 	Text    string `json:"text"`
 	Command string `json:"command,omitempty"`
 	Link    string `json:"link,omitempty"`
+	// What is what the fix does, one sentence. Target is the object it changes.
+	// Admin is true when the fix needs administrator rights. All three are
+	// optional; Normalize fills What and Target from the finding when empty.
+	What   string `json:"what,omitempty"`
+	Target string `json:"target,omitempty"`
+	Admin  bool   `json:"admin,omitempty"`
 }
 
 // Item is one thing a finding lists, such as a runner leftover of a machine (R5.48).
@@ -105,6 +111,17 @@ type Action struct {
 	// Args are what the call of the button needs back, for the two registration
 	// actions (R5.50). The server checks them again before it removes anything.
 	Args *ActionArgs `json:"args,omitempty"`
+	// URL is the page an open_url action opens in a new tab (LOOK241): the GitHub installation page where the owner
+	// grants the permission. The button needs the owner on GitHub, so it never runs through the fix engine.
+	URL string `json:"url,omitempty"`
+	// Permissions are the App permissions the page grants, for the label "Allow <permission>" (LOOK241).
+	Permissions []PermissionNeed `json:"permissions,omitempty"`
+}
+
+// PermissionNeed is one App permission the installation lacks: GitHub's name (actions) and the level wanted (read, write).
+type PermissionNeed struct {
+	Name  string `json:"name"`
+	Level string `json:"level"`
 }
 
 // ActionArgs names the one registration an action removes: a GitHub runner no
@@ -125,17 +142,27 @@ const (
 	ActionRemoveRunnerLeftovers = "remove_runner_leftovers"
 	ActionRemoveGitHubRunner    = "remove_github_runner"
 	ActionRemoveRunnerRecord    = "remove_runner_record"
+	// ActionOpenURL opens a GitHub page in a new tab (LOOK241); crsp cannot do the step itself.
+	ActionOpenURL = "open_url"
 )
 
 // Finding is one result for one check and subject (R5.2).
 type Finding struct {
-	Check      string   `json:"check"`
-	Subject    Subject  `json:"subject"`
-	Severity   Severity `json:"severity"`
-	Title      string   `json:"title"`
-	Detail     string   `json:"detail,omitempty"`
-	Fix        Fix      `json:"fix"`
-	NeedsAdmin bool     `json:"needs_admin"`
+	Check    string   `json:"check"`
+	Subject  Subject  `json:"subject"`
+	Severity Severity `json:"severity"`
+	Title    string   `json:"title"`
+	Detail   string   `json:"detail,omitempty"`
+	// Saw is the plain fact crsp measured, with its value and time ("disk 94%
+	// full, 6 GB free"). A check sets it from what it read and never invents
+	// it; a finding that is not ok and measured nothing leaves it empty.
+	Saw string `json:"saw,omitempty"`
+	// Affects are the repositories and runners the finding blocks, from the
+	// pool's routing. The engine fills it for a machine or runner finding that
+	// is not ok (see ComputeAffects).
+	Affects    []Subject `json:"affects,omitempty"`
+	Fix        Fix       `json:"fix"`
+	NeedsAdmin bool      `json:"needs_admin"`
 	// Items and Action are set by a finding that lists things and offers a button (R5.48).
 	Items  []Item  `json:"items,omitempty"`
 	Action *Action `json:"action,omitempty"`
@@ -143,8 +170,10 @@ type Finding struct {
 	Manual []ManualSteps `json:"manual,omitempty"`
 	// CapacityHint is set only while jobs wait for a label no machine can take soon.
 	CapacityHint *CapacityHint `json:"capacity_hint,omitempty"`
-	Milestone    int           `json:"milestone"`
-	CheckedAt    time.Time     `json:"checked_at"`
+	// Machine is the machine a runner finding belongs to (LOOK237): the console groups the runners of one machine.
+	Machine   *Subject  `json:"machine,omitempty"`
+	Milestone int       `json:"milestone"`
+	CheckedAt time.Time `json:"checked_at"`
 }
 
 // ManualSteps are the steps to do by hand on one system (linux, macos or windows).

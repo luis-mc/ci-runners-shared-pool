@@ -1,21 +1,22 @@
-// CRSP735 (prototype `pool11.MachinesScreen`): Setup > Machines. The numbers of the pool as tiles, then one table of
-// every machine, problems first: its state, name, slots busy, the load bars (CPU, Memory, Disk used; only here, D327),
-// system, version and when it was last seen. A row opens its runners. The console's list stays: search and filters,
-// the ticks with Pause, Resume and Remove (CRSP712), Add a machine, and the pool size of each machine.
+// CRSP767 (prototype `pool11.MachinesScreen`): Setup > Machines. One title line (`Machines  5 machines · 0 need a look
+// ● live`), three tabs each at its own address (List, Default settings, Issues N) and no stat cards. The List tab is the
+// filter row (System chips, Size, Type, count) and one table of every machine, problems first: Status, Machine, System,
+// Slots busy, CPU, Memory, Disk used (whole percents), Version, Last seen. A row opens its runners. The bottom bar holds
+// Agent installers and Add a machine. Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
 import {
+  ActionBar,
   Button,
-  Empty,
   FilterBar,
   Message,
   Meter,
   Page,
   PageHeader,
   Pane,
-  StatGrid,
-  StatTile,
   Table,
+  Tag,
   TextLink,
   formatAgo,
+  formatTime,
   useNow,
   useQueryFilters,
   type Column,
@@ -24,34 +25,72 @@ import { useNavigate } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { useMachines } from '../../../../api/machines';
+import { useSession } from '../../../../auth/session';
 import { useVersion } from '../../../../live/LiveProvider';
 import { Load } from '../../../common';
-import { useMachineBulk } from '../../../machines/MachineBulk';
-import { poolText } from '../../../machines/Machines';
-import { machinesLead } from '../../../pool/machineProblems';
 import {
   LoadCell,
   MachineStatusCell,
   OS_WORD,
-  average,
   machineRows,
-  systemText,
   type MachineRow,
 } from '../../common/machines';
-import { MACHINE_ADD_PATH, machinePath, runnerPath } from '../../common/links';
+import {
+  MACHINES_DEFAULTS_PATH,
+  MACHINES_ISSUES_PATH,
+  MACHINES_PATH,
+  MACHINE_ADD_PATH,
+  machinePath,
+  runnerPath,
+} from '../../common/links';
+import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
 import { WORDS } from '../../common/words';
+import { MachineDefaults } from './MachineDefaults';
+import { MachineIssues, machineIssues } from './MachineIssues';
 
 type Runner = Schemas['Runner'];
+type Machine = Schemas['Machine'];
 
-const STATES = [
-  { value: 'active', label: 'Online' },
-  { value: 'draining', label: 'Finishing jobs' },
-  { value: 'drained', label: 'Paused' },
-] as const;
+/** Where the agent installers are (Settings keeps the page). */
+const INSTALLERS_PATH = '/settings/agent-installers';
 
-/** A machine is under Online when it is connected and takes part in the pool; an offline one is under no state chip. */
-const inState = (m: Schemas['Machine'], state: string): boolean =>
-  state === 'active' ? m.state === 'active' && m.online : m.state === state;
+const GIB = 2 ** 30;
+type Size = 'small' | 'medium' | 'large';
+/** The memory classes of a machine, as the prototype's Size filter (small under 16 GB, large from 64 GB). */
+export const SIZE_WORD: Record<Size, string> = {
+  small: 'Small (under 16 GB)',
+  medium: 'Medium (16 to 63 GB)',
+  large: 'Large (64 GB and more)',
+};
+export const sizeOf = (m: Machine): Size | undefined => {
+  const bytes = m.facts?.memory_bytes;
+  if (!bytes) return undefined;
+  const gb = bytes / GIB;
+  return gb < 16 ? 'small' : gb < 64 ? 'medium' : 'large';
+};
+
+type Kind = 'docker' | 'tart' | 'host' | 'vm';
+/** What a runner runs in, as the prototype's Type filter. */
+export const KIND_WORD: Record<Kind, string> = {
+  docker: 'Docker containers',
+  tart: 'Tart VMs',
+  host: 'Host runners',
+  vm: 'Other virtual machines',
+};
+export const kindOf = (backend: Runner['backend']): Kind =>
+  backend === 'docker' || backend === 'podman' || backend === 'nerdctl'
+    ? 'docker'
+    : backend === 'tart'
+      ? 'tart'
+      : backend === 'persistent'
+        ? 'host'
+        : 'vm';
+
+/** The System tag: the system, with the containers' system when Docker Desktop runs another one. */
+const systemTag = (m: Machine): string =>
+  m.container_os && m.container_os !== m.os
+    ? `${OS_WORD[m.os] ?? m.os}, ${OS_WORD[m.container_os] ?? m.container_os} containers`
+    : (OS_WORD[m.os] ?? m.os);
 
 /** The runners of one machine, in the row that opens. */
 function RunnerLines({ row }: { row: MachineRow }) {
@@ -85,37 +124,88 @@ function RunnerLines({ row }: { row: MachineRow }) {
 export function MachinesPage() {
   const client = useClient();
   const now = useNow();
+  const session = useSession();
   const v = useVersion('machines');
+  const dv = useVersion('doctor');
   const { result, reload } = useMachines();
   const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [client, v]);
-  const items = result.state === 'ready' ? result.data.items : [];
-  const bulk = useMachineBulk(items, reload);
-  const [fv, setFv] = useQueryFilters(['q', 'state', 'os'], (next, id) => {
-    // Clear search and filter: one change drops all three (each change reads the address as it was).
-    if (id === 'clear') for (const k of ['q', 'state', 'os']) next.delete(k);
-  });
-  const q = (fv.q ?? '').trim().toLowerCase();
-  const state = fv.state ?? '';
+  // The Doctor's findings feed the Issues tab; a viewer or a failed read leaves the controller's own flags.
+  const findings = useLoad(
+    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
+    [client, dv],
+  );
+  const [fv, setFv] = useQueryFilters(['os', 'size', 'type']);
   const os = fv.os ?? '';
+  const size = fv.size ?? '';
+  const type = fv.type ?? '';
   const navigate = useNavigate();
+  const items = result.state === 'ready' ? result.data.items : [];
+  const issues = machineIssues(
+    findings.result.state === 'ready' ? findings.result.data.items : undefined,
+    items,
+  );
+  const tabs: PageTab[] = [
+    { id: 'list', label: 'List', to: MACHINES_PATH },
+    { id: 'defaults', label: 'Default settings', to: MACHINES_DEFAULTS_PATH },
+    {
+      id: 'issues',
+      label: issues.count > 0 ? `Issues ${issues.count}` : 'Issues',
+      to: MACHINES_ISSUES_PATH,
+      tone: issues.count > 0 ? 'problem' : undefined,
+    },
+  ];
+  const tab = usePageTab(tabs);
+  const at = formatTime(now);
   return (
     <Page>
-      {result.state === 'ready' ? null : <PageHeader title="Machines" />}
+      <PageHeader
+        title="Machines"
+        {...(result.state === 'ready'
+          ? {
+              facts: [
+                { count: items.length, word: 'machine', plural: 'machines' },
+                {
+                  count: items.filter(
+                    (m) => !m.online || m.state === 'draining' || m.problem !== undefined,
+                  ).length,
+                  word: 'needs a look',
+                  plural: 'need a look',
+                  tone: 'warning' as const,
+                },
+              ],
+            }
+          : {})}
+        live={{
+          at,
+          text: `Live. Load and state update as the machines report (${at}).`,
+        }}
+      />
+      <PageTabs label="Machines sections" tabs={tabs} />
       <Load result={result} what="machines" reload={reload}>
         {(data) => {
+          if (tab === 'defaults')
+            return <MachineDefaults machines={data.items} reloadMachines={reload} />;
+          if (tab === 'issues')
+            return (
+              <MachineIssues
+                issues={issues}
+                admin={session.can('admin')}
+                reload={() => {
+                  findings.reload();
+                  reload();
+                }}
+              />
+            );
           const all = machineRows(
             data.items,
             runners.result.state === 'ready' ? runners.result.data.items : [],
           );
           const rows = all.filter(
             (r) =>
-              (!state || inState(r.m, state)) &&
               (!os || r.m.os === os) &&
-              r.m.name.toLowerCase().includes(q),
+              (!size || sizeOf(r.m) === size) &&
+              (!type || r.runners.some((x) => kindOf(x.backend) === type)),
           );
-          const online = all.filter((r) => r.m.online).length;
-          const busy = all.reduce((n, r) => n + r.m.slots_used, 0);
-          const slots = all.reduce((n, r) => n + r.m.settings.job_slots, 0);
           const columns: Column<MachineRow>[] = [
             {
               id: 'status',
@@ -130,6 +220,13 @@ export function MachinesPage() {
               grow: 2,
               cell: (r) => <TextLink to={machinePath(r.m.id)}>{r.m.name}</TextLink>,
               sort: (r) => r.m.name,
+              line: 1,
+            },
+            {
+              id: 'system',
+              header: 'System',
+              cell: (r) => <Tag>{systemTag(r.m)}</Tag>,
+              sort: (r) => r.m.os,
               line: 1,
             },
             {
@@ -172,19 +269,6 @@ export function MachinesPage() {
               secondary: true,
             },
             {
-              id: 'system',
-              header: 'System',
-              cell: (r) => systemText(r.m),
-              sort: (r) => r.m.os,
-              secondary: true,
-            },
-            {
-              id: 'pool',
-              header: 'Pool size',
-              cell: (r) => poolText(r.m),
-              secondary: true,
-            },
-            {
               id: 'version',
               header: 'Version',
               cell: (r) => r.m.agent_version ?? 'unknown',
@@ -200,147 +284,85 @@ export function MachinesPage() {
           ];
           return (
             <>
-              <PageHeader
-                title="Machines"
-                lead={`${machinesLead(data.items.length ? all.map((r) => r.m) : [])} A name opens the machine; a row opens its runners.`}
-                cli="crsp machine list"
+              <FilterBar
+                label="All machines"
+                filters={[
+                  {
+                    id: 'os',
+                    label: 'System',
+                    kind: 'chips',
+                    allLabel: 'Every system',
+                    value: os,
+                    options: (['windows', 'macos', 'linux'] as const).map((o) => ({
+                      value: o,
+                      label: OS_WORD[o] ?? o,
+                    })),
+                  },
+                  {
+                    id: 'size',
+                    label: 'Size',
+                    allLabel: 'Every size',
+                    value: size,
+                    options: (['small', 'medium', 'large'] as const).map((o) => ({
+                      value: o,
+                      label: SIZE_WORD[o],
+                    })),
+                  },
+                  {
+                    id: 'type',
+                    label: 'Type',
+                    allLabel: 'Every type',
+                    value: type,
+                    options: (['docker', 'tart', 'host', 'vm'] as const).map((o) => ({
+                      value: o,
+                      label: KIND_WORD[o],
+                    })),
+                  },
+                ]}
+                onChange={setFv}
+                count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
               />
-              {data.items.length === 0 ? null : (
-                <StatGrid>
-                  <StatTile
-                    label="Machines online"
-                    value={`${online} of ${all.length}`}
-                    tone={online === all.length ? 'ok' : 'warn'}
-                  />
-                  <StatTile
-                    label="Slots busy"
-                    value={`${busy} of ${slots}`}
-                    tone="info"
-                  />
-                  <StatTile
-                    label="CPU on average"
-                    value={String(average(all.map((r) => r.cpu)))}
-                    unit="%"
-                  />
-                  <StatTile
-                    label="Memory on average"
-                    value={String(average(all.map((r) => r.mem)))}
-                    unit="%"
-                  />
-                  <StatTile
-                    label="Disk used, the fullest"
-                    value={String(Math.max(0, ...all.map((r) => r.disk ?? 0)))}
-                    unit="%"
-                  />
-                </StatGrid>
-              )}
-              {bulk.notices}
-              {data.items.length === 0 ? (
-                <Pane title="Machines">
-                  <Empty title="No machines yet. Use Add a machine below to start." />
-                </Pane>
-              ) : (
-                <>
-                  <FilterBar
-                    label="All machines"
-                    search={{
-                      value: fv.q ?? '',
-                      onChange: (x) => setFv('q', x),
-                      label: 'Search machines',
+              <Pane title="All machines" count={rows.length}>
+                {rows.length === 0 ? (
+                  <Message tone="note">
+                    {all.length === 0
+                      ? 'No machines yet. Use Add a machine below to start.'
+                      : 'No machine matches. Choose Every system, size or type.'}
+                  </Message>
+                ) : (
+                  <Table<MachineRow>
+                    caption="Every machine of the pool, problems first"
+                    columns={columns}
+                    rows={rows}
+                    rowKey={(r) => r.m.id}
+                    rowLabel={(r) => r.m.name}
+                    fold="lines"
+                    detail={{
+                      label: 'Runners',
+                      rowOpen: true,
+                      render: (r) => <RunnerLines row={r} />,
                     }}
-                    filters={[
-                      {
-                        id: 'state',
-                        label: 'State',
-                        kind: 'chips',
-                        allLabel: 'All',
-                        value: state,
-                        options: STATES,
-                      },
-                      {
-                        id: 'os',
-                        label: 'System',
-                        allLabel: 'Every system',
-                        value: os,
-                        options: (['windows', 'macos', 'linux'] as const).map((o) => ({
-                          value: o,
-                          label: OS_WORD[o] ?? o,
-                        })),
-                      },
-                    ]}
-                    onChange={setFv}
-                    count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-                    extra={
-                      <>
-                        <Button onPress={() => bulk.pick(rows.map((r) => r.m.id))}>
-                          {`Select all ${rows.length}`}
-                        </Button>
-                        <Button
-                          onPress={() => bulk.pick([])}
-                          disabled={bulk.picked.size === 0}
-                          title="Nothing is selected."
-                        >
-                          Clear
-                        </Button>
-                      </>
-                    }
                   />
-                  <Pane title="All machines" count={all.length}>
-                    {rows.length === 0 ? (
-                      <Message
-                        tone="note"
-                        action={
-                          <Button
-                            onPress={() => {
-                              setFv('clear', '');
-                            }}
-                          >
-                            Clear search and filter
-                          </Button>
-                        }
-                      >
-                        {`${all.length} machines are hidden by the search and the filters. Clear them to see all.`}
-                      </Message>
-                    ) : (
-                      <Table<MachineRow>
-                        caption="Every machine of the pool, problems first"
-                        columns={columns}
-                        rows={rows}
-                        rowKey={(r) => r.m.id}
-                        rowLabel={(r) => r.m.name}
-                        fold="lines"
-                        selected={bulk.picked}
-                        onToggle={bulk.toggle}
-                        toggleLabel={(r) => `Select ${r.m.name}`}
-                        detail={{
-                          label: 'Runners',
-                          rowOpen: true,
-                          render: (r) => <RunnerLines row={r} />,
-                        }}
-                      />
-                    )}
-                  </Pane>
-                  {all.some((r) => r.problem) ? (
-                    <Pane
-                      title="Machine setup issues"
-                      count={all.filter((r) => r.problem).length}
-                    >
-                      <ul className="ds-plain-list">
-                        {all
-                          .filter((r) => r.problem)
-                          .map((r) => (
-                            <li key={r.m.id}>
-                              <TextLink to={machinePath(r.m.id)}>{r.m.name}</TextLink>
-                              {`: ${r.problem}`}
-                            </li>
-                          ))}
-                      </ul>
-                    </Pane>
-                  ) : null}
-                </>
-              )}
-              {bulk.dialogs}
-              {bulk.bar(() => void navigate(MACHINE_ADD_PATH))}
+                )}
+              </Pane>
+              <ActionBar
+                label="Machines"
+                primary={
+                  <Button
+                    kind="primary"
+                    disabled={!session.can('admin')}
+                    reason={session.whyNot('admin')}
+                    onPress={() => void navigate(MACHINE_ADD_PATH)}
+                  >
+                    Add a machine
+                  </Button>
+                }
+                secondary={
+                  <Button onPress={() => void navigate(INSTALLERS_PATH)}>
+                    Agent installers
+                  </Button>
+                }
+              />
             </>
           );
         }}

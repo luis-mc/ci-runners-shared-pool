@@ -1,4 +1,4 @@
-// CRSP131, web-console R5.68 to R5.70: the setting "Enable for public repositories", the active-types line,
+// CRSP131, CRSP767: the setting "Public repositories" (now a row of the Pool pane on Pool configuration), the active-types line,
 // the Visibility column, greyed public rows and the Problem of a public repository on the pool while it is off.
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -29,11 +29,13 @@ describe('Enable for public repositories (settings)', () => {
       '/api/v1/settings/public-repositories',
       { enabled: true, public_on_pool: 0, stopped: 0 },
     );
-    renderApp(api, '/settings/public');
+    renderApp(api, '/pool/configuration');
     const sw = await screen.findByRole('switch', {
-      name: 'Enable for public repositories',
+      name: 'Public repositories',
     });
     expect(sw.getAttribute('aria-checked')).toBe('false');
+    // The switch is busy (disabled) until the setting has loaded.
+    await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     const dialog = await screen.findByRole('dialog', { name: 'Are you sure?' });
     expect(
@@ -61,10 +63,8 @@ describe('Enable for public repositories (settings)', () => {
 
   it('cancel changes nothing', async () => {
     const api = setting(signedIn(), false);
-    renderApp(api, '/settings/public');
-    fireEvent.click(
-      await screen.findByRole('switch', { name: 'Enable for public repositories' }),
-    );
+    renderApp(api, '/pool/configuration');
+    fireEvent.click(await screen.findByRole('switch', { name: 'Public repositories' }));
     const dialog = await screen.findByRole('dialog', { name: 'Are you sure?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -77,9 +77,9 @@ describe('Enable for public repositories (settings)', () => {
       '/api/v1/settings/public-repositories',
       { enabled: false, public_on_pool: 0, stopped: 3 },
     );
-    renderApp(api, '/settings/public');
+    renderApp(api, '/pool/configuration');
     const sw = await screen.findByRole('switch', {
-      name: 'Enable for public repositories',
+      name: 'Public repositories',
     });
     expect(sw.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(sw);
@@ -101,9 +101,9 @@ describe('Enable for public repositories (settings)', () => {
       signedIn({ id: 2, login: 'vic', role: 'viewer', added_at: 'x' }),
       false,
     );
-    renderApp(api, '/settings/public');
+    renderApp(api, '/pool/configuration');
     const sw = await screen.findByRole<HTMLButtonElement>('switch', {
-      name: 'Enable for public repositories',
+      name: 'Public repositories',
     });
     expect(sw.disabled).toBe(true);
   });
@@ -148,7 +148,10 @@ describe('Repositories: the problem of a public repository', () => {
     const bad = { ...pub, pool_on: true, problem };
     const api = setting(signedIn(), false).on('GET', '/api/v1/repositories/:id', bad);
     renderApp(list(api, [priv, bad]), '/pool/repositories/octo/site');
-    const alert = await screen.findByRole('alert');
+    // The page may show another alert while it loads: take the one that carries the problem.
+    const alert = (await screen.findByText(problem.text)).closest<HTMLElement>(
+      '[role="alert"]',
+    )!;
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     expect(
       within(alert).getByRole('button', { name: 'Turn on public repositories' }),
@@ -177,7 +180,10 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
     const bad = { ...priv, pool_on: true, problem };
     const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
     renderApp(list(api, [bad]), '/pool/repositories/octo/app');
-    const alert = await screen.findByRole('alert');
+    // The page may show another alert while it loads: take the one that carries the problem.
+    const alert = (await screen.findByText(problem.text)).closest<HTMLElement>(
+      '[role="alert"]',
+    )!;
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     const open = within(alert).getByRole('button', {
       name: "Open the organization's Actions settings",
@@ -196,7 +202,10 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
     const bad = { ...priv, pool_on: true, problem };
     const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
     renderApp(list(api, [bad]), '/pool/repositories/octo/app');
-    const alert = await screen.findByRole('alert');
+    // The page may show another alert while it loads: take the one that carries the problem.
+    const alert = (await screen.findByText(problem.text)).closest<HTMLElement>(
+      '[role="alert"]',
+    )!;
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     expect(within(alert).getByRole('button', { name: 'Repair the pool' })).toBeTruthy();
   });
