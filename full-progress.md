@@ -18,12 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-140
-  R140 ci :r140p0, 2026-12-10T00:45, 2026-12-10T01:15
+  R140 ci :active, r140p0, 2026-12-10T00:45, 2026-12-10T01:15
   R140 merge :r140p1, 2026-12-10T01:15, 2026-12-10T01:20
   R140 install :r140p2, 2026-12-10T01:20, 2026-12-10T01:30
   R140 Live :milestone, r140m, 2026-12-10T01:30, 0m
   section RELEASE-141
-  R141 ci :r141p0, 2026-12-10T00:45, 2026-12-10T01:15
+  R141 ci :active, r141p0, 2026-12-10T00:45, 2026-12-10T01:15
   R141 merge :r141p1, 2026-12-10T01:15, 2026-12-10T01:20
   R141 Live :milestone, r141m, 2026-12-10T01:20, 0m
 ```
@@ -39,7 +39,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>00:45</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:45</sub> | <sub>01:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:15</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>01:20</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
@@ -61,7 +61,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>00:45</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:45</sub> | <sub>01:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:15</sub> | <sub>01:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
