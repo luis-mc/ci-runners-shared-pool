@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 15:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 16:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**33**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**5**</sub> | <sub>**33**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -120,7 +120,7 @@ gantt
 
 </details>
 
-## To do (3)
+## To do (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -129,6 +129,8 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
+| <sub>`CRSP804`</sub> | <sub>Done job with no result shows failed, 0 s; GitHub result never filled in</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`CRSP805`</sub> | <sub>Removed Windows runner accounts leave their C:\Users profile folders</sub> | <sub>—</sub> | <sub>—</sub> |
 | <sub>`LOOK267`</sub> | <sub>Console frame parity with prototype in every layout (audit, fix, guard)</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
@@ -385,14 +387,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1285)
+## All tasks by feature (1287)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>638</sub> | <sub>829</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>11</sub> | <sub>131</sub> | <sub>638</sub> | <sub>831</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>4</sub> | <sub>53</sub> | <sub>205</sub> | <sub>267</sub> | <sub>78%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
