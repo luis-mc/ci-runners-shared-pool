@@ -727,23 +727,25 @@
    title band), the run bar (first job start to last job end, or now) on the header row itself, the jobs nested behind
    a tree rule with a connector at each row, a caret that folds them. Tokens only. */
 .ds-row-timeline__group[data-run] {
-  border: var(--ds-border-thin) solid var(--ds-color-border);
-  background: var(--ds-color-surface);
+  border: 0;
+  background: none;
 }
+/* Owner 10 Dec ("too many boxes"): no box per run; one rule between runs, the open run's jobs on the surface tone. */
 .ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
-  margin-block-start: var(--ds-space-2);
+  margin-block-start: 0;
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
   display: grid;
   grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 11ch;
-  gap: var(--ds-space-3);
+  gap: 0 var(--ds-space-3);
   margin-block-start: 0;
-  padding: var(--ds-space-2);
-  background: var(--ds-color-page);
-  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+  padding: 0 var(--ds-space-2) var(--ds-space-1);
+  background: none;
+  border: 0;
 }
-.ds-row-timeline__group[data-run][data-folded] > .ds-row-timeline__run {
-  border-block-end: 0;
+.ds-row-timeline__group[data-run]:not([data-folded]) > .ds-row-timeline__jobs {
+  background: var(--ds-color-surface);
 }
 .p-rt-head__name {
   display: flex;
@@ -781,7 +783,21 @@
   .p-rt-head__aside {
     display: none;
   }
+  .p-rt-head__name {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .p-rt-head__name > .ds-row-timeline__runname {
+    flex-basis: 100%;
+  }
+  .p-rt-head__name > .p-rt-head__lead {
+    max-inline-size: none;
+  }
+  .p-rt-head__lead::after {
+    content: none;
+  }
 }
+.p-rt-head__name > .ds-status::after,
 .p-rt-head__lead::after {
   content: ' ›';
   color: var(--ds-color-text-muted);
