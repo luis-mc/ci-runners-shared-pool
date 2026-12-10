@@ -1,8 +1,9 @@
 // The Pixel layout's window (slug `pixel`, "Pixel", CRSP485): the same slots as every layout, built from the shared
 // parts (header, menu, banner, strip, main column, action bar slot, status line, key hints). The page passes the slots;
-// this frame only places them and adds the cartridge strip: the product mark in the 5 by 7 face and one idle bot.
-// The strip is decoration (`aria-hidden`); the product name is in the header already.
+// this frame only places them and gives the header its logo (CRSP792): the product mark in the 5 by 7 face beside one idle bot, on a cartridge label.
+// The logo is decoration (`aria-hidden`); the header names the product.
 import { useMemo, useState } from 'react';
+import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import type { FrameProps } from '../../components/Shell';
@@ -22,6 +23,17 @@ export function PixelFrame({
 }: FrameProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const host = useMemo(() => ({ slot }), [slot]);
+  const extras = useMemo<FrameExtras>(
+    () => ({
+      logo: (
+        <span className="px-logo" aria-hidden="true">
+          <Bot pose="idle" size={3} />
+          <PixelText text="CRSP" scale={5} />
+        </span>
+      ),
+    }),
+    [],
+  );
   const page = (
     <>
       {banner}
@@ -35,30 +47,28 @@ export function PixelFrame({
   return (
     <KeyHintsProvider>
       <ActionBarSlotContext.Provider value={host}>
-        <div
-          className="ds-frame px-frame"
-          data-menu={menuPlacement === 'rail' ? 'rail' : undefined}
-        >
-          <div className="px-cartridge" aria-hidden="true" data-frame-band>
-            <PixelText text="CRSP" scale={3} />
-            <Bot pose="idle" size={2} />
+        <FrameExtrasContext.Provider value={extras}>
+          <div
+            className="ds-frame px-frame"
+            data-menu={menuPlacement === 'rail' ? 'rail' : undefined}
+          >
+            {header}
+            {menuPlacement === 'rail' ? (
+              <div className="ds-frame__body">
+                {menu}
+                <div className="ds-frame__page">{page}</div>
+              </div>
+            ) : (
+              <>
+                {menu}
+                {page}
+              </>
+            )}
+            <div className="ds-bar-slot" ref={setSlot} />
+            {status}
+            {hints}
           </div>
-          {header}
-          {menuPlacement === 'rail' ? (
-            <div className="ds-frame__body">
-              {menu}
-              <div className="ds-frame__page">{page}</div>
-            </div>
-          ) : (
-            <>
-              {menu}
-              {page}
-            </>
-          )}
-          <div className="ds-bar-slot" ref={setSlot} />
-          {status}
-          {hints}
-        </div>
+        </FrameExtrasContext.Provider>
       </ActionBarSlotContext.Provider>
     </KeyHintsProvider>
   );

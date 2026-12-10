@@ -2,7 +2,7 @@
 // every layout that does not opt in) gets the parts exactly as before: each extra is off unless the frame turns it on.
 // Bulletin turns them on to draw the approved prototype: the area's section row under the main menu, the data time and
 // role in the header, the `crsp` command line under a title or choice, and counts on the choices of a list.
-import { createContext, useContext } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 
 export interface FrameExtras {
   /** Where a section row (`Tabs section`) is drawn instead of in the page: under the frame's main menu. */
@@ -15,6 +15,11 @@ export interface FrameExtras {
   readonly listBoard?: boolean | undefined;
   /** A list board keeps its filters folded under one summary line until the reader opens them (LOOK96, Gate Board). */
   readonly foldFilters?: boolean | undefined;
+  /**
+   * The layout's CRSP logo, drawn in the header where the product is named (CRSP792). Decoration in the layout's own
+   * style; the header gives it the product's accessible name. Without it the header shows the plain word CRSP.
+   */
+  readonly logo?: ReactNode | undefined;
 }
 
 const NONE: FrameExtras = {};

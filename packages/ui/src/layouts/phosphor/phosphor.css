@@ -92,23 +92,38 @@
   border-block-end: var(--ds-border-medium) solid var(--ds-color-text);
 }
 .layout-phosphor .ds-header__product {
+  font-weight: var(--ds-weight-bold);
+}
+/* CRSP792: the CRT title. Amber CRSP in box-drawing brackets, glowing, with scanlines and a blinking caret. */
+.layout-phosphor .ph-logo {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--ds-space-2);
+  --ph-gap: 0.2em;
+  gap: var(--ph-gap);
   padding-inline: var(--ds-space-2);
-  background: var(--ds-color-text);
-  color: var(--ds-color-page);
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--ds-font-mono);
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--ds-color-text);
+  text-shadow:
+    0 0 4px var(--ds-color-text),
+    0 0 14px color-mix(in srgb, var(--ds-color-text) 60%, transparent);
+  background: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--ds-color-text) 12%, transparent) 0 1px,
+    transparent 1px 3px
+  );
 }
-.layout-phosphor .ds-header__product::after {
-  content: '';
-  display: inline-block;
-  inline-size: 0.6em;
-  block-size: 1.15em;
-  background: var(--ds-color-page);
+.layout-phosphor .ph-logo__name {
+  letter-spacing: 0.12em;
+}
+.layout-phosphor .ph-logo__caret {
   animation: ph-blink 1.06s steps(1) infinite;
+}
+.layout-phosphor .ds-header__login .ds-usermenu > .ds-button,
+.layout-phosphor .ds-header__commands {
+  border-radius: 0;
 }
 
 /* the menu: the current area is inverse, the current place carries brackets and the glow */
