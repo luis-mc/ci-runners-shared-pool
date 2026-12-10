@@ -51,7 +51,7 @@ export const THEME_SCHEMES: readonly { id: string; name: string }[] = [
 
 /** The scheme a layout used to paint in by default: the Theme the switcher opens with for that layout. */
 export const DEFAULT_SCHEME: Readonly<Record<ThemeLayoutId, string>> = {
-  current: 'terminal-dracula',
+  current: 'micro-c64',
   radar: 'radar-default',
   bulletin: 'bulletin-default',
   phosphor: 'phosphor-default',
@@ -63,13 +63,32 @@ export const DEFAULT_SCHEME: Readonly<Record<ThemeLayoutId, string>> = {
   sheet: 'sheet-default',
 };
 
-/** LOOK278 (D517): the strength of the CRT layer of the Terminal layout (`data-crt` on the root). */
-export const CRT_STRENGTHS = ['subtle', 'full'] as const;
+/** LOOK280: the CRT layer is the third axis of a Theme, on every layout (`data-crt` on the root). Off draws nothing. */
+export const CRT_STRENGTHS = ['off', 'subtle', 'full'] as const;
 export type CrtStrength = (typeof CRT_STRENGTHS)[number];
+export const CRT_NAMES: Readonly<Record<CrtStrength, string>> = {
+  off: 'Off',
+  subtle: 'Subtle',
+  full: 'Full',
+};
+/** The CRT a layout opens with: Terminal Full (D517), Phosphor Subtle, every other layout Off. */
+export const DEFAULT_CRT: Readonly<Record<ThemeLayoutId, CrtStrength>> = {
+  current: 'full',
+  radar: 'off',
+  bulletin: 'off',
+  phosphor: 'subtle',
+  neon: 'off',
+  gates: 'off',
+  prompt: 'off',
+  mission: 'off',
+  pixel: 'off',
+  sheet: 'off',
+};
 
 export interface Theme {
   layout: ThemeLayoutId;
   scheme: string;
+  crt: CrtStrength;
 }
 
 export const isLayoutId = (v: unknown): v is ThemeLayoutId =>
@@ -77,11 +96,11 @@ export const isLayoutId = (v: unknown): v is ThemeLayoutId =>
 export const isSchemeId = (v: unknown): v is string =>
   THEME_SCHEMES.some((s) => s.id === v);
 
-/** The Theme's name: layout + scheme. */
+/** The Theme's name: layout + scheme + CRT. */
 export function themeName(t: Theme): string {
   const l = THEME_LAYOUTS.find((x) => x.id === t.layout)?.name ?? t.layout;
   const s = THEME_SCHEMES.find((x) => x.id === t.scheme)?.name ?? t.scheme;
-  return `${l} · ${s}`;
+  return `${l} · ${s} · CRT ${CRT_NAMES[t.crt]}`;
 }
 
 /** The theme of the address, else Radar in its own palette (the console's default layout, D326). */
@@ -93,7 +112,7 @@ export function themeOfSearch(search: string): Theme {
   const scheme = isSchemeId(p.get('scheme'))
     ? (p.get('scheme') as string)
     : DEFAULT_SCHEME[layout];
-  return { layout, scheme };
+  return { layout, scheme, crt: crtOfSearch(search, layout) };
 }
 
 /** Writes the theme on the root: the layout class and `data-layout`, then the scheme's attributes. Nothing else. */
@@ -106,7 +125,7 @@ export function applyThemeRoot(
   root.classList.add(layout.rootClass);
   root.setAttribute('data-layout', layout.id);
   root.setAttribute('data-scheme', t.scheme);
-  root.setAttribute('data-crt', crtOfSearch(window.location.search));
+  root.setAttribute('data-crt', t.crt);
   root.setAttribute('data-theme', 'dark');
   root.setAttribute('data-mode', 'dark');
   root.setAttribute('data-theme-id', t.scheme);
@@ -129,14 +148,15 @@ export function applyThemeRoot(
   }
 }
 
-/** The CRT strength of the address (`?crt=`), Subtle when none. */
-export function crtOfSearch(search: string): CrtStrength {
+/** The CRT strength of the address (`?crt=off|subtle|full`), else the layout's own default (LOOK280). */
+export function crtOfSearch(search: string, layout: ThemeLayoutId): CrtStrength {
   const v = new URLSearchParams(search).get('crt');
-  return v === 'full' ? 'full' : 'subtle';
+  return CRT_STRENGTHS.find((c) => c === v) ?? DEFAULT_CRT[layout];
 }
 
 /** Sets the CRT strength on the root and in the address. */
 export function setCrt(c: CrtStrength): void {
+  current = { ...current, crt: c };
   document.documentElement.setAttribute('data-crt', c);
   const u = new URL(window.location.href);
   u.searchParams.set('crt', c);
@@ -160,7 +180,12 @@ export function subscribeTheme(l: () => void): () => void {
 }
 
 /** Puts a theme on the root and in the address. */
-export function setTheme(t: Theme): void {
+export function setTheme(input: Omit<Theme, 'crt'> & { crt?: CrtStrength }): void {
+  // A layout change resets the CRT to the layout's default, unless `?crt=` is in the address.
+  const t: Theme = {
+    ...input,
+    crt: input.crt ?? crtOfSearch(window.location.search, input.layout),
+  };
   current = t;
   applyThemeRoot(t);
   const u = new URL(window.location.href);
