@@ -145,3 +145,90 @@ Tests run once, not per layout:
 - New e2e `e2e/tests/web-console/pool-views.spec.ts` (G3): opens each of the 13 views once on Runs and once on Jobs
   under the default layout (no per-layout loop), asserts the tab is selected, the picture's landmark renders, no
   console error; the per-layout look is the parity run's job (section 6).
+
+## 3. Theme picker and the saved-choice reset (D459, D461)
+
+### 3.1 Today (main, checked)
+- Record: `GET/PUT /api/v1/me/preferences` (`packages/contract/openapi.yaml:10899` schema `Preferences`: layout, theme,
+  mode, textSize, graphs). Go: `apps/controller/internal/api/handlers_auth.go:775-800`, service
+  `apps/controller/internal/auth/preferences.go` (`LayoutSlugs`, `ThemeIDs` = "default" + 12 + 10 `<slug>-default`,
+  `withoutRemovedChoices` read-time remap), store `internal/store/authstore.go:389`, queries `queries/auth.sql:46-50`,
+  table `user_preferences` (columns `layout`, `theme_id`, `theme` = mode, `text_size`, `graphs`; migration 00055).
+  Latest migration: `00061_run_number.sql`.
+- Client: `apps/controller-console/src/shell/lookPreferences.ts` (mirror key `crsp.look` :22, `OLD_LOOK_KEYS` :25-32
+  are SENT to the server once then removed, `loadLook` :189, `saveLook` :208); root writer
+  `packages/ui/src/layouts/index.ts:66` `applyLookRoot`; first paint `apps/controller-console/public/theme-init.js`
+  (fallback layout `radar` :64, theme `terminal-dracula` :71).
+- Picker: `packages/ui/src/components/LookSettings.tsx:114` (component 96: Layout picker 94, Theme choice 42+95, Graphs,
+  Text size, Mode) on `Settings.tsx:276` `LookPageSettings`.
+- Defaults disagree today: server `DefaultPreferences.Layout = "bulletin"` (CRSP558), console `DEFAULT_LAYOUT_SLUG =
+  'radar'` (D326, `registry.ts:30`), first paint `radar`, migration 00055 column default `current`. D461 settles it.
+
+### 3.2 Data model (after)
+- Theme = `{ layout: LayoutSlug, scheme: SchemeId }`. Wire names stay `layout` and `theme` (no contract rename; the
+  field `theme` now means the colour scheme). Mode, text size and graphs unchanged.
+- `LayoutSlug`: the same 10 ids (`current`=Terminal, `radar`, `bulletin`, `phosphor`, `neon`, `gates`=Gate Board,
+  `prompt`, `mission`=Mission Control, `pixel`, `sheet`=Worksheet), in the prototype's order (Terminal first).
+- `SchemeId`: `default` + the 12 `THEME_CHOICES` + the 9 layout palettes `<slug>-default` (not `current-default`: it
+  is Terminal Dracula, already in the list) = 22 ids. `default` resolves to `terminal-dracula` (D461 "default colours";
+  Q7.4). A scheme is free of its layout: changing the layout keeps the scheme.
+- One list in TS (`packages/ui/src/themes.ts` `SCHEME_CHOICES`, `packages/ui/src/layouts/registry.ts` `LAYOUTS`) and one in
+  Go (`LayoutSlugs`, `ThemeIDs`); the existing Go test that compares them with the TS lists is extended to the 9
+  palettes (the Go list already has them, so the server needs no new id; `current-default` stays accepted on save and
+  reads as `default`).
+
+### 3.3 Storage, API, migration (Go side, group G4)
+- No new endpoint, no new column, no openapi change (so no regenerated `api.gen.go`/`client.gen.go`).
+- `preferences.go`: `DefaultPreferences = {Layout: "current", Theme: "default", ...}` (was bulletin); `withoutRemovedChoices`
+  maps unknown layout to `current`. Comment cites D461.
+- New migration `apps/controller/internal/store/migrations/00062_look_reset.sql` (number checked at build time: next
+  free after the base's highest):
+  ```sql
+  -- +goose Up
+  -- LOOK259 / D461: Themes as CSS (D442) give every layout every view; a look saved before it resets once to the
+  -- default Theme (Terminal + default colours). Mode, text size and graphs are kept.
+  UPDATE user_preferences SET layout = 'current', theme_id = 'default';
+  ALTER TABLE user_preferences ALTER COLUMN layout SET DEFAULT 'current';  -- only if the dialect allows; else skip
+  -- +goose Down
+  SELECT 1; -- the old choices are not kept; nothing to restore
+  ```
+  (SQLite and Postgres both? check `store` dialect at build; goose runs it once per database, so a reset happens once.)
+- Go tests (`internal/auth/preferences_test.go`, `internal/store/authstore_test.go`): new cases "no record reads Terminal
+  + default", "a record saved as bulletin/radar reads current/default after migration 00062", "mode/text size/graphs
+  survive the migration". Existing cases that assert `bulletin` as the default are owner-changed by D461 (assertion
+  replaced by `current`, not loosened; PR body cites D461).
+
+### 3.4 Browser side (group G4)
+- `lookPreferences.ts`: the mirror record gains `v: 2`. A mirror without `v: 2` is dropped, never sent to the server
+  (unlike `OLD_LOOK_KEYS`, which are sent once: those keys are removed without sending, too, since D461 resets them).
+- `theme-init.js`: reads the mirror only when `v === 2`; fallback layout `current`, scheme `default` -> Terminal Dracula.
+  `themeInit.test.ts` gets the old-mirror case (ignored) and the v2 case (painted).
+- `registry.ts`: `DEFAULT_LAYOUT_SLUG = 'current'` (D461 over D326; Q7.4).
+- `playwright.config.ts:91` injects `{ layout }` as `crsp.look`: becomes `{ v: 2, layout }` in the same group, so
+  `E2E_LAYOUT=bulletin` runs keep their layout (check that `loadLook` with an empty server record keeps the injected
+  mirror; if it does not today, nothing changes).
+- `applyLookRoot` (`layouts/index.ts:66`) stays the one root writer: class `layout-<x>`, `data-layout`, `data-theme-id`,
+  `data-theme-name`, `data-pal` (scheme mapping copied from prototype `applyThemeRoot`: `terminal-*` -> name terminal +
+  pal; `<slug>-default` -> name terminal, no pal; else name = id).
+
+### 3.5 The picker (D459, group G4)
+- `LookSettings` (component 96) keeps its rows; the first two become **Layout** (component 94 Layout picker: list of the
+  10 layouts with their `Preview` picture) and **Colour scheme** (component 95 theme choice list: 22 schemes, grouped
+  "Colour themes", "Terminal palettes", "Layout palettes"). Each pick applies at once to the whole page (live preview =
+  the real page, since a Theme is root attributes only) and saves; the existing "Saving / Saved / Could not save"
+  line stays. No new component; built only from shared parts (`ChoiceList`/radio rows already used by 94/95, `Tabs` none).
+- A small line under the two lists names the Theme: "Theme: Terminal · Dracula" (prototype `themeName`).
+- Picking a layout does NOT change the scheme (prototype switcher did, review-only). Q7.4.
+- One-time notice after the reset? D461 says reset, not tell. Proposal: none (CORE-5 calm); Q7.7.
+
+### 3.6 Words for `content` (next-version content.md, "Look picker words (LOOK259)")
+- Row titles: *Layout*, *Colour scheme*.
+- Layout names: *Terminal, Radar, Bulletin, Phosphor, Neon, Gate Board, Prompt, Mission Control, Pixel, Worksheet*
+  (existing words, listed once here).
+- Scheme groups: *Colour themes*, *Terminal palettes*, *Layout palettes*; palette names *{Layout} palette* (e.g. *Radar
+  palette*, *Phosphor CRT palette*), *Default colours* for `default`.
+- Theme line: *Theme: {layout} · {scheme}*.
+- Row hints: Layout *How the console is drawn. Every layout shows the same pages.*; Colour scheme *The colours. Any scheme
+  works with any layout.*
+- View tabs (section 2): *Steps, Board, Radar, Tree, Table, Pool map, Gates, Telemetry, Yard, Session, Worksheet*.
+- Account: *Signed in to GitHub*, *GitHub sign-in ended* (dot labels).
