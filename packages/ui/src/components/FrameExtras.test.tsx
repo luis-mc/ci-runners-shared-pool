@@ -13,7 +13,7 @@ import { Header } from './Shell';
 
 afterEach(cleanup);
 
-const ALL: FrameExtras = { headerFacts: true, commandLines: true, listBoard: true };
+const ALL: FrameExtras = { commandLines: true, listBoard: true };
 
 function With({ extras, children }: { extras?: FrameExtras; children: ReactNode }) {
   return extras ? (
@@ -65,18 +65,28 @@ describe('FrameExtras: off by default', () => {
     expect(container.textContent).not.toContain('11');
     expect(container.querySelector('[data-board]')).toBeNull();
   });
-  it('the header shows neither the data time nor the role', () => {
-    const { container } = render(
-      <Header
-        product="P"
-        paletteHint="Ctrl+K"
-        onPalette={() => {}}
-        asOf="Data as of now"
-        role="admin"
-      />,
-    );
-    expect(container.textContent).not.toContain('Data as of');
-    expect(container.querySelector('.ds-header__role')).toBeNull();
+});
+
+// LOOK261 (D442, LOOK258): the header is the same in every frame: it shows the data time and never a role.
+describe('the header facts', () => {
+  it('shows the data time and no role text, with or without extras', () => {
+    for (const extras of [undefined, ALL]) {
+      const { container, unmount } = render(
+        <With {...(extras ? { extras } : {})}>
+          <Header
+            product="P"
+            paletteHint="Ctrl+K"
+            onPalette={() => {}}
+            asOf="Data as of now"
+          />
+        </With>,
+      );
+      expect(container.querySelector('.ds-header__asof')?.textContent).toBe(
+        'Data as of now',
+      );
+      expect(container.querySelector('.ds-header__role')).toBeNull();
+      unmount();
+    }
   });
 });
 
@@ -113,7 +123,7 @@ describe('FrameExtras: turned on (Bulletin)', () => {
     // A row that is not the area's sections stays where it is.
     expect(getByTestId('page').querySelector('[aria-label="Inner"]')).not.toBeNull();
   });
-  it('choices show their counts and commands; a title and a command line show the command', () => {
+  it('choices show their counts and commands; a command line shows the command, a title does not', () => {
     const { container, getByRole } = render(
       <With extras={ALL}>
         <Segmented
@@ -125,31 +135,16 @@ describe('FrameExtras: turned on (Bulletin)', () => {
           allCli="crsp job list"
         />
         <PageHeader title="Pool" cli="crsp job list" />
+        <CommandLine cli="crsp job list" />
       </With>,
     );
     expect(getByRole('button', { name: 'All 39' })).not.toBeNull();
     expect(getByRole('button', { name: 'Queue 11' })).not.toBeNull();
     expect(container.querySelectorAll('.ds-segmented__cli')).toHaveLength(3);
-    expect(container.querySelector('.ds-page-header .ds-cmdline')?.textContent).toContain(
-      'crsp job list',
-    );
-  });
-  it('the header shows the data time and the role', () => {
-    const { container } = render(
-      <With extras={ALL}>
-        <Header
-          product="P"
-          paletteHint="Ctrl+K"
-          onPalette={() => {}}
-          asOf="Data as of now"
-          role="admin"
-        />
-      </With>,
-    );
-    expect(container.querySelector('.ds-header__asof')?.textContent).toBe(
-      'Data as of now',
-    );
-    expect(container.querySelector('.ds-header__role')?.textContent).toBe('admin');
+    // D468 (LOOK258; replaces "a title shows its command line"): a title shows no command line, even where the frame
+    // shows them; the pane and choice commands stay, and a Help article keeps its line.
+    expect(container.querySelector('.ds-page-header .ds-cmdline')).toBeNull();
+    expect(container.querySelector('.ds-cmdline')?.textContent).toContain('crsp job list');
   });
   it('a list with a filter pane is one board: hint, command, choices, search, filter summary, table', () => {
     const { container } = render(

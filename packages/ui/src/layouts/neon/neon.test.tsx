@@ -2,17 +2,11 @@
 // the motion rules and the frame, which renders the shared window with the content of every kind of page.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { Button } from '../../components/Button';
-import { KeyHints } from '../../components/KeyHints';
-import { NeedsYou } from '../../components/NeedsYou';
-import { Pane } from '../../components/Pane';
-import { StatTile } from '../../components/StatTile';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
-import { NEON_LAYOUT, NeonFrame, NeonPreview } from './index';
+import { NEON_LAYOUT, NeonPreview } from './index';
 import { NEON_THEME_ID, neonTheme, themeDeclarations, type ThemeKeys } from './themeData';
 
 afterEach(cleanup);
@@ -41,7 +35,6 @@ describe('Neon registry entry', () => {
     expect(NEON_LAYOUT.rootClass).toBe('layout-neon');
     expect(NEON_LAYOUT.theme).toBe(NEON_THEME_ID);
     expect(NEON_THEME_ID).toBe(defaultThemeAlias('neon'));
-    expect(NEON_LAYOUT.Frame).toBe(NeonFrame);
     expect(NEON_LAYOUT.Preview).toBe(NeonPreview);
   });
   it('is chosen by a record and paints its own theme', () => {
@@ -137,94 +130,14 @@ describe('Neon CSS', () => {
       expect(Number(m[2]), m[1]).toBeGreaterThanOrEqual(1000);
   });
   it('sets no layout or colour by style attribute in its parts', () => {
-    const src = ['Frame.tsx', 'Preview.tsx']
+    const src = ['Preview.tsx']
       .map((f) => readFileSync(join(import.meta.dirname, f), 'utf8'))
       .join('');
     expect(src).not.toMatch(/style=\{/);
   });
 });
 
-const wrap = (n: React.ReactNode) => <MemoryRouter>{n}</MemoryRouter>;
-
-describe('Neon frame', () => {
-  it('renders the slots of the shared window in order', () => {
-    const html = renderToStaticMarkup(
-      wrap(
-        <NeonFrame
-          header={<header data-s="header" />}
-          menu={<nav data-s="menu" />}
-          banner={<div data-s="banner" />}
-          hints={<footer data-s="hints" />}
-        >
-          <p data-s="page" />
-        </NeonFrame>,
-      ),
-    );
-    expect([...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1])).toEqual([
-      'header',
-      'menu',
-      'banner',
-      'page',
-      'hints',
-    ]);
-    expect(html).toContain('id="main"');
-  });
-
-  const pages: Record<string, React.ReactNode> = {
-    'overview: tiles, needs you, panes': (
-      <>
-        <NeedsYou
-          items={[{ id: 'a', tone: 'needs-you', text: 'build-linux-03 is offline' }]}
-        />
-        <div className="ds-stat-grid">
-          <StatTile label="Running" value="8" tone="ok" glyph />
-          <StatTile label="Queued" value="11" tone="warn" glyph />
-          <StatTile label="No runner fits" value="5" tone="problem" glyph />
-        </div>
-        <Pane title="Machines" count={5}>
-          <p>body</p>
-        </Pane>
-      </>
-    ),
-    'jobs: a table in a pane': (
-      <Pane title="Jobs">
-        <table className="ds-table">
-          <thead>
-            <tr>
-              <th>Job</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>unit</td>
-            </tr>
-          </tbody>
-        </table>
-      </Pane>
-    ),
-    'wizard: a primary button': (
-      <Pane title="Add a machine">
-        <Button kind="primary" onPress={() => {}}>
-          Next
-        </Button>
-      </Pane>
-    ),
-  };
-  for (const [name, content] of Object.entries(pages))
-    it(`renders ${name} inside the frame with the shared parts`, () => {
-      const { container } = render(
-        wrap(
-          <NeonFrame header={<header>h</header>} menu={<nav>m</nav>} hints={<KeyHints />}>
-            {content}
-          </NeonFrame>,
-        ),
-      );
-      expect(container.querySelector('main#main')).not.toBeNull();
-      expect(
-        container.querySelector('main#main .ds-pane, main#main .ds-needsyou'),
-      ).not.toBeNull();
-    });
-
+describe('Neon preview', () => {
   it('draws a preview in both modes, in its own colours', () => {
     for (const mode of ['dark', 'light'] as const) {
       const html = renderToStaticMarkup(<NeonPreview mode={mode} />);

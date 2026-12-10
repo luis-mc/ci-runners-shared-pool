@@ -3,11 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { RADAR_LAYOUT } from './index';
-import { RadarFrame } from './Frame';
 import { RadarPreview } from './Preview';
 import {
   RADAR_THEME_ID,
@@ -41,7 +39,6 @@ describe('Radar registry entry', () => {
     expect(RADAR_LAYOUT.rootClass).toBe('layout-radar');
     expect(RADAR_LAYOUT.theme).toBe(RADAR_THEME_ID);
     expect(RADAR_THEME_ID).toBe(defaultThemeAlias('radar'));
-    expect(RADAR_LAYOUT.Frame).toBe(RadarFrame);
   });
   it('is chosen by a record and paints its own theme', () => {
     expect(layoutOf('radar', list).slug).toBe('radar');
@@ -139,42 +136,7 @@ describe('Radar Overview CSS', () => {
   });
 });
 
-describe('Radar frame', () => {
-  it('renders the slots of the shared window in order', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <RadarFrame
-          header={<header data-s="header" />}
-          menu={<nav data-s="menu" />}
-          banner={<div data-s="banner" />}
-          hints={<footer data-s="hints" />}
-        >
-          <p data-s="page" />
-        </RadarFrame>
-      </MemoryRouter>,
-    );
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
-    expect(html).toContain('id="main"');
-  });
-  it('keeps the menu in a rail column when asked, with the status line and hints at the foot', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <RadarFrame
-          header={<header data-s="header" />}
-          menu={<nav data-s="menu" />}
-          status={<p data-s="status" />}
-          hints={<footer data-s="hints" />}
-          menuPlacement="rail"
-        >
-          <p data-s="page" />
-        </RadarFrame>
-      </MemoryRouter>,
-    );
-    expect(html).toContain('data-menu="rail"');
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'menu', 'page', 'status', 'hints']);
-  });
+describe('Radar preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<RadarPreview mode={mode} />)).toContain(

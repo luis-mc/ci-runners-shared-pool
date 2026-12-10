@@ -1,16 +1,13 @@
 // The Sheet layout (CRSP486): the registry entry, the default theme (data, CSS and contrast), the scope of the CSS,
 // the column planner and the frame, which renders the shared window with the rail menu, the bar, the ruler and the
 // row numbers around the page of every route.
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { TopMenu } from '../../components/Shell';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { SHEET_LAYOUT } from './index';
-import { SheetFrame } from './Frame';
 import { SheetPreview } from './Preview';
 import { letter, readout, rowsOf, tracksFor, trackAt } from './grid';
 import {
@@ -146,101 +143,7 @@ describe('Sheet column planner', () => {
   });
 });
 
-describe('Sheet frame', () => {
-  const AREAS = [
-    { to: '/', label: 'Overview', end: true },
-    {
-      to: '/pool',
-      label: 'Pool',
-      pages: [{ to: '/pool/machines', label: 'Machines' }],
-    },
-  ];
-  it('renders the slots of the shared window in order, with the menu on top', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/pool']}>
-        <SheetFrame
-          header={<header data-s="header" />}
-          menu={<TopMenu items={AREAS} placement="top" />}
-          banner={<div data-s="banner" />}
-          status={<div data-s="status" />}
-          hints={<footer data-s="hints" />}
-        >
-          <p data-s="page" />
-        </SheetFrame>
-      </MemoryRouter>,
-    );
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'banner', 'page', 'status', 'hints']);
-    expect(html).not.toContain('data-menu="rail"');
-    expect(html).toContain('id="main"');
-    expect(html).not.toContain('ds-topmenu--rail');
-  });
-  it('draws a ruler of letters and hides the bar and ruler from assistive technology', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <SheetFrame header={null} menu={null}>
-          <p>page</p>
-        </SheetFrame>
-      </MemoryRouter>,
-    );
-    const top = container.querySelector('.sh-top');
-    expect(top?.getAttribute('aria-hidden')).toBe('true');
-    const letters = [...container.querySelectorAll('.sh-ruler__l')].map(
-      (e) => e.textContent,
-    );
-    expect(letters.length).toBeGreaterThanOrEqual(2);
-    expect(letters[0]).toBe('A');
-  });
-  it('numbers the blocks of every route page, from 1', () => {
-    for (const blocks of [1, 2, 5]) {
-      const { container, unmount } = render(
-        <MemoryRouter>
-          <SheetFrame header={null} menu={null}>
-            <div>
-              {Array.from({ length: blocks }, (_, i) => (
-                <section key={i}>block {i}</section>
-              ))}
-            </div>
-          </SheetFrame>
-        </MemoryRouter>,
-      );
-      const rows = [...container.querySelectorAll('[data-sh-row]')].map((e) =>
-        e.getAttribute('data-sh-row'),
-      );
-      expect(rows).toEqual(Array.from({ length: blocks }, (_, i) => String(i + 1)));
-      unmount();
-    }
-  });
-  it('moves the cursor with focus: the bar shows its address and content, the row is lit', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <SheetFrame header={null} menu={null}>
-          <div>
-            <section>
-              <button type="button">First</button>
-            </section>
-            <section>
-              <button type="button">Second one</button>
-            </section>
-          </div>
-        </SheetFrame>
-      </MemoryRouter>,
-    );
-    // the cursor starts in A1 (the page's first row), as in the prototype
-    expect(container.querySelector('.sh-bar__addr')?.textContent).toBe('A1');
-    const second = container.querySelectorAll('button')[1] as HTMLElement;
-    act(() => {
-      fireEvent.focus(second);
-    });
-    expect(container.querySelector('.sh-bar__addr')?.textContent).toBe(`${letter(0)}2`);
-    expect(container.querySelector('.sh-bar__text')?.textContent).toBe('Second one');
-    const rows = container.querySelectorAll('[data-sh-row]');
-    expect(rows[0]?.hasAttribute('data-sh-lit')).toBe(false);
-    expect(rows[1]?.getAttribute('data-sh-lit')).toBe('true');
-    expect(container.querySelector('.sh-ruler__l[data-lit="true"]')?.textContent).toBe(
-      letter(0),
-    );
-  });
+describe('Sheet preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<SheetPreview mode={mode} />)).toContain(

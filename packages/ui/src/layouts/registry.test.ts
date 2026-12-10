@@ -9,7 +9,6 @@ import {
   resolveSchemeId,
 } from '../themes';
 import { TERMINAL_LAYOUT } from './registry';
-import { SharedFrame } from './sharedFrame';
 import { PICTURE_IDS } from './visuals';
 import {
   DEFAULT_LAYOUT_SLUG,
@@ -95,7 +94,8 @@ describe('registry', () => {
 
   it('mounts the same Frame for every layout, with the same frame features, and no screen or Jobs flag (D442, D467, D474)', () => {
     for (const l of LAYOUTS) {
-      expect(l.Frame).toBe(SharedFrame);
+      // LOOK261 (D442; was `l.Frame` is the shared frame): no layout brings a frame of its own, the app mounts `Frame`.
+      expect(l).not.toHaveProperty('Frame');
       expect(l.numberKeys).toBe(true);
       expect(l.statTile).toEqual({ glyph: true, linkLine: true });
       expect(l.headerNeeds).toBe(true);
@@ -105,7 +105,6 @@ describe('registry', () => {
       expect(l.jobsBoard).toBeUndefined();
       expect(typeof l.Preview).toBe('function');
     }
-    expect(new Set(LAYOUTS.map((l) => l.Frame)).size).toBe(1);
     expect(LAYOUTS.map((l) => l.rootClass)).toEqual([
       'layout-terminal',
       ...LAYOUT_ORDER.slice(1).map((s) => `layout-${s}`),
@@ -114,6 +113,8 @@ describe('registry', () => {
 
   it("keeps Terminal's own bare entry for the layout context default", () => {
     expect(TERMINAL_LAYOUT.slug).toBe('current');
+    expect(TERMINAL_LAYOUT.Preview).toBe(LAYOUTS[0]?.Preview);
+    expect(TERMINAL_LAYOUT).not.toHaveProperty('Frame');
     expect(TERMINAL_LAYOUT.theme).toBe(DEFAULT_SCHEME_ID);
   });
 
