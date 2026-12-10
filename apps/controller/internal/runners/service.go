@@ -899,6 +899,9 @@ func (s *Service) removeRegistration(ctx context.Context, r Record, actor, actio
 	if err := s.Agent.RemoveRunner(ctx, r.MachineID, RemoveRequest{RunnerID: r.ID, ServiceName: r.ServiceName, RemoveToken: token, KeepFiles: keepFiles}); err != nil {
 		return fmt.Errorf("removal failed, the runner is left as it was: %w", err)
 	}
+	if err := s.deleteLeftRegistration(ctx, t, r); err != nil {
+		return err
+	}
 	if keepFiles {
 		s.audit(ctx, actor, action, r.MachineID, r.ID, r.Name)
 		return nil
@@ -907,6 +910,29 @@ func (s *Service) removeRegistration(ctx context.Context, r Record, actor, actio
 		return err
 	}
 	s.audit(ctx, actor, action, r.MachineID, r.ID, r.Name)
+	return nil
+}
+
+// deleteLeftRegistration deletes the GitHub registration of r when GitHub still
+// lists it after the agent finished: a pool container that is already stopped
+// cannot run its own deregistration, so the controller does it with its
+// installation token (CRSP795). A registration that is gone is success.
+func (s *Service) deleteLeftRegistration(ctx context.Context, t Target, r Record) error {
+	list, err := s.GitHub.ListRunners(ctx, t.InstallationID, t.Scope)
+	if err != nil {
+		return fmt.Errorf("the runner list cannot be read, so the removal of %s is not confirmed: %w", r.Name, err)
+	}
+	for _, g := range list {
+		if g.Name != r.Name && (r.GitHubRunnerID == 0 || g.ID != r.GitHubRunnerID) {
+			continue
+		}
+		if g.Busy {
+			return fmt.Errorf("runner %s has a job on GitHub; it waits until the job ends", r.Name)
+		}
+		if err := s.GitHub.DeleteRunner(ctx, t.InstallationID, t.Scope, g.ID); err != nil {
+			return fmt.Errorf("remove the registration of %s: %w", r.Name, err)
+		}
+	}
 	return nil
 }
 
@@ -952,16 +978,18 @@ func (s *Service) BeginRemove(ctx context.Context, id string, confirm bool, acto
 }
 
 func (s *Service) finishRemove(ctx context.Context, r Record, prev State, actor string) error {
-	d := s.drainFor(r)
-	err := d.Act(ctx, func(ctx context.Context) error {
-		if prev == Failed {
-			// A runner that never started has nothing to deregister with a
-			// token: take away what it left (UX-6).
-			return s.discardFailed(ctx, r, actor, "runner.remove")
-		}
-		_ = s.Store.SetRunnerState(ctx, r.ID, Removing, "idle; removing")
-		return s.removeRegistration(ctx, r, actor, "runner.remove", false)
-	})
+	var err error
+	if prev == Failed {
+		// A runner that never started has nothing to deregister with a token:
+		// take away what it left (UX-6). It runs no job, so it never waits in
+		// `finishing jobs`; a job GitHub still shows ends this with one reason.
+		err = s.discardFailed(ctx, r, actor, "runner.remove")
+	} else {
+		err = s.drainFor(r).Act(ctx, func(ctx context.Context) error {
+			_ = s.Store.SetRunnerState(ctx, r.ID, Removing, "idle; removing")
+			return s.removeRegistration(ctx, r, actor, "runner.remove", false)
+		})
+	}
 	if err != nil {
 		// The runner still works: put it back. A timeout asks the user; it never
 		// stops the job.
