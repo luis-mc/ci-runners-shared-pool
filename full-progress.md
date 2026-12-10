@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 13:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 14:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**34**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**35**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `CRSP801` Delivery 1.94.1 CI installer applied in full (D481)
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
 ## Releases in flight (2)
 
@@ -18,11 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 agents :done, r142p0, 2026-12-10T12:05, 2026-12-10T13:45
-  R142 ci :done, r142p1, 2026-12-10T13:45, 2026-12-10T14:35
-  R142 merge :done, r142p2, 2026-12-10T14:35, 2026-12-10T14:40
-  R142 install :active, r142p3, 2026-12-10T14:40, 2026-12-10T14:55
-  R142 Live :milestone, r142m, 2026-12-10T14:55, 0m
+  R142 agents :active, r142p0, 2026-12-10T14:53, 2026-12-10T16:35
+  R142 ci :r142p1, 2026-12-10T16:35, 2026-12-10T17:25
+  R142 merge :r142p2, 2026-12-10T17:25, 2026-12-10T17:30
+  R142 install :r142p3, 2026-12-10T17:30, 2026-12-10T17:45
+  R142 Live :milestone, r142m, 2026-12-10T17:45, 0m
   section RELEASE-149
   R149 agents :done, r149p0, 2026-12-10T11:25, 2026-12-10T12:25
   R149 ci :done, r149p1, 2026-12-10T12:25, 2026-12-10T13:05
@@ -37,14 +37,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~14:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI red 11:59; fix agent 12:05 ~100 min, CI ~50, tag+install 15</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~17:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>fix round 2 agent 14:53 ~100 min (D483/D484), CI ~50, tag+install 15</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>12:05</sub> | <sub>13:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>13:45</sub> | <sub>14:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>14:35</sub> | <sub>14:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>14:40</sub> | <sub>14:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:53</sub> | <sub>16:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:35</sub> | <sub>17:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:25</sub> | <sub>17:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>17:30</sub> | <sub>17:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -64,13 +64,13 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>**10 Dec ~13:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min (setup 10, apply 20, gate 30), CI ~40 min</sub> |
+| <sub>![On hold](https://img.shields.io/badge/On%20hold-6e7781?style=flat-square)</sub> | <sub>**10 Dec ~13:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min (setup 10, apply 20, gate 30), CI ~40 min</sub> |
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>0m 17s</sub> | <sub>[CI run 48536185380 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185380 "CI run 48536185380 · pull request on CRSP801-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>0m 01s</sub> | <sub>[dev-standards run 48536185418 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185418 "dev-standards run 48536185418 · pull request on CRSP801-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>elapsed 197m 02s</sub> | <sub>[website run 48536185301 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185301 "website run 48536185301 · pull request on CRSP801-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>elapsed 207m 02s</sub> | <sub>[website run 48536185301 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185301 "website run 48536185301 · pull request on CRSP801-integration")</sub> |
 
 <sub>CI as of 10 Dec 11:31 UTC · CI 3 workflows: 1 running, 2 passed</sub>
 
@@ -91,8 +91,8 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~14:55</sub> | <sub>rides RELEASE-142: fix agent to 13:45, CI ~50 min, tag+install 15</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~14:30</sub> | <sub>pool up 13:20; comics Linux jobs running ~40 min, then fixes</sub> |
+| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~17:45</sub> | <sub>rides RELEASE-142: fix agent to 16:35, CI ~50 min, tag+install 15</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~16:15</sub> | <sub>format fix agent 14:56 ~30 min, then comics CI ~45 min</sub> |
 
 </details>
 
@@ -111,7 +111,7 @@ gantt
 
 </details>
 
-## To do (2)
+## To do (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -120,10 +120,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
+| <sub>`LOOK267`</sub> | <sub>Console frame parity with prototype in every layout (audit, fix, guard)</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
-## Built, not released (179)
+## Built, not released (178)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -261,7 +262,6 @@ gantt
 | <sub>`CRSP779`</sub> | <sub>RELEASE-131 CI fix (codegen drift, docs T2, 13 e2e)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP780`</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP781`</sub> | <sub>RELEASE-131 CI fix 3: /help/settings scrolls sideways 4 px at 360 px</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
-| <sub>`CRSP800`</sub> | <sub>Four flaky console e2e tests pass every time, with the same strictness</sub> | <sub>10 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK69`</sub> | <sub>Setup section header above tabs</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK70`</sub> | <sub>Pool Overview and Queue Analysis match LOOK54</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK71`</sub> | <sub>Runners list: tags, grouped filters, resize</sub> | <sub>25 Nov ~07:00</sub> | <sub>—</sub> |
@@ -312,13 +312,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (55)
+## Shipped in the last 48 hours (56)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP800`</sub> | <sub>Four flaky console e2e tests pass every time, with the same strictness</sub> | <sub>RELEASE-148</sub> | <sub>10 Dec 14:48</sub> |
 | <sub>`CRSP802`</sub> | <sub>Pool supervisor never spins: stale listeners stopped, loops backed off</sub> | <sub>RELEASE-150</sub> | <sub>10 Dec 13:15</sub> |
 | <sub>`CRSP798`</sub> | <sub>Clean up now ends: done or failed with a reason, never 'Cleaning up' forever</sub> | <sub>RELEASE-146</sub> | <sub>10 Dec 08:08</sub> |
 | <sub>`CRSP799`</sub> | <sub>Starting a mirror wipe answers 'wiping', never a stale 'ready'</sub> | <sub>CRSP798</sub> | <sub>10 Dec 08:08</sub> |
@@ -377,15 +378,15 @@ gantt
 
 </details>
 
-## All tasks by feature (1282)
+## All tasks by feature (1283)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>8</sub> | <sub>132</sub> | <sub>637</sub> | <sub>828</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
+| <sub>project</sub> | <sub>8</sub> | <sub>131</sub> | <sub>638</sub> | <sub>828</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>53</sub> | <sub>205</sub> | <sub>266</sub> | <sub>78%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
