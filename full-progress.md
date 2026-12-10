@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 15:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 15:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**35**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**34**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -93,13 +93,14 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`CRSP803`</sub> | <sub>Pool container restart killed comics jobs; stale runner restart loop</sub> | <sub>10 Dec ~16:05</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~17:45</sub> | <sub>rides RELEASE-142: fix agent to 16:35, CI ~50 min, tag+install 15</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~16:15</sub> | <sub>format fix agent 14:56 ~30 min, then comics CI ~45 min</sub> |
 
@@ -385,14 +386,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1283)
+## All tasks by feature (1284)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>8</sub> | <sub>131</sub> | <sub>638</sub> | <sub>828</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>638</sub> | <sub>829</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>3</sub> | <sub>53</sub> | <sub>205</sub> | <sub>266</sub> | <sub>78%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
