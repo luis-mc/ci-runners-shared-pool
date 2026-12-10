@@ -5,6 +5,26 @@
 import { lazy, type ComponentType } from 'react';
 import type { LayoutSlug, OverviewScreenData } from './registry';
 
+/**
+ * LOOK260 (D458): the 11 pictures every layout offers as a view of Pool > Runs and Jobs, after List and Timeline, in
+ * the fixed order of the tab row (web-console 4.6). `VISUALS` below is still keyed by layout slug; group LOOK264 re-keys
+ * it by `PictureId` (entries unchanged).
+ */
+export const PICTURE_IDS = [
+  'steps',
+  'board',
+  'radar',
+  'tree',
+  'table',
+  'map',
+  'gates',
+  'telemetry',
+  'yard',
+  'session',
+  'worksheet',
+] as const;
+export type PictureId = (typeof PICTURE_IDS)[number];
+
 export type VisualJobState = 'waiting' | 'running' | 'passed' | 'failed';
 
 /** One job of the pool facts: running, waiting, or finished in the last 15 minutes. Times are epoch milliseconds. */

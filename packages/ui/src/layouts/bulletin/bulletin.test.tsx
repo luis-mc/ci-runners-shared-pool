@@ -249,10 +249,11 @@ describe('Bulletin frame (the prototype arrangement, CRSP511)', () => {
 
 describe('Bulletin page bodies (CRSP511 wave 3)', () => {
   it('brings a template for every route the registry says it arranges', () => {
+    // D442, D467: the registry entry arranges no screen of its own (registry.test.ts holds the check for every layout);
+    // the file's own constant still names its Overview template until LOOK264 deletes it.
     const entry = LAYOUTS.find((l) => l.slug === 'bulletin');
-    const named = Object.keys(entry?.screens ?? {}).sort();
-    expect(named).toEqual(['overview']);
-    expect(Object.keys(BULLETIN_LAYOUT.screens ?? {}).sort()).toEqual(named);
+    expect(Object.keys(entry?.screens ?? {})).toEqual([]);
+    expect(Object.keys(BULLETIN_LAYOUT.screens ?? {}).sort()).toEqual(['overview']);
   });
 });
 
