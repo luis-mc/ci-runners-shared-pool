@@ -38,7 +38,7 @@ const server = await createServer({
   logLevel: 'error',
 });
 await server.listen();
-const BASE = 'http://127.0.0.1:5291/themes-css/';
+const BASE = 'http://127.0.0.1:5291/';
 
 const browser = await chromium.launch(
   process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {},
