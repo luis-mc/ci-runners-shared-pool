@@ -105,6 +105,30 @@ function RimName({
   );
 }
 
+/** The system's name sits where no machine box is: the first spot (in the sector, from its middle outward, then around)
+ * that keeps clear of every machine's node, name and load bar. */
+function sysLabelAt(
+  s: { from: number; to: number; mid: number },
+  machines: readonly { at: { x: number; y: number } }[],
+): { x: number; y: number } {
+  const clear = (p: { x: number; y: number }) =>
+    machines.every(
+      (m) =>
+        p.x < m.at.x - 95 ||
+        p.x > m.at.x + 135 ||
+        p.y < m.at.y - 70 ||
+        p.y > m.at.y + 125,
+    );
+  const span = s.to - s.from;
+  for (const r of [92, 116, 140, 164, 188, 212, 236]) {
+    for (const f of [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9]) {
+      const p = polar(s.from + span * f, r);
+      if (clear(p)) return p;
+    }
+  }
+  return polar(s.mid, 222);
+}
+
 function OrbitMapView({
   model,
   layout,
@@ -123,7 +147,8 @@ function OrbitMapView({
     if (!el) return;
     const tell = () => {
       const w = el.getBoundingClientRect().width;
-      if (w > 0) el.style.setProperty('--rdr-k', String(VIEW_ORBIT.w / w));
+      // native size: a label is its size in pixels; scaled down (a phone): the text scales with the drawing
+      if (w > 0) el.style.setProperty('--rdr-k', w >= VIEW_ORBIT.w - 1 ? '1' : '1.6');
     };
     tell();
     const watch = new ResizeObserver(tell);
@@ -209,7 +234,7 @@ function OrbitMapView({
           const c = polar(s.to, 66);
           const d = polar(s.from, 66);
           const large = s.to - s.from > 180 ? 1 : 0;
-          const label = polar(s.mid, 92);
+          const label = sysLabelAt(s, layout.machines);
           const [w1, ...rest] = s.system.name.split(' ');
           return (
             <g key={s.system.id} data-odd={i % 2 === 1 ? 'true' : undefined}>

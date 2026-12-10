@@ -462,6 +462,7 @@ export function Workspace({
 }) {
   // The drawing fits the visible height: its top is told to the CSS, which sizes the stage from what is left.
   const stageRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
@@ -578,10 +579,17 @@ export function Workspace({
             ) : null}
           </div>
         )}
-        <div className="rdr-stage" ref={stageRef}>
+        <div className="rdr-stage" ref={stageRef} data-full={full || undefined}>
           {fixedView === 'map' ? (
             <div className="rdr-stage__pause">
               <PauseButton pause={pause} />
+            </div>
+          ) : null}
+          {fixedView === 'map' ? (
+            <div className="rdr-stage__full">
+              <Button onPress={() => setFull((v) => !v)} pressed={full}>
+                {full ? 'Fit to width' : 'Open full size'}
+              </Button>
             </div>
           ) : null}
           {main}
