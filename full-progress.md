@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 05:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 05:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**5**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**47**</sub> |
+| <sub>**2**</sub> | <sub>**4**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**48**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK262` Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks; `LOOK263` Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -25,10 +25,6 @@ gantt
   R142 merge :r142p4, 2026-12-10T09:15, 2026-12-10T09:20
   R142 install :r142p5, 2026-12-10T09:20, 2026-12-10T09:30
   R142 Live :milestone, r142m, 2026-12-10T09:30, 0m
-  section RELEASE-145
-  R145 merge :done, r145p0, 2026-12-10T05:06, 2026-12-10T05:07
-  R145 install :active, r145p1, 2026-12-10T05:07, 2026-12-10T05:30
-  R145 Live :milestone, r145m, 2026-12-10T05:30, 0m
 ```
 
 ### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
@@ -57,22 +53,6 @@ gantt
 | <sub>`LOOK260`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
-
-</details>
-
-### RELEASE-145 — Removing an idle pool runner finishes: no endless 'finishing jobs'
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~05:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Merge</sub> | <sub>05:06</sub> | <sub>05:07</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>05:07</sub> | <sub>05:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 </details>
 
@@ -306,13 +286,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (72)
+## Shipped in the last 48 hours (73)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP797`</sub> | <sub>Removing an idle pool runner finishes: no endless 'finishing jobs'</sub> | <sub>RELEASE-145</sub> | <sub>10 Dec 05:16</sub> |
 | <sub>`CRSP796`</sub> | <sub>Runner page answers in time: live checks run side by side under one deadline</sub> | <sub>RELEASE-144</sub> | <sub>10 Dec 03:59</sub> |
 | <sub>`CRSP795`</sub> | <sub>Runner removal finishes when the pool container is stopped</sub> | <sub>RELEASE-143</sub> | <sub>10 Dec 03:20</sub> |
 | <sub>`CRSP790`</sub> | <sub>RELEASE-140: CI shard balance fix (CRSP789 plan P0-P2)</sub> | <sub>RELEASE-140</sub> | <sub>10 Dec 01:28</sub> |
@@ -395,7 +376,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>131</sub> | <sub>632</sub> | <sub>823</sub> | <sub>82%</sub> |
+| <sub>project</sub> | <sub>8</sub> | <sub>131</sub> | <sub>633</sub> | <sub>823</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>50</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
