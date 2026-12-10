@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 05:16 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 05:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**4**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**48**</sub> |
+| <sub>**3**</sub> | <sub>**3**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**48**</sub> |
 
-![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK262` Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks; `LOOK263` Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks
+![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK262` Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks; `LOOK263` Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
 ## Releases in flight (1)
 
@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 agents :active, r142p0, 2026-12-10T01:24, 2026-12-10T05:35
-  R142 join :r142p1, 2026-12-10T05:35, 2026-12-10T06:05
+  R142 agents :done, r142p0, 2026-12-10T01:24, 2026-12-10T05:35
+  R142 join :active, r142p1, 2026-12-10T05:35, 2026-12-10T06:05
   R142 fix :r142p2, 2026-12-10T06:05, 2026-12-10T08:50
   R142 ci :r142p3, 2026-12-10T08:50, 2026-12-10T09:15
   R142 merge :r142p4, 2026-12-10T09:15, 2026-12-10T09:20
@@ -38,8 +38,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>01:24</sub> | <sub>05:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>05:35</sub> | <sub>06:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>01:24</sub> | <sub>05:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>05:35</sub> | <sub>06:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Fix</sub> | <sub>06:05</sub> | <sub>08:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>08:50</sub> | <sub>09:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>09:15</sub> | <sub>09:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -58,7 +58,18 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Needs you (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~05:00</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
+
+</details>
+
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -66,7 +77,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~09:30</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~05:00</sub> | <sub>blocked: Linux pool unrepairable from console (D1-D5, RELEASE-138)</sub> |
 
 </details>
 
