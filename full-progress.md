@@ -70,7 +70,7 @@ gantt
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>0m 17s</sub> | <sub>[CI run 48536185380 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185380 "CI run 48536185380 · pull request on CRSP801-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>0m 01s</sub> | <sub>[dev-standards run 48536185418 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185418 "dev-standards run 48536185418 · pull request on CRSP801-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>elapsed 105m 59s</sub> | <sub>[website run 48536185301 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185301 "website run 48536185301 · pull request on CRSP801-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>11:31 UTC</sub> | <sub>elapsed 127m 02s</sub> | <sub>[website run 48536185301 · pull request on CRSP801-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48536185301 "website run 48536185301 · pull request on CRSP801-integration")</sub> |
 
 <sub>CI as of 10 Dec 11:31 UTC · CI 3 workflows: 1 running, 2 passed</sub>
 
@@ -312,7 +312,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (58)
+## Shipped in the last 48 hours (55)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -374,9 +374,6 @@ gantt
 | <sub>`CRSP778`</sub> | <sub>Full Progress published by code (no model turn)</sub> | <sub>—</sub> | <sub>08 Dec 18:14</sub> |
 | <sub>`CRSP740`</sub> | <sub>Port Help from the review prototype to the console</sub> | <sub>CRSP724</sub> | <sub>08 Dec 15:00</sub> |
 | <sub>`CRSP765`</sub> | <sub>Check PRs #888 #894 #905 against main, close superseded (D402)</sub> | <sub>CRSP744</sub> | <sub>08 Dec 15:00</sub> |
-| <sub>`CRSP759`</sub> | <sub>CRSP overview: panes load (limit 200 over API max 100) and match the prototype</sub> | <sub>CRSP766</sub> | <sub>08 Dec 13:20</sub> |
-| <sub>`CRSP766`</sub> | <sub>RELEASE-133: CRSP overview loads and matches the prototype (hotfix on main)</sub> | <sub>RELEASE-133</sub> | <sub>08 Dec 13:20</sub> |
-| <sub>`CRSP771`</sub> | <sub>Owner review: every console page vs the prototype, differences report</sub> | <sub>—</sub> | <sub>08 Dec 13:19</sub> |
 
 </details>
 
