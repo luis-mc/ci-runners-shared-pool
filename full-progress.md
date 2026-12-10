@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 11:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 11:31 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**33**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**33**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -18,16 +18,22 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 agents :r142p0, 2026-12-10T11:24, 2026-12-10T12:15
+  R142 agents :active, r142p0, 2026-12-10T11:24, 2026-12-10T12:15
   R142 ci :r142p1, 2026-12-10T12:15, 2026-12-10T13:00
   R142 merge :r142p2, 2026-12-10T13:00, 2026-12-10T13:05
   R142 install :r142p3, 2026-12-10T13:05, 2026-12-10T13:20
   R142 Live :milestone, r142m, 2026-12-10T13:20, 0m
   section RELEASE-149
-  R149 agents :r149p0, 2026-12-10T11:25, 2026-12-10T12:25
+  R149 agents :active, r149p0, 2026-12-10T11:25, 2026-12-10T12:25
   R149 ci :r149p1, 2026-12-10T12:25, 2026-12-10T13:05
   R149 merge :r149p2, 2026-12-10T13:05, 2026-12-10T13:10
   R149 Live :milestone, r149m, 2026-12-10T13:10, 0m
+  section RELEASE-150
+  R150 agents :r150p0, 2026-12-10T11:40, 2026-12-10T13:10
+  R150 ci :r150p1, 2026-12-10T13:10, 2026-12-10T13:55
+  R150 merge :r150p2, 2026-12-10T13:55, 2026-12-10T14:00
+  R150 install :r150p3, 2026-12-10T14:00, 2026-12-10T14:15
+  R150 Live :milestone, r150m, 2026-12-10T14:15, 0m
 ```
 
 ### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
@@ -41,7 +47,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>11:24</sub> | <sub>12:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>11:24</sub> | <sub>12:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>12:15</sub> | <sub>13:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>13:00</sub> | <sub>13:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>13:05</sub> | <sub>13:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -68,9 +74,27 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>11:25</sub> | <sub>12:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>11:25</sub> | <sub>12:25</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>12:25</sub> | <sub>13:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>13:05</sub> | <sub>13:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+</details>
+
+### RELEASE-150 — Pool supervisor never spins: stale listeners stopped, loops backed off
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~14:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~90 min (cause + fix + tests), CI ~45 min, tag+install 15 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>11:40</sub> | <sub>13:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>13:10</sub> | <sub>13:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>13:55</sub> | <sub>14:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>14:00</sub> | <sub>14:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
@@ -84,7 +108,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~09:30</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~09:00</sub> | <sub>comics jobs end ~07:30, re-add runners ~07:40, one CI pass ~80 min</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~15:30</sub> | <sub>CRSP802 installed ~14:15, re-add runners + comics CI ~75 min</sub> |
 
 </details>
 
@@ -371,14 +395,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1281)
+## All tasks by feature (1282)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>8</sub> | <sub>132</sub> | <sub>636</sub> | <sub>827</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>9</sub> | <sub>132</sub> | <sub>636</sub> | <sub>828</sub> | <sub>82%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
