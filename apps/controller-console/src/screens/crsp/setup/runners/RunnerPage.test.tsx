@@ -75,4 +75,19 @@ describe('Runner page', () => {
     await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' });
     expect(screen.queryByText('Keep downloaded dependencies')).toBeNull();
   });
+
+  // CRSP795: the page loads for a runner in any state and keeps its actions.
+  it.each([
+    ['failed', 'removal failed, the runner is left as it was: stop failed (exit 1)'],
+    ['draining', 'removing its registrations, 2 of 2 left'],
+    ['removing', 'it is being removed'],
+  ])('loads for a runner that is %s and shows its actions', async (state, reason) => {
+    renderApp(withRunner({ state, reason }), '/pool/runners/r1');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'crsp-linux-1' }),
+    ).toBeTruthy();
+    expect(screen.queryByText('Loading the runner')).toBeNull();
+    expect(screen.getByRole('region', { name: 'More' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /^Remove/ }).length).toBeGreaterThan(0);
+  });
 });

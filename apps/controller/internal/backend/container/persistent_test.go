@@ -1,6 +1,7 @@
 package container
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -568,5 +569,31 @@ func TestHealPersistentVolumesSkipsNoPoolAndStoppedPool(t *testing.T) {
 	r.f.chowned = nil
 	if fixed, err := r.b.HealPersistentVolumes(ctx); err != nil || fixed || len(r.f.chowned) != 0 {
 		t.Fatalf("stopped pool: fixed=%v err=%v chowned=%v", fixed, err, r.f.chowned)
+	}
+}
+
+// CRSP795: stopping a runner in a pool container that is already stopped, or
+// gone, is success, and so is the deregistration step that cannot run there.
+func TestStopPersistentIsIdempotentWhenThePoolIsNotRunning(t *testing.T) {
+	r := newPersistentRig(t, 64000)
+	if _, err := r.b.StartPersistent(ctx, persistentSpec(), backend.StartConfig{Registration: "reg-tok"}); err != nil {
+		t.Fatal(err)
+	}
+	r.f.containers[PersistentPool].running = false
+	if err := r.b.stopPersistent(ctx, "p1"); err != nil {
+		t.Fatalf("stop in a stopped pool: %v", err)
+	}
+	if err := r.b.Deregister(ctx, backend.Handle{Ref: PersistentPool + ":p1"}, "rm-tok"); err != nil {
+		t.Fatalf("deregister in a stopped pool: %v", err)
+	}
+	delete(r.f.containers, PersistentPool)
+	if err := r.b.stopPersistent(ctx, "p1"); err != nil {
+		t.Fatalf("stop in a pool that is gone: %v", err)
+	}
+}
+
+func TestStopPersistentStillReportsOtherFailures(t *testing.T) {
+	if notRunningText(errors.New("stop failed (exit 1): permission denied")) {
+		t.Fatal("a permission error counted as stopped")
 	}
 }

@@ -187,7 +187,10 @@ type Machine struct {
 	// (scheduling R5.73, R5.75).
 	JobSlots, GateMaxWaitMin int
 	RunnerPeak               int
-	RunnerPeakRepo           string
+	// LinuxRunners is how many Linux pool runners the machine has and
+	// LinuxRunnersUsable how many of them can take a job (runner.linux).
+	LinuxRunners, LinuxRunnersUsable int
+	RunnerPeakRepo                   string
 	// DockerCompact is the Docker disk compact policy and what the agent
 	// reported; nil when the machine has no Docker disk file to compact.
 	DockerCompact *DockerCompact
