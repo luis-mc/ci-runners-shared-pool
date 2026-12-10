@@ -1,4 +1,4 @@
-// The layout contract (web-console 4.0 and 4.9a, CRSP467, LOOK260; design system UX-120). A Theme is a Layout plus a
+// The layout contract (web-console 4.0 and 4.9a, CRSP467, LOOK260). A Theme is a Layout plus a
 // Colour scheme and both are only CSS (D442): every layout draws the SAME frame (`sharedFrame.tsx`) and the same pages;
 // the layout is a root class and `data-layout` that scope its CSS (under `packages/ui/src/layouts/`) and a Preview for
 // the picker. The 10 slugs live here and nowhere else in the console; the server keeps its own list
