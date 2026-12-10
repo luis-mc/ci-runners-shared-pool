@@ -292,7 +292,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (70)
+## Shipped in the last 48 hours (69)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -368,7 +368,6 @@ gantt
 | <sub>`CRSP733`</sub> | <sub>Console port WP-B: run page and job page</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
 | <sub>`LOOK230`</sub> | <sub>Wizard part: failed label prop, stopped stays on its step (D386)</sub> | <sub>—</sub> | <sub>08 Dec 01:22</sub> |
 | <sub>`LOOK231`</sub> | <sub>Prototype page remounts 0.5 s after load (D387)</sub> | <sub>—</sub> | <sub>08 Dec 01:19</sub> |
-| <sub>`CRSP743`</sub> | <sub>Idle pool listeners burn ~20 cores (WSL timer storm)</sub> | <sub>—</sub> | <sub>08 Dec 01:10</sub> |
 
 </details>
 
