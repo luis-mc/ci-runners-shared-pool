@@ -1,73 +1,20 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 21:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 21:23 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**39**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**42**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-152
-  R152 ci :done, r152p0, 2026-12-10T19:12, 2026-12-10T19:57
-  R152 merge :done, r152p1, 2026-12-10T19:57, 2026-12-10T20:00
-  R152 install :done, r152p2, 2026-12-10T20:00, 2026-12-10T20:20
-  R152 Live :milestone, r152m, 2026-12-10T20:20, 0m
-```
-
-### RELEASE-152 — pool runner repairs after VM crashes, Windows list right
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~20:20**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
-
-**RELEASE-152 CI as of 21:19 UTC** · CI 7 workflows: 7 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Base image</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>in 8m 41s</sub> | <sub>[Base image run 48647965453 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48647965453 "Base image run 48647965453 · push on main")</sub> |
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>in 51s</sub> | <sub>[CI run 48647965514 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48647965514 "CI run 48647965514 · push on main")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>in 54s</sub> | <sub>[dev-standards run 48647965476 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48647965476 "dev-standards run 48647965476 · push on main")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>in 1m 16s</sub> | <sub>[Package run 48647965603 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48647965603 "Package run 48647965603 · push on main")</sub> |
-| <sub>Release</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:09 UTC</sub> | <sub>in 8m 22s</sub> | <sub>[Release run 48648103273 · push on v0.1.90](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48648103273 "Release run 48648103273 · push on v0.1.90")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>21:08 UTC</sub> | <sub>in 19s</sub> | <sub>[Train cleanup run 48647967751 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48647967751 "Train cleanup run 48647967751 · pull request on CRSP803-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:31 UTC</sub> | <sub>in 1m 22s</sub> | <sub>[website run 48640936747 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48640936747 "website run 48640936747 · pull request on CRSP803-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>19:12</sub> | <sub>19:57</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:57</sub> | <sub>20:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:00</sub> | <sub>20:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`CRSP808`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pool runner repairs: sync, damaged runner set aside, Windows RX list right</sub> | <sub>10 Dec ~18:37</sub> | <sub>—</sub> |
-
-</details>
-
-</details>
-
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`CRSP803`</sub> | <sub>Pool container restart killed comics jobs; stale runner restart loop</sub> | <sub>10 Dec ~21:40</sub> | <sub>v0.1.90 tagged 21:10; release build ~25 min, then install</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~23:00</sub> | <sub>RELEASE-152 CI+install ~21:15, then comics CI loop ~1 h 45</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~23:15</sub> | <sub>starts 21:25 after v0.1.90 Live; comics CI loop ~1 h 50</sub> |
 
 </details>
 
@@ -292,13 +239,16 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (72)
+## Shipped in the last 48 hours (75)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP803`</sub> | <sub>Pool container restart killed comics jobs; stale runner restart loop</sub> | <sub>—</sub> | <sub>10 Dec 21:23</sub> |
+| <sub>`CRSP807`</sub> | <sub>RELEASE-152: pool runner repairs after VM crashes, Windows list right</sub> | <sub>RELEASE-152</sub> | <sub>10 Dec 21:23</sub> |
+| <sub>`CRSP808`</sub> | <sub>Pool runner repairs: sync, damaged runner set aside, Windows RX list right</sub> | <sub>CRSP807</sub> | <sub>10 Dec 21:23</sub> |
 | <sub>`LOOK277`</sub> | <sub>Prototype: Repositories as one table, Live/History tabs dropped (D513)</sub> | <sub>—</sub> | <sub>10 Dec 21:08</sub> |
 | <sub>`LOOK276`</sub> | <sub>Flow view: run job graph (needs arrows, matrix box) on Runs tab + run page</sub> | <sub>—</sub> | <sub>10 Dec 20:20</sub> |
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>—</sub> | <sub>10 Dec 20:17</sub> |
@@ -381,7 +331,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>9</sub> | <sub>132</sub> | <sub>642</sub> | <sub>834</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>7</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>4</sub> | <sub>47</sub> | <sub>220</sub> | <sub>276</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>3</sub> | <sub>0</sub> | <sub>96</sub> | <sub>105</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
