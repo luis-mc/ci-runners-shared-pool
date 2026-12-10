@@ -69,7 +69,7 @@ describe('the page root', () => {
     expect(root.className.split(' ').sort()).toEqual(['layout-terminal', 'other']);
   });
 
-  it('applies a whole look: theme id, mode, graphs; data-theme-name and data-pal stay as they are', () => {
+  it('applies a whole look: theme id, name and palette from the scheme, mode, graphs (LOOK265, D459; the name and palette were left as they were)', () => {
     const root = document.documentElement;
     root.setAttribute('data-theme-name', 'terminal');
     root.setAttribute('data-pal', 'dracula');
@@ -78,6 +78,24 @@ describe('the page root', () => {
     expect(root.getAttribute('data-mode')).toBe('dark');
     expect(root.getAttribute('data-theme')).toBe('dark');
     expect(root.getAttribute('data-graphs')).toBe('dotted');
+    expect(root.getAttribute('data-theme-name')).toBe('nord');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    // Terminal palettes: name terminal plus the palette; green sets none.
+    applyLookRoot(resolveLook({ theme: 'terminal-amber' }));
+    expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.getAttribute('data-pal')).toBe('amber');
+    applyLookRoot(resolveLook({ theme: 'terminal-green' }));
+    expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    // A layout palette paints through the theme id alone, over Terminal's base.
+    applyLookRoot(resolveLook({ layout: 'neon', theme: 'radar-default' }));
+    expect(root.getAttribute('data-layout')).toBe('neon');
+    expect(root.getAttribute('data-theme-id')).toBe('radar-default');
+    expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    // No saved scheme: Terminal Dracula under every layout (D469).
+    applyLookRoot(resolveLook({ layout: 'bulletin' }));
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
     expect(root.getAttribute('data-pal')).toBe('dracula');
     applyLookRoot(resolveLook({}));

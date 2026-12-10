@@ -32,8 +32,8 @@ export const LAYOUT_SLUGS = [
 ] as const;
 export type LayoutSlug = (typeof LAYOUT_SLUGS)[number];
 
-/** The slug of the default layout: Radar (owner decision D326, 7 Dec 2026; was Bulletin, CRSP558). A saved choice always wins. */
-export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'radar';
+/** The slug of the default layout: Terminal (owner decisions D461 and D469, LOOK259; was Radar, D326, and Bulletin, CRSP558). A saved choice always wins. */
+export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'current';
 
 /** The order of the picker and of `LAYOUTS` (the LOOK258 prototype): Terminal first, then the other nine. */
 export const LAYOUT_ORDER: readonly LayoutSlug[] = [
@@ -459,7 +459,7 @@ export function isLayoutSlug(value: unknown): value is LayoutSlug {
   return typeof value === 'string' && (LAYOUT_SLUGS as readonly string[]).includes(value);
 }
 
-/** The layout of a slug; the default layout (Bulletin) for an unknown or missing slug (CRSP558), Terminal when the list holds neither. */
+/** The layout of a slug; the default layout (Terminal, D461) for an unknown or missing slug (CRSP558), Terminal when the list holds neither. */
 export function layoutOf(
   slug: unknown,
   layouts: readonly LayoutInfo[] = LAYOUTS,
