@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · updated 09 Dec 2026, 23:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
+**CI Runners Shared Pool** · updated 10 Dec 2026, 00:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.1
 
 | Needs you | Running | Waiting | On hold | To do | Built | Live | Dropped |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -282,7 +282,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (62)
+## Shipped in the last 48 hours (61)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -350,7 +350,6 @@ gantt
 | <sub>`LOOK230`</sub> | <sub>Wizard part: failed label prop, stopped stays on its step (D386)</sub> | <sub>—</sub> | <sub>08 Dec 01:22</sub> |
 | <sub>`LOOK231`</sub> | <sub>Prototype page remounts 0.5 s after load (D387)</sub> | <sub>—</sub> | <sub>08 Dec 01:19</sub> |
 | <sub>`CRSP743`</sub> | <sub>Idle pool listeners burn ~20 cores (WSL timer storm)</sub> | <sub>—</sub> | <sub>08 Dec 01:10</sub> |
-| <sub>`LOOK229`</sub> | <sub>Remove runner and Remove machine wizards</sub> | <sub>—</sub> | <sub>08 Dec 00:10</sub> |
 
 </details>
 
