@@ -23,7 +23,7 @@ import {
   useListFilters,
   useWhereDefs,
 } from '../../common/listParts';
-import { useFinishedJobs, useLiveJobs } from '../../common/model/hooks';
+import { useFinishedJobs, useLiveJobs, useLiveRuns } from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import { JobsBoard } from '../../common/stateBoards';
 import { JobsTimeline } from '../../common/jobsTimeline';
@@ -59,29 +59,35 @@ function JobsLive({ reload }: { reload: () => void }) {
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
   const live = useLiveJobs(listFilterOf(f));
   const finished = useFinishedJobs(listFilterOf(f), 30);
+  const liveRuns = useLiveRuns(listFilterOf(f));
   const jobState = f.state ?? '';
-  const failedCount = issues ? issues.stuck.length + issues.failed.length : 0;
   return (
     <Page>
       <JobsTop />
       <Load result={live} what="jobs" reload={reload}>
-        {({ rows }) => {
-          const running = rows.filter((j) => j.state === 'running');
-          const waiting = rows.filter((j) => j.state === 'waiting');
-          const stuck = new Set((issues?.stuck ?? []).map((j) => j.id));
+        {({ rows: liveRows }) => {
+          // LOOK291 (owner 10 Dec): a job that failed in a run still going stays in the list until its run ends, so
+          // Runs and Jobs agree and All is the sum of the state buttons (running + waiting + failed).
+          const activeRuns = new Set(
+            liveRuns.state === 'ready' ? liveRuns.data.rows.map((r) => r.def.id) : [],
+          );
+          const failed = (issues?.failed ?? []).filter((j) => activeRuns.has(j.run.id));
+          const running = liveRows.filter((j) => j.state === 'running');
+          const waiting = liveRows.filter((j) => j.state === 'waiting');
+          const rows = [...failed, ...waiting, ...running];
           const shown =
             jobState === 'running'
               ? running
               : jobState === 'waiting'
                 ? waiting
                 : jobState === 'failed'
-                  ? [...waiting.filter((j) => stuck.has(j.id)), ...(issues?.failed ?? [])]
+                  ? failed
                   : rows;
           const done = finished.state === 'ready' ? finished.data : undefined;
           const doneRows = !done
             ? []
             : jobState === 'failed'
-              ? (issues?.failed ?? [])
+              ? failed
               : jobState
                 ? []
                 : done.rows;
@@ -101,7 +107,7 @@ function JobsLive({ reload }: { reload: () => void }) {
               all: rows.length,
               running: running.length,
               waiting: waiting.length,
-              failed: failedCount,
+              failed: failed.length,
             }),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
@@ -122,11 +128,7 @@ function JobsLive({ reload }: { reload: () => void }) {
                 {view === 'board' ? (
                   <JobsBoard
                     waiting={
-                      jobState === 'failed'
-                        ? waiting.filter((j) => stuck.has(j.id))
-                        : jobState === 'running'
-                          ? []
-                          : waiting
+                      jobState === 'failed' || jobState === 'running' ? [] : waiting
                     }
                     running={
                       jobState === 'waiting' || jobState === 'failed' ? [] : running
@@ -135,7 +137,7 @@ function JobsLive({ reload }: { reload: () => void }) {
                     doneTotal={doneTotal}
                   />
                 ) : (
-                  <Pane title="Active jobs" count={shown.length}>
+                  <Pane title="Timeline" count={shown.length}>
                     {shown.length === 0 ? (
                       <Empty title={WORDS.noLiveJob} />
                     ) : (

@@ -57,13 +57,30 @@ const ADAPT_FROM = 700;
 
 /** The drawing's geometry for a frame of `w` pixels: rings drawn across as far as the frame allows once the room the
  * repository names need is kept at each side; down at least as far (the page scrolls). Text and boxes keep their size. */
-function geoFor(w: number, labelRoom: number, availH: number): Geo {
+/** LOOK288: the most the drawing and its text grow past native size when the frame is larger (full screen). */
+const MAX_GROW = 1.6;
+
+/** How far the frame is larger than the native 1260 x 1000 drawing, from 1 up to MAX_GROW: the text grows with it. */
+const growFor = (w: number, availH: number): number =>
+  Math.min(MAX_GROW, Math.max(1, Math.min(w / 1260, availH / 1000)));
+
+function geoFor(
+  w: number,
+  labelRoom: number,
+  availH: number,
+  grow: number,
+  full: boolean,
+): Geo {
+  // full screen (grow above 1): the drawing fills the stage up to MAX_GROW; its text grows only as far as the frame does
+  const cap = full ? MAX_GROW : 1;
   // one scale for both axes: the drawing stays a circle; it is as large as the frame's width (less the room the repository
   // names need) and the visible height allow, never above its native size nor below 0.85 of it (the page scrolls)
   const byW = (w / 2 - labelRoom) / RIM_R;
-  const byH = (availH / 2 - 56) / RIM_R;
-  const sc = Math.max(0.85, Math.min(1, byW, byH));
-  const h = Math.round(2 * (RIM_R * sc + 56));
+  // the margin keeps the rim labels in: 56 px on the page, 40 px in full screen where the stage is as tall as the screen
+  const m = full ? 40 : 56;
+  const byH = (availH / 2 - m) / RIM_R;
+  const sc = Math.max(0.85, Math.min(cap, byW, byH));
+  const h = Math.round(2 * (RIM_R * sc + m));
   return { cx: w / 2, cy: h / 2, sx: sc, sy: sc, w, h };
 }
 
@@ -101,20 +118,42 @@ function OrbitMapView({
   // distances adapt (LOOK279); narrower, the whole drawing scales with its text.
   const [frameW, setFrameW] = useState(0);
   const [availH, setAvailH] = useState(900);
+  const [full, setFull] = useState(false);
   useLayoutEffect(() => {
     const el = svg.current;
     if (!el) return;
     const tell = () => {
       const w = Math.round(el.getBoundingClientRect().width);
       setFrameW((old) => (old === w ? old : w));
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      const ah = Math.max(700, Math.round(window.innerHeight - top - 56));
+      // In full screen the stage is a column that fills the screen: the drawing fits the stage's own height.
+      const stage = el.closest<HTMLElement>('.rdr-stage');
+      const inFull = el.closest('.ds-view-frame[data-full]') !== null && stage !== null;
+      let ah: number;
+      if (inFull && stage) {
+        const cs = getComputedStyle(stage);
+        ah = Math.max(
+          300,
+          Math.round(
+            stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
+          ),
+        );
+      } else {
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        ah = Math.max(700, Math.round(window.innerHeight - top - 56));
+      }
       setAvailH((old) => (old === ah ? old : ah));
-      if (w > 0) el.style.setProperty('--rdr-k', w >= ADAPT_FROM ? '1' : '1.6');
+      setFull(inFull);
+      if (w > 0)
+        el.style.setProperty(
+          '--rdr-k',
+          w >= ADAPT_FROM ? String(inFull ? growFor(w, ah) : 1) : '1.6',
+        );
     };
     tell();
     const watch = new ResizeObserver(tell);
     watch.observe(el);
+    const st = el.closest('.rdr-stage');
+    if (st) watch.observe(st);
     window.addEventListener('resize', tell);
     return () => {
       watch.disconnect();
@@ -122,13 +161,14 @@ function OrbitMapView({
     };
   }, []);
   const adaptive = frameW >= ADAPT_FROM;
-  const met = useMetrics(svg, frameW + (adaptive ? 1 : 0));
+  const met = useMetrics(svg, frameW * 10000 + availH + (adaptive ? 1 : 0));
   const geo = useMemo(() => {
     if (!adaptive) return NATIVE_GEO;
     const names = layoutProp.repos.map((r) => met.w(r.repo.name.replace(/^[^/]+\//, '')));
-    const room = Math.min(190, Math.max(120, Math.max(0, ...names) + 44));
-    return geoFor(frameW, room, availH);
-  }, [adaptive, frameW, availH, met, layoutProp.repos]);
+    const grow = full ? growFor(frameW, availH) : 1;
+    const room = Math.min(190 * grow, Math.max(120, Math.max(0, ...names) + 44));
+    return geoFor(frameW, room, availH, grow, full);
+  }, [adaptive, frameW, availH, full, met, layoutProp.repos]);
   const layout = useMemo(
     () => (adaptive ? layoutOrbit(model, geo, met) : layoutProp),
     [adaptive, model, geo, met, layoutProp],

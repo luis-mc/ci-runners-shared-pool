@@ -25,7 +25,7 @@ export { noLogWord } from './words';
 const NOWHERE = { start: 0, end: 0, waiting: true } as const;
 
 /** The job's steps on its own clock, from the same JobView the log is built from. */
-function stepItems(
+export function stepItems(
   job: JobView,
   t: number,
   onStep?: (n: number) => void,

@@ -4,16 +4,8 @@
 // own axis ("+4 min"), several runs (Runs > Timeline, Jobs > Timeline, a repository's runs) on one clock axis with a
 // header row per run. A job line either picks the job (`onPick`, the run page's log) or opens its facts under it
 // (`jobFacts(job, 'line')`), never both. `RunPicker` is the shared `ChipsMulti` row of Runs > Timeline (the choice in `?runs=`).
-import {
-  ChipsMulti,
-  FactGrid,
-  RowTimeline,
-  Status,
-  type TLGroup,
-  type TLItem,
-} from '@snap/ui';
+import { ChipsMulti, RowTimeline, Status, type TLGroup, type TLItem } from '@snap/ui';
 import { useSearchParams } from 'react-router-dom';
-import { jobFacts } from './facts';
 import { clock, dur, repoShort } from './format';
 import { jobPath } from './links';
 import { runPath } from './paths';
@@ -157,7 +149,7 @@ export function jobLine(
     toLabel: 'Open the job and its log',
     ...(onPick
       ? { onPress: () => onPick(j.def.id), selected: picked === j.def.id }
-      : { detail: () => <FactGrid dense items={jobFacts(j, 'line')} /> }),
+      : { nav: true }),
   };
 }
 

@@ -53,6 +53,8 @@ export interface TLItem {
   /** LOOK281: a second line under the label (a job: "run title · CI #n · repo") and a third (where it runs). */
   sub?: string | undefined;
   where?: string | undefined;
+  /** LOOK291: the line is a link to `to` (a job under its run, a step needs none): no panel opens under it. */
+  nav?: boolean | undefined;
 }
 
 export interface TLGroup {
@@ -76,6 +78,16 @@ export interface TLGroup {
   /** The run's branch or PR and start, at the end of the name line. */
   aside?: string | undefined;
   items: readonly TLItem[];
+  /** LOOK291: child rows drawn by the page's own part (a job's steps, read when the group opens), on this timeline's axis. */
+  body?: ((api: { pct: (x: number) => string }) => ReactNode) | undefined;
+  /** LOOK291: the last child row, a small link ("Open the run"). */
+  open?: { to: string; label: string } | undefined;
+  /** LOOK292: this group starts folded (or open) whatever the timeline's `startFolded` says (the run page opens its picked job). */
+  folded?: boolean | undefined;
+  /** LOOK292: the group is the picked one (the run page's log shows it). */
+  selected?: boolean | undefined;
+  /** LOOK292: opening the group picks it. */
+  onSelect?: (() => void) | undefined;
 }
 
 export interface RowTimelineProps {
@@ -117,9 +129,12 @@ export function RowTimeline({
   const [open, setOpen] = useState('');
   // `flip` holds the groups the reader turned from the starting state (folded or open), so new groups start that way too.
   const [flip, setFlip] = useState<readonly string[]>([]);
-  const isFoldedId = (id: string) =>
-    startFolded ? !flip.includes(id) : flip.includes(id);
-  const all = groups.flatMap((g) => g.items);
+  const isFolded1 = (g: TLGroup) =>
+    (g.folded ?? startFolded) ? !flip.includes(g.id) : flip.includes(g.id);
+  // The axis spans the items and the bars of the group header rows (a job row has its steps only when it is open).
+  const all: Pick<TLItem, 'start' | 'end' | 'waitFrom' | 'forecast'>[] = groups.flatMap(
+    (g) => [...g.items, ...(g.bar ? [{ start: g.bar.start, end: g.bar.end }] : [])],
+  );
   const titled = groups.filter((g) => g.title);
   if (all.length === 0) return <Message tone="note">{emptyText}</Message>;
   const lo =
@@ -170,20 +185,22 @@ export function RowTimeline({
         <div className="ds-row-timeline__fold-all">
           <ExpandAll
             what="groups"
-            allOpen={titled.every((g) => !isFoldedId(g.id))}
-            allClosed={titled.every((g) => isFoldedId(g.id))}
-            onExpand={() => setFlip(startFolded ? titled.map((g) => g.id) : [])}
-            onCollapse={() => setFlip(startFolded ? [] : titled.map((g) => g.id))}
+            allOpen={titled.every((g) => !isFolded1(g))}
+            allClosed={titled.every((g) => isFolded1(g))}
+            onExpand={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => g.folded ?? startFolded).map((g) => g.id)])}
+            onCollapse={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => !(g.folded ?? startFolded)).map((g) => g.id)])}
           />
         </div>
       ) : null}
       <ul className="ds-row-timeline__rows" aria-label={label}>
         {groups.map((g) => {
-          const isFolded = isFoldedId(g.id);
-          const toggle = () =>
+          const isFolded = isFolded1(g);
+          const toggle = () => {
+            if (isFolded) g.onSelect?.();
             setFlip(
               flip.includes(g.id) ? flip.filter((id) => id !== g.id) : [...flip, g.id],
             );
+          };
           const lines = isFolded ? null : (
             <ul className="ds-row-timeline__jobs">
               {g.items.map((it) => (
@@ -195,6 +212,14 @@ export function RowTimeline({
                   onToggle={() => setOpen(open === it.id ? '' : it.id)}
                 />
               ))}
+              {g.body ? g.body({ pct }) : null}
+              {g.open ? (
+                <li className="ds-row-timeline__open">
+                  <Link className="ds-link" to={g.open.to}>
+                    {g.open.label}
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           );
           return (
@@ -203,6 +228,7 @@ export function RowTimeline({
               className="ds-row-timeline__group"
               data-run={g.bar ? '' : undefined}
               data-folded={isFolded || undefined}
+              data-selected={g.selected || undefined}
             >
               {g.title && g.bar ? (
                 <div
@@ -306,6 +332,30 @@ export function RowTimeline({
   );
 }
 
+/** LOOK291: child rows a page draws itself (a job's steps) in the timeline's own line style. */
+export function TimelineRows({
+  items,
+  pct,
+}: {
+  items: readonly TLItem[];
+  pct: (x: number) => string;
+}) {
+  const [open, setOpen] = useState('');
+  return (
+    <>
+      {items.map((it) => (
+        <Line
+          key={it.id}
+          it={it}
+          pct={pct}
+          open={open === it.id}
+          onToggle={() => setOpen(open === it.id ? '' : it.id)}
+        />
+      ))}
+    </>
+  );
+}
+
 function Line({
   it,
   pct,
@@ -333,7 +383,7 @@ function Line({
         data-forecast={it.forecast || undefined}
         data-selected={it.selected || undefined}
       >
-        {it.onPress && it.to ? (
+        {(it.onPress || it.nav || (!it.detail && !it.onOpen)) && it.to ? (
           // LOOK207: a line that picks (onPress) and has a page is a real link: a plain click or Enter picks it,
           // Ctrl, Cmd, Shift or a middle click opens the page (a new tab) as any link does.
           <Link
@@ -345,8 +395,9 @@ function Line({
             onClick={(e) => {
               if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
                 return;
+              if (!it.onPress) return;
               e.preventDefault();
-              it.onPress?.();
+              it.onPress();
             }}
           >
             <span className="ds-row-timeline__name">
@@ -367,7 +418,7 @@ function Line({
             </span>
             <span className="ds-row-timeline__value">{it.value}</span>
           </Link>
-        ) : (
+        ) : it.detail || it.onOpen ? (
           <button
             type="button"
             className="ds-row-timeline__line"
@@ -396,11 +447,31 @@ function Line({
             </span>
             <span className="ds-row-timeline__value">{it.value}</span>
           </button>
+        ) : (
+          <div className="ds-row-timeline__line" data-plain title={it.words}>
+            <span className="ds-row-timeline__name">
+              <span className="ds-row-timeline__glyph" aria-hidden="true">
+                {STATUS_GLYPH[it.status]}
+              </span>
+              <span className="ds-row-timeline__text">
+                <span className="ds-row-timeline__label">{it.label}</span>
+                {it.sub ? <span className="ds-row-timeline__sub">{it.sub}</span> : null}
+                {it.where ? (
+                  <span className="ds-row-timeline__sub">{it.where}</span>
+                ) : null}
+              </span>
+            </span>{' '}
+            <span className="ds-row-timeline__track" style={vars} aria-hidden="true">
+              {hasWait ? <span className="ds-row-timeline__wait" /> : null}
+              {it.waiting ? null : <span className="ds-row-timeline__bar" />}
+            </span>
+            <span className="ds-row-timeline__value">{it.value}</span>
+          </div>
         )}
       </li>
-      {open && !it.onPress ? (
+      {open && !it.onPress && (it.detail || it.onOpen) ? (
         <li className="ds-row-timeline__detail" id={detailId}>
-          {it.detail ? it.detail() : <p className="ds-row-timeline__words">{it.words}</p>}
+          {it.detail ? it.detail() : null}
           {it.to ? (
             <p className="ds-row-timeline__links">
               <Link className="ds-link" to={it.to}>

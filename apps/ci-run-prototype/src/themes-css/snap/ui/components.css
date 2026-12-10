@@ -6956,6 +6956,21 @@ a.ds-row-timeline__line {
 .ds-row-timeline__runtrack[data-status='off'] .ds-row-timeline__runbar {
   background: var(--ds-color-text-muted);
 }
+.ds-row-timeline__runtrack[data-status='waiting'] .ds-row-timeline__runbar {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-color-needs-you) 0 var(--ds-border-medium),
+    transparent var(--ds-border-medium) var(--ds-space-2)
+  );
+  border-block-start: var(--ds-border-thin) dashed var(--ds-color-needs-you);
+}
+/* LOOK291: a row with nothing more to show is plain: no hover, no press, no open state. */
+.ds-row-timeline__line[data-plain] {
+  cursor: default;
+}
+.ds-row-timeline__line[data-plain]:hover {
+  background: none;
+}
 .ds-row-timeline__runtrack[data-live] .ds-row-timeline__runbar {
   border-inline-end-style: dashed;
 }
@@ -8665,10 +8680,9 @@ fieldset.ds-chips {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* LOOK199: dense fact grid, as many facts to a row as fit. */
+/* LOOK199, LOOK291: dense fact grid; same flow as the plain one (cells take the room they need). */
 .ds-fact-grid[data-dense] {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
-  gap: var(--ds-space-2) var(--ds-space-4);
+  gap: var(--ds-space-2) var(--ds-space-5);
 }
 .ds-fact-grid[data-dense] .ds-fact-grid__item {
   gap: 0;
@@ -8690,27 +8704,25 @@ fieldset.ds-chips {
 .ds-waterfall[data-dense] .ds-waterfall__row {
   padding-block: 0;
 }
-/* Component 107: fact grid (CRSP518). Two facts to a row; one when the pane is under 30rem (container width). */
+/* Component 107: fact grid (CRSP518, LOOK291). The cells sit side by side as a row and take the room they need; the row
+   wraps only when the line is full, and a value stays on one line while the cell fits the line. */
 .ds-fact-grid__frame {
   container-type: inline-size;
   min-inline-size: 0;
 }
 .ds-fact-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ds-space-3) var(--ds-space-4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3) var(--ds-space-5);
   margin: 0;
-}
-@container (max-width: 30rem) {
-  .ds-fact-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .ds-fact-grid__item {
   display: grid;
   align-content: start;
   gap: var(--ds-space-1);
-  min-inline-size: 0;
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+  min-inline-size: min(8rem, 100%);
   padding-inline-start: var(--ds-space-3);
   border-inline-start: var(--ds-border-medium) solid var(--ds-color-primary);
 }
@@ -9427,15 +9439,26 @@ button.ds-stepboard__more {
 /* LOOK283: the frame of a live view with a Full screen button in its top-right corner. In full screen (the browser's own,
    or a fixed layer under the CRT overlay) only the view shows and it fills the screen; the radar fits the height. */
 .ds-view-frame {
+  position: relative;
   display: grid;
   gap: var(--ds-space-2);
   min-inline-size: 0;
 }
+/* The button sits INSIDE the view's top-right corner, the mirror of Pause (same inset); it adds no height. */
 .ds-view-frame__bar {
+  position: absolute;
+  inset-block-start: var(--ds-space-2);
+  inset-inline-end: var(--ds-space-2);
+  z-index: calc(var(--ds-z-base) + 2);
   display: flex;
   gap: var(--ds-space-3);
   align-items: center;
   justify-content: flex-end;
+}
+/* A picked radar node's card sits under the button, not over it. */
+.ds-view-frame .rdr-ws__card {
+  inset-block-start: calc(var(--ds-space-2) + var(--ds-target-min) + var(--ds-space-1));
+  max-block-size: calc(100% - var(--ds-target-min) - var(--ds-space-6));
 }
 .ds-view-frame__filters {
   margin-inline-end: auto;
@@ -9444,6 +9467,10 @@ button.ds-stepboard__more {
 }
 .ds-view-frame__body {
   min-inline-size: 0;
+}
+.ds-view-frame[data-full] .ds-view-frame__bar {
+  position: static;
+  inline-size: 100%;
 }
 .ds-view-frame[data-full] {
   box-sizing: border-box;
@@ -9460,10 +9487,77 @@ button.ds-stepboard__more {
   inset: 0;
   z-index: 2147482000;
 }
-/* The radar draws as large as fits: the whole picture within the screen's height, never cut. */
-.ds-view-frame[data-full] .rdr-svg {
-  inline-size: auto;
-  max-inline-size: 100%;
-  block-size: calc(100dvh - 7rem);
-  margin-inline: auto;
+/* The button takes the corner of the view's own header line: the timeline's Expand all / Collapse all and the board's
+   column heads make room for it, so no row is added. */
+.ds-view-frame:not([data-full]) .ds-row-timeline__fold-all {
+  padding-inline-end: 11rem;
+}
+/* LOOK291: a note that opens the view stops before the corner too, so its close button is never under the button. */
+.ds-view-frame:not([data-full]) .ds-message:first-child {
+  padding-inline-end: 11rem;
+}
+.ds-state-board__head {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  min-block-size: calc(var(--ds-target-min) + var(--ds-space-2));
+}
+/* Full screen is a column that fills the screen: the top line, then the view (it takes the rest of the height and
+   scrolls inside), then the legend pinned at the bottom (the radar's gate strip). Nothing is left empty below. */
+.ds-view-frame[data-full] {
+  display: flex;
+  flex-direction: column;
+}
+.ds-view-frame[data-full] .ds-view-frame__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.ds-view-frame[data-full] .ds-view-frame__body > * {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+.ds-view-frame[data-full] .ds-view-frame__body > .ds-pane {
+  display: flex;
+  flex-direction: column;
+}
+.ds-view-frame[data-full] .ds-view-frame__body > .ds-pane > .ds-pane__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+}
+.ds-view-frame[data-full] .ds-row-timeline,
+.ds-view-frame[data-full] .ds-state-board__cards {
+  align-content: start;
+}
+.ds-view-frame[data-full] .ds-state-board {
+  grid-template-rows: minmax(0, 1fr);
+}
+.ds-view-frame[data-full] .ds-state-board__column {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  overflow: auto;
+}
+.ds-view-frame[data-full] .ds-state-board__head {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--ds-color-page);
+}
+.ds-view-frame[data-full] .rdr-ws,
+.ds-view-frame[data-full] .rdr-ws__main {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.ds-view-frame[data-full] .rdr-ws > .rdr-ws__main {
+  flex: 1 1 auto;
+}
+.ds-view-frame[data-full] .rdr-ws__main > .rdr-stage {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: hidden;
+}
+.ds-view-frame[data-full] .rdr-ws__main > .rdr-gates {
+  flex: 0 0 auto;
 }

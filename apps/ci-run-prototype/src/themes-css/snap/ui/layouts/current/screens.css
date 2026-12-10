@@ -192,7 +192,8 @@
 
 /* Facts as the prototype draws them: the name at the left, the value at the right, one fact to a row. */
 .layout-terminal .current-page .ds-fact-grid {
-  grid-template-columns: minmax(0, 1fr);
+  flex-direction: column;
+  flex-wrap: nowrap;
   gap: var(--ds-space-2);
 }
 .layout-terminal .current-page .ds-fact-grid__item {
