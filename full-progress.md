@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 15:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
+**CI Runners Shared Pool** · last update 10 Dec 2026, 15:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**4**</sub> | <sub>**3**</sub> | <sub>**34**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**34**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -24,10 +24,10 @@ gantt
   R142 install :r142p3, 2026-12-10T17:30, 2026-12-10T17:45
   R142 Live :milestone, r142m, 2026-12-10T17:45, 0m
   section RELEASE-149
-  R149 agents :done, r149p0, 2026-12-10T11:25, 2026-12-10T12:25
-  R149 ci :done, r149p1, 2026-12-10T12:25, 2026-12-10T13:05
-  R149 merge :done, r149p2, 2026-12-10T13:05, 2026-12-10T13:10
-  R149 Live :milestone, r149m, 2026-12-10T13:10, 0m
+  R149 agents :r149p0, 2026-12-10T15:50, 2026-12-10T16:55
+  R149 ci :r149p1, 2026-12-10T16:55, 2026-12-10T17:35
+  R149 merge :r149p2, 2026-12-10T17:35, 2026-12-10T17:40
+  R149 Live :milestone, r149m, 2026-12-10T17:40, 0m
 ```
 
 ### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
@@ -73,7 +73,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![On hold](https://img.shields.io/badge/On%20hold-6e7781?style=flat-square)</sub> | <sub>**10 Dec ~13:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>agent ~60 min (setup 10, apply 20, gate 30), CI ~40 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~17:40**</sub> | <sub>[PR #984](https://github.com/luis-mc/ci-runners-shared-pool/pull/984)</sub> | <sub>agent 65 min (setup 10, apply 25, gate 30), CI ~40, merge 5</sub> |
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -85,9 +85,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>11:25</sub> | <sub>12:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>12:25</sub> | <sub>13:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>13:05</sub> | <sub>13:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>15:50</sub> | <sub>16:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>16:55</sub> | <sub>17:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>17:35</sub> | <sub>17:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
