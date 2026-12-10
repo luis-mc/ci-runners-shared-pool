@@ -292,7 +292,7 @@ const FIRST_RUNS: readonly RunDef[] = [
     workflow: 'CI',
     workflowFile: '.github/workflows/ci.yml',
     sha: '8e1d03a',
-    jobs: [2001, 2002],
+    jobs: [2001, 2002, 2003],
     artifacts: [],
   },
   {
@@ -379,6 +379,20 @@ const FIRST_JOBS: readonly JobDef[] = [
     waitWhy:
       'Waits for memory on GameRoomPC: 63% used of the 85% budget, this job needs about 8 GB more',
     steps: SHARD_STEPS,
+  },
+  {
+    // LOOK268: queued only when "go test (linux)" and the shard have passed, so until then it is "not queued yet".
+    id: 2003,
+    machine: 'gameroompc',
+    labels: ['linux', 'x64'],
+    name: 'package (linux)',
+    runId: 46929870120,
+    queuedAt: 150,
+    startAt: 156,
+    runner: 'gameroompc-pool-1-r1298238811',
+    slot: 1,
+    needsText: 'go test (linux) and web e2e (shard 2 of 4)',
+    steps: GO_STEPS,
   },
   {
     id: 3001,
