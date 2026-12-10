@@ -6,14 +6,14 @@
 :root[data-layout] .ds-frame .ds-page-header {
   --ps-paint: var(--ds-color-primary);
   --ps-w: 4px;
-  --ps-gap: var(--ds-space-3, 12px);
+  /* D484: the mark stands in the page gutter, so the title's letters start on the frame's one left edge */
+  --ps-gap: max(var(--ds-space-1, 4px), calc(var(--ds-page-gutter, 16px) - var(--ps-w)));
   --ps-out: 4px;
   --ps-tail-top: 0.12em;
   --ps-tail-bottom: 0.3em;
 }
 :root[data-layout] .ds-frame .ds-page-header .ds-h1 {
   position: relative;
-  margin-inline-start: calc(var(--ps-w) + var(--ps-gap));
   text-box: trim-both cap alphabetic;
   padding-block: var(--ps-tail-top) var(--ps-tail-bottom);
   margin-block: calc(var(--ps-out) - var(--ps-tail-top))
@@ -93,7 +93,6 @@
 }
 :root[data-layout='bulletin'] .ds-frame .ds-page-header {
   --ps-w: 12px;
-  --ps-gap: calc(var(--ds-space-1, 4px) * 4.5);
   --ps-paint: linear-gradient(
     180deg,
     var(--ds-color-note) 0 33.4%,
@@ -104,7 +103,6 @@
 @media (max-width: 599px) {
   :root[data-layout='bulletin'] .ds-frame .ds-page-header {
     --ps-w: 8px;
-    --ps-gap: var(--ds-space-3, 12px);
   }
 }
 /* Owner, 09 Dec 19:15: the live mark moved to the top bar, before the version, drawn as the version chip; its full
@@ -149,14 +147,7 @@
   margin-inline-start: 0;
 }
 /* Owner, 09 Dec 19:25: the lines under the title (lead, command line, facts that wrap) start where the title's letters
-   start, and keep a clear gap under the title's tails */
-:root[data-layout]
-  .ds-frame
-  .ds-page-header
-  .ds-page-header__text
-  > :not(.ds-h1, .ds-page-header__line) {
-  margin-inline-start: calc(var(--ps-w) + var(--ps-gap));
-}
+   start (D484: the frame's left edge), and keep a clear gap under the title's tails */
 :root[data-layout]
   .ds-frame
   .ds-page-header

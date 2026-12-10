@@ -23,6 +23,13 @@
   .ds-tab {
   padding-inline: var(--ds-space-2, 8px);
 }
+/* the box hangs into the gutter, so the first label of every row stays on the frame's one left edge (UX-69) and the
+   labels keep the row's gap; a phone's tab bar scrolls inside itself and keeps its boxes inside */
+@media (min-width: 600px) {
+  :root[data-layout]:not([data-layout='bulletin'], [data-layout='pixel']) .ds-frame .ds-tab {
+    margin-inline: calc(-1 * var(--ds-space-2, 8px));
+  }
+}
 /* Owner, 09 Dec 19:00: Phosphor's menu reads as one bar: one screen-ink frame round the list, the items side by side
    with a thin rule between them, the lit item filling its cell; its number keeps the lit ink. */
 :root[data-layout='phosphor'] .ds-frame .ds-topmenu__list {
@@ -53,7 +60,8 @@
 }
 
 /* Owner, 09 Dec 19:10: one tight rhythm, in every layout, from the menu to the page's views: menu -> section tabs
-   8 px, section tabs -> title 16 px, title -> page tabs 16 px, page tabs -> view tabs 12 px. Only the white space;
+   8 px, then (D484) every gap under the section tabs is the page's one gap --sp-gap: section tabs -> title, title ->
+   page tabs, page tabs -> filter controls. Only the white space;
    fonts and buttons keep their sizes. --sp-gap is the page's own row gap (set here so the margins can count on it),
    --sp-frame the frame's gap above the main area. */
 :root[data-layout] {
@@ -78,16 +86,10 @@
   margin-block-start: calc(var(--ds-space-2, 8px) - var(--sp-frame));
 }
 :root[data-layout] .ds-frame .ds-main > .ds-tabs:first-child {
-  margin-block-end: var(--ds-space-4, 16px);
+  margin-block-end: var(--sp-gap);
 }
 :root[data-layout] .ds-frame .ds-main:not(:has(> .ds-tabs:first-child)) {
   margin-block-start: calc(var(--ds-space-4, 16px) - var(--sp-frame));
-}
-:root[data-layout] .ds-frame .ds-page > .ds-page-header + .ds-tabs {
-  margin-block-start: calc(var(--ds-space-4, 16px) - var(--sp-gap));
-}
-:root[data-layout] .ds-frame .ds-page > .ds-tabs + .ds-page-controls {
-  margin-block-start: calc(var(--ds-space-3, 12px) - var(--sp-gap));
 }
 /* Sheet: its ruler row is the line between the menu and the page; it sits right under the menu, 8 px above the tabs */
 :root[data-layout='sheet'] .ds-frame .ds-main,
