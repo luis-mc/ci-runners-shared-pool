@@ -120,6 +120,9 @@ type Service struct {
 	// Services lists the OS services of a machine, from its agent. Nil means
 	// the service state is not known, so no runner shows `stopped` (UX-19).
 	Services func(ctx context.Context, machineID string) ([]backend.Found, error)
+	// SyncWanted tells a machine's persistent pool which runners crsp lists, so
+	// its supervisor starts no other (CRSP802). Nil means it is not told.
+	SyncWanted func(ctx context.Context, machineID string, names []string) error
 
 	// PoolRepos lists the repositories that use the pool, with the scope each
 	// registers in. Nil means no pool runner gets a registration (runners R5.88).

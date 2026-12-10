@@ -26,12 +26,9 @@ first=$(printf '%s\n' "$bad" | sed "s#$STATE/##; s#$DEPS/##; s/[|\r]/ /g")
 busy=0
 [ -e "$STATE/busy/$name" ] && busy=1
 if [ "$busy" = 0 ]; then
-  for c in /proc/[0-9]*/cmdline; do
-    tr '\0' ' ' <"$c" 2>/dev/null | grep -qF "$STATE/$name/bin/Runner.Worker" && {
-      busy=1
-      break
-    }
-  done
+  # one read of every command line (a process that ends meanwhile is no error)
+  cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
+  case "$cmds" in *"$STATE/$name/bin/Runner.Worker"*) busy=1 ;; esac
 fi
 if [ "$busy" = 1 ]; then
   printf 'DAMAGED|%s|%s|\n' "$name" "$first"
