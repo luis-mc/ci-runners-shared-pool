@@ -100,7 +100,7 @@ function measure(page: Page): Promise<Topbar> {
     };
     const h = box(header);
     const outside: string[] = [];
-    for (const e of header.querySelectorAll('*')) {
+    for (const e of Array.from(header.querySelectorAll<HTMLElement>('*'))) {
       if (!shown(e)) continue;
       const b = box(e);
       if (
@@ -120,11 +120,12 @@ function measure(page: Page): Promise<Topbar> {
       if (!e) throw new Error(`no ${sel} in the header`);
       return box(e);
     };
-    const product = header.querySelector('.ds-header__product') as HTMLElement;
+    const product = header.querySelector<HTMLElement>('.ds-header__product');
+    if (!product) throw new Error('no .ds-header__product in the header');
     let logoFont = 0;
-    for (const e of [product, ...product.querySelectorAll('*')]) {
+    for (const e of [product, ...Array.from(product.querySelectorAll<HTMLElement>('*'))]) {
       const own = Array.from(e.childNodes).some(
-        (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
+        (n: ChildNode) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
       );
       if (own && shown(e))
         logoFont = Math.max(logoFont, parseFloat(getComputedStyle(e).fontSize));
