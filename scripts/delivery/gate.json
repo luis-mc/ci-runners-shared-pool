@@ -3,9 +3,16 @@
   "track": "go",
   "local_gate": "smoke",
   "default_branch": "main",
-  "setup": ["go mod download", "go mod verify", "go list -mod=readonly -m all", "go list -mod=readonly -deps -test ./..."],
+  "setup": [
+    "go mod download",
+    "go mod verify",
+    "go list -mod=readonly -m all",
+    "go list -mod=readonly -deps -test ./..."
+  ],
   "timeout_minutes": 30,
-  "packages": {"kind": "go-modules"},
+  "packages": {
+    "kind": "go-modules"
+  },
   "widen_on": [
     "go.work",
     "go.work.sum",
@@ -14,25 +21,106 @@
     "scripts/delivery/"
   ],
   "lockfile_scope": "per-package",
-  "inert_paths": ["docs/**"],
-  "ui_paths": ["apps/controller-console/", "packages/ui/"],
+  "inert_paths": [
+    "docs/**"
+  ],
+  "ui_paths": [
+    "apps/controller-console/",
+    "packages/ui/"
+  ],
   "e2e_map": {
     "specs": [
-      {"spec": "e2e/tests/web-console/pool-jobs.spec.ts", "paths": ["apps/controller-console/src/screens/jobs/", "apps/controller-console/src/screens/pool/"]},
-      {"spec": "e2e/tests/web-console/ux-jobs-rows.spec.ts", "paths": ["apps/controller-console/src/screens/jobs/", "apps/controller-console/src/screens/pool/"]},
-      {"spec": "e2e/tests/web-console/ux-queue-rows.spec.ts", "paths": ["apps/controller-console/src/screens/pool/"]},
-      {"spec": "e2e/tests/design-layout.spec.ts", "paths": ["apps/controller-console/src/screens/pool/"]},
-      {"spec": "e2e/tests/web-console/pool-machines.spec.ts", "paths": ["apps/controller-console/src/screens/machines/"]},
-      {"spec": "e2e/tests/web-console/machines-panes.spec.ts", "paths": ["apps/controller-console/src/screens/machines/"]},
-      {"spec": "e2e/tests/web-console/registry.spec.ts", "paths": ["apps/controller-console/src/screens/registry/"]},
-      {"spec": "e2e/tests/web-console/repositories-panes.spec.ts", "paths": ["apps/controller-console/src/screens/repositories/"]},
-      {"spec": "e2e/tests/web-console/runners-images-doctor.spec.ts", "paths": ["apps/controller-console/src/screens/runners/", "apps/controller-console/src/screens/images/", "apps/controller-console/src/screens/doctor/"]},
-      {"spec": "e2e/tests/web-console/ux-runners-table.spec.ts", "paths": ["apps/controller-console/src/screens/runners/"]},
-      {"spec": "e2e/tests/web-console/notifications.spec.ts", "paths": ["apps/controller-console/src/screens/notices/"]}
+      {
+        "spec": "e2e/tests/web-console/pool-jobs.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/jobs/",
+          "apps/controller-console/src/screens/pool/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/ux-jobs-rows.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/jobs/",
+          "apps/controller-console/src/screens/pool/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/ux-queue-rows.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/pool/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/design-layout.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/pool/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/pool-machines.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/machines/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/machines-panes.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/machines/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/registry.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/registry/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/repositories-panes.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/repositories/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/runners-images-doctor.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/runners/",
+          "apps/controller-console/src/screens/images/",
+          "apps/controller-console/src/screens/doctor/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/ux-runners-table.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/runners/"
+        ]
+      },
+      {
+        "spec": "e2e/tests/web-console/notifications.spec.ts",
+        "paths": [
+          "apps/controller-console/src/screens/notices/"
+        ]
+      }
     ],
-    "full_on": ["playwright.config.ts", "e2e/tests/web-console/fixtures.ts", "e2e/tests/web-console/ux-guards.ts", "packages/ui/", "apps/controller-console/src/shell/", "apps/controller-console/src/App.tsx", "apps/controller-console/src/main.tsx"]
+    "full_on": [
+      "playwright.config.ts",
+      "e2e/tests/web-console/fixtures.ts",
+      "e2e/tests/web-console/ux-guards.ts",
+      "packages/ui/",
+      "apps/controller-console/src/shell/",
+      "apps/controller-console/src/App.tsx",
+      "apps/controller-console/src/main.tsx"
+    ]
   },
-  "fail_fast_order": ["secret-scan", "change-notes", "guards", "lint", "typecheck", "lint-windows", "lint-web", "unit"],
+  "fail_fast_order": [
+    "secret-scan",
+    "change-notes",
+    "guards",
+    "lint",
+    "typecheck",
+    "lint-windows",
+    "lint-web",
+    "unit"
+  ],
   "steps": [
     {
       "name": "secret-scan",
@@ -67,7 +155,9 @@
     {
       "name": "lint-windows",
       "scope": "changed+dependents",
-      "env": {"GOOS": "windows"},
+      "env": {
+        "GOOS": "windows"
+      },
       "run": "golangci-lint run --timeout=5m ./..."
     },
     {
@@ -85,19 +175,122 @@
       "scope": "ui-changed",
       "run": "{ [ -n \"${E2E_CHROMIUM_PATH:-}\" ] && [ -x \"$E2E_CHROMIUM_PATH\" ]; } || pnpm exec playwright install chromium && pnpm exec playwright test {e2e_specs}",
       "run_full": "{ [ -n \"${E2E_CHROMIUM_PATH:-}\" ] && [ -x \"$E2E_CHROMIUM_PATH\" ]; } || pnpm exec playwright install chromium && pnpm exec playwright test",
-      "env": {"CI": "true"}
+      "env": {
+        "CI": "true"
+      }
+    },
+    {
+      "name": "guards-ts",
+      "scope": "always",
+      "pre_push": true,
+      "run": "pnpm vitest run --project guard --testTimeout=10000",
+      "env": {
+        "CI": "true"
+      },
+      "track": "ts",
+      "paths": "ts"
+    },
+    {
+      "name": "mock-handler-guard",
+      "scope": "always",
+      "pre_push": true,
+      "run": "python3 scripts/delivery/mock_handler_guard.py --base-ref {base} || python scripts/delivery/mock_handler_guard.py --base-ref {base}",
+      "track": "ts",
+      "paths": "ts"
+    },
+    {
+      "name": "guards-go",
+      "scope": "always",
+      "pre_push": true,
+      "run": "go test -timeout 10s -run \"^TestGuard\" ./...",
+      "track": "go",
+      "paths": "go"
+    },
+    {
+      "name": "lint-ts",
+      "scope": "changed+dependents",
+      "pre_push": true,
+      "run": "pnpm turbo run lint --continue \"--filter=...[{base}]\"",
+      "run_full": "pnpm turbo run lint --continue",
+      "requires": [
+        "turbo"
+      ],
+      "fallback": {
+        "run": "pnpm run lint",
+        "requires": [
+          "script:lint"
+        ]
+      },
+      "track": "ts",
+      "paths": "ts"
+    },
+    {
+      "name": "typecheck-ts",
+      "scope": "changed+dependents",
+      "pre_push": true,
+      "run": "pnpm turbo run typecheck --continue \"--filter=...[{base}]\"",
+      "run_full": "pnpm turbo run typecheck --continue",
+      "requires": [
+        "turbo"
+      ],
+      "fallback": {
+        "run": "pnpm run typecheck",
+        "requires": [
+          "script:typecheck"
+        ]
+      },
+      "track": "ts",
+      "paths": "ts"
+    },
+    {
+      "name": "lint-go",
+      "scope": "changed+dependents",
+      "pre_push": true,
+      "run": "golangci-lint run --timeout=5m ./...",
+      "track": "go",
+      "paths": "go"
+    },
+    {
+      "name": "typecheck-go",
+      "scope": "changed+dependents",
+      "pre_push": true,
+      "run": "go vet ./...",
+      "track": "go",
+      "paths": "go"
+    },
+    {
+      "name": "unit-ts",
+      "scope": "changed+dependents",
+      "run": "pnpm vitest run --project web --project site --project ui --project design --testTimeout=10000 --passWithNoTests {affected_dirs}",
+      "run_full": "pnpm vitest run --project web --project site --project ui --project design --testTimeout=10000",
+      "env": {
+        "CI": "true"
+      },
+      "track": "ts",
+      "paths": "ts"
+    },
+    {
+      "name": "unit-go",
+      "scope": "changed",
+      "run": "go test -short -timeout 10s ./...",
+      "track": "go",
+      "paths": "go"
     }
   ],
   "always_on_guards": [
     {
       "name": "quarantine-valid",
       "command": "python3 scripts/delivery/quarantine_check.py check",
-      "inputs": [".delivery/quarantine.json"]
+      "inputs": [
+        ".delivery/quarantine.json"
+      ]
     },
     {
       "name": "gitleaksignore-no-additions",
       "command": "python3 scripts/ci/gitleaksignore_guard.py --base origin/main",
-      "inputs": [".gitleaksignore"]
+      "inputs": [
+        ".gitleaksignore"
+      ]
     }
   ]
 }
