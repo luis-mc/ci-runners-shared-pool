@@ -69,6 +69,7 @@ import {
 } from './runs7';
 import { VISUALS } from './visuals';
 import { SimProvider } from './sim';
+import { ProtoDumpProbe } from './protodump';
 import { applyChosenLook, loadedLayout } from './look';
 import {
   JOBS_HISTORY,
@@ -402,6 +403,7 @@ createRoot(root).render(
       <LayoutProvider layout={LAYOUT}>
         <KeyHintsProvider>
           <SimProvider>
+            <ProtoDumpProbe />
             <Suspense fallback={null}>
               <ReviewApp />
             </Suspense>
