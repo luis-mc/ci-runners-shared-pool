@@ -57,7 +57,7 @@
   --ds-page-padding: 16px;
   --ds-pane-inner: 12px;
   --ds-frame-narrow: 40rem;
-  --ds-frame-wide: 96rem;
+  --ds-frame-wide: 100%; /* LOOK279: the frame fills the window (was 96rem); every band, bar and strip follows this one token */
   --ds-frame-marketing: 72rem;
   --ds-measure-prose: 72ch;
   --ds-control-height: 44px;
