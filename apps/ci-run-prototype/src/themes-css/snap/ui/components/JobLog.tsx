@@ -84,6 +84,10 @@ export interface JobLogProps {
   focus?: JobLogFocus | undefined;
   /** The job's own page, linked once in the header (the run page shows one job's log at a time). */
   pageLink?: string | undefined;
+  /** LOOK292: the heading reads "<heading> \u00b7 <name>"; with `pageLink` the name is the link. */
+  heading?: string | undefined;
+  /** LOOK294: the person opened a step in the log: the page selects its row in the timeline. */
+  onPickStep?: ((n: number) => void) | undefined;
   /** CRSP724: a step with `loaded: false` was opened (by the person, by a failed or running step, or by a search hit): fetch its lines. */
   onOpenStep?: ((n: number) => void) | undefined;
   /** The words of a step that is fetching its lines ("Loading the lines of this step"). Needed with `loaded: false` steps. */
@@ -108,6 +112,8 @@ export function JobLog({
   highlight = '',
   focus,
   pageLink,
+  heading,
+  onPickStep,
   onOpenStep,
   loadingText = 'Loading the lines of this step.',
 }: JobLogProps) {
@@ -136,7 +142,14 @@ export function JobLog({
   const asked = useRef<Set<number>>(new Set());
   const lastLine = useRef<HTMLDivElement>(null);
 
+  // LOOK294: the steps the person opened by hand stay open when a timeline row picks another step.
+  const manual = useRef<Set<number>>(new Set());
   const reveal = (step: number, no: number, token: number) => {
+    if (no === 0) {
+      setOpen(new Set([...manual.current, step]));
+      setScroll({ step, no, token });
+      return;
+    }
     const s = steps.find((x) => x.n === step);
     const g = s ? groupOf(s, no) : undefined;
     setOpen((o) => new Set(o).add(step));
@@ -198,8 +211,12 @@ export function JobLog({
 
   useEffect(() => {
     if (!scroll) return;
-    const el = document.getElementById(`jl-${jobId}-${scroll.step}-${scroll.no}`);
-    el?.scrollIntoView?.({ block: 'center' });
+    const el = document.getElementById(
+      scroll.no === 0
+        ? `jl-step-${jobId}-${scroll.step}`
+        : `jl-${jobId}-${scroll.step}-${scroll.no}`,
+    );
+    el?.scrollIntoView?.({ block: scroll.no === 0 ? 'start' : 'center' });
   }, [scroll, jobId]);
 
   // Follow: the page, not a box inside it, scrolls to the last line of the running step while new lines arrive. Any
@@ -244,13 +261,19 @@ export function JobLog({
     const h = hits[i];
     if (h) reveal(h.step, h.no, Date.now());
   };
-  const flip = (n: number) =>
+  const flip = (n: number) => {
+    if (open.has(n)) manual.current.delete(n);
+    else {
+      manual.current.add(n);
+      onPickStep?.(n);
+    }
     setOpen((o) => {
       const x = new Set(o);
       if (x.has(n)) x.delete(n);
       else x.add(n);
       return x;
     });
+  };
   const flipGroup = (key: string) =>
     setGroups((o) => {
       const x = new Set(o);
@@ -281,13 +304,17 @@ export function JobLog({
     <section className="ds-job-log" aria-label={`Log of ${name}`}>
       <header className="ds-job-log__head">
         <JobLogIcon kind={kind} word={stateWord} />
-        <h3 className="ds-job-log__title">{name}</h3>
+        <h3 className="ds-job-log__title">
+          {heading ? `${heading} \u00b7 ` : ''}
+          {pageLink ? (
+            <Link className="ds-link" to={pageLink}>
+              {name}
+            </Link>
+          ) : (
+            name
+          )}
+        </h3>
         <span className="ds-job-log__sub">{sub}</span>
-        {pageLink ? (
-          <Link className="ds-link ds-job-log__page" to={pageLink}>
-            Open job page →
-          </Link>
-        ) : null}
         <div className="ds-job-log__tools">
           {search === 'own' ? (
             <>
@@ -445,6 +472,7 @@ function StepRow({
   const bodyId = `jl-body-${jobId}-${step.n}`;
   return (
     <li
+      id={`jl-step-${jobId}-${step.n}`}
       className="ds-job-log__step"
       data-kind={step.kind}
       data-open={open && canOpen ? '' : undefined}

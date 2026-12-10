@@ -3018,9 +3018,12 @@ legend > .ds-field__changed {
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
   cursor: pointer;
 }
-.ds-open-row:hover,
+.ds-open-row:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
 .ds-open-row[data-active] {
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
 }
 .ds-open-row__text {
   display: grid;
@@ -3176,7 +3179,7 @@ legend > .ds-field__changed {
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 .ds-waterfall__row[data-current] {
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
 }
 .ds-waterfall__label {
   display: flex;
@@ -3194,7 +3197,7 @@ legend > .ds-field__changed {
   cursor: pointer;
 }
 .ds-waterfall__open:hover {
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
 }
 .ds-waterfall__text {
   display: grid;
@@ -6650,9 +6653,13 @@ a.ds-stat:focus-visible {
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
   cursor: pointer;
 }
-.ds-row-timeline__line:hover,
+.ds-row-timeline__line:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
+/* LOOK289: an open or picked row takes the scheme's tint (10%) and a 1 px primary border (40%), never a grey and never an accent bar. */
 .ds-row-timeline__job[data-open] .ds-row-timeline__line {
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
 }
 .ds-row-timeline__name {
   display: flex;
@@ -6750,7 +6757,7 @@ a.ds-stat:focus-visible {
 }
 .ds-row-timeline__detail {
   padding: var(--ds-space-2) var(--ds-space-3);
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 .ds-row-timeline__links {
@@ -6800,8 +6807,16 @@ a.ds-stat:focus-visible {
   background: var(--ds-color-surface);
 }
 .ds-row-timeline__job[data-selected] .ds-row-timeline__line {
-  background: var(--ds-color-selection);
-  box-shadow: inset var(--ds-border-medium) 0 0 var(--ds-color-primary);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+/* LOOK292: the picked job of a run, as a header row (its steps under it, its log below). */
+.ds-row-timeline__group[data-selected] > .ds-row-timeline__run {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+.ds-row-timeline__group[data-run] > .ds-row-timeline__run:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
 }
 a.ds-row-timeline__line {
   text-decoration: none;
@@ -6825,7 +6840,7 @@ a.ds-row-timeline__line {
 }
 .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
   display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 11ch;
+  grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 11ch;
   gap: 0 var(--ds-space-3);
   margin-block-start: 0;
   padding: 0 var(--ds-space-2) var(--ds-space-2);
@@ -6920,6 +6935,11 @@ a.ds-row-timeline__line {
 .ds-row-timeline__runfoot > .ds-row-timeline__runmeta {
   grid-column: 1;
   grid-row: 2;
+  /* Where a job runs (line 2) is never cut with an ellipsis: it has the wider column and wraps when it must. */
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
 }
 .ds-row-timeline__runtrack {
   grid-column: 2;
@@ -7018,7 +7038,7 @@ a.ds-row-timeline__line {
   .ds-row-timeline__axis,
   .ds-row-timeline__line,
   .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 17ch;
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 17ch;
   }
 }
 /* LOOK211: the job log part (JobLog.tsx; first drawn by LOOK201): GitHub-like steps and log lines. Tokens only.
@@ -7348,7 +7368,7 @@ a.ds-row-timeline__line {
 }
 .ds-stepboard__card[aria-pressed='true'] {
   outline: var(--ds-border-medium) solid var(--ds-color-focus);
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
 }
 .ds-stepboard__card[data-moved='true'] {
   animation: ds-stepboard-arrive 300ms ease-out;
@@ -9061,7 +9081,7 @@ button.ds-runflow__node {
   min-block-size: var(--ds-target-min);
 }
 button.ds-runflow__node:hover {
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
 }
 .ds-runflow__node[data-status='ok'],
 .ds-runflow__group[data-status='ok'] {
@@ -9089,7 +9109,8 @@ button.ds-runflow__node:hover {
   );
 }
 .ds-runflow__node[data-current] {
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
 }
 .ds-runflow__text {
   display: grid;
@@ -9196,9 +9217,12 @@ button.ds-jobslist__row {
   min-block-size: var(--ds-target-min);
   align-items: center;
 }
-button.ds-jobslist__row:hover,
+button.ds-jobslist__row:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
 .ds-jobslist__row[data-current] {
-  background: var(--ds-color-selection);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
 }
 .ds-jobslist__row[data-status='ok'] {
   border-inline-start-color: var(--ds-color-done);
@@ -9560,4 +9584,30 @@ button.ds-stepboard__more {
 }
 .ds-view-frame[data-full] .rdr-ws__main > .rdr-gates {
   flex: 0 0 auto;
+}
+
+/* LOOK295 (D525): the run frame (SideFrame): the list at the start, the picked content beside it; on a phone the list is one
+   block on top. One section gap between the list and the content, and between the panes of the content. */
+.ds-sideframe {
+  display: grid;
+  grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
+  gap: var(--ds-space-6);
+  align-items: start;
+  min-inline-size: 0;
+}
+.ds-sideframe__side {
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.ds-sideframe__main {
+  display: grid;
+  gap: var(--ds-space-6);
+  min-inline-size: 0;
+}
+@media (max-width: 760px) {
+  .ds-sideframe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-4);
+  }
 }

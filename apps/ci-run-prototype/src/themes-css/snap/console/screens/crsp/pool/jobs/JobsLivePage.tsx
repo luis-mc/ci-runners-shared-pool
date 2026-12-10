@@ -12,6 +12,7 @@ import {
   ViewFrame,
   useNow,
 } from '@snap/ui';
+import { Navigate } from 'react-router-dom';
 import { Load } from '../../../common';
 import { useOverview } from '../../../pool/livePool';
 import { TimerAlert, UntrackedBusyNotice } from '../../../pool/poolPanes';
@@ -27,7 +28,7 @@ import { useFinishedJobs, useLiveJobs, useLiveRuns } from '../../common/model/ho
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import { JobsBoard } from '../../common/stateBoards';
 import { JobsTimeline } from '../../common/jobsTimeline';
-import { JobsTabs, useJobsView } from '../../common/views';
+import { JobsTabs, useJobsView, useRetiredViewPath } from '../../common/views';
 import { WORDS } from '../../common/words';
 import { JobsTop, useJobIssues } from './jobsTop';
 
@@ -47,6 +48,8 @@ function LiveNotices() {
 }
 
 export function JobsLivePage() {
+  const retired = useRetiredViewPath();
+  if (retired) return <Navigate to={retired} replace />;
   return <Reloadable>{(reload) => <JobsLive reload={reload} />}</Reloadable>;
 }
 

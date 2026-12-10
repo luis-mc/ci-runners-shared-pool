@@ -14,6 +14,8 @@ export { POOL_PATH, REPOSITORIES_PATH, SHARED_SERVICES_PATH as SHARED_PATH };
 
 export const setupArea: NavItem = {
   to: SETUP_ROOT,
+  // LOOK290: /pool/radar and /pool/map are Pool pages, so the Setup area is its own address /pool alone; each Setup page is marked by its own address.
+  end: true,
   label: 'Setup',
   pages: [
     { to: REPOSITORIES_PATH, label: 'Repositories' },

@@ -303,6 +303,8 @@ export function JobLogViewer({
   highlight = '',
   focus,
   pageLink = false,
+  heading,
+  onPickStep,
 }: {
   job: JobView;
   search?: 'own' | 'none' | undefined;
@@ -310,6 +312,10 @@ export function JobLogViewer({
   focus?: LogFocus | undefined;
   /** Link the job's own page once in the header (the run page shows one job's log at a time). */
   pageLink?: boolean | undefined;
+  /** LOOK292: the log's heading, "Steps and log": it reads "<heading> · <job name>". */
+  heading?: string | undefined;
+  /** LOOK294: the person opened a step in the log. */
+  onPickStep?: ((n: number) => void) | undefined;
 }) {
   const noLog = noLogWord(job);
   const enabled = noLog === undefined;
@@ -358,6 +364,8 @@ export function JobLogViewer({
             highlight={highlight}
             focus={focus}
             pageLink={pageLink}
+            heading={heading}
+            onPickStep={onPickStep}
           />
         );
       }}
@@ -373,6 +381,8 @@ function LoadedLog({
   highlight,
   focus,
   pageLink,
+  heading,
+  onPickStep,
 }: {
   job: JobView;
   head: ApiLog;
@@ -381,6 +391,8 @@ function LoadedLog({
   highlight: string;
   focus: LogFocus | undefined;
   pageLink: boolean;
+  heading: string | undefined;
+  onPickStep: ((n: number) => void) | undefined;
 }) {
   const steps = useMemo(
     () => stepsData(head, log.lines, log.loading),
@@ -411,6 +423,8 @@ function LoadedLog({
         highlight={highlight}
         focus={focus}
         pageLink={pageLink ? jobPath(job.def.id) : undefined}
+        heading={heading}
+        onPickStep={onPickStep}
         onOpenStep={log.openStep}
       />
       {log.truncated ? (

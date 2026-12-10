@@ -3,11 +3,12 @@
 // it runs, the bar, the bold time), flat, never grouped by run. Waiting jobs first (the longest wait on top), then running
 // jobs by start. Opening a job shows its steps as child rows on the same axis, ending with "Open the job and its log".
 import { Loading, Message, RowTimeline, TimelineRows, type TLGroup } from '@snap/ui';
+import { useState } from 'react';
 import { clock, dur, repoShort } from './format';
 import { stepItems } from './jobTimeline';
 import { jobPath } from './links';
 import { useJobView } from './model/hooks';
-import type { JobItem } from './model/types';
+import type { JobItem, JobView, RunView } from './model/types';
 import { jobStatus } from './states';
 import { WORDS, workflowRun } from './words';
 
@@ -34,15 +35,15 @@ const whereOf = (j: JobItem): string => {
 
 /** A job's steps as child rows: read when the row opens, on the parent's axis. */
 function StepRows({
-  item,
+  id,
   t,
   pct,
 }: {
-  item: JobItem;
+  id: number;
   t: number;
   pct: (x: number) => string;
 }) {
-  const { job } = useJobView(item.id);
+  const { job } = useJobView(id);
   if (job.state === 'ready')
     return <TimelineRows items={stepItems(job.data, t)} pct={pct} />;
   return (
@@ -93,7 +94,7 @@ export function JobsTimeline({
         live: j.state === 'running' || waiting,
       },
       to: jobPath(j.id),
-      body: ({ pct }) => <StepRows item={j} t={t} pct={pct} />,
+      body: ({ pct }) => <StepRows id={j.id} t={t} pct={pct} />,
     };
   });
   return (
@@ -104,6 +105,72 @@ export function JobsTimeline({
       now={t}
       tick={(x) => clock(x)}
       emptyText={emptyText}
+      legend={WORDS.lineLegend}
+    />
+  );
+}
+
+const whereOfView = (j: JobView): string => {
+  const d = j.def;
+  if (j.state === 'waiting')
+    return `${WORDS.jobWaitsForRunner}${d.labels.length ? ` (${WORDS.jobNeedsLabels} ${d.labels.join(', ')})` : ''}`;
+  if (j.state === 'upcoming' || j.state === 'skipped') return '';
+  return d.runner ? `${WORDS.jobOn} ${d.machineName} \u00b7 ${d.runner}` : `${WORDS.jobOn} ${d.machineName}`;
+};
+
+/** LOOK292: the Timeline tab of the run page. One header row per job (the same row as Jobs > Timeline), its steps as child
+ * rows when it opens, on the run's own axis. Opening a job also picks it: the log below shows it. The picked job starts
+ * open. */
+export function RunJobsTimeline({
+  run,
+  t,
+  picked,
+  onPick,
+}: {
+  run: RunView;
+  t: number;
+  picked: number | undefined;
+  onPick: (id: number) => void;
+}) {
+  const [first] = useState(picked);
+  const open = run.state === 'running' || run.state === 'failing' || run.state === 'waiting';
+  const from = run.startAt;
+  const edge = open ? t : run.startAt + run.elapsed;
+  const groups: TLGroup[] = run.jobs.map((j): TLGroup => {
+    const st = jobStatus(j.state);
+    const queued = j.state !== 'upcoming' && j.state !== 'skipped';
+    const waiting = j.state === 'waiting';
+    const start = queued ? j.def.queuedAt : from;
+    return {
+      id: String(j.def.id),
+      items: [],
+      title: j.def.name,
+      status: st.kind,
+      statusWord: st.word,
+      meta: whereOfView(j) || st.word,
+      aside: queued ? `${WORDS.timelineStarted} ${clock(j.def.startAt || start)}` : '',
+      value: waiting ? `waits ${dur(j.waited)}` : queued ? dur(j.elapsed) : st.word,
+      bar: queued
+        ? {
+            start,
+            end: waiting || j.state === 'running' ? t : (j.endedAt ?? edge),
+            live: j.state === 'running' || waiting,
+          }
+        : { start: edge, end: edge, live: false },
+      folded: j.def.id !== first,
+      selected: j.def.id === picked,
+      onSelect: () => onPick(j.def.id),
+      body: ({ pct }) => <StepRows id={j.def.id} t={t} pct={pct} />,
+    };
+  });
+  return (
+    <RowTimeline
+      label={`Jobs of ${run.def.title}`}
+      groups={groups}
+      from={from}
+      now={open ? t : undefined}
+      tick={(x) => (x <= from ? '0 s' : `+${dur(x - from)}`)}
+      emptyText={WORDS.noJobYet}
       legend={WORDS.lineLegend}
     />
   );

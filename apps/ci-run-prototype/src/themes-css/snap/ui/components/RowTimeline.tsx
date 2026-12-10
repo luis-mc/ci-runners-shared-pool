@@ -7,7 +7,7 @@
 // Bar positions are CSS variables (--ds-rt-a wait start, --ds-rt-b bar start, --ds-rt-c bar end, --ds-rt-now) drawn by the
 // `ds-row-timeline` block of components.css; tokens only. Built from shared parts (Status, FactGrid, Message, STATUS_GLYPH).
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from './Button';
 import { ExpandAll } from './ExpandAll';
 import { formatDuration } from './format';
@@ -86,7 +86,8 @@ export interface TLGroup {
   folded?: boolean | undefined;
   /** LOOK292: the group is the picked one (the run page's log shows it). */
   selected?: boolean | undefined;
-  /** LOOK292: opening the group picks it. */
+  /** LOOK292: pressing the header row picks the group (the run page's log shows it); the caret still folds it. Up and
+   * Down move the pick, Enter opens `to`, which is then not a link in the row. */
   onSelect?: (() => void) | undefined;
 }
 
@@ -126,6 +127,7 @@ export function RowTimeline({
   dense = false,
   startFolded = false,
 }: RowTimelineProps) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState('');
   // `flip` holds the groups the reader turned from the starting state (folded or open), so new groups start that way too.
   const [flip, setFlip] = useState<readonly string[]>([]);
@@ -195,10 +197,17 @@ export function RowTimeline({
       <ul className="ds-row-timeline__rows" aria-label={label}>
         {groups.map((g) => {
           const isFolded = isFolded1(g);
-          const toggle = () => {
-            if (isFolded) g.onSelect?.();
+          const toggle = () =>
             setFlip(
               flip.includes(g.id) ? flip.filter((id) => id !== g.id) : [...flip, g.id],
+            );
+          const pickable = groups.filter((x) => x.onSelect);
+          const move = (d: number) => {
+            const to = pickable[pickable.findIndex((x) => x.id === g.id) + d];
+            if (!to) return;
+            to.onSelect?.();
+            requestAnimationFrame(() =>
+              document.getElementById(`ds-rt-run-${to.id}`)?.focus(),
             );
           };
           const lines = isFolded ? null : (
@@ -233,10 +242,24 @@ export function RowTimeline({
               {g.title && g.bar ? (
                 <div
                   className="ds-row-timeline__run"
+                  id={`ds-rt-run-${g.id}`}
+                  tabIndex={g.onSelect ? 0 : undefined}
+                  aria-current={g.selected ? 'true' : undefined}
                   onClick={(ev) => {
                     if (g.nameless || (ev.target as HTMLElement).closest('a, button'))
                       return;
-                    toggle();
+                    if (g.onSelect) g.onSelect();
+                    else toggle();
+                  }}
+                  onKeyDown={(ev) => {
+                    if (!g.onSelect || ev.target !== ev.currentTarget) return;
+                    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+                      ev.preventDefault();
+                      move(ev.key === 'ArrowDown' ? 1 : -1);
+                    } else if (ev.key === 'Enter' && g.to) {
+                      ev.preventDefault();
+                      void navigate(g.to);
+                    }
                   }}
                 >
                   {g.nameless ? null : (
@@ -256,7 +279,7 @@ export function RowTimeline({
                       {g.lead ? (
                         <span className="ds-row-timeline__lead">{g.lead}</span>
                       ) : null}
-                      {g.to ? (
+                      {g.to && !g.onSelect ? (
                         <Link
                           className="ds-link ds-row-timeline__runname"
                           to={g.to}
@@ -418,7 +441,7 @@ function Line({
             </span>
             <span className="ds-row-timeline__value">{it.value}</span>
           </Link>
-        ) : it.detail || it.onOpen ? (
+        ) : it.detail || it.onOpen || it.onPress ? (
           <button
             type="button"
             className="ds-row-timeline__line"

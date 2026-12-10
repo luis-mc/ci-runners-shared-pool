@@ -39,6 +39,14 @@ const RunsHistoryPage = later(
     heading: 'Runs',
   },
 );
+const RadarPage = later(
+  () => import('./pool/pictures/PoolPicturePage').then((m) => m.RadarPage),
+  { heading: 'Radar' },
+);
+const PoolMapPage = later(
+  () => import('./pool/pictures/PoolPicturePage').then((m) => m.PoolMapPage),
+  { heading: 'Pool map' },
+);
 const JobsLivePage = later(
   () => import('./pool/jobs/JobsLivePage').then((m) => m.JobsLivePage),
   {
@@ -197,6 +205,8 @@ export const crspRoutes = (
     <Route path="jobs/history" element={<JobsHistoryPage />} />
     <Route path="jobs/issues" element={<Navigate to="/jobs?state=failed" replace />} />
     <Route path="jobs/:id" element={<JobPage />} />
+    <Route path="pool/radar" element={<RadarPage />} />
+    <Route path="pool/map" element={<PoolMapPage />} />
     <Route path="pool" element={<RepositoriesPage />} />
     <Route path="pool/repositories" element={<RepositoriesPage />} />
     <Route path="pool/repositories/add" element={<AddRepositoryPage />} />

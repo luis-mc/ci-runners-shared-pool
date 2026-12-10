@@ -29,7 +29,10 @@ function nodesOf(
       status: s.kind,
       word: s.word,
       sub:
-        j.state === 'running' || j.state === 'passed' || j.state === 'failed'
+        j.state === 'running' ||
+        j.state === 'passed' ||
+        j.state === 'failed' ||
+        j.state === 'timed out'
           ? dur(j.elapsed)
           : undefined,
       group: (bases.get(b) ?? 0) >= 3 ? b : undefined,
@@ -48,14 +51,20 @@ const groupText = (n: number, parts: readonly [string, number][]): string =>
 export function RunFlowView({
   run,
   pickJobs = true,
+  onPick,
+  currentId,
 }: {
   run: RunView;
   pickJobs?: boolean;
+  /** LOOK292: a job pressed in the flow is picked on the page (the address keeps `?job=`), not navigated to. */
+  onPick?: ((id: number) => void) | undefined;
+  currentId?: number | undefined;
 }) {
   const navigate = useNavigate();
   const nodes = nodesOf(
     run,
-    pickJobs ? (id) => void navigate(runPath(run.def.id, id)) : undefined,
+    onPick ?? (pickJobs ? (id) => void navigate(runPath(run.def.id, id)) : undefined),
+    currentId,
   );
   const edges = run.jobs.flatMap((j) =>
     (j.def.needs ?? []).map((n) => [n, j.def.name] as const),
@@ -77,12 +86,23 @@ export function RunFlowView({
   );
 }
 
-/** The "All jobs" list of the run page: a job opens its log; a matrix folds behind a chevron. */
-export function RunJobsView({ run, currentId }: { run: RunView; currentId?: number }) {
-  const navigate = useNavigate();
+/** The jobs of the run at the side of the run page (LOOK295): a job is picked (`?job=`), a matrix folds behind a chevron,
+ * and "Summary" above them is picked when no job is. */
+export function RunJobsView({
+  run,
+  currentId,
+  onPick,
+  summary,
+}: {
+  run: RunView;
+  currentId?: number | undefined;
+  onPick: (id: number) => void;
+  summary: { label: string; onOpen: () => void };
+}) {
   return (
     <RunJobsList
-      nodes={nodesOf(run, (id) => void navigate(runPath(run.def.id, id)), currentId)}
+      lead={{ ...summary, current: currentId === undefined }}
+      nodes={nodesOf(run, onPick, currentId)}
       label={WORDS.flowAllJobs}
       empty={WORDS.flowEmpty}
       groupText={groupText}

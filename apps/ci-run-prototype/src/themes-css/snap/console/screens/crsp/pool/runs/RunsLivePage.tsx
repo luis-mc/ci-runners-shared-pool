@@ -15,7 +15,7 @@ import {
   ViewFrame,
   useNow,
 } from '@snap/ui';
-import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import { Load } from '../../../common';
 import {
   FRAME_WORDS,
@@ -37,8 +37,7 @@ import type { RunView } from '../../common/model/types';
 import { RunsBoard } from '../../common/stateBoards';
 import { RunsTimeline } from '../../common/runsTimeline';
 import { fact, liveAt } from '../../common/titleLine';
-import { RunsTabs, runsPictureOf, useRunsView } from '../../common/views';
-import { VisualBody } from '../../common/VisualBody';
+import { RunsTabs, useRetiredViewPath, useRunsView } from '../../common/views';
 import { TOP_WORDS, WORDS } from '../../common/words';
 
 function LiveTimeline({ running, t }: { running: readonly RunView[]; t: number }) {
@@ -66,6 +65,8 @@ function useRunsWhere(machine: string, runner: string): Set<number> | undefined 
 }
 
 export function RunsLivePage() {
+  const retired = useRetiredViewPath();
+  if (retired) return <Navigate to={retired} replace />;
   return <Reloadable>{(reload) => <RunsLive reload={reload} />}</Reloadable>;
 }
 
@@ -78,12 +79,10 @@ function RunsLive({ reload }: { reload: () => void }) {
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
   const live = useLiveRuns(listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }));
   const ids = useRunsWhere(f.machine ?? '', f.runner ?? '');
-  const picture = runsPictureOf(view);
   const doneList = useFinishedRuns(
     listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }),
     30,
   );
-  const [shown, setShown] = useState<number | undefined>(undefined);
   return (
     <Page>
       <Load result={live} what="runs" reload={reload} heading="Runs">
@@ -106,16 +105,12 @@ function RunsLive({ reload }: { reload: () => void }) {
           const doneRuns =
             runState || !doneList || doneList.state !== 'ready' ? [] : doneList.data.rows;
           const defs = [
-            ...(picture
-              ? []
-              : [
-                  liveStateDef(runState, {
-                    all: running.length,
-                    running: going,
-                    waiting,
-                    failed: failing,
-                  }),
-                ]),
+            liveStateDef(runState, {
+              all: running.length,
+              running: going,
+              waiting,
+              failed: failing,
+            }),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
           ];
@@ -137,24 +132,11 @@ function RunsLive({ reload }: { reload: () => void }) {
                   filters={defs}
                   onChange={setF}
                   fold={false}
-                  count={
-                    picture
-                      ? shown === undefined
-                        ? ''
-                        : plural(shown, 'job', 'jobs')
-                      : plural(shownRuns.length, 'run', 'runs')
-                  }
+                  count={plural(shownRuns.length, 'run', 'runs')}
                 />
               </PageControls>
               <ViewFrame filters={defs} words={FRAME_WORDS}>
-                {picture ? (
-                  <VisualBody
-                    visual={picture.visual}
-                    view={picture.inner}
-                    where={{ repo: f.repo, machine: f.machine, runner: f.runner }}
-                    onCount={setShown}
-                  />
-                ) : ids === null ? (
+                {ids === null ? (
                   <Loading what="Loading the jobs" />
                 ) : view === 'board' ? (
                   <RunsBoard

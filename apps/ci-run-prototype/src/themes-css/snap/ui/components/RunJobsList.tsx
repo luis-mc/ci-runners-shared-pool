@@ -13,14 +13,20 @@ export function RunJobsList({
   label,
   empty,
   groupText,
+  lead,
 }: {
+  /** LOOK295: an entry above the jobs (the run's "Summary"); it is current when no job is. */
+  lead?: { label: string; current: boolean; onOpen: () => void } | undefined;
   nodes: readonly RunFlowNode[];
   label: string;
   empty: string;
   /** "8 jobs" and the word for the group row. */
   groupText: (n: number, parts: readonly [word: string, count: number][]) => string;
 }) {
-  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
+  // A group that holds the job on show starts open.
+  const [open, setOpen] = useState<ReadonlySet<string>>(
+    () => new Set(nodes.flatMap((n) => (n.current && n.group ? [n.group] : []))),
+  );
   if (nodes.length === 0) return <p className="ds-runflow__empty">{empty}</p>;
   const size = new Map<string, number>();
   nodes.forEach((n) => n.group && size.set(n.group, (size.get(n.group) ?? 0) + 1));
@@ -33,7 +39,7 @@ export function RunJobsList({
           {STATUS_GLYPH[n.status]}
         </span>
         <span className="ds-runflow__name">{n.label}</span>
-        <span className="ds-runflow__sub">{n.word}</span>
+        <span className="ds-runflow__sub">{n.sub ?? n.word}</span>
       </>
     );
     return (
@@ -104,6 +110,20 @@ export function RunJobsList({
   });
   return (
     <ul className="ds-jobslist__list" aria-label={label}>
+      {lead ? (
+        <li className="ds-jobslist__item">
+          <button
+            type="button"
+            className="ds-jobslist__row"
+            data-current={lead.current || undefined}
+            aria-current={lead.current ? 'true' : undefined}
+            data-list-row
+            onClick={lead.onOpen}
+          >
+            <span className="ds-runflow__name">{lead.label}</span>
+          </button>
+        </li>
+      ) : null}
       {items}
     </ul>
   );

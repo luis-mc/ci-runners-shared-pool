@@ -131,6 +131,7 @@ export * from './components/FilterBar';
 export * from './components/RowTimeline';
 export * from './components/StateBoard';
 export * from './components/ViewFrame';
+export * from './components/SideFrame';
 export * from './components/JobLog';
 export * from './components/RowDetail';
 export * from './components/MoreSection';

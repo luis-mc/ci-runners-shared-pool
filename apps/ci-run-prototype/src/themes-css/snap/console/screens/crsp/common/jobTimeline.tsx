@@ -5,11 +5,12 @@
 // seconds since 1970; a step the controller dated (`startedAt`, `endedAt`) sits where GitHub put it, an undated step
 // follows the one before it.
 import {
-  CardGrid,
   FactGrid,
   PercentMeter,
   RowTimeline,
   Spark,
+  Stack,
+  Text,
   type TLItem,
 } from '@snap/ui';
 import type { Schemas } from '../../../api/api';
@@ -71,8 +72,9 @@ export function stepItems(
       words: has
         ? `${s.name}: ${s.state === 'running' ? 'running for' : s.state === 'failed' ? 'failed after' : s.state === 'cancelled' ? 'cancelled after' : 'took'} ${dur(s.secs)}, from ${clock(from)}.`
         : `${s.name}: ${value}.`,
-      onPress: onStep ? () => onStep(s.n) : undefined,
-      selected: picked === s.n,
+      // LOOK294: only a step that ran has a log to open; a step that did not run is a plain row.
+      onPress: onStep && has ? () => onStep(s.n) : undefined,
+      selected: has && picked === s.n,
     };
   });
   return [wait, ...steps];
@@ -181,10 +183,10 @@ export function JobUsage({
   );
   if (!ran || !usage)
     return (
-      <p>
+      <Text>
         On {d.runner ? where : d.machineName}.{' '}
         {ran ? 'Nothing was measured for this job.' : WORDS.usageEmpty}
-      </p>
+      </Text>
     );
   const live = job.state === 'running';
   const span = `${clock(d.startAt)} to ${live ? `now (${clock(t)})` : clock(d.startAt + job.elapsed)}`;
@@ -197,10 +199,10 @@ export function JobUsage({
   const last = usage.cpuSeries[usage.cpuSeries.length - 1] ?? usage.cpuAvg;
   const unit = usage.unit === '%' ? '%' : '';
   return (
-    <CardGrid columns={1}>
-      <p>
+    <Stack>
+      <Text>
         On {where}. {WORDS.usageLead}
-      </p>
+      </Text>
       <FactGrid
         dense
         items={[
@@ -237,6 +239,6 @@ export function JobUsage({
           },
         ]}
       />
-    </CardGrid>
+    </Stack>
   );
 }

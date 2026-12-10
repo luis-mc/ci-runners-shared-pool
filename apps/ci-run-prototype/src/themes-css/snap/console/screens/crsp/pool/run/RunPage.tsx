@@ -1,39 +1,39 @@
-// CRSP733 WP-B (prototype LOOK119, LOOK201, LOOK207, LOOK212 `RunScreen`): the run page. Title and lead, the failure line, the
-// run's facts, its jobs on one clock (a job line picks that job's log, each job name is a link to its page), the log of the
-// picked job, one search over every job's log, the actions, and ONE collapsed "More" section that keeps what the console
-// shipped and the prototype has no place for. The page passes data only: every part is from @crsp/ui or `crsp/common`.
+// CRSP733 WP-B, LOOK292, LOOK295 (D525): the run page, shaped like GitHub's run page, and the job page with it (one screen).
+// Header: the run's title and number, its state and the run's actions in one row. Under it the frame: the run's jobs as a
+// list at the side (Summary above them; matrix jobs folded), and the picked thing beside it. With Summary picked (the
+// address `/runs/<id>`): the run's facts and the Timeline | Flow tabs. With a job picked (`?job=`): that job's facts, its
+// steps on one clock and "Steps and log" (`JobPanel`). A job pressed in the list, in the Timeline or in the Flow sets the
+// same `?job=`; nothing navigates away. The page passes data only: every part is from `@snap/ui` or `crsp/common`.
 import {
   FactGrid,
+  Cluster,
   Message,
   MoreSection,
   Page,
   PageHeader,
   Pane,
-  SearchBar,
+  SideFrame,
   Stack,
-  Table,
-  Button,
+  Tabs,
   Text,
-  type Column,
 } from '@snap/ui';
-import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
-import { RunActionBar } from '../../common/actions';
+import { RunActions } from '../../common/actions';
 import { RunLead, runCrumbs, usePageCrumbs } from '../../common/crumbs';
 import { FailureNote } from '../../common/failure';
 import { runFacts } from '../../common/facts';
-import { JobLogViewer, Marked, type LogFocus } from '../../common/jobLog';
+import { dur } from '../../common/format';
+import { RunJobsTimeline } from '../../common/jobsTimeline';
 import { useNowSeconds } from '../../common/model/hooks';
 import { useRunPage, type RunPageData } from '../../common/model/pages';
-import { useRunLogSearch, type RunLogHit } from '../../common/model/seams';
-import type { RunDef, RunView } from '../../common/model/types';
-import { RUN_WORDS } from '../../common/runPageWords';
-import { WORDS } from '../../common/words';
+import type { RunDef } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
-import { RunsTimeline } from '../../common/runsTimeline';
-import { runLabel } from '../../common/words';
+import { RUN_WORDS } from '../../common/runPageWords';
+import { runStatus } from '../../common/states';
+import { WORDS, runLabel } from '../../common/words';
+import { JobPanel } from './JobPanel';
 import { RunMore } from './RunMore';
 
 export function RunPage() {
@@ -76,148 +76,98 @@ function RunBody({
   const def = run.def;
   const session = useSession();
   const now = useNowSeconds();
+  const [params, setParams] = useSearchParams();
   usePageCrumbs(runCrumbs(run));
+  // The picked job: `?job=`; a job that is not in this run is Summary. Old job links land here too (`/jobs/<id>`).
+  const job = run.jobs.find((j) => String(j.def.id) === params.get('job'));
+  const tab = params.get('view') === 'flow' ? 'flow' : 'timeline';
+  const select = (id: number | undefined) => {
+    const next = new URLSearchParams(params);
+    next.delete('step');
+    next.delete('line');
+    if (id === undefined) next.delete('job');
+    else next.set('job', String(id));
+    setParams(next, { replace: true });
+  };
   const fail = run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out');
+  const st = runStatus(run.state);
   return (
     <Stack>
-      <PageHeader title={runLabel(def)} />
-      <RunLead run={def} extra={attemptWords(def) || undefined} />
-      {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
-      {run.state === 'cancelled' && def.note ? (
-        <Message tone="note">{def.note}</Message>
-      ) : null}
-      <Pane title="Run">
-        <FactGrid dense items={runFacts(run, 'page')} />
-      </Pane>
-      <RunLogs run={run} now={now} />
+      <PageHeader
+        title={runLabel(def)}
+        action={
+          <Cluster end>
+            <RunActions
+              run={run}
+              canChange={session.can('admin')}
+              whyNot={session.whyNot('admin')}
+              onChanged={onChanged}
+            />
+          </Cluster>
+        }
+      />
+      <RunLead
+        run={def}
+        extra={[`${st.word} \u00b7 ${dur(run.elapsed)}`, attemptWords(def)]
+          .filter(Boolean)
+          .join(' \u00b7 ')}
+      />
+      <SideFrame
+        label={RUN_WORDS.jobsOfRun}
+        toggle={RUN_WORDS.showJobs}
+        side={
+          <RunJobsView
+            run={run}
+            currentId={job?.def.id}
+            onPick={select}
+            summary={{ label: RUN_WORDS.summary, onOpen: () => select(undefined) }}
+          />
+        }
+      >
+        {job ? (
+          <JobPanel key={job.def.id} jobId={job.def.id} />
+        ) : (
+          <>
+            {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
+            {run.state === 'cancelled' && def.note ? (
+              <Message tone="note">{def.note}</Message>
+            ) : null}
+            <Pane title="Run">
+              <FactGrid dense items={runFacts(run, 'page')} />
+            </Pane>
+            <Stack>
+              <Tabs
+                label={RUN_WORDS.jobsViews}
+                tabs={[
+                  { id: 'timeline', label: WORDS.runsViewTimeline },
+                  { id: 'flow', label: WORDS.runsViewFlow },
+                ]}
+                current={tab}
+                onChange={(id) => {
+                  const next = new URLSearchParams(params);
+                  if (id === 'flow') next.set('view', 'flow');
+                  else next.delete('view');
+                  setParams(next, { replace: true });
+                }}
+              />
+              <Pane
+                title={tab === 'flow' ? WORDS.runsViewFlow : RUN_WORDS.timeline}
+                count={run.jobs.length}
+              >
+                {tab === 'flow' ? (
+                  <RunFlowView run={run} onPick={select} currentId={undefined} />
+                ) : (
+                  <RunJobsTimeline run={run} t={now} picked={undefined} onPick={select} />
+                )}
+              </Pane>
+            </Stack>
+          </>
+        )}
+      </SideFrame>
       <MoreSection title={RUN_WORDS.moreTitle}>
         <Text tone="muted">{RUN_WORDS.moreRun}</Text>
         <RunMore data={data} onAttempt={onAttempt} onChanged={onChanged} />
       </MoreSection>
-      <RunActionBar
-        run={run}
-        canChange={session.can('admin')}
-        whyNot={session.whyNot('admin')}
-        onChanged={onChanged}
-      />
     </Stack>
-  );
-}
-
-interface ResultRow {
-  hit: RunLogHit;
-  job: string;
-}
-
-/**
- * The run as GitHub shows it: its jobs on one clock (a job line picks that job; its name opens the job page), the picked
- * job's log, and one search over the logs of every job. The search needs the controller's run-wide search (a seam, CRSP728):
- * while it is not there the box is not drawn and the job's log has its own search.
- */
-function RunLogs({ run, now }: { run: RunView; now: number }) {
-  const [params, setParams] = useSearchParams();
-  const [q, setQ] = useState('');
-  const [results, setResults] = useState(true);
-  const [focus, setFocus] = useState<LogFocus | undefined>(undefined);
-  const wanted = run.jobs.find((j) => String(j.def.id) === params.get('job'));
-  const first =
-    run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out') ??
-    run.jobs.find((j) => j.state === 'running') ??
-    run.jobs[0];
-  const job = wanted ?? first;
-  const searching = q.trim().length >= 2;
-  const found = useRunLogSearch(run.def.id, searching ? q : '');
-  const select = (id: number) => {
-    const next = new URLSearchParams(params);
-    next.set('job', String(id));
-    setParams(next, { replace: true });
-    setFocus(undefined);
-  };
-  const rows: ResultRow[] = useMemo(
-    () =>
-      (found ?? []).map((hit) => ({
-        hit,
-        job: run.jobs.find((j) => j.def.id === hit.jobId)?.def.name ?? `Job ${hit.jobId}`,
-      })),
-    [found, run],
-  );
-  const columns: Column<ResultRow>[] = [
-    { id: 'job', header: 'Job', cell: (r) => r.job, grow: 1 },
-    { id: 'step', header: 'Step', cell: (r) => `Step ${r.hit.step}`, secondary: true },
-    { id: 'line', header: 'Line', cell: (r) => String(r.hit.no), secondary: true },
-    {
-      id: 'text',
-      header: 'Text',
-      cell: (r) => <Marked text={r.hit.text} query={q} />,
-      grow: 3,
-    },
-  ];
-  const pick = (r: ResultRow) => {
-    select(r.hit.jobId);
-    setResults(false);
-    setFocus({ step: r.hit.step, no: r.hit.no, token: Date.now() });
-  };
-  if (!job) return null;
-  const showResults = found !== undefined && searching && results;
-  const body = showResults ? (
-    rows.length > 0 ? (
-      <Table
-        caption={RUN_WORDS.searchResults}
-        columns={columns}
-        rows={rows}
-        rowKey={(r) => `${r.hit.jobId}-${r.hit.step}-${r.hit.no}`}
-        oneLine
-        action={{
-          label: 'Open',
-          press: (r) => ({ onPress: () => pick(r) }),
-          name: (r) => `${r.job}, step ${r.hit.step}, line ${r.hit.no}`,
-        }}
-        onPick={pick}
-      />
-    ) : (
-      <Text tone="muted">{RUN_WORDS.noLogLine(q.trim())}</Text>
-    )
-  ) : (
-    <Stack>
-      {found !== undefined && searching ? (
-        <Text>
-          {RUN_WORDS.matches(rows.length)}{' '}
-          <Button onPress={() => setResults(true)}>{RUN_WORDS.backToResults}</Button>
-        </Text>
-      ) : null}
-      <JobLogViewer
-        key={job.def.id}
-        job={job}
-        search={found === undefined ? 'own' : 'none'}
-        highlight={found !== undefined && searching ? q : ''}
-        focus={focus}
-        pageLink
-      />
-    </Stack>
-  );
-  return (
-    <>
-      <Pane title={RUN_WORDS.timeline} count={run.jobs.length}>
-        <RunsTimeline runs={[run]} t={now} header="summary" />
-      </Pane>
-      <Pane title={WORDS.runsViewFlow} count={run.jobs.length}>
-        <RunFlowView run={run} />
-      </Pane>
-      <Pane title={WORDS.flowAllJobs} count={run.jobs.length}>
-        <RunJobsView run={run} currentId={job.def.id} />
-      </Pane>
-      {found !== undefined ? (
-        <SearchBar
-          value={q}
-          onChange={(v) => {
-            setQ(v);
-            setResults(true);
-          }}
-          label={RUN_WORDS.searchLogs}
-          placeholder={RUN_WORDS.searchLogsPlaceholder}
-        />
-      ) : null}
-      {body}
-    </>
   );
 }
