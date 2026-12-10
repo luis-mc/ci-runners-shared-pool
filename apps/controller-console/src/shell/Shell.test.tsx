@@ -41,7 +41,16 @@ describe('the shell (R5.3)', () => {
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['CRSP', 'Pool', 'Setup', 'Doctor', 'Analytics', 'Settings', 'Help']);
+      // D442: the menu numbers its areas in every layout (the shared frame's numbered menu).
+    ).toEqual([
+      '1CRSP',
+      '2Pool',
+      '3Setup',
+      '4Doctor',
+      '5Analytics',
+      '6Settings',
+      '7Help',
+    ]);
     expect(
       within(nav).getByRole('link', { name: 'CRSP' }).getAttribute('aria-current'),
     ).toBe('page');

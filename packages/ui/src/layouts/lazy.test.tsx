@@ -140,14 +140,17 @@ describe('lazyLayout screens (CRSP508)', () => {
 });
 
 describe('the registry', () => {
-  it('keeps Terminal eager and every other layout on demand, with its own root class and default theme', async () => {
-    expect(LAYOUTS[0]).toBe(TERMINAL_LAYOUT);
-    for (const l of LAYOUTS.slice(1)) {
-      expect(l.rootClass).toBe(`layout-${l.slug}`);
-      expect(l.theme).toBe(defaultThemeAlias(l.slug));
-      const parts = await (l as { load?: () => Promise<LayoutParts> }).load?.();
-      expect(typeof parts?.Frame).toBe('function');
-      expect(typeof parts?.Preview).toBe('function');
+  // LOOK260 (D442): every layout draws the one shared frame; only its Preview is a chunk. The frame is not lazy any more.
+  it('keeps every layout on the shared frame, with its own root class and the one default scheme', () => {
+    for (const l of LAYOUTS) {
+      expect(l.rootClass).toBe(
+        l.slug === 'current' ? 'layout-terminal' : `layout-${l.slug}`,
+      );
+      expect(l.theme).toBe('terminal-dracula');
+      expect(typeof l.Frame).toBe('function');
+      expect(typeof l.Preview).toBe('function');
     }
+    expect(new Set(LAYOUTS.map((l) => l.Frame)).size).toBe(1);
+    expect(LAYOUTS[0]?.slug).toBe(TERMINAL_LAYOUT.slug);
   });
 });

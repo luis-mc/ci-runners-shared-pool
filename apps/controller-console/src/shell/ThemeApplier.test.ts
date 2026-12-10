@@ -149,7 +149,8 @@ describe('a reply from before CRSP468', () => {
     mount(new MockApi().on('GET', '/api/v1/me/preferences', { theme: 'light' }));
     await waitFor(() => expect(root.getAttribute('data-theme')).toBe('light'));
     expect(root.getAttribute('data-layout')).toBe('radar');
-    expect(root.getAttribute('data-theme-id')).toBe('radar-default');
+    // D461, D469: a scheme is free of the layout; no saved scheme paints Terminal Dracula under every layout.
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
   });
 });
 

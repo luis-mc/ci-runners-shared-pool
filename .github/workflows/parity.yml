@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: 'Scopes, comma separated: radar (full matrix), terminal, bulletin (default preset), smoke (16 layouts at 1300 px)'
+        description: 'Scopes, comma separated: radar (full matrix), terminal, bulletin (default preset), smoke (10 layouts at 1300 px), themes (LOOK260: 10 layouts x every page x 360, 393 and 1300 px against the Themes as CSS prototype; run it alone)'
         required: false
         default: 'radar,terminal,bulletin,smoke'
       pages:
@@ -32,6 +32,8 @@ permissions:
 env:
   # The prototype is pinned: the harness compares against the approved review build, not a moving branch.
   PROTOTYPE_SHA: d39fc0e85579f46927fbedd6fb30d5b8a748baa7
+  # The `themes` scope compares against the Themes as CSS prototype (LOOK258, D442), at its own pinned commit.
+  THEMES_PROTOTYPE_SHA: 203692ea1cbcf26f3bd0737d050d819356427ca5
 
 jobs:
   parity:
@@ -50,16 +52,30 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Fetch the pinned prototype commit
+        env:
+          SCOPE: ${{ inputs.scope }}
         run: |
           set -eu
-          git fetch --no-tags origin LOOK119-ci-run-prototype
-          git cat-file -e "$PROTOTYPE_SHA^{commit}"
-          git worktree add "$RUNNER_TEMP/proto" "$PROTOTYPE_SHA"
+          case ",$SCOPE," in
+            *,themes,*)
+              git fetch --no-tags origin LOOK258-topbars
+              SHA="$THEMES_PROTOTYPE_SHA" ;;
+            *)
+              git fetch --no-tags origin LOOK119-ci-run-prototype
+              SHA="$PROTOTYPE_SHA" ;;
+          esac
+          git cat-file -e "$SHA^{commit}"
+          git worktree add "$RUNNER_TEMP/proto" "$SHA"
       - name: Build the prototype from the worktree
         working-directory: ${{ runner.temp }}/proto
+        env:
+          SCOPE: ${{ inputs.scope }}
         run: |
           pnpm install --frozen-lockfile
           pnpm --filter ci-run-prototype exec vite build
+          case ",$SCOPE," in
+            *,themes,*) pnpm --filter ci-run-prototype exec vite build -c vite.themes.config.ts ;;
+          esac
       - name: Build the console
         run: pnpm --filter controller-console exec vite build
 

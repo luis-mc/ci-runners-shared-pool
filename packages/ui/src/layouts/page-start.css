@@ -1,0 +1,180 @@
+/* Owner, 09 Dec 19:05 - 19:20: where the menu ends and the page starts. Every page title (every page header, Help
+   included) has a mark at its left in the layout's own ink, subtle. The mark is the title's own ::before, so it covers
+   the title only (never the lead or command lines under it), lines up with the letters (the title box is trimmed to
+   the cap height and the baseline) and never cuts a letter's tail (the box keeps room for tails as padding and gives
+   it back as margin). Bulletin keeps its ANSI mark as three even bands. */
+:root[data-layout] .ds-frame .ds-page-header {
+  --ps-paint: var(--ds-color-primary);
+  --ps-w: 4px;
+  --ps-gap: var(--ds-space-3, 12px);
+  --ps-out: 4px;
+}
+:root[data-layout] .ds-frame .ds-page-header .ds-h1 {
+  position: relative;
+  margin-inline-start: calc(var(--ps-w) + var(--ps-gap));
+  text-box: trim-both cap alphabetic;
+  padding-block: 0.12em 0.3em;
+  margin-block: calc(var(--ps-out) - 0.12em) calc(var(--ps-out) - 0.3em);
+}
+:root[data-layout] .ds-frame .ds-page-header .ds-h1::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(-1 * (var(--ps-w) + var(--ps-gap)));
+  inline-size: var(--ps-w);
+  inset-block: calc(0.12em - var(--ps-out)) calc(0.3em - var(--ps-out));
+  background: var(--ps-paint);
+}
+/* the facts and the line around the title end on the same baseline */
+:root[data-layout] .ds-frame .ds-page-header .ds-page-header__facts {
+  text-box: trim-both cap alphabetic;
+}
+:root[data-layout] .ds-frame .ds-page-header .ds-page-header__line {
+  align-items: baseline;
+}
+/* a lead or command line under the title keeps a clear gap from it */
+:root[data-layout] .ds-frame .ds-page-header .ds-h1 + *,
+:root[data-layout] .ds-frame .ds-page-header .ds-page-header__line + * {
+  margin-block-start: var(--ds-space-3, 12px);
+}
+
+:root[data-layout='current'] .ds-frame .ds-page-header {
+  --ps-w: 0.5rem;
+}
+:root[data-layout='radar'] .ds-frame .ds-page-header {
+  --ps-paint: var(--ds-color-note);
+}
+:root[data-layout='phosphor'] .ds-frame .ds-page-header {
+  --ps-paint: var(--ds-color-text);
+  --ps-w: 3px;
+}
+:root[data-layout='phosphor'] .ds-frame .ds-page-header .ds-h1::before {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ds-color-text) 70%, transparent);
+}
+:root[data-layout='neon'] .ds-frame .ds-page-header {
+  --ps-paint: linear-gradient(
+    180deg,
+    var(--ds-color-primary),
+    var(--ds-color-accent),
+    var(--ds-color-note)
+  );
+}
+:root[data-layout='gates'] .ds-frame .ds-page-header {
+  --ps-paint: var(--ds-color-accent);
+}
+:root[data-layout='prompt'] .ds-frame .ds-page-header {
+  --ps-paint: var(--prompt-s0);
+  --ps-w: 6px;
+}
+/* Mission: a green rule with a tick every 6 px, as the header's scale */
+:root[data-layout='mission'] .ds-frame .ds-page-header {
+  --ps-paint: repeating-linear-gradient(
+    180deg,
+    var(--ds-color-done) 0 4px,
+    transparent 4px 6px
+  );
+}
+:root[data-layout='pixel'] .ds-frame .ds-page-header {
+  --ps-w: 8px;
+  --ps-paint: repeating-linear-gradient(
+    180deg,
+    var(--ds-color-primary) 0 8px,
+    color-mix(in srgb, var(--ds-color-primary) 55%, var(--ds-color-page)) 8px 16px
+  );
+}
+:root[data-layout='sheet'] .ds-frame .ds-page-header {
+  --ps-paint: var(--ds-color-warm);
+  --ps-w: 3px;
+}
+:root[data-layout='bulletin'] .ds-frame .ds-page-header {
+  --ps-w: 12px;
+  --ps-gap: calc(var(--ds-space-1, 4px) * 4.5);
+  --ps-paint: linear-gradient(
+    180deg,
+    var(--ds-color-note) 0 33.4%,
+    var(--ds-color-accent) 0 66.7%,
+    var(--ds-color-warm) 0
+  );
+}
+@media (max-width: 599px) {
+  :root[data-layout='bulletin'] .ds-frame .ds-page-header {
+    --ps-w: 8px;
+    --ps-gap: var(--ds-space-3, 12px);
+  }
+}
+/* Owner, 09 Dec 19:15: the live mark moved to the top bar, before the version, drawn as the version chip; its full
+   sentence opens under it */
+:root[data-layout] .ds-header .ds-header__live {
+  position: relative;
+}
+:root[data-layout] .ds-header .ds-header__live .ds-page-header__live {
+  display: contents;
+}
+:root[data-layout] .ds-header .ds-header__live .ds-page-header__live-text {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 20;
+  inline-size: max-content;
+  max-inline-size: 320px;
+  padding: var(--ds-space-2, 8px);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-divider);
+}
+:root[data-layout] .ds-header .ds-header__state:has(.ds-header__live-chip) {
+  display: inline-flex;
+}
+:root[data-layout] .ds-header .ds-header__state::before {
+  content: none;
+}
+/* flex top bars: with the live chip the right-hand box starts at the chip, so the chip sits just before the version */
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header:has(.ds-header__live-chip)
+  .ds-header__state {
+  margin-inline-start: auto;
+}
+:root[data-layout]:not(
+    :where([data-layout='bulletin'], [data-layout='pixel'], [data-layout='radar'])
+  )
+  .ds-header:has(.ds-header__live-chip)
+  .ds-header__login
+  > .ds-link {
+  margin-inline-start: 0;
+}
+/* Owner, 09 Dec 19:25: the lines under the title (lead, command line, facts that wrap) start where the title's letters
+   start, and keep a clear gap under the title's tails */
+:root[data-layout]
+  .ds-frame
+  .ds-page-header
+  .ds-page-header__text
+  > :not(.ds-h1, .ds-page-header__line) {
+  margin-inline-start: calc(var(--ps-w) + var(--ps-gap));
+}
+:root[data-layout]
+  .ds-frame
+  .ds-page-header
+  .ds-page-header__text
+  > :is(.ds-h1, .ds-page-header__line)
+  + * {
+  margin-block-start: calc(var(--ds-space-3, 12px) + 0.3em);
+}
+/* the console's own header marks (Bulletin's ANSI border, any layout's border on the header box) give way to the
+   one mark on the title */
+:root[data-layout] .ds-frame .ds-page-header.ds-page-header {
+  border-inline-start: 0;
+  border-image: none;
+  padding-inline-start: 0;
+}
+/* Owner, 09 Dec 19:27: a page title carries no description line under it; what is useful goes beside the title as
+   short facts. A Help article keeps its lead (it is the article's first sentence). */
+:root[data-layout] .ds-frame .ds-page-header .ds-page-header__lead {
+  display: none;
+}
+:root[data-layout] .ds-frame .ds-docs .ds-page-header .ds-page-header__lead {
+  display: block;
+}
+/* Owner, 09 Dec 19:29: no command line under a page title either */
+:root[data-layout] .ds-frame .ds-page-header .ds-cmdline {
+  display: none;
+}
