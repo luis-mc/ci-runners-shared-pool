@@ -143,8 +143,19 @@ for (const layout of LAYOUTS)
             .poll(
               async () => {
                 const b = await measure(box);
-                if (b) tops[n] = Math.round(b.y);
-                return Boolean(b);
+                if (!b) return false;
+                // CRSP795: the top is read in page coordinates in one call, so a scroll between two boxes cannot move it.
+                const y = await box
+                  .first()
+                  .evaluate(
+                    (el) => el.getBoundingClientRect().top + window.scrollY,
+                    null,
+                    { timeout: 1000 },
+                  )
+                  .catch(() => null);
+                if (y === null) return false;
+                tops[n] = Math.round(y);
+                return true;
               },
               { timeout: 20_000 },
             )
@@ -164,7 +175,24 @@ for (const layout of LAYOUTS)
                 const b = await measure(
                   page.getByRole('button', { name: new RegExp(n) }),
                 );
-                return Boolean(f && b && b.y >= f.y);
+                if (!f || !b) return false;
+                // CRSP795: box and field are read in one call, so a scroll between the two cannot change the answer.
+                return page
+                  .getByRole('button', { name: new RegExp(n) })
+                  .first()
+                  .evaluate(
+                    (el) => {
+                      const fieldEl = el.closest('[class*="ds-field"]');
+                      return (
+                        fieldEl !== null &&
+                        el.getBoundingClientRect().top >=
+                          fieldEl.getBoundingClientRect().top
+                      );
+                    },
+                    null,
+                    { timeout: 1000 },
+                  )
+                  .catch(() => false);
               },
               { timeout: 20_000 },
             )
