@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 16:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 16:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**8**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**33**</sub> |
+| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**34**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -39,7 +39,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:56**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>agent 90 min (fixes 45, whole e2e 35), CI ~50, merge+tag+install 20</sub> |
 
-**RELEASE-142 CI as of 16:35 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-142 CI as of 16:45 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -63,8 +63,8 @@ gantt
 | <sub>`LOOK261`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 11:31 UTC, 5 h old</sub> |
 | <sub>`LOOK262`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 11:31 UTC, 5 h old</sub> |
 | <sub>`LOOK263`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 15:03 UTC, 1 h old</sub> |
-| <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 16:06 UTC, 29 min old</sub> |
-| <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 16:19 UTC, 16 min old</sub> |
+| <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 16:06 UTC, 39 min old</sub> |
+| <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 16:19 UTC, 26 min old</sub> |
 
 </details>
 
@@ -77,7 +77,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:40**</sub> | <sub>[PR #984](https://github.com/luis-mc/ci-runners-shared-pool/pull/984)</sub> | <sub>agent 65 min (setup 10, apply 25, gate 30), CI ~40, merge 5</sub> |
 
-**RELEASE-149 CI as of 16:35 UTC** · CI 4 workflows: 4 passed
+**RELEASE-149 CI as of 16:45 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -96,7 +96,7 @@ gantt
 
 </details>
 
-## Running outside a release (4)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -105,7 +105,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP803`</sub> | <sub>Pool container restart killed comics jobs; stale runner restart loop</sub> | <sub>10 Dec ~16:05</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~17:45</sub> | <sub>rides RELEASE-142: fix agent to 16:35, CI ~50 min, tag+install 15</sub> |
-| <sub>`LOOK268`</sub> | <sub>One run timeline on Run page and Runs > Timeline (prototype)</sub> | <sub>10 Dec ~16:15</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>10 Dec ~16:15</sub> | <sub>format fix agent 14:56 ~30 min, then comics CI ~45 min</sub> |
 
 </details>
@@ -326,13 +325,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (54)
+## Shipped in the last 48 hours (55)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK268`</sub> | <sub>One run timeline on Run page and Runs > Timeline (prototype)</sub> | <sub>—</sub> | <sub>10 Dec 16:37</sub> |
 | <sub>`CRSP800`</sub> | <sub>Four flaky console e2e tests pass every time, with the same strictness</sub> | <sub>RELEASE-148</sub> | <sub>10 Dec 14:48</sub> |
 | <sub>`CRSP802`</sub> | <sub>Pool supervisor never spins: stale listeners stopped, loops backed off</sub> | <sub>RELEASE-150</sub> | <sub>10 Dec 13:15</sub> |
 | <sub>`CRSP798`</sub> | <sub>Clean up now ends: done or failed with a reason, never 'Cleaning up' forever</sub> | <sub>RELEASE-146</sub> | <sub>10 Dec 08:08</sub> |
@@ -398,7 +398,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>11</sub> | <sub>131</sub> | <sub>638</sub> | <sub>831</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>53</sub> | <sub>205</sub> | <sub>267</sub> | <sub>78%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>53</sub> | <sub>206</sub> | <sub>267</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
