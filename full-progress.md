@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 06:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 06:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.4
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**4**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**3**</sub> | <sub>**48**</sub> |
+| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**184**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**48**</sub> |
 
-![Needs you](https://img.shields.io/badge/4%20need%20you-cf222e?style=flat-square) `LOOK261` Themes as CSS port G1: one frame, top bar, page start, live chip (TSX); `LOOK262` Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks; `LOOK263` Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (2)
+## Releases in flight (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -18,19 +18,22 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 agents :done, r142p0, 2026-12-10T01:24, 2026-12-10T05:35
-  R142 join :done, r142p1, 2026-12-10T05:35, 2026-12-10T06:05
-  R142 fix :active, r142p2, 2026-12-10T06:05, 2026-12-10T08:50
-  R142 ci :r142p3, 2026-12-10T08:50, 2026-12-10T09:15
-  R142 merge :r142p4, 2026-12-10T09:15, 2026-12-10T09:20
-  R142 install :r142p5, 2026-12-10T09:20, 2026-12-10T09:30
-  R142 Live :milestone, r142m, 2026-12-10T09:30, 0m
+  R142 agents :r142p0, 2026-12-10T06:42, 2026-12-10T08:45
+  R142 ci :r142p1, 2026-12-10T08:45, 2026-12-10T09:30
+  R142 merge :r142p2, 2026-12-10T09:30, 2026-12-10T09:35
+  R142 install :r142p3, 2026-12-10T09:35, 2026-12-10T09:50
+  R142 Live :milestone, r142m, 2026-12-10T09:50, 0m
   section RELEASE-146
   R146 agents :active, r146p0, 2026-12-10T05:45, 2026-12-10T06:45
   R146 ci :r146p1, 2026-12-10T06:45, 2026-12-10T07:25
   R146 merge :r146p2, 2026-12-10T07:25, 2026-12-10T07:30
   R146 install :r146p3, 2026-12-10T07:30, 2026-12-10T07:40
   R146 Live :milestone, r146m, 2026-12-10T07:40, 0m
+  section RELEASE-147
+  R147 agents :r147p0, 2026-12-10T06:45, 2026-12-10T07:30
+  R147 ci :r147p1, 2026-12-10T07:30, 2026-12-10T08:10
+  R147 merge :r147p2, 2026-12-10T08:10, 2026-12-10T08:15
+  R147 Live :milestone, r147m, 2026-12-10T08:15, 0m
 ```
 
 ### RELEASE-142 — Themes as CSS in the console (LOOK240 port)
@@ -40,23 +43,21 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~09:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>plan LOOK259 timeline from G0 start 01:24</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~09:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>plan LOOK259 timeline from G0 start 01:24</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>01:24</sub> | <sub>05:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>05:35</sub> | <sub>06:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>06:05</sub> | <sub>08:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>08:50</sub> | <sub>09:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>09:15</sub> | <sub>09:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>06:42</sub> | <sub>08:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>08:45</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>09:30</sub> | <sub>09:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>09:35</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK261`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec ~05:10</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK262`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK263`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec ~04:40</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`LOOK260`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK261`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK262`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK263`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>10 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`LOOK264`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`LOOK265`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>10 Dec</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 
@@ -81,6 +82,23 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`CRSP799`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Starting a mirror wipe answers 'wiping', never a stale 'ready'</sub> | <sub>10 Dec ~07:00</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-147 — CI: mark narrowed Go reruns with CI_RERUN_FAILED_ONLY for ci-run-times
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~08:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>default ETA, other: 30 min</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>06:45</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>07:30</sub> | <sub>08:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>08:10</sub> | <sub>08:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
@@ -123,7 +141,7 @@ gantt
 
 </details>
 
-## To do (3)
+## To do (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -132,7 +150,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
-| <sub>`CRSP794`</sub> | <sub>CI: mark narrowed Go reruns with CI_RERUN_FAILED_ONLY for ci-run-times</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -324,7 +341,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (73)
+## Shipped in the last 48 hours (54)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -385,25 +402,6 @@ gantt
 | <sub>`CRSP759`</sub> | <sub>CRSP overview: panes load (limit 200 over API max 100) and match the prototype</sub> | <sub>CRSP766</sub> | <sub>08 Dec 13:20</sub> |
 | <sub>`CRSP766`</sub> | <sub>RELEASE-133: CRSP overview loads and matches the prototype (hotfix on main)</sub> | <sub>RELEASE-133</sub> | <sub>08 Dec 13:20</sub> |
 | <sub>`CRSP771`</sub> | <sub>Owner review: every console page vs the prototype, differences report</sub> | <sub>—</sub> | <sub>08 Dec 13:19</sub> |
-| <sub>`CRSP724`</sub> | <sub>Console: port prototype CRSP, Pool, Setup onto main (prototype UI as-is)</sub> | <sub>RELEASE-129</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP734`</sub> | <sub>Console port WP-C1: Setup repositories, add/remove wizards, pool config</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP735`</sub> | <sub>Console port WP-C2: Setup machines, runners, Shared services tab</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP737`</sub> | <sub>Fix RELEASE-129 e2e: 138 failing specs (a11y, layout, stale routes)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP738`</sub> | <sub>Finish RELEASE-129 e2e: 272 Linux failures after CRSP737</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP741`</sub> | <sub>Finish the Help port: bundle target 400 KB, guards skip docs body</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP742`</sub> | <sub>Finish RELEASE-129: CRSP738 + Help port, owner decisions D368-D371</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP748`</sub> | <sub>Fix the 26 full-suite e2e failures of RELEASE-129</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP750`</sub> | <sub>Collapse ux-routes e2e matrix (3108 of 3988 tests)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP756`</sub> | <sub>RELEASE-129 CI fix: codegen, guard, docs, e2e, LC-10</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP757`</sub> | <sub>RELEASE-129: a11y look leak in CI shard 1</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`OPS103`</sub> | <sub>Pre-push runs golangci-lint only when Go files change</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:37</sub> |
-| <sub>`CRSP708`</sub> | <sub>Top bar: drop live-updates line, app version in right corner</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
-| <sub>`CRSP725`</sub> | <sub>Fix forward: 3 e2e reds from RELEASE-128 (mock version, Remove word, select all)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
-| <sub>`CRSP728`</sub> | <sub>Controller APIs for prototype facts (activity, filters, log search, usage)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
-| <sub>`CRSP729`</sub> | <sub>API: run-wide log search (split from CRSP728)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
-| <sub>`CRSP731`</sub> | <sub>Controller, tray, Doctor send the new console addresses</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
-| <sub>`CRSP732`</sub> | <sub>Console port WP-A: CRSP overview and Pool lists (repos, runs, jobs)</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
-| <sub>`CRSP733`</sub> | <sub>Console port WP-B: run page and job page</sub> | <sub>CRSP724</sub> | <sub>08 Dec 06:36</sub> |
 
 </details>
 
@@ -415,7 +413,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>10</sub> | <sub>131</sub> | <sub>633</sub> | <sub>825</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>50</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
+| <sub>look</sub> | <sub>2</sub> | <sub>53</sub> | <sub>205</sub> | <sub>265</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
