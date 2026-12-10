@@ -183,5 +183,7 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 		}
 		out = append(out, h)
 	}
+	// Profiles of crsp accounts that no longer exist are deleted, once an hour (CRSP805).
+	b.cleanProfilesOften(ctx)
 	return out, errors.Join(errs...)
 }

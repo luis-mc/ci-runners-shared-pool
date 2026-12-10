@@ -75,6 +75,7 @@ func (b *Backend) cleanFailedStart(ctx context.Context, r backend.RunnerSpec, cf
 		done("GitHub registration "+r.Name, b.runner(ctx, "remove registration", folder, []string{"remove"}, cfg.Removal))
 	}
 	if st.account {
+		sid := b.accountSIDBeforeRemoval(ctx, account)
 		res, err := b.ps(ctx, scriptRemoveAccount, map[string]string{"CRSP_ACCOUNT": account}, nil)
 		switch {
 		case err != nil:
@@ -85,6 +86,7 @@ func (b *Backend) cleanFailedStart(ctx context.Context, r backend.RunnerSpec, cf
 			// Never made, or taken away by an earlier clean-up: nothing to claim.
 		default:
 			done("account "+account, nil)
+			b.deleteProfileOf(account, sid)
 		}
 	}
 	if b.d.FS.Exists(folder) {
