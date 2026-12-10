@@ -1,13 +1,12 @@
-// LOOK204 / LOOK212 (WP-B): the ONE runs timeline adapter. `RunsTimeline` puts runs' jobs on the shared RowTimeline
-// from the one model (`RunView` / `JobView` of model.ts): one run alone (the run page, a run row's detail) on the run's
-// own axis ("+4 min"), several runs (Runs > Timeline, Jobs > Timeline, a repository's runs) on one clock axis with a
-// header row per run. A job line either picks the job (`onPick`, the run page's log) or opens its facts under it
-// (`jobFacts(job, 'line')`), never both. `RunPicker` is the chip row of Runs > Timeline (the choice in `?runs=`).
+// LOOK204 / LOOK212 / LOOK268: the ONE runs timeline adapter. `RunsTimeline` puts runs' jobs on the RowTimeline from the one
+// model (`RunView` / `JobView` of model.ts): one code path for one run or several, always on the clock axis with the
+// `now` line while a run is open, every job line opens its facts under it, jobs not queued yet are rows too. The ONLY
+// option is `header`: show or hide the run header row (the run that aggregates its jobs). `RunPicker` is the chip row of Runs > Timeline (the choice in `?runs=`).
 import { useSearchParams } from 'react-router-dom';
 import { Chip, ChipRow, FactGrid, Status } from '@crsp/ui';
-import { clock, dur } from './data';
+import { clock, dur, repoShort } from './data';
 import { RowTimeline, type TLGroup, type TLItem } from './rowtimeline';
-import type { JobView, RunView } from './model';
+import { isOpenRun, type JobView, type RunView } from './model';
 import { jobStatus, runStatus } from './states';
 import { jobFacts } from './facts';
 import { jobPath } from './links';
@@ -100,8 +99,6 @@ export function RunPicker({
   );
 }
 
-const NOWHERE = { start: 0, end: 0, waiting: true } as const;
-
 /** A job that has a place on the clock: it was queued (it waits, runs, ended, or was cancelled in the queue). */
 export const onClock = (j: JobView) => j.state !== 'upcoming' && j.state !== 'skipped';
 
@@ -117,60 +114,58 @@ export function waitEnd(j: JobView, t: number): number {
   return j.def.startAt;
 }
 
-/** One job as a line on the clock. */
-function jobLine(
-  j: JobView,
-  t: number,
-  onPick?: (id: number) => void,
-  picked?: number,
-): TLItem {
+/** One job as a line on the clock. A job not queued yet waits from the run's start to the edge (now, or the run's end). */
+function jobLine(j: JobView, t: number, from: number, edge: number): TLItem {
   const timed = onClock(j);
   const we = waitEnd(j, t);
   const q = inQueue(j);
   const st = jobStatus(j.state);
+  const notYet = j.state === 'upcoming';
+  const place = timed
+    ? {
+        waitFrom: j.def.queuedAt,
+        start: we,
+        end: q ? we : j.def.startAt + j.elapsed,
+        waiting: q,
+      }
+    : notYet
+      ? { waitFrom: from, start: edge, end: edge, waiting: true }
+      : { start: from, end: from, waiting: true };
   return {
     id: String(j.def.id),
     label: j.def.name,
     status: st.kind,
-    ...(timed
-      ? {
-          waitFrom: j.def.queuedAt,
-          start: we,
-          end: q ? we : j.def.startAt + j.elapsed,
-          waiting: q,
-        }
-      : NOWHERE),
+    ...place,
     value: jobTimeWord(j),
-    words: `${j.def.name}: ${st.word}${timed ? `, queued ${clock(j.def.queuedAt)}, waited ${dur(we - j.def.queuedAt)}${q ? '' : `, ran ${dur(j.elapsed)}`}` : ''}.`,
+    words: `${j.def.name}: ${st.word}${timed ? `, queued ${clock(j.def.queuedAt)}, waited ${dur(we - j.def.queuedAt)}${q ? '' : `, ran ${dur(j.elapsed)}`}` : notYet ? `, ${WORDS.notQueued}` : ''}.`,
     to: jobPath(j.def.id),
     toLabel: 'Open the job and its log',
-    ...(onPick
-      ? { onPress: () => onPick(j.def.id), selected: picked === j.def.id }
-      : { detail: () => <FactGrid dense items={jobFacts(j, 'line')} /> }),
+    detail: () => <FactGrid dense items={jobFacts(j, 'line')} />,
   };
 }
 
 function counts(jobs: readonly JobView[]): string {
   const n = (s: JobView['state']) => jobs.filter((j) => j.state === s).length;
-  const fin = jobs.length - n('running') - n('waiting');
+  const fin = jobs.length - n('running') - n('waiting') - n('upcoming');
   return [
     n('running') ? `${n('running')} running` : '',
     n('waiting') ? `${n('waiting')} waiting` : '',
+    n('upcoming') ? `${n('upcoming')} not queued yet` : '',
     fin ? `${fin} done` : '',
   ]
     .filter(Boolean)
     .join(', ');
 }
 
-/** Runs' jobs on the shared RowTimeline. One run: its own axis, no header. Several: one clock, a header per run. */
+/** Runs' jobs on the RowTimeline: one code path for one run or several. `header` is the only option: the run header row,
+ *  the parent of its job rows (run bar, name, repo, status, counts, elapsed, a caret that folds them). */
 export function RunsTimeline({
   runs,
   t,
   keep,
   label,
   emptyText = 'No job of these runs matches. Pick another run or clear the filters.',
-  picked,
-  onPick,
+  header,
 }: {
   runs: readonly RunView[];
   t: number;
@@ -178,52 +173,39 @@ export function RunsTimeline({
   keep?: ((j: JobView) => boolean) | undefined;
   label?: string | undefined;
   emptyText?: string | undefined;
-  /** The run page: a line picks its job (the log below shows it) instead of opening details. */
-  picked?: number | undefined;
-  onPick?: ((id: number) => void) | undefined;
+  /** Show the run header row (Runs > Timeline) or hide it (the run page: its title is the run). */
+  header: boolean;
 }) {
-  const one = runs.length === 1 ? runs[0] : undefined;
-  if (one) {
-    const open =
-      one.state === 'running' || one.state === 'failing' || one.state === 'waiting';
-    const from = one.startAt;
-    const jobs = keep ? one.jobs.filter(keep) : one.jobs;
-    return (
-      <RowTimeline
-        label={label ?? `Jobs of ${one.def.title}`}
-        groups={[
-          {
-            id: String(one.def.id),
-            items: jobs.map((j) => jobLine(j, t, onPick, picked)),
-          },
-        ]}
-        from={from}
-        now={open ? t : undefined}
-        tick={(x) => (x <= from ? '0 s' : `+${dur(x - from)}`)}
-        emptyText={WORDS.noJobYet}
-        legend={onPick ? WORDS.jobLegend : WORDS.lineLegend}
-      />
-    );
-  }
   const groups: TLGroup[] = runs
-    .map((run) => {
-      const jobs = run.jobs.filter((j) => onClock(j) && (!keep || keep(j)));
+    .map((run): TLGroup => {
+      const open = isOpenRun(run.state);
+      const edge = open ? t : run.startAt + run.elapsed;
+      const jobs = keep ? run.jobs.filter(keep) : run.jobs;
+      const items = jobs.map((j) => jobLine(j, t, run.startAt, edge));
+      const base = { id: String(run.def.id), items };
+      if (!header) return base;
       const st = runStatus(run.state);
+      const timed = jobs.filter(onClock);
+      const first = timed.length
+        ? Math.min(...timed.map((j) => j.def.queuedAt))
+        : run.startAt;
       return {
-        id: String(run.def.id),
-        title: runLabel(run.def),
+        ...base,
+        title: `${run.def.title} · ${run.def.workflow} #${run.def.number}`,
+        lead: repoShort(run.def.repo),
         status: st.kind,
         statusWord: st.word,
-        meta: `${counts(jobs)} · ${dur(run.elapsed)}`,
-        items: jobs.map((j) => jobLine(j, t, onPick, picked)),
+        meta: counts(jobs),
+        value: dur(run.elapsed),
+        bar: { start: Math.min(first, run.startAt), end: edge, live: open },
       };
     })
     .filter((g) => g.items.length > 0);
   return (
     <RowTimeline
-      label={label ?? 'Jobs of the picked runs'}
+      label={label ?? (runs.length === 1 && runs[0] ? `Jobs of ${runs[0].def.title}` : 'Jobs of the picked runs')}
       groups={groups}
-      now={t}
+      now={runs.some((r) => isOpenRun(r.state)) ? t : undefined}
       tick={(x) => clock(x)}
       emptyText={emptyText}
       legend={WORDS.lineLegend}

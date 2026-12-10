@@ -257,7 +257,7 @@ function NotFound({ what, list }: { what: string; list: string }) {
   );
 }
 
-/** The run page: title, failure line, facts, its jobs on one clock (a job picks its log), the logs, actions. */
+/** The run page: title, failure line, facts, its jobs on one clock (a job line opens its facts under it), the logs, actions. */
 export function RunScreen() {
   const { id } = useParams();
   const [q] = useSearchParams();
@@ -366,15 +366,7 @@ function RunLogs({ run, t }: { run: RunView; t: number }) {
   return (
     <>
       <Pane title="Timeline" count={run.jobs.length}>
-        <RunsTimeline
-          runs={[run]}
-          t={t}
-          picked={job.def.id}
-          onPick={(jid) => {
-            select(jid);
-            setResults(false);
-          }}
-        />
+        <RunsTimeline runs={[run]} t={t} header={false} />
       </Pane>
       <div className="jl-run">
         <SearchBar

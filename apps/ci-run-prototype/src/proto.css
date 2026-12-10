@@ -722,3 +722,137 @@
     grid-template-columns: repeat(3, max-content);
   }
 }
+
+/* LOOK268: the run header row of the row timeline is the PARENT of the job rows under it. One group box (a border and a
+   title band), the run bar (first job start to last job end, or now) on the header row itself, the jobs nested behind
+   a tree rule with a connector at each row, a caret that folds them. Tokens only. */
+.ds-row-timeline__group[data-run] {
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+  margin-block-start: var(--ds-space-2);
+}
+.ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 11ch;
+  gap: var(--ds-space-3);
+  margin-block-start: 0;
+  padding: var(--ds-space-2);
+  background: var(--ds-color-page);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-row-timeline__group[data-run][data-folded] > .ds-row-timeline__run {
+  border-block-end: 0;
+}
+.p-rt-head__name {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+.p-rt-caret {
+  flex: none;
+  inline-size: var(--ds-size-4);
+  text-align: center;
+  color: var(--ds-color-text);
+}
+.p-rt-head__lead {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.p-rt-head__meta {
+  display: contents;
+}
+.p-rt-head__name {
+  grid-column: 1 / -1;
+}
+.p-rt-head__meta > .ds-row-timeline__runmeta {
+  grid-column: 1;
+  grid-row: 2;
+}
+.p-rt-head__track {
+  grid-column: 2;
+  grid-row: 2;
+}
+.p-rt-head__value {
+  grid-column: 3;
+  grid-row: 2;
+  font-size: var(--ds-size-row);
+  font-weight: var(--ds-weight-semibold);
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.p-rt-head__track {
+  block-size: var(--ds-size-5);
+}
+.p-rt-head__bar {
+  position: absolute;
+  inset-block: var(--ds-space-1);
+  inset-inline-start: var(--ds-rt-b);
+  inline-size: max(var(--ds-border-thick), calc(var(--ds-rt-c) - var(--ds-rt-b)));
+  box-sizing: border-box;
+  background: var(--ds-color-primary);
+  border-inline: var(--ds-border-thick) solid var(--ds-color-text);
+  border-block-end: var(--ds-border-medium) solid var(--ds-color-text);
+}
+.p-rt-head__track[data-status='ok'] .p-rt-head__bar {
+  background: var(--ds-color-done);
+}
+.p-rt-head__track[data-status='failed'] .p-rt-head__bar {
+  background: var(--ds-color-problem);
+}
+.p-rt-head__track[data-status='off'] .p-rt-head__bar {
+  background: var(--ds-color-text-muted);
+}
+.p-rt-head__track[data-live] .p-rt-head__bar {
+  border-inline-end-style: dashed;
+}
+/* The jobs: indented under the header, a tree rule on the left, a connector into each row. */
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs {
+  margin-inline-start: var(--ds-space-4);
+  padding-block: var(--ds-space-1);
+  border-inline-start: var(--ds-border-medium) solid var(--ds-color-border);
+}
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job {
+  position: relative;
+}
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: var(--ds-space-2);
+  border-block-start: var(--ds-border-medium) solid var(--ds-color-border);
+  pointer-events: none;
+}
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job > .ds-row-timeline__line {
+  padding-inline-start: var(--ds-space-3);
+}
+@container (max-inline-size: 559px) {
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run > .p-rt-head__track {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .p-rt-head__value {
+    grid-column: 2;
+  }
+}
+/* LOOK268: a waiting job's time ("waits 1 min 13 s") needs more than 11ch on the wide grid; axis, job rows and run header share it. */
+@container (min-inline-size: 560px) {
+  .ds-row-timeline__axis,
+  .ds-row-timeline__line,
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 17ch;
+  }
+}

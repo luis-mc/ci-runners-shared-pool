@@ -397,7 +397,7 @@ export function RepositoriesLiveScreen() {
 function RepoRuns({ repo, t }: { repo: string; t: number }) {
   const live = liveRunsOf(repo, t);
   if (live.length === 0) return <Message tone="note">{WORDS.noRepoRun}</Message>;
-  return <RunsTimeline runs={live} t={t} label={`Runs of ${repoShort(repo)}`} />;
+  return <RunsTimeline runs={live} t={t} label={`Runs of ${repoShort(repo)}`} header />;
 }
 
 export function RepositoriesHistoryScreen() {
@@ -550,7 +550,7 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
               {shown.length === 0 ? (
                 <Message tone="note">{WORDS.noPickedRun}</Message>
               ) : (
-                <RunsTimeline runs={shown} t={t} />
+                <RunsTimeline runs={shown} t={t} header />
               )}
             </Pane>
           ) : (
@@ -638,6 +638,7 @@ function ActiveJobsTimeline({ items, t }: { items: readonly JobItem[]; t: number
       keep={(j) => ids.has(j.def.id)}
       label="Active jobs"
       emptyText={WORDS.noLiveJob}
+      header
     />
   );
 }
