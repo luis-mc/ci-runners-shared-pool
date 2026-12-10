@@ -4,12 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { Header, TopMenu } from '../../components/Shell';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
 import { MISSION_LAYOUT } from './index';
-import { MissionFrame, missionScreenOf } from './Frame';
 import { MissionPreview } from './Preview';
 import {
   MISSION_THEME_ID,
@@ -122,142 +119,7 @@ describe('Mission Control CSS', () => {
   });
 });
 
-describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
-  const items = [
-    { to: '/', label: 'Overview', end: true },
-    {
-      to: '/setup',
-      label: 'Setup',
-      pages: [
-        { to: '/setup/pool', label: 'Machines' },
-        { to: '/setup/pool/runners', label: 'Runners' },
-      ],
-    },
-  ];
-  // The console's area menu is its own component around TopMenu, with no placement of its own.
-  function AreaMenu() {
-    return <TopMenu items={items} />;
-  }
-  const header = (
-    <Header
-      product="CI Runners Shared Pool"
-      status={<span data-s="status">2 of 2 machines online</span>}
-      live={<span data-s="live">live updates</span>}
-      paletteHint="Ctrl+K"
-      onPalette={() => undefined}
-      menu={
-        <button type="button" data-s="user">
-          octo
-        </button>
-      }
-    />
-  );
-  const render = (
-    menu: React.ReactNode,
-    at = '/setup/pool',
-    head: React.ReactNode = header,
-  ) =>
-    renderToStaticMarkup(
-      <MemoryRouter initialEntries={[at]}>
-        <MissionFrame
-          header={head}
-          menu={menu}
-          banner={<div data-s="banner" />}
-          hints={<footer data-s="hints" />}
-        >
-          <p data-s="page" />
-        </MissionFrame>
-      </MemoryRouter>,
-    );
-  const dom = (html: string) => {
-    const d = document.createElement('div');
-    d.innerHTML = html;
-    return d;
-  };
-
-  it('stands the rail beside the content column: two columns of one shell, nothing between them', () => {
-    const d = dom(render(<AreaMenu />));
-    const shell = d.querySelector('.mission-shell');
-    expect(shell).not.toBeNull();
-    const kids = Array.from(shell?.children ?? []).map((k) => k.className);
-    expect(kids).toEqual(['mission-rail', 'ds-frame mission-col']);
-  });
-  it('puts the clock, the status lines and the menu in the rail, in that order (CRSP792: the product is the header logo)', () => {
-    const rail = dom(render(<AreaMenu />)).querySelector('.mission-rail');
-    const order = Array.from(rail?.children ?? []).map(
-      (k) => k.className.split(' ')[0] ?? '',
-    );
-    expect(order).toEqual(['mission-clock', 'mission-rail__state', 'ds-topmenu']);
-    expect(rail?.querySelector('[data-s="status"]')).not.toBeNull();
-    expect(rail?.querySelector('[data-s="live"]')).not.toBeNull();
-  });
-  it('asks the console area menu for the rail: numbered keys and the sub-pages of the open area', () => {
-    const rail = dom(render(<AreaMenu />)).querySelector('.mission-rail');
-    expect(rail?.querySelector('.ds-topmenu--rail')).not.toBeNull();
-    expect(rail?.querySelector('[aria-keyshortcuts="2"]')?.textContent).toContain(
-      'Setup',
-    );
-    const subs = Array.from(rail?.querySelectorAll('.ds-topmenu__sublink') ?? []).map(
-      (a) => a.textContent,
-    );
-    expect(subs).toEqual(['Machines', 'Runners']);
-  });
-  it('keeps the page own placement when it asks for one', () => {
-    const d = dom(render(<TopMenu items={items} placement="top" />));
-    expect(d.querySelector('.ds-topmenu--rail')).toBeNull();
-  });
-  it('fills the content column: bar, problem banner on top of the page, page, action bar slot, key hints', () => {
-    const col = dom(render(<AreaMenu />)).querySelector('.mission-col');
-    const order = Array.from(col?.children ?? []).map(
-      (k) =>
-        k.getAttribute('data-s') ??
-        (k.id === 'main' ? 'main' : (k.className.split(' ').pop() ?? '')),
-    );
-    expect(order).toEqual(['ds-header', 'banner', 'main', 'ds-bar-slot', 'hints']);
-    expect(col?.querySelector('main [data-s="page"]')).not.toBeNull();
-    expect(col?.querySelector('.ds-header__commands')?.textContent).toContain('Commands');
-    expect(col?.querySelector('[data-s="user"]')).not.toBeNull();
-  });
-  it('names the product CRSP only in the topbar: the patch logo, no repeated long name, one user and one Commands (CRSP792, owner rules A and B)', () => {
-    const d = dom(render(<AreaMenu />));
-    const head = d.querySelector('header.ds-header');
-    expect(head?.querySelector('.mission-patch__word')?.textContent).toBe('CRSP');
-    expect(head?.textContent).not.toContain('CI Runners Shared Pool');
-    expect(d.querySelector('.mission-brand')).toBeNull();
-    expect(d.querySelectorAll('.ds-header__commands')).toHaveLength(1);
-    expect(d.querySelectorAll('[data-s="user"]')).toHaveLength(1);
-    // the lamps stand in the rail only
-    expect(d.querySelectorAll('[data-s="status"]')).toHaveLength(1);
-  });
-  it('puts the user before Commands in the header row (CRSP792, owner rule B)', () => {
-    const h = dom(render(<AreaMenu />)).querySelector('header.ds-header');
-    const html = h?.innerHTML ?? '';
-    expect(html.indexOf('data-s="user"')).toBeGreaterThan(-1);
-    expect(html.indexOf('data-s="user"')).toBeLessThan(
-      html.indexOf('ds-header__commands'),
-    );
-  });
-  it('puts a header that is not the shared Header at the top of the content column', () => {
-    const d = dom(render(<AreaMenu />, '/', <header data-s="own" />));
-    expect(d.querySelector('.mission-col > [data-s="own"]')).not.toBeNull();
-    expect(d.querySelector('.mission-patch')).toBeNull();
-  });
-  it('names the screen on the shell, as the prototype frame does: overview at /, page elsewhere', () => {
-    expect(
-      dom(render(<AreaMenu />, '/'))
-        .querySelector('.mission-shell')
-        ?.getAttribute('data-screen'),
-    ).toBe('overview');
-    expect(
-      dom(render(<AreaMenu />, '/setup/pool'))
-        .querySelector('.mission-shell')
-        ?.getAttribute('data-screen'),
-    ).toBe('machines');
-    expect(missionScreenOf('/setup/pool/machines/m1')).toBe('page');
-    expect(missionScreenOf('/setup/pool/machines/add')).toBe('add-machine');
-    expect(missionScreenOf('/pool/jobs')).toBe('jobs');
-    expect(missionScreenOf('/setup/repositories')).toBe('repositories');
-  });
+describe('Mission Control preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<MissionPreview mode={mode} />)).toContain(
@@ -342,49 +204,5 @@ describe('Mission Control type face (CRSP509 wave 4)', () => {
       'utf8',
     );
     expect(main).toContain("import '@crsp/ui/mission-font.css';");
-  });
-});
-
-describe('Mission Control status sentence (CRSP509 wave 4)', () => {
-  const attention = {
-    tone: 'problem' as const,
-    word: 'Problem',
-    items: [
-      {
-        id: 'a',
-        text: 'build-linux-03 is offline.',
-        action: 'Open',
-        to: '/setup/pool/machines/m3',
-      },
-      {
-        id: 'b',
-        text: 'octo/infra waits for a runner.',
-        action: 'Open',
-        to: '/setup/repositories',
-      },
-    ],
-  };
-  const draw = (a?: typeof attention) =>
-    renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/']}>
-        <MissionFrame header={null} menu={null} attention={a}>
-          <p>page</p>
-        </MissionFrame>
-      </MemoryRouter>,
-    );
-  it('draws the worst state, the count, the first item as heading and the others as lines', () => {
-    const html = draw(attention);
-    expect(html).toContain('class="mission-caution" data-tone="problem" data-big="true"');
-    expect(html).toMatch(/ds-status__word">Problem</);
-    expect(html).toMatch(/mission-seg__value">2</);
-    expect(html).toMatch(
-      /<h2 id="mission-caution"[^>]*>build-linux-03 is offline\.<\/h2>/,
-    );
-    expect(html).toContain('▸</span> octo/infra waits for a runner.');
-    // the action is a plain button: the page keeps its one primary (UX-4)
-    expect(html).not.toContain('data-kind="primary"');
-  });
-  it('draws nothing while nothing needs the owner', () => {
-    expect(draw()).not.toContain('mission-caution');
   });
 });

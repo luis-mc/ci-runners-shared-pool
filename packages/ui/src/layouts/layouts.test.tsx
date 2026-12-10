@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LayoutProvider, applyLayoutRoot, applyLookRoot, useLayout } from './index';
+import { Frame } from '../components/Shell';
+import { LayoutProvider, applyLayoutRoot, applyLookRoot } from './index';
 import { LAYOUTS, TERMINAL_LAYOUT, resolveLook } from './registry';
 import { TEST_LAYOUT } from './__tests__/testLayout';
 
@@ -18,7 +19,6 @@ afterEach(() => {
 });
 
 function Window() {
-  const { Frame } = useLayout();
   return (
     <Frame header={<header>head</header>} menu={<nav>menu</nav>}>
       <p>page</p>
@@ -33,16 +33,22 @@ describe('the app frame', () => {
     expect(screen.getByText('page')).toBeTruthy();
   });
 
-  it('mounts the chosen layout Frame, with every slot and the page', () => {
-    const { container } = render(
-      <LayoutProvider layout={TEST_LAYOUT}>
-        <Window />
-      </LayoutProvider>,
-    );
-    expect(container.querySelector('[data-test-frame]')).not.toBeNull();
-    expect(container.querySelector('.ds-frame')).toBeNull();
-    for (const t of ['head', 'menu', 'page']) expect(screen.getByText(t)).toBeTruthy();
-  });
+  // LOOK261 (D442; replaces "mounts the chosen layout Frame", a layout no longer brings a frame): whatever layout is
+  // chosen, the app mounts the same frame, with every slot and the page.
+  it.each(LAYOUTS.map((l) => l.slug))(
+    '%s: mounts the one frame, with every slot and the page',
+    (slug) => {
+      const layout = LAYOUTS.find((l) => l.slug === slug) as (typeof LAYOUTS)[number];
+      const { container } = render(
+        <LayoutProvider layout={layout}>
+          <Window />
+        </LayoutProvider>,
+      );
+      expect(container.querySelectorAll('.ds-frame')).toHaveLength(1);
+      expect(container.querySelector('[data-test-frame]')).toBeNull();
+      for (const t of ['head', 'menu', 'page']) expect(screen.getByText(t)).toBeTruthy();
+    },
+  );
 });
 
 describe('the page root', () => {

@@ -3,12 +3,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import { TopMenu } from '../../components/Shell';
 import { defaultThemeAlias, layoutOf, resolveLook, TERMINAL_LAYOUT } from '../registry';
-import { useMachineListForm } from '../machineList';
-import { GATES_LAYOUT, GatesFrame, GatesPreview, Rack, RouteStrip, Tag } from './index';
+import { GATES_LAYOUT, GatesPreview, Rack, RouteStrip, Tag } from './index';
 import {
   GATES_THEME_ID,
   gatesTheme,
@@ -109,67 +106,7 @@ describe('Gate Board CSS', () => {
   });
 });
 
-const items = [
-  { to: '/overview', label: 'Overview' },
-  {
-    to: '/pool',
-    label: 'Pool',
-    pages: [
-      { to: '/pool/live', label: 'Live' },
-      { to: '/pool/setup', label: 'Setup' },
-    ],
-  },
-  { to: '/settings', label: 'Settings' },
-];
-
-describe('Gate Board frame', () => {
-  const render = (path: string, menuPlacement?: 'top' | 'rail') =>
-    renderToStaticMarkup(
-      <MemoryRouter initialEntries={[path]}>
-        <GatesFrame
-          header={<header data-s="header" />}
-          menu={<TopMenu items={items} placement="rail" />}
-          banner={<div data-s="banner" />}
-          strip={<div data-s="strip" />}
-          hints={<footer data-s="hints" />}
-          {...(menuPlacement ? { menuPlacement } : {})}
-        >
-          <p data-s="page" />
-        </GatesFrame>
-      </MemoryRouter>,
-    );
-  it('draws the slots in order with the menu as the rail beside the page', () => {
-    const html = render('/pool/live');
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'banner', 'strip', 'page', 'hints']);
-    expect(html).toContain('data-menu="rail"');
-    expect(html).toContain('gates-shell');
-    expect(html).toContain('gates-rail');
-    expect(html).toContain('gates-col');
-    expect(html).toContain('ds-topmenu--rail');
-    expect(html).toContain('id="main"');
-  });
-  it('asks the Machines page for the row form (the pool size on the row)', () => {
-    function Probe() {
-      return <span data-form={useMachineListForm()} />;
-    }
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <GatesFrame header={<header />} menu={<nav />}>
-          <Probe />
-        </GatesFrame>
-      </MemoryRouter>,
-    );
-    expect(html).toContain('data-form="actions"');
-  });
-  it('keeps the rail when a page asks for the top menu', () => {
-    expect(render('/overview', 'top')).toContain('data-menu="rail"');
-  });
-  it('shows the sub-pages under the open area only', () => {
-    const html = render('/pool/live');
-    expect(html).toContain('Setup');
-    expect(render('/overview')).not.toContain('Setup');
-  });
+describe('Gate Board preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<GatesPreview mode={mode} />)).toContain(

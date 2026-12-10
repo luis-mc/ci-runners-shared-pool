@@ -77,7 +77,8 @@ describe('Charts', () => {
           ?.query.get('days'),
       ).toBe('7'),
     );
-    expect(screen.getByText(/Per day, the last 7 days\./)).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText(/Per day, the last 7 days\./)).toBeNull();
   });
 
   it('shows every chart pane and the busiest hours', async () => {
@@ -99,9 +100,9 @@ describe('Charts', () => {
 
   it('says the forecast hit in the lead, and gives every chart a table view', async () => {
     renderApp(jobsApi({ stats }), '/analytics/charts');
-    expect(
-      await screen.findByText('Per day, the last 14 days. Forecast hit 50% (aim 80%).'),
-    ).toBeTruthy();
+    await screen.findByRole('region', { name: 'Busiest hours' });
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText(/Forecast hit/)).toBeNull();
     expect(screen.getAllByText(/Show as table/i).length).toBeGreaterThan(0);
   });
 
@@ -129,7 +130,8 @@ describe('Charts', () => {
     };
     renderApp(jobsApi({ stats: bare }), '/analytics/charts');
     await screen.findByRole('region', { name: 'Busiest hours' });
-    expect(screen.getByText('Per day, the last 14 days.')).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText('Per day, the last 14 days.')).toBeNull();
   });
 
   it('says No finished job yet when every day has 0 jobs', async () => {
@@ -180,7 +182,8 @@ describe('Charts', () => {
     fireEvent.click(within(pane).getAllByText(/Show as table/i)[0]!);
     expect(within(pane).getAllByText('13:00').length).toBeGreaterThan(0);
     expect(within(pane).getAllByText('23:00').length).toBeGreaterThan(0);
-    expect(screen.getByText(/Per hour, the last 24 hours\./)).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText(/Per hour, the last 24 hours\./)).toBeNull();
   });
 
   it('keeps 7 days daily and sends no bucket', async () => {
@@ -193,6 +196,7 @@ describe('Charts', () => {
   it('draws days when an older controller answers 24 h without a bucket', async () => {
     renderApp(jobsApi({ stats }), '/analytics/charts?days=1');
     await screen.findByRole('region', { name: 'Jobs per day' });
-    expect(screen.getByText(/Per day, the last 24 hours\./)).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText(/Per day, the last 24 hours\./)).toBeNull();
   });
 });

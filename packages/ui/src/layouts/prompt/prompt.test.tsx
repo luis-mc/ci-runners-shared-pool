@@ -2,14 +2,10 @@
 // and the frame, which renders the shared window with its slots.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
-import { Tabs } from '../../components/Controls';
 import { PROMPT_LAYOUT } from './index';
-import { PromptFrame } from './Frame';
 import { PromptPreview } from './Preview';
 import {
   PROMPT_THEME_ID,
@@ -112,85 +108,7 @@ describe('Prompt CSS', () => {
   });
 });
 
-describe('Prompt frame', () => {
-  it('renders the slots of the shared window in order', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <PromptFrame
-          header={<header data-s="header" />}
-          menu={<nav data-s="menu" />}
-          banner={<div data-s="banner" />}
-          hints={<footer data-s="hints" />}
-        >
-          <p data-s="page" />
-        </PromptFrame>
-      </MemoryRouter>,
-    );
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
-    expect(html).toContain('id="main"');
-  });
-  it('draws the sub-pages of the current area as a second menu row, and only when it has areas', () => {
-    const areas = [
-      {
-        to: '/setup',
-        label: 'Setup',
-        pages: [
-          { to: '/setup/summary', label: 'Summary' },
-          { to: '/setup/machines', label: 'Machines' },
-        ],
-      },
-      { to: '/pool', label: 'Pool' },
-    ];
-    const draw = (path: string, withAreas: boolean) =>
-      renderToStaticMarkup(
-        <MemoryRouter initialEntries={[path]}>
-          <PromptFrame
-            header={<header />}
-            menu={<nav data-s="menu" />}
-            {...(withAreas ? { areas } : {})}
-          >
-            <p />
-          </PromptFrame>
-        </MemoryRouter>,
-      );
-    expect(draw('/setup/machines/add', true)).toContain('Setup sections');
-    expect(draw('/setup/machines/add', true)).toContain('>Machines<');
-    expect(draw('/pool', true)).not.toContain('prompt-submenu');
-    expect(draw('/setup/machines/add', false)).not.toContain('prompt-submenu');
-  });
-  it('draws the section row of a page once, in the second menu row (LOOK111)', () => {
-    const areas = [
-      {
-        to: '/pool',
-        label: 'Pool',
-        pages: [
-          { to: '/pool', label: 'Overview', end: true },
-          { to: '/pool/jobs', label: 'Jobs' },
-        ],
-      },
-    ];
-    const { container } = render(
-      <MemoryRouter initialEntries={['/pool/jobs']}>
-        <PromptFrame header={<header />} menu={<nav />} areas={areas}>
-          <Tabs
-            label="Pool sections"
-            section
-            tabs={[{ id: 'jobs', label: 'Jobs' }]}
-            current="jobs"
-            onChange={() => undefined}
-          />
-        </PromptFrame>
-      </MemoryRouter>,
-    );
-    const rows = container.querySelectorAll(
-      '[aria-label="Pool sections"], [aria-label="Pool sections"] *',
-    );
-    expect(container.querySelectorAll('[role="tablist"]').length).toBe(1);
-    expect(container.querySelector('.prompt-submenu')).not.toBeNull();
-    expect(container.querySelector('[hidden] [role="tablist"]')).not.toBeNull();
-    expect(rows.length).toBeGreaterThan(0);
-  });
+describe('Prompt preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<PromptPreview mode={mode} />)).toContain(

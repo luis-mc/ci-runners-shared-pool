@@ -35,7 +35,7 @@ export function LayoutProvider({
   return createElement(LayoutContext.Provider, { value: layout }, children);
 }
 
-/** The chosen layout: its `Frame` is the window of every signed-in screen. */
+/** The chosen layout (the window is the same for every layout, D442: `Frame`). */
 export function useLayout(): LayoutInfo {
   return useContext(LayoutContext);
 }

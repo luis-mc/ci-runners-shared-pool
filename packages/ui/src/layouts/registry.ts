@@ -1,10 +1,9 @@
 // The layout contract (web-console 4.0 and 4.9a, CRSP467, LOOK260). A Theme is a Layout plus a
-// Colour scheme and both are only CSS (D442): every layout draws the SAME frame (`sharedFrame.tsx`) and the same pages;
+// Colour scheme and both are only CSS (D442): every layout draws the SAME frame (`current/Frame.tsx`) and the same pages;
 // the layout is a root class and `data-layout` that scope its CSS (under `packages/ui/src/layouts/`) and a Preview for
 // the picker. The 10 slugs live here and nowhere else in the console; the server keeps its own list
 // (`auth/preferences.go`) and a test compares the two.
 import type { ComponentType, ReactNode } from 'react';
-import type { FrameProps } from '../components/Shell';
 import {
   DEFAULT_SCHEME_ID,
   SCHEME_CHOICES,
@@ -12,10 +11,8 @@ import {
   TEXT_SIZE_STEPS,
 } from '../themes';
 import { lazyPreview } from './lazyPreview';
-import { SharedFrame } from './sharedFrame';
-import { Frame as TerminalFrame } from './current/Frame';
-import { Preview as TerminalPreview } from './current/Preview';
 import { CURRENT_THEME_ID } from './current/themeId';
+import { Preview as TerminalPreview } from './current/Preview';
 
 /** The 10 console layouts, in the server's order (`auth.LayoutSlugs`; a test compares them). The picker's order is `LAYOUT_ORDER`. */
 export const LAYOUT_SLUGS = [
@@ -63,11 +60,6 @@ export interface LayoutInfo {
    * layout, D461 and D469): Terminal Dracula.
    */
   readonly theme: string;
-  /**
-   * The window: header, menu, banner, strip, main column, action bar slot and key hints. The SAME frame for every
-   * layout (D442, `sharedFrame.tsx`); LOOK261 deletes the field with the nine other frames.
-   */
-  readonly Frame: ComponentType<FrameProps>;
   /** A small picture of the layout, for the picker. */
   readonly Preview: ComponentType<LayoutPreviewProps>;
   /** @deprecated D442: on for every layout (the shared frame); LOOK261 deletes the field. The top menu numbers its areas and the digits 1 to 9 open them. */
@@ -364,7 +356,7 @@ export function defaultThemeAlias(slug: LayoutSlug): string {
 }
 
 /**
- * The entry of a layout (LOOK260): the one shared frame, every frame feature on (D442; the prototype's `SHARED_LAYOUT`),
+ * The entry of a layout (LOOK260): every frame feature on (D442; the prototype's `SHARED_LAYOUT`),
  * root class `layout-<slug>`, the one default scheme and the layout's own Preview. No screens, no Jobs flags (D467, D474).
  */
 function entry(
@@ -376,7 +368,6 @@ function entry(
     slug,
     rootClass,
     theme: DEFAULT_SCHEME_ID,
-    Frame: SharedFrame,
     Preview,
     numberKeys: true,
     statTile: { glyph: true, linkLine: true },
@@ -385,15 +376,14 @@ function entry(
 }
 
 /**
- * Terminal's own entry (`current`, CSS `current.css` under `layout-terminal`), as it was before the shared frame: the
- * default of the layout context and of the component tests, which draw the bare frame. `LAYOUTS[0]` is the shared
- * Terminal entry the console uses. LOOK261 merges the two when the frame becomes the one frame.
+ * Terminal's bare entry (`current`, CSS `current.css` under `layout-terminal`): the default of the layout context and of
+ * the component tests, which draw a part with none of the frame features on. `LAYOUTS[0]` is the same layout with the
+ * features on, the one the console uses (LOOK261 keeps them apart so a part's own tests keep their bare default).
  */
 export const TERMINAL_LAYOUT: LayoutInfo = {
   slug: 'current',
   rootClass: 'layout-terminal',
   theme: CURRENT_THEME_ID,
-  Frame: TerminalFrame,
   Preview: TerminalPreview,
 };
 

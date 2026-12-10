@@ -1,11 +1,9 @@
 // The Bulletin layout (CRSP481): the entry the orchestrator registers in `registry.ts` at the join.
 import type { LayoutInfo } from '../registry';
-import { BulletinFrame } from './Frame';
 import { BulletinPreview } from './Preview';
 import { BULLETIN_THEME_ID } from './themeData';
 import { BulletinOverview } from './overview/BulletinOverview';
 
-export { BulletinFrame } from './Frame';
 export { BulletinPreview } from './Preview';
 export { BULLETIN_THEME_ID, bulletinTheme, themeDeclarations } from './themeData';
 
@@ -14,7 +12,6 @@ export const BULLETIN_LAYOUT: LayoutInfo = {
   slug: 'bulletin',
   rootClass: 'layout-bulletin',
   theme: BULLETIN_THEME_ID,
-  Frame: BulletinFrame,
   Preview: BulletinPreview,
   numberKeys: true,
   // The page bodies Bulletin arranges its own way (CRSP511); `registry.ts` BULLETIN_SCREENS names the same keys.

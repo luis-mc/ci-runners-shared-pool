@@ -40,11 +40,12 @@ describe('Suggestions', () => {
   it('lists the open suggestions ranked by minutes saved, one action each', async () => {
     renderApp(stateful(), '/analytics/suggestions');
     const t = await table();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
     expect(
-      screen.getByText(
+      screen.queryByText(
         'Ranked by minutes saved a week. Nothing changes until you press its action.',
       ),
-    ).toBeTruthy();
+    ).toBeNull();
     const rows = within(t).getAllByRole('row');
     expect(rows[1]?.textContent).toContain('Jobs wait a median of 4 min');
     expect(rows[1]?.textContent).toContain('190 min');
@@ -142,7 +143,8 @@ describe('One suggestion', () => {
     expect(
       screen.getByRole('heading', { name: /Jobs wait a median of 4 min/ }),
     ).toBeTruthy();
-    expect(screen.getByText('Saves about 190 min a week. Confidence sure.')).toBeTruthy();
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText('Saves about 190 min a week. Confidence sure.')).toBeNull();
     expect(within(measured).getByText(/Add 1 job slot to linux-box/)).toBeTruthy();
     // The page's one primary sits in the shared action bar, not in the pane (UX-4, UX-71).
     expect(within(measured).queryByRole('button', { name: /Apply/ })).toBeNull();

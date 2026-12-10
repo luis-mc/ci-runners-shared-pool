@@ -4,13 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { TERMINAL_LAYOUT, defaultThemeAlias, layoutOf, resolveLook } from '../registry';
-import { Pane } from '../../components/Pane';
-import { StatTile } from '../../components/StatTile';
-import { KeyHints } from '../../components/KeyHints';
-import { PHOSPHOR_LAYOUT, PhosphorFrame, PhosphorPreview } from './index';
+import { PHOSPHOR_LAYOUT, PhosphorPreview } from './index';
 import {
   PHOSPHOR_THEME_ID,
   phosphorTheme,
@@ -111,43 +107,7 @@ describe('Phosphor CSS', () => {
   });
 });
 
-describe('Phosphor frame', () => {
-  it('renders the slots of the shared window in order', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <PhosphorFrame
-          header={<header data-s="header" />}
-          menu={<nav data-s="menu" />}
-          banner={<div data-s="banner" />}
-          hints={<footer data-s="hints" />}
-        >
-          <p data-s="page" />
-        </PhosphorFrame>
-      </MemoryRouter>,
-    );
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'menu', 'banner', 'page', 'hints']);
-    expect(html).toContain('id="main"');
-  });
-  it('holds the shared parts: a pane with a numbered title, a tile and the key hints', () => {
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <PhosphorFrame
-          header={<header />}
-          menu={<nav />}
-          hints={<KeyHints items={[{ keys: '?', does: 'Help' }]} />}
-        >
-          <Pane title="Jobs" number={1} tone="needs">
-            <StatTile label="Waiting" value="3" tone="warn" />
-          </Pane>
-        </PhosphorFrame>
-      </MemoryRouter>,
-    );
-    expect(html).toContain('class="ds-pane"');
-    expect(html).toContain('data-tone="needs"');
-    expect(html).toContain('class="ds-stat"');
-    expect(html).toContain('ds-keyhints');
-  });
+describe('Phosphor preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<PhosphorPreview mode={mode} />)).toContain(
