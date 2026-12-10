@@ -17,7 +17,11 @@ import (
 // installCheck puts check-runner.sh where the supervisor looks for it.
 func (s *sup) installCheck() {
 	s.t.Helper()
-	(&pool{t: s.t}).write(filepath.Join(s.state, "bin", "check-runner.sh"), string(mustRead(s.t, "check-runner.sh")))
+	b, err := FS.ReadFile("persistent/check-runner.sh")
+	if err != nil {
+		s.t.Fatal(err)
+	}
+	(&pool{t: s.t}).write(filepath.Join(s.state, "bin", "check-runner.sh"), string(b))
 }
 
 // quickEnd makes the supervisor see a listener that started just now and died.
