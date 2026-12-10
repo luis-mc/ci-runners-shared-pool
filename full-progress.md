@@ -18,8 +18,8 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-142
-  R142 agents :active, r142p0, 2026-12-10T06:42, 2026-12-10T08:45
-  R142 ci :r142p1, 2026-12-10T08:45, 2026-12-10T09:30
+  R142 agents :done, r142p0, 2026-12-10T06:42, 2026-12-10T08:45
+  R142 ci :active, r142p1, 2026-12-10T08:45, 2026-12-10T09:30
   R142 merge :r142p2, 2026-12-10T09:30, 2026-12-10T09:35
   R142 install :r142p3, 2026-12-10T09:35, 2026-12-10T09:50
   R142 Live :milestone, r142m, 2026-12-10T09:50, 0m
@@ -36,8 +36,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>06:42</sub> | <sub>08:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>08:45</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>06:42</sub> | <sub>08:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>08:45</sub> | <sub>09:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>09:30</sub> | <sub>09:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>09:35</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
