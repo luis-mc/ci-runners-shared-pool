@@ -148,7 +148,7 @@ export function SuggestionPage() {
       {result.state === 'failed' && result.data === undefined ? (
         <PageHeader title="No such suggestion" lead="It was applied or removed." />
       ) : (
-        <Load result={result} what="this suggestion" reload={reload}>
+        <Load result={result} what="this suggestion" reload={reload} heading="Suggestion">
           {(f) => <View key={f.id} f={f} reload={reload} />}
         </Load>
       )}
