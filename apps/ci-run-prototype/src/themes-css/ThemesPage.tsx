@@ -2,12 +2,15 @@
 // second of the recording, Restart, a named moment), then the Theme switcher (Layout, Colour scheme, the Theme's name),
 // then the console. The switcher writes root attributes only (`themeRoot.ts`). The clock is `sim.tsx`: `?t=`, `?pause=1`
 // and `?preset=` open it at a moment, as they did in the old prototype.
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Button, SelectField, Tabs } from '@snap/ui';
 import { PRESETS, useSim } from '../sim';
 import {
   DEFAULT_SCHEME,
   THEME_LAYOUTS,
+  crtOfSearch,
+  setCrt,
+  type CrtStrength,
   THEME_SCHEMES,
   getTheme,
   isLayoutId,
@@ -75,6 +78,9 @@ function SimBar() {
 
 export function ThemesPage({ children }: { children: ReactNode }) {
   const theme = useSyncExternalStore(subscribeTheme, getTheme);
+  const [crt, setCrtState] = useState<CrtStrength>(() =>
+    crtOfSearch(window.location.search),
+  );
   return (
     <>
       <div className="tc-review" data-tc-review>
@@ -105,6 +111,21 @@ export function ThemesPage({ children }: { children: ReactNode }) {
           choices={THEME_SCHEMES.map((s) => ({ value: s.id, label: s.name }))}
           onChange={(v) => setTheme({ ...theme, scheme: v })}
         />
+        {theme.layout === 'current' && (
+          <SelectField
+            label="CRT: Subtle / Full"
+            value={crt}
+            choices={[
+              { value: 'subtle', label: 'Subtle' },
+              { value: 'full', label: 'Full' },
+            ]}
+            onChange={(v) => {
+              const c: CrtStrength = v === 'full' ? 'full' : 'subtle';
+              setCrtState(c);
+              setCrt(c);
+            }}
+          />
+        )}
         <p className="tc-switch__theme">
           Theme: <strong data-tc-theme>{themeName(theme)}</strong>
         </p>

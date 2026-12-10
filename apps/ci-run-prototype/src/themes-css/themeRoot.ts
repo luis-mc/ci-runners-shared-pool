@@ -32,9 +32,17 @@ const LAYOUT_PALETTES = [
   ['sheet', 'Worksheet'],
 ] as const;
 
-/** Every colour scheme the console offers: its twelve themes, then each layout's own palette, now free of its layout. */
+/** LOOK278 (D516): the 80s machine schemes of the Terminal layout, colour only. */
+export const MACHINE_SCHEMES = [
+  { id: 'vt100-green', name: 'VT100 green' },
+  { id: 'ibm-amber', name: 'IBM amber' },
+  { id: 'micro-c64', name: 'Micro (C64)' },
+] as const;
+
+/** Every colour scheme the console offers: its twelve themes, the three 80s machines, then each layout's own palette. */
 export const THEME_SCHEMES: readonly { id: string; name: string }[] = [
   ...THEME_CHOICES.map((t) => ({ id: t.id, name: t.name })),
+  ...MACHINE_SCHEMES,
   ...LAYOUT_PALETTES.map(([slug, name]) => ({
     id: `${slug}-default`,
     name: `${name} palette`,
@@ -54,6 +62,10 @@ export const DEFAULT_SCHEME: Readonly<Record<ThemeLayoutId, string>> = {
   pixel: 'pixel-default',
   sheet: 'sheet-default',
 };
+
+/** LOOK278 (D517): the strength of the CRT layer of the Terminal layout (`data-crt` on the root). */
+export const CRT_STRENGTHS = ['subtle', 'full'] as const;
+export type CrtStrength = (typeof CRT_STRENGTHS)[number];
 
 export interface Theme {
   layout: ThemeLayoutId;
@@ -94,6 +106,7 @@ export function applyThemeRoot(
   root.classList.add(layout.rootClass);
   root.setAttribute('data-layout', layout.id);
   root.setAttribute('data-scheme', t.scheme);
+  root.setAttribute('data-crt', crtOfSearch(window.location.search));
   root.setAttribute('data-theme', 'dark');
   root.setAttribute('data-mode', 'dark');
   root.setAttribute('data-theme-id', t.scheme);
@@ -102,6 +115,10 @@ export function applyThemeRoot(
     const pal = t.scheme.slice(TERMINAL_CHOICE_PREFIX.length);
     if (pal === 'green') root.removeAttribute('data-pal');
     else root.setAttribute('data-pal', pal);
+  } else if (MACHINE_SCHEMES.some((m) => m.id === t.scheme)) {
+    // An 80s machine paints through `data-theme-id` alone (eighties.tokens.css); the base under it is Terminal's.
+    root.setAttribute('data-theme-name', 'terminal');
+    root.removeAttribute('data-pal');
   } else if (t.scheme.endsWith('-default')) {
     // A layout palette paints through `data-theme-id` alone (its tokens file); the base under it is Terminal's.
     root.setAttribute('data-theme-name', 'terminal');
@@ -110,6 +127,21 @@ export function applyThemeRoot(
     root.setAttribute('data-theme-name', t.scheme);
     root.removeAttribute('data-pal');
   }
+}
+
+/** The CRT strength of the address (`?crt=`), Subtle when none. */
+export function crtOfSearch(search: string): CrtStrength {
+  const v = new URLSearchParams(search).get('crt');
+  return v === 'full' ? 'full' : 'subtle';
+}
+
+/** Sets the CRT strength on the root and in the address. */
+export function setCrt(c: CrtStrength): void {
+  document.documentElement.setAttribute('data-crt', c);
+  const u = new URL(window.location.href);
+  u.searchParams.set('crt', c);
+  window.history.replaceState(window.history.state, '', u);
+  for (const l of listeners) l();
 }
 
 // The theme on screen, shared by the switcher and the console's Settings (`lookPreferences.applyLook`).
