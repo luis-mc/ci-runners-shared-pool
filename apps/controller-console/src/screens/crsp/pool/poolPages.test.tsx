@@ -48,7 +48,6 @@ describe('Pool pages (CRSP770)', () => {
     }
   });
 
-
   it('Runs: tabs, one view row, the empty wording in the pane, no freshness line', async () => {
     renderApp(api(), '/runs');
     const sections = await screen.findByRole('tablist', { name: 'Runs sections' });
@@ -64,6 +63,18 @@ describe('Pool pages (CRSP770)', () => {
     expect(await screen.findByText(/No run is waiting or running here/)).toBeTruthy();
     expect(screen.queryByText(/Last change .*, from the runner/)).toBeNull();
     expect(screen.queryByRole('group', { name: 'Show' })).toBeNull();
+  });
+
+  it('an old ?view=visual address opens the Radar picture; an unknown view opens the List', async () => {
+    renderApp(api(), '/runs?view=visual');
+    const views = await screen.findByRole('tablist', { name: 'View' });
+    expect(
+      within(views).getByRole('tab', { name: 'Radar', selected: true }),
+    ).toBeTruthy();
+    cleanup();
+    renderApp(api(), '/runs?view=nope');
+    const again = await screen.findByRole('tablist', { name: 'View' });
+    expect(within(again).getByRole('tab', { name: 'List', selected: true })).toBeTruthy();
   });
 
   it('Jobs: Live, History and Issues tabs', async () => {
