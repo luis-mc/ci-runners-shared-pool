@@ -23,8 +23,13 @@ guards (the pre_push steps of fast_guards.py). It is never a branch gate and nev
 tests: the ready pull request's CI is the one full suite, so no result is published and a
 fix made after a failed check is not re-gated. gate.json picks the steps ("join": true or
 false on a step) and may turn the guards off ("join_guards": false). Each step's time is
-printed and written to join-result.json ("quick_check"). Last, runner health (runner_health.py) warns when no online runner carries a label CI needs; it never
-blocks. --push then pushes INTEGRATION.
+printed and written to join-result.json ("quick_check"). --push then pushes INTEGRATION.
+
+DL449: after a successful push (full or partial join), the open pull request of each joined branch is closed
+(`gh pr close`, no comment, the branch kept for cleanup) and listed in join-result.json ("closed_prs").
+A pull request based on the default branch is never closed. A forge failure prints
+`join: could not close PR for <branch>: <reason>` and changes neither the exit code nor the push.
+Without --push nothing is closed.
 
 --ci-gate (or "ci_gate": true in gate.json; DELIVERYSPEC DL-81, DL-83) is the light join of urgent work at code
 push: a branch whose agent's gate is its branch CI run (agent_ci.py) needs no gate result, so it is joined as
@@ -39,12 +44,21 @@ plugin it says so and goes on.
 
 DL128: when a branch to join already contains an older head of another branch in the same call (stacked), the
 join stops that branch with "B is stacked on an older A; prefer B's side for files B rewrote" (git merge-base
---is-ancestor), unless B alone carries A (A's head is already in B). DL129: `--into X` with X missing on the remote
+--is-ancestor), unless B alone carries A (A's head is already in B). DL480: a branch built on the head of a squash-merged PR (refs/pull/N/head, fetched when missing) is carried with
+`git rebase --onto <integration> $(git merge-base branch pr-head)`: only its own commits join, and one line says so; if
+it cannot decide it merges as before. With --create, a worktree with pnpm-lock.yaml and no node_modules prints that
+`pnpm install --frozen-lockfile` is needed; `.delivery/config.json` `join_pnpm_install: true` runs it. DL129: `--into X` with X missing on the remote
 stops with the exact command to create it; `--create` pushes origin/<default> as X and goes on. DL135: a failed
 light check whose output has an api-mock "unhandled API call" teardown error is reported as a join-interaction
-failure. DL140: before the ready pull request the join runs, when the docs plugin is present, the design-system
-review visuals rebuild (design_system.py visuals --apply), docs_index.py build and docs_check.py --strict, and lists
-the specs with T2 findings; a missing script is skipped with a note. DL145: when local INTEGRATION is ahead of
+failure. DL140, DL444: the last steps of a join are docs/work strip, docs_index.py build, the next-version gallery
+rebuild (design_system.py visuals next-version, when docs/design-system/next-version exists) and docs_check.py
+--strict on a detached HEAD of the result (no branch-name exemptions, as CI sees it); it lists the specs with T2
+findings. A missing script is skipped with a note. A failing strict check exits 1 and pushes nothing; the joined
+branch stays local for the orchestrator to fix. The docs scripts are found in the project's own
+claude/plugins/docs/scripts/ too. DL444: a merge conflict in generated docs (DL249 list plus any
+review-visuals/index.html) takes INTEGRATION's side; one in docs/**/CHANGES.md, docs/features/*/spec.md or
+docs/design-system/next-version/*.md keeps both sides (git merge-file --union); any other file is a real
+conflict and aborts that branch's merge with all its files named. DL145: when local INTEGRATION is ahead of
 origin/INTEGRATION the join builds on it; it refuses when local has commits that are not descendants of
 origin/INTEGRATION (they would be lost). Conflicts under docs/work/ resolve by taking either side.
 
@@ -67,6 +81,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 import re
 import shutil
@@ -78,8 +93,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # keep scripts/delivery/ free of __pycache__ (a clean tree is required)
 
 import delivery_common as dc
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 import gate_verify
-import runner_health
 
 # The steps of gate.json the light check runs, by name; a step's own "join": true/false wins.
 QUICK_STEPS = ("typecheck", "lint")
@@ -99,12 +114,43 @@ def write_join_result(root: Path, joined: list[str], stopped_at: str | None, con
 DOCS_SUMMARIES_PATH = ".delivery/docs-summaries.md"
 
 
-def find_docs_script(name: str, home: str | None = None) -> Path | None:
-    """A luismc-docs script: next to $LUISMC_DOCS_WORK, else the newest plugin cache copy, else the marketplace checkout."""
+def close_task_prs(root: Path, joined: list[str], default_branch: str) -> list[dict]:
+    """DL449: close the open pull request of each joined branch, after the push of the integration branch.
+
+    The merge is local, so the host never sees it and the task's draft pull request would stay open. It is closed
+    without a comment (a comment speaks in the owner's name) and without deleting the branch (cleanup does that
+    after the release, DL448). A pull request based on the default branch is the release path and is never closed.
+    A branch with no open pull request is skipped. A forge failure prints one line and changes nothing else.
+    Returns [{"branch", "pr"}] for each closed pull request."""
+    closed: list[dict] = []
+    for branch in joined:
+        try:
+            prs = forge.pr_find(state="open", head=branch, cwd=root, timeout=60)
+            for pr in prs:
+                if pr.get("number") is None:
+                    continue
+                if pr.get("base_ref") == default_branch:
+                    continue
+                forge.pr_close_in(pr["number"], cwd=root, timeout=60)
+                closed.append({"branch": branch, "pr": pr["number"]})
+                print("join: closed pull request #%s of %s" % (pr["number"], branch), flush=True)
+        except (forge.ForgeError, OSError, subprocess.TimeoutExpired) as exc:
+            print("join: could not close PR for %s: %s" % (branch, str(exc).strip().splitlines()[0] if str(exc).strip()
+                                                            else type(exc).__name__), flush=True)
+    return closed
+
+
+def find_docs_script(name: str, home: str | None = None, root: Path | None = None) -> Path | None:
+    """A luismc-docs script: next to $LUISMC_DOCS_WORK, else the project's own docs plugin (DL444), else the newest
+    plugin cache copy, else the marketplace checkout."""
     env = os.environ.get("LUISMC_DOCS_WORK")
     if env:
         found_env = Path(env).parent / name
         return found_env if found_env.is_file() else None
+    if root is not None:
+        local = Path(root) / "claude" / "plugins" / "docs" / "scripts" / name
+        if local.is_file():
+            return local
     home = home or os.path.expanduser("~")
     found = glob.glob(os.path.join(home, ".claude", "plugins", "cache", "*", "luismc-docs", "*", "scripts", name))
     found.sort(key=lambda f: [int(x) if x.isdigit() else 0 for x in f.split(os.sep)[-3].split(".")])
@@ -114,9 +160,9 @@ def find_docs_script(name: str, home: str | None = None) -> Path | None:
     return Path(market[0]) if market else None
 
 
-def find_docs_work(home: str | None = None) -> Path | None:
+def find_docs_work(home: str | None = None, root: Path | None = None) -> Path | None:
     """The luismc-docs `docs_work.py`."""
-    return find_docs_script("docs_work.py", home)
+    return find_docs_script("docs_work.py", home, root)
 
 
 DRAFT_DIR = "docs/design-system/next-version"
@@ -128,7 +174,7 @@ def rebuild_draft_gallery(root: Path, start: str) -> dict:
     changed = dc.run_git(["diff", "--name-only", start, "HEAD", "--", DRAFT_DIR + "/"], cwd=root, check=False)
     if changed.returncode != 0 or not changed.stdout.strip():
         return {"rebuilt": False, "reason": "next-version unchanged"}
-    script = find_docs_script("design_system.py")
+    script = find_docs_script("design_system.py", root=root)
     if script is None:
         print("join: luismc-docs is not installed; the next-version gallery was not rebuilt", flush=True)
         return {"rebuilt": False, "reason": "luismc-docs not present"}
@@ -150,7 +196,7 @@ def strip_temporary_docs(root: Path, base_ref: str | None = None) -> dict:
     DL197: when `base_ref` has a docs/work/ folder, it is restored from there after the strip, so only paths the
     joined branches added or changed are removed (a changed file goes back to the base's content).
     Skips cleanly (stripped false, with a reason) when the docs plugin is absent or has nothing to strip."""
-    script = find_docs_work()
+    script = find_docs_work(root=root)
     if script is None:
         print("join: luismc-docs is not installed; temporary agent docs not stripped", flush=True)
         return {"stripped": False, "reason": "luismc-docs not present", "summaries": []}
@@ -164,6 +210,7 @@ def strip_temporary_docs(root: Path, base_ref: str | None = None) -> dict:
     if done.returncode != 0:
         dc.eprint("join: docs_work.py strip failed (exit %d); going on: %s" % (done.returncode, (done.stderr or done.stdout).strip()))
         return {"stripped": False, "reason": "strip failed", "summaries": summaries}
+    dc.run_git(["add", "-A", "--", "docs/work"], cwd=root, check=False)   # the docs plugin never stages (C4)
     if base_ref and dc.run_git(["ls-tree", "-r", "--name-only", base_ref, "--", "docs/work"], cwd=root, check=False).stdout.strip():
         dc.run_git(["checkout", base_ref, "--", "docs/work"], cwd=root, check=False)
         dc.run_git(["add", "-A", "--", "docs/work"], cwd=root, check=False)
@@ -258,11 +305,14 @@ def mock_interaction_note(root: Path) -> str | None:
 
 
 def pre_pr_docs(root: Path) -> dict:
-    """DL140: the docs steps before the ready pull request. Each is skipped with a note when its script is absent."""
-    out: dict = {"steps": {}, "t2_specs": []}
+    """DL140, DL444: the last steps of a join, in order: docs index build, next-version gallery rebuild (when
+    docs/design-system/next-version exists), then docs_check.py --strict on a detached HEAD of the result, where the
+    branch-name exemptions do not apply (that is what CI sees). Each step is skipped with a printed reason when its
+    script is absent. out["strict_failed"] is True when the strict check ran and failed."""
+    out: dict = {"steps": {}, "t2_specs": [], "strict_failed": False}
 
     def run(label: str, name: str, args: list[str]):
-        script = find_docs_script(name)
+        script = find_docs_script(name, root=root)
         if script is None:
             print("join: luismc-docs %s not found; %s not run" % (name, label), flush=True)
             out["steps"][label] = "skipped: script absent"
@@ -272,13 +322,28 @@ def pre_pr_docs(root: Path) -> dict:
         print("join: %s: %s" % (label, out["steps"][label]), flush=True)
         return done
 
-    run("design-system visuals rebuild", "design_system.py", ["visuals", "--apply"]) if (root / "docs" / "design-system" / "next-version").is_dir() else None
     run("docs index build", "docs_index.py", ["build"])
+    if (root / DRAFT_DIR).is_dir():
+        run("next-version gallery rebuild", "design_system.py", ["visuals", "next-version"])
+    else:
+        print("join: no %s; next-version gallery rebuild not run" % DRAFT_DIR, flush=True)
+        out["steps"]["next-version gallery rebuild"] = "skipped: no next-version folder"
     dc.run_git(["add", "--", "docs"], cwd=root, check=False)
     if dc.run_git(["diff", "--cached", "--quiet"], cwd=root, check=False).returncode != 0:
         dc.run_git(["commit", "-q", "-m", "Rebuild generated docs"], cwd=root, check=False, env=dc.git_env())
-    done = run("docs check --strict", "docs_check.py", ["--strict"])
+    branch = dc.run_git(["symbolic-ref", "-q", "--short", "HEAD"], cwd=root, check=False).stdout.strip()
+    detached = dc.run_git(["switch", "-q", "--detach"], cwd=root, check=False).returncode == 0
+    if not detached:
+        print("join: could not detach HEAD; the strict check runs on the branch", flush=True)
+    try:
+        done = run("docs check --strict (detached HEAD)", "docs_check.py", ["--strict"])
+    finally:
+        if detached and branch:
+            dc.run_git(["switch", "-q", branch], cwd=root, check=False)
     if done is not None:
+        out["strict_failed"] = done.returncode != 0
+        if out["strict_failed"]:
+            dc.eprint((done.stdout + done.stderr).strip()[-4000:])
         specs = sorted({l.split()[2].rstrip(":") for l in done.stdout.splitlines()
                         if l.split()[:2] and len(l.split()) > 2 and l.split()[1] == "T2"})
         out["t2_specs"] = specs
@@ -309,24 +374,64 @@ GENERATED_DOCS_DIRS = ("docs/_site/", "docs/reference/")
 
 
 def is_generated_doc(path: str) -> bool:
-    """DL249: a file `docs_index.py build` regenerates."""
+    """DL249, DL444: a file the docs tools regenerate (index build, review-visuals galleries)."""
     p = path.replace("\\", "/")
-    return p in GENERATED_DOCS or p.startswith(GENERATED_DOCS_DIRS)
+    return (p in GENERATED_DOCS or p.startswith(GENERATED_DOCS_DIRS)
+            or p == "review-visuals/index.html" or p.endswith("/review-visuals/index.html"))
+
+
+UNION_DOCS = (re.compile(r"^docs/(?:.+/)?CHANGES\.md$"), re.compile(r"^docs/features/[^/]+/spec\.md$"),
+              re.compile(r"^docs/design-system/next-version/[^/]+\.md$"))
+
+
+def is_union_doc(path: str) -> bool:
+    """DL444: a text doc where both sides add lines; a conflict keeps both sides (union merge)."""
+    p = path.replace("\\", "/")
+    return any(r.match(p) for r in UNION_DOCS)
+
+
+def union_merge(root: Path, path: str) -> str | None:
+    """DL444: resolve one conflicted file with `git merge-file --union` (both sides' lines kept). None on success."""
+    import tempfile
+    stages = {}
+    for n in (1, 2, 3):
+        got = subprocess.run(["git", "show", ":%d:%s" % (n, path)], cwd=root, capture_output=True)
+        stages[n] = got.stdout if got.returncode == 0 else None
+    if stages[2] is None or stages[3] is None:
+        return "%s was deleted on one side" % path
+    with tempfile.TemporaryDirectory() as tmp:
+        names = []
+        for n in (2, 1, 3):
+            f = Path(tmp) / str(n)
+            f.write_bytes(stages[n] or b"")
+            names.append(str(f))
+        done = subprocess.run(["git", "merge-file", "-p", "--union", *names], cwd=root, capture_output=True)
+    if done.returncode < 0 or done.returncode > 127:
+        return "git merge-file failed on %s" % path
+    (root / path).write_bytes(done.stdout)
+    if dc.run_git(["add", "--", path], cwd=root, check=False).returncode != 0:
+        return "could not stage %s" % path
+    return None
 
 
 def resolve_generated_docs(root: Path, files: list[str]) -> str | None:
-    """DL249: take INTEGRATION's version of generated docs, then rebuild them. None on success, else why not."""
+    """DL249, DL444: take INTEGRATION's version (ours) of generated docs, then rebuild them when docs_index.py is
+    there. A missing or failing build is not a conflict: the last steps of the join rebuild the index and report.
+    None on success, else why not."""
     for path in files:
         if dc.run_git(["checkout", "--ours", "--", path], cwd=root, check=False).returncode != 0:
-            dc.run_git(["rm", "-q", "--cached", "--", path], cwd=root, check=False)  # absent on integration
-        else:
-            dc.run_git(["add", "--", path], cwd=root, check=False)
-    script = find_docs_script("docs_index.py")
+            if dc.run_git(["rm", "-q", "--cached", "--", path], cwd=root, check=False).returncode != 0:  # absent on integration
+                return "could not take %s's side of %s" % ("the integration branch", path)
+        elif dc.run_git(["add", "--", path], cwd=root, check=False).returncode != 0:
+            return "could not stage %s" % path
+    script = find_docs_script("docs_index.py", root=root)
     if script is None:
-        return "docs_index.py not found, so the generated docs cannot be rebuilt"
+        print("join: docs_index.py not found; generated docs kept as on the integration branch", flush=True)
+        return None
     done = subprocess.run([sys.executable, str(script), "--root", str(root), "build"], capture_output=True, text=True, cwd=root)
     if done.returncode != 0:
-        return "docs index build failed (exit %d)" % done.returncode
+        print("join: docs index build failed (exit %d) during the merge; the last steps rebuild it" % done.returncode, flush=True)
+        return None
     dc.run_git(["add", "--", "docs"], cwd=root, check=False)
     return None
 
@@ -509,6 +614,9 @@ def finish_partial(root: Path, args, into: str, joined: list[str], conflicting: 
                 return dc.EXIT_FAIL
             extra["pushed"] = True
             dc.ledger_record(root, "train_state", branch=into, state="pushed", by="join.py", create=True)
+            if not getattr(args, "dry_run", False):
+                extra["closed_prs"] = close_task_prs(root, joined, dc.load_gate(root)["default_branch"]
+                                                     if (root / dc.GATE_JSON_PATH).is_file() else "main")
             dc.eprint("join: kept the clean merges (%s) and pushed %s; the other branches are left to do"
                       % (", ".join(joined), into))
         else:
@@ -529,6 +637,82 @@ def finish_partial(root: Path, args, into: str, joined: list[str], conflicting: 
     if getattr(args, "allow_partial", False):
         return dc.EXIT_OK
     return dc.EXIT_CONFLICT if conflicting else EXIT_PARTIAL
+
+
+def merged_pr_head(root: Path, remote: str, branch_ref: str, base_ref: str, limit: int = 40) -> tuple[str, str] | None:
+    """DL480: (pr_number, head sha) of a squash-merged PR whose head branch_ref is built on, or None.
+    The numbers come from the (#N) and 'Merge pull request #N' subjects on base_ref; refs/pull/N/head is fetched when missing."""
+    log = dc.run_git(["log", "-n", str(limit), "--format=%s", base_ref], cwd=root, check=False).stdout
+    seen: list[str] = []
+    for m in re.finditer(r"\(#(\d+)\)|Merge pull request #(\d+)", log):
+        n = m.group(1) or m.group(2)
+        if n not in seen:
+            seen.append(n)
+    for n in seen:
+        ref = "refs/remotes/%s/pull/%s/head" % (remote, n)
+        if dc.rev(ref, root) is None:
+            dc.run_git(["fetch", "--quiet", remote, "+%s:%s" % (forge.pr_head_ref(n), ref)], cwd=root, check=False)
+        head = dc.rev(ref, root)
+        if head is None:
+            continue
+        under = lambda a, b: dc.run_git(["merge-base", "--is-ancestor", a, b], cwd=root, check=False).returncode == 0  # noqa: E731
+        if under(head, branch_ref) and not under(head, base_ref) and not under(branch_ref, base_ref) and head != dc.rev(branch_ref, root):
+            return n, head
+    return None
+
+
+def carry_own_commits(root: Path, remote: str, branch: str, onto: str, into: str) -> str | None:
+    """DL480: when branch is built on a squash-merged PR head, rebase only its own commits onto `onto`.
+    Returns the new tip sha, or None to merge as before (nothing to do, or it could not decide)."""
+    branch_ref = "%s/%s" % (remote, branch)
+    try:
+        found = merged_pr_head(root, remote, branch_ref, onto)
+        if found is None:
+            return None
+        number, head = found
+        base = dc.run_git(["merge-base", branch_ref, head], cwd=root, check=False).stdout.strip()
+        if not base:
+            return None
+        if dc.run_git(["checkout", "--quiet", "--detach", branch_ref], cwd=root, check=False).returncode != 0:
+            return None
+        done = dc.run_git(["rebase", "--onto", onto, base], cwd=root, check=False, env=dc.git_env())
+        tip = dc.rev("HEAD", root) if done.returncode == 0 else None
+        if done.returncode != 0:
+            dc.run_git(["rebase", "--abort"], cwd=root, check=False)
+        dc.run_git(["checkout", "--quiet", into], cwd=root, check=False)
+        if tip is None:
+            return None
+        count = dc.run_git(["rev-list", "--count", "%s..%s" % (onto, tip)], cwd=root, check=False).stdout.strip()
+        print("join: %s is built on the merged head of PR #%s; carried its %s own commit(s) onto %s" % (branch, number, count, onto[:10]), flush=True)
+        return tip
+    except (OSError, dc.DeliveryError) as exc:
+        dc.eprint("join: could not carry %s past a merged PR (%s); merging it as it is" % (branch, exc))
+        dc.run_git(["rebase", "--abort"], cwd=root, check=False)
+        dc.run_git(["checkout", "--quiet", into], cwd=root, check=False)
+        return None
+
+
+def install_note(root: Path) -> str | None:
+    """DL480: a fresh worktree has no node_modules, so pre-push fails first. Say so up front, or run the install
+    when .delivery/config.json sets "join_pnpm_install": true (default false). Returns the line printed."""
+    if not (root / "pnpm-lock.yaml").is_file() or (root / "node_modules").exists():
+        return None
+    allowed = False
+    try:
+        allowed = json.loads((root / ".delivery" / "config.json").read_text(encoding="utf-8")).get("join_pnpm_install") is True
+    except (OSError, ValueError, AttributeError):
+        pass
+    if not allowed:
+        line = ("join: node_modules is missing here; run `pnpm install --frozen-lockfile` before pre-push "
+                "(or set join_pnpm_install to true in .delivery/config.json)")
+        print(line, flush=True)
+        return line
+    print("join: node_modules is missing; running pnpm install --frozen-lockfile (join_pnpm_install)", flush=True)
+    pnpm = shutil.which("pnpm")
+    done = subprocess.run([pnpm, "install", "--frozen-lockfile"], cwd=root).returncode if pnpm else 127
+    line = "join: pnpm install --frozen-lockfile %s" % ("done" if done == 0 else "failed (exit %d); run it by hand before pre-push" % done)
+    print(line, flush=True)
+    return line
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -612,6 +796,8 @@ def main(argv: list[str] | None = None) -> int:
                 "Push or rebase local %s first." % (into, integ_ref, integ_ref, into))
     dc.git(["checkout", "--quiet", "-B", into, start_ref], cwd=root)
     print("join: %s at %s" % (into, dc.rev("HEAD", root)[:10]))
+    if args.create:
+        install_note(root)  # DL480
 
     ci_gate = args.ci_gate or bool(cfg.get("ci_gate"))
     join_start = dc.rev("HEAD", root)
@@ -641,9 +827,10 @@ def main(argv: list[str] | None = None) -> int:
         older = stacked_on_older(root, remote, branch, args.branches, join_start)  # DL272: only a hint; the merge decides
         older_name = older[0] if older is not None else None
 
+        carried = carry_own_commits(root, remote, branch, dc.rev("HEAD", root), into)  # DL480
         print("join: merging %s" % branch, flush=True)
         merge = dc.run_git(
-            ["merge", "--no-ff", "-m", "Join %s" % branch, "%s/%s" % (remote, branch)],
+            ["merge", "--no-ff", "-m", "Join %s" % branch, carried or "%s/%s" % (remote, branch)],
             cwd=root,
             check=False,
             env=dc.git_env(),
@@ -694,20 +881,34 @@ def main(argv: list[str] | None = None) -> int:
             joined.append(branch)
             continue
 
+        # DL444: generated docs take INTEGRATION's side; additive docs keep both sides; anything else is real.
         gen = [c for c in conflicts if is_generated_doc(c)]
-        if gen and len(gen) == len(conflicts):
-            problem = resolve_generated_docs(root, gen)
-            commit = None
+        union = [c for c in conflicts if not is_generated_doc(c) and is_union_doc(c)]
+        real = [c for c in conflicts if c not in gen and c not in union]
+        if real and (gen or union):
+            dc.eprint("join: %s has real conflicts in: %s" % (branch, ", ".join(real)))
+        if not real:
+            problem = resolve_generated_docs(root, gen) if gen else None
+            for path in union:
+                if problem is None:
+                    problem = union_merge(root, path)
+            if problem is None and unmerged(root):
+                problem = "files still unmerged: %s" % ", ".join(unmerged(root))
             if problem is None:
                 commit = dc.run_git(["commit", "--no-edit"], cwd=root, check=False, env=dc.git_env())
                 if commit.returncode != 0:
                     problem = "could not commit the resolved merge: %s" % (commit.stderr or commit.stdout).strip()
             if problem is None:
-                print("join: %s conflicts only in generated docs (%s); took %s's version and rebuilt them with docs index build"
-                      % (branch, ", ".join(gen), into), flush=True)
+                if gen and not union:
+                    print("join: %s conflicts only in generated docs (%s); took %s's version and rebuilt them with docs index build"
+                          % (branch, ", ".join(gen), into), flush=True)
+                else:
+                    if gen:
+                        print("join: %s: took %s's version of generated docs: %s" % (branch, into, ", ".join(gen)), flush=True)
+                    print("join: %s: kept both sides (union merge) of %s" % (branch, ", ".join(union)), flush=True)
                 joined.append(branch)
                 continue
-            dc.eprint("join: could not resolve the generated docs conflict: %s" % problem)
+            dc.eprint("join: could not resolve the docs conflict: %s" % problem)
 
         abort_merge(root)
         conflicting[branch] = conflicts
@@ -726,9 +927,7 @@ def main(argv: list[str] | None = None) -> int:
     write_join_result(root, joined, None, [])
 
     docs = strip_temporary_docs(root, "%s/%s" % (remote, cfg["default_branch"]))
-    gallery = rebuild_draft_gallery(root, join_start) if join_start else {"rebuilt": False, "reason": "no start"}
-    docs_extra: dict = {"docs": {k: v for k, v in docs.items() if k != "summaries"}, "docs_summaries": docs["summaries"],
-                        "gallery": gallery}
+    docs_extra: dict = {"docs": {k: v for k, v in docs.items() if k != "summaries"}, "docs_summaries": docs["summaries"]}
     if docs["summaries"]:
         out = root / DOCS_SUMMARIES_PATH
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -759,15 +958,11 @@ def main(argv: list[str] | None = None) -> int:
             return code if code in (dc.EXIT_FAIL, dc.EXIT_USAGE, dc.EXIT_TIMEOUT) else dc.EXIT_FAIL
 
     extra["pre_pr_docs"] = pre_pr_docs(root)
-    # Runner health (DL7): warnings only, never a reason to stop.
-    try:
-        health = runner_health.check(root)
-        print("")
-        runner_health.report(health, "join: runner health")
-        extra["runner_health"] = {k: health[k] for k in ("status", "warnings", "reason")}
-    except Exception as exc:  # a broken check must never stop a join
-        print("join: runner health: check skipped: %s" % exc)
     write_join_result(root, joined, None, [], extra=extra)
+    if extra["pre_pr_docs"]["strict_failed"]:
+        dc.eprint("join: docs_check.py --strict failed on the joined head (detached, as CI sees it); nothing pushed. "
+                  "%s is left joined on the local branch for the orchestrator to fix." % into)
+        return dc.EXIT_FAIL
 
     if args.push:
         pushed = dc.run_git(["push", "--quiet", "--no-verify", remote, into], cwd=root, check=False)
@@ -776,6 +971,9 @@ def main(argv: list[str] | None = None) -> int:
             return dc.EXIT_FAIL
         print("join: pushed %s" % into)
         dc.ledger_record(root, "train_state", branch=into, state="pushed", by="join.py", create=True)
+        if not getattr(args, "dry_run", False):
+            extra["closed_prs"] = close_task_prs(root, joined, cfg["default_branch"])
+            write_join_result(root, joined, None, [], extra=extra)
 
     head = dc.rev("HEAD", root)
     for b in joined:

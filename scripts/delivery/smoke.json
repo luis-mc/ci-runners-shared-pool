@@ -10,8 +10,12 @@
       "\"msg\":\"session open\"",
       "\"msg\":\"first run: open this one-time setup link to connect GitHub\""
     ],
-    "health": ["http://127.0.0.1:18460/healthz", "http://127.0.0.1:18460/api/v1/setup"],
+    "health": [
+      "http://127.0.0.1:18460/healthz",
+      "http://127.0.0.1:18460/api/v1/setup"
+    ],
     "timeout_s": 60,
-    "cwd": "."
+    "cwd": ".",
+    "example_start": "./dist/app"
   }
 }
