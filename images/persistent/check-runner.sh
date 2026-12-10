@@ -16,8 +16,21 @@ STATE=${CRSP_STATE_DIR:-/state}
 DEPS=${CRSP_DEPS_DIR:-/deps}
 RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
 case "$name" in *[!A-Za-z0-9._-]* | "" | .*) echo "runner name $name cannot be used" >&2; exit 2 ;; esac
-err=$(find "$STATE/$name" "$DEPS/$name" -xdev 2>&1 >/dev/null)
-bad=$(printf '%s\n' "$err" | grep -iE 'Bad message|Structure needs cleaning|Input/output error' | head -n 1)
+bad=
+if [ -n "$CRSP_DAMAGED_REASON" ]; then
+  bad="$name: $CRSP_DAMAGED_REASON"
+else
+  for e in config.sh run.sh safe_sleep.sh bin/Runner.Listener bin/Runner.Worker; do
+    if [ -f "$STATE/$name/$e" ] && [ ! -s "$STATE/$name/$e" ]; then
+      bad="$name/$e: the file is empty"
+      break
+    fi
+  done
+fi
+if [ -z "$bad" ]; then
+  err=$(find "$STATE/$name" "$DEPS/$name" -xdev 2>&1 >/dev/null)
+  bad=$(printf '%s\n' "$err" | grep -iE 'Bad message|Structure needs cleaning|Input/output error' | head -n 1)
+fi
 if [ -z "$bad" ]; then
   echo "OK|$name"
   exit 0

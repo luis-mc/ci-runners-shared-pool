@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	grantRoot   = `icacls C:\ProgramData\crsp\runners /grant *` + testSID + `:(RD,X)`
-	grantParent = `icacls C:\ProgramData\crsp /grant *` + testSID + `:(RD,X)`
+	grantRoot   = `icacls C:\ProgramData\crsp\runners /grant *` + testSID + `:(RX)`
+	grantParent = `icacls C:\ProgramData\crsp /grant *` + testSID + `:(RX)`
 	revokeRoot  = `icacls C:\ProgramData\crsp\runners /remove:g *` + testSID
 	revokeUp    = `icacls C:\ProgramData\crsp /remove:g *` + testSID
 )
@@ -45,7 +45,7 @@ func TestAccountGetsListRightOnCreate(t *testing.T) {
 		t.Fatalf("calls = %q", got)
 	}
 	for _, g := range got {
-		if strings.ContainsAny(g, "()") && !strings.HasSuffix(g, ":(RD,X)") {
+		if strings.ContainsAny(g, "()") && !strings.HasSuffix(g, ":(RX)") {
 			t.Errorf("extra flags: %s", g)
 		}
 		if strings.Contains(g, "crsp-box-1") {
@@ -180,19 +180,38 @@ func TestHealRepairsTheListRightOnce(t *testing.T) {
 	if _, err := r.b.HealServices(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if n := len(callTexts(sc.calls, isAccountGrant)); n != 2 {
-		t.Errorf("second pass granted again: %d grants", n)
+	// CRSP803: the next pass grants again (an old (RD,X) entry lacks
+	// SYNCHRONIZE), but says nothing: the log line is for a missing entry only.
+	if n := len(callTexts(sc.calls, isAccountGrant)); n != 4 {
+		t.Errorf("second pass: %d grants, want 4", n)
+	}
+	lines = 0
+	for _, l := range r.logs {
+		if strings.HasPrefix(l, "acl: gave crsp-box-1 the right to list") {
+			lines++
+		}
+	}
+	if lines != 1 {
+		t.Errorf("log lines after the second pass = %d (%v)", lines, r.logs)
 	}
 }
 
-// R5.183: a runner that has the grant is left alone.
-func TestHealLeavesAGrantedRunnerAlone(t *testing.T) {
+// CRSP803: a runner that has an entry is granted again on every pass, with
+// (RX), and no log line: the installer wipes the entry on every update and an
+// old (RD,X) entry lacks SYNCHRONIZE.
+func TestHealGrantsAnExistingEntryAgainQuietly(t *testing.T) {
 	r, sc := listRightRepairRig(t, true)
 	if _, err := r.b.HealServices(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if got := callTexts(sc.calls, isAccountGrant); len(got) != 0 {
+	got := callTexts(sc.calls, isAccountGrant)
+	if strings.Join(got, "\n") != grantRoot+"\n"+grantParent {
 		t.Errorf("grants = %q", got)
+	}
+	for _, l := range r.logs {
+		if strings.HasPrefix(l, "acl: gave") {
+			t.Errorf("a quiet pass logged: %s", l)
+		}
 	}
 }
 
