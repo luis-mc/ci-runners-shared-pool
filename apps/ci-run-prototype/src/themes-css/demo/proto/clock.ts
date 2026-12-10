@@ -46,6 +46,13 @@ class ProtoClock {
     return new RealDate(this.dayStart + (START_OF_RECORDING + t) * 1000).toISOString();
   }
 
+  /** The ISO time of a clock time `dayOffset` days from today (the audit log says `Yesterday 23:12`). */
+  isoAtClock(dayOffset: number, h: number, m: number, sec = 0): string {
+    return new RealDate(
+      this.dayStart + dayOffset * 86400000 + ((h * 60 + m) * 60 + sec) * 1000,
+    ).toISOString();
+  }
+
   onTick(fn: Tick): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);

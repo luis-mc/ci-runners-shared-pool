@@ -504,7 +504,7 @@ export class Mock {
       const record = saved ? ((await saved.fn(call, {})) as object) : {};
       return {
         status: 200,
-        json: { ...record, ...((call.body as object | undefined) ?? {}) },
+        json: { ...record, ...((call.body) ?? {}) },
       };
     }
     noteUnanswered(call);

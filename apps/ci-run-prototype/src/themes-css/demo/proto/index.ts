@@ -2,7 +2,9 @@
 // timeline, logs, repositories; later work packages add analytics, services, registry, doctor and settings).
 import type { Mock } from '../fixtures';
 import { installSimDate, protoClock } from './clock';
+import { installAnalytics } from './analytics';
 import { installCore } from './core';
+import { installServices } from './services';
 import { startEvents } from './events';
 
 export { ProtoClockBridge } from './bridge';
@@ -12,6 +14,8 @@ export function installProtoApi(mock: Mock): void {
   protoClock.start();
   mock.protoMode = true;
   installCore(mock);
+  installAnalytics(mock);
+  installServices(mock);
   mock.protoMode = false;
   startEvents(mock);
   const w = window as unknown as { __demo?: Record<string, unknown> };

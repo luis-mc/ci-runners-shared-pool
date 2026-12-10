@@ -283,6 +283,42 @@ export function installCore(mock: Mock): void {
         return { status: 404, error: { code: 'not_found', message: 'No such run' } };
       return apiRunItem(runAt(rec, t()));
     })
+    .on(
+      'GET',
+      '/api/v1/runs/:id/annotations',
+      (_c: unknown, p: Record<string, string>) => {
+        const rec = runRec(Number(p.id));
+        const run = rec ? runAt(rec, t()) : undefined;
+        const items = (run?.jobs ?? []).flatMap((j) =>
+          j.failedStep
+            ? [
+                {
+                  level: 'error' as const,
+                  message: `${j.failedStep.name} failed.`,
+                  title: j.def.name,
+                  job_id: j.def.id,
+                  job_name: j.def.name,
+                },
+              ]
+            : [],
+        );
+        return { items, available: true } satisfies Schemas['RunAnnotationList'];
+      },
+    )
+    .on('GET', '/api/v1/runs/:id/artifacts', (_c: unknown, p: Record<string, string>) => {
+      const rec = runRec(Number(p.id));
+      const items = (rec?.artifacts ?? []).map((a, i) => {
+        const [n, unit] = a.size.split(' ');
+        const mult = unit === 'GB' ? 1024 ** 3 : unit === 'MB' ? 1024 ** 2 : 1024;
+        return {
+          id: `${rec?.id}-${i}`,
+          name: a.name,
+          size_bytes: Math.round(Number(n) * mult),
+          expired: false,
+        };
+      });
+      return { items, available: true } satisfies Schemas['RunArtifactList'];
+    })
     .on('GET', '/api/v1/jobs', (c: { query: Q }) => ({
       ...pageOf(listJobs(c.query), c.query),
       stale,
