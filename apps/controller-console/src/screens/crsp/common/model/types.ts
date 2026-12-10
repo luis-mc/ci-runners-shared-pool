@@ -17,7 +17,9 @@ export type JobState =
   /** GitHub's `timed_out` conclusion: the job ran out its `timeout-minutes`. */
   | 'timed out'
   | 'skipped'
-  | 'cancelled';
+  | 'cancelled'
+  /** A done job whose result GitHub has not said yet (CRSP804): never shown as failed. */
+  | 'unknown';
 export type RunState =
   'upcoming' | 'waiting' | 'running' | 'failing' | 'passed' | 'failed' | 'cancelled';
 export type StepState =

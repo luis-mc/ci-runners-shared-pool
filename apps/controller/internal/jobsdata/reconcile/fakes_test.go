@@ -57,6 +57,9 @@ type fakeStore struct {
 	steps   map[int64][]RemoteStep
 	refs    map[int64]JobRef
 	gotLim  int
+	doneLim int
+	done    []StaleRun
+	checked map[int64]bool
 }
 
 func (s *fakeStore) StaleRuns(_ context.Context, _, _ time.Time, limit int) ([]StaleRun, error) {
@@ -66,6 +69,10 @@ func (s *fakeStore) StaleRuns(_ context.Context, _, _ time.Time, limit int) ([]S
 func (s *fakeStore) Apply(_ context.Context, _ int64, j RemoteJob, o Origin, _ time.Time) error {
 	s.applied = append(s.applied, applied{j, o})
 	return nil
+}
+func (s *fakeStore) DoneWithoutResult(_ context.Context, _ time.Time, limit int) ([]StaleRun, error) {
+	s.doneLim = limit
+	return s.done, nil
 }
 func (s *fakeStore) MarkLost(_ context.Context, id int64, reason string, _ time.Time) error {
 	if s.lost == nil {
@@ -86,6 +93,10 @@ func (s *fakeStore) ApplySteps(_ context.Context, id int64, st []RemoteStep, _ t
 		s.steps = map[int64][]RemoteStep{}
 	}
 	s.steps[id] = st
+	if s.checked == nil {
+		s.checked = map[int64]bool{}
+	}
+	s.checked[id] = true
 	return nil
 }
 

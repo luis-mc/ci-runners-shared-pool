@@ -279,8 +279,25 @@ func (d *ScaleSetDemand) job(t ScaleSetTarget, setID int64, j ScaleSetJob, statu
 		// repository's policy says otherwise.
 		FromFork: strings.HasPrefix(j.Event, "pull_request")}
 	if status == "completed" {
-		out.Conclusion = j.Result
+		out.Conclusion = scaleSetConclusion(j.Result)
 		out.CompletedAt = d.now()
 	}
 	return out
+}
+
+// scaleSetConclusion maps the result a scale-set JobCompleted message carries (succeeded, failed, canceled,
+// abandoned) to the conclusion words of GitHub's jobs API, so a job completed by this path has a result (CRSP804).
+// A word it does not know passes through unchanged; an empty one stays empty.
+func scaleSetConclusion(result string) string {
+	switch strings.ToLower(result) {
+	case "succeeded", "success":
+		return "success"
+	case "failed", "failure":
+		return "failure"
+	case "canceled", "cancelled", "abandoned":
+		return "cancelled"
+	case "skipped", "ignored":
+		return "skipped"
+	}
+	return result
 }

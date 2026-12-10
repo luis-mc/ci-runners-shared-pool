@@ -22,6 +22,7 @@ import (
 	"math/big"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/addresses"
@@ -52,15 +53,19 @@ type Config struct {
 	// RunnerTimeout bounds one Runner.Listener configure or remove; zero means
 	// RunnerStepTimeout (OPS96).
 	RunnerTimeout time.Duration
+	// DeleteProfile deletes the user profile of an account by SID (DeleteProfileW). Nil means profiles are not
+	// deleted (tests, non-Windows). CRSP805.
+	DeleteProfile func(sid string) error
 }
 
 // DefaultConfig is the production layout.
 func DefaultConfig() Config {
 	return Config{
-		Root:        `C:\ProgramData\crsp\runners`,
-		CrspBinary:  `C:\Program Files\crsp\crsp.exe`,
-		NewPassword: RandomPassword,
-		LookupSID:   nativeLookupSID,
+		Root:          `C:\ProgramData\crsp\runners`,
+		CrspBinary:    `C:\Program Files\crsp\crsp.exe`,
+		NewPassword:   RandomPassword,
+		LookupSID:     nativeLookupSID,
+		DeleteProfile: nativeDeleteProfile,
 	}
 }
 
@@ -73,6 +78,9 @@ type Backend struct {
 	heal healBackoff
 	// now is the clock of the backoff; nil is time.Now (tests set it).
 	now func() time.Time
+	// profNext is when the heal pass next looks for profiles of removed accounts (CRSP805).
+	profMu   sync.Mutex
+	profNext time.Time
 }
 
 var (
@@ -826,8 +834,12 @@ func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
 			if err := b.revokeListRightOf(ctx, account); err != nil {
 				errs = append(errs, err)
 			}
+			sid := b.accountSIDBeforeRemoval(ctx, account)
 			if err := b.psOK(ctx, "remove account", scriptRemoveAccount, map[string]string{"CRSP_ACCOUNT": account}, nil); err != nil {
 				errs = append(errs, err)
+			} else {
+				// The service is deleted above (stopped first), so nothing holds the profile (CRSP805).
+				b.deleteProfileOf(account, sid)
 			}
 		}
 		if f.Folder != "" && strings.HasPrefix(strings.ToLower(f.Folder), strings.ToLower(b.cfg.Root)+`\`) {

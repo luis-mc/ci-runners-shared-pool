@@ -85,6 +85,8 @@ type StaleRun struct {
 	RunID        int64
 	RunAttempt   int
 	OldestUpdate time.Time
+	// DoneIDs are done jobs of this attempt with no result or no end time (CRSP804); empty for a stale run.
+	DoneIDs []int64
 }
 
 // Store is what reconcile reads and writes in the jobs tables.
@@ -96,6 +98,9 @@ type Store interface {
 	// steps (with steps_source "rest") and checked_at. A job GitHub no longer has gets the result lost with
 	// the reason. State never goes backward (the merge rules of internal/store jobsdata).
 	Apply(ctx context.Context, repositoryID int64, j RemoteJob, origin Origin, checkedAt time.Time) error
+	// DoneWithoutResult lists run attempts holding done jobs with an empty result or end time, not checked since
+	// checkedBefore, newest first, up to limit (CRSP804).
+	DoneWithoutResult(ctx context.Context, checkedBefore time.Time, limit int) ([]StaleRun, error)
 	// MarkLost sets one job done with the result lost and the reason.
 	MarkLost(ctx context.Context, jobID int64, reason string, at time.Time) error
 }

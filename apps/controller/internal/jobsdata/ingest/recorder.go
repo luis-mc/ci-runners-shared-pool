@@ -187,6 +187,12 @@ func (r *Recorder) OnJob(ctx context.Context, gj github.Job) error {
 	if gj.ID == 0 || gj.RunID == 0 || state == "" {
 		return nil
 	}
+	if state == jobsdata.Done && gj.Conclusion == "" && gj.CompletedAt.IsZero() {
+		// CRSP804: a job the poller no longer sees open is reported completed with no conclusion and no end time.
+		// That is "gone from the open list", not GitHub's result: recording it would make a done job with no result
+		// and no end. The job stays as it is until GitHub's own event or the reconcile pass brings the result.
+		return nil
+	}
 	repoID, ok := r.cfg.Repos(ctx, gj.Repository)
 	if !ok {
 		return nil
