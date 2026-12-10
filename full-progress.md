@@ -26,8 +26,8 @@ gantt
   R142 install :r142p5, 2026-12-10T09:20, 2026-12-10T09:30
   R142 Live :milestone, r142m, 2026-12-10T09:30, 0m
   section RELEASE-144
-  R144 merge :active, r144p0, 2026-12-10T03:50, 2026-12-10T03:51
-  R144 install :r144p1, 2026-12-10T03:51, 2026-12-10T04:20
+  R144 merge :done, r144p0, 2026-12-10T03:50, 2026-12-10T03:51
+  R144 install :active, r144p1, 2026-12-10T03:51, 2026-12-10T04:20
   R144 Live :milestone, r144m, 2026-12-10T04:20, 0m
 ```
 
@@ -71,8 +71,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Merge</sub> | <sub>03:50</sub> | <sub>03:51</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>03:51</sub> | <sub>04:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>03:50</sub> | <sub>03:51</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>03:51</sub> | <sub>04:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 </details>
 
