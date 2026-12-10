@@ -13,7 +13,15 @@ its output, so a blocked push says which check failed and why. Step logs are in
 gate.json "always_on_guards" (DL307): each {name, command, inputs: [globs]} whose
 inputs match a file changed since the base, one at a time; the others are skipped
 with one line each, and "**" always runs. A failed guard fails the run with its
-name and output tail. A push that
+name and output tail. A step or guard that fails because a tool is missing or
+too old (exit 127, "command not found", "not recognized as an internal or external
+command", "built with go1.N", "requires go >= ") also gets an
+"ENVIRONMENT: <tool> is missing or too old" line with the command that installs it
+(DL446). The exit code stays 1: a missing tool never passes, on any branch, and a
+missing secret scanner is always an error. When the push changes a docs/ file, the
+docs-index-fresh guard (DL452) runs `docs_index.py check` of the luismc-docs plugin on
+the pushed tree and fails when `docs_index.py build` would change a generated doc; it
+writes nothing, and it skips with one line when the project has no docs plugin. A push that
 changes only docs, markdown, config or .delivery/ files (gate.json "inert_paths" plus those) skips the
 typecheck and lint steps (DL425); a push with code runs them. Never writes or
 publishes a gate result; the pre-push hook calls it once per pushed ref.
@@ -287,7 +295,85 @@ def run_always_on_guards(root: Path, guards: list[dict], ctx, args: argparse.Nam
         print("FAIL always-on guard %s: %s (%.1fs) - log: %s" % (g["name"], why, secs, log_rel), flush=True)
         for line in dc.log_tail(log_path):
             print("    " + line)
+        tool = None if timed_out else environment_problem(code, _log_text(log_path), g["command"])
+        if tool:
+            print("%s (always-on guard %s)" % (environment_line(tool), g["name"]), flush=True)
     return ok
+
+
+_NOT_FOUND = (
+    re.compile(r"([^\s:'\"]+): command not found"),
+    re.compile(r"'([^']+)' is not recognized as an internal or external command"),
+)
+_SH_NOT_FOUND = re.compile(r"([^\s:'\"]+): not found")  # dash; trusted only with exit 127
+_OLD_GO = (
+    re.compile(r"built with go1\.\d+", re.IGNORECASE),
+    re.compile(r"requires go >= ?\S+", re.IGNORECASE),
+)
+SECRET_SCANNERS = ("gitleaks",)
+SETUP_HINT = "bash scripts/delivery/agent_setup.sh"
+INSTALL_HINTS = {
+    "gitleaks": SETUP_HINT + " (step 2 installs gitleaks at the tools.json version)",
+    "node": SETUP_HINT + " (step 3b installs the Node major package.json engines.node names)",
+    "npm": SETUP_HINT + " (step 3b installs the Node major package.json engines.node names)",
+    "npx": SETUP_HINT + " (step 3b installs the Node major package.json engines.node names)",
+    "pnpm": "corepack enable pnpm (after " + SETUP_HINT + " step 3b for Node)",
+    "go": "install the Go version go.mod names from https://go.dev/dl/",
+    "golangci-lint": "go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@<the version CI pins> "
+                     "(rebuild it with the Go version go.mod names)",
+    "python": SETUP_HINT + " (step 1 installs Python 3.11+)",
+    "python3": SETUP_HINT + " (step 1 installs Python 3.11+)",
+}
+
+
+def _first_tool(command: str | None) -> str:
+    """The program a shell command starts with, skipping VAR=value prefixes."""
+    for word in (command or "").replace("&&", " ").split():
+        if "=" in word and not word.startswith(("-", "/", ".")):
+            continue
+        return os.path.basename(word.strip("'\"")) or "?"
+    return "?"
+
+
+def environment_problem(code: int | None, output: str, command: str | None = None) -> str | None:
+    """DL446: the tool a failure blames on the machine (missing, or built with an
+    older Go than the repository targets), or None for an ordinary failure."""
+    for rx in _NOT_FOUND + ((_SH_NOT_FOUND,) if code == 127 else ()):
+        m = rx.search(output)
+        if m:
+            return os.path.basename(m.group(1))
+    if any(rx.search(output) for rx in _OLD_GO):
+        tool = _first_tool(command)
+        return "go" if tool == "?" else tool
+    if code == 127:
+        return _first_tool(command)
+    return None
+
+
+def environment_line(tool: str) -> str:
+    fix = INSTALL_HINTS.get(tool, "install %s and put it on PATH, or run %s" % (tool, SETUP_HINT))
+    line = "ENVIRONMENT: %s is missing or too old. Fix: %s" % (tool, fix)
+    if tool in SECRET_SCANNERS:
+        line += ". The secret scan cannot be skipped: this push stays blocked until it runs"
+    return line
+
+
+def _log_text(path: Path) -> str:
+    return "\n".join(dc.log_tail(path, 200))
+
+
+def report_environment(entries: list[dict], root: Path) -> int:
+    """Print an ENVIRONMENT line for each failed step a missing or old tool
+    explains. Returns how many it printed; the failure itself stands."""
+    n = 0
+    for e in entries:
+        if e["outcome"] != "fail" or not e.get("log"):
+            continue
+        tool = environment_problem(e.get("exit_code"), _log_text(root / e["log"]), e.get("command"))
+        if tool:
+            print("%s (step %s)" % (environment_line(tool), e["name"]), flush=True)
+            n += 1
+    return n
 
 
 def run_test_guardrails(work: Path) -> bool:
@@ -313,6 +399,58 @@ def run_test_guardrails(work: Path) -> bool:
     return True
 
 
+DOCS_INDEX_GUARD = "docs-index-fresh"
+
+
+def find_docs_index(work: Path) -> Path | None:
+    """docs_index.py of the luismc-docs plugin, found the way the join finds it (join.find_docs_script):
+    $LUISMC_DOCS_WORK, the pushed tree's own docs plugin, the plugin cache, the marketplace checkout."""
+    try:
+        from join import find_docs_script
+    except Exception:  # an install without join.py: no docs plugin to find
+        return None
+    return find_docs_script("docs_index.py", root=work)
+
+
+def run_docs_index_guard(work: Path, files: list[str], timeout_seconds: float = 300) -> bool:
+    """DL452: fail the push when `docs_index.py build` would change a generated doc of the pushed tree
+    `work`. It runs `docs_index.py check`, which only reads, so neither the pushed tree nor the real working
+    tree is written. Skipped (one printed reason) when the push touches no docs/ file, or the project has no
+    docs plugin or no docs/docs.json. A check that cannot run is reported and never blocks."""
+    name = DOCS_INDEX_GUARD
+    if not any(f.startswith("docs/") for f in files):
+        print("always-on guard %s: skipped, the push changes no docs/ file" % name, flush=True)
+        return True
+    if not (work / "docs" / "docs.json").is_file():
+        print("always-on guard %s: skipped, the project has no docs/docs.json" % name, flush=True)
+        return True
+    script = find_docs_index(work)
+    if script is None:
+        print("always-on guard %s: skipped, the luismc-docs docs_index.py is not installed" % name, flush=True)
+        return True
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    try:
+        p = subprocess.run([sys.executable, "-B", str(script), "check", "--root", str(work)], cwd=str(work),
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+                           timeout=timeout_seconds)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print("always-on guard %s: not run, %s" % (name, e), flush=True)
+        return True
+    if p.returncode == 0:
+        print("always-on guard %s: pass" % name, flush=True)
+        return True
+    stale = [ln.split(":", 1)[1].split("(")[0].strip() for ln in p.stdout.splitlines()
+             if ln.startswith("stale generated file:")]
+    if p.returncode != 1 or not stale:
+        tail = (p.stderr or p.stdout).strip().splitlines()[-1:] or ["exit %d" % p.returncode]
+        print("always-on guard %s: not run, docs_index.py check failed: %s" % (name, tail[0]), flush=True)
+        return True
+    print("FAIL always-on guard %s: generated docs are stale: %s. Run docs_index.py build "
+          "(python3 %s build), commit the generated files, then push again"
+          % (name, ", ".join(stale), dc.posix(script)), flush=True)
+    return False
+
+
 def _run_steps(root: Path, steps: list[dict], ctx, args: argparse.Namespace) -> int:
     print("fast_guards: head %s, base %s, limit %g min per step" % (ctx.head[:10], ctx.base[:10], args.timeout_minutes))
     entries, _ = dc.execute_steps(
@@ -326,9 +464,12 @@ def _run_steps(root: Path, steps: list[dict], ctx, args: argparse.Namespace) -> 
     )
     print("\n" + dc.summary_table(entries))
     dc.print_failures(entries, root)
+    report_environment(entries, root)
     guards = ctx.cfg.get("always_on_guards") or []
     guards_ok = run_always_on_guards(root, guards, ctx, args) if guards else True
     guards_ok = run_test_guardrails(ctx.root) and guards_ok
+    guards_ok = run_docs_index_guard(ctx.root, getattr(ctx, "files", None) or [],
+                                     args.timeout_minutes * 60) and guards_ok
     if dc.overall_pass(entries):
         return dc.EXIT_OK if guards_ok else dc.EXIT_FAIL
     if not any(e["outcome"] != "skip" for e in entries):

@@ -1,0 +1,78 @@
+{
+  "//": [
+    "The CI scope rules (scripts/delivery/ci_scope.py). Edit them for this repository; delete the file to opt out.",
+    "full: a release pull request, or a change to full_files. ci-smoke: a change only to ci_files (docs may ride along): the CI tests, the guard tests and the named smoke set. affected: everything else.",
+    "Optional rust_release block (not set here; add it where a Rust part sits next to the Node part): a release pull request whose code files all match rust_only and none node_inputs gets scope rust-release, so Node suites are skipped.",
+    "full_files: a leading ! is an exception. docs: changes here are not code. smoke: the fixed set a CI-only change runs."
+  ],
+  "default_branch": "main",
+  "release_pr": {
+    "base": "main",
+    "head_re": "^release/.+"
+  },
+  "full_files": [
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "tsconfig.json",
+    "turbo.jsonc",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    ".nvmrc",
+    ".github",
+    "!.github/workflows"
+  ],
+  "ci_files": [
+    "scripts/delivery",
+    ".github/workflows"
+  ],
+  "docs": [
+    "docs",
+    "**/*.md",
+    ".claude",
+    ".vscode",
+    ".editorconfig"
+  ],
+  "smoke": {
+    "tests": [
+      "guards/**/*.test.ts"
+    ],
+    "e2e": []
+  },
+  "tracks": {
+    "ts": [
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "tsconfig.json",
+      "turbo.jsonc",
+      "vitest.config.ts",
+      "playwright.config.ts",
+      "packages/**",
+      "apps/**",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.mjs",
+      "tsconfig*.json",
+      "eslint.config.mjs"
+    ],
+    "go": [
+      "**/*.go",
+      "go.mod",
+      "go.sum",
+      "cmd/**",
+      "internal/**",
+      "pkg/**"
+    ]
+  },
+  "shared": [
+    ".github/**",
+    "scripts/delivery/**",
+    ".delivery/**",
+    ".githooks/**",
+    ".gitleaks.toml",
+    "tools.json"
+  ]
+}

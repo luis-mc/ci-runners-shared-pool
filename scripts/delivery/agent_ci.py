@@ -7,7 +7,7 @@ in its report (default `docs/work/{task}/REPORT.md`, then `docs/work/reports/{ta
 checkout (`git merge-tree --write-tree`), pushes the result as a two-parent commit (the branch head first, the base
 second) to `ci/<task>`, and starts the CI workflow on that ref (`gh workflow run <workflow> --ref ci/<task>`, a
 `workflow_dispatch` run), once per branch head. So the run tests the agent's code on top of the code it will be
-joined with (`--base`, default `origin/master`; the orchestrator passes `origin/release/<n>`), and a branch cut before
+joined with (`--base`, default the repository's default branch: the target of `origin/HEAD`, else `origin/main`, else `origin/master` when only that exists; the orchestrator passes `origin/release/<n>`), and a branch cut before
 the workflow had `workflow_dispatch` still gets one. A branch that conflicts with its base is reported by file and
 not run. CI plans what the branch brings since the default branch (see ci_scope.py); that run is the agent's gate.
 `cleanup.py --pr N` removes the `ci/<task>` refs of a merged train.
@@ -32,7 +32,7 @@ A stuck run: `gh run cancel` can stall on a queued run. The force-cancel API wor
 Settings (flags, or the `agent_ci` object of scripts/delivery/ci-scope.json, then that of .delivery/config.json,
 which wins):
     workflow       ci.yml
-    base           origin/master      ref each branch is merged onto
+    base           origin/HEAD target, else origin/main   ref each branch is merged onto
     branch_prefix  claude/            agent branches are origin/<prefix>*
     ci_prefix      ci/                the merged ref is <ci_prefix><task>
     report         docs/work/{task}/REPORT.md        then docs/work/reports/{task}.md; {task} = the branch name after the prefix, up to the first '-'
@@ -60,7 +60,10 @@ import sys
 import time
 from pathlib import Path
 
-DEFAULTS = {"workflow": "ci.yml", "base": "origin/master", "branch_prefix": "claude/", "ci_prefix": "ci/",
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I leaves the script dir off sys.path
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
+
+DEFAULTS = {"workflow": "ci.yml", "base": "", "branch_prefix": "claude/", "ci_prefix": "ci/",
             "report": ["docs/work/{task}/REPORT.md", "docs/work/reports/{task}.md", "docs/work/agents/reports/{task}.md", "docs/agents/reports/{task}.md"],
             "marker": r"^\s*(?:(?:[-*+]|\d+\.)\s+)?(?:\[[xX]\]\s*)?CODE DONE\b", "require_e2e": True}
 CONFIG = "scripts/delivery/ci-scope.json"
@@ -69,6 +72,18 @@ DELIVERY_CONFIG = ".delivery/config.json"
 
 def git(*args: str) -> str:
     return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def default_base() -> str:
+    """The default branch as a ref: the target of refs/remotes/origin/HEAD when set, else origin/main, else
+    origin/master when only that one exists (a clone of an empty repository has no origin/HEAD)."""
+    ref = git("symbolic-ref", "-q", "refs/remotes/origin/HEAD").strip()
+    if ref.startswith("refs/remotes/origin/"):
+        return ref.removeprefix("refs/remotes/")
+    for name in ("origin/main", "origin/master"):
+        if git("rev-parse", "-q", "--verify", "refs/remotes/%s" % name).strip():
+            return name
+    return "origin/main"
 
 
 def settings(path: str = CONFIG, delivery: str = DELIVERY_CONFIG) -> dict:
@@ -81,6 +96,8 @@ def settings(path: str = CONFIG, delivery: str = DELIVERY_CONFIG) -> dict:
             continue
         if isinstance(found, dict):
             out.update(found)
+    if not out.get("base"):
+        out["base"] = default_base()
     return out
 
 
@@ -225,16 +242,13 @@ def ci_ref(branch: str, base: str, cfg: dict, push: bool = True) -> str | None:
 
 def started_for_ci(branch: str, sha: str, cfg: dict) -> bool:
     """A workflow_dispatch run on ci/<task> whose head commit's first parent is `sha` is already started."""
-    out = subprocess.run(
-        ["gh", "run", "list", "--workflow", cfg["workflow"], "--branch", ci_branch(branch, cfg), "--event",
-         "workflow_dispatch", "--limit", "20", "--json", "headSha"],
-        capture_output=True, text=True, encoding="utf-8",
-    ).stdout
+    runs = forge.runs_on_branch(cfg["workflow"], ci_branch(branch, cfg), event="workflow_dispatch", limit=20)
+    if runs is None:
+        return True  # unsure: never start a second run
     try:
-        runs = json.loads(out or "[]")
-        return any(git("rev-parse", "--verify", "-q", f"{r.get('headSha')}^1").strip() == sha
-                   for r in runs if r.get("headSha"))
-    except (json.JSONDecodeError, AttributeError):
+        return any(git("rev-parse", "--verify", "-q", f"{r['head_sha']}^1").strip() == sha
+                   for r in runs if r.get("head_sha"))
+    except (AttributeError, TypeError):
         return True  # unsure: never start a second run
 
 
@@ -293,10 +307,11 @@ def one_pass(cfg: dict, dry_run: bool = False, said: dict | None = None, tasks: 
         if dry_run:
             print(f"{stamp} would start CI on {ref} = {branch} ({sha[:9]}) + {base}", flush=True)
         else:
-            r = subprocess.run(["gh", "workflow", "run", cfg["workflow"], "--ref", ref],
-                               capture_output=True, text=True)
-            print(f"{stamp} CI started on {ref} = {branch} ({sha[:9]}) + {base}" if r.returncode == 0
-                  else f"{stamp} {branch}: could not start CI on {ref}: {r.stderr.strip()}", flush=True)
+            try:
+                forge.run_start(cfg["workflow"], ref)
+                print(f"{stamp} CI started on {ref} = {branch} ({sha[:9]}) + {base}", flush=True)
+            except forge.ForgeError as exc:
+                print(f"{stamp} {branch}: could not start CI on {ref}: {(exc.stderr or '').strip()}", flush=True)
         started.append(branch)
     return started
 

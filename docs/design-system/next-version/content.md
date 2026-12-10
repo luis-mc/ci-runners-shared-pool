@@ -4028,7 +4028,7 @@ The title line facts of Repositories, Runs and Jobs (`TOP_WORDS`, a number befor
 
 The tab rows are named *Repositories sections*, *Runs sections* and *Jobs sections*. Table pane titles: *Repositories*, *Going now*, *Finished runs*, *Active jobs*, *Finished jobs*.
 
-The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
+The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle, result not known yet (a done job GitHub has not given a result yet; the `resultUnknown` word of `words.ts`).
 
 ## Pool lists and overview words (CRSP732)
 
