@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/jobsdata"
@@ -72,6 +74,35 @@ func (st *InsightsJobsStore) StaleRuns(ctx context.Context, before, checkedBefor
 		out = out[:limit]
 	}
 	return out, nil
+}
+
+// DoneWithoutResult lists run attempts that hold a done job with no result or no end time, not checked since
+// checkedBefore, newest first, at most limit; DoneIDs names those jobs (CRSP804).
+func (st *InsightsJobsStore) DoneWithoutResult(ctx context.Context, checkedBefore time.Time, limit int) ([]reconcile.StaleRun, error) {
+	rows, err := st.s.db.QueryContext(ctx, `SELECT repository_id, repository, run_id, run_attempt, CAST(MIN(updated_at) AS TEXT), group_concat(id)
+		FROM jobs WHERE state = 'done' AND (result = '' OR completed_at = '') AND (checked_at = '' OR checked_at < ?)
+		GROUP BY repository_id, repository, run_id, run_attempt ORDER BY MAX(updated_at) DESC LIMIT ?`, fmtTime(checkedBefore), limit)
+	if err != nil {
+		return nil, fmt.Errorf("list done jobs without result: %w", err)
+	}
+	defer func() { _ = rows.Close() }()
+	var out []reconcile.StaleRun
+	for rows.Next() {
+		var r reconcile.StaleRun
+		var attempt int64
+		var oldest, ids string
+		if err := rows.Scan(&r.RepositoryID, &r.Repository, &r.RunID, &attempt, &oldest, &ids); err != nil {
+			return nil, fmt.Errorf("scan done job run: %w", err)
+		}
+		r.RunAttempt, r.OldestUpdate = int(attempt), parseTimeOpt(oldest)
+		for _, f := range strings.Split(ids, ",") {
+			if id, err := strconv.ParseInt(f, 10, 64); err == nil {
+				r.DoneIDs = append(r.DoneIDs, id)
+			}
+		}
+		out = append(out, r)
+	}
+	return out, rows.Err()
 }
 
 // OpenJobs lists the queued and running job ids of one run attempt.
@@ -164,7 +195,11 @@ func (st *InsightsJobsStore) Apply(ctx context.Context, repositoryID int64, j re
 		if row.RepositoryID != repositoryID {
 			return nil
 		}
-		if state := reconcile.StateOf(j.Status); state != "" && stateRank(string(state)) >= stateRank(row.State) {
+		state := reconcile.StateOf(j.Status)
+		if state == jobsdata.Done && j.Conclusion == "" && j.CompletedAt.IsZero() && row.State != string(jobsdata.Done) {
+			state = "" // CRSP804: "completed" with no conclusion and no end is not a result; the job stays open
+		}
+		if state != "" && stateRank(string(state)) >= stateRank(row.State) {
 			if row.State != string(state) || state == jobsdata.Done {
 				row.UpdatedAt = fmtTime(checkedAt)
 			}

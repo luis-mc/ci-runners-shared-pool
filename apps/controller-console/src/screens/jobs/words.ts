@@ -125,7 +125,7 @@ export function jobStatus(j: {
     case 'skipped':
       return { kind: 'off', word: 'skipped' };
     default:
-      return { kind: 'info', word: 'done' };
+      return { kind: 'info', word: 'result not known yet' }; // CRSP804: a done job GitHub has not given a result
   }
 }
 

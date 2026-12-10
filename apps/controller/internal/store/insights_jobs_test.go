@@ -161,3 +161,45 @@ func TestIntegrationSetRunnerOriginKeepsStored(t *testing.T) { // R5.39
 		t.Fatalf("upsert wiped the origin: %+v", r)
 	}
 }
+
+// CRSP804: a done job with no result is listed for a re-read until a read stamps it; Apply then gives it GitHub's result.
+func TestIntegrationDoneWithoutResultListedAndHealed(t *testing.T) {
+	e := newIJ(t)
+	ctx := context.Background()
+	must(t, e.js.UpsertRun(ctx, jobsdata.Run{RepositoryID: 1, Repository: "o/r", RunID: 100, Attempt: 1}))
+	must(t, e.js.UpsertJob(ctx, mkJob(1, "test", jobsdata.Done, jobsdata.Success, at(0), 1, 60)))
+	bare := mkJob(2, "lint", jobsdata.Running, "", at(0), 1, 0)
+	must(t, e.js.UpsertJob(ctx, bare))
+	// the faulty row: done, started, no result, no end
+	r := e.row(t, 2)
+	r.State, r.Result, r.CompletedAt = "done", "", ""
+	must(t, sqlcgen.New(e.s.db).UpsertJobsRow(ctx, sqlcgen.UpsertJobsRowParams(r)))
+
+	runs, err := e.ij.DoneWithoutResult(ctx, time.Now().Add(-time.Hour), 20)
+	must(t, err)
+	if len(runs) != 1 || len(runs[0].DoneIDs) != 1 || runs[0].DoneIDs[0] != 2 {
+		t.Fatalf("done without result %+v", runs)
+	}
+	end := time.Now().UTC().Truncate(time.Second)
+	must(t, e.ij.Apply(ctx, 1, reconcile.RemoteJob{ID: 2, Status: "completed", Conclusion: "success", CompletedAt: end,
+		Steps: []reconcile.RemoteStep{{Number: 1, Name: "Set up job", Status: "completed", Conclusion: "success"}}}, reconcile.Crsp, time.Now()))
+	if g := e.row(t, 2); g.Result != "success" || g.CompletedAt == "" || g.State != "done" {
+		t.Fatalf("job not healed: %+v", g)
+	}
+	runs, err = e.ij.DoneWithoutResult(ctx, time.Now().Add(-time.Hour), 20)
+	must(t, err)
+	if len(runs) != 0 {
+		t.Fatalf("healed job still listed: %+v", runs)
+	}
+}
+
+// CRSP804: GitHub saying "completed" with no conclusion and no end time does not finish an open job.
+func TestIntegrationApplyCompletedWithoutResultKeepsJobOpen(t *testing.T) {
+	e := newIJ(t)
+	e.seed(t)
+	ctx := context.Background()
+	must(t, e.ij.Apply(ctx, 1, reconcile.RemoteJob{ID: 2, Status: "completed"}, reconcile.Unknown, time.Now()))
+	if g := e.row(t, 2); g.State != "running" {
+		t.Fatalf("state %q, want running", g.State)
+	}
+}

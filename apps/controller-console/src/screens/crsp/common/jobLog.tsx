@@ -52,6 +52,7 @@ const JOB_KIND: Record<JobState, StatusKind> = {
   skipped: 'off',
   cancelled: 'off',
   upcoming: 'off',
+  unknown: 'info',
 };
 const STEP_OF_API: Record<Schemas['JobLogStep']['state'], StepState> = {
   queued: 'pending',
@@ -66,6 +67,7 @@ const STEP_OF_API: Record<Schemas['JobLogStep']['state'], StepState> = {
 export function jobWord(job: JobView): string {
   if (job.state === 'waiting') return `waiting ${dur(job.waited)}`;
   if (job.state === 'upcoming') return 'not queued yet';
+  if (job.state === 'unknown') return 'result not known yet';
   if (job.state === 'skipped') return 'skipped';
   if (job.state === 'cancelled')
     return job.elapsed ? `cancelled after ${dur(job.elapsed)}` : 'cancelled';
