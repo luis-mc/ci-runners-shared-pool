@@ -28,7 +28,7 @@ code:
   - apps/controller-console/src/live/store.ts
   - apps/controller-console/src/api/hooks.ts
 design_system: [UX-6, UX-13, UX-22, UX-24, UX-38, UX-17, UX-18, UX-19, UX-28, UX-29, UX-31, UX-33, UX-34, UX-39, UX-41, UX-52, UX-53, UX-58]
-last_verified: 2026-12-09
+last_verified: 2026-12-10
 artifact:
 generator: luismc-docs 2.6.1
 ---
@@ -96,7 +96,7 @@ flowchart LR
 3. GitHub tells the controller when a job is queued, starts and completes (decision 0002). The controller joins that with its own slot times to get the wait time and the run time.
 4. The event hub gives every change a number and pushes it to every open console over server-sent events (SSE). A console that reconnects gets what it missed, or a fresh snapshot.
 5. The agent sends runner setup lines and its own log lines to the controller. The redactor removes secrets first, on the agent and again on the controller. The lines go to a separate log database with full-text search.
-6. Every change made through the console, CLI, tray or API writes an audit row in the same database transaction as the change.
+6. Every change made through the console, CLI, tray or API writes an audit row in the same database transaction as the change. A removal that runs in the background writes one row for each of its steps (`runner.remove_step`, runners R5.212).
 7. Each process writes structured log files and, when it crashes, a crash file. The next start reports the crash to the doctor and the console.
 8. A retention job deletes old history, logs and audit rows by the limits in section 6.
 
