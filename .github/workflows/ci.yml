@@ -402,7 +402,7 @@ jobs:
   # scripts/ci/go-tiers.mjs): every package and every chunk of a slow package runs under -race
   # in exactly one shard, balanced by recorded seconds (scripts/ci/go-tiers.json).
   go-race:
-    name: Go tests (race) ${{ matrix.shard }}
+    name: Go tests (race) ${{ matrix.shard }}/4
     needs: [decide, carry]
     if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.go-race != 'false' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && fromJSON(needs.carry.outputs.plan || '{}')['run_go-race'] != 'false' }}
     # CRSP268: pool first. CRSP_TESTS, else CRSP_RUNS_ON_LINUX (crsp-home labels), else GitHub-hosted.
@@ -443,7 +443,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           python3 scripts/ci/rerun_plan.py --repo "$GITHUB_REPOSITORY" --branch "$GITHUB_REF_NAME"
-          --run-id "$GITHUB_RUN_ID" --shard "${{ matrix.shard }}/4" --job-name "Go tests (race) ${{ matrix.shard }}"
+          --run-id "$GITHUB_RUN_ID" --shard "${{ matrix.shard }}/4" --job-name "Go tests (race) ${{ matrix.shard }}/4"
           --artifact "ci-go-test-times-linux-${{ matrix.shard }}" --out "$RUNNER_TEMP/go-rerun.json"
       - name: Go tests (race)
         env:
@@ -656,8 +656,9 @@ jobs:
     if: ${{ always() && needs.decide.outputs.skip != 'true' && needs.decide.outputs.e2e-shards != 'false' && needs.build.result == 'success' && fromJSON(needs.carry.outputs.plan || '{}')['run_e2e-shards'] != 'false' && needs.decide.outputs.release == 'true' }}
     uses: ./.github/workflows/e2e-shards.yml
 
-  # CRSP209 (G7): one artifact with every e2e test's time, stable name ci-run-times
-  # (artifact-prune keeps the newest). Not a required check, never fails the run.
+  # CRSP209 (G7): one artifact with every e2e test's time, stable name ci-e2e-timings
+  # (artifact-prune keeps the newest). CRSP791: the name ci-run-times belongs to the run-time report of the
+  # last job (`ci-run-times` below). Not a required check, never fails the run.
   e2e-times:
     name: e2e test times
     needs: [e2e-shards, e2e-shards-release]
@@ -673,7 +674,7 @@ jobs:
           path: ci-run-times
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ci-run-times
+          name: ci-e2e-timings
           path: ci-run-times
           if-no-files-found: ignore
 
@@ -821,3 +822,52 @@ jobs:
           if [ "$IMAGE_PLAN" = "false" ]; then ignore="$ignore,image"; fi
           if [ "$E2E_PLAN" = "false" ]; then ignore="$ignore,e2e-shards"; fi
           python3 scripts/delivery/carry_verify.py --needs "$NEEDS" --carried "$CARRIED" --ignore "$ignore"
+
+  # CRSP791 (DL-82): the last job. It writes how long every job of this run took (scripts/delivery/ci_run_times.py:
+  # the shard jobs are named K/4, so the shard balance check of luismc-delivery 1.92.0 finds them) and uploads
+  # the report as the artifact `ci-run-times`. Report only: it never fails the run and is not a required check.
+  ci-run-times:
+    name: ci run times
+    needs:
+      [
+        decide,
+        carry,
+        lane-records,
+        lint,
+        types,
+        go-race,
+        web-tests,
+        tests-result,
+        verify,
+        test-os,
+        lifecycle,
+        build,
+        image,
+        image-release,
+        e2e-shards,
+        e2e-shards-release,
+        e2e-times,
+        e2e,
+        pass-records,
+        carry-ok,
+      ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/delivery
+      - name: Write the run times
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/delivery/ci_run_times.py --out ci-run-times.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ always() }}
+        with:
+          name: ci-run-times
+          path: ci-run-times.json
+          if-no-files-found: ignore

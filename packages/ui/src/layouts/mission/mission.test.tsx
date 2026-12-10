@@ -182,17 +182,12 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
     const kids = Array.from(shell?.children ?? []).map((k) => k.className);
     expect(kids).toEqual(['mission-rail', 'ds-frame mission-col']);
   });
-  it('puts the product, the clock, the status lines and the menu in the rail, in that order', () => {
+  it('puts the clock, the status lines and the menu in the rail, in that order (CRSP792: the product is the header logo)', () => {
     const rail = dom(render(<AreaMenu />)).querySelector('.mission-rail');
     const order = Array.from(rail?.children ?? []).map(
       (k) => k.className.split(' ')[0] ?? '',
     );
-    expect(order).toEqual([
-      'mission-brand',
-      'mission-clock',
-      'mission-rail__state',
-      'ds-topmenu',
-    ]);
+    expect(order).toEqual(['mission-clock', 'mission-rail__state', 'ds-topmenu']);
     expect(rail?.querySelector('[data-s="status"]')).not.toBeNull();
     expect(rail?.querySelector('[data-s="live"]')).not.toBeNull();
   });
@@ -218,15 +213,34 @@ describe('Mission Control frame (the prototype arrangement, CRSP509)', () => {
         k.getAttribute('data-s') ??
         (k.id === 'main' ? 'main' : (k.className.split(' ').pop() ?? '')),
     );
-    expect(order).toEqual(['mission-bar', 'banner', 'main', 'ds-bar-slot', 'hints']);
+    expect(order).toEqual(['ds-header', 'banner', 'main', 'ds-bar-slot', 'hints']);
     expect(col?.querySelector('main [data-s="page"]')).not.toBeNull();
     expect(col?.querySelector('.ds-header__commands')?.textContent).toContain('Commands');
     expect(col?.querySelector('[data-s="user"]')).not.toBeNull();
   });
+  it('names the product CRSP only in the topbar: the patch logo, no repeated long name, one user and one Commands (CRSP792, owner rules A and B)', () => {
+    const d = dom(render(<AreaMenu />));
+    const head = d.querySelector('header.ds-header');
+    expect(head?.querySelector('.mission-patch__word')?.textContent).toBe('CRSP');
+    expect(head?.textContent).not.toContain('CI Runners Shared Pool');
+    expect(d.querySelector('.mission-brand')).toBeNull();
+    expect(d.querySelectorAll('.ds-header__commands')).toHaveLength(1);
+    expect(d.querySelectorAll('[data-s="user"]')).toHaveLength(1);
+    // the lamps stand in the rail only
+    expect(d.querySelectorAll('[data-s="status"]')).toHaveLength(1);
+  });
+  it('puts the user before Commands in the header row (CRSP792, owner rule B)', () => {
+    const h = dom(render(<AreaMenu />)).querySelector('header.ds-header');
+    const html = h?.innerHTML ?? '';
+    expect(html.indexOf('data-s="user"')).toBeGreaterThan(-1);
+    expect(html.indexOf('data-s="user"')).toBeLessThan(
+      html.indexOf('ds-header__commands'),
+    );
+  });
   it('puts a header that is not the shared Header at the top of the content column', () => {
     const d = dom(render(<AreaMenu />, '/', <header data-s="own" />));
     expect(d.querySelector('.mission-col > [data-s="own"]')).not.toBeNull();
-    expect(d.querySelector('.mission-brand')).toBeNull();
+    expect(d.querySelector('.mission-patch')).toBeNull();
   });
   it('names the screen on the shell, as the prototype frame does: overview at /, page elsewhere', () => {
     expect(
