@@ -78,6 +78,15 @@ export const WORDS = {
   runsViewSteps: 'Steps',
   /** Run header of a timeline: "started 07:58:12". */
   timelineStarted: 'started',
+  /** LOOK276 (D510): the Flow tab and the flow of a run. */
+  runsViewFlow: 'Flow',
+  flowLabel: 'Flow of the run',
+  flowEmpty: 'This run has no jobs yet.',
+  flowShowAll: 'Show all jobs',
+  flowHide: 'Hide jobs',
+  flowBlocked: 'Waiting for pending jobs',
+  flowAfter: 'after',
+  flowNoRun: 'No run to show. Pick one in Timeline.',
 } as const;
 
 /** How the run was started: `ready PR` and its number, `push to main`. */

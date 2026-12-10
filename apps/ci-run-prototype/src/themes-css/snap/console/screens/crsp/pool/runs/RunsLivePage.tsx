@@ -25,6 +25,7 @@ import {
 import { useLiveJobs, useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import type { RunView } from '../../common/model/types';
+import { RunFlowView } from '../../common/runFlow';
 import { RunPicker, RunsTimeline, usePickedRuns } from '../../common/runsTimeline';
 import { fact, liveAt } from '../../common/titleLine';
 import { RunsTabs, runsPictureOf, useRunsView } from '../../common/views';
@@ -44,6 +45,32 @@ function PickedTimeline({ running, t }: { running: readonly RunView[]; t: number
         <RunsTimeline runs={withJobs.data} t={t} header folded />
       ) : withJobs.state === 'failed' ? (
         <Message tone="problem">The jobs of these runs could not be read.</Message>
+      ) : (
+        <Loading what="Loading the jobs" />
+      )}
+    </Pane>
+  );
+}
+
+/** LOOK276 (D510): the flow of one run: the first run picked in `?runs=`, else the latest. */
+function FlowPane({ running }: { running: readonly RunView[] }) {
+  const [picked, setPicked] = usePickedRuns(running);
+  const one = running.find((r) => r.def.id === picked[0]) ?? running[0];
+  const withJobs = useRunsWithJobs(one ? [one] : []);
+  const run = withJobs.state === 'ready' ? withJobs.data[0] : undefined;
+  return (
+    <Pane title={WORDS.runsViewFlow} count={run?.jobs.length}>
+      <RunPicker
+        runs={running}
+        picked={one ? [one.def.id] : []}
+        onPick={(ids) => setPicked(ids.slice(-1))}
+      />
+      {!one ? (
+        <Empty title={WORDS.flowNoRun} />
+      ) : run ? (
+        <RunFlowView run={run} />
+      ) : withJobs.state === 'failed' ? (
+        <Message tone="problem">The jobs of this run could not be read.</Message>
       ) : (
         <Loading what="Loading the jobs" />
       )}
@@ -111,6 +138,8 @@ function RunsLive({ reload }: { reload: () => void }) {
                 <VisualBody visual={picture.visual} view={picture.inner} />
               ) : ids === null ? (
                 <Loading what="Loading the jobs" />
+              ) : view === 'flow' ? (
+                <FlowPane running={running} />
               ) : running.length > 0 ? (
                 <PickedTimeline running={running} t={t} />
               ) : (

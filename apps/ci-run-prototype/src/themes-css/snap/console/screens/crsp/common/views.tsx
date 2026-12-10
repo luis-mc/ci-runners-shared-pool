@@ -88,13 +88,15 @@ export function ViewTabs({
   );
 }
 
-/** The one tab row of Runs (owner D507, 10 Dec): Timeline, Radar, Pool map, Steps and History. Each live view keeps
+/** The one tab row of Runs (owner D507, D510, 10 Dec): Timeline, Flow, Radar, Pool map, Steps and History. Each live view keeps
  * `?view=` (the timeline none), History its own address. Pool map and Steps are one picture each: the map without its
  * own Map / Tree / Table switch, the step board. List, Board, Tree, Table, Gates, Telemetry, Yard, Session and
  * Worksheet are not Runs views. */
-export type RunsView = 'timeline' | 'radar' | 'map' | 'steps';
+export type RunsView = 'timeline' | 'flow' | 'radar' | 'map' | 'steps';
 
-const RUNS_PICTURES: Readonly<Record<Exclude<RunsView, 'timeline'>, PictureView>> = {
+const RUNS_PICTURES: Readonly<
+  Record<Exclude<RunsView, 'timeline' | 'flow'>, PictureView>
+> = {
   radar: {
     id: 'radar',
     label: WORDS.runsViewRadar,
@@ -114,12 +116,14 @@ const RUNS_PICTURES: Readonly<Record<Exclude<RunsView, 'timeline'>, PictureView>
 export function useRunsView(): RunsView {
   const [p] = useSearchParams();
   const raw = p.get('view') ?? '';
-  return raw === 'radar' || raw === 'map' || raw === 'steps' ? raw : 'timeline';
+  return raw === 'flow' || raw === 'radar' || raw === 'map' || raw === 'steps'
+    ? raw
+    : 'timeline';
 }
 
 /** The picture of a Runs view; undefined for the timeline. */
 export const runsPictureOf = (view: RunsView): PictureView | undefined =>
-  view === 'timeline' ? undefined : RUNS_PICTURES[view];
+  view === 'timeline' || view === 'flow' ? undefined : RUNS_PICTURES[view];
 
 export function RunsTabs({ current }: { current: RunsView | 'history' }) {
   const navigate = useNavigate();
@@ -128,6 +132,7 @@ export function RunsTabs({ current }: { current: RunsView | 'history' }) {
       label={TAB_WORDS.runsSections}
       tabs={[
         { id: 'timeline', label: WORDS.runsViewTimeline },
+        { id: 'flow', label: WORDS.runsViewFlow },
         { id: 'radar', label: WORDS.runsViewRadar },
         { id: 'map', label: WORDS.runsViewMap },
         { id: 'steps', label: WORDS.runsViewSteps },

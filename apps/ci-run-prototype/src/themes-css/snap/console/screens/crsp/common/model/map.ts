@@ -94,6 +94,7 @@ export function jobDefOf(j: Job): JobDef {
     waitReason: j.wait_reason,
     matrix: j.matrix?.length ? j.matrix.join(', ') : undefined,
     needsText: j.needs?.length ? j.needs.join(', ') : undefined,
+    needs: j.needs?.length ? [...j.needs] : undefined,
     skipped: j.result === 'skipped',
     timedOut: j.result === 'timed_out',
     htmlUrl: j.html_url,

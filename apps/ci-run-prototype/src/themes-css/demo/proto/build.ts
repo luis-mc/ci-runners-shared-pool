@@ -21,6 +21,7 @@ import {
   runnerShort,
 } from '../../../data';
 import { isoOf } from './clock';
+import { flowOf } from './flow';
 
 export type Schemas = components['schemas'];
 type Loose<T> = { [K in keyof T]: T[K] | undefined };
@@ -181,7 +182,9 @@ export function apiJob(v: JobView): Schemas['Job'] {
     matrix: d.matrix ? d.matrix.split(', ') : undefined,
     branch: run.branch,
     pull_request: run.pr?.number,
-    needs: d.needsText ? d.needsText.split(', ') : undefined,
+    needs: flowOf(run.id).get(d.name)?.length
+      ? [...(flowOf(run.id).get(d.name) ?? [])]
+      : undefined,
     runner: ref,
     runner_origin: hosted ? 'hosted' : ref ? 'crsp' : undefined,
     runner_labels:
@@ -337,8 +340,7 @@ export function apiRunItem(r: RunView): Schemas['RunItem'] {
   const jobs = r.jobs.map(apiJob);
   const edges: string[][] = [];
   for (const j of r.jobs)
-    for (const n of j.def.needsText ? j.def.needsText.split(', ') : [])
-      edges.push([n, j.def.name]);
+    for (const n of flowOf(r.def.id).get(j.def.name) ?? []) edges.push([n, j.def.name]);
   const last = r.jobs
     .filter((j) => j.state !== 'skipped')
     .sort((a, b) => (b.endedAt ?? b.def.startAt) - (a.endedAt ?? a.def.startAt))[0];
