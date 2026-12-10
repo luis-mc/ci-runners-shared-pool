@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 00:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
+**CI Runners Shared Pool** · last update 10 Dec 2026, 00:38 UTC · generated from `docs/project/registry.json` by luismc-docs 2.46.3
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**2**</sub> | <sub>**40**</sub> |
+| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**180**</sub> | <sub>**2**</sub> | <sub>**3**</sub> | <sub>**8**</sub> | <sub>**41**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
@@ -61,7 +61,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -69,7 +69,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>10 Dec ~01:15</sub> | <sub>prototype at 127.0.0.1:5291/themes-css/; owner review, then Radar field D453</sub> |
-| <sub>`LOOK259`</sub> | <sub>LOOK240 port plan: Themes as CSS into the console</sub> | <sub>10 Dec ~01:10</sub> | <sub>cloud Opus agent: setup 5 + read 25 + write 20</sub> |
 
 </details>
 
@@ -88,7 +87,7 @@ gantt
 
 </details>
 
-## To do (2)
+## To do (8)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -97,6 +96,12 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP226`</sub> | <sub>Switch 4 repos from dead pool-main to crsp-home</sub> | <sub>06 Dec ~12:00</sub> | <sub>after the owner restarts Docker and v0.1.69 installs</sub> |
 | <sub>`CRSP697`</sub> | <sub>Repair corrupt git objects in main clone</sub> | <sub>06 Dec ~15:45</sub> | <sub>after RELEASE-118 merge ~15:15 + repair 30 min</sub> |
+| <sub>`LOOK260`</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK261`</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK262`</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK263`</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK264`</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>—</sub> | <sub>—</sub> |
+| <sub>`LOOK265`</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>—</sub> | <sub>—</sub> |
 
 </details>
 
@@ -288,13 +293,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (68)
+## Shipped in the last 48 hours (69)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK259`</sub> | <sub>LOOK240 port plan: Themes as CSS into the console</sub> | <sub>—</sub> | <sub>10 Dec 00:38</sub> |
 | <sub>`LOOK246`</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
 | <sub>`LOOK249`</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
 | <sub>`LOOK250`</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
@@ -366,7 +372,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1265)
+## All tasks by feature (1271)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -374,7 +380,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>8</sub> | <sub>133</sub> | <sub>626</sub> | <sub>818</sub> | <sub>82%</sub> |
-| <sub>look</sub> | <sub>2</sub> | <sub>47</sub> | <sub>204</sub> | <sub>258</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>205</sub> | <sub>264</sub> | <sub>79%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>96</sub> | <sub>103</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
