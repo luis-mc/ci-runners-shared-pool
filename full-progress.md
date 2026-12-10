@@ -26,7 +26,7 @@ gantt
   R142 install :r142p5, 2026-12-10T09:20, 2026-12-10T09:30
   R142 Live :milestone, r142m, 2026-12-10T09:30, 0m
   section RELEASE-143
-  R143 agents :r143p0, 2026-12-10T01:40, 2026-12-10T02:40
+  R143 agents :active, r143p0, 2026-12-10T01:40, 2026-12-10T02:40
   R143 ci :r143p1, 2026-12-10T02:40, 2026-12-10T03:10
   R143 merge :r143p2, 2026-12-10T03:10, 2026-12-10T03:15
   R143 install :r143p3, 2026-12-10T03:15, 2026-12-10T03:25
@@ -73,7 +73,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>01:40</sub> | <sub>02:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>01:40</sub> | <sub>02:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>02:40</sub> | <sub>03:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>03:10</sub> | <sub>03:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>03:15</sub> | <sub>03:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
