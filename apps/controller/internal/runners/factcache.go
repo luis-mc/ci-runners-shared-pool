@@ -186,6 +186,7 @@ func (s *Service) RefreshFacts(ctx context.Context) {
 			e := svcEntry{}
 			if err == nil {
 				e.byKey = serviceMap(found)
+				s.tellWanted(ctx, id, found, recs)
 			}
 			mu.Lock()
 			svc[id] = e
@@ -196,4 +197,39 @@ func (s *Service) RefreshFacts(ctx context.Context) {
 	s.facts.mu.Lock()
 	s.facts.gh, s.facts.svc, s.facts.at = gh, svc, s.now()
 	s.facts.mu.Unlock()
+}
+
+// wantedNames are the names of the services of a machine that belong to a record
+// crsp lists: a runner of that name, or one of its registration folders
+// (`<name>-r<id>`, `<name>-g-<org>`). A service that no record owns (an orphan of
+// an older install) is left out, so the pool's supervisor never starts it.
+func wantedNames(machineID string, found []backend.Found, recs []Record) []string {
+	own := map[string]bool{}
+	for _, r := range recs {
+		if r.MachineID == machineID {
+			own[r.Name] = true
+		}
+	}
+	var out []string
+	for _, f := range found {
+		if own[f.Name] {
+			out = append(out, f.Name)
+		} else if g := folderParent.FindStringSubmatch(f.Name); g != nil && own[g[1]] {
+			out = append(out, f.Name)
+		}
+	}
+	return out
+}
+
+// tellWanted sends the wanted names to the machine's pool. It does nothing when
+// the machine has no record, so a look that read no records never stops a pool.
+func (s *Service) tellWanted(ctx context.Context, machineID string, found []backend.Found, recs []Record) {
+	if s.SyncWanted == nil {
+		return
+	}
+	names := wantedNames(machineID, found, recs)
+	if len(names) == 0 {
+		return
+	}
+	_ = s.SyncWanted(ctx, machineID, names) // best effort: the next look tries again
 }

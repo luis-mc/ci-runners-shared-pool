@@ -27,8 +27,20 @@ leftover=0
 # running listener first (the supervisor ends a runner whose entry file is gone),
 # so two listeners never hold one name and a retry never starts a second one.
 rm -f "$STATE/runners.d/$name.env"
+# CRSP802: the old listener also counts while the supervisor is still ending it
+# (`.dying`), and a re-add starts clean: no `.problem`, `.restart` or back-off.
+rm -f "$STATE/runners.d/$name.problem" "$STATE/runners.d/$name.restart" "$RUN/$name.next" "$RUN/$name.fails"
+# live succeeds while process $1 runs; an ended one not reaped yet (a zombie) is gone
+live() {
+  [ -n "$1" ] && kill -0 "$1" 2>/dev/null || return 1
+  [ "$(sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | cut -c1)" != Z ]
+}
+running() {
+  { [ -f "$RUN/$name.pid" ] && live "$(cat "$RUN/$name.pid" 2>/dev/null)"; } ||
+    { [ -f "$RUN/$name.dying" ] && live "$(cut -d' ' -f1 "$RUN/$name.dying" 2>/dev/null)"; }
+}
 i=0
-while [ -f "$RUN/$name.pid" ] && kill -0 "$(cat "$RUN/$name.pid" 2>/dev/null)" 2>/dev/null; do
+while running; do
   i=$((i + 1))
   [ "$i" -gt "${CRSP_ADD_WAIT:-30}" ] && { echo "runner $name is still running" >&2; exit 1; }
   sleep 1
@@ -73,6 +85,8 @@ fi
 if [ "$keep" = 0 ]; then k=0; else k=1; fi
 printf 'CRSP_KEEP_DEPENDENCIES=%s\n' "$k" >"$dir/crsp-hygiene.env"
 rm -f "$STATE/runners.d/$name.stopped" "$STATE/runners.d/$name.lost"
+# crsp lists this runner: the supervisor may start it (CRSP802)
+sh "$(dirname "$0")/manifest.sh" add "$name" || true
 : >"$STATE/runners.d/$name.env"
 # a layer is per machine: the new runner starts with every layer already
 # installed, never without one (IMG10)
