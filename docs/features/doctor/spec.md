@@ -9,6 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
+last_verified: 2026-12-10
 last_verified: 2026-12-09
 artifact:
 generator: luismc-docs 2.6.1
@@ -415,6 +416,7 @@ Repositories and workflows:
 | `runner.registrations` | A machine holds more than 20 runner registrations (pool runners have one hidden registration for each repository that uses the pool, runners R5.88) | warn | Remove long-lived runners from the machine, or stop using the pool for repositories that do not need them | no | 1 |
 | `runner.tools.plan` | The tool store of a Windows or macOS runner lacks a tool and version its workflows use (R5.65) | warn | Run a job of the repository so the agent installs it, or change the version in the workflow, a version file or `.crsp.yml` `tools:` | no | 1 |
 | `runner.slots` | A machine has more runners for one repository than job slots, or its stored hold maximum wait is above the 2-minute hold cap (scheduling R5.73, R5.75) | warn | Remove runners on the machine page, or raise Job slots; set Longest wait for a slot to 2 minutes or less | no | 1 |
+| `runner.linux` | Every Linux pool runner of a machine is failed or going away, so no Linux job starts there although the machine says it takes jobs (runners R5.210) | fail | On the machine page press Repair on each failed runner, or Remove it and add it again | no | 1 |
 | `listener.gate` | The listener gate of persistent runners is in observe mode: it reports and starts and stops no listener (runners R5.138) | info (ok when enforcing, skip when the gate does not run) | When the reports look right, switch on Gate persistent runners in Settings | no | 1 |
 | `runner.pin_age` | The pinned GitHub runner version is 21 days or more behind the newest `actions/runner` release (operations R5.20): warn from 21 days, fail from 28 | warn, fail (skip until the first daily check) | Check that this PC can reach api.github.com, then open the audit log for `runner.pin.move` |
 | `install.agent_packages` | The release this controller was built from lacks an agent archive for one of the six systems (fail) or a native agent package: msi, pkg, deb (warn) (operations R5.137) | warn, fail (skip on a development build or when the release is unknown) | Update the controller to a release that has them, or import the file in Machines | no | 1 |
