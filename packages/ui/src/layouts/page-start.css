@@ -8,20 +8,24 @@
   --ps-w: 4px;
   --ps-gap: var(--ds-space-3, 12px);
   --ps-out: 4px;
+  --ps-tail-top: 0.12em;
+  --ps-tail-bottom: 0.3em;
 }
 :root[data-layout] .ds-frame .ds-page-header .ds-h1 {
   position: relative;
   margin-inline-start: calc(var(--ps-w) + var(--ps-gap));
   text-box: trim-both cap alphabetic;
-  padding-block: 0.12em 0.3em;
-  margin-block: calc(var(--ps-out) - 0.12em) calc(var(--ps-out) - 0.3em);
+  padding-block: var(--ps-tail-top) var(--ps-tail-bottom);
+  margin-block: calc(var(--ps-out) - var(--ps-tail-top))
+    calc(var(--ps-out) - var(--ps-tail-bottom));
 }
 :root[data-layout] .ds-frame .ds-page-header .ds-h1::before {
   content: '';
   position: absolute;
   inset-inline-start: calc(-1 * (var(--ps-w) + var(--ps-gap)));
   inline-size: var(--ps-w);
-  inset-block: calc(0.12em - var(--ps-out)) calc(0.3em - var(--ps-out));
+  inset-block: calc(var(--ps-tail-top) - var(--ps-out))
+    calc(var(--ps-tail-bottom) - var(--ps-out));
   background: var(--ps-paint);
 }
 /* the facts and the line around the title end on the same baseline */
@@ -157,7 +161,7 @@
   .ds-page-header__text
   > :is(.ds-h1, .ds-page-header__line)
   + * {
-  margin-block-start: calc(var(--ds-space-3, 12px) + 0.3em);
+  margin-block-start: calc(var(--ds-space-3, 12px) + var(--ps-tail-bottom));
 }
 /* the console's own header marks (Bulletin's ANSI border, any layout's border on the header box) give way to the
    one mark on the title */

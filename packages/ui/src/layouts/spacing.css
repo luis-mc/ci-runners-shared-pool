@@ -1,7 +1,11 @@
+/* the gap between a menu number and its word (an em value, named once so no rule writes a fixed length) */
+:root {
+  --sp-key-gap: 0.45em;
+}
 /* Owner, 09 Dec 19:00: in every layout a menu number keeps a space from its word, and a button's words keep a space
    from its edge (the lit menu item, a boxed tab). Loaded after the layouts, so it sets the floor each one keeps. */
 :root[data-layout] .ds-frame :is(.ds-topmenu__link, .ds-topmenu__sublink) {
-  column-gap: 0.45em;
+  column-gap: var(--sp-key-gap);
 }
 :root:is(
     [data-layout='current'],
