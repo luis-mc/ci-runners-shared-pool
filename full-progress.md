@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 19:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 10 Dec 2026, 19:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
 
 | Needs you | Running | Built | Waiting | On hold | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|:-:|
@@ -48,7 +48,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~19:40**</sub> | <sub>[PR #982](https://github.com/luis-mc/ci-runners-shared-pool/pull/982)</sub> | <sub>CI ~50 min from 17:00, merge, tag, install 20</sub> |
 
-**RELEASE-142 CI as of 19:04 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-142 CI as of 19:05 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -83,7 +83,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:55**</sub> | <sub>[PR #984](https://github.com/luis-mc/ci-runners-shared-pool/pull/984)</sub> | <sub>agent 50 min, CI ~50, merge 5</sub> |
 
-**RELEASE-149 CI as of 19:04 UTC** · CI 4 workflows: 4 passed
+**RELEASE-149 CI as of 19:05 UTC** · CI 4 workflows: 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -109,7 +109,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:10**</sub> | <sub>[PR #988](https://github.com/luis-mc/ci-runners-shared-pool/pull/988)</sub> | <sub>release build ~20 min, install ~10 min</sub> |
 
-**RELEASE-151 CI as of 19:04 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-151 CI as of 19:05 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -142,11 +142,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**10 Dec ~18:37**</sub> | <sub>[PR #989](https://github.com/luis-mc/ci-runners-shared-pool/pull/989)</sub> | <sub>full CI ~50 min, then tag and install</sub> |
 
-**RELEASE-152 CI as of 19:04 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-152 CI as of 19:05 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>elapsed 12m 24s</sub> | <sub>[CI run 48621203719 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203719 "CI run 48621203719 · pull request on CRSP803-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>elapsed 13m 24s</sub> | <sub>[CI run 48621203719 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203719 "CI run 48621203719 · pull request on CRSP803-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 49s</sub> | <sub>[dev-standards run 48621203432 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203432 "dev-standards run 48621203432 · pull request on CRSP803-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 1m 01s</sub> | <sub>[Package run 48621203477 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203477 "Package run 48621203477 · pull request on CRSP803-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:51 UTC</sub> | <sub>in 3m 38s</sub> | <sub>[website run 48621203456 · pull request on CRSP803-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48621203456 "website run 48621203456 · pull request on CRSP803-integration")</sub> |
