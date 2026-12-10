@@ -79,6 +79,8 @@ export const WORDS = {
   runPickerName: 'Runs on the timeline',
   runPickerLead: 'Show',
   runPickerAll: 'Every run',
+  /** Run header of a timeline: "started 07:58:12". */
+  timelineStarted: 'started',
 } as const;
 
 /** How the run was started: `ready PR #866`, `push to main`. */

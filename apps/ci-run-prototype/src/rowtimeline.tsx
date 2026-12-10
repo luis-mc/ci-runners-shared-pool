@@ -55,10 +55,16 @@ export interface TLGroup extends UiGroup {
   value?: string | undefined;
   /** The header row without its name line (the run page, whose title is the run): counts, run bar and time only. */
   nameless?: boolean | undefined;
+  /** The run page: the run name is a link to it (owner 10 Dec: open the run from the timeline as from the list). */
+  to?: string | undefined;
+  /** The run's branch or PR and start, at the end of the name line (what Runs > List shows). */
+  aside?: string | undefined;
 }
 
 export interface RowTimelineProps extends Omit<UiProps, 'groups'> {
   groups: readonly TLGroup[];
+  /** Run headers start folded (Runs > Timeline, owner 10 Dec); a run that appears later is folded too. */
+  startFolded?: boolean | undefined;
 }
 
 type Css = CSSProperties & Record<`--${string}`, string>;
@@ -76,9 +82,13 @@ export function RowTimeline({
   emptyText,
   legend,
   dense = false,
+  startFolded = false,
 }: RowTimelineProps) {
   const [open, setOpen] = useState('');
-  const [folded, setFolded] = useState<readonly string[]>([]);
+  // `flip` holds the runs the reader turned from the starting state (folded or open), so new runs start that way too.
+  const [flip, setFlip] = useState<readonly string[]>([]);
+  const isFoldedId = (id: string) =>
+    startFolded ? !flip.includes(id) : flip.includes(id);
   const all = groups.flatMap((g) => g.items);
   const titled = groups.filter((g) => g.title);
   if (all.length === 0) return <Message tone="note">{emptyText}</Message>;
@@ -130,16 +140,20 @@ export function RowTimeline({
         <div className="ds-row-timeline__fold-all">
           <ExpandAll
             what="groups"
-            allOpen={folded.length === 0}
-            allClosed={titled.every((g) => folded.includes(g.id))}
-            onExpand={() => setFolded([])}
-            onCollapse={() => setFolded(titled.map((g) => g.id))}
+            allOpen={titled.every((g) => !isFoldedId(g.id))}
+            allClosed={titled.every((g) => isFoldedId(g.id))}
+            onExpand={() => setFlip(startFolded ? titled.map((g) => g.id) : [])}
+            onCollapse={() => setFlip(startFolded ? [] : titled.map((g) => g.id))}
           />
         </div>
       ) : null}
       <ul className="ds-row-timeline__rows p-rt-rows" aria-label={label}>
         {groups.map((g) => {
-          const isFolded = folded.includes(g.id);
+          const isFolded = isFoldedId(g.id);
+          const toggle = () =>
+            setFlip(
+              flip.includes(g.id) ? flip.filter((id) => id !== g.id) : [...flip, g.id],
+            );
           const lines = isFolded ? null : (
             <ul className="ds-row-timeline__jobs">
               {g.items.map((it) => (
@@ -161,31 +175,44 @@ export function RowTimeline({
               data-folded={isFolded || undefined}
             >
               {g.title ? (
-                <button
-                  type="button"
+                <div
                   className="ds-row-timeline__run"
-                  aria-expanded={!isFolded}
-                  aria-label={`${isFolded ? 'Show' : 'Fold'} the jobs of ${g.title}`}
-                  title={g.title}
-                  onClick={() =>
-                    setFolded(
-                      isFolded ? folded.filter((id) => id !== g.id) : [...folded, g.id],
-                    )
-                  }
+                  onClick={(ev) => {
+                    if ((ev.target as HTMLElement).closest('a, button')) return;
+                    toggle();
+                  }}
                 >
                   {g.nameless ? null : (
                     <span className="p-rt-head__name">
-                      <span
+                      <button
+                        type="button"
                         className="ds-row-timeline__fold p-rt-caret"
-                        aria-hidden="true"
+                        aria-expanded={!isFolded}
+                        aria-label={`${isFolded ? 'Show' : 'Fold'} the jobs of ${g.title}`}
+                        onClick={toggle}
                       >
                         {isFolded ? '▸' : '▾'}
-                      </span>
+                      </button>
                       {g.status ? (
                         <Status kind={g.status} word={g.statusWord ?? g.status} />
                       ) : null}
-                      <span className="ds-row-timeline__runname">{g.title}</span>
                       {g.lead ? <span className="p-rt-head__lead">{g.lead}</span> : null}
+                      {g.to ? (
+                        <Link
+                          className="ds-link ds-row-timeline__runname"
+                          to={g.to}
+                          title={g.title}
+                        >
+                          {g.title}
+                        </Link>
+                      ) : (
+                        <span className="ds-row-timeline__runname" title={g.title}>
+                          {g.title}
+                        </span>
+                      )}
+                      {g.aside ? (
+                        <span className="p-rt-head__aside">{g.aside}</span>
+                      ) : null}
                     </span>
                   )}
                   {g.bar ? (
@@ -210,7 +237,7 @@ export function RowTimeline({
                     ) : null}
                     {g.value ? <span className="p-rt-head__value">{g.value}</span> : null}
                   </span>
-                </button>
+                </div>
               ) : null}
               {lines}
             </li>

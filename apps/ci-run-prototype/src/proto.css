@@ -751,8 +751,48 @@
   gap: var(--ds-space-2);
   min-inline-size: 0;
 }
+/* Owner 10 Dec: one size and one centre line for caret, status, repo and run name; the link keeps its 44 px target. */
+.p-rt-head__name > .ds-status,
+.p-rt-head__name > .p-rt-head__lead,
+.p-rt-head__name > .ds-row-timeline__runname {
+  font-size: var(--ds-size-row);
+}
+.p-rt-head__name > .ds-row-timeline__runname {
+  display: block;
+  line-height: var(--ds-target-min);
+  flex: 1 1 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.p-rt-head__name > .p-rt-head__lead {
+  flex: 0 1 auto;
+  max-inline-size: 45%;
+}
+.p-rt-head__aside {
+  flex: none;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+@container (max-inline-size: 559px) {
+  .p-rt-head__aside {
+    display: none;
+  }
+}
+.p-rt-head__lead::after {
+  content: ' ›';
+  color: var(--ds-color-text-muted);
+}
 .p-rt-caret {
   flex: none;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
   inline-size: var(--ds-size-4);
   text-align: center;
   color: var(--ds-color-text);
@@ -761,8 +801,8 @@
   flex: 0 1 auto;
   min-inline-size: 0;
   overflow: hidden;
-  font-size: var(--ds-size-caption);
-  color: var(--ds-color-text-muted);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

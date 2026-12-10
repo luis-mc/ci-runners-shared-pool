@@ -10,7 +10,7 @@ import { isOpenRun, type JobView, type RunView } from './model';
 import { jobStatus, runStatus } from './states';
 import { jobFacts } from './facts';
 import { jobPath } from './links';
-import { WORDS, jobTimeWord, runLabel } from './words';
+import { WORDS, jobTimeWord, refOf, runLabel } from './words';
 
 /** How many runs the picker ticks by default when many are active: the most recent ones. */
 const DEFAULT_PICK = 6;
@@ -166,6 +166,7 @@ export function RunsTimeline({
   label,
   emptyText = 'No job of these runs matches. Pick another run or clear the filters.',
   header,
+  folded,
 }: {
   runs: readonly RunView[];
   t: number;
@@ -176,6 +177,8 @@ export function RunsTimeline({
   /** The run header row: `true` in full (Runs > Timeline); `'summary'` keeps its counts, run bar and time but not the
    *  name line (the run page: its title is the run, owner 10 Dec); `false` hides it. */
   header: boolean | 'summary';
+  /** Runs start folded to their header row (Runs > Timeline). */
+  folded?: boolean | undefined;
 }) {
   const groups: TLGroup[] = runs
     .map((run): TLGroup => {
@@ -197,9 +200,11 @@ export function RunsTimeline({
         status: st.kind,
         statusWord: st.word,
         meta: counts(jobs),
+        aside: `${refOf(run.def)} · ${WORDS.timelineStarted} ${clock(run.startAt)}`,
         value: dur(run.elapsed),
         bar: { start: Math.min(first, run.startAt), end: edge, live: open },
         nameless: header === 'summary' || undefined,
+        to: `/runs/${run.def.id}`,
       };
     })
     .filter((g) => g.items.length > 0);
@@ -212,6 +217,7 @@ export function RunsTimeline({
           : 'Jobs of the picked runs')
       }
       groups={groups}
+      startFolded={folded}
       now={runs.some((r) => isOpenRun(r.state)) ? t : undefined}
       tick={(x) => clock(x)}
       emptyText={emptyText}

@@ -550,7 +550,7 @@ export function RunsLiveScreen({ visual }: { visual: LayoutVisual }) {
               {shown.length === 0 ? (
                 <Message tone="note">{WORDS.noPickedRun}</Message>
               ) : (
-                <RunsTimeline runs={shown} t={t} header />
+                <RunsTimeline runs={shown} t={t} header folded />
               )}
             </Pane>
           ) : (
