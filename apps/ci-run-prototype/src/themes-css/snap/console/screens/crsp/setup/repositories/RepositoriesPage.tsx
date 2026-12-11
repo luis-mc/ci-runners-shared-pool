@@ -1,13 +1,11 @@
 // CRSP734 (prototype `elements9.RepositoriesScreen`): Setup > Repositories. One table of the repositories the crsp App
 // sees: its state, where its jobs run, Fix or Turn on, and Remove
-// (which opens the short Remove wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs. The console's own list (turn several on or off at once, repair, the App,
-// organisation pools, runs-on pull requests, the GitHub sync notes) is kept in the one More section at the end.
+// (which opens the short Remove wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
 import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
 import {
   Empty,
   FilterBar,
   LinkButton,
-  MoreSection,
   Page,
   PageHeader,
   Pane,
@@ -31,7 +29,6 @@ import { useSession } from '../../../../auth/session';
 import { useVersion } from '../../../../live/LiveProvider';
 import { Load } from '../../../common';
 import { InstallAppButton } from '../../../repositories/InstallApp';
-import { RepositoriesList } from '../../../repositories/Repositories';
 import { needNotMet, needsPath } from '../../../repositories/needs';
 import { allRepositories, type Repository } from '../../../repositories/plans';
 import { runnerKindText } from '../../../repositories/runnerKinds';
@@ -264,11 +261,6 @@ export function RepositoriesPage() {
           );
         }}
       </Load>
-      {result.state === 'ready' && result.data.items.length > 0 ? (
-        <MoreSection title={WORDS.more}>
-          <RepositoriesList embedded />
-        </MoreSection>
-      ) : null}
     </Page>
   );
 }

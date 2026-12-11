@@ -43,10 +43,13 @@ export function MachineActionsPane({
   m,
   onChanged,
   onRemoved,
+  flat = false,
 }: {
   m: Machine;
   onChanged: () => void;
   onRemoved: () => void;
+  /** No fold: the pane is always open. */
+  flat?: boolean;
 }) {
   const client = useClient();
   const session = useSession();
@@ -120,11 +123,15 @@ export function MachineActionsPane({
   return (
     <Pane
       title="Machine actions"
-      fold={{
-        summary: m.is_controller
-          ? 'Restart the service'
-          : 'Pause or resume, restart the service, remove from the pool',
-      }}
+      {...(flat
+        ? {}
+        : {
+            fold: {
+              summary: m.is_controller
+                ? 'Restart the service'
+                : 'Pause or resume, restart the service, remove from the pool',
+            },
+          })}
     >
       <Stack>
         {m.is_controller ? (

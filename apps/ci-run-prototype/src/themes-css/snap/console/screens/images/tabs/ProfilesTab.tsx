@@ -196,7 +196,7 @@ function PackagesForm({
           save.busy
             ? 'Saving'
             : shown === base
-              ? 'Nothing changed yet.'
+              ? ''
               : 'Unsaved change'
         }
         primary={
@@ -206,7 +206,7 @@ function PackagesForm({
             busy={save.busy}
             busyLabel="Saving"
             disabled={!admin || shown === base}
-            reason={admin ? 'Nothing changed yet.' : why}
+            reason={admin ? undefined : why}
             reasonQuiet
           >
             Save packages

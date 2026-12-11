@@ -491,13 +491,11 @@ export function OverflowForm({
                 ? 'Unsaved change'
                 : done
                   ? 'Saved'
-                  : 'Nothing changed yet.'
+                  : ''
           }
           secondary={
             <Button
               disabled={!pending || save.busy}
-              reason="Nothing changed yet."
-              reasonQuiet
               onPress={() => {
                 setTargets(saved);
                 setWait(savedWait);
@@ -515,7 +513,7 @@ export function OverflowForm({
               busy={save.busy}
               busyLabel="Saving"
               disabled={!pending || Boolean(blocked)}
-              reason={blocked ?? 'Nothing changed yet.'}
+              reason={blocked}
               reasonQuiet
               onPress={() => void save.run()}
             >

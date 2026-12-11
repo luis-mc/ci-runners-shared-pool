@@ -1,16 +1,12 @@
-// CRSP735 (prototype `machine7.tsx`): Setup > Machines > one machine, ONE page that merges the Pool machine page and the
-// Setup one. The prototype's panes come first (what needs a look, the load, the jobs here, runners, disks, job stats,
-// busy slots, machine facts); the actions of the machine (pause, restart the service, remove) and its recovery sit
-// right under what needs a look. The console's other settings (limits, uptime, when it works, Docker disk, backends,
-// budget and slots, pool size) are in the one More section at the end, with the Save bar of the page.
-import { MoreSection, Section } from '@snap/ui';
+// CRSP735, LOOK334 (owner D560-D563): Setup > Machines > one machine, ONE page, no More section and no folded pane:
+// what needs a look, the short machine facts, the runners with Add runners, the uptime, the disks, the settings (when it
+// works; budget and slots) with the page's one Save bar, and the machine actions.
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { MachineDetail } from '../../../machines/Machines';
-import { MachinePanes } from '../../common/machinePanes';
+import { MachineDisks, MachineShortFacts, MachineTop } from '../../common/machinePanes';
 import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
-import { WORDS } from '../../common/words';
 
 export function MachinePage() {
   const { id = '' } = useParams();
@@ -18,7 +14,7 @@ export function MachinePage() {
     <MachineDetail
       compose={(p) => (
         <MachineTrail id={id} name={p.m.name}>
-          <MachinePanes
+          <MachineTop
             m={p.m}
             notices={
               <>
@@ -27,17 +23,13 @@ export function MachinePage() {
               </>
             }
           />
+          <MachineShortFacts m={p.m} />
+          {p.runners}
+          {p.uptime}
+          <MachineDisks m={p.m} />
+          {p.settings}
           {p.actions}
-          <MoreSection title={WORDS.more}>
-            <Section title="Facts">{p.facts}</Section>
-            {p.runners}
-            {p.limits}
-            {p.uptime}
-            {p.policy}
-            {p.docker}
-            {p.form}
-            {p.status}
-          </MoreSection>
+          {p.status}
           {p.edit}
           {p.dialogs}
         </MachineTrail>

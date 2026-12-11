@@ -68,12 +68,11 @@ export function PoolConfigurationPage() {
       </Pane>
       <ActionBar
         label="Pool configuration"
-        status={newName ? `Pool name: ${newName}` : 'Nothing to save'}
+        status={newName ? `Pool name: ${newName}` : ''}
         primary={
           <Button
             kind="primary"
             disabled={!newName}
-            reason="Nothing changed"
             onPress={() =>
               newName && void navigate(withQuery(`${GITHUB_PATH}/rename`, { name: newName }))
             }

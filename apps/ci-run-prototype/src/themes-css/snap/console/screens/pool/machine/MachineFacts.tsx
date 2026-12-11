@@ -293,3 +293,38 @@ export function MachineFacts({ m, health }: { m: Machine; health: Health | undef
     </Pane>
   );
 }
+
+/** The names of the short list of the Setup machine page (LOOK334): what the machine is, not what it does now. */
+const SHORT_FACTS = [
+  'Status',
+  'System',
+  'Hardware',
+  'Memory',
+  'Runners live as',
+  'Agent',
+  'Controller',
+  'Runner app',
+  'Docker',
+  'WSL',
+  'Power',
+  'Sleep',
+] as const;
+
+/** The short facts: only what is known (no `*`, no footnote), in a pane that never folds. */
+export function MachineFactsShort({ m, health }: { m: Machine; health: Health | undefined }) {
+  const items = factsOf(m, health, null)
+    .filter((f) => (SHORT_FACTS as readonly string[]).includes(f.name))
+    .filter((f) => f.value !== FACT_UNKNOWN);
+  const bytes = m.facts?.memory_bytes;
+  if (bytes) {
+    const at = items.findIndex((f) => f.name === 'Hardware');
+    items.splice(at < 0 ? 2 : at + 1, 0, { name: 'Memory', value: formatSize(bytes) });
+  }
+  const order = SHORT_FACTS as readonly string[];
+  items.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  return (
+    <Pane title="Machine facts">
+      <FactGrid items={items} />
+    </Pane>
+  );
+}

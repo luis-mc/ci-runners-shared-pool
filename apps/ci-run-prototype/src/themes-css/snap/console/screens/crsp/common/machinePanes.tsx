@@ -8,7 +8,7 @@ import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { useMachineHealth } from '../../pool/MachineStats';
 import { DisksPane } from '../../pool/machine/DisksPane';
-import { MachineFacts } from '../../pool/machine/MachineFacts';
+import { MachineFacts, MachineFactsShort } from '../../pool/machine/MachineFacts';
 import { MachineHead } from '../../pool/machine/MachineHead';
 import { NeedsALook } from '../../pool/machine/NeedsALook';
 import { ElementProblems, onMachine } from '../../doctor/ElementProblems';
@@ -49,4 +49,53 @@ export function MachinePanes({
       <MachineFacts m={m} health={h} />
     </Stack>
   );
+}
+
+/** What the machine page of Setup draws from the health read (LOOK334): the head, what needs a look, the short facts, the disks. */
+export function useMachineOwn(m: Schemas['Machine']) {
+  const client = useClient();
+  const health = useMachineHealth(m.id);
+  const runners = useLoad(() => unwrap(client.GET('/api/v1/runners')), [client]);
+  const own =
+    runners.result.state === 'ready'
+      ? runners.result.data.items.filter((r) => r.machine_id === m.id)
+      : [];
+  const h = health.result.state === 'ready' ? health.result.data : undefined;
+  return { own, h };
+}
+
+/** The top of the page: head, notices, problems and what needs a look. */
+export function MachineTop({
+  m,
+  notices,
+}: {
+  m: Schemas['Machine'];
+  notices?: ReactNode;
+}) {
+  const { own, h } = useMachineOwn(m);
+  return (
+    <Stack gap="section">
+      <MachineHead m={m} />
+      {notices}
+      <ElementProblems
+        match={onMachine(
+          m.id,
+          own.map((r) => r.name),
+        )}
+      />
+      <NeedsALook m={m} health={h} />
+    </Stack>
+  );
+}
+
+/** The short facts of the machine. */
+export function MachineShortFacts({ m }: { m: Schemas['Machine'] }) {
+  const { h } = useMachineOwn(m);
+  return <MachineFactsShort m={m} health={h} />;
+}
+
+/** The disks table. */
+export function MachineDisks({ m }: { m: Schemas['Machine'] }) {
+  const { h } = useMachineOwn(m);
+  return <DisksPane health={h} os={m.os} />;
 }

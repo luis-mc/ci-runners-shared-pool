@@ -10,6 +10,8 @@ import {
   LinkButton,
   Chips,
   CheckRow,
+  ChoiceField,
+  Switch,
   Empty,
   ErrorSummary,
   Facts,
@@ -59,14 +61,13 @@ import {
   machineReadyPath,
 } from '../crsp/common/paths';
 import { useMachineBulk } from './MachineBulk';
-import { MachineDockerDiskSection } from './MachineDockerDisk';
 import { MachineUptimeSection } from './MachineUptime';
 import { MachineActionsPane } from './MachineActions';
-import { MachineLimitsPane } from './MachineLimits';
+import { CAPS, HOOK_WAIT_MAX, PauseControls } from './MachineLimits';
 import { MachineRunners } from '../runners/MachineRunners';
 import { MachineReady } from './MachineReady';
-import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
-import { usePoolSize } from './PoolSize';
+import { PolicyStatus, takingState } from './MachinePolicy';
+import { MIN_CPUS, MIN_GIB, gib, cpuWord } from './PoolSize';
 import { RecoverySection } from './Recovery';
 
 type Machine = Schemas['Machine'];
@@ -410,11 +411,8 @@ export interface MachineParts {
   recovery: ReactNode;
   runners: ReactNode;
   actions: ReactNode;
-  limits: ReactNode;
   uptime: ReactNode;
-  policy: ReactNode;
-  docker: ReactNode;
-  form: ReactNode;
+  settings: ReactNode;
   status: ReactNode;
   edit: ReactNode;
   dialogs: ReactNode;
@@ -429,6 +427,8 @@ export function MachineBody({
   onChanged: () => void;
   compose?: ((parts: MachineParts) => ReactNode) | undefined;
 }) {
+  // The composed page (Setup) never folds a pane (LOOK334).
+  const flat = compose !== undefined;
   const client = useClient();
   const session = useSession();
   const navigate = useNavigate();
@@ -467,10 +467,25 @@ export function MachineBody({
   const floorOff = m.policy?.disk_floor_off === true;
   const floorSaved = m.settings.disk_floor_gib || m.policy?.disk_floor_gib || 10;
   const [floor, setFloor] = useState(floorSaved);
+  // LOOK334: when it works and the limits are fields of the page's one Save bar.
+  const modeSaved = m.settings.mode ?? 'automatic';
+  const [mode, setMode] = useState<Schemas['MachineMode']>(modeSaved);
+  const batterySaved = m.settings.pause_on_battery ?? true;
+  const [battery, setBattery] = useState(batterySaved);
+  const hookSaved = m.settings.gate_max_wait_minutes ?? HOOK_WAIT_MAX;
+  const [hook, setHook] = useState(hookSaved);
+  const capSaved = m.settings.cpu_cap_pct ?? m.limits?.cpu_cap_in_use ?? 100;
+  const [cap, setCap] = useState<number>(capSaved);
+  const capUnsupported = m.os === 'macos' || m.policy?.cpu_cap_state === 'not_supported';
+  const applying = m.policy?.cpu_cap_state === 'applying';
+  useEffect(() => {
+    if (!applying) return;
+    const timer = setInterval(onChanged, 2000);
+    return () => clearInterval(timer);
+  }, [applying, onChanged]);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
-
-  const poolSize = usePoolSize(m, onChanged);
+  const hint = useBudgetHint(m);
   const settingsChanges =
     (mem !== m.settings.budget_memory_pct ? 1 : 0) +
     (cpu !== m.settings.budget_cpu_pct ? 1 : 0) +
@@ -479,8 +494,12 @@ export function MachineBody({
     (!floorOff && floor !== floorSaved ? 1 : 0) +
     (allowed.slice().sort().join() !== m.settings.allowed_backends.slice().sort().join()
       ? 1
-      : 0);
-  const changeCount = settingsChanges + poolSize.changes;
+      : 0) +
+    (mode !== modeSaved ? 1 : 0) +
+    (battery !== batterySaved ? 1 : 0) +
+    (hook !== hookSaved ? 1 : 0) +
+    (!capUnsupported && cap !== capSaved ? 1 : 0);
+  const changeCount = settingsChanges;
   const body = useMemo(
     () => ({
       budget_memory_pct: mem,
@@ -490,8 +509,15 @@ export function MachineBody({
       allowed_backends: allowed as Schemas['BackendName'][],
       // Sent only when changed: saving other fields must not pin the value of the start.
       ...(!floorOff && floor !== floorSaved ? { disk_floor_gib: floor } : {}),
+      // Sent only when changed: the hook wait and the CPU cap keep what the agent reports otherwise.
+      ...(mode !== modeSaved ? { mode } : {}),
+      ...(battery !== batterySaved ? { pause_on_battery: battery } : {}),
+      ...(hook !== hookSaved ? { gate_max_wait_minutes: hook } : {}),
+      ...(!capUnsupported && cap !== capSaved
+        ? { cpu_cap_pct: cap as Schemas['CpuCapPct'] }
+        : {}),
     }),
-    [mem, cpu, slots, drain, allowed, floor, floorOff, floorSaved],
+    [mem, cpu, slots, drain, allowed, floor, floorOff, floorSaved, mode, modeSaved, battery, batterySaved, hook, hookSaved, cap, capSaved, capUnsupported],
   );
 
   const saveAsk = useQuestion(
@@ -516,9 +542,12 @@ export function MachineBody({
     if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
     if (!floorOff && (floor < 1 || floor > 2000))
       problems.push('Free disk to keep must be from 1 GB to 2000 GB.');
+    if (hook < 1 || hook > HOOK_WAIT_MAX)
+      problems.push(
+        `${BUDGET_WORDS.gate.label} must be from 1 to ${HOOK_WAIT_MAX} minutes.`,
+      );
     setErrors(problems);
     if (problems.length) return;
-    if (!(await poolSize.save())) return;
     if (settingsChanges === 0) {
       setSaved(true);
       onChanged();
@@ -599,7 +628,7 @@ export function MachineBody({
   );
   const runnersSection = (
     <>
-      <MachineRunners m={m} />
+      <MachineRunners m={m} flat={flat} />
     </>
   );
   const actionsSection = (
@@ -608,12 +637,8 @@ export function MachineBody({
         m={m}
         onChanged={onChanged}
         onRemoved={() => void navigate(MACHINES_PATH)}
+        flat={flat}
       />
-    </>
-  );
-  const limitsSection = (
-    <>
-      <MachineLimitsPane m={m} onChanged={onChanged} />
     </>
   );
   const uptimeSection = (
@@ -621,72 +646,42 @@ export function MachineBody({
       <MachineUptimeSection machineId={m.id} />
     </>
   );
-  const policySection = (
-    <>
-      <MachinePolicySection m={m} onChanged={onChanged} />
-    </>
-  );
-  const dockerSection = (
-    <>
-      <MachineDockerDiskSection m={m} onChanged={onChanged} />
-    </>
-  );
-  const formSection = (
-    <>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void save.run();
-        }}
-      >
-        <Stack>
-          <ErrorSummary errors={errors} />
-          <Section title="Backends">
-            <Stack gap="tight">
-              {untickedUsable.length > 0 ? (
-                <Message
-                  tone="needs-you"
-                  action={
-                    <Button
-                      onPress={() =>
-                        setAllowed((a) => [...a, ...untickedUsable.map((b) => b.name)])
-                      }
-                    >
-                      {`Tick ${untickedUsable.map((b) => b.name).join(', ')}`}
-                    </Button>
-                  }
-                >
-                  {`${untickedUsable.map((b) => b.name).join(', ')} ${untickedUsable.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its runners.`}
-                </Message>
-              ) : null}
-              {m.backends.map((b) => (
-                <CheckRow
-                  key={b.name}
-                  label={b.name}
-                  checked={allowed.includes(b.name)}
-                  changed={
-                    allowed.includes(b.name) !==
-                    m.settings.allowed_backends.includes(b.name)
-                  }
-                  onChange={(c) =>
-                    setAllowed((a) =>
-                      c ? [...a, b.name] : a.filter((x) => x !== b.name),
-                    )
-                  }
-                  // The reason is written once (UX-1): the lock text, or for a viewer the admin-only one.
-                  help={b.usable ? (b.version ?? '') : ''}
-                  {...(!admin || !b.usable
-                    ? { disabledReason: !admin ? why : (b.reason ?? 'Not usable here.') }
-                    : {})}
-                />
-              ))}
-            </Stack>
-          </Section>
-          <Section title="Budget and slots">
+  const settingsSection = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save.run();
+      }}
+    >
+      <Stack>
+        <ErrorSummary errors={errors} />
+        <Section title="When it works">
+          <Stack>
+            <ChoiceField
+              label="Mode"
+              help={MODE_HELP[mode]}
+              value={mode}
+              choices={MODES.map((c) => ({
+                ...c,
+                ...(!admin ? { disabledReason: why } : {}),
+              }))}
+              onChange={(v) => setMode(v as Schemas['MachineMode'])}
+            />
+            <Switch
+              label="Pause on battery"
+              on={mode === 'always' ? false : battery}
+              disabledReason={mode === 'always' ? 'Always ignores the battery.' : why}
+              onChange={setBattery}
+            />
+            <PauseControls m={m} onChanged={onChanged} />
+          </Stack>
+        </Section>
+        <Section title="Budget and slots">
+          <Stack>
             <FieldGrid>
               <NumberField
                 label={BUDGET_WORDS.memory.label}
-                help={BUDGET_WORDS.memory.help}
+                help={withHint(BUDGET_WORDS.memory.help, hint.memory)}
                 value={mem}
                 unit="%"
                 min={1}
@@ -696,7 +691,7 @@ export function MachineBody({
               />
               <NumberField
                 label={BUDGET_WORDS.cpu.label}
-                help={BUDGET_WORDS.cpu.help}
+                help={withHint(BUDGET_WORDS.cpu.help, hint.cpu)}
                 value={cpu}
                 unit="%"
                 min={1}
@@ -723,19 +718,8 @@ export function MachineBody({
                 changed={drain !== m.settings.drain_timeout_minutes}
                 onChange={setDrain}
               />
-            </FieldGrid>
-          </Section>
-          <Section title="Disk">
-            <Stack>
               {floorOff ? (
-                <Facts
-                  items={[
-                    {
-                      name: 'Free disk to keep',
-                      value: 'Off',
-                    },
-                  ]}
-                />
+                <Facts items={[{ name: 'Free disk to keep', value: 'Off' }]} />
               ) : (
                 <NumberField
                   label="Free disk to keep"
@@ -748,21 +732,92 @@ export function MachineBody({
                   onChange={setFloor}
                 />
               )}
-              {floorOff ? (
+              <NumberField
+                anchorId="gate-max-wait"
+                label="Wait for the job-started hook"
+                help={BUDGET_WORDS.gate.help}
+                value={hook}
+                unit={BUDGET_WORDS.gate.unit}
+                min={1}
+                max={HOOK_WAIT_MAX}
+                changed={hook !== hookSaved}
+                error={
+                  hookSaved > HOOK_WAIT_MAX && hook === hookSaved
+                    ? `Saved as ${hookSaved} minutes. The hook cuts the wait to ${HOOK_WAIT_MAX}. Set ${HOOK_WAIT_MAX} or less and save.`
+                    : undefined
+                }
+                onChange={setHook}
+              />
+            </FieldGrid>
+            <ChoiceField
+              label="CPU cap while someone uses the computer"
+              help={
+                capUnsupported
+                  ? 'Not supported on macOS yet. The runners use all the CPU.'
+                  : 'The most CPU the runner processes may use. The load budget stays as it is.'
+              }
+              value={String(cap)}
+              choices={CAPS.map((c) => ({
+                value: String(c),
+                label: `${c}%`,
+                ...(capUnsupported
+                  ? { disabledReason: 'Not supported on macOS yet.' }
+                  : {}),
+              }))}
+              onChange={(v) => setCap(Number(v))}
+            />
+            {floorOff ? (
+              <Text>
+                The floor is off in config.toml on this machine. It cannot be changed here.
+              </Text>
+            ) : null}
+            {m.backends.length > 0 ? (
+              <Stack gap="tight">
                 <Text>
-                  The floor is off in config.toml on this machine. It cannot be changed
-                  here.
+                  <b>Runners live as</b>
                 </Text>
-              ) : null}
-              {f?.disk_free_bytes !== undefined ? (
-                <Text>{`${Math.round((f.disk_free_bytes / 2 ** 30) * 10) / 10} GB free now.`}</Text>
-              ) : null}
-            </Stack>
-          </Section>
-          {poolSize.section}
-        </Stack>
-      </form>
-    </>
+                {untickedUsable.length > 0 ? (
+                  <Message
+                    tone="needs-you"
+                    action={
+                      <Button
+                        onPress={() =>
+                          setAllowed((a) => [...a, ...untickedUsable.map((b) => b.name)])
+                        }
+                      >
+                        {`Tick ${untickedUsable.map((b) => b.name).join(', ')}`}
+                      </Button>
+                    }
+                  >
+                    {`${untickedUsable.map((b) => b.name).join(', ')} ${untickedUsable.length === 1 ? 'is' : 'are'} installed and works on this machine, but is not turned on. Tick it and press Save so this machine can run its runners.`}
+                  </Message>
+                ) : null}
+                {m.backends.map((b) => (
+                  <CheckRow
+                    key={b.name}
+                    label={b.name}
+                    checked={allowed.includes(b.name)}
+                    changed={
+                      allowed.includes(b.name) !==
+                      m.settings.allowed_backends.includes(b.name)
+                    }
+                    onChange={(c) =>
+                      setAllowed((a) =>
+                        c ? [...a, b.name] : a.filter((x) => x !== b.name),
+                      )
+                    }
+                    help={b.usable ? (b.version ?? '') : ''}
+                    {...(!admin || !b.usable
+                      ? { disabledReason: !admin ? why : (b.reason ?? 'Not usable here.') }
+                      : {})}
+                  />
+                ))}
+              </Stack>
+            ) : null}
+          </Stack>
+        </Section>
+      </Stack>
+    </form>
   );
   const statusMessages = (
     <>
@@ -778,11 +833,8 @@ export function MachineBody({
       {recoverySection}
       {runnersSection}
       {actionsSection}
-      {limitsSection}
       {uptimeSection}
-      {policySection}
-      {dockerSection}
-      {formSection}
+      {settingsSection}
       {statusMessages}
     </>
   );
@@ -797,15 +849,16 @@ export function MachineBody({
         setDrain(m.settings.drain_timeout_minutes);
         setFloor(floorSaved);
         setAllowed(m.settings.allowed_backends);
+        setMode(modeSaved);
+        setBattery(batterySaved);
+        setHook(hookSaved);
+        setCap(capSaved);
         setErrors([]);
-        poolSize.reset();
       }}
       submit={false}
       busy={save.busy}
       blocked={!admin}
       why={why}
-      holdReason={poolSize.hold}
-      confirm={poolSize.confirm}
     />
   );
   const dialogs = (
@@ -831,11 +884,8 @@ export function MachineBody({
       recovery: recoverySection,
       runners: runnersSection,
       actions: actionsSection,
-      limits: limitsSection,
       uptime: uptimeSection,
-      policy: policySection,
-      docker: dockerSection,
-      form: formSection,
+      settings: settingsSection,
       status: statusMessages,
       edit,
       dialogs,
@@ -948,4 +998,58 @@ export function systemText(m: Schemas['Machine']): string {
     return `${OS_WORD[m.os] ?? m.os}, runs ${OS_WORD[m.container_os] ?? m.container_os} containers`;
   }
   return `${m.os} ${m.arch}`;
+}
+
+const MODES = [
+  { value: 'automatic', label: 'Automatic' },
+  { value: 'always', label: 'Always' },
+  { value: 'paused', label: 'Paused' },
+] as const;
+
+const MODE_HELP: Record<string, string> = {
+  automatic: 'Takes jobs. Pauses on battery and while you have paused it from the tray.',
+  always: 'Takes jobs on battery too. A pause from the tray still holds.',
+  paused: 'Takes no new job. The jobs that run finish.',
+};
+
+const withHint = (help: string, hint: string | undefined) =>
+  hint ? `${help} ${hint}` : help;
+
+/**
+ * The recommendation of the former Pool size pane, as a hint on the budget fields (LOOK334, D563): the half of the free
+ * room the controller computes, as a share of the memory and of the CPUs of the PC.
+ */
+function useBudgetHint(m: Machine): { memory?: string; cpu?: string } {
+  const client = useClient();
+  const [hint, setHint] = useState<{ memory?: string; cpu?: string }>({});
+  useEffect(() => {
+    let on = true;
+    void unwrap(
+      client.POST('/api/v1/machines/{machineId}/pool-size-check', {
+        params: { path: { machineId: m.id } },
+        body: {
+          pool_memory_gib: MIN_GIB,
+          pool_cpus: MIN_CPUS,
+        },
+      }),
+    )
+      .then((c) => {
+        const r = c.known ? c.recommended_half : undefined;
+        if (!on || !r) return;
+        const pct = c.total_gib ? Math.round((r.memory_gib / c.total_gib) * 100) : undefined;
+        const cores = m.facts?.cores;
+        const cpct = cores ? Math.round((r.cpus / cores) * 100) : undefined;
+        const next: { memory?: string; cpu?: string } = {
+          memory: `Recommended: ${pct !== undefined ? `${pct}% ` : ''}(about ${gib(r.memory_gib)}, ${cpuWord(r.cpus)}).`,
+        };
+        if (cpct !== undefined)
+          next.cpu = `Recommended: ${cpct}% (about ${cpuWord(r.cpus)}).`;
+        setHint(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [client, m.id, m.facts?.cores]);
+  return hint;
 }

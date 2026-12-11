@@ -815,9 +815,7 @@ The words of the setting that lets the pool serve public repositories, and of th
 | Discard changes? | Title of the question when the person leaves an edit screen with unsaved changes. Body: You changed this page and did not save. If you leave now, the changes are lost. Answers: Keep editing, Discard. |
 | Changed | The mark on a field whose value differs from what is saved. |
 | Unsaved changes ({n}) | Status line of the action bar on an edit screen while {n} things differ from what is saved. |
-| Nothing has changed yet. | Reason of the disabled Save in the action bar while nothing differs from what is saved. Read out for a screen reader; not drawn beside the button (LOOK114). |
 | Saved | Status of the action bar after a save that left nothing changed; shown a few seconds, then quiet (LOOK114). |
-| Change a setting to save. | Reason of the disabled Save on a machine's page while nothing differs from what is saved. |
 | Public repositories are off. Turn them on in Settings first. | The reason of a disabled Use pool, and of a repository that Add runners cannot choose. |
 | Public repositories are off: {names}. Turn them on in Settings first. | The reason of the disabled Turn on N repositories when the selection holds a public one. |
 | {n} public repositories are not listed: public repositories are off. Turn them on in Settings to use the pool there. | Note in Turn on the pool. Action: Open the setting. |
@@ -3278,3 +3276,11 @@ Prototype only. Setup is the management and configuration of the pool; what runs
 | Repositories, access link | Give crsp access to more repositories · A repository missing here: give the crsp GitHub App access to it. |
 | Pool configuration tabs | Pool · GitHub App · Images · Cloud connectors · Pool configuration sections |
 | Removed | Shared services (tab, page and words) · Jobs today · Slots busy · Running · Same as default · Add a repository (button on the list) · Remove (row action on the list) · Live. State and load update... (Setup lines) |
+
+## Machine page, budget hint (LOOK334)
+
+| Where | Word |
+| --- | --- |
+| Hint on the memory and CPU budget fields | Recommended: {pct}% (about {n} GiB, {n} CPUs). |
+| Settings groups | When it works · Budget and slots |
+| Short facts | Status · System · Hardware · Memory · Runners live as · Agent · Controller · Runner app · Docker · WSL · Power · Sleep |

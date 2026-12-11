@@ -170,11 +170,14 @@ export function AddRunnersInline({
   count,
   baseLabels,
   onChanged,
+  flat = false,
 }: {
   m: Machine;
   count: number;
   baseLabels: readonly string[];
   onChanged: () => void;
+  /** No fold: the pane is always open. */
+  flat?: boolean;
 }) {
   const client = useClient();
   const session = useSession();
@@ -243,7 +246,10 @@ export function AddRunnersInline({
     if (create.error && state === 'working') setState('review');
   }, [create.error, state]);
   return (
-    <Pane title="Add runners" fold={{ summary: `Room for ${room} more on ${m.name}` }}>
+    <Pane
+      title="Add runners"
+      {...(flat ? {} : { fold: { summary: `Room for ${room} more on ${m.name}` } })}
+    >
       <Text tone="muted">{`Room for ${room} more on ${m.name}.`}</Text>
       {state === 'form' ? (
         <>
@@ -351,7 +357,7 @@ function columns(): Column<Runner>[] {
 }
 
 /** The runners of one machine and the inline Add runners pane. */
-export function MachineRunners({ m }: { m: Machine }) {
+export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean }) {
   const client = useClient();
   const v = useVersion('runners');
   const { result, reload } = useLoad(
@@ -376,7 +382,7 @@ export function MachineRunners({ m }: { m: Machine }) {
               <Pane
                 title="Runners"
                 count={rows.length}
-                {...(rows.length > 3
+                {...(rows.length > 3 && !flat
                   ? { fold: { summary: `${rows.length} runners` } }
                   : {})}
               >
@@ -402,6 +408,7 @@ export function MachineRunners({ m }: { m: Machine }) {
                 m={m}
                 count={rows.length}
                 baseLabels={labels}
+                flat={flat}
                 onChanged={reload}
               />
             </>

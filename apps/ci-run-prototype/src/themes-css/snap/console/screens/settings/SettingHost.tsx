@@ -1,5 +1,5 @@
 // One setting alone (owner decision of 04 Dec 2026, UX-114): the sections of a setting register what they changed
-// here, and the one action bar of its page says Nothing changed yet. / Unsaved change / Saving / Saved, with Cancel
+// here, and the one action bar of its page says nothing until a change, then Unsaved change / Saving / Saved, with Cancel
 // (Back to Settings after a save) and one Save. A section that is not saving (Add channel, Back up now) keeps a
 // normal button inside its own section.
 import { ActionBar, Button, Message, Stack } from '@snap/ui';
@@ -42,7 +42,7 @@ export const useTabPart = useSettingPart;
 
 /** The words of the bar, from content.md "Settings rows words, One setting's own page". */
 export const SETTING_BAR_WORDS = {
-  nothing: 'Nothing changed yet.',
+  nothing: '',
   unsaved: 'Unsaved change',
   saving: 'Saving',
   saved: 'Saved',
@@ -133,7 +133,7 @@ export function SettingHost({
                 busy={phase === 'saving'}
                 busyLabel={SETTING_BAR_WORDS.saving}
                 disabled={total === 0 || Boolean(blocked)}
-                reason={blocked ?? SETTING_BAR_WORDS.nothing}
+                reason={blocked}
                 reasonQuiet
               >
                 {SETTING_BAR_WORDS.save}
