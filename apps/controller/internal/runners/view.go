@@ -78,14 +78,27 @@ func Truth(r Record, f Facts) (State, string) {
 	case f.GitHub == nil:
 		return NotRegistered, "GitHub does not list a runner with this name"
 	case f.GitHub.Status != "online":
-		return Offline, "GitHub reports it offline"
+		return Offline, withRestartNote("GitHub reports it offline", f)
 	case f.GitHub.Busy:
-		return Busy, ""
+		return Busy, withRestartNote("", f)
 	}
 	if r.Reason == ReregisteredReason {
 		return Idle, ReregisteredReason
 	}
-	return Idle, ""
+	return Idle, withRestartNote("", f)
+}
+
+// withRestartNote adds the pool supervisor's note to a reason: it started the
+// runner's listener again in the last day because the listener kept a CPU core
+// busy with no job (OPS111). The note is the runner's reason on the Runners page.
+func withRestartNote(reason string, f Facts) string {
+	if f.Service == nil || f.Service.RestartNote == "" {
+		return reason
+	}
+	if reason == "" {
+		return f.Service.RestartNote
+	}
+	return reason + "; " + f.Service.RestartNote
 }
 
 // View is a runner record with its true state and its machine's name.

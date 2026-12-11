@@ -28,6 +28,18 @@
 # CRSP_QUICK_EXITS times in a row (default 5), has damaged files (a VM that died
 # right after the runner was copied leaves empty files): check-runner.sh sets the
 # folder aside and leaves the `.lost` marker, so crsp registers the runner again.
+# OPS111: a listener (actions/runner 2.338.2) can spin at a full CPU core with no
+# job after its OAuth token refresh, in a loop that never returns to its own
+# code. Each tick samples the CPU time of every connected listener's session from
+# /proc (one read); one that keeps about a full core (CRSP_SPIN_PCT percent,
+# default 90) busy for CRSP_SPIN_WINDOW seconds (default 300) while its runner
+# has no job is ended (TERM, then KILL after CRSP_KILL_AFTER) and started again,
+# and a `.note` (time, then what its threads were doing) is kept for list.sh;
+# a note older than CRSP_NOTE_TTL seconds (default a day) is dropped. A listener
+# that runs a job, or that is quiet, is left alone.
+# On TERM (docker stop) the supervisor ends every runner, waits for each
+# session, KILLs one still there after CRSP_STOP_KILL_AFTER seconds (default
+# 10) and exits within the container's stop grace.
 # The runners register with
 # `config.sh --unattended --replace` (never --ephemeral) when they are added by
 # add-runner.sh, so a restart only runs them.
@@ -42,6 +54,12 @@ PROBLEM_RETRY=${CRSP_PROBLEM_RETRY:-600}
 KILL_AFTER=${CRSP_KILL_AFTER:-10}
 QUICK_EXIT=${CRSP_QUICK_EXIT:-15}
 QUICK_EXITS=${CRSP_QUICK_EXITS:-5}
+SPIN_PCT=${CRSP_SPIN_PCT:-90}
+SPIN_WINDOW=${CRSP_SPIN_WINDOW:-300}
+NOTE_TTL=${CRSP_NOTE_TTL:-86400}
+STOP_KILL_AFTER=${CRSP_STOP_KILL_AFTER:-10}
+CLK=$(getconf CLK_TCK 2>/dev/null)
+case "$CLK" in '' | *[!0-9]*) CLK=100 ;; esac
 mkdir -p "$RUN" "$STATE/busy"
 
 now() { date +%s; }
@@ -116,11 +134,40 @@ alive() { [ -f "$RUN/$1.pid" ] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
 # session_alive succeeds while process $1 still runs. An ended process that its
 # new parent has not reaped yet (a zombie: PID 1 in a container may reap late or
 # never) has let go of everything, so it counts as gone.
+# A process of the session that outlived its leader (a listener whose run.sh
+# ended on TERM) keeps the session alive too (OPS111).
 session_alive() {
+  [ -n "$(session_pids "$1")" ] && return 0
   kill -0 "$1" 2>/dev/null || return 1
   [ -r "/proc/$1/stat" ] || return 0
   st=$(sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | cut -c1)
   [ "$st" != "Z" ]
+}
+
+# proc_stats prints every /proc/<pid>/stat line: one bounded read, never one
+# process at a time.
+proc_stats() {
+  if command -v timeout >/dev/null 2>&1; then
+    timeout -s KILL 5 sh -c 'cat /proc/[0-9]*/stat 2>/dev/null'
+  else
+    cat /proc/[0-9]*/stat 2>/dev/null
+  fi
+}
+
+# session_pids prints the pids of the processes of session $1 that still run.
+session_pids() {
+  proc_stats | awk -v s="$1" '{
+    i = index($0, ") "); if (!i) next
+    split(substr($0, i + 2), f, " "); if (f[4] == s && f[1] != "Z") print $1
+  }'
+}
+
+# kill_session sends signal $2 to the process group $1 and to every process
+# left in its session.
+kill_session() {
+  kill -"$2" -- "-$1" 2>/dev/null || kill -"$2" "$1" 2>/dev/null
+  for kp in $(session_pids "$1"); do kill -"$2" "$kp" 2>/dev/null; done
+  return 0
 }
 
 # runner_idle is true when runner $1 has no job: no busy file (job-started.sh)
@@ -165,7 +212,7 @@ end_runner() {
   [ -f "$RUN/$1.pid" ] || return 0
   p=$(cat "$RUN/$1.pid")
   # the runner's own session: the setsid child and everything it started
-  kill -TERM -- "-$p" 2>/dev/null || kill -TERM "$p" 2>/dev/null
+  kill_session "$p" TERM
   # kept until the session is gone, so a listener that ignores TERM is killed
   # and is never left running with no pid file (CRSP802)
   echo "$p $(now)" >"$RUN/$1.dying"
@@ -180,9 +227,71 @@ reap_dying() {
     read -r p t <"$d"
     if ! session_alive "$p"; then rm -f "$d"; continue; fi
     if [ $(($(now) - ${t:-0})) -ge "$KILL_AFTER" ]; then
-      kill -KILL -- "-$p" 2>/dev/null || kill -KILL "$p" 2>/dev/null
+      kill_session "$p" KILL
     fi
   done
+}
+
+# session_cpu prints "TICKS PID" for the session $1: the CPU time (user and
+# system, in clock ticks) of all its processes and the pid of the busiest one.
+# One bounded read of every stat file, never one process at a time.
+session_cpu() {
+  proc_stats | awk -v s="$1" '{
+    i = index($0, ") "); if (!i) next
+    n = split(substr($0, i + 2), f, " "); if (n < 13 || f[4] != s) next
+    c = f[12] + f[13]; t += c; if (c >= m) { m = c; p = $1 }
+  } END { printf "%d %d\n", t, p }'
+}
+
+# threads_of prints what the threads of process $1 were doing: the three
+# busiest by CPU time, with their state, and where the process waits.
+threads_of() {
+  top=$(cat /proc/"$1"/task/*/stat 2>/dev/null | awk -v clk="$CLK" '{
+    a = index($0, "("); b = index($0, ") "); if (!a || !b) next
+    split(substr($0, b + 2), f, " ")
+    printf "%d %s (%s, %d s)\n", f[12] + f[13], substr($0, a + 1, b - a - 1), f[1], (f[12] + f[13]) / clk
+  }' | sort -rn | head -n 3 | cut -d' ' -f2- | tr '\n' ';' | sed 's/;$//; s/;/; /g')
+  w=$(cat /proc/"$1"/wchan 2>/dev/null)
+  printf '%s' "${top:-not readable}"
+  [ -n "$w" ] && [ "$w" != 0 ] && printf '; waiting in %s' "$w"
+  return 0
+}
+
+# spinning succeeds when the connected listener of runner $1 kept about a full
+# core busy for SPIN_WINDOW seconds while the runner had no job (OPS111). The
+# sample ($RUN/$1.cpu: time and CPU ticks) starts again whenever the listener
+# used less than the bar since it was taken, or a job runs.
+spinning() {
+  if [ -e "$STATE/busy/$1" ]; then
+    rm -f "$RUN/$1.cpu"
+    return 1
+  fi
+  sp=$(cat "$RUN/$1.pid" 2>/dev/null)
+  [ -n "$sp" ] || return 1
+  set -- "$1" $(session_cpu "$sp")
+  used=${2:-0}
+  t=$(now)
+  if [ ! -f "$RUN/$1.cpu" ]; then
+    echo "$t $used" >"$RUN/$1.cpu"
+    return 1
+  fi
+  read -r t0 u0 <"$RUN/$1.cpu"
+  el=$((t - ${t0:-$t}))
+  [ "$el" -gt 0 ] || return 1
+  # one second of slack: the clock reads whole seconds
+  if [ $(((used - ${u0:-0}) * 100)) -lt $((SPIN_PCT * CLK * (el - 1))) ]; then
+    echo "$t $used" >"$RUN/$1.cpu"
+    return 1
+  fi
+  # past the window by a second, so the bar above held for the whole window
+  [ "$el" -gt "$SPIN_WINDOW" ] || return 1
+  # a job worker that started before its hook: a busy listener is left alone
+  if ! runner_idle "$1"; then
+    rm -f "$RUN/$1.cpu"
+    return 1
+  fi
+  SPIN_PID=${3:-$sp}
+  return 0
 }
 
 backoff_for() {
@@ -199,6 +308,12 @@ tick() {
   for f in "$STATE"/runners.d/*.env; do
     [ -e "$f" ] || continue
     n=$(basename "$f" .env)
+    # a restart note is shown for a day (OPS111)
+    if [ -f "$STATE/runners.d/$n.note" ]; then
+      read -r nt _ <"$STATE/runners.d/$n.note"
+      case "$nt" in '' | *[!0-9]*) nt=0 ;; esac
+      [ $(($(now) - nt)) -ge "$NOTE_TTL" ] && rm -f "$STATE/runners.d/$n.note"
+    fi
     # a runner that is not running reads its env file when it starts: no marker waits
     if [ -e "$STATE/runners.d/$n.restart" ] && ! alive "$n"; then
       rm -f "$STATE/runners.d/$n.restart"
@@ -240,6 +355,18 @@ tick() {
       fi
       if connected "$n"; then
         rm -f "$STATE/runners.d/$n.problem"
+        if spinning "$n"; then
+          mins=$(((SPIN_WINDOW + 59) / 60))
+          what=$(threads_of "$SPIN_PID")
+          {
+            now
+            echo "its listener kept a CPU core busy for $mins minutes with no job, so crsp started it again at $(date -u +%H:%M) UTC; busiest threads: $what" | tr -d '|\r'
+          } >"$STATE/runners.d/$n.note"
+          echo "crsp supervisor: runner $n: its listener keeps a CPU core busy with no job; starting it again ($what)"
+          end_runner "$n"
+          rm -f "$RUN/$n.cpu" "$RUN/$n.next" "$RUN/$n.fails"
+          continue
+        fi
       elif [ $(($(now) - since)) -ge "$CONNECT_TIMEOUT" ]; then
         why=$(last_error "$n")
         echo "its listener could not connect to GitHub for $((CONNECT_TIMEOUT / 60)) minutes${why:+: $why}" >"$STATE/runners.d/$n.problem"
@@ -311,7 +438,40 @@ tick() {
   reap_dying
 }
 
-term() { for p in "$RUN"/*.pid; do [ -e "$p" ] && end_runner "$(basename "$p" .pid)"; done; exit 0; }
+# term ends every runner and waits for each session (OPS111): a listener that
+# ignores TERM is killed after STOP_KILL_AFTER seconds, and the supervisor exits
+# only when every session is gone, or a few seconds after the KILL, so docker
+# stop always finishes within its grace.
+sessions_left() {
+  for d in "$RUN"/*.dying; do
+    [ -e "$d" ] || continue
+    read -r p _ <"$d"
+    if session_alive "$p"; then return 0; fi
+    rm -f "$d"
+  done
+  return 1
+}
+term() {
+  trap '' TERM INT
+  for p in "$RUN"/*.pid; do [ -e "$p" ] && end_runner "$(basename "$p" .pid)"; done
+  start=$(now)
+  killed=
+  while sessions_left; do
+    el=$(($(now) - start))
+    if [ -z "$killed" ] && [ "$el" -ge "$STOP_KILL_AFTER" ]; then
+      echo "crsp supervisor: stopping: a listener ignored TERM for $STOP_KILL_AFTER s; killing it"
+      for d in "$RUN"/*.dying; do
+        [ -e "$d" ] || continue
+        read -r p _ <"$d"
+        kill_session "$p" KILL
+      done
+      killed=1
+    fi
+    [ "$el" -ge $((STOP_KILL_AFTER + 5)) ] && break
+    sleep 0.2 2>/dev/null || sleep 1
+  done
+  exit 0
+}
 trap term TERM INT
 
 [ -n "$CRSP_SUPERVISOR_ONCE" ] && { tick; exit 0; }

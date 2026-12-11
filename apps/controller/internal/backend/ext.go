@@ -33,6 +33,10 @@ type Found struct {
 	// because it could not connect to GitHub for minutes; empty when it has none.
 	// The listener is tried again later, never left spinning (CRSP802).
 	Problem string
+	// RestartNote says why the pool supervisor started the runner's listener
+	// again in the last day: it kept a CPU core busy with no job, and what its
+	// threads were doing (OPS111). Empty when there is none.
+	RestartNote string
 }
 
 // Finder lists runners from the OS service list, not only from folders.

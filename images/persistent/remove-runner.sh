@@ -15,7 +15,7 @@ WAIT=${CRSP_REMOVE_WAIT:-30}
 KILL_AFTER=${CRSP_KILL_AFTER:-10}
 sh "$(dirname "$0")/manifest.sh" drop "$name" || true
 rm -f "$STATE/runners.d/$name.env"
-for m in stopped lost restart problem; do rm -f "$STATE/runners.d/$name.$m"; done
+for m in stopped lost restart problem note; do rm -f "$STATE/runners.d/$name.$m"; done
 # the listener's session: the supervisor's pid file, or one it is ending
 pids=
 [ -f "$RUN/$name.pid" ] && pids=$(cat "$RUN/$name.pid" 2>/dev/null)
@@ -38,5 +38,5 @@ while alive_any; do
   [ "$i" -gt "$WAIT" ] && { echo "runner $name is still running; its folder stays" >&2; exit 1; }
   sleep 1
 done
-rm -f "$RUN/$name.pid" "$RUN/$name.since" "$RUN/$name.since.file" "$RUN/$name.next" "$RUN/$name.fails" "$RUN/$name.ended" "$RUN/$name.dying"
+rm -f "$RUN/$name.pid" "$RUN/$name.since" "$RUN/$name.since.file" "$RUN/$name.next" "$RUN/$name.fails" "$RUN/$name.ended" "$RUN/$name.dying" "$RUN/$name.cpu"
 rm -rf -- "$STATE/$name" "$DEPS/$name"
