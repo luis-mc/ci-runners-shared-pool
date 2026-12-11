@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 13:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 13:41 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,16 +18,18 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-154
-  R154 agents :done, r154p0, 2026-12-11T10:25, 2026-12-11T11:55
-  R154 join :done, r154p1, 2026-12-11T11:55, 2026-12-11T12:05
-  R154 ci :done, r154p2, 2026-12-11T12:05, 2026-12-11T12:30
-  R154 merge :done, r154p3, 2026-12-11T12:30, 2026-12-11T12:35
-  R154 Live :milestone, r154m, 2026-12-11T12:35, 0m
+  R154 agents :r154p0, 2026-12-11T14:55, 2026-12-11T15:10
+  R154 join :r154p1, 2026-12-11T15:10, 2026-12-11T15:20
+  R154 ci :r154p2, 2026-12-11T15:20, 2026-12-11T15:45
+  R154 merge :r154p3, 2026-12-11T15:45, 2026-12-11T15:50
+  R154 install :r154p4, 2026-12-11T15:50, 2026-12-11T16:00
+  R154 Live :milestone, r154m, 2026-12-11T16:00, 0m
   section RELEASE-155
-  R155 agents :done, r155p0, 2026-12-11T11:40, 2026-12-11T12:20
-  R155 ci :done, r155p1, 2026-12-11T12:20, 2026-12-11T12:45
-  R155 merge :done, r155p2, 2026-12-11T12:45, 2026-12-11T12:50
-  R155 Live :milestone, r155m, 2026-12-11T12:50, 0m
+  R155 agents :active, r155p0, 2026-12-11T11:38, 2026-12-11T14:15
+  R155 join :r155p1, 2026-12-11T14:15, 2026-12-11T14:25
+  R155 ci :r155p2, 2026-12-11T14:25, 2026-12-11T14:50
+  R155 merge :r155p3, 2026-12-11T14:50, 2026-12-11T14:55
+  R155 Live :milestone, r155m, 2026-12-11T14:55, 0m
 ```
 
 ### RELEASE-154 — Release: idle runners no longer spin at full CPU
@@ -37,14 +39,15 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**11 Dec ~12:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**11 Dec ~16:00**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>10:25</sub> | <sub>11:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>11:55</sub> | <sub>12:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>12:05</sub> | <sub>12:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>12:30</sub> | <sub>12:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:55</sub> | <sub>15:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>15:10</sub> | <sub>15:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:20</sub> | <sub>15:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:45</sub> | <sub>15:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>15:50</sub> | <sub>16:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -59,13 +62,14 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~12:50**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud Sonnet ~35 min work + ~25 min CI + merge</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~14:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud Sonnet ~35 min work + ~25 min CI + merge</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>11:40</sub> | <sub>12:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>12:20</sub> | <sub>12:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>12:45</sub> | <sub>12:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>11:38</sub> | <sub>14:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>14:15</sub> | <sub>14:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:25</sub> | <sub>14:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>14:50</sub> | <sub>14:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
