@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 15:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 15:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -87,7 +87,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK318`</sub> | <sub>Prototype: view switch + Full screen own line; no repeated count; tab gaps</sub> | <sub>11 Dec ~15:10</sub> | <sub>add-on 14:12: one frame for all Pool views; +20 min + checks</sub> |
-| <sub>`LOOK320`</sub> | <sub>Prototype: Radar as state bands, runner wedges, jobs curve to their runner</sub> | <sub>11 Dec ~15:45</sub> | <sub>started 14:25: Opus design+build ~60 min + checks 20</sub> |
+| <sub>`LOOK320`</sub> | <sub>Prototype: Radar as state bands, runner wedges, jobs curve to their runner</sub> | <sub>11 Dec ~15:25</sub> | <sub>agent 15:04: rerun Radar check 12 min + 393 look</sub> |
 
 </details>
 
