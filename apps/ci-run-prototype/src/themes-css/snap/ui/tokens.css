@@ -78,6 +78,11 @@
   --ds-duration-screen: 300ms;
   --ds-duration-progress: 300ms;
   --ds-duration-toast: 5000ms;
+  /* LOOK315: the Radar's motion, in the page's clock: a job moving between rings, one turn of the sweep, a dot along a link, the flash of a changed node */
+  --ds-duration-travel: 5000ms;
+  --ds-duration-sweep: 12000ms;
+  --ds-duration-flow: 2400ms;
+  --ds-duration-flash: 1500ms;
   --ds-ease: cubic-bezier(0.2, 0, 0, 1);
   --ds-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-row: 56px;
@@ -3121,6 +3126,10 @@
     --ds-duration-screen: 0ms;
     --ds-duration-progress: 0ms;
     --ds-duration-toast: 0ms;
+    --ds-duration-travel: 0ms;
+    --ds-duration-sweep: 0ms;
+    --ds-duration-flow: 0ms;
+    --ds-duration-flash: 0ms;
     --ds-cursor-blink: 0ms;
   }
 }

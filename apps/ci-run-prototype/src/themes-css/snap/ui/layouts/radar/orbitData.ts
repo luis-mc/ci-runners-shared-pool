@@ -220,6 +220,8 @@ export interface OrbitJob {
   text: string | undefined;
   /** When a finished job ended. */
   endedAt?: string | undefined;
+  /** LOOK315: how long the job usually takes, in seconds; the progress ring fills against it. */
+  typical?: number | undefined;
 }
 
 export interface OrbitSlot {
@@ -341,6 +343,7 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
       queuedAt: j.queued_at,
       startedAt: j.started_at,
       text: j.wait_text,
+      typical: j.forecast?.p50,
     };
   });
 

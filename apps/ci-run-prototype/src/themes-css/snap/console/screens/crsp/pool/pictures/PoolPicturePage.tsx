@@ -25,6 +25,7 @@ import { fact, liveAt } from '../../common/titleLine';
 import { runsPictureOf, type PoolPictureId } from '../../common/views';
 import { VisualBody } from '../../common/VisualBody';
 import { TOP_WORDS, WORDS } from '../../common/words';
+import { useRadarMotion } from './radarMotion';
 
 const TITLES: Readonly<Record<PoolPictureId, string>> = {
   radar: WORDS.runsViewRadar,
@@ -40,6 +41,8 @@ function PoolPicture({ id, reload }: { id: PoolPictureId; reload: () => void }) 
   const live = useLiveRuns(listFilterOf({ ...(f.repo ? { repo: f.repo } : {}) }));
   const [shown, setShown] = useState<number | undefined>(undefined);
   const picture = runsPictureOf(id);
+  // LOOK315 (D546): the Radar has four motion switches in its filter line.
+  const mo = useRadarMotion();
   const defs = [repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []), ...where];
   return (
     <Page>
@@ -69,8 +72,10 @@ function PoolPicture({ id, reload }: { id: PoolPictureId; reload: () => void }) 
               controls={
                 <FilterBar
                   label={TITLES[id]}
-                  filters={defs}
-                  onChange={setF}
+                  filters={id === 'radar' ? [...defs, ...mo.defs] : defs}
+                  onChange={(k, v) => {
+                    if (!mo.onChange(k, v)) setF(k, v);
+                  }}
                   fold={false}
                   count={shown === undefined ? '' : plural(shown, 'job', 'jobs')}
                 />
@@ -82,6 +87,7 @@ function PoolPicture({ id, reload }: { id: PoolPictureId; reload: () => void }) 
                   view={picture.inner}
                   where={{ repo: f.repo, machine: f.machine, runner: f.runner }}
                   onCount={setShown}
+                  motion={id === 'radar' ? mo.motion : undefined}
                 />
               ) : null}
             </ViewFrame>

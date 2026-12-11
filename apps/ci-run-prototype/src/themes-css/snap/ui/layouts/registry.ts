@@ -104,6 +104,8 @@ export interface ScreenJob {
   /** A finished job's result (`success`, `failure`, `cancelled`, `timed_out`, `lost`). */
   readonly result?: string | undefined;
   readonly completed_at?: string | undefined;
+  /** LOOK315: how long the job usually takes, in seconds (the median of its past runs); the Radar's progress ring fills against it. */
+  readonly forecast?: { readonly p50: number } | undefined;
 }
 
 /** A machine as a screen template reads it: the fields of the controller's `Machine` it may draw. */

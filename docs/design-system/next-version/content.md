@@ -2874,6 +2874,10 @@ How long a console sign-in lasts (D163) and the sentence the sign-in page shows 
 | Sign-in page, maximum age | Your sign-in reached its maximum age. |
 | Release note | Console sign-ins now end after 12 hours without use or 7 days after sign-in, whichever comes first; the owner can change both in Settings, Access, Sign-in. A sign-in made before this update counts its 7 days from when it was made (or from the update, if that is unknown), so it may end soon after the update. |
 
+## Radar motion words (LOOK315)
+
+The four switches in the Radar page's filter line, each a toggle button that is pressed while its motion is on: **Jobs travel** (a job moves from its repository to its place), **Progress rings** (a ring on each busy runner fills with the job's time against its usual length), **Flow** (dots along the link of a running job), **Sweep** (a turning line that flashes the nodes that changed). All four start on.
+
 ## Radar overview words (CRSP508)
 
 The words the Radar layout adds to the Overview (the pool as a map, its gates and "Where the jobs are"). The console's own words are used as they are: the one-line wait reasons (One-line row words), Queued, Running, Open, Close, Machines and the tile and panel words. A job with no known reason reads *Queued* and sits on gate 7.

@@ -1021,3 +1021,87 @@
 :root .rdr-svg {
   --rdr-u: calc(var(--ds-size-3) * var(--rdr-k, 1.6));
 }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   LOOK315 (owner decision D546): the Radar's motion. Four kinds, each its own switch in the page's filter line, all on by
+   default: jobs travel inward, a progress ring on each busy runner, dots flowing along the link of a running job, and a
+   sweep that flashes the nodes that changed. The positions come from the page's clock in `OrbitMotion.tsx`; this block
+   only paints them, with the colour and time tokens. Reduced motion (UX-106): no travel, flow, sweep or flash is drawn;
+   the progress ring is a still value and stays.
+   ------------------------------------------------------------------------------------------------------------------ */
+:root .rdr-motion {
+  pointer-events: none;
+}
+:root .rdr-motion [data-dim='true'] {
+  opacity: 0.32;
+}
+/* a job drawn flying is hidden where its state would put it, until it has arrived */
+:root .rdr-tok[data-flight] {
+  opacity: 0;
+  transition: none;
+}
+:root .rdr-fly rect {
+  fill: var(--rdr-tile);
+  stroke: var(--t);
+  stroke-width: 2;
+}
+:root .rdr-fly .rdr-glyph {
+  fill: var(--t);
+  font-weight: 700;
+}
+:root .rdr-flow__link {
+  stroke: var(--ds-color-primary);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+  opacity: 0.4;
+}
+:root .rdr-flow__dot {
+  fill: var(--ds-color-primary);
+}
+:root .rdr-arc rect {
+  fill: none;
+  stroke-width: 2.5;
+}
+:root .rdr-arc__track {
+  stroke: var(--ds-color-divider);
+}
+:root .rdr-arc__fill {
+  stroke: var(--ds-color-primary);
+}
+:root .rdr-arc[data-over='true'] .rdr-arc__fill {
+  stroke: var(--ds-color-needs-you);
+}
+:root .rdr-sweep__line {
+  stroke: var(--ds-color-primary);
+  stroke-width: 2;
+  opacity: 0.85;
+}
+:root .rdr-sweep__trail {
+  fill: var(--ds-color-primary);
+  opacity: 0.1;
+}
+@keyframes rdr-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+:root .rdr-flash {
+  fill: none;
+  stroke: var(--ds-color-primary);
+  stroke-width: 3;
+  animation: rdr-flash var(--ds-duration-flash) ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .rdr-fly,
+  :root .rdr-flow,
+  :root .rdr-sweep,
+  :root .rdr-flash {
+    display: none;
+  }
+  :root .rdr-tok[data-flight] {
+    opacity: 1;
+  }
+}

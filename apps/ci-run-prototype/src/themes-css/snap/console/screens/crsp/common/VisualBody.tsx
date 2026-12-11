@@ -11,7 +11,7 @@ import {
   useNow,
   type OverviewScreenData,
 } from '@snap/ui';
-import { type LayoutVisual, type VisualPool } from '@snap/ui/visuals';
+import { type LayoutVisual, type VisualPool, type VisualProps } from '@snap/ui/visuals';
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
@@ -86,7 +86,10 @@ export function VisualBody({
   view,
   where,
   onCount,
+  motion,
 }: {
+  /** LOOK315: the Radar's motion switches, passed to the picture. */
+  motion?: VisualProps['motion'];
   where?: WhereFilter | undefined;
   /** The number of jobs the picture shows (the board: every card; the others: the jobs that wait or run). */
   onCount?: ((n: number) => void) | undefined;
@@ -217,7 +220,7 @@ export function VisualBody({
   const V = visual.Visual;
   return (
     <Suspense fallback={<Loading what={`Loading ${visual.name}`} />}>
-      <V {...props} view={view} />
+      <V {...props} view={view} motion={motion} />
     </Suspense>
   );
 }

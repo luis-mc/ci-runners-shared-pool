@@ -70,6 +70,15 @@ export interface VisualProps {
   machinePath: (id: string) => string;
   /** CRSP770 (prototype LOOK227): which of the visual's `views` the page picked (its value). */
   view?: string | undefined;
+  /** LOOK315: the kinds of motion the page switched on (the Radar's four switches); a visual with no motion ignores it. */
+  motion?:
+    | {
+        readonly travel: boolean;
+        readonly progress: boolean;
+        readonly flow: boolean;
+        readonly sweep: boolean;
+      }
+    | undefined;
 }
 
 export interface LayoutVisual {

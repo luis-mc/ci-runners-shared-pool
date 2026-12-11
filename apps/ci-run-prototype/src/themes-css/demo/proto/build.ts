@@ -1,7 +1,13 @@
 // LOOK270 (WP1): the prototype's records as the console's API objects. Pure functions of the sim second `t`; every
 // builder returns a type of the controller contract (`@snap/contract`), so tsc catches a field that drifts.
 import type { components } from '@snap/contract';
-import { MACHINES, GITHUB_HOSTED, type MachineDef, type RunnerDef } from '../../../data';
+import {
+  MACHINES,
+  GITHUB_HOSTED,
+  type JobDef,
+  type MachineDef,
+  type RunnerDef,
+} from '../../../data';
 import {
   JOB_RECS,
   RUN_RECS,
@@ -122,6 +128,18 @@ export function runnerRef(v: JobView): Schemas['RunnerRef'] | undefined {
 }
 
 /** One job as the controller lists it, at second `t`. */
+function usualOf(d: JobDef): Schemas['Forecast'] {
+  const secs = d.steps.reduce((s, x) => (x.skip ? s : s + x.secs), 0);
+  const p50 = Math.max(10, Math.round(d.id % 4 === 0 ? secs * 0.75 : secs));
+  return {
+    p50,
+    lo: Math.round(p50 * 0.85),
+    hi: Math.round(p50 * 1.2),
+    basis: 'job_key',
+    samples: 20,
+  };
+}
+
 export function apiJob(v: JobView): Schemas['Job'] {
   const d = v.def;
   const run = v.run;
@@ -192,6 +210,9 @@ export function apiJob(v: JobView): Schemas['Job'] {
         ? ['self-hosted', ...(RUNNER_BY_NAME.get(d.runner)?.labels ?? [])]
         : undefined,
     steps_source: v.seen === 'github' ? 'rest' : 'events',
+    // LOOK315: the job's usual length (the Radar's progress ring fills against it). The demo's usual length is the length of
+    // this run, except for every fourth job, which usually takes 3/4 of it, so some jobs run past their usual length.
+    forecast: running ? usualOf(d) : undefined,
     queue_position: waiting
       ? Number(/Place (\d+) of/.exec(v.waitText ?? '')?.[1] ?? 1)
       : undefined,

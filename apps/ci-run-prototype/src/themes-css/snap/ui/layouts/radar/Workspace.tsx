@@ -13,6 +13,7 @@ import { Button, LinkButton } from '../../components/Button';
 import { Segmented } from '../../components/Controls';
 import { DetailPane } from '../../components/DetailPane';
 import { OrbitMap } from './OrbitMap';
+import type { MotionFlags } from './motionFacts';
 import {
   GATES,
   GATE_GLYPH,
@@ -450,6 +451,7 @@ export function Workspace({
   centre,
   savedMinutes,
   view: fixedView,
+  motion,
 }: {
   model: OrbitModel;
   product: string;
@@ -459,6 +461,8 @@ export function Workspace({
   view?: View | undefined;
   /** The minutes saved today, drawn at the end of the control row; left out while not loaded. */
   savedMinutes?: number | undefined;
+  /** LOOK315: the kinds of motion the page switched on; left out, the map keeps still. */
+  motion?: MotionFlags | undefined;
 }) {
   // The drawing fits the visible height: its top is told to the CSS, which sizes the stage from what is left.
   const stageRef = useRef<HTMLDivElement>(null);
@@ -525,6 +529,8 @@ export function Workspace({
         gate={gate}
         centre={centre}
         product={product}
+        motion={motion}
+        frozenAt={pause.paused ? pause.shown.asOf : undefined}
       />
     );
   else if (view === 'tree') main = <Tree model={model} sel={sel} onSelect={setSel} />;

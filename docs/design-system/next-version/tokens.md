@@ -451,6 +451,10 @@ The list is closed. A screen uses one of these and no other width.
 | `--ds-duration-screen`   | `300ms`                          | a screen entering                                |
 | `--ds-duration-progress` | `300ms`                          | the fill of a progress bar moving to a new value |
 | `--ds-duration-toast`    | `5000ms`                         | how long a passing message stays                 |
+| `--ds-duration-travel`   | `5000ms`                         | a job moving between rings on the Radar (LOOK315) |
+| `--ds-duration-sweep`    | `12000ms`                        | one turn of the Radar sweep (LOOK315)            |
+| `--ds-duration-flow`     | `2400ms`                         | a dot along a Radar link, end to end (LOOK315)   |
+| `--ds-duration-flash`    | `1500ms`                         | the flash of a node the sweep crosses (LOOK315)  |
 | `--ds-ease`              | `cubic-bezier(0.2, 0, 0, 1)`     | all movement                                     |
 | `--ds-ease-in-out`       | `cubic-bezier(0.42, 0, 0.58, 1)` | movement that starts and ends at rest            |
 

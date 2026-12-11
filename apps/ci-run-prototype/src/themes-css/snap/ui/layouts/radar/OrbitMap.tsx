@@ -34,6 +34,8 @@ import {
   type OrbitModel,
 } from './orbitData';
 import { WORDS } from './overviewWords';
+import { OrbitMotion } from './OrbitMotion';
+import { NO_MOTION, type MotionFlags } from './motionFacts';
 
 export interface OrbitMapProps {
   model: OrbitModel;
@@ -48,6 +50,10 @@ export interface OrbitMapProps {
   marks?: ReadonlyMap<string, string> | undefined;
   /** The repository drawn lit (the row the pointer is on), by node id. */
   lit?: string | null | undefined;
+  /** LOOK315: which of the four kinds of motion are drawn (travel, progress ring, flow, sweep); left out, none (the Overview). */
+  motion?: MotionFlags | undefined;
+  /** LOOK315: the time a paused map holds; left out, the page's clock. */
+  frozenAt?: number | undefined;
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
@@ -112,6 +118,8 @@ function OrbitMapView({
   product,
   marks,
   lit,
+  motion = NO_MOTION,
+  frozenAt,
 }: OrbitMapProps) {
   const svg = useRef<SVGSVGElement>(null);
   // The frame: from 700 px the drawing is drawn at the frame's size, one unit one pixel, so text keeps its size and the
@@ -470,6 +478,7 @@ function OrbitMapView({
             <g
               key={t.job.id}
               className="rdr-tok"
+              data-jid={t.job.id}
               style={{ '--x': t.at.x, '--y': t.at.y } as CSSProperties}
               data-docked={t.docked ? 'true' : undefined}
               data-tone={t.job.tone}
@@ -499,6 +508,16 @@ function OrbitMapView({
           );
         })}
       </g>
+
+      {/* LOOK315: the motion (jobs travelling, progress rings, flow along links, the sweep) */}
+      <OrbitMotion
+        model={model}
+        layout={layout}
+        flags={motion}
+        frozenAt={frozenAt}
+        svg={svg}
+        dimmed={(j) => (dim(j.id) ?? (gate && j.gate !== gate ? 'true' : undefined)) === 'true'}
+      />
 
       {/* the reason, written at the chosen waiting job */}
       {selectedToken && selectedToken.job.gate ? (
