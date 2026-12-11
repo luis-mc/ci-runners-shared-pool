@@ -1447,6 +1447,10 @@ body {
   white-space: nowrap;
   vertical-align: middle;
 }
+/* LOOK338: a head cell that does not sort may wrap (a long head like Change the size here), so it never widens the table. */
+.ds-table th:not([data-sortable]) {
+  white-space: normal;
+}
 .ds-table th,
 .ds-table td {
   padding: var(--ds-space-3);
@@ -1454,6 +1458,11 @@ body {
   vertical-align: middle;
   overflow-wrap: break-word;
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+/* LOOK338: a long status word in a cell (variant of Branch cache-warm, merged 2 days ago) may wrap, so one long word
+   never makes the table wider than its frame; a short word stays on one line. */
+.ds-table td .ds-status {
+  white-space: normal;
 }
 .ds-table__sort {
   font: inherit;
@@ -7338,6 +7347,14 @@ a.ds-row-timeline__line {
   }
   .ds-table[data-one-line] td[data-kind='grow']:not([data-wrap]):not(:has([data-long])) {
     white-space: nowrap;
+  }
+  /* LOOK338: the narrow-table rule above sets every head and cell to one line; a head that does not sort and a long
+     status word may wrap again, so they never widen the table past its frame. */
+  .ds-table:not([data-one-line]) th:not([data-sortable]) {
+    white-space: normal;
+  }
+  .ds-table:not([data-one-line]) td .ds-status {
+    white-space: normal;
   }
   /* CRSP738: in every table, as in the one-line table (CRSP710), a status word, its reason and the button that opens
        the full text stack in one column of the cell, so the row is taller by design and nothing runs into the next cell. */

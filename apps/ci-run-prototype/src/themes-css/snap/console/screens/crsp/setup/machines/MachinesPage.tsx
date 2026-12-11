@@ -1,7 +1,7 @@
 // CRSP767 (prototype `pool11.MachinesScreen`): Setup > Machines. One title line (`Machines  5 machines · 0 need a look`),
 // three tabs each at its own address (List, Default settings, Issues N) and no stat cards. The List tab is the
 // filter row (System chips, Size, Type, count) and one table of every machine, problems first: Status, Machine, System,
-// Disk used (whole percents), Version, Last seen. A row opens its runners. LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
+// Version, Last seen and its runners (LOOK336, LOOK339: no Disk used). LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
 // CPU or Memory column, no busy or idle word; Setup is the pool's management, the Pool section shows what runs. The bottom bar holds
 // Agent installers and Add a machine. Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
 import {
@@ -14,6 +14,7 @@ import {
   ViewFrame,
   type FilterDef,
   Table,
+  Text,
   Tag,
   TextLink,
   formatAgo,
@@ -30,7 +31,6 @@ import { useVersion } from '../../../../live/LiveProvider';
 import { Load } from '../../../common';
 import { stateWord } from '../../../runners/kinds';
 import {
-  LoadCell,
   MachineStatusCell,
   OS_WORD,
   machineRows,
@@ -94,32 +94,20 @@ const systemTag = (m: Machine): string =>
     ? `${OS_WORD[m.os] ?? m.os}, ${OS_WORD[m.container_os] ?? m.container_os} containers`
     : (OS_WORD[m.os] ?? m.os);
 
-/** The runners of one machine, in the row that opens. */
+/** The runners of one machine, always in its row (LOOK336: no row opens). */
 function RunnerLines({ row }: { row: MachineRow }) {
-  const cols: Column<Runner>[] = [
-    {
-      id: 'name',
-      header: WORDS.runner,
-      cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
-      sort: (r) => r.name,
-    },
-    {
-      id: 'state',
-      header: 'State',
-      cell: (r) => stateWord(r.state),
-      sort: (r) => stateWord(r.state),
-    },
-  ];
   return row.runners.length === 0 ? (
-    <Message tone="note">{`No runner is on ${row.m.name}.`}</Message>
+    <Text tone="muted">{`No runner is on ${row.m.name}.`}</Text>
   ) : (
-    <Table
-      caption={`Runners of ${row.m.name}`}
-      columns={cols}
-      rows={row.runners}
-      rowKey={(r) => r.id}
-      rowLabel={(r) => r.name}
-    />
+    <span>
+      {row.runners.map((r, i) => (
+        <span key={r.id}>
+          {i > 0 ? ', ' : ''}
+          <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>
+          {` (${stateWord(r.state)})`}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -227,15 +215,6 @@ export function MachinesPage() {
               line: 1,
             },
             {
-              id: 'disk',
-              header: 'Disk used',
-              cell: (r) => (
-                <LoadCell label={`Disk used on ${r.m.name}`} value={r.disk} warnAt={80} />
-              ),
-              sort: (r) => r.disk ?? -1,
-              secondary: true,
-            },
-            {
               id: 'version',
               header: 'Version',
               cell: (r) => r.m.agent_version ?? 'unknown',
@@ -247,6 +226,13 @@ export function MachinesPage() {
               cell: (r) => formatAgo(r.m.last_seen_at, now),
               sort: (r) => new Date(r.m.last_seen_at).getTime(),
               line: 2,
+            },
+            {
+              id: 'runners',
+              header: 'Runners',
+              grow: 3,
+              cell: (r) => <RunnerLines row={r} />,
+              line: 3,
             },
           ];
           const defs: FilterDef[] = [
@@ -313,11 +299,6 @@ export function MachinesPage() {
                     rowKey={(r) => r.m.id}
                     rowLabel={(r) => r.m.name}
                     fold="lines"
-                    detail={{
-                      label: 'Runners',
-                      rowOpen: true,
-                      render: (r) => <RunnerLines row={r} />,
-                    }}
                   />
                 )}
               </ViewFrame>

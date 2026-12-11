@@ -59,11 +59,8 @@ const TAKING: Record<
     kind: 'off',
     note: 'It takes no new job while it runs on battery. The jobs that run finish.',
   },
-  busy: {
-    word: 'Over budget',
-    kind: 'waiting',
-    note: 'Its load is over the budget. A new job waits until the load drops.',
-  },
+  // LOOK339 (owner D579): no live "Over budget" state in Setup; a busy machine reads as taking jobs.
+  busy: { word: 'Taking jobs', kind: 'ok', note: '' },
   base_image_missing: {
     word: 'Needs a base image',
     kind: 'off',

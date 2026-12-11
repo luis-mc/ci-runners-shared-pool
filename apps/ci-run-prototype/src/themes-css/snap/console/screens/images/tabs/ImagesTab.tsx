@@ -98,6 +98,8 @@ function ImagesBody({
       cell: (i) => <Status {...stateOf(i, { unusedDays: i.unused_days })} />,
       sort: (i) => i.state,
       line: 2,
+      // LOOK338: a long state ("variant of Branch cache-warm, merged 2 days ago") wraps, so the table fits its frame.
+      wrap: true,
     },
     {
       id: 'size',

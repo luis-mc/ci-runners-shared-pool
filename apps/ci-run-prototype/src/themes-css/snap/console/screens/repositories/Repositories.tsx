@@ -874,14 +874,6 @@ function RepositoryBody({
                   },
                 ]
               : []),
-            ...(r.routing && r.policy.hosted_fallback
-              ? [
-                  {
-                    name: 'Hosted minutes this month',
-                    value: String(r.routing.used_minutes),
-                  },
-                ]
-              : []),
             ...r.variables.map((x) => ({
               name: x.name,
               value: x.status.replace('_', ' '),

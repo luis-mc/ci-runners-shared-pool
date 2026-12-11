@@ -3299,3 +3299,12 @@ Prototype only. Setup is the management and configuration of the pool; what runs
 | Confirmation line | Removes the downloaded dependencies of {runner} now. About {size} is freed. The next job downloads them again. |
 | Bar status (only when changed) | Keep downloaded dependencies: Yes / No |
 | Fact name | GitHub runner ID |
+
+## Machine questions without job names (LOOK339)
+
+| Where | Words |
+| --- | --- |
+| Pause a machine, lines | Running jobs finish first, for up to {n} min. · Nothing is removed. Resume undoes it. |
+| Remove a machine, lines | Running jobs finish first. A running job is never cut. · Its runners, images, caches, settings and key go. |
+| Drain a runner (page text) | Drain lets its job finish, then stops. |
+| Removed words | Disk used (Machines list) · Over budget · Hosted minutes this month |

@@ -2,12 +2,11 @@
 // title with its state, what is wrong (the problem and what the repository needs, with the rescan of CRSP709), the
 // facts, and the repository's runs. Everything else the console keeps for a repository (policy, the GitHub-hosted
 // fallback, extra packages, image profile, CI checks, guardrails, job slots, rollout, runs-on pull request, job sizes,
-// webhook and trial words) is in the one More section at the end.
-import { MoreSection, Pane, Text, TextLink } from '@snap/ui';
+// webhook and trial words) follows on the same page, always open (LOOK336).
+import { Pane, Text, TextLink } from '@snap/ui';
 import { ElementProblems, onRepository } from '../../../doctor/ElementProblems';
 import { RepositoryDetail } from '../../../repositories/Repositories';
 import { repoRunsPath } from '../../common/links';
-import { WORDS } from '../../common/words';
 
 export function RepositoryPage() {
   return (
@@ -23,7 +22,7 @@ export function RepositoryPage() {
               {r.name}.
             </Text>
           </Pane>
-          <MoreSection title={WORDS.more}>{rest}</MoreSection>
+          {rest}
         </>
       )}
     />

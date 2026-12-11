@@ -137,24 +137,14 @@ function BuildsTable({
       header: 'Time',
       cell: (b) => timeOf(b),
       line: 2,
+      wrap: true,
     },
     {
       id: 'machine',
       header: 'Machine',
       cell: (b) => b.machine_name ?? b.machine_id,
       secondary: true,
-    },
-    {
-      id: 'reason',
-      header: 'Reason',
-      cell: (b) => (b.reason ? <Code>{BUILD_REASON[b.reason]}</Code> : '—'),
-      secondary: true,
-    },
-    {
-      id: 'failure',
-      header: 'Failure class',
-      cell: (b) => (b.failure ? <Code>{b.failure.class}</Code> : '—'),
-      secondary: true,
+      wrap: true,
     },
     {
       id: 'when',
@@ -162,6 +152,7 @@ function BuildsTable({
       cell: (b) => formatPast(b.finished_at ?? b.started_at ?? b.queued_at, now),
       sort: (b) => b.queued_at,
       secondary: true,
+      wrap: true,
     },
   ];
   return (
