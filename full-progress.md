@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 23:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 23:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,12 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-154
-  R154 agents :done, r154p0, 2026-12-11T21:58, 2026-12-11T22:45
-  R154 join :done, r154p1, 2026-12-11T22:45, 2026-12-11T22:55
-  R154 ci :done, r154p2, 2026-12-11T22:55, 2026-12-11T23:20
-  R154 merge :done, r154p3, 2026-12-11T23:20, 2026-12-11T23:25
-  R154 install :done, r154p4, 2026-12-11T23:25, 2026-12-11T23:45
-  R154 Live :milestone, r154m, 2026-12-11T23:45, 0m
+  R154 join :done, r154p0, 2026-12-11T23:24, 2026-12-11T23:31
+  R154 ci :active, r154p1, 2026-12-11T23:31, 2026-12-12T00:00
+  R154 merge :r154p2, 2026-12-12T00:00, 2026-12-12T00:05
+  R154 install :r154p3, 2026-12-12T00:05, 2026-12-12T00:25
+  R154 Live :milestone, r154m, 2026-12-12T00:25, 0m
 ```
 
 ### RELEASE-154 — Release: idle runners no longer spin at full CPU
@@ -33,19 +32,18 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**11 Dec ~23:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits OPS111 redo (cloud, ~45 min)</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**12 Dec ~00:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits OPS111 redo (cloud, ~45 min)</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>21:58</sub> | <sub>22:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>22:45</sub> | <sub>22:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>22:55</sub> | <sub>23:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>23:20</sub> | <sub>23:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>23:25</sub> | <sub>23:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>23:24</sub> | <sub>23:31</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>23:31</sub> | <sub>00:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:00</sub> | <sub>00:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>00:05</sub> | <sub>00:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS111`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Idle runners stop spinning at full CPU; guard restarts a stuck one</sub> | <sub>11 Dec ~22:45</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`OPS111`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Idle runners stop spinning at full CPU; guard restarts a stuck one</sub> | <sub>11 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 
 </details>
 
@@ -410,7 +408,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>280</sub> | <sub>338</sub> | <sub>84%</sub> |
-| <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>102</sub> | <sub>114</sub> | <sub>94%</sub> |
+| <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>102</sub> | <sub>114</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
