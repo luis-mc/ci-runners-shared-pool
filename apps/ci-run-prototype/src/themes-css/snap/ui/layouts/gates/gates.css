@@ -948,30 +948,6 @@
   .layout-gates .gates-col > .ds-main {
     padding-block-start: 0;
   }
-  .layout-gates .ds-main .ds-page > .ds-breadcrumbs {
-    display: flex;
-    align-items: center;
-    min-block-size: calc(var(--ds-space-1) * 13);
-    margin-inline: calc(var(--ds-page-gutter) * -1);
-    padding-inline: var(--ds-page-gutter);
-    border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
-    font-size: var(--ds-size-4);
-    font-weight: 600;
-  }
-  .layout-gates .ds-breadcrumbs__list li + li::before {
-    content: '›' / '';
-    margin-inline: var(--ds-space-2);
-  }
-  .layout-gates .ds-breadcrumbs ol li:last-child [aria-current] {
-    color: var(--ds-color-text);
-  }
-  .layout-gates .ds-main .ds-page > .ds-breadcrumbs + .ds-page-header {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
 }
 
 /* a page title with its lead stands in the top bar as one line (the prototype), where the header has no button */

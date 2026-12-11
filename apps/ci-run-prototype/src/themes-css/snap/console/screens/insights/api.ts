@@ -92,18 +92,6 @@ export const useRunSavings = (runId: number): Hook<S['RunSavings']> => {
   );
 };
 
-/** CPU and memory of one job, with its measured peaks (OPS66). */
-export function useJobResources(jobId: number): Hook<S['JobResources']> {
-  const client = useClient();
-  return useLoad(
-    () =>
-      unwrap(
-        client.GET('/api/v1/jobs/{jobId}/resources', { params: { path: { jobId } } }),
-      ),
-    [jobId],
-  );
-}
-
 export const useWorkflowChecks = (repositoryId: number): Hook<S['WorkflowCheckList']> => {
   const client = useClient();
   return useLoad(

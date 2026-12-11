@@ -6,7 +6,6 @@ import type { Schemas } from '../../api/api';
 import { waitWords, type Job } from './words';
 
 type RunItem = Schemas['RunItem'];
-type Annotation = Schemas['RunAnnotation'];
 
 /** The prototype's states of a job: `queued` is "not queued yet" (it waits for a job it needs, no reason to wait). */
 export type JobKind =
@@ -233,27 +232,6 @@ export function statusLine(run: RunItem, stopped: boolean, said: string): string
       : 'Every job passed.';
 }
 
-export const ANNOTATION_RANK: Record<Annotation['level'], number> = {
-  error: 0,
-  warning: 1,
-  notice: 2,
-};
-
-export const ANNOTATION_STATUS: Record<Annotation['level'], StatusKind> = {
-  error: 'failed',
-  warning: 'waiting',
-  notice: 'info',
-};
-
-/** "2 errors, 1 warning, 0 notices in 3 files". */
-export function annotationSummary(items: readonly Annotation[]): string {
-  if (items.length === 0) return 'None';
-  const n = (l: Annotation['level']) => items.filter((a) => a.level === l).length;
-  const files = new Set(items.map((a) => a.path ?? 'run')).size;
-  const part = (c: number, one: string) => `${c} ${one}${c === 1 ? '' : 's'}`;
-  return `${part(n('error'), 'error')}, ${part(n('warning'), 'warning')}, ${part(n('notice'), 'notice')} in ${part(files, 'file')}`;
-}
-
 /** "build-linux (12.4 MB)". */
 export const artifactName = (a: Schemas['RunArtifact']): string =>
   `${a.name} (${formatSize(a.size_bytes)})`;
@@ -270,10 +248,6 @@ export const artifactLine = (a: Schemas['RunArtifact']): string =>
         ? `Kept until ${formatDateTime(a.expires_at)}.`
         : 'No expiry known.'
   }`;
-
-/** The last non-empty lines of a step, for "Last N lines of the step". */
-export const tailOf = <T extends { text: string }>(lines: readonly T[], n = 6): T[] =>
-  lines.filter((l) => l.text.trim() !== '').slice(-n);
 
 export const DOWNLOAD_NOTE =
   'crsp passes the file on from GitHub; nothing is stored here.';

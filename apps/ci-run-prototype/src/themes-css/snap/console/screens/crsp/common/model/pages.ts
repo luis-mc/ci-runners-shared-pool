@@ -10,7 +10,7 @@ import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { useVersion } from '../../../../live/LiveProvider';
 import { useJobDetail, useRun, useTick } from '../../../jobs/api';
-import { diskWrittenOf, loadAtStartOf, runnerPreparedOf } from './seams';
+import { runnerPreparedOf } from './seams';
 import { jobItemOf, jobViewOf, runViewOfItem } from './map';
 import { mapLoaded, useNowSeconds } from './hooks';
 import type { JobView, RunView } from './types';
@@ -108,14 +108,10 @@ export function useJobPage(jobId: number): {
       mapLoaded(detail.result, (raw: JobDetail): JobPageData => {
         const runView = runReady ? runViewOfItem(runReady, now) : undefined;
         const base = jobViewOf(raw, runView?.def ?? jobItemOf(raw, now).run, now);
-        const load = loadAtStartOf(raw.id);
         const prepared = runnerPreparedOf(raw.id);
-        const disk = diskWrittenOf(raw.id);
         const view: JobView = {
           ...base,
-          ...(load ? { loadAtStart: load } : {}),
           ...(prepared ? { runnerPrepared: prepared } : {}),
-          ...(disk !== undefined ? { diskWrittenMb: disk } : {}),
         };
         return { raw, view, run: runView ?? runOfJobAlone(view), runRaw: runReady };
       }),

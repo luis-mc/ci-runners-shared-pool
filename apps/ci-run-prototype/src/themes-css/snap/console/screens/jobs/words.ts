@@ -321,13 +321,6 @@ export function secondsOrNone(n: number | undefined): string {
   return n === undefined ? 'not yet' : formatDuration(n);
 }
 
-/** Seconds a job waited: the time since it queued while it waits, the recorded wait once it has started. */
-export function waitedSeconds(j: Job, now: number): number | undefined {
-  if (j.state === 'queued')
-    return j.queued_at ? Math.max(0, (now - Date.parse(j.queued_at)) / 1000) : undefined;
-  return j.github_wait_seconds;
-}
-
 /** Seconds a job ran: so far while it runs, the recorded time once it is done. */
 export function ranSeconds(j: Job, now: number): number | undefined {
   if (j.state === 'running' && j.started_at)

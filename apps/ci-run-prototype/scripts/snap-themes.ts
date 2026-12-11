@@ -64,6 +64,24 @@ function neutralGrey(page: string, surface: string): string {
   return grey(best);
 }
 
+/** The smallest gap in hue (degrees) between `a` and each of `others`. */
+export function hueGap(a: string, ...others: string[]): number {
+  const hue = (h: string): number => {
+    const [r, g, b] = toRgb(h).map((v) => v / 255) as [number, number, number];
+    const mx = Math.max(r, g, b);
+    const d = mx - Math.min(r, g, b);
+    if (d === 0) return 0;
+    const k = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return (k * 60 + 360) % 360;
+  };
+  return Math.min(
+    ...others.map((o) => {
+      const x = Math.abs(hue(a) - hue(o));
+      return Math.min(x, 360 - x);
+    }),
+  );
+}
+
 /** Every colour token of one mode of one theme, name (without prefix) to value. */
 export function colourTokens(p: Palette, mode: 'dark' | 'light'): Record<string, string> {
   const t: Record<string, string> = {
@@ -87,6 +105,9 @@ export function colourTokens(p: Palette, mode: 'dark' | 'light'): Record<string,
     // Every theme block says it, so a block of distinct hues never inherits the stripe of the default (Phosphor) block.
     t['running-alt'] = 'initial';
   }
+  // LOOK309 (D539): a single-colour look whose failed colour is within 40 degrees of hue of done or of waiting cannot tell failed
+  // by colour; failed then gets a cross-hatch, drawn with this thinned colour. Set there only; every other block says `initial`.
+  t['problem-alt'] = p.stripe && hueGap(p.problem, p.done, p.needs) < 40 ? mix(p.surface, p.problem, 0.3) : 'initial';
   t.accent = p.accent ?? p.note;
   t.warm = p.warm ?? p.needs;
   for (const [name, key, onKey] of TONES) {

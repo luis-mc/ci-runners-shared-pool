@@ -1,17 +1,13 @@
 // LOOK207 / LOOK212, ported by CRSP724 WP0: the ONE steps timeline adapter and what a job used. `JobStepsTimeline` draws a
 // job's wait for a runner, then one line per step, on the shared RowTimeline from the one model's JobView (the same
-// steps the log is built from), on the job page and under a Jobs list row. `JobUsage` is what the job's own runner used
-// (resource use is per job; a run has none of its own). The runs timeline adapter is `runsTimeline.tsx`. Times are
+// steps the log is built from), on the job page and under a Jobs list row. The runs timeline adapter is `runsTimeline.tsx`. Times are
 // seconds since 1970; a step the controller dated (`startedAt`, `endedAt`) sits where GitHub put it, an undated step
 // follows the one before it.
 import {
   RowTimeline,
-  Spark,
   type TLItem,
 } from '@snap/ui';
-import type { Schemas } from '../../../api/api';
 import { clock, dur } from './format';
-import type { Fact } from './facts';
 import type { JobView } from './model/types';
 import { onClock, waitEnd } from './runsTimeline';
 import { stepStatus } from './states';
@@ -139,93 +135,4 @@ export function JobStepsTimeline({
       legend={timed ? legend : [WORDS.noStepYet, legend].filter(Boolean).join(' ')}
     />
   );
-}
-
-/** What the job's own runner measured, as the card shows it. Percent is of the size the job asked for (its label). */
-export interface JobUsageData {
-  /** `%` when the job's size is known (cpus and GB from its label), else `cores` and `GB`. */
-  unit: '%' | 'cores';
-  cpuAvg: number;
-  cpuPeak: number;
-  memPeak: number;
-  cpuSeries: readonly number[];
-  memSeries: readonly number[];
-}
-
-/** The measured samples of `/jobs/{id}/resources` as the card's numbers. `size` is the job's size from `sizeOf(labels)`. */
-export function usageOf(
-  r: Pick<Schemas['JobResources'], 'samples'>,
-  size: { cpus: number; gb: number } | undefined,
-): JobUsageData | undefined {
-  const GB = 1_000_000_000;
-  const known = r.samples.filter((s) => s.known !== false);
-  if (known.length === 0) return undefined;
-  const cpu = known.map((s) => s.cpu_cores);
-  const mem = known.map((s) => s.memory_bytes / GB);
-  const pct = (v: number, of: number) => Math.round((v / of) * 100);
-  const cpuS = size
-    ? cpu.map((v) => pct(v, size.cpus))
-    : cpu.map((v) => Math.round(v * 10) / 10);
-  const memS = size
-    ? mem.map((v) => pct(v, size.gb))
-    : mem.map((v) => Math.round(v * 10) / 10);
-  return {
-    unit: size ? '%' : 'cores',
-    cpuAvg: Math.round((cpuS.reduce((a, b) => a + b, 0) / cpuS.length) * 10) / 10,
-    cpuPeak: Math.max(...cpuS),
-    memPeak: Math.max(...memS),
-    cpuSeries: cpuS,
-    memSeries: memS,
-  };
-}
-
-/** What the job's own runner used while the job ran: CPU, memory, and the two curves over the job's time. */
-export function usageFacts(
-  job: JobView,
-  t: number,
-  usage: JobUsageData | undefined,
-): Fact[] {
-  const d = job.def;
-  if (!usage) return [];
-  const live = job.state === 'running';
-  const span = `${clock(d.startAt)} to ${live ? `now (${clock(t)})` : clock(d.startAt + job.elapsed)}`;
-  const last = usage.cpuSeries[usage.cpuSeries.length - 1] ?? usage.cpuAvg;
-  const unit = usage.unit === '%' ? '%' : '';
-  const num = (v: number, kind: 'CPU' | 'Memory') =>
-    usage.unit === '%' ? `${v}%` : `${v} ${kind === 'Memory' ? 'GB' : 'cores'}`;
-  // The measuring words are the hover text of the two items (LOOK297); the line itself says what is measured.
-  return [
-    {
-      name: 'CPU',
-      value: (
-        <span title={WORDS.usageLead}>
-          {num(live ? last : usage.cpuAvg, 'CPU')} {live ? 'now' : 'avg'}{' '}
-          <Spark
-            label={`CPU of ${d.name}, ${span}`}
-            values={[...usage.cpuSeries]}
-            unit={unit}
-            live={live}
-          />
-        </span>
-      ),
-    },
-    {
-      name: 'Memory',
-      value: (
-        <span title={WORDS.usageLead}>
-          {num(usage.memPeak, 'Memory')} peak{' '}
-          <Spark
-            label={`Memory of ${d.name}, ${span}`}
-            values={[...usage.memSeries]}
-            unit={unit}
-            live={live}
-          />
-        </span>
-      ),
-    },
-    // SEAM (CRSP728): Disk written is left out until the controller measures it (`JobView.diskWrittenMb`).
-    ...(job.diskWrittenMb !== undefined
-      ? [{ name: WORDS.disk, value: `${job.diskWrittenMb} MB` }]
-      : []),
-  ];
 }

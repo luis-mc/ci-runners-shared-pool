@@ -53,6 +53,8 @@ export function findLogHits(steps: readonly JobLogStepData[], q: string): JobLog
 export interface RowLogs {
   /** The tools for the header of the timeline; null when no row has a log. */
   tools: ReactNode;
+  /** LOOK309: Expand all / Collapse all of the steps, apart from the tools: the timeline puts them in the ruler row. */
+  fold: ReactNode;
   isOpen: (n: number) => boolean;
   flip: (n: number) => void;
   /** The lines of an open row, drawn under it. */
@@ -237,7 +239,23 @@ export function useRowLogs(
     foldable.every((s) => open.has(s.n)) && groupKeys.every((k) => groups.has(k));
   const allClosed = open.size === 0 && groups.size === 0;
   const currentHit = hits[cur];
-  const hasLines = steps.some((s) => s.lineCount > 0 || s.loaded === false);
+
+  const fold: ReactNode =
+    steps.length > 0 && foldable.length ? (
+      <ExpandAll
+        what="steps and groups"
+        allOpen={allOpen}
+        allClosed={allClosed}
+        onExpand={() => {
+          setOpen(new Set(foldable.map((s) => s.n)));
+          setGroups(new Set(groupKeys));
+        }}
+        onCollapse={() => {
+          setOpen(new Set());
+          setGroups(new Set());
+        }}
+      />
+    ) : null;
 
   const tools: ReactNode =
     steps.length === 0 ? null : (
@@ -255,27 +273,13 @@ export function useRowLogs(
           </span>
         ) : null}
         <CheckRow label="Timestamps" checked={stamps} onChange={setStamps} />
-        {foldable.length ? (
-          <ExpandAll
-            what="steps and groups"
-            allOpen={allOpen}
-            allClosed={allClosed}
-            onExpand={() => {
-              setOpen(new Set(foldable.map((s) => s.n)));
-              setGroups(new Set(groupKeys));
-            }}
-            onCollapse={() => {
-              setOpen(new Set());
-              setGroups(new Set());
-            }}
-          />
-        ) : null}
         {running ? <CheckRow label="Follow" checked={follow} onChange={setFollow} /> : null}
       </div>
     );
 
   return {
     tools,
+    fold,
     isOpen: (n) => open.has(n),
     flip,
     body: (n) => {

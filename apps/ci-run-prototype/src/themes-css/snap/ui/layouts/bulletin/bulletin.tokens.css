@@ -31,6 +31,7 @@
   --ds-color-on-running-tint: #55ffff;
   --ds-color-neutral: #7f7f7f;
   --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-needs-you: #ffff55;
   --ds-color-needs-you-bg: #313138;
   --ds-color-on-needs-you: #07071f;
@@ -74,6 +75,7 @@
     --ds-color-on-running-tint: #00606a;
     --ds-color-neutral: #606060;
     --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-needs-you: #6a4600;
     --ds-color-needs-you-bg: #e1dcda;
     --ds-color-on-needs-you: #ffffff;
@@ -117,6 +119,7 @@
   --ds-color-on-running-tint: #00606a;
   --ds-color-neutral: #606060;
   --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-needs-you: #6a4600;
   --ds-color-needs-you-bg: #e1dcda;
   --ds-color-on-needs-you: #ffffff;
@@ -159,6 +162,7 @@
   --ds-color-on-running-tint: #55ffff;
   --ds-color-neutral: #7f7f7f;
   --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-needs-you: #ffff55;
   --ds-color-needs-you-bg: #313138;
   --ds-color-on-needs-you: #07071f;

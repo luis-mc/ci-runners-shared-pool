@@ -55,14 +55,6 @@ export const WORDS = {
   machine: 'Machine',
   runner: 'Runner',
   status: 'Status',
-  cpuNow: 'CPU now',
-  cpuAvg: 'CPU on average',
-  memPeak: 'Memory at its peak',
-  disk: 'Disk written',
-  // What a job used (per job only: a run spreads over machines).
-  usageTitle: 'What this job used',
-  usageLead: 'Measured on the runner while the job ran. Not the whole machine.',
-  usageEmpty: 'Shown once the job starts on a runner.',
   // Timelines.
   stepLegend: 'Press a step to open its log.',
   jobLegend: 'Press a job to open its log below.',

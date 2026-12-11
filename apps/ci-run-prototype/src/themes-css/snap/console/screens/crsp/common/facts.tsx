@@ -1,8 +1,7 @@
 // CRSP724 WP0 (prototype LOOK212 `facts.tsx`): one fact list per entity and context. `runFacts(run, 'page' | 'row')` and
 // `jobFacts(job, 'page' | 'row' | 'line')` give `{ name, value }` items for the shared FactGrid; names come from
 // words.ts. The row variant leaves out what the row's columns already show. A run has no CPU or memory of its own (its
-// jobs run on different machines); it says per machine how many jobs ran there and on which runners. What a job used
-// stays on the job page (`jobTimeline.tsx` `JobUsage`). A fact whose data the controller does not report yet (the seams
+// jobs run on different machines); it says per machine how many jobs ran there and on which runners. A fact whose data the controller does not report yet (the seams
 // in `model/seams.ts`) is left out, not drawn as "not yet".
 import { Button, Status, TextLink } from '@snap/ui';
 import { useState, type ReactNode } from 'react';
@@ -135,7 +134,8 @@ export function jobLineFacts(job: JobView): Fact[] {
           ),
         }
       : result,
-    ...(where ? [where] : []),
+    // A waiting job's labels are in the Waiting banner (LOOK307), said once.
+    ...(where && job.state !== 'waiting' ? [where] : []),
     // A job that has not run shows its labels in "Needs"; one that ran shows them on their own.
     ...(ran && labels ? [labels] : []),
   ];
@@ -170,7 +170,9 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
           ? open
             ? dur(job.elapsed)
             : `took ${dur(job.elapsed)}`
-          : jobTimeWord(job)}
+          : job.state === 'waiting'
+            ? null
+            : jobTimeWord(job)}
       </>
     ),
   };
@@ -247,7 +249,6 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
         ? [{ name: WORDS.finished, value: clock(job.endedAt) }]
         : []),
     ];
-  const load = job.loadAtStart;
   return [
     result,
     { name: WORDS.run, value: <RunLink run={job.run} job={d.id} /> },
@@ -255,15 +256,7 @@ export function jobFacts(job: JobView, ctx: 'page' | 'row' | 'line'): Fact[] {
     where,
     ...queue,
     ...step,
-    // SEAMS (CRSP728): left out until the controller reports them.
-    ...(ran && load
-      ? [
-          {
-            name: 'Machine load at start',
-            value: `memory ${load.memory}%; CPU ${load.cpu}%`,
-          },
-        ]
-      : []),
+    // SEAM (CRSP728): left out until the controller reports it.
     ...(ran && job.runnerPrepared
       ? [{ name: 'Runner prepared', value: job.runnerPrepared }]
       : []),

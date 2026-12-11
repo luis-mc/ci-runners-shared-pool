@@ -1526,9 +1526,6 @@ Run insights is a tab of Jobs, placed before Charts. Estimates always say *estim
 | Action wizard, steps | Review, Changing, Done |
 | Action wizard, buttons | Make the change, Not now |
 | Job page, fact | Runs on: "crsp runner {runner} on {machine}", "Another runner: {name} (group {group}; labels {labels})", "GitHub-hosted runner ({label})", "not known yet" |
-| Job page, steps source | Steps from GitHub events. / Steps read from GitHub. |
-| Job page, checked | Last checked with GitHub {ago}. |
-| Job page, pane | CPU and memory; CPU, peak; CPU, slow end (p95); Memory, peak; Memory, slow end (p95) |
 | Run page, pane | Savings |
 | Run page, notes | This run was superseded; This commit ran twice; This code was tested again; This run went on after its first failure |
 | Size and backends, section | Demand; columns Labels, Slots, Busy, Jobs an hour, Wait, middle, Wait, slow end |
@@ -1553,20 +1550,6 @@ Run insights is a tab of Jobs, placed before Charts. Estimates always say *estim
 | Settings, Data, refused | Runs between updates must be from 2 to 50. |
 | Do next, cost warning, title | Analysing CI runs costs more than it should: {what is over, such as CPU 6.2% (limit 5%), memory 320 MB (limit 300 MB), disk 1.10 GB (limit 1 GB)} |
 | Do next, cost warning, fix | Choose a slower update period in Settings: analyse after every 5th CI run, or once an hour. (After every few CI runs: once an hour. Already once an hour: Lower the days or the size of the CI data kept in Settings, or ask for a bigger machine.) |
-
-## Measured peak words (OPS66, observability R5.60 to R5.63)
-
-The measured block of the Job page, in the CPU and memory pane. `{n}` is a number, `{x}` a value, `{runs}` the good runs read (at most 30).
-
-| Where | Words |
-|---|---|
-| Job page, measured block, title | Measured on this run |
-| Job page, measured block, facts | Measured peak CPU ("{x} cores", 1 decimal); Measured peak memory ("{x} GB", 1 decimal); Samples ({n}); Measured for ({duration}) |
-| Job page, measured block, killed for memory (Needs you) | This job was killed for memory. A run like this is not used for sizing. |
-| Job page, measured block, cut short (Note) | This run was cut short. A run like this is not used for sizing. |
-| Job page, job key, measured | Typical peak of this job, p90 of the last {runs} runs: {x} cores, {x} GB |
-| Job page, job key, not measured | Not measured yet: {runs} of 5 good runs. |
-| Job page, job key, no good run | No good run yet. |
 
 ## Restart the service and Gate maximum wait words (CRSP235; machines R5.81, R5.82)
 
@@ -3226,11 +3209,22 @@ Review prototype only (D328; owner decisions D524, D525). Source of truth: `apps
 | Job list (left), first entry | Run Summary (LOOK302: bold, primary bar, a rule under it; the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
 | Job list, label | Jobs of this run |
 | Run Summary side, tabs | Timeline · Flow (how the jobs are shown) |
+| Run Summary, line under the title | Run of {repo} · {PR} · {branch} · commit {sha} · by {actor} · {state} · {time} · Started {time} · all checks of {sha} (LOOK306: Started and the checks link moved here from the More fold; the job view's line does not have them) |
+| Run Summary, after the tabs | Only what has content, no "None" boxes: Waiting banner, layer a queued job waits for, Artifacts, Attempt tabs, Earlier attempts, Task, Started next, Should end. No More fold (LOOK306). |
+| Run Summary, Queue wait in all | The saving of the run as a second muted line under the fact, only when there is one, such as "The run would end 4 min sooner if build started as soon as queued." |
+| Job view, header | Debug shell (a button next to Cancel run and See it on GitHub; only while the job runs on a crsp runner; opens the Debug access card of the job above its steps) |
+| Job view, banner | Waiting: {reason word}. {sentence} It needs: self-hosted, {labels}. {next action button} {said line}. Or: Not queued yet. It queues when {jobs} finish. (Same place as the failure Problem banner. It never says "waiting for a runner" or how long: the first row of the Steps timeline does, once.) |
+| Run and job view, tabs | Run: Timeline · Flow · Info (Timeline first; the facts, the savings line, Artifacts, Task, Attempts, Follow-ups and the run's Waiting note are the Info tab; address `?tab=info`). Job: Steps · Info (Steps first; the job's facts are the Info tab; `?tab=info`). Tab row label: How the jobs are shown / How the job is shown. (LOOK311, D541, D542) |
+| Problem banner, hide | Hide (button, name "Hide this problem"; right-aligned in the banner; the banner stays hidden for this session on that run or job; another failed run or job shows its own). The banner has one ✕, its leading glyph. |
+| Run and job Info, groups | Failures (only when something failed; Job, Failed step, Exit code, Annotations, Error lines, "Show all N lines") · Outcome · Timing · Where it ran · Workflow (run) · Dependencies (job). Facts: Jobs, Wall time vs job time, Queue wait in all, Slowest job, Longest wait, Job time, Ended, Workflow, Trigger; Result, Steps, Slowest step, Started, Ran on, Runner labels, Matrix, Needs, Needed by, Attempt. |
+| Run and job Info, layout | One shared InfoPanel: one label column for every group, label and value on one baseline, groups of a row as tall as the tallest, a group that holds a table full width. The content of a tab has no frame and no title (`Pane plain`); the tab names it. |
+| Job view, no More | The job view has no More fold (LOOK307, D537). Machine ready in, Waited in line, Ran, Start to end, Runs on, the steps source and CPU and memory are gone. |
 | Picked job, frame title | Steps (one frame: the step rows of the timeline, each opening to its log lines) |
 | Steps frame, tools | Search this job's logs (highlights every match and opens its steps; Enter goes to the next match) · Timestamps · Expand all · Collapse all · Follow (a running step). No Prev, Next or Copy: copy by selecting the text. |
-| Job line above Steps | {state} in {time} · {runner} on {machine} · {labels} · CPU {n} avg or now · Memory {n} peak (hover: Measured on the runner while the job ran. Not the whole machine.) |
+| Job line above Steps | {state} in {time} · {runner} on {machine} · {labels} (a waiting job: just the state word; its labels and why it waits are in the Waiting banner. No CPU or memory: LOOK307) |
 | Job list, group row | counts with their icons, such as ✕1 ✓2 (hover: the words, such as 3 jobs: 1 failed, 2 passed); a child with the group's own name reads {name} (shard {n} of {total}) |
-| Step timeline legend | Hatched: waiting. Solid: done. Running: its own colour, or a moving stripe in a one-colour look. Red: failed. Press a step to open its log. |
+| Step timeline legend | A row of five samples of the bars, each followed by its word: Waiting, Running, Done, Failed, Not started. Then Dashed line: now (+x). Press a step to open its log. (LOOK309, D540; the samples are drawn by the bars' own rules, so the hatch, stripe and cross-hatch show as the bars do) |
+| Run Timeline row | One line: caret, state symbol (✓ ✕ ▶ ◷, no word; its word is the symbol's name and tooltip), job name, bar, time. Tooltip and open part: on {machine} · {runner} · started {time} (LOOK309, D543, D544) |
 | Timeline, a failed step | Opens to its error and the lines before it. A running step shows its last 3 log lines. |
 | Pool tabs, in order | Repositories · Timeline · Board · Radar · Pool map · History (LOOK304, D532 to D534; Runs and Jobs are a switch inside Timeline, Board and History) |
 | Runs views | Timeline · Board · History |

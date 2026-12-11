@@ -176,13 +176,6 @@
 }
 
 /* the trail the pages draw (Breadcrumbs): dim, with a chevron between the steps */
-.layout-radar .ds-breadcrumbs__list {
-  gap: var(--ds-space-1) var(--ds-space-2);
-  font-size: calc(var(--rdr-px) * 13);
-}
-.layout-radar .ds-breadcrumbs__list li + li::before {
-  content: '›';
-}
 
 /* the foot: the key hints on the left, when the data is from on the right; in the flow, not fixed */
 .layout-radar .ds-frame:has(.radar-foot .ds-keyhints) {

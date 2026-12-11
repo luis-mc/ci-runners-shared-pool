@@ -40,14 +40,12 @@
   counter-reset: tc-row;
 }
 :root[data-layout='sheet'] .ds-main > .ds-tabs,
-:root[data-layout='sheet'] .ds-page > *,
-:root[data-layout='sheet'] .ds-frame-crumb {
+:root[data-layout='sheet'] .ds-page > * {
   position: relative;
   counter-increment: tc-row;
 }
 :root[data-layout='sheet'] .ds-main > .ds-tabs::after,
-:root[data-layout='sheet'] .ds-page > *::after,
-:root[data-layout='sheet'] .ds-frame-crumb::after {
+:root[data-layout='sheet'] .ds-page > *::after {
   content: counter(tc-row);
   position: absolute;
   inset-block-start: 0;

@@ -520,44 +520,6 @@ export function TopMenuButton({
   );
 }
 
-/** Component 2 (amended by 112, UX-112): where you are. A sub-page also shows one Back link to its parent, the last
- * step of the trail that has an address; `back` is its sentence, `{name}` the parent's name (`Back to {name}`). */
-export function Breadcrumbs({
-  trail,
-  back,
-}: {
-  trail: readonly { to?: string; label: string }[];
-  back?: string | undefined;
-}) {
-  const parent = [...trail.slice(0, -1)].reverse().find((t) => t.to);
-  return (
-    <nav className="ds-breadcrumbs" aria-label="You are here">
-      <ol className="ds-breadcrumbs__list">
-        {trail.map((t, i) => (
-          <li key={`${t.label}-${i}`}>
-            {t.to && i < trail.length - 1 ? (
-              <Link to={t.to} className="ds-link">
-                {t.label}
-              </Link>
-            ) : (
-              <span aria-current={i === trail.length - 1 ? 'page' : undefined}>
-                {t.label}
-              </span>
-            )}
-          </li>
-        ))}
-        {back && parent?.to ? (
-          <li className="ds-breadcrumbs__back" data-back>
-            <Link to={parent.to} className="ds-link">
-              {back.replace('{name}', parent.label)}
-            </Link>
-          </li>
-        ) : null}
-      </ol>
-    </nav>
-  );
-}
-
 export interface GitHubSignInState {
   state: 'active' | 'ended';
   /** When an active sign-in ends (an ISO time), if known. */

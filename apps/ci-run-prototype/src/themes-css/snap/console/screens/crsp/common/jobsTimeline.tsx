@@ -219,6 +219,7 @@ export function RunJobsTimeline({
     <RowTimeline
       label={`Jobs of ${run.def.title}`}
       groups={groups}
+      oneLine
       from={from}
       now={open ? t : undefined}
       tick={(x) => (x <= from ? '0 s' : `+${dur(x - from)}`)}

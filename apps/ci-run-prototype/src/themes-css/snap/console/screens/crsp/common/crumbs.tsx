@@ -1,6 +1,6 @@
 // CRSP724 WP0: the trails of the run and job pages, handed to the frame's one breadcrumb (CRSP715) with `usePageCrumbs`.
 // A run is "#2731 Fix cache key" under Timeline (D532: Pool / Timeline / run); a job is its name under its run. A page calls these and passes the result.
-import { Text } from '@snap/ui';
+import { Text, TextLink } from '@snap/ui';
 import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { BranchLink, CommitLink, JobLink, PrLink, RepoLink, RunLink } from './links';
 import { runPath, POOL_TIMELINE, REPOSITORIES_LIVE } from './paths';
@@ -31,11 +31,16 @@ export function RunLead({
   run,
   job,
   extra,
+  started,
+  checksTo,
 }: {
   run: RunDef;
   job?: JobView | undefined;
   /** More words at the end (the attempt of a re-run). */
   extra?: string | undefined;
+  /** The run summary only (LOOK306, D535): when it started, and where the checks of its commit are. */
+  started?: string | undefined;
+  checksTo?: string | undefined;
 }) {
   return (
     <Text>
@@ -54,6 +59,13 @@ export function RunLead({
       {` · by ${run.actor}`}
       {job?.def.matrix ? ` · matrix ${job.def.matrix}` : ''}
       {extra ? ` · ${extra}` : ''}
+      {started ? ` · ${WORDS.started} ${started}` : ''}
+      {checksTo ? (
+        <>
+          {' · '}
+          <TextLink to={checksTo}>{WORDS.allChecksOf(run.sha.slice(0, 7))}</TextLink>
+        </>
+      ) : null}
     </Text>
   );
 }

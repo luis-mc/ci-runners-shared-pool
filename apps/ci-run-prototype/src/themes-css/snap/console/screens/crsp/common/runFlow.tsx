@@ -2,7 +2,7 @@
 // `needs`, matrix groups folded). A job that opens goes to its page. The page passes data only.
 import { useNavigate } from 'react-router-dom';
 import { RunFlow, RunJobsList, STATUS_GLYPH, type RunFlowNode } from '@snap/ui';
-import { jobStatus } from './states';
+import { jobStatus, runStatus } from './states';
 import type { RunView } from './model/types';
 import { runPath } from './paths';
 import { dur } from './format';
@@ -118,7 +118,7 @@ export function RunJobsView({
 }) {
   return (
     <RunJobsList
-      lead={{ ...summary, current: currentId === undefined }}
+      lead={{ ...summary, current: currentId === undefined, state: runStatus(run.state).kind }}
       nodes={nodesOf(run, onPick, currentId)}
       label={WORDS.flowAllJobs}
       empty={WORDS.flowEmpty}

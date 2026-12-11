@@ -19,13 +19,6 @@
     0 calc(100% - 4px)
   );
 }
-:root[data-layout='pixel'] .ds-frame-crumb {
-  display: inline-block;
-  padding: var(--ds-space-1) var(--ds-space-3);
-  border: var(--ds-border-thin) solid var(--ds-color-border);
-  background: var(--ds-color-surface);
-  box-shadow: var(--px-hard);
-}
 :root[data-layout='pixel'] .ds-tab[aria-selected='true'] {
   background: var(--ds-color-primary);
   color: var(--ds-color-on-primary);

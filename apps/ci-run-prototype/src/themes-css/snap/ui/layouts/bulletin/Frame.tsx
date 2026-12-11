@@ -10,7 +10,6 @@ import { ActionBarSlotContext } from '../../components/ActionBar';
 import { FrameExtrasContext, type FrameExtras } from '../../components/FrameExtras';
 import { KeyHintsProvider, useKeyHints } from '../../components/KeyHints';
 import { type FramePlace, type FrameProps } from '../../components/Shell';
-import { PlaceTrail } from '../../components/FrameCrumb';
 
 /** The block letters of the product initials (C R S P), five rows high, as the prototype draws them. */
 const FONT: Readonly<Record<string, readonly string[]>> = {
@@ -58,14 +57,13 @@ function Shade() {
   );
 }
 
-/** The blue bar under the menu: where you are in words, then the address. */
+/** The blue bar under the menu: the address (D493: no breadcrumb). */
 function PlaceBar({ place }: { place: FramePlace }) {
   if (place.trail.length === 0) return null;
   return (
     <div className="ds-band">
       <div className="bulletin-place" data-layout-group>
         <span aria-hidden="true">▌</span>
-        <PlaceTrail place={place} />
         <code>{place.path}</code>
       </div>
     </div>

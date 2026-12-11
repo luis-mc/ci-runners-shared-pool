@@ -5,37 +5,38 @@
 // steps on one clock and "Steps and log" (`JobPanel`). A job pressed in the list, in the Timeline or in the Flow sets the
 // same `?job=`; nothing navigates away. The page passes data only: every part is from `@snap/ui` or `crsp/common`.
 import {
-  FactGrid,
+  Button,
   Cluster,
   Message,
-  MoreSection,
   Page,
   PageHeader,
   Pane,
   SideFrame,
   Stack,
   Tabs,
-  Text,
+  formatDateTime,
 } from '@snap/ui';
+import { useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
 import { RunActions } from '../../common/actions';
 import { RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
-import { FailureNote } from '../../common/failure';
-import { runFacts } from '../../common/facts';
+import { FailureNote, useDismissedFailure } from '../../common/failure';
 import { dur } from '../../common/format';
 import { RunJobsTimeline } from '../../common/jobsTimeline';
 import { useNowSeconds } from '../../common/model/hooks';
 import { useRunPage, type RunPageData } from '../../common/model/pages';
-import type { RunDef } from '../../common/model/types';
+import type { RunDef, RunView } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RUN_WORDS } from '../../common/runPageWords';
-import { runPath } from '../../common/paths';
+import { checksPath, runPath } from '../../common/paths';
 import { runStatus } from '../../common/states';
+import { GITHUB_HOSTED } from '../../common/model/types';
 import { WORDS, runLabel } from '../../common/words';
+import type { Fact } from '../../common/facts';
 import { JobPanel } from './JobPanel';
-import { RunMore } from './RunMore';
+import { RunInfo } from './RunInfo';
 
 /** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address; Runs lit). */
 export function RunPage() {
@@ -79,8 +80,6 @@ function attemptWords(d: RunDef): string {
   return RUN_WORDS.attemptOf(d.attempt, d.attempts, d.actor || 'someone');
 }
 
-const SAID: readonly string[] = [WORDS.runningFor, WORDS.result, 'Workflow', 'Commit'];
-
 function RunBody({
   data,
   jobId,
@@ -99,19 +98,34 @@ function RunBody({
   const now = useNowSeconds();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const [debugOpen, setDebugOpen] = useState(false);
   // The picked job (`/runs/<run>/jobs/<job>`); a job that is not in this run is Summary.
   const job = run.jobs.find((j) => j.def.id === jobId);
   usePageCrumbs(!job ? runCrumbs(run) : jobCrumbs(job, run));
-  const tab = params.get('view') === 'flow' ? 'flow' : 'timeline';
+  const tab =
+    params.get('tab') === 'info'
+      ? 'info'
+      : params.get('tab') === 'flow' || params.get('view') === 'flow'
+        ? 'flow'
+        : 'timeline';
+  const [failGone, dismissFail] = useDismissedFailure(`run:${def.id}`);
   const select = (id: number | undefined) => {
+    setDebugOpen(false);
     // Another job is `/runs/<run>/jobs/<other>`; Summary is `/runs/<run>`.
     const next = new URLSearchParams(params);
     next.delete('step');
     next.delete('line');
+    // LOOK311: the chosen tab (`?tab=info` or `?tab=flow`) follows the person from Summary to a job and back.
     const q = next.toString();
     const to = runPath(def.id, id);
     void navigate(`${to}${q && !to.includes('?') ? `?${q}` : ''}`, { replace: true });
   };
+  // LOOK307 (D537): the debug shell of a job that is running on a crsp runner.
+  const canDebug =
+    job !== undefined &&
+    job.state === 'running' &&
+    job.def.runner !== '' &&
+    job.def.machine !== GITHUB_HOSTED;
   const fail = run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out');
   const st = runStatus(run.state);
   return (
@@ -125,12 +139,25 @@ function RunBody({
               canChange={session.can('admin')}
               whyNot={session.whyNot('admin')}
               onChanged={onChanged}
+              extra={
+                canDebug ? (
+                  <Button onPress={() => setDebugOpen(!debugOpen)} expanded={debugOpen}>
+                    {RUN_WORDS.debugShell}
+                  </Button>
+                ) : null
+              }
             />
           </Cluster>
         }
       />
       <RunLead
         run={def}
+        {...(job
+          ? {}
+          : {
+              started: formatDateTime(data.raw.started_at ?? data.raw.created_at),
+              checksTo: checksPath(data.raw.head_sha, data.raw.repository),
+            })}
         extra={[`${st.word} \u00b7 ${dur(run.elapsed)}`, attemptWords(def)]
           .filter(Boolean)
           .join(' \u00b7 ')}
@@ -148,54 +175,48 @@ function RunBody({
         }
       >
         {job ? (
-          <JobPanel key={job.def.id} jobId={job.def.id} />
+          <JobPanel key={job.def.id} jobId={job.def.id} debug={canDebug && debugOpen} />
         ) : (
           <>
-            {fail?.failedStep ? <FailureNote job={fail} step={fail.failedStep} /> : null}
+            {fail?.failedStep && !failGone ? (
+              <FailureNote job={fail} step={fail.failedStep} onDismiss={dismissFail} />
+            ) : null}
             {run.state === 'cancelled' && def.note ? (
               <Message tone="note">{def.note}</Message>
             ) : null}
-            {/* LOOK297: one line of run facts; the state and time, the workflow, the commit and the actor are in the title
-                and the line under it, so they are not said again. */}
-            <FactGrid
-              dense
-              items={runFacts(run, 'page').filter(
-                (f) => !SAID.includes(f.name) && !f.name.startsWith('Event'),
-              )}
-            />
+            {/* LOOK311 (D541): the tabs start right under the Problem banner; the facts are the Info tab. */}
             <Stack>
               <Tabs
                 label={RUN_WORDS.jobsViews}
                 tabs={[
                   { id: 'timeline', label: WORDS.runsViewTimeline },
                   { id: 'flow', label: WORDS.runsViewFlow },
+                  { id: 'info', label: RUN_WORDS.info },
                 ]}
                 current={tab}
                 onChange={(id) => {
                   const next = new URLSearchParams(params);
-                  if (id === 'flow') next.set('view', 'flow');
-                  else next.delete('view');
+                  next.delete('view');
+                  next.delete('tab');
+                  if (id !== 'timeline') next.set('tab', id);
                   setParams(next, { replace: true });
                 }}
               />
-              <Pane
-                title={tab === 'flow' ? WORDS.runsViewFlow : RUN_WORDS.timeline}
-                count={run.jobs.length}
-              >
-                {tab === 'flow' ? (
-                  <RunFlowView run={run} onPick={select} currentId={undefined} />
-                ) : (
-                  <RunJobsTimeline run={run} t={now} picked={undefined} onPick={select} />
-                )}
-              </Pane>
+              {tab === 'info' ? (
+                <RunInfo data={data} onAttempt={onAttempt} onChanged={onChanged} />
+              ) : (
+                <Pane title={tab === 'flow' ? WORDS.runsViewFlow : RUN_WORDS.timeline} plain>
+                  {tab === 'flow' ? (
+                    <RunFlowView run={run} onPick={select} currentId={undefined} />
+                  ) : (
+                    <RunJobsTimeline run={run} t={now} picked={undefined} onPick={select} />
+                  )}
+                </Pane>
+              )}
             </Stack>
           </>
         )}
       </SideFrame>
-      <MoreSection title={RUN_WORDS.moreTitle}>
-        <Text tone="muted">{RUN_WORDS.moreRun}</Text>
-        <RunMore data={data} onAttempt={onAttempt} onChanged={onChanged} />
-      </MoreSection>
     </Stack>
   );
 }

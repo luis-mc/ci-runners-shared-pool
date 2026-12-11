@@ -86,10 +86,6 @@
 
 /* The run: the Pool tabs and the board stand where the prototype puts them, so the breadcrumb of the console's own
  * run page (kept in the fold's head and the Pool tabs, Jobs marked) is not drawn above them. DELIBERATE, LOOK94. */
-.layout-terminal main:has(.cur-run) > .ds-breadcrumbs,
-.layout-terminal main:has(.cur-run) .ds-page > .ds-breadcrumbs {
-  display: none;
-}
 .layout-terminal .cur-run {
   display: flex;
   flex-direction: column;
@@ -211,12 +207,6 @@
 }
 
 /* A thing's own page: the trail sits under the title, where the prototype draws the area's tabs. */
-.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
-  order: 1;
-}
-.layout-terminal .ds-page:has(.current-page--machine) > .ds-breadcrumbs {
-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
-}
 .layout-terminal .ds-page:has(.current-page--machine) > .current-page {
   order: 2;
 }
@@ -224,9 +214,6 @@
 .layout-terminal .current-page--machine,
 .layout-terminal .current-page--runner {
   padding-block-start: 0;
-}
-.layout-terminal .current-page--add-machine .ds-breadcrumbs {
-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 
 /* Suggestions: rows as tight as the prototype's at desk width with a fine pointer; the 44px hit area stays where

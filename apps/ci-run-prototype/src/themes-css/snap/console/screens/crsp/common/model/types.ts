@@ -114,12 +114,8 @@ export interface JobView {
   /** How the newest change reached crsp: the runner at once, then GitHub a few seconds later. */
   seen: 'runner' | 'github';
   endedAt?: number | undefined;
-  /** SEAM (CRSP728): what the runner measured at the start. Left out until the API reports it. */
-  loadAtStart?: { memory: number; cpu: number } | undefined;
   /** SEAM (CRSP728): "clean" or what the runner still held when it took the job. */
   runnerPrepared?: string | undefined;
-  /** SEAM (CRSP728): megabytes the job wrote to disk. */
-  diskWrittenMb?: number | undefined;
 }
 
 export interface RunView {

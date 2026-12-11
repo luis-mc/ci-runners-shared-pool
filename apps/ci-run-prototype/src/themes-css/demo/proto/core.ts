@@ -277,6 +277,59 @@ export function installCore(mock: Mock): void {
       ...pageOf(listRuns(c.query), c.query),
       stale,
     }))
+    // LOOK312: the checks of one commit (the 'all checks of <sha>' link): every demo run on that commit, one row per job.
+    .on('GET', '/api/v1/commits/:sha/checks', (c: { query: Q }, p: Record<string, string>) => {
+      const sha = (p.sha ?? '').toLowerCase();
+      const repo = c.query.get('repository');
+      const runs = runsNow(t())
+        .map(apiRunItem)
+        .filter(
+          (r) =>
+            (r.head_sha.startsWith(sha) || sha.startsWith(r.head_sha)) &&
+            (!repo || r.repository === repo),
+        );
+      const first = runs[0];
+      if (!first)
+        return { status: 404, error: { code: 'not_found', message: 'No such commit' } };
+      const stateOf = (j: Schemas['Job']): Schemas['CommitCheck']['state'] =>
+        j.state === 'queued'
+          ? 'queued'
+          : j.state === 'running'
+            ? 'running'
+            : j.result === 'success'
+              ? 'passed'
+              : j.result === 'failure'
+                ? 'failed'
+                : j.result === 'skipped'
+                  ? 'skipped'
+                  : 'cancelled';
+      const items = runs.flatMap((r) =>
+        r.jobs.map((j) => {
+          const s = j.started_at ? Date.parse(j.started_at) : undefined;
+          const e = j.completed_at ? Date.parse(j.completed_at) : undefined;
+          return {
+            name: `${r.workflow_name} / ${j.job_name}`,
+            state: stateOf(j),
+            ...(s !== undefined && e !== undefined ? { seconds: Math.round((e - s) / 1000) } : {}),
+            required: false,
+            external: false,
+            run_id: r.id,
+            job_id: j.id,
+          };
+        }),
+      );
+      return {
+        sha: first.head_sha,
+        repository: first.repository,
+        ...(first.title ? { message: first.title } : {}),
+        branch: first.branch,
+        ...(first.pull_request
+          ? { pull_request: { number: first.pull_request, title: first.pull_request_title ?? first.title ?? `#${first.pull_request}` } }
+          : {}),
+        required_known: false,
+        items,
+      } satisfies Schemas['CommitChecks'];
+    })
     .on('GET', '/api/v1/runs/:id', (c: { query: Q }, p: Record<string, string>) => {
       const rec = runRec(Number(p.id));
       if (!rec)

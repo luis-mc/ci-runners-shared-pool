@@ -2,11 +2,19 @@
 // each a button with its status glyph and word; three or more jobs of one matrix fold into one row with a chevron and
 // the worst state of the group (the same folding rule as `RunFlow`). The job on show is marked.
 import { useState } from 'react';
-import { STATUS_GLYPH } from './Status';
+import { STATUS_GLYPH, type StatusKind } from './Status';
 import type { RunFlowNode } from './RunFlow';
 
 const RANK = ['failed', 'running', 'waiting', 'info', 'off', 'ok'] as const;
 const FOLD_FROM = 3;
+
+/** LOOK309 (D538): the state of a run read from its jobs: failed if any job failed, else running if any runs, else waiting
+ * if any waits, else done if any passed, else neutral (cancelled, skipped). */
+export function runState(nodes: readonly Pick<RunFlowNode, 'status'>[]): StatusKind | undefined {
+  if (nodes.length === 0) return undefined;
+  const has = (k: StatusKind) => nodes.some((n) => n.status === k);
+  return has('failed') ? 'failed' : has('running') ? 'running' : has('waiting') ? 'waiting' : has('ok') ? 'ok' : 'off';
+}
 
 export function RunJobsList({
   nodes,
@@ -18,8 +26,11 @@ export function RunJobsList({
 }: {
   /** The full words of a group's counts, the title of its compact meta. */
   groupTitle?: ((n: number, parts: readonly [word: string, count: number][]) => string) | undefined;
-  /** LOOK295: an entry above the jobs (the run's "Summary"); it is current when no job is. */
-  lead?: { label: string; current: boolean; onOpen: () => void } | undefined;
+  /** LOOK295: an entry above the jobs (the run's "Summary"); it is current when no job is. LOOK309 (D538): its bar shows the
+   * run's own state; `state` names it, and without it the state is read from the jobs of the list (`runState`). */
+  lead?:
+    | { label: string; current: boolean; onOpen: () => void; state?: StatusKind | undefined }
+    | undefined;
   nodes: readonly RunFlowNode[];
   label: string;
   empty: string;
@@ -124,6 +135,7 @@ export function RunJobsList({
             type="button"
             className="ds-jobslist__row"
             data-lead
+            data-status={lead.state ?? runState(nodes)}
             data-current={lead.current || undefined}
             aria-current={lead.current ? 'true' : undefined}
             data-list-row

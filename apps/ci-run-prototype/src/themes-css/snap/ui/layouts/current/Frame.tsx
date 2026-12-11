@@ -5,7 +5,6 @@ import { useInRouterContext, useLocation } from 'react-router-dom';
 import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import type { FrameProps } from '../../components/Shell';
-import { FrameCrumb } from '../../components/FrameCrumb';
 
 /** The screen of a path, as the prototype names it (`data-screen` on the frame): `screens.css` keys the page bodies on it.
  * Every other path is `page`. */
@@ -42,7 +41,6 @@ export function Frame({
       {banner}
       {strip}
       <main className="ds-main ds-band" id="main" data-frame-band>
-        <FrameCrumb place={place} placeInBand={placeInBand} />
         {children}
       </main>
     </>

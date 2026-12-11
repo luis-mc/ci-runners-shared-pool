@@ -6,7 +6,6 @@ import { useMemo, useState } from 'react';
 import { ActionBarSlotContext } from '../../components/ActionBar';
 import { KeyHintsProvider } from '../../components/KeyHints';
 import type { FrameProps } from '../../components/Shell';
-import { FrameCrumb } from '../../components/FrameCrumb';
 import { Bot, PixelText } from './Sprite';
 
 export function PixelFrame({
@@ -27,7 +26,6 @@ export function PixelFrame({
       {banner}
       {strip}
       <main className="ds-main ds-band" id="main" data-frame-band>
-        <FrameCrumb place={place} />
         {children}
       </main>
     </>

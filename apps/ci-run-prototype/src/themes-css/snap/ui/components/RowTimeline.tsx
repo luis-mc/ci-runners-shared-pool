@@ -15,6 +15,7 @@ import { Message } from './Message';
 import type { JobLogStepData } from './LogLines';
 import { useRowLogs, type RowLogsConfig } from './RowLogs';
 import { STATUS_GLYPH, Status, type StatusKind } from './Status';
+import { StateLegend } from './StateSwatch';
 import type { TimelineBarData, TimelineRowData, TimelineState } from './Timeline.types';
 
 /** The name of a line starts with what it shows (its label and value), then its words, so the spoken name
@@ -125,6 +126,12 @@ export interface RowTimelineProps {
   startFolded?: boolean | undefined;
   /** LOOK297: rows with a `log` open to their lines; the page passes the focus (`?step`, `?line`) and callbacks. */
   logs?: RowLogsConfig | undefined;
+  /** LOOK309: what sits in the empty left cell of the ruler row (over the names), e.g. Expand all / Collapse all. By default the
+   * timeline's own: its groups' pair, else its log steps' pair. */
+  rulerStart?: ReactNode | undefined;
+  /** LOOK309 (D543, D544): a header row with a bar is one line like a step row: caret, state symbol (its word is the accessible name and the
+   * tooltip), name | bar | time. Where it runs (`meta`) and when it started (`aside`) go to the row's tooltip and to its open part. */
+  oneLine?: boolean | undefined;
   /** LOOK297: no axis and no bars: the rows are a plain list of steps (the wizard's log). */
   flat?: boolean | undefined;
 }
@@ -147,6 +154,8 @@ export function RowTimeline({
   startFolded = false,
   logs,
   flat = false,
+  rulerStart,
+  oneLine = false,
 }: RowTimelineProps) {
   const navigate = useNavigate();
   // LOOK297: the rows that open to a log, as the log part's steps; the tools and the open state live in `useRowLogs`.
@@ -213,6 +222,17 @@ export function RowTimeline({
     show.add(i);
   }
   const ticks = fr.map((f) => lo + span * f).filter((_, i) => show.has(i));
+  const groupFold =
+    titled.length > 1 ? (
+      <ExpandAll
+        what="groups"
+        allOpen={titled.every((g) => !isFolded1(g))}
+        allClosed={titled.every((g) => isFolded1(g))}
+        onExpand={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => g.folded ?? startFolded).map((g) => g.id)])}
+        onCollapse={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => !(g.folded ?? startFolded)).map((g) => g.id)])}
+      />
+    ) : null;
+  const slot = rulerStart ?? groupFold ?? (logSteps.length > 0 ? rowLogs.fold : null);
   const root: Css = nowP === undefined ? {} : { '--ds-rt-now': pct(now as number) };
   return (
     <div
@@ -221,11 +241,17 @@ export function RowTimeline({
       data-dense={dense || undefined}
       data-now={nowP !== undefined || undefined}
       data-flat={flat || undefined}
+      data-one-line={oneLine || undefined}
     >
       {logSteps.length > 0 ? rowLogs.tools : null}
-      <div className="ds-row-timeline__axis" aria-hidden="true" hidden={flat}>
-        <span />
-        <span className="ds-row-timeline__ticks" ref={ticksRef}>
+      <div className="ds-row-timeline__axis" hidden={flat}>
+        {slot ? (
+          // LOOK309: Expand all / Collapse all sit in the empty cell of the ruler row, over the names.
+          <span className="ds-row-timeline__fold-all">{slot}</span>
+        ) : (
+          <span aria-hidden="true" />
+        )}
+        <span className="ds-row-timeline__ticks" aria-hidden="true" ref={ticksRef}>
           {ticks.map((x, i) => (
             <span
               key={i}
@@ -246,19 +272,8 @@ export function RowTimeline({
             </span>
           )}
         </span>
-        <span />
+        <span aria-hidden="true" />
       </div>
-      {titled.length > 1 ? (
-        <div className="ds-row-timeline__fold-all">
-          <ExpandAll
-            what="groups"
-            allOpen={titled.every((g) => !isFolded1(g))}
-            allClosed={titled.every((g) => isFolded1(g))}
-            onExpand={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => g.folded ?? startFolded).map((g) => g.id)])}
-            onCollapse={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => !(g.folded ?? startFolded)).map((g) => g.id)])}
-          />
-        </div>
-      ) : null}
       <ul className="ds-row-timeline__rows" aria-label={label}>
         {groups.map((g) => {
           const isFolded = isFolded1(g);
@@ -305,6 +320,11 @@ export function RowTimeline({
                   />
                 );
               })}
+              {oneLine && (g.meta || g.aside) ? (
+                <li className="ds-row-timeline__facts">
+                  {[g.meta, g.aside].filter(Boolean).join(' \u00b7 ')}
+                </li>
+              ) : null}
               {g.body ? g.body({ pct }) : null}
               {g.open ? (
                 <li className="ds-row-timeline__open">
@@ -327,6 +347,7 @@ export function RowTimeline({
                 <div
                   className="ds-row-timeline__run"
                   id={`ds-rt-run-${g.id}`}
+                  title={oneLine ? [g.meta, g.aside].filter(Boolean).join(' \u00b7 ') || undefined : undefined}
                   tabIndex={g.onSelect ? 0 : undefined}
                   aria-current={g.selected ? 'true' : undefined}
                   onClick={(ev) => {
@@ -358,7 +379,7 @@ export function RowTimeline({
                         {isFolded ? '▸' : '▾'}
                       </button>
                       {g.status ? (
-                        <Status kind={g.status} word={g.statusWord ?? g.status} />
+                        <Status kind={g.status} word={g.statusWord ?? g.status} iconOnly={oneLine} />
                       ) : null}
                       {g.lead ? (
                         <span className="ds-row-timeline__lead">{g.lead}</span>
@@ -376,7 +397,7 @@ export function RowTimeline({
                           {g.title}
                         </span>
                       )}
-                      {g.aside ? (
+                      {g.aside && !oneLine ? (
                         <span className="ds-row-timeline__aside">{g.aside}</span>
                       ) : null}
                     </span>
@@ -396,7 +417,7 @@ export function RowTimeline({
                     <span className="ds-row-timeline__runbar" />
                   </span>
                   <span className="ds-row-timeline__runfoot">
-                    {g.meta ? (
+                    {g.meta && !oneLine ? (
                       <span className="ds-row-timeline__runmeta">{g.meta}</span>
                     ) : null}
                     {g.value ? (
@@ -431,9 +452,8 @@ export function RowTimeline({
       </ul>
       {flat ? null : (
         <p className="ds-row-timeline__legend">
-          Hatched: waiting. Solid: done. Running: its own colour, or a moving stripe in a one-colour look. Red: failed.
-          {all.some((i) => i.forecast) ? ' Dashed: forecast.' : ''}
-          {now === undefined ? '' : ` Dashed line: now (${tick(now)}).`}{' '}
+          <StateLegend />
+          {now === undefined ? '' : `Dashed line: now (${tick(now)}).`}{' '}
           {legend ?? 'Press a line to see its details.'}
         </p>
       )}

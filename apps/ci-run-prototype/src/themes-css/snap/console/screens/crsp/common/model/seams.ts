@@ -4,7 +4,7 @@
 //
 // CRSP728 (branch CRSP728-insight-apis, pull request 889) is READY and joins after this marker. Its names, to wire in the seam bodies
 // after the join: SEAM 1 `GET /api/v1/repositories/activity` (getRepositoryActivity, schema RepositoryActivityList); SEAM 2
-// `GET /api/v1/runs` with `q`, `workflow` and `actor`; SEAMS 4, 5 and 6 `GET /api/v1/jobs/{jobId}/usage-facts`
+// `GET /api/v1/runs` with `q`, `workflow` and `actor`; SEAM 6 `GET /api/v1/jobs/{jobId}/usage-facts`
 // (getJobUsageFacts, schema JobUsageFacts; an absent fact hides its row). Types come from packages/contract/ts/generated/schema.d.ts.
 import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
@@ -42,14 +42,6 @@ export const useRunLogSearch = (
   _runId: number,
   _query: string,
 ): readonly RunLogHit[] | undefined => undefined;
-
-/** SEAM 4: disk written by a job, in megabytes (the job page's usage card). */
-export const diskWrittenOf = (_jobId: number): number | undefined => undefined;
-
-/** SEAM 5: the load of the machine when the job started (memory and CPU percent). */
-export const loadAtStartOf = (
-  _jobId: number,
-): { memory: number; cpu: number } | undefined => undefined;
 
 /** SEAM 6: when the runner was prepared for the job: "clean" or what it still held. */
 export const runnerPreparedOf = (_jobId: number): string | undefined => undefined;

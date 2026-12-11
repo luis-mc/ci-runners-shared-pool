@@ -69,13 +69,6 @@
   }
 }
 /* the place: a dim telemetry line */
-:root[data-layout='mission'] .ds-frame-crumb {
-  padding-block: var(--ds-space-1);
-  border-block-end: 1px dashed var(--ds-color-border);
-  font-size: var(--ds-size-1);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
 :root[data-layout='mission'] .ds-keyhints {
   border-block-start: 2px solid var(--ds-color-primary);
   letter-spacing: 0.04em;

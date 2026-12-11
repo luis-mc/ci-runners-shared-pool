@@ -1,24 +1,9 @@
-// "Why it waits" of the job page (port LOOK179, prototype runs7): the reason in a word, one plain sentence, and the one
-// next action. The pane names it; `waitAction` gives the button the action bar carries as its primary (it never
-// starts work, so it is never busy: it opens a page, GitHub, or says there is nothing to do).
-import { Pane, Text } from '@snap/ui';
+// The one next action of a waiting job (port LOOK179): `waitAction` gives the button the Waiting banner of the job view
+// carries (it never starts work, so it is never busy: it opens a page, GitHub, or says there is nothing to do).
 import type { Schemas } from '../../api/api';
-import { WAITS, waitId, waitSentence, waitsOnly } from './jobWords';
+import { WAITS, waitId, waitsOnly } from './jobWords';
 
 type JobDetail = Schemas['JobDetail'];
-
-export function WhyItWaits({ job }: { job: JobDetail }) {
-  const w = WAITS[waitId(job.wait_reason)];
-  return (
-    <Pane title="Why it waits" tone="needs">
-      <Text>{w.word}</Text>
-      <Text>{waitSentence(job)}</Text>
-      <Text>
-        Next: <strong>{w.next}</strong>.
-      </Text>
-    </Pane>
-  );
-}
 
 /** The one next action of a waiting job, as data: the page draws it as its one primary button (UX-71). */
 export interface MainAction {

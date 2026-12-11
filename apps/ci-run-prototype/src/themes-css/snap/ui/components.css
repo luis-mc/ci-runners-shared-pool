@@ -702,30 +702,6 @@ body {
     display: none;
   }
 }
-.ds-breadcrumbs__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ds-color-text-muted);
-}
-.ds-breadcrumbs__list li {
-  display: inline-flex;
-  align-items: center;
-}
-.ds-breadcrumbs__list a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--ds-target-min);
-  min-inline-size: var(--ds-target-min);
-}
-.ds-breadcrumbs__list li + li::before {
-  content: '/';
-  margin-inline-end: var(--ds-space-2);
-}
 /* buttons */
 .ds-button-wrap {
   display: inline-flex;
@@ -844,6 +820,9 @@ body {
 .ds-message[data-dismissible] .ds-message__body {
   flex-basis: 8rem;
 }
+.ds-message__dismiss[data-text] {
+  text-decoration: underline;
+}
 .ds-message__dismiss {
   min-inline-size: var(--ds-target-min);
   min-block-size: var(--ds-target-min);
@@ -893,6 +872,13 @@ body {
   background: var(--ds-color-surface);
   border: var(--ds-border-thin) solid var(--ds-color-border);
   border-radius: var(--ds-radius-2);
+}
+/* A plain pane is the content of a tab: no frame, no title, no padding (LOOK311, D545). */
+.ds-pane[data-plain] {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
 }
 /* A pane: the title is cut into the top border, ┤ Title ├, in the primary colour over the page colour. */
 .ds-pane__title {
@@ -1197,9 +1183,6 @@ body {
   background: var(--ds-color-text);
 }
 /* the frame's one breadcrumb over the page (CRSP715) */
-.ds-frame-crumb {
-  margin-block-end: var(--ds-space-4);
-}
 /* states */
 .ds-state {
   display: grid;
@@ -5929,8 +5912,22 @@ a.ds-stat:focus-visible {
 }
 .ds-row-timeline__fold-all {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: var(--ds-space-2);
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+/* LOOK309: the pair sits in the ruler row, compact (a fine pointer; a touch screen keeps the 44 px target, UX-16). */
+@media (pointer: fine) {
+  .ds-row-timeline__axis .ds-expand-all {
+    flex-wrap: nowrap;
+    gap: var(--ds-space-1);
+  }
+  .ds-row-timeline__axis .ds-expand-all .ds-button {
+    min-block-size: var(--ds-size-4);
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--ds-space-2);
+    font-size: var(--ds-size-caption);
+  }
 }
 /* Component 110: trend bars. 32 bars, the full width of the row, one fixed height, at every range. */
 .ds-trend-bars {
@@ -5967,6 +5964,9 @@ a.ds-stat:focus-visible {
   column-gap: var(--ds-space-3);
   align-items: stretch; /* panes side by side end on one line, so the gap under them is the section gap (UX-10) */
   min-inline-size: 0;
+}
+.ds-pane-columns[data-align='start'] {
+  align-items: start; /* short groups size to their content: no empty space under them (LOOK311) */
 }
 .ds-pane-columns[data-columns='3'] {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
@@ -6016,9 +6016,6 @@ a.ds-stat:focus-visible {
   padding-inline-start: var(--ds-space-5);
 }
 /* Component 112: the Back link of a sub-page, last in the trail, after a dot. */
-.ds-breadcrumbs__list li.ds-breadcrumbs__back::before {
-  content: '·';
-}
 /* Component 117 (LOOK132): the flow of boxes, the answer fold and the lead list of the Help tabs. */
 .ds-helpflow {
   display: flex;
@@ -6727,6 +6724,10 @@ a.ds-stat:focus-visible {
 .ds-row-timeline__wait {
   inset-inline-start: var(--ds-rt-a);
   inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-b) - var(--ds-rt-a)));
+}
+/* LOOK309 (D540): the Waiting sample of the legend (StateSwatch) is drawn by this same rule. */
+.ds-row-timeline__wait,
+.ds-state-swatch[data-status='waiting'] .ds-state-swatch__mark {
   background: repeating-linear-gradient(
     135deg,
     var(--ds-color-needs-you) 0 var(--ds-border-medium),
@@ -6739,10 +6740,12 @@ a.ds-stat:focus-visible {
   inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-c) - var(--ds-rt-b)));
   background: var(--ds-color-running);
 }
-.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__bar {
+.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__bar,
+.ds-state-swatch[data-status='ok'] .ds-state-swatch__mark {
   background: var(--ds-color-done);
 }
-.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar {
+.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar,
+.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark {
   background: var(--ds-color-problem);
 }
 .ds-row-timeline__job[data-status='off'] .ds-row-timeline__bar {
@@ -6751,7 +6754,8 @@ a.ds-stat:focus-visible {
 .ds-row-timeline__job[data-status='info'] .ds-row-timeline__bar {
   background: var(--ds-color-note);
 }
-.ds-row-timeline__job[data-forecast] .ds-row-timeline__bar {
+.ds-row-timeline__job[data-forecast] .ds-row-timeline__bar,
+.ds-state-swatch[data-forecast] .ds-state-swatch__mark {
   background: none;
   border: var(--ds-border-thin) dashed var(--ds-color-text-muted);
 }
@@ -6818,9 +6822,15 @@ a.ds-stat:focus-visible {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 var(--ds-space-2);
   }
-  .ds-row-timeline__axis > span:first-child,
+  .ds-row-timeline__axis > span:first-child:not(.ds-row-timeline__fold-all),
   .ds-row-timeline__axis > span:last-child {
     display: none;
+  }
+  .ds-row-timeline__axis > .ds-row-timeline__fold-all {
+    grid-column: 1 / -1;
+    align-items: center;
+    /* As high as the Full screen button at the corner of the view, so the ticks below never sit under it. */
+    min-block-size: var(--ds-target-min);
   }
   .ds-row-timeline__ticks {
     grid-column: 1 / -1;
@@ -8982,7 +8992,7 @@ fieldset.ds-chips {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--ds-space-1) var(--ds-space-2);
-  align-items: center;
+  align-items: start; /* a label sits on the first line of a value that has two */
   margin: 0;
   font-size: var(--ds-size-1);
 }
@@ -8996,6 +9006,28 @@ fieldset.ds-chips {
   margin: 0;
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+/* The Info tab of a run and of a job (LOOK311): one label column for every group, labels and values on one first baseline,
+   room between the rows. Tokens only. */
+.ds-info-panel {
+  --ds-info-label: 9rem;
+  min-inline-size: 0;
+}
+.ds-info-panel .ds-pane {
+  padding: var(--ds-space-4);
+}
+.ds-info-panel .ds-inline-facts {
+  grid-template-columns: var(--ds-info-label) minmax(0, 1fr);
+  gap: var(--ds-space-3) var(--ds-space-4);
+  align-items: baseline;
+}
+.ds-info-panel .ds-inline-facts__name,
+.ds-info-panel .ds-inline-facts__value {
+  line-height: var(--ds-line-height);
+  margin: 0;
+}
+.ds-info-panel .ds-inline-facts__value > * {
+  margin: 0;
 }
 .ds-state-lines,
 .ds-unit-blocks {
@@ -9285,15 +9317,14 @@ button.ds-jobslist__row:hover {
 .ds-jobslist__chevron {
   flex: none;
 }
-/* LOOK302: the lead entry ("Run Summary") is the run's main view: stronger type, a primary bar, a rule under it that
-   sets it apart from the jobs. */
+/* LOOK302: the lead entry ("Run Summary") is the run's main view: stronger type and a rule under it that sets it apart
+   from the jobs. LOOK309 (D538): its bar is the run's own state (data-status, the same rules as a job row), not the primary colour. */
 .ds-jobslist__lead {
   padding-block-end: var(--ds-space-2);
   border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .ds-jobslist__row[data-lead] {
   font-weight: var(--ds-weight-bold);
-  border-inline-start-color: var(--ds-color-primary);
 }
 .ds-jobslist__row[data-lead] .ds-runflow__glyph {
   color: var(--ds-color-primary);
@@ -9570,8 +9601,9 @@ button.ds-stepboard__more {
 }
 /* The button takes the corner of the view's own header line: the timeline's Expand all / Collapse all and the board's
    column heads make room for it, so no row is added. */
-.ds-view-frame:not([data-full]) .ds-row-timeline__fold-all {
-  padding-inline-end: 11rem;
+/* LOOK309: the ruler row now holds Expand all / Collapse all and is the view's first line; the rows start under the corner button. */
+.ds-view-frame:not([data-full]) .ds-row-timeline__axis:not([hidden]) {
+  margin-block-end: var(--ds-space-5);
 }
 /* LOOK291: a note that opens the view stops before the corner too, so its close button is never under the button. */
 .ds-view-frame:not([data-full]) .ds-message:first-child {
@@ -9661,13 +9693,14 @@ button.ds-stepboard__more {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-2);
   min-inline-size: 12rem;
-  /* LOOK296: the list stays in view while the right side scrolls. */
+  /* LOOK296: the list stays in view while the right side scrolls. LOOK308: never a scroll box of its own; a list taller
+     than the window (data-long, set by SideFrame) scrolls with the page. */
   position: sticky;
   align-self: start;
   inset-block-start: var(--ds-space-4);
-  max-block-size: calc(100vh - var(--ds-space-6));
-  overflow-x: hidden;
-  overflow-y: auto;
+}
+.ds-sideframe__side[data-long] {
+  position: static;
 }
 .ds-sideframe__side .ds-runflow__sub {
   flex: none;
@@ -9727,7 +9760,8 @@ button.ds-stepboard__more {
 .ds-waterfall__row[data-status='running'] .ds-waterfall__bar,
 .ds-state-strip__part[data-status='running'],
 .ds-timeline__item[data-state='running'],
-.ds-timeline__swatch[data-state='running'] {
+.ds-timeline__swatch[data-state='running'],
+.ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
   --ds-running-tile: 16px;
   background-image: linear-gradient(
     135deg,
@@ -9797,6 +9831,7 @@ button.ds-stepboard__more {
   .ds-state-strip__part[data-status='running'],
   .ds-timeline__item[data-state='running'],
   .ds-timeline__swatch[data-state='running'],
+  .ds-state-swatch[data-status='running'] .ds-state-swatch__mark,
   .ds-jobslist__row[data-status='running']::before,
   .ds-runflow__node[data-status='running']::before,
   .ds-runflow__group[data-status='running']::before,
@@ -9805,4 +9840,167 @@ button.ds-stepboard__more {
   .ds-status[data-status='running']::after {
     animation: none;
   }
+}
+
+/* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
+   40 degrees of theirs), failed is told by a cross-hatch and a thicker edge: --ds-color-problem-alt is set there only (like
+   --ds-color-running-alt), so every image below is invalid, and not drawn, elsewhere. Done stays solid, waiting is a diagonal hatch,
+   running a moving stripe; the cross-hatch is static. A bar, a row edge and a status word each take it. */
+.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar,
+.ds-row-timeline__runtrack[data-status='failed'] .ds-row-timeline__runbar,
+.ds-waterfall__row[data-status='failed'] .ds-waterfall__bar,
+.ds-state-strip__part[data-status='failed'],
+.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark,
+.ds-jobslist__row[data-status='failed']::before,
+.ds-runflow__node[data-status='failed']::before,
+.ds-runflow__group[data-status='failed']::before,
+.ds-jobgraph__node[data-status='failed']::before,
+.ds-state-board__card[data-status='failed']::before,
+.ds-status[data-status='failed']::after {
+  --ds-failed-line: 2px;
+  --ds-failed-tile: 6px;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      var(--ds-color-problem) 0 var(--ds-failed-line),
+      transparent var(--ds-failed-line) var(--ds-failed-tile)
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      var(--ds-color-problem) 0 var(--ds-failed-line),
+      var(--ds-color-problem-alt) var(--ds-failed-line) var(--ds-failed-tile)
+    );
+}
+.ds-jobslist__row[data-status='failed'],
+.ds-runflow__node[data-status='failed'],
+.ds-runflow__group[data-status='failed'],
+.ds-jobgraph__node[data-status='failed'],
+.ds-state-board__card[data-status='failed'],
+.ds-status[data-status='failed'] {
+  position: relative;
+}
+.ds-jobslist__row[data-status='failed']::before,
+.ds-runflow__node[data-status='failed']::before,
+.ds-runflow__group[data-status='failed']::before,
+.ds-jobgraph__node[data-status='failed']::before,
+.ds-state-board__card[data-status='failed']::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--ds-border-thin) * -1);
+  inset-inline-start: calc(var(--ds-tone-bar) * -1);
+  inline-size: calc(var(--ds-tone-bar) + var(--ds-border-medium));
+  pointer-events: none;
+}
+.ds-status[data-status='failed']::after {
+  --ds-failed-line: 1px;
+  --ds-failed-tile: 3px;
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  block-size: 4px;
+}
+
+/* LOOK309 (D543, D544): a header row of the run's Timeline (RowTimeline oneLine) is one line like a step row: the same columns, padding,
+   height and type size; caret, state symbol and name | bar | time. Where it runs and when it started are in its open part. */
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+  grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 11ch;
+  gap: 0 var(--ds-space-3);
+  align-items: center;
+  box-sizing: border-box;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
+  font-size: var(--ds-size-row);
+}
+.ds-row-timeline[data-one-line] .ds-row-timeline__head {
+  grid-column: 1;
+  grid-row: 1;
+}
+.ds-row-timeline[data-one-line] .ds-row-timeline__runtrack {
+  grid-column: 2;
+  grid-row: 1;
+}
+.ds-row-timeline[data-one-line] .ds-row-timeline__runvalue {
+  grid-column: 3;
+  grid-row: 1;
+}
+.ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-row-timeline__runname {
+  line-height: inherit;
+}
+.ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-status::after {
+  content: none;
+}
+/* Owner 11 Dec: like the Steps rows, no alternating tint and no box per run: one thin divider under each row, the open or picked
+   row tinted by the rules above (10% and a 40% border). */
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run],
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:nth-child(even),
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:not([data-folded]),
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+  background: none;
+  border: 0;
+}
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+/* The picked row is tinted like an open Steps row (10% and a 40% border); hover as a Steps row. */
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-selected] > .ds-row-timeline__run {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+}
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:not([data-selected]) > .ds-row-timeline__run:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
+.ds-row-timeline__facts {
+  padding: var(--ds-space-1) var(--ds-space-3);
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  list-style: none;
+}
+@container (min-inline-size: 560px) {
+  .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 17ch;
+  }
+}
+@container (max-inline-size: 559px) {
+  .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
+  /* The name stays on the line of the time; the bar goes under both. */
+  .ds-row-timeline[data-one-line] .ds-row-timeline__head {
+    flex-wrap: nowrap;
+  }
+  .ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-row-timeline__runname {
+    flex-basis: auto;
+  }
+  .ds-row-timeline[data-one-line] .ds-row-timeline__runvalue {
+    grid-column: 2;
+  }
+  .ds-row-timeline[data-one-line] .ds-row-timeline__runtrack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* LOOK309 (D540): the legend of the step and job timelines shows each state as a small sample of its own mark, drawn by the same
+   rules as the bars above (the swatch sits where a bar sits in a row, so the selectors share the lists), then its word. */
+.ds-state-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  align-items: center;
+  margin-inline-end: var(--ds-space-2);
+}
+.ds-state-swatch {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  align-items: center;
+  color: var(--ds-color-text);
+}
+.ds-state-swatch__mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ds-space-6);
+  block-size: var(--ds-space-3);
+  background: var(--ds-color-running);
 }

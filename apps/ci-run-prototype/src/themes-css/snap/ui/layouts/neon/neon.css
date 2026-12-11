@@ -406,9 +406,11 @@
   --t: var(--ds-color-done);
 }
 
-/* 7. tags and state chips (G3): a small lit key */
-.layout-neon .ds-tag,
+/* 7. tags (G3): a small lit key. LOOK313 (owner, 11 Dec): a state word (.ds-status) is plain coloured text, no box. */
 .layout-neon .ds-status {
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-neon .ds-tag {
   border: 1.5px solid currentColor;
   border-block-end-width: 3px;
   border-radius: var(--ds-radius-1);

@@ -337,7 +337,7 @@ export function JobLogViewer({
   const now = useNowSeconds();
   // LOOK297: with no log to read the Steps frame still draws the step rows; the reason sits under them.
   const stepsPane = (children: ReactNode) => (
-    <Pane title={heading ?? 'Steps'}>
+    <Pane title={heading ?? 'Steps'} plain>
       <Stack>
         <JobStepsTimeline job={job} t={now} picked={picked} />
         {children}
@@ -351,7 +351,7 @@ export function JobLogViewer({
       {(a) => {
         if (!enabled)
           return (
-            stepsPane(<Empty title={noLog ?? ''} />)
+            stepsPane(job.state === 'waiting' ? null : <Empty title={noLog ?? ''} />)
           );
         if (
           a.kind === 'grant' ||
@@ -447,7 +447,7 @@ function LoadedLog({
   ];
   const noLine = !steps.some((s) => s.lineCount > 0 || s.loaded === false);
   return (
-    <Pane title={heading ?? 'Steps'}>
+    <Pane title={heading ?? 'Steps'} plain>
       <Stack>
         <RowTimeline
           label={tl.label}
@@ -466,7 +466,7 @@ function LoadedLog({
             onSearch: (unread) => queueMicrotask(() => unread.forEach(log.openStep)),
           }}
         />
-        {noLine ? (
+        {noLine && job.state !== 'waiting' ? (
           <Text tone="muted">{noLogWord(job) ?? `No log yet: ${jobWord(job)}.`}</Text>
         ) : null}
         {log.truncated ? (

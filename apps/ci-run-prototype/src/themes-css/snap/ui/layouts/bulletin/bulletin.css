@@ -346,10 +346,6 @@ html.layout-bulletin {
   color: var(--ds-color-on-primary);
   font-weight: var(--ds-weight-semibold);
 }
-.layout-bulletin .bulletin-place .ds-breadcrumbs__list {
-  /* the trail sits on the primary bar: the ink of the bar, not the muted text ink of a page (light: 1.4:1 on the bar) */
-  color: var(--ds-color-on-primary);
-}
 .layout-bulletin .bulletin-place code {
   font-family: var(--ds-font-mono);
   font-weight: var(--ds-weight-regular);
@@ -367,14 +363,6 @@ html.layout-bulletin {
 /* the page rhythm: one section gap (--ds-space-6) between the title and each box under it (the prototype's 26 px is not a step) */
 .layout-bulletin .ds-page {
   gap: var(--ds-space-6);
-}
-.layout-bulletin .ds-breadcrumbs__list {
-  gap: var(--ds-space-1) var(--ds-space-3);
-}
-.layout-bulletin .ds-breadcrumbs__list li + li::before {
-  content: '»' / '';
-  margin-inline-end: var(--ds-space-3);
-  color: var(--ds-color-accent);
 }
 .layout-bulletin .ds-page-header {
   padding-inline-start: calc(var(--ds-space-1) * 4.5);
