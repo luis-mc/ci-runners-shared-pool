@@ -2,7 +2,7 @@
 // the three new Terminal palettes in dark (a pure black page) and light (their own tinted page), the Overview at 360,
 // 393 and 1300 px with the DOM layout judge and the text measures, and Settings > Appearance: the Graphs choice is
 // there in every theme, a Terminal palette applies at once and both choices survive a reload (LOOK265: the
-// Colour scheme lists Terminal Dracula as a Terminal palette; before it was the layout's own "Terminal (Default)").
+// Colour scheme lists Dracula in the one list, named without "Terminal" (LOOK287); before it was the layout's own "Terminal (Default)").
 import { expect, test } from '@playwright/test';
 import { judgeLayout, measureDomLayout } from '../../../scripts/design/dom-layout';
 import { signedIn } from './fixtures';
@@ -124,7 +124,7 @@ test.describe('Settings > Appearance', () => {
     await graphs.getByRole('radio', { name: /^Dots/ }).check({ force: true });
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
     // A Terminal palette applies at once and the Graphs choice stays (UX-109, CRSP494, D459).
-    await page.getByRole('radio', { name: /^Terminal Dracula/ }).check({ force: true });
+    await page.getByRole('radio', { name: /^Dracula/ }).check({ force: true });
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
@@ -132,7 +132,7 @@ test.describe('Settings > Appearance', () => {
     await headingShown(page);
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
-    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Dracula/ })).toBeChecked();
     // Back to a colour theme: the dots stay, the palette goes.
     await page
       .locator('label')

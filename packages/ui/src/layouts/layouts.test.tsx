@@ -99,10 +99,13 @@ describe('the page root', () => {
     expect(root.getAttribute('data-theme-id')).toBe('radar-default');
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
     expect(root.hasAttribute('data-pal')).toBe(false);
-    // No saved scheme: Terminal Dracula under every layout (D469).
+    // No saved scheme: the layout's own scheme (LOOK286); Terminal Dracula under Terminal (D469).
     applyLookRoot(resolveLook({ layout: 'bulletin' }));
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('bulletin-default');
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    applyLookRoot(resolveLook({ layout: 'current' }));
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
     expect(root.getAttribute('data-pal')).toBe('dracula');
     applyLookRoot(resolveLook({}));
     expect(root.getAttribute('data-mode')).toBe('system');

@@ -226,9 +226,17 @@ const LAYOUT_PALETTE_NAMES: readonly (readonly [string, string])[] = [
   ['sheet', 'Worksheet'],
 ];
 
-/** The 21 schemes a pick offers, after `default`: the 12 themes, then each layout's own palette (`<slug>-default`). */
+/**
+ * The 21 schemes of the one Colour scheme list (LOOK287): the six colour themes, the six Terminal palettes by their own
+ * name (Green to Mocha, no "Terminal" before it), then each layout's own palette (`<slug>-default`). The word
+ * `default` is stored and read but not offered.
+ */
 export const SCHEME_CHOICES: readonly ThemeInfo[] = [
-  ...THEME_CHOICES,
+  ...THEMES,
+  ...TERMINAL_PALETTE_CHOICES.map((p) => ({
+    id: TERMINAL_CHOICE_PREFIX + p.id,
+    name: p.name,
+  })),
   ...LAYOUT_PALETTE_NAMES.map(([slug, name]) => ({
     id: `${slug}-default`,
     name: `${name} palette`,

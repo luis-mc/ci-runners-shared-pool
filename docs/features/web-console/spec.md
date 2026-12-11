@@ -15,7 +15,7 @@ design_system:
   - v1 components 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 24 26 27 28 29 31 33 34 36 37
   - v1 content action vocabulary, wizard step names, wizard state words, message wording, empty failed and waiting states, dates times and numbers
   - v1 tokens themes, breakpoints, motion, focus
-last_verified: 2026-12-10
+last_verified: 2026-12-11
 artifact:
 generator: luismc-docs 2.6.0
 ---
@@ -376,13 +376,13 @@ Proof: UX-114, UX-112 `apps/controller-console/src/screens/settings/SettingsList
 
 Look is one setting of Settings (4.9, `/settings/look`). It saves every choice at once and has no action bar (UX-71). The page draws one frame for each of Layout, Theme, Graphs, Text size and Mode, each with its help line and none inside another (CRSP658). Its *Now* says the layout's name and the mode, the words of the list row (*Gate Board, dark*), and only the layout in use is marked *Current*. After a change one status line says *Saved the layout.* (or theme, graphs, text size, mode), or *Could not save …*. The layout cards are small (about five a row at 1300 px, two at 393 px, one at 360 px) and the same size in all 10 layouts. Its order is Layout, Theme, Graphs, Text size and Mode (UX-109, UX-100). The screens are drawn only from shared parts (UX-2); this section cites the rules and does not make new ones.
 
-**Theme = Layout + Colour scheme (LOOK260, D442, D459, D461, D469, D471-D473):** both are CSS only; a layout or a scheme never changes page content (UX-120). Two pickers, **Layout** (the 10 layouts, each with its small picture) and **Colour scheme** (22 ids in three groups: *Colour themes* (the 12 themes, `THEME_CHOICES`), *Terminal palettes* and *Layout palettes* (*{Layout} palette*, 9 of them); plus *Default colours*, which is Terminal Dracula). Each pick applies to the whole page at once, which is the live preview, and saves; the Saving / Saved / Could not save line stays. A line under the lists names the Theme (*Theme: Terminal · Dracula*). Picking a layout keeps the scheme; picking a scheme keeps the layout (D469). **Default:** Terminal with Default colours, for a new user, a signed-out page and after the reset (D469 replaces D326 Radar and CRSP558 Bulletin). **Reset:** saved choices reset once on the update to Terminal and Default colours; the reset covers the layout and the scheme only, mode, text size and graphs are kept (D461, D473); no notice is shown after it (D472). **Size (D471):** a layout's CSS stays in its own chunk, loaded when the layout is picked; the first load carries Terminal's. Where the two older tables below say a layout has its own frame, screens, default theme or visual page, this paragraph replaces them.
+**Theme = Layout + Colour scheme (LOOK260, D442, D459, D461, D469, D471-D473):** both are CSS only; a layout or a scheme never changes page content (UX-120). Two pickers, **Layout** (the 10 layouts, each with its small picture) and **Colour scheme** (one list of 21 schemes, LOOK287: the six colour themes, the six Terminal palettes by their own name (*Green* to *Mocha*, no "Terminal" before it) and the nine layout palettes (*{Layout} palette*); the stored word `default` is read but not offered). Each pick applies to the whole page at once, which is the live preview, and saves; the Saving / Saved / Could not save line stays. A line under the list names the Theme (*Theme: Terminal · Dracula*). Picking a layout applies the layout's own scheme `<slug>-default` (Terminal's is Dracula) and saves both; a scheme picked after it stays with the layout, and picking a scheme keeps the layout (LOOK286). Saves leave in the order of the picks, and a server record asked for before a newer pick never replaces it on screen (LOOK286). **Default:** Terminal with Default colours, for a new user, a signed-out page and after the reset (D469 replaces D326 Radar and CRSP558 Bulletin). **Reset:** saved choices reset once on the update to Terminal and Default colours; the reset covers the layout and the scheme only, mode, text size and graphs are kept (D461, D473); no notice is shown after it (D472). **Size (D471):** a layout's CSS stays in its own chunk, loaded when the layout is picked; the first load carries Terminal's. Where the two older tables below say a layout has its own frame, screens, default theme or visual page, this paragraph replaces them.
 
 
 | Part | What the user sees | Rules |
 |---|---|---|
 | Layout (component 94) | One card per layout: a small picture drawn in the theme in force, the name, one line, and `Current` on the chosen one. 3 cards a row on a desktop, 2 on a tablet, 1 on a phone. | UX-109, UX-22, UX-60 | LOOK260: a pick applies at once (live preview).
-| Colour scheme (components 42, 95) | LOOK260: one list of 22 schemes in three groups with *Default colours* first; no scheme belongs to a layout. Each row has a dark and a light swatch. | UX-109, UX-104, UX-58 |
+| Colour scheme (components 42, 95) | LOOK287: one list of 21 schemes, no *Default colours* entry, the Terminal palettes named without "Terminal". Each row has a dark and a light swatch drawn in that scheme's own colours. | UX-109, UX-104, UX-58 |
 | Graphs, Mode (component 13) | One short row each: Blocks or Dots; System, Dark or Light. | UX-100 |
 | Text size (component 105) | Seven equal buttons from 70 % to 130 %, 100 % in the middle; 3 + 1 + 3 lines up to 899 px, one row above. One choice has the tab stop; arrows move focus, Enter, Space or a click choose. | UX-109, UX-111, UX-107 |
 
@@ -943,7 +943,7 @@ A row with a path has that test. A row that says NOT YET IMPLEMENTED names the p
 | WC-D10 | Top bar order (D466) | Controls box at the right: version, live mark, Commands, account last; replaces the CRSP792 order. | 2026-12-09 |
 | WC-D11 | Unmounted Overview templates (D467) | Deleted; the parts a view imports stay. | 2026-12-09 |
 | WC-D12 | Lead under titles (D468) | Only Help articles keep it. | 2026-12-09 |
-| WC-D13 | Default look (D469) | Terminal with Dracula for new users and after the reset; replaces D326; picking a layout keeps the scheme. | 2026-12-09 |
+| WC-D13 | Default look (D469, LOOK286) | Terminal with Dracula for new users and after the reset; replaces D326; picking a layout applies that layout's own `<slug>-default` scheme (Dracula for Terminal); a scheme picked after it stays. | 2026-12-11 |
 | WC-D14 | View tabs on a phone (D470) | The 13 tabs wrap. | 2026-12-09 |
 | WC-D15 | Layout CSS size (D471) | Per-layout chunks, loaded on pick. | 2026-12-09 |
 | WC-D16 | Pool > Jobs behaviour (D474) | Terminal's, for all layouts. | 2026-12-09 |

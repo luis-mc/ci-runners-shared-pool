@@ -1,21 +1,23 @@
-// LOOK265 (D459, D461, D469): Settings > Look has two pickers, Layout and Colour scheme. Each pick shows on the whole
-// page at once and is saved; a layout never changes the scheme and a scheme never changes the layout; a reload keeps
-// both; a mirror from before version 2 is ignored; the Theme line names both.
+// LOOK265 (D459, D461, D469), LOOK286, LOOK287: Settings > Look has two pickers, Layout and Colour scheme (one list).
+// Each pick shows on the whole page at once and is saved; picking a layout applies the layout's own scheme, a scheme
+// picked after it stays, and a scheme never changes the layout; a reload keeps both; a mirror from before version 2 is
+// ignored; the Theme line names both.
 import { expect, test, type Page } from '@playwright/test';
 import { signedIn } from './fixtures';
 import { headingShown } from './ux-guards';
 
-const LAYOUTS: [slug: string, name: string][] = [
-  ['current', 'Terminal'],
-  ['radar', 'Radar'],
-  ['bulletin', 'Bulletin'],
-  ['phosphor', 'Phosphor'],
-  ['neon', 'Neon'],
-  ['gates', 'Gate Board'],
-  ['prompt', 'Prompt'],
-  ['mission', 'Mission Control'],
-  ['pixel', 'Pixel'],
-  ['sheet', 'Worksheet'],
+/** Each layout, its name, and the id and name of the scheme it brings (LOOK286; Terminal's paints Dracula, D469). */
+const LAYOUTS: [slug: string, name: string, schemeId: string, schemeName: string][] = [
+  ['current', 'Terminal', 'terminal-dracula', 'Dracula'],
+  ['radar', 'Radar', 'radar-default', 'Radar palette'],
+  ['bulletin', 'Bulletin', 'bulletin-default', 'Bulletin palette'],
+  ['phosphor', 'Phosphor', 'phosphor-default', 'Phosphor CRT palette'],
+  ['neon', 'Neon', 'neon-default', 'Neon palette'],
+  ['gates', 'Gate Board', 'gates-default', 'Gate Board palette'],
+  ['prompt', 'Prompt', 'prompt-default', 'Prompt palette'],
+  ['mission', 'Mission Control', 'mission-default', 'Mission Control palette'],
+  ['pixel', 'Pixel', 'pixel-default', 'Pixel palette'],
+  ['sheet', 'Worksheet', 'sheet-default', 'Worksheet palette'],
 ];
 
 /** The server keeps what the page PUTs and gives it back on GET, as the real controller does. */
@@ -54,7 +56,7 @@ const layoutCard = (page: Page, slug: string) =>
 const scheme = (page: Page, name: RegExp) => page.getByRole('radio', { name });
 
 test.describe('look picker', () => {
-  test('picking each layout keeps the colour scheme and names the Theme', async ({
+  test("picking each layout applies the layout's own scheme and names the Theme", async ({
     page,
   }) => {
     const puts = await install(page);
@@ -62,26 +64,29 @@ test.describe('look picker', () => {
     const root = page.locator('html');
     await scheme(page, /^Nord/).check({ force: true });
     await expect(root).toHaveAttribute('data-theme-id', 'nord');
-    for (const [slug, name] of LAYOUTS) {
+    for (const [slug, name, schemeId, schemeName] of [...LAYOUTS.slice(1), LAYOUTS[0]!]) {
       await layoutCard(page, slug).click();
       await expect(root).toHaveAttribute('data-layout', slug);
-      await expect(root).toHaveAttribute('data-theme-id', 'nord');
-      await expect(page.getByText(`Theme: ${name} · Nord`)).toBeVisible();
+      await expect(root).toHaveAttribute('data-theme-id', schemeId);
+      await expect(page.getByText(`Theme: ${name} · ${schemeName}`)).toBeVisible();
       await expect(layoutCard(page, slug)).toHaveAttribute('aria-pressed', 'true');
+      await expect(scheme(page, new RegExp(`^${schemeName}`))).toBeChecked();
     }
-    // A layout pick sends the layout only.
+    // A layout pick sends the layout with its own scheme.
     for (const body of puts.filter((b) => 'layout' in b))
-      expect(Object.keys(body)).toEqual(['layout']);
+      expect(Object.keys(body).sort()).toEqual(['layout', 'theme']);
   });
 
-  test('picking a colour scheme keeps the layout', async ({ page }) => {
+  test('picking a colour scheme keeps the layout, and the scheme picked after the layout stays', async ({
+    page,
+  }) => {
     const puts = await install(page);
     await open(page);
     const root = page.locator('html');
     await layoutCard(page, 'neon').click();
     await expect(root).toHaveAttribute('data-layout', 'neon');
     for (const [name, id] of [
-      [/^Terminal Amber/, 'terminal-amber'],
+      [/^Amber/, 'terminal-amber'],
       [/^Radar palette/, 'radar-default'],
       [/^Gruvbox/, 'gruvbox'],
     ] as const) {
@@ -90,8 +95,52 @@ test.describe('look picker', () => {
       await expect(root).toHaveAttribute('data-layout', 'neon');
     }
     await expect(page.getByText('Theme: Neon · Gruvbox')).toBeVisible();
-    for (const body of puts.filter((b) => 'theme' in b))
+    for (const body of puts.filter((b) => !('layout' in b)))
       expect(Object.keys(body)).toEqual(['theme']);
+    // The saves reached the server in the order of the picks: the last pick is the one it keeps.
+    await expect.poll(() => puts.at(-1)).toEqual({ theme: 'gruvbox' });
+  });
+
+  test('the picked scheme sticks across a reload, even right after a layout pick', async ({
+    page,
+  }) => {
+    await install(page);
+    await open(page);
+    const root = page.locator('html');
+    await layoutCard(page, 'radar').click();
+    await scheme(page, /^Mocha/).check({ force: true });
+    await expect(root).toHaveAttribute('data-theme-id', 'terminal-mocha');
+    await page.reload();
+    await headingShown(page);
+    await expect(root).toHaveAttribute('data-layout', 'radar');
+    await expect(root).toHaveAttribute('data-theme-id', 'terminal-mocha');
+    await expect(scheme(page, /^Mocha/)).toBeChecked();
+    await expect(page.getByText('Theme: Radar · Mocha')).toBeVisible();
+  });
+
+  test('offers one scheme list with no Default entry and no "Terminal" names, each swatch in its own colours', async ({
+    page,
+  }) => {
+    await install(page);
+    await open(page);
+    const list = page.getByRole('group', { name: 'Colour scheme' });
+    await expect(list.getByRole('radio')).toHaveCount(21);
+    await expect(page.getByRole('radio', { name: /^Default colours/ })).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: /^Terminal / })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'Terminal palettes' })).toHaveCount(0);
+    // Each Terminal palette swatch draws its own primary colour, not the Terminal base (btop, Dracula and Mocha share a black page).
+    const pageColour = (name: string) =>
+      list
+        .getByRole('img', { name })
+        .evaluate((el) =>
+          getComputedStyle(el).getPropertyValue('--ds-color-primary').trim(),
+        );
+    const dark = await Promise.all(
+      ['Green', 'Amber', 'Ice', 'btop', 'Dracula', 'Mocha'].map((n) =>
+        pageColour(`${n}, Dark`),
+      ),
+    );
+    expect(new Set(dark).size).toBe(dark.length);
   });
 
   test('a reload keeps both', async ({ page }) => {

@@ -4530,13 +4530,13 @@ The Look settings page (Layout and Colour scheme), added by LOOK260 for the Them
 | Colour scheme | The row title of the scheme list. |
 | How the console is drawn. Every layout shows the same pages. | The hint of the Layout row. |
 | The colours. Any scheme works with any layout. | The hint of the Colour scheme row. |
+| Colour scheme | The name of the one scheme list (LOOK287; read by a screen reader, the row title shows it). |
+| Phosphor; Tokyo Night; Catppuccin; Gruvbox; Solarized; Nord; Green; Amber; Ice; btop; Dracula; Mocha | The 12 schemes at the top of the one list, in this order (LOOK287): the six Terminal palettes are named without "Terminal". |
 | Terminal; Radar; Bulletin; Phosphor; Neon; Gate Board; Prompt; Mission Control; Pixel; Worksheet | The ten layout names, in this order (existing words, listed once here). |
-| Colour themes | The group of the 12 colour themes. |
-| Terminal palettes | The group of the six Terminal palettes. |
-| Layout palettes | The group of the nine palettes that were each layout's own. |
-| Default colours | The scheme `default`: Terminal Dracula. |
+| Colour themes; Terminal palettes; Layout palettes | No longer shown (LOOK287): the three groups are one list. |
+| Default colours | No longer shown (LOOK287): the stored `default` checks the scheme it paints. |
 | Radar palette; Bulletin palette; Phosphor CRT palette; Neon palette; Gate Board palette; Prompt palette; Mission Control palette; Pixel palette; Worksheet palette | The name of each layout palette: *{Layout} palette*. |
-| Theme: {layout} · {scheme} | The line under the two lists that names the Theme in force. |
+| Theme: {layout} · {scheme} | The line under the list that names the Theme in force. |
 | Signed in to GitHub | The accessible label of the account button's dot while the GitHub sign-in is active. |
 | GitHub sign-in ended | The accessible label of the account button's dot when the sign-in ended (existing word, now also shown while it is active). |
 

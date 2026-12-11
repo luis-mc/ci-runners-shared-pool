@@ -111,57 +111,61 @@ describe('Appearance (UX-60)', () => {
 });
 
 describe('Colour themes (UX-60)', () => {
-  it('has the Colour scheme in three groups (themes, Terminal palettes, layout palettes), 22 cards, Terminal Dracula by default (D459, D461)', async () => {
+  it('has the Colour scheme as one list of 21 cards, no Default entry, no "Terminal" before a palette, Dracula by default (LOOK287, D469)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-theme-name');
     renderApp(signedIn(), '/settings/look');
-    const themes = await screen.findByRole('group', { name: 'Colour themes' });
-    expect(screen.queryByRole('group', { name: 'Look' })).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Palette' })).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Theme' })).toBeNull();
-    const values = (g: HTMLElement) =>
-      within(g)
-        .getAllByRole('radio')
-        .map((r) => (r as HTMLInputElement).value);
-    expect(values(themes)).toEqual([
-      'default',
+    const list = await screen.findByRole('group', { name: 'Colour scheme' });
+    for (const gone of [
+      'Look',
+      'Palette',
+      'Theme',
+      'Colour themes',
+      'Terminal palettes',
+      'Layout palettes',
+    ])
+      expect(screen.queryByRole('group', { name: gone })).toBeNull();
+    const values = within(list)
+      .getAllByRole('radio')
+      .map((r) => (r as HTMLInputElement).value);
+    expect(values).toEqual([
       'phosphor',
       'tokyo-night',
       'catppuccin',
       'gruvbox',
       'solarized',
       'nord',
-    ]);
-    const terminal = screen.getByRole('group', { name: 'Terminal palettes' });
-    expect(values(terminal)).toEqual([
       'terminal-green',
       'terminal-amber',
       'terminal-ice',
       'terminal-btop',
       'terminal-dracula',
       'terminal-mocha',
+      'radar-default',
+      'bulletin-default',
+      'phosphor-default',
+      'neon-default',
+      'gates-default',
+      'prompt-default',
+      'mission-default',
+      'pixel-default',
+      'sheet-default',
     ]);
-    const palettes = screen.getByRole('group', { name: 'Layout palettes' });
-    expect(values(palettes)).toHaveLength(9);
+    expect(within(list).queryByRole('radio', { name: /^Default colours/ })).toBeNull();
+    expect(within(list).queryByRole('radio', { name: /^Terminal / })).toBeNull();
     // Every card shows a dark and a light swatch (component 95).
-    const all = [themes, terminal, palettes];
-    expect(
-      all.reduce((n, g) => n + g.querySelectorAll('.ds-theme-swatch').length, 0),
-    ).toBe(44);
-    expect(themes.querySelectorAll('.ds-theme-preview')).toHaveLength(0);
-    expect(within(themes).getByRole('img', { name: 'Nord, Light' })).toBeTruthy();
-    const amberLight = within(terminal).getByRole('img', {
-      name: 'Terminal Amber, Light',
-    });
+    expect(list.querySelectorAll('.ds-theme-swatch')).toHaveLength(42);
+    expect(list.querySelectorAll('.ds-theme-preview')).toHaveLength(0);
+    expect(within(list).getByRole('img', { name: 'Nord, Light' })).toBeTruthy();
+    const amberLight = within(list).getByRole('img', { name: 'Amber, Light' });
     expect(amberLight.getAttribute('data-pal')).toBe('amber');
     expect(amberLight.getAttribute('data-theme')).toBe('light');
-    const amber = within(terminal).getByRole('img', { name: 'Terminal Amber, Dark' });
+    const amber = within(list).getByRole('img', { name: 'Amber, Dark' });
     expect(amber.getAttribute('data-theme-name')).toBe('terminal');
     expect(amber.getAttribute('data-pal')).toBe('amber');
     // A new user: Terminal with Dracula, and the Theme line says so (D469).
     expect(
-      within(terminal).getByRole<HTMLInputElement>('radio', { name: /^Terminal Dracula/ })
-        .checked,
+      within(list).getByRole<HTMLInputElement>('radio', { name: /^Dracula/ }).checked,
     ).toBe(true);
     expect(screen.getByText('Theme: Terminal · Dracula')).toBeTruthy();
   });
@@ -170,11 +174,11 @@ describe('Colour themes (UX-60)', () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-pal');
     renderApp(signedIn(), '/settings/look');
-    fireEvent.click(await screen.findByRole('radio', { name: /^Terminal Amber/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /^Amber/ }));
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
     expect(document.documentElement.getAttribute('data-pal')).toBe('amber');
     expect(mirror().theme).toBe('terminal-amber');
-    fireEvent.click(screen.getByRole('radio', { name: /^Terminal Green/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Green/ }));
     expect(document.documentElement.hasAttribute('data-pal')).toBe(false);
     expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
     fireEvent.click(screen.getByRole('radio', { name: /^Gruvbox/ }));
@@ -191,8 +195,7 @@ describe('Colour themes (UX-60)', () => {
     });
     renderApp(a, '/settings/look');
     expect(
-      (await screen.findByRole<HTMLInputElement>('radio', { name: /^Terminal Ice/ }))
-        .checked,
+      (await screen.findByRole<HTMLInputElement>('radio', { name: /^Ice/ })).checked,
     ).toBe(true);
     expect(document.documentElement.getAttribute('data-pal')).toBe('ice');
   });
@@ -215,7 +218,7 @@ describe('Colour themes (UX-60)', () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-graphs');
     renderApp(signedIn(), '/settings/look');
-    await screen.findByRole('group', { name: 'Colour themes' });
+    await screen.findByRole('group', { name: 'Colour scheme' });
     // A colour theme shows it, and Blocks is the default.
     const graphs = screen.getByRole('group', { name: 'Graphs' });
     expect(
@@ -226,7 +229,7 @@ describe('Colour themes (UX-60)', () => {
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
     expect(mirror().graphs).toBe('dots');
     // The choice stays when the theme changes, to a Terminal theme and to another colour theme.
-    fireEvent.click(screen.getByRole('radio', { name: /^Terminal Mocha/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /^Mocha/ }));
     expect(screen.getByRole('group', { name: 'Graphs' })).toBeTruthy();
     expect(document.documentElement.getAttribute('data-graphs')).toBe('dotted');
     fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
@@ -250,7 +253,7 @@ describe('Colour themes (UX-60)', () => {
     ] as const) {
       fireEvent.click(
         await screen.findByRole('radio', {
-          name: new RegExp(`^Terminal ${name}`),
+          name: new RegExp(`^${name}`),
         }),
       );
       expect(document.documentElement.getAttribute('data-theme-name')).toBe('terminal');
@@ -262,7 +265,7 @@ describe('Colour themes (UX-60)', () => {
   it('shows Layout, Colour scheme, Graphs, Text size and Mode in that order, Graphs and Mode one row each (UX-100)', async () => {
     renderApp(signedIn(), '/settings/look');
     await screen.findByRole('group', { name: 'Layout' });
-    const order = ['Layout', 'Colour themes', 'Graphs', 'Text size', 'Mode'].map((n) =>
+    const order = ['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode'].map((n) =>
       n === 'Text size'
         ? screen.getByRole('radiogroup', { name: n })
         : screen.getByRole('group', { name: n }),
@@ -331,7 +334,7 @@ describe('Colour themes (UX-60)', () => {
     expect(screen.queryByLabelText('Text size', { selector: 'select' })).toBeNull();
   });
 
-  it('changing the layout keeps the route and the theme', async () => {
+  it("changing the layout keeps the route and applies the layout's own scheme (LOOK286)", async () => {
     const a = signedIn().on('PUT', '/api/v1/me/preferences', (c) => c.body);
     renderApp(a, '/settings/look');
     fireEvent.click(await screen.findByRole('radio', { name: /^Nord/ }));
@@ -341,9 +344,9 @@ describe('Colour themes (UX-60)', () => {
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(2));
     expect(a.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([
       { theme: 'nord' },
-      { layout: 'prompt' },
+      { layout: 'prompt', theme: 'prompt-default' },
     ]);
-    expect(mirror().theme).toBe('nord');
+    expect(mirror().theme).toBe('prompt-default');
     expect(mirror().layout).toBe('prompt');
     expect(document.documentElement.getAttribute('data-layout')).toBe('prompt');
     // The route stays: Settings, Look is still on screen.
@@ -495,13 +498,16 @@ describe('Default layout (CRSP558)', () => {
     await waitFor(() => expect(pressed(layout)).toEqual(['current']));
     fireEvent.click(within(layout).getByRole('button', { name: /^Radar/ }));
     await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(1));
-    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({ layout: 'radar' });
+    expect(a.calls.find((c) => c.method === 'PUT')?.body).toEqual({
+      layout: 'radar',
+      theme: 'radar-default',
+    });
     expect(mirror().layout).toBe('radar');
     expect(mirror().v).toBe(2);
     expect(document.documentElement.getAttribute('data-layout')).toBe('radar');
   });
 
-  it('picking a layout keeps the colour scheme, and picking a scheme keeps the layout (D469)', async () => {
+  it("picking a layout applies the layout's own scheme, and a scheme picked after it stays with the layout (LOOK286)", async () => {
     const a = look().on('PUT', '/api/v1/me/preferences', (c) => c.body);
     renderApp(a, '/settings/look', fresh);
     const layout = await screen.findByRole('group', { name: 'Layout' });
@@ -509,12 +515,22 @@ describe('Default layout (CRSP558)', () => {
     fireEvent.click(within(layout).getByRole('button', { name: /^Neon/ }));
     const root = document.documentElement;
     expect(root.getAttribute('data-layout')).toBe('neon');
-    expect(root.getAttribute('data-theme-id')).toBe('nord');
-    expect(screen.getByText('Theme: Neon · Nord')).toBeTruthy();
+    expect(root.getAttribute('data-theme-id')).toBe('neon-default');
+    expect(screen.getByText('Theme: Neon · Neon palette')).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLInputElement>('radio', { name: /^Neon palette/ }).checked,
+    ).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: /^Radar palette/ }));
     expect(root.getAttribute('data-layout')).toBe('neon');
     expect(root.getAttribute('data-theme-id')).toBe('radar-default');
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
     expect(mirror()).toMatchObject({ v: 2, layout: 'neon', theme: 'radar-default' });
+    // Each save went out in the order of the picks, so the last one is what the server keeps.
+    await waitFor(() => expect(a.count('PUT', '/api/v1/me/preferences')).toBe(3));
+    expect(a.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([
+      { theme: 'nord' },
+      { layout: 'neon', theme: 'neon-default' },
+      { theme: 'radar-default' },
+    ]);
   });
 });
