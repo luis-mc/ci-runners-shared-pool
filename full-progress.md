@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 04:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 04:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**47**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**179**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**47**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-153
-  R153 agents :active, r153p0, 2026-12-11T03:40, 2026-12-11T05:10
-  R153 ci :r153p1, 2026-12-11T05:10, 2026-12-11T05:35
-  R153 merge :r153p2, 2026-12-11T05:35, 2026-12-11T05:40
-  R153 Live :milestone, r153m, 2026-12-11T05:40, 0m
+  R153 agents :active, r153p0, 2026-12-11T04:57, 2026-12-11T06:00
+  R153 ci :r153p1, 2026-12-11T06:00, 2026-12-11T06:25
+  R153 merge :r153p2, 2026-12-11T06:25, 2026-12-11T06:30
+  R153 Live :milestone, r153m, 2026-12-11T06:30, 0m
 ```
 
 ### RELEASE-153 — Release: console Look settings fix
@@ -31,19 +31,19 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~05:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~06:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>03:40</sub> | <sub>05:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>05:10</sub> | <sub>05:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>05:35</sub> | <sub>05:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>04:57</sub> | <sub>06:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>06:00</sub> | <sub>06:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>06:25</sub> | <sub>06:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~05:10</sub> | <sub>—</sub> |
-| <sub>`LOOK287`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec ~05:10</sub> | <sub>—</sub> |
-| <sub>`OPS107`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>11 Dec ~04:40</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~06:00</sub> | <sub>—</sub> |
+| <sub>`LOOK287`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec ~06:00</sub> | <sub>—</sub> |
+| <sub>`OPS107`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>11 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 
 </details>
 
@@ -383,7 +383,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>239</sub> | <sub>298</sub> | <sub>81%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>0</sub> | <sub>96</sub> | <sub>107</sub> | <sub>95%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>1</sub> | <sub>96</sub> | <sub>107</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
