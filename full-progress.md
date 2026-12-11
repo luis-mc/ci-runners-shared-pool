@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 10 Dec 2026, 23:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.48.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 03:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**57**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**44**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,9 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-153
-  R153 agents :active, r153p0, 2026-12-10T22:47, 2026-12-11T00:15
-  R153 ci :r153p1, 2026-12-11T00:15, 2026-12-11T00:40
-  R153 merge :r153p2, 2026-12-11T00:40, 2026-12-11T00:45
+  R153 agents :done, r153p0, 2026-12-10T22:47, 2026-12-11T00:15
+  R153 ci :done, r153p1, 2026-12-11T00:15, 2026-12-11T00:40
+  R153 merge :done, r153p2, 2026-12-11T00:40, 2026-12-11T00:45
   R153 Live :milestone, r153m, 2026-12-11T00:45, 0m
 ```
 
@@ -35,9 +35,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:47</sub> | <sub>00:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:15</sub> | <sub>00:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>22:47</sub> | <sub>00:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>00:15</sub> | <sub>00:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
