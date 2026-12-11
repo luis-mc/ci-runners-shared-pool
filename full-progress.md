@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 10:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 10:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -49,7 +49,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -58,6 +58,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK301`</sub> | <sub>Prototype: Run Summary entry named and styled as the run's main view</sub> | <sub>11 Dec ~10:31</sub> | <sub>done locally, checks passed</sub> |
 | <sub>`LOOK303`</sub> | <sub>Prototype: job state colours distinct in every layout and scheme</sub> | <sub>11 Dec ~12:05</sub> | <sub>local Sonnet: tokens+CSS ~50 min, audit all layouts ~20 min</sub> |
+| <sub>`LOOK304`</sub> | <sub>Prototype: Pool views in one row; Runs and Jobs tabs folded</sub> | <sub>11 Dec ~12:20</sub> | <sub>local Sonnet: routes+tabs+switch ~60 min, checks ~20 min</sub> |
 
 </details>
 
@@ -393,7 +394,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1333)
+## All tasks by feature (1334)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -401,7 +402,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>47</sub> | <sub>244</sub> | <sub>302</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>244</sub> | <sub>303</sub> | <sub>82%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>99</sub> | <sub>111</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
