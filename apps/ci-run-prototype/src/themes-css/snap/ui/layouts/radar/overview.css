@@ -229,7 +229,8 @@
     linear-gradient(var(--rdr-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--rdr-grid) 1px, transparent 1px);
   background-size: 32px 32px;
-  border: 1px solid var(--ds-color-border);
+  /* LOOK321: the shared view frame draws the only border; the map sits in it without a card of its own */
+  border: 0;
   min-height: 15rem;
 }
 :root .rdr-ws[data-view='map'] .rdr-stage {
@@ -604,7 +605,12 @@
   font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-num {
-  font-size: max(12px, calc(var(--rdr-u) * 0.9));
+  /* LOOK321: the load word ("CPU 36%") is a little smaller than the names so it fits the pie */
+  font-size: max(11px, calc(var(--rdr-u) * 0.8));
+}
+:root .rdr-svg .rdr-num[data-short='true'] {
+  /* the one-letter word at the small scale also takes a smaller size */
+  font-size: calc(var(--rdr-u) * 0.62);
 }
 :root .rdr-svg .rdr-callout text {
   font-size: max(12px, calc(var(--rdr-u) * 0.9));

@@ -37,6 +37,9 @@ import {
   layoutOrbit,
   machineRects,
   machineParts,
+  loadLabel,
+  smallScale,
+  loadTip,
   needsOwner,
   placeLabels,
   reasonShort,
@@ -299,7 +302,7 @@ function OrbitMapView({
       box(CX, CY, 56, 27),
       ...layout.repos.map((r) => box(r.at.x, r.at.y, 19)),
       ...layout.tokens.map((t) => box(t.at.x, t.at.y, 14)),
-      ...layout.machines.flatMap((m) => machineRects(m.at, m.machine.name, met)),
+      ...layout.machines.flatMap((m) => machineRects(m.at, m.machine.name, met, true)),
       ...layout.done.map((d) => box(d.at.x, d.at.y, 6)),
       ...[...labels.repo.values()].map((l) => {
         const w = met.w(l.text);
@@ -590,7 +593,13 @@ function OrbitMapView({
                   </tspan>
                 ))}
               </text>
-              <g className="rdr-load" data-over={mc.over ? 'true' : undefined}>
+              <g
+                className="rdr-load"
+                data-over={mc.over ? 'true' : undefined}
+                role="img"
+                aria-label={loadTip(mc)}
+              >
+                <title>{loadTip(mc)}</title>
                 <rect
                   className="rdr-load__track"
                   x={p.bar.x}
@@ -616,9 +625,8 @@ function OrbitMapView({
                     height={p.bar.h + 6}
                   />
                 ) : null}
-                <text x={p.num.x} y={p.num.y} className="rdr-num">
-                  {mc.load === null ? '–' : Math.round(mc.load)}
-                  {mc.over ? '▲' : ''}
+                <text x={p.num.x} y={p.num.y} textAnchor="middle" className="rdr-num" data-short={smallScale(met) ? 'true' : undefined}>
+                  {loadLabel(mc, smallScale(met))}
                 </text>
               </g>
             </g>

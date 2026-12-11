@@ -499,7 +499,7 @@ export const OrbitMotion = memo(OrbitMotionView);
 
 /** LOOK320 (owner 11 Dec): the pulse: at rest the step rings are thin and muted; a soft wave leaves the centre every
  * `--ds-duration-pulse` and brightens each ring in turn as it passes, in the ring's severity colour (yellow: jobs wait
- * there; red: they need you). Off with its switch; none under reduced motion (the rings keep a soft tint instead); the
+ * there; red: they need you); a ring with no job is skipped (it keeps its time slot and stays muted). Off with its switch; none under reduced motion (the rings keep a soft tint instead); the
  * demo clock freezes it. */
 function OrbitPulseView({
   model,
@@ -540,7 +540,8 @@ function OrbitPulseView({
     <g className="rdr-pulse" aria-hidden="true">
       {RING_GATES.map((gid) => {
         const n = model.stops[gid].length;
-        const level = pulseLevel(now, GATE_R[gid], period, RIM_R);
+        // an empty ring is skipped but keeps its time slot: the level still comes from the ring's radius, so the tempo and the cycle stay the same
+        const level = n === 0 ? 0 : pulseLevel(now, GATE_R[gid], period, RIM_R);
         return (
           <circle
             key={gid}

@@ -67,6 +67,24 @@ export const WORDS = {
   },
   of: 'of',
   overBudget: 'over budget',
+  /** LOOK321: the load bar under a machine's name says which load it shows (the one closest to its limit). */
+  load: {
+    cpu: 'CPU',
+    memory: 'Mem',
+    cpuShort: 'C',
+    memoryShort: 'M',
+    cpuLong: 'CPU',
+    memoryLong: 'Memory',
+    over: 'over',
+    unknown: 'Load not reported',
+    text: (metric: string, pct: number, over: boolean) => `${metric} ${Math.round(pct)}%${over ? '▲' : ''}`,
+    tip: (metric: string, pct: number, limit: number | null, over: boolean) => {
+      if (limit === null) return `${metric} ${Math.round(pct)}%, no limit set`;
+      const l = Math.round(limit);
+      const an = /^(8|11|18)/.test(String(l)) ? 'an' : 'a';
+      return `${metric} ${Math.round(pct)}% of ${an} ${l}% limit${over ? ' — over' : ' for crsp'}`;
+    },
+  },
   machineState: {
     online: 'Taking jobs',
     busy: 'Busy',

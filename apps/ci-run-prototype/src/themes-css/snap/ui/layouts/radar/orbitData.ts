@@ -193,35 +193,43 @@ export function nameLines(name: string): string[] {
   return [name.slice(0, best), name.slice(best + 1)];
 }
 
+/** LOOK321: at the small scale (the label is large in drawing units) the load word is one letter: "C 10%", "M 72%". */
+export const smallScale = (m: Metrics): boolean => m.fs > 20;
+
 /** The parts of a machine's mark in the pie, a column centred on its place: the box (its state glyph), its name in one or
- * two lines, then its load bar with the number. */
+ * two lines, then its load bar with its metric and number under it. */
 export function machineParts(at: Pt, name: string, m: Metrics) {
   const lines = nameLines(name);
   const lh = m.fs * 1.1;
   const nameY = lines.map((_, i) => at.y + 20 + m.fs * 0.95 + i * lh);
-  const barY = at.y + 20 + lines.length * lh + 5;
+  const barY = at.y + 20 + lines.length * lh + 5 + m.fs * 0.3;
   return {
     lines,
     nameY,
     box: { x: at.x - 20, y: at.y - 20, s: 40 },
-    bar: { x: at.x - 44, y: barY, w: 56, h: 7 },
-    num: { x: at.x + 18, y: barY + 7 },
+    bar: { x: at.x - 28, y: barY, w: 56, h: 7 },
+    num: { x: at.x, y: barY + 7 + m.fs * 0.85 + 2 },
   };
 }
 
 /** What a machine takes: its box, its name and its load bar. */
-export function machineRects(at: Pt, name: string, m: Metrics): Rect[] {
+export function machineRects(at: Pt, name: string, m: Metrics, tight = false): Rect[] {
   const p = machineParts(at, name, m);
   const nw = Math.max(...p.lines.map((l) => m.w(l)));
   return [
     box(at.x, at.y, 20),
     {
-      x0: at.x - nw / 2,
+      x0: at.x - nw / 2 - (tight ? 0 : 4),
       y0: (p.nameY[0] ?? at.y) - m.fs * 0.85,
-      x1: at.x + nw / 2,
-      y1: (p.nameY[p.nameY.length - 1] ?? at.y) + 4,
+      x1: at.x + nw / 2 + (tight ? 0 : 4),
+      y1: (p.nameY[p.nameY.length - 1] ?? at.y) + 4 + (tight ? 0 : m.fs * 0.3),
     },
-    { x0: p.bar.x, y0: p.bar.y - 3, x1: p.num.x + m.w('00▲'), y1: p.bar.y + p.bar.h + 3 },
+    {
+      x0: at.x - Math.max(28, m.w(smallScale(m) ? 'M 100%▲' : 'Mem 100%▲') / 2) - (tight ? 0 : smallScale(m) ? 10 : 4),
+      y0: p.bar.y - 3,
+      x1: at.x + Math.max(28, m.w(smallScale(m) ? 'M 100%▲' : 'Mem 100%▲') / 2) + (tight ? 0 : smallScale(m) ? 10 : 4),
+      y1: p.num.y + 4 + (tight ? 0 : 2 + m.fs * (smallScale(m) ? 1 : 0.6)),
+    },
   ];
 }
 
@@ -348,6 +356,25 @@ export interface OrbitMachine {
   /** The budget of that same load in percent, or null. */
   budget: number | null;
   over: boolean;
+  /** LOOK321: which load `load` is, so the bar can say it. */
+  metric: LoadMetric;
+}
+
+export type LoadMetric = 'cpu' | 'memory';
+
+/** LOOK321: the words of a machine's load bar: the number with its metric ("CPU 10%", "Mem 72%▲"), or a dash when unknown. */
+export function loadLabel(mc: { load: number | null; over: boolean; metric: LoadMetric }, short = false): string {
+  if (mc.load === null) return '–';
+  const w = WORDS.load;
+  const name = mc.metric === 'cpu' ? (short ? w.cpuShort : w.cpu) : short ? w.memoryShort : w.memory;
+  return w.text(name, mc.load, mc.over);
+}
+
+/** LOOK321: the tooltip and accessible name of a machine's load bar. */
+export function loadTip(mc: { load: number | null; budget: number | null; over: boolean; metric: LoadMetric }): string {
+  if (mc.load === null) return WORDS.load.unknown;
+  const w = WORDS.load;
+  return w.tip(mc.metric === 'cpu' ? w.cpuLong : w.memoryLong, mc.load, mc.budget, mc.over);
 }
 
 export interface OrbitSystem {
@@ -405,6 +432,7 @@ function loadOf(m: ScreenMachine): {
   load: number | null;
   budget: number | null;
   over: boolean;
+  metric: LoadMetric;
 } {
   const cpu = m.load?.cpu_pct;
   const mem = m.load?.memory_pct;
@@ -418,7 +446,7 @@ function loadOf(m: ScreenMachine): {
   const over =
     (cpu !== undefined && bc !== undefined && cpu > bc) ||
     (mem !== undefined && bm !== undefined && mem > bm);
-  return { load: load ?? null, budget: budget ?? null, over };
+  return { load: load ?? null, budget: budget ?? null, over, metric: pickMem ? 'memory' : 'cpu' };
 }
 
 const startedKey = (j: ScreenJob) => j.started_at ?? '';
