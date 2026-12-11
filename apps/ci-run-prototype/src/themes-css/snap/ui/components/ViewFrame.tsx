@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from './Button';
 import type { FilterDef } from './FilterBar';
 import { PageControls } from './layout';
+import { Pane } from './Pane';
 
 export interface ViewFrameWords {
   enter: string;
@@ -32,14 +33,23 @@ export function filterLine(filters: readonly FilterDef[]): string {
 
 export function ViewFrame({
   children,
-  filters = [],
   controls,
+  switcher,
+  title,
+  count,
   words,
 }: {
   children: ReactNode;
-  /** The view's control row (the Runs | Jobs switch, the filter bar): drawn above the view, with Full screen at its end. */
+  /** Line 1 of the controls: the Runs | Jobs switch, with Full screen at the end of the same line. */
+  switcher?: ReactNode;
+  /** Line 2 of the controls: the filter bar. Never on the line of the switch and Full screen. */
   controls?: ReactNode;
   filters?: readonly FilterDef[] | undefined;
+  /** The title of the ONE frame every view of Pool is drawn in (Timeline, Board, Radar, Pool map, History): the same
+   * pane, border, title and inset, at the same place under the control lines (LOOK318). */
+  title: string;
+  /** The number after the title: ┤ Timeline 5 ├. */
+  count?: number | undefined;
   words: ViewFrameWords;
 }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -98,26 +108,22 @@ export function ViewFrame({
     return () => cancelAnimationFrame(id);
   }, [mode]);
 
-  const line = filterLine(filters);
   return (
     <div className="ds-view-frame" ref={frame} data-full={mode || undefined}>
       <PageControls>
-        {mode ? (
-          line ? (
-            <span className="ds-view-frame__filters" aria-label={words.filters}>
-              {line}
-            </span>
-          ) : null
-        ) : (
-          controls
-        )}
+        {mode ? null : switcher}
         <span className="ds-view-frame__button" ref={button}>
           <Button onPress={toggle} pressed={mode !== false}>
             {mode ? words.exit : words.enter} <kbd className="ds-kbd">f</kbd>
           </Button>
         </span>
       </PageControls>
-      <div className="ds-view-frame__body">{children}</div>
+      {controls ? <PageControls>{controls}</PageControls> : null}
+      <div className="ds-view-frame__body">
+        <Pane title={title} count={count}>
+          {children}
+        </Pane>
+      </div>
       {mode === 'api' ? <span className="ds-view-frame__crt" aria-hidden="true" /> : null}
     </div>
   );

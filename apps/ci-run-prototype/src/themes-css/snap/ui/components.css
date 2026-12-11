@@ -2426,6 +2426,13 @@ legend > .ds-field__changed {
   outline: var(--ds-border-thin) solid var(--ds-color-primary);
   outline-offset: calc(var(--ds-border-thin) * -2);
 }
+.ds-chip[data-toggle]::before {
+  content: '○' / '';
+  flex: none;
+}
+.ds-chip[data-toggle][aria-pressed='true']::before {
+  content: '✓' / '';
+}
 .ds-chip[aria-pressed='true']:focus-visible {
   outline: var(--ds-focus-width) solid var(--ds-color-focus);
   outline-offset: var(--ds-focus-offset);
@@ -6541,7 +6548,8 @@ a.ds-stat:focus-visible {
 }
 .ds-filter-bar__count {
   font-size: var(--ds-size-1);
-  color: var(--ds-color-primary);
+  /* LOOK318 (C): a readable text token; the primary colour is a dark fill in some schemes (Bulletin) and unreadable as text. */
+  color: var(--ds-color-text);
   white-space: nowrap;
 }
 /* CRSP742 (UX-11): the filters folded behind "More filters" open on a row of their own under the toolbar. */
@@ -9644,34 +9652,43 @@ button.ds-stepboard__more {
   margin-inline-start: auto;
   align-self: flex-start;
 }
-/* LOOK314: the view's control row is compact (tighter gaps and side padding, same height and touch target) so the switch, the
-   State toggle, the three filters, the count and Full screen fit one line at a content width of about 1190 px. */
-.ds-view-frame > .ds-page-controls {
-  column-gap: var(--ds-space-2);
-}
-.ds-view-frame > .ds-page-controls .ds-list-toolbar {
-  column-gap: var(--ds-space-2);
-}
-.ds-view-frame > .ds-page-controls .ds-button {
-  padding-inline: var(--ds-space-2);
-}
-.ds-view-frame > .ds-page-controls .ds-filter {
-  gap: var(--ds-space-1);
-}
-.ds-view-frame > .ds-page-controls > .ds-filter-bar {
-  flex: 0 1 auto;
-}
-.ds-view-frame > .ds-page-controls .ds-chip {
-  padding-inline: var(--ds-space-2);
-}
-.ds-view-frame > .ds-page-controls .ds-filter .ds-input.ds-filter__box {
-  padding-inline: var(--ds-space-2);
-}
-.ds-view-frame > .ds-page-controls .ds-filter__name {
-  font-size: var(--ds-size-caption);
-}
-.ds-view-frame > .ds-page-controls .ds-segmented__option {
-  padding-inline: var(--ds-space-2);
+/* LOOK318: the frame draws TWO control lines. Line 1: the Runs | Jobs switch (start) and Full screen (end). Line 2: the
+   filters. The two never share a line, so nothing is squeezed and the count adds no row. LOOK318 (A): from 1300 px the
+   filter line is ONE row, State chips or Failed toggle, the three boxes, the count, "N filter on" and Clear, at compact
+   sizing (smaller side padding and gaps; the 44 px height stays); under 1300 px it wraps as before. */
+@media (min-width: 1300px) {
+  .ds-view-frame > .ds-page-controls .ds-list-toolbar {
+    flex-wrap: nowrap;
+    column-gap: var(--ds-space-2);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter,
+  .ds-view-frame > .ds-page-controls .ds-filter .ds-chips {
+    flex-wrap: nowrap;
+    gap: var(--ds-space-1);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter__name {
+    white-space: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip-row__area {
+    flex: none;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip-row__wrap {
+    flex-wrap: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip {
+    white-space: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-button,
+  .ds-view-frame > .ds-page-controls .ds-chip,
+  .ds-view-frame > .ds-page-controls .ds-filter .ds-input.ds-filter__box {
+    padding-inline: var(--ds-space-2);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter__name {
+    font-size: var(--ds-size-caption);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter-bar__on {
+    gap: var(--ds-space-1);
+  }
 }
 .ds-view-frame__filters {
   margin-inline-end: auto;
@@ -9680,6 +9697,11 @@ button.ds-stepboard__more {
 }
 .ds-view-frame__body {
   min-inline-size: 0;
+  /* LOOK318: a frame title is cut into its border, half above it: this room keeps it a token space clear of the control row. */
+  padding-block-start: var(--ds-space-3);
+}
+.ds-view-frame[data-full] .ds-view-frame__body {
+  padding-block-start: 0;
 }
 .ds-view-frame[data-full] > .ds-page-controls {
   inline-size: 100%;

@@ -11,7 +11,6 @@ import {
   MoreSection,
   Page,
   ViewFrame,
-  Pane,
   SelectField,
   Text,
 } from '@snap/ui';
@@ -99,12 +98,13 @@ function JobsHistory({ reload }: { reload: () => void }) {
           return (
             <>
               <ViewFrame
+                title="Finished jobs"
+                count={rows.length}
                 filters={defs}
                 words={FRAME_WORDS}
+                switcher={<ShowSwitch value="jobs" />}
                 controls={
-                  <>
-                    <ShowSwitch value="jobs" />
-                    <FilterBar
+                  <FilterBar
                       label="Finished jobs"
                       search={{
                         value: f.q ?? '',
@@ -119,16 +119,13 @@ function JobsHistory({ reload }: { reload: () => void }) {
                       fold={false}
                       count={`${plural(rows.length, 'job', 'jobs')}, newest first, of ${total}`}
                     />
-                  </>
                 }
               >
-                <Pane title="Finished jobs" count={rows.length}>
-                  {rows.length === 0 ? (
-                    <Empty title={WORDS.noFinishedJob} />
-                  ) : (
-                    <JobsByRun caption="Finished jobs" jobs={rows} time="history" />
-                  )}
-                </Pane>
+                {rows.length === 0 ? (
+                  <Empty title={WORDS.noFinishedJob} />
+                ) : (
+                  <JobsByRun caption="Finished jobs" jobs={rows} time="history" />
+                )}
               </ViewFrame>
               <MoreSection>
                 <SelectField

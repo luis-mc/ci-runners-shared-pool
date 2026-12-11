@@ -212,6 +212,7 @@ export function Chip({
   removes = false,
   name,
   tip,
+  toggle = false,
 }: {
   pressed?: boolean | undefined;
   onPress: () => void;
@@ -229,11 +230,14 @@ export function Chip({
   name?: string | undefined;
   /** The tooltip: the whole text of a clipped chip. */
   tip?: string | undefined;
+  /** An on/off switch rather than one answer of a few: the chip draws a mark (check when on, empty circle when off). */
+  toggle?: boolean | undefined;
 }) {
   return (
     <button
       type="button"
       className="ds-chip"
+      data-toggle={toggle || undefined}
       aria-pressed={pressed}
       aria-label={name}
       title={tip}

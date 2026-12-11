@@ -626,6 +626,10 @@ html.layout-bulletin {
   font-size: inherit;
 }
 
+/* LOOK318: the area's tab row stands a token space under the main menu, never glued to it. */
+.layout-bulletin .ds-main > .ds-tabs[aria-label$=' sections'] {
+  margin-block-start: var(--ds-space-2);
+}
 /* the area's sections: boxed under the main menu, before the place bar */
 .layout-bulletin .bulletin-sections:empty {
   display: none;

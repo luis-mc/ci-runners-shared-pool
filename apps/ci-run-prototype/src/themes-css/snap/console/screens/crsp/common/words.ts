@@ -25,11 +25,12 @@ export const WORDS = {
   stateRunning: 'Running',
   stateWaiting: 'Waiting',
   stateFailed: 'Failed',
-  // LOOK315 (D546): the Radar's four motion switches, in its filter line.
-  motionTravel: 'Jobs travel',
+  // LOOK315 (D546), LOOK319 (D555): the Radar's three motion switches, in its filter line.
+  motionLabel: 'Motion',
+  motionTrails: 'Trails',
   motionProgress: 'Progress rings',
-  motionFlow: 'Flow',
   motionSweep: 'Sweep',
+  motionPulse: 'Pulse',
   // LOOK314 (D548): the Board's State buttons are its columns (Waiting, Running, Done) and Failed.
   stateDone: 'Done',
   statePassed: 'Passed',

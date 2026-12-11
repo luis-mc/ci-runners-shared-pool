@@ -2874,9 +2874,27 @@ How long a console sign-in lasts (D163) and the sentence the sign-in page shows 
 | Sign-in page, maximum age | Your sign-in reached its maximum age. |
 | Release note | Console sign-ins now end after 12 hours without use or 7 days after sign-in, whichever comes first; the owner can change both in Settings, Access, Sign-in. A sign-in made before this update counts its 7 days from when it was made (or from the update, if that is unknown), so it may end soon after the update. |
 
-## Radar motion words (LOOK315)
+## Radar motion words (LOOK315, LOOK319)
 
-The four switches in the Radar page's filter line, each a toggle button that is pressed while its motion is on: **Jobs travel** (a job moves from its repository to its place), **Progress rings** (a ring on each busy runner fills with the job's time against its usual length), **Flow** (dots along the link of a running job), **Sweep** (a turning line that flashes the nodes that changed). All four start on.
+The three switches in the Radar page's filter line, each a toggle button that is pressed while its motion is on: **Trails** (each job is a blip that moves inward from its repository to its place and leaves a fading track), **Progress rings** (a ring on each busy runner fills with the job's time against its usual length), **Sweep** (a turning line that lights each blip as it passes, the blip fading until it comes round again). All three start on. The words Jobs travel and Flow are retired.
+
+## Radar progress words (LOOK320)
+
+The Radar reads by distance from the centre: progress. Words the page adds (overviewWords.ts, console words.ts).
+
+| Place | Word |
+|---|---|
+| Band names, along their band edges | Waiting {n}; Running {n}; Done {n} |
+| Step ring words, along each ring | {number} {step name} {count}; on a phone {number} {count} (the name is in the step box) |
+| Step 7 (no ring: its job waits at the outer lip of its runner wedge) | Starting; reason: a runner is starting for it |
+| Stuck mark | stuck |
+| DONE ring, list name | Done: {n} finished job / jobs, by the machine they ran on |
+| DONE ring, one mark (name and tooltip) | {job} ({repository}): {result}, ended {just now / n min ago} on {machine} |
+| Results | passed; failed; timed out; cancelled; skipped |
+| Legend under the map | Done ring, round crsp: each finished job by the machine it ran on, for {n} min (failed {m} min). ■ passed ✕ failed □ cancelled or skipped |
+| Motion switch | Pulse (a soft wave from the centre out that brightens each step ring that holds a job in turn; an empty ring keeps its time slot and stays muted) |
+| Machine load bar, number (LOOK321) | {CPU / Mem} {n}%, with ▲ when over its limit; a dash when not reported. On a phone where it does not fit: C {n}% / M {n}% |
+| Machine load bar, tooltip and accessible name (LOOK321) | CPU {n}% of a {limit}% limit for crsp; Memory {n}% of an {limit}% limit — over; CPU {n}%, no limit set; Load not reported |
 
 ## Radar overview words (CRSP508)
 
@@ -2887,7 +2905,7 @@ The words the Radar layout adds to the Overview (the pool as a map, its gates an
 | Workspace, name of the map | The pool as a map |
 | View switch | View; Map; Tree; Table |
 | Gates strip | Gates: where a job waits; Gate; none |
-| Gate names | Labels; Machine; Room; Reservation; Queue order; Slot; Runner |
+| Gate names | Labels; Machine; Room; Reservation; Queue order; Slot; Starting (was Runner, LOOK320) |
 | Gate meaning (hover text) | one runner carries every label of the job; the machine is online, taking jobs and of the job’s system; the job fits the pool size, under the load budget; no bigger job holds the room; its turn by priority and fair share, under the parallel limit; a free slot of the job’s kind; the smallest runner that holds the job starts it |
 | Tree and table | Supply tree: what you own; Demand tree: what asks for work; columns Kind, State, Why |
 | Node kinds | System; Machine; Slot; Repository; Job |

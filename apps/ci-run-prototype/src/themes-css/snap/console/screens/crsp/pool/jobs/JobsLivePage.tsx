@@ -7,7 +7,6 @@ import {
   FilterBar,
   MoreSection,
   Page,
-  Pane,
   ViewFrame,
   useNow,
 } from '@snap/ui';
@@ -130,19 +129,19 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
                 />
               ) : null}
               <ViewFrame
+                title={view === 'board' ? WORDS.runsViewBoard : WORDS.runsViewTimeline}
+                count={view === 'board' ? bWaiting.length + bRunning.length + bDoneTotal : shown.length}
                 filters={defs}
                 words={FRAME_WORDS}
+                switcher={<ShowSwitch value="jobs" />}
                 controls={
-                  <>
-                    <ShowSwitch value="jobs" />
-                    <FilterBar
+                  <FilterBar
                       label="Jobs"
                       filters={defs}
                       onChange={setF}
                       fold={false}
                       count={count}
                     />
-                  </>
                 }
               >
                 {view === 'board' ? (
@@ -153,18 +152,16 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
                     doneTotal={bDoneTotal}
                   />
                 ) : (
-                  <Pane title="Timeline" count={shown.length}>
-                    {shown.length === 0 ? (
-                      <Empty title={WORDS.noLiveJob} />
-                    ) : (
-                      <JobsTimeline
-                        jobs={shown}
-                        t={t}
-                        label="Active jobs"
-                        emptyText={WORDS.noLiveJob}
-                      />
-                    )}
-                  </Pane>
+                  shown.length === 0 ? (
+                    <Empty title={WORDS.noLiveJob} />
+                  ) : (
+                    <JobsTimeline
+                      jobs={shown}
+                      t={t}
+                      label="Active jobs"
+                      emptyText={WORDS.noLiveJob}
+                    />
+                  )
                 )}
               </ViewFrame>
               <LiveNotices />

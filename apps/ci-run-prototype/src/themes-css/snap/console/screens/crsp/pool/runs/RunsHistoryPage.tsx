@@ -3,7 +3,7 @@
 // and its jobs on a clock. Workflow and actor filters appear when the controller can filter on them (CRSP729/730).
 // CRSP770 (owner 08 Dec): the prototype's title line (counts, live mark), Live/History tabs, the filters in the page's
 // control row, the one run list (a row opens the run's page) and the empty wording inside the pane.
-import { Empty, FilterBar, Page, PageHeader, Pane, ViewFrame, useNow } from '@snap/ui';
+import { Empty, FilterBar, Page, PageHeader, ViewFrame, useNow } from '@snap/ui';
 import { Load } from '../../../common';
 import {
   FRAME_WORDS,
@@ -104,28 +104,26 @@ function RunsHistory({ reload }: { reload: () => void }) {
                 live={liveAt(t)}
               />
               <ViewFrame
+                title="Finished runs"
+                count={past.length}
                 filters={defs}
                 words={FRAME_WORDS}
+                switcher={<ShowSwitch value="runs" />}
                 controls={
-                  <>
-                    <ShowSwitch value="runs" />
-                    <FilterBar
+                  <FilterBar
                       label="Finished runs"
                       filters={defs}
                       onChange={setF}
                       fold={false}
                       count={`${past.length} of ${total} runs`}
                     />
-                  </>
                 }
               >
-                <Pane title="Finished runs" count={past.length}>
-                  {past.length === 0 ? (
-                    <Empty title={WORDS.noFinishedRun} />
-                  ) : (
-                    <RunJobsTable caption="Finished runs" runs={past} time="history" />
-                  )}
-                </Pane>
+                {past.length === 0 ? (
+                  <Empty title={WORDS.noFinishedRun} />
+                ) : (
+                  <RunJobsTable caption="Finished runs" runs={past} time="history" />
+                )}
               </ViewFrame>
             </>
           );

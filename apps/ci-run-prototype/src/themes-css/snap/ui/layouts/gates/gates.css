@@ -950,6 +950,11 @@
   }
 }
 
+/* LOOK318 (owner 11 Dec): the area's tab row stands one token space under the dashed stripe, never glued to it. */
+.layout-gates .gates-col .ds-tabs[aria-label$=' sections'] {
+  margin-block-start: var(--ds-space-3);
+}
+
 /* a page title with its lead stands in the top bar as one line (the prototype), where the header has no button */
 @media (min-width: 1100px) {
   .layout-gates .ds-main .ds-page-header:not(:has(.ds-page-header__action)) {

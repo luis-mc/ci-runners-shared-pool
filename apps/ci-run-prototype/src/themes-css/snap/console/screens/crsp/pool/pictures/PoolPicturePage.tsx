@@ -67,6 +67,8 @@ function PoolPicture({ id, reload }: { id: PoolPictureId; reload: () => void }) 
               live={liveAt(t)}
             />
             <ViewFrame
+              title={TITLES[id]}
+              count={shown}
               filters={defs}
               words={FRAME_WORDS}
               controls={

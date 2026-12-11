@@ -10,7 +10,6 @@ import {
   Message,
   Page,
   PageHeader,
-  Pane,
   ViewFrame,
   useNow,
 } from '@snap/ui';
@@ -45,7 +44,7 @@ import { TOP_WORDS, WORDS } from '../../common/words';
 function LiveTimeline({ running, t }: { running: readonly RunView[]; t: number }) {
   const withJobs = useRunsWithJobs(running);
   return (
-    <Pane title="Timeline" count={running.length}>
+    <>
       {withJobs.state === 'ready' ? (
         <RunsTimeline runs={withJobs.data} t={t} header folded />
       ) : withJobs.state === 'failed' ? (
@@ -53,7 +52,7 @@ function LiveTimeline({ running, t }: { running: readonly RunView[]; t: number }
       ) : (
         <Loading what="Loading the jobs" />
       )}
-    </Pane>
+    </>
   );
 }
 
@@ -150,19 +149,19 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
                 live={liveAt(t)}
               />
               <ViewFrame
+                title={view === 'board' ? WORDS.runsViewBoard : WORDS.runsViewTimeline}
+                count={view === 'board' ? boardCount : shownRuns.length}
                 filters={defs}
                 words={FRAME_WORDS}
+                switcher={<ShowSwitch value="runs" />}
                 controls={
-                  <>
-                    <ShowSwitch value="runs" />
-                    <FilterBar
+                  <FilterBar
                       label="Runs"
                       filters={defs}
                       onChange={setF}
                       fold={false}
                       count={plural(view === 'board' ? boardCount : shownRuns.length, 'run', 'runs')}
                     />
-                  </>
                 }
               >
                 {ids === null ? (
@@ -177,9 +176,7 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
                 ) : shownRuns.length > 0 ? (
                   <LiveTimeline running={shownRuns} t={t} />
                 ) : (
-                  <Pane title="Timeline" count={0}>
-                    <Empty title={WORDS.noLiveRun} />
-                  </Pane>
+                  <Empty title={WORDS.noLiveRun} />
                 )}
               </ViewFrame>
             </>
