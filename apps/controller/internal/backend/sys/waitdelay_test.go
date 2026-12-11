@@ -41,7 +41,7 @@ func TestPipeHelperProcess(t *testing.T) {
 func runHelper(t *testing.T, ctx context.Context, mode string) (Result, time.Duration, error) {
 	t.Helper()
 	old := PipeWaitDelay
-	PipeWaitDelay = time.Second
+	PipeWaitDelay = 300 * time.Millisecond
 	t.Cleanup(func() { PipeWaitDelay = old })
 	begin := time.Now()
 	res, err := ExecCommands{}.Run(ctx, Command{
@@ -85,7 +85,7 @@ func TestRunReturnsWhenChildKeepsPipes(t *testing.T) {
 // OPS96: when ctx ends, the program is killed and Run returns even though a
 // child it started still holds the output pipes.
 func TestRunReturnsOnCancelWhenChildKeepsPipes(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	_, took, _ := runHelper(t, ctx, "parent-hang")
 	if took > 30*time.Second {

@@ -50,6 +50,7 @@ func statementFor(sum string) []byte {
 const goodSAN = "https://github.com/" + Repo + "/.github/workflows/release.yml@refs/tags/v1.5.0"
 
 func TestSigstoreAttesterAcceptsReleaseWorkflowBundle(t *testing.T) {
+	t.Parallel()
 	vs, err := ca.NewVirtualSigstore()
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +67,7 @@ func TestSigstoreAttesterAcceptsReleaseWorkflowBundle(t *testing.T) {
 }
 
 func TestSigstoreAttesterFailsClosed(t *testing.T) {
+	t.Parallel()
 	vs, err := ca.NewVirtualSigstore()
 	if err != nil {
 		t.Fatal(err)
@@ -106,6 +108,7 @@ func TestSigstoreAttesterFailsClosed(t *testing.T) {
 }
 
 func TestEmbeddedTrustRootParses(t *testing.T) {
+	t.Parallel()
 	tr, err := root.NewTrustedRootFromJSON(trustedRootJSON)
 	if err != nil {
 		t.Fatal(err)
@@ -116,6 +119,7 @@ func TestEmbeddedTrustRootParses(t *testing.T) {
 }
 
 func TestGitHubBundlesAsksByDigestAndFailsClosed(t *testing.T) {
+	t.Parallel()
 	var path string
 	status := http.StatusOK
 	body := `{"attestations":[]}`

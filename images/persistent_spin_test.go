@@ -89,6 +89,7 @@ func mustRead(t *testing.T, name string) []byte {
 }
 
 func TestSupervisorStartsOnlyTheRunnersCrspLists(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	// an orphan of an older install: an entry and a folder crsp no longer knows
@@ -110,6 +111,7 @@ func TestSupervisorStartsOnlyTheRunnersCrspLists(t *testing.T) {
 }
 
 func TestSupervisorWithNoManifestStartsEveryEntryAsBefore(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	if out := s.tick(); !strings.Contains(out, "starting runner r1") {
@@ -118,6 +120,7 @@ func TestSupervisorWithNoManifestStartsEveryEntryAsBefore(t *testing.T) {
 }
 
 func TestSupervisorEndsARunningListenerWhenCrspStopsListingIt(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	s.tick()
@@ -143,6 +146,7 @@ func TestSupervisorEndsARunningListenerWhenCrspStopsListingIt(t *testing.T) {
 }
 
 func TestSupervisorKillsAListenerThatIgnoresTermAndNeverLeavesItUntracked(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	(&pool{t: t}).write(s.file("r1/run.sh"), "#!/bin/sh\ntrap '' TERM\nwhile :; do sleep 1; done\n")
@@ -185,6 +189,7 @@ func TestSupervisorKillsAListenerThatIgnoresTermAndNeverLeavesItUntracked(t *tes
 }
 
 func TestSupervisorEndsAListenerThatStaysAliveButNeverConnects(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	s.tick()
@@ -224,6 +229,7 @@ func TestSupervisorEndsAListenerThatStaysAliveButNeverConnects(t *testing.T) {
 }
 
 func TestSupervisorRetriesAfterTheProblemWaitAndClearsItOnceConnected(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	s.tick()
@@ -258,6 +264,7 @@ func TestSupervisorRetriesAfterTheProblemWaitAndClearsItOnceConnected(t *testing
 }
 
 func TestSupervisorEndsALiveListenerWhoseRegistrationWasDeleted(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	s.tick()
@@ -280,6 +287,7 @@ func TestSupervisorEndsALiveListenerWhoseRegistrationWasDeleted(t *testing.T) {
 }
 
 func TestRemoveRunnerEndsTheListenerThenDeletesTheFolderAndEveryMarker(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.reap()
 	(&pool{t: t}).write(s.file("r1/run.sh"), "#!/bin/sh\ntrap '' TERM\nwhile :; do sleep 1; done\n")
@@ -328,6 +336,7 @@ func TestRemoveRunnerEndsTheListenerThenDeletesTheFolderAndEveryMarker(t *testin
 }
 
 func TestManifestScriptReplacesAddsDropsAndRefusesAnEmptyList(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("Linux scripts")
 	}
@@ -362,6 +371,7 @@ func TestManifestScriptReplacesAddsDropsAndRefusesAnEmptyList(t *testing.T) {
 }
 
 func TestHelpersRunOneAtATimeAndAreBounded(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	l := script(t, "list.sh")
 	call := func(extra ...string) (string, time.Duration, error) {
@@ -412,6 +422,7 @@ func TestHelpersRunOneAtATimeAndAreBounded(t *testing.T) {
 }
 
 func TestEveryHelperHasTheGuardAndNoPerProcessProcScan(t *testing.T) {
+	t.Parallel()
 	for _, n := range []string{"list.sh", "report.sh", "layer-state.sh"} {
 		b := string(mustRead(t, n))
 		if !strings.Contains(b, "CRSP_HELPER_GUARDED") || !strings.Contains(b, `mkdir "$GUARD_DIR"`) {

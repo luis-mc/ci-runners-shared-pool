@@ -21,7 +21,15 @@ function Probe({ children }: { children: ReactNode }) {
   );
 }
 
-describe('old addresses', () => {
+async function opensTheNewAddress(from: string, to: string) {
+  renderApp(jobsApi(), from, { wrap: (page) => <Probe>{page}</Probe> });
+  await waitFor(() => {
+    expect(screen.getByTestId('address').textContent).toBe(to);
+  });
+  expect(screen.queryByText('This page does not exist.')).toBeNull();
+}
+
+describe('old addresses: shared pool, machines, runners and images', () => {
   it.each([
     ['/shared-pool', '/overview'],
     ['/shared-pool/anything', '/overview'],
@@ -34,6 +42,11 @@ describe('old addresses', () => {
     ['/repositories/12', '/pool/repositories'],
     ['/pool/images', '/pool/shared'],
     ['/pool/size', '/pool/configuration/sizes'],
+  ])('%s opens %s', opensTheNewAddress);
+});
+
+describe('old addresses: Pool tabs with run and job links', () => {
+  it.each([
     // LOOK176: the old Pool tabs, run and job links included.
     ['/pool/live', '/overview'],
     ['/pool/queue', '/analytics/queue'],
@@ -42,6 +55,11 @@ describe('old addresses', () => {
     ['/pool/jobs/12', '/jobs/12'],
     ['/pool/runs/12', '/runs/12'],
     ['/jobs/run/12', '/runs/12'],
+  ])('%s opens %s', opensTheNewAddress);
+});
+
+describe('old addresses: Now, History and Setup tabs', () => {
+  it.each([
     // The old Now, History and Setup tabs (serverLinks.ts OLD_TO_NEW).
     ['/pool/now', '/overview'],
     ['/pool/now/runs/12', '/runs/12'],
@@ -54,14 +72,10 @@ describe('old addresses', () => {
     ['/setup/pool/runners/r-1', '/pool/runners/r-1'],
     ['/setup/shared', '/pool/shared'],
     ['/setup/sizes', '/pool/configuration/sizes'],
-  ])('%s opens %s', async (from, to) => {
-    renderApp(jobsApi(), from, { wrap: (page) => <Probe>{page}</Probe> });
-    await waitFor(() => {
-      expect(screen.getByTestId('address').textContent).toBe(to);
-    });
-    expect(screen.queryByText('This page does not exist.')).toBeNull();
-  });
+  ])('%s opens %s', opensTheNewAddress);
+});
 
+describe('addresses no page ever had', () => {
   it.each(['/pool/nothing', '/setup/nothing-here', '/nothing-here'])(
     '%s is not a page',
     async (path) => {

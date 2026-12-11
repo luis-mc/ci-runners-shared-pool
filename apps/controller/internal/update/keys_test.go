@@ -10,6 +10,7 @@ import (
 
 // The committed file is the release key the updater trusts: it must parse as an Ed25519 key.
 func TestCommittedReleaseKeyIsAValidEd25519Key(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("keys/release-ed25519.pub")
 	if err != nil {
 		t.Fatal(err)

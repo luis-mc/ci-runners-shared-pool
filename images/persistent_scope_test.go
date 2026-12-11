@@ -41,6 +41,7 @@ exit 0
 }
 
 func TestOwnVolumesScriptWalksOnlyRunnerFoldersAndReportsFailures(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	log := r.fakeChown()
 	r.mk(filepath.Join(r.state, "a"), filepath.Join(r.state, "bad"), filepath.Join(r.state, "bin"), filepath.Join(r.state, "runners.d"),
@@ -74,6 +75,7 @@ func TestOwnVolumesScriptWalksOnlyRunnerFoldersAndReportsFailures(t *testing.T) 
 }
 
 func TestOwnVolumesScriptNamedScopeAndSameOwnerSkip(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	log := r.fakeChown()
 	r.mk(filepath.Join(r.state, "a"), filepath.Join(r.state, "b"), filepath.Join(r.deps, "a"), filepath.Join(r.deps, "b"))
@@ -97,6 +99,7 @@ func TestOwnVolumesScriptNamedScopeAndSameOwnerSkip(t *testing.T) {
 }
 
 func TestOwnVolumesScriptFailsOnlyWhenTheTopFoldersFail(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.write(filepath.Join(r.fakes, "chown"), "#!/bin/sh\necho 'chown: Operation not permitted' >&2\nexit 1\n", 0o755)
 	if _, code := r.scopeSh("", nil, "own-volumes.sh", "1001"); code != 1 {
@@ -112,6 +115,7 @@ exit 0
 }
 
 func TestCheckRunnerSetsDamagedStateAside(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.damagedFind()
 	r.mk(filepath.Join(r.state, "ok1", "_work"), filepath.Join(r.state, "bad1", "_work"), filepath.Join(r.deps, "bad1", "npm"))
@@ -143,6 +147,7 @@ func TestCheckRunnerSetsDamagedStateAside(t *testing.T) {
 }
 
 func TestCheckRunnerLeavesABusyRunnerAlone(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.damagedFind()
 	r.mk(filepath.Join(r.state, "bad2", "_work"))
@@ -157,6 +162,7 @@ func TestCheckRunnerLeavesABusyRunnerAlone(t *testing.T) {
 }
 
 func TestAddRunnerMovesALeftOverFolderAside(t *testing.T) {
+	t.Parallel()
 	a := newAddRig(t, "exit 0")
 	deps := filepath.Join(filepath.Dir(a.state), "deps")
 	old := filepath.Join(a.state, "pool-1-r7")
@@ -197,6 +203,7 @@ func TestAddRunnerMovesALeftOverFolderAside(t *testing.T) {
 }
 
 func TestAddLayerStripsSetuidAndSetgid(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.shim()
 	r.write(filepath.Join(r.fakes, "dpkg-deb"), `#!/bin/sh

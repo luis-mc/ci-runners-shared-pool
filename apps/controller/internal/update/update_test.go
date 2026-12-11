@@ -21,6 +21,7 @@ import (
 )
 
 func TestVersionsStableOnly(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		cur, latest string
 		want        bool
@@ -44,6 +45,7 @@ func TestVersionsStableOnly(t *testing.T) {
 }
 
 func TestAssetNamePerOS(t *testing.T) {
+	t.Parallel()
 	for goos, want := range map[string]string{
 		"windows": "crsp-windows-amd64.msi",
 		"linux":   "crsp-linux-amd64.tar.gz",
@@ -59,6 +61,7 @@ func TestAssetNamePerOS(t *testing.T) {
 }
 
 func TestVersionedAssetNames(t *testing.T) {
+	t.Parallel()
 	for plain, want := range map[string]string{
 		"crsp-windows-amd64.msi":  "crsp-windows-amd64_0.1.15.msi",
 		"crsp-windows-arm64.msi":  "crsp-windows-arm64_0.1.15.msi",
@@ -86,6 +89,7 @@ func TestVersionedAssetNames(t *testing.T) {
 }
 
 func TestPickAssetPrefersTheVersionedName(t *testing.T) {
+	t.Parallel()
 	plain := "crsp-windows-amd64.msi"
 	versioned := "crsp-windows-amd64_0.1.15.msi"
 	both := Release{Version: "0.1.15", Assets: map[string]string{plain: "p", versioned: "v"}}
@@ -111,6 +115,7 @@ func TestPickAssetPrefersTheVersionedName(t *testing.T) {
 }
 
 func TestGitHubSourceStableOnly(t *testing.T) {
+	t.Parallel()
 	body := `{"tag_name":"v1.5.0","draft":false,"prerelease":false,"html_url":"https://github.com/x/y/releases/tag/v1.5.0","assets":[{"name":"SHA256SUMS","browser_download_url":"https://github.com/s"}]}`
 	var path atomic.Value
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -144,6 +149,7 @@ type attest struct{ err error }
 func (a attest) Verify(context.Context, string) error { return a.err }
 
 func TestVerifyChecksAndProvenance(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	f := filepath.Join(dir, "crsp-linux-amd64.tar.gz")
 	_ = os.WriteFile(f, []byte("payload"), 0o600)
@@ -169,6 +175,7 @@ func TestVerifyChecksAndProvenance(t *testing.T) {
 }
 
 func TestLockExcludesAndTakesOverStale(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	now := time.Now()
 	alive := func(int) bool { return true }
@@ -191,6 +198,7 @@ func TestLockExcludesAndTakesOverStale(t *testing.T) {
 }
 
 func TestAutoBackoff(t *testing.T) {
+	t.Parallel()
 	now := time.Now()
 	if ok, _ := AutoAllowed(Failures{}, "1.5.0", now); !ok {
 		t.Fatal("no failure: allowed")
@@ -217,6 +225,7 @@ func TestAutoBackoff(t *testing.T) {
 }
 
 func TestExtractBinaryOnlyTheBinary(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	arch := filepath.Join(dir, "a.tar.gz")
 	f, _ := os.Create(arch)
@@ -343,6 +352,7 @@ func newHarnessNamed(t *testing.T, goos string, auto bool, payloadOK, versioned 
 // A release up to 0.1.14 has the plain name; the update still finds it, and the
 // copy under the updates folder keeps that name.
 func TestOlderReleaseWithPlainNamesStillInstalls(t *testing.T) {
+	t.Parallel()
 	h := newHarnessNamed(t, "windows", false, true, false)
 	h.m.o.StartMSI = func(context.Context, string, string) (int, error) { return 77, nil }
 	h.m.o.MSILog = filepath.Join(h.dir, "logs", "msi-update.log")
@@ -355,6 +365,7 @@ func TestOlderReleaseWithPlainNamesStillInstalls(t *testing.T) {
 }
 
 func TestDownloadedCopyKeepsTheVersionedName(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	h.m.o.StartMSI = func(context.Context, string, string) (int, error) { return 77, nil }
 	h.m.o.MSILog = filepath.Join(h.dir, "logs", "msi-update.log")
@@ -368,6 +379,7 @@ func TestDownloadedCopyKeepsTheVersionedName(t *testing.T) {
 }
 
 func TestApplyRefusedWithoutConfirmedListsJobs(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	h.d.jobs = []Job{{Repository: "luis-mc/app", Workflow: "ci", RunID: 7, Job: "test"}}
 	ctx := context.Background()
@@ -387,6 +399,7 @@ func TestApplyRefusedWithoutConfirmedListsJobs(t *testing.T) {
 }
 
 func TestAutoOffDoesNotInstallByItself(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	st, err := h.m.Check(context.Background())
 	if err != nil {
@@ -401,6 +414,7 @@ func TestAutoOffDoesNotInstallByItself(t *testing.T) {
 }
 
 func TestAutoOnDownloadsVerifiesThenDrainsThenInstallsOnIdle(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", true, true)
 	ctx := context.Background()
 	h.d.jobs = []Job{{Repository: "luis-mc/app", RunID: 1, Job: "build"}}
@@ -435,6 +449,7 @@ func TestAutoOnDownloadsVerifiesThenDrainsThenInstallsOnIdle(t *testing.T) {
 }
 
 func TestBadChecksumOrProvenanceStopsBeforeDrain(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", true, false)
 	st, err := h.m.AutoCheck(context.Background())
 	if err != nil {
@@ -457,6 +472,7 @@ func TestBadChecksumOrProvenanceStopsBeforeDrain(t *testing.T) {
 }
 
 func TestManualYesDrainsAndWindowsStartsTheMSIItself(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	ctx := context.Background()
 	var msi, log string
@@ -489,6 +505,7 @@ func TestManualYesDrainsAndWindowsStartsTheMSIItself(t *testing.T) {
 }
 
 func TestRestartNeedsNoDownload(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	ctx := context.Background()
 	if _, err := h.m.Apply(ctx, KindRestart, true, "octo"); err != nil {
@@ -506,6 +523,7 @@ func TestRestartNeedsNoDownload(t *testing.T) {
 }
 
 func TestNoUpdateWhenCurrent(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	h.m.o.Current = "1.5.0"
 	if _, err := h.m.Apply(context.Background(), KindUpdate, true, "octo"); !errors.Is(err, ErrNoUpdate) {
@@ -534,6 +552,7 @@ func helperEnv(e *execLog, health func(string) (string, error)) Env {
 }
 
 func TestHelperRefusesWindowsUpdate(t *testing.T) {
+	t.Parallel()
 	p := Plan{Kind: "update", GOOS: "windows", From: "1.4.0", To: "1.5.0", File: "x.msi", Dir: t.TempDir()}
 	if err := RunPlan(context.Background(), p, helperEnv(&execLog{}, nil)); err == nil {
 		t.Fatal("the MSI update is the controller's, not the helper's")
@@ -541,6 +560,7 @@ func TestHelperRefusesWindowsUpdate(t *testing.T) {
 }
 
 func TestParseMSILog(t *testing.T) {
+	t.Parallel()
 	if c, ok := ParseMSILog([]byte("x\nMainEngineThread is returning 1603\nMainEngineThread is returning 0\n")); !ok || c != 0 {
 		t.Fatalf("the last line wins: %d %v", c, ok)
 	}
@@ -565,6 +585,7 @@ func pendingFor(t *testing.T, dir, log string, started time.Time) {
 }
 
 func TestRecoverMSIReportsAndBacksOff(t *testing.T) {
+	t.Parallel()
 	now := time.Now()
 	dir := t.TempDir()
 	log := filepath.Join(dir, "msi-update.log")
@@ -632,6 +653,7 @@ func unixPlan(t *testing.T, goos string) (Plan, string, string) {
 }
 
 func TestHelperUnixSwapsRestartsAndKeepsPrevious(t *testing.T) {
+	t.Parallel()
 	for goos, want := range map[string]string{"linux": "systemctl|restart|crsp", "darwin": "launchctl|kickstart|-k|system/crsp"} {
 		p, exe, _ := unixPlan(t, goos)
 		e := &execLog{}
@@ -651,6 +673,7 @@ func TestHelperUnixSwapsRestartsAndKeepsPrevious(t *testing.T) {
 }
 
 func TestHelperUnixRollsBackWhenUnhealthy(t *testing.T) {
+	t.Parallel()
 	p, exe, dir := unixPlan(t, "linux")
 	e := &execLog{}
 	err := RunPlan(context.Background(), p, helperEnv(e, func(string) (string, error) { return "1.4.0", nil }))
@@ -674,6 +697,7 @@ func TestHelperUnixRollsBackWhenUnhealthy(t *testing.T) {
 }
 
 func TestHelperReleasesLock(t *testing.T) {
+	t.Parallel()
 	p, _, dir := unixPlan(t, "linux")
 	if _, err := TakeLock(dir, time.Now(), 1, func(int) bool { return true }); err != nil {
 		t.Fatal(err)
@@ -685,6 +709,7 @@ func TestHelperReleasesLock(t *testing.T) {
 }
 
 func TestPlanJSONRoundTrip(t *testing.T) {
+	t.Parallel()
 	b, _ := json.Marshal(Plan{Kind: "update", HealthTimeout: time.Minute})
 	var p Plan
 	if err := json.Unmarshal(b, &p); err != nil || p.HealthTimeout != time.Minute {
@@ -694,6 +719,7 @@ func TestPlanJSONRoundTrip(t *testing.T) {
 
 // Owner decision: an automatic update waits at most the limit; then it cancels the drain and retries at the next check.
 func TestAutoUpdateCancelsDrainAfterTheLimit(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", true, true)
 	h.m.o.AutoDrainLimit = 20 * time.Millisecond
 	h.d.jobs = []Job{{Repository: "a/b", RunID: 1, Job: "x"}}
@@ -716,6 +742,7 @@ func TestAutoUpdateCancelsDrainAfterTheLimit(t *testing.T) {
 
 // Machines R5.33: the automatic wait is the machine's drain timeout setting.
 func TestAutoDrainLimitIsTheMachineDrainTimeout(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", true, true)
 	ctx := context.Background()
 	for _, c := range []struct {
@@ -737,6 +764,7 @@ func TestAutoDrainLimitIsTheMachineDrainTimeout(t *testing.T) {
 }
 
 func TestInstallKindPicksTheAsset(t *testing.T) {
+	t.Parallel()
 	for kind, want := range map[string]string{
 		KindMSI: "crsp-windows-amd64.msi", KindPKG: "crsp-darwin-amd64.pkg", KindDEB: "crsp-linux-amd64.deb",
 		KindRPM: "crsp-linux-amd64.rpm",
@@ -761,6 +789,7 @@ func TestInstallKindPicksTheAsset(t *testing.T) {
 }
 
 func TestHelperNativePackages(t *testing.T) {
+	t.Parallel()
 	for kind, want := range map[string]string{
 		KindPKG: "installer|-pkg|f|-target|/", KindDEB: "apt-get|install|-y|./f", KindRPM: "rpm|-U|f",
 	} {
@@ -790,6 +819,7 @@ func TestHelperNativePackages(t *testing.T) {
 // ------------------------------------------------------- follow the controller
 
 func TestFollowUpdatesToTheControllersVersionAndDrains(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true) // auto-update off: follow does not depend on the setting
 	h.m.o.Privileged = func() bool { return true }
 	ctx := context.Background()
@@ -811,6 +841,7 @@ func TestFollowUpdatesToTheControllersVersionAndDrains(t *testing.T) {
 }
 
 func TestFollowNeedsPrivilegeAndDownloadsNothingWithout(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	h.m.o.Privileged = func() bool { return false }
 	if _, err := h.m.Follow(context.Background(), "1.5.0"); !errors.Is(err, ErrUnprivileged) {
@@ -822,6 +853,7 @@ func TestFollowNeedsPrivilegeAndDownloadsNothingWithout(t *testing.T) {
 }
 
 func TestFollowPostponesAfterTheDrainLimitAndRetries(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	h.m.o.Privileged = func() bool { return true }
 	h.m.o.AutoDrainLimit = 20 * time.Millisecond
@@ -845,6 +877,7 @@ func TestFollowPostponesAfterTheDrainLimitAndRetries(t *testing.T) {
 }
 
 func TestFollowStopsAfterThreeFailedTriesOfAVersion(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	h.m.o.Privileged = func() bool { return true }
 	now := time.Now()
@@ -865,6 +898,7 @@ func TestFollowStopsAfterThreeFailedTriesOfAVersion(t *testing.T) {
 }
 
 func TestPinnedSourceAsksForTheTag(t *testing.T) {
+	t.Parallel()
 	var path string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path = r.URL.Path
@@ -883,6 +917,7 @@ func TestPinnedSourceAsksForTheTag(t *testing.T) {
 }
 
 func TestHelperWithoutHealthURLWaitsForTheServiceToBeActive(t *testing.T) {
+	t.Parallel()
 	p, _, _ := unixPlan(t, "linux")
 	p.HealthURL = "" // an agent has no console port
 	e := &execLog{}
@@ -916,6 +951,7 @@ func TestHelperWithoutHealthURLWaitsForTheServiceToBeActive(t *testing.T) {
 // D38: the health read works on plain HTTP (loopback) and on the console's TLS
 // (every other address), whatever certificate the controller's CA made.
 func TestHTTPHealthReadsPlainAndTLS(t *testing.T) {
+	t.Parallel()
 	h := http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = io.WriteString(w, `{"status":"ok","version":"1.2.3"}`)
 	})
@@ -934,6 +970,7 @@ func TestHTTPHealthReadsPlainAndTLS(t *testing.T) {
 // CRSP147: a manual check only checks. Auto-update on, a newer release, jobs or none: nothing is
 // downloaded, drained or installed; Apply after a yes is what installs; the scheduled look still does.
 func TestCheckNeverInstallsEvenWithAutoOn(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", true, true)
 	st, err := h.m.Check(context.Background())
 	if err != nil {
@@ -948,6 +985,7 @@ func TestCheckNeverInstallsEvenWithAutoOn(t *testing.T) {
 }
 
 func TestInstallNowInstallsAndLaterDoesNot(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	ctx := context.Background()
 	if _, err := h.m.Check(ctx); err != nil {
@@ -969,6 +1007,7 @@ func TestInstallNowInstallsAndLaterDoesNot(t *testing.T) {
 // CRSP147: after an update the service started under, AfterInstall runs once with the new version; a
 // failed update, or no update, does not call it.
 func TestAfterInstallRunsOnlyAfterASuccessfulMSIUpdate(t *testing.T) {
+	t.Parallel()
 	now := time.Now()
 	run := func(current, exit string) (got chan string) {
 		dir := t.TempDir()
@@ -1021,6 +1060,7 @@ func waitCancelled(t *testing.T, h *harness) {
 // Operations R5.13: a build whose database schema is older than the database is refused; a newer or an
 // unknown one is not.
 func TestSelfCheckRefusesAnOlderSchema(t *testing.T) {
+	t.Parallel()
 	cases := []struct {
 		name    string
 		db, bin int64
@@ -1048,6 +1088,7 @@ func TestSelfCheckRefusesAnOlderSchema(t *testing.T) {
 }
 
 func TestBinarySchemaReadsTheSecondLineOfVersion(t *testing.T) {
+	t.Parallel()
 	m := schemaLine.FindStringSubmatch("crsp 1.2.3 (go1.27)\nschema 44\n")
 	if m == nil || m[1] != "44" {
 		t.Fatalf("%v", m)

@@ -13,6 +13,7 @@ import (
 )
 
 func TestStageFileRoundTripAndMissing(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	if _, ok := ReadStage(dir); ok {
 		t.Fatal("no stage file yet")
@@ -37,6 +38,7 @@ func TestStageFileRoundTripAndMissing(t *testing.T) {
 }
 
 func TestPercentOfDownload(t *testing.T) {
+	t.Parallel()
 	for _, c := range []struct {
 		done, total int64
 		want        int
@@ -57,6 +59,7 @@ func msiLog(actions ...string) []byte {
 }
 
 func TestMSIPercentFromTheVerboseLog(t *testing.T) {
+	t.Parallel()
 	if got := MSIPercent(nil); got != 0 {
 		t.Fatalf("empty log: %d", got)
 	}
@@ -77,6 +80,7 @@ func TestMSIPercentFromTheVerboseLog(t *testing.T) {
 }
 
 func TestMSIPercentReadsUTF16Logs(t *testing.T) {
+	t.Parallel()
 	src := msiLog("INSTALL", "InstallFiles")
 	b := []byte{0xFF, 0xFE}
 	for _, c := range src {
@@ -88,6 +92,7 @@ func TestMSIPercentReadsUTF16Logs(t *testing.T) {
 }
 
 func TestManagerWritesTheStagesOfAnUpdate(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	ctx := context.Background()
 	dir := filepath.Join(h.dir, "updates")
@@ -128,6 +133,7 @@ func TestManagerWritesTheStagesOfAnUpdate(t *testing.T) {
 func itoa(n int) string { return strconv.Itoa(n) }
 
 func TestManagerStageFailedCarriesErrorAndLog(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, false) // bad checksum
 	if _, err := h.m.Apply(context.Background(), KindUpdate, true, "octo"); err == nil {
 		t.Fatal("a bad checksum must refuse")
@@ -139,6 +145,7 @@ func TestManagerStageFailedCarriesErrorAndLog(t *testing.T) {
 }
 
 func TestHelperWritesDoneAndFailedStages(t *testing.T) {
+	t.Parallel()
 	p, _, dir := unixPlan(t, "linux")
 	if err := RunPlan(context.Background(), p, helperEnv(&execLog{}, func(string) (string, error) { return "1.5.0", nil })); err != nil {
 		t.Fatal(err)
@@ -158,6 +165,7 @@ func TestHelperWritesDoneAndFailedStages(t *testing.T) {
 }
 
 func TestRecoverMSIWritesDoneAndFailedStage(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	log := filepath.Join(dir, "msi.log")
 	now := time.Now()
@@ -179,6 +187,7 @@ func TestRecoverMSIWritesDoneAndFailedStage(t *testing.T) {
 }
 
 func TestHTTPFetchReportsProgress(t *testing.T) {
+	t.Parallel()
 	body := strings.Repeat("x", 4096)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Length", strconv.Itoa(len(body)))

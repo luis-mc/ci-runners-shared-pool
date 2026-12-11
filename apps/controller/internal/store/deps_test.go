@@ -13,7 +13,7 @@ import (
 func TestDepsJobSurvivesReopen(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
-	s, err := Open(ctx, dir)
+	s, err := OpenForTests(ctx, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func TestDepsJobSurvivesReopen(t *testing.T) {
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s, err = Open(ctx, dir)
+	s, err = OpenForTests(ctx, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
