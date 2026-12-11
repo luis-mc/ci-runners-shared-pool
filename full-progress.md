@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 12:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 12:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**62**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**62**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -72,6 +72,17 @@ gantt
 | <sub>`OPS113`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>11 Dec ~12:20</sub> | <sub>—</sub> |
 
 </details>
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK314`</sub> | <sub>Prototype: header buttons one line, Full screen place, run Failures step total</sub> | <sub>11 Dec ~13:00</sub> | <sub>local Sonnet: 3 small CSS/TSX fixes ~25 min + guards ~15 min</sub> |
 
 </details>
 
@@ -401,7 +412,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1345)
+## All tasks by feature (1346)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -409,7 +420,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>47</sub> | <sub>255</sub> | <sub>312</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>255</sub> | <sub>313</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>8</sub> | <sub>0</sub> | <sub>99</sub> | <sub>113</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
