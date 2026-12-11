@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 23:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 23:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**48**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -45,26 +45,24 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS111`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Idle runners stop spinning at full CPU; guard restarts a stuck one</sub> | <sub>11 Dec ~22:45</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
+| <sub>`OPS111`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Idle runners stop spinning at full CPU; guard restarts a stuck one</sub> | <sub>11 Dec ~22:45</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK336`</sub> | <sub>Setup pages flat: no folding sections anywhere in Setup</sub> | <sub>11 Dec ~23:05</sub> | <sub>local agent: 4 files ~20 min + checks 15</sub> |
-| <sub>`LOOK338`</sub> | <sub>Images table: no horizontal scroll when the columns can fit</sub> | <sub>11 Dec ~23:25</sub> | <sub>after LOOK336 in the same agent ~15 min + checks</sub> |
-| <sub>`LOOK339`</sub> | <sub>Setup: remove disk used, over budget, job names in drain text, hosted minutes</sub> | <sub>11 Dec ~23:45</sub> | <sub>after LOOK338 in same agent ~15 min + checks</sub> |
+| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>12 Dec ~00:50</sub> | <sub>local agent: copy 10 min, renders 4 layouts x 2 widths ~30, push 5</sub> |
 
 </details>
 
-## Waiting and on hold (3)
+## Waiting and on hold (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -73,7 +71,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`CRSP305`</sub> | <sub>PARKED: remote web app via tunnel</sub> | <sub>31 Dec; parked, no date</sub> | <sub>waits on lan-link and Comiclex migration</sub> |
-| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>11 Dec ~23:55</sub> | <sub>waits LOOK336, LOOK338, LOOK339 ~23:45, then freeze 10 min</sub> |
 
 </details>
 
@@ -286,13 +283,16 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (105)
+## Shipped in the last 48 hours (108)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK336`</sub> | <sub>Setup pages flat: no folding sections anywhere in Setup</sub> | <sub>—</sub> | <sub>11 Dec 23:56</sub> |
+| <sub>`LOOK338`</sub> | <sub>Images table: no horizontal scroll when the columns can fit</sub> | <sub>—</sub> | <sub>11 Dec 23:56</sub> |
+| <sub>`LOOK339`</sub> | <sub>Setup: remove disk used, over budget, job names in drain text, hosted minutes</sub> | <sub>—</sub> | <sub>11 Dec 23:56</sub> |
 | <sub>`LOOK337`</sub> | <sub>Pool configuration: remove the My machines pane</sub> | <sub>—</sub> | <sub>11 Dec 22:40</sub> |
 | <sub>`LOOK335`</sub> | <sub>Setup runner page: one page, no More, Save in bar, Clear now in Dependencies</sub> | <sub>—</sub> | <sub>11 Dec 22:08</sub> |
 | <sub>`OPS114`</sub> | <sub>Update drain: Cancel waits for the drain loop, so the machine never stays held</sub> | <sub>OPS112</sub> | <sub>11 Dec 21:54</sub> |
@@ -409,7 +409,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>277</sub> | <sub>338</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>280</sub> | <sub>338</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>102</sub> | <sub>114</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
