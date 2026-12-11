@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 07:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 07:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -21,8 +21,8 @@ gantt
   R153 agents :done, r153p0, 2026-12-11T04:57, 2026-12-11T05:45
   R153 join :done, r153p1, 2026-12-11T05:55, 2026-12-11T06:18
   R153 ci :done, r153p2, 2026-12-11T06:18, 2026-12-11T06:32
-  R153 fix :active, r153p3, 2026-12-11T06:39, 2026-12-11T07:50
-  R153 ci :r153p4, 2026-12-11T07:50, 2026-12-11T08:05
+  R153 fix :done, r153p3, 2026-12-11T06:39, 2026-12-11T07:50
+  R153 ci :active, r153p4, 2026-12-11T07:50, 2026-12-11T08:05
   R153 merge :r153p5, 2026-12-11T08:05, 2026-12-11T08:10
   R153 Live :milestone, r153m, 2026-12-11T08:10, 0m
 ```
@@ -36,13 +36,13 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~08:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
-**RELEASE-153 CI as of 07:48 UTC** · CI 6 workflows: 2 running, 4 passed
+**RELEASE-153 CI as of 07:59 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>elapsed 4m 13s</sub> | <sub>[CI run 48738724398 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724398 "CI run 48738724398 · pull request on LOOK285-integration")</sub> |
+| <sub>CI</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 13m 48s</sub> | <sub>[CI run 48738724398 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724398 "CI run 48738724398 · pull request on LOOK285-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 48738724320 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724320 "dev-standards run 48738724320 · pull request on LOOK285-integration")</sub> |
-| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>elapsed 4m 13s</sub> | <sub>[Installer run 48738724263 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724263 "Installer run 48738724263 · pull request on LOOK285-integration")</sub> |
+| <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 7m 01s</sub> | <sub>[Installer run 48738724263 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724263 "Installer run 48738724263 · pull request on LOOK285-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 1m 56s</sub> | <sub>[Package run 48738724274 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724274 "Package run 48738724274 · pull request on LOOK285-integration")</sub> |
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 4m 10s</sub> | <sub>[Tray smoke run 48738724312 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724312 "Tray smoke run 48738724312 · pull request on LOOK285-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 1m 26s</sub> | <sub>[website run 48738724260 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724260 "website run 48738724260 · pull request on LOOK285-integration")</sub> |
@@ -52,8 +52,8 @@ gantt
 | <sub>Agents</sub> | <sub>04:57</sub> | <sub>05:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>05:55</sub> | <sub>06:18</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>06:18</sub> | <sub>06:32</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>08:05</sub> | <sub>08:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
