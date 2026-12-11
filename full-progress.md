@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**57**</sub> |
+| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**57**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK322` Port snapshot waits for owner review of Pool and Radar screens
 
@@ -59,6 +59,17 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>11 Dec ~19:25</sub> | <sub>default ETA, other: 30 min</sub> |
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK336`</sub> | <sub>Setup pages flat: no folding sections anywhere in Setup</sub> | <sub>11 Dec ~23:05</sub> | <sub>local agent: 4 files ~20 min + checks 15</sub> |
 
 </details>
 
@@ -397,7 +408,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1368)
+## All tasks by feature (1369)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -405,7 +416,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>276</sub> | <sub>334</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>6</sub> | <sub>47</sub> | <sub>276</sub> | <sub>335</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>102</sub> | <sub>114</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
