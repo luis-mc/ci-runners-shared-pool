@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 10:50 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 10:58 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -283,7 +283,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (101)
+## Shipped in the last 48 hours (84)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -374,23 +374,6 @@ gantt
 | <sub>`LOOK241`</sub> | <sub>Doctor: 'Allow Actions read' fix for a missing GitHub App permission</sub> | <sub>CRSP785</sub> | <sub>09 Dec 17:15</sub> |
 | <sub>`CRSP789`</sub> | <sub>Shard balance study: what fails shard_balance.py check (ratio>1.25), fix plan</sub> | <sub>—</sub> | <sub>09 Dec 15:45</sub> |
 | <sub>`CRSP782`</sub> | <sub>Help Settings loading state scrolls sideways 4 px at 360 px</sub> | <sub>—</sub> | <sub>09 Dec 15:34</sub> |
-| <sub>`CRSP760`</sub> | <sub>Doctor API: crsp saw field, cause links to repositories, 3 new checks (D409)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP761`</sub> | <sub>Analytics API: Move to the pool PR, re-run data, hourly stats (D404, D405)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP762`</sub> | <sub>Find why /settings/console reloads and fix it (D413)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP763`</sub> | <sub>Doctor and Analytics UI for the extras (D409, D410, D404, D405)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP772`</sub> | <sub>Console parity after RELEASE-131 (merged into RELEASE-134, D433)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP773`</sub> | <sub>Retire console screens the port replaced (redo of stale #894 on RELEASE-131)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP783`</sub> | <sub>Join RELEASE-134 branches onto main after RELEASE-131 squash (conflicts)</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP784`</sub> | <sub>RELEASE-134 CI fix: phone section tab rows scroll sideways, ~100 e2e</sub> | <sub>CRSP764</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`LOOK232`</sub> | <sub>Job log 401 signs the console out: run and job pages jump to Sign in</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`LOOK233`</sub> | <sub>Repository detail page as in prototype LOOK122 (tabs, jobs go, rollout)</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`LOOK234`</sub> | <sub>Machines Issues tab as in prototype: one Problem table, one row per issue</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`LOOK236`</sub> | <sub>Images Profiles: per-repository image profile grid as in prototype</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`LOOK237`</sub> | <sub>Doctor To fix: action per row, grouped rows, Passing groups, Fix all</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`LOOK238`</sub> | <sub>No breadcrumb on area top pages (Setup tabs, Doctor, Analytics, Settings)</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`LOOK239`</sub> | <sub>e2e time: a11y and action-bar open each page once per screen</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
-| <sub>`CRSP764`</sub> | <sub>RELEASE-134: Doctor and Analytics extras, settings reload fix</sub> | <sub>RELEASE-134</sub> | <sub>09 Dec 10:50</sub> |
-| <sub>`LOOK235`</sub> | <sub>RELEASE-135: job log sign-out fix, repository and machine issues parity</sub> | <sub>RELEASE-135</sub> | <sub>09 Dec 10:50</sub> |
 
 </details>
 
