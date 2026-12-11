@@ -3284,3 +3284,18 @@ Prototype only. Setup is the management and configuration of the pool; what runs
 | Hint on the memory and CPU budget fields | Recommended: {pct}% (about {n} GiB, {n} CPUs). |
 | Settings groups | When it works · Budget and slots |
 | Short facts | Status · System · Hardware · Memory · Runners live as · Agent · Controller · Runner app · Docker · WSL · Power · Sleep |
+
+## Runner page, dependencies (LOOK335)
+
+| Where | Word |
+| --- | --- |
+| Pane | Dependencies |
+| Setting | Keep downloaded dependencies · Pool default: Yes |
+| Line, kept | Temporary files of each job are always removed. Downloaded dependencies stay for the next job. |
+| Line, not kept | Temporary files of each job are always removed. Downloaded dependencies are removed after each job too. |
+| Fact (only when measured) | Dependency cache size |
+| Button | Clear now; busy: Clearing |
+| Confirmation title | Clear the dependencies? |
+| Confirmation line | Removes the downloaded dependencies of {runner} now. About {size} is freed. The next job downloads them again. |
+| Bar status (only when changed) | Keep downloaded dependencies: Yes / No |
+| Fact name | GitHub runner ID |

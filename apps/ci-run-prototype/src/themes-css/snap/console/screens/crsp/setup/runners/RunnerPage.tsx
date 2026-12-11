@@ -1,29 +1,32 @@
-// CRSP735 WP-C2 (prototype `runner12.RunnerPageScreen`): Setup > Runners > one runner. The head is the prototype's:
-// the title, the facts (system, type, size, state), what needs the person, the setup with its setting row, and the
-// recommendations the controller has for this runner. LOOK327 (owner): no Now pane, no last jobs and no current job; Setup
-// is the pool's management, and the Pool section says what runs. Everything else the console
-// keeps for a runner (its actions, the dependency cache, the listener gate) is in the one More section at the end.
+// CRSP735 WP-C2, LOOK335 (owner D564, D565): Setup > Runners > one runner, ONE page, nothing collapsible: the head with
+// its facts (system, type, size, state), what needs the person, Setup (labels, isolation, backend, machine, registered,
+// runner version, GitHub runner id), Dependencies (the keep setting with its pool default, the cache size when measured,
+// Clear now with one confirmation), the recommendations and the actions. The one primary is Save in the bottom bar for
+// the keep setting; it says nothing until the setting changed. No Now pane, no last jobs (LOOK327).
 import { ElementProblems, onRunner } from '../../../doctor/ElementProblems';
 import {
   DateTime,
   FactGrid,
+  ActionBar,
+  Button,
+  Message,
   PageHeader,
-  MoreSection,
   Pane,
   SettingRow,
   SettingRows,
+  Stack,
   Status,
+  Text,
   TextLink,
 } from '@snap/ui';
 import type { ReactNode } from 'react';
 import type { Schemas } from '../../../../api/api';
 import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
-import { RunnerDetail, keepsText } from '../../../runners/RunnerPage';
+import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
 import { isolationText, runnerStatus } from '../../../runners/Runners';
 import { useRecommendations } from '../../common/model/seams';
 import { usePageCrumbs } from '../../common/crumbs';
 import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
-import { WORDS } from '../../common/words';
 import { Recommendations } from '../../common/runnerParts';
 import { RUNNER_WORDS as W } from './words';
 
@@ -35,35 +38,27 @@ const SYSTEM = (r: Runner) => `${OS_WORD[r.os]} ${r.arch}`;
 export function RunnerPage() {
   return (
     <RunnerDetail
-      compose={({ r, problems, keepControl, keeps, saveKeeps, rest }) => (
-        <RunnerBodyView
-          r={r}
-          problems={problems}
-          keepControl={keepControl}
-          keeps={keeps}
-          saveKeeps={saveKeeps}
-          rest={rest}
-        />
-      )}
+      compose={(p) => <RunnerBodyView {...p} />}
     />
   );
 }
 
 function RunnerBodyView({
   r,
+  admin,
+  why,
   problems,
   keepControl,
   keeps,
-  saveKeeps,
-  rest,
-}: {
-  r: Runner;
-  problems: ReactNode;
-  keepControl: ReactNode;
-  keeps: boolean;
-  saveKeeps: (next: boolean) => void;
-  rest: ReactNode;
-}) {
+  keepSaved,
+  setKeeps,
+  saveDraft,
+  saving,
+  saveError,
+  cache,
+  actions,
+  gate,
+}: RunnerParts) {
   usePageCrumbs([
     { label: 'Pool', to: '/repositories' },
     { label: 'Runners', to: RUNNERS_PATH },
@@ -76,7 +71,7 @@ function RunnerBodyView({
     { name: 'System', value: SYSTEM(r) },
     {
       name: 'Type',
-      value: [KIND_NAMES[r.kind], keepsText(r)].filter(Boolean).join('. '),
+      value: KIND_NAMES[r.kind],
     },
     ...(r.size_class ? [{ name: 'Size', value: r.size_class }] : []),
     { name: 'State', value: <Status kind={s.kind} word={s.word} /> },
@@ -96,7 +91,7 @@ function RunnerBodyView({
       : []),
     ...(r.runner_version ? [{ name: 'Runner version', value: r.runner_version }] : []),
     ...(r.github_runner_id !== undefined
-      ? [{ name: 'GitHub runner id', value: String(r.github_runner_id) }]
+      ? [{ name: 'GitHub runner ID', value: String(r.github_runner_id) }]
       : []),
   ];
   return (
@@ -107,25 +102,59 @@ function RunnerBodyView({
       {problems}
       <Pane title="Setup">
         <FactGrid dense items={setup} />
-        {persistent ? (
-          <SettingRows>
-            <SettingRow
-              name={W.keepName}
-              scope={W.keepScope}
-              defaultText={W.keepDefault}
-              same={keeps}
-              onUseDefault={() => saveKeeps(true)}
-              control={keepControl}
-            />
-          </SettingRows>
-        ) : null}
       </Pane>
+      {persistent ? (
+        <Pane title="Dependencies">
+          <Stack>
+            <SettingRows>
+              <SettingRow
+                name={W.keepName}
+                scope={W.keepScope}
+                defaultText={W.keepDefault}
+                same={keeps}
+                onUseDefault={() => setKeeps(true)}
+                control={keepControl}
+              />
+            </SettingRows>
+            <Text>
+              {keeps
+                ? `${TEMP_LINE} Downloaded dependencies stay for the next job.`
+                : `${TEMP_LINE} Downloaded dependencies are removed after each job too.`}
+            </Text>
+            {cache}
+          </Stack>
+        </Pane>
+      ) : null}
       {recommendations && recommendations.length > 0 ? (
         <Pane title="Recommendations" count={recommendations.length}>
           <Recommendations items={recommendations} />
         </Pane>
       ) : null}
-      <MoreSection title={WORDS.more}>{rest}</MoreSection>
+      {gate}
+      {actions}
+      {saveError ? <Message tone="problem">{`Could not save. ${saveError}`}</Message> : null}
+      {persistent ? (
+        <ActionBar
+          label="Runner"
+          status={
+            keeps !== keepSaved
+              ? `Keep downloaded dependencies: ${keeps ? 'Yes' : 'No'}`
+              : ''
+          }
+          primary={
+            <Button
+              kind="primary"
+              busy={saving}
+              busyLabel="Saving"
+              disabled={!admin || keeps === keepSaved}
+              reason={admin ? undefined : why}
+              onPress={saveDraft}
+            >
+              Save
+            </Button>
+          }
+        />
+      ) : null}
     </>
   );
 }
