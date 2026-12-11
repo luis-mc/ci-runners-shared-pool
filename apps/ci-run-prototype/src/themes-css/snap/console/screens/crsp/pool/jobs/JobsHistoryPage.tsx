@@ -33,6 +33,7 @@ import {
   useJobsExportQuery,
   useRepoNames,
 } from '../../common/model/lists';
+import { doneStateOf } from '../../common/poolFilters';
 import { JobsByRun } from '../../common/runJobs';
 import { WORDS } from '../../common/words';
 import { ShowSwitch } from '../../common/showSwitch';
@@ -55,6 +56,7 @@ export function JobsHistoryPage() {
 function JobsHistory({ reload }: { reload: () => void }) {
   const client = useClient();
   const [f, setF] = useListFilters();
+  const result = doneStateOf(f.state ?? '', true);
   const [days, setDays] = useState('90');
   // The window starts at the beginning of a UTC day, so it is the same on every render (a moving start would ask again each time).
   const from = useMemo(
@@ -66,7 +68,7 @@ function JobsHistory({ reload }: { reload: () => void }) {
   // LOOK281: the State buttons count every result, so the list is read without the result and narrowed here.
   const filter = listFilterOf({ ...f, result: '' }, { from });
   const finished = useFinishedJobs(filter);
-  const { query } = useJobsExportQuery(f, from);
+  const { query } = useJobsExportQuery({ ...f, result }, from);
 
   const exportAll = async () => {
     const rows: Schemas['Job'][] = [];
@@ -88,9 +90,9 @@ function JobsHistory({ reload }: { reload: () => void }) {
       <JobsTop />
       <Load result={finished} what="finished jobs" reload={reload}>
         {({ rows: all, total }) => {
-          const rows = f.result ? all.filter((j) => j.state === f.result) : all;
+          const rows = result ? all.filter((j) => j.state === result) : all;
           const defs = [
-            doneStateDef(f.result ?? '', all, true),
+            doneStateDef(result, all, true),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
           ];

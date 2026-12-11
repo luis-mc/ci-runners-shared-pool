@@ -39,6 +39,7 @@ import { wipingLabel } from '../screens/images/labels';
 import { allRepositories } from '../screens/repositories/plans';
 import { AppGoneBanner } from '../screens/pool/poolShared';
 import { areasWithPages } from './areaPages';
+import { useResetPoolFilters } from '../screens/crsp/common/poolFilters';
 import { analyticsArea } from './areas/analytics';
 import { doctorArea } from './areas/doctor';
 import { helpArea } from './areas/help';
@@ -396,6 +397,8 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const { Frame, numberKeys } = useLayout();
   // The doctor runs by itself when runners that were ready are not (CRSP665); the header no longer says it.
   useAutoDoctor(usePoolReady());
+  // LOOK316: the Pool filters are kept while the person is in Pool; any other page clears them.
+  useResetPoolFilters();
   // The console opens on `/`, which is CRSP: its item is the open one there (and links to `/`).
   const atRoot = useLocation().pathname === '/';
   const areas = useMemo(

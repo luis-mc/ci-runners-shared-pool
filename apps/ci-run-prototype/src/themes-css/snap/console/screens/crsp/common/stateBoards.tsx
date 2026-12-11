@@ -6,7 +6,8 @@ import { dur, repoShort } from './format';
 import { jobPath, runPath } from './paths';
 import type { JobItem, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
-import { WORDS, refOf, workflowRun } from './words';
+import { isStuck } from '../pool/jobs/jobsTop';
+import { TOP_WORDS, WORDS, refOf, workflowRun } from './words';
 
 const CARDS = 12;
 
@@ -31,7 +32,8 @@ const jobCard = (j: JobItem): BoardCardData => {
     to: jobPath(j.id),
     title: j.job.name,
     status: st.kind,
-    word: st.word,
+    // LOOK316 (D553): the header no longer counts stuck jobs; a stuck job keeps its mark on the card.
+    word: isStuck(j) ? `${st.word}, ${TOP_WORDS.stuck}` : st.word,
     lines: [
       [
         j.run.title === j.run.workflow ? '' : j.run.title,

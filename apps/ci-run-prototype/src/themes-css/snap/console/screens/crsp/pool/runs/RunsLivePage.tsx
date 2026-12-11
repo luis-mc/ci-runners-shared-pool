@@ -33,6 +33,7 @@ import {
   useRunsWithJobs,
 } from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
+import { liveStateOf } from '../../common/poolFilters';
 import type { RunView } from '../../common/model/types';
 import { RunsBoard } from '../../common/stateBoards';
 import { RunsTimeline } from '../../common/runsTimeline';
@@ -91,7 +92,7 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
           const failing = running.filter((r) => r.state === 'failing').length;
           const waiting = running.filter((r) => r.state === 'waiting').length;
           const going = running.filter((r) => r.state === 'running').length;
-          const runState = f.state ?? '';
+          const runState = liveStateOf(f.state ?? '');
           const byState = (s: string) => running.filter((r) => r.state === s);
           // LOOK281 (D521): the State buttons narrow Timeline and Board (Radar and Pool map draw the whole pool).
           const shownRuns =

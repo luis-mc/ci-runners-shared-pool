@@ -1,12 +1,13 @@
 // CRSP732 (WP-A), CRSP770: the parts the six list screens share (prototype `reporting11.tsx` small bits): the Live/History tabs,
 // the filters of Runs and Jobs in the address, and the one wrapper that draws a list's loading, failed and empty states.
 // Everything is a shared part from `@crsp/ui`; the pages pass data and words.
-import { Message, useQueryFilters, type FilterDef } from '@snap/ui';
+import { Message, type FilterDef } from '@snap/ui';
 import { Fragment, useState, type ReactNode } from 'react';
 import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { repoShort } from './format';
 import { useWhereChoices, type Choice } from './model/lists';
 import { PageTabs, type PageTab } from './pageTabs';
+import { usePoolFilters } from './poolFilters';
 import { TAB_WORDS, WORDS } from './words';
 
 export type { FilterDef };
@@ -43,19 +44,8 @@ export function useNoCrumbs(): void {
 }
 const NO_CRUMBS: readonly Crumb[] = [];
 
-/** The filters of Runs and Jobs in the address; choosing another machine drops a runner that is not on it. */
-export function useListFilters(): [
-  Record<string, string>,
-  (id: string, v: string) => void,
-] {
-  return useQueryFilters(
-    ['repo', 'machine', 'runner', 'result', 'state', 'q'],
-    (n, id, v) => {
-      const runner = n.get('runner');
-      if (id === 'machine' && v && runner && !n.get('machine')) n.delete('runner');
-    },
-  );
-}
+/** The filters of every Pool view (LOOK316): one shared state, carried in the address of each view. */
+export const useListFilters = usePoolFilters;
 
 export const repoDef = (repo: string, repos: readonly string[]): FilterDef => ({
   id: 'repo',

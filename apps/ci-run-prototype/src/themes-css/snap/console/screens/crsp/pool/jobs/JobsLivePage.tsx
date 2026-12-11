@@ -26,6 +26,7 @@ import {
 } from '../../common/listParts';
 import { useFinishedJobs, useLiveJobs, useLiveRuns } from '../../common/model/hooks';
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
+import { liveStateOf } from '../../common/poolFilters';
 import { JobsBoard } from '../../common/stateBoards';
 import { JobsTimeline } from '../../common/jobsTimeline';
 import { ShowSwitch } from '../../common/showSwitch';
@@ -60,13 +61,13 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
-  const live = useLiveJobs(listFilterOf(f));
-  const finished = useFinishedJobs(listFilterOf(f), 30);
-  const liveRuns = useLiveRuns(listFilterOf(f));
-  const jobState = f.state ?? '';
+  const live = useLiveJobs(listFilterOf({ ...f, q: '' }));
+  const finished = useFinishedJobs(listFilterOf({ ...f, q: '' }), 30);
+  const liveRuns = useLiveRuns(listFilterOf({ ...f, q: '' }));
+  const jobState = liveStateOf(f.state ?? '');
   return (
     <Page>
-      <JobsTop />
+      {view === 'board' ? null : <JobsTop />}
       <Load result={live} what="jobs" reload={reload}>
         {({ rows: liveRows }) => {
           // LOOK291 (owner 10 Dec): a job that failed in a run still going stays in the list until its run ends, so
@@ -118,6 +119,16 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
           ];
           return (
             <>
+              {view === 'board' ? (
+                <JobsTop
+                  board={{
+                    running: bRunning.length,
+                    waiting: bWaiting.length,
+                    done: bDoneTotal,
+                    failed: red,
+                  }}
+                />
+              ) : null}
               <ViewFrame
                 filters={defs}
                 words={FRAME_WORDS}

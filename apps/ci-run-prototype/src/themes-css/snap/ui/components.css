@@ -1550,6 +1550,9 @@ body {
   background: var(--ds-color-needs-you-tint);
   color: var(--ds-color-on-needs-you-tint);
 }
+.ds-table tr[data-press] {
+  cursor: pointer;
+}
 .ds-table tr[data-list-row]:focus-visible {
   outline: var(--ds-border-medium) solid var(--ds-color-focus);
   outline-offset: calc(var(--ds-border-medium) * -1);
@@ -9640,6 +9643,35 @@ button.ds-stepboard__more {
 .ds-view-frame__button {
   margin-inline-start: auto;
   align-self: flex-start;
+}
+/* LOOK314: the view's control row is compact (tighter gaps and side padding, same height and touch target) so the switch, the
+   State toggle, the three filters, the count and Full screen fit one line at a content width of about 1190 px. */
+.ds-view-frame > .ds-page-controls {
+  column-gap: var(--ds-space-2);
+}
+.ds-view-frame > .ds-page-controls .ds-list-toolbar {
+  column-gap: var(--ds-space-2);
+}
+.ds-view-frame > .ds-page-controls .ds-button {
+  padding-inline: var(--ds-space-2);
+}
+.ds-view-frame > .ds-page-controls .ds-filter {
+  gap: var(--ds-space-1);
+}
+.ds-view-frame > .ds-page-controls > .ds-filter-bar {
+  flex: 0 1 auto;
+}
+.ds-view-frame > .ds-page-controls .ds-chip {
+  padding-inline: var(--ds-space-2);
+}
+.ds-view-frame > .ds-page-controls .ds-filter .ds-input.ds-filter__box {
+  padding-inline: var(--ds-space-2);
+}
+.ds-view-frame > .ds-page-controls .ds-filter__name {
+  font-size: var(--ds-size-caption);
+}
+.ds-view-frame > .ds-page-controls .ds-segmented__option {
+  padding-inline: var(--ds-space-2);
 }
 .ds-view-frame__filters {
   margin-inline-end: auto;

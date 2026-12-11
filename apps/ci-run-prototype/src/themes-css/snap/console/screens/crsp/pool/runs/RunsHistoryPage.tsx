@@ -17,6 +17,7 @@ import {
 import { ShowSwitch } from '../../common/showSwitch';
 import { useFinishedJobs, useFinishedRuns } from '../../common/model/hooks';
 import { listFilterOf, useRepoNames } from '../../common/model/lists';
+import { doneStateOf } from '../../common/poolFilters';
 import { useRunTextFilters } from '../../common/model/seams';
 import { RunJobsTable } from '../../common/runJobs';
 import { fact, liveAt } from '../../common/titleLine';
@@ -30,6 +31,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
   useNoCrumbs();
   const t = useNow() / 1000;
   const [f, setF] = useListFilters();
+  const result = doneStateOf(f.state ?? '', false);
   const repos = useRepoNames();
   const text = useRunTextFilters();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
@@ -49,7 +51,7 @@ function RunsHistory({ reload }: { reload: () => void }) {
         ? new Set(there.data.rows.map((j) => j.run.id))
         : null;
   const finished = useFinishedRuns(
-    listFilterOf({ ...f, result: '' }, f.workflow ? { workflow: f.workflow } : {}),
+    listFilterOf({ ...f, result: '', q: '' }, f.workflow ? { workflow: f.workflow } : {}),
   );
   const choices = (names: readonly string[]) =>
     names.map((n) => ({ value: n, label: n }));
@@ -59,13 +61,13 @@ function RunsHistory({ reload }: { reload: () => void }) {
         {({ rows, total }) => {
           const past = rows.filter(
             (r) =>
-              (!f.result || r.state === f.result) &&
+              (!result || r.state === result) &&
               (ids === undefined || (ids !== null && ids.has(r.def.id))) &&
               (!f.workflow || r.def.workflow === f.workflow) &&
               (!f.actor || r.def.actor === f.actor),
           );
           const defs = [
-            doneStateDef(f.result ?? '', rows, false),
+            doneStateDef(result, rows, false),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
             ...(text
