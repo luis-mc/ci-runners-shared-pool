@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 23:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 23:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**56**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**54**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -51,7 +51,7 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -60,6 +60,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`LOOK336`</sub> | <sub>Setup pages flat: no folding sections anywhere in Setup</sub> | <sub>11 Dec ~23:05</sub> | <sub>local agent: 4 files ~20 min + checks 15</sub> |
 | <sub>`LOOK338`</sub> | <sub>Images table: no horizontal scroll when the columns can fit</sub> | <sub>11 Dec ~23:25</sub> | <sub>after LOOK336 in the same agent ~15 min + checks</sub> |
+| <sub>`LOOK339`</sub> | <sub>Setup: remove disk used, over budget, job names in drain text, hosted minutes</sub> | <sub>11 Dec ~23:45</sub> | <sub>after LOOK338 in same agent ~15 min + checks</sub> |
 
 </details>
 
@@ -72,7 +73,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`CRSP305`</sub> | <sub>PARKED: remote web app via tunnel</sub> | <sub>31 Dec; parked, no date</sub> | <sub>waits on lan-link and Comiclex migration</sub> |
-| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>11 Dec ~23:35</sub> | <sub>D570 approved; waits LOOK336 ~23:05 and LOOK338 ~23:25, then freeze 10 min</sub> |
+| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>11 Dec ~23:55</sub> | <sub>waits LOOK336, LOOK338, LOOK339 ~23:45, then freeze 10 min</sub> |
 
 </details>
 
@@ -400,7 +401,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1371)
+## All tasks by feature (1372)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -408,7 +409,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>277</sub> | <sub>337</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>277</sub> | <sub>338</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>102</sub> | <sub>114</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
