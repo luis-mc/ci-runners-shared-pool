@@ -177,7 +177,7 @@ describe('a reply from before CRSP468', () => {
     mount(new MockApi().on('GET', '/api/v1/me/preferences', { theme: 'light' }));
     await waitFor(() => expect(root.getAttribute('data-theme')).toBe('light'));
     expect(root.getAttribute('data-layout')).toBe('current');
-    // D461, D469: a scheme is free of the layout; no saved scheme paints Terminal Dracula under every layout.
+    // D469, LOOK286: no saved scheme paints the layout's own one, Terminal Dracula under Terminal.
     expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
   });
 });
@@ -210,5 +210,89 @@ describe('saveLook', () => {
     expect(root.getAttribute('data-theme')).toBe('light');
     const notice = (await screen.findAllByText(/Could not save your look/))[0]!;
     expect(notice.textContent).toContain('The server said no');
+  });
+});
+
+/** A request the test answers when it wants: the reply waits on `release`. */
+function held<T>(value: T) {
+  let release = () => {};
+  const reply = new Promise<T>((done) => {
+    release = () => done(value);
+  });
+  return { reply, release: () => release() };
+}
+
+describe('saveLook order and the stale-fetch guard (LOOK286)', () => {
+  it('sends each save after the one before it, so the later pick is the one the server keeps', async () => {
+    const stored: Record<string, unknown> = { ...record };
+    const first = held(undefined);
+    let puts = 0;
+    const api = new MockApi().on('PUT', '/api/v1/me/preferences', async (c) => {
+      puts += 1;
+      if (puts === 1) await first.reply;
+      Object.assign(stored, c.body as object);
+      return stored;
+    });
+    const a = saveLook(clientOf(api), { theme: 'nord' });
+    const b = saveLook(clientOf(api), { theme: 'gruvbox' });
+    // The screen shows the later pick at once.
+    expect(root.getAttribute('data-theme-id')).toBe('gruvbox');
+    await waitFor(() => expect(api.count('PUT', '/api/v1/me/preferences')).toBe(1));
+    // The second save waits for the first.
+    await new Promise((r) => setTimeout(r, 20));
+    expect(api.count('PUT', '/api/v1/me/preferences')).toBe(1);
+    first.release();
+    expect(await a).toBe(true);
+    expect(await b).toBe(true);
+    expect(api.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([
+      { theme: 'nord' },
+      { theme: 'gruvbox' },
+    ]);
+    expect(stored.theme).toBe('gruvbox');
+    expect(root.getAttribute('data-theme-id')).toBe('gruvbox');
+  });
+
+  it('never shows a server record that was asked for before a newer pick', async () => {
+    const reply = held<Record<string, unknown>>({ ...record, theme: 'solarized' });
+    const api = new MockApi()
+      .on('GET', '/api/v1/me/preferences', () => reply.reply)
+      .on('PUT', '/api/v1/me/preferences', (c) => ({ ...record, ...(c.body as object) }));
+    mount(api);
+    await waitFor(() => expect(api.count('GET', '/api/v1/me/preferences')).toBe(1));
+    expect(await saveLook(clientOf(api), { theme: 'nord' })).toBe(true);
+    reply.release();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(root.getAttribute('data-theme-id')).toBe('nord');
+    expect(mirrored().theme).toBe('nord');
+  });
+
+  it('still shows the server record when nothing was picked while it loaded', async () => {
+    const api = new MockApi().on('GET', '/api/v1/me/preferences', {
+      ...record,
+      theme: 'solarized',
+    });
+    mount(api);
+    await waitFor(() => expect(root.getAttribute('data-theme-id')).toBe('solarized'));
+  });
+
+  it("picking a layout applies and saves the layout's own scheme; a scheme picked after it stays", async () => {
+    const api = new MockApi().on('PUT', '/api/v1/me/preferences', (c) => ({
+      ...record,
+      ...(c.body as object),
+    }));
+    expect(await saveLook(clientOf(api), { layout: 'radar' })).toBe(true);
+    expect(root.getAttribute('data-layout')).toBe('radar');
+    expect(root.getAttribute('data-theme-id')).toBe('radar-default');
+    expect(api.calls.at(-1)?.body).toEqual({ layout: 'radar', theme: 'radar-default' });
+    expect(await saveLook(clientOf(api), { theme: 'nord' })).toBe(true);
+    expect(root.getAttribute('data-layout')).toBe('radar');
+    expect(root.getAttribute('data-theme-id')).toBe('nord');
+    // Back to Terminal: its own scheme is Terminal Dracula (D469).
+    expect(await saveLook(clientOf(api), { layout: 'current' })).toBe(true);
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(api.calls.at(-1)?.body).toEqual({
+      layout: 'current',
+      theme: 'current-default',
+    });
   });
 });

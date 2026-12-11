@@ -71,6 +71,17 @@ describe('theme-init.js', () => {
     expect(root.hasAttribute('data-pal')).toBe(false);
   });
 
+  it("paints the layout's own scheme for a mirror with no scheme or an unknown one, as the console does (LOOK286)", () => {
+    boot({ 'crsp.look': JSON.stringify({ v: 2, layout: 'gates' }) });
+    expect(root.getAttribute('data-theme-id')).toBe('gates-default');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    boot({ 'crsp.look': JSON.stringify({ v: 2, layout: 'sheet', theme: 'gone' }) });
+    expect(root.getAttribute('data-theme-id')).toBe('sheet-default');
+    boot({ 'crsp.look': JSON.stringify({ v: 2, layout: 'current' }) });
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
+    expect(root.getAttribute('data-pal')).toBe('dracula');
+  });
+
   it('a saved system mode leaves the mode to the device', () => {
     boot({ 'crsp.look': JSON.stringify({ v: 2, mode: 'system' }) });
     expect(root.hasAttribute('data-theme')).toBe(false);

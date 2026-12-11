@@ -7,7 +7,7 @@ import {
   isThemeId,
   TERMINAL_THEME_ID,
   terminalChoicePalette,
-  THEME_CHOICES,
+  SCHEME_CHOICES,
 } from '../themes';
 
 const CHIPS = ['surface', 'primary', 'done', 'needs-you', 'problem'] as const;
@@ -18,7 +18,7 @@ export function ThemeSwatch({
   label,
   name,
 }: {
-  /** A theme id from `THEME_CHOICES`. */
+  /** A scheme id from `SCHEME_CHOICES`. */
   theme: string;
   side: 'dark' | 'light';
   /** The word under the swatch (content words: Dark, Light). */
@@ -26,7 +26,7 @@ export function ThemeSwatch({
   /** What a screen reader says; defaults to "<theme name>, <label>". */
   name?: string | undefined;
 }) {
-  const info = THEME_CHOICES.find((t) => t.id === theme);
+  const info = SCHEME_CHOICES.find((t) => t.id === theme);
   const terminal = isTerminalChoice(theme);
   const palette = terminalChoicePalette(theme);
   return (
