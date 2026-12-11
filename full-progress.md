@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 22:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 22:40 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**57**</sub> |
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**58**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK322` Port snapshot waits for owner review of Pool and Radar screens
 
@@ -62,7 +62,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -70,6 +70,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK336`</sub> | <sub>Setup pages flat: no folding sections anywhere in Setup</sub> | <sub>11 Dec ~23:05</sub> | <sub>local agent: 4 files ~20 min + checks 15</sub> |
+| <sub>`LOOK338`</sub> | <sub>Images table: no horizontal scroll when the columns can fit</sub> | <sub>11 Dec ~23:25</sub> | <sub>after LOOK336 in the same agent ~15 min + checks</sub> |
 
 </details>
 
@@ -294,13 +295,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (104)
+## Shipped in the last 48 hours (105)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK337`</sub> | <sub>Pool configuration: remove the My machines pane</sub> | <sub>—</sub> | <sub>11 Dec 22:40</sub> |
 | <sub>`LOOK335`</sub> | <sub>Setup runner page: one page, no More, Save in bar, Clear now in Dependencies</sub> | <sub>—</sub> | <sub>11 Dec 22:08</sub> |
 | <sub>`OPS114`</sub> | <sub>Update drain: Cancel waits for the drain loop, so the machine never stays held</sub> | <sub>OPS112</sub> | <sub>11 Dec 21:54</sub> |
 | <sub>`LOOK333`</sub> | <sub>Repos: drop More section; save bars show text only when something to save</sub> | <sub>—</sub> | <sub>11 Dec 21:53</sub> |
@@ -408,7 +410,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1369)
+## All tasks by feature (1371)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -416,7 +418,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>47</sub> | <sub>276</sub> | <sub>335</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>277</sub> | <sub>337</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>102</sub> | <sub>114</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
