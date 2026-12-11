@@ -16,34 +16,44 @@ go build -trimpath -ldflags '-s -w -X main.version=0.9.0' -o (Join-Path $out 'cr
 if ($LASTEXITCODE -ne 0) { throw 'go build failed' }
 Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED
 
-function Build-Msi([string]$version, [switch]$Fail) {
+# The previous release (the newest published release MSI for this architecture, new name first, old name second)
+# downloads while the MSIs build: one thread job, started now, collected after the build (LOOK252).
+$prevDir = Join-Path $out 'previous'
+New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
+$download = Start-ThreadJob -ArgumentList $prevDir, $Arch, $goarch -ScriptBlock {
+  param($prevDir, $Arch, $goarch)
+  $tags = @(gh release list --repo $env:GITHUB_REPOSITORY --exclude-pre-releases --limit 10 --json tagName --jq '.[].tagName')
+  foreach ($tag in $tags) {
+    foreach ($pattern in "Crsp-*-win-$Arch.msi", "crsp-windows-$goarch*.msi") {
+      gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern $pattern --dir $prevDir --clobber 2>$null
+      $f = Get-ChildItem $prevDir -Filter '*.msi' -ErrorAction SilentlyContinue | Select-Object -First 1
+      if ($LASTEXITCODE -eq 0 -and $f) { return @{ Path = $f.FullName; Text = "previous release: $tag ($($f.Name))" } }
+    }
+  }
+  return $null
+}
+
+# The three MSIs build in one call: the licence page, the art, the tool restore and the WiX extensions are set up
+# once, then the builds run in parallel, each into out/v<version>.
+$exe = Join-Path $out 'crsp.exe'
+& (Join-Path $repo 'installer/controller/build.ps1') -Arch $Arch -Exe $exe -Version '0.9.0' -Out (Join-Path $out 'v0.9.0') `
+  -Also '0.9.1:fail', '0.0.9' | Out-Host   # 0.9.1: a newer build that fails after its files are in, must roll back; 0.0.9: older than this build, must be refused
+
+function Get-Msi([string]$version) {
   $dir = Join-Path $out "v$version"
-  $a = @{ Arch = $Arch; Exe = (Join-Path $out 'crsp.exe'); Version = $version; Out = $dir }
-  if ($Fail) { $a.FailAfterInstall = $true }
-  & (Join-Path $repo 'installer/controller/build.ps1') @a | Out-Host
   $built = Join-Path $dir "crsp-windows-$goarch.msi"
   $named = Join-Path $dir "Crsp-$version-win-$Arch.msi"
   Copy-Item $built $named -Force
   return (Resolve-Path $named).Path
 }
-$pkg = Build-Msi '0.9.0'          # this build
-$broken = Build-Msi '0.9.1' -Fail # a newer build that fails after its files are in: must roll back
-$older = Build-Msi '0.0.9'        # older than this build: must be refused
+$pkg = Get-Msi '0.9.0'      # this build
+$broken = Get-Msi '0.9.1'   # a newer build that fails after its files are in: must roll back
+$older = Get-Msi '0.0.9'    # older than this build: must be refused
 
-# The previous release: the newest published release MSI for this architecture, new name first, old name second.
-$prevDir = Join-Path $out 'previous'
-New-Item -ItemType Directory -Force -Path $prevDir | Out-Null
-$prev = $null
-$tags = @(gh release list --repo $env:GITHUB_REPOSITORY --exclude-pre-releases --limit 10 --json tagName --jq '.[].tagName')
-foreach ($tag in $tags) {
-  foreach ($pattern in "Crsp-*-win-$Arch.msi", "crsp-windows-$goarch*.msi") {
-    gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern $pattern --dir $prevDir --clobber 2>$null
-    $f = Get-ChildItem $prevDir -Filter '*.msi' -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($LASTEXITCODE -eq 0 -and $f) { $prev = $f.FullName; Write-Host "previous release: $tag ($($f.Name))"; break }
-  }
-  if ($prev) { break }
-}
-if (-not $prev) { throw 'no previous release MSI could be downloaded' }
+$found = Receive-Job $download -Wait -AutoRemoveJob
+if (-not $found) { throw 'no previous release MSI could be downloaded' }
+$prev = $found.Path
+Write-Host $found.Text
 
 foreach ($kv in @{ LC_PKG = $pkg; LC_PREV_PKG = $prev; LC_BROKEN_PKG = $broken; LC_OLDER_PKG = $older }.GetEnumerator()) {
   "$($kv.Key)=$($kv.Value)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
