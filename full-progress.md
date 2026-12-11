@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 15:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 15:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -64,14 +64,14 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~14:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud Sonnet ~35 min work + ~25 min CI + merge</sub> |
 
-**RELEASE-155 CI as of 15:06 UTC** · CI 4 workflows: 4 running
+**RELEASE-155 CI as of 15:07 UTC** · CI 4 workflows: 3 running, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[CI run 48809798213 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798213 "CI run 48809798213 · pull request on OPS112-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[dev-standards run 48809798135 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798135 "dev-standards run 48809798135 · pull request on OPS112-integration")</sub> |
-| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[Package run 48809798149 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798149 "Package run 48809798149 · pull request on OPS112-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>elapsed 0s</sub> | <sub>[website run 48809798168 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798168 "website run 48809798168 · pull request on OPS112-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>elapsed 11s</sub> | <sub>[CI run 48809798213 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798213 "CI run 48809798213 · pull request on OPS112-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>in 50s</sub> | <sub>[dev-standards run 48809798135 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798135 "dev-standards run 48809798135 · pull request on OPS112-integration")</sub> |
+| <sub>Package</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>elapsed 11s</sub> | <sub>[Package run 48809798149 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798149 "Package run 48809798149 · pull request on OPS112-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>15:06 UTC</sub> | <sub>elapsed 11s</sub> | <sub>[website run 48809798168 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48809798168 "website run 48809798168 · pull request on OPS112-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
