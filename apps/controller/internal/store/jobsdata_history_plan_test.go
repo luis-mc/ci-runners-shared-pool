@@ -2,7 +2,10 @@ package store
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -10,6 +13,47 @@ import (
 )
 
 // seedDone writes 20,000 done jobs over 20 days, so a one-day window is a small slice of the done jobs.
+var (
+	doneOnce sync.Once
+	donePath string
+)
+
+// doneStore is a store with the seedDone rows, its own copy of one database seeded once per test binary.
+func doneStore(tb testing.TB) *Store {
+	tb.Helper()
+	doneOnce.Do(func() {
+		dir, err := os.MkdirTemp("", "crsp-store-done-")
+		if err != nil {
+			return
+		}
+		s, err := OpenForTests(context.Background(), dir)
+		if err != nil {
+			return
+		}
+		seedDone(tb, s)
+		if _, err := s.db.ExecContext(context.Background(), "PRAGMA wal_checkpoint(TRUNCATE)"); err != nil || s.Close() != nil {
+			return
+		}
+		donePath = filepath.Join(dir, DatabaseFile)
+	})
+	dir := tb.TempDir()
+	var s *Store
+	var err error
+	if donePath != "" && copyFile(donePath, filepath.Join(dir, DatabaseFile)) == nil {
+		s, err = OpenForTests(context.Background(), dir)
+	} else {
+		_ = os.Remove(filepath.Join(dir, DatabaseFile))
+		if s, err = OpenForTests(context.Background(), dir); err == nil {
+			seedDone(tb, s)
+		}
+	}
+	if err != nil {
+		tb.Fatal(err)
+	}
+	tb.Cleanup(func() { _ = s.Close() })
+	return s
+}
+
 func seedDone(tb testing.TB, s *Store) {
 	tb.Helper()
 	withoutIndexes(tb, s, func() { seedDoneRows(tb, s) })
@@ -55,13 +99,7 @@ func TestFinishedWindowQueryPlans(t *testing.T) {
 	if raceOn {
 		t.Skip("seeding is slow under the race detector")
 	}
-	ctx := context.Background()
-	s, err := OpenForTests(ctx, t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = s.Close() })
-	seedDone(t, s)
+	s := doneStore(t)
 	from, to := fmtTime(time.Unix(1700000000, 0)), fmtTime(time.Unix(1700086400, 0))
 	for name, q := range map[string]string{
 		"pool jobs": finishedPoolJobsSQL,
@@ -88,13 +126,7 @@ func TestSampleQueryPlanKeepsSampleIndex(t *testing.T) {
 	if raceOn {
 		t.Skip("seeding is slow under the race detector")
 	}
-	ctx := context.Background()
-	s, err := OpenForTests(ctx, t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = s.Close() })
-	seedDone(t, s)
+	s := doneStore(t)
 	q, args := sampleSQL(jobsdata.SampleQuery{RepositoryID: 5, JobKey: "k1", Since: time.Unix(1700000000, 0)})
 	if p := explain(t, s, q, args...); !strings.Contains(p, "jobs_sample") || strings.Contains(p, "jobs_state_completed") {
 		t.Errorf("sample plan: %s", p)
@@ -106,13 +138,7 @@ func TestCreatedWindowQueryPlan(t *testing.T) {
 	if raceOn {
 		t.Skip("seeding is slow under the race detector")
 	}
-	ctx := context.Background()
-	s, err := OpenForTests(ctx, t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = s.Close() })
-	seedDone(t, s)
+	s := doneStore(t)
 	p := explain(t, s, `SELECT CAST(strftime('%w', created_at) AS INTEGER), CAST(strftime('%H', created_at) AS INTEGER), count(*) FROM jobs WHERE created_at >= ? GROUP BY 1, 2`, "2023-11-20T00:00:00.000Z")
 	if !strings.Contains(p, "jobs_created") {
 		t.Errorf("hour grid plan: %s", p)
