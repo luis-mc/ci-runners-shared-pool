@@ -231,7 +231,10 @@ func TestSupervisorStopWaitsForEveryListener(t *testing.T) {
 		t.Fatal(err)
 	}
 	select {
-	case <-done:
+	case err := <-done:
+		if err != nil {
+			t.Logf("the supervisor ended with %v", err)
+		}
 	case <-time.After(8 * time.Second):
 		t.Fatal("the supervisor did not exit within the stop grace")
 	}
