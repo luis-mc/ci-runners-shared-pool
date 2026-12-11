@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 07:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 08:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**181**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**45**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**182**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**43**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -22,9 +22,10 @@ gantt
   R153 join :done, r153p1, 2026-12-11T05:55, 2026-12-11T06:18
   R153 ci :done, r153p2, 2026-12-11T06:18, 2026-12-11T06:32
   R153 fix :done, r153p3, 2026-12-11T06:39, 2026-12-11T07:50
-  R153 ci :active, r153p4, 2026-12-11T07:50, 2026-12-11T08:05
-  R153 merge :r153p5, 2026-12-11T08:05, 2026-12-11T08:10
-  R153 Live :milestone, r153m, 2026-12-11T08:10, 0m
+  R153 ci :done, r153p4, 2026-12-11T07:50, 2026-12-11T08:05
+  R153 merge :done, r153p5, 2026-12-11T08:05, 2026-12-11T08:06
+  R153 install :r153p6, 2026-12-11T08:10, 2026-12-11T08:30
+  R153 Live :milestone, r153m, 2026-12-11T08:30, 0m
 ```
 
 ### RELEASE-153 — Release: console Look settings fix
@@ -34,16 +35,17 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~08:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~08:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
-**RELEASE-153 CI as of 07:59 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-153 CI as of 08:08 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 13m 48s</sub> | <sub>[CI run 48738724398 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724398 "CI run 48738724398 · pull request on LOOK285-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 21m 05s</sub> | <sub>[CI run 48738724398 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724398 "CI run 48738724398 · pull request on LOOK285-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 48738724320 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724320 "dev-standards run 48738724320 · pull request on LOOK285-integration")</sub> |
 | <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 7m 01s</sub> | <sub>[Installer run 48738724263 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724263 "Installer run 48738724263 · pull request on LOOK285-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 1m 56s</sub> | <sub>[Package run 48738724274 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724274 "Package run 48738724274 · pull request on LOOK285-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:06 UTC</sub> | <sub>in 24s</sub> | <sub>[Train cleanup run 48741829825 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48741829825 "Train cleanup run 48741829825 · pull request on LOOK285-integration")</sub> |
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 4m 10s</sub> | <sub>[Tray smoke run 48738724312 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724312 "Tray smoke run 48738724312 · pull request on LOOK285-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 1m 26s</sub> | <sub>[website run 48738724260 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724260 "website run 48738724260 · pull request on LOOK285-integration")</sub> |
 
@@ -53,15 +55,16 @@ gantt
 | <sub>Join</sub> | <sub>05:55</sub> | <sub>06:18</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>06:18</sub> | <sub>06:32</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>08:05</sub> | <sub>08:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>08:05</sub> | <sub>08:06</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>08:10</sub> | <sub>08:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS108`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>11 Dec ~07:50</sub> | <sub>—</sub> |
 | <sub>`LOOK286`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 | <sub>`LOOK287`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec</sub> | <sub>—</sub> |
 | <sub>`OPS107`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>11 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`OPS108`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>11 Dec</sub> | <sub>—</sub> |
 
 </details>
 
@@ -401,7 +404,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>49</sub> | <sub>239</sub> | <sub>298</sub> | <sub>81%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>96</sub> | <sub>108</sub> | <sub>94%</sub> |
+| <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>96</sub> | <sub>108</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
