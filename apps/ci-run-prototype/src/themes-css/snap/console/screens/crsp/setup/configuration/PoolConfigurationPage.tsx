@@ -2,7 +2,8 @@
 // repositories, job timeout, queue order, each with its default), then the Mode choice, then My machines. Only
 // "Only my machines" works: the other three modes are really not built, so each says "Not built yet" and nothing else
 // does (the AWS and GitHub-hosted panes of the prototype are left out, as is the priority order that only a mix needs). The page has nothing to save while
-// the one mode is the only one, so Save says why it is off. The ways in to Sizes and Runners, and to what Settings
+// the one mode is the only one, so Save is off and says why, except for a changed pool name: then Save starts the
+// rename (LOOK324; the Pool name row has no button of its own). The ways in to Sizes and Runners, and to what Settings
 // keeps for the pool, are in the one More section at the end.
 import {
   ActionBar,
@@ -16,22 +17,27 @@ import {
   RowList,
   TextLink,
 } from '@snap/ui';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Load } from '../../../common';
+import { withQuery } from '../../common/paths';
 import { useMachines } from '../../../../api/machines';
-import { MACHINES_PATH, RUNNERS_PATH, SIZES_PATH } from '../../common/links';
+import { GITHUB_PATH, MACHINES_PATH, RUNNERS_PATH, SIZES_PATH } from '../../common/links';
 import { WORDS } from '../../common/words';
 import { POOL_MODES, machineCounts } from './poolModes';
 import { PoolSettingsPane } from './PoolSettingsPane';
 
 export function PoolConfigurationPage() {
   const { result, reload } = useMachines();
+  const navigate = useNavigate();
+  const [newName, setNewName] = useState<string | undefined>(undefined);
   return (
     <Page>
       <PageHeader
         title="Pool configuration"
         lead="Where the jobs of your repositories run."
       />
-      <PoolSettingsPane />
+      <PoolSettingsPane onName={setNewName} />
       <Pane title="Mode" count={POOL_MODES.length}>
         <ChoiceField
           label="Where jobs run"
@@ -67,9 +73,16 @@ export function PoolConfigurationPage() {
       </Pane>
       <ActionBar
         label="Pool configuration"
-        status="Nothing to save"
+        status={newName ? `Pool name: ${newName}` : 'Nothing to save'}
         primary={
-          <Button kind="primary" disabled reason="Nothing changed">
+          <Button
+            kind="primary"
+            disabled={!newName}
+            reason="Nothing changed"
+            onPress={() =>
+              newName && void navigate(withQuery(`${GITHUB_PATH}/rename`, { name: newName }))
+            }
+          >
             Save
           </Button>
         }

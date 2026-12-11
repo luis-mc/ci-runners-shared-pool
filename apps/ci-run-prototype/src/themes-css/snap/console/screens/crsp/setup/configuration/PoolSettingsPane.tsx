@@ -1,10 +1,9 @@
 // CRSP767 (prototype `pool11.PoolSettingsPane`, LOOK215): the pool-wide values that left Settings, as shared setting rows,
-// each with the default on the right and "Same as default" or a Use the default button: Pool name (a field and Rename),
+// each with the default on the right and "Same as default" or a Use the default button: Pool name (a field; the page's Save starts the rename, LOOK324),
 // Public repositories (a switch that asks first), Job timeout (minutes) and Queue order. A number or a choice saves
 // on its own, as the prototype does (a typed number a moment after the last key). Each value lives here only; the old
 // Settings addresses (`/settings/timeout`, `/settings/order`, `/settings/public`) open this page.
 import {
-  Button,
   Message,
   NumberField,
   Pane,
@@ -71,7 +70,9 @@ function useInPlace(saved: number, save: (n: number) => void) {
   };
 }
 
-export function PoolSettingsPane() {
+/** `onName` tells the page the typed pool name when it differs from the stored one (undefined when it does not, or
+    cannot be renamed), so the bottom bar's Save starts the rename (LOOK324: no Rename button in the row). */
+export function PoolSettingsPane({ onName }: { onName?: (to: string | undefined) => void } = {}) {
   const client = useClient();
   const session = useSession();
   const navigate = useNavigate();
@@ -90,6 +91,12 @@ export function PoolSettingsPane() {
   const nameValue = name ?? poolName?.name ?? '';
   const rename = (to: string) =>
     void navigate(withQuery(`${GITHUB_PATH}/rename`, { name: to }));
+  const typed = nameValue.trim();
+  const pendingName =
+    admin && poolName && poolName.env_override !== true && typed && typed !== poolName.name
+      ? typed
+      : undefined;
+  useEffect(() => onName?.(pendingName), [pendingName, onName]);
 
   const jobMinutes =
     timer.result.state === 'ready' ? timer.result.data.job_minutes : undefined;
@@ -128,28 +135,13 @@ export function PoolSettingsPane() {
           }
           onUseDefault={() => rename(POOL_DEFAULTS.name)}
           control={
-            <>
-              <TextField
-                label="Pool name"
-                value={nameValue}
-                onChange={setName}
-                width="short"
-                readOnly={!admin || poolName?.env_override === true}
-              />
-              <Button
-                disabled={
-                  !admin ||
-                  poolName?.env_override === true ||
-                  !nameValue.trim() ||
-                  nameValue.trim() === poolName?.name
-                }
-                reason={viewer ?? 'Type a new name.'}
-                reasonQuiet
-                onPress={() => rename(nameValue.trim())}
-              >
-                Rename
-              </Button>
-            </>
+            <TextField
+              label="Pool name"
+              value={nameValue}
+              onChange={setName}
+              width="short"
+              readOnly={!admin || poolName?.env_override === true}
+            />
           }
         />
         <SettingRow
