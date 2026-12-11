@@ -284,7 +284,7 @@ export function MachinesPage() {
                 ];
           return (
             <>
-              <ViewFrame
+              <ViewFrame fullScreen={false}
                 title="All machines"
                 count={rows.length}
                 filters={defs}

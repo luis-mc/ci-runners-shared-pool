@@ -226,7 +226,7 @@ export function RepositoriesPage() {
                 </Pane>
               ) : (
                 // LOOK331: the search, the filter and the list share the frame of the Pool views.
-                <ViewFrame
+                <ViewFrame fullScreen={false}
                   title={W.listTitle}
                   count={shown.length}
                   filters={filterDefs}

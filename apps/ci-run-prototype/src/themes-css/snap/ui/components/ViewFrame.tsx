@@ -38,6 +38,7 @@ export function ViewFrame({
   title,
   count,
   words,
+  fullScreen = true,
 }: {
   children: ReactNode;
   /** Line 1 of the controls: the Runs | Jobs switch, with Full screen at the end of the same line. */
@@ -51,6 +52,8 @@ export function ViewFrame({
   /** The number after the title: ┤ Timeline 5 ├. */
   count?: number | undefined;
   words: ViewFrameWords;
+  /** LOOK332 (owner): Full screen is for the Pool views only; a Setup list passes false (no button, no key f). */
+  fullScreen?: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLSpanElement>(null);
@@ -77,6 +80,7 @@ export function ViewFrame({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!fullScreen) return;
       const t = e.target as HTMLElement | null;
       if (e.key === 'Escape' && mode === 'layer') return leave();
       if (e.key !== 'f' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -97,7 +101,7 @@ export function ViewFrame({
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('fullscreenchange', onChange);
     };
-  }, [mode, toggle, leave]);
+  }, [mode, toggle, leave, fullScreen]);
 
   // Focus returns to the button when full screen ends, by Esc, f or the button.
   useEffect(() => {
@@ -110,14 +114,18 @@ export function ViewFrame({
 
   return (
     <div className="ds-view-frame" ref={frame} data-full={mode || undefined}>
-      <PageControls>
-        {mode ? null : switcher}
-        <span className="ds-view-frame__button" ref={button}>
-          <Button onPress={toggle} pressed={mode !== false}>
-            {mode ? words.exit : words.enter} <kbd className="ds-kbd">f</kbd>
-          </Button>
-        </span>
-      </PageControls>
+      {fullScreen ? (
+        <PageControls>
+          {mode ? null : switcher}
+          <span className="ds-view-frame__button" ref={button}>
+            <Button onPress={toggle} pressed={mode !== false}>
+              {mode ? words.exit : words.enter} <kbd className="ds-kbd">f</kbd>
+            </Button>
+          </span>
+        </PageControls>
+      ) : switcher ? (
+        <PageControls>{switcher}</PageControls>
+      ) : null}
       {controls ? <PageControls>{controls}</PageControls> : null}
       <div className="ds-view-frame__body">
         <Pane title={title} count={count}>

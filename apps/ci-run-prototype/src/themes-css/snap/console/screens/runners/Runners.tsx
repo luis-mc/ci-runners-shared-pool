@@ -607,7 +607,7 @@ export function RunnersList() {
                 </Pane>
               ) : (
                 // LOOK331: the filters and the list share the frame of the Pool views.
-                <ViewFrame
+                <ViewFrame fullScreen={false}
                   title={W.allRunners}
                   count={shown.length}
                   filters={filterDefs}
