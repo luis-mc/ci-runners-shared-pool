@@ -188,7 +188,10 @@ test('every layout and width: CRSP only, controls right in the D466 order, nothi
       expect(t.commands.left, at).toBeLessThan(t.user.left);
       expect(Math.abs(t.user.top - t.commands.top), at).toBeLessThanOrEqual(1);
       expect(Math.abs(t.user.bottom - t.commands.bottom), at).toBeLessThanOrEqual(1);
-      expect(Math.abs(t.header.right - t.padRight - t.user.right), at).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(t.header.right - t.padRight - t.user.right),
+        at,
+      ).toBeLessThanOrEqual(1);
       if (width >= 1050)
         expect(t.version.left, at).toBeGreaterThan((t.header.left + t.header.right) / 2);
       expect(t.hasIcon, at).toBe(true);

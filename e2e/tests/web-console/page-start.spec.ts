@@ -100,7 +100,7 @@ test('every layout, width and page: one title mark, no lead, no command line, li
         if (m.chipLeft !== null && m.verLeft !== null)
           expect(m.chipLeft, at).toBeLessThan(m.verLeft);
         expect(m.liveInPage, at).toBe(0);
-      await page.close();
+        await page.close();
       }
 });
 
