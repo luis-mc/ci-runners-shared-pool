@@ -469,7 +469,6 @@ export function RepoOperationWizard(p: RepoOperationWizardProps) {
             sub={PHASE_WORD[phase]}
             steps={log}
             emptyText={W.logEmpty}
-            search="none"
           />
         </>
       )}

@@ -1,7 +1,7 @@
 // LOOK276 (D510): the flow of a run on the console: the jobs of a `RunView` as the shared `RunFlow` (columns by
 // `needs`, matrix groups folded). A job that opens goes to its page. The page passes data only.
 import { useNavigate } from 'react-router-dom';
-import { RunFlow, RunJobsList, type RunFlowNode } from '@snap/ui';
+import { RunFlow, RunJobsList, STATUS_GLYPH, type RunFlowNode } from '@snap/ui';
 import { jobStatus } from './states';
 import type { RunView } from './model/types';
 import { runPath } from './paths';
@@ -20,21 +20,31 @@ function nodesOf(
     const b = baseName(j.def.name);
     bases.set(b, (bases.get(b) ?? 0) + 1);
   });
+  const seen = new Map<string, number>();
   return run.jobs.map((j) => {
     const s = jobStatus(j.state);
     const b = baseName(j.def.name);
+    const grouped = (bases.get(b) ?? 0) >= 3;
+    const at = (seen.get(b) ?? 0) + 1;
+    seen.set(b, at);
+    // LOOK297: a child that has the group's own name (no matrix values in it) is named by its place in the group.
+    const label =
+      grouped && j.def.name === b
+        ? `${b} (shard ${at} of ${bases.get(b) ?? at})`
+        : j.def.name;
     return {
       id: j.def.name,
-      label: j.def.name,
+      label,
       status: s.kind,
       word: s.word,
+      // The time of a job that ran; the state word of one that did not (not started, skipped), never an empty row.
       sub:
         j.state === 'running' ||
         j.state === 'passed' ||
         j.state === 'failed' ||
         j.state === 'timed out'
           ? dur(j.elapsed)
-          : undefined,
+          : s.word,
       group: (bases.get(b) ?? 0) >= 3 ? b : undefined,
       blocked: j.state === 'upcoming' || undefined,
       current: currentId === j.def.id || undefined,
@@ -48,6 +58,13 @@ const groupText = (n: number, parts: readonly [string, number][]): string =>
     ? `${n} jobs ${parts[0]?.[0] === 'passed' ? 'completed' : (parts[0]?.[0] ?? '')}`
     : `${n} jobs: ${parts.map(([w, c]) => `${c} ${w}`).join(', ')}`;
 
+/** LOOK297: the side list's group meta as counts with their icons ("\u2715 1 \u2713 2"); the words are its title. */
+function compactGroup(run: RunView) {
+  const kind = new Map(run.jobs.map((j) => [jobStatus(j.state).word, jobStatus(j.state).kind]));
+  return (_n: number, parts: readonly [string, number][]): string =>
+    parts.map(([w, c]) => `${STATUS_GLYPH[kind.get(w) ?? 'off']}${c}`).join(' ');
+}
+
 export function RunFlowView({
   run,
   pickJobs = true,
@@ -56,7 +73,7 @@ export function RunFlowView({
 }: {
   run: RunView;
   pickJobs?: boolean;
-  /** LOOK292: a job pressed in the flow is picked on the page (the address keeps `?job=`), not navigated to. */
+  /** LOOK292: a job pressed in the flow is picked on the page (the address becomes `/runs/<run>/jobs/<job>`). */
   onPick?: ((id: number) => void) | undefined;
   currentId?: number | undefined;
 }) {
@@ -86,7 +103,7 @@ export function RunFlowView({
   );
 }
 
-/** The jobs of the run at the side of the run page (LOOK295): a job is picked (`?job=`), a matrix folds behind a chevron,
+/** The jobs of the run at the side of the run page (LOOK295): a job is picked (the address names it), a matrix folds behind a chevron,
  * and "Summary" above them is picked when no job is. */
 export function RunJobsView({
   run,
@@ -105,7 +122,8 @@ export function RunJobsView({
       nodes={nodesOf(run, onPick, currentId)}
       label={WORDS.flowAllJobs}
       empty={WORDS.flowEmpty}
-      groupText={groupText}
+      groupText={compactGroup(run)}
+      groupTitle={groupText}
     />
   );
 }

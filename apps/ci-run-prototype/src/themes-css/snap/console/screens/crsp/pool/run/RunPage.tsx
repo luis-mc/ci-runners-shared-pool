@@ -17,11 +17,11 @@ import {
   Tabs,
   Text,
 } from '@snap/ui';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
 import { RunActions } from '../../common/actions';
-import { RunLead, runCrumbs, usePageCrumbs } from '../../common/crumbs';
+import { RunLead, jobCrumbs, jobsCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
 import { FailureNote } from '../../common/failure';
 import { runFacts } from '../../common/facts';
 import { dur } from '../../common/format';
@@ -31,16 +31,39 @@ import { useRunPage, type RunPageData } from '../../common/model/pages';
 import type { RunDef } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RUN_WORDS } from '../../common/runPageWords';
+import { jobPath, runPath } from '../../common/paths';
 import { runStatus } from '../../common/states';
 import { WORDS, runLabel } from '../../common/words';
 import { JobPanel } from './JobPanel';
 import { RunMore } from './RunMore';
 
+/** The run screen at its two addresses: `/runs/<run>` (a job by `?job=`, Runs lit) and `/jobs/<id>` (that job picked, Jobs lit). */
 export function RunPage() {
-  const { runId = '' } = useParams();
+  const { runId = '', jobId } = useParams();
+  const [params] = useSearchParams();
+  // An old address `/runs/<run>?job=<id>` is the path `/runs/<run>/jobs/<id>` (keeping `step`, `line`, `view`).
+  const old = params.get('job');
+  if (jobId === undefined && old && /^\d+$/.test(old)) {
+    const keep = new URLSearchParams(params);
+    keep.delete('job');
+    const q = keep.toString();
+    return <Navigate to={`${runPath(Number(runId), Number(old))}${q ? `?${q}` : ''}`} replace />;
+  }
+  return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} base="runs" />;
+}
+
+export function RunScreen({
+  runId,
+  jobId,
+  base,
+}: {
+  runId: number;
+  jobId?: number;
+  base: 'runs' | 'jobs';
+}) {
   const [params, setParams] = useSearchParams();
   const attempt = Number(params.get('attempt')) || undefined;
-  const { result, reload } = useRunPage(Number(runId), attempt);
+  const { result, reload } = useRunPage(runId, attempt);
   return (
     <Page>
       <Load result={result} what="the run" reload={reload} heading={WORDS.run}>
@@ -48,6 +71,8 @@ export function RunPage() {
           <RunBody
             key={`${d.view.def.id}-${d.view.def.attempt}`}
             data={d}
+            jobId={jobId}
+            base={base}
             onAttempt={(a) => setParams({ attempt: String(a) })}
             onChanged={reload}
           />
@@ -63,12 +88,19 @@ function attemptWords(d: RunDef): string {
   return RUN_WORDS.attemptOf(d.attempt, d.attempts, d.actor || 'someone');
 }
 
+const SAID: readonly string[] = [WORDS.runningFor, WORDS.result, 'Workflow', 'Commit'];
+
 function RunBody({
   data,
+  jobId,
+  base,
   onAttempt,
   onChanged,
 }: {
   data: RunPageData;
+  /** Set at `/jobs/<id>`: the job picked, and the address the list keeps. */
+  jobId: number | undefined;
+  base: 'runs' | 'jobs';
   onAttempt: (a: number) => void;
   onChanged: () => void;
 }) {
@@ -77,17 +109,26 @@ function RunBody({
   const session = useSession();
   const now = useNowSeconds();
   const [params, setParams] = useSearchParams();
-  usePageCrumbs(runCrumbs(run));
-  // The picked job: `?job=`; a job that is not in this run is Summary. Old job links land here too (`/jobs/<id>`).
-  const job = run.jobs.find((j) => String(j.def.id) === params.get('job'));
+  const navigate = useNavigate();
+  // The picked job: the address `/jobs/<id>`, else `?job=`; a job that is not in this run is Summary.
+  const job = run.jobs.find((j) => j.def.id === jobId);
+  usePageCrumbs(
+    !job ? runCrumbs(run) : base === 'jobs' ? jobsCrumbs(job) : jobCrumbs(job, run),
+  );
   const tab = params.get('view') === 'flow' ? 'flow' : 'timeline';
   const select = (id: number | undefined) => {
+    // The list keeps the base: another job is `/jobs/<other>` under Jobs, `/runs/<run>/jobs/<other>` under Runs.
     const next = new URLSearchParams(params);
     next.delete('step');
     next.delete('line');
-    if (id === undefined) next.delete('job');
-    else next.set('job', String(id));
-    setParams(next, { replace: true });
+    const q = next.toString();
+    const to =
+      id === undefined
+        ? runPath(def.id)
+        : base === 'jobs'
+          ? jobPath(id)
+          : runPath(def.id, id);
+    void navigate(`${to}${q && !to.includes('?') ? `?${q}` : ''}`, { replace: true });
   };
   const fail = run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out');
   const st = runStatus(run.state);
@@ -132,9 +173,14 @@ function RunBody({
             {run.state === 'cancelled' && def.note ? (
               <Message tone="note">{def.note}</Message>
             ) : null}
-            <Pane title="Run">
-              <FactGrid dense items={runFacts(run, 'page')} />
-            </Pane>
+            {/* LOOK297: one line of run facts; the state and time, the workflow, the commit and the actor are in the title
+                and the line under it, so they are not said again. */}
+            <FactGrid
+              dense
+              items={runFacts(run, 'page').filter(
+                (f) => !SAID.includes(f.name) && !f.name.startsWith('Event'),
+              )}
+            />
             <Stack>
               <Tabs
                 label={RUN_WORDS.jobsViews}

@@ -5,29 +5,31 @@
 // steps that are not read yet, then finds the lines. `##[group]` lines become the groups of the part.
 import {
   Empty,
-  JobLog,
-  LogMarked,
   Message,
   Pane,
+  RowTimeline,
+  Stack,
   Text,
   type JobLogFocus,
   type JobLogItem,
   type JobLogLine,
   type JobLogStepData,
   type StatusKind,
+  type TLItem,
 } from '@snap/ui';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ApiError, unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { GrantGuide } from '../../GrantGuide';
 import { Load } from '../../common';
 import { dur } from './format';
 import { jobPath } from './links';
+import { JobStepsTimeline, jobLogTimeline } from './jobTimeline';
+import { useNowSeconds } from './model/hooks';
 import type { JobState, JobView, StepState } from './model/types';
 import { noLogWord } from './words';
 
 export type LogFocus = JobLogFocus;
-export const Marked = LogMarked;
 
 type ApiLog = Schemas['JobLog'];
 type ApiLine = Schemas['JobLogLine'];
@@ -302,23 +304,6 @@ export function stepsData(
   });
 }
 
-/** The hits of a search in the lines read so far. */
-export function searchLines(
-  steps: readonly JobLogStepData[],
-  q: string,
-): { step: number; no: number }[] {
-  const needle = q.trim().toLowerCase();
-  if (needle.length < 2) return [];
-  const hits: { step: number; no: number }[] = [];
-  for (const s of steps)
-    for (const it of s.items) {
-      const all = it.type === 'line' ? [it.line] : [it.group.head, ...it.group.lines];
-      for (const l of all)
-        if (l.text.toLowerCase().includes(needle)) hits.push({ step: s.n, no: l.no });
-    }
-  return hits;
-}
-
 const NONE_WORDS: Record<Extract<LogHead, { kind: 'none' }>['reason'], string> = {
   running: 'The log is ready when the job ends.',
   expired: 'GitHub no longer keeps the log of this job.',
@@ -333,19 +318,15 @@ const NONE_WORDS: Record<Extract<LogHead, { kind: 'none' }>['reason'], string> =
  */
 export function JobLogViewer({
   job,
-  search = 'own',
-  highlight = '',
   focus,
-  pageLink = false,
   heading,
   onPickStep,
+  picked,
 }: {
+  /** LOOK297: the step the address picked (`?step=`), tinted in the rows. */
+  picked?: number | undefined;
   job: JobView;
-  search?: 'own' | 'none' | undefined;
-  highlight?: string | undefined;
   focus?: LogFocus | undefined;
-  /** Link the job's own page once in the header (the run page shows one job's log at a time). */
-  pageLink?: boolean | undefined;
   /** LOOK292: the log's heading, "Steps and log": it reads "<heading> · <job name>". */
   heading?: string | undefined;
   /** LOOK294: the person opened a step in the log. */
@@ -353,6 +334,16 @@ export function JobLogViewer({
 }) {
   const noLog = noLogWord(job);
   const enabled = noLog === undefined;
+  const now = useNowSeconds();
+  // LOOK297: with no log to read the Steps frame still draws the step rows; the reason sits under them.
+  const stepsPane = (children: ReactNode) => (
+    <Pane title={heading ?? 'Steps'}>
+      <Stack>
+        <JobStepsTimeline job={job} t={now} picked={picked} />
+        {children}
+      </Stack>
+    </Pane>
+  );
   const log = useLazyJobLog(job.def.id, job.state, enabled);
   const reload = log.head.reload;
   return (
@@ -360,46 +351,46 @@ export function JobLogViewer({
       {(a) => {
         if (!enabled)
           return (
-            <Pane title="Steps and log">
-              <Empty title={noLog ?? ''} />
-            </Pane>
+            stepsPane(<Empty title={noLog ?? ''} />)
           );
         if (
           a.kind === 'grant' ||
           (a.kind === 'none' && a.reason === 'missing_permission')
         )
           return (
-            <Pane title="Steps and log">
-              <Message tone="note">
-                crsp needs the GitHub permission to read job logs. Give it once; the log
-                shows right after.
-              </Message>
-              <GrantGuide permissions={LOG_PERMISSION} onReady={reload} />
-            </Pane>
+            stepsPane(
+              <>
+                <Message tone="note">
+                  crsp needs the GitHub permission to read job logs. Give it once; the log
+                  shows right after.
+                </Message>
+                <GrantGuide permissions={LOG_PERMISSION} onReady={reload} />
+              </>,
+            )
           );
         if (a.kind === 'none')
           return (
-            <Pane title="Steps and log">
-              <Empty title={NONE_WORDS[a.reason]} />
-              {a.reason === 'running' ? (
-                <Text tone="muted">
-                  GitHub gives out the log of a job only when it has ended. This page
-                  reads it as soon as it does.
-                </Text>
-              ) : null}
-            </Pane>
+            stepsPane(
+              <>
+                <Empty title={NONE_WORDS[a.reason]} />
+                {a.reason === 'running' ? (
+                  <Text tone="muted">
+                    GitHub gives out the log of a job only when it has ended. This page
+                    reads it as soon as it does.
+                  </Text>
+                ) : null}
+              </>,
+            )
           );
         return (
           <LoadedLog
             job={job}
             head={a.head}
             log={log}
-            search={search}
-            highlight={highlight}
             focus={focus}
-            pageLink={pageLink}
             heading={heading}
             onPickStep={onPickStep}
+            picked={picked}
           />
         );
       }}
@@ -411,20 +402,16 @@ function LoadedLog({
   job,
   head,
   log,
-  search,
-  highlight,
   focus,
-  pageLink,
   heading,
   onPickStep,
+  picked,
 }: {
+  picked: number | undefined;
   job: JobView;
   head: ApiLog;
   log: ReturnType<typeof useLazyJobLog>;
-  search: 'own' | 'none';
-  highlight: string;
   focus: LogFocus | undefined;
-  pageLink: boolean;
   heading: string | undefined;
   onPickStep: ((n: number) => void) | undefined;
 }) {
@@ -432,41 +419,63 @@ function LoadedLog({
     () => stepsData(head, log.lines, log.loading),
     [head, log.lines, log.loading],
   );
-  const unread = steps.filter((s) => s.loaded === false).map((s) => s.n);
-  const searchHits = useCallback(
-    (q: string) => {
-      // A search reads the steps that are not read yet (a microtask: never a state change while the part renders).
-      if (q.trim().length >= 2 && unread.length > 0)
-        queueMicrotask(() => unread.forEach(log.openStep));
-      return searchLines(steps, q);
-    },
-    [steps],
-  );
+  const now = useNowSeconds();
+  // The rows are the job's timeline rows (state, name, bar, time); a step the log knows opens to its lines.
+  const tl = jobLogTimeline(job, now, picked);
+  const items: TLItem[] = [
+    ...tl.lead,
+    ...tl.order.flatMap((n): TLItem[] => {
+      const row = tl.rows.get(n);
+      if (!row) return [];
+      const st = steps.find((x) => x.n === n);
+      return [
+        st
+          ? {
+              ...row,
+              logKey: n,
+              log: {
+                items: st.items,
+                lineCount: st.lineCount,
+                errorNo: st.errorNo,
+                loaded: st.loaded,
+                loading: st.loading,
+              },
+            }
+          : row,
+      ];
+    }),
+  ];
+  const noLine = !steps.some((s) => s.lineCount > 0 || s.loaded === false);
   return (
-    <>
-      <JobLog
-        jobId={job.def.id}
-        name={job.def.name}
-        kind={JOB_KIND[job.state]}
-        stateWord={job.state}
-        sub={jobWord(job)}
-        steps={steps}
-        emptyText={noLogWord(job) ?? `No log yet: ${jobWord(job)}.`}
-        search={search}
-        searchHits={searchHits}
-        highlight={highlight}
-        focus={focus}
-        pageLink={pageLink ? jobPath(job.def.id) : undefined}
-        heading={heading}
-        onPickStep={onPickStep}
-        onOpenStep={log.openStep}
-      />
-      {log.truncated ? (
-        <Text tone="muted">
-          The log is long: crsp shows the part GitHub sent. Open the job on GitHub for the
-          rest.
-        </Text>
-      ) : null}
-    </>
+    <Pane title={heading ?? 'Steps'}>
+      <Stack>
+        <RowTimeline
+          label={tl.label}
+          groups={[{ id: `steps-${job.def.id}`, items }]}
+          from={tl.from}
+          to={tl.to}
+          now={tl.now}
+          tick={tl.tick}
+          emptyText={tl.emptyText}
+          legend={tl.legend}
+          logs={{
+            id: job.def.id,
+            focus,
+            onPick: onPickStep,
+            onOpen: log.openStep,
+            onSearch: (unread) => queueMicrotask(() => unread.forEach(log.openStep)),
+          }}
+        />
+        {noLine ? (
+          <Text tone="muted">{noLogWord(job) ?? `No log yet: ${jobWord(job)}.`}</Text>
+        ) : null}
+        {log.truncated ? (
+          <Text tone="muted">
+            The log is long: crsp shows the part GitHub sent. Open the job on GitHub for the
+            rest.
+          </Text>
+        ) : null}
+      </Stack>
+    </Pane>
   );
 }

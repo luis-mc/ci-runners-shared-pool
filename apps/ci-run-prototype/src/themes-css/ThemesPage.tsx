@@ -19,18 +19,45 @@ import {
   themeName,
 } from './themeRoot';
 
-/** The console page of the address (`?page=`), the Overview when none. */
-export function pageOfSearch(search: string): string {
-  const p = new URLSearchParams(search).get('page');
-  return p && p.startsWith('/') ? p : '/';
-}
+/** The settings of the Review app that ride on every address as query params, beside the console's own (LOOK298). */
+const REVIEW_KEYS = ['layout', 'scheme', 'crt', 'preset', 'problem', 't', 'pause'] as const;
 
-/** Keeps the console page in the address, so a link opens the same page in the same Theme. */
-export function writePage(page: string): void {
-  const u = new URL(window.location.href);
-  if (page === '/') u.searchParams.delete('page');
-  else u.searchParams.set('page', page);
-  window.history.replaceState(window.history.state, '', u);
+/**
+ * LOOK298: the address is the console's own path (`/runs/8000003/jobs/9000041`), the Review settings are extra query
+ * params. An old `?page=<path>` link becomes that path once, at load. A navigation of the console builds its address
+ * from the path alone, so every history write that carries none of the settings gets the current ones added.
+ */
+export function installRealPaths(): void {
+  const here = new URL(window.location.href);
+  const page = here.searchParams.get('page');
+  if (page && page.startsWith('/')) {
+    const to = new URL(page, here.origin);
+    for (const k of REVIEW_KEYS)
+      if (here.searchParams.has(k) && !to.searchParams.has(k))
+        to.searchParams.set(k, here.searchParams.get(k) ?? '');
+    window.history.replaceState(window.history.state, '', to);
+  } else if (page !== null) {
+    here.searchParams.delete('page');
+    window.history.replaceState(window.history.state, '', here);
+  }
+  const carry = (url: string | URL | null | undefined): string | URL | null | undefined => {
+    if (url === null || url === undefined) return url;
+    const u = new URL(String(url), window.location.href);
+    if (u.origin !== window.location.origin) return url;
+    if (REVIEW_KEYS.some((k) => u.searchParams.has(k) && k !== 't' && k !== 'pause')) return url;
+    const now = new URL(window.location.href);
+    for (const k of REVIEW_KEYS) {
+      const v = now.searchParams.get(k);
+      if (v !== null && !u.searchParams.has(k)) u.searchParams.set(k, v);
+    }
+    u.searchParams.delete('page');
+    return u.pathname + u.search + u.hash;
+  };
+  for (const m of ['pushState', 'replaceState'] as const) {
+    const orig = window.history[m].bind(window.history);
+    window.history[m] = (state: unknown, title: string, url?: string | URL | null) =>
+      orig(state, title, carry(url));
+  }
 }
 
 const SECTIONS = [

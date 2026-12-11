@@ -7,7 +7,7 @@ export const RUN_WORDS = {
   otherJobs: 'Other jobs of this run',
   timeline: 'Timeline',
   jobsViews: 'How the jobs are shown',
-  stepsAndLog: 'Steps and log',
+  stepsAndLog: 'Steps',
   summary: 'Summary',
   jobsOfRun: 'Jobs of this run',
   showJobs: 'Jobs',

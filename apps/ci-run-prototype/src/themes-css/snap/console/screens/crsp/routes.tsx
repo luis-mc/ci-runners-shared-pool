@@ -201,6 +201,7 @@ export const crspRoutes = (
     <Route path="runs/history" element={<RunsHistoryPage />} />
     <Route path="runs/checks/:sha" element={<ChecksPage />} />
     <Route path="runs/:runId" element={<RunPage />} />
+    <Route path="runs/:runId/jobs/:jobId" element={<RunPage />} />
     <Route path="jobs" element={<JobsLivePage />} />
     <Route path="jobs/history" element={<JobsHistoryPage />} />
     <Route path="jobs/issues" element={<Navigate to="/jobs?state=failed" replace />} />

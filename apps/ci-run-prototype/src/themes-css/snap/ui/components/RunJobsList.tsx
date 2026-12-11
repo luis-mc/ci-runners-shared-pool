@@ -13,8 +13,11 @@ export function RunJobsList({
   label,
   empty,
   groupText,
+  groupTitle,
   lead,
 }: {
+  /** The full words of a group's counts, the title of its compact meta. */
+  groupTitle?: ((n: number, parts: readonly [word: string, count: number][]) => string) | undefined;
   /** LOOK295: an entry above the jobs (the run's "Summary"); it is current when no job is. */
   lead?: { label: string; current: boolean; onOpen: () => void } | undefined;
   nodes: readonly RunFlowNode[];
@@ -83,6 +86,7 @@ export function RunJobsList({
           type="button"
           className="ds-jobslist__row ds-jobslist__group"
           data-status={status}
+          title={groupTitle?.(members.length, [...counts])}
           aria-expanded={isOpen}
           onClick={() =>
             setOpen((s) => {

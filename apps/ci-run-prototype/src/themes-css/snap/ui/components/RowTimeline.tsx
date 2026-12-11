@@ -12,6 +12,8 @@ import { Button } from './Button';
 import { ExpandAll } from './ExpandAll';
 import { formatDuration } from './format';
 import { Message } from './Message';
+import type { JobLogStepData } from './LogLines';
+import { useRowLogs, type RowLogsConfig } from './RowLogs';
 import { STATUS_GLYPH, Status, type StatusKind } from './Status';
 import type { TimelineBarData, TimelineRowData, TimelineState } from './Timeline.types';
 
@@ -20,6 +22,12 @@ import type { TimelineBarData, TimelineRowData, TimelineState } from './Timeline
 function lineName(it: { label: string; value: string; words: string }): string {
   return `${it.label} ${it.value}. ${it.words}`;
 }
+
+/** The lines a row opens to (a step's log): the same data as the log part draws. */
+export type TLLog = Pick<
+  JobLogStepData,
+  'items' | 'lineCount' | 'errorNo' | 'loaded' | 'loading'
+>;
 
 export interface TLItem {
   id: string;
@@ -42,6 +50,11 @@ export interface TLItem {
   detail?: (() => ReactNode) | undefined;
   /** LOOK296: its details are open when the rows first draw (a failed or running step in a job's child rows). */
   startOpen?: boolean | undefined;
+  /** LOOK297: the line opens to a log: its numbered lines under it, full width. The timeline then shows the log tools
+   * (search, Prev and Next, Copy, timestamps, Expand all) and owns what is open. `logKey` is the number of the row
+   * (a step's number) in `?step=`, `?line=` and the search hits. */
+  log?: TLLog | (() => TLLog) | undefined;
+  logKey?: number | undefined;
   /** The page of the item, linked at the end of its details. */
   to?: string | undefined;
   toLabel?: string | undefined;
@@ -110,6 +123,10 @@ export interface RowTimelineProps {
   dense?: boolean | undefined;
   /** Run headers start folded (Runs > Timeline); a run that appears later is folded too. */
   startFolded?: boolean | undefined;
+  /** LOOK297: rows with a `log` open to their lines; the page passes the focus (`?step`, `?line`) and callbacks. */
+  logs?: RowLogsConfig | undefined;
+  /** LOOK297: no axis and no bars: the rows are a plain list of steps (the wizard's log). */
+  flat?: boolean | undefined;
 }
 
 type Css = CSSProperties & Record<`--${string}`, string>;
@@ -128,8 +145,34 @@ export function RowTimeline({
   legend,
   dense = false,
   startFolded = false,
+  logs,
+  flat = false,
 }: RowTimelineProps) {
   const navigate = useNavigate();
+  // LOOK297: the rows that open to a log, as the log part's steps; the tools and the open state live in `useRowLogs`.
+  const logOf = (it: TLItem): TLLog | undefined =>
+    typeof it.log === 'function' ? it.log() : it.log;
+  const logSteps: JobLogStepData[] = groups.flatMap((g) =>
+    g.items.flatMap((it): JobLogStepData[] => {
+      const lg = logOf(it);
+      if (!lg || it.logKey === undefined) return [];
+      return [
+        {
+          n: it.logKey,
+          name: it.label,
+          kind: it.status,
+          stateWord: it.status,
+          time: it.value,
+          items: lg.items,
+          lineCount: lg.lineCount,
+          errorNo: lg.errorNo,
+          ...(lg.loaded === false ? { loaded: false as const } : {}),
+          ...(lg.loading ? { loading: true } : {}),
+        },
+      ];
+    }),
+  );
+  const rowLogs = useRowLogs(logSteps, logs);
   const [open, setOpen] = useState('');
   // The axis width, so a tick label that would touch the "now" label can be left out (LOOK296).
   const ticksRef = useRef<HTMLSpanElement | null>(null);
@@ -183,8 +226,10 @@ export function RowTimeline({
       style={root}
       data-dense={dense || undefined}
       data-now={nowP !== undefined || undefined}
+      data-flat={flat || undefined}
     >
-      <div className="ds-row-timeline__axis" aria-hidden="true">
+      {logSteps.length > 0 ? rowLogs.tools : null}
+      <div className="ds-row-timeline__axis" aria-hidden="true" hidden={flat}>
         <span />
         <span className="ds-row-timeline__ticks" ref={ticksRef}>
           {ticks.map((x, i) => (
@@ -238,15 +283,34 @@ export function RowTimeline({
           };
           const lines = isFolded ? null : (
             <ul className="ds-row-timeline__jobs">
-              {g.items.map((it) => (
-                <Line
-                  key={it.id}
-                  it={it}
-                  pct={pct}
-                  open={open === it.id}
-                  onToggle={() => setOpen(open === it.id ? '' : it.id)}
-                />
-              ))}
+              {g.items.map((it) => {
+                const lg = logOf(it);
+                const key = it.logKey;
+                if (!lg || key === undefined)
+                  return (
+                    <Line
+                      key={it.id}
+                      it={it}
+                      pct={pct}
+                      open={open === it.id}
+                      onToggle={() => setOpen(open === it.id ? '' : it.id)}
+                    />
+                  );
+                const canOpen = lg.lineCount > 0 || lg.loaded === false;
+                return (
+                  <Line
+                    key={it.id}
+                    it={canOpen ? { ...it, onPress: () => rowLogs.flip(key) } : it}
+                    pct={pct}
+                    open={false}
+                    onToggle={() => undefined}
+                    anchor={`jl-step-${logs?.id ?? ''}-${key}`}
+                    {...(canOpen
+                      ? { logOpen: rowLogs.isOpen(key), logBody: rowLogs.body(key) }
+                      : {})}
+                  />
+                );
+              })}
               {g.body ? g.body({ pct }) : null}
               {g.open ? (
                 <li className="ds-row-timeline__open">
@@ -371,12 +435,14 @@ export function RowTimeline({
           );
         })}
       </ul>
-      <p className="ds-row-timeline__legend">
-        Hatched: waiting. Solid: running or done. Red: failed.
-        {all.some((i) => i.forecast) ? ' Dashed: forecast.' : ''}
-        {now === undefined ? '' : ` Dashed line: now (${tick(now)}).`}{' '}
-        {legend ?? 'Press a line to see its details.'}
-      </p>
+      {flat ? null : (
+        <p className="ds-row-timeline__legend">
+          Hatched: waiting. Solid: running or done. Red: failed.
+          {all.some((i) => i.forecast) ? ' Dashed: forecast.' : ''}
+          {now === undefined ? '' : ` Dashed line: now (${tick(now)}).`}{' '}
+          {legend ?? 'Press a line to see its details.'}
+        </p>
+      )}
     </div>
   );
 }
@@ -410,11 +476,17 @@ function Line({
   pct,
   open,
   onToggle,
+  anchor,
+  logOpen,
+  logBody,
 }: {
   it: TLItem;
   pct: (x: number) => string;
   open: boolean;
   onToggle: () => void;
+  anchor?: string | undefined;
+  logOpen?: boolean | undefined;
+  logBody?: ReactNode | undefined;
 }) {
   const vars: Css = {
     '--ds-rt-a': pct(it.waitFrom ?? it.start),
@@ -426,9 +498,10 @@ function Line({
   return (
     <>
       <li
+        id={anchor}
         className="ds-row-timeline__job"
         data-status={it.status}
-        data-open={open || undefined}
+        data-open={open || logOpen || undefined}
         data-forecast={it.forecast || undefined}
         data-selected={it.selected || undefined}
       >
@@ -471,7 +544,7 @@ function Line({
           <button
             type="button"
             className="ds-row-timeline__line"
-            aria-expanded={it.onPress ? undefined : open}
+            aria-expanded={logOpen ?? (it.onPress ? undefined : open)}
             aria-controls={open && !it.onPress ? detailId : undefined}
             aria-current={it.selected ? 'true' : undefined}
             aria-label={lineName(it)}
@@ -518,6 +591,11 @@ function Line({
           </div>
         )}
       </li>
+      {logBody ? (
+        <li className="ds-row-timeline__detail" data-wide>
+          {logBody}
+        </li>
+      ) : null}
       {open && !it.onPress && (it.detail || it.onOpen) ? (
         <li className="ds-row-timeline__detail" id={detailId}>
           {it.detail ? it.detail() : null}

@@ -3226,8 +3226,11 @@ Review prototype only (D328; owner decisions D524, D525). Source of truth: `apps
 | Job list (left), first entry | Summary (the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
 | Job list, label | Jobs of this run |
 | Summary side, tabs | Timeline · Flow (how the jobs are shown) |
-| Picked job, log heading | Steps and log · {job name} |
-| Step timeline legend | Press a step to open its log below. |
+| Picked job, frame title | Steps (one frame: the step rows of the timeline, each opening to its log lines) |
+| Steps frame, tools | Search this job's logs (highlights every match and opens its steps; Enter goes to the next match) · Timestamps · Expand all · Collapse all · Follow (a running step). No Prev, Next or Copy: copy by selecting the text. |
+| Job line above Steps | {state} in {time} · {runner} on {machine} · {labels} · CPU {n} avg or now · Memory {n} peak (hover: Measured on the runner while the job ran. Not the whole machine.) |
+| Job list, group row | counts with their icons, such as ✕1 ✓2 (hover: the words, such as 3 jobs: 1 failed, 2 passed); a child with the group's own name reads {name} (shard {n} of {total}) |
+| Step timeline legend | Hatched: waiting. Solid: running or done. Red: failed. Press a step to open its log. |
 | Timeline, a failed step | Opens to its error and the lines before it. A running step shows its last 3 log lines. |
 | Pool tabs, in order | Repositories · Runs · Radar · Pool map · Jobs |
 | Runs views | Timeline · Board · History |

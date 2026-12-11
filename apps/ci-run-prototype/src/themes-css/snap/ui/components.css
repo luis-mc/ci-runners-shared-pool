@@ -6765,6 +6765,21 @@ a.ds-stat:focus-visible {
   background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
+/* LOOK297: the log tools at the head of a timeline whose rows open to logs, and a flat timeline (no axis, no bars). */
+.ds-row-timeline > .ds-job-log__tools {
+  margin-block-end: var(--ds-space-2);
+}
+.ds-row-timeline[data-flat] .ds-row-timeline__line {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ds-row-timeline[data-flat] .ds-row-timeline__track {
+  display: none;
+}
+/* LOOK297: a step's log lines under its row: full width, the log's own page colour, no padding (the lines have theirs). */
+.ds-row-timeline__detail[data-wide] {
+  padding: 0;
+  background: var(--ds-color-page);
+}
 .ds-row-timeline__links {
   display: flex;
   flex-wrap: wrap;
@@ -9194,6 +9209,7 @@ button.ds-runflow__node:hover {
 /* LOOK276: the "All jobs" list of a run (RunJobsList): a column of job rows, matrix groups fold behind a chevron. */
 .ds-jobslist__list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-1);
   margin: 0;
   padding: 0;
@@ -9605,13 +9621,19 @@ button.ds-stepboard__more {
 }
 .ds-sideframe__side {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--ds-space-2);
   min-inline-size: 12rem;
   /* LOOK296: the list stays in view while the right side scrolls. */
   position: sticky;
   inset-block-start: var(--ds-space-4);
   max-block-size: calc(100vh - var(--ds-space-6));
+  overflow-x: hidden;
   overflow-y: auto;
+}
+.ds-sideframe__side .ds-runflow__sub {
+  flex: none;
+  white-space: nowrap;
 }
 .ds-sideframe__main {
   display: grid;

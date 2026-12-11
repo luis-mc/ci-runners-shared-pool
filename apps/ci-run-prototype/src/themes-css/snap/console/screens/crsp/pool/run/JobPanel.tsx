@@ -2,16 +2,16 @@
 // run with `?job=`). The job's failure line, its facts, what it used on its machine, its steps on one clock (a step row picks
 // the step: `?step=`, the log below opens and shows it) and the one log (LOOK294), then the "More" section.
 // The page passes the job's id; every part is shared.
-import { FactGrid, MoreSection, Pane, Stack, Text } from '@snap/ui';
+import { FactGrid, MoreSection, Stack, Text } from '@snap/ui';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Load } from '../../../common';
 import { useJobResources } from '../../../insights/api';
 import { sizeOf } from '../../../jobs/jobWords';
 import { FailureNote } from '../../common/failure';
-import { jobFacts } from '../../common/facts';
+import { jobLineFacts } from '../../common/facts';
 import { JobLogViewer, type LogFocus } from '../../common/jobLog';
-import { JobStepsTimeline, JobUsage, usageOf, usageTitle } from '../../common/jobTimeline';
+import { usageFacts, usageOf } from '../../common/jobTimeline';
 import { useNowSeconds } from '../../common/model/hooks';
 import { useJobPage, type JobPageData } from '../../common/model/pages';
 import type { JobView } from '../../common/model/types';
@@ -25,27 +25,24 @@ function lineFocus(raw: string | null): LogFocus | undefined {
   return m ? { step: Number(m[1]), no: Number(m[2]), token: 1 } : undefined;
 }
 
-/** What the job's own runner measured, from `/jobs/{id}/resources`; nothing is asked for a job that never ran. */
-function UsageCard({ job, now }: { job: JobView; now: number }) {
+/** LOOK297: the one job line above the Steps frame: result and time, where it ran, labels, CPU and memory. What it
+ * used is read from the job's resources only for a job that ran. */
+function JobLine({ job, now }: { job: JobView; now: number }) {
   const ran =
     job.def.runner !== '' && job.state !== 'waiting' && job.state !== 'upcoming';
-  if (!ran) return <JobUsage job={job} t={now} usage={undefined} />;
-  return <MeasuredUsage job={job} now={now} />;
+  if (!ran) return <FactGrid dense items={jobLineFacts(job)} />;
+  return <MeasuredLine job={job} now={now} />;
 }
 
-function MeasuredUsage({ job, now }: { job: JobView; now: number }) {
-  const { result, reload } = useJobResources(job.def.id);
+function MeasuredLine({ job, now }: { job: JobView; now: number }) {
+  const { result } = useJobResources(job.def.id);
   const size = sizeOf(job.def.labels);
+  const usage =
+    result.state === 'ready'
+      ? usageOf(result.data, size ? { cpus: size.cpus, gb: size.gb } : undefined)
+      : undefined;
   return (
-    <Load result={result} what="what this job used" reload={reload}>
-      {(r) => (
-        <JobUsage
-          job={job}
-          t={now}
-          usage={usageOf(r, size ? { cpus: size.cpus, gb: size.gb } : undefined)}
-        />
-      )}
-    </Load>
+    <FactGrid dense items={[...jobLineFacts(job), ...usageFacts(job, now, usage)]} />
   );
 }
 
@@ -83,29 +80,14 @@ function JobPanelBody({ data }: { data: JobPageData }) {
   return (
     <Stack>
       {job.failedStep ? <FailureNote job={job} step={job.failedStep} self /> : null}
-      <Pane title={WORDS.job}>
-        <FactGrid dense items={jobFacts(job, 'page')} />
-      </Pane>
-      <Pane title={usageTitle(job)}>
-        <UsageCard job={job} now={now} />
-      </Pane>
-      <Pane title={RUN_WORDS.timeline}>
-        <JobStepsTimeline
-          job={job}
-          t={now}
-          picked={pickedStep}
-          onStep={(n) => {
-            pick(n);
-            setStepFocus({ step: n, no: 0, token: Date.now() });
-          }}
-        />
-      </Pane>
+      <JobLine job={job} now={now} />
       <JobLogViewer
         key={def.id}
         job={job}
         focus={stepFocus}
         heading={RUN_WORDS.stepsAndLog}
         onPickStep={pick}
+        picked={pickedStep}
       />
       <MoreSection title={RUN_WORDS.moreTitle}>
         <Text tone="muted">{RUN_WORDS.moreJob}</Text>

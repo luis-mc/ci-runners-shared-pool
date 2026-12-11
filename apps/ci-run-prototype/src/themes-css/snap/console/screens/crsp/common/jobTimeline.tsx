@@ -5,18 +5,14 @@
 // seconds since 1970; a step the controller dated (`startedAt`, `endedAt`) sits where GitHub put it, an undated step
 // follows the one before it.
 import {
-  FactGrid,
-  PercentMeter,
   RowTimeline,
   Spark,
-  Stack,
-  Text,
   type TLItem,
 } from '@snap/ui';
 import type { Schemas } from '../../../api/api';
-import { clock, dur, runnerShort } from './format';
-import { RanOn } from './links';
-import { GITHUB_HOSTED, type JobView } from './model/types';
+import { clock, dur } from './format';
+import type { Fact } from './facts';
+import type { JobView } from './model/types';
 import { onClock, waitEnd } from './runsTimeline';
 import { stepStatus } from './states';
 import { WORDS } from './words';
@@ -80,6 +76,41 @@ export function stepItems(
   return [wait, ...steps];
 }
 
+/** LOOK297: the same rows and axis for the one Steps frame (the log part draws them and opens a step's lines under its row). */
+export interface JobLogTimeline {
+  label: string;
+  lead: readonly TLItem[];
+  rows: ReadonlyMap<number, TLItem>;
+  order: readonly number[];
+  from: number;
+  to?: number | undefined;
+  now?: number | undefined;
+  tick: (x: number) => string;
+  legend?: string | undefined;
+  emptyText: string;
+}
+
+export function jobLogTimeline(job: JobView, t: number, picked?: number): JobLogTimeline {
+  const live = job.state === 'running' || job.state === 'waiting';
+  const timed = onClock(job);
+  const from = job.def.queuedAt;
+  const all = stepItems(job, t, undefined, picked);
+  const lead = all.slice(0, 1);
+  const rows = new Map(job.steps.map((st, i) => [st.n, all[i + 1] as TLItem] as const));
+  return {
+    label: `Steps of ${job.def.name}`,
+    lead,
+    rows,
+    order: job.steps.map((st) => st.n),
+    from: timed ? from : 0,
+    to: timed ? undefined : 1,
+    now: live ? t : undefined,
+    tick: (x) => (timed ? (x <= from ? '0 s' : `+${dur(x - from)}`) : ''),
+    legend: WORDS.stepLegend,
+    emptyText: WORDS.noStepYet,
+  };
+}
+
 /** The job on its own clock: the wait for a runner (hatched), then each step. A job not queued yet has no bars. */
 export function JobStepsTimeline({
   job,
@@ -95,7 +126,7 @@ export function JobStepsTimeline({
   const live = job.state === 'running' || job.state === 'waiting';
   const timed = onClock(job);
   const from = job.def.queuedAt;
-  const legend = onStep ? WORDS.stepLegend : undefined;
+  const legend = WORDS.stepLegend;
   return (
     <RowTimeline
       label={`Steps of ${job.def.name}`}
@@ -148,97 +179,53 @@ export function usageOf(
   };
 }
 
-/** The title of the usage card: what and where, "What this job used on Mac mini (tart-2)". */
-export function usageTitle(job: JobView): string {
-  const d = job.def;
-  return `${WORDS.usageTitle} on ${d.machine === GITHUB_HOSTED ? 'GitHub-hosted' : d.machineName}${d.runner ? ` (${runnerShort(d.runner, d.machineName)})` : ''}`;
-}
-
-const isFailed = (s: JobView['state']) => s === 'failed' || s === 'timed out';
-
 /** What the job's own runner used while the job ran: CPU, memory, and the two curves over the job's time. */
-export function JobUsage({
-  job,
-  t,
-  usage,
-}: {
-  job: JobView;
-  t: number;
-  usage: JobUsageData | undefined;
-}) {
+export function usageFacts(
+  job: JobView,
+  t: number,
+  usage: JobUsageData | undefined,
+): Fact[] {
   const d = job.def;
-  const ran =
-    d.runner !== '' &&
-    (job.state === 'running' ||
-      job.state === 'passed' ||
-      isFailed(job.state) ||
-      (job.state === 'cancelled' && job.elapsed > 0));
-  const where = (
-    <RanOn
-      machine={d.machine}
-      machineName={d.machineName}
-      runnerId={d.runnerId}
-      runner={d.runner}
-    />
-  );
-  if (!ran || !usage)
-    return (
-      <Text>
-        On {d.runner ? where : d.machineName}.{' '}
-        {ran ? 'Nothing was measured for this job.' : WORDS.usageEmpty}
-      </Text>
-    );
+  if (!usage) return [];
   const live = job.state === 'running';
   const span = `${clock(d.startAt)} to ${live ? `now (${clock(t)})` : clock(d.startAt + job.elapsed)}`;
-  const cell = (v: number, label: string) =>
-    usage.unit === '%' ? (
-      <PercentMeter label={label} value={v} />
-    ) : (
-      `${v} ${label === 'Memory' ? 'GB' : 'cores'}`
-    );
   const last = usage.cpuSeries[usage.cpuSeries.length - 1] ?? usage.cpuAvg;
   const unit = usage.unit === '%' ? '%' : '';
-  return (
-    <Stack>
-      <Text>
-        On {where}. {WORDS.usageLead}
-      </Text>
-      <FactGrid
-        dense
-        items={[
-          {
-            name: live ? WORDS.cpuNow : WORDS.cpuAvg,
-            value: cell(live ? last : usage.cpuAvg, 'CPU'),
-          },
-          { name: WORDS.memPeak, value: cell(usage.memPeak, 'Memory') },
-          // SEAM (CRSP728): Disk written is left out until the controller measures it (`JobView.diskWrittenMb`).
-          ...(job.diskWrittenMb !== undefined
-            ? [{ name: WORDS.disk, value: `${job.diskWrittenMb} MB` }]
-            : []),
-          {
-            name: `CPU, ${span}`,
-            value: (
-              <Spark
-                label={`CPU of ${d.name}, ${span}`}
-                values={[...usage.cpuSeries]}
-                unit={unit}
-                live={live}
-              />
-            ),
-          },
-          {
-            name: `Memory, ${span}`,
-            value: (
-              <Spark
-                label={`Memory of ${d.name}, ${span}`}
-                values={[...usage.memSeries]}
-                unit={unit}
-                live={live}
-              />
-            ),
-          },
-        ]}
-      />
-    </Stack>
-  );
+  const num = (v: number, kind: 'CPU' | 'Memory') =>
+    usage.unit === '%' ? `${v}%` : `${v} ${kind === 'Memory' ? 'GB' : 'cores'}`;
+  // The measuring words are the hover text of the two items (LOOK297); the line itself says what is measured.
+  return [
+    {
+      name: 'CPU',
+      value: (
+        <span title={WORDS.usageLead}>
+          {num(live ? last : usage.cpuAvg, 'CPU')} {live ? 'now' : 'avg'}{' '}
+          <Spark
+            label={`CPU of ${d.name}, ${span}`}
+            values={[...usage.cpuSeries]}
+            unit={unit}
+            live={live}
+          />
+        </span>
+      ),
+    },
+    {
+      name: 'Memory',
+      value: (
+        <span title={WORDS.usageLead}>
+          {num(usage.memPeak, 'Memory')} peak{' '}
+          <Spark
+            label={`Memory of ${d.name}, ${span}`}
+            values={[...usage.memSeries]}
+            unit={unit}
+            live={live}
+          />
+        </span>
+      ),
+    },
+    // SEAM (CRSP728): Disk written is left out until the controller measures it (`JobView.diskWrittenMb`).
+    ...(job.diskWrittenMb !== undefined
+      ? [{ name: WORDS.disk, value: `${job.diskWrittenMb} MB` }]
+      : []),
+  ];
 }

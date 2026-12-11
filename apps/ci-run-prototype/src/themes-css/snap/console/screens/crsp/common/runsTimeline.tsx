@@ -7,7 +7,6 @@
 import { ChipsMulti, RowTimeline, Status, type TLGroup, type TLItem } from '@snap/ui';
 import { useSearchParams } from 'react-router-dom';
 import { clock, dur, repoShort } from './format';
-import { jobPath } from './links';
 import { runPath } from './paths';
 import type { JobView, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
@@ -145,7 +144,7 @@ export function jobLine(
     ...place,
     value: jobTimeWord(j),
     words: `${j.def.name}: ${st.word}${timed ? `, queued ${clock(j.def.queuedAt)}, waited ${dur(we - j.def.queuedAt)}${q ? '' : `, ran ${dur(j.elapsed)}`}` : notYet ? `, ${WORDS.notQueued}` : ''}.`,
-    to: jobPath(j.def.id),
+    to: runPath(j.def.runId, j.def.id),
     toLabel: 'Open the job and its log',
     ...(onPick
       ? { onPress: () => onPick(j.def.id), selected: picked === j.def.id }

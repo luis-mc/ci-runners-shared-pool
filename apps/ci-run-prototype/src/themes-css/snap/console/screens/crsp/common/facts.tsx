@@ -113,6 +113,34 @@ export function runFacts(run: RunView, ctx: 'page' | 'row'): Fact[] {
   ];
 }
 
+/** LOOK297: the facts of the one job line above the Steps frame: the result with its time, where it ran (or what it
+ * needs) and its labels. The run, the queue wait and the step it failed at are left out: the title, the "Waiting for a
+ * runner" row and the Steps frame say them. */
+export function jobLineFacts(job: JobView): Fact[] {
+  const all = jobFacts(job, 'page');
+  const result = all[0] as Fact;
+  const where = all.find((f) => f.name === WORDS.ranOn || f.name === WORDS.needs);
+  const labels = all.find((f) => f.name === 'Runner labels');
+  const st = jobStatus(job.state);
+  const done = job.state === 'passed' || job.state === 'failed' || job.state === 'timed out';
+  const ran = ranOnRunner(job);
+  return [
+    done
+      ? {
+          name: WORDS.result,
+          value: (
+            <>
+              <Status kind={st.kind} word={st.word} /> in {dur(job.elapsed)}
+            </>
+          ),
+        }
+      : result,
+    ...(where ? [where] : []),
+    // A job that has not run shows its labels in "Needs"; one that ran shows them on their own.
+    ...(ran && labels ? [labels] : []),
+  ];
+}
+
 const ranOnRunner = (job: JobView) =>
   Boolean(job.def.runner) &&
   job.state !== 'waiting' &&
