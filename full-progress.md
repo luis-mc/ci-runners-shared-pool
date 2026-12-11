@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 04:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 04:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**44**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**46**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -49,15 +49,14 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK297`</sub> | <sub>Job steps: one list, timeline rows open to their logs</sub> | <sub>11 Dec ~05:00</sub> | <sub>local agent from 03:50; two pages+sidebars, facts line, log tools ~70 min</sub> |
-| <sub>`LOOK298`</sub> | <sub>Prototype address uses real paths; review params kept on every click</sub> | <sub>11 Dec ~05:25</sub> | <sub>same agent after LOOK297 (~05:00) + ~25 min</sub> |
+| <sub>`LOOK299`</sub> | <sub>Side list at top, axis ticks clear, step logs on Jobs timeline</sub> | <sub>11 Dec ~04:40</sub> | <sub>local agent from 04:14, ~25 min</sub> |
 
 </details>
 
@@ -282,13 +281,15 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (91)
+## Shipped in the last 48 hours (93)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK297`</sub> | <sub>Job steps: one list, timeline rows open to their logs</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
+| <sub>`LOOK298`</sub> | <sub>Prototype address uses real paths; review params kept on every click</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
 | <sub>`LOOK296`</sub> | <sub>Run/Job frame follow-ups: axis labels, side list width, header row, step logs</sub> | <sub>—</sub> | <sub>11 Dec 03:33</sub> |
 | <sub>`LOOK290`</sub> | <sub>Radar and Pool map become Pool tabs next to Runs and Jobs</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
 | <sub>`LOOK292`</sub> | <sub>Run page: Timeline and Flow as tabs, no All jobs list, steps panel titled</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
@@ -383,7 +384,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1324)
+## All tasks by feature (1325)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -391,7 +392,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>9</sub> | <sub>47</sub> | <sub>236</sub> | <sub>297</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>238</sub> | <sub>298</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>0</sub> | <sub>96</sub> | <sub>107</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
