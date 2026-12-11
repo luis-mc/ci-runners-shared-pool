@@ -18,6 +18,27 @@ export const WORDS = {
     saved: 'Minutes saved',
   },
   gatesTitle: 'Gates: where a job waits',
+  /** LOOK320: the Radar's bands by state, outside in, and the mark of a waiting job that needs the owner or has waited long. */
+  bands: { waiting: 'Waiting', running: 'Running', done: 'Done' },
+  stuck: 'stuck',
+  /** LOOK320: the DONE ring round crsp: what it is, and one line per finished job. */
+  done: {
+    list: (n: number) => `Done: ${n} finished ${n === 1 ? 'job' : 'jobs'}, by the machine they ran on`,
+    result: {
+      success: 'passed',
+      failure: 'failed',
+      timed_out: 'timed out',
+      cancelled: 'cancelled',
+      skipped: 'skipped',
+    } as Readonly<Record<string, string>>,
+    offLegend: 'cancelled or skipped',
+    justNow: 'just now',
+    minAgo: (n: number) => `${n} min ago`,
+    mark: (name: string, repo: string, result: string, ago: string, machine: string) =>
+      `${name} (${repo}): ${result}, ended ${ago} on ${machine}`,
+    legend: (ok: number, failed: number) =>
+      `Done ring, round crsp: each finished job by the machine it ran on, for ${ok} min (failed ${failed} min).`,
+  },
   gateWord: 'Gate',
   noJobs: 'none',
   supply: 'Supply tree: what you own',
@@ -124,7 +145,7 @@ export const GATE_NAMES: Readonly<Record<GateId, string>> = {
   4: 'Reservation',
   5: 'Queue order',
   6: 'Slot',
-  7: 'Runner',
+  7: 'Starting',
 };
 
 /** What a job needs to pass each gate (the title of a gate button). */
@@ -169,5 +190,5 @@ export const REASON_SHORT: Readonly<Record<string, string>> = {
   on_battery: 'machine on battery',
   over_memory: 'over memory',
   starting: 'starting',
-  unknown: 'reason not known yet',
+  unknown: 'a runner is starting for it',
 };

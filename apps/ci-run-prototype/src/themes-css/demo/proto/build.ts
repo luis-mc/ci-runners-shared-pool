@@ -538,7 +538,9 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
 export const allRunners = (t: number): Schemas['Runner'][] =>
   MACHINES.flatMap((m) => m.runners.map((r) => apiRunner(r, t)));
 
-/** LOOK319 (owner 11 Dec): the demo's waits all came from one gate (a free slot), so five of the Radar's six wait rings
+/** LOOK320 (owner 11 Dec): a seventh step, Starting (a slot was found and a runner is starting for the job; no wait reason yet),
+ * so the Radar shows a job at the outer lip of a runner wedge.
+ * LOOK319 (owner 11 Dec): the demo's waits all came from one gate (a free slot), so five of the Radar's six wait rings
  * never showed a job. These are the other waits of a pool, one per step: a job is queued every `AMBIENT_STEP` seconds and
  * moves inward one step each time, so at every second one job waits at each of the six steps (the last step is the usual
  * wait for a free slot). They exist in the Overview's queue only: a runner never takes them in the recording. */
@@ -591,6 +593,13 @@ const AMBIENT_STEPS: readonly {
     labels: ['linux', 'arm64'],
     machine: 'rpi5',
     text: () => 'Waits for a free runner on Raspberry Pi 5: its one runner is busy.',
+  },
+  {
+    reason: 'unknown',
+    name: 'Docs build',
+    labels: ['macos', 'arm64'],
+    machine: 'macmini',
+    text: () => 'A runner on Mac mini is starting for it.',
   },
 ];
 

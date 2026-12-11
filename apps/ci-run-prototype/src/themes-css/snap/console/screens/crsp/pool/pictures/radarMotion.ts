@@ -1,34 +1,35 @@
-// LOOK315 (owner decision D546): the Radar's four motion switches. Each is a shared FilterBar toggle (`kind: 'toggle'`) in the
-// filter line; all four are on until the person switches one off. The switches belong to the Radar page only.
+// LOOK315 (owner decision D546), LOOK319 (D555, D556): the Radar's three motion switches (Trails, Progress rings, Sweep). Each is a shared FilterBar toggle (`kind: 'toggle'`) in the
+// filter line; all three are on until the person switches one off. The switches belong to the Radar page only.
 import type { FilterDef } from '@snap/ui';
 import { useCallback, useMemo, useState } from 'react';
 import { WORDS } from '../../common/words';
 
 export interface RadarMotion {
-  travel: boolean;
+  trails: boolean;
   progress: boolean;
-  flow: boolean;
   sweep: boolean;
+  /** LOOK320: a soft wave from the centre out that brightens each step ring in turn, in its severity colour. */
+  pulse: boolean;
 }
 
 const KINDS: readonly { id: keyof RadarMotion; label: string }[] = [
-  { id: 'travel', label: WORDS.motionTravel },
+  { id: 'trails', label: WORDS.motionTrails },
   { id: 'progress', label: WORDS.motionProgress },
-  { id: 'flow', label: WORDS.motionFlow },
   { id: 'sweep', label: WORDS.motionSweep },
+  { id: 'pulse', label: WORDS.motionPulse },
 ];
 
-/** The four switches as filter definitions, what each one draws, and the setter the FilterBar calls. */
+/** The three switches as filter definitions, what each one draws, and the setter the FilterBar calls. */
 export function useRadarMotion(): {
   motion: RadarMotion;
   defs: FilterDef[];
   onChange: (id: string, value: string) => boolean;
 } {
   const [motion, setMotion] = useState<RadarMotion>({
-    travel: true,
+    trails: true,
     progress: true,
-    flow: true,
     sweep: true,
+    pulse: true,
   });
   const defs = useMemo<FilterDef[]>(
     () =>
@@ -36,6 +37,7 @@ export function useRadarMotion(): {
         id: `motion-${k.id}`,
         label: k.label,
         kind: 'toggle',
+        group: WORDS.motionLabel,
         value: motion[k.id] ? 'on' : '',
         options: [{ value: 'on', label: k.label }],
       })),

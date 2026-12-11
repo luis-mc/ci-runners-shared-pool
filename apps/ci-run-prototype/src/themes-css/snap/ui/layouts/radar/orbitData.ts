@@ -10,24 +10,82 @@ import { GATE_NAMES, REASON_SHORT, WORDS } from './overviewWords';
 
 export type GateId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export const GATES: readonly GateId[] = [1, 2, 3, 4, 5, 6, 7];
+/** LOOK320 (owner 11 Dec): the steps drawn as rings of the WAITING band. Step 7 (Starting: a slot was found and a runner is
+ * starting to claim the job) has no ring: its job is drawn at the outer lip of the runner wedge it will run in. */
+export const RING_GATES: readonly GateId[] = [1, 2, 3, 4, 5, 6];
 
 export const VIEW_ORBIT = { x: -130, y: 0, w: 1260, h: 1000 } as const;
 export const CX = 500;
 export const CY = 500;
+/** LOOK320: the map is read by distance from the centre, which is progress. Bands by state, outside in: WAITING (the seven
+ * step rings, Labels outermost, Runner innermost), RUNNING (each machine's slice of the central pie runs out into this band
+ * as a wedge, split into one sub-wedge per runner slot), the machines' pie, and DONE (a thin ring round the pool at the
+ * core). The rings run the full circle (owner 11 Dec: no cut-out label wedge); each ring's words are written along it
+ * (`arcLabelAt`). */
 export const GATE_R: Readonly<Record<GateId, number>> = {
-  1: 402,
-  2: 374,
+  1: 390,
+  2: 368,
   3: 346,
-  4: 318,
-  5: 290,
-  6: 262,
-  7: 234,
+  4: 324,
+  5: 302,
+  6: 280,
+  7: 258,
 };
 export const RIM_R = 446;
-export const MACHINE_R = 166;
-export const SLOT_R = 37;
-/** The room one slot cell needs on the ring around its machine (the cell is 18 units wide). */
-const SLOT_ROOM = 21;
+/** No label column any more: the repositories share the whole rim. */
+export const GUTTER = 0;
+/** Where the WAITING band's label stands (between ring 1 and the rim). */
+export const WAIT_LABEL_R = 409;
+/** The RUNNING band: runner sub-wedges between `RUN_IN` and `RUN_OUT`; a running job sits at the centre of its runner's
+ * sub-wedge (`RUN_R`, the wedge's middle angle), its progress ring round it. */
+export const RUN_OUT = 244;
+export const RUN_IN = 198;
+export const RUN_R = (RUN_IN + RUN_OUT) / 2;
+/** LOOK320 (owner 11 Dec): a running job fits inside its runner wedge: the radius (drawing units) a running job's mark, blip
+ * and progress ring may take round the wedge centre, so they stay inside the wedge at every scale. */
+export const dockRoom = (g: Geo): number => ((RUN_OUT - RUN_IN - 4) / 2) * g.sx - 0.5;
+/** The machines' pie: from `PIE_IN` to `RUN_IN`. */
+export const PIE_IN = 98;
+/** The DONE ring round the pool: two rows of result marks, newest outside. */
+export const DONE_ROWS: readonly number[] = [85, 71];
+export const DONE_LABEL_R = 78;
+/** The DONE ring's outer edge, where its name is written. */
+export const DONE_EDGE_R = 92;
+/** The inner edge of the DONE ring: each machine's slice is drawn from here out to the end of its runner wedge, so a
+ * finished job's mark sits in the slice of the machine it ran on. */
+export const DONE_IN = 64;
+/** LOOK320: a step whose waiting jobs need the owner (no runner has the job's labels): red on its ring and its step box. */
+export const needsOwner = (g: GateId): boolean => g === 1;
+/** A waiting job is stuck when its step needs the owner or it has waited this long (seconds). */
+export const STUCK_AFTER_S = 600;
+
+/** The angle of a repository on the rim: the rim less the gutter, shared evenly. */
+export const repoAngle = (i: number, n: number): number =>
+  GUTTER / 2 + ((i + 0.5) * (360 - GUTTER)) / Math.max(1, n);
+/** The boundary before repository `i` (i = 0 and i = n bound the gutter). */
+export const repoEdge = (i: number, n: number): number =>
+  GUTTER / 2 + (i * (360 - GUTTER)) / Math.max(1, n);
+
+/** LOOK320: a waiting job leans from its repository's lane toward its machine as it gets closer to being placed (from step 2
+ * Machine on, once a machine is known): a share of the way that grows with the step, at most 6 degrees a step. Angles are
+ * interpolated without wrapping, so a job never crosses the label gutter. */
+export function leanAngle(lane: number, toward: number | undefined, gate: GateId): number {
+  if (toward === undefined || gate < 2) return lane;
+  const max = (gate - 1) * 6;
+  const off = (toward - lane) * ((gate - 1) / 12);
+  return lane + Math.max(-max, Math.min(max, off));
+}
+
+/** An annular sector from angle `from` to `to` (clockwise), between radii `rIn` and `rOut`. */
+export function wedgePath(from: number, to: number, rIn: number, rOut: number, g: Geo): string {
+  const a = ring(from, rOut, g);
+  const b = ring(to, rOut, g);
+  const c = ring(to, rIn, g);
+  const d = ring(from, rIn, g);
+  const large = to - from > 180 ? 1 : 0;
+  const f = (n: number) => n.toFixed(1);
+  return `M${f(a.x)} ${f(a.y)}A${f(rOut * g.sx)} ${f(rOut * g.sy)} 0 ${large} 1 ${f(b.x)} ${f(b.y)}L${f(c.x)} ${f(c.y)}A${f(rIn * g.sx)} ${f(rIn * g.sy)} 0 ${large} 0 ${f(d.x)} ${f(d.y)}Z`;
+}
 
 export interface Pt {
   x: number;
@@ -66,6 +124,48 @@ export interface Rect {
   y1: number;
 }
 
+/** LOOK320: where a label written along a ring stands: the angle (in the top half, so the words stay upright) nearest the
+ * top at which the words, `width` long, touch none of `avoid`. The words follow the ring from `angle - half` to
+ * `angle + half` degrees. */
+export function arcLabelAt(
+  r: number,
+  width: number,
+  height: number,
+  avoid: readonly Rect[],
+  g: Geo,
+  prefer = 0,
+): { angle: number; half: number; clear: boolean } {
+  const rr = r * g.sx;
+  const half = (((width / 2 + 6) / rr) * 180) / Math.PI;
+  const hits = (a: number): number => {
+    let n = 0;
+    const steps = Math.max(2, Math.ceil(width / 8));
+    for (let i = 0; i <= steps; i++) {
+      const p = ring(a - half + (2 * half * i) / steps, r, g);
+      const b = box(p.x, p.y, 4, height / 2 + 1);
+      for (const o of avoid) if (area(b, o, 0) > 0) n++;
+    }
+    return n;
+  };
+  let best = { angle: prefer, half, clear: false, n: Infinity };
+  for (let k = 0; k <= 16; k++)
+    for (const sgn of k === 0 ? [1] : [1, -1]) {
+      const a = prefer + sgn * k * 5;
+      if (Math.abs(a) + half > 88) continue;
+      const n = hits(a);
+      if (n === 0) return { angle: a, half, clear: true };
+      if (n < best.n) best = { angle: a, half, clear: false, n };
+    }
+  return { angle: best.angle, half, clear: false };
+}
+
+/** LOOK320: the arc a label is written along (clockwise, so its words read left to right at the top). */
+export function arcPath(from: number, to: number, r: number, g: Geo): string {
+  const a = ring(from, r, g);
+  const b = ring(to, r, g);
+  return `M${a.x.toFixed(1)} ${a.y.toFixed(1)}A${(r * g.sx).toFixed(1)} ${(r * g.sy).toFixed(1)} 0 0 1 ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+}
+
 /** A point on a ring of the drawing: the ring is an ellipse when the frame is narrower than the design. */
 export function ring(angle: number, r: number, g: Geo = NATIVE_GEO): Pt {
   const a = (angle * Math.PI) / 180;
@@ -76,50 +176,53 @@ const area = (a: Rect, b: Rect, pad = 2): number => {
   const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) + pad;
   return w > 0 && h > 0 ? w * h : 0;
 };
-const box = (x: number, y: number, hw: number, hh = hw): Rect => ({
+export const box = (x: number, y: number, hw: number, hh = hw): Rect => ({
   x0: x - hw,
   y0: y - hh,
   x1: x + hw,
   y1: y + hh,
 });
-/** The baseline of a machine's name under its box: up for a large type, so the name and the load number never touch. */
-export const nameDy = (fs: number): number =>
-  Math.min(80, Math.floor(95 - 1.25 * 0.9 * fs));
+/** LOOK320: a machine's name in one line, or two when it is long (split at the space nearest its middle), so it fits its
+ * slice of the pie. */
+export function nameLines(name: string): string[] {
+  if (name.length <= 10 || !name.includes(' ')) return [name];
+  const mid = name.length / 2;
+  let best = -1;
+  for (let i = 0; i < name.length; i++)
+    if (name[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+  return [name.slice(0, best), name.slice(best + 1)];
+}
 
-/** What a machine takes: its box, its name, its load bar and the ring of its slots. */
-export function machineRects(
-  at: Pt,
-  name: string,
-  slotCount: number,
-  m: Metrics,
-  g: Geo,
-): Rect[] {
-  const side = at.x > g.cx + 20 ? 1 : at.x < g.cx - 20 ? -1 : 0;
-  const nw = m.w(name) * 0.9;
-  const x0 = side > 0 ? at.x - 26 : side < 0 ? at.x + 26 - nw : at.x - nw / 2;
-  const sr = slotRadius(slotCount) + 10;
+/** The parts of a machine's mark in the pie, a column centred on its place: the box (its state glyph), its name in one or
+ * two lines, then its load bar with the number. */
+export function machineParts(at: Pt, name: string, m: Metrics) {
+  const lines = nameLines(name);
+  const lh = m.fs * 1.1;
+  const nameY = lines.map((_, i) => at.y + 20 + m.fs * 0.95 + i * lh);
+  const barY = at.y + 20 + lines.length * lh + 5;
+  return {
+    lines,
+    nameY,
+    box: { x: at.x - 20, y: at.y - 20, s: 40 },
+    bar: { x: at.x - 44, y: barY, w: 56, h: 7 },
+    num: { x: at.x + 18, y: barY + 7 },
+  };
+}
+
+/** What a machine takes: its box, its name and its load bar. */
+export function machineRects(at: Pt, name: string, m: Metrics): Rect[] {
+  const p = machineParts(at, name, m);
+  const nw = Math.max(...p.lines.map((l) => m.w(l)));
   return [
-    box(at.x, at.y, 26),
+    box(at.x, at.y, 20),
     {
-      x0,
-      y0: at.y + nameDy(m.fs) - m.fs * 0.9,
-      x1: x0 + nw,
-      y1: at.y + nameDy(m.fs) + 5,
+      x0: at.x - nw / 2,
+      y0: (p.nameY[0] ?? at.y) - m.fs * 0.85,
+      x1: at.x + nw / 2,
+      y1: (p.nameY[p.nameY.length - 1] ?? at.y) + 4,
     },
-    { x0: at.x - 36, y0: at.y + 85, x1: at.x + 44 + m.w('00▲') * 0.9, y1: at.y + 100 },
-    box(at.x, at.y, sr),
+    { x0: p.bar.x, y0: p.bar.y - 3, x1: p.num.x + m.w('00▲'), y1: p.bar.y + p.bar.h + 3 },
   ];
-}
-
-/** Angle in degrees, 0 at the top, clockwise. */
-export function polar(angle: number, r: number, c: Pt = { x: CX, y: CY }): Pt {
-  const a = (angle * Math.PI) / 180;
-  return { x: c.x + r * Math.sin(a), y: c.y - r * Math.cos(a) };
-}
-
-/** The radius of the ring of slot cells of a machine with `n` slots. */
-export function slotRadius(n: number): number {
-  return Math.max(SLOT_R, (n * SLOT_ROOM) / (2 * Math.PI));
 }
 
 // ------------------------------------------------------------------------------------------------ plain facts
@@ -483,13 +586,21 @@ export interface RepoPlace {
 }
 export interface SlotPlace {
   slot: OrbitSlot;
+  /** The centre of the runner's sub-wedge in the RUNNING band (a held slot: where its job is). */
   at: Pt;
   angle: number;
+  /** The sub-wedge, in degrees. */
+  from: number;
+  to: number;
 }
 export interface MachinePlace {
   machine: OrbitMachine;
+  /** The angle of the machine's mark in its slice. */
   angle: number;
   at: Pt;
+  /** LOOK320: the machine's slice of the pie, which runs out into the RUNNING band as its wedge. */
+  from: number;
+  to: number;
   slots: readonly SlotPlace[];
 }
 export interface SectorPlace {
@@ -502,6 +613,21 @@ export interface TokenPlace {
   job: OrbitJob;
   at: Pt;
   docked: boolean;
+  /** LOOK320: a waiting job's lane angle (its repository's), and the angle of its machine when one is known. */
+  lane?: number | undefined;
+  toward?: number | undefined;
+  /** A waiting job that needs the owner or has waited long (`STUCK_AFTER_S`). */
+  stuck?: boolean | undefined;
+  /** LOOK320: a job at step 7 (Starting): the runner slot whose outer lip it waits at. */
+  slotId?: string | undefined;
+}
+/** LOOK320: a finished job in the DONE ring, by its machine. */
+export interface DonePlace {
+  job: OrbitJob;
+  at: Pt;
+  angle: number;
+  machineId: string;
+  ended: number;
 }
 export interface OrbitLayout {
   geo: Geo;
@@ -509,11 +635,22 @@ export interface OrbitLayout {
   sectors: readonly SectorPlace[];
   machines: readonly MachinePlace[];
   tokens: readonly TokenPlace[];
+  /** LOOK320: the finished jobs shown in the DONE ring. */
+  done: readonly DonePlace[];
+  /** LOOK320: the runner slots a starting job (step 7) waits at, by slot id: the job's id. */
+  starting: ReadonlyMap<string, string>;
   /** Where every node of the map is, by id. */
   at: ReadonlyMap<string, Pt>;
 }
 
-/** The place of a waiting job: on the ring of its gate, in the lane of its repository. */
+/** The lane angle of a waiting job: inside its repository's share of the rim. */
+export function laneAngle(repo: RepoPlace, repoCount: number, lane: number, lanes: number): number {
+  const n = Math.max(1, lanes);
+  const span = Math.min((360 - GUTTER) / Math.max(1, repoCount) - 6, 2 + n * 7.5);
+  return repo.angle - span / 2 + ((lane + 0.5) / n) * span;
+}
+
+/** The place of a waiting job: on the ring of its step, in the lane of its repository, leaning toward its machine. */
 export function tokenAt(
   repo: RepoPlace,
   repoCount: number,
@@ -521,106 +658,163 @@ export function tokenAt(
   lanes: number,
   gate: GateId,
   geo: Geo = NATIVE_GEO,
+  toward?: number,
 ): Pt {
-  const n = Math.max(1, lanes);
-  const span = Math.min(360 / Math.max(1, repoCount) - 6, 2 + n * 7.5);
-  const angle = repo.angle - span / 2 + ((lane + 0.5) / n) * span;
-  return ring(angle, GATE_R[gate], geo);
+  return ring(leanAngle(laneAngle(repo, repoCount, lane, lanes), toward, gate), GATE_R[gate], geo);
+}
+
+/** How long, in ms, a finished job stays in the DONE ring: a failed one longer. */
+export interface DoneWindow {
+  ok: number;
+  failed: number;
+}
+export const DONE_WINDOW: DoneWindow = { ok: 180000, failed: 600000 };
+export const doneWindowOf = (job: OrbitJob, w: DoneWindow): number =>
+  job.tone === 'problem' ? w.failed : w.ok;
+
+const msOf = (iso: string | undefined): number | null => {
+  if (!iso) return null;
+  const n = Date.parse(iso);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** The distance of a point from the centre in drawing units, and its angle (clockwise from the top). */
+export function polarOf(p: Pt, g: Geo): { r: number; angle: number } {
+  const dx = (p.x - g.cx) / g.sx;
+  const dy = (g.cy - p.y) / g.sy;
+  return { r: Math.hypot(dx, dy), angle: ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360 };
 }
 
 export function layoutOrbit(
   model: OrbitModel,
   geo: Geo = NATIVE_GEO,
   met: Metrics = { fs: 22, w: (t) => t.length * 13 },
+  doneWindow: DoneWindow = DONE_WINDOW,
 ): OrbitLayout {
   const idx = indexOrbit(model);
   const at = new Map<string, Pt>();
+  const asOf = model.asOf;
 
   const repos: RepoPlace[] = model.repos.map((repo, i) => {
-    const angle = ((i + 0.5) * 360) / Math.max(1, model.repos.length);
+    const angle = repoAngle(i, model.repos.length);
     const place = { repo, angle, at: ring(angle, RIM_R, geo) };
     at.set(repo.id, place.at);
     return place;
   });
 
-  // the waiting jobs sit on the rings of their gates, in the lane of their repository: they do not move
-  const tokens: TokenPlace[] = [];
-  const repoPlace = new Map(repos.map((r) => [r.repo.id, r]));
+  // LOOK320: the pie, by machine: each system's machines side by side, each machine's slice as wide as its runner slots
+  // (at least one share), so every runner sub-wedge is the same width. The slices fill the circle less the gutter.
+  const order = model.systems.flatMap((s) =>
+    s.machines.map((id) => idx.machine.get(id)).filter((m): m is OrbitMachine => !!m),
+  );
+  const weight = (m: OrbitMachine) => Math.max(1, m.slots.length);
+  const total = order.reduce((a, m) => a + weight(m), 0) || 1;
+  const share = (360 - GUTTER) / total;
+  const slice = new Map<string, { from: number; to: number }>();
+  let start = GUTTER / 2;
+  for (const m of order) {
+    const span = weight(m) * share;
+    slice.set(m.id, { from: start, to: start + span });
+    start += span;
+  }
+
+  // the pool and the repositories are kept clear by every mark
   const fixed: Rect[] = [
     box(geo.cx, geo.cy, 56, 27),
     ...repos.map((r) => box(r.at.x, r.at.y, 19)),
   ];
+
+  // the machines' marks: the first place in their slice of the pie where box, name and bar touch nothing and stay inside
+  // the pie (between PIE_IN and RUN_IN)
+  const machines: MachinePlace[] = [];
+  const taken: Rect[] = [];
+  const insidePie = (r: Rect): number => {
+    let over = 0;
+    const xs = [r.x0, (r.x0 + r.x1) / 2, r.x1];
+    const ys = [r.y0, (r.y0 + r.y1) / 2, r.y1];
+    for (const x of xs)
+      for (const y of ys) {
+        const d = Math.hypot((x - geo.cx) / geo.sx, (y - geo.cy) / geo.sy);
+        over += Math.max(0, PIE_IN + 3 - d) + Math.max(0, d - (RUN_IN - 3));
+      }
+    return over;
+  };
+  for (const machine of order) {
+    const sl = slice.get(machine.id) ?? { from: 0, to: 0 };
+    const mid = (sl.from + sl.to) / 2;
+    const half = Math.max(0, (sl.to - sl.from) / 2 - 3);
+    let best = { angle: mid, pt: ring(mid, 150, geo), cost: Infinity };
+    const offs = [0];
+    for (let d = 2; d <= half; d += 2) offs.push(d, -d);
+    for (const d of offs) {
+      const angle = mid + d;
+      const want = 148 + 22 * Math.cos((angle * Math.PI) / 180);
+      for (let r = 112; r <= 186; r += 4) {
+        const pt = ring(angle, r, geo);
+        const rects = machineRects(pt, machine.name, met);
+        let cost = Math.abs(d) * 0.01 + Math.abs(r - want) * 0.01;
+        for (const q of rects) {
+          cost += insidePie(q) * 40;
+          for (const o of fixed) cost += area(q, o);
+          for (const o of taken) cost += area(q, o) * 2;
+          if (geo.w) {
+            cost += Math.max(0, 4 - q.x0) * 400 + Math.max(0, q.x1 - (geo.w - 4)) * 400;
+            cost += Math.max(0, 4 - q.y0) * 400 + Math.max(0, q.y1 - (geo.h - 4)) * 400;
+          }
+        }
+        if (cost < best.cost) best = { angle, pt, cost };
+      }
+    }
+    taken.push(...machineRects(best.pt, machine.name, met));
+    at.set(machine.id, best.pt);
+    const n = Math.max(1, machine.slots.length);
+    const w = (sl.to - sl.from) / n;
+    const slots: SlotPlace[] = machine.slots.map((slot, k) => {
+      const from = sl.from + k * w;
+      const angle = from + w / 2;
+      const place = { slot, angle, from, to: from + w, at: ring(angle, RUN_R, geo) };
+      at.set(slot.id, place.at);
+      return place;
+    });
+    machines.push({ machine, angle: best.angle, at: best.pt, from: sl.from, to: sl.to, slots });
+  }
+
+  const sectors: SectorPlace[] = model.systems.map((system) => {
+    const ss = system.machines.map((id) => slice.get(id)).filter((s): s is { from: number; to: number } => !!s);
+    const from = Math.min(...ss.map((s) => s.from));
+    const to = Math.max(...ss.map((s) => s.to));
+    return { system, from, to, mid: (from + to) / 2 };
+  });
+
+  // the waiting jobs sit on the rings of their steps, in the lane of their repository, leaning toward their machine
+  const tokens: TokenPlace[] = [];
+  const starting = new Map<string, string>();
+  const repoPlace = new Map(repos.map((r) => [r.repo.id, r]));
+  const machineAngle = new Map(machines.map((m) => [m.machine.id, (m.from + m.to) / 2]));
   for (const j of model.jobs) {
     if (!j.running && j.gate) {
       const rp = repoPlace.get(j.repoId);
       if (!rp) continue;
-      const lane = rp.repo.waiting.indexOf(j.id);
-      const pt = tokenAt(
-        rp,
-        repos.length,
-        Math.max(0, lane),
-        rp.repo.waiting.length,
-        j.gate,
-        geo,
-      );
+      const lane = laneAngle(rp, repos.length, Math.max(0, rp.repo.waiting.indexOf(j.id)), rp.repo.waiting.length);
+      const toward = j.machineId ? machineAngle.get(j.machineId) : undefined;
+      let pt = ring(leanAngle(lane, toward, j.gate), GATE_R[j.gate], geo);
+      let slotId: string | undefined;
+      if (j.gate === 7) {
+        // step 7, Starting: at the outer lip of the free runner slot it will run in (its machine's first free one), or of
+        // its machine's wedge when no slot is free yet
+        const mp = j.machineId ? machines.find((m) => m.machine.id === j.machineId) : undefined;
+        const free = mp?.slots.find((s) => !s.slot.job && !starting.has(s.slot.id));
+        if (free) starting.set(free.slot.id, j.id);
+        slotId = free?.slot.id;
+        const a = free ? free.angle : mp ? (mp.from + mp.to) / 2 : leanAngle(lane, toward, 7);
+        pt = ring(a, RUN_OUT, geo);
+      }
+      const queued = msOf(j.queuedAt);
+      const stuck = needsOwner(j.gate) ||(queued !== null && asOf - queued > STUCK_AFTER_S * 1000);
       at.set(j.id, pt);
-      tokens.push({ job: j, at: pt, docked: false });
-      fixed.push(box(pt.x, pt.y, 16));
+      tokens.push({ job: j, at: pt, docked: false, lane, toward, stuck, slotId });
     }
   }
-
-  // a sector for each system, with one place kept free for the next machine; a machine is moved along its sector (and a
-  // little in or out) to the first place where its box, name, bar and slots touch no token, repository or other machine
-  // the machines keep more of their own ring than the gate rings keep: their boxes and names do not shrink
-  const mgeo = innerGeo(geo);
-  const cap = model.systems.map((s) => s.machines.length + 1);
-  const total = cap.reduce((a, b) => a + b, 0) || 1;
-  let start = 0;
-  const machines: MachinePlace[] = [];
-  const taken: Rect[] = [];
-  const sectors: SectorPlace[] = model.systems.map((system, si) => {
-    const span = (360 * (cap[si] ?? 1)) / total;
-    system.machines.forEach((mid, i) => {
-      const machine = idx.machine.get(mid);
-      if (!machine) return;
-      const base = start + ((i + 0.5) / (cap[si] ?? 1)) * span;
-      let best = { angle: base, pt: ring(base, MACHINE_R, mgeo), cost: Infinity };
-      const offs = [0];
-      for (let d = 3; d <= span / 2; d += 3) offs.push(d, -d);
-      outer: for (const rk of [1, 0.88, 1.12, 0.76, 1.24]) {
-        for (const d of offs) {
-          const angle = base + d;
-          const pt = ring(angle, MACHINE_R * rk, mgeo);
-          const rects = machineRects(pt, machine.name, machine.slots.length, met, geo);
-          let cost = (Math.abs(d) + Math.abs(rk - 1) * 40) * 0.01;
-          for (const r of rects) for (const o of [...fixed, ...taken]) cost += area(r, o);
-          if (geo.w) {
-            for (const r of rects) {
-              cost += Math.max(0, 4 - r.x0) * 400 + Math.max(0, r.x1 - (geo.w - 4)) * 400;
-              cost += Math.max(0, 4 - r.y0) * 400 + Math.max(0, r.y1 - (geo.h - 4)) * 400;
-            }
-          }
-          if (cost < best.cost) best = { angle, pt, cost };
-          if (cost < 1) break outer;
-        }
-      }
-      const pt = best.pt;
-      taken.push(...machineRects(pt, machine.name, machine.slots.length, met, geo));
-      const radius = slotRadius(machine.slots.length);
-      const slots = machine.slots.map((slot, k) => {
-        const a = (360 * k) / Math.max(1, machine.slots.length) + 180;
-        const place = { slot, angle: a, at: polar(a, radius, pt) };
-        at.set(slot.id, place.at);
-        return place;
-      });
-      at.set(machine.id, pt);
-      machines.push({ machine, angle: best.angle, at: pt, slots });
-    });
-    const out = { system, from: start, to: start + span, mid: start + span / 2 };
-    start += span;
-    return out;
-  });
-
   for (const j of model.jobs) {
     if (!j.running) continue;
     const m = j.machineId ? idx.machine.get(j.machineId) : undefined;
@@ -628,7 +822,36 @@ export function layoutOrbit(
     const pt = slot ? at.get(slot.id) : undefined;
     if (pt) tokens.push({ job: j, at: pt, docked: true });
   }
-  return { geo, repos, sectors, machines, tokens, at };
+
+  // LOOK320: the DONE ring: per machine, its newest finished jobs (still within their window) in two rows of marks inside
+  // the machine's slice, newest outside; a failed job stays longer
+  const done: DonePlace[] = [];
+  const byMachine = new Map<string, { job: OrbitJob; ended: number }[]>();
+  for (const j of model.done ?? []) {
+    const ended = msOf(j.endedAt);
+    if (ended === null || !j.machineId || !slice.has(j.machineId)) continue;
+    if (ended > asOf || asOf - ended >= doneWindowOf(j, doneWindow)) continue;
+    byMachine.set(j.machineId, [...(byMachine.get(j.machineId) ?? []), { job: j, ended }]);
+  }
+  for (const [mid, list] of byMachine) {
+    const sl = slice.get(mid);
+    if (!sl) continue;
+    list.sort((a, b) => b.ended - a.ended);
+    let k = 0;
+    for (const r of DONE_ROWS) {
+      const from = sl.from + 3;
+      const to = sl.to - 3;
+      const arc = ((Math.max(0, to - from) * Math.PI) / 180) * r;
+      const fit = Math.max(1, Math.floor(arc / 12));
+      for (let i = 0; i < fit && k < list.length; i++, k++) {
+        const e = list[k];
+        if (!e) break;
+        const angle = from + ((i + 0.5) / fit) * (to - from);
+        done.push({ job: e.job, at: ring(angle, r, geo), angle, machineId: mid, ended: e.ended });
+      }
+    }
+  }
+  return { geo, repos, sectors, machines, tokens, done, starting, at };
 }
 
 export interface LabelPlace {
@@ -654,15 +877,8 @@ export function placeLabels(
   const obstacles: Rect[] = [
     box(g.cx, g.cy, 56, 27),
     ...layout.repos.map((r) => box(r.at.x, r.at.y, 19)),
-    ...layout.tokens.filter((t) => !t.docked).map((t) => box(t.at.x, t.at.y, 16)),
-    ...layout.machines.flatMap((m) =>
-      machineRects(m.at, m.machine.name, m.slots.length, met, g),
-    ),
-    ...GATES.map((gid) => {
-      const w = met.w(String(gid)) * 0.9;
-      const y = g.cy - GATE_R[gid] * g.sy + 4;
-      return { x0: g.cx - w / 2, y0: y - fs * 0.9, x1: g.cx + w / 2, y1: y + 3 };
-    }),
+    ...layout.tokens.filter((t) => !t.docked).map((t) => box(t.at.x, t.at.y, 14)),
+    ...layout.machines.flatMap((m) => machineRects(m.at, m.machine.name, met)),
   ];
   const frame = g.w
     ? { x0: 4, y0: 4, x1: g.w - 4, y1: g.h - 4 }
@@ -676,30 +892,31 @@ export function placeLabels(
   const sys = new Map<string, { x: number; y: number }>();
   const placed: Rect[] = [];
   for (const s of layout.sectors) {
-    const [w1, ...rest] = s.system.name.split(' ');
-    const wmax = Math.max(met.w(w1 ?? ''), met.w(rest.join(' '))) * 0.9;
+    // LOOK320: one line, small, in the pie (between PIE_IN and RUN_IN), where it touches no machine
+    const wmax = met.w(s.system.name) * 0.85;
     const span = s.to - s.from;
     let best: { p: Pt; cost: number; rect: Rect } | null = null;
-    outer: for (const r of [92, 108, 124, 140, 156, 172, 188, 204, 220, 236, 252]) {
-      for (const f of [
-        0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9, 0.42, 0.58, 0.28, 0.72, 0.05, 0.95,
-      ]) {
-        const p = ring(s.from + span * f, r, innerGeo(g));
-        const rect = {
-          x0: p.x - wmax / 2,
-          y0: p.y - 2 - fs * 0.9,
-          x1: p.x + wmax / 2,
-          y1: p.y + 22,
-        };
+    outer: for (const r of [184, 112, 172, 124, 160, 136, 148]) {
+      for (const f of [0.5, 0.35, 0.65, 0.2, 0.8, 0.1, 0.9, 0.42, 0.58, 0.28, 0.72]) {
+        const p = ring(s.from + span * f, r, g);
+        const rect = { x0: p.x - wmax / 2, y0: p.y - fs * 0.8, x1: p.x + wmax / 2, y1: p.y + 3 };
         let cost = outside(rect) * 100;
+        for (const [x, y] of [[rect.x0, rect.y0], [rect.x1, rect.y0], [rect.x0, rect.y1], [rect.x1, rect.y1]] as const) {
+          const d = Math.hypot((x - g.cx) / g.sx, (y - g.cy) / g.sy);
+          cost += (Math.max(0, PIE_IN + 2 - d) + Math.max(0, d - (RUN_IN - 2))) * 20;
+          const a = (((Math.atan2(x - g.cx, g.cy - y) * 180) / Math.PI) + 360) % 360;
+          cost += (Math.max(0, s.from - a) + Math.max(0, a - s.to)) * 20;
+        }
         for (const o of [...obstacles, ...placed]) cost += area(rect, o);
         if (!best || cost < best.cost) best = { p, cost, rect };
         if (cost < 1) break outer;
       }
     }
-    const p = best?.p ?? ring(s.mid, 222, innerGeo(g));
-    if (best) placed.push(best.rect);
-    sys.set(s.system.id, p);
+    // a name with no free place is left out (the machines of the slice name it), so no label covers a node
+    if (best && best.cost < 4) {
+      placed.push(best.rect);
+      sys.set(s.system.id, best.p);
+    }
   }
 
   const repo = new Map<string, LabelPlace>();

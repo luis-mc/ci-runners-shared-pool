@@ -4,38 +4,56 @@
 // no idle motion: a token moves only when the data moves it.
 import {
   memo,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
+  type ReactNode,
   type RefObject,
 } from 'react';
 import {
+  DONE_EDGE_R,
+  DONE_WINDOW,
   GATE_GLYPH,
   GATE_R,
-  GATES,
+  RING_GATES,
   NATIVE_GEO,
+  DONE_IN,
+  PIE_IN,
   RIM_R,
+  RUN_IN,
+  RUN_OUT,
+  RUN_R,
   VIEW_ORBIT,
+  WAIT_LABEL_R,
+  arcLabelAt,
+  arcPath,
+  box,
   describeNode,
-  innerGeo,
+  dockRoom,
   layoutOrbit,
-  nameDy,
+  machineRects,
+  machineParts,
+  needsOwner,
   placeLabels,
   reasonShort,
+  repoEdge,
   ring,
   routeOf,
+  wedgePath,
+  type DoneWindow,
   type GateId,
   type Geo,
   type Metrics,
   type OrbitLayout,
   type OrbitModel,
 } from './orbitData';
-import { WORDS } from './overviewWords';
-import { OrbitMotion } from './OrbitMotion';
-import { NO_MOTION, type MotionFlags } from './motionFacts';
+import { GATE_NAMES, WORDS } from './overviewWords';
+import { OrbitMotion, OrbitPulse } from './OrbitMotion';
+import { NO_MOTION, readTimes, type MotionFlags } from './motionFacts';
 
 export interface OrbitMapProps {
   model: OrbitModel;
@@ -54,6 +72,11 @@ export interface OrbitMapProps {
   motion?: MotionFlags | undefined;
   /** LOOK315: the time a paused map holds; left out, the page's clock. */
   frozenAt?: number | undefined;
+  /** LOOK320: the step ring (and its step box) under the pointer or with the focus, and its setter; a press on a ring picks
+   * that step as the step box does. */
+  hotGate?: GateId | null | undefined;
+  onHotGate?: ((g: GateId | null) => void) | undefined;
+  onGate?: ((g: GateId | null) => void) | undefined;
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
@@ -120,6 +143,9 @@ function OrbitMapView({
   lit,
   motion = NO_MOTION,
   frozenAt,
+  hotGate,
+  onHotGate,
+  onGate,
 }: OrbitMapProps) {
   const svg = useRef<SVGSVGElement>(null);
   // The frame: from 700 px the drawing is drawn at the frame's size, one unit one pixel, so text keeps its size and the
@@ -177,13 +203,19 @@ function OrbitMapView({
     const room = Math.min(190 * grow, Math.max(120, Math.max(0, ...names) + 44));
     return geoFor(frameW, room, availH, grow, full);
   }, [adaptive, frameW, availH, full, met, layoutProp.repos]);
+  // LOOK320: how long a finished job stays in the DONE ring, from the tokens
+  const [doneWin, setDoneWin] = useState<DoneWindow>(DONE_WINDOW);
+  useLayoutEffect(() => {
+    if (!svg.current) return;
+    const t = readTimes(svg.current);
+    setDoneWin((old) => (old.ok === t.done && old.failed === t.doneFailed ? old : { ok: t.done, failed: t.doneFailed }));
+  }, []);
   const layout = useMemo(
-    () => (adaptive ? layoutOrbit(model, geo, met) : layoutProp),
-    [adaptive, model, geo, met, layoutProp],
+    () => (adaptive ? layoutOrbit(model, geo, met, doneWin) : layoutProp),
+    [adaptive, model, geo, met, layoutProp, doneWin],
   );
   const labels = useMemo(() => placeLabels(model, layout, met), [model, layout, met]);
   const { cx: CX, cy: CY } = geo;
-  const mgeo = innerGeo(geo);
   const [focusId, setFocusId] = useState<string | null>(null);
   // LOOK314: the node under the pointer or with the focus lights its route (the lines and the nodes at their other ends)
   // like a picked one; a picked node keeps its own when nothing is hovered.
@@ -255,6 +287,69 @@ function OrbitMapView({
 
   const selectedToken = layout.tokens.find((t) => t.job.id === sel && !t.docked);
   const repoCount = Math.max(1, layout.repos.length);
+  const waitingN = layout.tokens.filter((t) => !t.docked).length;
+  const runningN = layout.tokens.filter((t) => t.docked).length;
+  // a running job's box fits its runner wedge even on its diagonal
+  const dockHalf = Math.min(13, Math.floor(dockRoom(geo) / Math.SQRT2));
+  // LOOK320 (owner 11 Dec): each ring's words are written along it, nearest the top where they touch no node; a phone
+  // writes the number and count only (the name is in the step box below)
+  const narrow = !adaptive;
+  const arcs = useMemo(() => {
+    const avoid = [
+      box(CX, CY, 56, 27),
+      ...layout.repos.map((r) => box(r.at.x, r.at.y, 19)),
+      ...layout.tokens.map((t) => box(t.at.x, t.at.y, 14)),
+      ...layout.machines.flatMap((m) => machineRects(m.at, m.machine.name, met)),
+      ...layout.done.map((d) => box(d.at.x, d.at.y, 6)),
+      ...[...labels.repo.values()].map((l) => {
+        const w = met.w(l.text);
+        const x0 = l.anchor === 'start' ? l.x : l.anchor === 'end' ? l.x - w : l.x - w / 2;
+        return { x0: x0 - 3, y0: l.y - met.fs * 0.85, x1: x0 + w + 3, y1: l.y + 3 };
+      }),
+    ];
+    const h = met.fs * 0.9;
+    const at = (key: string, r: number, text: string) => {
+      const p = arcLabelAt(r, met.w(text), h, avoid, geo);
+      return {
+        key,
+        r,
+        ...p,
+        d: arcPath(p.angle - 80, p.angle + 80, r, geo),
+        chip: arcPath(p.angle - p.half, p.angle + p.half, r, geo),
+      };
+    };
+    const ringText = (gid: GateId) =>
+      narrow ? `${gid} ${model.stops[gid].length}` : `${gid} ${GATE_NAMES[gid]} ${model.stops[gid].length}`;
+    const ringMap = new Map(RING_GATES.map((gid) => [gid, at(`g${gid}`, GATE_R[gid], ringText(gid))]));
+    // the band names keep clear of the rings' words too
+    for (const l of ringMap.values())
+      for (let i = 0; i <= 8; i++) {
+        const p = ring(l.angle - l.half + (l.half * i) / 4, l.r, geo);
+        avoid.push(box(p.x, p.y, 5, h / 2 + 2));
+      }
+    return {
+      ring: ringMap,
+      waiting: at('waiting', WAIT_LABEL_R, `${WORDS.bands.waiting} ${waitingN}`),
+      running: at('running', RUN_OUT, `${WORDS.bands.running} ${runningN}`),
+      done: at('done', DONE_EDGE_R, `${WORDS.bands.done} ${layout.done.length}`),
+    };
+  }, [layout, labels, met, geo, CX, CY, narrow, model, waitingN, runningN]);
+  const uid = useId().replace(/:/g, '');
+  // the words on a chip: a short thick arc in the scope's colour under them, so lines and blips do not cross them
+  const arcChip = (a: { chip: string }) => <path className="rdr-arcchip" d={a.chip} />;
+  const arcText = (a: { key: string; d: string; angle: number; clear: boolean }, kids: ReactNode) => (
+    <>
+      <path id={`${uid}-${a.key}`} className="rdr-arcpath" d={a.d} />
+      <textPath href={`#${uid}-${a.key}`} startOffset="50%" data-angle={a.angle} data-clear={a.clear ? 'true' : 'false'}>
+        {kids}
+      </textPath>
+    </>
+  );
+  const hot = (gid: GateId) => ({
+    onPointerEnter: () => onHotGate?.(gid),
+    onPointerLeave: () => onHotGate?.(null),
+    onClick: () => onGate?.(gate === gid ? null : gid),
+  });
 
   return (
     <svg
@@ -270,68 +365,126 @@ function OrbitMapView({
       aria-label={WORDS.title}
       onKeyDown={onKey}
     >
-      {/* sectors of the systems */}
+      {/* the pie: sectors of the systems, each machine's slice running out into the RUNNING band as its wedge */}
       <g className="rdr-sectors" aria-hidden="true">
         {layout.sectors.map((s, i) => {
-          const a = ring(s.from, 205, mgeo);
-          const b = ring(s.to, 205, mgeo);
-          const c = ring(s.to, 66, mgeo);
-          const d = ring(s.from, 66, mgeo);
-          const large = s.to - s.from > 180 ? 1 : 0;
-          const label = labels.sys.get(s.system.id) ?? ring(s.mid, 222, mgeo);
-          const [w1, ...rest] = s.system.name.split(' ');
+          const label = labels.sys.get(s.system.id);
           return (
             <g key={s.system.id} data-odd={i % 2 === 1 ? 'true' : undefined}>
-              <path
-                className="rdr-sector"
-                d={`M${a.x} ${a.y}A${205 * mgeo.sx} ${205 * mgeo.sy} 0 ${large} 1 ${b.x} ${b.y}L${c.x} ${c.y}A${66 * mgeo.sx} ${66 * mgeo.sy} 0 ${large} 0 ${d.x} ${d.y}Z`}
-              />
-              <text
-                className="rdr-sysname"
-                x={label.x}
-                y={label.y - 2}
-                textAnchor="middle"
-              >
-                {w1}
-                <tspan x={label.x} dy="18">
-                  {rest.join(' ')}
-                </tspan>
+              <path className="rdr-sector" d={wedgePath(s.from, s.to, PIE_IN, RUN_IN, geo)} />
+              {label ? (
+                <text className="rdr-sysname" x={label.x} y={label.y} textAnchor="middle">
+                  {s.system.name}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+        {layout.machines.map((m) => (
+          <path
+            key={m.machine.id}
+            className="rdr-mslice"
+            data-mid={m.machine.id}
+            data-slots={m.slots.length}
+            d={wedgePath(m.from, m.to, DONE_IN, RUN_OUT, geo)}
+          />
+        ))}
+      </g>
+
+      {/* the WAITING band: the seven step rings, Labels outermost, Runner innermost; each one is its step box below */}
+      <g className="rdr-rings">
+        {RING_GATES.map((gid) => {
+          const n = model.stops[gid].length;
+          return (
+            <g
+              key={gid}
+              className="rdr-gate"
+              data-gate={gid}
+              data-on={gate === gid ? 'true' : undefined}
+              data-open={n > 0 ? 'true' : undefined}
+              data-bad={n > 0 && needsOwner(gid) ? 'true' : undefined}
+              data-hot={hotGate === gid ? 'true' : undefined}
+            >
+              <circle cx={CX} cy={CY} r={GATE_R[gid] * geo.sx} aria-hidden="true" />
+            </g>
+          );
+        })}
+      </g>
+      <OrbitPulse model={model} geo={geo} on={motion.pulse ?? false} frozenAt={frozenAt} svg={svg} />
+      {/* where the pointer finds a ring (the ring and its step box light together) */}
+      <g className="rdr-gate-hits" aria-hidden="true">
+        {RING_GATES.map((gid) => (
+          <circle
+            key={gid}
+            className="rdr-gate__hit"
+            data-gate={gid}
+            cx={CX}
+            cy={CY}
+            r={GATE_R[gid] * geo.sx}
+            {...hot(gid)}
+          />
+        ))}
+      </g>
+      <g aria-hidden="true">
+        <circle className="rdr-rim" cx={CX} cy={CY} r={(RIM_R - 22) * geo.sx} />
+        <circle className="rdr-band-edge" cx={CX} cy={CY} r={RUN_OUT * geo.sx} />
+        {Array.from({ length: repoCount + 1 }, (_, i) => {
+          const e = repoEdge(i, repoCount);
+          const a = ring(e, GATE_R[6] - 12, geo);
+          const b = ring(e, RIM_R - 24, geo);
+          return (
+            <line key={i} className="rdr-spoke" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+          );
+        })}
+        <circle className="rdr-done-edge" cx={CX} cy={CY} r={DONE_EDGE_R * geo.sx} />
+      </g>
+      {/* each ring's number, name and count, written along it over the pulse (a halo keeps it readable over lines) */}
+      <g className="rdr-ring-labels">
+        {RING_GATES.map((gid) => {
+          const n = model.stops[gid].length;
+          return (
+            <g
+              key={gid}
+              className="rdr-gate rdr-gate--label"
+              data-gate={gid}
+              data-on={gate === gid ? 'true' : undefined}
+              data-open={n > 0 ? 'true' : undefined}
+              data-bad={n > 0 && needsOwner(gid) ? 'true' : undefined}
+              data-hot={hotGate === gid ? 'true' : undefined}
+            >
+              {arcChip(arcs.ring.get(gid)!)}
+              <text className="rdr-gate__label" textAnchor="middle" dominantBaseline="central" aria-hidden="true" {...hot(gid)}>
+                {arcText(
+                  arcs.ring.get(gid)!,
+                  <>
+                    <tspan className="rdr-gate__n">{gid}</tspan>{' '}
+                    {narrow ? null : (
+                      <>
+                        <tspan className="rdr-gate__name">{GATE_NAMES[gid]}</tspan>{' '}
+                      </>
+                    )}
+                    <tspan className="rdr-gate__count">{n}</tspan>
+                  </>,
+                )}
               </text>
             </g>
           );
         })}
       </g>
-
-      {/* gate rings */}
-      <g aria-hidden="true">
-        {GATES.map((gid) => (
-          <g
-            key={gid}
-            className="rdr-gate"
-            data-on={gate === gid ? 'true' : undefined}
-            data-open={model.stops[gid].length > 0 ? 'true' : undefined}
-          >
-            <circle cx={CX} cy={CY} r={GATE_R[gid] * geo.sx} />
-            <text x={CX} y={CY - GATE_R[gid] * geo.sy + 4} textAnchor="middle">
-              {gid}
-            </text>
-          </g>
-        ))}
-        <circle className="rdr-rim" cx={CX} cy={CY} r={(RIM_R - 22) * geo.sx} />
-        {layout.repos.map((r) => {
-          const a = ring(r.angle - 180 / repoCount, GATE_R[7] - 8, geo);
-          const b = ring(r.angle - 180 / repoCount, RIM_R - 24, geo);
-          return (
-            <line
-              key={r.repo.id}
-              className="rdr-spoke"
-              x1={a.x}
-              y1={a.y}
-              x2={b.x}
-              y2={b.y}
-            />
-          );
-        })}
+      {/* LOOK320: the band names, written along their band edges like range marks */}
+      <g className="rdr-bands" aria-hidden="true">
+        {arcChip(arcs.waiting)}
+        <text className="rdr-band" data-band="waiting" textAnchor="middle" dominantBaseline="central">
+          {arcText(arcs.waiting, <>{WORDS.bands.waiting} <tspan className="rdr-band__count">{waitingN}</tspan></>)}
+        </text>
+        {arcChip(arcs.running)}
+        <text className="rdr-band" data-band="running" textAnchor="middle" dominantBaseline="central">
+          {arcText(arcs.running, <>{WORDS.bands.running} <tspan className="rdr-band__count">{runningN}</tspan></>)}
+        </text>
+        {arcChip(arcs.done)}
+        <text className="rdr-band" data-band="done" textAnchor="middle" dominantBaseline="central">
+          {arcText(arcs.done, <>{WORDS.bands.done} <tspan className="rdr-band__count">{layout.done.length}</tspan></>)}
+        </text>
       </g>
 
       {/* the pool */}
@@ -386,11 +539,12 @@ function OrbitMapView({
         );
       })}
 
-      {/* machines and their slots */}
+      {/* machines in the pie, and their runners as sub-wedges of the RUNNING band */}
       {layout.machines.map((m) => {
         const mc = m.machine;
         const d = describeNode(model, mc.id);
         const off = mc.state === 'offline';
+        const p = machineParts(m.at, mc.name, met);
         return (
           <g
             key={mc.id}
@@ -398,6 +552,20 @@ function OrbitMapView({
             data-offline={off ? 'true' : undefined}
             data-dim={dim(mc.id)}
           >
+            {m.slots.map((s) => (
+              <g
+                key={s.slot.id}
+                className="rdr-n rdr-cell"
+                data-held={s.slot.job ? 'true' : undefined}
+                data-starting={layout.starting.has(s.slot.id) ? 'true' : undefined}
+                data-hot={hotGate === 7 && layout.starting.has(s.slot.id) ? 'true' : undefined}
+                data-from={s.from.toFixed(2)}
+                data-to={s.to.toFixed(2)}
+                {...nodeProps(s.slot.id)}
+              >
+                <path d={wedgePath(s.from + 0.6, s.to - 0.6, RUN_IN + 2, RUN_OUT - 2, geo)} />
+              </g>
+            ))}
             <g
               className="rdr-n rdr-body"
               data-tone={d?.tone}
@@ -405,72 +573,60 @@ function OrbitMapView({
               {...nodeProps(mc.id)}
               data-dim={undefined}
             >
-              <rect x={m.at.x - 26} y={m.at.y - 26} width="52" height="52" />
+              <rect x={p.box.x} y={p.box.y} width={p.box.s} height={p.box.s} />
               <text
                 x={m.at.x}
-                y={m.at.y + 10}
+                y={m.at.y + 8}
                 textAnchor="middle"
                 className="rdr-glyph rdr-glyph--big"
               >
                 {d?.glyph}
               </text>
-              <text
-                x={m.at.x + (m.at.x > CX + 20 ? -26 : m.at.x < CX - 20 ? 26 : 0)}
-                y={m.at.y + nameDy(met.fs)}
-                textAnchor={
-                  m.at.x > CX + 20 ? 'start' : m.at.x < CX - 20 ? 'end' : 'middle'
-                }
-                className="rdr-name rdr-name--small"
-              >
-                {mc.name}
+              <text x={m.at.x} y={p.nameY[0]} textAnchor="middle" className="rdr-name rdr-name--small">
+                <title>{mc.name}</title>
+                {p.lines.map((l, i) => (
+                  <tspan key={i} x={m.at.x} y={p.nameY[i]}>
+                    {l}
+                  </tspan>
+                ))}
               </text>
               <g className="rdr-load" data-over={mc.over ? 'true' : undefined}>
                 <rect
                   className="rdr-load__track"
-                  x={m.at.x - 36}
-                  y={m.at.y + 88}
-                  width="72"
-                  height="8"
+                  x={p.bar.x}
+                  y={p.bar.y}
+                  width={p.bar.w}
+                  height={p.bar.h}
                 />
                 {mc.load !== null ? (
                   <rect
                     className="rdr-load__fill"
-                    x={m.at.x - 36}
-                    y={m.at.y + 88}
-                    width={(72 * clamp(mc.load)) / 100}
-                    height="8"
+                    x={p.bar.x}
+                    y={p.bar.y}
+                    width={(p.bar.w * clamp(mc.load)) / 100}
+                    height={p.bar.h}
                   />
                 ) : null}
                 {mc.budget !== null ? (
                   <rect
                     className="rdr-load__mark"
-                    x={m.at.x - 36 + (72 * clamp(mc.budget)) / 100 - 1}
-                    y={m.at.y + 85}
+                    x={p.bar.x + (p.bar.w * clamp(mc.budget)) / 100 - 1}
+                    y={p.bar.y - 3}
                     width="2"
-                    height="14"
+                    height={p.bar.h + 6}
                   />
                 ) : null}
-                <text x={m.at.x + 42} y={m.at.y + 97} className="rdr-num">
+                <text x={p.num.x} y={p.num.y} className="rdr-num">
                   {mc.load === null ? '–' : Math.round(mc.load)}
                   {mc.over ? '▲' : ''}
                 </text>
               </g>
             </g>
-            {m.slots.map((s) => (
-              <g
-                key={s.slot.id}
-                className="rdr-n rdr-cell"
-                data-held={s.slot.job ? 'true' : undefined}
-                {...nodeProps(s.slot.id)}
-              >
-                <rect x={s.at.x - 9} y={s.at.y - 9} width="18" height="18" />
-              </g>
-            ))}
           </g>
         );
       })}
 
-      {/* job tokens */}
+      {/* job tokens: a waiting job on the ring of its step with that step's mark, a running one in its runner's sub-wedge */}
       <g className="rdr-tokens">
         {layout.tokens.map((t) => {
           const d = describeNode(model, t.job.id);
@@ -481,6 +637,10 @@ function OrbitMapView({
               data-jid={t.job.id}
               style={{ '--x': t.at.x, '--y': t.at.y } as CSSProperties}
               data-docked={t.docked ? 'true' : undefined}
+              data-gate={t.docked ? undefined : (t.job.gate ?? undefined)}
+              data-mark={t.docked ? undefined : d?.glyph}
+              data-stuck={t.stuck ? 'true' : undefined}
+              data-hot={!t.docked && hotGate !== null && hotGate !== undefined && t.job.gate === hotGate ? 'true' : undefined}
               data-tone={t.job.tone}
               data-dim={
                 dim(t.job.id) ?? (gate && t.job.gate !== gate ? 'true' : undefined)
@@ -492,15 +652,13 @@ function OrbitMapView({
                   ? { 'aria-hidden': true as const }
                   : { ...nodeProps(t.job.id), 'data-dim': undefined })}
               >
-                {t.job.gate === 1 && !t.docked ? (
-                  <path
-                    className="rdr-stub"
-                    d="M0 -16V-29M-5 -29H5"
-                    transform="rotate(180)"
-                  />
-                ) : null}
-                <rect x="-16" y="-16" width="32" height="32" />
-                <text y="6" textAnchor="middle" className="rdr-glyph">
+                {t.stuck && !t.docked ? <circle className="rdr-tok__stuck" r="19" /> : null}
+                {t.docked ? (
+                  <rect x={-dockHalf} y={-dockHalf} width={dockHalf * 2} height={dockHalf * 2} />
+                ) : (
+                  <rect x="-13" y="-13" width="26" height="26" />
+                )}
+                <text y="5" textAnchor="middle" className="rdr-glyph rdr-tok__mark">
                   {d?.glyph}
                 </text>
               </g>
@@ -509,7 +667,7 @@ function OrbitMapView({
         })}
       </g>
 
-      {/* LOOK315: the motion (jobs travelling, progress rings, flow along links, the sweep) */}
+      {/* LOOK315, LOOK319, LOOK320: the motion (moves and trails, progress rings, the sweep, the DONE marks) */}
       <OrbitMotion
         model={model}
         layout={layout}
@@ -530,7 +688,7 @@ function OrbitMapView({
                 (CY - selectedToken.at.y) / geo.sy,
               ) *
                 (180 / Math.PI),
-              GATE_R[gid] - 28,
+              GATE_R[gid] - 11,
               geo,
             );
             const right = p.x >= CX;
@@ -539,7 +697,7 @@ function OrbitMapView({
               <>
                 <line x1={selectedToken.at.x} y1={selectedToken.at.y} x2={p.x} y2={p.y} />
                 <text
-                  x={p.x + (right ? 8 : -8)}
+                  x={p.x + (right ? 16 : -16)}
                   y={p.y + 4}
                   textAnchor={right ? 'start' : 'end'}
                 >

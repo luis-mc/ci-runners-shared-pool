@@ -13,13 +13,14 @@ import { Button, LinkButton } from '../../components/Button';
 import { Segmented } from '../../components/Controls';
 import { DetailPane } from '../../components/DetailPane';
 import { OrbitMap } from './OrbitMap';
-import type { MotionFlags } from './motionFacts';
+import { readTimes, type MotionFlags } from './motionFacts';
 import {
   GATES,
   GATE_GLYPH,
   describeNode,
   factsOf,
   indexOrbit,
+  needsOwner,
   layoutOrbit,
   openTarget,
   reasonShort,
@@ -354,10 +355,15 @@ export function GateStrip({
   model,
   gate,
   onGate,
+  hot,
+  onHot,
 }: {
   model: OrbitModel;
   gate: GateId | null;
   onGate: (g: GateId | null) => void;
+  /** LOOK320: the step lit by the pointer or the focus, here or on its ring of the map (the box and the ring are one). */
+  hot?: GateId | null | undefined;
+  onHot?: ((g: GateId | null) => void) | undefined;
 }) {
   const idx = useMemo(() => indexOrbit(model), [model]);
   return (
@@ -376,8 +382,14 @@ export function GateStrip({
               type="button"
               aria-pressed={gate === id}
               data-n={n > 0 ? 'true' : undefined}
-              data-bad={id === 1 && n > 0 ? 'true' : undefined}
+              data-bad={needsOwner(id) && n > 0 ? 'true' : undefined}
+              data-gate={id}
+              data-hot={hot === id ? 'true' : undefined}
               onClick={() => onGate(gate === id ? null : id)}
+              onPointerEnter={() => onHot?.(id)}
+              onPointerLeave={() => onHot?.(null)}
+              onFocus={() => onHot?.(id)}
+              onBlur={() => onHot?.(null)}
               title={GATE_PASSES[id]}
             >
               <span className="rdr-gates__n">{id}</span>
@@ -480,17 +492,24 @@ export function Workspace({
     return () => watch.disconnect();
   }, []);
   const pause = usePausable(live);
+  // LOOK320: how long the DONE ring keeps a finished job, from the tokens, for its legend line
+  const [doneMin, setDoneMin] = useState({ ok: 3, failed: 10 });
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const t = readTimes(el);
+    setDoneMin({ ok: Math.round(t.done / 60000), failed: Math.round(t.doneFailed / 60000) });
+  }, []);
   // A page-picked Tree or Table is always live; the Map (own switch or page-picked) can be paused.
   const pausable = !fixedView || fixedView === 'map';
   const model = pausable ? pause.shown : live;
   const [ownView, setView] = useState<View>(initialView);
   const view = fixedView ?? ownView;
   const [gate, setGate] = useState<GateId | null>(null);
-  // Preselect the waiting job that needs the owner (a job no runner fits), as the prototype does; not on a phone.
-  const [sel, setSel] = useState<string | null>(() => {
-    if (isPhone()) return null;
-    return model.stops[1][0] ?? null;
-  });
+  const [hotGate, setHotGate] = useState<GateId | null>(null);
+  // LOOK320 (owner 11 Dec): the map opens with nothing picked (no detail pane, no lit route); a node is picked only by a
+  // press or Enter.
+  const [sel, setSel] = useState<string | null>(null);
   const layout = useMemo(() => layoutOrbit(model), [model]);
 
   // Escape lets go of the node; p pauses and resumes the picture.
@@ -531,6 +550,9 @@ export function Workspace({
         product={product}
         motion={motion}
         frozenAt={pause.paused ? pause.shown.asOf : undefined}
+        hotGate={hotGate}
+        onHotGate={setHotGate}
+        onGate={setGate}
       />
     );
   else if (view === 'tree') main = <Tree model={model} sel={sel} onSelect={setSel} />;
@@ -637,7 +659,27 @@ export function Workspace({
             </div>
           ) : null}
         </div>
-        <GateStrip model={model} gate={gate} onGate={setGate} />
+        {view === 'map' ? (
+          <p className="rdr-legend">
+            {WORDS.done.legend(doneMin.ok, doneMin.failed)}
+            <span className="rdr-legend__item" data-tone="ok">
+              <span aria-hidden="true">■</span> {WORDS.done.result['success']}
+            </span>
+            <span className="rdr-legend__item" data-tone="problem">
+              <span aria-hidden="true">✕</span> {WORDS.done.result['failure']}
+            </span>
+            <span className="rdr-legend__item" data-tone="off">
+              <span aria-hidden="true">□</span> {WORDS.done.offLegend}
+            </span>
+          </p>
+        ) : null}
+        <GateStrip
+          model={model}
+          gate={gate}
+          onGate={setGate}
+          hot={view === 'map' ? hotGate : null}
+          onHot={setHotGate}
+        />
       </div>
     </section>
   );

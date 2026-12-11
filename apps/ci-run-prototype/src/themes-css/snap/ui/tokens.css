@@ -85,6 +85,11 @@
   --ds-duration-sweep: 12000ms;
   --ds-duration-trail: 20000ms;
   --ds-duration-blip: 3000ms;
+  /* LOOK320: how long a finished job's result mark stays in the Radar's DONE ring (passed or cancelled; failed). Not 0 under reduced motion: the mark is steady there instead of fading */
+  --ds-duration-done: 180000ms;
+  --ds-duration-done-failed: 600000ms;
+  /* LOOK320: one wave of the Radar's pulse, from the centre out to the rim (0ms under reduced motion: no wave) */
+  --ds-duration-pulse: 4000ms;
   --ds-ease: cubic-bezier(0.2, 0, 0, 1);
   --ds-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-row: 56px;
@@ -3132,6 +3137,7 @@
     --ds-duration-sweep: 0ms;
     --ds-duration-trail: 0ms;
     --ds-duration-blip: 0ms;
+    --ds-duration-pulse: 0ms;
     --ds-cursor-blink: 0ms;
   }
 }
