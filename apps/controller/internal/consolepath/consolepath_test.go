@@ -62,19 +62,34 @@ func known(address string) bool {
 	return false
 }
 
-func TestEveryBuiltAddressIsARoute(t *testing.T) {
-	all := []string{
-		Overview, Runs, Jobs, PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners, PoolShared,
-		AddRepository, AddMachine, AddRunner, FirstRun, Doctor, Settings, SettingsUpdates,
-		SettingsUpdates + "/review?kind=update", SettingsAudit, SettingsGitHub, SettingsNotify, Notices, Update, TrayLink,
-		Run(7), Job(9), Machine("m1"), Runner("r_1"), Repository("o/r"), Repository("o/r") + "#needs",
-		Machine("m1") + "?setup=deps",
-	}
+// requireRoutes fails for each address that is not in the route list.
+func requireRoutes(t *testing.T, all []string) {
+	t.Helper()
 	for _, a := range all {
 		if !known(a) {
 			t.Errorf("%s is not in the route list", a)
 		}
 	}
+}
+
+func TestEveryBuiltAddressIsARoute_MenuPages(t *testing.T) {
+	requireRoutes(t, []string{
+		Overview, Runs, Jobs, PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners, PoolShared,
+	})
+}
+
+func TestEveryBuiltAddressIsARoute_AddSetupAndSettingsPages(t *testing.T) {
+	requireRoutes(t, []string{
+		AddRepository, AddMachine, AddRunner, FirstRun, Doctor, Settings, SettingsUpdates,
+		SettingsUpdates + "/review?kind=update", SettingsAudit, SettingsGitHub, SettingsNotify, Notices, Update, TrayLink,
+	})
+}
+
+func TestEveryBuiltAddressIsARoute_AddressesWithAnIdOrSuffix(t *testing.T) {
+	requireRoutes(t, []string{
+		Run(7), Job(9), Machine("m1"), Runner("r_1"), Repository("o/r"), Repository("o/r") + "#needs",
+		Machine("m1") + "?setup=deps",
+	})
 }
 
 func TestBuiltAddresses(t *testing.T) {
