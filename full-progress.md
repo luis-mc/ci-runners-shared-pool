@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 03:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 03:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -56,8 +56,8 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK297`</sub> | <sub>Job steps: one list, timeline rows open to their logs</sub> | <sub>11 Dec ~04:40</sub> | <sub>local agent ~40 min</sub> |
-| <sub>`LOOK298`</sub> | <sub>Prototype address uses real paths; review params kept on every click</sub> | <sub>11 Dec ~05:15</sub> | <sub>same local agent after LOOK297 (~04:50) + ~25 min</sub> |
+| <sub>`LOOK297`</sub> | <sub>Job steps: one list, timeline rows open to their logs</sub> | <sub>11 Dec ~05:00</sub> | <sub>local agent from 03:50; two pages+sidebars, facts line, log tools ~70 min</sub> |
+| <sub>`LOOK298`</sub> | <sub>Prototype address uses real paths; review params kept on every click</sub> | <sub>11 Dec ~05:25</sub> | <sub>same agent after LOOK297 (~05:00) + ~25 min</sub> |
 
 </details>
 
