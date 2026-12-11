@@ -160,6 +160,7 @@ type UpdateDrainer struct {
 
 	mu     sync.Mutex
 	cancel context.CancelFunc
+	done   chan struct{}
 	prior  string
 }
 
@@ -191,13 +192,19 @@ func (d *UpdateDrainer) BeginDrain(_ context.Context, kind update.Kind, _ string
 		poll = 2 * time.Second
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
 	d.mu.Lock()
-	if d.cancel != nil {
-		d.cancel()
+	oldCancel, oldDone := d.cancel, d.done
+	d.mu.Unlock()
+	if oldCancel != nil {
+		oldCancel()
+		<-oldDone // the old loop has stopped before the new one reads the state
 	}
-	d.cancel, d.prior = cancel, d.Gate.State()
+	d.mu.Lock()
+	d.cancel, d.done, d.prior = cancel, done, d.Gate.State()
 	d.mu.Unlock()
 	go func() {
+		defer close(done)
 		t := time.NewTicker(poll)
 		defer t.Stop()
 		for {
@@ -208,7 +215,7 @@ func (d *UpdateDrainer) BeginDrain(_ context.Context, kind update.Kind, _ string
 					return // the service is about to stop
 				}
 				if !errors.Is(err, update.ErrNotIdle) {
-					_ = d.CancelDrain(context.Background(), "")
+					d.stop(false) // from inside the loop: do not wait for itself
 					return
 				}
 			}
@@ -224,16 +231,25 @@ func (d *UpdateDrainer) BeginDrain(_ context.Context, kind update.Kind, _ string
 
 // CancelDrain implements update.Drainer: stop waiting and let jobs start again
 // (unless the controller had drained the machine before).
+// It waits for the drain loop to stop first, so the loop cannot hold the gate
+// again after the release (OPS114).
 func (d *UpdateDrainer) CancelDrain(_ context.Context, _ string) error {
+	d.stop(true)
+	return nil
+}
+
+func (d *UpdateDrainer) stop(wait bool) {
 	d.mu.Lock()
-	cancel, prior := d.cancel, d.prior
-	d.cancel = nil
+	cancel, done, prior := d.cancel, d.done, d.prior
+	d.cancel, d.done = nil, nil
 	d.mu.Unlock()
 	if cancel != nil {
 		cancel()
+		if wait && done != nil {
+			<-done
+		}
 	}
 	if prior == machines.StateActive || prior == "" {
 		d.Gate.Release()
 	}
-	return nil
 }
