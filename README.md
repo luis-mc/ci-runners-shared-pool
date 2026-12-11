@@ -15,7 +15,7 @@ The feature specs in `docs/features/` say per requirement what is built and what
 
 ## Build from source
 
-You need Go 1.27.4, Node 24, pnpm 10 and, to lint, golangci-lint 2.
+You need Go 1.27.5, Node 24, pnpm 10 and, to lint, golangci-lint 2.
 The Go tools (go-task, oapi-codegen, sqlc, buf) are pinned in `go.mod` and run through `go tool`.
 
 ```sh

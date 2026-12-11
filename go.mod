@@ -2,7 +2,7 @@ module github.com/luis-mc/ci-runners-shared-pool
 
 go 1.27.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 tool (
 	connectrpc.com/connect/cmd/protoc-gen-connect-go
