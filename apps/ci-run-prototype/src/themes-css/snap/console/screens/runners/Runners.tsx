@@ -20,6 +20,7 @@ import {
   ActionBar,
   formatTime,
   type RowPress,
+  useNow,
 } from '@snap/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -241,6 +242,7 @@ export function RunnersList() {
   const client = useClient();
   const navigate = useNavigate();
   const session = useSession();
+  const now = useNow();
   const v = useVersion('runners');
   const tab = usePageTab(tabsOf(0));
   const { result, reload } = useLoad(
