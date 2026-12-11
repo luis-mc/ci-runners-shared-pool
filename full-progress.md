@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 18:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 18:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**66**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**67**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -63,7 +63,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~16:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI red 15:26, fix joined 16:10, CI ~25 min</sub> |
 
-**RELEASE-155 CI as of 18:49 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-155 CI as of 18:52 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -86,7 +86,7 @@ gantt
 
 </details>
 
-## Waiting and on hold (2)
+## Waiting and on hold (3)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -95,6 +95,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`CRSP305`</sub> | <sub>PARKED: remote web app via tunnel</sub> | <sub>31 Dec; parked, no date</sub> | <sub>waits on lan-link and Comiclex migration</sub> |
+| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>11 Dec ~19:25</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -307,13 +308,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (96)
+## Shipped in the last 48 hours (97)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK323`</sub> | <sub>Pool map: remove its own double purple border inside the shared frame</sub> | <sub>—</sub> | <sub>11 Dec 18:52</sub> |
 | <sub>`LOOK321`</sub> | <sub>Radar machine load bar: label metric and unit, tooltip with limit</sub> | <sub>—</sub> | <sub>11 Dec 16:14</sub> |
 | <sub>`LOOK318`</sub> | <sub>Prototype: view switch + Full screen own line; no repeated count; tab gaps</sub> | <sub>—</sub> | <sub>11 Dec 15:29</sub> |
 | <sub>`LOOK320`</sub> | <sub>Prototype: Radar as state bands, runner wedges, jobs curve to their runner</sub> | <sub>—</sub> | <sub>11 Dec 15:22</sub> |
@@ -413,7 +415,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1353)
+## All tasks by feature (1355)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -421,7 +423,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>47</sub> | <sub>263</sub> | <sub>320</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>47</sub> | <sub>264</sub> | <sub>322</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>8</sub> | <sub>0</sub> | <sub>99</sub> | <sub>113</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
