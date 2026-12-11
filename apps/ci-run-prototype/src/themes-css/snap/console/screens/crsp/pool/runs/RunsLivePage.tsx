@@ -9,7 +9,6 @@ import {
   Loading,
   Message,
   Page,
-  PageControls,
   PageHeader,
   Pane,
   ViewFrame,
@@ -20,6 +19,7 @@ import { Load } from '../../../common';
 import {
   FRAME_WORDS,
   Reloadable,
+  boardStateDef,
   liveStateDef,
   repoDef,
   useListFilters,
@@ -102,15 +102,29 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
                 : runState === 'failed'
                   ? byState('failing')
                   : running;
-          const doneRuns =
-            runState || !doneList || doneList.state !== 'ready' ? [] : doneList.data.rows;
+          // LOOK314 (D548): on the Board the State buttons are its columns (Waiting, Running, Done) and Failed, which finds every
+          // red card (a run still going with a failed job, in Running, and a run that ended failed, in Done).
+          const finishedRows =
+            doneList && doneList.state === 'ready' ? doneList.data.rows : [];
+          const doneAll = doneList && doneList.state === 'ready' ? doneList.data.total : 0;
+          const redDone = finishedRows.filter((r) => r.state === 'failed');
+          const redOnly = runState === 'failed';
+          const boardWaiting = redOnly ? [] : byState('waiting');
+          const boardRun = redOnly
+            ? byState('failing')
+            : [...byState('running'), ...byState('failing')];
+          const boardDoneRows = redOnly ? redDone : finishedRows;
+          const boardDoneTotal = redOnly ? redDone.length : doneAll;
+          const boardCount = boardWaiting.length + boardRun.length + boardDoneTotal;
           const defs = [
-            liveStateDef(runState, {
-              all: running.length,
-              running: going,
-              waiting,
-              failed: failing,
-            }),
+            view === 'board'
+              ? boardStateDef(runState, failing + redDone.length)
+              : liveStateDef(runState, {
+                  all: running.length,
+                  running: going,
+                  waiting,
+                  failed: failing,
+                }),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
           ];
@@ -118,38 +132,46 @@ function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
             <>
               <PageHeader
                 title="Runs"
-                facts={[
-                  fact(running.length, TOP_WORDS.going),
-                  fact(waiting, TOP_WORDS.waiting, 'warning'),
-                  fact(failing, TOP_WORDS.failed, 'danger'),
-                ]}
+                facts={
+                  view === 'board'
+                    ? [
+                        fact(boardRun.length, TOP_WORDS.running),
+                        fact(boardWaiting.length, TOP_WORDS.waiting, 'warning'),
+                        fact(boardDoneTotal, TOP_WORDS.done),
+                        fact(failing + redDone.length, TOP_WORDS.failed, 'danger'),
+                      ]
+                    : [
+                        fact(running.length, TOP_WORDS.going),
+                        fact(waiting, TOP_WORDS.waiting, 'warning'),
+                        fact(failing, TOP_WORDS.failed, 'danger'),
+                      ]
+                }
                 live={liveAt(t)}
               />
-              <PageControls>
-                <ShowSwitch value="runs" />
-                <FilterBar
-                  label="Runs"
-                  filters={defs}
-                  onChange={setF}
-                  fold={false}
-                  count={plural(shownRuns.length, 'run', 'runs')}
-                />
-              </PageControls>
-              <ViewFrame filters={defs} words={FRAME_WORDS}>
+              <ViewFrame
+                filters={defs}
+                words={FRAME_WORDS}
+                controls={
+                  <>
+                    <ShowSwitch value="runs" />
+                    <FilterBar
+                      label="Runs"
+                      filters={defs}
+                      onChange={setF}
+                      fold={false}
+                      count={plural(view === 'board' ? boardCount : shownRuns.length, 'run', 'runs')}
+                    />
+                  </>
+                }
+              >
                 {ids === null ? (
                   <Loading what="Loading the jobs" />
                 ) : view === 'board' ? (
                   <RunsBoard
-                    waiting={shownRuns.filter((r) => r.state === 'waiting')}
-                    running={shownRuns.filter(
-                      (r) => r.state === 'running' || r.state === 'failing',
-                    )}
-                    done={doneRuns}
-                    doneTotal={
-                      runState || !doneList || doneList.state !== 'ready'
-                        ? 0
-                        : doneList.data.total
-                    }
+                    waiting={boardWaiting}
+                    running={boardRun}
+                    done={boardDoneRows}
+                    doneTotal={boardDoneTotal}
                   />
                 ) : shownRuns.length > 0 ? (
                   <LiveTimeline running={shownRuns} t={t} />

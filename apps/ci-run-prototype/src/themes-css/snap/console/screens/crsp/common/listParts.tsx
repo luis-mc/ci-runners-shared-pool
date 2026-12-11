@@ -93,6 +93,17 @@ export const liveStateDef = (
     { value: 'failed', label: WORDS.stateFailed, count: n.failed },
   ]);
 
+/** LOOK314 (D549): a Board has no State chips: one Failed toggle with the count of the red cards (a run or job still going with
+ * a failed job, in Running, and one that ended failed, in Done). On shows only the red cards. */
+export const boardStateDef = (value: string, red: number): FilterDef => ({
+  id: 'state',
+  label: WORDS.stateLabel,
+  kind: 'toggle',
+  // Any other `?state=` on a Board is ignored: everything shows.
+  value: value === 'failed' ? 'failed' : '',
+  options: [{ value: 'failed', label: WORDS.stateFailed, count: red }],
+});
+
 /** The finished lists: the same buttons, by how each one ended. Jobs add Timed out. */
 export function doneStateDef(
   value: string,

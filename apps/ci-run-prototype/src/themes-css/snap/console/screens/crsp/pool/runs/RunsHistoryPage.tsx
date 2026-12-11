@@ -3,9 +3,10 @@
 // and its jobs on a clock. Workflow and actor filters appear when the controller can filter on them (CRSP729/730).
 // CRSP770 (owner 08 Dec): the prototype's title line (counts, live mark), Live/History tabs, the filters in the page's
 // control row, the one run list (a row opens the run's page) and the empty wording inside the pane.
-import { Empty, FilterBar, Page, PageControls, PageHeader, Pane, useNow } from '@snap/ui';
+import { Empty, FilterBar, Page, PageHeader, Pane, ViewFrame, useNow } from '@snap/ui';
 import { Load } from '../../../common';
 import {
+  FRAME_WORDS,
   Reloadable,
   repoDef,
   doneStateDef,
@@ -63,6 +64,29 @@ function RunsHistory({ reload }: { reload: () => void }) {
               (!f.workflow || r.def.workflow === f.workflow) &&
               (!f.actor || r.def.actor === f.actor),
           );
+          const defs = [
+            doneStateDef(f.result ?? '', rows, false),
+            repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+            ...where,
+            ...(text
+              ? [
+                  {
+                    id: 'workflow',
+                    label: 'Workflow',
+                    value: f.workflow ?? '',
+                    allLabel: 'Every workflow',
+                    options: choices(text.workflows),
+                  },
+                  {
+                    id: 'actor',
+                    label: 'Started by',
+                    value: f.actor ?? '',
+                    allLabel: 'Anyone',
+                    options: choices(text.actors),
+                  },
+                ]
+              : []),
+          ];
           return (
             <>
               <PageHeader
@@ -77,45 +101,30 @@ function RunsHistory({ reload }: { reload: () => void }) {
                 ]}
                 live={liveAt(t)}
               />
-              <PageControls>
-                <ShowSwitch value="runs" />
-                <FilterBar
-                  label="Finished runs"
-                  filters={[
-                    doneStateDef(f.result ?? '', rows, false),
-                    repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                    ...where,
-                    ...(text
-                      ? [
-                          {
-                            id: 'workflow',
-                            label: 'Workflow',
-                            value: f.workflow ?? '',
-                            allLabel: 'Every workflow',
-                            options: choices(text.workflows),
-                          },
-                          {
-                            id: 'actor',
-                            label: 'Started by',
-                            value: f.actor ?? '',
-                            allLabel: 'Anyone',
-                            options: choices(text.actors),
-                          },
-                        ]
-                      : []),
-                  ]}
-                  onChange={setF}
-                  fold={false}
-                  count={`${past.length} of ${total} runs`}
-                />
-              </PageControls>
-              <Pane title="Finished runs" count={past.length}>
-                {past.length === 0 ? (
-                  <Empty title={WORDS.noFinishedRun} />
-                ) : (
-                  <RunJobsTable caption="Finished runs" runs={past} time="history" />
-                )}
-              </Pane>
+              <ViewFrame
+                filters={defs}
+                words={FRAME_WORDS}
+                controls={
+                  <>
+                    <ShowSwitch value="runs" />
+                    <FilterBar
+                      label="Finished runs"
+                      filters={defs}
+                      onChange={setF}
+                      fold={false}
+                      count={`${past.length} of ${total} runs`}
+                    />
+                  </>
+                }
+              >
+                <Pane title="Finished runs" count={past.length}>
+                  {past.length === 0 ? (
+                    <Empty title={WORDS.noFinishedRun} />
+                  ) : (
+                    <RunJobsTable caption="Finished runs" runs={past} time="history" />
+                  )}
+                </Pane>
+              </ViewFrame>
             </>
           );
         }}

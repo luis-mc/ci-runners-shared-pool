@@ -4,6 +4,7 @@
 import { InlineFacts, Pane, Stack, Text, TextLink } from '@snap/ui';
 import { unwrap, useClient } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
+import { useJobDetail } from '../../jobs/api';
 import { JobLink } from './links';
 import type { JobView, StepView } from './model/types';
 import { runPath } from './paths';
@@ -81,6 +82,14 @@ function FailedJob({
   annotations: string | undefined;
 }) {
   const e = useStepErrors(job.def.id, step.n);
+  // LOOK314: the run page does not carry the steps of its jobs; the count comes from the job's own record, as the job's Info does.
+  const detail = useJobDetail(job.def.id);
+  const total =
+    job.steps.length > 0
+      ? job.steps.length
+      : detail.result.state === 'ready'
+        ? (detail.result.data.steps?.length ?? 0)
+        : 0;
   return (
     <InlineFacts
       items={[
@@ -91,7 +100,7 @@ function FailedJob({
           name: RUN_WORDS.failedStep,
           value: (
             <TextLink to={`${runPath(job.def.runId, job.def.id)}?step=${step.n}`}>
-              {RUN_WORDS.stepOf(step.n, job.steps.length, step.name)}
+              {RUN_WORDS.stepOf(step.n, total, step.name)}
             </TextLink>
           ),
         },

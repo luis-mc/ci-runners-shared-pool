@@ -177,8 +177,12 @@ function OrbitMapView({
   const { cx: CX, cy: CY } = geo;
   const mgeo = innerGeo(geo);
   const [focusId, setFocusId] = useState<string | null>(null);
-  const route = useMemo(() => routeOf(model, layout, sel), [model, layout, sel]);
-  const any = sel !== null;
+  // LOOK314: the node under the pointer or with the focus lights its route (the lines and the nodes at their other ends)
+  // like a picked one; a picked node keeps its own when nothing is hovered.
+  const [hotId, setHotId] = useState<string | null>(null);
+  const active = hotId ?? sel;
+  const route = useMemo(() => routeOf(model, layout, active), [model, layout, active]);
+  const any = active !== null;
   const dim = (id: string) => (any && !route.ids.has(id) ? 'true' : undefined);
 
   // Keyboard: one tab stop; arrows walk the nodes in identity order.
@@ -232,7 +236,13 @@ function OrbitMapView({
       setFocusId(id);
       onSelect(sel === id ? null : id);
     },
-    onFocus: () => setFocusId(id),
+    onFocus: () => {
+      setFocusId(id);
+      setHotId(id);
+    },
+    onBlur: () => setHotId(null),
+    onPointerEnter: () => setHotId(id),
+    onPointerLeave: () => setHotId(null),
   });
 
   const selectedToken = layout.tokens.find((t) => t.job.id === sel && !t.docked);

@@ -74,8 +74,10 @@ export interface FilterDef {
   allLabel?: string | undefined;
   /** `chips` for three or four short answers (Result: All, Passed, Failed, Cancelled); a box otherwise (default),
    * and always a box when the answers are long words ("Medium (16 to 63 GB)"). */
-  kind?: 'select' | 'chips' | undefined;
+  kind?: 'select' | 'chips' | 'toggle' | undefined;
 }
+/* LOOK314 (D549): `toggle` is ONE button with a count: `options[0]` is its answer (value, label, count); pressed it sets the
+   filter to that value, pressed again clears it. For a view that has one thing to narrow to ("Failed 3"). */
 
 export interface FilterBarProps {
   /** The name of the list it filters, for screen readers: "Runs". */
@@ -242,7 +244,18 @@ function FilterControls({
   return (
     <>
       {filters.map((f) =>
-        f.kind === 'chips' ? (
+        f.kind === 'toggle' && f.options[0] ? (
+          <Button
+            key={f.id}
+            pressed={f.value !== ''}
+            onPress={() => onChange(f.id, f.value ? '' : (f.options[0]?.value ?? ''))}
+          >
+            {f.options[0].label}{' '}
+            {f.options[0].count === undefined ? null : (
+              <b className="ds-chip__count">{f.options[0].count}</b>
+            )}
+          </Button>
+        ) : f.kind === 'chips' ? (
           <span key={f.id} className="ds-filter" data-on={f.value ? true : undefined}>
             <span className="ds-filter__name" aria-hidden="true">
               {f.label}

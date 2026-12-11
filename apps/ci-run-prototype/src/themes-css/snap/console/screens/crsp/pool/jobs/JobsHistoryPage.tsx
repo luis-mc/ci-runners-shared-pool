@@ -10,7 +10,7 @@ import {
   FilterBar,
   MoreSection,
   Page,
-  PageControls,
+  ViewFrame,
   Pane,
   SelectField,
   Text,
@@ -19,6 +19,7 @@ import { useMemo, useState } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { Load } from '../../../common';
 import {
+  FRAME_WORDS,
   Reloadable,
   repoDef,
   doneStateDef,
@@ -88,37 +89,45 @@ function JobsHistory({ reload }: { reload: () => void }) {
       <Load result={finished} what="finished jobs" reload={reload}>
         {({ rows: all, total }) => {
           const rows = f.result ? all.filter((j) => j.state === f.result) : all;
+          const defs = [
+            doneStateDef(f.result ?? '', all, true),
+            repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
+            ...where,
+          ];
           return (
             <>
-              <PageControls>
-                <ShowSwitch value="jobs" />
-                <FilterBar
-                  label="Finished jobs"
-                  search={{
-                    value: f.q ?? '',
-                    onChange: (v) => setF('q', v),
-                    label: 'Search jobs',
-                    placeholder: 'Search, or repo: job: branch: machine: result: label:',
-                    // Component 67: focus starts in the search box when the list opens.
-                    autoFocus: true,
-                  }}
-                  filters={[
-                    doneStateDef(f.result ?? '', all, true),
-                    repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
-                    ...where,
-                  ]}
-                  onChange={setF}
-                  fold={false}
-                  count={`${plural(rows.length, 'job', 'jobs')}, newest first, of ${total}`}
-                />
-              </PageControls>
-              <Pane title="Finished jobs" count={rows.length}>
-                {rows.length === 0 ? (
-                  <Empty title={WORDS.noFinishedJob} />
-                ) : (
-                  <JobsByRun caption="Finished jobs" jobs={rows} time="history" />
-                )}
-              </Pane>
+              <ViewFrame
+                filters={defs}
+                words={FRAME_WORDS}
+                controls={
+                  <>
+                    <ShowSwitch value="jobs" />
+                    <FilterBar
+                      label="Finished jobs"
+                      search={{
+                        value: f.q ?? '',
+                        onChange: (v) => setF('q', v),
+                        label: 'Search jobs',
+                        placeholder: 'Search, or repo: job: branch: machine: result: label:',
+                        // Component 67: focus starts in the search box when the list opens.
+                        autoFocus: true,
+                      }}
+                      filters={defs}
+                      onChange={setF}
+                      fold={false}
+                      count={`${plural(rows.length, 'job', 'jobs')}, newest first, of ${total}`}
+                    />
+                  </>
+                }
+              >
+                <Pane title="Finished jobs" count={rows.length}>
+                  {rows.length === 0 ? (
+                    <Empty title={WORDS.noFinishedJob} />
+                  ) : (
+                    <JobsByRun caption="Finished jobs" jobs={rows} time="history" />
+                  )}
+                </Pane>
+              </ViewFrame>
               <MoreSection>
                 <SelectField
                   label="How far back"

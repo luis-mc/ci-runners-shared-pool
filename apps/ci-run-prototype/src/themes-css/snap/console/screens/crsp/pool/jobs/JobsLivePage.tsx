@@ -7,7 +7,6 @@ import {
   FilterBar,
   MoreSection,
   Page,
-  PageControls,
   Pane,
   ViewFrame,
   useNow,
@@ -19,6 +18,7 @@ import { TimerAlert, UntrackedBusyNotice } from '../../../pool/poolPanes';
 import {
   FRAME_WORDS,
   Reloadable,
+  boardStateDef,
   liveStateDef,
   repoDef,
   useListFilters,
@@ -87,57 +87,59 @@ function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
                   ? failed
                   : rows;
           const done = finished.state === 'ready' ? finished.data : undefined;
-          const doneRows = !done
-            ? []
-            : jobState === 'failed'
-              ? failed
-              : jobState
-                ? []
-                : done.rows;
-          const doneTotal =
-            jobState === 'failed' ? doneRows.length : jobState ? 0 : (done?.total ?? 0);
+          // LOOK314 (D548): on the Board the State buttons are its columns (Waiting, Running, Done) and Failed, which finds every red
+          // card (a job that failed in a run still going, shown in Running, and a job that ended failed, in Done).
+          const finishedRows = done?.rows ?? [];
+          const doneAll = done?.total ?? 0;
+          const redDone = finishedRows.filter(
+            (j) => j.state === 'failed' || j.state === 'timed out',
+          );
+          const red = failed.length + redDone.length;
+          const redOnly = jobState === 'failed';
+          const bWaiting = redOnly ? [] : waiting;
+          const bRunning = redOnly ? failed : [...running, ...failed];
+          const bDone = redOnly ? redDone : finishedRows;
+          const bDoneTotal = redOnly ? redDone.length : doneAll;
           const count =
             view === 'board'
-              ? plural(
-                  (jobState === 'running' ? 0 : waiting.length) +
-                    (jobState === 'waiting' ? 0 : running.length),
-                  'job',
-                  'jobs',
-                )
+              ? plural(bWaiting.length + bRunning.length + bDoneTotal, 'job', 'jobs')
               : plural(shown.length, 'job', 'jobs');
           const defs = [
-            liveStateDef(jobState, {
-              all: rows.length,
-              running: running.length,
-              waiting: waiting.length,
-              failed: failed.length,
-            }),
+            view === 'board'
+              ? boardStateDef(jobState, red)
+              : liveStateDef(jobState, {
+                  all: rows.length,
+                  running: running.length,
+                  waiting: waiting.length,
+                  failed: failed.length,
+                }),
             repoDef(f.repo ?? '', repos.state === 'ready' ? repos.data : []),
             ...where,
           ];
           return (
             <>
-              <PageControls>
-                <ShowSwitch value="jobs" />
-                <FilterBar
-                  label="Jobs"
-                  filters={defs}
-                  onChange={setF}
-                  fold={false}
-                  count={count}
-                />
-              </PageControls>
-              <ViewFrame filters={defs} words={FRAME_WORDS}>
+              <ViewFrame
+                filters={defs}
+                words={FRAME_WORDS}
+                controls={
+                  <>
+                    <ShowSwitch value="jobs" />
+                    <FilterBar
+                      label="Jobs"
+                      filters={defs}
+                      onChange={setF}
+                      fold={false}
+                      count={count}
+                    />
+                  </>
+                }
+              >
                 {view === 'board' ? (
                   <JobsBoard
-                    waiting={
-                      jobState === 'failed' || jobState === 'running' ? [] : waiting
-                    }
-                    running={
-                      jobState === 'waiting' || jobState === 'failed' ? [] : running
-                    }
-                    done={doneRows}
-                    doneTotal={doneTotal}
+                    waiting={bWaiting}
+                    running={bRunning}
+                    done={bDone}
+                    doneTotal={bDoneTotal}
                   />
                 ) : (
                   <Pane title="Timeline" count={shown.length}>

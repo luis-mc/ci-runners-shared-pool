@@ -25,6 +25,8 @@ export const WORDS = {
   stateRunning: 'Running',
   stateWaiting: 'Waiting',
   stateFailed: 'Failed',
+  // LOOK314 (D548): the Board's State buttons are its columns (Waiting, Running, Done) and Failed.
+  stateDone: 'Done',
   statePassed: 'Passed',
   stateTimedOut: 'Timed out',
   stateCancelled: 'Cancelled',
@@ -172,6 +174,7 @@ export const TOP_WORDS = {
   going: 'going',
   waiting: 'waiting',
   failed: 'failed',
+  done: 'done',
   running: 'running',
   stuck: 'stuck',
   finished: 'finished',

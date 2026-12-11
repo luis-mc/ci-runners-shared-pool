@@ -5,6 +5,7 @@
 // steps on one clock and "Steps and log" (`JobPanel`). A job pressed in the list, in the Timeline or in the Flow sets the
 // same `?job=`; nothing navigates away. The page passes data only: every part is from `@snap/ui` or `crsp/common`.
 import {
+  ActionSlot,
   Button,
   Cluster,
   Message,
@@ -133,17 +134,21 @@ function RunBody({
       <PageHeader
         title={runLabel(def)}
         action={
-          <Cluster end>
+          <Cluster end fixed>
             <RunActions
               run={run}
               canChange={session.can('admin')}
               whyNot={session.whyNot('admin')}
               onChanged={onChanged}
               extra={
-                canDebug ? (
-                  <Button onPress={() => setDebugOpen(!debugOpen)} expanded={debugOpen}>
-                    {RUN_WORDS.debugShell}
-                  </Button>
+                job ? (
+                  <ActionSlot reserve={RUN_WORDS.debugShell}>
+                    {canDebug ? (
+                      <Button onPress={() => setDebugOpen(!debugOpen)} expanded={debugOpen}>
+                        {RUN_WORDS.debugShell}
+                      </Button>
+                    ) : null}
+                  </ActionSlot>
                 ) : null
               }
             />

@@ -55,7 +55,9 @@ export function RunFlow({
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const chart = useRef<HTMLDivElement>(null);
   const els = useRef(new Map<string, HTMLElement>());
-  const [paths, setPaths] = useState<string[]>([]);
+  const [paths, setPaths] = useState<{ d: string; a: string; b: string }[]>([]);
+  // LOOK314: the box under the pointer or with the focus lights its lines and the boxes at their other ends.
+  const [hot, setHot] = useState<string | null>(null);
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const { stages, edges: kept } = layoutGraph(
     nodes.map((n) => n.id),
@@ -92,7 +94,7 @@ export function RunFlow({
     if (!root) return;
     const draw = () => {
       const base = root.getBoundingClientRect();
-      const out: string[] = [];
+      const out: { d: string; a: string; b: string }[] = [];
       for (const k of edgeKey) {
         const [a, b] = k.split('>');
         const ea = els.current.get(a ?? '');
@@ -105,7 +107,7 @@ export function RunFlow({
         const x2 = rb.left - base.left;
         const y2 = rb.top + rb.height / 2 - base.top;
         const m = (x1 + x2) / 2;
-        out.push(`M ${x1} ${y1} C ${m} ${y1}, ${m} ${y2}, ${x2} ${y2}`);
+        out.push({ d: `M ${x1} ${y1} C ${m} ${y1}, ${m} ${y2}, ${x2} ${y2}`, a: a ?? '', b: b ?? '' });
       }
       setPaths(out);
     };
@@ -173,12 +175,36 @@ export function RunFlow({
       </span>
     );
   };
+  const litBoxes = new Set<string>();
+  if (hot !== null)
+    for (const e of paths)
+      if (e.a === hot || e.b === hot) {
+        litBoxes.add(e.a);
+        litBoxes.add(e.b);
+      }
+  const hotProps = (key: string) => ({
+    'data-lit': litBoxes.has(key) ? '' : undefined,
+    onPointerEnter: () => setHot(key),
+    onPointerLeave: () => setHot(null),
+    onFocus: () => setHot(key),
+    onBlur: () => setHot(null),
+  });
   return (
-    <div className="ds-runflow" role="group" aria-label={words.label}>
+    <div
+      className="ds-runflow"
+      role="group"
+      aria-label={words.label}
+      data-active={hot !== null ? '' : undefined}
+    >
       <div className="ds-runflow__chart" ref={chart}>
         <svg className="ds-runflow__edges" aria-hidden="true" focusable="false">
-          {paths.map((d) => (
-            <path key={d} className="ds-runflow__edge" d={d} />
+          {paths.map((e) => (
+            <path
+              key={e.d}
+              className="ds-runflow__edge"
+              d={e.d}
+              data-lit={hot !== null && (e.a === hot || e.b === hot) ? '' : undefined}
+            />
           ))}
         </svg>
         {columns.map((boxes, col) => (
@@ -187,7 +213,7 @@ export function RunFlow({
               const first = b.members[0] as RunFlowNode;
               if (b.members.length === 1)
                 return (
-                  <li key={b.key} className="ds-runflow__item">
+                  <li key={b.key} className="ds-runflow__item" {...hotProps(b.key)}>
                     {job(first, setEl(b.key))}
                   </li>
                 );
@@ -197,7 +223,7 @@ export function RunFlow({
                 RANK.find((k) => b.members.some((m) => m.status === k)) ?? 'off';
               const isOpen = open.has(b.key);
               return (
-                <li key={b.key} className="ds-runflow__item">
+                <li key={b.key} className="ds-runflow__item" {...hotProps(b.key)}>
                   <div
                     className="ds-runflow__group"
                     data-status={status}

@@ -5,7 +5,6 @@
 import {
   FilterBar,
   Page,
-  PageControls,
   PageHeader,
   ViewFrame,
   useNow,
@@ -64,16 +63,19 @@ function PoolPicture({ id, reload }: { id: PoolPictureId; reload: () => void }) 
               ]}
               live={liveAt(t)}
             />
-            <PageControls>
-              <FilterBar
-                label={TITLES[id]}
-                filters={defs}
-                onChange={setF}
-                fold={false}
-                count={shown === undefined ? '' : plural(shown, 'job', 'jobs')}
-              />
-            </PageControls>
-            <ViewFrame filters={defs} words={FRAME_WORDS}>
+            <ViewFrame
+              filters={defs}
+              words={FRAME_WORDS}
+              controls={
+                <FilterBar
+                  label={TITLES[id]}
+                  filters={defs}
+                  onChange={setF}
+                  fold={false}
+                  count={shown === undefined ? '' : plural(shown, 'job', 'jobs')}
+                />
+              }
+            >
               {picture ? (
                 <VisualBody
                   visual={picture.visual}

@@ -421,6 +421,40 @@ body {
 .ds-cluster[data-end] {
   justify-content: flex-end;
 }
+/* LOOK314: a fixed row (a page header's actions) keeps one arrangement: one line from 600 px, two equal columns below. */
+.ds-cluster[data-fixed] {
+  flex-wrap: nowrap;
+}
+.ds-action-slot {
+  display: inline-flex;
+  min-inline-size: calc(var(--ds-target-min) * 3);
+}
+.ds-action-slot__ghost {
+  visibility: hidden;
+  pointer-events: none;
+  inline-size: 100%;
+}
+.ds-action-slot > .ds-button-wrap {
+  inline-size: 100%;
+}
+@media (min-width: 600px) {
+  .ds-page-header__action:has(> .ds-cluster[data-fixed]) {
+    flex: 0 0 auto;
+    max-inline-size: none;
+  }
+}
+@media (max-width: 599px) {
+  .ds-cluster[data-fixed] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-cluster[data-fixed] > .ds-action-slot {
+    min-inline-size: 0;
+  }
+  .ds-cluster[data-fixed] > .ds-action-slot > .ds-button-wrap {
+    inline-size: 100%;
+  }
+}
 .ds-page {
   display: grid;
   gap: var(--ds-space-6);
@@ -7497,7 +7531,9 @@ a.ds-row-timeline__line {
   --ds-pooltree-row: calc(var(--ds-size-2) * 2.4);
 }
 .ds-pooltree__body {
-  grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr);
+  /* LOOK314: each tree is as wide as its rows (up to 40% of the view); the line lane takes everything between them, so the
+     lines are long and the two trees sit balanced at any width. */
+  grid-template-columns: fit-content(40%) minmax(8rem, 1fr) fit-content(40%);
   gap: 0;
 }
 .ds-pooltree[data-only] .ds-pooltree__body {
@@ -7581,6 +7617,22 @@ a.ds-row-timeline__line {
   stroke: var(--ds-color-focus);
   stroke-width: 1.5px;
 }
+.ds-pooltree__wires g {
+  opacity: 0.55;
+}
+/* LOOK314: the lines of the item that is hovered, focused or picked (and the item at their other end) are the primary colour
+   and bold; the other lines step back. Without any such item every line shows the same. */
+.ds-pooltree__body[data-active] .ds-pooltree__wires g:not([data-lit]) {
+  opacity: 0.2;
+}
+.ds-pooltree__wires g[data-lit] {
+  opacity: 1;
+  stroke: var(--ds-color-primary);
+  stroke-width: 3px;
+}
+.ds-pooltree__row[data-lit='true'] .ds-pooltree__pick {
+  color: var(--ds-color-primary);
+}
 .ds-pooltree__token {
   stroke-width: 4px;
   stroke-dasharray: 1 12;
@@ -7598,7 +7650,7 @@ a.ds-row-timeline__line {
   grid-template-columns: minmax(0, 1fr);
 }
 .ds-pooltree__gate {
-  margin-inline-start: auto;
+  margin-inline-start: var(--ds-space-2);
   padding-inline: var(--ds-space-1);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -9121,6 +9173,18 @@ fieldset.ds-chips {
   stroke: var(--ds-color-text-muted);
   stroke-width: var(--ds-border-medium);
 }
+/* LOOK314: the box that is hovered or focused lights its lines (primary, bold) and the boxes at their other ends; the other
+   lines step back. */
+.ds-runflow[data-active] .ds-runflow__edge:not([data-lit]) {
+  opacity: 0.3;
+}
+.ds-runflow__edge[data-lit] {
+  stroke: var(--ds-color-primary);
+  stroke-width: calc(var(--ds-border-medium) * 2);
+}
+.ds-runflow__item[data-lit] > :is(.ds-runflow__node, .ds-runflow__group) {
+  outline: var(--ds-border-medium) solid var(--ds-color-primary);
+}
 .ds-runflow__col {
   position: relative;
   z-index: var(--ds-z-base);
@@ -9571,21 +9635,11 @@ button.ds-stepboard__more {
   gap: var(--ds-space-2);
   min-inline-size: 0;
 }
-/* The button sits INSIDE the view's top-right corner, the mirror of Pause (same inset); it adds no height. */
-.ds-view-frame__bar {
-  position: absolute;
-  inset-block-start: var(--ds-space-2);
-  inset-inline-end: var(--ds-space-2);
-  z-index: calc(var(--ds-z-base) + 2);
-  display: flex;
-  gap: var(--ds-space-3);
-  align-items: center;
-  justify-content: flex-end;
-}
-/* A picked radar node's card sits under the button, not over it. */
-.ds-view-frame .rdr-ws__card {
-  inset-block-start: calc(var(--ds-space-2) + var(--ds-target-min) + var(--ds-space-1));
-  max-block-size: calc(100% - var(--ds-target-min) - var(--ds-space-6));
+/* LOOK314: the button is the last item of the view's control row (`PageControls`), pushed to the row's end; it wraps to its
+   own line on a phone and never lies over the view. */
+.ds-view-frame__button {
+  margin-inline-start: auto;
+  align-self: flex-start;
 }
 .ds-view-frame__filters {
   margin-inline-end: auto;
@@ -9595,8 +9649,7 @@ button.ds-stepboard__more {
 .ds-view-frame__body {
   min-inline-size: 0;
 }
-.ds-view-frame[data-full] .ds-view-frame__bar {
-  position: static;
+.ds-view-frame[data-full] > .ds-page-controls {
   inline-size: 100%;
 }
 .ds-view-frame[data-full] {
@@ -9613,16 +9666,6 @@ button.ds-stepboard__more {
   position: fixed;
   inset: 0;
   z-index: 2147482000;
-}
-/* The button takes the corner of the view's own header line: the timeline's Expand all / Collapse all and the board's
-   column heads make room for it, so no row is added. */
-/* LOOK309: the ruler row now holds Expand all / Collapse all and is the view's first line; the rows start under the corner button. */
-.ds-view-frame:not([data-full]) .ds-row-timeline__axis:not([hidden]) {
-  margin-block-end: var(--ds-space-5);
-}
-/* LOOK291: a note that opens the view stops before the corner too, so its close button is never under the button. */
-.ds-view-frame:not([data-full]) .ds-message:first-child {
-  padding-inline-end: 11rem;
 }
 .ds-state-board__head {
   display: flex;
