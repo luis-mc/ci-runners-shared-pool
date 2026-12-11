@@ -86,7 +86,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK318`</sub> | <sub>Prototype: view switch + Full screen own line; no repeated count; tab gaps</sub> | <sub>11 Dec ~14:00</sub> | <sub>given to the running control-row agent 13:15; ~30 min + checks 15 min</sub> |
+| <sub>`LOOK318`</sub> | <sub>Prototype: view switch + Full screen own line; no repeated count; tab gaps</sub> | <sub>11 Dec ~14:40</sub> | <sub>add-ons sent 13:50: one-line filters, filters in full screen; ~35 min + checks</sub> |
 
 </details>
 
