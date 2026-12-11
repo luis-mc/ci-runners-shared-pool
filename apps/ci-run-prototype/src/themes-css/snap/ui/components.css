@@ -9029,6 +9029,21 @@ fieldset.ds-chips {
 .ds-info-panel .ds-inline-facts__value > * {
   margin: 0;
 }
+/* Every fact row has the same height (owner 11 Dec): on a fine pointer a link in a value is plain inline text with no
+   44 px box; on a touch screen every row keeps the 44 px target, so links and text rows match there too (UX-16). */
+@media (pointer: fine) {
+  .ds-info-panel .ds-inline-facts__value .ds-link {
+    display: inline;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+}
+@media (pointer: coarse) {
+  .ds-info-panel .ds-inline-facts__name,
+  .ds-info-panel .ds-inline-facts__value {
+    min-block-size: var(--ds-target-min);
+  }
+}
 .ds-state-lines,
 .ds-unit-blocks {
   display: grid;
