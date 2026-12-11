@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 18:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 18:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -63,7 +63,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~16:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI red 15:26, fix joined 16:10, CI ~25 min</sub> |
 
-**RELEASE-155 CI as of 18:09 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-155 CI as of 18:19 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -307,7 +307,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (97)
+## Shipped in the last 48 hours (96)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -410,7 +410,6 @@ gantt
 | <sub>`LOOK248`</sub> | <sub>CI speed-up G4: Go and pnpm caches: per-family keys with a time bucket (OPT-</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
 | <sub>`LOOK255`</sub> | <sub>CI speed-up G13: release workflow speed-up (OPT-34)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
 | <sub>`LOOK256`</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
-| <sub>`LOOK258`</sub> | <sub>Themes as CSS: creative topbars for the other 7 layouts</sub> | <sub>—</sub> | <sub>09 Dec 18:09</sub> |
 
 </details>
 
