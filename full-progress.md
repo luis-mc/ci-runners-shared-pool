@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 20:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 20:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**69**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**60**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -21,8 +21,8 @@ gantt
   R154 agents :done, r154p0, 2026-12-11T19:25, 2026-12-11T19:30
   R154 join :done, r154p1, 2026-12-11T19:30, 2026-12-11T19:40
   R154 ci :done, r154p2, 2026-12-11T19:40, 2026-12-11T20:05
-  R154 merge :active, r154p3, 2026-12-11T20:05, 2026-12-11T20:10
-  R154 install :r154p4, 2026-12-11T20:10, 2026-12-11T20:30
+  R154 merge :done, r154p3, 2026-12-11T20:05, 2026-12-11T20:10
+  R154 install :done, r154p4, 2026-12-11T20:10, 2026-12-11T20:30
   R154 Live :milestone, r154m, 2026-12-11T20:30, 0m
   section RELEASE-155
   R155 join :done, r155p0, 2026-12-11T18:51, 2026-12-11T18:58
@@ -45,8 +45,8 @@ gantt
 | <sub>Agents</sub> | <sub>19:25</sub> | <sub>19:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>19:30</sub> | <sub>19:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>19:40</sub> | <sub>20:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>20:05</sub> | <sub>20:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:10</sub> | <sub>20:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>20:05</sub> | <sub>20:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>20:10</sub> | <sub>20:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -63,14 +63,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~19:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>rejoined 18:51 after docs check; CI ~25 min</sub> |
 
-**RELEASE-155 CI as of 20:05 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-155 CI as of 20:59 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>18:58 UTC</sub> | <sub>in 18m 48s</sub> | <sub>[CI run 48853078201 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48853078201 "CI run 48853078201 · pull request on OPS112-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:58 UTC</sub> | <sub>in 41s</sub> | <sub>[dev-standards run 48853078133 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48853078133 "dev-standards run 48853078133 · pull request on OPS112-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:58 UTC</sub> | <sub>in 1m 04s</sub> | <sub>[Package run 48853078124 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48853078124 "Package run 48853078124 · pull request on OPS112-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:58 UTC</sub> | <sub>in 1m 24s</sub> | <sub>[website run 48853078137 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48853078137 "website run 48853078137 · pull request on OPS112-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:15 UTC</sub> | <sub>in 17m 44s</sub> | <sub>[CI run 48866933550 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48866933550 "CI run 48866933550 · pull request on OPS112-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:15 UTC</sub> | <sub>in 46s</sub> | <sub>[dev-standards run 48866933512 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48866933512 "dev-standards run 48866933512 · pull request on OPS112-integration")</sub> |
+| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:15 UTC</sub> | <sub>in 1m 12s</sub> | <sub>[Package run 48866933534 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48866933534 "Package run 48866933534 · pull request on OPS112-integration")</sub> |
+| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:38 UTC</sub> | <sub>in 19s</sub> | <sub>[Train cleanup run 48871004960 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48871004960 "Train cleanup run 48871004960 · pull request on OPS112-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:15 UTC</sub> | <sub>in 1m 25s</sub> | <sub>[website run 48866933511 · pull request on OPS112-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48866933511 "website run 48866933511 · pull request on OPS112-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -80,14 +81,14 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS113`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>11 Dec ~19:25</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`OPS114`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Update drain: Cancel waits for the drain loop, so the machine never stays held</sub> | <sub>11 Dec ~20:30</sub> | <sub>—</sub> |
+| <sub>`OPS113`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>11 Dec ~19:25</sub> | <sub>CI 5 workflows: 4 passed, 1 cancelled</sub> |
+| <sub>`OPS114`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Update drain: Cancel waits for the drain loop, so the machine never stays held</sub> | <sub>11 Dec ~20:30</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -95,6 +96,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK333`</sub> | <sub>Repos: drop More section; save bars show text only when something to save</sub> | <sub>11 Dec ~20:35</sub> | <sub>local agent: ~8 files 15 min + checks 10</sub> |
+| <sub>`LOOK334`</sub> | <sub>Setup machine page: one page, no More, no duplicates, nothing collapsible</sub> | <sub>11 Dec ~21:05</sub> | <sub>add-on to LOOK333 agent (shares MachineLimits) ~30 min + checks</sub> |
 
 </details>
 
@@ -428,7 +430,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1366)
+## All tasks by feature (1367)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -436,7 +438,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>47</sub> | <sub>273</sub> | <sub>332</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>273</sub> | <sub>333</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>9</sub> | <sub>0</sub> | <sub>99</sub> | <sub>114</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
