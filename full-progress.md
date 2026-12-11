@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**64**</sub> |
+| <sub>**0**</sub> | <sub>**7**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**63**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-154
-  R154 agents :r154p0, 2026-12-11T19:25, 2026-12-11T19:30
+  R154 agents :active, r154p0, 2026-12-11T19:25, 2026-12-11T19:30
   R154 join :r154p1, 2026-12-11T19:30, 2026-12-11T19:40
   R154 ci :r154p2, 2026-12-11T19:40, 2026-12-11T20:05
   R154 merge :r154p3, 2026-12-11T20:05, 2026-12-11T20:10
@@ -26,8 +26,8 @@ gantt
   R154 Live :milestone, r154m, 2026-12-11T20:30, 0m
   section RELEASE-155
   R155 join :done, r155p0, 2026-12-11T18:51, 2026-12-11T18:58
-  R155 ci :active, r155p1, 2026-12-11T18:58, 2026-12-11T19:22
-  R155 merge :r155p2, 2026-12-11T19:22, 2026-12-11T19:25
+  R155 ci :done, r155p1, 2026-12-11T18:58, 2026-12-11T19:22
+  R155 merge :done, r155p2, 2026-12-11T19:22, 2026-12-11T19:25
   R155 Live :milestone, r155m, 2026-12-11T19:25, 0m
 ```
 
@@ -42,7 +42,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>19:25</sub> | <sub>19:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>19:25</sub> | <sub>19:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>19:30</sub> | <sub>19:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>19:40</sub> | <sub>20:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>20:05</sub> | <sub>20:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -63,7 +63,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~19:25**</sub> | <sub>own run (not opened yet)</sub> | <sub>rejoined 18:51 after docs check; CI ~25 min</sub> |
 
-**RELEASE-155 CI stale: as of 19:09 UTC, 10 min old** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-155 CI stale: as of 19:09 UTC, 20 min old** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -75,12 +75,12 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Join</sub> | <sub>18:51</sub> | <sub>18:58</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>18:58</sub> | <sub>19:22</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>19:22</sub> | <sub>19:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>18:58</sub> | <sub>19:22</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>19:22</sub> | <sub>19:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS113`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>11 Dec ~19:25</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 19:09 UTC, 10 min old</sub> |
+| <sub>`OPS113`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>11 Dec ~19:25</sub> | <sub>CI 4 workflows: 4 passed · CI stale: as of 19:09 UTC, 20 min old</sub> |
 
 </details>
 
