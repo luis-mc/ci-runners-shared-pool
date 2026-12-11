@@ -30,22 +30,7 @@ func listScale() (runs, jobs int) {
 func withoutIndexes(tb testing.TB, s *Store, load func()) {
 	tb.Helper()
 	ctx := context.Background()
-	rows, err := s.db.QueryContext(ctx, `SELECT name, sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL AND tbl_name IN ('jobs', 'runs')`)
-	if err != nil {
-		tb.Fatal(err)
-	}
-	var names, ddl []string
-	for rows.Next() {
-		var n, q string
-		if err := rows.Scan(&n, &q); err != nil {
-			tb.Fatal(err)
-		}
-		names, ddl = append(names, n), append(ddl, q)
-	}
-	if err := rows.Err(); err != nil {
-		tb.Fatal(err)
-	}
-	_ = rows.Close()
+	names, ddl := indexesOf(tb, s)
 	for _, n := range names {
 		if _, err := s.db.ExecContext(ctx, `DROP INDEX "`+n+`"`); err != nil {
 			tb.Fatal(err)
@@ -57,6 +42,27 @@ func withoutIndexes(tb testing.TB, s *Store, load func()) {
 			tb.Fatal(err)
 		}
 	}
+}
+
+// indexesOf returns the names and the CREATE statements of the secondary indexes of the jobs and runs tables.
+func indexesOf(tb testing.TB, s *Store) (names, ddl []string) {
+	tb.Helper()
+	rows, err := s.db.QueryContext(context.Background(), `SELECT name, sql FROM sqlite_master WHERE type = 'index' AND sql IS NOT NULL AND tbl_name IN ('jobs', 'runs')`)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	defer func() { _ = rows.Close() }()
+	for rows.Next() {
+		var n, q string
+		if err := rows.Scan(&n, &q); err != nil {
+			tb.Fatal(err)
+		}
+		names, ddl = append(names, n), append(ddl, q)
+	}
+	if err := rows.Err(); err != nil {
+		tb.Fatal(err)
+	}
+	return names, ddl
 }
 
 // seedLists writes 10,000 runs of 10 jobs each straight in SQL.
