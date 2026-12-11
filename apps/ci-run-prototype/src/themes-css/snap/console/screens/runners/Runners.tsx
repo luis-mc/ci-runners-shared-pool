@@ -15,7 +15,6 @@ import {
   TextLink,
   formatDuration,
   type SummaryItem,
-  useNow,
   type Column,
   type StatusKind,
   ActionBar,
@@ -242,7 +241,6 @@ export function RunnersList() {
   const client = useClient();
   const navigate = useNavigate();
   const session = useSession();
-  const now = useNow();
   const v = useVersion('runners');
   const tab = usePageTab(tabsOf(0));
   const { result, reload } = useLoad(
@@ -270,33 +268,6 @@ export function RunnersList() {
   }, [cleaningNow, reload]);
   const machines = useMachines().result;
   const machineList = machines.state === 'ready' ? machines.data.items : [];
-  // Jobs today: the last 24 hours of each machine's runners, one read per machine (the runner list has no count).
-  const machineKey = machineList.map((m) => m.id).join(',');
-  const { result: stats } = useLoad(
-    async (signal) => {
-      const by = new Map<string, number>();
-      await Promise.all(
-        machineList.map(async (m) => {
-          try {
-            const s = await unwrap(
-              client.GET('/api/v1/machines/{machineId}/job-stats', {
-                params: { path: { machineId: m.id }, query: { window: '24h' } },
-                signal,
-              }),
-            );
-            for (const e of s.runners) by.set(e.runner_id, e.stats.counts.total);
-          } catch {
-            // A machine whose numbers do not come leaves "no data" on its runners.
-          }
-        }),
-      );
-      return by;
-    },
-    [machineKey],
-    [v],
-  );
-  const todayOf = (id: string): number | undefined =>
-    stats.state === 'ready' ? stats.data.get(id) : undefined;
   // The filters start from the address (`?machine=`), then live in the page: the bar clears several at once, which the
   // address setter of the router does not do in one press.
   const [address] = useSearchParams();
@@ -421,8 +392,8 @@ export function RunnersList() {
     }
   });
 
-  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, Type, System, Size, Running, CPU, Memory,
-  // Jobs today. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
+  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, Type, System, Size, CPU, Memory.
+  // LOOK326 (owner): no Running or Jobs today column; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
   const listColumns: Column<Runner>[] = [
     {
       id: 'state',
@@ -478,23 +449,9 @@ export function RunnersList() {
       sort: (r) => r.size_class ?? '',
       secondary: true,
     },
-    {
-      id: 'job',
-      header: 'Running',
-      grow: 2,
-      cell: (r) => (r.current_job ? currentJobText(r, now) : W.nothing),
-      line: 2,
-    },
     // The runner list carries no CPU or memory of a runner (API gap): the cell says so, as the prototype does.
     { id: 'cpu', header: 'CPU', cell: () => W.noData, secondary: true },
     { id: 'mem', header: 'Memory', cell: () => W.noData, secondary: true },
-    {
-      id: 'today',
-      header: 'Jobs today',
-      cell: (r) => String(todayOf(r.id) ?? W.noData),
-      sort: (r) => todayOf(r.id) ?? -1,
-      secondary: true,
-    },
   ];
 
   // The Issues tab (prototype `ProblemsPane`): one row per runner with a setup problem, its fix on the row, the full
