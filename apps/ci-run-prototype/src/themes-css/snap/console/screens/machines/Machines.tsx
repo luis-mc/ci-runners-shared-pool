@@ -435,7 +435,6 @@ export function MachineBody({
   const admin = session.can('admin');
   const why = session.whyNot('admin');
   const s = machineStatus(m);
-  const finishing = m.pending_change?.waiting_for?.length ?? m.running_jobs?.length ?? 0;
   // One state (OPS29): the State fact, the Now line, its note and the header button all read `taking`.
   const t = takingState(m);
   const stopped = t.reason === 'stopped';
@@ -445,7 +444,7 @@ export function MachineBody({
     : stopped && m.state === 'draining'
       ? {
           kind: 'waiting' as const,
-          word: `Finishing ${finishing} ${finishing === 1 ? 'job' : 'jobs'} (up to ${m.settings.drain_timeout_minutes} min)`,
+          word: `Draining (up to ${m.settings.drain_timeout_minutes} min)`,
         }
       : { kind: t.kind, word: t.word };
   // Doctor fixes open this page at a field (#gate-max-wait): scroll to it once the page is drawn.
@@ -576,11 +575,6 @@ export function MachineBody({
           items={[
             { name: 'State', value: <Status kind={state.kind} word={state.word} /> },
             { name: 'Last seen', value: formatPast(m.last_seen_at) },
-            {
-              name: 'Slots in use',
-              value: `${m.slots_used} of ${m.settings.job_slots}`,
-              help: <HelpTerm term="slot" label="Slots in use" />,
-            },
             {
               name: 'Load budget',
               value: `memory ${formatPercent(m.settings.budget_memory_pct)}, CPU ${formatPercent(m.settings.budget_cpu_pct)}`,

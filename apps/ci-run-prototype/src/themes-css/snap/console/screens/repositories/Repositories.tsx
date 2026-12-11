@@ -31,7 +31,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { signInUrl } from '../../auth/session';
-import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
+import { ApiError, unwrap, useClient } from '../../api/api';
 import { useCommand, useLoad, useQuestion, withDeadline } from '../../api/hooks';
 import { TIMING } from '../../timing';
 import { useSession } from '../../auth/session';
@@ -170,22 +170,12 @@ export function variableStatus(
   return { kind: 'ok', word: 'variables ok' };
 }
 
-type JobGroupRow = Schemas['JobGroupRow'];
-
 /** The label the repository's jobs use on GitHub-hosted runners while no machine can take them (R5.42), or none. */
 export function fallbackLabel(r: Pick<Repository, 'policy' | 'pool_on'>): string {
   if (!r.pool_on || !r.policy.hosted_fallback) return '—';
   const labels = r.policy.hosted_labels ?? {};
   const set = Object.values(labels).filter((x) => x);
   return set.length > 0 ? set.join(', ') : 'default hosted labels';
-}
-
-/** Running and queued jobs of a repository, as the Jobs now column says them. */
-export function jobsNowText(
-  g: Pick<JobGroupRow, 'running' | 'queued'> | undefined,
-): string {
-  const n = g ? g.running + g.queued : 0;
-  return `${n} ${n === 1 ? 'job' : 'jobs'}`;
 }
 
 /** The "GitHub App" pane (LOOK64): the App, whether its webhooks deliver, and the owners whose repositories it sees. */

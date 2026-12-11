@@ -24,8 +24,6 @@ type Health = Schemas['MachineHealth'];
 
 const yesNo = (v: boolean | undefined): string | undefined =>
   v === undefined ? undefined : v ? 'yes' : 'no';
-const num = (x: number | undefined): string | undefined =>
-  x === undefined ? undefined : formatNumber(x, 1);
 
 export function factsOf(
   m: Machine,
@@ -38,7 +36,6 @@ export function factsOf(
   const c = h?.connectivity;
   const v = h?.versions;
   const t = h?.thermal;
-  const l = h?.load;
   const sw = h?.swap;
   const oom = h?.oom;
   const d = h?.docker_use;
@@ -245,13 +242,6 @@ export function factsOf(
             ? `yes${t.throttle_detail ? `: ${t.throttle_detail}` : ''}`
             : 'no',
       ),
-    },
-    { name: 'Load, 1 min', value: or(num(l?.load1)) },
-    { name: 'Load, 5 min', value: or(num(l?.load5)) },
-    { name: 'Load, 15 min', value: or(num(l?.load15)) },
-    {
-      name: 'CPU taken by the host',
-      value: or(l?.steal_pct === undefined ? undefined : formatPercent(l.steal_pct)),
     },
   ];
 }

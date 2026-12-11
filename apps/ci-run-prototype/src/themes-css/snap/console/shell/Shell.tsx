@@ -155,7 +155,7 @@ const ID_WORDS: Record<string, string> = {
 const PAGE_WORDS: Record<string, string> = {
   '/pool/machines/:id/restart': 'Restart the service',
   '/pool/machines/:id/ready': 'Get this machine ready',
-  '/pool/shared/registry/:id/replace': 'Replace an image',
+  '/pool/configuration/registry/:id/replace': 'Replace an image',
   '/analytics/finding/:id/change': 'Review the change',
 };
 

@@ -6,14 +6,14 @@
 // address (the guard in oldPaths.test.ts allows it).
 const BEFORE = '(?:\\/setup(?:\\/pool)?|\\/pool)?';
 const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
-  // Setup moved under /pool: Repositories, Pool configuration, Machines, Runners and Shared services.
+  // Setup moved under /pool: Repositories, Pool configuration, Machines and Runners; the shared services are tabs of Pool configuration.
   [new RegExp(`^${BEFORE}\\/machines\\/`), '/pool/machines/'],
   [new RegExp(`^${BEFORE}\\/machines(?=[?#]|$)`), '/pool/machines'],
   [/^\/setup\/pool(?=[?#]|$)/, '/pool/configuration'],
   [new RegExp(`^${BEFORE}\\/runners\\/`), '/pool/runners/'],
   [new RegExp(`^${BEFORE}\\/runners(?=[?#]|$)`), '/pool/runners'],
-  [/^\/setup\/(?:shared|images|caches)(?=[/?#]|$)[^?#]*/, '/pool/shared'],
-  [/^\/(?:setup\/images|images|caches)(?=[/?#]|$)[^?#]*/, '/pool/shared'],
+  [/^\/setup\/shared(?=[/?#]|$)[^?#]*/, '/pool/configuration'],
+  [/^\/(?:setup\/images|setup\/caches|images|caches)(?=[/?#]|$)[^?#]*/, '/pool/configuration/images'],
   [/^\/(?:setup|pool)\/sizes?(?=[/?#]|$)/, '/pool/configuration/sizes'],
   [/^\/setup\/pool\/sizes(?=[/?#]|$)/, '/pool/configuration/sizes'],
   // A repository by its number (Doctor before CRSP731) has no page by number: the list.
@@ -39,7 +39,7 @@ const AREA_PAGE: Record<string, string> = {
   machine: '/pool/machines',
   backend: '/pool/configuration',
   runner: '/pool/runners',
-  github: '/pool/shared',
+  github: '/pool/configuration/github',
   repo: '/pool/repositories',
   workflow: '/pool/repositories',
   controller: '/settings',

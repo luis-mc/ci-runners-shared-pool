@@ -3045,9 +3045,9 @@ Owner decisions D303 to D306 (prototype only). The main menu reads in order of r
 | Slots busy `n of m` | The Machines column, with a small bar. |
 | Machine and runner setup issues / Repository issues | The lists of problems from Doctor on Machines and on the Pool Repositories page. |
 | No machine or runner has a setup issue. / No repository has an issue. | Those lists when empty. |
-| Runners / All runners / Not taking jobs / Jobs today / Running | The Runners page and its columns. |
+| Runners / All runners / Not taking jobs | The Runners page and its columns (Jobs today and Running left in LOOK326). |
 | History / Recommendations / Recommendation / Why / Where | Panes and columns of the machine page and the runner page. |
-| Remove / Remove {repository} from the pool | The row action and dialog of Pool > Repositories. |
+| Turn off / Turn off {repository} | The row action of Setup > Repositories (was Remove, LOOK328). |
 | GitHub App / App installed / Webhooks / Owners | The panel of Settings (moved from Shared services). |
 
 ## Density words, LOOK199
@@ -3073,7 +3073,7 @@ Review prototype only (D328); the console takes them when the screens are ported
 |---|---|
 | Settings sections | Appearance and sign-in · Updates · Notices and history · Advanced |
 | Settings lead | App-wide settings. A change saves at once. Pool and machine values are in Setup. |
-| Setting row | Default: {value} · Same as default · Use the default |
+| Setting row | Default: {value} · Use the default (shown only when the value differs, LOOK330) |
 | Viewer | Only an admin changes settings. · You are a viewer: you can look, an admin changes settings. |
 | Updates | Installed · Available · up to date · Update now · Updating |
 | Advanced actions | Back up now · Backing up · Export config |
@@ -3264,3 +3264,17 @@ Review prototype only (LOOK304; owner decisions D532, D533, D534). Source of tru
 | Title line of a page | Runs, or Jobs when the switch says Jobs |
 | Addresses | `/pool/timeline`, `/pool/board`, `/pool/history`, `/pool/radar`, `/pool/map`; Jobs adds `?show=jobs` |
 | Run page and job page | The Timeline tab is lit. Breadcrumb: Pool / Timeline / {run} (/ {job}); Timeline opens `/pool/timeline`. |
+
+## Setup management words, LOOK327 to LOOK331
+
+Prototype only. Setup is the management and configuration of the pool; what runs is in Pool.
+
+| Where | Words |
+|---|---|
+| Runner and machine states in Setup | online · offline · paused · removing · Draining · Over budget · Taking jobs · not reported |
+| Runner page, Setup | Runner version |
+| Repositories, Action column | Fix · Turn on · Turn off |
+| Turn off repository | Turn off a repository · Turn off repository · Nothing changes until you press Turn off. · Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. You can turn it on again. · Turning off |
+| Repositories, access link | Give crsp access to more repositories · A repository missing here: give the crsp GitHub App access to it. |
+| Pool configuration tabs | Pool · GitHub App · Images · Cloud connectors · Pool configuration sections |
+| Removed | Shared services (tab, page and words) · Jobs today · Slots busy · Running · Same as default · Add a repository (button on the list) · Remove (row action on the list) · Live. State and load update... (Setup lines) |

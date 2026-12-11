@@ -34,12 +34,11 @@ export const MACHINES_ISSUES_PATH = '/pool/machines/issues';
 export const RUNNERS_PATH = '/pool/runners';
 /** The Issues tab of Runners: its own address, matched before `/pool/runners/:id`. */
 export const RUNNERS_ISSUES_PATH = '/pool/runners/issues';
-/** Setup's fifth tab, after Runners. */
-export const SHARED_SERVICES_PATH = '/pool/shared';
-export const GITHUB_PATH = '/pool/shared/github';
-export const IMAGES_PATH = '/pool/shared/images';
-export const REGISTRY_PATH = '/pool/shared/registry';
-export const CLOUD_PATH = '/pool/shared/cloud';
+/** LOOK329: the shared services are tabs of Pool configuration, each at its own address under it. */
+export const GITHUB_PATH = '/pool/configuration/github';
+export const IMAGES_PATH = '/pool/configuration/images';
+export const REGISTRY_PATH = '/pool/configuration/registry';
+export const CLOUD_PATH = '/pool/configuration/cloud';
 /** The first-run page and the compact update page keep their addresses. */
 export const FIRST_RUN_PATH = '/setup';
 export const UPDATES_PATH = '/settings/updates';

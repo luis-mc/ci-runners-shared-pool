@@ -71,7 +71,7 @@ export interface SettingRow {
   fallback: string;
   /** The form of the page; `reload` re-reads the list values after a save. */
   form: (reload: () => void) => ReactNode;
-  /** Where the row opens when it is not `/settings/<key>`: Cloud overflow lives in Setup > Shared services. */
+  /** Where the row opens when it is not `/settings/<key>`: Cloud overflow lives in the Cloud connectors tab of Pool configuration. */
   to?: string;
   /** Every choice saves at once (Look): the page shows no Save bar and no Change it frame (CRSP658). */
   savesAtOnce?: boolean;
@@ -223,7 +223,7 @@ export const SETTING_ROWS: readonly SettingRow[] = [
     effect: 'Jobs that wait longer than this go to GitHub-hosted runners.',
     aside: 'Change',
     fallback: 'Off, never',
-    to: '/pool/shared/cloud',
+    to: '/pool/configuration/cloud',
     form: () => <OverflowSettings />,
   },
   {

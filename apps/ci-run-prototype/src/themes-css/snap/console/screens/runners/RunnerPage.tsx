@@ -29,9 +29,8 @@ import {
   GATE_WAKE_HELP,
   gateRowOf,
   listenerText,
-  waitingText,
 } from './gateWords';
-import { KIND_NAMES } from './kinds';
+import { KIND_NAMES, stateWord } from './kinds';
 import { RunnerActions } from './MachineRunners';
 import { RunnerJobs } from './RunnerJobs';
 
@@ -303,7 +302,7 @@ function RunnerBody({
             <FactGrid
               items={[
                 { name: 'Type', value: KIND_NAMES[r.kind] },
-                { name: 'State', value: r.state },
+                { name: 'State', value: stateWord(r.state) },
                 {
                   name: 'Machine',
                   value: (
@@ -343,7 +342,6 @@ function RunnerBody({
                       name: 'Weekly wake-up',
                       value: <DateTime value={gateRow.next_wake} />,
                     },
-                    { name: 'Jobs waiting', value: waitingText(gateRow) },
                   ]}
                 />
                 <Text tone="muted">{GATE_WAKE_HELP}</Text>
@@ -384,11 +382,6 @@ function RunnerBody({
                     </Button>
                   }
                 />
-                {r.state === 'busy' ? (
-                  <Text tone="muted">
-                    A job is running. Clearing waits for it to finish.
-                  </Text>
-                ) : null}
                 {clear.error ? (
                   <Message tone="problem">Could not clear. {clear.error}</Message>
                 ) : null}
@@ -407,7 +400,7 @@ function RunnerBody({
         <FactGrid
           items={[
             { name: 'Type', value: KIND_NAMES[r.kind] },
-            { name: 'State', value: r.state },
+            { name: 'State', value: stateWord(r.state) },
             {
               name: 'Machine',
               value: (
@@ -441,7 +434,6 @@ function RunnerBody({
               items={[
                 { name: 'Listener', value: listenerText(gateRow) },
                 { name: 'Weekly wake-up', value: <DateTime value={gateRow.next_wake} /> },
-                { name: 'Jobs waiting', value: waitingText(gateRow) },
               ]}
             />
             <Text tone="muted">{GATE_WAKE_HELP}</Text>
@@ -494,9 +486,6 @@ function RunnerBody({
                 </Button>
               }
             />
-            {r.state === 'busy' ? (
-              <Text tone="muted">A job is running. Clearing waits for it to finish.</Text>
-            ) : null}
             {clear.error ? (
               <Message tone="problem">Could not clear. {clear.error}</Message>
             ) : null}

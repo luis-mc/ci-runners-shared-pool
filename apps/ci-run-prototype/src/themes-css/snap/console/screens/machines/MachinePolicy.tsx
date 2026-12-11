@@ -60,7 +60,7 @@ const TAKING: Record<
     note: 'It takes no new job while it runs on battery. The jobs that run finish.',
   },
   busy: {
-    word: 'Busy',
+    word: 'Over budget',
     kind: 'waiting',
     note: 'Its load is over the budget. A new job waits until the load drops.',
   },
@@ -88,9 +88,8 @@ export interface TakingState {
 export function takingState(m: Machine): TakingState {
   const reason = m.taking.taking_jobs ? undefined : (m.taking.reason ?? 'stopped');
   if (!reason) {
-    // A machine that runs jobs says Busy, one that runs none says Taking jobs (CRSP555, as the prototype).
-    const word = (m.slots_used ?? 0) > 0 ? 'Busy' : 'Taking jobs';
-    return { taking: true, reason, word, kind: 'ok', note: '' };
+    // LOOK327 (owner): Setup says it takes jobs, never whether it runs one now.
+    return { taking: true, reason, word: 'Taking jobs', kind: 'ok', note: '' };
   }
   return { taking: false, reason, ...TAKING[reason] };
 }

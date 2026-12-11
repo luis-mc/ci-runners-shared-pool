@@ -1,6 +1,6 @@
 // The routes of the CRSP, Pool and Setup areas (CRSP724 WP0): the overview, Pool (Repositories, Runs, Jobs, each with a
 // History page, a run, a job and the checks of a commit) and Setup (every address starts with /pool: Repositories, Pool
-// configuration, Machines, Runners, Shared services, and every wizard that opens from them). `/` is the overview as its
+// configuration with its service tabs, Machines, Runners, and every wizard that opens from them). `/` is the overview as its
 // own index route and `/pool` is Setup's first page (no redirects). Every address of the old Now, History, Setup and
 // Pool tabs answers Not found (owner decision). The shell's route table (`App.tsx`) places them as `{crspRoutes}`;
 // `e2e/tests/web-console/routes.ts` reads this file. Each page loads on its own, so the first JavaScript stays within
@@ -11,6 +11,7 @@ import { later, onDemand } from '../lazy';
 import { ImagesRedirect } from '../images/ImagesRedirect';
 import { WIZARD_NAME } from '../repositories/wizardName';
 import { OldAddress, OldViewRedirect } from './pool/views/oldAddresses';
+import { PoolServiceFrame } from './setup/configuration/PoolServiceFrame';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
 const loadWizards = () => import('../wizards/WizardScreens');
@@ -103,10 +104,6 @@ const RunnerPage = later(
     heading: 'Runner',
   },
 );
-const SharedServicesPage = later(
-  () => import('./setup/shared/SharedServicesPage').then((m) => m.SharedServicesPage),
-  { heading: 'Shared services' },
-);
 
 const RegistryImagePage = later(
   () => import('../registry/RegistryImagePage').then((m) => m.RegistryImagePage),
@@ -122,11 +119,12 @@ const ImageDetail = later(
     heading: 'Image',
   },
 );
+// LOOK329: the Images and GitHub App pages are tabs of Pool configuration; they load inside its frame.
 const ImagesPage = onDemand(() => loadWizards().then((m) => m.ImagesPage), {
-  heading: 'Images',
+  loading: 'Loading',
 });
 const GithubPage = onDemand(() => loadWizards().then((m) => m.GithubPage), {
-  heading: 'GitHub App',
+  loading: 'Loading',
 });
 const AddRepositoryPage = later(
   () => import('./setup/repositories/AddRepositoryPage').then((m) => m.AddRepositoryPage),
@@ -227,20 +225,33 @@ export const crspRoutes = (
     <Route path="pool/runners/add" element={<AddRunnersPage />} />
     <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
-    <Route path="pool/shared" element={<SharedServicesPage />} />
-    <Route path="pool/shared/github" element={<GithubPage />} />
-    <Route path="pool/shared/github/rename" element={<PoolRenamePage />} />
-    <Route path="pool/shared/images" element={<ImagesPage />} />
-    <Route path="pool/shared/images/:imageId" element={<ImageDetail />} />
-    {/* CRSP768 (D346): the registry is the Images page; its old addresses open the matching tab. */}
-    <Route path="pool/shared/registry" element={<ImagesRedirect tab="images" />} />
     <Route
-      path="pool/shared/registry/budgets"
+      path="pool/configuration/github"
+      element={
+        <PoolServiceFrame>
+          <GithubPage />
+        </PoolServiceFrame>
+      }
+    />
+    <Route path="pool/configuration/github/rename" element={<PoolRenamePage />} />
+    <Route
+      path="pool/configuration/images"
+      element={
+        <PoolServiceFrame>
+          <ImagesPage />
+        </PoolServiceFrame>
+      }
+    />
+    <Route path="pool/configuration/images/:imageId" element={<ImageDetail />} />
+    {/* CRSP768 (D346): the registry is the Images page; its old addresses open the matching tab. */}
+    <Route path="pool/configuration/registry" element={<ImagesRedirect tab="images" />} />
+    <Route
+      path="pool/configuration/registry/budgets"
       element={<ImagesRedirect tab="retention" />}
     />
-    <Route path="pool/shared/registry/mirror" element={<ImagesRedirect tab="mirror" />} />
-    <Route path="pool/shared/registry/:id" element={<RegistryImagePage />} />
-    <Route path="pool/shared/registry/:id/replace" element={<RegistryReplacePage />} />
-    {/* Cloud overflow: `pool/shared/cloud` is wired in `screens/settings/routes.tsx` with `settings/cloud` (LOOK190). */}
+    <Route path="pool/configuration/registry/mirror" element={<ImagesRedirect tab="mirror" />} />
+    <Route path="pool/configuration/registry/:id" element={<RegistryImagePage />} />
+    <Route path="pool/configuration/registry/:id/replace" element={<RegistryReplacePage />} />
+    {/* Cloud overflow: the Cloud connectors tab, `pool/configuration/cloud`, is wired in `screens/settings/routes.tsx` with `settings/cloud` (LOOK190). */}
   </Route>
 );

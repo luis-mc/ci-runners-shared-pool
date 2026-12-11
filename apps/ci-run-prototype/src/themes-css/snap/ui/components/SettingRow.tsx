@@ -1,8 +1,8 @@
 // LOOK211: one row pattern for a setting that has a pool default: the field with its name and one-line explanation on the
-// left, the pool default and "Same as default" or a "Use the default" button on the right (moved from the review prototype).
+// left, the pool default and, when the value differs, a "Use the default" button on the right (moved from the review
+// prototype). LOOK330 (owner): a value equal to the default adds nothing: no "Same as default" line.
 import type { ReactNode } from 'react';
 import { Button } from './Button';
-import { Status } from './Status';
 
 export function SettingRows({ children }: { children: ReactNode }) {
   return <div className="ds-setting-rows">{children}</div>;
@@ -36,9 +36,7 @@ export function SettingRow({
         <span className="ds-setting-row__default">
           {scope}: {defaultText}
         </span>
-        {same ? (
-          <Status kind="ok" word="Same as default" />
-        ) : (
+        {same ? null : (
           <Button
             title={`Use the default for ${name}`}
             disabled={Boolean(locked)}

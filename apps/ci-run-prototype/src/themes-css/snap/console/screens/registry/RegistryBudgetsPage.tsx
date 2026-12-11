@@ -1,6 +1,6 @@
 // Budgets and cleanup rules of the registry (RES20, REG5 R5.37; UX-71): the two limits and the days. A limit too
 // high for the disk is refused by the server and the page says by how much. CRSP768: drawn in the Retention tab of
-// the Images page; the old address `/pool/shared/registry/budgets` opens that tab.
+// the Images page; the old address `/pool/configuration/registry/budgets` opens that tab.
 import {
   CardGrid,
   EditBar,

@@ -687,6 +687,10 @@ function signedInBase(user: unknown): Mock {
         drain_timeout_minutes: 30,
       })
       // CRSP738: Shared services (RELEASE-129) reads the pool name; every signed-in screen answers it as first setup left it.
+      // LOOK328: the link under Setup > Repositories opens the GitHub App's repository access.
+      .on('GET', '/api/v1/github/install-url', {
+        url: 'https://github.com/apps/crsp-demo/installations/new',
+      })
       .on('GET', '/api/v1/pool/name', {
         name: 'crsp-home',
         source: 'default',

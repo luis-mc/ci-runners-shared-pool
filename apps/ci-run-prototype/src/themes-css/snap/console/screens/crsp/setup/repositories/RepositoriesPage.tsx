@@ -1,10 +1,9 @@
 // CRSP734 (prototype `elements9.RepositoriesScreen`): Setup > Repositories. One table of the repositories the crsp App
-// sees: its state, where its jobs run, its jobs today (when the controller reports them), Fix or Turn on, and Remove
-// (which opens the short Remove wizard). The console's own list (turn several on or off at once, repair, the App,
+// sees: its state, where its jobs run, Fix or Turn on, and Remove
+// (which opens the short Remove wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs. The console's own list (turn several on or off at once, repair, the App,
 // organisation pools, runs-on pull requests, the GitHub sync notes) is kept in the one More section at the end.
 import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
 import {
-  ActionBar,
   Empty,
   FilterBar,
   LinkButton,
@@ -15,6 +14,9 @@ import {
   RowPressAction,
   Status,
   Table,
+  Text,
+  ViewFrame,
+  type FilterDef,
   TextLink,
   useQueryFilters,
   type Column,
@@ -23,7 +25,7 @@ import {
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TIMING } from '../../../../timing';
-import { useClient } from '../../../../api/api';
+import { unwrap, useClient } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { useSession } from '../../../../auth/session';
 import { useVersion } from '../../../../live/LiveProvider';
@@ -35,13 +37,12 @@ import { allRepositories, type Repository } from '../../../repositories/plans';
 import { runnerKindText } from '../../../repositories/runnerKinds';
 import { repoShort } from '../../common/format';
 import {
-  REPOSITORY_ADD_PATH,
   REPOSITORY_CHANGE_PATH,
   repositoryPath,
   withQuery,
 } from '../../common/links';
-import { useRepoActivity } from '../../common/model/seams';
 import { WORDS } from '../../common/words';
+import { FRAME_WORDS } from '../../common/listParts';
 import { whyNotRemove } from './operation';
 import { SETUP_WORDS as W } from './words';
 
@@ -83,6 +84,34 @@ const FILTERS = [
   { value: 'off', label: W.stateOff },
 ] as const;
 
+/** LOOK328: the quiet link under the list. It opens the GitHub App's repository access on GitHub (the address the add
+ * wizard's "Install the App on more" opens); the list is read again when the person comes back to this tab. */
+function AccessLink({ admin, onReturn }: { admin: boolean; onReturn: () => void }) {
+  const client = useClient();
+  const { result } = useLoad(() => unwrap(client.GET('/api/v1/github/install-url')), []);
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState !== 'hidden') onReturn();
+    };
+    window.addEventListener('focus', back);
+    return () => window.removeEventListener('focus', back);
+  }, [onReturn]);
+  const url = result.state === 'ready' ? result.data.url : undefined;
+  return (
+    <Text>
+      {admin && url ? (
+        <TextLink to={url} external>
+          {W.accessLink}
+        </TextLink>
+      ) : (
+        W.accessLink
+      )}
+      {'. '}
+      <Text tone="muted">{W.accessHint}</Text>
+    </Text>
+  );
+}
+
 export function RepositoriesPage() {
   const client = useClient();
   const session = useSession();
@@ -93,7 +122,6 @@ export function RepositoriesPage() {
     [],
     [v],
   );
-  const activity = useRepoActivity();
   // Stale without a reason: the controller's first GitHub sync is running (CRSP657). Read again until it ends.
   const data0 = result.state === 'ready' ? result.data : undefined;
   const syncing = data0?.stale.stale === true && data0.stale.reason === undefined;
@@ -106,10 +134,6 @@ export function RepositoriesPage() {
   const q = (fv.q ?? '').trim().toLowerCase();
   const f = (fv.state ?? '') as Filter;
   const admin = session.can('admin');
-  const jobsToday = (full: string): number | undefined => {
-    const a = activity?.find((x) => x.repo === full);
-    return a ? a.running + a.waiting + a.finished : undefined;
-  };
   return (
     <Page>
       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
@@ -121,6 +145,16 @@ export function RepositoriesPage() {
           const shown = rows.filter(
             (r) => (!f || r.filter === f) && r.name.toLowerCase().includes(q),
           );
+          const filterDefs: FilterDef[] = [
+            {
+              id: 'state',
+              label: 'State',
+              kind: 'chips',
+              allLabel: 'All',
+              value: f,
+              options: FILTERS,
+            },
+          ];
           const columns: Column<Row>[] = [
             {
               id: 'name',
@@ -143,19 +177,11 @@ export function RepositoriesPage() {
               cell: (r) => r.runsOn,
               sort: (r) => r.runsOn,
             },
-            ...(activity
-              ? [
-                  {
-                    id: 'jobs',
-                    header: 'Jobs today',
-                    cell: (r: Row) => String(jobsToday(r.repo.full_name) ?? 0),
-                    sort: (r: Row) => jobsToday(r.repo.full_name) ?? 0,
-                  },
-                ]
-              : []),
             {
               id: 'action',
               header: 'Action',
+              // LOOK328: one button for each state. Needs you: Fix. Not using the pool: Turn on. Using the pool: Turn off
+              // (quiet, never the danger fill: the pool can turn it on again). The rest is on the repository page.
               cell: (r) =>
                 r.needsYou ? (
                   <LinkButton to={needsPath(r.repo.full_name)}>{W.fix}</LinkButton>
@@ -165,25 +191,19 @@ export function RepositoriesPage() {
                   >
                     {W.turnOn}
                   </LinkButton>
-                ) : null,
-            },
-            {
-              id: 'remove',
-              header: W.remove,
-              cell: (r) =>
-                r.repo.pool_on ? (
+                ) : (
                   <RowPressAction
-                    label={W.remove}
+                    label={W.turnOff}
                     name={r.name}
                     press={{
                       onPress: () =>
                         void navigate(`${repositoryPath(r.repo.full_name)}/remove`),
-                      kind: 'danger',
+                      kind: 'default',
                       disabled: !admin || whyNotRemove(r.repo) !== undefined,
                       reason: session.whyNot('admin') ?? whyNotRemove(r.repo),
                     }}
                   />
-                ) : null,
+                ),
             },
           ];
           return (
@@ -193,26 +213,6 @@ export function RepositoriesPage() {
                 lead={`${using} ${using === 1 ? 'repository uses' : 'repositories use'} the pool.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
                 cli="crsp repo list"
               />
-              <FilterBar
-                label={W.listTitle}
-                search={{
-                  value: fv.q ?? '',
-                  onChange: (x) => setFv('q', x),
-                  label: W.search,
-                }}
-                filters={[
-                  {
-                    id: 'state',
-                    label: 'State',
-                    kind: 'chips',
-                    allLabel: 'All',
-                    value: f,
-                    options: FILTERS,
-                  },
-                ]}
-                onChange={(_id, x) => setFv('state', x)}
-                count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
-              />
               {rows.length === 0 && syncing ? (
                 <Pane title={W.listTitle}>
                   <Empty title="Reading the list from GitHub." />
@@ -221,32 +221,45 @@ export function RepositoriesPage() {
                 <Pane title={W.listTitle}>
                   <Empty
                     title="No repositories yet. Install the App on a repository to start."
-                    action={<InstallAppButton label={W.addTitle} onReturn={reload} />}
+                    action={<InstallAppButton label={W.accessLink} onReturn={reload} />}
                   />
                 </Pane>
               ) : (
-                <Pane title={W.listTitle} count={rows.length}>
+                // LOOK331: the search, the filter and the list share the frame of the Pool views.
+                <ViewFrame
+                  title={W.listTitle}
+                  count={shown.length}
+                  filters={filterDefs}
+                  words={FRAME_WORDS}
+                  controls={
+                    <FilterBar
+                      label={W.listTitle}
+                      search={{
+                        value: fv.q ?? '',
+                        onChange: (x) => setFv('q', x),
+                        label: W.search,
+                      }}
+                      filters={filterDefs}
+                      onChange={(_id, x) => setFv('state', x)}
+                      fold={false}
+                      count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+                    />
+                  }
+                >
                   <Table
                     caption={W.listTitle}
                     columns={columns}
                     rows={shown}
                     rowKey={(r) => r.repo.full_name}
                   />
-                </Pane>
+                </ViewFrame>
               )}
               <ElementProblems
                 match={ofKinds('repository')}
                 title="Repository issues"
                 emptyText="No repository has an issue."
               />
-              <ActionBar
-                label={W.listTitle}
-                primary={
-                  <LinkButton kind="primary" to={REPOSITORY_ADD_PATH}>
-                    {W.addTitle}
-                  </LinkButton>
-                }
-              />
+              <AccessLink admin={admin} onReturn={reload} />
             </>
           );
         }}

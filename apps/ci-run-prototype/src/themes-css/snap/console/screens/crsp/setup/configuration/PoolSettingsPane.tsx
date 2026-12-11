@@ -1,5 +1,5 @@
 // CRSP767 (prototype `pool11.PoolSettingsPane`, LOOK215): the pool-wide values that left Settings, as shared setting rows,
-// each with the default on the right and "Same as default" or a Use the default button: Pool name (a field; the page's Save starts the rename, LOOK324),
+// each with the default on the right and a Use the default button when it differs (LOOK330): Pool name (a field; the page's Save starts the rename, LOOK324),
 // Public repositories (a switch that asks first), Job timeout (minutes) and Queue order. A number or a choice saves
 // on its own, as the prototype does (a typed number a moment after the last key). Each value lives here only; the old
 // Settings addresses (`/settings/timeout`, `/settings/order`, `/settings/public`) open this page.

@@ -53,7 +53,6 @@ export function PoolHealth({
   const rs = runners.result.state === 'ready' ? runners.result.data.items : undefined;
   const online = ms?.filter((m) => m.online).length ?? 0;
   const ready = rs?.filter((r) => r.state === 'idle' || r.state === 'busy') ?? [];
-  const idle = ready.filter((r) => r.state === 'idle').length;
   const using = listed.filter((r) => r.pool_on);
   // A repository counts when its jobs can really run in the pool, not when the pool is only switched on (CRSP498).
   const canRun = using.filter(canRunJobs).length;
@@ -88,7 +87,9 @@ export function PoolHealth({
         tone={rs && ready.length < rs.length ? 'warn' : 'ok'}
         {...(rs ? { value: String(ready.length), unit: 'ready' } : {})}
         change={rs && ready.length < rs.length ? 'worse' : 'same'}
-        changeText={rs ? `${idle} idle, ${ready.length - idle} busy` : ''}
+        changeText={
+          !rs ? '' : ready.length < rs.length ? `${rs.length - ready.length} not ready` : 'all ready'
+        }
         to="/pool/runners"
         linkName="Open Runners"
         loading={!rs}

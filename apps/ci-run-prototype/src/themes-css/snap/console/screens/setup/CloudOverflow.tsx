@@ -1,7 +1,7 @@
-// Setup > Shared services > Cloud overflow (LOOK190, port P37; owner answer to Q-S2: the console's engine with the
+// Setup > Pool configuration > Cloud connectors tab (LOOK190, LOOK329, port P37; owner answer to Q-S2: the console's engine with the
 // prototype's wait first). The wait before a job goes away is the first control, then the targets and their caps, AWS
 // EC2 kept. Settings > Cloud overflow answers by going here. Shared parts only (UX-2, UX-22, UX-71).
-import { Page, PageHeader, Text } from '@snap/ui';
+import { Text } from '@snap/ui';
 import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -13,11 +13,10 @@ export function CloudOverflowPage() {
   const session = useSession();
   const { result, reload } = useLoad(() => unwrap(client.GET('/api/v1/settings')), []);
   return (
-    <Page>
-      <PageHeader
-        title="Cloud overflow"
-        lead="When a job waits very long, crsp can let someone else's runner take it. It costs money per minute; off keeps every job on your machines. A repository can set its own exception on its page."
-      />
+    <>
+      <Text tone="muted">
+        When a job waits very long, crsp can let someone else&apos;s runner take it. It costs money per minute; off keeps every job on your machines. A repository can set its own exception on its page.
+      </Text>
       <Load result={result} what="cloud overflow" reload={reload}>
         {(s) => (
           <>
@@ -37,6 +36,6 @@ export function CloudOverflowPage() {
           </>
         )}
       </Load>
-    </Page>
+    </>
   );
 }

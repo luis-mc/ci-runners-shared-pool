@@ -1,22 +1,22 @@
-// CRSP767 (prototype `pool11.MachinesScreen`): Setup > Machines. One title line (`Machines  5 machines · 0 need a look
-// ● live`), three tabs each at its own address (List, Default settings, Issues N) and no stat cards. The List tab is the
+// CRSP767 (prototype `pool11.MachinesScreen`): Setup > Machines. One title line (`Machines  5 machines · 0 need a look`),
+// three tabs each at its own address (List, Default settings, Issues N) and no stat cards. The List tab is the
 // filter row (System chips, Size, Type, count) and one table of every machine, problems first: Status, Machine, System,
-// Slots busy, CPU, Memory, Disk used (whole percents), Version, Last seen. A row opens its runners. The bottom bar holds
+// Disk used (whole percents), Version, Last seen. A row opens its runners. LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
+// CPU or Memory column, no busy or idle word; Setup is the pool's management, the Pool section shows what runs. The bottom bar holds
 // Agent installers and Add a machine. Pause, Resume and Remove are on the machine's own page (the row ticks are gone).
 import {
   ActionBar,
   Button,
   FilterBar,
   Message,
-  Meter,
   Page,
   PageHeader,
-  Pane,
+  ViewFrame,
+  type FilterDef,
   Table,
   Tag,
   TextLink,
   formatAgo,
-  formatTime,
   useNow,
   useQueryFilters,
   type Column,
@@ -28,6 +28,7 @@ import { useMachines } from '../../../../api/machines';
 import { useSession } from '../../../../auth/session';
 import { useVersion } from '../../../../live/LiveProvider';
 import { Load } from '../../../common';
+import { stateWord } from '../../../runners/kinds';
 import {
   LoadCell,
   MachineStatusCell,
@@ -43,6 +44,7 @@ import {
   machinePath,
   runnerPath,
 } from '../../common/links';
+import { FRAME_WORDS } from '../../common/listParts';
 import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
 import { WORDS } from '../../common/words';
 import { MachineDefaults } from './MachineDefaults';
@@ -101,11 +103,11 @@ function RunnerLines({ row }: { row: MachineRow }) {
       cell: (r) => <TextLink to={runnerPath(r.id)}>{r.name}</TextLink>,
       sort: (r) => r.name,
     },
-    { id: 'state', header: 'State', cell: (r) => r.state, sort: (r) => r.state },
     {
-      id: 'job',
-      header: 'Running',
-      cell: (r) => r.current_job?.job_name ?? 'nothing',
+      id: 'state',
+      header: 'State',
+      cell: (r) => stateWord(r.state),
+      sort: (r) => stateWord(r.state),
     },
   ];
   return row.runners.length === 0 ? (
@@ -155,7 +157,6 @@ export function MachinesPage() {
     },
   ];
   const tab = usePageTab(tabs);
-  const at = formatTime(now);
   return (
     <Page>
       <PageHeader
@@ -175,10 +176,6 @@ export function MachinesPage() {
               ],
             }
           : {})}
-        live={{
-          at,
-          text: `Live. Load and state update as the machines report (${at}).`,
-        }}
       />
       <PageTabs label="Machines sections" tabs={tabs} />
       <Load result={result} what="machines" reload={reload}>
@@ -230,36 +227,6 @@ export function MachinesPage() {
               line: 1,
             },
             {
-              id: 'slots',
-              header: 'Slots busy',
-              cell: (r) => (
-                <Meter
-                  label={`Slots busy on ${r.m.name}`}
-                  value={r.m.slots_used}
-                  max={r.m.settings.job_slots}
-                  cells={Math.min(6, r.m.settings.job_slots)}
-                  text={`${r.m.slots_used} of ${r.m.settings.job_slots}`}
-                  warnAt={101}
-                />
-              ),
-              sort: (r) => r.m.slots_used,
-              line: 1,
-            },
-            {
-              id: 'cpu',
-              header: 'CPU',
-              cell: (r) => <LoadCell label={`CPU of ${r.m.name}`} value={r.cpu} />,
-              sort: (r) => r.cpu ?? -1,
-              secondary: true,
-            },
-            {
-              id: 'mem',
-              header: 'Memory',
-              cell: (r) => <LoadCell label={`Memory of ${r.m.name}`} value={r.mem} />,
-              sort: (r) => r.mem ?? -1,
-              secondary: true,
-            },
-            {
               id: 'disk',
               header: 'Disk used',
               cell: (r) => (
@@ -282,11 +249,7 @@ export function MachinesPage() {
               line: 2,
             },
           ];
-          return (
-            <>
-              <FilterBar
-                label="All machines"
-                filters={[
+          const defs: FilterDef[] = [
                   {
                     id: 'os',
                     label: 'System',
@@ -318,11 +281,24 @@ export function MachinesPage() {
                       label: KIND_WORD[o],
                     })),
                   },
-                ]}
-                onChange={setFv}
-                count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
-              />
-              <Pane title="All machines" count={rows.length}>
+                ];
+          return (
+            <>
+              <ViewFrame
+                title="All machines"
+                count={rows.length}
+                filters={defs}
+                words={FRAME_WORDS}
+                controls={
+                  <FilterBar
+                    label="All machines"
+                    filters={defs}
+                    onChange={setFv}
+                    fold={false}
+                    count={`${rows.length} ${rows.length === 1 ? 'machine' : 'machines'}`}
+                  />
+                }
+              >
                 {rows.length === 0 ? (
                   <Message tone="note">
                     {all.length === 0
@@ -344,7 +320,7 @@ export function MachinesPage() {
                     }}
                   />
                 )}
-              </Pane>
+              </ViewFrame>
               <ActionBar
                 label="Machines"
                 primary={

@@ -12,15 +12,14 @@ import {
   Status,
   Table,
   Tag,
+  ViewFrame,
+  type FilterDef,
   TextLink,
-  formatDuration,
   type SummaryItem,
   type Column,
   type StatusKind,
   ActionBar,
-  formatTime,
   type RowPress,
-  useNow,
 } from '@snap/ui';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -34,6 +33,7 @@ import { OS_WORD, engineCause, oneStop } from './kinds';
 import { useMachines } from '../../api/machines';
 import { MachineLink, RUNNER_ADD_PATH, runnerPath } from '../crsp/common/links';
 import { RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
+import { FRAME_WORDS } from '../crsp/common/listParts';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
 import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
@@ -56,10 +56,10 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
   // A runner whose clean-up failed takes no new job, whatever else it is (runners R5.90).
   if (r.unclean_reason) return { kind: 'waiting', word: 'not clean' };
   switch (r.state) {
+    // LOOK327 (owner): Setup says whether a runner is registered and taking jobs, never what it is doing now.
     case 'idle':
-      return { kind: 'ok', word: 'idle' };
     case 'busy':
-      return { kind: 'running', word: 'busy' };
+      return { kind: 'ok', word: 'online' };
     case 'failed':
       return { kind: 'failed', word: 'failed' };
     case 'offline':
@@ -74,57 +74,13 @@ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
       // Paused: it keeps its registration and takes no new job (CRSP712).
       return { kind: 'off', word: 'paused' };
     case 'draining':
-      // A remove waits for the running job: the row says so until the runner goes (CRSP712).
-      return { kind: 'waiting', word: 'finishing jobs' };
+      // A remove is on its way: the row says so until the runner goes (CRSP712).
+      return { kind: 'waiting', word: 'removing' };
     case 'removing':
       return { kind: 'waiting', word: 'removing' };
     default:
       return { kind: 'waiting', word: r.state };
   }
-}
-
-/** RES7: the running job's repository and name, and how long it has run; "none" for a runner with no job. */
-export function currentJobText(r: Runner, now: number): string {
-  const j = r.current_job;
-  if (!j) return 'none';
-  const text = `${j.repository} ${j.job_name}`;
-  if (!j.started_at) return text;
-  const seconds = Math.max(0, (now - Date.parse(j.started_at)) / 1000);
-  return `${text}, running ${formatDuration(seconds)}`;
-}
-
-/** RES7: how many runners are idle and busy, at a glance. */
-export function stateCounts(items: readonly Runner[]): {
-  idle: number;
-  busy: number;
-  paused: number;
-  other: number;
-} {
-  const idle = items.filter((r) => r.state === 'idle').length;
-  const busy = items.filter((r) => r.state === 'busy').length;
-  const paused = items.filter((r) => r.state === 'paused').length;
-  return { idle, busy, paused, other: items.length - idle - busy - paused };
-}
-
-/** CRSP298: the pool above the list as one summary line, "1 machine · 5 runners — 4 idle · 0 busy · 1 not ready" (UX-86). */
-export function runnerSummary(items: readonly Runner[]): {
-  total: SummaryItem[];
-  states: SummaryItem[];
-} {
-  const machines = new Set(items.map((r) => r.machine_id)).size;
-  const c = stateCounts(items);
-  return {
-    total: [
-      { count: machines, word: 'machine', plural: 'machines' },
-      { count: items.length, word: 'runner', plural: 'runners' },
-    ],
-    states: [
-      { count: c.idle, word: 'idle' },
-      { count: c.busy, word: 'busy' },
-      ...(c.paused > 0 ? [{ count: c.paused, word: 'paused' }] : []),
-      { count: c.other, word: 'not ready', tone: 'warning' },
-    ],
-  };
 }
 
 /** D32: the runners of each machine together, machines in name order. */
@@ -174,20 +130,19 @@ export function failedWords(n: number, again = 0): string {
 const LEAVING_POLL_MS = 3000;
 const FILTER_IDS = ['machine', 'state'] as const;
 
-/** CRSP767: the state chips of the list (prototype `RUNNER_STATE`): busy, idle, finishing, offline. */
-export const STATE_CHIPS = ['busy', 'idle', 'finishing', 'offline'] as const;
+/** CRSP767, LOOK327: the state chips of the list are the management states: online, offline, paused. */
+export const STATE_CHIPS = ['online', 'offline', 'paused'] as const;
 type StateChip = (typeof STATE_CHIPS)[number];
 
-/** The chip a runner belongs to; a paused, removing or unclean runner is in none (Every state shows it). */
+/** The chip a runner belongs to; a removing or unclean runner is in none (Every state shows it). */
 export function stateChipOf(r: Runner): StateChip | undefined {
   if (r.unclean_reason) return undefined;
   switch (r.state) {
     case 'busy':
-      return 'busy';
     case 'idle':
-      return 'idle';
-    case 'draining':
-      return 'finishing';
+      return 'online';
+    case 'paused':
+      return 'paused';
     case 'offline':
     case 'failed':
     case 'not_registered':
@@ -218,7 +173,7 @@ export function issueWord(r: Runner): { kind: StatusKind; word: string } {
   return runnerStatus(r);
 }
 
-/** One count on the title line: "20 runners", "7 busy". */
+/** One count on the title line: "20 runners", "2 not taking jobs". */
 function fact(
   count: number,
   word: string,
@@ -242,7 +197,6 @@ export function RunnersList() {
   const client = useClient();
   const navigate = useNavigate();
   const session = useSession();
-  const now = useNow();
   const v = useVersion('runners');
   const tab = usePageTab(tabsOf(0));
   const { result, reload } = useLoad(
@@ -394,8 +348,8 @@ export function RunnersList() {
     }
   });
 
-  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, Type, System, Size, CPU, Memory.
-  // LOOK326 (owner): no Running or Jobs today column; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
+  // CRSP767 (prototype `runnerColumns`): the list is Status, Runner, Machine, Type, System, Size.
+  // LOOK326, LOOK327 (owner): no Running, Jobs today, CPU or Memory column and no busy or idle; Setup is about managing the pool, not what runs. No press sits on a list row; the fixes sit on the rows of the Issues tab, the rest on the runner page.
   const listColumns: Column<Runner>[] = [
     {
       id: 'state',
@@ -451,9 +405,6 @@ export function RunnersList() {
       sort: (r) => r.size_class ?? '',
       secondary: true,
     },
-    // The runner list carries no CPU or memory of a runner (API gap): the cell says so, as the prototype does.
-    { id: 'cpu', header: 'CPU', cell: () => W.noData, secondary: true },
-    { id: 'mem', header: 'Memory', cell: () => W.noData, secondary: true },
   ];
 
   // The Issues tab (prototype `ProblemsPane`): one row per runner with a setup problem, its fix on the row, the full
@@ -576,10 +527,28 @@ export function RunnersList() {
       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
       <Load result={result} what="runners" reload={reload}>
         {(data) => {
-          const c = stateCounts(data.items);
-          const notTaking = c.paused + c.other;
+          const notTaking = data.items.filter(
+            (r) => r.state !== 'idle' && r.state !== 'busy',
+          ).length;
           const issues = data.items.filter(hasIssue);
           const tabs = tabsOf(issues.length);
+          const filterDefs: FilterDef[] = [
+            {
+              id: 'state',
+              label: 'State',
+              kind: 'chips',
+              allLabel: 'Every state',
+              value: stateChip,
+              options: STATE_CHIPS.map((w) => ({ value: w, label: w })),
+            },
+            {
+              id: 'machine',
+              label: 'Machine',
+              allLabel: 'Every machine',
+              value: machineId,
+              options: machineList.map((m) => ({ value: m.id, label: m.name })),
+            },
+          ];
           const shown = data.items.filter(
             (r) =>
               (!machineId || r.machine_id === machineId) &&
@@ -591,16 +560,10 @@ export function RunnersList() {
                 title={W.listTitle}
                 facts={[
                   fact(data.items.length, 'runner', 'runners'),
-                  fact(c.busy, 'busy'),
-                  fact(c.idle, 'idle'),
                   ...(notTaking > 0
                     ? [fact(notTaking, 'not taking jobs', undefined, 'warning')]
                     : []),
                 ]}
-                live={{
-                  at: formatTime(now),
-                  text: `Live. State and load update as the runners report (${formatTime(now)}).`,
-                }}
               />
               <PageTabs label={W.tabs} tabs={tabs} />
               {again.error ? (
@@ -643,30 +606,23 @@ export function RunnersList() {
                   <Empty title="No runners yet. Use Add runners at the top to start." />
                 </Pane>
               ) : (
-                <>
-                  <FilterBar
-                    label={W.allRunners}
-                    filters={[
-                      {
-                        id: 'state',
-                        label: 'State',
-                        kind: 'chips',
-                        allLabel: 'Every state',
-                        value: stateChip,
-                        options: STATE_CHIPS.map((w) => ({ value: w, label: w })),
-                      },
-                      {
-                        id: 'machine',
-                        label: 'Machine',
-                        allLabel: 'Every machine',
-                        value: machineId,
-                        options: machineList.map((m) => ({ value: m.id, label: m.name })),
-                      },
-                    ]}
-                    onChange={setFv}
-                    count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
-                  />
-                  <Pane title={W.allRunners} count={shown.length}>
+                // LOOK331: the filters and the list share the frame of the Pool views.
+                <ViewFrame
+                  title={W.allRunners}
+                  count={shown.length}
+                  filters={filterDefs}
+                  words={FRAME_WORDS}
+                  controls={
+                    <FilterBar
+                      label={W.allRunners}
+                      filters={filterDefs}
+                      onChange={setFv}
+                      fold={false}
+                      count={`${shown.length} ${shown.length === 1 ? 'runner' : 'runners'}`}
+                    />
+                  }
+                >
+                  <>
                     {shown.length === 0 ? (
                       <Message tone="note">
                         {data.items.length} runners are hidden by the filters. Choose
@@ -682,8 +638,8 @@ export function RunnersList() {
                         fold="lines"
                       />
                     )}
-                  </Pane>
-                </>
+                  </>
+                </ViewFrame>
               )}
             </Stack>
           );
@@ -691,7 +647,7 @@ export function RunnersList() {
       </Load>
       <Ask
         title="Remove these runners?"
-        intro="A runner with a job running finishes the job first. Its row says finishing jobs, then removing, until it is gone. A runner that is not working goes at once."
+        intro="A runner with a job running finishes the job first. Its row says removing until it is gone. A runner that is not working goes at once."
         action="Remove"
         busyLabel="Removing"
         q={del.question}

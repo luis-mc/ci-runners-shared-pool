@@ -398,7 +398,7 @@ export function RepoOperationWizard(p: RepoOperationWizardProps) {
       onBack={() => (first ? void navigate(REPOSITORIES_PATH) : toFirst())}
       primary={{
         label: w ? W.addStart : W.removeStart,
-        busyLabel: w ? 'Adding' : 'Removing',
+        busyLabel: w ? 'Adding' : 'Turning off',
         onPress: () => void run(),
         disabled: startWhy !== undefined || !repo,
         reason: startWhy ?? (repo ? undefined : 'Pick a repository first.'),

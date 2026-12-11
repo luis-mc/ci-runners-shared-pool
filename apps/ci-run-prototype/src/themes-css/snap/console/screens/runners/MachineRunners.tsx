@@ -133,7 +133,7 @@ export function RunnerActions({
               busyLabel="Pausing"
               disabled={off || !canPause(r)}
               reason={
-                off ? why : !canPause(r) ? 'It is not idle or busy now.' : undefined
+                off ? why : !canPause(r) ? 'It is not online.' : undefined
               }
             >
               Pause
@@ -370,15 +370,14 @@ export function MachineRunners({ m }: { m: Machine }) {
       <Load result={result} what="the runners" reload={reload}>
         {(data) => {
           const rows = data.items.filter((r) => r.machine_id === m.id);
-          const busy = rows.filter((r) => r.state === 'busy').length;
           const labels = rows[0]?.labels ?? [];
           return (
             <>
               <Pane
                 title="Runners"
                 count={rows.length}
-                {...(rows.length > 3 && busy === 0
-                  ? { fold: { summary: `${rows.length} runners, ${busy} busy` } }
+                {...(rows.length > 3
+                  ? { fold: { summary: `${rows.length} runners` } }
                   : {})}
               >
                 {rows.length === 0 ? (

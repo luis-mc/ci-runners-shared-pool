@@ -211,3 +211,8 @@ export function engineCause(
     to: readyAddress(r.machine_id, r.os, r.kind, '/pool/runners'),
   };
 }
+
+/** LOOK327 (owner): the state of a runner as Setup says it, the management word: a runner that is idle or busy is online. */
+export function stateWord(state: Schemas['Runner']['state']): string {
+  return state === 'idle' || state === 'busy' ? 'online' : state.replace('_', ' ');
+}

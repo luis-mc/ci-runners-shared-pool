@@ -1,9 +1,9 @@
-// Setup > Shared services > Images (CRSP768, prototype LOOK145-review-1207 `ImagesScreen`, owner decision D346): one
+// Setup > Pool configuration > Images tab (LOOK329; CRSP768, prototype LOOK145-review-1207 `ImagesScreen`, owner decision D346): one
 // Images page. The stored image versions (the registry) and their builds are one list; the registry's Mirror,
 // Retention, Scans and Settings and the builds' Builds, Profiles and Caches are its tabs, each its own address
 // (`?tab=`). The old Image registry screen is folded in: its addresses open the matching tab (routes.tsx). The page
 // passes data; the shared parts draw it.
-import { ActionBar, Button, Message, Page, PageHeader, Tabs, formatTime } from '@snap/ui';
+import { ActionBar, Button, Message, Tabs, Text } from '@snap/ui';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useLoad } from '../../api/hooks';
@@ -75,30 +75,15 @@ export function ImagesPage() {
     machines.reload();
     overview.reload();
   };
-  const at = formatTime(Date.now());
+  // LOOK329, LOOK327: the page draws its body; the frame of the tabs gives the title. No live line: Setup says what is
+  // set up (how many images are up to date), not what builds now.
   return (
-    <Page>
-      <PageHeader
-        title="Images"
-        facts={
-          machines.result.state === 'ready'
-            ? [
-                {
-                  count: ok,
-                  word: `of ${images.length} images up to date`,
-                },
-                ...(failed.length > 0
-                  ? [{ count: failed.length, word: 'failed', tone: 'danger' as const }]
-                  : []),
-              ]
-            : undefined
-        }
-        live={{
-          at,
-          // The mark shows "live {at}"; its name starts with the same words (axe label-content-name-mismatch).
-          text: `Live ${at}. ${failed.length > 0 || next ? 'Needs you' : 'Working'}: ${ok} of ${images.length} images up to date.`,
-        }}
-      />
+    <>
+      {machines.result.state === 'ready' ? (
+        <Text tone="muted">
+          {`${ok} of ${images.length} images up to date${failed.length > 0 ? `, ${failed.length} failed` : ''}.`}
+        </Text>
+      ) : null}
       {failed.length > 0 ? (
         <FailedImages images={failed} nameOf={nameOf} onChanged={reload} />
       ) : null}
@@ -119,7 +104,7 @@ export function ImagesPage() {
       {tab === 'retention' ? <RetentionTab /> : null}
       {tab === 'scans' ? <ScansTab /> : null}
       {tab === 'settings' ? <SettingsTab /> : null}
-    </Page>
+    </>
   );
 }
 
