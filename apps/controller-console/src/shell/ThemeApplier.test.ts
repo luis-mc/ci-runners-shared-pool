@@ -6,7 +6,7 @@ import { ApiProvider } from '../api/api';
 import { createApiClient } from '@crsp/contract';
 import { MockApi, apiError } from '../testing/mock';
 import { ThemeApplier } from './ThemeApplier';
-import { LOOK_STORAGE, saveLook, showMirroredLook } from './lookPreferences';
+import { LOOK_STORAGE, loadLook, saveLook, showMirroredLook } from './lookPreferences';
 
 const root = document.documentElement;
 const ATTRS = [
@@ -226,28 +226,25 @@ describe('saveLook order and the stale-fetch guard (LOOK286)', () => {
   it('sends each save after the one before it, so the later pick is the one the server keeps', async () => {
     const stored: Record<string, unknown> = { ...record };
     const first = held(undefined);
-    let puts = 0;
+    const log: string[] = [];
     const api = new MockApi().on('PUT', '/api/v1/me/preferences', async (c) => {
-      puts += 1;
-      if (puts === 1) await first.reply;
+      const theme = (c.body as { theme: string }).theme;
+      log.push(`start ${theme}`);
+      if (theme === 'nord') await first.reply;
       Object.assign(stored, c.body as object);
+      log.push(`end ${theme}`);
       return stored;
     });
     const a = saveLook(clientOf(api), { theme: 'nord' });
     const b = saveLook(clientOf(api), { theme: 'gruvbox' });
     // The screen shows the later pick at once.
     expect(root.getAttribute('data-theme-id')).toBe('gruvbox');
-    await waitFor(() => expect(api.count('PUT', '/api/v1/me/preferences')).toBe(1));
-    // The second save waits for the first.
-    await new Promise((r) => setTimeout(r, 20));
-    expect(api.count('PUT', '/api/v1/me/preferences')).toBe(1);
+    await waitFor(() => expect(log).toEqual(['start nord']));
     first.release();
     expect(await a).toBe(true);
     expect(await b).toBe(true);
-    expect(api.calls.filter((c) => c.method === 'PUT').map((c) => c.body)).toEqual([
-      { theme: 'nord' },
-      { theme: 'gruvbox' },
-    ]);
+    // The second save left only once the first was answered.
+    expect(log).toEqual(['start nord', 'end nord', 'start gruvbox', 'end gruvbox']);
     expect(stored.theme).toBe('gruvbox');
     expect(root.getAttribute('data-theme-id')).toBe('gruvbox');
   });
@@ -257,11 +254,11 @@ describe('saveLook order and the stale-fetch guard (LOOK286)', () => {
     const api = new MockApi()
       .on('GET', '/api/v1/me/preferences', () => reply.reply)
       .on('PUT', '/api/v1/me/preferences', (c) => ({ ...record, ...(c.body as object) }));
-    mount(api);
+    const loading = loadLook(clientOf(api), () => true);
     await waitFor(() => expect(api.count('GET', '/api/v1/me/preferences')).toBe(1));
     expect(await saveLook(clientOf(api), { theme: 'nord' })).toBe(true);
     reply.release();
-    await new Promise((r) => setTimeout(r, 20));
+    await loading;
     expect(root.getAttribute('data-theme-id')).toBe('nord');
     expect(mirrored().theme).toBe('nord');
   });
