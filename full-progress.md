@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 17:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 17:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -63,7 +63,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~16:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI red 15:26, fix joined 16:10, CI ~25 min</sub> |
 
-**RELEASE-155 CI as of 17:09 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-155 CI as of 17:19 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -307,7 +307,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (101)
+## Shipped in the last 48 hours (98)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -412,9 +412,6 @@ gantt
 | <sub>`LOOK256`</sub> | <sub>Web unit tests share workers: fix 4 race tests, isolate:false for web (OPT-9)</sub> | <sub>LOOK244</sub> | <sub>09 Dec 19:31</sub> |
 | <sub>`LOOK258`</sub> | <sub>Themes as CSS: creative topbars for the other 7 layouts</sub> | <sub>—</sub> | <sub>09 Dec 18:09</sub> |
 | <sub>`LOOK257`</sub> | <sub>Themes as CSS: own topbar per layout (Bulletin, Pixel, Radar first)</sub> | <sub>—</sub> | <sub>09 Dec 17:37</sub> |
-| <sub>`CRSP785`</sub> | <sub>RELEASE-138: Linux pool repair from the console (OPS102 D1-D5)</sub> | <sub>RELEASE-138</sub> | <sub>09 Dec 17:15</sub> |
-| <sub>`CRSP786`</sub> | <sub>Runner repair: container Start, Remove of stopped container, Clean up result</sub> | <sub>CRSP785</sub> | <sub>09 Dec 17:15</sub> |
-| <sub>`LOOK241`</sub> | <sub>Doctor: 'Allow Actions read' fix for a missing GitHub App permission</sub> | <sub>CRSP785</sub> | <sub>09 Dec 17:15</sub> |
 
 </details>
 
