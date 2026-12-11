@@ -426,11 +426,6 @@
     },
     {
       "file": "e2e/tests/web-console/topbar.spec.ts",
-      "rule": "TC-1",
-      "fingerprint": "6cc979802a731e13"
-    },
-    {
-      "file": "e2e/tests/web-console/topbar.spec.ts",
       "rule": "TC-2",
       "fingerprint": "8e8cf10f913afe08"
     },

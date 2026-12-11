@@ -9,7 +9,7 @@ import (
 
 func openTemp(t *testing.T) *Store {
 	t.Helper()
-	s, err := Open(context.Background(), t.TempDir())
+	s, err := OpenForTests(context.Background(), t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,7 +20,11 @@ func openTemp(t *testing.T) *Store {
 // TestIntegrationMigrationsAndPing runs the embedded migrations against a real
 // SQLite file (STACKSPEC 11.1: ephemeral real datastore, no mocks).
 func TestIntegrationMigrationsAndPing(t *testing.T) {
-	s := openTemp(t)
+	s, err := Open(context.Background(), t.TempDir()) // the production open, with every migration
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
 	if err := s.Ping(context.Background()); err != nil {
 		t.Fatal(err)
 	}

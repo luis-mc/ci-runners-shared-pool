@@ -17,7 +17,7 @@ import (
 
 func authDB(t *testing.T) (*Store, *AuthStore) {
 	t.Helper()
-	db, err := Open(context.Background(), t.TempDir())
+	db, err := OpenForTests(context.Background(), t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -9,7 +9,7 @@ import (
 
 func TestAuditIsAppendOnly(t *testing.T) {
 	ctx := context.Background()
-	s, err := Open(ctx, t.TempDir())
+	s, err := OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestAuditIsAppendOnly(t *testing.T) {
 
 func TestInspectAndVacuumInto(t *testing.T) {
 	ctx := context.Background()
-	s, err := Open(ctx, t.TempDir())
+	s, err := OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestInspectAndVacuumInto(t *testing.T) {
 
 func TestJobHistoryRetention(t *testing.T) {
 	ctx := context.Background()
-	s, err := Open(ctx, t.TempDir())
+	s, err := OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +80,7 @@ func TestJobHistoryRetention(t *testing.T) {
 // CRSP613: the live view hears of an audit row only after it is committed.
 func TestAuditNotifyAfterCommitOnly(t *testing.T) {
 	ctx := context.Background()
-	s, err := Open(ctx, t.TempDir())
+	s, err := OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}

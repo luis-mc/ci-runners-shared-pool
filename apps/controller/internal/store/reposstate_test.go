@@ -14,7 +14,7 @@ import (
 func TestIntegrationReposStateMigrationKeepsPoolOn(t *testing.T) {
 	dir := t.TempDir()
 	ctx := context.Background()
-	s, err := Open(ctx, dir)
+	s, err := OpenForTests(ctx, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestIntegrationReposStateMigrationKeepsPoolOn(t *testing.T) {
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	s2, err := Open(ctx, dir)
+	s2, err := OpenForTests(ctx, dir)
 	if err != nil {
 		t.Fatal(err)
 	}

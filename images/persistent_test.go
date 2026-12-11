@@ -84,6 +84,7 @@ func (p *pool) run(name string, extra ...string) (string, error) {
 func exists(p string) bool { _, err := os.Lstat(p); return err == nil }
 
 func TestContainerCleanAlwaysRemovesTemporaryFiles(t *testing.T) {
+	t.Parallel()
 	for _, keep := range []string{"1", "0"} {
 		for _, phase := range []string{"job-completed", "job-started"} {
 			p := newPool(t, keep)
@@ -105,6 +106,7 @@ func TestContainerCleanAlwaysRemovesTemporaryFiles(t *testing.T) {
 }
 
 func TestContainerDependenciesKeptOnlyWhenOn(t *testing.T) {
+	t.Parallel()
 	on := newPool(t, "1")
 	if out, err := on.run("job-completed"); err != nil {
 		t.Fatal(err, out)
@@ -122,6 +124,7 @@ func TestContainerDependenciesKeptOnlyWhenOn(t *testing.T) {
 }
 
 func TestContainerStartKeepsTheFilesTheRunnerMadeForTheJob(t *testing.T) {
+	t.Parallel()
 	p := newPool(t, "1")
 	if out, err := p.run("job-started"); err != nil {
 		t.Fatal(err, out)
@@ -135,6 +138,7 @@ func TestContainerStartKeepsTheFilesTheRunnerMadeForTheJob(t *testing.T) {
 }
 
 func TestContainerCleanEndsLeftOverProcessesOfItsSessionOnly(t *testing.T) {
+	t.Parallel()
 	p := newPool(t, "1")
 	pidFile := filepath.Join(t.TempDir(), "pid")
 	bystander := exec.CommandContext(t.Context(), "sleep", "300")
@@ -179,6 +183,7 @@ func syscallAlive(pid int) error {
 }
 
 func TestContainerCleanThatFailsIsUncleanAndStartHolds(t *testing.T) {
+	t.Parallel()
 	p := newPool(t, "1")
 	// a rm that cannot remove one folder: a file in use
 	bin := t.TempDir()
@@ -210,6 +215,7 @@ func TestContainerCleanThatFailsIsUncleanAndStartHolds(t *testing.T) {
 }
 
 func TestContainerSweepKeepsItsOwnGroundAndTheSharedTmp(t *testing.T) {
+	t.Parallel()
 	p := newPool(t, "1")
 	// the runner's own folders live inside the swept root, as under /tmp
 	root := p.tmpRoot
@@ -250,6 +256,7 @@ func TestContainerSweepKeepsItsOwnGroundAndTheSharedTmp(t *testing.T) {
 }
 
 func TestContainerSharedTmpOnlyWhileNoOtherRunnerHasAJob(t *testing.T) {
+	t.Parallel()
 	p := newPool(t, "1")
 	tmp := t.TempDir()
 	_ = tmp
@@ -262,6 +269,7 @@ func TestContainerSharedTmpOnlyWhileNoOtherRunnerHasAJob(t *testing.T) {
 }
 
 func TestSupervisorRestartsADeadRunnerWithBackOffAndNeverEphemeral(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("Linux scripts")
 	}
@@ -359,6 +367,7 @@ func (a *addRig) entries() []string {
 }
 
 func TestAddRunnerTwiceLeavesOneFolderAndOneEntry(t *testing.T) {
+	t.Parallel()
 	a := newAddRig(t, "exit 0")
 	for i := 0; i < 2; i++ {
 		if out, err := a.do("pool-1-r7"); err != nil {
@@ -375,6 +384,7 @@ func TestAddRunnerTwiceLeavesOneFolderAndOneEntry(t *testing.T) {
 }
 
 func TestAddRunnerRetryAfterFailureKeepsTheSetUpFolder(t *testing.T) {
+	t.Parallel()
 	a := newAddRig(t, `[ -f ../fail ] && exit 1; exit 0`)
 	if out, err := a.do("n1"); err != nil {
 		t.Fatal(err, out)
@@ -398,6 +408,7 @@ func TestAddRunnerRetryAfterFailureKeepsTheSetUpFolder(t *testing.T) {
 }
 
 func TestAddRunnerRefusesWhileTheListenerStillRuns(t *testing.T) {
+	t.Parallel()
 	a := newAddRig(t, "exit 0")
 	if out, err := a.do("n1"); err != nil {
 		t.Fatal(err, out)
@@ -424,6 +435,7 @@ func TestAddRunnerRefusesWhileTheListenerStillRuns(t *testing.T) {
 }
 
 func TestListScriptNamesEntriesAndWhetherTheyRun(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("Linux scripts")
 	}
@@ -532,6 +544,7 @@ func (s *sup) tick() string {
 }
 
 func TestSupervisorStopsAtADeletedRegistrationInsteadOfLooping(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.diag("Runner_20261128-100000-utc.log", lostLog)
 	s.ended()
@@ -551,6 +564,7 @@ func TestSupervisorStopsAtADeletedRegistrationInsteadOfLooping(t *testing.T) {
 }
 
 func TestSupervisorKeepsTheBackOffForAnOrdinaryFailure(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.diag("Runner_20261128-100000-utc.log", "Listening for Jobs\nconnection reset\n")
 	s.ended()
@@ -564,6 +578,7 @@ func TestSupervisorKeepsTheBackOffForAnOrdinaryFailure(t *testing.T) {
 }
 
 func TestSupervisorIgnoresALogFromBeforeTheLatestRegistration(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.diag("Runner_20261128-100000-utc.log", lostLog)
 	log := filepath.Join(s.state, "r1", "_diag", "Runner_20261128-100000-utc.log")
@@ -580,6 +595,7 @@ func TestSupervisorIgnoresALogFromBeforeTheLatestRegistration(t *testing.T) {
 }
 
 func TestListReportsALostRegistrationAndAddRunnerRepairsIt(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.diag("Runner_20261128-100000-utc.log", lostLog)
 	list := func() string {
@@ -633,6 +649,7 @@ func TestListReportsALostRegistrationAndAddRunnerRepairsIt(t *testing.T) {
 // controller rewrites pool-supervisor.sh in place; the running supervisor
 // waits for the idle moment, then execs the new copy in the same process.
 func TestSupervisorLoadsItsNewCopyOnlyWhileNoRunnerHasAJob(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("Linux scripts")
 	}
@@ -701,6 +718,7 @@ func TestSupervisorLoadsItsNewCopyOnlyWhileNoRunnerHasAJob(t *testing.T) {
 // `.runner`, failed, and had already removed the entry file. list.sh still
 // lists such a runner (from its `.lost` marker) and the next add registers it.
 func TestLostRunnerWithAMigratedCopyAndNoEntryIsListedAndRegistered(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	p := &pool{t: t}
 	s.diag("Runner_20261128-040451-utc.log", lostLog)
@@ -752,6 +770,7 @@ func TestLostRunnerWithAMigratedCopyAndNoEntryIsListedAndRegistered(t *testing.T
 // are gone), so the controller sees it and the supervisor does not start a
 // runner that has no registration.
 func TestAddRunnerThatFailsOnASetUpFolderLeavesItListedAsLost(t *testing.T) {
+	t.Parallel()
 	a := newAddRig(t, `[ -f ../fail ] && { echo 'Http response code: NotFound' >&2; exit 1; }; exit 0`)
 	if out, err := a.do("n1"); err != nil {
 		t.Fatal(err, out)
@@ -778,6 +797,7 @@ func TestAddRunnerThatFailsOnASetUpFolderLeavesItListedAsLost(t *testing.T) {
 // would be "/". The supervisor gives each runner a HOME and XDG folders under
 // its own dependency folder, and a runners.d env file can still override them.
 func TestSupervisorGivesEachRunnerAWritableHome(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("the pool container is Linux")
 	}
@@ -819,6 +839,7 @@ func TestSupervisorGivesEachRunnerAWritableHome(t *testing.T) {
 // A job can leave read-only folders (cargo, go): the clean-up makes them
 // writable, removes them, and never follows a symlink out of the work folder.
 func TestContainerCleanRemovesReadOnlyTreeAndKeepsWhatASymlinkPointsTo(t *testing.T) {
+	t.Parallel()
 	for _, phase := range []string{"job-completed", "job-started"} {
 		p := newPool(t, "1")
 		crates := filepath.Join(p.work, "comics", "comics", "crates")
@@ -853,6 +874,7 @@ func TestContainerCleanRemovesReadOnlyTreeAndKeepsWhatASymlinkPointsTo(t *testin
 // runner works again; the console names the runner and the path; the next pass
 // removes the leftovers when it can.
 func TestContainerCleanThatCannotRemoveMovesItAsideAndRepairs(t *testing.T) {
+	t.Parallel()
 	p := newPool(t, "1")
 	crates := filepath.Join(p.work, "comics")
 	p.write(filepath.Join(crates, "comics", "crates", "f.rs"))
@@ -890,6 +912,7 @@ func TestContainerCleanThatCannotRemoveMovesItAsideAndRepairs(t *testing.T) {
 // entry ("$HOME differs from euid-obtained home directory"). With a passwd entry
 // the supervisor gives every runner that home, and the caches stay per runner.
 func TestSupervisorHomeEqualsThePasswdHome(t *testing.T) {
+	t.Parallel()
 	if runtime.GOOS != "linux" {
 		t.Skip("the pool container is Linux")
 	}

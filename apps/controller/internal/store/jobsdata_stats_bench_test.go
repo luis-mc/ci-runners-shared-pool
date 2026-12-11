@@ -21,6 +21,11 @@ const (
 // a failure in ten, a forecast on every second job (6,000 successes with one).
 func seedStats(tb testing.TB, s *Store, n int) {
 	tb.Helper()
+	withoutIndexes(tb, s, func() { seedStatsRows(tb, s, n) })
+}
+
+func seedStatsRows(tb testing.TB, s *Store, n int) {
+	tb.Helper()
 	_, err := s.db.ExecContext(context.Background(), `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
 		INSERT INTO jobs (repository_id, repository, run_id, run_attempt, workflow, name, job_ident, branch, state, result, job_type, light,
 			machine_id, machine_name, runner_name, runner_kind, backend, created_at, started_at, completed_at, fc_lo_ms, fc_mid_ms, fc_hi_ms, fc_basis, fc_samples)

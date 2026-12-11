@@ -11,10 +11,12 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -82,7 +84,60 @@ func OpenForTests(ctx context.Context, dataDir string) (*Store, error) {
 	if err := os.MkdirAll(dataDir, 0o700); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
-	return openPath(ctx, filepath.Join(dataDir, DatabaseFile), "synchronous(OFF)")
+	path := filepath.Join(dataDir, DatabaseFile)
+	// The migrated schema is the same for every test: migrate once per test binary, then copy the file.
+	// Any failure here falls back to migrating this database by itself.
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		if tpl := testTemplate(); tpl != "" {
+			if err := copyFile(tpl, path); err != nil {
+				_ = os.Remove(path)
+			}
+		}
+	}
+	return openPath(ctx, path, "synchronous(OFF)")
+}
+
+var (
+	testTemplateOnce sync.Once
+	testTemplatePath string
+)
+
+// testTemplate returns the path of a fully migrated, checkpointed database file, or "" when it could not be made.
+func testTemplate() string {
+	testTemplateOnce.Do(func() {
+		dir, err := os.MkdirTemp("", "crsp-store-template-")
+		if err != nil {
+			return
+		}
+		path := filepath.Join(dir, DatabaseFile)
+		s, err := openPath(context.Background(), path, "synchronous(OFF)")
+		if err != nil {
+			return
+		}
+		_, cerr := s.db.ExecContext(context.Background(), "PRAGMA wal_checkpoint(TRUNCATE)")
+		if err := s.Close(); err != nil || cerr != nil {
+			return
+		}
+		testTemplatePath = path
+	})
+	return testTemplatePath
+}
+
+func copyFile(from, to string) error {
+	in, err := os.Open(from)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = in.Close() }()
+	out, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		_ = out.Close()
+		return err
+	}
+	return out.Close()
 }
 
 func openPath(ctx context.Context, path string, extraPragmas ...string) (*Store, error) {
