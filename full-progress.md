@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 06:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 06:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -21,7 +21,7 @@ gantt
   R153 agents :done, r153p0, 2026-12-11T04:57, 2026-12-11T05:45
   R153 join :done, r153p1, 2026-12-11T05:55, 2026-12-11T06:18
   R153 ci :done, r153p2, 2026-12-11T06:18, 2026-12-11T06:32
-  R153 fix :r153p3, 2026-12-11T06:39, 2026-12-11T07:15
+  R153 fix :active, r153p3, 2026-12-11T06:39, 2026-12-11T07:15
   R153 ci :r153p4, 2026-12-11T07:15, 2026-12-11T07:30
   R153 merge :r153p5, 2026-12-11T07:30, 2026-12-11T07:35
   R153 Live :milestone, r153m, 2026-12-11T07:35, 0m
@@ -36,7 +36,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~07:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
-**RELEASE-153 CI as of 06:33 UTC** · CI 5 workflows: 1 failed, 4 passed
+**RELEASE-153 CI as of 06:39 UTC** · CI 5 workflows: 1 failed, 4 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -51,7 +51,7 @@ gantt
 | <sub>Agents</sub> | <sub>04:57</sub> | <sub>05:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>05:55</sub> | <sub>06:18</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>06:18</sub> | <sub>06:32</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>07:15</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>07:30</sub> | <sub>07:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
