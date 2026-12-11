@@ -1,21 +1,21 @@
-// LOOK315 (owner decision D546, 11 Dec): the pure facts of the Radar's motion. Four kinds, each its own switch: jobs travel
-// inward (from their repository through the queue rings to their place), a progress ring on busy runners, dots that flow
-// along the link of a running job, and a sweep that flashes the nodes that changed. Every position is a function of the
+// LOOK315 (owner decision D546, 11 Dec), LOOK319 (D555, D556): the pure facts of the Radar's motion, drawn like an air-traffic
+// screen. Three kinds, each its own switch: trails (each job is a blip that moves inward from its repository through the queue
+// rings to its place, leaving a fading track of its last positions), a progress ring on busy runners, and a sweep that lights
+// each blip as it passes, the blip fading over one turn until lit again. Every position is a function of the
 // clock (`now`, the demo clock on this page) and of the job's own times, so a page held at one second (`?pause=1`) draws
 // the same picture every time and the motion needs no history.
 import { RIM_R, ring, tokenAt, type Geo, type OrbitJob, type Pt, type RepoPlace } from './orbitData';
 
 /** The four kinds of motion, each with its own switch in the Radar's control row. */
 export interface MotionFlags {
-  travel: boolean;
+  trails: boolean;
   progress: boolean;
-  flow: boolean;
   sweep: boolean;
 }
 export type MotionKind = keyof MotionFlags;
-export const MOTION_KINDS: readonly MotionKind[] = ['travel', 'progress', 'flow', 'sweep'];
-export const NO_MOTION: MotionFlags = { travel: false, progress: false, flow: false, sweep: false };
-export const ALL_MOTION: MotionFlags = { travel: true, progress: true, flow: true, sweep: true };
+export const MOTION_KINDS: readonly MotionKind[] = ['trails', 'progress', 'sweep'];
+export const NO_MOTION: MotionFlags = { trails: false, progress: false, sweep: false };
+export const ALL_MOTION: MotionFlags = { trails: true, progress: true, sweep: true };
 
 /** The lengths of the motion, in milliseconds of the page's clock; read from the `--ds-duration-*` tokens. */
 export interface MotionTimes {
@@ -23,10 +23,10 @@ export interface MotionTimes {
   travel: number;
   /** One turn of the sweep. */
   sweep: number;
-  /** A dot along a link, end to end. */
-  flow: number;
-  /** The flash of a changed node. */
-  flash: number;
+  /** How long the track of a job that moved stays before it has faded away. */
+  trail: number;
+  /** How long a blip, or a slot a job has just reached, takes to fade after the sweep passes it. */
+  blip: number;
 }
 
 const ms = (v: string, fallback: number): number => {
@@ -42,8 +42,8 @@ export function readTimes(el: Element): MotionTimes {
   return {
     travel: get('--ds-duration-travel', 5000),
     sweep: get('--ds-duration-sweep', 12000),
-    flow: get('--ds-duration-flow', 2400),
-    flash: get('--ds-duration-flash', 1500),
+    trail: get('--ds-duration-trail', 20000),
+    blip: get('--ds-duration-blip', 3000),
   };
 }
 
@@ -82,6 +82,25 @@ const time = (iso: string | undefined): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** The path a job moves along. A job that was just queued comes in from its repository to its gate ring. A job a runner took
+ * moves on from where it waited (`from`, the place the map last drew it at; else the last queue ring, the one before the
+ * slot) into its slot, so the hand-off is one continuous move and the job never vanishes. */
+export function pathOf(
+  job: OrbitJob,
+  repo: RepoPlace | undefined,
+  repoCount: number,
+  place: Pt | undefined,
+  geo: Geo,
+  from?: Pt | undefined,
+): Pt[] | null {
+  if (!repo || !place) return null;
+  return job.running ? [from ?? tokenAt(repo, repoCount, 0, 1, 6, geo), place] : [repo.at, place];
+}
+
+/** When the job last changed state (queued, or taken by a runner), in ms; null when not known. */
+export const sinceOf = (job: OrbitJob): number | null =>
+  time(job.running ? job.startedAt : job.queuedAt);
+
 export interface Flight {
   job: OrbitJob;
   /** `queue`: a new waiting job moving from its repository to the ring of its gate. `pick`: a job a runner has taken,
@@ -104,20 +123,21 @@ export function flightOf(
   geo: Geo,
   now: number,
   travel: number,
+  from?: Pt | undefined,
 ): Flight | null {
-  if (!repo || !place || travel <= 0) return null;
-  const since = time(job.running ? job.startedAt : job.queuedAt);
+  const path = pathOf(job, repo, repoCount, place, geo, from);
+  if (!path || !repo || !place || travel <= 0) return null;
+  const since = sinceOf(job);
   if (since === null) return null;
   const age = now - since;
   if (age < 0 || age >= travel) return null;
   const f = ease(age / travel);
   if (job.running) {
-    const innermost = tokenAt(repo, repoCount, 0, 1, 7, geo);
     return {
       job,
       phase: 'pick',
       at: f,
-      pos: alongPath([repo.at, innermost, place], f),
+      pos: alongPath(path, f),
       scale: 1 - 0.45 * f,
     };
   }
@@ -160,22 +180,39 @@ export function sweepWedge(angle: number, span: number, geo: Geo): string {
 export const angleOf = (p: Pt, geo: Geo): number =>
   (((Math.atan2((p.x - geo.cx) / geo.sx, (geo.cy - p.y) / geo.sy) * 180) / Math.PI) + 360) % 360;
 
-/** Whether the node at `angle` that changed at `changedAt` is flashing at `now`: it flashes once, for `flash` ms, when the
- * sweep first crosses it after the change. Returns the time of that crossing (a key for one flash), or null. */
-export function flashOf(
-  changedAt: number,
-  angle: number,
-  now: number,
-  period: number,
-  flash: number,
-): number | null {
-  if (period <= 0 || flash <= 0 || now < changedAt) return null;
-  const phase = angle / 360;
-  const k = Math.ceil(changedAt / period - phase);
-  const crossing = (k + phase) * period;
-  return now >= crossing && now < crossing + flash ? crossing : null;
+/** The brightness of a blip at `angle`, 0 to 1: 1 as the sweep passes it, gone `fade` ms later (a quarter turn), so only the
+ * blips near the sweep line are bright. */
+export function blipLevel(now: number, angle: number, period: number, fade: number): number {
+  if (period <= 0 || fade <= 0) return 1;
+  const behind = ((((sweepAngle(now, period) - angle) % 360) + 360) % 360) / 360;
+  return Math.max(0, 1 - (behind * period) / fade);
 }
 
-/** The latest change of a job a node shows: it was queued, or a runner took it. */
-export const changedAtOf = (job: OrbitJob): number | null =>
-  time(job.running ? job.startedAt : job.queuedAt);
+export interface TrailPoint {
+  pos: Pt;
+  /** 1 when the job has just passed, 0 when the track has faded away. */
+  opacity: number;
+}
+
+/** The ghost points a job leaves along its path: one for each tenth of its way it has passed, each fading over `trail` ms
+ * from the moment the job passed it. Empty once the whole track has faded. */
+export function trailOf(
+  path: readonly Pt[],
+  since: number,
+  now: number,
+  travel: number,
+  trail: number,
+  steps = 10,
+): TrailPoint[] {
+  const out: TrailPoint[] = [];
+  if (travel <= 0 || trail <= 0) return out;
+  for (let i = 1; i < steps; i++) {
+    const g = i / steps;
+    const passed = since + g * travel;
+    if (passed > now) break;
+    const age = now - passed;
+    if (age >= trail) continue;
+    out.push({ pos: alongPath(path, ease(g)), opacity: Math.round((1 - age / trail) * 1000) / 1000 });
+  }
+  return out;
+}

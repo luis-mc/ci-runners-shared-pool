@@ -78,11 +78,13 @@
   --ds-duration-screen: 300ms;
   --ds-duration-progress: 300ms;
   --ds-duration-toast: 5000ms;
-  /* LOOK315: the Radar's motion, in the page's clock: a job moving between rings, one turn of the sweep, a dot along a link, the flash of a changed node */
+  /* LOOK315, LOOK319: the Radar's motion, in the page's clock: a job moving between rings, one turn of the sweep (a blip fades over one turn), how long the track of a job that moved stays */
+  /* LOOK319: the dash pattern of a dotted, subtle line (the repository link of a highlighted job on the Radar) */
+  --ds-dash-dotted: 1 5;
   --ds-duration-travel: 5000ms;
   --ds-duration-sweep: 12000ms;
-  --ds-duration-flow: 2400ms;
-  --ds-duration-flash: 1500ms;
+  --ds-duration-trail: 20000ms;
+  --ds-duration-blip: 3000ms;
   --ds-ease: cubic-bezier(0.2, 0, 0, 1);
   --ds-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-row: 56px;
@@ -3128,8 +3130,8 @@
     --ds-duration-toast: 0ms;
     --ds-duration-travel: 0ms;
     --ds-duration-sweep: 0ms;
-    --ds-duration-flow: 0ms;
-    --ds-duration-flash: 0ms;
+    --ds-duration-trail: 0ms;
+    --ds-duration-blip: 0ms;
     --ds-cursor-blink: 0ms;
   }
 }

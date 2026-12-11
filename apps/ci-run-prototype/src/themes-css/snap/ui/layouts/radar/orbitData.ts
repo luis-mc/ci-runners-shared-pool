@@ -776,14 +776,14 @@ export function routeOf(
   sel: string | null,
 ): {
   ids: ReadonlySet<string>;
-  lines: readonly { a: Pt; b: Pt; k: 'path' | 'ticket' }[];
+  lines: readonly { a: Pt; b: Pt; k: 'path' | 'ticket' | 'repo' }[];
 } {
   const ids = new Set<string>();
-  const lines: { a: Pt; b: Pt; k: 'path' | 'ticket' }[] = [];
+  const lines: { a: Pt; b: Pt; k: 'path' | 'ticket' | 'repo' }[] = [];
   if (!sel) return { ids, lines };
   const idx = indexOrbit(model);
   ids.add(sel);
-  const link = (a: string, b: string, k: 'path' | 'ticket') => {
+  const link = (a: string, b: string, k: 'path' | 'ticket' | 'repo') => {
     const pa = layout.at.get(a);
     const pb = layout.at.get(b);
     if (pa && pb) lines.push({ a: pa, b: pb, k });
@@ -794,10 +794,13 @@ export function routeOf(
     ids.add(id);
     ids.add(j.repoId);
     const slot = j.running ? [...idx.slot.values()].find((s) => s.job === id) : undefined;
-    link(j.repoId, slot ? slot.id : id, 'path');
+    // LOOK319: a highlighted job always shows its connection to its own repository, a subtle dotted line, whatever its state;
+    // a running job also shows its slot's machine.
+    link(j.repoId, slot ? slot.id : id, 'repo');
     if (slot) {
       ids.add(slot.id);
       ids.add(slot.machineId);
+      link(slot.id, slot.machineId, 'path');
     }
   };
   if (idx.job.has(sel)) addJob(sel);

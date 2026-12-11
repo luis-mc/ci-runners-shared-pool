@@ -446,6 +446,13 @@
   stroke: var(--ds-color-primary);
   stroke-width: 2;
 }
+:root .rdr-wires line[data-k='repo'] {
+  /* LOOK319: the connection of a highlighted job to its repository: thin, dotted, muted */
+  stroke: var(--ds-color-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--ds-dash-dotted);
+  stroke-linecap: round;
+}
 :root .rdr-wires line[data-k='ticket'] {
   stroke: var(--ds-color-needs-you);
   stroke-width: 2;
@@ -1023,11 +1030,11 @@
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------
-   LOOK315 (owner decision D546): the Radar's motion. Four kinds, each its own switch in the page's filter line, all on by
-   default: jobs travel inward, a progress ring on each busy runner, dots flowing along the link of a running job, and a
-   sweep that flashes the nodes that changed. The positions come from the page's clock in `OrbitMotion.tsx`; this block
-   only paints them, with the colour and time tokens. Reduced motion (UX-106): no travel, flow, sweep or flash is drawn;
-   the progress ring is a still value and stays.
+   LOOK315 (D546), LOOK319 (D555, D556): the Radar's motion, like an air-traffic screen. Three kinds, each its own switch in
+   the page's filter line, all on by default: Trails (a job is a blip that moves inward and leaves a fading track), Progress
+   rings on busy runners, and a Sweep that lights each blip as it passes. No streaming dots. The positions come from the
+   page's clock in `OrbitMotion.tsx`; this block only paints them, with the colour and time tokens. Reduced motion (UX-106):
+   no sweep, travel or fading is drawn; blips are steady, a track is one faint line, the progress ring keeps its value.
    ------------------------------------------------------------------------------------------------------------------ */
 :root .rdr-motion {
   pointer-events: none;
@@ -1049,14 +1056,25 @@
   fill: var(--t);
   font-weight: 700;
 }
-:root .rdr-flow__link {
+:root .rdr-blip {
+  fill: color-mix(in srgb, var(--ds-color-primary) 30%, transparent);
   stroke: var(--ds-color-primary);
-  stroke-width: 1;
-  stroke-dasharray: 2 5;
-  opacity: 0.4;
+  stroke-width: 2;
 }
-:root .rdr-flow__dot {
+:root .rdr-slot-lit {
+  fill: color-mix(in srgb, var(--ds-color-primary) 35%, transparent);
+  stroke: var(--ds-color-primary);
+  stroke-width: 3;
+}
+:root .rdr-trail__pt {
   fill: var(--ds-color-primary);
+}
+:root .rdr-trail__line {
+  fill: none;
+  stroke: var(--ds-color-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  opacity: 0.3;
 }
 :root .rdr-arc rect {
   fill: none;
@@ -1080,25 +1098,10 @@
   fill: var(--ds-color-primary);
   opacity: 0.1;
 }
-@keyframes rdr-flash {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
-}
-:root .rdr-flash {
-  fill: none;
-  stroke: var(--ds-color-primary);
-  stroke-width: 3;
-  animation: rdr-flash var(--ds-duration-flash) ease-out both;
-}
 @media (prefers-reduced-motion: reduce) {
   :root .rdr-fly,
-  :root .rdr-flow,
-  :root .rdr-sweep,
-  :root .rdr-flash {
+  :root .rdr-slot-lit,
+  :root .rdr-sweep {
     display: none;
   }
   :root .rdr-tok[data-flight] {

@@ -538,9 +538,101 @@ export function apiRunner(r: RunnerDef, t: number): Schemas['Runner'] {
 export const allRunners = (t: number): Schemas['Runner'][] =>
   MACHINES.flatMap((m) => m.runners.map((r) => apiRunner(r, t)));
 
+/** LOOK319 (owner 11 Dec): the demo's waits all came from one gate (a free slot), so five of the Radar's six wait rings
+ * never showed a job. These are the other waits of a pool, one per step: a job is queued every `AMBIENT_STEP` seconds and
+ * moves inward one step each time, so at every second one job waits at each of the six steps (the last step is the usual
+ * wait for a free slot). They exist in the Overview's queue only: a runner never takes them in the recording. */
+const AMBIENT_STEP = 24;
+const AMBIENT_STEPS: readonly {
+  reason: Schemas['WaitReason'];
+  name: string;
+  labels: readonly string[];
+  machine: string;
+  text: (repo: string) => string;
+}[] = [
+  {
+    reason: 'no_runner_with_labels',
+    name: 'GPU inference tests',
+    labels: ['gpu'],
+    machine: '',
+    text: () => 'No online runner has the labels self-hosted, gpu: add the label to a runner or change the workflow.',
+  },
+  {
+    reason: 'machine_drained',
+    name: 'Windows installer',
+    labels: ['windows', 'x64'],
+    machine: 'winbuild',
+    text: () => 'Windows build box is not taking jobs: it is offline for a restart. The job starts when it is back.',
+  },
+  {
+    reason: 'over_memory',
+    name: 'E2E (memory heavy)',
+    labels: ['linux', 'x64'],
+    machine: 'gameroompc',
+    text: () => 'GameRoomPC has no room: memory is at 81% of its 80% budget. The job starts when the load falls.',
+  },
+  {
+    reason: 'reserved',
+    name: 'Release build',
+    labels: ['linux', 'x64'],
+    machine: 'linuxsrv',
+    text: (repo) => `Linux server keeps its next free slot for an older job of ${repo.split('/').pop() ?? repo}.`,
+  },
+  {
+    reason: 'repository_parallel_limit',
+    name: 'Lint and unit tests',
+    labels: ['linux', 'x64'],
+    machine: 'linuxsrv',
+    text: (repo) => `${repo} already has 2 jobs running, the most it may run at once. This one is next in the queue order.`,
+  },
+  {
+    reason: 'free_slot',
+    name: 'Package',
+    labels: ['linux', 'arm64'],
+    machine: 'rpi5',
+    text: () => 'Waits for a free runner on Raspberry Pi 5: its one runner is busy.',
+  },
+];
+
+function ambientQueued(t: number): Schemas['Job'][] {
+  const out: Schemas['Job'][] = [];
+  const last = Math.floor(t / AMBIENT_STEP);
+  for (let s = 0; s < AMBIENT_STEPS.length; s++) {
+    const m = last - s;
+    if (m < -10) continue;
+    const queued = m * AMBIENT_STEP;
+    const at = queued + s * AMBIENT_STEP;
+    // the job moved to step s at `at`; it was queued at its first step
+    const def = AMBIENT_STEPS[s];
+    if (!def || t < at || t >= at + AMBIENT_STEP) continue;
+    const repo = RUN_REPOS[((m % RUN_REPOS.length) + RUN_REPOS.length) % RUN_REPOS.length] ?? RUN_REPOS[0] ?? '';
+    const id = 8100000 + m + 10;
+    out.push(
+      exact<Schemas['Job']>({
+        id,
+        repository: repo,
+        repository_id: repoId(repo),
+        run_id: 8100000 + m + 10,
+        run_attempt: 1,
+        github_job_id: id,
+        job_name: def.name,
+        labels: ['self-hosted', ...def.labels],
+        state: 'queued',
+        wait_reason: def.reason,
+        wait_text: def.text(repo),
+        machine_id: def.machine || undefined,
+        created_at: isoOf(queued),
+        queued_at: isoOf(queued),
+        queue_position: s + 1,
+      }),
+    );
+  }
+  return out;
+}
+
 export function apiOverview(t: number): Schemas['Overview'] {
   const jobs = jobsNow(t);
-  const queued = jobs.filter((v) => v.state === 'waiting').map(apiJob);
+  const queued = [...jobs.filter((v) => v.state === 'waiting').map(apiJob), ...ambientQueued(t)];
   const running = jobs.filter((v) => v.state === 'running').map(apiJob);
   return exact<Schemas['Overview']>({
     machines: MACHINES.map((m) => apiMachine(m, t)),

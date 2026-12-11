@@ -5,7 +5,7 @@
 // One animation-frame loop moves everything, from the page's clock (`Date.now()` is the demo clock here, so `?pause=1` holds
 // the picture still). No timer per dot. Under `prefers-reduced-motion: reduce` only still states are drawn: no travel, no
 // flow, no sweep; the progress ring still shows its value, once a second.
-import { memo, useEffect, useLayoutEffect, useMemo, useState, type RefObject } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import {
   RIM_R,
   describeNode,
@@ -16,28 +16,32 @@ import {
   type Pt,
 } from './orbitData';
 import {
-  alongPath,
   angleOf,
-  changedAtOf,
-  flashOf,
+  blipLevel,
   flightOf,
+  pathOf,
   progressOf,
   readTimes,
+  sinceOf,
   sweepAngle,
   sweepWedge,
+  trailOf,
   type Flight,
   type MotionFlags,
   type MotionTimes,
 } from './motionFacts';
 
-const DEFAULT_TIMES: MotionTimes = { travel: 5000, sweep: 12000, flow: 2400, flash: 1500 };
-/** How many dots stream along one link. */
-const FLOW_DOTS = 3;
+const DEFAULT_TIMES: MotionTimes = { travel: 5000, sweep: 12000, trail: 20000, blip: 3000 };
 /** The width of the trail behind the sweep line, in degrees. */
 const SWEEP_TRAIL = 36;
 /** Half the side of the progress ring round a slot cell (the cell is 18 units wide). */
 const ARC_HALF = 11;
-const FLASH_HALF = 24;
+/** The blip's ring round a job's box. */
+const BLIP_R = 23;
+/** A blip never goes fully dark: a job the sweep passed a turn ago is still there. */
+const BLIP_FLOOR = 0.12;
+/** A blip with no sweep to light it (reduced motion): steady. */
+const BLIP_STEADY = 0.6;
 
 function useReducedMotion(): boolean {
   const query = '(prefers-reduced-motion: reduce)';
@@ -73,7 +77,7 @@ function OrbitMotionView({ model, layout, flags, frozenAt, dimmed, svg }: OrbitM
   }, [svg, reduced]);
 
   // Motion that moves between data changes needs a frame loop; a still ring needs the clock once a second.
-  const animating = !reduced && (flags.travel || flags.flow || flags.sweep);
+  const animating = !reduced && (flags.trails || flags.sweep);
   const any = animating || flags.progress;
   const [now, setNow] = useState(() => frozenAt ?? Date.now());
   useEffect(() => {
@@ -99,22 +103,23 @@ function OrbitMotionView({ model, layout, flags, frozenAt, dimmed, svg }: OrbitM
 
   const geo = layout.geo;
   const repoAt = useMemo(() => new Map(layout.repos.map((r) => [r.repo.id, r])), [layout.repos]);
-  const slotOf = useMemo(() => {
-    const out = new Map<string, string>();
-    for (const m of layout.machines) for (const s of m.slots) if (s.slot.job) out.set(s.slot.job, s.slot.id);
-    return out;
-  }, [layout.machines]);
 
-  const travelOn = flags.travel && !reduced && times.travel > 0;
+  // Where each waiting job was last drawn: a job a runner takes moves on from there into its slot.
+  const waited = useRef(new Map<string, Pt>());
+  const travelOn = flags.trails && !reduced && times.travel > 0;
   const flights = useMemo(() => {
     const out = new Map<string, Flight>();
     if (!travelOn) return out;
     for (const t of layout.tokens) {
-      const f = flightOf(t.job, repoAt.get(t.job.repoId), layout.repos.length, t.at, geo, now, times.travel);
+      const f = flightOf(t.job, repoAt.get(t.job.repoId), layout.repos.length, t.at, geo, now, times.travel, waited.current.get(t.job.id));
       if (f) out.set(t.job.id, f);
     }
     return out;
   }, [travelOn, layout.tokens, layout.repos.length, repoAt, geo, now, times.travel]);
+
+  useEffect(() => {
+    for (const t of layout.tokens) if (!t.docked) waited.current.set(t.job.id, t.at);
+  }, [layout.tokens]);
 
   // A job in flight is drawn here, so the token the map draws for it where its state puts it is hidden meanwhile.
   const flyingKey = [...flights.keys()].sort().join('|');
@@ -133,17 +138,19 @@ function OrbitMotionView({ model, layout, flags, frozenAt, dimmed, svg }: OrbitM
   const sweepOn = flags.sweep && !reduced && times.sweep > 0;
   const angle = sweepAngle(now, times.sweep);
   const tip = ring(angle, RIM_R - 22, geo);
+  const trailMs = times.trail > 0 ? times.trail : DEFAULT_TIMES.trail;
 
-  const flashes: { key: string; node: string; at: Pt; crossing: number }[] = [];
-  if (sweepOn) {
-    for (const t of layout.tokens) {
-      const changed = changedAtOf(t.job);
-      if (changed === null) continue;
-      const node = t.docked ? (slotOf.get(t.job.id) ?? t.job.id) : t.job.id;
-      const crossing = flashOf(changed, angleOf(t.at, geo), now, times.sweep, times.flash);
-      if (crossing !== null) flashes.push({ key: `${node}@${Math.round(crossing)}`, node, at: t.at, crossing: Math.round(crossing) });
-    }
-  }
+  // The track of every job that moved lately: ghost points that fade (reduced motion: one still faint line).
+  const trails = flags.trails
+    ? layout.tokens.flatMap((t) => {
+        const path = pathOf(t.job, repoAt.get(t.job.repoId), layout.repos.length, t.at, geo, waited.current.get(t.job.id));
+        const since = sinceOf(t.job);
+        if (!path || since === null || now < since || now - since >= trailMs + times.travel) return [];
+        const points = reduced ? [] : trailOf(path, since, now, times.travel, trailMs);
+        if (!reduced && points.length === 0) return [];
+        return [{ job: t.job, path, points }];
+      })
+    : [];
 
   return (
     <g className="rdr-motion" aria-hidden="true">
@@ -154,24 +161,51 @@ function OrbitMotionView({ model, layout, flags, frozenAt, dimmed, svg }: OrbitM
         </g>
       ) : null}
 
-      {flags.flow && !reduced
-        ? running.map((t) => {
-            const from = repoAt.get(t.job.repoId)?.at;
-            if (!from || flights.has(t.job.id)) return null;
-            const phase = (t.job.jobId % 7) / 7;
+      {trails.map((tr) => (
+        <g
+          key={tr.job.id}
+          className="rdr-trail"
+          data-job={tr.job.id}
+          data-phase={tr.job.running ? 'pick' : 'queue'}
+          data-dim={dimmed(tr.job) ? 'true' : undefined}
+        >
+          {reduced ? (
+            <polyline
+              className="rdr-trail__line"
+              points={tr.path.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}
+            />
+          ) : (
+            tr.points.map((q, i) => (
+              <circle
+                key={i}
+                className="rdr-trail__pt"
+                cx={q.pos.x.toFixed(1)}
+                cy={q.pos.y.toFixed(1)}
+                r={3}
+                opacity={q.opacity}
+              />
+            ))
+          )}
+        </g>
+      ))}
+
+      {flags.sweep
+        ? layout.tokens.map((t) => {
+            const at = flights.get(t.job.id)?.pos ?? t.at;
+            const level = sweepOn ? blipLevel(now, angleOf(at, geo), times.sweep, times.blip) : null;
+            const bright = level === null ? BLIP_STEADY : BLIP_FLOOR + (1 - BLIP_FLOOR) * level;
             return (
-              <g
+              <circle
                 key={t.job.id}
-                className="rdr-flow"
+                className="rdr-blip"
                 data-job={t.job.id}
+                data-bright={bright.toFixed(3)}
                 data-dim={dimmed(t.job) ? 'true' : undefined}
-              >
-                <line className="rdr-flow__link" x1={from.x} y1={from.y} x2={t.at.x} y2={t.at.y} />
-                {Array.from({ length: FLOW_DOTS }, (_, i) => {
-                  const p = alongPath([from, t.at], (now / times.flow + phase + i / FLOW_DOTS) % 1);
-                  return <circle key={i} className="rdr-flow__dot" cx={p.x} cy={p.y} r={3} />;
-                })}
-              </g>
+                cx={at.x.toFixed(1)}
+                cy={at.y.toFixed(1)}
+                r={BLIP_R}
+                opacity={bright.toFixed(3)}
+              />
             );
           })
         : null}
@@ -211,6 +245,26 @@ function OrbitMotionView({ model, layout, flags, frozenAt, dimmed, svg }: OrbitM
           })
         : null}
 
+      {flags.trails && !reduced
+        ? running.map((t) => {
+            const since = sinceOf(t.job);
+            const lit = since === null ? -1 : now - since - times.travel;
+            if (lit < 0 || lit >= times.blip) return null;
+            return (
+              <rect
+                key={t.job.id}
+                className="rdr-slot-lit"
+                data-job={t.job.id}
+                x={t.at.x - ARC_HALF - 2}
+                y={t.at.y - ARC_HALF - 2}
+                width={(ARC_HALF + 2) * 2}
+                height={(ARC_HALF + 2) * 2}
+                opacity={(1 - lit / times.blip).toFixed(3)}
+              />
+            );
+          })
+        : null}
+
       {[...flights.values()].map((f) => {
         const d = describeNode(model, f.job.id);
         return (
@@ -231,19 +285,6 @@ function OrbitMotionView({ model, layout, flags, frozenAt, dimmed, svg }: OrbitM
           </g>
         );
       })}
-
-      {flashes.map((f) => (
-        <rect
-          key={f.key}
-          className="rdr-flash"
-          data-for={f.node}
-          data-crossing={f.crossing}
-          x={f.at.x - FLASH_HALF}
-          y={f.at.y - FLASH_HALF}
-          width={FLASH_HALF * 2}
-          height={FLASH_HALF * 2}
-        />
-      ))}
     </g>
   );
 }
