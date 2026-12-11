@@ -9626,6 +9626,7 @@ button.ds-stepboard__more {
   min-inline-size: 12rem;
   /* LOOK296: the list stays in view while the right side scrolls. */
   position: sticky;
+  align-self: start;
   inset-block-start: var(--ds-space-4);
   max-block-size: calc(100vh - var(--ds-space-6));
   overflow-x: hidden;

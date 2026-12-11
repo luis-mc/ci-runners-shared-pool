@@ -4,17 +4,16 @@
 // jobs by start. Opening a job shows its steps as child rows on the same axis, ending with "Open the job and its log".
 import {
   Loading,
-  LogSample,
   Message,
   RowTimeline,
   TimelineRows,
-  type LogSampleLine,
   type TLGroup,
+  type TLItem,
 } from '@snap/ui';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { clock, dur, repoShort } from './format';
 import { stepItems } from './jobTimeline';
-import { useStepSample } from './jobLog';
+import { stepsData, useLazyJobLog } from './jobLog';
 import { jobPath } from './links';
 import { useJobView } from './model/hooks';
 import type { JobItem, JobView, RunView } from './model/types';
@@ -42,28 +41,8 @@ const whereOf = (j: JobItem): string => {
     : `${WORDS.jobOn} ${d.machineName}`;
 };
 
-/** A failed step opens to its error and the lines before it; a running step shows its last 3 lines (LOOK296). */
-function sampled(jobId: number, job: JobView, items: ReturnType<typeof stepItems>) {
-  return items.map((it) => {
-    const step = job.steps.find((s) => it.id === `${job.def.id}-s${s.n}`);
-    if (!step || (step.state !== 'failed' && step.state !== 'running')) return it;
-    return {
-      ...it,
-      startOpen: true,
-      detail: () => <StepSample jobId={jobId} step={step.n} failed={step.state === 'failed'} />,
-    };
-  });
-}
-
-function StepSample({ jobId, step, failed }: { jobId: number; step: number; failed: boolean }) {
-  const lines = useStepSample(jobId, step, failed);
-  if (lines === undefined) return <Loading what="Loading the last log lines" />;
-  if (lines.length === 0) return <Message tone="note">No log lines for this step yet.</Message>;
-  const shown: LogSampleLine[] = lines;
-  return <LogSample lines={shown} label={failed ? 'The error and the lines before it' : 'The last 3 log lines'} />;
-}
-
-/** A job's steps as child rows: read when the row opens, on the parent's axis. */
+/** A job's steps as child rows: read when the row opens, on the parent's axis. A step opens to its log lines under its row,
+ * read when it opens (LOOK299); a failed or running step starts open. */
 function StepRows({
   id,
   t,
@@ -74,8 +53,7 @@ function StepRows({
   pct: (x: number) => string;
 }) {
   const { job } = useJobView(id);
-  if (job.state === 'ready')
-    return <TimelineRows items={sampled(id, job.data, stepItems(job.data, t))} pct={pct} />;
+  if (job.state === 'ready') return <StepRowsLogs view={job.data} t={t} pct={pct} />;
   return (
     <li className="ds-row-timeline__open">
       {job.state === 'failed' ? (
@@ -84,6 +62,50 @@ function StepRows({
         <Loading what="Loading the steps" />
       )}
     </li>
+  );
+}
+
+function StepRowsLogs({
+  view,
+  t,
+  pct,
+}: {
+  view: JobView;
+  t: number;
+  pct: (x: number) => string;
+}) {
+  const id = view.def.id;
+  const log = useLazyJobLog(id, view.state, true);
+  const head =
+    log.head.result.state === 'ready' && log.head.result.data.kind === 'steps'
+      ? log.head.result.data.head
+      : undefined;
+  const steps = useMemo(
+    () => (head ? stepsData(head, log.lines, log.loading) : []),
+    [head, log.lines, log.loading],
+  );
+  const items: TLItem[] = stepItems(view, t).map((it) => {
+    const step = view.steps.find((s) => it.id === `${id}-s${s.n}`);
+    const st = step ? steps.find((x) => x.n === step.n) : undefined;
+    if (!step || !st) return it;
+    return {
+      ...it,
+      logKey: step.n,
+      log: {
+        items: st.items,
+        lineCount: st.lineCount,
+        errorNo: st.errorNo,
+        loaded: st.loaded,
+        loading: st.loading,
+      },
+    };
+  });
+  return (
+    <TimelineRows
+      items={items}
+      pct={pct}
+      logs={{ id, onOpen: log.openStep, loadingText: 'Loading the log lines of this step.' }}
+    />
   );
 }
 

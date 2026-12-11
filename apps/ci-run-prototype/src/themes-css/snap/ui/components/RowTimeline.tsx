@@ -150,29 +150,10 @@ export function RowTimeline({
 }: RowTimelineProps) {
   const navigate = useNavigate();
   // LOOK297: the rows that open to a log, as the log part's steps; the tools and the open state live in `useRowLogs`.
-  const logOf = (it: TLItem): TLLog | undefined =>
-    typeof it.log === 'function' ? it.log() : it.log;
-  const logSteps: JobLogStepData[] = groups.flatMap((g) =>
-    g.items.flatMap((it): JobLogStepData[] => {
-      const lg = logOf(it);
-      if (!lg || it.logKey === undefined) return [];
-      return [
-        {
-          n: it.logKey,
-          name: it.label,
-          kind: it.status,
-          stateWord: it.status,
-          time: it.value,
-          items: lg.items,
-          lineCount: lg.lineCount,
-          errorNo: lg.errorNo,
-          ...(lg.loaded === false ? { loaded: false as const } : {}),
-          ...(lg.loading ? { loading: true } : {}),
-        },
-      ];
-    }),
+  const { logSteps, rowLogs, logOf } = useItemLogs(
+    groups.flatMap((g) => g.items),
+    logs,
   );
-  const rowLogs = useRowLogs(logSteps, logs);
   const [open, setOpen] = useState('');
   // The axis width, so a tick label that would touch the "now" label can be left out (LOOK296).
   const ticksRef = useRef<HTMLSpanElement | null>(null);
@@ -205,20 +186,33 @@ export function RowTimeline({
   const span = Math.max(1, hi - lo);
   const pct = pctOf(lo, span);
   const nowP = now === undefined ? undefined : ((now - lo) / span) * 100;
-  const ticks = [0, 0.25, 0.5, 0.75, 1]
-    .map((f) => lo + span * f)
-    .filter((x) => {
-      if (nowP === undefined) return true;
-      const xp = ((x - lo) / span) * 100;
-      if (axisPx <= 0) return Math.abs(xp - nowP) > 12;
-      // Label boxes in px (a caption character is about 7 px): drop a tick that comes within 12 px of the "now" label.
-      const nowW = `now ${tick(now as number)}`.length * 7;
-      const nowL = (nowP / 100) * axisPx - (nowP > 70 ? nowW : nowW / 2);
-      const tW = tick(x).length * 7;
-      const tc = (xp / 100) * axisPx;
-      const tL = xp <= 0 ? tc : xp >= 100 ? tc - tW : tc - tW / 2;
-      return tL + tW + 12 < nowL || tL > nowL + nowW + 12;
-    });
+  // LOOK296, LOOK299: label boxes in px (a caption character is about 7 px). The "now" label stays; the first and last tick
+  // come next, then the middle ones: a tick that comes within 12 px of one already kept is left out.
+  const fr = [0, 0.25, 0.5, 0.75, 1];
+  const boxOf = (xp: number, w: number, end = false): [number, number] => {
+    const c = (xp / 100) * axisPx;
+    const l = end ? c - w : xp <= 0 ? c : xp >= 100 ? c - w : c - w / 2;
+    return [l, l + w];
+  };
+  const kept: [number, number][] = [];
+  if (nowP !== undefined && axisPx > 0) {
+    const w = `now ${tick(now as number)}`.length * 7;
+    kept.push(boxOf(nowP, w, nowP > 70));
+  }
+  const show = new Set<number>();
+  for (const i of [0, 4, 2, 1, 3]) {
+    const x = lo + span * (fr[i] ?? 0);
+    const xp = (fr[i] ?? 0) * 100;
+    if (axisPx <= 0) {
+      if (nowP === undefined || Math.abs(xp - nowP) > 12) show.add(i);
+      continue;
+    }
+    const [l, r] = boxOf(xp, tick(x).length * 7);
+    if (kept.some(([kl, kr]) => l < kr + 12 && r + 12 > kl)) continue;
+    kept.push([l, r]);
+    show.add(i);
+  }
+  const ticks = fr.map((f) => lo + span * f).filter((_, i) => show.has(i));
   const root: Css = nowP === undefined ? {} : { '--ds-rt-now': pct(now as number) };
   return (
     <div
@@ -447,26 +441,76 @@ export function RowTimeline({
   );
 }
 
-/** LOOK291: child rows a page draws itself (a job's steps) in the timeline's own line style. */
+const logOf = (it: TLItem): TLLog | undefined =>
+  typeof it.log === 'function' ? it.log() : it.log;
+
+/** LOOK297, LOOK299: the rows that open to a log, as the log part's steps, and the part's open state and body for them. */
+function useItemLogs(items: readonly TLItem[], logs: RowLogsConfig | undefined) {
+  const logSteps: JobLogStepData[] = items.flatMap((it): JobLogStepData[] => {
+    const lg = logOf(it);
+    if (!lg || it.logKey === undefined) return [];
+    return [
+      {
+        n: it.logKey,
+        name: it.label,
+        kind: it.status,
+        stateWord: it.status,
+        time: it.value,
+        items: lg.items,
+        lineCount: lg.lineCount,
+        errorNo: lg.errorNo,
+        ...(lg.loaded === false ? { loaded: false as const } : {}),
+        ...(lg.loading ? { loading: true } : {}),
+      },
+    ];
+  });
+  const rowLogs = useRowLogs(logSteps, logs);
+  return { logSteps, rowLogs, logOf };
+}
+
+/** LOOK291: child rows a page draws itself (a job's steps) in the timeline's own line style. With `logs` a row that has a
+ * `log` opens to its lines (LOOK299); the tools are not drawn here, the parent timeline's axis has no room for them. */
 export function TimelineRows({
   items,
   pct,
+  logs,
 }: {
   items: readonly TLItem[];
   pct: (x: number) => string;
+  logs?: RowLogsConfig | undefined;
 }) {
   const [open, setOpen] = useState(() => items.find((i) => i.startOpen)?.id ?? '');
+  const { rowLogs } = useItemLogs(items, logs);
   return (
     <>
-      {items.map((it) => (
-        <Line
-          key={it.id}
-          it={it}
-          pct={pct}
-          open={open === it.id}
-          onToggle={() => setOpen(open === it.id ? '' : it.id)}
-        />
-      ))}
+      {items.map((it) => {
+        const lg = logOf(it);
+        const key = it.logKey;
+        if (!lg || key === undefined)
+          return (
+            <Line
+              key={it.id}
+              it={it}
+              pct={pct}
+              open={open === it.id}
+              onToggle={() => setOpen(open === it.id ? '' : it.id)}
+            />
+          );
+        const canOpen = lg.lineCount > 0 || lg.loaded === false;
+        return (
+          <Line
+            key={it.id}
+            it={canOpen ? { ...it, onPress: () => rowLogs.flip(key) } : it}
+            pct={pct}
+            open={false}
+            onToggle={() => undefined}
+            anchor={`jl-step-${logs?.id ?? ''}-${key}`}
+            {...(canOpen
+              ? { logOpen: rowLogs.isOpen(key), logBody: rowLogs.body(key) }
+              : {})}
+          />
+        );
+      })}
     </>
   );
 }
