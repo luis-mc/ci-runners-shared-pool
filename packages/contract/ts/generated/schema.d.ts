@@ -6080,7 +6080,7 @@ export interface components {
             reruns: {
                 /** @description Failed jobs of the cause that have a later attempt. */
                 failed_rerun: number;
-                /** @description Of those */
+                /** @description Of those, how many had a later attempt that passed. */
                 rerun_passed: number;
                 /** @description The result of the newest re-run of the cause. Absent when none was run. */
                 last_result?: string;

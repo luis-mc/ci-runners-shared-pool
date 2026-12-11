@@ -7414,7 +7414,7 @@ type AnalyticsCauseRow struct {
 		// LastResult The result of the newest re-run of the cause. Absent when none was run.
 		LastResult *string `json:"last_result,omitempty"`
 
-		// RerunPassed Of those
+		// RerunPassed Of those, how many had a later attempt that passed.
 		RerunPassed int `json:"rerun_passed"`
 	} `json:"reruns"`
 	Share float32 `json:"share"`
