@@ -3223,9 +3223,9 @@ Review prototype only (D328; owner decisions D524, D525). Source of truth: `apps
 
 | Where | Words |
 |---|---|
-| Job list (left), first entry | Summary (the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
+| Job list (left), first entry | Run Summary (LOOK301: bold, primary bar, a rule under it; the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
 | Job list, label | Jobs of this run |
-| Summary side, tabs | Timeline · Flow (how the jobs are shown) |
+| Run Summary side, tabs | Timeline · Flow (how the jobs are shown) |
 | Picked job, frame title | Steps (one frame: the step rows of the timeline, each opening to its log lines) |
 | Steps frame, tools | Search this job's logs (highlights every match and opens its steps; Enter goes to the next match) · Timestamps · Expand all · Collapse all · Follow (a running step). No Prev, Next or Copy: copy by selecting the text. |
 | Job line above Steps | {state} in {time} · {runner} on {machine} · {labels} · CPU {n} avg or now · Memory {n} peak (hover: Measured on the runner while the job ran. Not the whole machine.) |

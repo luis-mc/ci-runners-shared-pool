@@ -21,7 +21,7 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import { useSession } from '../../../../auth/session';
 import { Load } from '../../../common';
 import { RunActions } from '../../common/actions';
-import { RunLead, jobCrumbs, jobsCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
+import { RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
 import { FailureNote } from '../../common/failure';
 import { runFacts } from '../../common/facts';
 import { dur } from '../../common/format';
@@ -31,13 +31,13 @@ import { useRunPage, type RunPageData } from '../../common/model/pages';
 import type { RunDef } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RUN_WORDS } from '../../common/runPageWords';
-import { jobPath, runPath } from '../../common/paths';
+import { runPath } from '../../common/paths';
 import { runStatus } from '../../common/states';
 import { WORDS, runLabel } from '../../common/words';
 import { JobPanel } from './JobPanel';
 import { RunMore } from './RunMore';
 
-/** The run screen at its two addresses: `/runs/<run>` (a job by `?job=`, Runs lit) and `/jobs/<id>` (that job picked, Jobs lit). */
+/** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address; Runs lit). */
 export function RunPage() {
   const { runId = '', jobId } = useParams();
   const [params] = useSearchParams();
@@ -49,18 +49,10 @@ export function RunPage() {
     const q = keep.toString();
     return <Navigate to={`${runPath(Number(runId), Number(old))}${q ? `?${q}` : ''}`} replace />;
   }
-  return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} base="runs" />;
+  return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} />;
 }
 
-export function RunScreen({
-  runId,
-  jobId,
-  base,
-}: {
-  runId: number;
-  jobId?: number;
-  base: 'runs' | 'jobs';
-}) {
+export function RunScreen({ runId, jobId }: { runId: number; jobId?: number }) {
   const [params, setParams] = useSearchParams();
   const attempt = Number(params.get('attempt')) || undefined;
   const { result, reload } = useRunPage(runId, attempt);
@@ -72,7 +64,6 @@ export function RunScreen({
             key={`${d.view.def.id}-${d.view.def.attempt}`}
             data={d}
             jobId={jobId}
-            base={base}
             onAttempt={(a) => setParams({ attempt: String(a) })}
             onChanged={reload}
           />
@@ -93,14 +84,12 @@ const SAID: readonly string[] = [WORDS.runningFor, WORDS.result, 'Workflow', 'Co
 function RunBody({
   data,
   jobId,
-  base,
   onAttempt,
   onChanged,
 }: {
   data: RunPageData;
-  /** Set at `/jobs/<id>`: the job picked, and the address the list keeps. */
+  /** Set at `/runs/<run>/jobs/<job>`: the job picked. */
   jobId: number | undefined;
-  base: 'runs' | 'jobs';
   onAttempt: (a: number) => void;
   onChanged: () => void;
 }) {
@@ -110,24 +99,17 @@ function RunBody({
   const now = useNowSeconds();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
-  // The picked job: the address `/jobs/<id>`, else `?job=`; a job that is not in this run is Summary.
+  // The picked job (`/runs/<run>/jobs/<job>`); a job that is not in this run is Summary.
   const job = run.jobs.find((j) => j.def.id === jobId);
-  usePageCrumbs(
-    !job ? runCrumbs(run) : base === 'jobs' ? jobsCrumbs(job) : jobCrumbs(job, run),
-  );
+  usePageCrumbs(!job ? runCrumbs(run) : jobCrumbs(job, run));
   const tab = params.get('view') === 'flow' ? 'flow' : 'timeline';
   const select = (id: number | undefined) => {
-    // The list keeps the base: another job is `/jobs/<other>` under Jobs, `/runs/<run>/jobs/<other>` under Runs.
+    // Another job is `/runs/<run>/jobs/<other>`; Summary is `/runs/<run>`.
     const next = new URLSearchParams(params);
     next.delete('step');
     next.delete('line');
     const q = next.toString();
-    const to =
-      id === undefined
-        ? runPath(def.id)
-        : base === 'jobs'
-          ? jobPath(id)
-          : runPath(def.id, id);
+    const to = runPath(def.id, id);
     void navigate(`${to}${q && !to.includes('?') ? `?${q}` : ''}`, { replace: true });
   };
   const fail = run.jobs.find((j) => j.state === 'failed' || j.state === 'timed out');

@@ -3,7 +3,7 @@
 import { Text } from '@snap/ui';
 import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { BranchLink, CommitLink, JobLink, PrLink, RepoLink, RunLink } from './links';
-import { jobPath, runPath, JOBS_LIVE, REPOSITORIES_LIVE, RUNS_LIVE } from './paths';
+import { runPath, REPOSITORIES_LIVE, RUNS_LIVE } from './paths';
 import type { JobView, RunDef, RunView } from './model/types';
 import { RUN_WORDS as WORDS } from './runPageWords';
 import { runWord } from './words';
@@ -23,14 +23,6 @@ export function jobCrumbs(job: JobView, run: RunView): Crumb[] {
     { label: 'Runs', to: RUNS_LIVE },
     { label: runWord(run.def), to: runPath(run.def.id) },
     { label: job.def.name },
-  ];
-}
-
-export function jobsCrumbs(job: JobView): Crumb[] {
-  return [
-    POOL,
-    { label: 'Jobs', to: JOBS_LIVE },
-    { label: job.def.name, to: jobPath(job.def.id) },
   ];
 }
 

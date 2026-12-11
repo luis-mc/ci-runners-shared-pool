@@ -119,10 +119,11 @@ export function RunJobsList({
   return (
     <ul className="ds-jobslist__list" aria-label={label}>
       {lead ? (
-        <li className="ds-jobslist__item">
+        <li className="ds-jobslist__item ds-jobslist__lead">
           <button
             type="button"
             className="ds-jobslist__row"
+            data-lead
             data-current={lead.current || undefined}
             aria-current={lead.current ? 'true' : undefined}
             data-list-row

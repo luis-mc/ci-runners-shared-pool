@@ -8,7 +8,7 @@ export const RUN_WORDS = {
   timeline: 'Timeline',
   jobsViews: 'How the jobs are shown',
   stepsAndLog: 'Steps',
-  summary: 'Summary',
+  summary: 'Run Summary',
   jobsOfRun: 'Jobs of this run',
   showJobs: 'Jobs',
   searchLogs: 'Search all logs',

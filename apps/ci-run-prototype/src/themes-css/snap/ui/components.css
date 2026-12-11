@@ -9268,6 +9268,19 @@ button.ds-jobslist__row:hover {
 .ds-jobslist__chevron {
   flex: none;
 }
+/* LOOK301: the lead entry ("Run Summary") is the run's main view: stronger type, a primary bar, a rule under it that
+   sets it apart from the jobs. */
+.ds-jobslist__lead {
+  padding-block-end: var(--ds-space-2);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.ds-jobslist__row[data-lead] {
+  font-weight: var(--ds-weight-bold);
+  border-inline-start-color: var(--ds-color-primary);
+}
+.ds-jobslist__row[data-lead] .ds-runflow__glyph {
+  color: var(--ds-color-primary);
+}
 
 /* LOOK276 (D512): the row that is picked opens its facts in place, under itself. In the map (wires by row index) it lies
    over the rows below instead of pushing them, so the wires stay on their rows. */
