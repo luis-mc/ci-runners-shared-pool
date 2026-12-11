@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 03:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 03:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**44**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**45**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,10 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-153
-  R153 agents :done, r153p0, 2026-12-10T22:47, 2026-12-11T00:15
-  R153 ci :done, r153p1, 2026-12-11T00:15, 2026-12-11T00:40
-  R153 merge :done, r153p2, 2026-12-11T00:40, 2026-12-11T00:45
-  R153 Live :milestone, r153m, 2026-12-11T00:45, 0m
+  R153 agents :r153p0, 2026-12-11T03:40, 2026-12-11T05:10
+  R153 ci :r153p1, 2026-12-11T05:10, 2026-12-11T05:35
+  R153 merge :r153p2, 2026-12-11T05:35, 2026-12-11T05:40
+  R153 Live :milestone, r153m, 2026-12-11T05:40, 0m
 ```
 
 ### RELEASE-153 — Release: console Look settings fix
@@ -31,32 +31,21 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~00:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~05:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>22:47</sub> | <sub>00:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>00:15</sub> | <sub>00:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>00:40</sub> | <sub>00:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>03:40</sub> | <sub>05:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>05:10</sub> | <sub>05:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>05:35</sub> | <sub>05:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~00:15</sub> | <sub>—</sub> |
-| <sub>`LOOK287`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec ~00:15</sub> | <sub>—</sub> |
+| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~05:10</sub> | <sub>—</sub> |
+| <sub>`LOOK287`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec ~05:10</sub> | <sub>—</sub> |
 | <sub>`OPS107`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>11 Dec ~04:40</sub> | <sub>—</sub> |
 
 </details>
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`LOOK296`</sub> | <sub>Run/Job frame follow-ups: axis labels, side list width, header row, step logs</sub> | <sub>11 Dec ~00:20</sub> | <sub>same local agent, ~30 min</sub> |
 
 </details>
 
@@ -281,13 +270,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (90)
+## Shipped in the last 48 hours (91)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK296`</sub> | <sub>Run/Job frame follow-ups: axis labels, side list width, header row, step logs</sub> | <sub>—</sub> | <sub>11 Dec 03:33</sub> |
 | <sub>`LOOK290`</sub> | <sub>Radar and Pool map become Pool tabs next to Runs and Jobs</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
 | <sub>`LOOK292`</sub> | <sub>Run page: Timeline and Flow as tabs, no All jobs list, steps panel titled</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
 | <sub>`LOOK293`</sub> | <sub>Radar: room between sections and frames</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
@@ -389,7 +379,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>235</sub> | <sub>295</sub> | <sub>81%</sub> |
+| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>236</sub> | <sub>295</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>5</sub> | <sub>0</sub> | <sub>96</sub> | <sub>107</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
