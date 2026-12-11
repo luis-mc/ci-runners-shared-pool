@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 05:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 05:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -41,7 +41,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~06:00</sub> | <sub>—</sub> |
+| <sub>`LOOK286`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec ~06:00</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 | <sub>`LOOK287`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec ~06:00</sub> | <sub>—</sub> |
 | <sub>`OPS107`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>11 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 
