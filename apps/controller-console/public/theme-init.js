@@ -3,8 +3,8 @@
 // `crsp.look` (the resolved record the console mirrors: v, layout, theme, mode, textSize, graphs; CRSP469). The ids match
 // packages/ui/src/themes.ts and packages/ui/src/layouts/registry.ts. The mirror is read only when it holds `v: 2`
 // (LOOK265, D461): a look saved before Themes as CSS was reset once, so an older mirror and the old keys are ignored.
-// A value that is missing or not known falls back to its default: Terminal, Terminal Dracula, dark, 100 %, Blocks
-// (owner decisions CRSP430, D461, D469).
+// A value that is missing or not known falls back to its default: Terminal, the layout's own scheme (Terminal Dracula
+// for Terminal), dark, 100 %, Blocks (owner decisions CRSP430, D461, D469; LOOK286).
 (function () {
   var root = document.documentElement;
   var LAYOUTS = [
@@ -66,7 +66,8 @@
     (typeof theme === 'string' &&
       theme.indexOf('terminal-') === 0 &&
       PALS.indexOf(theme.slice(9)) >= 0);
-  if (!known) theme = 'terminal-dracula';
+  // No scheme or an unknown one: the layout's own (LOOK286), Terminal Dracula for Terminal (D469).
+  if (!known) theme = layout === 'current' ? 'terminal-dracula' : layout + '-default';
   // A new install is dark (owner decision D4, CRSP430). Only a saved "system" follows the device.
   var mode =
     rec.mode === 'dark' || rec.mode === 'light' || rec.mode === 'system'

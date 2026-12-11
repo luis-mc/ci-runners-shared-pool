@@ -8,6 +8,7 @@ import {
   TEXT_SIZE_DEFAULT,
   TEXT_SIZE_STEPS,
   applyLookRoot,
+  layoutOf,
   resolveLook,
   type Look,
   type LookRecord,
@@ -115,6 +116,15 @@ function subscribe(l: () => void): () => void {
   return () => listeners.delete(l);
 }
 
+/**
+ * The order of the saves (LOOK286): each change waits for the one before it, so the server takes them in the order the
+ * user made them and a later pick never loses to an earlier save. `picks` counts the changes made on this page and
+ * `saving` the saves not yet answered; `loadLook` reads both so a reply that started before a pick never shows over it.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+let picks = 0;
+let saving = 0;
+
 function show(look: Look): void {
   current = look;
   applyLook(look);
@@ -191,6 +201,8 @@ export function recordOfReply(reply: LookRecord): LookRecord {
  * scheme are reset once and never sent (D461, D473). A failed load keeps the mirrored look.
  */
 export async function loadLook(client: ApiClient, live: () => boolean): Promise<void> {
+  // The stale-fetch guard (LOOK286): a pick made after the request left, or a save still on its way, is newer than the reply.
+  const seen = picks;
   try {
     let record: LookRecord = await unwrap(client.GET('/api/v1/me/preferences'));
     if (hasOldKeys()) {
@@ -199,17 +211,23 @@ export async function loadLook(client: ApiClient, live: () => boolean): Promise<
         record = await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
       removeOldKeys();
     }
-    if (live()) show(resolveLook(recordOfReply(record)));
+    if (live() && picks === seen && saving === 0)
+      show(resolveLook(recordOfReply(record)));
   } catch {
     // The mirrored look stays on screen.
   }
 }
 
 /**
- * Changes the look at once: the screen and the mirror first, then the server. A failed save keeps the screen value
- * and keeps the reason for the failure notice (`useLookSaveError`); it returns false.
+ * Changes the look at once: the screen and the mirror first, then the server, after every earlier save (LOOK286). A
+ * layout picked without a scheme brings its own (`<slug>-default`), which is saved with it. A failed save keeps the
+ * screen value and keeps the reason for the failure notice (`useLookSaveError`); it returns false.
  */
-export async function saveLook(client: ApiClient, patch: LookPatch): Promise<boolean> {
+export async function saveLook(client: ApiClient, change: LookPatch): Promise<boolean> {
+  const patch: LookPatch =
+    change.layout !== undefined && change.theme === undefined
+      ? { ...change, theme: layoutOf(change.layout).theme }
+      : change;
   const next = resolveLook({
     layout: patch.layout ?? current.layout.slug,
     theme: patch.theme ?? current.themeId,
@@ -218,15 +236,23 @@ export async function saveLook(client: ApiClient, patch: LookPatch): Promise<boo
     graphs: patch.graphs ?? current.graphs,
   });
   saveError = undefined;
+  picks += 1;
+  saving += 1;
   show(next);
-  try {
-    await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
-    return true;
-  } catch (e) {
-    saveError = errorText(e);
-    emit();
-    return false;
-  }
+  const sent = queue.then(async () => {
+    try {
+      await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
+      return true;
+    } catch (e) {
+      saveError = errorText(e);
+      emit();
+      return false;
+    } finally {
+      saving -= 1;
+    }
+  });
+  queue = sent;
+  return sent;
 }
 
 /** Clears the failure notice. */

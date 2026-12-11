@@ -35,8 +35,22 @@ async function open(page: Page, layout: string) {
     })
     .install(page);
   await page.goto('/');
+  await ready(page, layout);
   await expect(page.locator('header.ds-header')).toHaveCount(1);
+}
+
+/** OPS107: the page is at rest when the saved look is on the page root (the preferences record has loaded) and no
+ * part of the page still shows its loading state. */
+async function ready(page: Page, layout: string) {
+  const root = page.locator('html');
+  await expect(root).toHaveAttribute('data-layout', layout);
+  // The record's `default` scheme is Terminal's Dracula palette (look-picker.spec.ts).
+  await expect(root).toHaveAttribute(
+    'data-theme-id',
+    layout === 'current' ? 'terminal-dracula' : `${layout}-default`,
+  );
   await expect(page.locator('main .ds-h1').first()).toBeVisible();
+  await expect(page.locator('[data-state="loading"]')).toHaveCount(0);
 }
 
 for (const layout of LAYOUTS) {

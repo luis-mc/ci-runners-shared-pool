@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { contrastRatio, parseColor } from '../../../../../scripts/design/contrast';
 import { TERMINAL_LAYOUT, defaultThemeAlias } from '../registry';
-import { THEME_CHOICES } from '../../themes';
+import { THEME_CHOICES, resolveSchemeId } from '../../themes';
 import { Frame as ShellFrame } from '../../components/Shell';
 import { Frame } from './Frame';
 import { Preview } from './Preview';
@@ -16,7 +16,9 @@ describe('Terminal layout (current)', () => {
   it("is registered with its Preview and default theme, and the shell's Frame is the one frame", () => {
     expect(TERMINAL_LAYOUT.Preview).toBe(Preview);
     expect(ShellFrame).toBe(Frame);
-    expect(TERMINAL_LAYOUT.theme).toBe(CURRENT_DEFAULT_THEME.themeId);
+    // Terminal's own scheme is `current-default` (LOOK286), which paints the Terminal default theme (Dracula, D469).
+    expect(TERMINAL_LAYOUT.theme).toBe(defaultThemeAlias('current'));
+    expect(resolveSchemeId(TERMINAL_LAYOUT.theme)).toBe(CURRENT_DEFAULT_THEME.themeId);
     expect(THEME_CHOICES.map((t) => t.id)).toContain(CURRENT_DEFAULT_THEME.themeId);
     expect(CURRENT_DEFAULT_THEME.id).toBe(defaultThemeAlias('current'));
     expect(CURRENT_DEFAULT_THEME.name).toBe('Terminal (Default)');

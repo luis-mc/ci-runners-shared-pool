@@ -5,13 +5,12 @@
 // (`auth/preferences.go`) and a test compares the two.
 import type { ComponentType, ReactNode } from 'react';
 import {
-  DEFAULT_SCHEME_ID,
   SCHEME_CHOICES,
+  resolveSchemeId,
   TEXT_SIZE_DEFAULT,
   TEXT_SIZE_STEPS,
 } from '../themes';
 import { lazyPreview } from './lazyPreview';
-import { CURRENT_THEME_ID } from './current/themeId';
 import { Preview as TerminalPreview } from './current/Preview';
 
 /** The 10 console layouts, in the server's order (`auth.LayoutSlugs`; a test compares them). The picker's order is `LAYOUT_ORDER`. */
@@ -56,8 +55,9 @@ export interface LayoutInfo {
   /** The class on the page root that scopes the layout's CSS (`layouts/<name>.css`). */
   readonly rootClass: string;
   /**
-   * The colour scheme that paints until the user picks another: the same for every layout (a scheme is free of its
-   * layout, D461 and D469): Terminal Dracula.
+   * The layout's own colour scheme, `<slug>-default` (LOOK286): picking the layout applies it, and a record whose scheme
+   * is `default`, missing or unknown paints it. Terminal's `current-default` paints Terminal Dracula (D469). A scheme
+   * the user picks after the layout stays, whatever the layout.
    */
   readonly theme: string;
   /** A small picture of the layout, for the picker. */
@@ -357,7 +357,8 @@ export function defaultThemeAlias(slug: LayoutSlug): string {
 
 /**
  * The entry of a layout (LOOK260): every frame feature on (D442; the prototype's `SHARED_LAYOUT`),
- * root class `layout-<slug>`, the one default scheme and the layout's own Preview. No screens, no Jobs flags (D467, D474).
+ * root class `layout-<slug>`, its own default scheme `<slug>-default` (LOOK286) and the layout's own Preview. No
+ * screens, no Jobs flags (D467, D474).
  */
 function entry(
   slug: LayoutSlug,
@@ -367,7 +368,7 @@ function entry(
   return {
     slug,
     rootClass,
-    theme: DEFAULT_SCHEME_ID,
+    theme: defaultThemeAlias(slug),
     Preview,
     numberKeys: true,
     statTile: { glyph: true, linkLine: true },
@@ -383,7 +384,7 @@ function entry(
 export const TERMINAL_LAYOUT: LayoutInfo = {
   slug: 'current',
   rootClass: 'layout-terminal',
-  theme: CURRENT_THEME_ID,
+  theme: defaultThemeAlias('current'),
   Preview: TerminalPreview,
 };
 
@@ -475,7 +476,7 @@ export interface LookRecord {
 
 export interface Look {
   layout: LayoutInfo;
-  /** A scheme id (`SCHEME_CHOICES`): the user's choice, or the default scheme (Terminal Dracula). */
+  /** A scheme id (`SCHEME_CHOICES`): the user's choice, or the layout's own default scheme (LOOK286). */
   themeId: string;
   mode: ThemeMode;
   /** Percent of the base type scale. */
@@ -487,7 +488,7 @@ export interface Look {
 const TEXT_SIZES: readonly number[] = TEXT_SIZE_STEPS;
 
 /**
- * The look a record asks for, with the contract defaults (CRSP468, CRSP558): layout `radar`, the layout's default theme,
+ * The look a record asks for, with the contract defaults (CRSP468, CRSP558, D469): layout Terminal, the layout's own scheme,
  * mode `system`, text size 100, graphs `blocks`. A value that is missing, of the wrong type or not known falls back
  * to its default, so an old record never breaks the page. Pure: no server call, no page change.
  */
@@ -497,12 +498,13 @@ export function resolveLook(
 ): Look {
   const r = record ?? {};
   const layout = layoutOf(r.layout, layouts);
-  // A scheme is free of its layout (D461): every registered layout's `theme` is Terminal Dracula, so `default`, a missing or an unknown value paint it.
+  // A picked scheme paints whatever the layout (D461). `default`, a missing or an unknown value paint the layout's own
+  // scheme (LOOK286): `<slug>-default`, and Terminal Dracula for Terminal's `current-default`.
   const wanted = r.theme;
   const themeId =
     typeof wanted === 'string' && SCHEME_CHOICES.some((t) => t.id === wanted)
       ? wanted
-      : layout.theme;
+      : resolveSchemeId(layout.theme);
   const mode: ThemeMode =
     r.mode === 'dark' || r.mode === 'light' || r.mode === 'system' ? r.mode : 'system';
   const textSize =

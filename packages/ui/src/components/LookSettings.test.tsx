@@ -18,8 +18,8 @@ const look: LookValue = {
   graphs: 'blocks',
 };
 const two = [
-  { slug: 'current', theme: 'terminal-dracula', preview: <i>a</i> },
-  { slug: 'neon', theme: 'nord', preview: <i>b</i> },
+  { slug: 'current', theme: 'current-default', preview: <i>a</i> },
+  { slug: 'neon', theme: 'neon-default', preview: <i>b</i> },
 ];
 
 describe('Layout picker', () => {
@@ -118,7 +118,7 @@ describe('Look settings', () => {
   it('lists the layout, colour scheme, graphs, text size and mode in that order, one change per pick', () => {
     const onChange = vi.fn();
     render(<LookSettings look={look} layouts={two} onChange={onChange} />);
-    const names = ['Layout', 'Colour themes', 'Graphs', 'Text size', 'Mode'];
+    const names = ['Layout', 'Colour scheme', 'Graphs', 'Text size', 'Mode'];
     const els = names.map((n) =>
       n === 'Text size'
         ? screen.getByRole('radiogroup', { name: n })
@@ -129,7 +129,7 @@ describe('Look settings', () => {
         els[i - 1]!.compareDocumentPosition(els[i]!) & Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Neon/ }));
-    expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon' });
+    expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon', theme: 'neon-default' });
     fireEvent.click(screen.getByRole('radio', { name: /^Nord/ }));
     expect(onChange).toHaveBeenLastCalledWith({ theme: 'nord' });
     fireEvent.click(screen.getByRole('radio', { name: 'Dots' }));
@@ -140,7 +140,7 @@ describe('Look settings', () => {
     expect(onChange).toHaveBeenLastCalledWith({ mode: 'light' });
   });
 
-  it('offers the 22 colour schemes in three groups, whatever the layout (D459, D461)', () => {
+  it('offers the 21 colour schemes in one list with no Default entry, whatever the layout (LOOK287)', () => {
     const group = (name: string) =>
       within(screen.getByRole('group', { name }))
         .getAllByRole('radio')
@@ -150,17 +150,22 @@ describe('Look settings', () => {
       render(
         <LookSettings look={{ ...look, layout }} layouts={two} onChange={() => {}} />,
       );
-      expect(group('Colour themes')).toEqual([
-        'default',
+      expect(screen.queryByRole('group', { name: 'Colour themes' })).toBeNull();
+      expect(screen.queryByRole('group', { name: 'Terminal palettes' })).toBeNull();
+      expect(screen.queryByRole('group', { name: 'Layout palettes' })).toBeNull();
+      expect(group('Colour scheme')).toEqual([
         'phosphor',
         'tokyo-night',
         'catppuccin',
         'gruvbox',
         'solarized',
         'nord',
-      ]);
-      expect(group('Terminal palettes')).toHaveLength(6);
-      expect(group('Layout palettes')).toEqual([
+        'terminal-green',
+        'terminal-amber',
+        'terminal-ice',
+        'terminal-btop',
+        'terminal-dracula',
+        'terminal-mocha',
         'radar-default',
         'bulletin-default',
         'phosphor-default',
@@ -172,20 +177,34 @@ describe('Look settings', () => {
         'sheet-default',
       ]);
     }
-    expect(screen.getByRole('radio', { name: /^Default colours/ })).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: /^Default colours/ })).toBeNull();
+    expect(screen.queryByRole('radio', { name: /^Terminal / })).toBeNull();
+    expect(screen.getByRole('radio', { name: /^Dracula/ })).toBeTruthy();
     expect(screen.getByRole('radio', { name: /^Phosphor CRT palette/ })).toBeTruthy();
   });
 
-  it('picking a layout sends the layout only, picking a scheme sends the scheme only (D469)', () => {
+  it('picking a layout sends the layout with its own scheme, picking a scheme sends the scheme only (LOOK286)', () => {
     const onChange = vi.fn();
     render(<LookSettings look={look} layouts={two} onChange={onChange} />);
     fireEvent.click(screen.getByRole('radio', { name: /^Radar palette/ }));
     expect(onChange).toHaveBeenLastCalledWith({ theme: 'radar-default' });
     fireEvent.click(screen.getByRole('button', { name: /Neon/ }));
-    expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon' });
+    expect(onChange).toHaveBeenLastCalledWith({ layout: 'neon', theme: 'neon-default' });
   });
 
-  it('names the Theme under the two lists: layout · scheme', () => {
+  it('checks the scheme a stored default paints: Dracula for default and current-default (LOOK287)', () => {
+    for (const theme of ['default', 'current-default']) {
+      cleanup();
+      render(
+        <LookSettings look={{ ...look, theme }} layouts={two} onChange={() => {}} />,
+      );
+      expect(
+        screen.getByRole<HTMLInputElement>('radio', { name: /^Dracula/ }).checked,
+      ).toBe(true);
+    }
+  });
+
+  it('names the Theme under the list: layout · scheme', () => {
     const { rerender } = render(
       <LookSettings look={look} layouts={two} onChange={() => {}} />,
     );
@@ -214,10 +233,10 @@ describe('Look settings', () => {
     );
     expect(
       container.querySelectorAll('.ds-theme-swatch[data-theme="dark"]'),
-    ).toHaveLength(22);
+    ).toHaveLength(21);
     expect(
       container.querySelectorAll('.ds-theme-swatch[data-theme="light"]'),
-    ).toHaveLength(22);
+    ).toHaveLength(21);
   });
 });
 

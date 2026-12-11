@@ -6,7 +6,7 @@
 //    account button has the person icon and the GitHub dot; the controls end at the header's right padding edge.
 // C. The logo is not smaller than the original design's title.
 // D. Every item of the header lies inside the header box: nothing drops below or overlaps its bottom rule.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { signedIn } from './fixtures';
 
 const LAYOUTS = [
@@ -166,40 +166,53 @@ function measure(page: Page): Promise<Topbar> {
   });
 }
 
-test('every layout and width: CRSP only, controls right in the D466 order, nothing outside the header', async ({
-  context,
-}) => {
-  test.slow();
-  for (const layout of LAYOUTS)
-    for (const width of WIDTHS) {
-      const at = `${layout} at ${width} px`;
-      const page = await context.newPage();
-      await open(page, layout, width);
-      const t = await measure(page);
-      // A
-      expect(t.text, at).not.toMatch(/CI Runners Shared Pool/i);
-      await expect(page.locator('header.ds-header .ds-header__product')).toHaveAttribute(
-        'aria-label',
-        'CI Runners Shared Pool',
-      );
-      expect(t.role, at).toBe(0);
-      // B (D466: replaces the CRSP792 order version, account, Commands)
-      expect(t.version.left, at).toBeLessThan(t.commands.left);
-      expect(t.commands.left, at).toBeLessThan(t.user.left);
-      expect(Math.abs(t.user.top - t.commands.top), at).toBeLessThanOrEqual(1);
-      expect(Math.abs(t.user.bottom - t.commands.bottom), at).toBeLessThanOrEqual(1);
-      expect(
-        Math.abs(t.header.right - t.padRight - t.user.right),
-        at,
-      ).toBeLessThanOrEqual(1);
-      if (width >= 1050)
-        expect(t.version.left, at).toBeGreaterThan((t.header.left + t.header.right) / 2);
-      expect(t.hasIcon, at).toBe(true);
-      expect(t.hasDot, at).toBe(true);
-      // C: the logo is now a CSS mask on the frame; its drawn height is measured, not the title text.
-      expect(t.logoHeight, at).toBeGreaterThanOrEqual(tallOrFont(layout) - 1);
-      // D
-      expect(t.outside, at).toEqual([]);
-      await page.close();
-    }
+/** Each case runs in a page of its own, as it did when it was a test of its own. */
+async function inOwnPage(browser: Browser, check: (page: Page) => Promise<void>) {
+  const context = await browser.newContext();
+  try {
+    await check(await context.newPage());
+  } finally {
+    await context.close();
+  }
+}
+
+// OPS107 (TC-1): every layout at every width is one step of one test, so a failure names its case.
+const CASES = LAYOUTS.flatMap((layout) => WIDTHS.map((width) => ({ layout, width })));
+
+test.describe(() => {
+  // The same 30 s per case each case had as a test of its own.
+  test.describe.configure({ timeout: CASES.length * 30_000 });
+
+  test('every layout at 360, 393, 1050 and 1300 px: CRSP only, controls right in the D466 order, nothing outside the header', async ({
+    browser,
+  }) => {
+    for (const { layout, width } of CASES)
+      await test.step(`${layout} topbar at ${width} px`, () =>
+        inOwnPage(browser, async (page) => {
+          await open(page, layout, width);
+          const t = await measure(page);
+          // A
+          expect(t.text).not.toMatch(/CI Runners Shared Pool/i);
+          await expect(
+            page.locator('header.ds-header .ds-header__product'),
+          ).toHaveAttribute('aria-label', 'CI Runners Shared Pool');
+          expect(t.role).toBe(0);
+          // B (D466: replaces the CRSP792 order version, account, Commands)
+          expect(t.version.left).toBeLessThan(t.commands.left);
+          expect(t.commands.left).toBeLessThan(t.user.left);
+          expect(Math.abs(t.user.top - t.commands.top)).toBeLessThanOrEqual(1);
+          expect(Math.abs(t.user.bottom - t.commands.bottom)).toBeLessThanOrEqual(1);
+          expect(
+            Math.abs(t.header.right - t.padRight - t.user.right),
+          ).toBeLessThanOrEqual(1);
+          if (width >= 1050)
+            expect(t.version.left).toBeGreaterThan((t.header.left + t.header.right) / 2);
+          expect(t.hasIcon).toBe(true);
+          expect(t.hasDot).toBe(true);
+          // C: the logo is now a CSS mask on the frame; its drawn height is measured, not the title text.
+          expect(t.logoHeight).toBeGreaterThanOrEqual(tallOrFont(layout) - 1);
+          // D
+          expect(t.outside).toEqual([]);
+        }));
+  });
 });

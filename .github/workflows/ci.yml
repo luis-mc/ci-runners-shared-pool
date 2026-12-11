@@ -306,6 +306,17 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: python3 scripts/ci/gitleaksignore_guard.py --base "origin/${BASE_REF}"
 
+      # OPS107 (D245): the test cost lint the branch gate runs, strict, with the same committed baseline
+      # (scripts/delivery/test-cost-baseline.json), so main cannot merge a new finding. On a pull request a
+      # baselined line that the change touches loses its cover, as in the gate.
+      - name: Test cost lint (strict)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          args=(--root . --strict)
+          if [ -n "${BASE_REF}" ]; then args+=(--base "origin/${BASE_REF}"); fi
+          python3 scripts/delivery/test_cost_lint.py "${args[@]}"
+
       - name: CI scripts unit tests
         run: |
           # CRSP319: a cold module cache (no main entry yet) would download inside the 10 s

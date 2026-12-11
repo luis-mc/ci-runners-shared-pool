@@ -1,5 +1,5 @@
 // CRSP430, LOOK265 (D461, D469): a new user opens in Terminal with Dracula, dark; a saved choice keeps winning. On
-// Settings, Look the Colour scheme lists Terminal Dracula as a Terminal palette and the Theme line says "Terminal · Dracula".
+// Settings, Look the Colour scheme list checks Dracula (named without "Terminal", LOOK287) and the Theme line says "Terminal · Dracula".
 // D461 replaces the old assertions that a saved look was read from the old browser keys: those keys and a mirror
 // without `v: 2` are ignored once, and nothing is sent to the server for them.
 import { expect, test } from '@playwright/test';
@@ -28,7 +28,7 @@ test.describe('default theme', () => {
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-theme', 'dark');
-    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Dracula/ })).toBeChecked();
     await expect(page.getByText('Theme: Terminal · Dracula')).toBeVisible();
   });
 
@@ -48,7 +48,7 @@ test.describe('default theme', () => {
     await page.goto('/settings/appearance');
     await headingShown(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-pal', /.*/);
-    await expect(page.getByRole('radio', { name: /^Terminal Green/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Green/ })).toBeChecked();
   });
 
   test('the old browser keys are ignored and never sent (D461)', async ({ page }) => {
@@ -67,7 +67,7 @@ test.describe('default theme', () => {
     await headingShown(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme-name', 'terminal');
     await expect(page.locator('html')).toHaveAttribute('data-pal', 'dracula');
-    await expect(page.getByRole('radio', { name: /^Terminal Dracula/ })).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Dracula/ })).toBeChecked();
     expect(puts).toEqual([]);
   });
 });
