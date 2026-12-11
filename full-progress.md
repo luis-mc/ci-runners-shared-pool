@@ -21,10 +21,10 @@ gantt
   R153 agents :done, r153p0, 2026-12-11T04:57, 2026-12-11T05:45
   R153 join :done, r153p1, 2026-12-11T05:55, 2026-12-11T06:18
   R153 ci :done, r153p2, 2026-12-11T06:18, 2026-12-11T06:32
-  R153 fix :active, r153p3, 2026-12-11T06:39, 2026-12-11T07:15
-  R153 ci :r153p4, 2026-12-11T07:15, 2026-12-11T07:30
-  R153 merge :r153p5, 2026-12-11T07:30, 2026-12-11T07:35
-  R153 Live :milestone, r153m, 2026-12-11T07:35, 0m
+  R153 fix :active, r153p3, 2026-12-11T06:39, 2026-12-11T07:50
+  R153 ci :r153p4, 2026-12-11T07:50, 2026-12-11T08:05
+  R153 merge :r153p5, 2026-12-11T08:05, 2026-12-11T08:10
+  R153 Live :milestone, r153m, 2026-12-11T08:10, 0m
 ```
 
 ### RELEASE-153 — Release: console Look settings fix
@@ -34,7 +34,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~07:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~08:10**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
 **RELEASE-153 CI as of 07:09 UTC** · CI 6 workflows: 1 failed, 5 passed
 
@@ -52,13 +52,13 @@ gantt
 | <sub>Agents</sub> | <sub>04:57</sub> | <sub>05:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>05:55</sub> | <sub>06:18</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>06:18</sub> | <sub>06:32</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>07:15</sub> | <sub>07:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>07:30</sub> | <sub>07:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>08:05</sub> | <sub>08:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS108`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>11 Dec ~07:15</sub> | <sub>—</sub> |
+| <sub>`OPS108`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>11 Dec ~07:50</sub> | <sub>—</sub> |
 | <sub>`LOOK286`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
 | <sub>`LOOK287`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec</sub> | <sub>—</sub> |
 | <sub>`OPS107`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>11 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
