@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 08:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 08:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -24,7 +24,7 @@ gantt
   R153 fix :done, r153p3, 2026-12-11T06:39, 2026-12-11T07:50
   R153 ci :done, r153p4, 2026-12-11T07:50, 2026-12-11T08:05
   R153 merge :done, r153p5, 2026-12-11T08:05, 2026-12-11T08:06
-  R153 install :active, r153p6, 2026-12-11T08:10, 2026-12-11T08:30
+  R153 install :done, r153p6, 2026-12-11T08:10, 2026-12-11T08:30
   R153 Live :milestone, r153m, 2026-12-11T08:30, 0m
 ```
 
@@ -37,7 +37,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~08:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
-**RELEASE-153 CI as of 08:29 UTC** · CI 7 workflows: 7 passed
+**RELEASE-153 CI as of 08:39 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -57,7 +57,7 @@ gantt
 | <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>08:05</sub> | <sub>08:06</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>08:10</sub> | <sub>08:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>08:10</sub> | <sub>08:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -291,7 +291,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (94)
+## Shipped in the last 48 hours (93)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -391,7 +391,6 @@ gantt
 | <sub>`LOOK239`</sub> | <sub>e2e time: a11y and action-bar open each page once per screen</sub> | <sub>LOOK235</sub> | <sub>09 Dec 10:51</sub> |
 | <sub>`CRSP764`</sub> | <sub>RELEASE-134: Doctor and Analytics extras, settings reload fix</sub> | <sub>RELEASE-134</sub> | <sub>09 Dec 10:50</sub> |
 | <sub>`LOOK235`</sub> | <sub>RELEASE-135: job log sign-out fix, repository and machine issues parity</sub> | <sub>RELEASE-135</sub> | <sub>09 Dec 10:50</sub> |
-| <sub>`LOOK243`</sub> | <sub>CI test-time audit: every test suite, ranked optimizations</sub> | <sub>—</sub> | <sub>09 Dec 08:29</sub> |
 
 </details>
 
