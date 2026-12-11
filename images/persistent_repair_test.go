@@ -32,6 +32,7 @@ func (s *sup) quickEnd(since time.Time) {
 }
 
 func TestCheckRunnerSetsAsideEmptyEntryFiles(t *testing.T) {
+	t.Parallel()
 	for _, f := range []string{"run.sh", "config.sh", "safe_sleep.sh", "bin/Runner.Listener"} {
 		t.Run(f, func(t *testing.T) {
 			r := newLayerRig(t)
@@ -63,6 +64,7 @@ func TestCheckRunnerSetsAsideEmptyEntryFiles(t *testing.T) {
 }
 
 func TestCheckRunnerKeepsAFolderWithFilledFiles(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.mk(filepath.Join(r.state, "fine", "bin"))
 	for _, n := range []string{"run.sh", "config.sh", "bin/Runner.Listener"} {
@@ -74,6 +76,7 @@ func TestCheckRunnerKeepsAFolderWithFilledFiles(t *testing.T) {
 }
 
 func TestCheckRunnerLeavesABusyRunnerWithEmptyFilesAlone(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.mk(filepath.Join(r.state, "busy1"))
 	r.write(filepath.Join(r.state, "busy1", "run.sh"), "", 0o755)
@@ -85,6 +88,7 @@ func TestCheckRunnerLeavesABusyRunnerWithEmptyFilesAlone(t *testing.T) {
 }
 
 func TestSupervisorSetsAsideARunnerWhoseListenerEndsAtOnceAgainAndAgain(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.installCheck()
 	for i := 1; i < 5; i++ {
@@ -118,6 +122,7 @@ func TestSupervisorSetsAsideARunnerWhoseListenerEndsAtOnceAgainAndAgain(t *testi
 }
 
 func TestSupervisorCountsOnlyListenersThatEndInARow(t *testing.T) {
+	t.Parallel()
 	s := newSup(t)
 	s.installCheck()
 	for i := 0; i < 4; i++ {
@@ -140,6 +145,7 @@ func TestSupervisorCountsOnlyListenersThatEndInARow(t *testing.T) {
 }
 
 func TestAddRunnerSyncsAfterTheCopyAndAfterTheRegistration(t *testing.T) {
+	t.Parallel()
 	a := newAddRig(t, "exit 0")
 	fakes := t.TempDir()
 	log := filepath.Join(fakes, "sync.log")

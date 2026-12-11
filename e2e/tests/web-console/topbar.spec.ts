@@ -166,32 +166,37 @@ function measure(page: Page): Promise<Topbar> {
   });
 }
 
-for (const layout of LAYOUTS)
-  for (const width of WIDTHS)
-    test(`${layout} topbar at ${width} px: CRSP only, controls right in the D466 order, nothing outside the header`, async ({
-      page,
-    }) => {
+test('every layout and width: CRSP only, controls right in the D466 order, nothing outside the header', async ({
+  context,
+}) => {
+  test.slow();
+  for (const layout of LAYOUTS)
+    for (const width of WIDTHS) {
+      const at = `${layout} at ${width} px`;
+      const page = await context.newPage();
       await open(page, layout, width);
       const t = await measure(page);
       // A
-      expect(t.text).not.toMatch(/CI Runners Shared Pool/i);
+      expect(t.text, at).not.toMatch(/CI Runners Shared Pool/i);
       await expect(page.locator('header.ds-header .ds-header__product')).toHaveAttribute(
         'aria-label',
         'CI Runners Shared Pool',
       );
-      expect(t.role).toBe(0);
+      expect(t.role, at).toBe(0);
       // B (D466: replaces the CRSP792 order version, account, Commands)
-      expect(t.version.left).toBeLessThan(t.commands.left);
-      expect(t.commands.left).toBeLessThan(t.user.left);
-      expect(Math.abs(t.user.top - t.commands.top)).toBeLessThanOrEqual(1);
-      expect(Math.abs(t.user.bottom - t.commands.bottom)).toBeLessThanOrEqual(1);
-      expect(Math.abs(t.header.right - t.padRight - t.user.right)).toBeLessThanOrEqual(1);
+      expect(t.version.left, at).toBeLessThan(t.commands.left);
+      expect(t.commands.left, at).toBeLessThan(t.user.left);
+      expect(Math.abs(t.user.top - t.commands.top), at).toBeLessThanOrEqual(1);
+      expect(Math.abs(t.user.bottom - t.commands.bottom), at).toBeLessThanOrEqual(1);
+      expect(Math.abs(t.header.right - t.padRight - t.user.right), at).toBeLessThanOrEqual(1);
       if (width >= 1050)
-        expect(t.version.left).toBeGreaterThan((t.header.left + t.header.right) / 2);
-      expect(t.hasIcon).toBe(true);
-      expect(t.hasDot).toBe(true);
+        expect(t.version.left, at).toBeGreaterThan((t.header.left + t.header.right) / 2);
+      expect(t.hasIcon, at).toBe(true);
+      expect(t.hasDot, at).toBe(true);
       // C: the logo is now a CSS mask on the frame; its drawn height is measured, not the title text.
-      expect(t.logoHeight).toBeGreaterThanOrEqual(tallOrFont(layout) - 1);
+      expect(t.logoHeight, at).toBeGreaterThanOrEqual(tallOrFont(layout) - 1);
       // D
-      expect(t.outside).toEqual([]);
-    });
+      expect(t.outside, at).toEqual([]);
+      await page.close();
+    }
+});

@@ -35,8 +35,8 @@ async function open(page: Page, layout: string) {
     })
     .install(page);
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
   await expect(page.locator('header.ds-header')).toHaveCount(1);
+  await expect(page.locator('main .ds-h1').first()).toBeVisible();
 }
 
 for (const layout of LAYOUTS) {

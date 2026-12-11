@@ -42,29 +42,34 @@ for (const path of ['/runs', '/jobs']) {
       ).toBeVisible();
     });
 
-    for (const v of VIEWS) {
-      test(`${v.tab} draws its picture`, async ({ page }) => {
-        const errors: string[] = [];
-        page.on('pageerror', (e) => errors.push(e.message));
-        page.on('console', (m) => {
-          // A request the mock has no answer for is the mock's gap, not the page's error.
-          if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
-            errors.push(m.text());
-        });
-        await api().install(page);
-        await page.goto(path);
+    test('every view draws its picture', async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        // A request the mock has no answer for is the mock's gap, not the page's error.
+        if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
+          errors.push(m.text());
+      });
+      await api().install(page);
+      await page.goto(path);
+      for (const v of VIEWS) {
         await rowOf(page).getByRole('tab', { name: v.tab, exact: true }).click();
         await expect(
           rowOf(page).getByRole('tab', { name: v.tab, exact: true, selected: true }),
+          v.tab,
         ).toBeVisible();
-        expect(new URL(page.url()).searchParams.get('view')).toBe(v.id);
-        await expect(page.getByRole('main').getByText(v.landmark).first()).toBeVisible();
+        expect(new URL(page.url()).searchParams.get('view'), v.tab).toBe(v.id);
+        await expect(
+          page.getByRole('main').getByText(v.landmark).first(),
+          v.tab,
+        ).toBeVisible();
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          v.tab,
         ).toBe(true);
-        expect(errors).toEqual([]);
-      });
-    }
+        expect(errors, v.tab).toEqual([]);
+      }
+    });
   });
 }
 

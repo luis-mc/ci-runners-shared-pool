@@ -47,18 +47,20 @@ async function open(page: Page, layout: Slug, width: number, path: string) {
     .on('GET', '/api/v1/jobs', { items: [], total: 0, stale: { stale: false } })
     .install(page);
   await page.goto(path);
-  await page.waitForLoadState('networkidle');
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('header.ds-header')).toHaveCount(1);
   await expect(page.locator('main .ds-h1').first()).toBeVisible();
 }
 
-for (const layout of LAYOUTS)
-  for (const width of WIDTHS)
-    for (const path of PAGES)
-      test(`${layout} ${path} at ${width} px: one title mark, no lead, no command line, live mark in the top bar`, async ({
-        page,
-      }) => {
+test('every layout, width and page: one title mark, no lead, no command line, live mark in the top bar', async ({
+  context,
+}) => {
+  test.slow();
+  for (const layout of LAYOUTS)
+    for (const width of WIDTHS)
+      for (const path of PAGES) {
+        const at = `${layout} ${path} at ${width} px`;
+        const page = await context.newPage();
         await open(page, layout, width, path);
         const m = await page.evaluate(() => {
           const h1 = document.querySelector('main .ds-h1') as HTMLElement;
@@ -85,20 +87,22 @@ for (const layout of LAYOUTS)
             liveInPage: document.querySelectorAll('main .ds-page-header__live').length,
           };
         });
-        expect(m.h1s).toBe(1);
-        expect(m.content).not.toBe('none');
-        expect(m.width).toBeGreaterThan(0);
+        expect(m.h1s, at).toBe(1);
+        expect(m.content, at).not.toBe('none');
+        expect(m.width, at).toBeGreaterThan(0);
         // The mark lies inside the title box: its top and bottom edges stay within 1 px of the box.
-        expect(Math.round(m.top)).toBeGreaterThanOrEqual(-1);
-        expect(Math.round(m.top + m.height)).toBeLessThanOrEqual(
+        expect(Math.round(m.top), at).toBeGreaterThanOrEqual(-1);
+        expect(Math.round(m.top + m.height), at).toBeLessThanOrEqual(
           Math.round(m.h1Height) + 1,
         );
-        expect(m.lead).toBe(0);
-        expect(m.cmdline).toBe(0);
+        expect(m.lead, at).toBe(0);
+        expect(m.cmdline, at).toBe(0);
         if (m.chipLeft !== null && m.verLeft !== null)
-          expect(m.chipLeft).toBeLessThan(m.verLeft);
-        expect(m.liveInPage).toBe(0);
-      });
+          expect(m.chipLeft, at).toBeLessThan(m.verLeft);
+        expect(m.liveInPage, at).toBe(0);
+      await page.close();
+      }
+});
 
 test('a Help article keeps its lead under the title (D468)', async ({ page }) => {
   await open(page, 'current', 1300, '/help/what');
