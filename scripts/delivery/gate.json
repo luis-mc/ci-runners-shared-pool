@@ -272,7 +272,7 @@
     {
       "name": "unit-go",
       "scope": "changed",
-      "run": "go test -short -timeout 10s ./...",
+      "run": "bash scripts/ci/go-test.sh -short",
       "track": "go",
       "paths": "go"
     }

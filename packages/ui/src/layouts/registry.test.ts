@@ -82,14 +82,17 @@ describe('registry', () => {
     expect(PENDING_LAYOUT_SLUGS).toEqual([]);
   });
 
-  it('gives each entry the one default scheme (free of the layout, D461) and a root class', () => {
+  it('gives each entry its own <slug>-default scheme (LOOK286) and a root class', () => {
     for (const l of LAYOUTS) {
-      expect(l.theme).toBe(DEFAULT_SCHEME_ID);
-      expect(THEME_CHOICES.map((t) => t.id)).toContain(l.theme);
+      expect(l.theme).toBe(defaultThemeAlias(l.slug));
       expect(l.rootClass).toMatch(/^layout-[a-z]+$/);
     }
+    // Every layout but Terminal offers its own scheme in the list; Terminal's paints Terminal Dracula (D469).
+    for (const l of LAYOUTS.slice(1))
+      expect(SCHEME_CHOICES.map((t) => t.id)).toContain(l.theme);
     expect(LAYOUTS[0]?.rootClass).toBe('layout-terminal');
-    expect(LAYOUTS[0]?.theme).toBe('terminal-dracula');
+    expect(LAYOUTS[0]?.theme).toBe('current-default');
+    expect(resolveSchemeId(LAYOUTS[0]?.theme)).toBe('terminal-dracula');
   });
 
   it('mounts the same Frame for every layout, with the same frame features, and no screen or Jobs flag (D442, D467, D474)', () => {
@@ -115,7 +118,7 @@ describe('registry', () => {
     expect(TERMINAL_LAYOUT.slug).toBe('current');
     expect(TERMINAL_LAYOUT.Preview).toBe(LAYOUTS[0]?.Preview);
     expect(TERMINAL_LAYOUT).not.toHaveProperty('Frame');
-    expect(TERMINAL_LAYOUT.theme).toBe(DEFAULT_SCHEME_ID);
+    expect(TERMINAL_LAYOUT.theme).toBe('current-default');
   });
 
   it('keeps the test layout out of the registry', () => {
@@ -144,7 +147,7 @@ describe('registry', () => {
 });
 
 describe('colour schemes (D459, D461)', () => {
-  it('are default + the 12 themes + the 9 layout palettes (21 choices, 22 ids)', () => {
+  it('are the 12 themes + the 9 layout palettes (21 choices; the word default is stored, not offered, LOOK287)', () => {
     expect(SCHEME_CHOICES).toHaveLength(21);
     expect(new Set(SCHEME_CHOICES.map((s) => s.id)).size).toBe(21);
     expect(SCHEME_CHOICES.slice(0, 12).map((s) => s.id)).toEqual(
@@ -173,16 +176,19 @@ describe('colour schemes (D459, D461)', () => {
     expect(resolveSchemeId('radar-default')).toBe('radar-default');
   });
 
-  it('are free of the layout: every registered layout resolves the same scheme for the same record', () => {
-    for (const theme of [
-      'default',
-      'nord',
-      'pixel-default',
-      'terminal-amber',
-      undefined,
-    ]) {
+  it('keep a picked scheme under every layout (D461)', () => {
+    for (const theme of ['nord', 'pixel-default', 'terminal-amber']) {
       const ids = LAYOUT_ORDER.map((layout) => resolveLook({ layout, theme }).themeId);
-      expect(new Set(ids).size).toBe(1);
+      expect(new Set(ids)).toEqual(new Set([theme]));
+    }
+  });
+
+  it("paint the layout's own scheme for default, a missing or an unknown value (LOOK286)", () => {
+    for (const theme of ['default', undefined, 'gone']) {
+      for (const layout of LAYOUT_ORDER) {
+        const want = layout === 'current' ? DEFAULT_SCHEME_ID : `${layout}-default`;
+        expect(resolveLook({ layout, theme }).themeId).toBe(want);
+      }
     }
   });
 });
