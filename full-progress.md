@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 10:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 10:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**182**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**43**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**182**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**43**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -20,12 +20,10 @@ gantt
   section RELEASE-153
   R153 agents :done, r153p0, 2026-12-11T04:57, 2026-12-11T05:45
   R153 join :done, r153p1, 2026-12-11T05:55, 2026-12-11T06:18
-  R153 ci :done, r153p2, 2026-12-11T06:18, 2026-12-11T06:32
-  R153 fix :done, r153p3, 2026-12-11T06:39, 2026-12-11T07:50
-  R153 ci :done, r153p4, 2026-12-11T07:50, 2026-12-11T08:05
-  R153 merge :done, r153p5, 2026-12-11T08:05, 2026-12-11T08:06
-  R153 install :done, r153p6, 2026-12-11T08:10, 2026-12-11T08:30
-  R153 Live :milestone, r153m, 2026-12-11T08:30, 0m
+  R153 ci :done, r153p2, 2026-12-11T06:18, 2026-12-11T08:05
+  R153 merge :done, r153p3, 2026-12-11T08:05, 2026-12-11T10:05
+  R153 install :active, r153p4, 2026-12-11T10:05, 2026-12-11T10:40
+  R153 Live :milestone, r153m, 2026-12-11T10:40, 0m
 ```
 
 ### RELEASE-153 — Release: console Look settings fix
@@ -35,9 +33,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~08:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
-**RELEASE-153 CI as of 10:08 UTC** · CI 7 workflows: 7 passed
+**RELEASE-153 CI as of 10:09 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -53,11 +51,9 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>04:57</sub> | <sub>05:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>05:55</sub> | <sub>06:18</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>06:18</sub> | <sub>06:32</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Fix</sub> | <sub>06:39</sub> | <sub>07:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>07:50</sub> | <sub>08:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>08:05</sub> | <sub>08:06</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>08:10</sub> | <sub>08:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>06:18</sub> | <sub>08:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>08:05</sub> | <sub>10:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:05</sub> | <sub>10:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -67,6 +63,17 @@ gantt
 | <sub>`OPS108`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>11 Dec</sub> | <sub>—</sub> |
 
 </details>
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`OPS109`</sub> | <sub>Pool container uses all 20 CPU cores while idle</sub> | <sub>11 Dec ~10:40</sub> | <sub>read-only look inside the container ~30 min; no stop without owner yes</sub> |
 
 </details>
 
@@ -394,7 +401,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1326)
+## All tasks by feature (1327)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -403,7 +410,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>49</sub> | <sub>239</sub> | <sub>298</sub> | <sub>81%</sub> |
-| <sub>operations</sub> | <sub>4</sub> | <sub>2</sub> | <sub>96</sub> | <sub>108</sub> | <sub>94%</sub> |
+| <sub>operations</sub> | <sub>5</sub> | <sub>2</sub> | <sub>96</sub> | <sub>109</sub> | <sub>93%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
