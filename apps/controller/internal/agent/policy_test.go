@@ -182,7 +182,9 @@ func TestAcceptingReportAndCPUCapOverTheLink(t *testing.T) {
 	cfg.Gate = agent.NewGate(cfg.Sampler)
 	var mu sync.Mutex
 	pw := power.Mains
+	var skew time.Duration // moves the gate's clock past the power-reading cache instead of waiting for it to run out
 	cfg.Gate.SetPower(power.ReaderFunc(func(context.Context) power.State { mu.Lock(); defer mu.Unlock(); return pw }))
+	cfg.Gate.SetClock(func() time.Time { mu.Lock(); defer mu.Unlock(); return time.Now().Add(skew) })
 	cfg.PolicyEvery = 20 * time.Millisecond
 	rc := &recordedCap{res: cpucap.Result{State: cpucap.Applied, Targets: 1}}
 	cfg.CPUCap = rc
@@ -223,6 +225,7 @@ func TestAcceptingReportAndCPUCapOverTheLink(t *testing.T) {
 	// Unplug: on battery, with the reason and the battery fact.
 	mu.Lock()
 	pw = battery
+	skew += time.Minute
 	mu.Unlock()
 	waitFor(t, "on battery reported", func() bool {
 		p := c.Svc.Policy(id)
