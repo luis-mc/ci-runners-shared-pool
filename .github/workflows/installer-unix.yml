@@ -35,6 +35,10 @@ jobs:
     with:
       version: ${{ github.sha }}
       artifact-prefix: installer-bin-
+      # LOOK251 (OPT-21): the jobs below download only these two. The other four targets compile on every
+      # ci.yml run (its build job calls build.yml with all six).
+      targets: '["linux-amd64","darwin-arm64"]'
+      upload: '["linux-amd64","darwin-arm64"]'
 
   linux-packages:
     name: build deb and rpm

@@ -21,6 +21,18 @@ on:
         required: false
         default: crsp-
         type: string
+      # LOOK251 (OPT-21). Both are JSON arrays of <os>-<arch> as a string, because a workflow_call input
+      # cannot be an array. The defaults are all six targets, so ci.yml and release.yml are unchanged.
+      targets:
+        description: 'Targets to build, as a JSON array of <os>-<arch>'
+        required: false
+        default: '["linux-amd64","linux-arm64","windows-amd64","windows-arm64","darwin-amd64","darwin-arm64"]'
+        type: string
+      upload:
+        description: 'Built targets whose artifact is uploaded, as a JSON array of <os>-<arch>. The others are built as a compile check only.'
+        required: false
+        default: '["linux-amd64","linux-arm64","windows-amd64","windows-arm64","darwin-amd64","darwin-arm64"]'
+        type: string
 
 permissions:
   contents: read
@@ -30,7 +42,28 @@ jobs:
     name: web console
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
+      # LOOK251 (OPT-21): the legs to build (`targets`) and which of them upload (`upload`). A job-level `if`
+      # cannot read `matrix`, so this step builds the matrix include list.
+      - id: plan
+        env:
+          TARGETS: ${{ inputs.targets }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          all='[
+            {"goos":"linux","goarch":"amd64","runner":"ubuntu-latest","cgo":"0"},
+            {"goos":"linux","goarch":"arm64","runner":"ubuntu-latest","cgo":"0"},
+            {"goos":"windows","goarch":"amd64","runner":"ubuntu-latest","cgo":"0"},
+            {"goos":"windows","goarch":"arm64","runner":"ubuntu-latest","cgo":"0"},
+            {"goos":"darwin","goarch":"amd64","runner":"macos-latest","cgo":"1"},
+            {"goos":"darwin","goarch":"arm64","runner":"macos-latest","cgo":"1"}
+          ]'
+          matrix=$(jq -c --argjson t "$TARGETS" --argjson u "$UPLOAD" \
+            '[.[] | (.goos + "-" + .goarch) as $n | select($t | index($n)) | . + {upload: ($u | index($n) != null)}]' <<<"$all")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -59,13 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { goos: linux, goarch: amd64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: linux, goarch: arm64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: windows, goarch: amd64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: windows, goarch: arm64, runner: ubuntu-latest, cgo: '0' }
-          - { goos: darwin, goarch: amd64, runner: macos-latest, cgo: '1' }
-          - { goos: darwin, goarch: arm64, runner: macos-latest, cgo: '1' }
+        include: ${{ fromJSON(needs.web.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/go-cache
@@ -90,7 +117,8 @@ jobs:
           mkdir -p out
           go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" \
             -o "out/crsp${exe}" ./apps/controller/cmd/crsp
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - if: ${{ matrix.upload }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ inputs.artifact-prefix }}${{ matrix.goos }}-${{ matrix.goarch }}
           path: out/
