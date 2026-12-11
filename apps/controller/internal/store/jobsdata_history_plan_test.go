@@ -12,6 +12,11 @@ import (
 // seedDone writes 20,000 done jobs over 20 days, so a one-day window is a small slice of the done jobs.
 func seedDone(tb testing.TB, s *Store) {
 	tb.Helper()
+	withoutIndexes(tb, s, func() { seedDoneRows(tb, s) })
+}
+
+func seedDoneRows(tb testing.TB, s *Store) {
+	tb.Helper()
 	_, err := s.db.ExecContext(context.Background(), `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20000)
 		INSERT INTO jobs (repository_id, repository, run_id, run_attempt, workflow, name, job_ident, branch, state, result, machine_id, started_at, created_at, completed_at)
 		SELECT i % 40, 'o/r', i, 1, 'ci.yml', 'job' || i, 'k' || (i % 8), 'main', 'done', 'success', 'm1',
