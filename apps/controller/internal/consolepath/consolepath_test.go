@@ -1,6 +1,7 @@
 package consolepath
 
 import (
+	"bytes"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -113,6 +114,18 @@ func TestBuiltAddresses(t *testing.T) {
 // retired is an address that does not exist any more. No redirect answers it (D320).
 var retired = regexp.MustCompile(`^(/setup/|/pool/(now|jobs|runs|history|live|queue)(/|$|\?)|/shared-pool|/(machines|runners)(/|$|\?|#)|/repositories/[^h])`)
 
+// retiredFragments are the substrings every match of `retired` contains.
+var retiredFragments = [][]byte{[]byte("/setup/"), []byte("/pool/"), []byte("/shared-pool"), []byte("/machines"), []byte("/runners"), []byte("/repositories/")}
+
+func hasAny(src []byte, subs [][]byte) bool {
+	for _, s := range subs {
+		if bytes.Contains(src, s) {
+			return true
+		}
+	}
+	return false
+}
+
 // TestNoStrayConsolePath reads every Go source of the controller and fails on a string that names a retired console
 // address, or on a console address written outside this package that is not in the route list.
 func TestNoStrayConsolePath(t *testing.T) {
@@ -129,7 +142,12 @@ func TestNoStrayConsolePath(t *testing.T) {
 		if rerr != nil {
 			return rerr
 		}
-		f, perr := parser.ParseFile(token.NewFileSet(), p, src, 0)
+		// A retired address is one string literal holding one of these fragments; a source without any of
+		// them has no literal that `retired` can match, so it is not parsed.
+		if !hasAny(src, retiredFragments) {
+			return nil
+		}
+		f, perr := parser.ParseFile(token.NewFileSet(), p, src, parser.SkipObjectResolution)
 		if perr != nil {
 			return nil
 		}
