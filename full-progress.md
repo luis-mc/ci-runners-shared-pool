@@ -3,9 +3,9 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**4**</sub> | <sub>**11**</sub> | <sub>**61**</sub> |
+| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**61**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK322` Port snapshot waits for owner review of Pool and Radar screens
 
 ## Releases in flight (1)
 
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-154
-  R154 agents :r154p0, 2026-12-11T21:58, 2026-12-11T22:45
+  R154 agents :active, r154p0, 2026-12-11T21:58, 2026-12-11T22:45
   R154 join :r154p1, 2026-12-11T22:45, 2026-12-11T22:55
   R154 ci :r154p2, 2026-12-11T22:55, 2026-12-11T23:20
   R154 merge :r154p3, 2026-12-11T23:20, 2026-12-11T23:25
@@ -37,7 +37,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>21:58</sub> | <sub>22:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>21:58</sub> | <sub>22:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>22:45</sub> | <sub>22:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>22:55</sub> | <sub>23:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>23:20</sub> | <sub>23:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -48,6 +48,17 @@ gantt
 | <sub>`OPS111`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Idle runners stop spinning at full CPU; guard restarts a stuck one</sub> | <sub>11 Dec ~22:45</sub> | <sub>—</sub> |
 
 </details>
+
+</details>
+
+## Needs you (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>11 Dec ~19:25</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
@@ -62,7 +73,7 @@ gantt
 
 </details>
 
-## Waiting and on hold (3)
+## Waiting and on hold (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -71,7 +82,6 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`CRSP305`</sub> | <sub>PARKED: remote web app via tunnel</sub> | <sub>31 Dec; parked, no date</sub> | <sub>waits on lan-link and Comiclex migration</sub> |
-| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>11 Dec ~19:25</sub> | <sub>default ETA, other: 30 min</sub> |
 
 </details>
 
