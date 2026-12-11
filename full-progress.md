@@ -24,7 +24,7 @@ gantt
   R154 merge :r154p3, 2026-12-11T12:30, 2026-12-11T12:35
   R154 Live :milestone, r154m, 2026-12-11T12:35, 0m
   section RELEASE-155
-  R155 agents :r155p0, 2026-12-11T11:40, 2026-12-11T12:20
+  R155 agents :active, r155p0, 2026-12-11T11:40, 2026-12-11T12:20
   R155 ci :r155p1, 2026-12-11T12:20, 2026-12-11T12:45
   R155 merge :r155p2, 2026-12-11T12:45, 2026-12-11T12:50
   R155 Live :milestone, r155m, 2026-12-11T12:50, 0m
@@ -63,7 +63,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>11:40</sub> | <sub>12:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>11:40</sub> | <sub>12:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>12:20</sub> | <sub>12:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>12:45</sub> | <sub>12:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
