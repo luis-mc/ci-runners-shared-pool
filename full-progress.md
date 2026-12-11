@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 11:20 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 11:21 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**56**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**56**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -49,7 +49,7 @@ gantt
 
 </details>
 
-## Running outside a release (4)
+## Running outside a release (5)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -60,6 +60,7 @@ gantt
 | <sub>`LOOK306`</sub> | <sub>Prototype: run page keeps only More facts that add value</sub> | <sub>11 Dec ~11:55</sub> | <sub>local Sonnet: RunPage/RunMore/facts ~35 min, checks ~10 min</sub> |
 | <sub>`LOOK307`</sub> | <sub>Prototype: no CPU or memory metrics on run and job views</sub> | <sub>11 Dec ~12:05</sub> | <sub>added to LOOK306 agent: JobPanel facts + JobMore ~15 min</sub> |
 | <sub>`LOOK309`</sub> | <sub>Prototype: summary bar run state, phosphor failed pattern, legend swatches</sub> | <sub>11 Dec ~12:35</sub> | <sub>local Sonnet: RunJobsList, CSS, RowTimeline ~40 min, look303 guard ~10 min</sub> |
+| <sub>`LOOK311`</sub> | <sub>Prototype: run and job facts move to an Info tab</sub> | <sub>11 Dec ~12:40</sub> | <sub>added to LOOK306 agent: RunPage+JobPanel tabs ~25 min after its current work</sub> |
 
 </details>
 
@@ -383,7 +384,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1340)
+## All tasks by feature (1341)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -391,7 +392,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>8</sub> | <sub>47</sub> | <sub>249</sub> | <sub>309</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>9</sub> | <sub>47</sub> | <sub>249</sub> | <sub>310</sub> | <sub>81%</sub> |
 | <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>99</sub> | <sub>111</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
