@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 14:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 14:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-154
-  R154 agents :r154p0, 2026-12-11T14:55, 2026-12-11T15:10
+  R154 agents :active, r154p0, 2026-12-11T14:55, 2026-12-11T15:10
   R154 join :r154p1, 2026-12-11T15:10, 2026-12-11T15:20
   R154 ci :r154p2, 2026-12-11T15:20, 2026-12-11T15:45
   R154 merge :r154p3, 2026-12-11T15:45, 2026-12-11T15:50
@@ -27,8 +27,8 @@ gantt
   section RELEASE-155
   R155 agents :done, r155p0, 2026-12-11T11:38, 2026-12-11T14:15
   R155 join :done, r155p1, 2026-12-11T14:15, 2026-12-11T14:25
-  R155 ci :active, r155p2, 2026-12-11T14:25, 2026-12-11T14:50
-  R155 merge :r155p3, 2026-12-11T14:50, 2026-12-11T14:55
+  R155 ci :done, r155p2, 2026-12-11T14:25, 2026-12-11T14:50
+  R155 merge :done, r155p3, 2026-12-11T14:50, 2026-12-11T14:55
   R155 Live :milestone, r155m, 2026-12-11T14:55, 0m
 ```
 
@@ -43,7 +43,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>14:55</sub> | <sub>15:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>14:55</sub> | <sub>15:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>15:10</sub> | <sub>15:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>15:20</sub> | <sub>15:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>15:45</sub> | <sub>15:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -68,8 +68,8 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>11:38</sub> | <sub>14:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>14:15</sub> | <sub>14:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>14:25</sub> | <sub>14:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>14:50</sub> | <sub>14:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>14:25</sub> | <sub>14:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>14:50</sub> | <sub>14:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
