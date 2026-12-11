@@ -9,6 +9,8 @@ import { frames } from './ux-guards';
 // long name stays on one line at 360, 393 and 1300 px. CRSP405_SHOTS=<folder> keeps a picture of each state.
 const LONG = 'luis-mc/shared-product-framework';
 const OTHER = 'luis-mc/another-repository-with-a-long-name';
+// TIMING.planPollMs of the console: how often the page asks for the plan.
+const POLL_MS = 1000;
 
 const step = (id: string, repo: number, action: string, text: string, state: string) => ({
   id,
@@ -108,6 +110,9 @@ for (const size of [
   { width: 360, height: 780 },
 ]) {
   test(`pool off: the bars fill step by step at ${size.width} px`, async ({ page }) => {
+    // LOOK249 (OPT-30): the page asks for the plan every TIMING.planPollMs (1000 ms). The clock is faked, and each answer
+    // that changes is followed by one poll period run at once, so the test does not wait for the real second.
+    await page.clock.install();
     await page.setViewportSize(size);
     let current: unknown = FRAMES.planned;
     let release: () => void = () => {};
@@ -142,6 +147,7 @@ for (const size of [
         .filter({ hasText: word });
 
     current = FRAMES.start;
+    await page.clock.runFor(POLL_MS);
     await expect(bar).toHaveAttribute('aria-valuenow', '0', { timeout: 10_000 });
     await expect(counter(`0 of 2 repositories done. Now: ${LONG}`)).toBeVisible();
     await expect(
@@ -154,6 +160,7 @@ for (const size of [
     await shot(page, 'started', size.width);
 
     current = FRAMES.half;
+    await page.clock.runFor(POLL_MS);
     await expect
       .poll(async () => Number(await bar.getAttribute('aria-valuenow')), {
         timeout: 10_000,
@@ -168,6 +175,7 @@ for (const size of [
     // The page closes and opens again: the run goes on, and the step in hand is shown, never lost.
     current = FRAMES.second;
     await page.reload();
+    await page.clock.runFor(POLL_MS);
     await expect(counter(`1 of 2 repositories done. Now: ${OTHER}`)).toBeVisible({
       timeout: 10_000,
     });
@@ -177,6 +185,7 @@ for (const size of [
 
     current = FRAMES.done;
     release();
+    await page.clock.runFor(POLL_MS);
     await expect(page.getByText('The pool is off for 2 repositories.')).toBeVisible({
       timeout: 10_000,
     });

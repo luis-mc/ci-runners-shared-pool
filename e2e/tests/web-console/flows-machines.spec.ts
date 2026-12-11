@@ -3,6 +3,9 @@
 import { expect, test } from '@playwright/test';
 import { cache, failure, needingRecovery, runner, signedIn, type Call } from './fixtures';
 
+// TIMING.joinPollMs of the console: how often the page asks whether the machine has joined.
+const JOIN_POLL_MS = 2000;
+
 const join = (state: string, extra: object = {}) => ({
   id: 'j1',
   state,
@@ -38,6 +41,9 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
       joined ? join('joined', { machine_id: 'm1' }) : join('waiting'),
     );
   await mock.install(page);
+  // LOOK249 (OPT-30): the page asks for the join code every JOIN_POLL_MS (TIMING.joinPollMs). The clock is faked and the
+  // answer that changes is followed by one poll period run at once, so the test does not wait for the real seconds.
+  await page.clock.install();
   await page.goto('/pool/machines/add');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Add a machine' }),
@@ -53,6 +59,7 @@ test('Add a machine: Review, Joining with a one-time code, then Done with the ma
   await expect(page.locator('[data-primary][aria-busy="true"]')).toBeDisabled();
   expect(page.url()).not.toContain('ABCD-1234');
   joined = true;
+  await page.clock.runFor(JOIN_POLL_MS);
   await expect(page.getByText('The machine joined the pool.')).toBeVisible({
     timeout: 10_000,
   });
