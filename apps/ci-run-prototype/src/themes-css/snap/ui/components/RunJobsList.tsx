@@ -38,7 +38,9 @@ export function RunJobsList({
         <span className="ds-runflow__glyph" aria-hidden="true">
           {STATUS_GLYPH[n.status]}
         </span>
-        <span className="ds-runflow__name">{n.label}</span>
+        <span className="ds-runflow__name" title={n.label}>
+          {n.label}
+        </span>
         <span className="ds-runflow__sub">{n.sub ?? n.word}</span>
       </>
     );
@@ -94,7 +96,9 @@ export function RunJobsList({
           <span className="ds-runflow__glyph" aria-hidden="true">
             {STATUS_GLYPH[status]}
           </span>
-          <span className="ds-runflow__name">{g}</span>
+          <span className="ds-runflow__name" title={g}>
+            {g}
+          </span>
           <span className="ds-runflow__sub">
             {groupText(members.length, [...counts])}
           </span>
@@ -120,6 +124,9 @@ export function RunJobsList({
             data-list-row
             onClick={lead.onOpen}
           >
+            <span className="ds-runflow__glyph" aria-hidden="true">
+              {'\u2261'}
+            </span>
             <span className="ds-runflow__name">{lead.label}</span>
           </button>
         </li>

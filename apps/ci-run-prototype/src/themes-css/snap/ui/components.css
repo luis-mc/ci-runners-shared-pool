@@ -505,6 +505,11 @@ body {
 }
 /* LOOK222 (D363, D364): the compact page top. One title line (the title, the counts as muted ` · ` facts, the live dot
    with the time of the last change). CRSP745 moved it from the prototype for Doctor. */
+.ds-page-header__text {
+  /* LOOK296: a long title wraps inside its own column, so the actions stay on the title row at the end. */
+  flex: 1 1 20rem;
+  min-inline-size: 0;
+}
 .ds-page-header[data-compact] {
   row-gap: var(--ds-space-3);
 }
@@ -9210,7 +9215,7 @@ button.ds-runflow__node:hover {
   color: var(--ds-color-text);
   background: transparent;
   border: var(--ds-border-thin) solid transparent;
-  border-inline-start: var(--ds-tone-bar) solid var(--ds-color-border);
+  border-inline-start: var(--ds-tone-bar) solid transparent;
 }
 button.ds-jobslist__row {
   cursor: pointer;
@@ -9237,9 +9242,12 @@ button.ds-jobslist__row:hover {
   border-inline-start-color: var(--ds-color-primary);
 }
 .ds-jobslist__row .ds-runflow__name {
-  flex: 1 1 0;
+  flex: 1 1 auto;
   min-inline-size: 0;
-  overflow-wrap: anywhere;
+  /* LOOK296: one line; a name past the column cap is cut and the full name is in its title. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ds-jobslist__chevron {
   flex: none;
@@ -9590,7 +9598,7 @@ button.ds-stepboard__more {
    block on top. One section gap between the list and the content, and between the panes of the content. */
 .ds-sideframe {
   display: grid;
-  grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr);
+  grid-template-columns: fit-content(20rem) minmax(0, 1fr);
   gap: var(--ds-space-6);
   align-items: start;
   min-inline-size: 0;
@@ -9598,7 +9606,12 @@ button.ds-stepboard__more {
 .ds-sideframe__side {
   display: grid;
   gap: var(--ds-space-2);
-  min-inline-size: 0;
+  min-inline-size: 12rem;
+  /* LOOK296: the list stays in view while the right side scrolls. */
+  position: sticky;
+  inset-block-start: var(--ds-space-4);
+  max-block-size: calc(100vh - var(--ds-space-6));
+  overflow-y: auto;
 }
 .ds-sideframe__main {
   display: grid;
@@ -9610,4 +9623,27 @@ button.ds-stepboard__more {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-space-4);
   }
+  .ds-sideframe__side {
+    position: static;
+    max-block-size: none;
+    min-inline-size: 0;
+  }
+}
+
+/* LOOK296: a step's last log lines under its timeline row (LogSample.tsx). Tokens only. */
+.ds-log-sample {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--ds-font-mono, monospace);
+  font-size: var(--ds-size-code);
+}
+.ds-log-sample__line {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--ds-color-text);
+}
+.ds-log-sample__line[data-error] {
+  color: var(--ds-color-problem);
 }

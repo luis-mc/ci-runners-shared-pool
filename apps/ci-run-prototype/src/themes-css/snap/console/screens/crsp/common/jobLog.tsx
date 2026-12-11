@@ -152,6 +152,40 @@ async function readStep(
   return { lines, truncated };
 }
 
+/** LOOK296: the lines a step row shows: a failed step's first error and up to 4 lines before it, a running step's last 3.
+ * `undefined` while the lines load. */
+export function useStepSample(
+  jobId: number,
+  step: number,
+  failed: boolean,
+): { text: string; error?: boolean }[] | undefined {
+  const client = useClient();
+  const got = useLoad<{ text: string; error?: boolean }[]>(
+    async (signal) => {
+      try {
+        const page = await unwrap(
+          client.GET('/api/v1/jobs/{jobId}/log', {
+            params: { path: { jobId }, query: { step } },
+            signal,
+          }),
+        );
+        const all = page.lines
+          .filter((l) => !l.text.startsWith('##[endgroup]'))
+          .map((l) => ({ text: clean(l.text), error: kindOf(l) === 'error' }));
+        if (!failed) return all.slice(-3);
+        const at = all.findIndex((l) => l.error);
+        const end = at >= 0 ? at + 1 : all.length;
+        return all.slice(Math.max(0, end - 5), end);
+      } catch {
+        return [];
+      }
+    },
+    [jobId, step, failed],
+    [],
+  );
+  return got.result.state === 'ready' ? got.result.data : undefined;
+}
+
 /** The log of a job: the head at once, each step's lines when asked. */
 export function useLazyJobLog(jobId: number, state: string, enabled: boolean) {
   const client = useClient();

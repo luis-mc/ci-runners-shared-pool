@@ -2,10 +2,19 @@
 // a job is a header row like a run (state, repo, linked name, "run title · CI #n · started" at the right; second line: where
 // it runs, the bar, the bold time), flat, never grouped by run. Waiting jobs first (the longest wait on top), then running
 // jobs by start. Opening a job shows its steps as child rows on the same axis, ending with "Open the job and its log".
-import { Loading, Message, RowTimeline, TimelineRows, type TLGroup } from '@snap/ui';
+import {
+  Loading,
+  LogSample,
+  Message,
+  RowTimeline,
+  TimelineRows,
+  type LogSampleLine,
+  type TLGroup,
+} from '@snap/ui';
 import { useState } from 'react';
 import { clock, dur, repoShort } from './format';
 import { stepItems } from './jobTimeline';
+import { useStepSample } from './jobLog';
 import { jobPath } from './links';
 import { useJobView } from './model/hooks';
 import type { JobItem, JobView, RunView } from './model/types';
@@ -33,6 +42,27 @@ const whereOf = (j: JobItem): string => {
     : `${WORDS.jobOn} ${d.machineName}`;
 };
 
+/** A failed step opens to its error and the lines before it; a running step shows its last 3 lines (LOOK296). */
+function sampled(jobId: number, job: JobView, items: ReturnType<typeof stepItems>) {
+  return items.map((it) => {
+    const step = job.steps.find((s) => it.id === `${job.def.id}-s${s.n}`);
+    if (!step || (step.state !== 'failed' && step.state !== 'running')) return it;
+    return {
+      ...it,
+      startOpen: true,
+      detail: () => <StepSample jobId={jobId} step={step.n} failed={step.state === 'failed'} />,
+    };
+  });
+}
+
+function StepSample({ jobId, step, failed }: { jobId: number; step: number; failed: boolean }) {
+  const lines = useStepSample(jobId, step, failed);
+  if (lines === undefined) return <Loading what="Loading the last log lines" />;
+  if (lines.length === 0) return <Message tone="note">No log lines for this step yet.</Message>;
+  const shown: LogSampleLine[] = lines;
+  return <LogSample lines={shown} label={failed ? 'The error and the lines before it' : 'The last 3 log lines'} />;
+}
+
 /** A job's steps as child rows: read when the row opens, on the parent's axis. */
 function StepRows({
   id,
@@ -45,7 +75,7 @@ function StepRows({
 }) {
   const { job } = useJobView(id);
   if (job.state === 'ready')
-    return <TimelineRows items={stepItems(job.data, t)} pct={pct} />;
+    return <TimelineRows items={sampled(id, job.data, stepItems(job.data, t))} pct={pct} />;
   return (
     <li className="ds-row-timeline__open">
       {job.state === 'failed' ? (

@@ -3216,3 +3216,20 @@ Review prototype only (D328; owner decision D379, 07 Dec: "Wizard for both"). So
 | Removing | Removing (busy primary) · {step}: {n} of {all} · Let the running job(s) finish · Stop the running job(s) · Deregister {runner} · Remove the container / Remove the VM clone / Remove the runner service · Free the slot · Uninstall crsp · Stop crsp on the machine · Delete images and caches · Take it off the pool · This last step cannot stop. |
 | Paused, stopped, failed | Waiting for the running job(s) to end. Removing goes on by itself when it does. · Stop the job now · Stopped. What finished stays; Continue picks up where it stopped. · Continue · GitHub did not answer (503). The runner is still registered; nothing else was changed. · {machine} stopped answering while crsp was uninstalled. Its runners are off GitHub; Retry finishes the rest. · Retry (failed primary) |
 | Done | {runner} is removed: off GitHub, its slot on {machine} is free. · {machine} is removed: {n} runner(s) off GitHub, its slots are off the pool. · Finished earlier. This is what the log kept. · Back to runners · Back to machines |
+
+## Run page and Pool picture words, LOOK292 to LOOK296
+
+Review prototype only (D328; owner decisions D524, D525). Source of truth: `apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/runPageWords.ts`, `common/words.ts`. The run and its jobs are one frame (a job list on the left, the run or the picked job on the right); Radar and Pool map are their own Pool pages.
+
+| Where | Words |
+|---|---|
+| Job list (left), first entry | Summary (the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
+| Job list, label | Jobs of this run |
+| Summary side, tabs | Timeline · Flow (how the jobs are shown) |
+| Picked job, log heading | Steps and log · {job name} |
+| Step timeline legend | Press a step to open its log below. |
+| Timeline, a failed step | Opens to its error and the lines before it. A running step shows its last 3 log lines. |
+| Pool tabs, in order | Repositories · Runs · Radar · Pool map · Jobs |
+| Runs views | Timeline · Board · History |
+| Radar page | Title: Radar. Summary line: {n} going · {n} waiting · {n} failed. Filters: Repository, Machine, Runner (no State). The picture has Full screen and Pause. |
+| Pool map page | Title: Pool map. Summary line: {n} going · {n} waiting · {n} failed. Filters: Repository, Machine, Runner (no State). The picture has Full screen. |

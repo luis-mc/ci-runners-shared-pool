@@ -6,7 +6,7 @@
 // dashed "now" line crosses every row; a one-line legend ends it. No sideways scroll: the axis always fits the pane.
 // Bar positions are CSS variables (--ds-rt-a wait start, --ds-rt-b bar start, --ds-rt-c bar end, --ds-rt-now) drawn by the
 // `ds-row-timeline` block of components.css; tokens only. Built from shared parts (Status, FactGrid, Message, STATUS_GLYPH).
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from './Button';
 import { ExpandAll } from './ExpandAll';
@@ -40,6 +40,8 @@ export interface TLItem {
   words: string;
   /** What opens under the line when it is pressed; without it, the words and the link below. */
   detail?: (() => ReactNode) | undefined;
+  /** LOOK296: its details are open when the rows first draw (a failed or running step in a job's child rows). */
+  startOpen?: boolean | undefined;
   /** The page of the item, linked at the end of its details. */
   to?: string | undefined;
   toLabel?: string | undefined;
@@ -129,6 +131,19 @@ export function RowTimeline({
 }: RowTimelineProps) {
   const navigate = useNavigate();
   const [open, setOpen] = useState('');
+  // The axis width, so a tick label that would touch the "now" label can be left out (LOOK296).
+  const ticksRef = useRef<HTMLSpanElement | null>(null);
+  const [axisPx, setAxisPx] = useState(0);
+  useEffect(() => {
+    const el = ticksRef.current;
+    if (!el) return;
+    const read = () => setAxisPx(el.getBoundingClientRect().width);
+    read();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  });
   // `flip` holds the groups the reader turned from the starting state (folded or open), so new groups start that way too.
   const [flip, setFlip] = useState<readonly string[]>([]);
   const isFolded1 = (g: TLGroup) =>
@@ -149,7 +164,18 @@ export function RowTimeline({
   const nowP = now === undefined ? undefined : ((now - lo) / span) * 100;
   const ticks = [0, 0.25, 0.5, 0.75, 1]
     .map((f) => lo + span * f)
-    .filter((x) => nowP === undefined || Math.abs(((x - lo) / span) * 100 - nowP) > 12);
+    .filter((x) => {
+      if (nowP === undefined) return true;
+      const xp = ((x - lo) / span) * 100;
+      if (axisPx <= 0) return Math.abs(xp - nowP) > 12;
+      // Label boxes in px (a caption character is about 7 px): drop a tick that comes within 12 px of the "now" label.
+      const nowW = `now ${tick(now as number)}`.length * 7;
+      const nowL = (nowP / 100) * axisPx - (nowP > 70 ? nowW : nowW / 2);
+      const tW = tick(x).length * 7;
+      const tc = (xp / 100) * axisPx;
+      const tL = xp <= 0 ? tc : xp >= 100 ? tc - tW : tc - tW / 2;
+      return tL + tW + 12 < nowL || tL > nowL + nowW + 12;
+    });
   const root: Css = nowP === undefined ? {} : { '--ds-rt-now': pct(now as number) };
   return (
     <div
@@ -160,7 +186,7 @@ export function RowTimeline({
     >
       <div className="ds-row-timeline__axis" aria-hidden="true">
         <span />
-        <span className="ds-row-timeline__ticks">
+        <span className="ds-row-timeline__ticks" ref={ticksRef}>
           {ticks.map((x, i) => (
             <span
               key={i}
@@ -363,7 +389,7 @@ export function TimelineRows({
   items: readonly TLItem[];
   pct: (x: number) => string;
 }) {
-  const [open, setOpen] = useState('');
+  const [open, setOpen] = useState(() => items.find((i) => i.startOpen)?.id ?? '');
   return (
     <>
       {items.map((it) => (
