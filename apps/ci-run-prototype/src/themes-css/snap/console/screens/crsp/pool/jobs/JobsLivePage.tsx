@@ -28,7 +28,8 @@ import { useFinishedJobs, useLiveJobs, useLiveRuns } from '../../common/model/ho
 import { listFilterOf, plural, useRepoNames } from '../../common/model/lists';
 import { JobsBoard } from '../../common/stateBoards';
 import { JobsTimeline } from '../../common/jobsTimeline';
-import { JobsTabs, useJobsView, useRetiredViewPath } from '../../common/views';
+import { ShowSwitch } from '../../common/showSwitch';
+import { useRetiredViewPath, type JobsView } from '../../common/views';
 import { WORDS } from '../../common/words';
 import { JobsTop, useJobIssues } from './jobsTop';
 
@@ -47,15 +48,14 @@ function LiveNotices() {
   );
 }
 
-export function JobsLivePage() {
+export function JobsLivePage({ view }: { view: JobsView }) {
   const retired = useRetiredViewPath();
   if (retired) return <Navigate to={retired} replace />;
-  return <Reloadable>{(reload) => <JobsLive reload={reload} />}</Reloadable>;
+  return <Reloadable>{(reload) => <JobsLive view={view} reload={reload} />}</Reloadable>;
 }
 
-function JobsLive({ reload }: { reload: () => void }) {
+function JobsLive({ view, reload }: { view: JobsView; reload: () => void }) {
   const t = useNow() / 1000;
-  const view = useJobsView();
   const issues = useJobIssues();
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
@@ -117,8 +117,8 @@ function JobsLive({ reload }: { reload: () => void }) {
           ];
           return (
             <>
-              <JobsTabs current={view} />
               <PageControls>
+                <ShowSwitch value="jobs" />
                 <FilterBar
                   label="Jobs"
                   filters={defs}

@@ -245,7 +245,7 @@ export function RowTimeline({
         })}
       </ul>
       <p className="ds-row-timeline__legend">
-        Hatched: waiting. Solid: running or done. Red: failed.
+        Hatched: waiting. Solid: done. Running: its own colour, or a moving stripe in a one-colour look. Red: failed.
         {all.some((i) => i.forecast) ? ' Dashed: forecast.' : ''}
         {now === undefined ? '' : ` Dashed line: now (${tick(now)}).`}{' '}
         {legend ?? 'Press a line to see its details.'}

@@ -13,7 +13,7 @@ import {
   useNoCrumbs,
   useWhereDefs,
 } from '../../common/listParts';
-import { RunsTabs } from '../../common/views';
+import { ShowSwitch } from '../../common/showSwitch';
 import { useFinishedJobs, useFinishedRuns } from '../../common/model/hooks';
 import { listFilterOf, useRepoNames } from '../../common/model/lists';
 import { useRunTextFilters } from '../../common/model/seams';
@@ -77,8 +77,8 @@ function RunsHistory({ reload }: { reload: () => void }) {
                 ]}
                 live={liveAt(t)}
               />
-              <RunsTabs current="history" />
               <PageControls>
+                <ShowSwitch value="runs" />
                 <FilterBar
                   label="Finished runs"
                   filters={[

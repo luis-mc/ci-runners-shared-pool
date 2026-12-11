@@ -1,9 +1,9 @@
 // CRSP724 WP0: the trails of the run and job pages, handed to the frame's one breadcrumb (CRSP715) with `usePageCrumbs`.
-// A run is "#2731 Fix cache key" under Runs; a job is its name under its run. A page calls these and passes the result.
+// A run is "#2731 Fix cache key" under Timeline (D532: Pool / Timeline / run); a job is its name under its run. A page calls these and passes the result.
 import { Text } from '@snap/ui';
 import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { BranchLink, CommitLink, JobLink, PrLink, RepoLink, RunLink } from './links';
-import { runPath, REPOSITORIES_LIVE, RUNS_LIVE } from './paths';
+import { runPath, POOL_TIMELINE, REPOSITORIES_LIVE } from './paths';
 import type { JobView, RunDef, RunView } from './model/types';
 import { RUN_WORDS as WORDS } from './runPageWords';
 import { runWord } from './words';
@@ -14,13 +14,13 @@ export type { Crumb };
 const POOL: Crumb = { label: 'Pool', to: REPOSITORIES_LIVE };
 
 export function runCrumbs(run: RunView): Crumb[] {
-  return [POOL, { label: 'Runs', to: RUNS_LIVE }, { label: runWord(run.def) }];
+  return [POOL, { label: 'Timeline', to: POOL_TIMELINE }, { label: runWord(run.def) }];
 }
 
 export function jobCrumbs(job: JobView, run: RunView): Crumb[] {
   return [
     POOL,
-    { label: 'Runs', to: RUNS_LIVE },
+    { label: 'Timeline', to: POOL_TIMELINE },
     { label: runWord(run.def), to: runPath(run.def.id) },
     { label: job.def.name },
   ];

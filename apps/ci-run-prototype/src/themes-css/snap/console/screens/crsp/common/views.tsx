@@ -6,15 +6,8 @@
 import { Tabs } from '@snap/ui';
 import { VISUALS, type LayoutVisual } from '@snap/ui/visuals';
 import { lazy } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  JOBS_HISTORY,
-  JOBS_LIVE,
-  POOL_MAP,
-  POOL_RADAR,
-  RUNS_HISTORY,
-  RUNS_LIVE,
-} from './paths';
+import { useSearchParams } from 'react-router-dom';
+import { POOL_MAP, POOL_RADAR } from './paths';
 import { TAB_WORDS, WORDS } from './words';
 
 /** 'list', 'timeline', or the id of one picture view. */
@@ -95,8 +88,8 @@ export function ViewTabs({
   );
 }
 
-/** The tab row of Runs (LOOK290, owner 10 Dec): Timeline, Board and History. Board keeps `?view=board`, the timeline none,
- * History its own address. Radar and Pool map are pages of Pool of their own (`/pool/radar`, `/pool/map`). */
+/** The views of Timeline and Board (LOOK304, D532): each is a Pool tab of its own (`/pool/timeline`, `/pool/board`), so the
+ * page takes the view as a prop. Radar and Pool map are pages of Pool of their own (`/pool/radar`, `/pool/map`). */
 export type RunsView = 'timeline' | 'board';
 /** LOOK290: the two pictures that are pages of Pool (Radar, Pool map). */
 export type PoolPictureId = 'radar' | 'map';
@@ -110,13 +103,6 @@ const RUNS_PICTURES: Readonly<Record<PoolPictureId, PictureView>> = {
   },
   map: { id: 'map', label: WORDS.runsViewMap, visual: VISUALS.bulletin, inner: 'map' },
 };
-
-/** The Runs view in the address; the timeline when the address names none or another one. */
-export function useRunsView(): RunsView {
-  const [p] = useSearchParams();
-  const raw = p.get('view') ?? '';
-  return raw === 'steps' || raw === 'board' ? 'board' : 'timeline';
-}
 
 /** The page a retired `?view=radar` or `?view=map` of Runs or Jobs now lives on (the other filters go with it); undefined
  * for any other address. */
@@ -133,72 +119,5 @@ export function useRetiredViewPath(): string | undefined {
 /** The picture of a Pool picture page. */
 export const runsPictureOf = (id: PoolPictureId): PictureView => RUNS_PICTURES[id];
 
-/** D522 (10 Dec): Jobs keeps Timeline, Board and History. A link with `?view=radar` or `?view=map` (or any other
- * view) lands on the timeline, never a blank page. */
-export type JobsView = 'timeline' | 'board';
-export function useJobsView(): JobsView {
-  const [p] = useSearchParams();
-  const raw = p.get('view') ?? '';
-  return raw === 'board' || raw === 'steps' ? 'board' : 'timeline';
-}
-
-export function RunsTabs({ current }: { current: RunsView | 'history' }) {
-  return (
-    <ViewsRow
-      label={TAB_WORDS.runsSections}
-      current={current}
-      live={RUNS_LIVE}
-      history={RUNS_HISTORY}
-      views={['timeline', 'board']}
-    />
-  );
-}
-
-/** The tab row of Jobs: Timeline, Board, History (D522). */
-export function JobsTabs({ current }: { current: JobsView | 'history' }) {
-  return (
-    <ViewsRow
-      label={TAB_WORDS.jobsSections}
-      current={current}
-      live={JOBS_LIVE}
-      history={JOBS_HISTORY}
-      views={['timeline', 'board']}
-    />
-  );
-}
-
-const ROWS: readonly { id: RunsView; label: string }[] = [
-  { id: 'timeline', label: WORDS.runsViewTimeline },
-  { id: 'board', label: WORDS.runsViewBoard },
-];
-
-function ViewsRow({
-  label,
-  current,
-  live,
-  history,
-  views,
-}: {
-  label: string;
-  current: RunsView | 'history';
-  live: string;
-  history: string;
-  views: readonly RunsView[];
-}) {
-  const navigate = useNavigate();
-  return (
-    <Tabs
-      label={label}
-      tabs={[
-        ...ROWS.filter((r) => views.includes(r.id)),
-        { id: 'history', label: TAB_WORDS.history },
-      ]}
-      current={current}
-      onChange={(id) =>
-        void navigate(
-          id === 'history' ? history : id === 'timeline' ? live : `${live}?view=${id}`,
-        )
-      }
-    />
-  );
-}
+/** The Jobs views are the same two as Runs (D522, D533): Timeline and Board; History is its own page. */
+export type JobsView = RunsView;

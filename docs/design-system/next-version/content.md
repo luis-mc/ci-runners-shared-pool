@@ -3230,9 +3230,21 @@ Review prototype only (D328; owner decisions D524, D525). Source of truth: `apps
 | Steps frame, tools | Search this job's logs (highlights every match and opens its steps; Enter goes to the next match) · Timestamps · Expand all · Collapse all · Follow (a running step). No Prev, Next or Copy: copy by selecting the text. |
 | Job line above Steps | {state} in {time} · {runner} on {machine} · {labels} · CPU {n} avg or now · Memory {n} peak (hover: Measured on the runner while the job ran. Not the whole machine.) |
 | Job list, group row | counts with their icons, such as ✕1 ✓2 (hover: the words, such as 3 jobs: 1 failed, 2 passed); a child with the group's own name reads {name} (shard {n} of {total}) |
-| Step timeline legend | Hatched: waiting. Solid: running or done. Red: failed. Press a step to open its log. |
+| Step timeline legend | Hatched: waiting. Solid: done. Running: its own colour, or a moving stripe in a one-colour look. Red: failed. Press a step to open its log. |
 | Timeline, a failed step | Opens to its error and the lines before it. A running step shows its last 3 log lines. |
-| Pool tabs, in order | Repositories · Runs · Radar · Pool map · Jobs |
+| Pool tabs, in order | Repositories · Timeline · Board · Radar · Pool map · History (LOOK304, D532 to D534; Runs and Jobs are a switch inside Timeline, Board and History) |
 | Runs views | Timeline · Board · History |
 | Radar page | Title: Radar. Summary line: {n} going · {n} waiting · {n} failed. Filters: Repository, Machine, Runner (no State). The picture has Full screen and Pause. |
 | Pool map page | Title: Pool map. Summary line: {n} going · {n} waiting · {n} failed. Filters: Repository, Machine, Runner (no State). The picture has Full screen. |
+
+## Pool tabs and the Runs | Jobs switch words
+
+Review prototype only (LOOK304; owner decisions D532, D533, D534). Source of truth: `apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/words.ts` (`TAB_WORDS`), `shell/areas/pool.ts`.
+
+| Where | Words |
+|---|---|
+| Pool tab row, in order | Repositories · Timeline · Board · Radar · Pool map · History (the row is named "Pool sections") |
+| Switch on Timeline, Board and History | Group name: Show. Choices: Runs · Jobs. Runs is the default. |
+| Title line of a page | Runs, or Jobs when the switch says Jobs |
+| Addresses | `/pool/timeline`, `/pool/board`, `/pool/history`, `/pool/radar`, `/pool/map`; Jobs adds `?show=jobs` |
+| Run page and job page | The Timeline tab is lit. Breadcrumb: Pool / Timeline / {run} (/ {job}); Timeline opens `/pool/timeline`. |

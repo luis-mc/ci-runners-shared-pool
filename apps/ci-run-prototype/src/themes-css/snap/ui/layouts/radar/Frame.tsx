@@ -45,11 +45,17 @@ export function placeOf(
   const area = areas.find(
     (a) =>
       isHere(pathname, a.to, a.end) ||
-      (a.pages ?? []).some((q) => isHere(pathname, q.to, q.end)),
+      (a.pages ?? []).some(
+        (q) =>
+          isHere(pathname, q.to, q.end) || (q.also ?? []).some((x) => isHere(pathname, x)),
+      ),
   );
   const page =
     [...(area?.pages ?? [])]
-      .filter((p) => isHere(pathname, p.to, p.end))
+      .filter(
+        (p) =>
+          isHere(pathname, p.to, p.end) || (p.also ?? []).some((x) => isHere(pathname, x)),
+      )
       .sort((a, b) => b.to.length - a.to.length)[0] ??
     // The console opens on `/`: the home area has no page of that address, its first page is where `/` leads (CRSP704).
     (pathname === '/' && area ? area.pages?.[0] : undefined);

@@ -1,21 +1,27 @@
 // CRSP724 WP0: the addresses of the CRSP, Pool and Setup pages, with no React in the file (the shell's area lists and
-// the Doctor links read them too). `links.tsx` re-exports everything here and adds the link parts. The old addresses
-// (under Pool Now, History and the old Setup) are gone and answer Not found (no redirects, owner decision).
+// the Doctor links read them too). `links.tsx` re-exports everything here and adds the link parts. The old Runs and Jobs
+// list addresses (`/runs`, `/runs/history`, `/jobs`, `/jobs/history`, `/jobs/issues`) redirect to the Pool tabs (D534).
 
 export const OVERVIEW_PATH = '/overview';
 
 // Pool: the reporting area. Live and History are a switch inside each page, not menu pages.
 export const REPOSITORIES_LIVE = '/repositories';
 export const REPOSITORIES_HISTORY = '/repositories/history';
+/** The run pages live under `/runs/<run>` (D530); the lists moved to the Pool tabs (D532 to D534). */
 export const RUNS_LIVE = '/runs';
-export const RUNS_HISTORY = '/runs/history';
+/** Job pages: the old `/jobs/<id>` finds the job's run and moves to `/runs/<run>/jobs/<id>`. */
 export const JOBS_LIVE = '/jobs';
-/** LOOK290: Radar and Pool map are pages of Pool, between Runs and Jobs. */
+/** LOOK304 (D532, D533, D534): Pool is one tab row, Repositories | Timeline | Board | History | Radar | Pool map. Timeline,
+ * Board and History each show Runs (the default) or Jobs (`?show=jobs`). */
+export const POOL_TIMELINE = '/pool/timeline';
+export const POOL_BOARD = '/pool/board';
+export const POOL_HISTORY = '/pool/history';
 export const POOL_RADAR = '/pool/radar';
 export const POOL_MAP = '/pool/map';
-export const JOBS_HISTORY = '/jobs/history';
-/** CRSP770: the Jobs Issues tab (stuck jobs, failures of the last hour). */
-export const JOBS_ISSUES = '/jobs/issues';
+/** The Runs and Jobs sides of the same views (the `show` switch). */
+export const RUNS_HISTORY = POOL_HISTORY;
+export const JOBS_TIMELINE = `${POOL_TIMELINE}?show=jobs`;
+export const JOBS_HISTORY = `${POOL_HISTORY}?show=jobs`;
 
 // Setup: the management area (its addresses start with /pool).
 export const SETUP_ROOT = '/pool';
@@ -74,7 +80,7 @@ export const runnerPath = (id: string): string => `${RUNNERS_PATH}/${id}`;
 export const repositoryPath = (repo: string): string => `${REPOSITORIES_PATH}/${repo}`;
 /** Runs (live, or the finished ones) filtered to one repository. */
 export const repoRunsPath = (repo: string, history = false): string =>
-  withQuery(history ? RUNS_HISTORY : RUNS_LIVE, { repo });
+  withQuery(history ? POOL_HISTORY : POOL_TIMELINE, { repo });
 /** A list filtered by one value: `/jobs?state=waiting`. */
 export const listPath = (list: string, q: Record<string, string | undefined>): string =>
   withQuery(list, q);

@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { TextLink } from '@snap/ui';
 import type { SettingGroup } from '../settings/settingRows';
-import { JOBS_HISTORY, JOBS_LIVE, MACHINES_PATH } from '../crsp/common/paths';
+import { JOBS_HISTORY, JOBS_TIMELINE, MACHINES_PATH } from '../crsp/common/paths';
 import {
   ADD_MACHINE,
   GITHUB_PATH,
@@ -224,7 +224,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'Merge the pull request on GitHub, then press I merged it.',
       ]),
       p(
-        'The next push runs on your machines. You see the job on the Runs and Jobs pages within a second.',
+        'The next push runs on your machines. You see the job on Timeline, with Runs or Jobs, within a second.',
       ),
       go({ to: repoAddPath(), label: 'Open Add a repository' }),
       h('runs-on', 'The runs-on line'),
@@ -282,7 +282,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       h('menu', 'Where things are'),
       list([
         <>{b('CRSP')}: this page.</>,
-        <>{b('Pool')}: Repositories, Runs, Jobs. Each has a Live and a History switch.</>,
+        <>{b('Pool')}: Repositories, Timeline, Board, Radar, Pool map and History. Timeline, Board and History each switch between Runs and Jobs.</>,
         <>
           {b('Setup')}: Repositories, Pool configuration, Machines, Runners, Shared
           services.
@@ -430,7 +430,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           cancels the older run, so it frees its place.
         </>,
       ),
-      go({ to: JOBS_LIVE, label: 'Open Jobs' }),
+      go({ to: JOBS_TIMELINE, label: 'Open Jobs' }),
     ],
   },
 
@@ -492,8 +492,8 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       h('history', 'History'),
       p(
         <>
-          Runs, Jobs and Repositories each have a Live and a History switch. Live shows
-          what waits or runs. History shows what finished. How long it is kept is the{' '}
+          Timeline and Board show what waits or runs, and History shows what finished.
+          Each switches between Runs and Jobs. How long it is kept is the{' '}
           {page('/settings/history', 'Keep job history')} setting.
         </>,
       ),
@@ -505,7 +505,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           {to('fix-webhook', 'Send a test delivery')}.
         </>,
       ),
-      go({ to: JOBS_LIVE, label: 'Jobs' }, { to: JOBS_HISTORY, label: 'Job history' }),
+      go({ to: JOBS_TIMELINE, label: 'Jobs' }, { to: JOBS_HISTORY, label: 'Job history' }),
     ],
   },
 
@@ -604,13 +604,13 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     keywords: 'log error failed job step flaky runner failure output',
     blocks: [
       steps('Read the log', [
-        'Open Pool > Jobs and press the failed job. Or open its run.',
+        'Open Pool > Timeline, switch to Jobs and press the failed job. Or open its run.',
         'The failed step is marked. Press it to open its log.',
         'Read the last lines first. The note says whether it was the code, a flaky test or the runner.',
       ]),
       p('The row also says where the job ran and how long it waited.'),
       go(
-        { to: JOBS_LIVE, label: 'Open Jobs' },
+        { to: JOBS_TIMELINE, label: 'Open Jobs' },
         { to: JOBS_HISTORY, label: 'Job history' },
       ),
       h('runner', 'When it was the runner'),
@@ -641,7 +641,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A re-run costs $0 on the pool. If it passes, crsp marks the first failure as flaky.',
       ),
       p('You can ask for debug logs in the same window.'),
-      go({ to: JOBS_LIVE, label: 'Open Jobs' }),
+      go({ to: JOBS_TIMELINE, label: 'Open Jobs' }),
     ],
   },
 
@@ -1080,7 +1080,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       list([
         <>{b('CRSP')}: the first page, what the pool does now.</>,
         <>
-          {b('Pool')}: Repositories, Runs and Jobs, each with a Live and a History switch.
+          {b('Pool')}: Repositories, Timeline, Board, Radar, Pool map and History; Timeline, Board and History switch between Runs and Jobs.
         </>,
         <>
           {b('Setup')}: Repositories, Pool configuration, Machines, Runners and Shared

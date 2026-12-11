@@ -192,7 +192,10 @@ export function PromptFrame({
   const area = areas?.find(
     (a: NavItem) =>
       isHere(pathname, a.to, a.end) ||
-      (a.pages ?? []).some((q) => isHere(pathname, q.to, q.end)),
+      (a.pages ?? []).some(
+        (q) =>
+          isHere(pathname, q.to, q.end) || (q.also ?? []).some((x) => isHere(pathname, x)),
+      ),
   );
   const sub = (area?.pages ?? []).map((p) => ({
     to: p.to,

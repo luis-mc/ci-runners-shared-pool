@@ -45,6 +45,10 @@ Use tokens and nothing else: no raw colour, size or font in a screen. The values
 | `--ds-color-done-bg`       | `#e3f5ea`         | `#0e2a1b`         | background of Done                                                                        |
 | `--ds-color-note`          | `#006779`         | `#5ed3e8`         | the Note tone                                                                             |
 | `--ds-color-note-bg`       | `#def3f7`         | `#0a2a30`         | background of Note                                                                        |
+| `--ds-color-running`       | see State colours | see State colours | the Running state (a running job, run or step)                                            |
+| `--ds-color-running-bg`    | see State colours | see State colours | background of Running                                                                     |
+| `--ds-color-running-alt`   | single-colour looks only | single-colour looks only | the second colour of the Running stripe; unset (invalid) in a look with distinct hues |
+| `--ds-color-neutral`       | see State colours | see State colours | the Cancelled, skipped and stopped state: a pure grey, 4.65:1 on the page and the surface |
 | `--ds-color-needs-you`     | `#8a5200`         | `#ffb84d`         | the Needs you tone                                                                        |
 | `--ds-color-needs-you-bg`  | `#fff1d6`         | `#2e2208`         | background of Needs you                                                                   |
 | `--ds-color-problem`       | `#b3261e`         | `#ff7a7a`         | the Problem tone                                                                          |
@@ -55,6 +59,65 @@ Use tokens and nothing else: no raw colour, size or font in a screen. The values
 A tone is never shown by colour alone (UX-26). It always has a word and a glyph too (UX-58).
 
 Terminal mapping: Done is green (healthy), Needs you is amber (waiting), Problem is red (failed), Note is cyan (info).
+
+### State colours (LOOK303, owner decision D531 "Keep mono looks mono")
+
+Five states each have their own token, and no component paints a state with `--ds-color-primary` (the accent: links, focus, the current row, buttons): passed or done is `--ds-color-done`, running is `--ds-color-running`, failed or timed out is `--ds-color-problem`, waiting or queued is `--ds-color-needs-you`, cancelled, skipped or stopped is `--ds-color-neutral`. `-bg`, `-tint`, `on-` and `on-...-tint` exist for running as for the other tones (`on-running` is `on-note`).
+
+- **A look with distinct hues** (Tokyo Night, Catppuccin, Gruvbox, Solarized, Nord, Terminal Dracula and Mocha, Micro (C64), and the palettes of Radar, Bulletin, Neon, Gate Board, Prompt, Mission Control, Pixel and Worksheet): the five colours are pairwise at least 20 apart (CIE Lab distance), running and done differ in hue by at least 40 degrees, and each is at least 4.5:1 on the page and the surface in dark and light. Running is blue or cyan taken from the palette; Gruvbox running is blue, so it no longer sits next to its orange waiting.
+- **A single-colour look** (Phosphor, Terminal Green, Amber, Ice, btop, VT100 green, IBM amber, Phosphor CRT): running keeps the accent colour (`--ds-color-running` equals `--ds-color-primary`) and is always told by an animated stripe wherever it is drawn as a bar, a row edge or a status word; done is a solid fill. The stripe colours are `--ds-color-running` and `--ds-color-running-alt` (the surface mixed 30% toward running); `--ds-color-running-alt` is set in these looks only, so the stripe image is invalid, and not drawn, elsewhere. Under `prefers-reduced-motion` the stripe stays and only its motion stops. The CRT setting never hides it. Failed and waiting keep their own colours.
+- **Neutral** is the dimmest pure grey that is 4.65:1 on the page and on the surface.
+- Terminal Dracula and Mocha are treated as distinct-hue looks: their palettes have green, cyan or blue, red, yellow and purple, and the layout's own chrome is not one colour.
+
+The values the CSS holds (the key without the prefix `--ds-color-`; a scheme with no light form is listed dark only):
+
+| Scheme | Mode | done | running | failed | waiting | neutral | Single-colour |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| phosphor | dark | #6dff8f | #4dff88 | #ff7466 | #ffc94d | #7e7e7e | yes |
+| phosphor | light | #0f6b2c | #0f6b2c | #b3261e | #8a5200 | #6d6d6d | yes |
+| tokyo-night | dark | #9ece6a | #7dcfff | #ff8aa0 | #e0af68 | #868686 | no |
+| tokyo-night | light | #3a6a17 | #0f6587 | #b4214a | #865500 | #626262 | no |
+| catppuccin | dark | #a6e3a1 | #89b4fa | #f38ba8 | #f9e2af | #898989 | no |
+| catppuccin | light | #2f6d1a | #1a55d6 | #b5163a | #835300 | #676767 | no |
+| gruvbox | dark | #b8bb26 | #7ab0e0 | #ff6b5a | #fe8019 | #919191 | no |
+| gruvbox | light | #5d5a0a | #076678 | #9d0006 | #8f3e02 | #646464 | no |
+| solarized | dark | #a5c23a | #6cbcf5 | #ff9a95 | #e0b13a | #9b9b9b | no |
+| solarized | light | #4f6000 | #1a5f96 | #b0201d | #7d5300 | #6f6f6f | no |
+| nord | dark | #a3be8c | #88c0d0 | #ef9aa1 | #ebcb8b | #9e9e9e | no |
+| nord | light | #466a2c | #2f6585 | #a3343f | #805600 | #666666 | no |
+| terminal-green | dark | #4fd18b | #4fd18b | #e0605a | #d9c04a | #808080 | yes |
+| terminal-green | light | #1b6a3d | #1b6a3d | #a52f2a | #785a00 | #696969 | yes |
+| terminal-amber | dark | #e8b44a | #e8b44a | #e0705a | #f0d060 | #7e7e7e | yes |
+| terminal-amber | light | #865400 | #865400 | #a5352a | #6a5400 | #686868 | yes |
+| terminal-ice | dark | #5fd0c4 | #5fd0c4 | #e86a7a | #e0c868 | #7f7f7f | yes |
+| terminal-ice | light | #08666f | #08666f | #a3253d | #675700 | #696969 | yes |
+| terminal-btop | dark | #77ca9b | #77ca9b | #e0605a | #dca032 | #7b7b7b | yes |
+| terminal-btop | light | #1d6b44 | #1d6b44 | #a8302a | #7a5400 | #676767 | yes |
+| terminal-dracula | dark | #50fa7b | #8be9fd | #ff5555 | #f1fa8c | #7b7b7b | no |
+| terminal-dracula | light | #17702f | #0a6a85 | #b01e3c | #6b5a00 | #676767 | no |
+| terminal-mocha | dark | #a6e3a1 | #89b4fa | #f38ba8 | #f9e2af | #7b7b7b | no |
+| terminal-mocha | light | #276b1a | #1a52c4 | #c0203f | #8a5a00 | #666666 | no |
+| vt100-green | dark | #33ff66 | #33ff66 | #ff7a5c | #d8ff5c | #7f7f7f | yes |
+| ibm-amber | dark | #ffb000 | #ffb000 | #ff7352 | #fff0a3 | #7c7c7c | yes |
+| micro-c64 | dark | #8ee8a0 | #9fd9ff | #ff9a9a | #f4ee9a | #a1a1a1 | no |
+| radar-default | dark | #50fa7b | #8be9fd | #ff5555 | #f1fa8c | #7b7b7b | no |
+| radar-default | light | #17702f | #0a6a85 | #b01e3c | #6b5a00 | #676767 | no |
+| bulletin-default | dark | #55ff55 | #55ffff | #ff6b6b | #ffff55 | #7f7f7f | no |
+| bulletin-default | light | #006200 | #00606a | #a40000 | #6a4600 | #606060 | no |
+| phosphor-default | dark | #ffb000 | #ffd98a | #ffd98a | #ffd98a | #7d7d7d | yes |
+| phosphor-default | light | #0f4a24 | #03210e | #03210e | #03210e | #636363 | yes |
+| neon-default | dark | #5dffa3 | #4fe3ff | #ff7a8a | #ffd866 | #818181 | no |
+| neon-default | light | #0a6f3e | #00657f | #b3102c | #8a5300 | #6e6e6e | no |
+| gates-default | dark | #5fd38a | #7fd4e8 | #ff7b72 | #f0c24a | #838383 | no |
+| gates-default | light | #17693a | #0b6577 | #b3261e | #7a5200 | #6c6c6c | no |
+| prompt-default | dark | #62e8a6 | #72d6ff | #ff8294 | #ffc765 | #848484 | no |
+| prompt-default | light | #0a6e41 | #0a5f8a | #b0213a | #7d4c00 | #6d6d6d | no |
+| mission-default | dark | #50fa7b | #8be9fd | #ff5555 | #f1fa8c | #7b7b7b | no |
+| mission-default | light | #17702f | #0a6a85 | #b01e3c | #6b5a00 | #676767 | no |
+| pixel-default | dark | #6fdc8c | #7cc6ff | #ff7b8e | #ffd166 | #8b8b8b | no |
+| pixel-default | light | #1f6a35 | #1a5a8a | #a81f36 | #7a5200 | #696969 | no |
+| sheet-default | dark | #69d39a | #6cc4e8 | #ff8478 | #f2c14e | #868686 | no |
+| sheet-default | light | #1c6b3c | #0f6079 | #b0271f | #7c5400 | #6c6c6c | no |
 
 ### Text on a fill
 

@@ -12,6 +12,7 @@ interface Page {
   to: string;
   label: string;
   end?: boolean | undefined;
+  also?: readonly string[] | undefined;
 }
 
 /** A page whose address is the start of another page's (`/runs` before `/runs/history`) is open only on its own address. */

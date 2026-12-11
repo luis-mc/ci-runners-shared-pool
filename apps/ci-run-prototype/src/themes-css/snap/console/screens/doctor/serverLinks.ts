@@ -23,8 +23,8 @@ const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
   [/^\/pool\/now\/runs\//, '/runs/'],
   [/^\/pool\/now\/jobs\//, '/jobs/'],
   [/^\/jobs\/run\//, '/runs/'],
-  [/^\/pool\/history(?=[?#]|$)/, '/runs/history'],
-  [/^\/pool\/jobs(?=[/?#]|$)/, '/jobs'],
+  [/^\/pool\/history(?=[?#]|$)/, '/pool/history'],
+  [/^\/pool\/jobs(?=[/?#]|$)/, '/pool/timeline?show=jobs'],
   [/^\/pool\/now(?=[?#]|$)/, '/overview'],
 ];
 

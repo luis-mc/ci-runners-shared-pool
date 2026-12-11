@@ -37,7 +37,8 @@ import type { RunView } from '../../common/model/types';
 import { RunsBoard } from '../../common/stateBoards';
 import { RunsTimeline } from '../../common/runsTimeline';
 import { fact, liveAt } from '../../common/titleLine';
-import { RunsTabs, useRetiredViewPath, useRunsView } from '../../common/views';
+import { ShowSwitch } from '../../common/showSwitch';
+import { useRetiredViewPath, type RunsView } from '../../common/views';
 import { TOP_WORDS, WORDS } from '../../common/words';
 
 function LiveTimeline({ running, t }: { running: readonly RunView[]; t: number }) {
@@ -64,16 +65,15 @@ function useRunsWhere(machine: string, runner: string): Set<number> | undefined 
   return new Set(jobs.data.rows.map((j) => j.run.id));
 }
 
-export function RunsLivePage() {
+export function RunsLivePage({ view }: { view: RunsView }) {
   const retired = useRetiredViewPath();
   if (retired) return <Navigate to={retired} replace />;
-  return <Reloadable>{(reload) => <RunsLive reload={reload} />}</Reloadable>;
+  return <Reloadable>{(reload) => <RunsLive view={view} reload={reload} />}</Reloadable>;
 }
 
-function RunsLive({ reload }: { reload: () => void }) {
+function RunsLive({ view, reload }: { view: RunsView; reload: () => void }) {
   useNoCrumbs();
   const t = useNow() / 1000;
-  const view = useRunsView();
   const [f, setF] = useListFilters();
   const repos = useRepoNames();
   const where = useWhereDefs(f.machine ?? '', f.runner ?? '');
@@ -125,8 +125,8 @@ function RunsLive({ reload }: { reload: () => void }) {
                 ]}
                 live={liveAt(t)}
               />
-              <RunsTabs current={view} />
               <PageControls>
+                <ShowSwitch value="runs" />
                 <FilterBar
                   label="Runs"
                   filters={defs}

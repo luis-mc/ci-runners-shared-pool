@@ -10,6 +10,7 @@ import { Navigate, Outlet, Route } from 'react-router-dom';
 import { later, onDemand } from '../lazy';
 import { ImagesRedirect } from '../images/ImagesRedirect';
 import { WIZARD_NAME } from '../repositories/wizardName';
+import { OldAddress, OldViewRedirect } from './pool/views/oldAddresses';
 
 // The setup wizards load on demand as one chunk (web-console R6.14, CRSP501); a wizard opened by a deep link fetches it on arrival.
 const loadWizards = () => import('../wizards/WizardScreens');
@@ -27,17 +28,17 @@ const RepositoriesLivePage = later(
     ),
   { heading: 'Repositories' },
 );
-const RunsLivePage = later(
-  () => import('./pool/runs/RunsLivePage').then((m) => m.RunsLivePage),
-  {
-    heading: 'Runs',
-  },
+// LOOK304 (D532 to D534): Timeline, Board and History are Pool pages that show Runs, or Jobs with `?show=jobs`.
+const TimelinePage = later(
+  () => import('./pool/views/ShowPages').then((m) => m.TimelinePage),
+  { heading: 'Timeline' },
 );
-const RunsHistoryPage = later(
-  () => import('./pool/runs/RunsHistoryPage').then((m) => m.RunsHistoryPage),
-  {
-    heading: 'Runs',
-  },
+const BoardPage = later(() => import('./pool/views/ShowPages').then((m) => m.BoardPage), {
+  heading: 'Board',
+});
+const HistoryPage = later(
+  () => import('./pool/views/ShowPages').then((m) => m.HistoryPage),
+  { heading: 'History' },
 );
 const RadarPage = later(
   () => import('./pool/pictures/PoolPicturePage').then((m) => m.RadarPage),
@@ -46,18 +47,6 @@ const RadarPage = later(
 const PoolMapPage = later(
   () => import('./pool/pictures/PoolPicturePage').then((m) => m.PoolMapPage),
   { heading: 'Pool map' },
-);
-const JobsLivePage = later(
-  () => import('./pool/jobs/JobsLivePage').then((m) => m.JobsLivePage),
-  {
-    heading: 'Jobs',
-  },
-);
-const JobsHistoryPage = later(
-  () => import('./pool/jobs/JobsHistoryPage').then((m) => m.JobsHistoryPage),
-  {
-    heading: 'Jobs',
-  },
 );
 const RunPage = later(() => import('./pool/run/RunPage').then((m) => m.RunPage), {
   heading: 'Run',
@@ -197,15 +186,22 @@ export const crspRoutes = (
       path="repositories/history"
       element={<Navigate to="/repositories" replace />}
     />
-    <Route path="runs" element={<RunsLivePage />} />
-    <Route path="runs/history" element={<RunsHistoryPage />} />
+    <Route path="pool/timeline" element={<TimelinePage />} />
+    <Route path="pool/board" element={<BoardPage />} />
+    <Route path="pool/history" element={<HistoryPage />} />
+    {/* D534: the old Runs and Jobs addresses move to the Pool tabs and keep their other query params. */}
+    <Route path="runs" element={<OldViewRedirect show="runs" view="timeline" />} />
+    <Route path="runs/history" element={<OldViewRedirect show="runs" view="history" />} />
     <Route path="runs/checks/:sha" element={<ChecksPage />} />
-    <Route path="runs/:runId" element={<RunPage />} />
+    <Route path="runs/:runId" element={<OldAddress kind="runs" page={<RunPage />} />} />
     <Route path="runs/:runId/jobs/:jobId" element={<RunPage />} />
-    <Route path="jobs" element={<JobsLivePage />} />
-    <Route path="jobs/history" element={<JobsHistoryPage />} />
-    <Route path="jobs/issues" element={<Navigate to="/jobs?state=failed" replace />} />
-    <Route path="jobs/:id" element={<JobPage />} />
+    <Route path="jobs" element={<OldViewRedirect show="jobs" view="timeline" />} />
+    <Route path="jobs/history" element={<OldViewRedirect show="jobs" view="history" />} />
+    <Route
+      path="jobs/issues"
+      element={<OldViewRedirect show="jobs" view="timeline" failed />}
+    />
+    <Route path="jobs/:id" element={<OldAddress kind="jobs" page={<JobPage />} />} />
     <Route path="pool/radar" element={<RadarPage />} />
     <Route path="pool/map" element={<PoolMapPage />} />
     <Route path="pool" element={<RepositoriesPage />} />

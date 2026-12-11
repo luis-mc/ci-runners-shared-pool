@@ -174,7 +174,12 @@ export function placeOf(
   let at = area.to;
   if (page) {
     trail.push({ label: page.label, to: page.to });
-    at = page.to;
+    // A page reached by an `also` address (a run under Timeline) counts its address words from that address.
+    at =
+      pathname === page.to || pathname.startsWith(`${page.to}/`)
+        ? page.to
+        : (page.also?.find((a) => pathname === a || pathname.startsWith(`${a}/`)) ??
+          page.to);
   }
   const rest = (pathname === '/' ? '' : pathname)
     .slice(at.length)

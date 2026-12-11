@@ -859,7 +859,7 @@ html.layout-bulletin {
   font-weight: var(--ds-weight-bold);
 }
 .layout-bulletin .ds-status[data-status='running'] {
-  color: var(--bulletin-link);
+  color: var(--ds-color-running);
 }
 /* the second line of a job cell is small print; the Why column shows its head, 101 px wide, as the prototype's */
 .layout-bulletin .ds-search-table[data-board] .ds-table tbody td:first-child .ds-text {

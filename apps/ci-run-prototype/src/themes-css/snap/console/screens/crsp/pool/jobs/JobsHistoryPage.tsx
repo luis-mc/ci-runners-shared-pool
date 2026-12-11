@@ -34,7 +34,7 @@ import {
 } from '../../common/model/lists';
 import { JobsByRun } from '../../common/runJobs';
 import { WORDS } from '../../common/words';
-import { JobsTabs } from '../../common/views';
+import { ShowSwitch } from '../../common/showSwitch';
 import { JobsTop } from './jobsTop';
 import { jobsCsv } from './jobsCsv';
 
@@ -85,13 +85,13 @@ function JobsHistory({ reload }: { reload: () => void }) {
   return (
     <Page>
       <JobsTop />
-      <JobsTabs current="history" />
       <Load result={finished} what="finished jobs" reload={reload}>
         {({ rows: all, total }) => {
           const rows = f.result ? all.filter((j) => j.state === f.result) : all;
           return (
             <>
               <PageControls>
+                <ShowSwitch value="jobs" />
                 <FilterBar
                   label="Finished jobs"
                   search={{

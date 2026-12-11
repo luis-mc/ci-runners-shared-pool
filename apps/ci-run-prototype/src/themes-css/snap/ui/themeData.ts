@@ -22,6 +22,10 @@ export interface Palette {
   readonly onnote: string;
   readonly done: string;
   readonly note: string;
+  /** A job or run that is running (LOOK303, D531): its own colour where the palette has distinct hues, else the accent colour. */
+  readonly running: string;
+  /** A single-colour look (LOOK303, D531): running keeps the accent colour and is told by an animated stripe, not a second colour. */
+  readonly stripe?: boolean;
   readonly needs: string;
   readonly problem: string;
   readonly sel: string;
@@ -76,6 +80,8 @@ function terminal(p: {
   m: string;
   o: string;
   sel: string;
+  /** A single-colour palette: running is the accent colour with an animated stripe (LOOK303). */
+  mono?: boolean;
   /** Text on the solid done, needs-you, problem and note fills. */
   on: readonly [string, string, string, string];
   look?: Look;
@@ -96,6 +102,8 @@ function terminal(p: {
     onnote: p.on[3],
     done: p.g,
     note: p.c,
+    running: p.mono ? p.g : p.c,
+    ...(p.mono ? { stripe: true } : {}),
     needs: p.y,
     problem: p.r,
     sel: p.sel,
@@ -107,6 +115,7 @@ function terminal(p: {
 /** The three palettes of the concept page (tokens --bg --panel --fg --dim --g --y --r --c --m --o --sel). */
 export const TERMINAL: Record<TerminalPalette, Palette> = {
   green: terminal({
+    mono: true,
     bg: '#0b0e0d',
     panel: '#0f1413',
     fg: '#cfd8d3',
@@ -122,6 +131,7 @@ export const TERMINAL: Record<TerminalPalette, Palette> = {
     on: ['#0b0e0d', '#0b0e0d', '#0b0e0d', '#0b0e0d'],
   }),
   amber: terminal({
+    mono: true,
     bg: '#0e0b06',
     panel: '#140f08',
     fg: '#e8d9b8',
@@ -137,6 +147,7 @@ export const TERMINAL: Record<TerminalPalette, Palette> = {
     on: ['#0e0b06', '#0e0b06', '#0e0b06', '#0e0b06'],
   }),
   ice: terminal({
+    mono: true,
     bg: '#070b10',
     panel: '#0b1219',
     fg: '#c9d6e2',
@@ -153,6 +164,7 @@ export const TERMINAL: Record<TerminalPalette, Palette> = {
   }),
   // CRSP397: btop's own Default theme as abtop draws it, on a pure black page (owner, 28 Nov). Panels sit a hair above black.
   btop: terminal({
+    mono: true,
     bg: '#000000',
     panel: '#0a0a0a',
     fg: '#cccccc',
@@ -234,6 +246,7 @@ export const TERMINAL: Record<TerminalPalette, Palette> = {
  */
 export const TERMINAL_LIGHT: Record<TerminalPalette, Palette> = {
   green: terminal({
+    mono: true,
     bg: '#e9efe5',
     panel: '#f4f8f1',
     fg: '#14221a',
@@ -249,6 +262,7 @@ export const TERMINAL_LIGHT: Record<TerminalPalette, Palette> = {
     on: ['#e9efe5', '#e9efe5', '#e9efe5', '#e9efe5'],
   }),
   amber: terminal({
+    mono: true,
     bg: '#f2eadb',
     panel: '#faf5e8',
     fg: '#2b200c',
@@ -264,6 +278,7 @@ export const TERMINAL_LIGHT: Record<TerminalPalette, Palette> = {
     on: ['#f2eadb', '#f2eadb', '#f2eadb', '#f2eadb'],
   }),
   ice: terminal({
+    mono: true,
     bg: '#e7edf3',
     panel: '#f2f6fa',
     fg: '#0e1e2c',
@@ -280,6 +295,7 @@ export const TERMINAL_LIGHT: Record<TerminalPalette, Palette> = {
   }),
   // CRSP397: a real light form of each new palette, a tinted page and a lighter panel (owner, 28 Nov).
   btop: terminal({
+    mono: true,
     bg: '#e6eae7',
     panel: '#f4f6f4',
     fg: '#1a1a1a',
@@ -370,6 +386,8 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#021207',
       done: '#6dff8f',
       note: '#7fe7ff',
+      running: '#4dff88',
+      stripe: true,
       needs: '#ffc94d',
       problem: '#ff7466',
       sel: '#123d1a',
@@ -389,6 +407,8 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#ffffff',
       done: '#0f6b2c',
       note: '#005f73',
+      running: '#0f6b2c',
+      stripe: true,
       needs: '#8a5200',
       problem: '#b3261e',
       sel: '#d4ead2',
@@ -413,6 +433,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#11121a',
       done: '#9ece6a',
       note: '#7dcfff',
+      running: '#7dcfff',
       needs: '#e0af68',
       problem: '#ff8aa0',
       sel: '#292e48',
@@ -432,6 +453,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#ffffff',
       done: '#3a6a17',
       note: '#0f6587',
+      running: '#0f6587',
       needs: '#865500',
       problem: '#b4214a',
       sel: '#d5d9ea',
@@ -456,6 +478,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#1e1e2e',
       done: '#a6e3a1',
       note: '#89dceb',
+      running: '#89b4fa',
       needs: '#f9e2af',
       problem: '#f38ba8',
       sel: '#313244',
@@ -475,6 +498,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#ffffff',
       done: '#2f6d1a',
       note: '#0b6680',
+      running: '#1a55d6',
       needs: '#835300',
       problem: '#b5163a',
       sel: '#dce0e8',
@@ -499,6 +523,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#1d2021',
       done: '#b8bb26',
       note: '#8ec0a8',
+      running: '#7ab0e0',
       needs: '#fe8019',
       problem: '#ff6b5a',
       sel: '#32302f',
@@ -518,6 +543,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#ffffff',
       done: '#5d5a0a',
       note: '#076678',
+      running: '#076678',
       needs: '#8f3e02',
       problem: '#9d0006',
       sel: '#ebdbb2',
@@ -542,6 +568,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#002b36',
       done: '#a5c23a',
       note: '#4fcfc4',
+      running: '#6cbcf5',
       needs: '#e0b13a',
       problem: '#ff9a95',
       sel: '#0a3f4c',
@@ -561,6 +588,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#ffffff',
       done: '#4f6000',
       note: '#1d6e68',
+      running: '#1a5f96',
       needs: '#7d5300',
       problem: '#b0201d',
       sel: '#eee8d5',
@@ -585,6 +613,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#1b2029',
       done: '#a3be8c',
       note: '#93b4d6',
+      running: '#88c0d0',
       needs: '#ebcb8b',
       problem: '#ef9aa1',
       sel: '#363c4a',
@@ -604,6 +633,7 @@ export const THEME_DATA: readonly ThemeData[] = [
       onnote: '#ffffff',
       done: '#466a2c',
       note: '#3a5d88',
+      running: '#2f6585',
       needs: '#805600',
       problem: '#a3343f',
       sel: '#dde3ec',

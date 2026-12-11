@@ -78,7 +78,7 @@ export function leadLine(d: CommitChecks): string {
 
 export const shortSha = (sha: string): string => sha.slice(0, 7);
 
-export const NOW_PATH = '/runs';
+export const NOW_PATH = '/pool/timeline';
 export const checksPath = (sha: string, repository?: string): string =>
   `/runs/checks/${sha}${repository ? `?repository=${encodeURIComponent(repository)}` : ''}`;
 
