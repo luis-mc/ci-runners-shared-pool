@@ -613,10 +613,12 @@ func (b *Backend) FindPersistent(ctx context.Context) ([]backend.Found, error) {
 	return ParsePersistentFound(res.Stdout), nil
 }
 
-// ParsePersistentFound reads the lines of list.sh: NAME|RUNNING|LOST|PROBLEM.
+// ParsePersistentFound reads the lines of list.sh: NAME|RUNNING|LOST|PROBLEM|NOTE.
 // LOST is the supervisor's reason when GitHub deleted the runner's registration;
 // PROBLEM is its reason when the listener could not connect for minutes
-// (CRSP802). An older list.sh prints fewer fields (runners R5.152).
+// (CRSP802); NOTE is why it started an idle listener that kept a CPU core busy
+// again in the last day (OPS111). An older list.sh prints fewer fields
+// (runners R5.152).
 func ParsePersistentFound(out string) []backend.Found {
 	var res []backend.Found
 	for _, ln := range strings.Split(strings.ReplaceAll(out, "\r\n", "\n"), "\n") {
@@ -625,9 +627,11 @@ func ParsePersistentFound(out string) []backend.Found {
 			continue
 		}
 		up, rest, _ := strings.Cut(rest, "|")
-		lost, problem, _ := strings.Cut(rest, "|")
+		lost, rest, _ := strings.Cut(rest, "|")
+		problem, note, _ := strings.Cut(rest, "|")
 		res = append(res, backend.Found{ServiceName: PersistentPool + ":" + n, Name: n, Folder: StateDir + "/" + n,
-			Running: up == "1", Managed: true, RegistrationLost: strings.TrimSpace(lost) != "", Problem: strings.TrimSpace(problem)})
+			Running: up == "1", Managed: true, RegistrationLost: strings.TrimSpace(lost) != "", Problem: strings.TrimSpace(problem),
+			RestartNote: strings.TrimSpace(note)})
 	}
 	return res
 }
