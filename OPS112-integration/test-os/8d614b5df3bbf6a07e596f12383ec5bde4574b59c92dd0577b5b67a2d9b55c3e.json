@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "8d614b5df3bbf6a07e596f12383ec5bde4574b59c92dd0577b5b67a2d9b55c3e",
+  "state": "success",
+  "sha": "866874ed7a50e56e7c584036943f28e2e4c0d827",
+  "branch": "OPS112-integration",
+  "seconds": 0.0,
+  "at": "2026-12-11T19:16:28Z"
+}
