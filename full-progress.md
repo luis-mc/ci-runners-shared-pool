@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 12:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 12:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**62**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**63**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -26,7 +26,7 @@ gantt
   section RELEASE-155
   R155 agents :done, r155p0, 2026-12-11T11:40, 2026-12-11T12:20
   R155 ci :done, r155p1, 2026-12-11T12:20, 2026-12-11T12:45
-  R155 merge :active, r155p2, 2026-12-11T12:45, 2026-12-11T12:50
+  R155 merge :done, r155p2, 2026-12-11T12:45, 2026-12-11T12:50
   R155 Live :milestone, r155m, 2026-12-11T12:50, 0m
 ```
 
@@ -65,7 +65,7 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>11:40</sub> | <sub>12:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>12:20</sub> | <sub>12:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>12:45</sub> | <sub>12:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>12:45</sub> | <sub>12:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -75,16 +75,15 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK314`</sub> | <sub>Prototype: header buttons one line, Full screen place, run Failures step total</sub> | <sub>11 Dec ~13:00</sub> | <sub>local Sonnet: 3 small CSS/TSX fixes ~25 min + guards ~15 min</sub> |
-| <sub>`LOOK315`</sub> | <sub>Prototype: Radar motion (jobs travel, progress ring, link flow, sweep)</sub> | <sub>11 Dec ~14:00</sub> | <sub>after LOOK314 ~13:00 (same files); Sonnet ~45 min + checks ~15 min</sub> |
-| <sub>`LOOK316`</sub> | <sub>Prototype: repo row opens Timeline; Pool filters stick across views</sub> | <sub>11 Dec ~14:10</sub> | <sub>after LOOK314 ~13:30 (same Pool files); Sonnet ~30 min + checks ~10 min</sub> |
+| <sub>`LOOK315`</sub> | <sub>Prototype: Radar motion (jobs travel, progress ring, link flow, sweep)</sub> | <sub>11 Dec ~14:30</sub> | <sub>after LOOK314 ~13:00 (same files); Sonnet ~45 min + checks ~15 min</sub> |
+| <sub>`LOOK316`</sub> | <sub>Prototype: repo row opens Timeline; Pool filters stick across views</sub> | <sub>11 Dec ~13:30</sub> | <sub>after LOOK314 ~13:30 (same Pool files); Sonnet ~30 min + checks ~10 min</sub> |
 
 </details>
 
@@ -309,13 +308,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (95)
+## Shipped in the last 48 hours (96)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK314`</sub> | <sub>Prototype: header buttons one line, Full screen place, run Failures step total</sub> | <sub>—</sub> | <sub>11 Dec 12:50</sub> |
 | <sub>`LOOK306`</sub> | <sub>Prototype: run page keeps only More facts that add value</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
 | <sub>`LOOK307`</sub> | <sub>Prototype: no CPU or memory metrics on run and job views</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
 | <sub>`LOOK309`</sub> | <sub>Prototype: summary bar run state, phosphor failed pattern, legend swatches</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
@@ -422,7 +422,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>7</sub> | <sub>47</sub> | <sub>255</sub> | <sub>315</sub> | <sub>82%</sub> |
+| <sub>look</sub> | <sub>6</sub> | <sub>47</sub> | <sub>256</sub> | <sub>315</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>8</sub> | <sub>0</sub> | <sub>99</sub> | <sub>113</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
