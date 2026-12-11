@@ -358,6 +358,12 @@ export class Mock {
   }
 
   async install(page: Page): Promise<void> {
+    // CRSP723: the mocked service reports 1.4.0 and the e2e build is stamped with its own version, so the first route
+    // change reloads the page once, and that reload destroys whatever a spec was reading or waiting for. Every tab here
+    // has already had that reload; a spec that is about the reload clears the item itself.
+    await page.addInitScript(() =>
+      window.sessionStorage.setItem('crsp-version-reload', '1.4.0'),
+    );
     // CRSP800: a fulfilled stream ends at once, so the console says "Live updates paused" (a note above the page). Only
     // the first connect gets the snapshot; each reconnect gets an error at once, so the note stays up from the first
     // end of the stream. Answering every reconnect with a snapshot made the note leave and come back (live, then

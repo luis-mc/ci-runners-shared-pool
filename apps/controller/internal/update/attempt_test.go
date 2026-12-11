@@ -13,6 +13,7 @@ import (
 // restart, the plan carries it to the helper, and the old failure belongs to
 // another attempt id.
 func TestRestartHasItsOwnAttemptApartFromAnOldFailedUpdate(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	ctx := context.Background()
 	dir := filepath.Join(h.dir, "updates")
@@ -69,6 +70,7 @@ func TestRestartHasItsOwnAttemptApartFromAnOldFailedUpdate(t *testing.T) {
 // A restart that did not come back healthy is a failure of that attempt, named
 // by its id, so the page can tell it from an older one.
 func TestFailedRestartCarriesItsAttempt(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	ctx := context.Background()
 	st, err := h.m.Apply(ctx, KindRestart, true, "octo")

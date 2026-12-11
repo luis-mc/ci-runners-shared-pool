@@ -25,6 +25,7 @@ func listDir(t *testing.T, dir string) []string {
 
 // TRAY8: only the current and the previous version folders stay; other entries are never touched.
 func TestPruneVersionsKeepsCurrentAndPrevious(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	for _, v := range []string{"0.1.1", "0.1.2", "0.1.9", "0.1.10", "0.1.12", "0.1.13", "notes"} {
 		if err := os.MkdirAll(filepath.Join(dir, v), 0o750); err != nil {
@@ -50,6 +51,7 @@ func TestPruneVersionsKeepsCurrentAndPrevious(t *testing.T) {
 // TRAY8: a good update (a result that says the running version arrived) prunes the old folders at start;
 // a failed one prunes nothing.
 func TestManagerPrunesAfterASuccessfulUpdate(t *testing.T) {
+	t.Parallel()
 	for _, ok := range []bool{true, false} {
 		dir := t.TempDir()
 		for _, v := range []string{"0.1.1", "0.1.11", "0.1.12", "0.1.13"} {
