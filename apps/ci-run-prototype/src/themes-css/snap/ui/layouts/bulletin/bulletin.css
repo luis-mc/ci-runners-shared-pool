@@ -884,6 +884,10 @@ html.layout-bulletin {
   flex-basis: 100%;
   color: var(--ds-color-text-muted);
 }
+/* LOOK314: the control row of a view (Runs | Jobs, filters, count, Full screen) is one line: the count stays in it. */
+.layout-bulletin .ds-view-frame .ds-list-toolbar__count {
+  flex-basis: auto;
+}
 /* the machines table: the prototype's six columns by what their cells hold, the action button as wide as its cell */
 @media (min-width: 900px) {
   .layout-bulletin
