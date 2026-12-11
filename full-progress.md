@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 15:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 15:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -64,7 +64,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~14:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud Sonnet ~35 min work + ~25 min CI + merge</sub> |
 
-**RELEASE-155 CI as of 15:25 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-155 CI as of 15:28 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -82,7 +82,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS113`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>11 Dec ~15:12</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`OPS113`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>11 Dec ~16:40</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
