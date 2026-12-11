@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 15:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 15:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -21,8 +21,8 @@ gantt
   R154 agents :done, r154p0, 2026-12-11T14:55, 2026-12-11T15:10
   R154 join :done, r154p1, 2026-12-11T15:10, 2026-12-11T15:20
   R154 ci :done, r154p2, 2026-12-11T15:20, 2026-12-11T15:45
-  R154 merge :active, r154p3, 2026-12-11T15:45, 2026-12-11T15:50
-  R154 install :r154p4, 2026-12-11T15:50, 2026-12-11T16:00
+  R154 merge :done, r154p3, 2026-12-11T15:45, 2026-12-11T15:50
+  R154 install :active, r154p4, 2026-12-11T15:50, 2026-12-11T16:00
   R154 Live :milestone, r154m, 2026-12-11T16:00, 0m
   section RELEASE-155
   R155 agents :done, r155p0, 2026-12-11T11:38, 2026-12-11T14:15
@@ -46,8 +46,8 @@ gantt
 | <sub>Agents</sub> | <sub>14:55</sub> | <sub>15:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>15:10</sub> | <sub>15:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>15:20</sub> | <sub>15:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>15:45</sub> | <sub>15:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>15:50</sub> | <sub>16:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>15:45</sub> | <sub>15:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>15:50</sub> | <sub>16:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -64,7 +64,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~14:55**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud Sonnet ~35 min work + ~25 min CI + merge</sub> |
 
-**RELEASE-155 CI as of 15:49 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-155 CI as of 15:59 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
