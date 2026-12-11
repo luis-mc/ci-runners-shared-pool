@@ -5,7 +5,6 @@ import {
   Empty,
   FilterBar,
   Message,
-  MoreSection,
   Page,
   PageHeader,
   Pane,
@@ -36,10 +35,8 @@ import { useMachines } from '../../api/machines';
 import { MachineLink, RUNNER_ADD_PATH, runnerPath } from '../crsp/common/links';
 import { RUNNERS_ISSUES_PATH, RUNNERS_PATH } from '../crsp/common/paths';
 import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../crsp/common/pageTabs';
-import { WORDS } from '../crsp/common/words';
 import { RUNNER_WORDS as W } from '../crsp/setup/runners/words';
 import { uncleanText } from './RunnerPage';
-import { RunnersByMachine } from './RunnersByMachine';
 
 type Runner = Schemas['Runner'];
 
@@ -729,11 +726,6 @@ export function RunnersList() {
                   </Pane>
                 </>
               )}
-              {tab === 'list' && data.items.length > 0 && machineList.length > 0 ? (
-                <MoreSection title={WORDS.more}>
-                  <RunnersByMachine machines={machineList} runners={data.items} />
-                </MoreSection>
-              ) : null}
             </Stack>
           );
         }}
