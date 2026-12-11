@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 14:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 14:10 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -86,7 +86,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK318`</sub> | <sub>Prototype: view switch + Full screen own line; no repeated count; tab gaps</sub> | <sub>11 Dec ~14:40</sub> | <sub>add-ons sent 13:50: one-line filters, filters in full screen; ~35 min + checks</sub> |
+| <sub>`LOOK318`</sub> | <sub>Prototype: view switch + Full screen own line; no repeated count; tab gaps</sub> | <sub>11 Dec ~15:10</sub> | <sub>add-on 14:12: one frame for all Pool views; +20 min + checks</sub> |
 | <sub>`LOOK319`</sub> | <sub>Prototype: Radar blips with fading trails replace the flow dots</sub> | <sub>11 Dec ~15:10</sub> | <sub>add-ons 14:10: faster fade, continuous hand-off, demo jobs at gates 1-5; +20 min</sub> |
 
 </details>
