@@ -29,6 +29,7 @@ func assetsManifest() map[string]interface{} {
 }
 
 func TestTargetKey(t *testing.T) {
+	t.Parallel()
 	for in, want := range map[string]string{
 		"Crsp-1.1.0-win-x64.msi":       "win-x64",
 		"Crsp-1.1.0-win-arm64.msi":     "win-arm64",
@@ -46,6 +47,7 @@ func TestTargetKey(t *testing.T) {
 }
 
 func TestManifestAssetsAreParsedAndPickedByTarget(t *testing.T) {
+	t.Parallel()
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
 	m := assetsManifest()
 	body, _ := lifecycle.Canonical(m)
@@ -66,6 +68,7 @@ func TestManifestAssetsAreParsedAndPickedByTarget(t *testing.T) {
 }
 
 func TestArm64UpdaterTakesItsOwnAsset(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		target, sum, want string
 	}{
@@ -89,6 +92,7 @@ func TestArm64UpdaterTakesItsOwnAsset(t *testing.T) {
 }
 
 func TestSharedManifestIsVerifiedPerAsset(t *testing.T) {
+	t.Parallel()
 	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
 	dir := t.TempDir()
 	pkg := filepath.Join(dir, "pkg.msi")

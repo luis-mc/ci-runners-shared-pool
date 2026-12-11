@@ -84,6 +84,7 @@ const (
 )
 
 func TestBusyInstallerWaitsEvery15SecondsThenInstalls(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	r.busy = []string{"ComiclexHome-0.1.11712-x64", "ComiclexHome-0.1.11712-x64", "ComiclexHome-0.1.11712-x64"}
 	r.logs = []string{logOK}
@@ -115,6 +116,7 @@ func TestBusyInstallerWaitsEvery15SecondsThenInstalls(t *testing.T) {
 }
 
 func TestBusyWaitHasNoLimit(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	r.busy = make([]string, 500)
 	for i := range r.busy {
@@ -133,6 +135,7 @@ func TestBusyWaitHasNoLimit(t *testing.T) {
 }
 
 func TestExit1618GoesBackToWaiting(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	r.busy = []string{"", "Comiclex"} // free at the start, busy after msiexec said 1618
 	r.logs = []string{logBusy, logOK}
@@ -153,6 +156,7 @@ func TestExit1618GoesBackToWaiting(t *testing.T) {
 }
 
 func TestLogSayingAnotherInstallationEndedMsiexecIsBusy(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	r.logs = []string{"Error 1618. Another installation is in progress. You must complete that installation before continuing.\n", logOK}
 	r.alive = false // msiexec is gone and the log has no end line
@@ -163,6 +167,7 @@ func TestLogSayingAnotherInstallationEndedMsiexecIsBusy(t *testing.T) {
 }
 
 func TestRealMSIFailureEndsFailedWithTheLog(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	r.logs = []string{log1603}
 	r.run(t)
@@ -186,6 +191,7 @@ func TestRealMSIFailureEndsFailedWithTheLog(t *testing.T) {
 }
 
 func TestMsiexecGoneWithoutAResultIsAFailure(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	r.run(t) // msiexec leaves no log and is not alive
 	if s, _ := ReadStage(r.m.o.Dir); s.Name != StageFailed || !strings.Contains(s.Error, "ended without a result") {
@@ -194,6 +200,7 @@ func TestMsiexecGoneWithoutAResultIsAFailure(t *testing.T) {
 }
 
 func TestStaleRestartingAttemptIsFailedAtStart(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	dir := r.m.o.Dir
 	// what the owner's PC had: restarting 1.5.0, no msiexec, the service still on 1.4.0
@@ -214,6 +221,7 @@ func TestStaleRestartingAttemptIsFailedAtStart(t *testing.T) {
 }
 
 func TestStageOfTheRunningVersionIsLeftAlone(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	dir := r.m.o.Dir
 	_ = WriteStage(dir, Stage{Name: StageRestarting, Percent: -1, Version: "1.4.0", At: r.clock})
@@ -229,6 +237,7 @@ func TestStageOfTheRunningVersionIsLeftAlone(t *testing.T) {
 }
 
 func TestRecoverMSIWithBusyLogDoesNotCountAsAFailure(t *testing.T) {
+	t.Parallel()
 	now := time.Now()
 	dir := t.TempDir()
 	log := filepath.Join(dir, "msi-update.log")
@@ -247,6 +256,7 @@ func TestRecoverMSIWithBusyLogDoesNotCountAsAFailure(t *testing.T) {
 }
 
 func TestBusyDetectionHelpers(t *testing.T) {
+	t.Parallel()
 	if !MSIBusyExit(1618) || MSIBusyExit(1603) || MSIBusyExit(0) {
 		t.Fatal("exit code")
 	}
@@ -264,6 +274,7 @@ func TestBusyDetectionHelpers(t *testing.T) {
 
 // A restart that finds an install record whose log never appeared, or went quiet, settles it.
 func TestRecoverMSISettlesAnInstallThatNeverRanOrWentQuiet(t *testing.T) {
+	t.Parallel()
 	now := time.Date(2026, 11, 21, 13, 7, 0, 0, time.UTC)
 	dir := t.TempDir()
 	log := filepath.Join(dir, "msi-update.log")
@@ -292,6 +303,7 @@ func TestRecoverMSISettlesAnInstallThatNeverRanOrWentQuiet(t *testing.T) {
 
 // The console never reattaches to a dead attempt: after the failure a new yes is a new attempt.
 func TestAfterAFailureANewAttemptStarts(t *testing.T) {
+	t.Parallel()
 	r := newBusyRig(t)
 	r.logs = []string{log1603}
 	r.run(t)

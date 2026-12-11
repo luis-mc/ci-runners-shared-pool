@@ -21,6 +21,7 @@ func (f *fakeFleet) AskUpdate(id, v string) error {
 }
 
 func TestFollowerAsksOnlyOlderStableAgentsOneAtATime(t *testing.T) {
+	t.Parallel()
 	now := time.Now()
 	fl := &fakeFleet{agents: []Agent{
 		{ID: "b-old", Version: "1.4.0"},
@@ -46,6 +47,7 @@ func TestFollowerAsksOnlyOlderStableAgentsOneAtATime(t *testing.T) {
 }
 
 func TestFollowerWaitsWhileAnotherAgentUpdates(t *testing.T) {
+	t.Parallel()
 	now := time.Now()
 	fl := &fakeFleet{agents: []Agent{
 		{ID: "busy", Version: "1.4.0", Updating: true, UpdatingSince: now.Add(-10 * time.Minute)},
@@ -63,6 +65,7 @@ func TestFollowerWaitsWhileAnotherAgentUpdates(t *testing.T) {
 }
 
 func TestFollowerStaysQuietForADevController(t *testing.T) {
+	t.Parallel()
 	fl := &fakeFleet{agents: []Agent{{ID: "a", Version: "1.4.0"}}}
 	for _, cur := range []string{"dev", "edge-abc1234", ""} {
 		if got := (&Follower{Fleet: fl, Current: cur}).Tick(context.Background()); len(got) != 0 {

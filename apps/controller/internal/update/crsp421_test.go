@@ -26,6 +26,7 @@ func (e *refusingEnv) Install(lifecycle.Manifest, string, bool) (bool, error) {
 }
 
 func TestRefusalBeforeInstallIsNotARollback(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		err  error
@@ -63,12 +64,14 @@ func TestRefusalBeforeInstallIsNotARollback(t *testing.T) {
 }
 
 func TestAsRefusalIgnoresRealFailures(t *testing.T) {
+	t.Parallel()
 	if AsRefusal(errors.New("self-test failed")) != nil || AsRefusal(nil) != nil {
 		t.Fatal("only the refusals before an install are refusals")
 	}
 }
 
 func TestServiceInstallRefusedByBusyEngineShowsTheReasonNotARollback(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	f.svc.o.Engine = &busyEngine{fakeEngine: f.eng}
 	f.svc.SetPolicy(context.Background(), lifecycle.PolicyAskFirst, nil) //nolint:errcheck // test
@@ -104,6 +107,7 @@ func (refusingDrainer) BeginDrain(context.Context, Kind, string) error {
 }
 
 func TestDrainRefusedIsARefusalAndCountsNoFailure(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	h.m.o.Drainer = refusingDrainer{h.d}
 	_, err := h.m.Apply(context.Background(), KindUpdate, true, "octo")
@@ -144,6 +148,7 @@ type openDrainer struct {
 func (d *openDrainer) DrainOpen(context.Context, Kind) (bool, error) { return d.open.Load(), nil }
 
 func TestResumeEndsTheUpdateThatWaits(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	ctx := context.Background()
 	if _, err := h.m.Apply(ctx, KindUpdate, true, "octo"); err != nil {
@@ -171,6 +176,7 @@ func TestResumeEndsTheUpdateThatWaits(t *testing.T) {
 }
 
 func TestDrainCancelledIgnoresOtherKindsAndIdle(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	ctx := context.Background()
 	if h.m.DrainCancelled(KindUpdate, "x") {
@@ -185,6 +191,7 @@ func TestDrainCancelledIgnoresOtherKindsAndIdle(t *testing.T) {
 }
 
 func TestReconcileEndsAWaitWhoseDrainIsGone(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	d := &openDrainer{fakeDrainer: h.d}
 	d.open.Store(true)
@@ -212,6 +219,7 @@ func TestReconcileEndsAWaitWhoseDrainIsGone(t *testing.T) {
 // A job that runs after the idle answer keeps the drain waiting, and its limit timer keeps running,
 // so an automatic update never waits for good (CRSP421).
 func TestOnIdleWithAJobKeepsTheTimer(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", true, true)
 	h.m.o.AutoDrainLimit = 50 * time.Millisecond
 	cd := &signalDrainer{fakeDrainer: h.d, cancelled: make(chan struct{}, 1)}
@@ -241,6 +249,7 @@ func TestOnIdleWithAJobKeepsTheTimer(t *testing.T) {
 // ---- CRSP423: every step by name, from the real stage data
 
 func TestStepsOfARunningUpdateFollowTheStage(t *testing.T) {
+	t.Parallel()
 	at := time.Unix(1_800_000_000, 0).UTC()
 	began := map[string]time.Time{
 		StageDownloading: at, StageVerifying: at.Add(20 * time.Second), StageWaitingForJobs: at.Add(30 * time.Second),
@@ -272,6 +281,7 @@ func TestStepsOfARunningUpdateFollowTheStage(t *testing.T) {
 }
 
 func TestStepsDownloadHasBytes(t *testing.T) {
+	t.Parallel()
 	at := time.Unix(1_800_000_000, 0).UTC()
 	st := Status{Stage: &Stage{Name: StageDownloading, Percent: 40, BytesDone: 4 << 20, BytesTotal: 10 << 20, At: at, Began: map[string]time.Time{StageDownloading: at}}}
 	s := BuildSteps(st)[0]
@@ -281,6 +291,7 @@ func TestStepsDownloadHasBytes(t *testing.T) {
 }
 
 func TestStepsWaitingInstallerNamesIt(t *testing.T) {
+	t.Parallel()
 	at := time.Unix(1_800_000_000, 0).UTC()
 	st := Status{Stage: &Stage{Name: StageWaitingInstaller, WaitingFor: "Windows Update", Percent: -1, At: at, Began: map[string]time.Time{StageWaitingInstaller: at}}}
 	var inst Step
@@ -295,6 +306,7 @@ func TestStepsWaitingInstallerNamesIt(t *testing.T) {
 }
 
 func TestStepsAfterRestartShowTheSelfTest(t *testing.T) {
+	t.Parallel()
 	at := time.Unix(1_800_000_000, 0).UTC()
 	st := Status{
 		Attempt: &Attempt{ID: "a1", Kind: KindUpdate}, ServiceStarted: at.Add(90 * time.Second),
@@ -310,6 +322,7 @@ func TestStepsAfterRestartShowTheSelfTest(t *testing.T) {
 }
 
 func TestStepsOfAFailedUpdateMarkTheFailedStep(t *testing.T) {
+	t.Parallel()
 	at := time.Unix(1_800_000_000, 0).UTC()
 	st := Status{Stage: &Stage{Name: StageFailed, FailedAt: StageWaitingForJobs, Error: "x", At: at,
 		Began: map[string]time.Time{StageDownloading: at, StageWaitingForJobs: at.Add(time.Minute)}}}
@@ -323,6 +336,7 @@ func TestStepsOfAFailedUpdateMarkTheFailedStep(t *testing.T) {
 }
 
 func TestStepsOfADoneUpdateAreAllDone(t *testing.T) {
+	t.Parallel()
 	at := time.Unix(1_800_000_000, 0).UTC()
 	for _, s := range BuildSteps(Status{Stage: &Stage{Name: StageDone, At: at}}) {
 		if s.State != StepDone {
@@ -332,6 +346,7 @@ func TestStepsOfADoneUpdateAreAllDone(t *testing.T) {
 }
 
 func TestRestartHasItsOwnSteps(t *testing.T) {
+	t.Parallel()
 	at := time.Unix(1_800_000_000, 0).UTC()
 	st := Status{Attempt: &Attempt{Kind: KindRestart}, Stage: &Stage{Name: StageWaitingForJobs, At: at}}
 	var keys []string
@@ -347,6 +362,7 @@ func TestRestartHasItsOwnSteps(t *testing.T) {
 }
 
 func TestWriteStageKeepsWhenEachStageBegan(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	t0 := time.Unix(1_800_000_000, 0).UTC()
 	_ = WriteStage(dir, Stage{Name: StageDownloading, Attempt: "a1", At: t0})
@@ -366,6 +382,7 @@ func TestWriteStageKeepsWhenEachStageBegan(t *testing.T) {
 // ---- CRSP418: a failed update says why, with the last relevant log lines
 
 func TestFailedUpdateShowsTheCauseAndLogLines(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	log := filepath.Join(h.dir, "crsp.log")
 	body := "time=1 level=INFO msg=\"http request\" path=/healthz\n" +
@@ -398,6 +415,7 @@ func TestFailedUpdateShowsTheCauseAndLogLines(t *testing.T) {
 }
 
 func TestErrorLinesAreCappedAndShortened(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	var b strings.Builder
 	for i := 0; i < 100; i++ {

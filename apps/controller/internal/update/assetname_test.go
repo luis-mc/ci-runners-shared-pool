@@ -3,6 +3,7 @@ package update
 import "testing"
 
 func TestReleaseNameAndPick(t *testing.T) {
+	t.Parallel()
 	plain := "crsp-windows-amd64.msi"
 	cases := []struct{ plain, version, want string }{
 		{plain, "0.1.22", "Crsp-0.1.22-win-x64.msi"},

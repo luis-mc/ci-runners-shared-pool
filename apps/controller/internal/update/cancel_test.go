@@ -11,6 +11,7 @@ import (
 
 // D15: Cancel while the update waits for jobs ends it with nothing changed.
 func TestCancelWhileWaitingForJobsChangesNothing(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	ctx := context.Background()
 	if _, err := h.m.Apply(ctx, KindUpdate, true, "tray:S-1-5-21"); err != nil {
@@ -42,6 +43,7 @@ func TestCancelWhileWaitingForJobsChangesNothing(t *testing.T) {
 
 // D15: from Installing on there is no cancel.
 func TestCancelRefusedFromInstallingOn(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "windows", false, true)
 	ctx := context.Background()
 	h.m.o.StartMSI = func(context.Context, string, string) (int, error) { return 1, nil }
@@ -62,6 +64,7 @@ func TestCancelRefusedFromInstallingOn(t *testing.T) {
 
 // D15: Cancel while downloading stops the download and leaves no stage.
 func TestCancelWhileDownloading(t *testing.T) {
+	t.Parallel()
 	h := newHarness(t, "linux", false, true)
 	ctx := context.Background()
 	started, release := make(chan struct{}), make(chan struct{})
@@ -96,6 +99,7 @@ func TestCancelWhileDownloading(t *testing.T) {
 }
 
 func TestStartedByFollowsTheActorAndSurvivesTheRestart(t *testing.T) {
+	t.Parallel()
 	for actor, want := range map[string]string{"auto-update": StartedByAuto, FollowActor: StartedByAuto, "tray:S-1": StartedByTray, "octo": StartedByConsole} {
 		if got := StartedByActor(actor); got != want {
 			t.Errorf("%s: %s", actor, got)
