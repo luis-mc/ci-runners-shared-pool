@@ -311,35 +311,43 @@ type syncCall struct {
 // Sync refreshes the user's listing from GitHub and waits for it. One sync runs per user at a time: a second caller
 // shares the first one's answer, so the page's several calls (repositories, installations) cost GitHub one pass.
 func (s *Service) Sync(ctx context.Context, p auth.Principal) error {
-	s.mu.Lock()
-	c, running := s.syncing[p.UserID]
-	if !running {
-		c = &syncCall{done: make(chan struct{})}
-		s.syncing[p.UserID] = c
-		go func() {
-			// The sync does not stop when the first caller's page is closed: the others wait on it too.
-			bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), syncTimeout)
-			defer cancel()
-			err := s.syncOnce(bg, p)
-			s.mu.Lock()
-			c.err = err
-			if err == nil {
-				delete(s.syncErr, p.UserID)
-			} else {
-				s.syncErr[p.UserID] = err
-			}
-			delete(s.syncing, p.UserID)
-			s.mu.Unlock()
-			close(c.done)
-		}()
-	}
-	s.mu.Unlock()
+	c := s.startSync(ctx, p)
 	select {
 	case <-c.done:
 		return c.err
 	case <-ctx.Done():
 		return ctx.Err()
 	}
+}
+
+// startSync returns the sync in flight for the user, starting one when none runs. The sync is registered before this
+// returns, so SyncRunning is true from the moment a caller has asked for it (a background start used to register
+// inside its goroutine, and a reader right after could see no sync at all).
+func (s *Service) startSync(ctx context.Context, p auth.Principal) *syncCall {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if c, running := s.syncing[p.UserID]; running {
+		return c
+	}
+	c := &syncCall{done: make(chan struct{})}
+	s.syncing[p.UserID] = c
+	go func() {
+		// The sync does not stop when the first caller's page is closed: the others wait on it too.
+		bg, cancel := context.WithTimeout(context.WithoutCancel(ctx), syncTimeout)
+		defer cancel()
+		err := s.syncOnce(bg, p)
+		s.mu.Lock()
+		c.err = err
+		if err == nil {
+			delete(s.syncErr, p.UserID)
+		} else {
+			s.syncErr[p.UserID] = err
+		}
+		delete(s.syncing, p.UserID)
+		s.mu.Unlock()
+		close(c.done)
+	}()
+	return c
 }
 
 // syncTimeout bounds one sync with GitHub, however many pages wait on it.
@@ -349,13 +357,7 @@ const syncTimeout = 2 * time.Minute
 // the refreshed rows come with the next read (CRSP410, owner decision: stored data may be shown only while it is
 // under a minute old, otherwise the stored part is shown first and the refresh runs beside it).
 func (s *Service) SyncInBackground(ctx context.Context, p auth.Principal) {
-	s.mu.Lock()
-	_, running := s.syncing[p.UserID]
-	s.mu.Unlock()
-	if running {
-		return
-	}
-	go func() { _ = s.Sync(context.WithoutCancel(ctx), p) }()
+	s.startSync(ctx, p)
 }
 
 // SyncRunning says whether a refresh from GitHub runs now for any user.
