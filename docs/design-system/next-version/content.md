@@ -3223,7 +3223,7 @@ Review prototype only (D328; owner decisions D524, D525). Source of truth: `apps
 
 | Where | Words |
 |---|---|
-| Job list (left), first entry | Run Summary (LOOK301: bold, primary bar, a rule under it; the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
+| Job list (left), first entry | Run Summary (LOOK302: bold, primary bar, a rule under it; the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
 | Job list, label | Jobs of this run |
 | Run Summary side, tabs | Timeline · Flow (how the jobs are shown) |
 | Picked job, frame title | Steps (one frame: the step rows of the timeline, each opening to its log lines) |

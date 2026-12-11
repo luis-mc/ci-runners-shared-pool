@@ -9268,7 +9268,7 @@ button.ds-jobslist__row:hover {
 .ds-jobslist__chevron {
   flex: none;
 }
-/* LOOK301: the lead entry ("Run Summary") is the run's main view: stronger type, a primary bar, a rule under it that
+/* LOOK302: the lead entry ("Run Summary") is the run's main view: stronger type, a primary bar, a rule under it that
    sets it apart from the jobs. */
 .ds-jobslist__lead {
   padding-block-end: var(--ds-space-2);
