@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 10:11 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 10:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**1**</sub> | <sub>**182**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**43**</sub> |
+| <sub>**0**</sub> | <sub>**2**</sub> | <sub>**182**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**44**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS109` Pool container uses all 20 CPU cores while idle
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -24,6 +24,12 @@ gantt
   R153 merge :done, r153p3, 2026-12-11T08:05, 2026-12-11T10:05
   R153 install :active, r153p4, 2026-12-11T10:05, 2026-12-11T10:40
   R153 Live :milestone, r153m, 2026-12-11T10:40, 0m
+  section RELEASE-154
+  R154 agents :r154p0, 2026-12-11T10:25, 2026-12-11T11:55
+  R154 join :r154p1, 2026-12-11T11:55, 2026-12-11T12:05
+  R154 ci :r154p2, 2026-12-11T12:05, 2026-12-11T12:30
+  R154 merge :r154p3, 2026-12-11T12:30, 2026-12-11T12:35
+  R154 Live :milestone, r154m, 2026-12-11T12:35, 0m
 ```
 
 ### RELEASE-153 — Release: console Look settings fix
@@ -35,7 +41,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
 
-**RELEASE-153 CI as of 10:11 UTC** · CI 7 workflows: 7 passed
+**RELEASE-153 CI as of 10:19 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -64,16 +70,27 @@ gantt
 
 </details>
 
-</details>
-
-## Needs you (1)
+### RELEASE-154 — Release: idle runners no longer spin at full CPU
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
-| Task | Work | Expected | Waiting on |
+| Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>`OPS109`</sub> | <sub>Pool container uses all 20 CPU cores while idle</sub> | <sub>11 Dec ~10:40</sub> | <sub>read-only look inside the container ~30 min; no stop without owner yes</sub> |
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**11 Dec ~12:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>10:25</sub> | <sub>11:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>11:55</sub> | <sub>12:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>12:05</sub> | <sub>12:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>12:30</sub> | <sub>12:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`OPS111`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Idle runners stop spinning at full CPU; guard restarts a stuck one</sub> | <sub>11 Dec ~11:55</sub> | <sub>—</sub> |
+
+</details>
 
 </details>
 
@@ -298,13 +315,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (93)
+## Shipped in the last 48 hours (94)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`OPS109`</sub> | <sub>Pool container uses all 20 CPU cores while idle</sub> | <sub>—</sub> | <sub>11 Dec 10:13</sub> |
 | <sub>`LOOK299`</sub> | <sub>Side list at top, axis ticks clear, step logs on Jobs timeline</sub> | <sub>—</sub> | <sub>11 Dec 04:26</sub> |
 | <sub>`LOOK297`</sub> | <sub>Job steps: one list, timeline rows open to their logs</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
 | <sub>`LOOK298`</sub> | <sub>Prototype address uses real paths; review params kept on every click</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
@@ -401,7 +419,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1327)
+## All tasks by feature (1329)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -410,7 +428,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>49</sub> | <sub>239</sub> | <sub>298</sub> | <sub>81%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>2</sub> | <sub>96</sub> | <sub>109</sub> | <sub>93%</sub> |
+| <sub>operations</sub> | <sub>6</sub> | <sub>2</sub> | <sub>97</sub> | <sub>111</sub> | <sub>92%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
