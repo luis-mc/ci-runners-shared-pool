@@ -1,7 +1,7 @@
 // CRSP500 (LOOK25, CORE-7, UX-23): the drawn box of every check box or round choice starts on the text column's left
 // edge (within 1 px), and the five Budget and slots boxes of a machine share one top line, at 360, 393 and 1300 px,
 // in the Terminal look and in Bulletin (Classic was removed by LOOK175: a saved `classic` reads as Bulletin).
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type ElementHandle, type Locator } from '@playwright/test';
 import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
@@ -143,8 +143,19 @@ for (const layout of LAYOUTS)
             .poll(
               async () => {
                 const b = await measure(box);
-                if (b) tops[n] = Math.round(b.y);
-                return Boolean(b);
+                if (!b) return false;
+                // CRSP795: the top is read in page coordinates in one call, so a scroll between two boxes cannot move it.
+                const y = await box
+                  .first()
+                  .evaluate(
+                    (el) => el.getBoundingClientRect().top + window.scrollY,
+                    null,
+                    { timeout: 1000 },
+                  )
+                  .catch(() => null);
+                if (y === null) return false;
+                tops[n] = Math.round(y);
+                return true;
               },
               { timeout: 20_000 },
             )
@@ -164,13 +175,75 @@ for (const layout of LAYOUTS)
                 const b = await measure(
                   page.getByRole('button', { name: new RegExp(n) }),
                 );
-                return Boolean(f && b && b.y >= f.y);
+                if (!f || !b) return false;
+                // CRSP795: box and field are read in one call, so a scroll between the two cannot change the answer.
+                return page
+                  .getByRole('button', { name: new RegExp(n) })
+                  .first()
+                  .evaluate(
+                    (el) => {
+                      const fieldEl = el.closest('[class*="ds-field"]');
+                      return (
+                        fieldEl !== null &&
+                        el.getBoundingClientRect().top >=
+                          fieldEl.getBoundingClientRect().top
+                      );
+                    },
+                    null,
+                    { timeout: 1000 },
+                  )
+                  .catch(() => false);
               },
               { timeout: 20_000 },
             )
             .toBe(true);
         }
-        const ys = names.map((n) => tops[n] as number);
+        // The boxes were found one after the other, and the page may move them between two finds (a section drawn above
+        // them, a fold opened). The tops judged are read again: all boxes in one call, in a page that is at rest (two
+        // reads, a drawn frame apart, give the same tops).
+        const readAll = async (): Promise<number[] | null> => {
+          await reopen();
+          const handles = await Promise.all(
+            names.map((n) =>
+              page
+                .getByRole('button', { name: new RegExp(n) })
+                .first()
+                .elementHandle({ timeout: 1000 })
+                .catch(() => null),
+            ),
+          );
+          if (handles.some((h) => h === null)) return null;
+          return page
+            .evaluate(
+              (els) =>
+                els.every((el) => el.isConnected && el.getClientRects().length > 0)
+                  ? els.map((el) =>
+                      Math.round(el.getBoundingClientRect().top + window.scrollY),
+                    )
+                  : null,
+              handles as ElementHandle<Element>[],
+            )
+            .catch(() => null);
+        };
+        let ys: number[] = [];
+        await expect
+          .poll(
+            async () => {
+              const first = await readAll();
+              await page.evaluate(
+                () =>
+                  new Promise<void>((done) =>
+                    requestAnimationFrame(() => requestAnimationFrame(() => done())),
+                  ),
+              );
+              const again = await readAll();
+              if (!first || !again || first.join() !== again.join()) return false;
+              ys = again;
+              return true;
+            },
+            { timeout: 20_000 },
+          )
+          .toBe(true);
         if (layout === 'bulletin') {
           // Bulletin sets the machine page in two columns of panes: the five boxes follow each other in reading order (a row of the grid may hold two).
           if (width === 1300)

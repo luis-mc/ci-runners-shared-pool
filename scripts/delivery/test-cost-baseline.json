@@ -1,0 +1,623 @@
+{
+  "schema": 1,
+  "date": "2026-12-10",
+  "plugin_version": "1.98.0",
+  "note": "Test cost findings that existed when the delivery installer brought in test_cost_lint.py (DL545). Strict mode does not fail on them until their line changes. Only the installer adds entries; fixed ones are dropped.",
+  "findings": [
+    {
+      "file": ".github/workflows/artifact-prune.yml",
+      "rule": "TC-4",
+      "fingerprint": "ecb787be379cd46e"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "1d054a09be2e67b3"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "3b0e4fc4707e5355"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "485f02c7e1c8681f"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "4b237ff09c6a12db"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "4b392cd8433bc818"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "5fbb2e8e67b0dbaa"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "640684ba89e5c588"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "7420b8f823733c9b"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "ceaac97a83cab003"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "d76a9128e2d46c7d"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "e48814513c60afa6"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "rule": "TC-4",
+      "fingerprint": "f1ba009fc2cdca58"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "63124e098597d5a4"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "c6a2a98c625fde79"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "c6a2a98c625fde79"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "c786645f636dac69"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "c786645f636dac69"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "dcaa6aaf04939b89"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "edc305be605af80d"
+    },
+    {
+      "file": ".github/workflows/e2e-shards.yml",
+      "rule": "TC-4",
+      "fingerprint": "f23faafcbb6be7ab"
+    },
+    {
+      "file": ".github/workflows/image-build.yml",
+      "rule": "TC-4",
+      "fingerprint": "497cf34de14ba880"
+    },
+    {
+      "file": ".github/workflows/installer-unix.yml",
+      "rule": "TC-4",
+      "fingerprint": "aa7809efd6bb8737"
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "rule": "TC-4",
+      "fingerprint": "18a0d9dd8173ae4d"
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "rule": "TC-4",
+      "fingerprint": "3d79e6fb80ef0a70"
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "rule": "TC-4",
+      "fingerprint": "60c139f82e21bd50"
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "rule": "TC-4",
+      "fingerprint": "a113f087ba865c6c"
+    },
+    {
+      "file": ".github/workflows/release.yml",
+      "rule": "TC-4",
+      "fingerprint": "c025f58a8b0f617e"
+    },
+    {
+      "file": ".github/workflows/tray-smoke.yml",
+      "rule": "TC-3",
+      "fingerprint": "1dd460289cf01c74"
+    },
+    {
+      "file": ".github/workflows/tray-smoke.yml",
+      "rule": "TC-4",
+      "fingerprint": "cf3f64cc9560346d"
+    },
+    {
+      "file": "apps/controller/cmd/crsp/jobsdata_wiring_test.go",
+      "rule": "TC-2",
+      "fingerprint": "cd25be555bde13f1"
+    },
+    {
+      "file": "apps/controller/internal/agent/deps_deadline_test.go",
+      "rule": "TC-1",
+      "fingerprint": "d389e3d8a070aced"
+    },
+    {
+      "file": "apps/controller/internal/agent/host_command_test.go",
+      "rule": "TC-2",
+      "fingerprint": "bdacac50fee0b6bc"
+    },
+    {
+      "file": "apps/controller/internal/agent/link_loss_test.go",
+      "rule": "TC-2",
+      "fingerprint": "ff57cd033374e3ab"
+    },
+    {
+      "file": "apps/controller/internal/agentlink/deps_test.go",
+      "rule": "TC-2",
+      "fingerprint": "4a879fe7125e9772"
+    },
+    {
+      "file": "apps/controller/internal/api/handlers_github_test.go",
+      "rule": "TC-2",
+      "fingerprint": "261ecd6694bd5203"
+    },
+    {
+      "file": "apps/controller/internal/api/handlers_repos_refresh_test.go",
+      "rule": "TC-2",
+      "fingerprint": "32e5aa6cf5762c31"
+    },
+    {
+      "file": "apps/controller/internal/dockercompact/dockercompact_test.go",
+      "rule": "TC-2",
+      "fingerprint": "0381adfbb0b1831f"
+    },
+    {
+      "file": "apps/controller/internal/doctor/checks/nocrash_test.go",
+      "rule": "TC-1",
+      "fingerprint": "329a60b80ed3bcff"
+    },
+    {
+      "file": "apps/controller/internal/hooks/hooks_test.go",
+      "rule": "TC-2",
+      "fingerprint": "d8cc9a8887da3ebf"
+    },
+    {
+      "file": "apps/controller/internal/hooks/hooks_test.go",
+      "rule": "TC-2",
+      "fingerprint": "e7ddaa9ea433b229"
+    },
+    {
+      "file": "apps/controller/internal/updatewindow/web_test.go",
+      "rule": "TC-2",
+      "fingerprint": "8241cc464c662eda"
+    },
+    {
+      "file": "apps/controller/internal/updatewindow/web_test.go",
+      "rule": "TC-2",
+      "fingerprint": "8241cc464c662eda"
+    },
+    {
+      "file": "apps/web/browser/axe.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "9c2deb775b187ad6"
+    },
+    {
+      "file": "apps/web/browser/fonts.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "apps/web/browser/layout.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "a40350848623dcf4"
+    },
+    {
+      "file": "apps/web/browser/network.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "apps/web/browser/network.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "apps/web/browser/perf.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "apps/web/shots/shots.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/design-layout.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "118f0f398cbe915e"
+    },
+    {
+      "file": "e2e/tests/design-layout.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/design-layout.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/a11y.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "4ddf25db09b175ec"
+    },
+    {
+      "file": "e2e/tests/web-console/a11y.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/a11y.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/analytics-legacy.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "f2ad7ade4d5ecac3"
+    },
+    {
+      "file": "e2e/tests/web-console/analytics-legacy.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/choice-align.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "545f5a170ac51157"
+    },
+    {
+      "file": "e2e/tests/web-console/choice-align.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "90024a563bb973b1"
+    },
+    {
+      "file": "e2e/tests/web-console/choice-align.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "a45fdc7c722d0bea"
+    },
+    {
+      "file": "e2e/tests/web-console/choice-align.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "fdd3b1118c4bb60e"
+    },
+    {
+      "file": "e2e/tests/web-console/loading-bar.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "545f5a170ac51157"
+    },
+    {
+      "file": "e2e/tests/web-console/loading-bar.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "c02c08b14a9d9f31"
+    },
+    {
+      "file": "e2e/tests/web-console/loading-bar.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "fe85f52a20c7ca78"
+    },
+    {
+      "file": "e2e/tests/web-console/notifications.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/offline-internet.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/perf.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/perf.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "d723a801ccb6ab3d"
+    },
+    {
+      "file": "e2e/tests/web-console/pool-jobs.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/pool-timeline.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "e3b99dbc8f496c64"
+    },
+    {
+      "file": "e2e/tests/web-console/registry.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "e894769df373577e"
+    },
+    {
+      "file": "e2e/tests/web-console/registry.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/repo-check-fix.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "bf98bc54008f73c7"
+    },
+    {
+      "file": "e2e/tests/web-console/repositories-panes.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "60cd7afcb0af4841"
+    },
+    {
+      "file": "e2e/tests/web-console/repositories-panes.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/repository-github-tabs.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "0a9e8735f946a1af"
+    },
+    {
+      "file": "e2e/tests/web-console/repository-github-tabs.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "5e5970f4885a85fb"
+    },
+    {
+      "file": "e2e/tests/web-console/runners-images-doctor.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "79a35328b9bc6b71"
+    },
+    {
+      "file": "e2e/tests/web-console/runners-images-doctor.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/runners-table-layout.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/terminal-palettes.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "85804c5590578c0d"
+    },
+    {
+      "file": "e2e/tests/web-console/terminal-scroll.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "304b28eddc5208f7"
+    },
+    {
+      "file": "e2e/tests/web-console/terminal-scroll.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "e834bf7dc6f20874"
+    },
+    {
+      "file": "e2e/tests/web-console/topbar.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/update-window-time.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "1fa22e38bfcabeb6"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-look.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "2a69b28c535c52ac"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-look66.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "bf6f3bbce2b65e0d"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-meter-lists.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "e5d3a7d1ab32bdb3"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-pool-size.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "32cd240e9f1315c7"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-queue-rows.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-routes.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "3526e4aefe16c88e"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-routes.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "361bd30fe2d99bbf"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-routes.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "6258e32b7b5c13ec"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-routes.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "2c15bb16764bab48"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-routes.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "361bd30fe2d99bbf"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-run-page.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "709b8b1d008e4cd8"
+    },
+    {
+      "file": "e2e/tests/web-console/ux-text-size.spec.ts",
+      "rule": "TC-1",
+      "fingerprint": "070d7fcc5018dc6b"
+    },
+    {
+      "file": "images/persistent_layers_test.go",
+      "rule": "TC-2",
+      "fingerprint": "8241cc464c662eda"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "9cf2e407e84b78f6"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "9cf2e407e84b78f6"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "9cf2e407e84b78f6"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "9cf2e407e84b78f6"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "9cf2e407e84b78f6"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "e7c2cb30af4733af"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "e7c2cb30af4733af"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "e7c2cb30af4733af"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "e7c2cb30af4733af"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "fdea00214cae10bf"
+    },
+    {
+      "file": "images/persistent_spin_test.go",
+      "rule": "TC-2",
+      "fingerprint": "fdea00214cae10bf"
+    },
+    {
+      "file": "images/persistent_test.go",
+      "rule": "TC-2",
+      "fingerprint": "39e64e54addf6ff7"
+    },
+    {
+      "file": "images/persistent_test.go",
+      "rule": "TC-2",
+      "fingerprint": "39e64e54addf6ff7"
+    },
+    {
+      "file": "images/persistent_test.go",
+      "rule": "TC-2",
+      "fingerprint": "492bb06775642585"
+    },
+    {
+      "file": "images/persistent_test.go",
+      "rule": "TC-2",
+      "fingerprint": "9cf2e407e84b78f6"
+    },
+    {
+      "file": "scripts/design/dom-layout-example.spec.ts",
+      "rule": "TC-2",
+      "fingerprint": "8e8cf10f913afe08"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "1e6d71dd0798869c"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "23df94fa5e6db871"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "2cd377b045348184"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "6f1539b4552f2764"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "9ad58f2bfc2248f7"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "cf0ef2ec0db67d7c"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "f1fa5b6cf66bbdfc"
+    },
+    {
+      "file": "scripts/design/themes.test.ts",
+      "rule": "TC-1",
+      "fingerprint": "f8662b75de2c18a7"
+    }
+  ]
+}

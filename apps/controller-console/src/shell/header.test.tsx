@@ -34,15 +34,40 @@ const api = () =>
 // CRSP767: the header is the prototype's: the brand, Commands and the version link. The pool status, the update line and
 // Needs you moved to the overview (its title line and its panes).
 describe('header', () => {
-  it('holds the brand, Commands and the version link to Updates, and no status line', async () => {
+  it('names the product CRSP only, then the version, the person and Commands, and no status line', async () => {
     renderApp(api(), '/');
     await screen.findByRole('heading', { level: 1, name: 'CRSP' });
     const header = document.querySelector('header.ds-header') as HTMLElement;
-    expect(within(header).getByText('CI Runners Shared Pool')).toBeTruthy();
-    expect(within(header).getByRole('button', { name: /Commands/ })).toBeTruthy();
-    expect(
-      (await within(header).findByRole('link', { name: 'v1.4.0' })).getAttribute('href'),
-    ).toBe('/settings/updates');
+    // CRSP792 (owner rule A, 09 Dec; a spec change, not a loosening): the header names the product CRSP only. The long
+    // name is the logo's accessible name and never visible text beside it.
+    const logo = within(header).getByRole('img', { name: 'CI Runners Shared Pool' });
+    // LOOK261 (D442): the mark is CSS (`topbar-logos.css`); its only letters are CRSP.
+    expect(logo.textContent?.replace(/[^A-Za-z]/g, '')).toBe('CRSP');
+    expect(within(header).queryByText('CI Runners Shared Pool')).toBeNull();
+    expect(header.textContent).not.toMatch(/CI Runners Shared Pool/i);
+    const commands = within(header).getByRole('button', { name: /Commands/ });
+    const version = await within(header).findByRole('link', { name: 'v1.4.0' });
+    expect(version.getAttribute('href')).toBe('/settings/updates');
+    // D466 (owner, 09 Dec, LOOK258; replaces CRSP792's rule B, which put the controls left in the order version, person,
+    // Commands): the controls sit right as one box, version first, the account LAST. Their painted order and the box's
+    // right edge are asserted in the browser (`e2e/tests/web-console/topbar.spec.ts`); here the DOM: the version and the
+    // account share the login span, version first, and Commands is in the controls group after the product and state.
+    const user = within(header).getByRole('button', { name: /octo/ });
+    const follows = (a: Element, b: Element) =>
+      (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(follows(version, user)).toBe(true);
+    expect(version.parentElement).toBe(user.closest('.ds-header__login'));
+    const product = header.querySelector('.ds-header__product') as HTMLElement;
+    expect(follows(product, commands)).toBe(true);
+    expect(commands.closest('.ds-header__group')).not.toBe(
+      product.closest('.ds-header__group'),
+    );
+    // The account is a button with a person icon and the GitHub sign-in dot (`data-github`), and no role text.
+    expect(user.querySelector('svg[data-icon="person"]')).not.toBeNull();
+    expect(user.querySelector('.ds-usermenu__dot')?.getAttribute('data-github')).toBe(
+      'active',
+    );
+    expect(within(header).getByRole('img', { name: 'Signed in to GitHub' })).toBeTruthy();
     for (const gone of [/machines? online/, /up to date/, /live updates/, /Needs you/])
       expect(within(header).queryByText(gone)).toBeNull();
   });

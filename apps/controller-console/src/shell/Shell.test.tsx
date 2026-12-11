@@ -41,7 +41,16 @@ describe('the shell (R5.3)', () => {
       within(nav)
         .getAllByRole('link')
         .map((a) => a.textContent),
-    ).toEqual(['CRSP', 'Pool', 'Setup', 'Doctor', 'Analytics', 'Settings', 'Help']);
+      // D442: the menu numbers its areas in every layout (the shared frame's numbered menu).
+    ).toEqual([
+      '1CRSP',
+      '2Pool',
+      '3Setup',
+      '4Doctor',
+      '5Analytics',
+      '6Settings',
+      '7Help',
+    ]);
     expect(
       within(nav).getByRole('link', { name: 'CRSP' }).getAttribute('aria-current'),
     ).toBe('page');
@@ -358,7 +367,7 @@ describe('sessions (R5.8 to R5.12)', () => {
     const api = signedIn().on('POST', '/api/v1/auth/logout', undefined);
     renderApp(api, '/');
     await screen.findByRole('heading', { name: 'CRSP' });
-    fireEvent.click(screen.getByRole('button', { name: 'octo' }));
+    fireEvent.click(screen.getByRole('button', { name: /^octo/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/auth/logout')).toBe(1));
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
@@ -369,7 +378,7 @@ describe('sessions (R5.8 to R5.12)', () => {
     renderApp(api, '/');
     await screen.findByRole('heading', { name: 'CRSP' });
     expect(screen.queryByRole('img', { name: 'GitHub sign-in ended' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'octo' }));
+    fireEvent.click(screen.getByRole('button', { name: /^octo/ }));
     expect(
       screen.getByText(
         /GitHub sign-in: active until (Today |Yesterday |\d{4}-\d{2}-\d{2} )\d\d:\d\d/,
@@ -414,7 +423,7 @@ describe('sessions (R5.8 to R5.12)', () => {
     };
     renderApp(api, '/');
     await screen.findByRole('heading', { name: 'CRSP' });
-    fireEvent.click(screen.getByRole('button', { name: 'octo' }));
+    fireEvent.click(screen.getByRole('button', { name: /^octo/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(header).toBe('tok'));
   });

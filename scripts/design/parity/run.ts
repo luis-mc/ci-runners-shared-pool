@@ -5,7 +5,7 @@
 // (the workflow `parity.yml` does), or let `e2e/tests/web-console/parity.spec.ts` call `registerParity`.
 //   PARITY_PROTO_URL    the served prototype        (default http://127.0.0.1:5290)
 //   PARITY_CONSOLE_URL  the served console build    (default http://127.0.0.1:4173)
-//   PARITY_SCOPE        radar,terminal,bulletin,smoke (default all)
+//   PARITY_SCOPE        radar,terminal,bulletin,smoke,themes (default: all but themes, the LOOK260 scope)
 //   PARITY_PAGES        a regular expression on the page id (default every page)
 //   PARITY_SIDES        `both` or `proto` (the prototype alone proves its side)
 //   PARITY_OUT          the output folder (default parity-out)
@@ -107,7 +107,9 @@ async function openProto(page: Page, e: ParityEntry): Promise<void> {
   // The prototype sends an address it does not know to Now: a wrong table entry must fail here, not pass as Now.
   const want = new URL(e.protoUrl, PROTO).pathname;
   const here = new URL(page.url()).pathname;
-  if (here !== want) throw new Error(`the prototype answered ${here} for ${want}`);
+  // The Themes as CSS page keeps the console page in `?page=`, so its own path never changes.
+  if (e.scope !== 'themes' && here !== want)
+    throw new Error(`the prototype answered ${here} for ${want}`);
   await doSteps(page, e.steps);
 }
 
@@ -116,9 +118,16 @@ async function openConsole(page: Page, e: ParityEntry): Promise<'ok' | 'missing'
   const mock = reviewApi(insightsApi(jobsAndDoctor(signedIn())));
   protoData(mock);
   protoDataR2(mock, { preset: e.preset, range: e.range ?? '14d' });
+  // The `themes` scope (LOOK260, D469): any layout in the default colours, set by the browser's mirror and the record.
+  const themes = e.scope === 'themes';
+  if (themes)
+    await page.addInitScript(
+      (look) => window.localStorage.setItem('crsp.look', look),
+      JSON.stringify({ v: 2, layout: e.layout, theme: 'default' }),
+    );
   mock.on('GET', '/api/v1/me/preferences', {
     layout: e.layout,
-    theme: e.layout === 'current' ? 'default' : `${e.layout}-default`,
+    theme: themes || e.layout === 'current' ? 'default' : `${e.layout}-default`,
     mode: 'dark',
     textSize: 100,
     graphs: 'blocks',

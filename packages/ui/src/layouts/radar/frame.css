@@ -11,43 +11,74 @@
   background: var(--ds-color-surface);
   border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
 }
-.layout-radar .radar-top__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-5);
+/* the topbar is the shared header (CRSP792): the radar scope mark beside a wide-spaced CRSP, then the version, the
+   account and Commands in one row on the left; a faint range-ring grid behind it */
+.layout-radar .radar-top .ds-header {
+  background:
+    repeating-radial-gradient(
+      circle at 2.2rem 50%,
+      transparent 0 14px,
+      color-mix(in srgb, var(--ds-color-primary) 5%, transparent) 14px 15px
+    ),
+    var(--ds-color-surface);
+  border-block-end: 0;
   padding-block: calc(var(--rdr-px) * 8);
 }
-.layout-radar .radar-brand {
-  font-size: calc(var(--rdr-px) * 15);
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: 0.02em;
-}
-.layout-radar .radar-brand__mark {
-  color: var(--ds-color-primary);
-}
-.layout-radar .radar-state {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-1) var(--ds-space-4);
+.layout-radar .radar-top .ds-header__state {
   color: var(--ds-color-text-muted);
   font-size: calc(var(--rdr-px) * 13);
 }
-.layout-radar .radar-live {
-  color: var(--ds-color-done);
-}
-.layout-radar .radar-need {
-  color: var(--ds-color-needs-you);
-  font-weight: var(--ds-weight-bold);
-}
-.layout-radar .radar-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-2);
-  margin-inline-start: auto;
-}
-.layout-radar .radar-login {
+.layout-radar .radar-logo {
   display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-radar .radar-logo__word {
+  color: var(--ds-color-primary);
+  font-size: calc(var(--rdr-px) * 24);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.3em;
+  line-height: 1;
+}
+.layout-radar .radar-scope {
+  position: relative;
+  flex: none;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border: var(--ds-border-medium) solid var(--ds-color-primary);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      var(--ds-color-primary) 0 2px,
+      transparent 2px 7px,
+      color-mix(in srgb, var(--ds-color-primary) 55%, transparent) 7px 8px,
+      transparent 8px 14px,
+      color-mix(in srgb, var(--ds-color-primary) 35%, transparent) 14px 15px,
+      transparent 15px
+    ),
+    var(--ds-color-page);
+  overflow: hidden;
+}
+.layout-radar .radar-scope__sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 250deg,
+    color-mix(in srgb, var(--ds-color-primary) 70%, transparent) 360deg
+  );
+  animation: radar-sweep 3.2s linear infinite;
+}
+.layout-radar .radar-scope__blip {
+  position: absolute;
+  inset-block-start: 22%;
+  inset-inline-start: 64%;
+  inline-size: 4px;
+  block-size: 4px;
+  border-radius: 50%;
+  background: var(--ds-color-needs-you);
 }
 
 /* the areas and the sub-pages: a row each, the open one underlined and tinted */
@@ -235,12 +266,12 @@
   .layout-radar .radar-menu .ds-topmenu__toggle {
     padding-block: var(--ds-space-2);
   }
-  .layout-radar .radar-tools {
-    margin-inline-start: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .layout-radar .radar-scope__sweep {
+    animation: none;
+  }
   .layout-radar .radar-cmd,
   .layout-radar .radar-hits {
     transition: none;
@@ -260,11 +291,11 @@
   .layout-radar .ds-page {
     gap: var(--ds-space-4);
   }
-  .layout-radar .rdr-readout .ds-stat {
+  :root .rdr-readout .ds-stat {
     padding-block-end: var(--ds-space-2);
   }
-  .layout-radar .rdr-readout .ds-stat__go,
-  .layout-radar .rdr-readout .ds-stat__label {
+  :root .rdr-readout .ds-stat__go,
+  :root .rdr-readout .ds-stat__label {
     font-size: var(--ds-size-1);
   }
 }
@@ -281,4 +312,42 @@
 .layout-radar .ds-stack[data-gap='section'],
 .layout-radar .ds-stack[data-gap='normal']:has(> .ds-pane) {
   gap: calc(var(--rdr-px) * 10);
+}
+
+/* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/radar.css). */
+/* Radar over the shared frame. Main's Radar drew its own top (brand mark, state, tools), a submenu row and a prompt
+   row; here the shared header, menu and crumb take that look. The rings behind the page are main's radar.css. */
+/* The header (stripe, dot-matrix logo, lit box, scan bar) is the Terminal topbar in Radar's colours (LOOK257,
+   `topbar.css`); its dot-matrix logo takes the place of the small scope before the product name. */
+:root[data-layout='radar'] .ds-topmenu__list {
+  border-bottom: 1px solid var(--ds-color-divider);
+}
+:root[data-layout='radar'] .ds-topmenu__link[aria-current='page'] {
+  color: var(--ds-color-primary);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--ds-color-primary) 60%, transparent);
+}
+/* The prompt row: the shared crumb, set as a dim command line with a caret mark drawn as a shape. */
+:root[data-layout='radar'] .ds-frame-crumb {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2, 8px);
+  font-family: var(--ds-font-mono);
+  color: var(--ds-color-text-muted);
+  border-bottom: 1px dashed var(--ds-color-divider);
+  padding-block: var(--ds-space-1, 4px);
+  margin-bottom: var(--ds-space-3, 12px);
+}
+:root[data-layout='radar'] .ds-frame-crumb::before {
+  content: '';
+  inline-size: 0;
+  block-size: 0;
+  border-block: 0.35em solid transparent;
+  border-inline-start: 0.5em solid var(--ds-color-primary);
+}
+:root[data-layout='radar'] .ds-pane {
+  border-color: var(--ds-color-border);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
+}
+:root[data-layout='radar'] .ds-keyhints {
+  border-top: 1px solid var(--ds-color-border);
 }

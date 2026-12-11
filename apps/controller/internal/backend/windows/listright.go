@@ -58,12 +58,14 @@ func (b *Backend) ensureListRight(ctx context.Context) error {
 // The group right above is not enough on its own on a machine where the
 // service token of a runner account does not carry the group yet, so each
 // runner account also gets the same two folders on its own SID: list folder
-// and traverse (RD, X), on those folders only, no inheritance, no read of any
+// and traverse (RX), on those folders only, no inheritance, no read of any
 // file (runners R5.183). The SID is used, never the name.
 
-// accountListRight is the icacls right: list folder / read data (RD) and
-// traverse folder / execute file (X).
-const accountListRight = "(RD,X)"
+// accountListRight is the icacls right: read and execute (RX), this folder
+// only. It lists the folder and goes through it, and it carries SYNCHRONIZE:
+// without it (the old (RD,X)) the runner worker fails with "Permission to read
+// the directory contents is required" (CRSP803).
+const accountListRight = "(RX)"
 
 func accountGrantCmd(dir, sid string) sys.Command {
 	return sys.Command{Name: "icacls", Args: []string{dir, "/grant", "*" + sid + ":" + accountListRight}}
@@ -121,9 +123,13 @@ func (b *Backend) hasAccountList(ctx context.Context, dir, sid string) (bool, er
 	return res.ExitCode == 0 && !strings.Contains(res.Stdout+res.Stderr, "No files with a matching SID"), nil
 }
 
-// repairAccountList gives a runner account the list right when a folder lacks
-// it, once: a runner that has it is left alone. It logs one line per runner
-// that was repaired and reports whether it was.
+// repairAccountList gives a runner account the list right on every pass. The
+// installer resets the data folder to Administrators and SYSTEM on every
+// install and update, which wipes the grant, and a grant of the old (RD,X)
+// form stays on a folder and lacks SYNCHRONIZE, so a folder that has an entry
+// is granted again: icacls adds the rights to the entry, it is idempotent
+// (CRSP803). It logs one line per runner that lacked the entry and reports
+// whether one did.
 func (b *Backend) repairAccountList(ctx context.Context, account string) (bool, error) {
 	sid, err := b.accountSID(ctx, account, map[string]string{"CRSP_ACCOUNT": account})
 	if err != nil {
@@ -139,12 +145,11 @@ func (b *Backend) repairAccountList(ctx context.Context, account string) (bool, 
 			missing = true
 		}
 	}
-	if !missing {
-		return false, nil
-	}
 	if err := b.grantAccountList(ctx, account, sid); err != nil {
 		return false, err
 	}
-	b.log("acl", "gave "+account+" the right to list the folders above its runner folder")
-	return true, nil
+	if missing {
+		b.log("acl", "gave "+account+" the right to list the folders above its runner folder")
+	}
+	return missing, nil
 }

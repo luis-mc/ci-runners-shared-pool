@@ -1420,6 +1420,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Show again | Row action of a hidden suggestion (Analytics, Suggestions; CRSP746): it comes back now. A press. Admin only (busy word: Showing). |
 | Keep on the pool | Row action of a job that Cloud overflow sent to GitHub-hosted runners (Analytics, Run elsewhere; CRSP746): opens the Cloud overflow settings. |
 | Move to the pool | Row action of a job that ran off the pool because of its labels or its repository (Analytics, Run elsewhere; CRSP746): opens the pull request with the runs-on change. Off until the controller can open it; the row detail says why. A press. |
+| Allow {permission} | Row action of a problem that needs the owner on GitHub to allow an App permission (Doctor, repository page; LOOK241): *Allow Actions write*, or *Allow 3 permissions* when several are missing. Opens the GitHub installation page in a new tab; the row then says *I did this, check again* (busy word: Checking). Not a fix, so Fix all skips it. A press that opens a page. |
 | Why, Details, Full error | Button inside a cell that has a long text, to read it whole (Full error: the Issues tab of Runners, CRSP767). Not a row action. |
 | Apply to all machines | Row action of a setting row (Machines, Default settings; prototype D306): writes the default into every machine, and asks first which machines to overwrite when some differ. A press. Admin only (busy word: Applying). CRSP767. |
 | I did this, check again | Row action of a problem crsp cannot fix by itself, when no page fixes it (Doctor, Machines Issues; LOOK237): runs the check again. A press. Admin only (busy word: Checking). |
@@ -4027,7 +4028,7 @@ The title line facts of Repositories, Runs and Jobs (`TOP_WORDS`, a number befor
 
 The tab rows are named *Repositories sections*, *Runs sections* and *Jobs sections*. Table pane titles: *Repositories*, *Going now*, *Finished runs*, *Active jobs*, *Finished jobs*.
 
-The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle.
+The state words are in `states.ts` (the one map): not queued yet, waiting, running, failing, passed, failed, timed out, skipped, cancelled, not started, idle, result not known yet (a done job GitHub has not given a result yet; the `resultUnknown` word of `words.ts`).
 
 ## Pool lists and overview words (CRSP732)
 
@@ -4518,3 +4519,32 @@ The repository page head and Overview. The keys are those of `REPO_PAGE` in `scr
 | How its jobs are routed | The Rules pane of the facts the old State grid held. |
 | Stop using the pool | The Rules pane with the button *Stop using pool*. |
 | NAME is off the pool. Its jobs run on GitHub-hosted runners until you turn it on. | The message of a repository that is off, with *Use pool*. |
+
+## Look picker words (LOOK259)
+
+The Look settings page (Layout and Colour scheme), added by LOOK260 for the Themes as CSS port (D459).
+
+| Word | Where |
+|---|---|
+| Layout | The row title of the layout picker. |
+| Colour scheme | The row title of the scheme list. |
+| How the console is drawn. Every layout shows the same pages. | The hint of the Layout row. |
+| The colours. Any scheme works with any layout. | The hint of the Colour scheme row. |
+| Colour scheme | The name of the one scheme list (LOOK287; read by a screen reader, the row title shows it). |
+| Phosphor; Tokyo Night; Catppuccin; Gruvbox; Solarized; Nord; Green; Amber; Ice; btop; Dracula; Mocha | The 12 schemes at the top of the one list, in this order (LOOK287): the six Terminal palettes are named without "Terminal". |
+| Terminal; Radar; Bulletin; Phosphor; Neon; Gate Board; Prompt; Mission Control; Pixel; Worksheet | The ten layout names, in this order (existing words, listed once here). |
+| Colour themes; Terminal palettes; Layout palettes | No longer shown (LOOK287): the three groups are one list. |
+| Default colours | No longer shown (LOOK287): the stored `default` checks the scheme it paints. |
+| Radar palette; Bulletin palette; Phosphor CRT palette; Neon palette; Gate Board palette; Prompt palette; Mission Control palette; Pixel palette; Worksheet palette | The name of each layout palette: *{Layout} palette*. |
+| Theme: {layout} · {scheme} | The line under the list that names the Theme in force. |
+| Signed in to GitHub | The accessible label of the account button's dot while the GitHub sign-in is active. |
+| GitHub sign-in ended | The accessible label of the account button's dot when the sign-in ended (existing word, now also shown while it is active). |
+
+## Pool view words (LOOK259)
+
+The view tab row of Pool > Runs and Pool > Jobs (component 139), added by LOOK260 (D458). *List* and *Timeline* are existing words.
+
+| Word | Where |
+|---|---|
+| Steps; Board; Radar; Tree; Table; Pool map; Gates; Telemetry; Yard; Session; Worksheet | The tab names after List and Timeline, in this order. The keys are `TAB_WORDS` in `apps/controller-console/src/screens/crsp/common/words.ts`. |
+

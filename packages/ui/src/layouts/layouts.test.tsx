@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LayoutProvider, applyLayoutRoot, applyLookRoot, useLayout } from './index';
+import { Frame } from '../components/Shell';
+import { LayoutProvider, applyLayoutRoot, applyLookRoot } from './index';
 import { LAYOUTS, TERMINAL_LAYOUT, resolveLook } from './registry';
 import { TEST_LAYOUT } from './__tests__/testLayout';
 
@@ -18,7 +19,6 @@ afterEach(() => {
 });
 
 function Window() {
-  const { Frame } = useLayout();
   return (
     <Frame header={<header>head</header>} menu={<nav>menu</nav>}>
       <p>page</p>
@@ -33,16 +33,22 @@ describe('the app frame', () => {
     expect(screen.getByText('page')).toBeTruthy();
   });
 
-  it('mounts the chosen layout Frame, with every slot and the page', () => {
-    const { container } = render(
-      <LayoutProvider layout={TEST_LAYOUT}>
-        <Window />
-      </LayoutProvider>,
-    );
-    expect(container.querySelector('[data-test-frame]')).not.toBeNull();
-    expect(container.querySelector('.ds-frame')).toBeNull();
-    for (const t of ['head', 'menu', 'page']) expect(screen.getByText(t)).toBeTruthy();
-  });
+  // LOOK261 (D442; replaces "mounts the chosen layout Frame", a layout no longer brings a frame): whatever layout is
+  // chosen, the app mounts the same frame, with every slot and the page.
+  it.each(LAYOUTS.map((l) => l.slug))(
+    '%s: mounts the one frame, with every slot and the page',
+    (slug) => {
+      const layout = LAYOUTS.find((l) => l.slug === slug) as (typeof LAYOUTS)[number];
+      const { container } = render(
+        <LayoutProvider layout={layout}>
+          <Window />
+        </LayoutProvider>,
+      );
+      expect(container.querySelectorAll('.ds-frame')).toHaveLength(1);
+      expect(container.querySelector('[data-test-frame]')).toBeNull();
+      for (const t of ['head', 'menu', 'page']) expect(screen.getByText(t)).toBeTruthy();
+    },
+  );
 });
 
 describe('the page root', () => {
@@ -69,7 +75,7 @@ describe('the page root', () => {
     expect(root.className.split(' ').sort()).toEqual(['layout-terminal', 'other']);
   });
 
-  it('applies a whole look: theme id, mode, graphs; data-theme-name and data-pal stay as they are', () => {
+  it('applies a whole look: theme id, name and palette from the scheme, mode, graphs (LOOK265, D459; the name and palette were left as they were)', () => {
     const root = document.documentElement;
     root.setAttribute('data-theme-name', 'terminal');
     root.setAttribute('data-pal', 'dracula');
@@ -78,7 +84,28 @@ describe('the page root', () => {
     expect(root.getAttribute('data-mode')).toBe('dark');
     expect(root.getAttribute('data-theme')).toBe('dark');
     expect(root.getAttribute('data-graphs')).toBe('dotted');
+    expect(root.getAttribute('data-theme-name')).toBe('nord');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    // Terminal palettes: name terminal plus the palette; green sets none.
+    applyLookRoot(resolveLook({ theme: 'terminal-amber' }));
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.getAttribute('data-pal')).toBe('amber');
+    applyLookRoot(resolveLook({ theme: 'terminal-green' }));
+    expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    // A layout palette paints through the theme id alone, over Terminal's base.
+    applyLookRoot(resolveLook({ layout: 'neon', theme: 'radar-default' }));
+    expect(root.getAttribute('data-layout')).toBe('neon');
+    expect(root.getAttribute('data-theme-id')).toBe('radar-default');
+    expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    // No saved scheme: the layout's own scheme (LOOK286); Terminal Dracula under Terminal (D469).
+    applyLookRoot(resolveLook({ layout: 'bulletin' }));
+    expect(root.getAttribute('data-theme-id')).toBe('bulletin-default');
+    expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.hasAttribute('data-pal')).toBe(false);
+    applyLookRoot(resolveLook({ layout: 'current' }));
+    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
     expect(root.getAttribute('data-pal')).toBe('dracula');
     applyLookRoot(resolveLook({}));
     expect(root.getAttribute('data-mode')).toBe('system');

@@ -7,6 +7,13 @@
 html {
   background: var(--ds-color-page);
 }
+/* The scroll bar's room is always kept where the top menu wraps (600 px and wider); a phone's content keeps the
+   room the scroll bar would take (UX-122). */
+@media (min-width: 600px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
 body {
   margin: 0;
   background: var(--ds-color-page);
@@ -57,6 +64,12 @@ body {
   gap: var(--ds-space-4);
   padding-block-end: var(--ds-space-6);
 }
+/* The frame's two optional slots (D477): the status sentence over the page and the ruler row over the main column. Both are
+   drawn by the one frame in every layout and are off; a look turns one on in its own CSS, keyed on the root. */
+.ds-frame-status,
+.ds-frame-ruler {
+  display: none;
+}
 /* One frame (UX-69): the header, menu, banner, main and key-hint bar each hold a `.ds-band`: one wide frame
    centred, one gutter. Their left and right edges are the same line. */
 .ds-band {
@@ -72,21 +85,31 @@ body {
   background: var(--ds-color-surface);
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
+/* CRSP792 (owner rules A-D): the logo, then the version, the person's menu and Commands in one row beside it, all on
+   the left. The row wraps as one group under the logo on a narrow screen; nothing leaves the header box. */
 .ds-header__frame {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-3);
+  justify-content: flex-start;
+  gap: var(--ds-space-3) var(--ds-space-6);
 }
 .ds-header__group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-3);
+  min-inline-size: 0;
 }
 .ds-header__product {
+  display: inline-flex;
+  align-items: center;
   font-weight: var(--ds-weight-bold);
+}
+.ds-header__wordmark {
+  font-size: var(--ds-size-5);
+  line-height: 1;
+  letter-spacing: 0.08em;
 }
 .ds-header__state {
   display: inline-flex;
@@ -94,51 +117,38 @@ body {
   align-items: center;
   gap: var(--ds-space-3);
 }
+.ds-header__state:not(:has(> :not(:empty))) {
+  display: none;
+}
+.ds-header__controls {
+  align-items: center;
+}
+/* The version, the person's menu and Commands: one line, the same height, centred on it. */
+.ds-header__login {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.ds-header__login .ds-usermenu > .ds-button,
+.ds-header__commands {
+  min-block-size: var(--ds-target-min);
+  box-sizing: border-box;
+}
 @media (max-width: 599px) {
-  /* Phone: two lines. Name and login, then status and Commands. */
-  .ds-header__frame {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'product login'
-      'state commands';
-    align-items: center;
-  }
-  .ds-header__group {
-    display: contents;
-  }
-  .ds-header__product {
-    grid-area: product;
-  }
-  /* The status wraps inside its own column under the title; it never runs under Commands (LOOK56). */
   .ds-header__state {
-    grid-area: state;
-    display: flex;
     min-inline-size: 0;
     overflow-wrap: anywhere;
-  }
-  .ds-header__status,
-  .ds-header__live {
-    min-inline-size: 0;
   }
   /* A status word wraps here: nowrap would push the machines text under Commands at 393 px (CRSP373). */
   .ds-header__state .ds-status {
     white-space: normal;
     min-inline-size: 0;
   }
-  .ds-header__commands {
-    grid-area: commands;
-    justify-self: end;
-  }
-  /* UX-69 (phone: two lines; CRSP412): a key hint means nothing on a touch screen, and it made the Commands
-       column so wide that the name and the status wrapped to four lines at 360 px. The shortcut stays in
-       aria-keyshortcuts and in the ? list. */
+  /* UX-69 (phone; CRSP412): a key hint means nothing on a touch screen. The shortcut stays in aria-keyshortcuts and in
+     the ? list. */
   .ds-header__commands > .ds-kbd {
     display: none;
-  }
-  .ds-header__login {
-    grid-area: login;
-    justify-self: end;
   }
 }
 .ds-topmenu__list {
@@ -357,6 +367,9 @@ body {
   margin-inline-start: var(--ds-space-2);
   border-radius: 50%;
   background: var(--ds-color-needs-you);
+}
+.ds-usermenu__dot[data-github='active'] {
+  background: var(--ds-color-done);
 }
 .ds-popover {
   position: absolute;
@@ -1176,6 +1189,12 @@ body {
   padding: var(--ds-space-4);
   border: var(--ds-border-thin) dashed var(--ds-color-border);
   border-radius: var(--ds-radius-3);
+}
+/* CRSP788: a state's grid keeps its words at the start, but its progress bar spans the state: a bar sized by its content
+   is a few pixels wide, and the Terminal look's segments (flex 1 1 0) are then 0 px wide and draw nothing. */
+.ds-state > .ds-progress {
+  justify-self: stretch;
+  min-inline-size: 0;
 }
 .ds-state-page {
   display: grid;
@@ -2318,6 +2337,13 @@ legend > .ds-field__changed {
   gap: 0 var(--ds-space-5);
   overflow: visible;
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+/* LOOK264 (D470): the 13 views of Runs and Jobs are one tab row in the page controls; it wraps inside the row, never past
+   its right edge, at any width. */
+.ds-page-controls > .ds-tabs {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }
 /* The area's section row drawn above the page (no frame slot for it): the page starts one page gap under it (UX-69). */
 .ds-tabs[data-section] {

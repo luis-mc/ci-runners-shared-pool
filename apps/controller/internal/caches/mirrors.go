@@ -115,6 +115,16 @@ func (s *Service) beginMirrorWipe(ctx context.Context, actor audit.Actor, id str
 	}
 	s.mirror.wipes[id] = &mirrorWipe{at: s.o.Now()}
 	s.mirror.mu.Unlock()
+	// Read the answer before the wipe starts: a fast wipe can finish before
+	// a later read, and the caller would see 'ready' for a wipe it just began.
+	answer := Cache{ID: id, MachineID: s.holder(), State: StateWiping}
+	rows, _ := s.mirrorRows(ctx, "", "")
+	for _, r := range rows {
+		if r.ID == id {
+			answer = r
+			break
+		}
+	}
 	go func() {
 		bg := audit.WithActor(context.WithoutCancel(ctx), actor)
 		_, _, err := s.o.Mirrors.Wipe(bg, actor, true, true, id)
@@ -126,13 +136,7 @@ func (s *Service) beginMirrorWipe(ctx context.Context, actor audit.Actor, id str
 		}
 		s.mirror.last[id] = errText(err)
 	}()
-	rows, _ := s.mirrorRows(ctx, "", "")
-	for _, r := range rows {
-		if r.ID == id {
-			return r, nil
-		}
-	}
-	return Cache{ID: id, MachineID: s.holder(), State: StateWiping}, nil
+	return answer, nil
 }
 
 func errText(err error) string {

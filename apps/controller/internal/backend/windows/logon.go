@@ -119,7 +119,18 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 	}
 	var out []backend.ServiceHealth
 	var errs []error
+	// CRSP803: the group right goes back on every pass, whatever the services do.
+	// The installer resets the data folder on every install and update and wipes
+	// it; the pass at start covers the first minutes after an update.
 	listed := false
+	for _, f := range found {
+		if f.Managed && strings.HasPrefix(accountName(f.Account), runners.AccountPrefix) && !listed {
+			listed = true
+			if lerr := b.ensureListRight(ctx); lerr != nil {
+				b.log("acl", lerr.Error())
+			}
+		}
+	}
 	for _, f := range found {
 		acct := accountName(f.Account)
 		if !f.Managed || !strings.HasPrefix(acct, runners.AccountPrefix) {
@@ -144,14 +155,6 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 			b.log("acl", "could not repair the list right of "+h.Account+": "+b.redact(rerr.Error()))
 		}
 		if !f.Running {
-			// A listener that cannot list the folders above its own stops at once
-			// (R5.156): give the group the right before the start, once a pass.
-			if !listed {
-				listed = true
-				if lerr := b.ensureListRight(ctx); lerr != nil {
-					b.log("acl", lerr.Error())
-				}
-			}
 			now := b.clock()
 			if prob, waiting := b.heal.wait(f.ServiceName, now); waiting {
 				// Still in the backoff of an earlier failed start: say why, do not try.
@@ -183,5 +186,7 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 		}
 		out = append(out, h)
 	}
+	// Profiles of crsp accounts that no longer exist are deleted, once an hour (CRSP805).
+	b.cleanProfilesOften(ctx)
 	return out, errors.Join(errs...)
 }

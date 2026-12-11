@@ -1,16 +1,15 @@
 // The look of the console (CRSP469, web-console 4.9; design system tokens.md, Stored choices). The record lives on
 // the server (`/api/v1/me/preferences`: layout, theme, mode, textSize, graphs); this module is the one place the
 // console reads and writes it. The resolved look is mirrored in one localStorage key so `public/theme-init.js`
-// can paint it before anything loads; a browser with nothing mirrored paints the defaults.
+// can paint it before anything loads; a browser with nothing mirrored paints the defaults. The mirror carries
+// `v: 2` (LOOK265, D461): a mirror without it is a look saved before Themes as CSS, which reset once on update, so it
+// is dropped and never sent to the server.
 import {
   TEXT_SIZE_DEFAULT,
   TEXT_SIZE_STEPS,
-  TERMINAL_PALETTE_CHOICES,
   applyLookRoot,
+  layoutOf,
   resolveLook,
-  themeChoiceOf,
-  isTerminalChoice,
-  terminalChoicePalette,
   type Look,
   type LookRecord,
 } from '@crsp/ui';
@@ -21,7 +20,7 @@ import { errorText, unwrap, type Schemas } from '../api/api';
 /** The one mirror key. `public/theme-init.js` reads the same name. */
 export const LOOK_STORAGE = 'crsp.look';
 
-/** The keys before CRSP469: read once, sent to the server, removed. */
+/** The keys before CRSP469: removed once and not sent to the server (D461 resets every look saved before the port). */
 export const OLD_LOOK_KEYS = [
   'crsp.theme-name',
   'crsp.theme-palette',
@@ -33,6 +32,9 @@ export const OLD_LOOK_KEYS = [
 
 type Preferences = Schemas['Preferences'];
 
+/** The version of the mirror record. `public/theme-init.js` reads a mirror only when it holds this number. */
+export const LOOK_MIRROR_VERSION = 2;
+
 /** What a change may carry; a field left out keeps its value (the server merges). */
 export interface LookPatch {
   layout?: string;
@@ -43,8 +45,9 @@ export interface LookPatch {
 }
 
 /** The record a look is saved as in the mirror and on the server. */
-function recordOf(look: Look): LookRecord & Preferences {
+function recordOf(look: Look): LookRecord & Preferences & { v: number } {
   return {
+    v: LOOK_MIRROR_VERSION,
     layout: look.layout.slug,
     theme: look.themeId,
     mode: look.mode,
@@ -53,13 +56,14 @@ function recordOf(look: Look): LookRecord & Preferences {
   };
 }
 
-/** The mirrored look of this browser, or null when none is kept or it cannot be read. */
+/** The mirrored look of this browser, or null when none is kept, it is not version 2 or it cannot be read. */
 export function readMirror(): Look | null {
   try {
     const raw = window.localStorage.getItem(LOOK_STORAGE);
     if (!raw) return null;
     const rec: unknown = JSON.parse(raw);
     if (typeof rec !== 'object' || rec === null) return null;
+    if ((rec as { v?: unknown }).v !== LOOK_MIRROR_VERSION) return null;
     return resolveLook(rec);
   } catch {
     return null;
@@ -74,20 +78,27 @@ function writeMirror(look: Look): void {
   }
 }
 
+let watchingName = false;
+/**
+ * The scheme is painted through `data-theme-id` (UX-120). A colour theme named on the root by hand (`data-theme-name`,
+ * the old pair, still readable) brings its id with it, so the root never carries the id of one scheme and the name of
+ * another. Terminal keeps its id: its palette and the layout palettes live in `data-theme-id` and `data-pal`.
+ */
+function keepIdWithName(root: HTMLElement): void {
+  if (watchingName || typeof MutationObserver === 'undefined') return;
+  watchingName = true;
+  new MutationObserver(() => {
+    const name = root.getAttribute('data-theme-name');
+    if (name && name !== 'terminal' && root.getAttribute('data-theme-id') !== name)
+      root.setAttribute('data-theme-id', name);
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme-name'] });
+}
+
 /** Puts a look on the page root and mirrors it for the next first paint. */
 export function applyLook(look: Look): void {
   const root = document.documentElement;
   applyLookRoot(look, root);
-  const id = look.themeId;
-  if (isTerminalChoice(id)) {
-    root.setAttribute('data-theme-name', 'terminal');
-    const pal = terminalChoicePalette(id);
-    if (pal === 'green') root.removeAttribute('data-pal');
-    else root.setAttribute('data-pal', pal);
-  } else {
-    root.setAttribute('data-theme-name', id);
-    root.removeAttribute('data-pal');
-  }
+  keepIdWithName(root);
   if (look.textSize === TEXT_SIZE_DEFAULT) root.removeAttribute('data-text-size');
   else root.setAttribute('data-text-size', String(look.textSize));
   writeMirror(look);
@@ -104,6 +115,15 @@ function subscribe(l: () => void): () => void {
   listeners.add(l);
   return () => listeners.delete(l);
 }
+
+/**
+ * The order of the saves (LOOK286): each change waits for the one before it, so the server takes them in the order the
+ * user made them and a later pick never loses to an earlier save. `picks` counts the changes made on this page and
+ * `saving` the saves not yet answered; `loadLook` reads both so a reply that started before a pick never shows over it.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+let picks = 0;
+let saving = 0;
 
 function show(look: Look): void {
   current = look;
@@ -122,8 +142,9 @@ export function useLookSaveError(): string | undefined {
 }
 
 /**
- * Shows the mirrored look before the server answers. A browser with no mirror yet shows what its old keys stand for
- * (the first paint did the same), else the defaults.
+ * Shows the mirrored (version 2) look before the server answers. A browser with none shows the defaults (Terminal,
+ * default colours) and what its old keys stand for in mode, graphs and text size: the reset covers layout and scheme
+ * only (D461, D473).
  */
 export function showMirroredLook(): void {
   const mirrored = readMirror();
@@ -132,19 +153,11 @@ export function showMirroredLook(): void {
   show(resolveLook(Object.keys(old).length > 0 ? { ...old } : undefined));
 }
 
-/** The patch the old keys stand for; empty when none of them is kept. */
+/** The patch the old keys stand for in mode, graphs and text size; the old layout and scheme are reset (D461, D473). */
 export function oldKeysPatch(): LookPatch {
   const patch: LookPatch = {};
   try {
     const get = (k: string) => window.localStorage.getItem(k);
-    const name = get('crsp.theme-name');
-    const palette = get('crsp.theme-palette');
-    if (name !== null || palette !== null) {
-      const pal = TERMINAL_PALETTE_CHOICES.some((p) => p.id === palette)
-        ? (palette as string)
-        : 'dracula';
-      patch.theme = themeChoiceOf(name ?? 'terminal', pal);
-    }
     const mode = get('crsp.theme-mode');
     if (mode === 'system' || mode === 'dark' || mode === 'light') patch.mode = mode;
     const graphs = get('crsp.theme-graphs');
@@ -183,10 +196,13 @@ export function recordOfReply(reply: LookRecord): LookRecord {
 }
 
 /**
- * Loads the user's record once signed in and shows it. A browser that still holds the old keys sends what they
- * stand for first, then removes them (only after the server took them). A failed load keeps the mirrored look.
+ * Loads the user's record once signed in and shows it. A browser that still holds the old keys (before CRSP469) sends
+ * their mode, graphs and text size first, then removes them (only after the server took them); the old layout and
+ * scheme are reset once and never sent (D461, D473). A failed load keeps the mirrored look.
  */
 export async function loadLook(client: ApiClient, live: () => boolean): Promise<void> {
+  // The stale-fetch guard (LOOK286): a pick made after the request left, or a save still on its way, is newer than the reply.
+  const seen = picks;
   try {
     let record: LookRecord = await unwrap(client.GET('/api/v1/me/preferences'));
     if (hasOldKeys()) {
@@ -195,17 +211,23 @@ export async function loadLook(client: ApiClient, live: () => boolean): Promise<
         record = await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
       removeOldKeys();
     }
-    if (live()) show(resolveLook(recordOfReply(record)));
+    if (live() && picks === seen && saving === 0)
+      show(resolveLook(recordOfReply(record)));
   } catch {
     // The mirrored look stays on screen.
   }
 }
 
 /**
- * Changes the look at once: the screen and the mirror first, then the server. A failed save keeps the screen value
- * and keeps the reason for the failure notice (`useLookSaveError`); it returns false.
+ * Changes the look at once: the screen and the mirror first, then the server, after every earlier save (LOOK286). A
+ * layout picked without a scheme brings its own (`<slug>-default`), which is saved with it. A failed save keeps the
+ * screen value and keeps the reason for the failure notice (`useLookSaveError`); it returns false.
  */
-export async function saveLook(client: ApiClient, patch: LookPatch): Promise<boolean> {
+export async function saveLook(client: ApiClient, change: LookPatch): Promise<boolean> {
+  const patch: LookPatch =
+    change.layout !== undefined && change.theme === undefined
+      ? { ...change, theme: layoutOf(change.layout).theme }
+      : change;
   const next = resolveLook({
     layout: patch.layout ?? current.layout.slug,
     theme: patch.theme ?? current.themeId,
@@ -214,15 +236,23 @@ export async function saveLook(client: ApiClient, patch: LookPatch): Promise<boo
     graphs: patch.graphs ?? current.graphs,
   });
   saveError = undefined;
+  picks += 1;
+  saving += 1;
   show(next);
-  try {
-    await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
-    return true;
-  } catch (e) {
-    saveError = errorText(e);
-    emit();
-    return false;
-  }
+  const sent = queue.then(async () => {
+    try {
+      await unwrap(client.PUT('/api/v1/me/preferences', { body: patch }));
+      return true;
+    } catch (e) {
+      saveError = errorText(e);
+      emit();
+      return false;
+    } finally {
+      saving -= 1;
+    }
+  });
+  queue = sent;
+  return sent;
 }
 
 /** Clears the failure notice. */

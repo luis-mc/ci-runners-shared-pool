@@ -29,6 +29,10 @@ type Found struct {
 	// runner registration has been deleted from the server"). The runner can
 	// never connect again until it registers again (runners R5.152).
 	RegistrationLost bool
+	// Problem is the reason the pool supervisor ended the runner's listener
+	// because it could not connect to GitHub for minutes; empty when it has none.
+	// The listener is tried again later, never left spinning (CRSP802).
+	Problem string
 }
 
 // Finder lists runners from the OS service list, not only from folders.

@@ -191,7 +191,7 @@ func (l *LocalAgent) Services(ctx context.Context) ([]backend.Found, error) {
 // that cannot do it (a container runner, a VM) says so.
 func (l *LocalAgent) ControlListener(ctx context.Context, action, service string, jobAssigned, maintenance bool) (backend.ListenerState, error) {
 	if isContainerRef(service) {
-		return "", errors.New("only a persistent runner on the machine itself has a gated listener")
+		return l.controlPool(ctx, action)
 	}
 	b, err := l.persistent()
 	if err != nil {
@@ -214,6 +214,61 @@ func (l *LocalAgent) ControlListener(ctx context.Context, action, service string
 		return "", err
 	}
 	return lc.ListenerState(ctx, service)
+}
+
+// poolController is what the container backend gives to start the persistent
+// pool container and to read whether it runs (CRSP786).
+type poolController interface {
+	StartPersistentPool(ctx context.Context) error
+	PersistentPoolRunning(ctx context.Context) (bool, error)
+}
+
+// controlPool starts or reads the persistent pool container, the "listener" of
+// every container runner. A stop is refused: a job may run in it.
+func (l *LocalAgent) controlPool(ctx context.Context, action string) (backend.ListenerState, error) {
+	b, err := l.container()
+	if err != nil {
+		return "", err
+	}
+	pc, ok := b.(poolController)
+	if !ok {
+		return "", errors.New("this backend cannot start the runner pool container")
+	}
+	switch action {
+	case "start":
+		if err := pc.StartPersistentPool(ctx); err != nil {
+			return "", err
+		}
+	case "status":
+	case "stop":
+		return "", errors.New("the runner pool container is stopped by its owner on the machine, not from here")
+	default:
+		return "", errors.New("unknown listener action " + action)
+	}
+	up, err := pc.PersistentPoolRunning(ctx)
+	if err != nil {
+		return "", err
+	}
+	if up {
+		return backend.ListenerOnline, nil
+	}
+	return backend.ListenerOffline, nil
+}
+
+// SyncWanted tells the persistent pool's supervisor which runners crsp lists, so
+// it starts no other (CRSP802). A machine without a container backend has none.
+func (l *LocalAgent) SyncWanted(ctx context.Context, names []string) error {
+	b, err := l.container()
+	if err != nil {
+		return nil //nolint:nilerr // no container backend: no pool to tell
+	}
+	w, ok := b.(interface {
+		SyncWanted(ctx context.Context, names []string) error
+	})
+	if !ok {
+		return nil
+	}
+	return w.SyncWanted(ctx, names)
 }
 
 // PersistentFolders lists the runner folders the machine's persistent pool holds

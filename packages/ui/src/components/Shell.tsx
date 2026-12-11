@@ -13,7 +13,7 @@ import { useMenuPlacement } from '../layouts/menuPlacement';
 import { Button } from './Button';
 import { Tabs } from './Controls';
 import { Icon, type IconName } from './Icon';
-import { useFrameExtras } from './FrameExtras';
+import { useHeaderLive } from './FrameExtras';
 import { useKeyHints } from './KeyHints';
 import { isTextEntry } from './Navigation';
 import { formatDateTime } from './format';
@@ -582,12 +582,14 @@ export function UserMenu({
         aria-controls="ds-usermenu-panel"
         onClick={() => setOpen((o) => !o)}
       >
+        <Icon name="person" />
         {login}
-        {ended ? (
+        {githubSignIn ? (
           <span
             className="ds-usermenu__dot"
+            data-github={githubSignIn.state}
             role="img"
-            aria-label="GitHub sign-in ended"
+            aria-label={ended ? 'GitHub sign-in ended' : 'Signed in to GitHub'}
           />
         ) : null}
       </button>
@@ -631,41 +633,44 @@ export function UserMenu({
   );
 }
 
+/** The product's short name: the only product name the topbar shows (CRSP792, owner rule A). */
+export const PRODUCT_SHORT = 'CRSP';
+
 export function Header({
   product,
   status,
-  live,
   needs,
   paletteHint,
   onPalette,
   menu,
   asOf,
-  role,
 }: {
   product: string;
   status?: ReactNode | undefined;
-  live?: ReactNode | undefined;
   /** The Needs-you count (component 100, `count`), after the live mark. */
   needs?: ReactNode | undefined;
   paletteHint: string;
   onPalette: () => void;
   menu?: ReactNode | undefined;
-  /** When the data on screen is from ("Data as of 2026-11-29 14:32"); shown where the frame asks (`FrameExtras`). */
+  /** When the data on screen is from ("Data as of 2026-11-29 14:32"). */
   asOf?: ReactNode | undefined;
-  /** The signed-in user's role, beside the login; shown where the frame asks (`FrameExtras`). */
-  role?: string | undefined;
 }) {
-  const { headerFacts } = useFrameExtras();
+  const { live } = useHeaderLive();
+  // D442, D466 (LOOK258): the one top bar of every layout. The product is the CRSP mark the layout's CSS draws
+  // (`topbar-logos.css`); its long name is the accessible name, never visible text. Left: the version, then the page's
+  // live mark (`HeaderLive`). Right, in one box: Commands, then the account last. No role text.
   return (
     <header className="ds-header">
       <div className="ds-header__frame ds-band" data-frame-band>
         <div className="ds-header__group" data-layout-group>
-          <span className="ds-header__product">{product}</span>
+          <span className="ds-header__product" role="img" aria-label={product}>
+            <span className="ds-header__wordmark">{PRODUCT_SHORT}</span>
+          </span>
           <span className="ds-header__state">
             <span className="ds-header__status">{status}</span>
             <span className="ds-header__live">{live}</span>
             {needs ? <span className="ds-header__needs">{needs}</span> : null}
-            {headerFacts && asOf ? <span className="ds-header__asof">{asOf}</span> : null}
+            {asOf ? <span className="ds-header__asof">{asOf}</span> : null}
           </span>
         </div>
         <div className="ds-header__group" data-layout-group>
@@ -677,10 +682,7 @@ export function Header({
           >
             Commands <kbd className="ds-kbd">{paletteHint}</kbd>
           </button>
-          <span className="ds-header__login">
-            {menu}
-            {headerFacts && role ? <span className="ds-header__role">{role}</span> : null}
-          </span>
+          <span className="ds-header__login">{menu}</span>
         </div>
       </div>
     </header>

@@ -3,12 +3,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MemoryRouter } from 'react-router-dom';
+import { layoutScope, topLevelParts } from '../../testing/layoutScope';
 import { describe, expect, it } from 'vitest';
-import { TopMenu } from '../../components/Shell';
 import { defaultThemeAlias, layoutOf, resolveLook, TERMINAL_LAYOUT } from '../registry';
-import { useMachineListForm } from '../machineList';
-import { GATES_LAYOUT, GatesFrame, GatesPreview, Rack, RouteStrip, Tag } from './index';
+import { GATES_LAYOUT, GatesPreview, Rack, RouteStrip, Tag } from './index';
 import {
   GATES_THEME_ID,
   gatesTheme,
@@ -97,8 +95,8 @@ describe('Gate Board CSS', () => {
   it('puts every rule under the layout root class', () => {
     expect(rules.length).toBeGreaterThan(10);
     for (const sel of rules)
-      for (const part of sel.split(','))
-        expect(part.trim(), part).toMatch(/layout-gates/);
+      for (const part of topLevelParts(sel))
+        expect(part.trim(), part).toMatch(layoutScope('gates'));
   });
   it('has its own reduced motion block (UX-106)', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
@@ -109,67 +107,7 @@ describe('Gate Board CSS', () => {
   });
 });
 
-const items = [
-  { to: '/overview', label: 'Overview' },
-  {
-    to: '/pool',
-    label: 'Pool',
-    pages: [
-      { to: '/pool/live', label: 'Live' },
-      { to: '/pool/setup', label: 'Setup' },
-    ],
-  },
-  { to: '/settings', label: 'Settings' },
-];
-
-describe('Gate Board frame', () => {
-  const render = (path: string, menuPlacement?: 'top' | 'rail') =>
-    renderToStaticMarkup(
-      <MemoryRouter initialEntries={[path]}>
-        <GatesFrame
-          header={<header data-s="header" />}
-          menu={<TopMenu items={items} placement="rail" />}
-          banner={<div data-s="banner" />}
-          strip={<div data-s="strip" />}
-          hints={<footer data-s="hints" />}
-          {...(menuPlacement ? { menuPlacement } : {})}
-        >
-          <p data-s="page" />
-        </GatesFrame>
-      </MemoryRouter>,
-    );
-  it('draws the slots in order with the menu as the rail beside the page', () => {
-    const html = render('/pool/live');
-    const order = [...html.matchAll(/data-s="(\w+)"/g)].map((m) => m[1]);
-    expect(order).toEqual(['header', 'banner', 'strip', 'page', 'hints']);
-    expect(html).toContain('data-menu="rail"');
-    expect(html).toContain('gates-shell');
-    expect(html).toContain('gates-rail');
-    expect(html).toContain('gates-col');
-    expect(html).toContain('ds-topmenu--rail');
-    expect(html).toContain('id="main"');
-  });
-  it('asks the Machines page for the row form (the pool size on the row)', () => {
-    function Probe() {
-      return <span data-form={useMachineListForm()} />;
-    }
-    const html = renderToStaticMarkup(
-      <MemoryRouter>
-        <GatesFrame header={<header />} menu={<nav />}>
-          <Probe />
-        </GatesFrame>
-      </MemoryRouter>,
-    );
-    expect(html).toContain('data-form="actions"');
-  });
-  it('keeps the rail when a page asks for the top menu', () => {
-    expect(render('/overview', 'top')).toContain('data-menu="rail"');
-  });
-  it('shows the sub-pages under the open area only', () => {
-    const html = render('/pool/live');
-    expect(html).toContain('Setup');
-    expect(render('/overview')).not.toContain('Setup');
-  });
+describe('Gate Board preview', () => {
   it('draws a preview in both modes', () => {
     for (const mode of ['dark', 'light'] as const)
       expect(renderToStaticMarkup(<GatesPreview mode={mode} />)).toContain(
@@ -246,8 +184,9 @@ describe('gates jobs seam (LOOK96)', () => {
     const { GATES_LAYOUT } = await import('./index');
     expect(GATES_LAYOUT.jobsFirst).toBe(true);
   });
-  it('no other layout opts in to the jobs view', async () => {
+  it('no registry entry opts in to the jobs view (D474)', async () => {
     const { LAYOUTS } = await import('../registry');
-    expect(LAYOUTS.filter((l) => l.jobsFirst).map((l) => l.slug)).toEqual(['gates']);
+    // D474: Pool > Jobs behaves as Terminal's in every layout, so no registry entry sets the flag.
+    expect(LAYOUTS.filter((l) => l.jobsFirst).map((l) => l.slug)).toEqual([]);
   });
 });

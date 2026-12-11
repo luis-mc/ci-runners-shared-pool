@@ -8,7 +8,7 @@ import (
 
 func chainStore(t *testing.T, n int) *Store {
 	t.Helper()
-	s, err := Open(context.Background(), t.TempDir())
+	s, err := OpenForTests(context.Background(), t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}

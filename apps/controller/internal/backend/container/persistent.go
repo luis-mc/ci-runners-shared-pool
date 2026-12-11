@@ -139,7 +139,7 @@ func (b *Backend) ownVolumes(ctx context.Context, image string, uid int, runners
 
 // persistentFiles are the scripts written into the state volume.
 var persistentFiles = []string{"clean.sh", "job-started.sh", "job-completed.sh", "pool-supervisor.sh", "add-runner.sh", "report.sh", "list.sh",
-	"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh", "layers-sync.sh", "check-runner.sh"}
+	"add-layer.sh", "check-layer.sh", "layer-state.sh", "layer-runner.sh", "layers-sync.sh", "check-runner.sh", "manifest.sh", "remove-runner.sh"}
 
 // IsPersistentPool tells the persistent pool's ref from a job pool's.
 func IsPersistentPool(pool string) bool { return pool == PersistentPool }
@@ -415,18 +415,53 @@ func (b *Backend) writePersistentFile(ctx context.Context, n string, body []byte
 		`mkdir -p "$(dirname "$1")" && cat >"$1.new" && chmod 0755 "$1.new" && mv -f "$1.new" "$1"`, "sh", StateDir + "/bin/" + n}, string(body))
 }
 
-// stopPersistent holds the runner: the supervisor ends it and does not start it
-// again until the marker is removed. A job that runs is never cut; callers
-// drain first (runners R6.4).
-func (b *Backend) stopPersistent(ctx context.Context, name string) error {
-	return b.step(ctx, "stop", []string{"exec", PersistentPool, "sh", "-c", `: >"$1"`, "sh", StateDir + "/runners.d/" + name + ".stopped"}, "")
+// notRunning says a docker answer means the pool container is stopped or gone:
+// there is nothing running to stop, so a stop has already happened (CRSP786).
+func notRunning(stderr string) bool {
+	return noSuchContainer(stderr) || strings.Contains(strings.ToLower(stderr), "is not running")
 }
 
-// cleanUpPersistent removes the runner's entry, its folder and its dependency
-// folder; safe to call twice (runners R5.10).
+// stopPersistent holds the runner: the supervisor ends it and does not start it
+// again until the marker is removed. A job that runs is never cut; callers
+// drain first (runners R6.4). A pool container that is stopped or gone counts as
+// stopped: nothing runs, so there is nothing to hold (CRSP786).
+func (b *Backend) stopPersistent(ctx context.Context, name string) error {
+	err := b.step(ctx, "stop", []string{"exec", PersistentPool, "sh", "-c", `: >"$1"`, "sh", StateDir + "/runners.d/" + name + ".stopped"}, "")
+	if err != nil && notRunning(err.Error()) {
+		return nil
+	}
+	return err
+}
+
+// cleanUpPersistent removes the runner from the pool container: its name off
+// the manifest, its entry and markers, its listener (ended, and killed when it
+// does not end), then its folder and dependency folder; safe to call twice
+// (runners R5.10). A stopped pool container is started first: leaving the folder
+// of a removed runner in the volume would let the supervisor start its listener
+// again with dead credentials (CRSP802). A container that is gone has nothing.
 func (b *Backend) cleanUpPersistent(ctx context.Context, name string) error {
-	res, err := b.run(ctx, "exec", PersistentPool, "sh", "-c",
-		`rm -f "$1/runners.d/$2.env" "$1/runners.d/$2.stopped"; sleep 6; rm -rf -- "$1/$2" "$3/$2"`, "sh", StateDir, name, DepsDir)
+	exists, running, _, err := b.poolState(ctx, PersistentPool)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return nil
+	}
+	if !running {
+		if err := b.step(ctx, "pool start", []string{"start", PersistentPool}, ""); err != nil {
+			return err
+		}
+	}
+	for _, n := range []string{"manifest.sh", "remove-runner.sh"} {
+		body, err := images.FS.ReadFile("persistent/" + n)
+		if err != nil {
+			return err
+		}
+		if err := b.writePersistentFile(ctx, n, body); err != nil {
+			return err
+		}
+	}
+	res, err := b.run(ctx, "exec", PersistentPool, "sh", StateDir+"/bin/remove-runner.sh", name)
 	if err != nil {
 		return err
 	}
@@ -436,6 +471,34 @@ func (b *Backend) cleanUpPersistent(ctx context.Context, name string) error {
 	return nil
 }
 
+// SyncWanted tells the pool's supervisor which runners crsp lists (CRSP802):
+// the names are written to the manifest, and the supervisor starts only those.
+// An empty list is never sent. A pool that is not there or not running has
+// nothing to tell; the next look tries again.
+func (b *Backend) SyncWanted(ctx context.Context, names []string) error {
+	var clean []string
+	for _, n := range names {
+		if safeName.MatchString(n) {
+			clean = append(clean, n)
+		}
+	}
+	if len(clean) == 0 {
+		return nil
+	}
+	exists, running, _, err := b.poolState(ctx, PersistentPool)
+	if err != nil || !exists || !running {
+		return err
+	}
+	body, err := images.FS.ReadFile("persistent/manifest.sh")
+	if err != nil {
+		return err
+	}
+	if err := b.writePersistentFile(ctx, "manifest.sh", body); err != nil {
+		return err
+	}
+	return b.step(ctx, "pool manifest", []string{"exec", "-i", PersistentPool, "sh", StateDir + "/bin/manifest.sh"}, strings.Join(clean, "\n")+"\n")
+}
+
 // Deregister removes the runner from GitHub with a remove token (runners R5.19).
 func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken string) error {
 	pool, name, ok := splitRef(h.Ref)
@@ -443,11 +506,63 @@ func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken 
 		return nil
 	}
 	b.learn(removeToken)
+	// A stopped pool container is started first, so the runner is taken off
+	// GitHub with its token; a container that is gone has no registration of
+	// its own to remove (CRSP786).
+	exists, running, _, err := b.poolState(ctx, PersistentPool)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		return nil
+	}
+	if !running {
+		if err := b.step(ctx, "pool start", []string{"start", PersistentPool}, ""); err != nil {
+			return err
+		}
+	}
 	if err := b.stopPersistent(ctx, name); err != nil {
 		return err
 	}
-	return b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
+	err = b.step(ctx, "deregister", []string{"exec", "-i", PersistentPool, "sh", "-c",
 		`IFS= read -r ACTIONS_RUNNER_INPUT_TOKEN && export ACTIONS_RUNNER_INPUT_TOKEN && cd "$1/$2" && ./config.sh remove`, "sh", StateDir, name}, removeToken+"\n")
+	if err != nil && notRunning(err.Error()) {
+		return nil
+	}
+	return err
+}
+
+// StartPersistentPool brings the persistent pool container up: a stopped one is
+// started, one that is gone is made again from the last image the machine
+// wanted. The runner folders are in the pool's volumes, so the supervisor
+// starts the runners again by itself (CRSP786).
+func (b *Backend) StartPersistentPool(ctx context.Context) error {
+	r := backend.RunnerSpec{OS: "linux"}
+	if w, ok := b.LastWant(); ok {
+		r.Arch, r.Pool.Layers, r.ExtraPackages = w.Spec.Arch, w.Spec.Layers, w.Spec.Extras
+	}
+	exists, _, _, err := b.poolState(ctx, PersistentPool)
+	if err != nil {
+		return err
+	}
+	if !exists {
+		if r, err = b.withImage(ctx, r); err != nil {
+			return err
+		}
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.draining[PersistentPool] {
+		return ErrDraining
+	}
+	_, err = b.ensurePersistentPool(ctx, r)
+	return err
+}
+
+// PersistentPoolRunning says whether the persistent pool container runs.
+func (b *Backend) PersistentPoolRunning(ctx context.Context) (bool, error) {
+	_, running, _, err := b.poolState(ctx, PersistentPool)
+	return running, err
 }
 
 // PersistentState is one persistent runner as the pool container reports it.
@@ -498,9 +613,10 @@ func (b *Backend) FindPersistent(ctx context.Context) ([]backend.Found, error) {
 	return ParsePersistentFound(res.Stdout), nil
 }
 
-// ParsePersistentFound reads the lines of list.sh: NAME|RUNNING|LOST. LOST is
-// the supervisor's reason when GitHub deleted the runner's registration; an
-// older list.sh prints no third field (runners R5.152).
+// ParsePersistentFound reads the lines of list.sh: NAME|RUNNING|LOST|PROBLEM.
+// LOST is the supervisor's reason when GitHub deleted the runner's registration;
+// PROBLEM is its reason when the listener could not connect for minutes
+// (CRSP802). An older list.sh prints fewer fields (runners R5.152).
 func ParsePersistentFound(out string) []backend.Found {
 	var res []backend.Found
 	for _, ln := range strings.Split(strings.ReplaceAll(out, "\r\n", "\n"), "\n") {
@@ -508,9 +624,10 @@ func ParsePersistentFound(out string) []backend.Found {
 		if !ok || n == "" {
 			continue
 		}
-		up, lost, _ := strings.Cut(rest, "|")
+		up, rest, _ := strings.Cut(rest, "|")
+		lost, problem, _ := strings.Cut(rest, "|")
 		res = append(res, backend.Found{ServiceName: PersistentPool + ":" + n, Name: n, Folder: StateDir + "/" + n,
-			Running: up == "1", Managed: true, RegistrationLost: strings.TrimSpace(lost) != ""})
+			Running: up == "1", Managed: true, RegistrationLost: strings.TrimSpace(lost) != "", Problem: strings.TrimSpace(problem)})
 	}
 	return res
 }

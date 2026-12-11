@@ -13,6 +13,21 @@
 # while it has no job (no busy file and no job worker process), so a job is
 # never cut, and the next tick starts it again; any start removes the marker, and a runner that is not running
 # has it removed at once (its next start reads the env file anyway).
+# CRSP802: the supervisor starts only the runners crsp lists. crsp writes the
+# names to $STATE/runners.manifest (manifest.sh); a runner whose entry file is
+# there but whose name is not in that file (an orphan of an older install) is
+# never started and its listener is ended. No manifest file means crsp has not
+# written one yet: every entry runs, as before. A listener that is alive but
+# cannot connect to GitHub for CRSP_CONNECT_TIMEOUT seconds (default 300), or
+# whose log says the registration was deleted, is ended (TERM, then KILL after
+# 10 s) and held with a `.problem` marker that list.sh reports; it is tried
+# again only every CRSP_PROBLEM_RETRY seconds (default 600), so no listener
+# ever spins. A listener that was ended is tracked in `.dying` until its
+# session is gone, so one that ignores TERM is killed, never left untracked.
+# CRSP803: a listener that ends within CRSP_QUICK_EXIT seconds (default 15),
+# CRSP_QUICK_EXITS times in a row (default 5), has damaged files (a VM that died
+# right after the runner was copied leaves empty files): check-runner.sh sets the
+# folder aside and leaves the `.lost` marker, so crsp registers the runner again.
 # The runners register with
 # `config.sh --unattended --replace` (never --ephemeral) when they are added by
 # add-runner.sh, so a restart only runs them.
@@ -21,6 +36,12 @@ DEPS=${CRSP_DEPS_DIR:-/deps}
 RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
 TICK=${CRSP_SUPERVISOR_TICK:-5}
 BIN=$STATE/bin
+MANIFEST=$STATE/runners.manifest
+CONNECT_TIMEOUT=${CRSP_CONNECT_TIMEOUT:-300}
+PROBLEM_RETRY=${CRSP_PROBLEM_RETRY:-600}
+KILL_AFTER=${CRSP_KILL_AFTER:-10}
+QUICK_EXIT=${CRSP_QUICK_EXIT:-15}
+QUICK_EXITS=${CRSP_QUICK_EXITS:-5}
 mkdir -p "$RUN" "$STATE/busy"
 
 now() { date +%s; }
@@ -75,6 +96,7 @@ start_runner() {
   ) >>"$dir/runner.log" 2>&1 &
   echo $! >"$RUN/$n.pid"
   now >"$RUN/$n.since"
+  : >"$RUN/$n.since.file"
 }
 
 # registration_lost succeeds when the newest listener log of runner $1 says
@@ -106,10 +128,37 @@ session_alive() {
 # job-started hook.
 runner_idle() {
   [ -e "$STATE/busy/$1" ] && return 1
-  for c in /proc/[0-9]*/cmdline; do
-    tr '\0' ' ' <"$c" 2>/dev/null | grep -qF "$STATE/$1/bin/Runner.Worker" && return 1
-  done
+  # one read of every command line, bounded, never one process at a time
+  if command -v timeout >/dev/null 2>&1; then
+    cmds=$(timeout -s KILL 5 sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"')
+  else
+    cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
+  fi
+  case "$cmds" in *"$STATE/$1/bin/Runner.Worker"*) return 1 ;; esac
   return 0
+}
+
+# wanted succeeds when crsp lists runner $1 (no manifest: every entry is wanted).
+wanted() {
+  [ -f "$MANIFEST" ] || return 0
+  grep -qxF -- "$1" "$MANIFEST" 2>/dev/null
+}
+
+# connected succeeds when the newest listener log, written since this start,
+# says the listener reached GitHub.
+connected() {
+  d=$STATE/$1
+  f=$(ls -1 "$d/_diag"/Runner_*.log 2>/dev/null | sort | tail -n 1)
+  [ -n "$f" ] || return 1
+  [ -f "$RUN/$1.since.file" ] && [ ! "$f" -nt "$RUN/$1.since.file" ] && return 1
+  tail -n 400 "$f" 2>/dev/null | grep -q -e 'Listening for Jobs' -e 'Connected to GitHub' -e 'Running job'
+}
+
+# last_error prints the last error-looking line of the newest listener log.
+last_error() {
+  f=$(ls -1 "$STATE/$1/_diag"/Runner_*.log 2>/dev/null | sort | tail -n 1)
+  [ -n "$f" ] || return 0
+  tail -n 200 "$f" 2>/dev/null | grep -i -e 'error' -e 'exception' -e 'fail' -e 'unauthorized' | tail -n 1 | cut -c1-160 | tr -d '|\r'
 }
 
 end_runner() {
@@ -117,7 +166,23 @@ end_runner() {
   p=$(cat "$RUN/$1.pid")
   # the runner's own session: the setsid child and everything it started
   kill -TERM -- "-$p" 2>/dev/null || kill -TERM "$p" 2>/dev/null
-  rm -f "$RUN/$1.pid" "$RUN/$1.since"
+  # kept until the session is gone, so a listener that ignores TERM is killed
+  # and is never left running with no pid file (CRSP802)
+  echo "$p $(now)" >"$RUN/$1.dying"
+  rm -f "$RUN/$1.pid" "$RUN/$1.since" "$RUN/$1.since.file"
+}
+
+# reap_dying kills the session of an ended runner that is still there after
+# KILL_AFTER seconds and forgets one that is gone.
+reap_dying() {
+  for d in "$RUN"/*.dying; do
+    [ -e "$d" ] || continue
+    read -r p t <"$d"
+    if ! session_alive "$p"; then rm -f "$d"; continue; fi
+    if [ $(($(now) - ${t:-0})) -ge "$KILL_AFTER" ]; then
+      kill -KILL -- "-$p" 2>/dev/null || kill -KILL "$p" 2>/dev/null
+    fi
+  done
 }
 
 backoff_for() {
@@ -138,6 +203,13 @@ tick() {
     if [ -e "$STATE/runners.d/$n.restart" ] && ! alive "$n"; then
       rm -f "$STATE/runners.d/$n.restart"
     fi
+    if ! wanted "$n"; then
+      # an entry crsp does not list (an orphan of an older install, or a runner
+      # that was removed): never started, and its listener is ended
+      if alive "$n"; then echo "crsp supervisor: runner $n is not in the list crsp wrote; ending it"; fi
+      end_runner "$n"
+      continue
+    fi
     if [ -e "$STATE/runners.d/$n.stopped" ]; then
       end_runner "$n"
       continue
@@ -157,6 +229,25 @@ tick() {
     if alive "$n"; then
       since=$(cat "$RUN/$n.since" 2>/dev/null || now)
       [ $(($(now) - since)) -ge 300 ] && rm -f "$RUN/$n.fails"
+      [ $(($(now) - since)) -ge "$QUICK_EXIT" ] && rm -f "$RUN/$n.quick"
+      if registration_lost "$n"; then
+        # alive but with dead credentials: it would retry for ever
+        echo "the registration of this runner was deleted at GitHub" >"$STATE/runners.d/$n.lost"
+        echo "crsp supervisor: runner $n: its registration was deleted at GitHub; ending it"
+        end_runner "$n"
+        rm -f "$RUN/$n.next" "$RUN/$n.fails"
+        continue
+      fi
+      if connected "$n"; then
+        rm -f "$STATE/runners.d/$n.problem"
+      elif [ $(($(now) - since)) -ge "$CONNECT_TIMEOUT" ]; then
+        why=$(last_error "$n")
+        echo "its listener could not connect to GitHub for $((CONNECT_TIMEOUT / 60)) minutes${why:+: $why}" >"$STATE/runners.d/$n.problem"
+        echo "crsp supervisor: runner $n: no connection to GitHub for $CONNECT_TIMEOUT s; ending it, trying again in $PROBLEM_RETRY s"
+        end_runner "$n"
+        echo $(($(now) + PROBLEM_RETRY)) >"$RUN/$n.next"
+        rm -f "$RUN/$n.fails"
+      fi
       continue
     fi
     # dead, or never started: wait out the back-off, then start it again
@@ -179,10 +270,31 @@ tick() {
       echo "crsp supervisor: runner $n ended, starting it again in $delay s"
       echo $(($(now) + delay)) >"$RUN/$n.next"
       rm -f "$RUN/$n.pid"
+      # CRSP803: ended within seconds, again and again: its files are damaged
+      since=$(cat "$RUN/$n.since" 2>/dev/null || echo 0)
+      if [ $(($(now) - since)) -lt "$QUICK_EXIT" ]; then
+        q=0
+        [ -f "$RUN/$n.quick" ] && q=$(cat "$RUN/$n.quick")
+        q=$((q + 1))
+        echo "$q" >"$RUN/$n.quick"
+        if [ "$q" -ge "$QUICK_EXITS" ]; then
+          echo "crsp supervisor: runner $n ended within $QUICK_EXIT s, $q times in a row; setting its files aside"
+          CRSP_DAMAGED_REASON="its listener ended within $QUICK_EXIT seconds, $q times in a row" sh "$BIN/check-runner.sh" "$n"
+          rm -f "$RUN/$n.quick" "$RUN/$n.next" "$RUN/$n.fails" "$RUN/$n.since" "$RUN/$n.since.file"
+        fi
+      else
+        rm -f "$RUN/$n.quick"
+      fi
       continue
     fi
     # a runner ended for a restart starts once its old session is gone, so two
     # listeners never hold one name
+    if [ -f "$RUN/$n.dying" ]; then
+      # the old session is not gone yet: two listeners never hold one name
+      read -r dp _ <"$RUN/$n.dying"
+      session_alive "$dp" && continue
+      rm -f "$RUN/$n.dying"
+    fi
     if [ -f "$RUN/$n.ended" ]; then
       session_alive "$(cat "$RUN/$n.ended")" && continue
       rm -f "$RUN/$n.ended"
@@ -196,6 +308,7 @@ tick() {
     n=$(basename "$p" .pid)
     [ -e "$STATE/runners.d/$n.env" ] || end_runner "$n"
   done
+  reap_dying
 }
 
 term() { for p in "$RUN"/*.pid; do [ -e "$p" ] && end_runner "$(basename "$p" .pid)"; done; exit 0; }

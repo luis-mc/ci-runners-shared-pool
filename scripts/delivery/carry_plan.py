@@ -41,7 +41,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_output as CO  # noqa: E402
 import area_select as AS  # noqa: E402
+import forge  # noqa: E402  the one place that starts the forge program (DS349)
 
 DEFAULT_MAP = "scripts/delivery/ci-areas.json"
 SKIPPED = {"skipped", None, ""}
@@ -135,7 +137,7 @@ def find_proofs(heads: list[dict], job_keys: list[str], defs: dict, fetch_jobs) 
                     continue
                 decided.add(k)
                 if v == "success":
-                    proofs[k] = {"sha": head["sha"], "run_url": run.get("html_url", ""), "run_id": run.get("id")}
+                    proofs[k] = {"sha": head["sha"], "run_url": run.get("url") or run.get("html_url", ""), "run_id": run.get("id")}
     return proofs
 
 
@@ -221,9 +223,8 @@ def tree_diff(repo: str, proof: str, sha: str) -> list[str]:
 
 
 def merged_pr(repo: str, sha: str) -> dict | None:
-    data = gh_api(f"repos/{repo}/commits/{sha}/pulls")
-    for pr in data if isinstance(data, list) else []:
-        if isinstance(pr, dict) and pr.get("merge_commit_sha") == sha and pr.get("merged_at"):
+    for pr in ask(forge.commit_prs, repo, sha):
+        if pr["merge_sha"] == sha and pr["merged_at"]:
             return pr
     return None
 
@@ -285,41 +286,24 @@ def changed_paths_since(repo: str, base_ref: str, head: str, proof: str) -> list
 
 # ---------------------------------------------------------------- gh
 
-def run_cmd(cmd: list[str]) -> str:
+def ask(fn, *args, **kwargs):
+    """A neutral forge function; a failure of the host or the program is Undecided."""
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return fn(*args, timeout=120, **kwargs)
+    except forge.ForgeError as exc:
+        raise Undecided(str(exc)) from exc
     except (OSError, subprocess.SubprocessError) as exc:
-        raise Undecided(f"could not run {cmd[0]}: {exc}") from exc
-    if p.returncode != 0:
-        raise Undecided(f"{' '.join(cmd[:3])} failed ({p.returncode}): {(p.stderr or p.stdout).strip()[:300]}")
-    return p.stdout.strip()
-
-
-def gh_api(path: str, **query):
-    cmd = ["gh", "api", "--method", "GET", "-H", "Accept: application/vnd.github+json", path]
-    for k, v in query.items():
-        cmd += ["-f", f"{k}={v}"]
-    try:
-        return json.loads(run_cmd(cmd) or "null")
-    except json.JSONDecodeError as exc:
-        raise Undecided(f"gh api {path}: invalid JSON: {exc}") from exc
+        raise Undecided(f"could not run {forge.program()}: {exc}") from exc
 
 
 def pr_runs(repo: str, workflow: str, pr: int, head_ref: str) -> list:
-    data = gh_api(f"repos/{repo}/actions/workflows/{workflow}/runs", branch=head_ref, event="pull_request",
-                  status="completed", per_page="100")
-    runs = data.get("workflow_runs", []) if isinstance(data, dict) else []
-    out = []
-    for r in runs:
-        nums = [p.get("number") for p in r.get("pull_requests") or [] if isinstance(p, dict)]
-        if not nums or pr in nums:
-            out.append(r)
-    return out
+    runs = ask(forge.workflow_runs, repo, workflow, branch=head_ref, event="pull_request",
+               status="completed", limit=100)
+    return [r for r in runs if not r["pr_numbers"] or pr in r["pr_numbers"]]
 
 
 def jobs_of_run(repo: str, run_id) -> list:
-    data = gh_api(f"repos/{repo}/actions/runs/{run_id}/jobs", per_page="100")
-    return data.get("jobs", []) if isinstance(data, dict) else []
+    return ask(forge.run_job_results, repo, run_id)
 
 
 # ---------------------------------------------------------------- output
@@ -366,15 +350,15 @@ def main(argv=None) -> int:
                 always = [j for j in a.always.split(",") if j]
                 if not mpr:
                     raise Undecided("no merged pull request made this push")
-                runs = pr_runs(a.repo, a.workflow, int(mpr["number"]), mpr["head"]["ref"])
+                runs = pr_runs(a.repo, a.workflow, int(mpr["number"]), mpr["head_ref"])
                 res = push_plan(job_keys, defs, runs, sha, lambda rid: jobs_of_run(a.repo, rid),
                                 lambda proof: tree_diff(".", proof, sha), cmap, text, wf_path, always)
                 raise _Done(res)
             if not a.pr:
                 raise Undecided("--pr is required without --push")
-            pr = gh_api(f"repos/{a.repo}/pulls/{a.pr}")
-            head_ref = pr["head"]["ref"]
-            base = a.base_ref or pr["base"]["ref"]
+            pr = ask(forge.pr_in, a.repo, a.pr)
+            head_ref = pr["head_ref"]
+            base = a.base_ref or pr["base_ref"]
             base_ref = f"origin/{base}"
             runs = pr_runs(a.repo, a.workflow, a.pr, head_ref)
             res = plan(job_keys, defs, runs, sha, lambda rid: jobs_of_run(a.repo, rid),
@@ -390,10 +374,8 @@ def main(argv=None) -> int:
                           "carried": res["carried"], "reason": res["reason"]}))
     else:
         print("carry_plan: " + " ".join(lines(job_keys, res)))
-    target = os.environ.get("GITHUB_OUTPUT")
-    if a.github_output and target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(lines(job_keys, res)) + "\n")
+    if a.github_output:
+        CO.append_output("\n".join(lines(job_keys, res)) + "\n")
     return 0
 
 

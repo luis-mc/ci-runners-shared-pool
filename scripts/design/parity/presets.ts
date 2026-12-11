@@ -7,6 +7,8 @@
 //   terminal  every page, default preset, 1300 and 393 px (layout `current`)
 //   bulletin  every page, default preset, 1300 and 393 px
 //   smoke     10 layouts, one page (Setup), default preset, 1300 px
+//   themes    LOOK260 (Themes as CSS, D442): 10 layouts x every console page x 360, 393 and 1300 px, in the Themes as CSS
+//             prototype (LOOK258, `/themes-css/?layout=&scheme=&page=`) and the console under the default Theme (D469)
 // Always the prototype's `pause=1` and a fixed clock `t` (a preset names its own; the default is `t=30`).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -41,7 +43,14 @@ export const WIDTHS = [
   { width: 1300, height: 900 },
   { width: 393, height: 852 },
 ] as const;
-export type ParityWidth = (typeof WIDTHS)[number]['width'];
+/** The widths of the `themes` scope (LOOK260): the three the enforcement kit checks. */
+export const THEMES_WIDTHS = [
+  { width: 1300, height: 900 },
+  { width: 393, height: 852 },
+  { width: 360, height: 800 },
+] as const;
+export type ParityWidth =
+  (typeof WIDTHS)[number]['width'] | (typeof THEMES_WIDTHS)[number]['width'];
 
 /** The clock of a preset (`?preset=<id>`) and of "no preset". */
 export const DEFAULT_T: number = data.defaultT;
@@ -274,7 +283,7 @@ export const PAGES: readonly PageDef[] = [
   { id: 'help-words', area: 'help', path: '/help/words' },
 ];
 
-export type Scope = 'radar' | 'terminal' | 'bulletin' | 'smoke';
+export type Scope = 'radar' | 'terminal' | 'bulletin' | 'smoke' | 'themes';
 
 export interface ParityEntry {
   /** A file-name safe key: page, layout, preset, range, width. */
@@ -311,7 +320,7 @@ function entry(
   layout: LayoutSlug,
   preset: PresetId,
   range: RangeId | null,
-  w: (typeof WIDTHS)[number],
+  w: { readonly width: ParityWidth; readonly height: number },
   scope: Scope,
 ): ParityEntry {
   // The smoke pairs of Radar, Terminal and Bulletin are the same page and layout as pairs of their own scopes:
@@ -334,8 +343,92 @@ function entry(
   };
 }
 
+/** The scheme the `themes` pairs use on both sides: D469's default colours, Terminal Dracula (`data-theme-id`). */
+export const THEMES_SCHEME = 'terminal-dracula';
+
+/** The views of Pool > Runs and Jobs after List and Timeline, in the fixed order of the tab row (D458). */
+export const THEMES_VIEWS = [
+  'steps',
+  'board',
+  'radar',
+  'tree',
+  'table',
+  'map',
+  'gates',
+  'telemetry',
+  'yard',
+  'session',
+  'worksheet',
+] as const;
+
+/**
+ * The pages of the `themes` scope: the console's addresses, which the Themes as CSS prototype opens through `?page=`
+ * (it runs the same console over demo data). Overview, Runs and Jobs, each of the 13 views on Runs, the run and job
+ * pages, Repositories, Machines, a machine, the Setup pages, Doctor, Analytics, Settings (the list and Look) and Help
+ * (the index and one article).
+ */
+export const THEMES_PAGES: readonly { id: string; area: Area; path: string }[] = [
+  { id: 'overview', area: 'pool', path: '/' },
+  { id: 'runs', area: 'pool', path: '/runs' },
+  { id: 'runs-timeline', area: 'pool', path: '/runs?view=timeline' },
+  ...THEMES_VIEWS.map((v) => ({
+    id: `runs-${v}`,
+    area: 'pool' as const,
+    path: `/runs?view=${v}`,
+  })),
+  { id: 'jobs', area: 'pool', path: '/jobs' },
+  { id: 'run', area: 'run', path: '/pool/now/runs/8141' },
+  { id: 'job', area: 'run', path: '/pool/now/jobs/e2e' },
+  { id: 'repositories', area: 'setup', path: '/pool/repositories' },
+  { id: 'repositories-add', area: 'setup', path: '/pool/repositories/add' },
+  { id: 'machines', area: 'pool', path: '/pool/machines' },
+  { id: 'machine', area: 'pool', path: `/pool/machines/${MACHINE}` },
+  { id: 'machines-add', area: 'setup', path: '/pool/machines/add' },
+  { id: 'runners', area: 'setup', path: '/pool/runners' },
+  { id: 'images', area: 'setup', path: '/pool/shared/images' },
+  { id: 'sizes', area: 'setup', path: '/pool/configuration/sizes' },
+  { id: 'cloud', area: 'setup', path: '/pool/shared/cloud' },
+  { id: 'doctor', area: 'doctor', path: '/doctor' },
+  { id: 'analytics', area: 'analytics', path: '/analytics' },
+  { id: 'analytics-suggestions', area: 'analytics', path: '/analytics/suggestions' },
+  { id: 'analytics-savings', area: 'analytics', path: '/analytics/savings' },
+  { id: 'analytics-compare', area: 'analytics', path: '/analytics/compare' },
+  { id: 'analytics-charts', area: 'analytics', path: '/analytics/charts' },
+  { id: 'settings', area: 'settings', path: '/settings' },
+  { id: 'settings-look', area: 'settings', path: '/settings/look' },
+  { id: 'help', area: 'help', path: '/help' },
+  { id: 'help-what', area: 'help', path: '/help/what' },
+];
+
+/** The entries of the `themes` scope: 10 layouts x every page x 360, 393 and 1300 px. */
+function themesEntries(): ParityEntry[] {
+  const out: ParityEntry[] = [];
+  for (const layout of LAYOUT_SLUGS)
+    for (const p of THEMES_PAGES)
+      for (const w of THEMES_WIDTHS) {
+        const page: PageDef = { id: p.id, area: p.area, path: p.path };
+        const q = new URLSearchParams({ layout, scheme: THEMES_SCHEME, page: p.path });
+        out.push({
+          id: ['themes', p.id, layout, 'default', w.width].join('.'),
+          page,
+          layout,
+          preset: 'default',
+          range: null,
+          width: w.width,
+          height: w.height,
+          scope: 'themes',
+          // The prototype's clock is fixed by its demo data (the `themes-css` fixtures), not by `t` or `pause`.
+          protoUrl: `/themes-css/?${q.toString()}`,
+          consoleUrl: p.path,
+          steps: [],
+        });
+      }
+  return out;
+}
+
 /** The entries of one scope, in the order of the report. */
 export function entries(scope: Scope): ParityEntry[] {
+  if (scope === 'themes') return themesEntries();
   const out: ParityEntry[] = [];
   if (scope === 'smoke') {
     // The smoke page is Setup unless a run names another (the page a task touches): PARITY_SMOKE_PAGE=settings-audit.

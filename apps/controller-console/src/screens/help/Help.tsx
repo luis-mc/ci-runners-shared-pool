@@ -156,7 +156,7 @@ export function HelpScreen() {
         words={LABELS}
         header={
           open ? (
-            <PageHeader title={open.title} lead={open.intro} />
+            <PageHeader title={open.title} lead={open.intro} article />
           ) : (
             <PageHeader title={HELP_WORDS.notFoundTitle} />
           )

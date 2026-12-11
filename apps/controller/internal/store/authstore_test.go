@@ -3,18 +3,21 @@ package store
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/pressly/goose/v3"
+
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 )
 
 func authDB(t *testing.T) (*Store, *AuthStore) {
 	t.Helper()
-	db, err := Open(context.Background(), t.TempDir())
+	db, err := OpenForTests(context.Background(), t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -163,5 +166,56 @@ func TestPreferencesStoreDefaultsRoundTripAndOldValues(t *testing.T) { // CRSP46
 	got, ok, err := a.GetPreferences(ctx, 2)
 	if err != nil || !ok || got.Mode != "dark" || got.Layout != "retired-layout" || got.Theme != "default" || got.TextSize != 100 || got.Graphs != "blocks" {
 		t.Fatalf("%+v %v %v", got, ok, err)
+	}
+}
+
+// LOOK259 / D461: migration 00062 resets every saved look to Terminal + default colours once; mode, text size and
+// graphs stay. A save made after the migration is not touched by it (goose runs it once per database).
+func TestMigrationLookResetKeepsModeTextSizeAndGraphs(t *testing.T) {
+	db, a := authDB(t)
+	ctx := context.Background()
+	if err := a.InsertUser(ctx, auth.User{GitHubID: 2, Login: "bob", Role: auth.RoleViewer, AddedBy: "alice"}); err != nil {
+		t.Fatal(err)
+	}
+	sub, err := fs.Sub(migrationsFS, "migrations")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := goose.NewProvider(goose.DialectSQLite3, db.db, sub)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.DownTo(ctx, 61); err != nil {
+		t.Fatalf("down to 61: %v", err)
+	}
+	saved := map[int64]auth.Preferences{
+		1: {Layout: "bulletin", Theme: "nord", Mode: "dark", TextSize: 120, Graphs: "dots"},
+		2: {Layout: "radar", Theme: "radar-default", Mode: "light", TextSize: 80, Graphs: "blocks"},
+	}
+	for id, pr := range saved {
+		if err := a.SetPreferences(ctx, id, pr); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := p.UpTo(ctx, 62); err != nil {
+		t.Fatalf("up to 62: %v", err)
+	}
+	for id, pr := range saved {
+		got, ok, err := a.GetPreferences(ctx, id)
+		want := auth.Preferences{Layout: "current", Theme: "default", Mode: pr.Mode, TextSize: pr.TextSize, Graphs: pr.Graphs}
+		if err != nil || !ok || got != want {
+			t.Fatalf("user %d: got %+v ok=%v err=%v, want %+v", id, got, ok, err, want)
+		}
+	}
+	// A choice saved after the migration stays: the reset does not run again.
+	after := auth.Preferences{Layout: "pixel", Theme: "terminal-amber", Mode: "dark", TextSize: 100, Graphs: "blocks"}
+	if err := a.SetPreferences(ctx, 1, after); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.Up(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got, _, _ := a.GetPreferences(ctx, 1); got != after {
+		t.Fatalf("a later save changed: %+v", got)
 	}
 }

@@ -208,7 +208,7 @@ The body scrolls when the content is taller than the space. The overlay never gr
 ## 16. Progress bar
 
 - **Used for:** a wait. Filled when the total is known, animated when it is not. It always names what is happening. With `phases` (weighted) it shows the real percent of the whole job; a phase with no percent shows an indeterminate bar, the reason and the time elapsed (UX-88).
-- **Looks:** a thin bar that fills from the start, with a line of text that names the work. In the Terminal themes (Blocks and Dots alike) it is a row of 20 shared segments in the primary colour, filled in steps of 5 %; an unknown total is the same row with its segments pulsing (UX-91, CRSP369). A progress bar never sits inside a Note: where a Note would carry one, the Note is one short line and the bar is drawn by the pane that owns the work (CRSP364).
+- **Looks:** a thin bar that fills from the start, with a line of text that names the work. In the Terminal themes (Blocks and Dots alike) it is a row of 20 shared segments in the primary colour, filled in steps of 5 %; an unknown total is the same row with its segments pulsing (UX-91, CRSP369). A progress bar never sits inside a Note: where a Note would carry one, the Note is one short line and the bar is drawn by the pane that owns the work (CRSP364). The bar of a loading, empty or failed state spans the full width of the state box in every layout, so its 20 segments are always visible (CRSP788).
 - **Source:** `src/ui/progress`
 - **Rules:** UX-29, UX-88, UX-17, UX-19.
 - **Guard:** `packages/ui/src/components/LiveProgress.test.tsx` (weighted phases, indeterminate with reason).
@@ -1755,3 +1755,24 @@ button[aria-checked="true"] { /* pressed = filled */ }
 ### Amended by CRSP767
 
 - **Component 8 (Pane):** `bare` draws the pane frame without its title; the title still names the region for a screen reader. For a page whose header already says what the one table is (Shared services, as the review build draws it), so the table stays inside a pane (UX-10) without repeating the page title.
+
+## 139. Picture views
+
+- **Status:** proposed (LOOK260, owner decisions D458, D470, D474); built in `packages/ui` and the console by LOOK264.
+- **Used for:** the view tab row of Pool > Runs and Pool > Jobs: the pictures that once belonged to one layout are shared views, drawn in every layout.
+- **Looks:** one fixed tab row of 13 (component 3), the same in every layout: *List*, *Timeline*, *Steps*, *Board*, *Radar*, *Tree*, *Table*, *Pool map*, *Gates*, *Telemetry*, *Yard*, *Session*, *Worksheet*. Each picture is one shared part; its CSS is keyed on `:root` so it draws in every layout, and a layout's CSS may restyle it. The choice is in the address (`?view=<id>`, ids `list`, `timeline`, `steps`, `board`, `radar`, `tree`, `table`, `map`, `gates`, `telemetry`, `yard`, `session`, `worksheet`); the default is List and an unknown id shows List.
+- **Narrow screens:** the 13 tabs wrap into rows (3 to 4 rows at 360 px), never a sideways scroll (UX-16, UX-49; D470).
+- **Props:** a picture takes pool facts only (`VisualProps`: machines, slots, jobs, the clock and the console-shaped data); it fetches nothing and holds no demo data. `PICTURE_IDS` lists the 11 pictures after List and Timeline.
+- **Source:** `packages/ui/src/layouts/visuals.ts` (`PICTURE_IDS`, `PictureId`), `apps/controller-console/src/screens/crsp/common/views.tsx`.
+- **Rules:** UX-120, UX-49, UX-16, CORE-3, CORE-7.
+- **Guard:** `packages/ui/src/layouts/visuals.test.tsx` and `e2e/tests/web-console/pool-views.spec.ts` (LOOK264).
+
+### Amended by LOOK260
+
+- **Top bar (the app header, component 1 in the shell, UX-69 note; owner decision D466):** every layout draws the same header. The product mark is CSS (an SVG mask in the scheme's ink, never text); the long name is its accessible name. The controls sit in one box at the right, in the order version, live mark, Commands, account last. A phone wraps the box as one group under the mark. No role text is drawn. The breadcrumb shows from the third step (UX-112).
+- **User menu (account button):** a person icon, then the login; a dot for the GitHub sign-in whenever the sign-in exists (`data-github` active in the done colour, ended in the needs-you colour); its accessible label is *Signed in to GitHub* or *GitHub sign-in ended*. The icon is from the shared icon set.
+- **Frame slots: status line and ruler row (D477, LOOK266):** the one frame draws two optional slots in every layout and hides both in the shared CSS; a look turns one on in its own CSS only, keyed on `:root[data-layout='x']`, and no look has markup of its own for them. The *status line* (`.ds-frame-status`) sits over the page, before the banner, and says the worst state and the count, the first thing that needs the owner as its heading, the others as lines with their links and the action of the first; it is drawn only while something needs the owner, and Mission Control turns it on. The *ruler row* (`.ds-frame-ruler`) sits over the main column and holds no word: the column letters are a CSS counter, the address and the text under the cursor are data attributes drawn by the look, and it is hidden from assistive technology; the Worksheet turns it on. They use the existing words of the page and add none (UX-120; CORE-1, CORE-3, CORE-7).
+- **Component 99 Live mark:** on a list page the live mark is drawn in the top bar before the version, styled as the version chip. The page publishes it and the header draws it; a page without one draws none.
+- **Component 3 Tabs (view tab row):** see 139 Picture views.
+- **Components 94, 95, 96 (Look settings):** the first two rows are **Layout** (94, the 10 layouts with their picture) and **Colour scheme** (one list of 21 schemes, with 95 swatches drawn in each scheme's own colours; LOOK287), each applied at once to the whole page as the live preview and saved; a line under them names the Theme (*Theme: Terminal · Dracula*). Picking a layout applies the layout's own scheme `<slug>-default` (LOOK286); a scheme picked after it stays. With no record the defaults are Terminal and Dracula (D469).
+

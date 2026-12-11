@@ -1,17 +1,19 @@
-// The layout contract (web-console 4.9, CRSP467; design system tokens.md, Theme keys and layouts). A layout is a
-// Frame, a root class that scopes its CSS (under `packages/ui/src/layouts/`), a default theme and a Preview. The 10
-// slugs live here and nowhere else in the console; the server keeps its own list (`auth/preferences.go`) and a test
-// compares the two. At this task only Terminal (`current`, the first and default layout, D150) is registered; the
-// later layout tasks add their entry to `LAYOUTS` and take their slug off `PENDING_LAYOUT_SLUGS` by registering it.
+// The layout contract (web-console 4.0 and 4.9a, CRSP467, LOOK260). A Theme is a Layout plus a
+// Colour scheme and both are only CSS (D442): every layout draws the SAME frame (`current/Frame.tsx`) and the same pages;
+// the layout is a root class and `data-layout` that scope its CSS (under `packages/ui/src/layouts/`) and a Preview for
+// the picker. The 10 slugs live here and nowhere else in the console; the server keeps its own list
+// (`auth/preferences.go`) and a test compares the two.
 import type { ComponentType, ReactNode } from 'react';
-import type { FrameProps } from '../components/Shell';
-import { THEME_CHOICES, TEXT_SIZE_DEFAULT, TEXT_SIZE_STEPS } from '../themes';
-import { lazyLayout } from './lazy';
-import { Frame } from './current/Frame';
-import { Preview } from './current/Preview';
-import { CURRENT_THEME_ID } from './current/themeId';
+import {
+  SCHEME_CHOICES,
+  resolveSchemeId,
+  TEXT_SIZE_DEFAULT,
+  TEXT_SIZE_STEPS,
+} from '../themes';
+import { lazyPreview } from './lazyPreview';
+import { Preview as TerminalPreview } from './current/Preview';
 
-/** The 10 console layouts, in the order the picker shows them: Terminal first (D150). */
+/** The 10 console layouts, in the server's order (`auth.LayoutSlugs`; a test compares them). The picker's order is `LAYOUT_ORDER`. */
 export const LAYOUT_SLUGS = [
   'current',
   'neon',
@@ -26,8 +28,22 @@ export const LAYOUT_SLUGS = [
 ] as const;
 export type LayoutSlug = (typeof LAYOUT_SLUGS)[number];
 
-/** The slug of the default layout: Radar (owner decision D326, 7 Dec 2026; was Bulletin, CRSP558). A saved choice always wins. */
-export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'radar';
+/** The slug of the default layout: Terminal (owner decisions D461 and D469, LOOK259; was Radar, D326, and Bulletin, CRSP558). A saved choice always wins. */
+export const DEFAULT_LAYOUT_SLUG: LayoutSlug = 'current';
+
+/** The order of the picker and of `LAYOUTS` (the LOOK258 prototype): Terminal first, then the other nine. */
+export const LAYOUT_ORDER: readonly LayoutSlug[] = [
+  'current',
+  'radar',
+  'bulletin',
+  'phosphor',
+  'neon',
+  'gates',
+  'prompt',
+  'mission',
+  'pixel',
+  'sheet',
+];
 
 /** What a layout's `Preview` takes: the mode to draw its small picture in. */
 export interface LayoutPreviewProps {
@@ -38,38 +54,45 @@ export interface LayoutInfo {
   readonly slug: LayoutSlug;
   /** The class on the page root that scopes the layout's CSS (`layouts/<name>.css`). */
   readonly rootClass: string;
-  /** The theme id the layout paints in until the user picks another: a `THEME_CHOICES` id (the data of `<slug>-default`). */
+  /**
+   * The layout's own colour scheme, `<slug>-default` (LOOK286): picking the layout applies it, and a record whose scheme
+   * is `default`, missing or unknown paints it. Terminal's `current-default` paints Terminal Dracula (D469). A scheme
+   * the user picks after the layout stays, whatever the layout.
+   */
   readonly theme: string;
-  /** The window of the layout: header, menu, banner, strip, main column, action bar slot and key hints. */
-  readonly Frame: ComponentType<FrameProps>;
   /** A small picture of the layout, for the picker. */
   readonly Preview: ComponentType<LayoutPreviewProps>;
-  /** The top menu numbers its areas and the digits 1 to 9 open them (`TopMenu numberKeys`; Bulletin, CRSP511). */
+  /** @deprecated D442: on for every layout (the shared frame); LOOK261 deletes the field. The top menu numbers its areas and the digits 1 to 9 open them. */
   readonly numberKeys?: boolean;
   /**
+   * @deprecated D442, D467: no layout arranges a screen of its own; LOOK264 deletes the field with the Overview templates.
    * Screens the layout arranges its own way (CRSP508), by route. Optional and additive: a layout without an entry for
    * a route shows the console's own page there. A template takes the same data the console's screen reads and the
    * console's own parts as slots, and its `children` is the console's own page (drawn while a chunk loads).
    */
   readonly screens?: ScreenTemplates | undefined;
   /**
+   * @deprecated D442: on for every layout; LOOK261 deletes the field.
    * How the shared stat tile draws under this layout (CRSP508 wave 4, component 33): the tone glyph before the label
    * and the tile's link as a visible line under the value. Optional; a layout without it keeps the tile as it is.
    */
   readonly statTile?: StatTileLook | undefined;
-  /** The header shows how many doctor findings need the user (CRSP508 wave 4, "Needs you n"). Optional, off by default. */
+  /** @deprecated D442: on for every layout; LOOK261 deletes the field. The header shows how many doctor findings need the user ("Needs you n"). */
   readonly headerNeeds?: boolean | undefined;
   /**
+   * @deprecated D474: Pool > Jobs behaves as Terminal does in every layout; no layout sets it. LOOK264 deletes the field.
    * Pool > Jobs lists one row per job, with a Jobs | Runs choice (LOOK94, Terminal). Optional, off by default: a layout
    * without it keeps the list of runs.
    */
   readonly jobsView?: boolean | undefined;
   /**
+   * @deprecated D474: Pool > Jobs behaves as Terminal does in every layout; no layout sets it. LOOK264 deletes the field.
    * Pool > Jobs opens on the list of jobs, one row per job, with a Jobs / Runs choice beside the state (LOOK96, Gate
    * Board). Optional, off by default: every other layout keeps the list of runs and no choice.
    */
   readonly jobsFirst?: boolean | undefined;
   /**
+   * @deprecated D474: Pool > Jobs behaves as Terminal does in every layout; no layout sets it. LOOK264 deletes the field.
    * Pool > Jobs opens on the list of jobs (the prototype's default, LOOK100) with a Jobs / Runs switch, where every
    * other layout opens on runs. Optional, off by default.
    */
@@ -332,59 +355,93 @@ export function defaultThemeAlias(slug: LayoutSlug): string {
   return `${slug}-default`;
 }
 
-/** Terminal (`current`): the layout of today's console. Its folder is `layouts/current/` (CSS `current.css` under `layout-terminal`). */
+/**
+ * The entry of a layout (LOOK260): every frame feature on (D442; the prototype's `SHARED_LAYOUT`),
+ * root class `layout-<slug>`, its own default scheme `<slug>-default` (LOOK286) and the layout's own Preview. No
+ * screens, no Jobs flags (D467, D474).
+ */
+function entry(
+  slug: LayoutSlug,
+  rootClass: string,
+  Preview: ComponentType<LayoutPreviewProps>,
+): LayoutInfo {
+  return {
+    slug,
+    rootClass,
+    theme: defaultThemeAlias(slug),
+    Preview,
+    numberKeys: true,
+    statTile: { glyph: true, linkLine: true },
+    headerNeeds: true,
+  };
+}
+
+/**
+ * Terminal's bare entry (`current`, CSS `current.css` under `layout-terminal`): the default of the layout context and of
+ * the component tests, which draw a part with none of the frame features on. `LAYOUTS[0]` is the same layout with the
+ * features on, the one the console uses (LOOK261 keeps them apart so a part's own tests keep their bare default).
+ */
 export const TERMINAL_LAYOUT: LayoutInfo = {
   slug: 'current',
   rootClass: 'layout-terminal',
-  theme: CURRENT_THEME_ID,
-  Frame,
-  Preview,
-  // CRSP575 follow-up (RELEASE-99): Terminal arranges no page body of its own; the shipped pages (Pool > Jobs, the run,
-  // Setup, Suggestions) keep the shipped console's behaviour. Its templates stay in `current/screens*` for a layout to opt in.
+  theme: defaultThemeAlias('current'),
+  Preview: TerminalPreview,
 };
 
-// CRSP494 (R6.14): every layout but Terminal is a chunk of its own (`lazy.tsx`). The registry holds its slug; its root
-// class is `layout-<slug>` and its theme `<slug>-default` (never an import of its theme data, which goes with the
-// chunk). Its Frame and Preview arrive with the chunk (the folder's own entry, `NEON_LAYOUT` and the others) the first
-// time the layout is drawn.
+// G3: LOOK264 removes the Overview templates' registry wiring (`ScreenTemplates` and the types of the Overview below)
+// together with the unmounted templates (D467), and the deprecated `LayoutInfo` fields with the per-layout code that reads them.
 
-/** Every layout that draws its own Overview keeps just that one page body (LOOK195 retired the rest). */
-const OVERVIEW_ONLY: readonly ScreenKey[] = ['overview'];
-
-/** The registered layouts, in `LAYOUT_SLUGS` order: Terminal in the first JavaScript, the others on demand. */
+/** The registered layouts, in `LAYOUT_ORDER` (Terminal first). Only Terminal's Preview is in the first JavaScript. */
 export const LAYOUTS: readonly LayoutInfo[] = [
-  TERMINAL_LAYOUT,
-  lazyLayout('neon', () => import('./neon/index').then((m) => m.NEON_LAYOUT)),
-  lazyLayout('gates', () => import('./gates/index').then((m) => m.GATES_LAYOUT), {
-    jobsFirst: true,
-    screens: OVERVIEW_ONLY,
-  }),
-  lazyLayout('prompt', () => import('./prompt/index').then((m) => m.PROMPT_LAYOUT), {
-    screens: OVERVIEW_ONLY,
-  }),
-  lazyLayout(
-    'bulletin',
-    () => import('./bulletin/index').then((m) => m.BULLETIN_LAYOUT),
-    { numberKeys: true, screens: OVERVIEW_ONLY },
+  entry('current', 'layout-terminal', TerminalPreview),
+  entry(
+    'radar',
+    'layout-radar',
+    lazyPreview(() => import('./radar/Preview').then((m) => m.RadarPreview)),
   ),
-  lazyLayout('phosphor', () => import('./phosphor/index').then((m) => m.PHOSPHOR_LAYOUT)),
-  lazyLayout('mission', () => import('./mission/index').then((m) => m.MISSION_LAYOUT)),
-  lazyLayout('pixel', () => import('./pixel/index').then((m) => m.PIXEL_LAYOUT), {
-    screens: OVERVIEW_ONLY,
-    jobsBoard: true,
-  }),
-  lazyLayout('sheet', () => import('./sheet/index').then((m) => m.SHEET_LAYOUT), {
-    screens: OVERVIEW_ONLY,
-    headerNeeds: true,
-  }),
-  lazyLayout('radar', () => import('./radar/index').then((m) => m.RADAR_LAYOUT), {
-    screens: OVERVIEW_ONLY,
-    statTile: { glyph: true, linkLine: true },
-    headerNeeds: true,
-  }),
+  entry(
+    'bulletin',
+    'layout-bulletin',
+    lazyPreview(() => import('./bulletin/Preview').then((m) => m.BulletinPreview)),
+  ),
+  entry(
+    'phosphor',
+    'layout-phosphor',
+    lazyPreview(() => import('./phosphor/Preview').then((m) => m.PhosphorPreview)),
+  ),
+  entry(
+    'neon',
+    'layout-neon',
+    lazyPreview(() => import('./neon/Preview').then((m) => m.NeonPreview)),
+  ),
+  entry(
+    'gates',
+    'layout-gates',
+    lazyPreview(() => import('./gates/Preview').then((m) => m.GatesPreview)),
+  ),
+  entry(
+    'prompt',
+    'layout-prompt',
+    lazyPreview(() => import('./prompt/Preview').then((m) => m.PromptPreview)),
+  ),
+  entry(
+    'mission',
+    'layout-mission',
+    lazyPreview(() => import('./mission/Preview').then((m) => m.MissionPreview)),
+  ),
+  entry(
+    'pixel',
+    'layout-pixel',
+    lazyPreview(() => import('./pixel/Preview').then((m) => m.PixelPreview)),
+  ),
+  entry(
+    'sheet',
+    'layout-sheet',
+    lazyPreview(() => import('./sheet/Preview').then((m) => m.SheetPreview)),
+  ),
 ];
 
-/** The slugs with no entry yet: the layout tasks shrink this list to nothing. */
+/** The slugs with no entry yet: none (kept for the registry tests). */
 export const PENDING_LAYOUT_SLUGS: readonly LayoutSlug[] = LAYOUT_SLUGS.filter(
   (s) => !LAYOUTS.some((l) => l.slug === s),
 );
@@ -393,7 +450,7 @@ export function isLayoutSlug(value: unknown): value is LayoutSlug {
   return typeof value === 'string' && (LAYOUT_SLUGS as readonly string[]).includes(value);
 }
 
-/** The layout of a slug; the default layout (Bulletin) for an unknown or missing slug (CRSP558), Terminal when the list holds neither. */
+/** The layout of a slug; the default layout (Terminal, D461) for an unknown or missing slug (CRSP558), Terminal when the list holds neither. */
 export function layoutOf(
   slug: unknown,
   layouts: readonly LayoutInfo[] = LAYOUTS,
@@ -419,7 +476,7 @@ export interface LookRecord {
 
 export interface Look {
   layout: LayoutInfo;
-  /** A `THEME_CHOICES` id: the user's choice, or the layout's default theme. */
+  /** A scheme id (`SCHEME_CHOICES`): the user's choice, or the layout's own default scheme (LOOK286). */
   themeId: string;
   mode: ThemeMode;
   /** Percent of the base type scale. */
@@ -431,7 +488,7 @@ export interface Look {
 const TEXT_SIZES: readonly number[] = TEXT_SIZE_STEPS;
 
 /**
- * The look a record asks for, with the contract defaults (CRSP468, CRSP558): layout `radar`, the layout's default theme,
+ * The look a record asks for, with the contract defaults (CRSP468, CRSP558, D469): layout Terminal, the layout's own scheme,
  * mode `system`, text size 100, graphs `blocks`. A value that is missing, of the wrong type or not known falls back
  * to its default, so an old record never breaks the page. Pure: no server call, no page change.
  */
@@ -441,11 +498,13 @@ export function resolveLook(
 ): Look {
   const r = record ?? {};
   const layout = layoutOf(r.layout, layouts);
+  // A picked scheme paints whatever the layout (D461). `default`, a missing or an unknown value paint the layout's own
+  // scheme (LOOK286): `<slug>-default`, and Terminal Dracula for Terminal's `current-default`.
   const wanted = r.theme;
   const themeId =
-    typeof wanted === 'string' && THEME_CHOICES.some((t) => t.id === wanted)
+    typeof wanted === 'string' && SCHEME_CHOICES.some((t) => t.id === wanted)
       ? wanted
-      : layout.theme;
+      : resolveSchemeId(layout.theme);
   const mode: ThemeMode =
     r.mode === 'dark' || r.mode === 'light' || r.mode === 'system' ? r.mode : 'system';
   const textSize =

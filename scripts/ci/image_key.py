@@ -8,6 +8,11 @@ that image instead of building it.
 
   image_key.py key --arch amd64 [--extra NAME=VALUE ...]
       Print the key (and write `key=` to $GITHUB_OUTPUT).
+  image_key.py key --arch amd64 --layer llvm [--extra NAME=VALUE ...]
+      Print the key of a stored layer image (LOOK245, OPT-2): a SHA-256 over the
+      tools key above (so a change to the tools stage re-keys the layer), the
+      files of that layer (images/layers/<layer>/**, same folding of line endings)
+      and the layer name. Today only `llvm` is stored, as base-<arch>-llvm.
   image_key.py lookup --repo ghcr.io/o/r/base-amd64 --key KEY
       Ask the registry whether REPO:KEY exists and was built by main. Writes
       hit=true|false, digest=, run_id= to $GITHUB_OUTPUT. Never fails: any error
@@ -38,6 +43,8 @@ LABEL_REF = "org.crsp.built-by-ref"
 LABEL_RUN = "org.crsp.run-id"
 LABEL_INPUTS = "org.crsp.inputs-hash"
 MAIN_REF = "refs/heads/main"
+# Layers stored by key as their own package, base-<arch>-<layer> (LOOK245): name -> its folder.
+LAYERS = {"llvm": "images/layers/llvm"}
 
 
 def normalise(data):
@@ -80,6 +87,23 @@ def compute_key(root, arch, extra=()):
     entries.append("arch %s" % arch)
     for item in extra:
         entries.append("extra %s" % item)
+    entries.append("version %s" % KEY_VERSION)
+    h = hashlib.sha256()
+    for line in sorted(entries):
+        h.update(line.encode("utf-8") + b"\n")
+    return h.hexdigest()
+
+
+def compute_layer_key(root, arch, layer, extra=()):
+    """Key of a stored layer image: the tools key, the layer name and every file of the layer."""
+    if layer not in LAYERS:
+        raise SystemExit("unknown layer %r (stored layers: %s)" % (layer, ", ".join(sorted(LAYERS))))
+    prefix = LAYERS[layer] + "/"
+    entries = ["tools %s" % compute_key(root, arch, extra), "layer %s" % layer, "arch %s" % arch]
+    for rel, full in image_files(root):
+        if rel.startswith(prefix):
+            with open(full, "rb") as fh:
+                entries.append("file %s %s" % (rel, hashlib.sha256(normalise(fh.read())).hexdigest()))
     entries.append("version %s" % KEY_VERSION)
     h = hashlib.sha256()
     for line in sorted(entries):
@@ -152,13 +176,18 @@ def main(argv=None):
     k = sub.add_parser("key")
     k.add_argument("--arch", required=True)
     k.add_argument("--extra", action="append", default=[])
+    k.add_argument("--layer", choices=sorted(LAYERS), help="key of a stored layer image instead of the tools stage")
     k.add_argument("--root", default=".")
     q = sub.add_parser("lookup")
     q.add_argument("--repo", required=True)
     q.add_argument("--key", required=True)
     args = ap.parse_args(argv)
     if args.cmd == "key":
-        write_outputs([("key", compute_key(args.root, args.arch, args.extra))])
+        if args.layer:
+            key = compute_layer_key(args.root, args.arch, args.layer, args.extra)
+        else:
+            key = compute_key(args.root, args.arch, args.extra)
+        write_outputs([("key", key)])
     else:
         hit, digest, run_id = lookup(args.repo, args.key)
         write_outputs(

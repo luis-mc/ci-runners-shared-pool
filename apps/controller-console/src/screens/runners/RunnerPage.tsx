@@ -17,7 +17,7 @@ import {
   TextLink,
   formatSize,
 } from '@crsp/ui';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
@@ -32,7 +32,7 @@ import {
   listenerText,
   waitingText,
 } from './gateWords';
-import { KIND_NAMES } from './kinds';
+import { typeText } from './kinds';
 import { RunnerActions } from './MachineRunners';
 import { RunnerJobs } from './RunnerJobs';
 
@@ -51,6 +51,25 @@ export function uncleanText(reason: string): string {
   const t = reason.trim().replace(/[.!?]$/, '');
   return `Not clean: ${t}. It takes no new job until it is clean.`;
 }
+
+/** The end of a Clean up now (CRSP786): clean, or still not clean with what holds the folder, or no answer in time. */
+export function cleanOutcomeText(
+  uncleanReason: string | undefined,
+  timedOut: boolean,
+): { tone: 'done' | 'problem'; text: string } {
+  if (timedOut) {
+    return {
+      tone: 'problem',
+      text: 'Clean up did not finish in 4 minutes. A job may still run, or the machine did not answer. The runner stays not clean.',
+    };
+  }
+  const t = uncleanReason?.trim().replace(/[.!?]$/, '');
+  if (t) return { tone: 'problem', text: `Could not clean up. ${t}.` };
+  return { tone: 'done', text: 'Cleaned up. The runner takes jobs again.' };
+}
+
+/** How long Clean up now may stay pending before the page says it did not finish: a little over the three minutes the controller gives it (CRSP798). */
+export const CLEAN_WAIT_MS = 240_000;
 
 export const TEMP_LINE = 'Temporary files of each job are always removed.';
 
@@ -187,14 +206,51 @@ function RunnerBody({
     );
     onChanged();
   });
+  // A Clean up now always ends with a message (CRSP786): when the agent has reported, the reason it left is the
+  // result; when it does not report in time, the page says so.
+  const [cleanAsked, setCleanAsked] = useState(false);
+  const [cleanDone, setCleanDone] = useState<
+    ReturnType<typeof cleanOutcomeText> | undefined
+  >(undefined);
   const cleanNow = useCommand(async () => {
-    await unwrap(
-      client.POST('/api/v1/runners/{runnerId}/cleanup', {
-        params: { path: { runnerId: r.id } },
-      }),
-    );
+    setCleanDone(undefined);
+    setCleanAsked(true);
+    try {
+      await unwrap(
+        client.POST('/api/v1/runners/{runnerId}/cleanup', {
+          params: { path: { runnerId: r.id } },
+        }),
+      );
+    } catch (e) {
+      setCleanAsked(false);
+      throw e;
+    }
     onChanged();
   });
+  const sawPending = useRef(false);
+  useEffect(() => {
+    if (!cleanAsked) {
+      sawPending.current = false;
+      return;
+    }
+    if (r.cleanup_pending) {
+      sawPending.current = true;
+      return;
+    }
+    if (sawPending.current) {
+      setCleanDone(cleanOutcomeText(r.unclean_reason, false));
+      setCleanAsked(false);
+    }
+  }, [cleanAsked, r.cleanup_pending, r.unclean_reason]);
+  useEffect(() => {
+    if (!cleanAsked) return;
+    const t = setTimeout(() => {
+      setCleanDone(cleanOutcomeText(r.unclean_reason, true));
+      setCleanAsked(false);
+    }, CLEAN_WAIT_MS);
+    return () => clearTimeout(t);
+    // The timer runs once per ask; a changed reason does not restart it.
+  }, [cleanAsked]);
   // The result of a Clean up now is the reason above; read the runner again until it is in (CRSP717).
   useEffect(() => {
     if (!r.cleanup_pending) return;
@@ -230,6 +286,7 @@ function RunnerBody({
           {uncleanText(r.unclean_reason)}
         </Message>
       ) : null}
+      {cleanDone ? <Message tone={cleanDone.tone}>{cleanDone.text}</Message> : null}
       {cleanNow.error ? (
         <Message tone="problem">{`Could not clean up. ${cleanNow.error}`}</Message>
       ) : null}
@@ -369,7 +426,7 @@ function RunnerBody({
       <Section title="Runner">
         <FactGrid
           items={[
-            { name: 'Type', value: KIND_NAMES[r.kind] },
+            { name: 'Type', value: typeText(r) },
             { name: 'State', value: r.state },
             {
               name: 'Machine',

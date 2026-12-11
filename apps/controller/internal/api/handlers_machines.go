@@ -14,6 +14,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machinehealth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolsize"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
 
 // MachinesService is what the machines routes need (machines R5.50 to R5.52,
@@ -433,6 +434,37 @@ func diskToAPI(out *gen.Machine, hv machinehealth.View, th machinehealth.Thresho
 	}
 }
 
+// enrichLinuxRunners marks a machine whose Linux pool runners are all failed:
+// it takes no Linux job, so its row says so and the Doctor offers the fix
+// (CRSP795). A worse problem already set stays.
+func (s *server) enrichLinuxRunners(ctx context.Context, items []gen.Machine) {
+	if s.opts.Runners == nil || len(items) == 0 {
+		return
+	}
+	vs, err := s.opts.Runners.ListView(ctx, runners.Filter{})
+	if err != nil {
+		return
+	}
+	total, usable := map[string]int{}, map[string]int{}
+	for _, v := range vs {
+		if v.Scope.Kind != runners.ScopePool || v.OS != "linux" {
+			continue
+		}
+		total[v.MachineID]++
+		if v.State != runners.Failed {
+			usable[v.MachineID]++
+		}
+	}
+	for i := range items {
+		id := items[i].Id
+		if total[id] == 0 || usable[id] > 0 || items[i].Problem != nil {
+			continue
+		}
+		items[i].Problem = &gen.MachineProblemSummary{Kind: "service",
+			Reason: fmt.Sprintf("No Linux job starts here: all %d Linux runners are failed. Repair them, or remove them and add them again.", total[id])}
+	}
+}
+
 // enrichHealth reads the health of the listed machines once and adds the disk
 // fields; a failed read leaves the table without them, never without rows.
 func (s *server) enrichHealth(ctx context.Context, items []gen.Machine) {
@@ -512,6 +544,7 @@ func (s *server) ListMachines(ctx context.Context, _ gen.ListMachinesRequestObje
 		out.Items = append(out.Items, machineToAPI(v, now))
 	}
 	s.enrichHealth(ctx, out.Items)
+	s.enrichLinuxRunners(ctx, out.Items)
 	return out, nil
 }
 
@@ -526,6 +559,7 @@ func (s *server) GetMachine(ctx context.Context, r gen.GetMachineRequestObject) 
 	}
 	one := []gen.Machine{machineToAPI(v, time.Now())}
 	s.enrichHealth(ctx, one)
+	s.enrichLinuxRunners(ctx, one)
 	return gen.GetMachine200JSONResponse(one[0]), nil
 }
 

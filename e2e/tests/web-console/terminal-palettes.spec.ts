@@ -1,7 +1,8 @@
 // CRSP397, CRSP398 (web-console R5.172; design system tokens Terminal btop, Dracula and Mocha, UX-17, UX-96):
 // the three new Terminal palettes in dark (a pure black page) and light (their own tinted page), the Overview at 360,
 // 393 and 1300 px with the DOM layout judge and the text measures, and Settings > Appearance: the Graphs choice is
-// there in every theme, a Terminal palette applies at once and both choices survive a reload.
+// there in every theme, a Terminal palette applies at once and both choices survive a reload (LOOK265: the
+// Colour scheme lists Dracula in the one list, named without "Terminal" (LOOK287); before it was the layout's own "Terminal (Default)").
 import { expect, test } from '@playwright/test';
 import { judgeLayout, measureDomLayout } from '../../../scripts/design/dom-layout';
 import { signedIn } from './fixtures';
@@ -44,17 +45,12 @@ for (const pal of PALETTES) {
       test(`Terminal ${pal} ${mode} at ${w.width} px: Overview lays out and its page colour is right`, async ({
         page,
       }) => {
-        await page.addInitScript((p) => {
-          try {
-            window.localStorage.setItem('crsp.theme-palette', p);
-          } catch {
-            // storage blocked
-          }
-        }, pal);
+        // LOOK265 (D461): the palette is the saved scheme of the user (the preferences record); the old browser
+        // key `crsp.theme-palette` is ignored.
         await openRoute(
           page,
           { url: '/', signedOut: false },
-          { mode, themeName: 'terminal', width: w.width },
+          { mode, width: w.width, look: { theme: `terminal-${pal}` } },
         );
         await headingShown(page);
         const root = page.locator('html');
@@ -127,11 +123,8 @@ test.describe('Settings > Appearance', () => {
     await expect(root).not.toHaveAttribute('data-graphs', /.*/);
     await graphs.getByRole('radio', { name: /^Dots/ }).check({ force: true });
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
-    // A Terminal palette applies at once and the Graphs choice stays. Terminal Dracula is the Terminal layout's own
-    // theme, listed first as "Terminal (Default)" (UX-109, CRSP494).
-    await page
-      .getByRole('radio', { name: /^Terminal \(Default\)/ })
-      .check({ force: true });
+    // A Terminal palette applies at once and the Graphs choice stays (UX-109, CRSP494, D459).
+    await page.getByRole('radio', { name: /^Dracula/ }).check({ force: true });
     await expect(root).toHaveAttribute('data-theme-name', 'terminal');
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
@@ -139,9 +132,7 @@ test.describe('Settings > Appearance', () => {
     await headingShown(page);
     await expect(root).toHaveAttribute('data-pal', 'dracula');
     await expect(root).toHaveAttribute('data-graphs', 'dotted');
-    await expect(
-      page.getByRole('radio', { name: /^Terminal \(Default\)/ }),
-    ).toBeChecked();
+    await expect(page.getByRole('radio', { name: /^Dracula/ })).toBeChecked();
     // Back to a colour theme: the dots stay, the palette goes.
     await page
       .locator('label')

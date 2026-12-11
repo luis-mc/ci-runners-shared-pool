@@ -11,7 +11,7 @@ import (
 // R6.7: a page of 50 out of 10,000 stored findings answers in under 300 ms.
 func BenchmarkFindingsPage(b *testing.B) {
 	ctx := context.Background()
-	s, err := Open(ctx, b.TempDir())
+	s, err := OpenForTests(ctx, b.TempDir())
 	if err != nil {
 		b.Fatal(err)
 	}

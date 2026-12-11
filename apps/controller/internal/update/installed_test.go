@@ -9,6 +9,7 @@ import (
 // CRSP598: the install time is recorded on the first start of a version, kept across restarts of
 // the same version, and replaced only when the running version changes.
 func TestInstalledAtRecordedOnlyOnVersionChange(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	clock := time.Unix(1_800_000_000, 0)
 	start := func(version string) *Service {
@@ -38,6 +39,7 @@ func TestInstalledAtRecordedOnlyOnVersionChange(t *testing.T) {
 }
 
 func TestInstalledAtNilWhenNothingRecorded(t *testing.T) {
+	t.Parallel()
 	s := NewService(context.Background(), ServiceOptions{Current: "1.0.0", Dir: t.TempDir()})
 	s.o.Current = "2.0.0" // the record is for another version
 	if got := s.installedAt(); got != nil {

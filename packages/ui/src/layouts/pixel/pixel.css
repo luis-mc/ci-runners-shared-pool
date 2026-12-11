@@ -43,15 +43,7 @@
   color: var(--ds-color-text);
 }
 
-/* the cartridge strip: the face and one bot, decoration only */
-.layout-pixel .px-cartridge {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
-  padding-block: var(--ds-space-2);
-  color: var(--ds-color-primary);
-}
-.layout-pixel .px-sr {
+:root .px-sr {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -59,63 +51,66 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.layout-pixel .px-text {
+:root .px-text {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--ds-space-2);
   --px-cell: 3px;
 }
-.layout-pixel .px-text[data-scale='2'] {
+:root .px-text[data-scale='2'] {
   --px-cell: 2px;
 }
-.layout-pixel .px-text[data-scale='3'] {
+:root .px-text[data-scale='3'] {
   --px-cell: 3px;
 }
-.layout-pixel .px-text[data-scale='4'] {
+:root .px-text[data-scale='4'] {
   --px-cell: 4px;
 }
-.layout-pixel .px-w {
+.layout-pixel .px-text[data-scale='5'] {
+  --px-cell: 5px;
+}
+:root .px-w {
   display: inline-flex;
   align-items: flex-end;
 }
-.layout-pixel .px-face {
+:root .px-face {
   --px-c: max(2px, round(nearest, calc(var(--px-cell) * var(--px-k)), 1px));
   block-size: calc(7 * var(--px-c));
   inline-size: calc(var(--cols) * var(--px-c));
   fill: currentColor;
 }
-.layout-pixel .px-sprite {
+:root .px-sprite {
   --px-c: max(2px, round(nearest, calc(var(--px-cell, 2px) * var(--px-k)), 1px));
   inline-size: calc(8 * var(--px-c));
   block-size: calc(8 * var(--px-c));
   flex: none;
 }
-.layout-pixel .px-sprite[data-size='2'] {
+:root .px-sprite[data-size='2'] {
   --px-cell: 2px;
 }
-.layout-pixel .px-sprite[data-size='3'] {
+:root .px-sprite[data-size='3'] {
   --px-cell: 3px;
 }
-.layout-pixel .px-sprite[data-size='4'] {
+:root .px-sprite[data-size='4'] {
   --px-cell: 4px;
 }
-.layout-pixel .px-ink2 {
+:root .px-ink2 {
   fill: var(--ds-color-page);
 }
-.layout-pixel .px-bot {
+:root .px-bot {
   display: inline-grid;
 }
-.layout-pixel .px-bot > * {
+:root .px-bot > * {
   grid-area: 1 / 1;
 }
-.layout-pixel .px-bot__b {
+:root .px-bot__b {
   visibility: hidden;
 }
 /* the two work frames of a bot whose job runs now: 500 ms a frame, stepped (design sheet, section 8) */
-.layout-pixel .px-bot[data-anim] .px-bot__a {
+:root .px-bot[data-anim] .px-bot__a {
   animation: px-frame-a 1s steps(1) infinite;
 }
-.layout-pixel .px-bot[data-anim] .px-bot__b {
+:root .px-bot[data-anim] .px-bot__b {
   animation: px-frame-b 1s steps(1) infinite;
 }
 @keyframes px-frame-a {
@@ -137,43 +132,57 @@
 
 /* the frame: the page colour all the way, 2 px lines between header, menu and page */
 .layout-pixel .ds-header {
-  background: var(--ds-color-page);
   border-block-end: 2px solid var(--ds-color-divider);
 }
-/* Desk widths (CRSP567): the cartridge face stands in the header row, left of the product name, as the prototype's
-   one-row HUD does; the header is 48 px high. Under 600 px the strip keeps its own row above the header. */
-@media (min-width: 600px) {
-  .layout-pixel .px-frame {
-    position: relative;
-  }
-  .layout-pixel .px-cartridge {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: var(--ds-space-5);
-    block-size: 48px;
-    padding-block: 0;
-    z-index: 1;
-    pointer-events: none;
-  }
-  .layout-pixel .px-cartridge .px-bot {
-    display: none;
-  }
-  .layout-pixel .ds-header {
-    padding-block: 0;
-    min-block-size: 48px;
-    display: flex;
-    align-items: center;
-  }
-  .layout-pixel .ds-topmenu__list {
-    padding-block: calc(var(--ds-space-4) + var(--ds-space-1)) 0;
-  }
-  .layout-pixel .ds-header__frame {
-    inline-size: 100%;
-    padding-inline-start: calc(var(--ds-space-5) + var(--ds-space-7) + var(--ds-space-6));
-  }
+/* CRSP792: the header is a game HUD. The logo is a cartridge label (a plate with stepped corners and a hard shadow:
+   the idle bot and CRSP in the big face); the version, the person and Commands stand left beside it in one row, on
+   a strip of HUD pips. Nothing leaves the header box. */
+.layout-pixel .ds-header {
+  padding-block: var(--ds-space-3);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--ds-color-primary) 0 8px,
+    var(--ds-color-warm) 8px 16px,
+    var(--ds-color-done) 16px 24px,
+    var(--ds-color-note) 24px 32px,
+    var(--ds-color-accent) 32px 40px,
+    transparent 40px 48px
+  );
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-color: var(--ds-color-page);
+}
+.layout-pixel .ds-header__frame {
+  gap: var(--ds-space-3) var(--ds-space-6);
+  padding-block-start: var(--ds-space-2);
 }
 .layout-pixel .ds-header__product {
   font-weight: var(--ds-weight-bold);
+}
+.layout-pixel .px-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  color: var(--ds-color-primary);
+  background: var(--ds-color-surface);
+  border: 2px solid var(--ds-color-border);
+  clip-path: var(--px-cut);
+  filter: drop-shadow(4px 4px 0 var(--ds-color-divider));
+}
+.layout-pixel .px-logo .px-text {
+  flex-wrap: nowrap;
+}
+.layout-pixel .ds-header__login {
+  padding-inline-start: var(--ds-space-4);
+  border-inline-start: 4px dotted var(--ds-color-divider);
+}
+@media (max-width: 599px) {
+  .layout-pixel .ds-header__login {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
 }
 
 /* menu plates: stepped corners, a hard shadow; the open place is pressed in (2 px right and down, no shadow) */
@@ -289,11 +298,11 @@
 
 /* Reduced motion (UX-106): the work frames stand still on the first one and the plates press without travel. */
 @media (prefers-reduced-motion: reduce) {
-  .layout-pixel .px-bot[data-anim] .px-bot__a {
+  :root .px-bot[data-anim] .px-bot__a {
     animation: none;
     visibility: visible;
   }
-  .layout-pixel .px-bot[data-anim] .px-bot__b {
+  :root .px-bot[data-anim] .px-bot__b {
     animation: none;
     visibility: hidden;
   }
@@ -316,7 +325,7 @@
 }
 
 /* Pool > Jobs and the run page (LOOK100): one tile panel round the console's own list */
-.layout-pixel .px-panel {
+:root .px-panel {
   background: var(--ds-color-surface);
   border: 2px solid var(--ds-color-border);
   border-radius: 0;
@@ -330,4 +339,34 @@
 .layout-pixel .px-panel--jobs .ds-table td.ds-table__action .ds-button {
   min-block-size: 24px;
   padding-block: 0;
+}
+
+/* Pixel over the shared frame: a small yard of tiles. Main's pixel.css (no corners, 2 px edges, hard offset shadows,
+   tile menu, plates) already applies under `layout-pixel`. Main's frame added a cartridge strip (the product in a
+   5 by 7 bitmap face and one bot); here the header is the Terminal topbar in Pixel's colours (LOOK257). */
+:root[data-layout='pixel'] .ds-pane {
+  clip-path: var(--px-cut);
+}
+:root[data-layout='pixel'] .ds-frame-crumb {
+  display: inline-block;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  box-shadow: var(--px-hard);
+}
+:root[data-layout='pixel'] .ds-tab[aria-selected='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-block-end-color: transparent;
+}
+:root[data-layout='pixel'] .ds-tab {
+  padding-inline: var(--ds-space-2);
+}
+:root[data-layout='pixel'] .ds-keyhints {
+  border-block-start: 0;
+  background:
+    repeating-conic-gradient(var(--ds-color-divider) 0 25%, transparent 0 50%) left top /
+      8px 8px repeat-x,
+    var(--ds-color-page);
+  padding-block-start: calc(var(--ds-space-2) * 2);
 }

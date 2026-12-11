@@ -1,14 +1,16 @@
-// Component 96 (Look settings, CRSP470): the whole of Settings, Look in every layout: Layout picker (94), Theme
-// choice (42 with the swatch 95), Graphs, Text size (105) and Mode, in that order, each saved at once. The part holds
-// no server call: the page gives it the look on screen and takes each change as one patch (`lookPreferences`). The
-// words are the "Layout words" and "Theme words" of content.md.
+// Component 96 (Look settings, CRSP470, LOOK265): the whole of Settings, Look in every layout: the Layout picker (94),
+// the one Colour scheme list (42 with the swatch 95, LOOK287), Graphs, Text size (105) and Mode, in that order, each
+// saved at once. A Theme is a layout plus a colour scheme and both are only root attributes (D442, D459), so a pick
+// shows on the whole page at once. Picking a layout applies the layout's own scheme (LOOK286); a scheme picked after it
+// stays. The part holds no server call: the page gives it the look on screen and takes each change as one patch
+// (`lookPreferences`). The words are the "Layout words" and "Look picker words (LOOK259)" of content.md.
 import type { ReactNode } from 'react';
 import { ChoiceField } from './Fields';
 import { LayoutPicker } from './LayoutPicker';
 import { TextSizeChoice } from './TextSizeChoice';
-import { Section, Stack } from './layout';
+import { Section, Stack, Text } from './layout';
 
-import { THEME_CHOICES } from '../themes';
+import { SCHEME_CHOICES, resolveSchemeId } from '../themes';
 
 /** What a change may carry; a field left out keeps its value. */
 export interface LookChange {
@@ -30,7 +32,7 @@ export interface LookValue {
 /** A layout the console has registered: only these are offered. */
 export interface LookLayout {
   slug: string;
-  /** The theme id the layout paints in until the user picks another. */
+  /** The layout's own scheme (`<slug>-default`): picking the layout applies it (LOOK286). */
   theme: string;
   /** The small picture of the layout. */
   preview: ReactNode;
@@ -68,7 +70,7 @@ export const LAYOUT_WORDS: Readonly<Record<string, { name: string; line: string 
     line: '8-bit and playful: chunky pixels, game-like badges and bars.',
   },
   sheet: {
-    name: 'Sheet',
+    name: 'Worksheet',
     line: 'A keyboard-first spreadsheet: rows, cells, and a cursor.',
   },
   radar: {
@@ -93,10 +95,11 @@ const W = {
   title: 'Look',
   lead: 'The layout, the colours and the size of the text. Each choice is saved at once.',
   layout: 'Layout',
-  layoutHelp: 'How the console is arranged. The choice is saved at once.',
+  layoutHelp: 'How the console is drawn. Every layout shows the same pages.',
   current: 'Current',
+  scheme: 'Colour scheme',
+  schemeHelp: 'The colours. Any scheme works with any layout.',
   theme: 'Theme',
-  themeHelp: 'The colours of the console. The choice is saved at once.',
   dark: 'Dark',
   light: 'Light',
   graphs: 'Graphs',
@@ -118,14 +121,16 @@ export function LookSettings({
   status,
   sampleMachine = 'home-pc',
 }: LookSettingsProps) {
-  const own = layouts.find((l) => l.slug === look.layout) ?? layouts[0];
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
-  // The layout's own theme comes first, as "{layout} (Default)"; the same theme is not listed twice.
-  const themes = [
-    ...(own ? [{ id: own.theme, name: `${nameOf(own.slug)} (Default)` }] : []),
-    ...THEME_CHOICES.filter((t) => t.id !== own?.theme),
-  ];
-  // One frame per section, none inside another (CRSP658): Layout, Theme, Graphs, Text size and Mode, each with its help line.
+  // The one scheme list (LOOK287): no `default` entry; `default` and `current-default` show as the scheme they paint.
+  const schemes = SCHEME_CHOICES.map((t) => ({
+    value: t.id,
+    label: t.name,
+    swatches: { theme: t.id, dark: W.dark, light: W.light },
+  }));
+  const schemeId = resolveSchemeId(look.theme);
+  const schemeName = SCHEME_CHOICES.find((t) => t.id === schemeId)?.name ?? schemeId;
+  // One frame per section, none inside another (CRSP658): Layout, Colour scheme, Graphs, Text size and Mode, each with its help line.
   return (
     <Stack gap="section">
       <Section title={W.layout}>
@@ -135,7 +140,11 @@ export function LookSettings({
             label={W.layout}
             currentLabel={W.current}
             current={look.layout}
-            onPick={(slug) => onChange({ layout: slug })}
+            onPick={(slug) => {
+              // The layout brings its own scheme (LOOK286).
+              const own = layouts.find((l) => l.slug === slug)?.theme;
+              onChange(own ? { layout: slug, theme: own } : { layout: slug });
+            }}
             layouts={layouts.map((l) => ({
               slug: l.slug,
               name: nameOf(l.slug),
@@ -145,19 +154,17 @@ export function LookSettings({
           />
         </div>
       </Section>
-      <Section title={W.theme}>
+      <Section title={W.scheme} hint={W.schemeHelp}>
         <ChoiceField
-          label={W.theme}
+          label={W.scheme}
           hideLabel
-          help={W.themeHelp}
-          value={look.theme}
+          value={schemeId}
           onChange={(v) => onChange({ theme: v })}
-          choices={themes.map((t) => ({
-            value: t.id,
-            label: t.name,
-            swatches: { theme: t.id, dark: W.dark, light: W.light },
-          }))}
+          choices={schemes}
         />
+        <Text tone="muted">
+          {W.theme}: {nameOf(look.layout)} · {schemeName}
+        </Text>
       </Section>
       <Section title={W.graphs}>
         <ChoiceField

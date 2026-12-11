@@ -163,6 +163,8 @@ type Config struct {
 	RedetectEvery  time.Duration // 10 min
 	SampleEvery    time.Duration // 5 s
 	DrainPollEvery time.Duration // 2 s
+	// CleanNowLimit is how long one Clean up now may take; zero is DefaultCleanNowLimit (CRSP798).
+	CleanNowLimit time.Duration
 	// CleanRunner runs the job clean-up of the runner in folder (Clean up now,
 	// CRSP717); nil is the real one (hooks.Cleaner in agent mode).
 	CleanRunner func(folder string) hooks.CleanResult

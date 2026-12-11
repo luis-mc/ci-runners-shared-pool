@@ -129,6 +129,7 @@ func readFile(t *testing.T, p string) string {
 }
 
 func TestAddLayerUnpacksPackagesWithoutRootAndOnlyOnce(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.shim()
 	out, code := r.add("1.65.1", "libnss3\nfonts-liberation\n")
@@ -170,6 +171,7 @@ func TestAddLayerUnpacksPackagesWithoutRootAndOnlyOnce(t *testing.T) {
 }
 
 func TestAddLayerRefusesBadWords(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.shim()
 	for _, c := range []struct{ layer, version, pkgs string }{
@@ -186,6 +188,7 @@ func TestAddLayerRefusesBadWords(t *testing.T) {
 }
 
 func TestCheckLayerFailsOnAMissingLibraryAndSkipsARunnerWithoutBrowser(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.shim()
 	if _, code := r.add("1.65.1", "libnss3\n"); code != 0 {
@@ -211,6 +214,7 @@ func TestCheckLayerFailsOnAMissingLibraryAndSkipsARunnerWithoutBrowser(t *testin
 }
 
 func TestLayerRunnerWritesTheLineOnceAndAsksForARestart(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.shim()
 	if _, code := r.add("1.66.0", "libnss3\n"); code != 0 {
@@ -253,6 +257,7 @@ func TestLayerRunnerWritesTheLineOnceAndAsksForARestart(t *testing.T) {
 // The supervisor ends a runner with a `.restart` marker only while it has no
 // job, then starts it again with its env file as it is now.
 func TestSupervisorRestartsARunnerOnlyWhenIdle(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	rd := filepath.Join(r.state, "r1")
 	r.write(filepath.Join(rd, "run.sh"), "#!/bin/sh\necho \"$CRSP_LAYER_TEST\" >>\"$CRSP_RUNNER_DIR/started\"\nexec tail -f /dev/null\n", 0o755)
@@ -314,6 +319,7 @@ func TestSupervisorRestartsARunnerOnlyWhenIdle(t *testing.T) {
 // A runner that is not running when it is marked drops its marker at once: its
 // next start reads the env file, so nothing waits for it.
 func TestSupervisorDropsTheRestartMarkerOfARunnerThatIsNotRunning(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.write(filepath.Join(r.state, "r1", "run.sh"), "#!/bin/sh\nexit 0\n", 0o755)
 	r.write(filepath.Join(r.state, "r2", "run.sh"), "#!/bin/sh\nexit 0\n", 0o755)
@@ -337,6 +343,7 @@ func TestSupervisorDropsTheRestartMarkerOfARunnerThatIsNotRunning(t *testing.T) 
 // IMG10: a runner added or registered again after a layer was added starts
 // with every layer on the machine, in any group.
 func TestAddRunnerWithAnExistingLayerKeepsTheLayerLine(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.shim()
 	if _, code := r.add("1.65.1", "libnss3\n"); code != 0 {
@@ -369,6 +376,7 @@ func TestAddRunnerWithAnExistingLayerKeepsTheLayerLine(t *testing.T) {
 // A runner with no layer line gets one, the newest finished version replaces an
 // older one, and a runner that has it is left alone. Restart markers only on request.
 func TestLayersSyncRepairsEveryRunnerOfEveryGroup(t *testing.T) {
+	t.Parallel()
 	r := newLayerRig(t)
 	r.shim()
 	for _, v := range []string{"1.65.1", "1.66.0"} {

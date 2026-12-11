@@ -114,7 +114,11 @@ describe('Doctor header', () => {
     });
     const line = screen.getByRole('heading', { level: 1, name: 'Doctor' })
       .parentElement as HTMLElement;
-    expect(line.contains(mark)).toBe(true);
+    // LOOK258 (owner, 09 Dec 19:15; replaces "the live mark is on the title line"): the live mark sits in the top bar,
+    // in the header's live slot before the version, and not under the title.
+    const header = document.querySelector('header.ds-header') as HTMLElement;
+    expect(header.querySelector('.ds-header__live')?.contains(mark)).toBe(true);
+    expect(line.contains(mark)).toBe(false);
     expect(line.textContent).toMatch(/2\s*to fix/);
     expect(line.textContent).toMatch(/1\s*pass/);
   });
@@ -139,8 +143,9 @@ describe('Doctor header', () => {
       .on('GET', '/api/v1/doctor/findings', { items: [] })
       .on('POST', '/api/v1/doctor/runs', run({ state: 'done' }));
     renderApp(api, '/doctor');
-    expect(await screen.findByText('No check has run yet.')).toBeTruthy();
-    const buttons = screen.getAllByRole('button', { name: 'Run checks' });
+    const buttons = await screen.findAllByRole('button', { name: 'Run checks' });
+    // D468 (LOOK258, owner 09 Dec; replaces the assertion that the lead said it): a page that is not a Help article shows its title alone.
+    expect(screen.queryByText('No check has run yet.')).toBeNull();
     expect(buttons.length).toBe(1);
     // The one thing to do: the action bar's primary (UX-4).
     expect(buttons[0]?.getAttribute('data-kind')).toBe('primary');

@@ -285,6 +285,19 @@ func (a linkAgent) Services(ctx context.Context, id string) ([]backend.Found, er
 	return a.local.Services(ctx)
 }
 
+// SyncWanted tells the controller's own pool which runners crsp lists (CRSP802).
+// Another machine's agent is not asked: it keeps every entry it holds.
+func (a linkAgent) SyncWanted(ctx context.Context, id string, names []string) error {
+	v, err := a.svc.Get(ctx, id)
+	if err != nil {
+		return err
+	}
+	if !v.Machine.IsController {
+		return nil
+	}
+	return a.local.SyncWanted(ctx, names)
+}
+
 func (a linkAgent) AddRunner(ctx context.Context, id string, spec backend.RunnerSpec, cfg backend.StartConfig) (backend.Handle, error) {
 	l, err := a.forMachine(ctx, id)
 	if err != nil {
@@ -411,6 +424,7 @@ func (f doctorFleet) Machines(ctx context.Context) ([]doctor.Machine, error) {
 			m.RunningJobs = append(m.RunningJobs, strings.TrimSpace(j.Repository+" "+j.Job))
 		}
 		m.RunnerPeak, m.RunnerPeakRepo = f.runnerPeak(ctx, v.Machine.ID, allRunners)
+		m.LinuxRunners, m.LinuxRunnersUsable = runners.LinuxPoolRunners(allRunners, v.Machine.ID)
 		m.ResetSigns = signs[v.Machine.ID]
 		if v.Machine.IsController && orphans > 0 {
 			m.ResetSigns = append(m.ResetSigns, fmt.Sprintf("%d runner records belong to a machine that is not in the pool", orphans))

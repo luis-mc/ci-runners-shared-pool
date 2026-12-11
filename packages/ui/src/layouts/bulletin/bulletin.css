@@ -212,15 +212,16 @@ html.layout-bulletin {
   background: var(--bulletin-w);
 }
 
-/* the header frame: the block-letter banner at the left, the sysop box (the shared header) at the right */
+/* the header frame (the shared header, CRSP792): the block-letter banner (its CRSP logo) at the left, the sysop box
+   at the right holding one row: the version, the person and Commands, left-aligned (owner rules A-D) */
 .layout-bulletin .bulletin-top {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-6);
   padding-block: var(--ds-space-4) var(--ds-space-3);
 }
+.layout-bulletin .bulletin-top .ds-header__frame {
+  grid-template-columns: auto minmax(0, 1fr);
+}
 .layout-bulletin .bulletin-banner {
+  display: block;
   margin: 0;
   font-family: var(--ds-font-mono);
   font-size: var(--ds-size-2);
@@ -228,6 +229,10 @@ html.layout-bulletin {
   white-space: pre;
   overflow: hidden;
   font-weight: var(--ds-weight-bold);
+}
+.layout-bulletin .bulletin-banner [data-row] {
+  display: block;
+  block-size: 1.05em;
 }
 .layout-bulletin .bulletin-banner [data-row='0'],
 .layout-bulletin .bulletin-banner [data-row='1'] {
@@ -241,33 +246,34 @@ html.layout-bulletin {
   color: var(--ds-color-warm);
 }
 .layout-bulletin .bulletin-top .ds-header {
-  justify-self: stretch;
-  max-inline-size: 62rem;
-  padding: var(--ds-space-2) calc(var(--ds-space-1) * 3.5);
-  background: var(--ds-color-surface);
-  border: 3px double var(--ds-color-border);
-  box-shadow: 6px 6px 0 var(--bulletin-shadow);
+  padding: 0;
+  background: transparent;
+  border: 0;
 }
 .layout-bulletin .bulletin-top .ds-header__frame {
   display: grid;
-  justify-items: start;
-  gap: var(--ds-space-1);
+  align-items: center;
+  gap: var(--ds-space-3) var(--ds-space-6);
   padding-inline: 0;
   max-inline-size: none;
 }
 .layout-bulletin .bulletin-top .ds-header__group {
   gap: var(--ds-space-1) var(--ds-space-5);
 }
-.layout-bulletin .bulletin-top .ds-header__group:first-child {
-  display: grid;
-  gap: var(--ds-space-1);
-}
-.layout-bulletin .ds-header__product {
-  font-size: var(--ds-size-4);
-  color: var(--ds-color-warm);
-  font-weight: var(--ds-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+/* the sysop box: the double rule and the hard shadow of the prototype, around the one row of controls */
+.layout-bulletin .bulletin-top .ds-header__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  justify-self: stretch;
+  max-inline-size: 62rem;
+  min-block-size: calc(var(--ds-target-min) + var(--ds-space-4));
+  box-sizing: border-box;
+  padding: var(--ds-space-2) calc(var(--ds-space-1) * 3.5);
+  background: var(--ds-color-surface);
+  border: 3px double var(--ds-color-border);
+  box-shadow: 6px 6px 0 var(--bulletin-shadow);
 }
 .layout-bulletin .ds-header__state {
   gap: var(--ds-space-1) var(--ds-space-5);
@@ -600,22 +606,15 @@ html.layout-bulletin {
 
 /* the sysop box, three lines as in the prototype: the product; the state, live mark and data time; the user and role,
    then the Commands button */
-.layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
+.layout-bulletin .ds-header__login {
+  display: inline-flex;
   align-items: center;
   gap: var(--ds-space-1) var(--ds-space-5);
 }
-.layout-bulletin .ds-header__login {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--ds-space-2);
-}
+/* the person: the prototype's plain ☻ name, on a box as tall as Commands so the two share one line (rule B) */
 .layout-bulletin .ds-header__login .ds-usermenu > .ds-button {
-  min-block-size: 0;
-  padding: 0;
-  border: 0;
+  padding-inline: var(--ds-space-1);
+  border-color: transparent;
   background: transparent;
   font-weight: var(--ds-weight-regular);
 }
@@ -1012,30 +1011,12 @@ html.layout-bulletin {
   gap: var(--ds-space-2);
 }
 
-/* the phone: the sysop box keeps the prototype's three lines (name; state and data time; user, role and Commands);
-   the menu is one full-width toggle, and the area's sections show inside the open menu only */
+/* the phone: the sysop box holds the one row (it wraps as a group); the menu is one full-width toggle, and the area's
+   sections show inside the open menu only */
 @media (max-width: 599px) {
-  .layout-bulletin .bulletin-top .ds-header__frame {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'product product'
-      'state state'
-      'login commands';
-  }
-  .layout-bulletin .bulletin-top .ds-header__group,
-  .layout-bulletin .bulletin-top .ds-header__group:first-child,
-  .layout-bulletin .bulletin-top .ds-header__group + .ds-header__group {
-    display: contents;
-  }
-  .layout-bulletin .bulletin-top .ds-header__login {
-    justify-self: start;
-  }
   .layout-bulletin .bulletin-top .ds-header__state {
     flex-wrap: wrap;
     gap: var(--ds-space-1) var(--ds-space-3);
-  }
-  .layout-bulletin .bulletin-top .ds-header__commands {
-    justify-self: start;
   }
   .layout-bulletin .ds-topmenu__toggle,
   .layout-bulletin .ds-topmenu__toggle .ds-button-wrap,
@@ -1054,12 +1035,9 @@ html.layout-bulletin {
 
 /* the phone: the banner shrinks and sits over the sysop box */
 @media (max-width: 860px) {
-  .layout-bulletin .bulletin-top {
+  .layout-bulletin .bulletin-top .ds-header__frame {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--ds-space-3);
-  }
-  .layout-bulletin .bulletin-top .ds-header {
-    justify-self: stretch;
   }
 }
 /* the phone: the title's stripe narrows to 8 px with 12 px before the words, as the prototype's under 700 px (the
@@ -1240,4 +1218,51 @@ html.layout-bulletin {
 /* CRSP784: the phone tab bar gives its label the whole tab width; the layout's wider face needs it at 130 % text ("Doctor" at 360 px). */
 .layout-bulletin .ds-tabbar__tab {
   padding-inline: 0;
+}
+
+/* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/bulletin.css). */
+/* Bulletin over the shared frame. Main's Bulletin drew a 16-colour ANSI strip, a block-letter banner, shaded rules,
+   a blue place bar and boxed sections; here each is a background, border or band on the shared parts. */
+:root[data-layout='bulletin'] .ds-frame {
+  border: 2px double var(--ds-color-border);
+}
+/* The ANSI strip, the banner and the header box are the Terminal topbar (LOOK257, `topbar.css`). */
+/* The shaded rule (░▒▓ in main): a dithered band above the key strip (the header's is the topbar's bar). */
+:root[data-layout='bulletin'] .ds-keyhints {
+  border-top: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ds-color-note) 25%, transparent) 0 3px,
+      color-mix(in srgb, var(--ds-color-note) 55%, transparent) 3px 6px,
+      color-mix(in srgb, var(--ds-color-note) 85%, transparent) 6px 9px,
+      color-mix(in srgb, var(--ds-color-note) 55%, transparent) 9px 12px
+    )
+    1;
+}
+:root[data-layout='bulletin'] .ds-pane {
+  border: 2px double var(--ds-color-border);
+  border-radius: 0;
+}
+:root[data-layout='bulletin'] .ds-pane__title {
+  background: var(--ds-color-note-bg);
+  color: var(--ds-color-note);
+}
+
+/* Owner, 09 Dec 18:40: the menu numbers, the section and the inner tabs as the console draws them (Bulletin's own
+   layout CSS); the frame's crumb band is gone in every layout. */
+/* the tab rows inside the frame, as the console's section row (bulletin-sections): compact boxes 32 px high, 12 px
+   inside, 8 px apart; the section row sits just under the menu with no rule under it */
+:root[data-layout='bulletin'] .ds-frame .ds-tabs {
+  flex-wrap: wrap;
+  gap: var(--ds-space-1, 4px) var(--ds-space-2, 8px);
+}
+:root[data-layout='bulletin'] .ds-frame .ds-tab {
+  min-block-size: 32px;
+  padding: 0 var(--ds-space-3, 12px);
+}
+/* a long tab row in the page controls (the 13 views of Runs) wraps inside the row, never past its right edge */
+:root[data-layout='bulletin'] .ds-frame .ds-page-controls > .ds-tabs {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
 }

@@ -148,7 +148,10 @@ describe('Repositories: the problem of a public repository', () => {
     const bad = { ...pub, pool_on: true, problem };
     const api = setting(signedIn(), false).on('GET', '/api/v1/repositories/:id', bad);
     renderApp(list(api, [priv, bad]), '/pool/repositories/octo/site');
-    const alert = await screen.findByRole('alert');
+    // The page may show another alert while it loads: take the one that carries the problem.
+    const alert = (await screen.findByText(problem.text)).closest<HTMLElement>(
+      '[role="alert"]',
+    )!;
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     expect(
       within(alert).getByRole('button', { name: 'Turn on public repositories' }),
@@ -177,7 +180,10 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
     const bad = { ...priv, pool_on: true, problem };
     const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
     renderApp(list(api, [bad]), '/pool/repositories/octo/app');
-    const alert = await screen.findByRole('alert');
+    // The page may show another alert while it loads: take the one that carries the problem.
+    const alert = (await screen.findByText(problem.text)).closest<HTMLElement>(
+      '[role="alert"]',
+    )!;
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     const open = within(alert).getByRole('button', {
       name: "Open the organization's Actions settings",
@@ -196,7 +202,10 @@ describe('Repositories: the organization policy problem (CRSP614)', () => {
     const bad = { ...priv, pool_on: true, problem };
     const api = setting(signedIn(), true).on('GET', '/api/v1/repositories/:id', bad);
     renderApp(list(api, [bad]), '/pool/repositories/octo/app');
-    const alert = await screen.findByRole('alert');
+    // The page may show another alert while it loads: take the one that carries the problem.
+    const alert = (await screen.findByText(problem.text)).closest<HTMLElement>(
+      '[role="alert"]',
+    )!;
     expect(within(alert).getByText(problem.text)).toBeTruthy();
     expect(within(alert).getByRole('button', { name: 'Repair the pool' })).toBeTruthy();
   });

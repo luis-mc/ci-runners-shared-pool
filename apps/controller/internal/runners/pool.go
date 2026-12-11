@@ -300,7 +300,9 @@ func (s *Service) startDrainRemove(ctx context.Context, c Record, actor string) 
 
 func (s *Service) finishRemoveRegistration(ctx context.Context, c Record, prev State, actor string) error {
 	if s.Pauser != nil && s.isPaused(c.ID) { // a paused service must run to deregister
-		_ = s.Pauser.ResumeService(ctx, c.MachineID, c.ServiceName)
+		_ = s.step(ctx, "the service of "+c.Name, func(ctx context.Context) error {
+			return s.Pauser.ResumeService(ctx, c.MachineID, c.ServiceName)
+		})
 		s.setPaused(c.ID, false)
 	}
 	err := s.finishRemove(ctx, c, prev, actor)
@@ -340,19 +342,38 @@ func (s *Service) beginRemovePool(ctx context.Context, r Record, confirm bool, a
 		r.State = Draining
 	}
 	finish := func(ctx context.Context) error {
+		ctx, current, end := s.startRemoval(ctx, r.ID)
+		defer end()
+		fail := func(reason string) error {
+			if !current() {
+				return errors.New(reason) // a newer Remove took over and owns the row
+			}
+			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+reason)
+			s.removeNote(ctx, actor, r, "the removal failed: "+reason)
+			return errors.New(reason)
+		}
+		// The registrations are read now, not when Remove was asked: a second
+		// Remove re-checks what is there (CRSP797).
+		kids, err := s.registrationsOf(ctx, r.ID)
+		if err != nil {
+			return fail(err.Error())
+		}
+		s.removeNote(ctx, actor, r, fmt.Sprintf("remove asked; checking %d registration(s) on GitHub for a job", len(kids)))
 		var errs []error
 		for _, c := range kids {
 			if err := s.finishRemoveRegistration(ctx, c, c.State, actor); err != nil {
 				errs = append(errs, err)
+				continue
 			}
+			s.removeNote(ctx, actor, r, "registration "+c.Name+" deleted from GitHub and its container side taken away")
 		}
 		if len(errs) > 0 {
-			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+plainRemoveErrors(errs))
-			return errors.Join(errs...)
+			return fail(plainRemoveErrors(errs))
 		}
 		if err := s.Store.DeleteRunner(ctx, r.ID); err != nil {
-			return err
+			return fail(err.Error())
 		}
+		s.removeNote(ctx, actor, r, "the runner row is removed")
 		s.audit(ctx, actor, "runner.pool_remove", r.MachineID, r.ID, r.Name)
 		return nil
 	}
@@ -647,10 +668,21 @@ func (s *Service) plainReason(ctx context.Context, machineID, reason string) str
 }
 
 // plainRemoveErrors joins the removal errors for the runner's row.
+// The same failure of several registrations (one pool container behind them
+// all) is said once (CRSP786).
 func plainRemoveErrors(errs []error) string {
-	parts := make([]string, len(errs))
-	for i, e := range errs {
-		parts[i] = e.Error()
+	return strings.Join(uniqueMessages(errs), "; ")
+}
+
+// uniqueMessages gives the text of each error once, in order.
+func uniqueMessages(errs []error) []string {
+	seen := map[string]bool{}
+	var parts []string
+	for _, e := range errs {
+		if m := e.Error(); !seen[m] {
+			seen[m] = true
+			parts = append(parts, m)
+		}
 	}
-	return strings.Join(parts, "; ")
+	return parts
 }

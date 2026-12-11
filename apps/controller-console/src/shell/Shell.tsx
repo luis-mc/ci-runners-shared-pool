@@ -5,6 +5,7 @@ import {
   ActivityStrip,
   BannerSlot,
   Dialog,
+  Frame,
   Header,
   Message,
   ArrowNavigation,
@@ -385,8 +386,8 @@ function Palette({ onClose }: { onClose: () => void }) {
 }
 
 export function AppShell({ children }: { children?: ReactNode }) {
-  // The window comes from the chosen layout (CRSP467); Terminal until another is chosen.
-  const { Frame, numberKeys } = useLayout();
+  // The window is the one frame of every layout (D442, LOOK261); the layout only chooses the CSS and the numbered menu.
+  const { numberKeys } = useLayout();
   // The doctor runs by itself when runners that were ready are not (CRSP665); the header no longer says it.
   useAutoDoctor(usePoolReady());
   // The console opens on `/`, which is CRSP: its item is the open one there (and links to `/`).

@@ -68,6 +68,10 @@ type Service struct {
 	Sleep                         func(ctx context.Context, d time.Duration) error
 	Now                           func() time.Time
 	NewID                         func() string
+	// ErrorTimeout is how long a removal keeps asking when GitHub's runner list
+	// cannot be read, and StepTimeout bounds each slow step of a removal (the
+	// agent, the container engine). Zero reads as the defaults below (CRSP797).
+	ErrorTimeout, StepTimeout time.Duration
 	// OnDrainWarn is called once at the warn time with the blocking job.
 	OnDrainWarn func(runnerID, job string)
 	// OnDrainStep gets each drain decision before the slow step it leads to
@@ -107,11 +111,18 @@ type Service struct {
 	rereg   map[string]reregTry // runner id to its failed tries
 	held    map[string]string   // runner id to the reason it was last held
 
+	// CleanNowTimeout is how long a Clean up now may take before it ends as
+	// failed with a reason; zero is DefaultCleanNowTimeout (CRSP798).
+	CleanNowTimeout time.Duration
+
 	// LogInfo writes one INFO line; nil writes nothing.
 	LogInfo func(line string)
 	// Services lists the OS services of a machine, from its agent. Nil means
 	// the service state is not known, so no runner shows `stopped` (UX-19).
 	Services func(ctx context.Context, machineID string) ([]backend.Found, error)
+	// SyncWanted tells a machine's persistent pool which runners crsp lists, so
+	// its supervisor starts no other (CRSP802). Nil means it is not told.
+	SyncWanted func(ctx context.Context, machineID string, names []string) error
 
 	// PoolRepos lists the repositories that use the pool, with the scope each
 	// registers in. Nil means no pool runner gets a registration (runners R5.88).
@@ -126,11 +137,12 @@ type Service struct {
 	asideMu    sync.Mutex // guards asideNotes
 	asideNotes []string   // plain notes about state set aside, for the step that ran
 	draining   map[string]bool
+	removals   map[string]*removal // the removal now running for a runner id (CRSP797)
 	paused     map[string]bool
 
-	hygMu        sync.Mutex      // guards clearPending
-	clearPending map[string]bool // machine|runner name -> a cache clear was asked
-	cleanNow     map[string]bool // machine|runner name -> a Clean up now was asked (CRSP717)
+	hygMu        sync.Mutex           // guards clearPending
+	clearPending map[string]bool      // machine|runner name -> a cache clear was asked
+	cleanNow     map[string]*cleanAsk // machine|runner name -> the Clean up now it waits for (CRSP717, CRSP798)
 
 	legacyMu    sync.Mutex     // guards legacyTries
 	legacyTries map[string]int // runner id -> failed tries to remove a light runner left by an older version
@@ -896,8 +908,13 @@ func (s *Service) removeRegistration(ctx context.Context, r Record, actor, actio
 	if err != nil {
 		return fmt.Errorf("remove token: %w", err)
 	}
-	if err := s.Agent.RemoveRunner(ctx, r.MachineID, RemoveRequest{RunnerID: r.ID, ServiceName: r.ServiceName, RemoveToken: token, KeepFiles: keepFiles}); err != nil {
+	if err := s.step(ctx, "the container engine or agent of "+r.Name, func(ctx context.Context) error {
+		return s.Agent.RemoveRunner(ctx, r.MachineID, RemoveRequest{RunnerID: r.ID, ServiceName: r.ServiceName, RemoveToken: token, KeepFiles: keepFiles})
+	}); err != nil {
 		return fmt.Errorf("removal failed, the runner is left as it was: %w", err)
+	}
+	if err := s.deleteLeftRegistration(ctx, t, r); err != nil {
+		return err
 	}
 	if keepFiles {
 		s.audit(ctx, actor, action, r.MachineID, r.ID, r.Name)
@@ -907,6 +924,29 @@ func (s *Service) removeRegistration(ctx context.Context, r Record, actor, actio
 		return err
 	}
 	s.audit(ctx, actor, action, r.MachineID, r.ID, r.Name)
+	return nil
+}
+
+// deleteLeftRegistration deletes the GitHub registration of r when GitHub still
+// lists it after the agent finished: a pool container that is already stopped
+// cannot run its own deregistration, so the controller does it with its
+// installation token (CRSP795). A registration that is gone is success.
+func (s *Service) deleteLeftRegistration(ctx context.Context, t Target, r Record) error {
+	list, err := s.GitHub.ListRunners(ctx, t.InstallationID, t.Scope)
+	if err != nil {
+		return fmt.Errorf("the runner list cannot be read, so the removal of %s is not confirmed: %w", r.Name, err)
+	}
+	for _, g := range list {
+		if g.Name != r.Name && (r.GitHubRunnerID == 0 || g.ID != r.GitHubRunnerID) {
+			continue
+		}
+		if g.Busy {
+			return fmt.Errorf("runner %s has a job on GitHub; it waits until the job ends", r.Name)
+		}
+		if err := s.GitHub.DeleteRunner(ctx, t.InstallationID, t.Scope, g.ID); err != nil {
+			return fmt.Errorf("remove the registration of %s: %w", r.Name, err)
+		}
+	}
 	return nil
 }
 
@@ -946,22 +986,39 @@ func (s *Service) BeginRemove(ctx context.Context, id string, confirm bool, acto
 		r.State = Draining
 	}
 	finish := func(ctx context.Context) error {
-		return s.finishRemove(ctx, r, prev, actor)
+		ctx, current, end := s.startRemoval(ctx, id)
+		defer end()
+		s.removeNote(ctx, actor, r, "remove asked; checking GitHub for a job")
+		err := s.finishRemove(ctx, r, prev, actor)
+		if err != nil && !current() {
+			return err // a newer Remove took over and owns the row
+		}
+		if err != nil {
+			s.removeNote(ctx, actor, r, "the removal failed: "+err.Error())
+		}
+		return err
 	}
 	return r, finish, nil
 }
 
 func (s *Service) finishRemove(ctx context.Context, r Record, prev State, actor string) error {
-	d := s.drainFor(r)
-	err := d.Act(ctx, func(ctx context.Context) error {
-		if prev == Failed {
-			// A runner that never started has nothing to deregister with a
-			// token: take away what it left (UX-6).
-			return s.discardFailed(ctx, r, actor, "runner.remove")
-		}
-		_ = s.Store.SetRunnerState(ctx, r.ID, Removing, "idle; removing")
-		return s.removeRegistration(ctx, r, actor, "runner.remove", false)
-	})
+	var err error
+	if prev == Failed {
+		// A runner that never started has nothing to deregister with a token:
+		// take away what it left (UX-6). It runs no job, so it never waits in
+		// `finishing jobs`; a job GitHub still shows ends this with one reason.
+		err = s.discardFailed(ctx, r, actor, "runner.remove")
+	} else {
+		d := s.drainFor(r)
+		d.ErrorTimeout = s.errorTimeout()
+		err = d.Act(ctx, func(ctx context.Context) error {
+			_ = s.Store.SetRunnerState(ctx, r.ID, Removing, "idle; removing")
+			return s.removeRegistration(ctx, r, actor, "runner.remove", false)
+		})
+	}
+	if err != nil && ctx.Err() != nil && errors.Is(err, ctx.Err()) {
+		return err // superseded by a newer Remove; it owns the row now
+	}
 	if err != nil {
 		// The runner still works: put it back. A timeout asks the user; it never
 		// stops the job.
@@ -997,6 +1054,21 @@ func restoreState(prev State) State {
 // idle asks GitHub, right now, whether the runner has a job. An unreadable
 // list is an error (fail closed).
 func (s *Service) idle(ctx context.Context, r Record) (bool, string, error) {
+	if IsPoolRunner(r) {
+		// A pool runner has no repository of its own; its facts are those of its
+		// registrations (CRSP797).
+		kids, err := s.registrationsOf(ctx, r.ID)
+		if err != nil {
+			return false, "", err
+		}
+		for _, k := range kids {
+			ok, job, err := s.idle(ctx, k)
+			if err != nil || !ok {
+				return ok, job, err
+			}
+		}
+		return true, "", nil
+	}
 	t, err := s.Resolver.Resolve(ctx, r.Scope)
 	if err != nil {
 		return false, "", err

@@ -79,10 +79,49 @@
 }
 .layout-neon .ds-header__product {
   font-weight: var(--ds-weight-bold);
+}
+/* CRSP792: the sign. Four tubes in the pink-to-cyan gradient with a halo, held by two clips (the old two dashes). */
+.layout-neon .nn-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+.layout-neon .nn-logo__tube {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 800;
+  --neon-track: 0.14em;
+  letter-spacing: var(--neon-track);
+  padding-inline-start: var(--neon-track);
   background: var(--nn-tube);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ds-color-text) 40%, transparent);
+  filter: drop-shadow(
+    0 0 6px
+      color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 100%), transparent)
+  );
+}
+.layout-neon .nn-logo__clip {
+  inline-size: 10px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--ds-color-note);
+  box-shadow: 0 0 8px
+    color-mix(in srgb, var(--ds-color-note) calc(var(--nn-glow) * 100%), transparent);
+}
+.layout-neon .nn-logo__clip:first-child {
+  background: var(--ds-color-primary);
+  box-shadow: 0 0 8px
+    color-mix(in srgb, var(--ds-color-primary) calc(var(--nn-glow) * 100%), transparent);
+}
+/* the controls: pills on one line, the same height, lit edges */
+.layout-neon .ds-header__login .ds-usermenu > .ds-button,
+.layout-neon .ds-header__commands {
+  border-radius: 999px;
+  box-shadow: 0 0 10px
+    color-mix(in srgb, var(--ds-color-accent) calc(var(--nn-glow) * 60%), transparent);
 }
 .layout-neon .ds-header__status,
 .layout-neon .ds-header__live,
@@ -572,7 +611,7 @@
 
 /* Forced colours: tube text becomes plain text, halos and gradients go, edges stay. */
 @media (forced-colors: active) {
-  .layout-neon .ds-header__product,
+  .layout-neon .nn-logo__tube,
   .layout-neon .ds-page-header h1,
   .layout-neon .ds-stat__value {
     background: none;
@@ -592,5 +631,100 @@
     background: ButtonFace;
     color: ButtonText;
     border-color: ButtonText;
+  }
+}
+
+/* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/neon.css). */
+/* Neon: main's neon.css already lights this same frame (horizon line, lit keys, halos). Added here: the tube glow on
+   pane borders and the active tab, breathing slowly. */
+:root[data-layout='neon'] .ds-pane {
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--ds-color-accent) 45%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--ds-color-accent) 20%, transparent);
+  animation: tc-breathe 5s ease-in-out infinite;
+}
+:root[data-layout='neon'] .ds-topmenu__link[aria-current='page'],
+:root[data-layout='neon'] [role='tab'][aria-selected='true'] {
+  text-shadow:
+    0 0 4px var(--ds-color-primary),
+    0 0 12px color-mix(in srgb, var(--ds-color-primary) 60%, transparent);
+}
+
+/* LOOK258 topbar: a synthwave sign. CRSP in bent glass tubes, lit from the primary to the accent with a halo (the
+   halo is part of the mask, so it takes the scheme's colours), flickering on like a tube; the controls are outlined
+   tubes that glow; the bar sits on a dusk sky and ends in the striped sunset bands of a retro horizon. */
+:root[data-layout='neon'] {
+  --tc-logo: var(--tc-logo-tubes);
+  --tc-logo-ratio: var(--tc-logo-tubes-ratio);
+  --tc-logo-h: 2.75rem;
+  --tc-logo-paint: linear-gradient(
+    90deg,
+    var(--ds-color-primary),
+    var(--ds-color-accent)
+  );
+}
+:root[data-layout='neon'] .ds-header {
+  padding-block: var(--ds-space-3) calc(var(--ds-space-3) * 2);
+  background:
+    linear-gradient(
+        var(--ds-color-accent) 0 1px,
+        transparent 1px 4px,
+        var(--ds-color-accent) 4px 6px,
+        transparent 6px 8px,
+        var(--ds-color-accent) 8px 11px,
+        transparent 11px
+      )
+      left bottom / 100% 12px no-repeat,
+    linear-gradient(
+      to bottom,
+      var(--ds-color-page),
+      color-mix(in srgb, var(--ds-color-accent) 16%, var(--ds-color-page))
+    );
+}
+:root[data-layout='neon'] .ds-header .ds-header__frame::before {
+  animation: tc-flicker 7s steps(2) infinite;
+}
+:root[data-layout='neon']
+  .ds-header
+  :is(
+    :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+    .ds-usermenu > .ds-button,
+    .ds-header__commands
+  ) {
+  padding-inline: var(--ds-space-3);
+  border: 1.5px solid var(--ds-color-primary);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
+  color: var(--ds-color-primary);
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--ds-color-primary) 55%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--ds-color-primary) 30%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--ds-color-primary) 70%, transparent);
+  text-decoration: none;
+}
+:root[data-layout='neon'] .ds-header .ds-header__commands {
+  border-color: var(--ds-color-accent);
+  background: color-mix(in srgb, var(--ds-color-accent) 10%, transparent);
+  color: var(--ds-color-accent);
+  box-shadow:
+    0 0 8px color-mix(in srgb, var(--ds-color-accent) 55%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--ds-color-accent) 30%, transparent);
+  text-shadow: 0 0 6px color-mix(in srgb, var(--ds-color-accent) 70%, transparent);
+}
+:root[data-layout='neon'] .ds-header .ds-header__role {
+  color: var(--ds-color-text-muted);
+}
+@media (max-width: 599px) {
+  :root[data-layout='neon'] {
+    --tc-logo-h: 1.9rem;
+  }
+  :root[data-layout='neon']
+    .ds-header
+    :is(
+      :is(.ds-header__login > .ds-link, .ds-header__live-chip),
+      .ds-usermenu > .ds-button,
+      .ds-header__commands
+    ) {
+    padding-inline: var(--ds-space-2);
   }
 }

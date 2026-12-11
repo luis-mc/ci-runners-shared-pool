@@ -63,6 +63,9 @@ func TestRepositoryListShowsStoredRowsWhileGitHubRefreshes(t *testing.T) {
 		res, b := h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
 		return res.StatusCode == 200 && strings.Contains(string(b), "alice/app")
 	})
+	// Each read of an old listing starts a refresh: let the last one end before GitHub turns slow and the new
+	// repository appears, or it would carry that repository in (the read above is the last one until the hold).
+	waitFor(t, func() bool { return !h.repos.SyncRunning() })
 	gate = gh.hold() // GitHub is slow from now on
 	h.fake.AddRepo(101, 10, "alice", "lib", true, 1)
 	before := gh.calls.Load()

@@ -43,3 +43,18 @@ func TestPeakCountsPoolPlusBusiestRepositoryAndSkipsRegistrationsAndFailed(t *te
 		t.Fatalf("peak = %d %q", n, key)
 	}
 }
+
+// CRSP795: a machine whose Linux pool runners are all failed has none usable.
+func TestLinuxPoolRunnersCountsOnlyUsable(t *testing.T) {
+	mk := func(id string, st State, reason string) Record {
+		return Record{ID: id, MachineID: "m1", OS: "linux", Managed: true, Kind: "persistent", Scope: Scope{Kind: ScopePool}, State: st, Reason: reason}
+	}
+	rs := []Record{mk("p1", Failed, ""), mk("p2", Idle, RemoveFailedPrefix+"stop failed"), mk("p3", Removing, "")}
+	if total, usable := LinuxPoolRunners(rs, "m1"); total != 3 || usable != 0 {
+		t.Fatalf("total %d usable %d", total, usable)
+	}
+	rs = append(rs, mk("p4", Idle, ""))
+	if total, usable := LinuxPoolRunners(rs, "m1"); total != 4 || usable != 1 {
+		t.Fatalf("total %d usable %d", total, usable)
+	}
+}

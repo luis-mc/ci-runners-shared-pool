@@ -61,6 +61,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ci_output as CO  # noqa: E402
 from shard_balance import glob_to_regex  # noqa: E402
 
 DEFAULT_MAP = "scripts/delivery/ci-areas.json"
@@ -177,11 +178,15 @@ def select(changed: list[str], cmap: dict, force_all: bool = False, workflow_tex
         return result("all", [], "no changed paths: run everything")
     areas: list[str] = []
     wf_dir = ".github/workflows/"
+    called = cmap.get("called_workflows") if isinstance(cmap.get("called_workflows"), dict) else {}
     lock_jobs = cmap.get("lock_jobs") if isinstance(cmap.get("lock_jobs"), dict) else {}
     for p in paths:
         if workflow_path:
             if p == re.sub(r"^\./", "", workflow_path):
                 return result("all", [], f"{p} is this workflow: run all its jobs")
+            if p in called:
+                extra.update(called[p])  # LOOK245: a workflow this one calls: its jobs run
+                continue
             if p.startswith(wf_dir) and any_match(p, ["**/*.yml", "**/*.yaml"]):
                 continue  # another workflow file: no change for this one
             if matches(p, ".github/actions"):
@@ -285,10 +290,8 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_USAGE
     res = select(changed, cmap, args.all, wtext, args.workflow_path)
     print(json.dumps(res, indent=1) if args.json else "\n".join(lines(res)))
-    target = os.environ.get("GITHUB_OUTPUT")
-    if args.github_output and target:
-        with open(target, "a", encoding="utf-8") as fh:
-            fh.write("\n".join(lines(res)) + "\n")
+    if args.github_output:
+        CO.append_output("\n".join(lines(res)) + "\n")
     return 0
 
 

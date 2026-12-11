@@ -35,7 +35,7 @@ export function LayoutProvider({
   return createElement(LayoutContext.Provider, { value: layout }, children);
 }
 
-/** The chosen layout: its `Frame` is the window of every signed-in screen. */
+/** The chosen layout (the window is the same for every layout, D442: `Frame`). */
 export function useLayout(): LayoutInfo {
   return useContext(LayoutContext);
 }
@@ -72,6 +72,21 @@ export function applyLookRoot(
   else root.setAttribute('data-theme', look.mode);
   applyLayoutRoot(look.layout, root, layouts);
   root.setAttribute('data-theme-id', look.themeId);
+  // The scheme's attributes (LOOK265, D459; copied from the prototype's `applyThemeRoot`): `terminal-*` is name
+  // terminal plus its palette (green sets none); a layout palette `<slug>-default` paints through `data-theme-id`
+  // alone over Terminal's base; any other id is its own name.
+  if (look.themeId.startsWith('terminal-')) {
+    root.setAttribute('data-theme-name', 'terminal');
+    const pal = look.themeId.slice('terminal-'.length);
+    if (pal === 'green') root.removeAttribute('data-pal');
+    else root.setAttribute('data-pal', pal);
+  } else if (look.themeId.endsWith('-default')) {
+    root.setAttribute('data-theme-name', 'terminal');
+    root.removeAttribute('data-pal');
+  } else {
+    root.setAttribute('data-theme-name', look.themeId);
+    root.removeAttribute('data-pal');
+  }
   root.setAttribute('data-mode', look.mode);
   if (look.graphs === 'dots') root.setAttribute('data-graphs', 'dotted');
   else root.removeAttribute('data-graphs');

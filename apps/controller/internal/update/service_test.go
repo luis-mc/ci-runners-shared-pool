@@ -76,6 +76,7 @@ func (f *svcFixture) advance(d time.Duration) {
 }
 
 func TestServiceNoCheckWhileUnpaired(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, false, true)
 	f.advance(24 * time.Hour)
 	if f.eng.checks != 0 || f.svc.Status(context.Background()).State != "unpaired" {
@@ -92,6 +93,7 @@ func TestServiceNoCheckWhileUnpaired(t *testing.T) {
 }
 
 func TestServiceAutomaticInstallWhenIdle(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	f.advance(11 * time.Minute) // the first check is 1 to 10 minutes after start
 	st := f.svc.Status(context.Background())
@@ -110,6 +112,7 @@ func TestServiceAutomaticInstallWhenIdle(t *testing.T) {
 }
 
 func TestServiceWaitsForJobsThenInstalls(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, false)
 	f.advance(11 * time.Minute)
 	if st := f.svc.Status(context.Background()); st.State != "waiting" || !st.WaitingForJobs || len(f.eng.applied) != 0 {
@@ -123,6 +126,7 @@ func TestServiceWaitsForJobsThenInstalls(t *testing.T) {
 }
 
 func TestServiceAskFirstAndRemoteInstall(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	if _, err := f.svc.SetPolicy(context.Background(), lifecycle.PolicyAskFirst, nil); err != nil {
 		t.Fatal(err)
@@ -146,6 +150,7 @@ func TestServiceAskFirstAndRemoteInstall(t *testing.T) {
 }
 
 func TestServiceBadSignatureIsRefused(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	_, other, _ := ed25519.GenerateKey(rand.Reader)
 	f.eng.priv = other
@@ -158,6 +163,7 @@ func TestServiceBadSignatureIsRefused(t *testing.T) {
 }
 
 func TestServiceManifestFailureReasonFromPrepare(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	f.eng.prepErr = &ManifestFailure{Reason: "expired"}
 	f.advance(11 * time.Minute)
@@ -168,6 +174,7 @@ func TestServiceManifestFailureReasonFromPrepare(t *testing.T) {
 }
 
 func TestServiceRestoreAfterFailedInstall(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	at := time.Unix(1_800_000_000, 0)
 	if err := WriteResult(dir, Result{OK: false, Kind: "update", From: "1.0.0", To: "1.1.0", Error: "health", At: at}); err != nil {
@@ -194,6 +201,7 @@ func TestServiceRestoreAfterFailedInstall(t *testing.T) {
 }
 
 func TestServicePolicyIsKept(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	if _, err := f.svc.SetPolicy(context.Background(), "sometimes", nil); err == nil {
 		t.Fatal("a bad policy was accepted")
@@ -219,6 +227,7 @@ func TestServicePolicyIsKept(t *testing.T) {
 
 // CRSP244: a manual check only looks. It never installs, under Automatic or Ask first.
 func TestServiceManualCheckNeverInstalls(t *testing.T) {
+	t.Parallel()
 	for _, policy := range []string{lifecycle.PolicyAutomatic, lifecycle.PolicyAskFirst} {
 		f := newSvc(t, true, true)
 		if _, err := f.svc.SetPolicy(context.Background(), policy, nil); err != nil {
@@ -239,6 +248,7 @@ func TestServiceManualCheckNeverInstalls(t *testing.T) {
 
 // The idle timer still installs under Automatic after a manual look was not taken.
 func TestServiceTimerStillInstallsAutomaticAfterLook(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	f.advance(11 * time.Minute)
 	if len(f.eng.applied) != 1 || f.eng.applied[0] != "auto-update" {
@@ -247,6 +257,7 @@ func TestServiceTimerStillInstallsAutomaticAfterLook(t *testing.T) {
 }
 
 func TestServiceCarriesTheSignedNote(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	f.eng.manifest["notes"] = "Updates show live progress."
 	f.advance(11 * time.Minute)
@@ -269,6 +280,7 @@ func TestServiceCarriesTheSignedNote(t *testing.T) {
 }
 
 func TestServiceWithoutNoteShowsNothing(t *testing.T) {
+	t.Parallel()
 	f := newSvc(t, true, true)
 	_ = os.WriteFile(filepath.Join(f.dir, whatsNewFile), []byte(`{"version":"0.9.0","notes":"old"}`), 0o600)
 	f.advance(11 * time.Minute)

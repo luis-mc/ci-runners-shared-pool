@@ -262,8 +262,8 @@ export function renderShapeCss(): string {
 }
 
 /**
- * The terminal theme's amber, ice, btop, Dracula and Mocha palettes: `data-pal` on the page root (and on a theme preview, which is not the
- * root), after every mode rule so it wins. Each palette has a dark and a light form (CRSP371): dark is the default,
+ * The terminal theme's amber, ice, btop, Dracula and Mocha palettes: `data-pal` on the page root (and on a theme preview
+ * or a theme swatch, which are not the root, LOOK287), after every mode rule so it wins. Each palette has a dark and a light form (CRSP371): dark is the default,
  * light follows the device under the system mode and applies by choice.
  */
 function renderPaletteBlocks(decl: Declarations, scope: Scope): string[] {
@@ -281,7 +281,11 @@ function renderPaletteBlocks(decl: Declarations, scope: Scope): string[] {
     return [
       `/* Terminal, ${pal} palette: dark, then light under the system setting, then light and dark by choice. */`,
       rule(
-        bases.flatMap((b) => [`:root${b}`, `.ds-theme-preview${b}[data-theme='dark']`]),
+        bases.flatMap((b) => [
+          `:root${b}`,
+          `.ds-theme-preview${b}[data-theme='dark']`,
+          `.ds-theme-swatch${b}[data-theme='dark']`,
+        ]),
         dark,
         scope,
       ),
@@ -297,6 +301,7 @@ function renderPaletteBlocks(decl: Declarations, scope: Scope): string[] {
         bases.flatMap((b) => [
           `:root${b}[data-theme='light']`,
           `.ds-theme-preview${b}[data-theme='light']`,
+          `.ds-theme-swatch${b}[data-theme='light']`,
         ]),
         light,
         scope,

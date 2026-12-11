@@ -11,7 +11,25 @@
 layer=$1
 STATE=${CRSP_STATE_DIR:-/state}
 DEPS=${CRSP_DEPS_DIR:-/deps}
+# Helper guard (CRSP802): one copy at a time, and never longer than the bound.
+# A second call while one runs answers "busy" (exit 75) at once, so docker
+# exec calls never pile up in the container; a call that runs too long is killed.
 RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
+if [ -z "$CRSP_HELPER_GUARDED" ] && command -v timeout >/dev/null 2>&1; then
+  CRSP_HELPER_GUARDED=1 exec timeout -s KILL "${CRSP_HELPER_BOUND:-25}" sh "$0" "$@"
+fi
+mkdir -p "$RUN" 2>/dev/null
+GUARD_DIR=$RUN/lock.$(basename "$0" .sh)
+if ! mkdir "$GUARD_DIR" 2>/dev/null; then
+  gp=$(cat "$GUARD_DIR/pid" 2>/dev/null)
+  # a holder that ended but was not reaped yet (a zombie) holds nothing
+  gst=$(sed 's/.*) //' "/proc/$gp/stat" 2>/dev/null | cut -c1)
+  if [ -n "$gp" ] && kill -0 "$gp" 2>/dev/null && [ "$gst" != Z ]; then echo "$(basename "$0") is already running" >&2; exit 75; fi
+  rm -rf "$GUARD_DIR"
+  mkdir "$GUARD_DIR" 2>/dev/null || { echo "$(basename "$0") is already running" >&2; exit 75; }
+fi
+echo $$ >"$GUARD_DIR/pid"
+trap 'rm -rf "$GUARD_DIR"' EXIT
 [ "$layer" = browsers ] || { echo "layer $layer has no state here" >&2; exit 2; }
 L=$DEPS/layers/$layer
 for d in "$L"/*/ "$L"/.*.tmp/; do
@@ -28,6 +46,8 @@ for d in "$L"/*/ "$L"/.*.tmp/; do
   if [ -f "$d/.done" ] && [ "$(stat -c %u "$d" 2>/dev/null)" = "$(id -u)" ]; then echo "version|$v|done"; else echo "version|$v|adding"; fi
   [ -f "$d/check" ] && grep '|' "$d/check" | sed "s#^#check|$v|#"
 done
+# one read of every command line for all runners, never one scan per runner
+cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
 for e in "$STATE"/runners.d/*.env; do
   [ -e "$e" ] || continue
   n=$(basename "$e" .env)
@@ -37,12 +57,7 @@ for e in "$STATE"/runners.d/*.env; do
   if [ -e "$STATE/busy/$n" ]; then
     busy=1
   else
-    for c in /proc/[0-9]*/cmdline; do
-      tr '\0' ' ' <"$c" 2>/dev/null | grep -qF "$STATE/$n/bin/Runner.Worker" && {
-        busy=1
-        break
-      }
-    done
+    case "$cmds" in *"$STATE/$n/bin/Runner.Worker"*) busy=1 ;; esac
   fi
   restart=0
   [ -e "$STATE/runners.d/$n.restart" ] && restart=1
