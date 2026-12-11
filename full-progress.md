@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 11 Dec 2026, 10:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 11 Dec 2026, 10:42 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**182**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**46**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**178**</sub> | <sub>**3**</sub> | <sub>**11**</sub> | <sub>**51**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
-## Releases in flight (2)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,13 +17,6 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-153
-  R153 agents :done, r153p0, 2026-12-11T04:57, 2026-12-11T05:45
-  R153 join :done, r153p1, 2026-12-11T05:55, 2026-12-11T06:18
-  R153 ci :done, r153p2, 2026-12-11T06:18, 2026-12-11T08:05
-  R153 merge :done, r153p3, 2026-12-11T08:05, 2026-12-11T10:05
-  R153 install :active, r153p4, 2026-12-11T10:05, 2026-12-11T10:40
-  R153 Live :milestone, r153m, 2026-12-11T10:40, 0m
   section RELEASE-154
   R154 agents :active, r154p0, 2026-12-11T10:25, 2026-12-11T11:55
   R154 join :r154p1, 2026-12-11T11:55, 2026-12-11T12:05
@@ -31,44 +24,6 @@ gantt
   R154 merge :r154p3, 2026-12-11T12:30, 2026-12-11T12:35
   R154 Live :milestone, r154m, 2026-12-11T12:35, 0m
 ```
-
-### RELEASE-153 — Release: console Look settings fix
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**11 Dec ~10:40**</sub> | <sub>own run (not opened yet)</sub> | <sub>cloud agent ~50 min, then CI ~25 min</sub> |
-
-**RELEASE-153 CI as of 10:39 UTC** · CI 7 workflows: 7 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 21m 05s</sub> | <sub>[CI run 48738724398 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724398 "CI run 48738724398 · pull request on LOOK285-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 53s</sub> | <sub>[dev-standards run 48738724320 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724320 "dev-standards run 48738724320 · pull request on LOOK285-integration")</sub> |
-| <sub>Installer</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 7m 01s</sub> | <sub>[Installer run 48738724263 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724263 "Installer run 48738724263 · pull request on LOOK285-integration")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 1m 56s</sub> | <sub>[Package run 48738724274 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724274 "Package run 48738724274 · pull request on LOOK285-integration")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>08:06 UTC</sub> | <sub>in 24s</sub> | <sub>[Train cleanup run 48741829825 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48741829825 "Train cleanup run 48741829825 · pull request on LOOK285-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 4m 10s</sub> | <sub>[Tray smoke run 48738724312 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724312 "Tray smoke run 48738724312 · pull request on LOOK285-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>07:43 UTC</sub> | <sub>in 1m 26s</sub> | <sub>[website run 48738724260 · pull request on LOOK285-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48738724260 "website run 48738724260 · pull request on LOOK285-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>04:57</sub> | <sub>05:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>05:55</sub> | <sub>06:18</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>06:18</sub> | <sub>08:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>08:05</sub> | <sub>10:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>10:05</sub> | <sub>10:40</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`LOOK286`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>11 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
-| <sub>`LOOK287`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>11 Dec</sub> | <sub>—</sub> |
-| <sub>`OPS107`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>11 Dec</sub> | <sub>CI 2 workflows: 2 passed</sub> |
-| <sub>`OPS108`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>11 Dec</sub> | <sub>—</sub> |
-
-</details>
 
 ### RELEASE-154 — Release: idle runners no longer spin at full CPU
 
@@ -94,7 +49,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -102,6 +57,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK301`</sub> | <sub>Prototype: Run Summary entry named and styled as the run's main view</sub> | <sub>11 Dec ~10:31</sub> | <sub>done locally, checks passed</sub> |
+| <sub>`LOOK303`</sub> | <sub>Prototype: job state colours distinct in every layout and scheme</sub> | <sub>11 Dec ~12:05</sub> | <sub>local Sonnet: tokens+CSS ~50 min, audit all layouts ~20 min</sub> |
 
 </details>
 
@@ -326,13 +282,18 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (96)
+## Shipped in the last 48 hours (101)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK285`</sub> | <sub>Release: console Look settings fix</sub> | <sub>RELEASE-153</sub> | <sub>11 Dec 10:41</sub> |
+| <sub>`LOOK286`</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
+| <sub>`LOOK287`</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
+| <sub>`OPS107`</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
+| <sub>`OPS108`</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
 | <sub>`LOOK300`</sub> | <sub>Prototype: one job URL /runs/<run>/jobs/<job>; Runs tab lit</sub> | <sub>—</sub> | <sub>11 Dec 10:31</sub> |
 | <sub>`LOOK302`</sub> | <sub>Prototype: Run Summary entry named and styled as the run's main view</sub> | <sub>—</sub> | <sub>11 Dec 10:31</sub> |
 | <sub>`OPS109`</sub> | <sub>Pool container uses all 20 CPU cores while idle</sub> | <sub>—</sub> | <sub>11 Dec 10:13</sub> |
@@ -432,7 +393,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1332)
+## All tasks by feature (1333)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -440,8 +401,8 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>49</sub> | <sub>241</sub> | <sub>301</sub> | <sub>81%</sub> |
-| <sub>operations</sub> | <sub>6</sub> | <sub>2</sub> | <sub>97</sub> | <sub>111</sub> | <sub>92%</sub> |
+| <sub>look</sub> | <sub>6</sub> | <sub>47</sub> | <sub>244</sub> | <sub>302</sub> | <sub>82%</sub> |
+| <sub>operations</sub> | <sub>6</sub> | <sub>0</sub> | <sub>99</sub> | <sub>111</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
