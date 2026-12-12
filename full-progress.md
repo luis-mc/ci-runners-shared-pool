@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 14:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 14:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (98)
+## Shipped in the last 48 hours (97)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -393,7 +393,6 @@ gantt
 | <sub>`LOOK272`</sub> | <sub>Review app: Themes as CSS becomes Prototype; delete old + Examples + 7 layouts</sub> | <sub>—</sub> | <sub>10 Dec 19:02</sub> |
 | <sub>`LOOK269`</sub> | <sub>Plan: Themes as CSS becomes the Prototype, keeping its sample data and changes</sub> | <sub>—</sub> | <sub>10 Dec 17:33</sub> |
 | <sub>`LOOK268`</sub> | <sub>One run timeline on Run page and Runs > Timeline (prototype)</sub> | <sub>—</sub> | <sub>10 Dec 16:37</sub> |
-| <sub>`CRSP800`</sub> | <sub>Four flaky console e2e tests pass every time, with the same strictness</sub> | <sub>RELEASE-148</sub> | <sub>10 Dec 14:48</sub> |
 
 </details>
 
