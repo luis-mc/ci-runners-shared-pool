@@ -1,6 +1,7 @@
-// CRSP733 WP-B: the run page of the CRSP port. Facts without CPU and memory, the jobs on one clock with a real link per job,
-// Cancel run then Force cancel only after a hang, a viewer's disabled buttons with the reason, and the "More" section that
-// keeps the console features.
+// LOOK349 (B3, D574): the run page as the prototype draws it, with the job panel in its frame (`/runs/:runId` and
+// `/runs/:runId/jobs/:jobId`), ported from the snapshot's checks look306 (Info tabs, Failures, the Problem banner and its
+// Hide), look309 (timelines and fold buttons), look310 (the trail the page hands up) and look314 (the header slot). Facts
+// without CPU and memory, Cancel run then Force cancel only after a hang, a viewer's disabled buttons with the reason.
 import {
   act,
   cleanup,
@@ -10,19 +11,33 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { viewer } from '../../../../testing/mock';
-import { renderApp } from '../../../../testing/mock';
 import {
   job,
+  jobDetail,
   jobsApi,
   runItem,
   type Over,
   type RunItem,
 } from '../../../../testing/jobsData';
 import { CANCEL_HANG_MS, useCancelState } from '../../common/actions';
+import { renderRun } from './renderRun';
 
 afterEach(cleanup);
+beforeEach(() => {
+  window.sessionStorage.clear();
+  // The Flow draws its arrows when the box is measured; jsdom has no ResizeObserver.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+});
+afterEach(() => vi.unstubAllGlobals());
 
 const failedRun = (over: Over<RunItem> = {}): RunItem =>
   runItem({
@@ -64,8 +79,8 @@ const liveRun = () =>
     edges: [],
   });
 
-const withLog = (run: RunItem) =>
-  jobsApi({ run })
+const withLog = (run: RunItem, detail = jobDetail()) =>
+  jobsApi({ run, detail })
     .on('GET', '/api/v1/jobs/:jobId/log', () => ({
       available: true,
       step: 3,
@@ -76,52 +91,142 @@ const withLog = (run: RunItem) =>
       ],
     }))
     .on('GET', '/api/v1/runs/:runId/annotations', () => ({ available: true, items: [] }))
-    .on('GET', '/api/v1/runs/:runId/artifacts', () => ({ available: true, items: [] }));
+    .on('GET', '/api/v1/runs/:runId/artifacts', () => ({ available: true, items: [] }))
+    .on('GET', '/api/v1/jobs/:jobId/debug-sessions', () => ({ items: [] }));
 
-describe('Run page (CRSP733)', () => {
-  it('shows the title, the lead with links and the facts, with no CPU or Memory', async () => {
-    renderApp(withLog(failedRun()), '/runs/100');
-    await screen.findByText(/Add import dates \(#412\) · ci.yml/);
-    const facts = await screen.findByRole('region', { name: 'Run' });
-    expect(within(facts).getByText('Jobs')).toBeTruthy();
-    expect(within(facts).queryByText(/^CPU/)).toBeNull();
-    expect(within(facts).queryByText(/^Memory/)).toBeNull();
-    expect(within(facts).getByText('Machines')).toBeTruthy();
+const failedDetail = () =>
+  jobDetail({
+    id: 12,
+    result: 'failure',
+    steps: [
+      {
+        number: 1,
+        name: 'Set up job',
+        state: 'done',
+        result: 'success',
+        run_seconds: 10,
+      },
+      {
+        number: 3,
+        name: 'Unit tests',
+        state: 'done',
+        result: 'failure',
+        run_seconds: 62,
+      },
+    ],
   });
 
-  it('draws the jobs on one clock and each job opens its own page', async () => {
-    renderApp(withLog(failedRun()), '/runs/100');
-    const timeline = await screen.findByRole('region', { name: 'Timeline' });
-    const link = await within(timeline).findByRole('link', { name: /test/ });
-    expect(link.getAttribute('href')).toBe('/jobs/12');
-    expect(within(timeline).getByText(/Press a job to open its log below/)).toBeTruthy();
-  });
+const tabNames = (name: string) =>
+  within(screen.getByRole('tablist', { name })).getAllByRole('tab');
+const selected = (name: string) =>
+  within(screen.getByRole('tablist', { name })).getByRole('tab', { selected: true })
+    .textContent;
 
-  it('keeps the console features in one collapsed More section at the end', async () => {
-    renderApp(withLog(failedRun()), '/runs/100');
-    const more = await screen.findByRole('region', { name: 'More' });
-    const all = screen.getAllByRole('region', { name: 'More' });
-    expect(all).toHaveLength(1);
-    // The summary opens the section; the named region is its body (component 136, CRSP738).
-    const summary = screen.getByText('More', { selector: 'summary' });
-    fireEvent.click(summary);
-    expect(await within(more).findByText('Checks of this commit')).toBeTruthy();
+describe('Run page, the Run Summary (LOOK349)', () => {
+  it('shows the title and the lead with Started and the checks of the commit, and no More fold', async () => {
+    renderRun(withLog(failedRun()), '/runs/100');
+    expect(await screen.findByText(/Add import dates \(#412\) · ci\.yml/)).toBeTruthy();
+    const lead = screen.getByText(
+      (_, el) =>
+        el?.tagName === 'P' &&
+        /^Run of app .* · commit a1b2c3d.* · by luis · failed · .* · Started 2026-11-18 09:00 · all checks of a1b2c3d$/.test(
+          el.textContent ?? '',
+        ),
+    );
     expect(
-      within(more)
-        .getByRole('link', { name: /all checks of a1b2c3d/ })
+      within(lead)
+        .getByRole('link', { name: 'all checks of a1b2c3d' })
         .getAttribute('href'),
     ).toBe('/runs/checks/a1b2c3d4e5f6?repository=octo%2Fapp');
+    expect(screen.queryByText('More', { selector: 'summary' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'More' })).toBeNull();
+  });
+
+  it('hands its trail up: Pool, Timeline, the run (D532)', async () => {
+    renderRun(withLog(failedRun()), '/runs/100');
+    const trail = await screen.findByRole('navigation', { name: 'You are here' });
+    expect((await within(trail).findByText('Timeline')).getAttribute('href')).toBe(
+      '/pool/timeline',
+    );
+    expect(within(trail).getByText('Pool').getAttribute('href')).toBe('/repositories');
+    expect(within(trail).getByText('#100 Add import dates (#412)')).toBeTruthy();
+  });
+
+  it('puts the Problem banner, then the tab row Timeline, Flow, Info; Timeline is the default', async () => {
+    renderRun(withLog(failedRun()), '/runs/100');
+    const banner = await screen.findByRole('alert');
+    expect(banner.textContent).toMatch(/test failed at step 3, Unit tests\./);
+    const tabs = screen.getByRole('tablist', { name: 'How the jobs are shown' });
+    expect(
+      banner.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(tabNames('How the jobs are shown').map((t) => t.textContent)).toEqual([
+      'Timeline',
+      'Flow',
+      'Info',
+    ]);
+    expect(selected('How the jobs are shown')).toBe('Timeline');
+    // look309: the Timeline has the fold buttons and one line per job.
+    expect(await screen.findByRole('button', { name: /Expand all/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Collapse all/ })).toBeTruthy();
+  });
+
+  it('Info is in the address; ?tab=info opens it with Failures, Outcome, Timing, Where it ran and Workflow', async () => {
+    renderRun(withLog(failedRun()), '/runs/100?tab=info');
+    expect(await screen.findByText('Queue wait in all')).toBeTruthy();
+    expect(selected('How the jobs are shown')).toBe('Info');
+    for (const t of ['Failures', 'Outcome', 'Timing', 'Where it ran', 'Workflow'])
+      expect(screen.getAllByText(new RegExp(`^${t}`)).length).toBeGreaterThan(0);
+    // look306: the Failures group names the step and the job; no More fold, no What went wrong, no Annotations.
+    expect(screen.getByRole('link', { name: /^Step 3/ }).getAttribute('href')).toBe(
+      '/runs/100/jobs/12?step=3',
+    );
+    expect(screen.queryByText('What went wrong')).toBeNull();
+    expect(screen.queryByText('Annotations')).toBeNull();
+    expect(screen.queryByText(/^CPU|^Memory/)).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Timeline' }));
+    await waitFor(() => expect(selected('How the jobs are shown')).toBe('Timeline'));
+    expect(screen.queryByText('Queue wait in all')).toBeNull();
+  });
+
+  it('?tab=flow opens the Flow', async () => {
+    renderRun(withLog(failedRun()), '/runs/100?tab=flow');
+    await screen.findByRole('tablist', { name: 'How the jobs are shown' });
+    expect(selected('How the jobs are shown')).toBe('Flow');
+  });
+
+  it('hides the Problem banner for this run only, and keeps it hidden on reload (LOOK311)', async () => {
+    const view = renderRun(withLog(failedRun()), '/runs/100');
+    const hide = await screen.findByRole('button', { name: 'Hide this problem' });
+    expect(hide.textContent).toBe('Hide');
+    fireEvent.click(hide);
+    expect(screen.queryByRole('alert')).toBeNull();
+    view.unmount();
+    cleanup();
+    renderRun(withLog(failedRun()), '/runs/100');
+    await screen.findByRole('tablist', { name: 'How the jobs are shown' });
+    expect(screen.queryByRole('alert')).toBeNull();
+    cleanup();
+    // another run has its own banner
+    renderRun(withLog(failedRun({ id: 101 })), '/runs/101');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+
+  it('draws the jobs as a list beside the frame: Run Summary first, each job a button', async () => {
+    renderRun(withLog(failedRun()), '/runs/100');
+    expect(await screen.findByRole('button', { name: /Run Summary/ })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: /test/ }).length).toBeGreaterThan(0);
   });
 
   it('offers Cancel run for an open run and no Force cancel yet', async () => {
-    renderApp(withLog(liveRun()), '/runs/100');
+    renderRun(withLog(liveRun()), '/runs/100');
     expect(await screen.findByRole('button', { name: 'Cancel run' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Force cancel' })).toBeNull();
     expect(screen.getByRole('button', { name: /See it on GitHub/ })).toBeTruthy();
   });
 
   it('offers Re-run for an ended run', async () => {
-    renderApp(withLog(failedRun()), '/runs/100');
+    renderRun(withLog(failedRun()), '/runs/100');
     expect(
       await screen.findByRole('button', { name: 'Re-run 1 failed job' }),
     ).toBeTruthy();
@@ -133,7 +238,7 @@ describe('Run page (CRSP733)', () => {
       csrf: 'tok',
       github_signin: { state: 'active', expires_at: '2026-11-17T18:30:00Z' },
     });
-    renderApp(api, '/runs/100');
+    renderRun(api, '/runs/100');
     const cancel = await screen.findByRole<HTMLButtonElement>('button', {
       name: 'Cancel run',
     });
@@ -145,10 +250,106 @@ describe('Run page (CRSP733)', () => {
     expect(screen.getAllByText('Only an admin can do this.').length).toBeGreaterThan(0);
   });
 
-  it('puts the failure first with the failed step and its error line', async () => {
-    renderApp(withLog(failedRun()), '/runs/100');
+  it('opens the old address ?job= as the job path (a link made before LOOK300)', async () => {
+    renderRun(withLog(failedRun()), '/runs/100?job=12&step=3');
+    expect(await screen.findByRole('tab', { name: 'Steps' })).toBeTruthy();
+    expect(selected('How the job is shown')).toBe('Steps');
+  });
+});
+
+describe('Run page, the job panel (LOOK349)', () => {
+  it("shows the job in the frame: Steps first, then Info; the Problem banner is the job's own", async () => {
+    renderRun(withLog(failedRun(), failedDetail()), '/runs/100/jobs/12');
+    expect(await screen.findByRole('tab', { name: 'Steps' })).toBeTruthy();
+    expect(tabNames('How the job is shown').map((t) => t.textContent)).toEqual([
+      'Steps',
+      'Info',
+    ]);
+    expect(selected('How the job is shown')).toBe('Steps');
     expect(await screen.findByText(/failed at step 3, Unit tests/)).toBeTruthy();
-    expect(await screen.findByText('expected 3 to equal 4')).toBeTruthy();
+    // The lead of a job has no Started and no checks link (look306).
+    expect(screen.queryByText(/all checks of/)).toBeNull();
+    expect(screen.queryByText('More', { selector: 'summary' })).toBeNull();
+  });
+
+  it('?tab=info opens the job Info: Result, Ran on, Runner labels, Started, Ended; no CPU, no Disk', async () => {
+    renderRun(withLog(failedRun()), '/runs/100/jobs/12?tab=info');
+    expect(await screen.findByText('Runner labels')).toBeTruthy();
+    expect(selected('How the job is shown')).toBe('Info');
+    for (const t of ['Result', 'Ran on', 'Started', 'Ended'])
+      expect(screen.getAllByText(t).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/CPU|Memory peak|Disk written/)).toBeNull();
+  });
+
+  it('keeps the chosen tab from the Summary to a job and back (LOOK311)', async () => {
+    renderRun(withLog(failedRun()), '/runs/100?tab=info');
+    await screen.findByText('Queue wait in all');
+    fireEvent.click(screen.getAllByRole('button', { name: /^.*test/ })[0] as HTMLElement);
+    expect(await screen.findByRole('tab', { name: 'Steps' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Run Summary/ }));
+    expect(await screen.findByText('Queue wait in all')).toBeTruthy();
+    expect(selected('How the jobs are shown')).toBe('Info');
+  });
+
+  it('says why a queued job waits with its one next action, and has no Debug shell', async () => {
+    const run = runItem({
+      state: 'running',
+      result: undefined,
+      completed_at: undefined,
+      jobs: [
+        job({
+          id: 21,
+          job_name: 'deploy',
+          node_id: 'deploy',
+          state: 'queued',
+          result: undefined,
+          wait_reason: 'reviewer',
+          wait_detail: { reviewers: ['ops'], environment: 'production' },
+        }),
+      ],
+      edges: [],
+      critical_path: [],
+    });
+    const detail = jobDetail({
+      id: 21,
+      job_name: 'deploy',
+      state: 'queued',
+      result: undefined,
+      wait_reason: 'reviewer',
+      wait_detail: { reviewers: ['ops'], environment: 'production' },
+      steps: [],
+    });
+    renderRun(withLog(run, detail), '/runs/100/jobs/21');
+    expect(await screen.findByText(/^Waiting: /, { exact: false })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Debug shell' })).toBeNull();
+  });
+
+  it('offers the Debug shell in the header for a running job on a crsp runner, and opens the card', async () => {
+    const run = liveRun();
+    const detail = jobDetail({
+      id: 21,
+      job_name: 'build',
+      state: 'running',
+      result: undefined,
+      completed_at: undefined,
+    });
+    renderRun(
+      withLog(run, detail).on('GET', '/api/v1/jobs/:jobId/debug', () => ({
+        available: false,
+        reason: 'off',
+      })),
+      '/runs/100/jobs/21',
+    );
+    const button = await screen.findByRole('button', { name: 'Debug shell' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('has no Debug shell for a finished job', async () => {
+    renderRun(withLog(failedRun()), '/runs/100/jobs/12');
+    await screen.findByRole('tab', { name: 'Steps' });
+    expect(screen.queryByRole('button', { name: 'Debug shell' })).toBeNull();
   });
 });
 
