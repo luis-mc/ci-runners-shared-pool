@@ -4670,3 +4670,8 @@ The shared `ViewFrame` (component 140) passes these as `words`; the page gives t
 | Filters on | The accessible name of the read-only line of the filters that are on (shown in full screen). |
 
 A Setup list passes `fullScreen={false}`: no button and no key `f` (LOOK332).
+## Picture part words (LOOK342)
+
+| Words | Where |
+| --- | --- |
+| Waiting / Running / Done / Failed / Not started | The five samples of the state swatch legend (State swatch, component 143). |

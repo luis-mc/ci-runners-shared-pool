@@ -1828,3 +1828,50 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Action bar (LOOK333):** an idle bar draws no status text; the status line keeps its place so the buttons do not move.
 - **Chip `toggle` (LOOK318):** the mark of an on/off chip (`data-toggle`).
 - **Live mark (D508):** `TopLiveMark` is the one live mark of the top bar; a page's own `live` stays until the shell moves to it.
+## 140. Run flow
+
+- **Status:** built (LOOK276, LOOK314; ported by LOOK342), not on a screen yet.
+- **Used for:** the flow of a run: jobs in columns by dependency, a connector from a job to the jobs it needs, like a workflow graph.
+- **Looks:** columns from the shared `layoutGraph` of the job graph; SVG connectors measured from the real boxes, so a box that opens still joins; three or more jobs of one matrix fold into one box with *Show all jobs*; a job that waits for another is hatched and says so; status is the shared glyph plus a word, never colour alone (UX-58). The box under the pointer or with the focus lights its lines and the boxes at their other ends in `--ds-color-primary` (`data-lit`, `data-active`); the other lines step back. Below 600 px the columns stack and each job says *after: a, b*; no connectors.
+- **Props:** `nodes`, `edges`, `words` (group, show, hide, blocked, after, label), `empty`. A node has `status`, `word`, `sub`, `group`, `blocked`, `current`, `onOpen`.
+- **States:** empty, folded group, open group, blocked, current, hot or focused, failed, running.
+- **Layouts:** all; the page passes data only.
+- **Source:** `packages/ui/src/components/RunFlow.tsx`, `packages/ui/src/components.css` (`ds-runflow`)
+- **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-5, CORE-6.
+
+## 141. Run jobs list
+
+- **Status:** built (LOOK276, LOOK295, LOOK302, LOOK309; ported by LOOK342), not on a screen yet.
+- **Used for:** the "All jobs" list of a run, like the sidebar of a job page.
+- **Looks:** jobs in run order, each a button with its status glyph and word; three or more jobs of one matrix fold into one row with a chevron and the worst state (the folding rule of Run flow); the job on show is marked (`aria-current`); an optional lead entry (the run's summary) above the jobs shows the run's own state, read from the jobs with `runState` when the caller gives none.
+- **Props:** `nodes`, `label`, `empty`, `groupText`, `groupTitle`, `lead`.
+- **States:** empty, folded group, open group (opens by itself when it holds the current job), current, lead current.
+- **Layouts:** all.
+- **Source:** `packages/ui/src/components/RunJobsList.tsx`, `packages/ui/src/components.css` (`ds-jobslist`)
+- **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-6.
+
+## 142. State board
+
+- **Status:** built (LOOK281, LOOK314; ported by LOOK342), not on a screen yet.
+- **Used for:** the one board of Runs and Jobs: columns of states, one card per job or run.
+- **Looks:** a column per state with its title and the full count in the heading, even when fewer cards are drawn; a card is a link to its page: the state icon and name, then up to two short lines; a failed card is red; an empty column says why in one line. Columns stack in a narrow container (below 700 px).
+- **Props:** `label`, `columns` (`id`, `title`, `count`, `cards`, `emptyText`; a card has `id`, `to`, `title`, `status`, `word`, `lines`).
+- **States:** empty column, waiting, running, done, failed.
+- **Layouts:** all; pages pass data only.
+- **Source:** `packages/ui/src/components/StateBoard.tsx`, `packages/ui/src/components.css` (`ds-state-board`)
+- **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-6.
+
+## 143. State swatch
+
+- **Status:** built (LOOK309, D540; ported by LOOK342), not on a screen yet.
+- **Used for:** the legend of a timeline: each state as a small sample of its own mark, then its word.
+- **Looks:** the sample is drawn by the same rules as a bar of that state (`ds-state-swatch` shares the rules of the bars), so it is right in every scheme: the hatch of waiting, the stripe of running in a one-colour look, the cross-hatch of failed where colour alone cannot tell it, the dashed line of not started.
+- **Props:** `state` (waiting, running, ok, failed, forecast), `word` (default from `SWATCH_WORDS`).
+- **States:** the five states.
+- **Layouts:** all.
+- **Source:** `packages/ui/src/components/StateSwatch.tsx`, `packages/ui/src/components.css` (`ds-state-swatch`)
+- **Rules:** UX-58, UX-60, CORE-1, CORE-5.
+
+### Amended by LOOK342
+
+- **98 Pool tree:** the row under the pointer or with the focus lights its route, from either tree (`data-lit` on the rows and the wires, `data-active` on the body); the line lane takes the space between the two trees (`fit-content(40%) | 1fr | fit-content(40%)`); a picked row can show its facts and link under itself (`info`). The side pane stays for a caller that gives no `info` (`action`, `facts`). (LOOK314, D512, D547 to D549; CORE-1, CORE-3.)

@@ -134,3 +134,6 @@ One entry per change, `- C<n>: what changed (file; source)`.
 - C348: components.md 143 Action slot and fixed cluster: `Cluster fixed` and `ActionSlot reserve` keep a page header's action row still (layout.tsx, components.css; LOOK341; LOOK314, D547 to D549; UX-3, CORE-3)
 - C349: components.md Amended by LOOK341: Filter bar `toggle` and `group` with `visibleCount`, Pane `plain`, Chip `toggle` mark, Action bar idle status, `TopLiveMark` (FilterBar.tsx, Pane.tsx, Controls.tsx, layout.tsx; LOOK341; LOOK314, LOOK318, LOOK311, LOOK333, D508; CORE-5)
 - C350: components.md 133 Setting row and content.md: no "Same as default" line when the value is the default; the Use the default button stays for a different value (SettingRow.tsx; LOOK341; LOOK330; CORE-3)
+- C3420: components.md 140 Run flow, 141 Run jobs list, 142 State board and 143 State swatch (new, built in `packages/ui`, ported from the prototype snapshot; LOOK342; LOOK276, LOOK281, LOOK309, LOOK314; CORE-1, CORE-3, CORE-5, CORE-6)
+- C3421: components.md 98 Pool tree: the hot and lit route in both directions, the wider line lane and the in-place `info` of a picked row; the side pane stays for callers without `info` (components.md, LOOK342; LOOK314; CORE-1, CORE-3)
+- C3422: content.md Picture part words: the five state swatch words (content.md, LOOK342; LOOK309)
