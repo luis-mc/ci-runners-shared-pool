@@ -309,6 +309,7 @@ var templates = map[string]string{
 	"machine.change.cancel":                      "{who} cancelled a pending machine change[: {note}]",
 	"machine.change.wait_longer":                 "{who} waited longer for a machine change[: {note}]",
 	"machine.command.failed":                     "A machine could not run a command[: {note}]",
+	"machine.pool.autostart":                     "A machine's pool container exited and crsp started it again[: {note}]",
 	"machine.compact.done":                       "Docker disk compaction finished[: {note}]",
 	"machine.compact.failed":                     "Docker disk compaction failed[: {note}]",
 	"machine.compact.release_failed":             "Docker disk compaction could not release the machine[: {note}]",

@@ -2,7 +2,9 @@ package main
 
 import (
 	"context"
+	"fmt"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machinehealth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -13,8 +15,17 @@ import (
 // newHealthService makes the machine health service over the store and the
 // machines service (machines R5.72 to R5.79, OPS83).
 func newHealthService(db *store.Store, svc *machines.Service, version string) *machinehealth.Service {
+	log := audit.New(db)
 	return &machinehealth.Service{
 		Store: db, ControllerVersion: version, LatestRunner: latestRunnerVersion,
+		AutoStart: func(ctx context.Context, id string, e machinehealth.AutoStartEvent) error {
+			name := id
+			if v, err := svc.Get(ctx, id); err == nil && v.Machine.Name != "" {
+				name = v.Machine.Name
+			}
+			return log.Record(ctx, audit.Actor{Login: name, Source: audit.SourceAgent}, "machine.pool.autostart",
+				audit.Target{Type: "machine", ID: id}, autoStartDetails(e))
+		},
 		Jobs: func(ctx context.Context, id string) (int, bool) {
 			v, err := svc.Get(ctx, id)
 			if err != nil {
@@ -98,5 +109,28 @@ func doctorHealth(v machinehealth.View) doctor.MachineHealth {
 	h.OOMRecent, h.OOMLastAt = v.OOMRecent, v.OOMLastAt
 	t := r.GetThermal()
 	h.ThrottleKnown, h.Throttled, h.ThrottleDetail = t.GetKnown(), t.GetThrottled(), t.GetThrottleDetail()
+	if pu := r.GetPoolUse(); pu.GetKnown() {
+		h.PoolKnown = true
+		for _, c := range pu.GetContainers() {
+			if c.GetSpinning() {
+				h.PoolSpins = append(h.PoolSpins, doctor.PoolSpin{Name: c.GetName(), CPUPct: c.GetCpuPct(), Seconds: c.GetSpinSeconds()})
+			}
+			if c.GetGaveUp() {
+				h.PoolGaveUp = append(h.PoolGaveUp, c.GetName())
+			}
+		}
+	}
 	return h
+}
+
+// autoStartDetails is the audit detail of one try to start a pool container.
+func autoStartDetails(e machinehealth.AutoStartEvent) map[string]any {
+	what := fmt.Sprintf("%s exited (code %d); crsp started it again (try %d)", e.Container, e.ExitCode, e.Attempt)
+	if e.Outcome != "started" {
+		what = fmt.Sprintf("%s exited (code %d); crsp could not start it again (try %d)", e.Container, e.ExitCode, e.Attempt)
+		if e.Error != "" {
+			what += ": " + e.Error
+		}
+	}
+	return map[string]any{"summary": what, "container": e.Container, "attempt": e.Attempt, "outcome": e.Outcome, "exit_code": e.ExitCode}
 }
