@@ -9387,14 +9387,6 @@ fieldset.ds-chips {
   padding: 0;
   border: 0;
 }
-.ds-chips__label {
-  padding: 0;
-  margin-block-end: var(--ds-space-1);
-  color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
-  font-variant-caps: small-caps;
-  letter-spacing: 0.04em;
-}
 .ds-chips__row {
   display: flex;
   flex-wrap: wrap;
@@ -10794,4 +10786,47 @@ button.ds-jobslist__row:hover {
 /* END LOOK349 */
 
 /* BEGIN LOOK351 port parts (B5 layouts, themes and leftover part CSS); only LOOK351 writes between these markers */
+/* The chips label (moved here from the chip rules, row size as the other labels of a row, LOOK351). */
+.ds-chips__label {
+  padding: 0;
+  margin-block-end: var(--ds-space-1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-row);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.04em;
+}
+/* LOOK276: a chip longer than the line wraps its words instead of widening the page (nothing overflows at 360 / 393 px). */
+.ds-chips {
+  min-inline-size: 0;
+}
+.ds-chip {
+  white-space: normal;
+  text-align: start;
+}
+/* LOOK311: panes side by side that are not equally tall end on their own content: no empty space under a short one. */
+.ds-pane-columns[data-align='start'] {
+  align-items: start;
+}
+/* D508: the top bar's live mark is the same size as the version and Commands beside it, in every layout. */
+.ds-header__live {
+  min-inline-size: 0;
+}
+:root[data-layout] .ds-header .ds-header__live-chip {
+  font-size: var(--ds-size-row);
+}
+:root[data-layout='bulletin'] .ds-header .ds-header__live-chip {
+  font-size: inherit;
+}
+/* D508, phone: in a grid top bar the live mark has its own line, so it never lies over the version or Commands. */
+@media (max-width: 599px) {
+  :root[data-layout]
+    .ds-header
+    .ds-header__frame
+    > .ds-header__group
+    > .ds-header__state:has(.ds-header__live-chip),
+  :root[data-layout] .ds-header .ds-header__frame > .ds-header__state:has(.ds-header__live-chip) {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+}
 /* END LOOK351 */
