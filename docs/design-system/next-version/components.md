@@ -1665,7 +1665,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 ## 133. Setting row
 
 - **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
-- **Used for:** a setting that has a pool default (runner, machine, repository pages): the field on the left, the pool default and "Same as default" or "Use the default" on the right.
+- **Used for:** a setting that has a pool default (runner, machine, repository pages): the field on the left, the pool default and, only when the value differs, "Use the default" on the right (LOOK330: a value at its default adds no "Same as default" line).
 - **Anatomy and looks:** `SettingRows` lays rows in columns that fill the pane.
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
 - **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
@@ -1776,3 +1776,54 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Component 3 Tabs (view tab row):** see 139 Picture views.
 - **Components 94, 95, 96 (Look settings):** the first two rows are **Layout** (94, the 10 layouts with their picture) and **Colour scheme** (one list of 21 schemes, with 95 swatches drawn in each scheme's own colours; LOOK287), each applied at once to the whole page as the live preview and saved; a line under them names the Theme (*Theme: Terminal · Dracula*). Picking a layout applies the layout's own scheme `<slug>-default` (LOOK286); a scheme picked after it stays. With no record the defaults are Terminal and Dracula (D469).
 
+
+## 140. View frame
+
+- **Status:** proposed (LOOK341, ported from the review prototype: LOOK283, LOOK314, LOOK318, LOOK332); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the ONE frame of every Pool view (Timeline, Board, Radar, Pool map, History) and of a Setup list: the same titled pane under the same control lines.
+- **Anatomy and looks:** line 1 is the view's switch (`switcher`, Runs | Jobs) at the start and *Full screen* with the key `f` at the end; line 2 is the filter bar (`controls`); then one pane (`title`, `count`) holding the view. The two lines never share a row. Full screen shows only the view: the browser's Fullscreen API on the frame, or, when it refuses, a fixed layer over the window. Esc, the same button (*Exit full screen*) or `f` leave it and focus returns to the button.
+- **States:** closed, full screen by the browser, full screen by the layer. `fullScreen={false}` (a Setup list, LOOK332): no button, no key `f`; the switch, if any, stays on line 1.
+- **Keyboard and screen reader:** `f` is ignored in a text box and with Ctrl, Meta or Alt; the button says `aria-pressed`; the pane is a named region (CORE-5).
+- **Narrow screens:** the button wraps onto its own line; nothing scrolls sideways (UX-49).
+- **Props:** `title`, `count?`, `words`, `switcher?`, `controls?`, `fullScreen?` (default true), children. `filterLine(filters)` names what each filter is set to.
+- **Source:** `packages/ui/src/components/ViewFrame.tsx`, `components.css` (`.ds-view-frame`)
+- **Rules:** CORE-1, CORE-3, CORE-5, UX-16, UX-49.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+## 141. Side frame
+
+- **Status:** proposed (LOOK341, ported from LOOK295, LOOK296, LOOK305, LOOK308); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the frame of a run or job page: a list at the side and the picked thing beside it.
+- **Anatomy and looks:** from 761 px the list is a column at the start; under it the list is one block on top that folds behind a button (`toggle`), then the content. The list stays in view (sticky) while it fits the window and scrolls with the page when taller; a rule and a section gap set the page header apart from the frame.
+- **Keyboard and screen reader:** the list is a `nav` named by `label`; the fold button says `aria-expanded`.
+- **Props:** `side`, `label`, `toggle`, children.
+- **Source:** `packages/ui/src/components/SideFrame.tsx`, `components.css` (`.ds-sideframe`)
+- **Rules:** CORE-1, CORE-3, UX-49.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+## 142. Info panel
+
+- **Status:** proposed (LOOK341, ported from LOOK311, D541, D542); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the Info tab of a run and of a job: one layout for both.
+- **Anatomy and looks:** groups (`title`, `items` of name and value, or a `part` that draws its own pane such as a table). Short groups stand side by side on a wide screen (`PaneColumns`) and one above the other on a phone; a group with a table takes the full width. One label column for every group, labels and values on one baseline, token spacing; a group with no items and no part is left out.
+- **Props:** `groups`.
+- **Source:** `packages/ui/src/components/InfoPanel.tsx`, `components.css` (`.ds-info-panel`)
+- **Rules:** CORE-3, CORE-5, UX-16, UX-49.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+## 143. Action slot and fixed cluster
+
+- **Status:** proposed (LOOK341, ported from LOOK314, D547 to D549); built in `packages/ui`; the owner approves this entry.
+- **Used for:** a page header's action row. `Cluster` with `fixed` keeps one arrangement: one line from 600 px, two equal columns below, whatever buttons are in it. An action that exists only in some states (Debug shell) sits in an `ActionSlot`: it fills the place when it exists; when it does not, the place stays empty at the size of a button with the `reserve` label, hidden from a screen reader, so the buttons beside it never move and the row never changes height (UX-3).
+- **Props:** `Cluster fixed`; `ActionSlot reserve`, children.
+- **Source:** `packages/ui/src/components/layout.tsx`, `components.css` (`.ds-cluster[data-fixed]`, `.ds-action-slot`)
+- **Rules:** UX-3, UX-16, CORE-3.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+### Amended by LOOK341
+
+- **Filter bar, `kind: 'toggle'` (LOOK314, D549; LOOK318):** one chip with a count: `options[0]` is its answer; pressed it sets the filter to that value, pressed again clears it. The chip draws a mark (check when on, empty circle when off) so the state never rests on colour alone. Toggles that follow each other with the same `group` stand under one small name. `visibleCount` leaves the count out when it only repeats the number on the lit chip; a screen turns it on with `dedupeCount`.
+- **Pane, `plain` (LOOK311, D545):** the content of a tab: no frame, no title and no padding; the title still names the region.
+- **Action bar (LOOK333):** an idle bar draws no status text; the status line keeps its place so the buttons do not move.
+- **Chip `toggle` (LOOK318):** the mark of an on/off chip (`data-toggle`).
+- **Live mark (D508):** `TopLiveMark` is the one live mark of the top bar; a page's own `live` stays until the shell moves to it.

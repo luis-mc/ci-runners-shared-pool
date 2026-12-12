@@ -134,6 +134,9 @@ export * from './components/DocsLayout';
 export * from './components/CardLines';
 
 // BEGIN LOOK341 exports (A1 layout and frame); only LOOK341 writes between these markers
+export * from './components/ViewFrame';
+export * from './components/SideFrame';
+export * from './components/InfoPanel';
 // END LOOK341
 
 // BEGIN LOOK342 exports (A2 pictures); only LOOK342 writes between these markers

@@ -96,10 +96,40 @@ export interface FilterDef {
   allLabel?: string | undefined;
   /** `chips` for three or four short answers (Result: All, Passed, Failed, Cancelled); a box otherwise (default),
    * and always a box when the answers are long words ("Medium (16 to 63 GB)"). */
-  kind?: 'select' | 'chips' | undefined;
+  kind?: 'select' | 'chips' | 'toggle' | undefined;
+  /** For toggles: toggles that follow each other with the same group name stand under ONE small name ("Motion"), as the
+   * other filters stand under theirs. LOOK318. */
+  group?: string | undefined;
+}
+/* LOOK314 (D549): `toggle` is ONE button with a count: `options[0]` is its answer (value, label, count); pressed it sets the
+   filter to that value, pressed again clears it. For a view that has one thing to narrow to ("Failed 3"). */
+
+/** LOOK318 (owner 11 Dec): the count at the end of the row ("22 jobs") shows only when it says something the highlighted
+ * chip does not: it is left out when its number is the number on the chip that is lit ("Running 22", or "All 22"). */
+export function visibleCount(
+  count: string | undefined,
+  filters: readonly FilterDef[],
+): string | undefined {
+  if (!count) return undefined;
+  const lead = /^\s*(\d+)\b/.exec(count)?.[1];
+  if (lead === undefined) return count;
+  const lit = filters.flatMap((f) => {
+    if (f.kind !== 'chips' && f.kind !== 'toggle') return [];
+    if (f.value) {
+      const n = f.options.find((o) => o.value === f.value)?.count;
+      return n === undefined ? [] : [String(n)];
+    }
+    if (f.kind === 'toggle') return [];
+    const m = f.allLabel ? /(\d+)\s*$/.exec(f.allLabel)?.[1] : undefined;
+    return m === undefined ? [] : [m];
+  });
+  return lit.includes(lead) ? undefined : count;
 }
 
 export interface FilterBarProps {
+  /** LOOK318: leave out the count when it only repeats the number on the lit chip (`visibleCount`). Off by default so a
+   * screen that already draws the count keeps it; the console port turns it on per screen. */
+  dedupeCount?: boolean | undefined;
   /** The name of the list it filters, for screen readers: "Runs". */
   label: string;
   filters: readonly FilterDef[];
@@ -260,14 +290,65 @@ function SearchSlot({ search }: Pick<FilterBarProps, 'search'>) {
   ) : null;
 }
 
+/** A toggle (LOOK318): one chip of the lit-chip family with a visible mark (drawn by the chip's CSS: a check when on, an empty circle when off), so
+ * the state never rests on colour alone; it says `aria-pressed`. */
+function ToggleChip({
+  f,
+  onChange,
+}: {
+  f: FilterDef;
+  onChange: FilterBarProps['onChange'];
+}) {
+  const o = f.options[0];
+  if (!o) return null;
+  const on = f.value !== '';
+  return (
+    <Chip
+      pressed={on}
+      count={o.count}
+      toggle
+      onPress={() => onChange(f.id, on ? '' : o.value)}
+    >
+      {o.label}
+    </Chip>
+  );
+}
+
+/** The toggles from `i` on that share the group name of the one at `i`. */
+function toggleRun(filters: readonly FilterDef[], i: number): FilterDef[] {
+  const run: FilterDef[] = [];
+  for (let j = i; j < filters.length; j++) {
+    const g = filters[j];
+    if (!g || g.kind !== 'toggle' || g.group !== filters[i]?.group) break;
+    run.push(g);
+  }
+  return run;
+}
+
 function FilterControls({
   filters,
   onChange,
 }: Pick<FilterBarProps, 'filters' | 'onChange'>) {
   return (
     <>
-      {filters.map((f) =>
-        f.kind === 'chips' ? (
+      {filters.map((f, i) =>
+        f.kind === 'toggle' && f.options[0] && f.group ? (
+          filters[i - 1]?.kind === 'toggle' &&
+          filters[i - 1]?.group === f.group ? null : (
+            <span key={f.id} className="ds-filter" data-group="toggle">
+              <span className="ds-filter__name" aria-hidden="true">
+                {f.group}
+              </span>
+              <span className="ds-chips" role="group" aria-label={f.group}>
+                {toggleRun(filters, i).map((g) => (
+                  <ToggleChip key={g.id} f={g} onChange={onChange} />
+                ))}
+              </span>
+            </span>
+          )
+        ) : f.kind === 'toggle' && f.options[0] ? (
+          <ToggleChip key={f.id} f={f} onChange={onChange} />
+        ) : f.kind === 'chips' ? (
           <span key={f.id} className="ds-filter" data-on={f.value ? true : undefined}>
             <span className="ds-filter__name" aria-hidden="true">
               {f.label}
@@ -294,7 +375,8 @@ function FilterControls({
 
 /** A wide screen (700 px and more): one control row, unchanged since LOOK204. */
 function WideFilterBar(props: FilterBarProps) {
-  const { label, filters, onChange, search, count, extra, fold = true } = props;
+  const { label, filters, onChange, search, extra, fold = true } = props;
+  const count = props.dedupeCount ? visibleCount(props.count, filters) : props.count;
   const { on, clear } = useFilterControls(props);
   const rowMax = fold ? FILTERS_IN_ROW : filters.length;
   const [open, setOpen] = useState(false);
@@ -346,7 +428,8 @@ function WideFilterBar(props: FilterBarProps) {
 
 /** A phone (under 700 px): one folded line, the controls open in place under it. */
 function PhoneFilterBar(props: FilterBarProps) {
-  const { label, filters, onChange, search, count, extra } = props;
+  const { label, filters, onChange, search, extra } = props;
+  const count = props.dedupeCount ? visibleCount(props.count, filters) : props.count;
   const words = props.words ?? DEFAULT_FILTER_BAR_WORDS;
   const { optional, on, clear } = useFilterControls(props);
   const panelId = useId();
