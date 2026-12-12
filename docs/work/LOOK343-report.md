@@ -1,6 +1,6 @@
 # LOOK343 report (A3: timeline and log parts)
 
-Status: NOT READY. One blocker for the owner (CSS block), everything else done and pushed.
+Status: READY after orchestrator step: css-port.patch applied; the LOOK343 marker block sits just before the CRSP471 section (where the old rules were), so the snapshot keeps --ds-size-row/code/caption and both Look211 and parts-live-css pass unchanged.
 
 ## Done
 - Already identical to the snapshot, no change: Timeline, TimelineLanes, Timeline.types, TimeAxis, LogViewer.
