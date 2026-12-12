@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 00:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 00:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -287,7 +287,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (103)
+## Shipped in the last 48 hours (102)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -396,7 +396,6 @@ gantt
 | <sub>`CRSP791`</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
 | <sub>`CRSP792`</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
 | <sub>`CRSP793`</sub> | <sub>Plugin config: delivery 1.93.0, docs 2.46.3, project-setup 1.29.0</sub> | <sub>RELEASE-141</sub> | <sub>10 Dec 00:59</sub> |
-| <sub>`LOOK259`</sub> | <sub>LOOK240 port plan: Themes as CSS into the console</sub> | <sub>—</sub> | <sub>10 Dec 00:38</sub> |
 
 </details>
 
