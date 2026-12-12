@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 02:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 02:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -35,15 +35,15 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**12 Dec ~03:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits snapshot LOOK322 ~00:50; agents 50, join 10, CI 25, merge+install 25</sub> |
 
-**RELEASE-156 CI as of 02:24 UTC** · CI 5 workflows: 4 running, 1 passed
+**RELEASE-156 CI as of 02:25 UTC** · CI 5 workflows: 3 running, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[CI run 48918884048 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918884048 "CI run 48918884048 · pull request on LOOK340-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 1m 25s</sub> | <sub>[CI run 48918884048 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918884048 "CI run 48918884048 · pull request on LOOK340-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>in 40s</sub> | <sub>[dev-standards run 48918883989 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883989 "dev-standards run 48918883989 · pull request on LOOK340-integration")</sub> |
-| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[Installer run 48918884004 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918884004 "Installer run 48918884004 · pull request on LOOK340-integration")</sub> |
-| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[Tray smoke run 48918883967 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883967 "Tray smoke run 48918883967 · pull request on LOOK340-integration")</sub> |
-| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[website run 48918883926 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883926 "website run 48918883926 · pull request on LOOK340-integration")</sub> |
+| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 1m 25s</sub> | <sub>[Installer run 48918884004 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918884004 "Installer run 48918884004 · pull request on LOOK340-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 1m 25s</sub> | <sub>[Tray smoke run 48918883967 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883967 "Tray smoke run 48918883967 · pull request on LOOK340-integration")</sub> |
+| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>in 1m 07s</sub> | <sub>[website run 48918883926 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883926 "website run 48918883926 · pull request on LOOK340-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
