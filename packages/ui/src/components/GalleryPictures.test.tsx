@@ -39,7 +39,14 @@ const jobs = [
 ];
 const pool: PoolData = {
   nodes: [
-    { id: 'r', side: 'work', kind: 'repository', label: 'repo', tone: 'ok', parent: null },
+    {
+      id: 'r',
+      side: 'work',
+      kind: 'repository',
+      label: 'repo',
+      tone: 'ok',
+      parent: null,
+    },
     { id: 'j', side: 'work', kind: 'job', label: 'job', tone: 'ok', parent: 'r' },
     { id: 's', side: 'pool', kind: 'system', label: 'sys', tone: 'ok', parent: null },
     { id: 'm', side: 'pool', kind: 'machine', label: 'machine', tone: 'ok', parent: 's' },
@@ -50,7 +57,12 @@ const pool: PoolData = {
 function Gallery() {
   return (
     <MemoryRouter>
-      <PoolTree data={pool} selected="j" info={() => <span>facts</span>} gates={{ j: { label: 'gate', tone: 'warn' } }} />
+      <PoolTree
+        data={pool}
+        selected="j"
+        info={() => <span>facts</span>}
+        gates={{ j: { label: 'gate', tone: 'warn' } }}
+      />
       <RunFlow
         nodes={jobs}
         edges={[
@@ -77,7 +89,16 @@ function Gallery() {
             id: 'd',
             title: 'Done',
             count: 1,
-            cards: [{ id: 'c', to: '/x', title: 'job', status: 'failed', word: 'Failed', lines: ['a'] }],
+            cards: [
+              {
+                id: 'c',
+                to: '/x',
+                title: 'job',
+                status: 'failed',
+                word: 'Failed',
+                lines: ['a'],
+              },
+            ],
             emptyText: 'None',
           },
         ]}
@@ -123,7 +144,13 @@ describe('Picture parts gallery (LOOK342)', () => {
     for (const e of container.querySelectorAll('[class]'))
       for (const c of e.classList) if (c.startsWith('ds-')) used.add(c);
     // Classes that are hooks only, styled by their parent or by the shared parts.
-    const hooks = new Set(['ds-link', 'ds-chip__count', 'ds-status__glyph', 'ds-status__word', 'ds-jobslist__group']);
+    const hooks = new Set([
+      'ds-link',
+      'ds-chip__count',
+      'ds-status__glyph',
+      'ds-status__word',
+      'ds-jobslist__group',
+    ]);
     const missing = [...used].filter((c) => !hooks.has(c) && !css.includes(`.${c}`));
     expect(missing).toEqual([]);
   });

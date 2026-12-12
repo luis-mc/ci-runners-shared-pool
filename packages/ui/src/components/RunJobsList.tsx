@@ -10,10 +10,20 @@ const FOLD_FROM = 3;
 
 /** LOOK309 (D538): the state of a run read from its jobs: failed if any job failed, else running if any runs, else waiting
  * if any waits, else done if any passed, else neutral (cancelled, skipped). */
-export function runState(nodes: readonly Pick<RunFlowNode, 'status'>[]): StatusKind | undefined {
+export function runState(
+  nodes: readonly Pick<RunFlowNode, 'status'>[],
+): StatusKind | undefined {
   if (nodes.length === 0) return undefined;
   const has = (k: StatusKind) => nodes.some((n) => n.status === k);
-  return has('failed') ? 'failed' : has('running') ? 'running' : has('waiting') ? 'waiting' : has('ok') ? 'ok' : 'off';
+  return has('failed')
+    ? 'failed'
+    : has('running')
+      ? 'running'
+      : has('waiting')
+        ? 'waiting'
+        : has('ok')
+          ? 'ok'
+          : 'off';
 }
 
 export function RunJobsList({
@@ -25,11 +35,17 @@ export function RunJobsList({
   lead,
 }: {
   /** The full words of a group's counts, the title of its compact meta. */
-  groupTitle?: ((n: number, parts: readonly [word: string, count: number][]) => string) | undefined;
+  groupTitle?:
+    ((n: number, parts: readonly [word: string, count: number][]) => string) | undefined;
   /** LOOK295: an entry above the jobs (the run's "Summary"); it is current when no job is. LOOK309 (D538): its bar shows the
    * run's own state; `state` names it, and without it the state is read from the jobs of the list (`runState`). */
   lead?:
-    | { label: string; current: boolean; onOpen: () => void; state?: StatusKind | undefined }
+    | {
+        label: string;
+        current: boolean;
+        onOpen: () => void;
+        state?: StatusKind | undefined;
+      }
     | undefined;
   nodes: readonly RunFlowNode[];
   label: string;

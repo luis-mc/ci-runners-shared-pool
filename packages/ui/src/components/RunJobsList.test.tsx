@@ -33,14 +33,23 @@ describe('RunJobsList', () => {
     expect(screen.queryByRole('button', { name: /plan/ })).toBeNull();
   });
   it('says so when there are no jobs', () => {
-    render(<RunJobsList nodes={[]} label="All jobs" empty="No jobs" groupText={groupText} />);
+    render(
+      <RunJobsList nodes={[]} label="All jobs" empty="No jobs" groupText={groupText} />,
+    );
     expect(screen.getByText('No jobs')).toBeTruthy();
   });
   it('marks the job on show as current', () => {
     render(
-      <RunJobsList nodes={[node('a', { current: true, onOpen: () => undefined })]} label="L" empty="" groupText={groupText} />,
+      <RunJobsList
+        nodes={[node('a', { current: true, onOpen: () => undefined })]}
+        label="L"
+        empty=""
+        groupText={groupText}
+      />,
     );
-    expect(screen.getByRole('button', { name: /a/ }).getAttribute('aria-current')).toBe('true');
+    expect(screen.getByRole('button', { name: /a/ }).getAttribute('aria-current')).toBe(
+      'true',
+    );
   });
   it('folds three or more jobs of a matrix into one row with the worst state, and opens it', () => {
     const nodes = [
@@ -58,7 +67,9 @@ describe('RunJobsList', () => {
     expect(screen.getByText('t1')).toBeTruthy();
   });
   it('starts a group open when it holds the current job', () => {
-    const nodes = ['t1', 't2', 't3'].map((id) => node(id, { group: 'tests', current: id === 't2' }));
+    const nodes = ['t1', 't2', 't3'].map((id) =>
+      node(id, { group: 'tests', current: id === 't2' }),
+    );
     render(<RunJobsList nodes={nodes} label="L" empty="" groupText={groupText} />);
     expect(screen.getByText('t2')).toBeTruthy();
   });

@@ -114,7 +114,10 @@ describe('PoolTree', () => {
     expect(container.querySelectorAll('.ds-pooltree__wires g[data-lit]')).toHaveLength(1);
     const pool = screen.getByRole('tree', { name: 'Pool' });
     expect(
-      within(pool).getByRole('button', { name: /m1/ }).closest('li')?.getAttribute('data-lit'),
+      within(pool)
+        .getByRole('button', { name: /m1/ })
+        .closest('li')
+        ?.getAttribute('data-lit'),
     ).toBe('true');
     await userEvent.unhover(within(work).getByRole('button', { name: /j1/ }));
     expect(body.hasAttribute('data-active')).toBe(false);
@@ -127,7 +130,10 @@ describe('PoolTree', () => {
     expect(container.querySelectorAll('.ds-pooltree__wires g[data-lit]')).toHaveLength(1);
     const work = screen.getByRole('tree', { name: 'Work' });
     expect(
-      within(work).getByRole('button', { name: /j1/ }).closest('li')?.getAttribute('data-lit'),
+      within(work)
+        .getByRole('button', { name: /j1/ })
+        .closest('li')
+        ?.getAttribute('data-lit'),
     ).toBe('true');
   });
   it('lights a route by keyboard focus and drops it on blur', () => {

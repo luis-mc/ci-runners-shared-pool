@@ -107,7 +107,11 @@ export function RunFlow({
         const x2 = rb.left - base.left;
         const y2 = rb.top + rb.height / 2 - base.top;
         const m = (x1 + x2) / 2;
-        out.push({ d: `M ${x1} ${y1} C ${m} ${y1}, ${m} ${y2}, ${x2} ${y2}`, a: a ?? '', b: b ?? '' });
+        out.push({
+          d: `M ${x1} ${y1} C ${m} ${y1}, ${m} ${y2}, ${x2} ${y2}`,
+          a: a ?? '',
+          b: b ?? '',
+        });
       }
       setPaths(out);
     };

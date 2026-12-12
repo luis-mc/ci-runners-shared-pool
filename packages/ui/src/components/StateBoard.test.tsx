@@ -13,7 +13,14 @@ const columns: BoardColumnData[] = [
     title: 'Running',
     count: 7,
     cards: [
-      { id: 'a', to: '/jobs/a', title: 'build', status: 'running', word: 'Running', lines: ['3 min', 'slot 2'] },
+      {
+        id: 'a',
+        to: '/jobs/a',
+        title: 'build',
+        status: 'running',
+        word: 'Running',
+        lines: ['3 min', 'slot 2'],
+      },
     ],
     emptyText: 'None',
   },
@@ -21,7 +28,16 @@ const columns: BoardColumnData[] = [
     id: 'done',
     title: 'Done',
     count: 1,
-    cards: [{ id: 'b', to: '/jobs/b', title: 'lint', status: 'failed', word: 'Failed', lines: ['exit 1'] }],
+    cards: [
+      {
+        id: 'b',
+        to: '/jobs/b',
+        title: 'lint',
+        status: 'failed',
+        word: 'Failed',
+        lines: ['exit 1'],
+      },
+    ],
     emptyText: 'None',
   },
 ];
@@ -52,6 +68,8 @@ describe('StateBoard', () => {
     const link = screen.getByRole('link', { name: /build/ });
     expect(link.getAttribute('href')).toBe('/jobs/a');
     expect(screen.getByText('slot 2')).toBeTruthy();
-    expect(container.querySelector('.ds-state-board__card[data-status="failed"]')?.textContent).toContain('exit 1');
+    expect(
+      container.querySelector('.ds-state-board__card[data-status="failed"]')?.textContent,
+    ).toContain('exit 1');
   });
 });
