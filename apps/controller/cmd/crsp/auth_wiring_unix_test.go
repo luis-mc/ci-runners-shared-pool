@@ -40,7 +40,7 @@ func newFlow(t *testing.T) *flow {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
-	db, err := store.Open(ctx, t.TempDir())
+	db, err := store.OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -232,7 +232,7 @@ func TestOpenBeforeSetupGivesThePlainConsole(t *testing.T) {
 	f := newFlow(t)
 	// A fresh controller: no owner yet, so there is nobody to sign in as.
 	ctx := context.Background()
-	db, err := store.Open(ctx, t.TempDir())
+	db, err := store.OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -182,3 +182,49 @@ func TestHealthRoutesOffAnswer501(t *testing.T) {
 		}
 	}
 }
+
+// OPS104: the pool containers' CPU and memory reach the console's report.
+func TestMachineHealthRouteCarriesPoolUse(t *testing.T) {
+	at := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
+	rep := &agentv1.HealthReport{PoolUse: &agentv1.PoolUseHealth{Known: true, ReadUnixMs: at.UnixMilli(),
+		Containers: []*agentv1.PoolContainerUse{
+			{Name: "crsp-pool-a", Running: true, CpuPct: 185.5, CpuLimit: 4, MemoryBytes: 3 << 30, MemoryLimitBytes: 8 << 30, SpinSeconds: 700, Spinning: true},
+			{Name: "crsp-pool-b", GaveUp: true},
+		},
+		AutoStarts: []*agentv1.PoolAutoStart{{Container: "crsp-pool-b", AtUnixMs: at.UnixMilli(), Attempt: 3, Outcome: "failed", ExitCode: 255, Error: "no space"}}}}
+	f := &healthFake{view: machinehealth.View{Reported: true, ReceivedAt: time.Now(), Report: rep}}
+	mux, id := healthMux(t, auth.RoleViewer, f)
+	rec := do(mux, http.MethodGet, "/api/v1/machines/"+id+"/health", "")
+	if rec.Code != 200 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	pu := out["pool_use"].(map[string]any)
+	cs := pu["containers"].([]any)
+	a, b := cs[0].(map[string]any), cs[1].(map[string]any)
+	if a["cpu_pct"].(float64) != 185.5 || a["cpu_limit"].(float64) != 4 || a["memory_bytes"].(float64) != 3<<30 || a["memory_limit_bytes"].(float64) != 8<<30 || a["spinning"] != true || a["spin_seconds"].(float64) != 700 {
+		t.Fatalf("the running container: %v", a)
+	}
+	if _, has := b["cpu_pct"]; has || b["running"] != false || b["gave_up"] != true {
+		t.Fatalf("a stopped container has no CPU figure: %v", b)
+	}
+	st := pu["auto_starts"].([]any)[0].(map[string]any)
+	if st["container"] != "crsp-pool-b" || st["outcome"] != "failed" || st["attempt"].(float64) != 3 || st["exit_code"].(float64) != 255 || st["error"] != "no space" {
+		t.Fatalf("%v", st)
+	}
+	if pu["read_at"] == nil || pu["unknown_reason"] != nil {
+		t.Fatalf("%v", pu)
+	}
+}
+
+func TestMachineHealthRouteSaysWhyPoolUseIsMissing(t *testing.T) {
+	rep := &agentv1.HealthReport{PoolUse: &agentv1.PoolUseHealth{UnknownReason: "the pool containers could not be read: daemon down"}}
+	mux, id := healthMux(t, auth.RoleViewer, &healthFake{view: machinehealth.View{Reported: true, ReceivedAt: time.Now(), Report: rep}})
+	var out map[string]any
+	_ = json.Unmarshal(do(mux, http.MethodGet, "/api/v1/machines/"+id+"/health", "").Body.Bytes(), &out)
+	pu := out["pool_use"].(map[string]any)
+	if pu["containers"] != nil || !strings.Contains(pu["unknown_reason"].(string), "daemon down") {
+		t.Fatalf("a missing reading is a reason, never an empty list that reads as no load: %v", pu)
+	}
+}
