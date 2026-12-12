@@ -17,7 +17,7 @@ code:
   - apps/controller/internal/regcreds/**
   - apps/controller/internal/toolstore/**
 design_system: [CORE-1, CORE-3, CORE-5, UX-4, UX-5, UX-6, UX-9, UX-13, UX-19, UX-25, UX-29, UX-30, UX-38, UX-53, UX-58, UX-61, UX-62]
-last_verified: 2026-12-11
+last_verified: 2026-12-12
 artifact:
 generator: luismc-docs 2.6.1
 ---

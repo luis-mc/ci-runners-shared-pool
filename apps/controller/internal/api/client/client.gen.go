@@ -1592,6 +1592,24 @@ func (e HealthOomScopeScope) Valid() bool {
 	}
 }
 
+// Defines values for HealthPoolAutoStartOutcome.
+const (
+	HealthPoolAutoStartOutcomeFailed  HealthPoolAutoStartOutcome = "failed"
+	HealthPoolAutoStartOutcomeStarted HealthPoolAutoStartOutcome = "started"
+)
+
+// Valid indicates whether the value is a known member of the HealthPoolAutoStartOutcome enum.
+func (e HealthPoolAutoStartOutcome) Valid() bool {
+	switch e {
+	case HealthPoolAutoStartOutcomeFailed:
+		return true
+	case HealthPoolAutoStartOutcomeStarted:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for HealthVolumeRole.
 const (
 	HealthVolumeRoleDataDir    HealthVolumeRole = "data_dir"
@@ -9030,6 +9048,51 @@ type HealthOomScope struct {
 // HealthOomScopeScope defines model for HealthOomScope.Scope.
 type HealthOomScopeScope string
 
+// HealthPoolAutoStart defines model for HealthPoolAutoStart.
+type HealthPoolAutoStart struct {
+	At        time.Time                  `json:"at"`
+	Attempt   int                        `json:"attempt"`
+	Container string                     `json:"container"`
+	Error     *string                    `json:"error,omitempty"`
+	ExitCode  *int                       `json:"exit_code,omitempty"`
+	Outcome   HealthPoolAutoStartOutcome `json:"outcome"`
+}
+
+// HealthPoolAutoStartOutcome defines model for HealthPoolAutoStart.Outcome.
+type HealthPoolAutoStartOutcome string
+
+// HealthPoolContainer defines model for HealthPoolContainer.
+type HealthPoolContainer struct {
+	// CpuLimit Cores its cap allows; absent for no cap.
+	CpuLimit *float32 `json:"cpu_limit,omitempty"`
+
+	// CpuPct Percent of one CPU core; 200 is two cores. Absent while the container is stopped.
+	CpuPct *float32 `json:"cpu_pct,omitempty"`
+
+	// GaveUp True when the container is stopped and crsp stopped trying to start it (Doctor: machine.pool.autostart).
+	GaveUp           *bool  `json:"gave_up,omitempty"`
+	JobRunning       *bool  `json:"job_running,omitempty"`
+	MemoryBytes      *int64 `json:"memory_bytes,omitempty"`
+	MemoryLimitBytes *int64 `json:"memory_limit_bytes,omitempty"`
+	Name             string `json:"name"`
+	Running          bool   `json:"running"`
+
+	// SpinSeconds Seconds it has held high CPU with no job; 0 when it does not.
+	SpinSeconds *int64 `json:"spin_seconds,omitempty"`
+
+	// Spinning True when spin_seconds passed the spin limit (Doctor: machine.pool.spin).
+	Spinning *bool `json:"spinning,omitempty"`
+}
+
+// HealthPoolUse OPS104 (machines R5.72). What the container engine says each pool container of this machine uses now, read from its counters (never from the container logs), with the spin and auto-start state. unknown_reason says why the figures are missing; a missing figure is never 0.
+type HealthPoolUse struct {
+	// AutoStarts The tries of the last 24 hours to start a pool container that exited without crsp asking for it, oldest first.
+	AutoStarts    *[]HealthPoolAutoStart `json:"auto_starts,omitempty"`
+	Containers    *[]HealthPoolContainer `json:"containers,omitempty"`
+	ReadAt        *time.Time             `json:"read_at,omitempty"`
+	UnknownReason *string                `json:"unknown_reason,omitempty"`
+}
+
 // HealthPower defines model for HealthPower.
 type HealthPower struct {
 	LastWakeAt *time.Time `json:"last_wake_at,omitempty"`
@@ -10719,8 +10782,11 @@ type MachineHealth struct {
 	Load         *HealthLoad         `json:"load,omitempty"`
 	MachineId    string              `json:"machine_id"`
 	Oom          *HealthOom          `json:"oom,omitempty"`
-	Power        *HealthPower        `json:"power,omitempty"`
-	ReceivedAt   *time.Time          `json:"received_at,omitempty"`
+
+	// PoolUse OPS104 (machines R5.72). What the container engine says each pool container of this machine uses now, read from its counters (never from the container logs), with the spin and auto-start state. unknown_reason says why the figures are missing; a missing figure is never 0.
+	PoolUse    *HealthPoolUse `json:"pool_use,omitempty"`
+	Power      *HealthPower   `json:"power,omitempty"`
+	ReceivedAt *time.Time     `json:"received_at,omitempty"`
 
 	// Reported False until the first report arrives; every other field is absent then.
 	Reported bool `json:"reported"`

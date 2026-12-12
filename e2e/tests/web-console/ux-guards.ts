@@ -1,7 +1,7 @@
 // Shared parts of the UX guard specs (CRSP164): open any console route in a state, theme and width, and measure
 // the DOM facts the design-system rules name. Every measure runs in the page and returns plain problem lines;
 // a spec asserts the list is empty. No screenshots.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { failure, machine, repository, runner, signedIn, type Mock } from './fixtures';
 import { compareRead } from './analytics-fixtures';
 import { insightsApi } from './insights-fixtures';
@@ -780,6 +780,26 @@ export async function stickyWalk(page: Page): Promise<string[]> {
   return out;
 }
 
+/** Waits until the element's box has not moved for three drawn frames (counted in frames, not in time). */
+async function atRest(target: Locator): Promise<void> {
+  await target.evaluate(
+    (el) =>
+      new Promise<void>((done) => {
+        let last = '';
+        let still = 0;
+        const tick = () => {
+          const r = el.getBoundingClientRect();
+          const key = [r.x, r.y, r.width, r.height].join();
+          still = key === last ? still + 1 : 0;
+          last = key;
+          if (still >= 3) done();
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
+}
+
 /**
  * RES21 B02: the Save bar of an edit screen only exists after a change. Changes the first editable control of the
  * page (a text field, else a switch or box) and walks the bar. Returns no lines when the page has nothing to edit.
@@ -795,8 +815,13 @@ export async function stickyWalkAfterChange(page: Page): Promise<string[]> {
   if (await text.count()) {
     if ((await text.getAttribute('type')) === 'number') await text.fill('7');
     else await text.fill(`${await text.inputValue()}x`);
-  } else if (await box.count()) await box.click({ force: true });
-  else return [];
+  } else if (await box.count()) {
+    // A forced click skips Playwright's own stable-box check, so it landed while the list was still laying out
+    // after the resize (OPS105). Scroll to the box, wait until it has not moved for three drawn frames, then click.
+    await box.scrollIntoViewIfNeeded();
+    await atRest(box);
+    await box.click({ force: true });
+  } else return [];
   await frames(page);
   return stickyWalk(page);
 }
