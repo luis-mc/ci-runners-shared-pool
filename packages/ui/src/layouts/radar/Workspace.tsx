@@ -13,12 +13,14 @@ import { Button, LinkButton } from '../../components/Button';
 import { Segmented } from '../../components/Controls';
 import { DetailPane } from '../../components/DetailPane';
 import { OrbitMap } from './OrbitMap';
+import { readTimes, type MotionFlags } from './motionFacts';
 import {
   GATES,
   GATE_GLYPH,
   describeNode,
   factsOf,
   indexOrbit,
+  needsOwner,
   layoutOrbit,
   openTarget,
   reasonShort,
@@ -353,10 +355,15 @@ export function GateStrip({
   model,
   gate,
   onGate,
+  hot,
+  onHot,
 }: {
   model: OrbitModel;
   gate: GateId | null;
   onGate: (g: GateId | null) => void;
+  /** LOOK320: the step lit by the pointer or the focus, here or on its ring of the map (the box and the ring are one). */
+  hot?: GateId | null | undefined;
+  onHot?: ((g: GateId | null) => void) | undefined;
 }) {
   const idx = useMemo(() => indexOrbit(model), [model]);
   return (
@@ -375,8 +382,14 @@ export function GateStrip({
               type="button"
               aria-pressed={gate === id}
               data-n={n > 0 ? 'true' : undefined}
-              data-bad={id === 1 && n > 0 ? 'true' : undefined}
+              data-bad={needsOwner(id) && n > 0 ? 'true' : undefined}
+              data-gate={id}
+              data-hot={hot === id ? 'true' : undefined}
               onClick={() => onGate(gate === id ? null : id)}
+              onPointerEnter={() => onHot?.(id)}
+              onPointerLeave={() => onHot?.(null)}
+              onFocus={() => onHot?.(id)}
+              onBlur={() => onHot?.(null)}
               title={GATE_PASSES[id]}
             >
               <span className="rdr-gates__n">{id}</span>
@@ -450,6 +463,7 @@ export function Workspace({
   centre,
   savedMinutes,
   view: fixedView,
+  motion,
 }: {
   model: OrbitModel;
   product: string;
@@ -459,19 +473,47 @@ export function Workspace({
   view?: View | undefined;
   /** The minutes saved today, drawn at the end of the control row; left out while not loaded. */
   savedMinutes?: number | undefined;
+  /** LOOK315: the kinds of motion the page switched on; left out, the map keeps still. */
+  motion?: MotionFlags | undefined;
 }) {
+  // The drawing fits the visible height: its top is told to the CSS, which sizes the stage from what is left.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const tell = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.setProperty('--rdr-top', `${Math.round(top)}px`);
+    };
+    tell();
+    if (typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(tell);
+    watch.observe(document.documentElement);
+    return () => watch.disconnect();
+  }, []);
   const pause = usePausable(live);
+  // LOOK320: how long the DONE ring keeps a finished job, from the tokens, for its legend line
+  const [doneMin, setDoneMin] = useState({ ok: 3, failed: 10 });
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const t = readTimes(el);
+    setDoneMin({
+      ok: Math.round(t.done / 60000),
+      failed: Math.round(t.doneFailed / 60000),
+    });
+  }, []);
   // A page-picked Tree or Table is always live; the Map (own switch or page-picked) can be paused.
   const pausable = !fixedView || fixedView === 'map';
   const model = pausable ? pause.shown : live;
   const [ownView, setView] = useState<View>(initialView);
   const view = fixedView ?? ownView;
   const [gate, setGate] = useState<GateId | null>(null);
-  // Preselect the waiting job that needs the owner (a job no runner fits), as the prototype does; not on a phone.
-  const [sel, setSel] = useState<string | null>(() => {
-    if (isPhone()) return null;
-    return model.stops[1][0] ?? null;
-  });
+  const [hotGate, setHotGate] = useState<GateId | null>(null);
+  // LOOK320 (owner 11 Dec): the map opens with nothing picked (no detail pane, no lit route); a node is picked only by a
+  // press or Enter.
+  const [sel, setSel] = useState<string | null>(null);
   const layout = useMemo(() => layoutOrbit(model), [model]);
 
   // Escape lets go of the node; p pauses and resumes the picture.
@@ -510,6 +552,11 @@ export function Workspace({
         gate={gate}
         centre={centre}
         product={product}
+        motion={motion}
+        frozenAt={pause.paused ? pause.shown.asOf : undefined}
+        hotGate={hotGate}
+        onHotGate={setHotGate}
+        onGate={setGate}
       />
     );
   else if (view === 'tree') main = <Tree model={model} sel={sel} onSelect={setSel} />;
@@ -518,11 +565,7 @@ export function Workspace({
   return (
     <section className="rdr-ws" aria-label={WORDS.title} data-view={view}>
       <div className="rdr-ws__main">
-        {fixedView === 'map' ? (
-          <div className="rdr-controls">
-            <PauseButton pause={pause} />
-          </div>
-        ) : fixedView ? null : (
+        {fixedView === 'map' ? null : fixedView ? null : (
           <div className="rdr-controls">
             <Segmented<View>
               label={WORDS.view.label}
@@ -568,49 +611,79 @@ export function Workspace({
             ) : null}
           </div>
         )}
-        <div className="rdr-stage">{main}</div>
-        <GateStrip model={model} gate={gate} onGate={setGate} />
-      </div>
-      <div
-        className="rdr-ws__side"
-        data-empty={chosen ? undefined : 'true'}
-        data-tone={chosen?.tone}
-      >
-        <DetailPane
-          title={chosen ? `${chosen.kindWord} ${chosen.name}` : WORDS.pane.title}
-          tone={chosen?.tone}
-          action={
-            target ? (
-              <LinkButton to={target} kind="primary">
-                {WORDS.pane.open} ›
-              </LinkButton>
-            ) : undefined
-          }
-          onClose={() => setSel(null)}
-          words={{ close: WORDS.pane.close }}
-          always
-        >
+        <div className="rdr-stage" ref={stageRef} data-full={full || undefined}>
+          {fixedView === 'map' ? (
+            <div className="rdr-stage__pause">
+              <PauseButton pause={pause} />
+            </div>
+          ) : null}
+          {fixedView === 'map' ? (
+            <div className="rdr-stage__full">
+              <Button onPress={() => setFull((v) => !v)} pressed={full}>
+                {full ? 'Fit to width' : 'Open full size'}
+              </Button>
+            </div>
+          ) : null}
+          {main}
           {chosen ? (
-            <>
-              <p className="rdr-pane__state">
-                <span aria-hidden="true">{chosen.glyph}</span> {chosen.state}
-              </p>
-              {chosen.why ? <p className="rdr-why">{chosen.why}</p> : null}
-              {facts.length > 0 ? (
-                <dl className="ds-detail__facts">
-                  {facts.map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{k}</dt>
-                      <dd>{v}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-            </>
-          ) : (
-            <p className="rdr-pane__empty">{WORDS.pane.pick}</p>
-          )}
-        </DetailPane>
+            <div className="rdr-ws__card" data-tone={chosen.tone}>
+              <DetailPane
+                title={chosen ? `${chosen.kindWord} ${chosen.name}` : WORDS.pane.title}
+                tone={chosen?.tone}
+                action={
+                  target ? (
+                    <LinkButton to={target} kind="primary">
+                      {WORDS.pane.open} ›
+                    </LinkButton>
+                  ) : undefined
+                }
+                onClose={() => setSel(null)}
+                words={{ close: WORDS.pane.close }}
+                always
+              >
+                {chosen ? (
+                  <>
+                    <p className="rdr-pane__state">
+                      <span aria-hidden="true">{chosen.glyph}</span> {chosen.state}
+                    </p>
+                    {chosen.why ? <p className="rdr-why">{chosen.why}</p> : null}
+                    {facts.length > 0 ? (
+                      <dl className="ds-detail__facts">
+                        {facts.map(([k, v]) => (
+                          <div key={k}>
+                            <dt>{k}</dt>
+                            <dd>{v}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    ) : null}
+                  </>
+                ) : null}
+              </DetailPane>
+            </div>
+          ) : null}
+        </div>
+        {view === 'map' ? (
+          <p className="rdr-legend">
+            {WORDS.done.legend(doneMin.ok, doneMin.failed)}
+            <span className="rdr-legend__item" data-tone="ok">
+              <span aria-hidden="true">■</span> {WORDS.done.result['success']}
+            </span>
+            <span className="rdr-legend__item" data-tone="problem">
+              <span aria-hidden="true">✕</span> {WORDS.done.result['failure']}
+            </span>
+            <span className="rdr-legend__item" data-tone="off">
+              <span aria-hidden="true">□</span> {WORDS.done.offLegend}
+            </span>
+          </p>
+        ) : null}
+        <GateStrip
+          model={model}
+          gate={gate}
+          onGate={setGate}
+          hot={view === 'map' ? hotGate : null}
+          onHot={setHotGate}
+        />
       </div>
     </section>
   );

@@ -10,7 +10,8 @@ import {
   type PictureId,
 } from '@crsp/ui/visuals';
 import { useSearchParams } from 'react-router-dom';
-import { TAB_WORDS } from './words';
+import { POOL_MAP, POOL_RADAR } from './paths';
+import { TAB_WORDS, WORDS } from './words';
 
 /** 'list', 'timeline', or the id of one picture. */
 export type ViewKind = string;
@@ -20,6 +21,8 @@ export interface PictureView {
   readonly id: PictureId;
   readonly label: string;
   readonly visual: LayoutVisual;
+  /** The `view` the visual is handed (Radar's picture, the Map without its own switch); undefined for a visual with one picture. */
+  readonly inner?: string | undefined;
 }
 
 /** Every picture, in the one fixed order of the tab row. The same list in every layout. */
@@ -75,3 +78,36 @@ export function ViewTabs({
     />
   );
 }
+
+/** The views of Timeline and Board (LOOK304, D532): each is a Pool tab of its own (`/pool/timeline`, `/pool/board`), so the
+ * page takes the view as a prop. Jobs have the same two (D522, D533); History is its own page. */
+export type RunsView = 'timeline' | 'board';
+export type JobsView = RunsView;
+
+/** The page a retired `?view=radar` or `?view=map` of Runs or Jobs now lives on (the other filters go with it); undefined
+ * for any other address. */
+export function useRetiredViewPath(): string | undefined {
+  const [p] = useSearchParams();
+  const raw = p.get('view');
+  if (raw !== 'radar' && raw !== 'map') return undefined;
+  const rest = new URLSearchParams(p);
+  rest.delete('view');
+  const q = rest.toString();
+  return `${raw === 'radar' ? POOL_RADAR : POOL_MAP}${q ? `?${q}` : ''}`;
+}
+
+/** LOOK290 (D507), LOOK348: the two pictures that are pages of Pool of their own (`/pool/radar`, `/pool/map`). */
+export type PoolPictureId = 'radar' | 'map';
+
+const RUNS_PICTURES: Readonly<Record<PoolPictureId, PictureView>> = {
+  radar: {
+    id: 'radar',
+    label: WORDS.runsViewRadar,
+    visual: VISUALS.radar,
+    inner: 'visual',
+  },
+  map: { id: 'map', label: WORDS.runsViewMap, visual: VISUALS.map, inner: 'map' },
+};
+
+/** The picture of a Pool picture page. */
+export const runsPictureOf = (id: PoolPictureId): PictureView => RUNS_PICTURES[id];

@@ -3,6 +3,7 @@
 // Everything is a shared part from `@crsp/ui`; the pages pass data and words.
 import { Message, useQueryFilters, type FilterDef } from '@crsp/ui';
 import { Fragment, useState, type ReactNode } from 'react';
+import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { repoShort } from './format';
 import { useWhereChoices, type Choice } from './model/lists';
 import { PageTabs, type PageTab } from './pageTabs';
@@ -34,6 +35,14 @@ export function HistorySwitch({
     />
   );
 }
+
+/** CRSP770: the top pages of Pool (Repositories, Timeline, Board, History) carry no breadcrumb, as the prototype: the title says
+ * where you are. The frame's trail is emptied while the page is open. */
+export function useNoCrumbs(): void {
+  usePageCrumbs(NO_CRUMBS);
+}
+
+const NO_CRUMBS: readonly Crumb[] = [];
 
 /** The filters of Runs and Jobs in the address; choosing another machine drops a runner that is not on it. */
 export function useListFilters(): [
@@ -162,3 +171,14 @@ export const FRAME_WORDS = {
   exit: WORDS.exitFullScreen,
   filters: WORDS.fullScreenFilters,
 };
+
+/** LOOK314 (D549): a Board has no State chips: one Failed toggle with the count of the red cards (a run or job still going with
+ * a failed job, in Running, and one that ended failed, in Done). On shows only the red cards. */
+export const boardStateDef = (value: string, red: number): FilterDef => ({
+  id: 'state',
+  label: WORDS.stateLabel,
+  kind: 'toggle',
+  // Any other `?state=` on a Board is ignored: everything shows.
+  value: value === 'failed' ? 'failed' : '',
+  options: [{ value: 'failed', label: WORDS.stateFailed, count: red }],
+});

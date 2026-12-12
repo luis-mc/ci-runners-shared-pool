@@ -1,9 +1,8 @@
 // LOOK207 / LOOK212, ported by CRSP724 WP0: the ONE steps timeline adapter and what a job used. `JobStepsTimeline` draws a
 // job's wait for a runner, then one line per step, on the shared RowTimeline from the one model's JobView (the same
-// steps the log is built from), on the job page and under a Jobs list row. `JobUsage` is what the job's own runner used
-// (resource use is per job; a run has none of its own). The runs timeline adapter is `runsTimeline.tsx`. Times are
+// steps the log is built from), on the job page and under a Jobs list row. The runs timeline adapter is `runsTimeline.tsx`. Times are
 // seconds since 1970; a step the controller dated (`startedAt`, `endedAt`) sits where GitHub put it, an undated step
-// follows the one before it.
+// follows the one before it. `JobUsage` is what the job's own runner used (resource use is per job; a run has none of its own).
 import {
   CardGrid,
   FactGrid,
@@ -25,7 +24,7 @@ export { noLogWord } from './words';
 const NOWHERE = { start: 0, end: 0, waiting: true } as const;
 
 /** The job's steps on its own clock, from the same JobView the log is built from. */
-function stepItems(
+export function stepItems(
   job: JobView,
   t: number,
   onStep?: (n: number) => void,
@@ -71,11 +70,47 @@ function stepItems(
       words: has
         ? `${s.name}: ${s.state === 'running' ? 'running for' : s.state === 'failed' ? 'failed after' : s.state === 'cancelled' ? 'cancelled after' : 'took'} ${dur(s.secs)}, from ${clock(from)}.`
         : `${s.name}: ${value}.`,
-      onPress: onStep ? () => onStep(s.n) : undefined,
-      selected: picked === s.n,
+      // LOOK294: only a step that ran has a log to open; a step that did not run is a plain row.
+      onPress: onStep && has ? () => onStep(s.n) : undefined,
+      selected: has && picked === s.n,
     };
   });
   return [wait, ...steps];
+}
+
+/** LOOK297: the same rows and axis for the one Steps frame (the log part draws them and opens a step's lines under its row). */
+export interface JobLogTimeline {
+  label: string;
+  lead: readonly TLItem[];
+  rows: ReadonlyMap<number, TLItem>;
+  order: readonly number[];
+  from: number;
+  to?: number | undefined;
+  now?: number | undefined;
+  tick: (x: number) => string;
+  legend?: string | undefined;
+  emptyText: string;
+}
+
+export function jobLogTimeline(job: JobView, t: number, picked?: number): JobLogTimeline {
+  const live = job.state === 'running' || job.state === 'waiting';
+  const timed = onClock(job);
+  const from = job.def.queuedAt;
+  const all = stepItems(job, t, undefined, picked);
+  const lead = all.slice(0, 1);
+  const rows = new Map(job.steps.map((st, i) => [st.n, all[i + 1] as TLItem] as const));
+  return {
+    label: `Steps of ${job.def.name}`,
+    lead,
+    rows,
+    order: job.steps.map((st) => st.n),
+    from: timed ? from : 0,
+    to: timed ? undefined : 1,
+    now: live ? t : undefined,
+    tick: (x) => (timed ? (x <= from ? '0 s' : `+${dur(x - from)}`) : ''),
+    legend: WORDS.stepLegend,
+    emptyText: WORDS.noStepYet,
+  };
 }
 
 /** The job on its own clock: the wait for a runner (hatched), then each step. A job not queued yet has no bars. */
@@ -93,7 +128,7 @@ export function JobStepsTimeline({
   const live = job.state === 'running' || job.state === 'waiting';
   const timed = onClock(job);
   const from = job.def.queuedAt;
-  const legend = onStep ? WORDS.stepLegend : undefined;
+  const legend = WORDS.stepLegend;
   return (
     <RowTimeline
       label={`Steps of ${job.def.name}`}

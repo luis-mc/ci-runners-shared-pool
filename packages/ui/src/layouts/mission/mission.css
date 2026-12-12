@@ -840,9 +840,9 @@
   border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='running'] {
-  --tl-fill: var(--ds-color-done);
-  --tl-line: var(--ds-color-done);
-  --tl-ink: var(--ds-color-on-primary);
+  --tl-fill: var(--ds-color-running);
+  --tl-line: var(--ds-color-running);
+  --tl-ink: var(--ds-color-on-running);
 }
 .layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='done'] {
   --tl-fill: var(--ds-color-done-bg);
@@ -1444,7 +1444,7 @@
   tbody
   tr:has(.ds-status[data-status='running'])
   > td:first-child {
-  border-inline-start-color: var(--ds-color-note);
+  border-inline-start-color: var(--ds-color-running);
 }
 .layout-mission
   [data-screen='machines']

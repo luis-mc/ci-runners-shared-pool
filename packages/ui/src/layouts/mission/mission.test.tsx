@@ -207,3 +207,15 @@ describe('Mission Control type face (CRSP509 wave 4)', () => {
     expect(main).toContain("import '@crsp/ui/mission-font.css';");
   });
 });
+
+describe('mission state tokens (LOOK303)', () => {
+  it('sets running, neutral and the alt colours in dark, light and the system light block', () => {
+    expect(tokens.match(/--ds-color-running: /g)).toHaveLength(4);
+    expect(tokens.match(/--ds-color-neutral: /g)).toHaveLength(4);
+    expect(tokens.match(/--ds-color-problem-alt: initial;/g)).toHaveLength(4);
+  });
+  it('draws the timeline and the note edge with the running token, not done or note (LOOK303)', () => {
+    expect(css).toContain('--tl-fill: var(--ds-color-running);');
+    expect(css).toContain('border-inline-start-color: var(--ds-color-running);');
+  });
+});

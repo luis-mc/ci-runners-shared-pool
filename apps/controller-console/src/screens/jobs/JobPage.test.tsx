@@ -103,8 +103,8 @@ describe('Job page', () => {
 
   it('draws the log of every step with its failed step open', async () => {
     open(failed());
-    // CRSP738: the steps of the job are the "Timeline" region of the CRSP job page; the log opens beneath it.
-    expect(await screen.findByRole('region', { name: 'Timeline' })).toBeTruthy();
+    // LOOK349: the steps of the job are the "Steps" region of the job page (one timeline with the log under each row).
+    expect(await screen.findByRole('region', { name: 'Steps' })).toBeTruthy();
     expect(await screen.findByText('2 tests failed')).toBeTruthy();
   });
 
@@ -158,7 +158,8 @@ describe('Job page', () => {
     expect(within(why).getByText('Waits for approval')).toBeTruthy();
     expect(within(why).getByText('Approve on GitHub')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Approve on GitHub' })).toBeTruthy();
-    expect(screen.getByText('No log yet: the job waits for a runner.')).toBeTruthy();
+    // LOOK306: a job that has not run draws no "No log yet" box; the first row of its Steps says it waits.
+    expect(screen.queryByText('No log yet: the job waits for a runner.')).toBeNull();
   });
 
   it('sends a job with no runner to the runners page, a blocked one to its blocking run, a drained one to its machine', () => {

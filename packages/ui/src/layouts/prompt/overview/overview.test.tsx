@@ -158,3 +158,13 @@ describe('PromptOverview (prototype arrangement)', () => {
     expect(html).toContain('Show as table');
   });
 });
+
+describe('Prompt overview running span (LOOK303)', () => {
+  it('draws running in its own colour with a moving stripe', () => {
+    const m = css.match(/:root \.pov-span\[data-state='running'\] \{([^}]*)\}/);
+    expect(m).not.toBeNull();
+    expect(m?.[1]).toContain('var(--ds-color-running)');
+    expect(m?.[1]).toContain('ds-running-stripe');
+    expect(css).not.toMatch(/\.pov-span\[data-state='running'\],/);
+  });
+});
