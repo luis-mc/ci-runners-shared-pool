@@ -2,8 +2,8 @@
   "applied": {
     "luismc-agents": "1.0.3",
     "luismc-audits": "1.1.3",
-    "luismc-delivery": "1.94.1",
-    "luismc-docs": "2.46.4",
+    "luismc-delivery": "1.98.0",
+    "luismc-docs": "2.49.0",
     "luismc-project-setup": "1.29.0",
     "luismc-transcript-folds": "1.2.1"
   }
