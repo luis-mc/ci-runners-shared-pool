@@ -81,6 +81,8 @@ export interface JobDef {
   waitReason?: string | undefined;
   matrix?: string | undefined;
   needsText?: string | undefined;
+  /** LOOK276: the names of the jobs it needs, from the workflow file (`Job.needs`). */
+  needs?: readonly string[] | undefined;
   failHint?: string | undefined;
   skipped?: boolean | undefined;
   timedOut?: boolean | undefined;

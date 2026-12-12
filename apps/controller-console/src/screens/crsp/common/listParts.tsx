@@ -110,3 +110,55 @@ export function Reloadable({
   const [n, setN] = useState(0);
   return <Fragment key={n}>{children(() => setN((x) => x + 1))}</Fragment>;
 }
+
+/** LOOK281 (D521): the ONE State filter of Runs and Jobs, as buttons with counts. A live list passes the counts of
+ * Running, Waiting and Failed, a finished list the counts of each result (`history`). `all` is the count with no
+ * state chosen. Pages never build their own State buttons. */
+export function stateDef(
+  value: string,
+  all: number,
+  counts: readonly { value: string; label: string; count: number }[],
+): FilterDef {
+  return {
+    id: 'state',
+    label: WORDS.stateLabel,
+    kind: 'chips',
+    value,
+    allLabel: `${WORDS.stateAll} ${all}`,
+    options: counts.map((c) => ({ value: c.value, label: c.label, count: c.count })),
+  };
+}
+
+export const liveStateDef = (
+  value: string,
+  n: { all: number; running: number; waiting: number; failed: number },
+): FilterDef =>
+  stateDef(value, n.all, [
+    { value: 'running', label: WORDS.stateRunning, count: n.running },
+    { value: 'waiting', label: WORDS.stateWaiting, count: n.waiting },
+    { value: 'failed', label: WORDS.stateFailed, count: n.failed },
+  ]);
+
+/** The finished lists: the same buttons, by how each one ended. Jobs add Timed out. */
+export function doneStateDef(
+  value: string,
+  rows: readonly { state: string }[],
+  jobs: boolean,
+): FilterDef {
+  const n = (s: string) => rows.filter((r) => r.state === s).length;
+  return stateDef(value, rows.length, [
+    { value: 'passed', label: WORDS.statePassed, count: n('passed') },
+    { value: 'failed', label: WORDS.stateFailed, count: n('failed') },
+    ...(jobs
+      ? [{ value: 'timed out', label: WORDS.stateTimedOut, count: n('timed out') }]
+      : []),
+    { value: 'cancelled', label: WORDS.stateCancelled, count: n('cancelled') },
+  ]);
+}
+
+/** The words of the Full screen button of every live view (LOOK283). */
+export const FRAME_WORDS = {
+  enter: WORDS.fullScreen,
+  exit: WORDS.exitFullScreen,
+  filters: WORDS.fullScreenFilters,
+};

@@ -4548,3 +4548,44 @@ The view tab row of Pool > Runs and Pool > Jobs (component 139), added by LOOK26
 |---|---|
 | Steps; Board; Radar; Tree; Table; Pool map; Gates; Telemetry; Yard; Session; Worksheet | The tab names after List and Timeline, in this order. The keys are `TAB_WORDS` in `apps/controller-console/src/screens/crsp/common/words.ts`. |
 
+
+## Run page and list words of the port (LOOK345)
+
+Words the port snapshot's data layer adds to `words.ts` and `runPageWords.ts` (Release A: no screen shows them yet; the Pool and run pages of Release B do).
+
+| Word | Where |
+|---|---|
+| Debug shell | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Error lines | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Exit code | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Exit full screen | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Failed step | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Filters on | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Flow of the run | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Full screen | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Hide jobs | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| How the job is shown | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| How the jobs are shown | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Jobs of this run | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Machines of this run | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Matrix | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Motion | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Needed by | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Newest shown. The rest are in History. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| No job matches. Change the filters to see more. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| No run matches. Change the filters to see more. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| No run to show. Pick one in Timeline. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Outcome | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Progress rings | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Run Summary | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Runner labels | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Show all jobs | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Slowest step | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Sweep | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| This run has no jobs yet. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Timing | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Trails | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Waiting for pending jobs | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Wall time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Where it ran | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| of job time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
