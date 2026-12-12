@@ -92,8 +92,8 @@ describe('links use theme tokens (UX-85)', () => {
 });
 
 describe('page frame (UX-84)', () => {
-  it('is 96rem wide with wide layouts from 1400px', () => {
-    expect(tokens).toMatch(/--ds-frame-wide:\s*96rem;/);
+  it('fills the window (LOOK279) with wide layouts from 1400px', () => {
+    expect(tokens).toMatch(/--ds-frame-wide:\s*100%;/);
     expect(tokens).toMatch(/--ds-bp-wide:\s*1400px;/);
     expect(blocks('.ds-band')).toContain('max-inline-size: var(--ds-frame-wide)');
   });
