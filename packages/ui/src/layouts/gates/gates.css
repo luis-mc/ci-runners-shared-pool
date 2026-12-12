@@ -922,6 +922,11 @@
   }
 }
 
+/* LOOK318 (owner 11 Dec): the area's tab row stands one token space under the dashed stripe, never glued to it. */
+.layout-gates .gates-col .ds-tabs[aria-label$=' sections'] {
+  margin-block-start: var(--ds-space-3);
+}
+
 /* CRSP792: under 1100 px the rail is a band; the header (the board strip) still stands first, above it. */
 @media (max-width: 1099px) {
   .layout-gates .gates-shell {

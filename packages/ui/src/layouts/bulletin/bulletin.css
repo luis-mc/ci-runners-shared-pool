@@ -644,6 +644,10 @@ html.layout-bulletin {
 .layout-bulletin .bulletin-sections {
   margin-block-start: calc(var(--ds-space-1) * 1.5);
 }
+/* LOOK318: the area's tab row stands a token space under the main menu, never glued to it. */
+.layout-bulletin .ds-main > .ds-tabs[aria-label$=' sections'] {
+  margin-block-start: var(--ds-space-2);
+}
 .layout-bulletin .bulletin-sections .ds-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -894,6 +898,10 @@ html.layout-bulletin {
 .layout-bulletin .ds-list-toolbar__count {
   flex-basis: 100%;
   color: var(--ds-color-text-muted);
+}
+/* LOOK314: the control row of a view (Runs | Jobs, filters, count, Full screen) is one line: the count stays in it. */
+.layout-bulletin .ds-view-frame .ds-list-toolbar__count {
+  flex-basis: auto;
 }
 /* the machines table: the prototype's six columns by what their cells hold, the action button as wide as its cell */
 @media (min-width: 900px) {

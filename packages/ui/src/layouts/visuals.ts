@@ -32,6 +32,8 @@ export interface VisualJob {
   id: number;
   name: string;
   state: VisualJobState;
+  /** LOOK276: the title of its run, when the controller sends it (a card names its run). */
+  runTitle?: string | undefined;
   repo: string;
   runNumber: number;
   /** The machine and slot that hold it (running or finished); undefined while it waits. */
@@ -86,6 +88,14 @@ export interface VisualProps {
   jobPath: (id: number) => string;
   runPath: (id: number) => string;
   machinePath: (id: string) => string;
+  /** LOOK315: the kinds of motion the page switched on (the Radar's three switches); a visual with no motion ignores it. */
+  motion?:
+    | {
+        readonly trails: boolean;
+        readonly progress: boolean;
+        readonly sweep: boolean;
+      }
+    | undefined;
   /** CRSP770 (prototype LOOK227): which of the visual's `views` the page picked (its value). */
   view?: string | undefined;
 }

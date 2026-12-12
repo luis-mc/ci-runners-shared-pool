@@ -220,4 +220,24 @@ describe('the plain visual', () => {
     expect((await screen.findAllByText('build-1')).length).toBeGreaterThan(0);
     expect(document.querySelector('a[href="/pool/machines/build-1"]')).not.toBeNull();
   });
+
+  it('draws the Runs Board (LOOK276): lanes by repository, rich cards, no machines, a link to the job page', async () => {
+    const V = VISUALS.steps.Visual;
+    const titled = {
+      ...BUSY,
+      jobs: BUSY.jobs.map((j) => (j.id === 1 ? { ...j, runTitle: 'Fix the login flow' } : j)),
+    };
+    render(
+      <MemoryRouter>
+        <Suspense fallback={<p>loading</p>}>
+          <V {...props(titled, { ...fixtureData(), view: view(1) })} view="board" />
+        </Suspense>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText(/Fix the login flow · app/)).not.toBeNull();
+    expect(screen.getByText('Slot 1 on build-1')).not.toBeNull();
+    expect(screen.getByText('Not on a slot yet')).not.toBeNull();
+    expect(document.querySelector('a[href="/pool/machines/build-1"]')).toBeNull();
+    expect(document.querySelectorAll('a[href^="/pool/now/jobs/"]').length).toBeGreaterThan(0);
+  });
 });

@@ -1,5 +1,8 @@
 // CRSP511 wave 4: the Bulletin pool map, part 1 (gates, demand tree, supply tree, legend).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { OverviewScreenData, ScreenJob, ScreenMachine } from '../../registry';
 import { BulletinPoolMap } from './BulletinPoolMap';
@@ -128,5 +131,52 @@ describe('BulletinPoolMap', () => {
     show();
     fireEvent.click(screen.getAllByRole('button', { name: /job-1/ })[0] as HTMLElement);
     expect(screen.getByRole('heading', { name: 'job-1' })).toBeTruthy();
+  });
+});
+
+describe('BulletinPoolMap map lane (LOOK276, LOOK322, D507)', () => {
+  const paths = {
+    jobPath: (id: number) => `/jobs/${id}`,
+    machinePath: (id: string) => `/machines/${id}`,
+  };
+  const draw = (fixedMap: boolean) =>
+    render(
+      <MemoryRouter>
+        <BulletinPoolMap data={DATA} fixedMap={fixedMap} {...paths} />
+      </MemoryRouter>,
+    );
+  it('hides the Map / Tree / Table switch when the page picked the map, and keeps it otherwise', () => {
+    draw(true);
+    expect(screen.queryByRole('button', { name: 'Table' })).toBeNull();
+    cleanup();
+    draw(false);
+    expect(screen.getByRole('button', { name: 'Table' })).toBeTruthy();
+  });
+  it('names each gate in its title and its label, and folds the legend under one summary', () => {
+    const { container } = draw(true);
+    const gate = screen.getByRole('list', { name: /Gates/ }).querySelector('li');
+    expect(gate?.getAttribute('title')).toMatch(/^Labels: /);
+    expect(gate?.getAttribute('aria-label')).toMatch(/^1 Labels, /);
+    expect(gate?.getAttribute('tabindex')).toBe('0');
+    const how = container.querySelector('details.bulletin-map__how');
+    expect(how?.querySelector('summary')?.textContent).toBe('How a job finds a runner');
+    expect(how?.querySelector('.bulletin-map__legend')).toBeTruthy();
+  });
+  it('opens a job in place with its facts and a link to its page', () => {
+    draw(true);
+    fireEvent.click(screen.getAllByRole('button', { name: /job-1/ })[0] as HTMLElement);
+    const facts = document.querySelector('.bulletin-map__facts');
+    expect(facts?.textContent).toMatch(/Run octo\/api/);
+    expect(facts?.textContent).toMatch(/State running/);
+    expect(facts?.textContent).toMatch(/Runner lin-1/);
+    expect(
+      screen.getByRole('button', { name: 'Open job page' }).getAttribute('href'),
+    ).toBe('/jobs/1');
+  });
+  it('draws no box of its own: the shared view frame is the only border (LOOK322)', () => {
+    const css = readFileSync(join(import.meta.dirname, 'pool.css'), 'utf8');
+    const rule = /:root \.bulletin-map \{[^}]*\}/.exec(css)?.[0] ?? '';
+    expect(rule).not.toMatch(/border|box-shadow|background|padding/);
+    expect(css).not.toMatch(/4px double/);
   });
 });

@@ -69,7 +69,8 @@ export function BulletinPoolMap({
   const jobs = new Map<number, ScreenJob>(
     [...data.queued, ...data.running, ...(data.finished ?? [])].map((j) => [j.id, j]),
   );
-  const machineName = (id?: string) => data.machines.find((m) => m.id === id)?.name ?? id ?? '';
+  const machineName = (id?: string) =>
+    data.machines.find((m) => m.id === id)?.name ?? id ?? '';
   const slotJob = new Map<string, number>();
   for (const sys of map.supply)
     for (const m of sys.machines)
@@ -81,7 +82,10 @@ export function BulletinPoolMap({
     </li>
   );
   const jobInfo = (j: ScreenJob): ReactNode => {
-    const at = (t?: string) => (t ? Math.max(0, Math.round((data.asOf - Date.parse(t)) / 1000)) : 0);
+    const at = (t?: string) => {
+      const s = t ? Math.round((data.asOf - Date.parse(t)) / 1000) : 0;
+      return Number.isFinite(s) ? Math.max(0, s) : 0;
+    };
     const running = j.state === 'running';
     return (
       <>
@@ -157,7 +161,7 @@ export function BulletinPoolMap({
             wires="all"
             gates={gates}
             view={fixedMap ? 'map' : view}
-            info={info}
+            {...(jobPath || machinePath ? { info } : {})}
             bare={fixedMap}
             {...(fixedMap ? {} : { onViewChange: setView })}
           />
