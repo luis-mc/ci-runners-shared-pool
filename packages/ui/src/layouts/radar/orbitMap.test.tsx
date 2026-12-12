@@ -23,10 +23,13 @@ function show(motion?: MotionFlags) {
 }
 const node = (c: HTMLElement, id: string) =>
   c.querySelector<SVGElement>(`svg.rdr-svg [data-nid="${id}"]`);
+// a job's dim mark sits on its token group, the node's own on the node
+const isDim = (e: Element | null) =>
+  e?.closest('[data-dim]')?.getAttribute('data-dim') === 'true';
 const dimmed = (c: HTMLElement) =>
-  [...c.querySelectorAll('svg.rdr-svg [data-nid][data-dim="true"]')].map((e) =>
-    e.getAttribute('data-nid'),
-  );
+  [...c.querySelectorAll('svg.rdr-svg [data-nid]')]
+    .filter(isDim)
+    .map((e) => e.getAttribute('data-nid'));
 
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
@@ -41,8 +44,8 @@ describe('the hover route', () => {
     expect(dimmed(container)).toHaveLength(0);
     fireEvent.pointerEnter(job as Element);
     const repo = buildOrbit(fixtureData()).jobs.find((j) => j.id === id)?.repoId ?? '';
-    expect(node(container, repo)?.getAttribute('data-dim')).toBeNull();
-    expect(node(container, id)?.getAttribute('data-dim')).toBeNull();
+    expect(isDim(node(container, repo))).toBe(false);
+    expect(isDim(node(container, id))).toBe(false);
     expect(dimmed(container).length).toBeGreaterThan(0);
     fireEvent.pointerLeave(job as Element);
     expect(dimmed(container)).toHaveLength(0);
@@ -56,9 +59,8 @@ describe('the hover route', () => {
     const el = node(container, repo?.id ?? '');
     expect(el).not.toBeNull();
     fireEvent.pointerEnter(el as Element);
-    for (const j of own)
-      expect(node(container, j.id)?.getAttribute('data-dim')).toBeNull();
-    if (other) expect(node(container, other.id)?.getAttribute('data-dim')).toBe('true');
+    for (const j of own) expect(isDim(node(container, j.id))).toBe(false);
+    if (other) expect(isDim(node(container, other.id))).toBe(true);
     fireEvent.pointerLeave(el as Element);
     expect(dimmed(container)).toHaveLength(0);
   });
