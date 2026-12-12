@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 00:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 00:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -287,7 +287,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (110)
+## Shipped in the last 48 hours (103)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -397,13 +397,6 @@ gantt
 | <sub>`CRSP792`</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
 | <sub>`CRSP793`</sub> | <sub>Plugin config: delivery 1.93.0, docs 2.46.3, project-setup 1.29.0</sub> | <sub>RELEASE-141</sub> | <sub>10 Dec 00:59</sub> |
 | <sub>`LOOK259`</sub> | <sub>LOOK240 port plan: Themes as CSS into the console</sub> | <sub>—</sub> | <sub>10 Dec 00:38</sub> |
-| <sub>`LOOK246`</sub> | <sub>CI speed-up G2: Go store: one migrated DB template per test process (OPT-3)</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
-| <sub>`LOOK249`</sub> | <sub>CI speed-up G5: e2e specs: no networkidle, load once per mode, fake clock (O</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
-| <sub>`LOOK250`</sub> | <sub>CI speed-up G7: vitest: isolate false for web and ui, fake timers (OPT-9, 28</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
-| <sub>`LOOK251`</sub> | <sub>CI speed-up G8: build workflow: targets and upload inputs (OPT-21)</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
-| <sub>`LOOK252`</sub> | <sub>CI speed-up G9: Windows MSI: parallel builds, WiX set up once (OPT-6)</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
-| <sub>`LOOK253`</sub> | <sub>CI speed-up G10: small workflows: tray-smoke map, no-op workflows, website du</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
-| <sub>`LOOK254`</sub> | <sub>CI speed-up G11: Go guard tests: cheap pre-filters, shorter deadline (OPT-20,</sub> | <sub>LOOK244</sub> | <sub>10 Dec 00:12</sub> |
 
 </details>
 
