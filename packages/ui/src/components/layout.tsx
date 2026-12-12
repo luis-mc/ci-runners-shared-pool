@@ -26,25 +26,51 @@ export function Stack({
   );
 }
 
-/** A row that wraps. */
+/** A row that wraps. With `fixed` (LOOK314) the row never changes its arrangement: one line on a wide screen, two equal
+ * columns on a phone, whatever buttons are in it (a page header's action row). */
 export function Cluster({
   children,
   gap = 'normal',
   end = false,
+  fixed = false,
 }: {
   children: ReactNode;
   gap?: Gap | undefined;
   end?: boolean | undefined;
+  fixed?: boolean | undefined;
 }) {
   return (
     <div
       className="ds-cluster"
       data-gap={gap}
       data-end={end || undefined}
+      data-fixed={fixed || undefined}
       data-layout-group
     >
       {children}
     </div>
+  );
+}
+
+/** LOOK314: the place of an action that is there only in some states (Debug shell). The action fills it when it exists; when it
+ * does not, the place stays empty at the same size, so the buttons beside it never move and the row never changes height.
+ * The empty place is not drawn for a screen reader. */
+export function ActionSlot({
+  children,
+  reserve,
+}: {
+  children?: ReactNode;
+  /** The action's label: the empty place is as wide as a button with this label would be, in every theme. */
+  reserve: string;
+}) {
+  return (
+    <span
+      className="ds-action-slot"
+      data-empty={children ? undefined : ''}
+      aria-hidden={children ? undefined : true}
+    >
+      {children ?? <span className="ds-button ds-action-slot__ghost">{reserve}</span>}
+    </span>
   );
 }
 
@@ -151,6 +177,12 @@ function LiveDot({ live, chip }: { live: PageLive; chip: boolean }) {
       ) : null}
     </span>
   );
+}
+
+/** D508 (10 Dec): the top bar owns the live mark. The shell draws this one mark in the top bar's live slot on every page
+ * (the time of the last live event, or paused). `PageHeader`'s own `live` keeps working beside it until the shell moves. */
+export function TopLiveMark({ live }: { live: PageLive }) {
+  return <LiveDot live={live} chip />;
 }
 
 /**

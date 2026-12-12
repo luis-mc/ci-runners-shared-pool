@@ -6766,11 +6766,6 @@ a.ds-stat:focus-visible {
   align-items: center;
   gap: var(--ds-space-2);
 }
-.ds-filter-bar__count {
-  font-size: var(--ds-size-1);
-  color: var(--ds-color-primary);
-  white-space: nowrap;
-}
 /* CRSP742 (UX-11): the filters folded behind "More filters" open on a row of their own under the toolbar. */
 .ds-filter-bar__folded {
   display: flex;
@@ -9054,6 +9049,331 @@ fieldset.ds-chips {
 }
 
 /* BEGIN LOOK341 port parts (A1 layout and frame); only LOOK341 writes between these markers */
+/* LOOK314: a fixed row (a page header's actions) keeps one arrangement: one line from 600 px, two equal columns below. */
+.ds-cluster[data-fixed] {
+  flex-wrap: nowrap;
+}
+
+.ds-action-slot {
+  display: inline-flex;
+  min-inline-size: calc(var(--ds-target-min) * 3);
+}
+
+.ds-action-slot__ghost {
+  visibility: hidden;
+  pointer-events: none;
+  inline-size: 100%;
+}
+
+.ds-action-slot > .ds-button-wrap {
+  inline-size: 100%;
+}
+
+@media (min-width: 600px) {
+  .ds-page-header__action:has(> .ds-cluster[data-fixed]) {
+    flex: 0 0 auto;
+    max-inline-size: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .ds-cluster[data-fixed] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-cluster[data-fixed] > .ds-action-slot {
+    min-inline-size: 0;
+  }
+  .ds-cluster[data-fixed] > .ds-action-slot > .ds-button-wrap {
+    inline-size: 100%;
+  }
+}
+
+/* A plain pane is the content of a tab: no frame, no title, no padding (LOOK311, D545). */
+.ds-pane[data-plain] {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* LOOK314/LOOK318: a toggle chip draws a mark (check when on, empty circle when off), so the state never rests on colour alone. */
+.ds-chip[data-toggle]::before {
+  content: '○' / '';
+  flex: none;
+}
+
+.ds-chip[data-toggle][aria-pressed='true']::before {
+  content: '✓' / '';
+}
+
+/* LOOK318 (C): the filter bar's count is a readable text token; the primary colour is a dark fill in some schemes (Bulletin). */
+.ds-filter-bar__count {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text);
+  white-space: nowrap;
+}
+
+/* The Info tab of a run and of a job (LOOK311): one label column for every group, labels and values on one first baseline,
+   room between the rows. Tokens only. */
+.ds-info-panel {
+  --ds-info-label: 9rem;
+  min-inline-size: 0;
+}
+
+.ds-info-panel .ds-pane {
+  padding: var(--ds-space-4);
+}
+
+.ds-info-panel .ds-inline-facts {
+  grid-template-columns: var(--ds-info-label) minmax(0, 1fr);
+  gap: var(--ds-space-3) var(--ds-space-4);
+  align-items: baseline;
+}
+
+.ds-info-panel .ds-inline-facts__name,
+.ds-info-panel .ds-inline-facts__value {
+  line-height: var(--ds-line-height);
+  margin: 0;
+}
+
+.ds-info-panel .ds-inline-facts__value > * {
+  margin: 0;
+}
+
+/* Every fact row has the same height (owner 11 Dec): on a fine pointer a link in a value is plain inline text with no
+   44 px box; on a touch screen every row keeps the 44 px target, so links and text rows match there too (UX-16). */
+@media (pointer: fine) {
+  .ds-info-panel .ds-inline-facts__value .ds-link {
+    display: inline;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .ds-info-panel .ds-inline-facts__name,
+  .ds-info-panel .ds-inline-facts__value {
+    min-block-size: var(--ds-target-min);
+  }
+}
+
+/* LOOK283: the frame of a live view with a Full screen button in its top-right corner. In full screen (the browser's own,
+   or a fixed layer under the CRT overlay) only the view shows and it fills the screen; the radar fits the height. */
+.ds-view-frame {
+  position: relative;
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+
+/* LOOK314: the button is the last item of the view's control row (`PageControls`), pushed to the row's end; it wraps to its
+   own line on a phone and never lies over the view. */
+.ds-view-frame__button {
+  margin-inline-start: auto;
+  align-self: flex-start;
+}
+
+/* LOOK318: the frame draws TWO control lines. Line 1: the Runs | Jobs switch (start) and Full screen (end). Line 2: the
+   filters. The two never share a line, so nothing is squeezed and the count adds no row. LOOK318 (A): from 1300 px the
+   filter line is ONE row, State chips or Failed toggle, the three boxes, the count, "N filter on" and Clear, at compact
+   sizing (smaller side padding and gaps; the 44 px height stays); under 1300 px it wraps as before. */
+@media (min-width: 1300px) {
+  .ds-view-frame > .ds-page-controls .ds-list-toolbar {
+    flex-wrap: nowrap;
+    column-gap: var(--ds-space-2);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter,
+  .ds-view-frame > .ds-page-controls .ds-filter .ds-chips {
+    flex-wrap: nowrap;
+    gap: var(--ds-space-1);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter__name {
+    white-space: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip-row__area {
+    flex: none;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip-row__wrap {
+    flex-wrap: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip {
+    white-space: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-button,
+  .ds-view-frame > .ds-page-controls .ds-chip,
+  .ds-view-frame > .ds-page-controls .ds-filter .ds-input.ds-filter__box {
+    padding-inline: var(--ds-space-2);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter__name {
+    font-size: var(--ds-size-1);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter-bar__on {
+    gap: var(--ds-space-1);
+  }
+}
+
+.ds-view-frame__filters {
+  margin-inline-end: auto;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-view-frame__body {
+  min-inline-size: 0;
+  /* LOOK318: a frame title is cut into its border, half above it: this room keeps it a token space clear of the control row. */
+  padding-block-start: var(--ds-space-3);
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body {
+  padding-block-start: 0;
+}
+
+.ds-view-frame[data-full] > .ds-page-controls {
+  inline-size: 100%;
+}
+
+.ds-view-frame[data-full] {
+  box-sizing: border-box;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  padding: var(--ds-space-3);
+  overflow: auto;
+  align-content: start;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+.ds-view-frame[data-full='layer'] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+}
+
+/* Full screen is a column that fills the screen: the top line, then the view (it takes the rest of the height and
+   scrolls inside), then the legend pinned at the bottom (the radar's gate strip). Nothing is left empty below. */
+.ds-view-frame[data-full] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body > * {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body > .ds-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body > .ds-pane > .ds-pane__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.ds-view-frame[data-full] .ds-row-timeline,
+.ds-view-frame[data-full] .ds-state-board__cards {
+  align-content: start;
+}
+
+.ds-view-frame[data-full] .ds-state-board {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.ds-view-frame[data-full] .ds-state-board__column {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.ds-view-frame[data-full] .ds-state-board__head {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--ds-color-page);
+}
+
+.ds-view-frame[data-full] .rdr-ws,
+.ds-view-frame[data-full] .rdr-ws__main {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.ds-view-frame[data-full] .rdr-ws > .rdr-ws__main {
+  flex: 1 1 auto;
+}
+
+.ds-view-frame[data-full] .rdr-ws__main > .rdr-stage {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.ds-view-frame[data-full] .rdr-ws__main > .rdr-gates {
+  flex: 0 0 auto;
+}
+
+/* LOOK295 (D525): the run frame (SideFrame): the list at the start, the picked content beside it; on a phone the list is one
+   block on top. One section gap between the list and the content, and between the panes of the content. */
+.ds-sideframe {
+  display: grid;
+  grid-template-columns: fit-content(20rem) minmax(0, 1fr);
+  gap: var(--ds-space-6);
+  align-items: start;
+  min-inline-size: 0;
+  /* LOOK305: a rule and a section gap set the run's header (title, lead line) apart from the frame below it. */
+  margin-block-start: var(--ds-space-2);
+  padding-block-start: var(--ds-space-5);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+
+.ds-sideframe__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-2);
+  min-inline-size: 12rem;
+  /* LOOK296: the list stays in view while the right side scrolls. LOOK308: never a scroll box of its own; a list taller
+     than the window (data-long, set by SideFrame) scrolls with the page. */
+  position: sticky;
+  align-self: start;
+  inset-block-start: var(--ds-space-4);
+}
+
+.ds-sideframe__side[data-long] {
+  position: static;
+}
+
+.ds-sideframe__side .ds-runflow__sub {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ds-sideframe__main {
+  display: grid;
+  gap: var(--ds-space-6);
+  min-inline-size: 0;
+}
+
+@media (max-width: 760px) {
+  .ds-sideframe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-4);
+  }
+  .ds-sideframe__side {
+    position: static;
+    max-block-size: none;
+    min-inline-size: 0;
+  }
+}
 /* END LOOK341 */
 
 /* BEGIN LOOK342 port parts (A2 pictures); only LOOK342 writes between these markers */

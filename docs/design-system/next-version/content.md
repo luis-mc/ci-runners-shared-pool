@@ -734,7 +734,7 @@ The words of the pane *Image profile per repository* on the Profiles tab of Imag
 | Row name and select label | the short repository name (ci-runners for luis-mc/ci-runners) |
 | First choice, and the default | Let crsp decide |
 | Default line | Default: Let crsp decide |
-| Mark, same | Same as default |
+| Mark, same | (nothing; LOOK330: a value at its default adds no line) |
 | Mark, different | Use the default (button) |
 | Row button, opens the extra packages | Extra packages |
 | Extra packages dialog | Title: Extra packages of {repository}; field Extra packages; help: System packages, one for each line, for example ffmpeg. Add packages only when a job needs one the workflows do not install.; Save packages (busy word: Saving) |
@@ -4408,7 +4408,7 @@ The words of Setup > Machines and Setup > Pool configuration, as the review buil
 | Default settings, dialog | `Apply {setting} to all machines`, `These machines have another value than the default {value}. Tick the ones to overwrite; the others keep theirs.`, `Has {value} now`, `Overwrite N machines`, `Tick at least one machine.` | |
 | Default settings, result | `{setting} is now {value} on N machines.` / `Could not save the default. {why}` / `Could not apply the default. {why}` | |
 | Issues, pane | `Machine and runner setup issues N`, empty `No machine or runner has a setup issue.` | Rows are the Doctor's own, each with its fix. `Could not check again. {why}` |
-| Pool configuration, pane | `Pool N` with rows `Pool name` (`Rename`), `Public repositories` (`On` / `Off`), `Job timeout` (`min`), `Queue order` (`Oldest first`, `Shortest first`, `Fair share`) | Right side: `Default: {value}` and `Same as default`, or `Use the default`. |
+| Pool configuration, pane | `Pool N` with rows `Pool name` (`Rename`), `Public repositories` (`On` / `Off`), `Job timeout` (`min`), `Queue order` (`Oldest first`, `Shortest first`, `Fair share`) | Right side: `Default: {value}`, and `Use the default` only when the value differs (LOOK330: no `Same as default`). |
 | Pool configuration, reasons | `Type a new name.`, `Set by CRSP_POOL_NAME on the service.`, `Use a value from 1 to 1440 min.`, `Could not save. {why}` | |
 | Pool configuration, modes | `Not built yet` only on Only AWS, Only GitHub runners and Mix; Only my machines has no such line | |
 | Settings | The rows `Memory jobs may use`, `CPU jobs may use`, `Public repositories`, `Job timeout` and `Queue order` are gone; the group `Pool` is gone with them | `/settings/memory` and `/settings/cpu` open Machines > Default settings; `/settings/public`, `/settings/timeout` and `/settings/order` open Pool configuration. |
@@ -4658,3 +4658,15 @@ Prototype only. Setup is the management and configuration of the pool; what runs
 | Remove a machine, lines | Running jobs finish first. A running job is never cut. · Its runners, images, caches, settings and key go. |
 | Drain a runner (page text) | Drain lets its job finish, then stops. |
 | Removed words | Disk used (Machines list) · Over budget · Hosted minutes this month |
+
+## Pool view frame words (LOOK341, from LOOK283, LOOK314, LOOK332)
+
+The shared `ViewFrame` (component 140) passes these as `words`; the page gives the title.
+
+| Word | Where |
+|---|---|
+| Full screen | The button at the end of the first control line of a Pool view, with the key hint `f`. |
+| Exit full screen | The same button while the view fills the screen. |
+| Filters on | The accessible name of the read-only line of the filters that are on (shown in full screen). |
+
+A Setup list passes `fullScreen={false}`: no button and no key `f` (LOOK332).

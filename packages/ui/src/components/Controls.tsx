@@ -201,6 +201,7 @@ export function Chip({
   meta,
   clip = false,
   removes = false,
+  toggle = false,
   name,
   tip,
 }: {
@@ -216,6 +217,8 @@ export function Chip({
   meta?: ReactNode;
   clip?: boolean | undefined;
   removes?: boolean | undefined;
+  /** An on/off switch rather than one answer of a few: the chip draws a mark (check when on, empty circle when off). */
+  toggle?: boolean | undefined;
   /** The accessible name when it differs from the words (the whole title of a clipped chip). */
   name?: string | undefined;
   /** The tooltip: the whole text of a clipped chip. */
@@ -229,6 +232,7 @@ export function Chip({
       aria-label={name}
       title={tip}
       data-clip={clip || undefined}
+      data-toggle={toggle || undefined}
       onClick={onPress}
     >
       {mark}
