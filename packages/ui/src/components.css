@@ -10777,6 +10777,14 @@ button.ds-jobslist__row:hover {
 /* END LOOK344 */
 
 /* BEGIN LOOK347 port parts (B1 pool runs and jobs pages); only LOOK347 writes between these markers */
+/* LOOK276, ported by LOOK347: a chip longer than the line wraps its words instead of widening the page (nothing overflows at 360 / 393 px). */
+.ds-chips {
+  min-inline-size: 0;
+}
+.ds-chip {
+  white-space: normal;
+  text-align: start;
+}
 /* END LOOK347 */
 
 /* BEGIN LOOK348 port parts (B2 pool pictures and repositories); only LOOK348 writes between these markers */
