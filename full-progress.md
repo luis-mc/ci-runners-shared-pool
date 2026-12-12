@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 21:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 21:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (78)
+## Shipped in the last 48 hours (75)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -371,9 +371,6 @@ gantt
 | <sub>`LOOK278`</sub> | <sub>Prototype: Terminal as a real 80s terminal, 3 machines x 2 CRT levels</sub> | <sub>—</sub> | <sub>10 Dec 22:30</sub> |
 | <sub>`LOOK279`</sub> | <sub>Every layout uses the full window width</sub> | <sub>—</sub> | <sub>10 Dec 22:30</sub> |
 | <sub>`LOOK280`</sub> | <sub>CRT as the third theme axis (Off/Subtle/Full), per-layout defaults</sub> | <sub>—</sub> | <sub>10 Dec 22:30</sub> |
-| <sub>`CRSP803`</sub> | <sub>Pool container restart killed comics jobs; stale runner restart loop</sub> | <sub>—</sub> | <sub>10 Dec 21:23</sub> |
-| <sub>`CRSP807`</sub> | <sub>RELEASE-152: pool runner repairs after VM crashes, Windows list right</sub> | <sub>RELEASE-152</sub> | <sub>10 Dec 21:23</sub> |
-| <sub>`CRSP808`</sub> | <sub>Pool runner repairs: sync, damaged runner set aside, Windows RX list right</sub> | <sub>CRSP807</sub> | <sub>10 Dec 21:23</sub> |
 
 </details>
 
