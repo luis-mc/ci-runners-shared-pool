@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 09:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 09:54 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**183**</sub> | <sub>**3**</sub> | <sub>**56**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**3**</sub> | <sub>**56**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -80,9 +80,9 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`OPS104`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>12 Dec ~10:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS105`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>12 Dec ~10:30</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
 | <sub>`OPS116`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Merge delivery 1.98 CI templates into project files</sub> | <sub>12 Dec ~10:50</sub> | <sub>CI 2 workflows: 2 passed</sub> |
+| <sub>`OPS104`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>12 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`OPS105`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>12 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`OPS106`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Apply luismc plugin config delivery 1.98, docs 2.49, setup 1.29</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
@@ -407,7 +407,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>3</sub> | <sub>51</sub> | <sub>287</sub> | <sub>351</sub> | <sub>84%</sub> |
-| <sub>operations</sub> | <sub>5</sub> | <sub>1</sub> | <sub>104</sub> | <sub>116</sub> | <sub>94%</sub> |
+| <sub>operations</sub> | <sub>3</sub> | <sub>3</sub> | <sub>104</sub> | <sub>116</sub> | <sub>94%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
