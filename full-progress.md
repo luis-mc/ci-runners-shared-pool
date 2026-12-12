@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 19:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 19:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (93)
+## Shipped in the last 48 hours (89)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -385,10 +385,6 @@ gantt
 | <sub>`LOOK261`</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:16</sub> |
 | <sub>`LOOK266`</sub> | <sub>Themes as CSS in the console (LOOK240 port)</sub> | <sub>RELEASE-142</sub> | <sub>10 Dec 20:16</sub> |
 | <sub>`LOOK271`</sub> | <sub>Themes as CSS Runs: LOOK268 timeline in shared RowTimeline, D507 tabs</sub> | <sub>—</sub> | <sub>10 Dec 19:21</sub> |
-| <sub>`CRSP804`</sub> | <sub>Done job with no result shows failed, 0 s; GitHub result never filled in</sub> | <sub>CRSP806</sub> | <sub>10 Dec 19:17</sub> |
-| <sub>`CRSP805`</sub> | <sub>Removed Windows runner accounts leave their C:\Users profile folders</sub> | <sub>CRSP806</sub> | <sub>10 Dec 19:17</sub> |
-| <sub>`CRSP806`</sub> | <sub>RELEASE-151: job result fill-in + Windows profile cleanup</sub> | <sub>RELEASE-151</sub> | <sub>10 Dec 19:17</sub> |
-| <sub>`LOOK270`</sub> | <sub>Prototype data baseline + adapter: prototype sample data served to Themes as CSS</sub> | <sub>—</sub> | <sub>10 Dec 19:16</sub> |
 
 </details>
 
