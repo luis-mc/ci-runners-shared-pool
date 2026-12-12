@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 09:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 09:43 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -81,8 +81,8 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`OPS104`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>12 Dec ~10:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`OPS105`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>12 Dec ~10:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`OPS116`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Merge delivery 1.98 CI templates into project files</sub> | <sub>12 Dec ~10:50</sub> | <sub>—</sub> |
+| <sub>`OPS105`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>12 Dec ~10:30</sub> | <sub>CI 6 workflows: 1 running, 5 passed</sub> |
+| <sub>`OPS116`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Merge delivery 1.98 CI templates into project files</sub> | <sub>12 Dec ~10:50</sub> | <sub>CI 2 workflows: 2 passed</sub> |
 | <sub>`OPS106`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Apply luismc plugin config delivery 1.98, docs 2.49, setup 1.29</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
