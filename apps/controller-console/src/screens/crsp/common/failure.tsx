@@ -44,37 +44,6 @@ export function useErrorLine(
   return result.state === 'ready' && result.data ? result.data : undefined;
 }
 
-/** "build failed at step 4, Run tests. Error: ..." as a problem message. `self`: the job page says "This job". */
-export function FailureNote({
-  job,
-  step,
-  self = false,
-}: {
-  job: JobView;
-  step: StepView;
-  self?: boolean;
-}) {
-  const err = useErrorLine(job.def.id, step.n);
-  return (
-    <Message tone="problem">
-      {self ? (
-        RUN_WORDS.thisJob
-      ) : (
-        <JobLink job={{ id: job.def.id, name: job.def.name }} />
-      )}{' '}
-      {job.state === 'timed out' ? RUN_WORDS.timedOut : RUN_WORDS.failed}{' '}
-      {RUN_WORDS.failedAt(step.n, step.name)}
-      {err ? (
-        <>
-          {' '}
-          <Code>{err}</Code>
-        </>
-      ) : null}
-      {job.def.failHint ? ` ${job.def.failHint}` : ''}
-    </Message>
-  );
-}
-
 const DISMISSED = 'crsp-failure-dismissed:';
 
 /** LOOK311: the Problem banner of a run or a job can be dismissed; it stays dismissed for this session, per run or job
@@ -99,4 +68,37 @@ export function useDismissedFailure(key: string): [boolean, () => void] {
       setGone(true);
     },
   ];
+}
+
+/** "build failed at step 4, Run tests. Error: ..." as a problem message. `self`: the job page says "This job". */
+export function FailureNote({
+  job,
+  step,
+  self = false,
+  onDismiss,
+}: {
+  job: JobView;
+  step: StepView;
+  self?: boolean;
+  onDismiss?: (() => void) | undefined;
+}) {
+  const err = useErrorLine(job.def.id, step.n);
+  return (
+    <Message tone="problem" onDismiss={onDismiss}>
+      {self ? (
+        RUN_WORDS.thisJob
+      ) : (
+        <JobLink job={{ id: job.def.id, name: job.def.name }} />
+      )}{' '}
+      {job.state === 'timed out' ? RUN_WORDS.timedOut : RUN_WORDS.failed}{' '}
+      {RUN_WORDS.failedAt(step.n, step.name)}
+      {err ? (
+        <>
+          {' '}
+          <Code>{err}</Code>
+        </>
+      ) : null}
+      {job.def.failHint ? ` ${job.def.failHint}` : ''}
+    </Message>
+  );
 }
