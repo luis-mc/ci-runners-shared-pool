@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 22:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 22:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -70,7 +70,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~23:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-158 CI as of 22:49 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-158 CI as of 22:59 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -300,7 +300,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (69)
+## Shipped in the last 48 hours (68)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -375,7 +375,6 @@ gantt
 | <sub>`LOOK289`</sub> | <sub>Open and hovered timeline rows use the scheme's tint, not grey</sub> | <sub>—</sub> | <sub>10 Dec 23:35</sub> |
 | <sub>`LOOK291`</sub> | <sub>Runs and Jobs timelines share one row anatomy and expand</sub> | <sub>—</sub> | <sub>10 Dec 23:12</sub> |
 | <sub>`LOOK288`</sub> | <sub>Full screen control inside the view, like Pause</sub> | <sub>—</sub> | <sub>10 Dec 23:10</sub> |
-| <sub>`LOOK284`</sub> | <sub>CRT effect clearly visible on dark layouts; one CRT source</sub> | <sub>—</sub> | <sub>10 Dec 22:49</sub> |
 
 </details>
 
