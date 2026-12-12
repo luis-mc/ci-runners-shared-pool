@@ -11,7 +11,13 @@ function show(motion?: MotionFlags) {
   const model = buildOrbit(fixtureData());
   return render(
     <MemoryRouter>
-      <Workspace model={model} product="crsp" centre="3 machines" view="map" motion={motion} />
+      <Workspace
+        model={model}
+        product="crsp"
+        centre="3 machines"
+        view="map"
+        motion={motion}
+      />
     </MemoryRouter>,
   );
 }
@@ -34,7 +40,7 @@ describe('the hover route', () => {
     const id = job?.getAttribute('data-nid') ?? '';
     expect(dimmed(container)).toHaveLength(0);
     fireEvent.pointerEnter(job as Element);
-    const repo = `repo:${id ? (buildOrbit(fixtureData()).jobs.find((j) => j.id === id)?.repository : '')}`;
+    const repo = buildOrbit(fixtureData()).jobs.find((j) => j.id === id)?.repoId ?? '';
     expect(node(container, repo)?.getAttribute('data-dim')).toBeNull();
     expect(node(container, id)?.getAttribute('data-dim')).toBeNull();
     expect(dimmed(container).length).toBeGreaterThan(0);
@@ -50,7 +56,8 @@ describe('the hover route', () => {
     const el = node(container, repo?.id ?? '');
     expect(el).not.toBeNull();
     fireEvent.pointerEnter(el as Element);
-    for (const j of own) expect(node(container, j.id)?.getAttribute('data-dim')).toBeNull();
+    for (const j of own)
+      expect(node(container, j.id)?.getAttribute('data-dim')).toBeNull();
     if (other) expect(node(container, other.id)?.getAttribute('data-dim')).toBe('true');
     fireEvent.pointerLeave(el as Element);
     expect(dimmed(container)).toHaveLength(0);
@@ -89,7 +96,8 @@ describe('the state bands', () => {
 });
 
 describe('the motion switches', () => {
-  const has = (c: HTMLElement, sel: string) => c.querySelector(`svg.rdr-svg ${sel}`) !== null;
+  const has = (c: HTMLElement, sel: string) =>
+    c.querySelector(`svg.rdr-svg ${sel}`) !== null;
   it('draws no moving layer when no kind is on', () => {
     const { container } = show(NO_MOTION);
     expect(has(container, '.rdr-sweep')).toBe(false);
@@ -99,7 +107,9 @@ describe('the motion switches', () => {
   });
   it('draws the sweep and the pulse only when their switch is on', () => {
     const sweep = show({ ...NO_MOTION, sweep: true });
-    expect(has(sweep.container, '.rdr-sweep') || has(sweep.container, '.rdr-motion')).toBe(true);
+    expect(
+      has(sweep.container, '.rdr-sweep') || has(sweep.container, '.rdr-motion'),
+    ).toBe(true);
     expect(has(sweep.container, '.rdr-pulse')).toBe(false);
     cleanup();
     const pulse = show({ ...NO_MOTION, pulse: true });
