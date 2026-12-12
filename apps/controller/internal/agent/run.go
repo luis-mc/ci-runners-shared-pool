@@ -154,6 +154,9 @@ type Config struct {
 	// one from this config. HealthEvery is how often it is sent (default 1 minute).
 	Health      *health.Monitor
 	HealthEvery time.Duration
+	// PoolUse gives the CPU and memory of the pool containers for the report
+	// (OPS104); nil on a machine with no container pool.
+	PoolUse func() *agentv1.PoolUseHealth
 	// RunnerWorkDirs are the runner work folders whose free space is reported.
 	RunnerWorkDirs []string
 

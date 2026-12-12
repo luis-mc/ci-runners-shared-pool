@@ -176,6 +176,8 @@ type Backend struct {
 	failed   map[string]failedBuild
 	// forceRebuild is set for the keys the owner asked to rebuild now.
 	forceRebuild map[string]bool
+	// watch is what the pool watch remembers between passes (OPS104).
+	watch poolWatch
 }
 
 type failedBuild struct {
@@ -664,8 +666,9 @@ var ProductVersion = "dev"
 // DefaultConfig is the production layout of the Linux container backend: the
 // base image comes from the image files embedded in the binary, written to a
 // build folder and built on the machine on first use (runners R5.33). Limits
-// stay at zero (no cap) until the spec of a runner brings the pool size of its
-// machine; `Limits` is the fallback for a spec without one.
+// carry the default CPU cap (OPS104) and no memory cap until the spec of a
+// runner brings the pool size of its machine; `Limits` is the fallback for a
+// spec without one.
 func DefaultConfig() Config {
 	root, err := os.UserCacheDir()
 	if err != nil || root == "" {
@@ -676,7 +679,11 @@ func DefaultConfig() Config {
 		BuildRoot: filepath.Join(root, "crsp", "image-build"),
 		BaseName:  "linux-base",
 		Pins:      defaultPins(),
-		Limits:    Limits{},
+		// OPS104: a pool container is capped by default at the CPU budget of the
+		// machine (60% of its cores, at least 1; CRSP_POOL_CPUS changes it), so a
+		// spinning process cannot take the whole machine. The pool size of the
+		// machine, when set, replaces it (limitsFor).
+		Limits:    Limits{CPUs: DefaultPoolCPUs(runtime.NumCPU(), os.Getenv)},
 		CacheRoot: filepath.Join(root, "crsp", "cache"),
 		KVMProbe:  ProbeKVM,
 		DiskFree:  HostDiskFree(filepath.Join(root, "crsp")),

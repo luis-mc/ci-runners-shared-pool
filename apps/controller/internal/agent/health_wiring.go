@@ -48,7 +48,7 @@ func (c Config) newHealth() *health.Monitor {
 	}
 	cfg := health.Config{
 		Env: health.NewEnv(healthBase{sys}), Volumes: vols, GitHubURL: gh, AgentVersion: c.Version,
-		StateFile: filepath.Join(c.DataDir, "health-state.json"),
+		StateFile: filepath.Join(c.DataDir, "health-state.json"), PoolUse: c.PoolUse,
 		Docker: func() (string, string) {
 			e := DetectEngine(sys)
 			if !e.Usable {

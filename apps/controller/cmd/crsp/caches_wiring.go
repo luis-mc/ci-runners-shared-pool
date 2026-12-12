@@ -133,6 +133,9 @@ func startPoolReconciler(b backend.Backend) {
 	}
 	reconcilerOnce.Do(func() {
 		go r.ReconcileLoop(context.Background(), 10*time.Minute)
+		if w, ok := b.(poolWatcher); ok {
+			startPoolWatch(w, slog.Default())
+		}
 		if h, ok := b.(poolVolumeHealer); ok {
 			go healPoolVolumes(context.Background(), slog.Default(), h, poolHealEvery)
 		}
