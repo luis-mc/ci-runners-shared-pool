@@ -36,6 +36,7 @@ type fakeDocker struct {
 	dnsWorks    map[string]bool
 	probes      [][]string
 	failStart   string
+	psFail      string // `docker ps -a` fails with this (OPS104)
 	failNetwork string
 	wineLine    string // `wine --version` prints wine-<line>; empty: wine is not there
 	wineBoots   int
@@ -71,6 +72,13 @@ type fakeC struct {
 	volOwner string            // uid:gid that owns the volumes; empty means the container's user
 	folders  map[string]string // runner folder name -> uid that owns it; absent: no such folder
 	busy     map[string]bool   // runner -> has a job (check-runner.sh leaves it)
+	// OPS104: what the engine's counters say, and how the container ended.
+	cpuPct   float64   // `docker stats` CPU, percent of one core
+	memUsed  int64     // `docker stats` memory used
+	exitCode int       // State.ExitCode
+	finished time.Time // State.FinishedAt; zero: never ran
+	startErr string    // `docker start` fails with this
+	starts   int       // `docker start` calls that worked
 }
 
 // user is the Config.User of the container: the --user of its run arguments.
@@ -195,6 +203,13 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 			}
 			return sys.Result{Stdout: fmt.Sprintf("%d %d\n", int64(cpus*1e9), int64(mem)*1024*1024)}
 		}
+		if strings.Contains(a[2], "State.ExitCode") {
+			at := "0001-01-01T00:00:00Z"
+			if !c.finished.IsZero() {
+				at = c.finished.UTC().Format(time.RFC3339Nano)
+			}
+			return sys.Result{Stdout: fmt.Sprintf("%d %s\n", c.exitCode, at)}
+		}
 		if strings.Contains(a[2], "Config.User") {
 			return sys.Result{Stdout: c.user() + " " + c.image + "\n"}
 		}
@@ -208,7 +223,11 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		return f.run(a, cmd.Stdin)
 	case "start":
 		if c, ok := f.containers[a[1]]; ok {
+			if c.startErr != "" {
+				return fail1(c.startErr)
+			}
 			c.running = true
+			c.starts++
 			return ok0()
 		}
 		return fail1("Error: No such container: " + a[1])
@@ -258,7 +277,42 @@ func (f *fakeDocker) handle(cmd sys.Command) sys.Result {
 		return ok0()
 	case "image":
 		return f.image(a)
+	case "stats": // OPS104: name, CPU percent, memory used / allowed
+		var names []string
+		for n, c := range f.containers {
+			if c.running {
+				names = append(names, n)
+			}
+		}
+		slices.Sort(names)
+		var out []string
+		for _, n := range names {
+			c := f.containers[n]
+			out = append(out, fmt.Sprintf("%s\t%.2f%%\t%dMiB / 8GiB", n, c.cpuPct, c.memUsed/(1<<20)))
+		}
+		return sys.Result{Stdout: strings.Join(out, "\n")}
 	case "ps":
+		if slices.Contains(a, "label="+LabelImage) { // OPS104: every pool container with its state
+			if f.psFail != "" {
+				return fail1(f.psFail)
+			}
+			var names []string
+			for n, c := range f.containers {
+				if c.key != "" || c.label != "" {
+					names = append(names, n)
+				}
+			}
+			slices.Sort(names)
+			var out []string
+			for _, n := range names {
+				state := "exited"
+				if f.containers[n].running {
+					state = "running"
+				}
+				out = append(out, n+"\t"+state)
+			}
+			return sys.Result{Stdout: strings.Join(out, "\n")}
+		}
 		if slices.Contains(a, "{{.Names}}") {
 			var names []string
 			for n, c := range f.containers {

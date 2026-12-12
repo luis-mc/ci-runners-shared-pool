@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
+	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machinehealth"
 )
 
@@ -176,7 +177,43 @@ func healthToAPI(v machinehealth.View) gen.MachineHealth {
 		}
 		out.Load = &hl
 	}
+	out.PoolUse = poolUseToAPI(r.GetPoolUse())
 	return out
+}
+
+// poolUseToAPI maps the pool containers' use (OPS104). A container that is
+// stopped has no CPU figure, and the report never turns a missing one into 0.
+func poolUseToAPI(p *agentv1.PoolUseHealth) *gen.HealthPoolUse {
+	if p == nil {
+		return nil
+	}
+	out := gen.HealthPoolUse{UnknownReason: reason(p.GetUnknownReason()), ReadAt: msTime(p.GetReadUnixMs())}
+	if !p.GetKnown() {
+		return &out
+	}
+	cs := []gen.HealthPoolContainer{}
+	for _, c := range p.GetContainers() {
+		hc := gen.HealthPoolContainer{Name: c.GetName(), Running: c.GetRunning(), GaveUp: hptr(c.GetGaveUp())}
+		if c.GetRunning() {
+			hc.CpuPct, hc.MemoryBytes = hptr(float32(c.GetCpuPct())), hptr(c.GetMemoryBytes())
+			hc.JobRunning, hc.SpinSeconds, hc.Spinning = hptr(c.GetJobRunning()), hptr(c.GetSpinSeconds()), hptr(c.GetSpinning())
+			if c.GetMemoryLimitBytes() > 0 {
+				hc.MemoryLimitBytes = hptr(c.GetMemoryLimitBytes())
+			}
+			if c.GetCpuLimit() > 0 {
+				hc.CpuLimit = hptr(float32(c.GetCpuLimit()))
+			}
+		}
+		cs = append(cs, hc)
+	}
+	out.Containers = &cs
+	starts := []gen.HealthPoolAutoStart{}
+	for _, a := range p.GetAutoStarts() {
+		starts = append(starts, gen.HealthPoolAutoStart{Container: a.GetContainer(), At: time.UnixMilli(a.GetAtUnixMs()).UTC(), Attempt: int(a.GetAttempt()),
+			Outcome: gen.HealthPoolAutoStartOutcome(a.GetOutcome()), ExitCode: hptr(int(a.GetExitCode())), Error: reason(a.GetError())})
+	}
+	out.AutoStarts = &starts
+	return &out
 }
 
 func statsToAPI(st machinehealth.Stats) gen.JobStatsSet {
