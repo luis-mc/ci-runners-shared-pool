@@ -1,0 +1,292 @@
+{
+ "url": "/pool/machines/issues?layout=current&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "MACHINES"
+ ],
+ "paneTitles": [
+  "MACHINE AND RUNNER SETUP ISSUES 0"
+ ],
+ "headings": [
+  "h2:MACHINE AND RUNNER SETUP ISSUES 0"
+ ],
+ "buttons": [
+  {
+   "text": "PROTOTYPE",
+   "box": [
+    84,
+    14,
+    50,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESEARCH",
+   "box": [
+    158,
+    14,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "PLAY",
+   "box": [
+    889,
+    14,
+    58,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESTART",
+   "box": [
+    1022,
+    14,
+    75,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    769,
+    192,
+    112,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "COMMANDS CTRL+K",
+   "box": [
+    977,
+    192,
+    149,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "LUIS-MC",
+   "box": [
+    1138,
+    192,
+    123,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "REPOSITORIES",
+   "box": [
+    24,
+    312,
+    100,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "POOL CONFIGURATION",
+   "box": [
+    148,
+    312,
+    143,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "MACHINES",
+   "box": [
+    315,
+    312,
+    72,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RUNNERS",
+   "box": [
+    412,
+    312,
+    65,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "LIST",
+   "box": [
+    24,
+    415,
+    44,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "DEFAULT SETTINGS",
+   "box": [
+    92,
+    415,
+    129,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "ISSUES",
+   "box": [
+    245,
+    415,
+    58,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "PROTOTYPE",
+     "selected": true,
+     "box": [
+      84,
+      14,
+      50,
+      44
+     ]
+    },
+    {
+     "text": "RESEARCH",
+     "selected": false,
+     "box": [
+      158,
+      14,
+      45,
+      44
+     ]
+    }
+   ],
+   "box": [
+    84,
+    14,
+    119,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "REPOSITORIES",
+     "selected": false,
+     "box": [
+      24,
+      312,
+      100,
+      44
+     ]
+    },
+    {
+     "text": "POOL CONFIGURATION",
+     "selected": false,
+     "box": [
+      148,
+      312,
+      143,
+      44
+     ]
+    },
+    {
+     "text": "MACHINES",
+     "selected": true,
+     "box": [
+      315,
+      312,
+      72,
+      44
+     ]
+    },
+    {
+     "text": "RUNNERS",
+     "selected": false,
+     "box": [
+      412,
+      312,
+      65,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    312,
+    1237,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "LIST",
+     "selected": false,
+     "box": [
+      24,
+      415,
+      44,
+      44
+     ]
+    },
+    {
+     "text": "DEFAULT SETTINGS",
+     "selected": false,
+     "box": [
+      92,
+      415,
+      129,
+      44
+     ]
+    },
+    {
+     "text": "ISSUES",
+     "selected": true,
+     "box": [
+      245,
+      415,
+      58,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    415,
+    1237,
+    45
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 900,
+ "release": "C",
+ "layout": "current",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-machines-issues"
+}

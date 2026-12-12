@@ -1,0 +1,220 @@
+/* LOOK278 (D516 to D519): the Terminal layout as a real 80s terminal. Shape only (the three machine colours are
+   `snap/ui/layouts/current/eighties.tokens.css`): a bitmap terminal face for all text (VT323, SIL Open Font License 1.1,
+   Peter Hull; fonts/VT323.ttf), type snapped to a character grid, upper-case headings, tabs and column heads, box-drawing
+   frames (single line, double line on a section), reverse video for the chosen tab, row and button, a block cursor
+   after the page title. Then the CRT layer, on every layout (LOOK280; `data-crt` on the root: off, subtle, full), animation off under
+   prefers-reduced-motion. Layout positions and the gap tokens are not touched. */
+@font-face {
+  font-family: 'Terminal VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/VT323.ttf') format('truetype');
+}
+:root[data-layout='current'] {
+  --ds-font-body:
+    'Terminal VT323', 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --ds-font-mono: var(--ds-font-body);
+  --ds-radius-round: 0;
+  /* the bitmap face is small for its size: the type scale lifts it to the size of the old face, the cell is one line */
+  --ds-type-scale: 1.1;
+  --e-cell: 1ch;
+  --e-line: 1.15;
+  font-variant-ligatures: none;
+  font-smooth: never;
+  -webkit-font-smoothing: none;
+}
+:root[data-layout='current'] body {
+  line-height: var(--e-line);
+  letter-spacing: 0;
+}
+/* upper case: the words that name a place or a column */
+:root[data-layout='current']
+  :is(
+    .ds-h1,
+    .ds-h2,
+    .ds-pane__title,
+    .ds-tab,
+    .ds-topmenu__link,
+    .ds-table th,
+    .ds-field > label,
+    .ds-button,
+    .ds-chip
+  ) {
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+/* the block cursor after the page title (still in Subtle, blinking in Full) */
+:root[data-layout='current'] .ds-h1::after {
+  content: '\2588';
+  display: inline-block;
+  margin-inline-start: 0.35ch;
+  color: var(--ds-color-primary);
+  font-weight: 400;
+}
+/* box-drawing frames: a pane is a single line, a section that holds panes a double line */
+:root[data-layout='current'] .ds-pane {
+  border-radius: 0;
+}
+:root[data-layout='current'] .ds-pane:has(> h2.ds-pane__title) {
+  border-style: double;
+  border-width: 3px;
+}
+:root[data-layout='current'] .ds-pane__title::before {
+  content: '\2524 ' / '';
+}
+:root[data-layout='current'] .ds-pane__title::after {
+  content: ' \251C' / '';
+}
+:root[data-layout='current'] :is(.ds-button, .ds-chip, input, select, textarea) {
+  border-radius: 0;
+}
+/* reverse video: the chosen tab, the open menu place, the primary button, the hovered button */
+:root[data-layout='current'] .ds-tab[aria-selected='true'],
+:root[data-layout='current'] .ds-topmenu__link[aria-current='page'] {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+}
+:root[data-layout='current'] .ds-tab[aria-selected='true'] *,
+:root[data-layout='current'] .ds-topmenu__link[aria-current='page'] * {
+  color: inherit;
+}
+:root[data-layout='current'] .ds-tab[aria-selected='true']::after,
+:root[data-layout='current'] .ds-topmenu__link[aria-current='page']::after {
+  display: none;
+}
+:root[data-layout='current'] .ds-button:not(:disabled):hover,
+:root[data-layout='current'] .ds-chip[aria-pressed='true'] {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+  border-color: var(--ds-color-primary);
+  outline: none;
+}
+:root[data-layout='current'] .ds-chip[aria-pressed='true'] .ds-chip__meta {
+  color: inherit;
+}
+:root[data-layout='current'] :is(tr, [role='row'], [role='option'])[aria-selected='true'],
+:root[data-layout='current'] :is(tr, [role='row'])[aria-current='true'] {
+  color: var(--ds-color-on-primary);
+  background: var(--ds-color-primary);
+}
+:root[data-layout='current']
+  :is(tr, [role='row'], [role='option'])[aria-selected='true']
+  :is(*, a) {
+  color: inherit;
+}
+
+/* ---- the CRT layer (every layout; the ONE source of CRT effects, keyed on `data-crt`, never on a palette; LOOK284) ----
+   Off: nothing. Subtle: calm lit scanlines, a small halo on text, a mild vignette. Full: stronger lit lines with dark gaps,
+   bloom on text and bright fills, a deep vignette, a curved-glass sheen top-left, the rounded inset frame, a slow rolling
+   band and a gentle flicker. Two fixed overlays that take no clicks: :root::before the lit lines, :root::after the glass.
+   The tints come from the scheme's own text and primary tokens, so a dark page shows lit lines and a light one dark lines. */
+:root:is([data-crt='subtle'], [data-crt='full'])::before,
+:root:is([data-crt='subtle'], [data-crt='full'])::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+:root:is([data-crt='subtle'], [data-crt='full'])::before {
+  z-index: 2147482999;
+}
+:root:is([data-crt='subtle'], [data-crt='full'])::after {
+  z-index: 2147483000;
+}
+/* the browser sets text-shadow: none on buttons and form fields; let them take the glow like all other text */
+:root:is([data-crt='subtle'], [data-crt='full']) :is(button, input, select, textarea) {
+  text-shadow: inherit;
+}
+/* an inverse bar (dark letters on a lit fill) keeps clean letters; the fill itself blooms instead */
+:root:is([data-crt='subtle'], [data-crt='full'])
+  :is(.ds-pane__title, .ds-kbd, .ds-header__product, .ds-button:hover, .ds-stat[data-tone='problem'] *) {
+  text-shadow: none;
+}
+:root[data-crt='subtle'] body {
+  text-shadow: 0 0 3px color-mix(in srgb, var(--ds-color-text) 45%, transparent);
+}
+:root[data-crt='subtle']::before {
+  background: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--ds-color-text) 5%, transparent) 0 1px,
+    transparent 1px 2px,
+    rgba(0, 0, 0, 0.1) 2px 3px
+  );
+}
+:root[data-crt='subtle']::after {
+  background: radial-gradient(ellipse at center, transparent 66%, rgba(0, 0, 0, 0.12) 100%);
+}
+:root[data-crt='full'] body {
+  text-shadow:
+    0 0 3px color-mix(in srgb, var(--ds-color-text) 75%, transparent),
+    0 0 10px color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+:root[data-crt='full']::before {
+  background:
+    linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--ds-color-primary) 6%, transparent) 50%,
+      transparent
+    )
+      0 0 / 100% 18vh no-repeat,
+    repeating-linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--ds-color-text) 7%, transparent) 0 1px,
+      transparent 1px 2px,
+      rgba(0, 0, 0, 0.28) 2px 3px
+    );
+  animation: e-roll 9s linear infinite;
+}
+:root[data-crt='full']::after {
+  border-radius: 22px / 18px;
+  background:
+    radial-gradient(
+      ellipse 60% 45% at 18% 12%,
+      rgba(255, 255, 255, 0.04),
+      transparent 70%
+    ),
+    radial-gradient(ellipse at center, transparent 66%, rgba(0, 0, 0, 0.2) 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(0, 0, 0, 0.5),
+    inset 0 0 50px rgba(0, 0, 0, 0.2);
+  animation: e-flicker 0.14s steps(2) infinite;
+}
+/* bloom: bright fills (inverse bars, buttons, chips, key caps, the product mark) glow in the scheme's primary */
+:root[data-crt='subtle'] :is(.ds-pane__title, .ds-button, .ds-chip, .ds-kbd, .ds-header__product) {
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ds-color-primary) 35%, transparent));
+}
+:root[data-crt='full'] :is(.ds-pane__title, .ds-button, .ds-chip, .ds-kbd, .ds-header__product) {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ds-color-primary) 70%, transparent));
+}
+:root[data-crt='full'] .ds-h1::after {
+  animation: tc-blink 1.1s steps(1) infinite;
+}
+@keyframes e-roll {
+  from {
+    background-position:
+      0 -20vh,
+      0 0;
+  }
+  to {
+    background-position:
+      0 110vh,
+      0 0;
+  }
+}
+@keyframes e-flicker {
+  0% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:is([data-crt='subtle'], [data-crt='full'])::after,
+  :root:is([data-crt='subtle'], [data-crt='full']) .ds-view-frame__crt,
+  :root[data-layout='current'] .ds-h1::after {
+    animation: none;
+  }
+}

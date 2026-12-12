@@ -1,0 +1,342 @@
+{
+ "url": "/runs/checks/1af43dc?layout=current&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "RUNNER POOL: RETRY A LOST JOB ONCE"
+ ],
+ "paneTitles": [
+  "CHECKS 8"
+ ],
+ "headings": [
+  "h2:CHECKS 8"
+ ],
+ "buttons": [
+  {
+   "text": "PROTOTYPE",
+   "box": [
+    84,
+    4,
+    50,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESEARCH",
+   "box": [
+    158,
+    4,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "PLAY",
+   "box": [
+    16,
+    61,
+    58,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESTART",
+   "box": [
+    149,
+    61,
+    75,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    534,
+    72,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "COMMANDS",
+   "box": [
+    175,
+    490,
+    79,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "LUIS-MC",
+   "box": [
+    263,
+    490,
+    99,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "MENU: POOL",
+   "box": [
+    16,
+    602,
+    106,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "REPOSITORIES",
+   "box": [
+    16,
+    654,
+    100,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "TIMELINE",
+   "box": [
+    140,
+    654,
+    72,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "BOARD",
+   "box": [
+    237,
+    654,
+    51,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RADAR",
+   "box": [
+    16,
+    698,
+    51,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "POOL MAP",
+   "box": [
+    91,
+    698,
+    72,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "HISTORY",
+   "box": [
+    188,
+    698,
+    65,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "OPEN THE FAILED STEP",
+   "box": [
+    44,
+    992,
+    177,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "SORT ↕",
+   "box": [
+    265,
+    1095,
+    82,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Result ↕",
+   "box": [
+    31,
+    1167,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "OPEN THE FAILED STEP",
+   "box": [
+    16,
+    752,
+    346,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Result ↕",
+    "NAME",
+    "WHAT HAPPENED",
+    "RUNS ON",
+    "NEEDED TO MERGE",
+    "TIME"
+   ],
+   "rows": 8,
+   "box": [
+    31,
+    1147,
+    316,
+    362
+   ]
+  }
+ ],
+ "rowCount": 8,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "PROTOTYPE",
+     "selected": true,
+     "box": [
+      84,
+      4,
+      50,
+      44
+     ]
+    },
+    {
+     "text": "RESEARCH",
+     "selected": false,
+     "box": [
+      158,
+      4,
+      45,
+      44
+     ]
+    }
+   ],
+   "box": [
+    84,
+    4,
+    119,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "REPOSITORIES",
+     "selected": false,
+     "box": [
+      16,
+      654,
+      100,
+      44
+     ]
+    },
+    {
+     "text": "TIMELINE",
+     "selected": true,
+     "box": [
+      140,
+      654,
+      72,
+      44
+     ]
+    },
+    {
+     "text": "BOARD",
+     "selected": false,
+     "box": [
+      237,
+      654,
+      51,
+      44
+     ]
+    },
+    {
+     "text": "RADAR",
+     "selected": false,
+     "box": [
+      16,
+      698,
+      51,
+      44
+     ]
+    },
+    {
+     "text": "POOL MAP",
+     "selected": false,
+     "box": [
+      91,
+      698,
+      72,
+      44
+     ]
+    },
+    {
+     "text": "HISTORY",
+     "selected": false,
+     "box": [
+      188,
+      698,
+      65,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    654,
+    346,
+    89
+   ]
+  }
+ ],
+ "status": [
+  "8 checks, 1 failed."
+ ],
+ "actionBar": [
+  {
+   "text": "8 checks, 1 failed. OPEN THE FAILED STEP",
+   "box": [
+    16,
+    683,
+    346,
+    125
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 1708,
+ "release": "B",
+ "layout": "current",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "checks"
+}

@@ -1,0 +1,411 @@
+{
+ "url": "/pool/history?layout=radar&t=184&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Runs"
+ ],
+ "paneTitles": [
+  "Finished runs 38"
+ ],
+ "headings": [
+  "h2:Finished runs 38"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    76,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    4,
+    67,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:56",
+   "box": [
+    28,
+    500,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    138,
+    522,
+    91,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    522,
+    117,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Pool",
+   "box": [
+    16,
+    600,
+    118,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    652,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    154,
+    652,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    259,
+    652,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    16,
+    696,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    97,
+    696,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    202,
+    696,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runs",
+   "box": [
+    16,
+    798,
+    51,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Jobs",
+   "box": [
+    67,
+    798,
+    50,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Full screen f",
+   "box": [
+    204,
+    798,
+    158,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Filters",
+   "box": [
+    16,
+    850,
+    93,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Sort: Started ▼ , descending",
+   "box": [
+    191,
+    927,
+    158,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Status ↕",
+   "box": [
+    29,
+    999,
+    61,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repository ↕",
+   "box": [
+    41,
+    1072,
+    94,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Run ↕",
+   "box": [
+    41,
+    1145,
+    36,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Branch or PR ↕",
+   "box": [
+    41,
+    1218,
+    110,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Jobs ↕",
+   "box": [
+    41,
+    1291,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Took ↕",
+   "box": [
+    41,
+    1364,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Started ▼",
+   "box": [
+    41,
+    1437,
+    69,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Status ↕",
+    "Repository ↕",
+    "Run ↕",
+    "Branch or PR ↕",
+    "Jobs ↕",
+    "Took ↕",
+    "Started ▼"
+   ],
+   "rows": 38,
+   "box": [
+    29,
+    979,
+    320,
+    3748
+   ]
+  }
+ ],
+ "rowCount": 38,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      76,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      4,
+      67,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    167,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      652,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": false,
+     "box": [
+      154,
+      652,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      259,
+      652,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      16,
+      696,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      97,
+      696,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "History",
+     "selected": true,
+     "box": [
+      202,
+      696,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    652,
+    346,
+    89
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 4822,
+ "release": "B",
+ "layout": "radar",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "pool-history-runs"
+}

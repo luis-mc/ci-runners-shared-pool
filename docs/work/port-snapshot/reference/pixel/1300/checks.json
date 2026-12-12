@@ -1,0 +1,322 @@
+{
+ "url": "/runs/checks/1af43dc?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Runner pool: retry a lost job once"
+ ],
+ "paneTitles": [
+  "CHECKS 8"
+ ],
+ "headings": [
+  "h2:CHECKS 8"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    16,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    201,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    964,
+    201,
+    146,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1122,
+    201,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    24,
+    347,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    162,
+    347,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    267,
+    347,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    348,
+    347,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    429,
+    347,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    534,
+    347,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open the failed step",
+   "box": [
+    1046,
+    531,
+    199,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Result ↕",
+   "box": [
+    42,
+    649,
+    61,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open the failed step",
+   "box": [
+    1062,
+    796,
+    199,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Result ↕",
+    "Name",
+    "What happened",
+    "Runs on",
+    "Needed to merge",
+    "Time"
+   ],
+   "rows": 8,
+   "box": [
+    42,
+    637,
+    1201,
+    631
+   ]
+  }
+ ],
+ "rowCount": 8,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      16,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      24,
+      347,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": true,
+     "box": [
+      162,
+      347,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      267,
+      347,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      348,
+      347,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      429,
+      347,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      534,
+      347,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    347,
+    1237,
+    46
+   ]
+  }
+ ],
+ "status": [
+  "8 checks, 1 failed."
+ ],
+ "actionBar": [
+  {
+   "text": "8 checks, 1 failed. Open the failed step",
+   "box": [
+    24,
+    782,
+    1237,
+    70
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1421,
+ "release": "B",
+ "layout": "pixel",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "checks"
+}

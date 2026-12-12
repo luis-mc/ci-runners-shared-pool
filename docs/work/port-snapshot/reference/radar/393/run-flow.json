@@ -1,0 +1,458 @@
+{
+ "url": "/runs/8000001?tab=flow&layout=radar&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Runner pool: retry a lost job once · CI #1894 · ci-runners-shared-pool"
+ ],
+ "paneTitles": [],
+ "headings": [],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    76,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    4,
+    67,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    500,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    138,
+    522,
+    91,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    522,
+    117,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Pool",
+   "box": [
+    16,
+    600,
+    118,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    652,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    154,
+    652,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    259,
+    652,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    16,
+    696,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    97,
+    696,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    202,
+    696,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel run",
+   "box": [
+    16,
+    887,
+    167,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "See it on GitHub",
+   "box": [
+    195,
+    887,
+    167,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Jobs",
+   "box": [
+    16,
+    1193,
+    69,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Hide",
+   "box": [
+    301,
+    1307,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    16,
+    1437,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Flow",
+   "box": [
+    121,
+    1437,
+    49,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Info",
+   "box": [
+    194,
+    1437,
+    49,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ lint passed · 1 min 11 s",
+   "box": [
+    16,
+    1522,
+    346,
+    55
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ secret scan passed · 45 s",
+   "box": [
+    16,
+    1585,
+    346,
+    55
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ go test (controller) passed · 4 min 33 s after: lint, secret scan",
+   "box": [
+    16,
+    1648,
+    346,
+    71
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✕ go test (agent, windows) failed · 1 min 59 s after: lint, secret scan",
+   "box": [
+    16,
+    1727,
+    346,
+    71
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ web typecheck passed · 1 min 35 s after: lint, secret scan",
+   "box": [
+    16,
+    1807,
+    346,
+    71
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ web unit tests passed · 2 min 7 s after: lint, secret scan",
+   "box": [
+    16,
+    1886,
+    346,
+    71
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶ e2e (console) running · 5 min 39 s after: go test (controller), go test (agent, windows), web typecheck, web unit tests",
+   "box": [
+    16,
+    1965,
+    346,
+    88
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶ e2e (installer) running · 6 min 1 s after: go test (controller), go test (agent, windows), web typecheck, web unit tests",
+   "box": [
+    16,
+    2061,
+    346,
+    88
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      76,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      4,
+      67,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    167,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      652,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": true,
+     "box": [
+      154,
+      652,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      259,
+      652,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      16,
+      696,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      97,
+      696,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      202,
+      696,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    652,
+    346,
+    89
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Timeline",
+     "selected": false,
+     "box": [
+      16,
+      1437,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Flow",
+     "selected": true,
+     "box": [
+      121,
+      1437,
+      49,
+      44
+     ]
+    },
+    {
+     "text": "Info",
+     "selected": false,
+     "box": [
+      194,
+      1437,
+      49,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    1437,
+    346,
+    45
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 2217,
+ "release": "B",
+ "layout": "radar",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "run-flow"
+}

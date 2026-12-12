@@ -1,0 +1,410 @@
+{
+ "url": "/pool/repositories?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Repositories"
+ ],
+ "paneTitles": [
+  "REPOSITORIES 9",
+  "REPOSITORY ISSUES 0"
+ ],
+ "headings": [
+  "h2:REPOSITORIES 9",
+  "h2:REPOSITORY ISSUES 0"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    16,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    201,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    964,
+    201,
+    146,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1122,
+    201,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    24,
+    347,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    162,
+    347,
+    163,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    349,
+    347,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    454,
+    347,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "All",
+   "box": [
+    389,
+    475,
+    44,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Needs you",
+   "box": [
+    437,
+    475,
+    93,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Using the pool",
+   "box": [
+    535,
+    475,
+    134,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Not using the pool",
+   "box": [
+    673,
+    475,
+    167,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repository ↕",
+   "box": [
+    42,
+    561,
+    94,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "State ↕",
+   "box": [
+    476,
+    561,
+    53,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runs on ↕",
+   "box": [
+    732,
+    561,
+    69,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    631,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    701,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    771,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    841,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    911,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    981,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    1051,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    1121,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Turn off",
+   "box": [
+    1054,
+    1191,
+    101,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "×",
+   "box": [
+    1183,
+    1329,
+    44,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Repository ↕",
+    "State ↕",
+    "Runs on ↕",
+    "Action"
+   ],
+   "rows": 9,
+   "box": [
+    42,
+    549,
+    1201,
+    700
+   ]
+  }
+ ],
+ "rowCount": 9,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      16,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": true,
+     "box": [
+      24,
+      347,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      162,
+      347,
+      163,
+      44
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      349,
+      347,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      454,
+      347,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    347,
+    1237,
+    46
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1564,
+ "release": "C",
+ "layout": "pixel",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-repositories"
+}

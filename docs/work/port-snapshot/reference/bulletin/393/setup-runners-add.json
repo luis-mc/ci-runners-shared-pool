@@ -1,0 +1,312 @@
+{
+ "url": "/pool/runners/add?layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "ADD RUNNERS"
+ ],
+ "paneTitles": [
+  "RUNNERS TO ADD"
+ ],
+ "headings": [
+  "h2:RUNNERS TO ADD"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    4,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    26,
+    545,
+    54,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    136,
+    567,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    567,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Setup",
+   "box": [
+    14,
+    651,
+    350,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    14,
+    711,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    167,
+    711,
+    196,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    14,
+    747,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    134,
+    747,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "1 Runners",
+   "box": [
+    14,
+    854,
+    100,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "2 Review",
+   "box": [
+    122,
+    854,
+    91,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "3 Registering",
+   "box": [
+    221,
+    854,
+    133,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "4 Done",
+   "box": [
+    14,
+    906,
+    74,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "1",
+   "box": [
+    34,
+    1870,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Back",
+   "box": [
+    14,
+    702,
+    350,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Next",
+   "box": [
+    14,
+    646,
+    350,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      4,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      14,
+      711,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      167,
+      711,
+      196,
+      32
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      14,
+      747,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": true,
+     "box": [
+      134,
+      747,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    14,
+    711,
+    350,
+    69
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [
+  {
+   "text": "Back Next",
+   "box": [
+    14,
+    633,
+    350,
+    125
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 2463,
+ "release": "C",
+ "layout": "bulletin",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "setup-runners-add"
+}

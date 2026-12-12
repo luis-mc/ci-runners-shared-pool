@@ -1,0 +1,12 @@
+import { createRequire } from 'node:module';
+const require = createRequire('C:/Users/Luis/AppData/Local/Temp/claude/794ea5571bcdd477/8d9789fe-96f1-4364-a479-6b58067a77ad/scratchpad/rev1204/apps/ci-run-prototype/package.json');
+const { chromium } = require('@playwright/test');
+const b=await chromium.launch(); const p=await b.newPage(); await p.setViewportSize({width:1300,height:900});
+await p.goto('http://127.0.0.1:5291/pool/machines?layout=current&pause=1'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(800);
+const href=await p.locator('table a[href*="/pool/machines/"]').first().getAttribute('href'); console.log('URL',href);
+await p.goto('http://127.0.0.1:5291'+href+(href.includes('?')?'&':'?')+'layout=current&pause=1'); await p.waitForLoadState('networkidle'); await p.waitForTimeout(1000);
+for (const d of await p.locator('details').all()) await d.evaluate(e=>e.open=true);
+await p.waitForTimeout(500);
+await p.screenshot({path:'l292/machine-more.png',fullPage:true});
+const main=await p.locator('main').innerText(); console.log(main);
+await b.close();

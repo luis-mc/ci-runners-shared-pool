@@ -1,0 +1,288 @@
+{
+ "url": "/pool/machines/gameroompc/restart?layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "RESTART THE SERVICE"
+ ],
+ "paneTitles": [],
+ "headings": [],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    4,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    26,
+    545,
+    54,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    136,
+    567,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    567,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Setup",
+   "box": [
+    14,
+    651,
+    350,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    14,
+    711,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    167,
+    711,
+    196,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    14,
+    747,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    134,
+    747,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ Review",
+   "box": [
+    14,
+    854,
+    91,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "✓ Restarting",
+   "box": [
+    113,
+    854,
+    125,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "3 Done",
+   "box": [
+    246,
+    854,
+    74,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Back",
+   "box": [
+    14,
+    702,
+    350,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Start again",
+   "box": [
+    14,
+    646,
+    350,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      4,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      14,
+      711,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      167,
+      711,
+      196,
+      32
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": true,
+     "box": [
+      14,
+      747,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      134,
+      747,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    14,
+    711,
+    350,
+    69
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [
+  {
+   "text": "Back Start again",
+   "box": [
+    14,
+    633,
+    350,
+    125
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 1341,
+ "release": "C",
+ "layout": "bulletin",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "setup-machine-restart"
+}

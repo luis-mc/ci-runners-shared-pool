@@ -1,0 +1,47 @@
+/* Pixel over the shared frame: a small yard of tiles. Main's pixel.css (no corners, 2 px edges, hard offset shadows,
+   tile menu, plates) already applies under `layout-pixel`. Main's frame added a cartridge strip (the product in a
+   5 by 7 bitmap face and one bot); here the header is the Terminal topbar in Pixel's colours (LOOK257). */
+/* LOOK277: the pane's title sits on its top border and reaches above it; the stepped corners must not clip it, so the cut
+   shape runs up past the title (3rem) between the two top steps and keeps the step only at the corners. */
+:root[data-layout='pixel'] .ds-pane {
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px -3rem,
+    calc(100% - 4px) -3rem,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+:root[data-layout='pixel'] .ds-tab[aria-selected='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-block-end-color: transparent;
+}
+:root[data-layout='pixel'] .ds-tab {
+  padding-inline: var(--ds-space-2);
+}
+:root[data-layout='pixel'] .ds-keyhints {
+  border-block-start: 0;
+  background:
+    repeating-conic-gradient(var(--ds-color-divider) 0 25%, transparent 0 50%) left top /
+      8px 8px repeat-x,
+    var(--ds-color-page);
+  padding-block-start: calc(var(--ds-space-2) + 8px);
+}
+
+/* LOOK277: the logo starts at the page's left edge (the cartridge indent of main's frame is not drawn here), and the
+   number of the open tab keeps the contrast of its label (it is the label's colour, not a muted one). */
+:root[data-layout='pixel'] .ds-header__frame {
+  padding-inline: var(--ds-page-gutter);
+}
+:root[data-layout='pixel'] .ds-topmenu__link[aria-current] .ds-topmenu__num {
+  color: inherit;
+  opacity: 1;
+}

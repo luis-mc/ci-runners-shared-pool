@@ -1,0 +1,1034 @@
+{
+ "url": "/pool/map?layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "POOL MAP"
+ ],
+ "paneTitles": [
+  "POOL MAP 20"
+ ],
+ "headings": [
+  "h2:POOL MAP 20",
+  "h3:Demand tree: what asks for work",
+  "h3:Supply tree: what you own"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    4,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    26,
+    545,
+    54,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    136,
+    567,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    567,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Pool",
+   "box": [
+    14,
+    651,
+    350,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    14,
+    711,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    167,
+    711,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    14,
+    747,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    109,
+    747,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    203,
+    747,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    14,
+    783,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Full screen f",
+   "box": [
+    210,
+    916,
+    154,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Filters",
+   "box": [
+    14,
+    968,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    1299,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ luis-mc/moobable",
+   "box": [
+    51,
+    1299,
+    175,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ build (macos, arm64)",
+   "box": [
+    62,
+    1333,
+    166,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ app smoke (macos)",
+   "box": [
+    62,
+    1366,
+    157,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ Release build",
+   "box": [
+    62,
+    1400,
+    146,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● web e2e (shard 8 of 12)",
+   "box": [
+    62,
+    1434,
+    242,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● web e2e (shard 9 of 12)",
+   "box": [
+    62,
+    1467,
+    242,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● web e2e (shard 10 of 12)",
+   "box": [
+    62,
+    1501,
+    252,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● web e2e (shard 11 of 12)",
+   "box": [
+    62,
+    1534,
+    252,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● web e2e (shard 12 of 12)",
+   "box": [
+    62,
+    1568,
+    252,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● app smoke (macos)",
+   "box": [
+    62,
+    1601,
+    185,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    1635,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ luis-mc/ci-runners-shared-pool",
+   "box": [
+    51,
+    1635,
+    293,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ E2E (memory heavy)",
+   "box": [
+    62,
+    1669,
+    179,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● e2e (console)",
+   "box": [
+    62,
+    1702,
+    146,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● e2e (installer)",
+   "box": [
+    62,
+    1736,
+    165,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    1769,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ luis-mc/dev-standards",
+   "box": [
+    51,
+    1769,
+    223,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ link check",
+   "box": [
+    62,
+    1803,
+    117,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ Windows installer",
+   "box": [
+    62,
+    1837,
+    136,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● plugin tests",
+   "box": [
+    62,
+    1870,
+    137,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    1904,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ luis-mc/home-automation",
+   "box": [
+    51,
+    1904,
+    242,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ GPU inference tests",
+   "box": [
+    62,
+    1937,
+    137,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● validate config",
+   "box": [
+    62,
+    1971,
+    165,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    2005,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ luis-mc/comics-organizer",
+   "box": [
+    51,
+    2005,
+    252,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ Docs build",
+   "box": [
+    62,
+    2038,
+    117,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    2072,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ luis-mc/personal-finances-management",
+   "box": [
+    51,
+    2072,
+    293,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ Package",
+   "box": [
+    62,
+    2105,
+    89,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    2139,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ luis-mc/shared-product-framework",
+   "box": [
+    51,
+    2139,
+    293,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷ Lint and unit tests",
+   "box": [
+    62,
+    2173,
+    163,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    34,
+    2240,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ crsp",
+   "box": [
+    51,
+    2240,
+    60,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    62,
+    2273,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ Windows x64 2 machines",
+   "box": [
+    80,
+    2273,
+    227,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    91,
+    2307,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● GameRoomPC 5/6",
+   "box": [
+    108,
+    2307,
+    150,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 1 Ephemeral · web e2e (shard 9 of 12)",
+   "box": [
+    120,
+    2341,
+    225,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 2 Ephemeral · web e2e (shard 10 of 12)",
+   "box": [
+    120,
+    2374,
+    225,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 3 Ephemeral · web e2e (shard 11 of 12)",
+   "box": [
+    120,
+    2408,
+    225,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 4 Ephemeral · e2e (console)",
+   "box": [
+    120,
+    2441,
+    225,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 5 Ephemeral · plugin tests",
+   "box": [
+    120,
+    2475,
+    225,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 6 free",
+   "box": [
+    120,
+    2509,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    91,
+    2542,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● Windows build box 1/3",
+   "box": [
+    108,
+    2542,
+    217,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 1 Persistent · e2e (installer)",
+   "box": [
+    120,
+    2576,
+    224,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 2 free",
+   "box": [
+    120,
+    2609,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 3 free",
+   "box": [
+    120,
+    2643,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    62,
+    2676,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ Linux x64 1 machine",
+   "box": [
+    80,
+    2676,
+    198,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    91,
+    2710,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● Linux server 2/6",
+   "box": [
+    108,
+    2710,
+    169,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 1 Ephemeral · web e2e (shard 8 of 12)",
+   "box": [
+    120,
+    2744,
+    224,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 2 Ephemeral · web e2e (shard 12 of 12)",
+   "box": [
+    120,
+    2777,
+    224,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 3 free",
+   "box": [
+    120,
+    2811,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 4 free",
+   "box": [
+    120,
+    2844,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 5 free",
+   "box": [
+    120,
+    2878,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 6 free",
+   "box": [
+    120,
+    2912,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    62,
+    2945,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ Linux arm64 1 machine",
+   "box": [
+    80,
+    2945,
+    217,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    91,
+    2979,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● Raspberry Pi 5 1/2",
+   "box": [
+    108,
+    2979,
+    189,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 1 Persistent · validate config",
+   "box": [
+    120,
+    3012,
+    224,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 2 free",
+   "box": [
+    120,
+    3046,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    62,
+    3080,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ macOS arm64 1 machine",
+   "box": [
+    80,
+    3080,
+    217,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▾",
+   "box": [
+    91,
+    3113,
+    17,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● Mac mini 1/3",
+   "box": [
+    109,
+    3113,
+    131,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● slot 1 Persistent · app smoke (macos)",
+   "box": [
+    120,
+    3147,
+    224,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 2 free",
+   "box": [
+    120,
+    3180,
+    121,
+    34
+   ],
+   "disabled": false
+  },
+  {
+   "text": "○ slot 3 free",
+   "box": [
+    120,
+    3214,
+    121,
+    34
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      4,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      14,
+      711,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": false,
+     "box": [
+      167,
+      711,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      14,
+      747,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      109,
+      747,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": true,
+     "box": [
+      203,
+      747,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      14,
+      783,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    14,
+    711,
+    350,
+    105
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 3432,
+ "release": "B",
+ "layout": "bulletin",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "pool-map"
+}

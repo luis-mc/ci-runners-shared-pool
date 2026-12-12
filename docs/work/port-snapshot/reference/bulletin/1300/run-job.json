@@ -1,0 +1,488 @@
+{
+ "url": "/runs/8000001/jobs/9000034?layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "RUNNER POOL: RETRY A LOST JOB ONCE · CI #1894 · CI-RUNNERS-SHARED-POOL"
+ ],
+ "paneTitles": [],
+ "headings": [],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    16,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    209,
+    92,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    969,
+    209,
+    148,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1128,
+    209,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    18,
+    355,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    171,
+    355,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    291,
+    355,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    386,
+    355,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    480,
+    355,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    600,
+    355,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel run",
+   "box": [
+    821,
+    497,
+    120,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "See it on GitHub",
+   "box": [
+    953,
+    497,
+    170,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Debug shell",
+   "box": [
+    1135,
+    497,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "≡ Run Summary",
+   "box": [
+    18,
+    650,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ lint 1 min 11 s",
+   "box": [
+    18,
+    707,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ secret scan 45 s",
+   "box": [
+    18,
+    755,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ go test (controller) 4 min 33 s",
+   "box": [
+    18,
+    803,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✕ go test (agent, windows) 1 min 59 s",
+   "box": [
+    18,
+    851,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ web typecheck 1 min 35 s",
+   "box": [
+    18,
+    899,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ web unit tests 2 min 7 s",
+   "box": [
+    18,
+    947,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶ e2e (console) 5 min 39 s",
+   "box": [
+    18,
+    995,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶ e2e (installer) 6 min 1 s",
+   "box": [
+    18,
+    1043,
+    320,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Steps",
+   "box": [
+    370,
+    650,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Info",
+   "box": [
+    465,
+    650,
+    78,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Expand all",
+   "box": [
+    390,
+    799,
+    92,
+    23
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Collapse all",
+   "box": [
+    486,
+    799,
+    106,
+    23
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ Set up job 2 min",
+   "box": [
+    390,
+    870,
+    857,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ Run actions/checkout@v5 3 min 12 s",
+   "box": [
+    390,
+    914,
+    857,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶ Install dependencies 49 s",
+   "box": [
+    390,
+    958,
+    857,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶Run pnpm install --frozen-lockfile (127 lines)",
+   "box": [
+    431,
+    1007,
+    348,
+    19
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 6,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      16,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      18,
+      355,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": true,
+     "box": [
+      171,
+      355,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      291,
+      355,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      386,
+      355,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      480,
+      355,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      600,
+      355,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    355,
+    1249,
+    33
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Steps",
+     "selected": true,
+     "box": [
+      370,
+      650,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Info",
+     "selected": false,
+     "box": [
+      465,
+      650,
+      78,
+      32
+     ]
+    }
+   ],
+   "box": [
+    370,
+    650,
+    897,
+    33
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1303,
+ "release": "B",
+ "layout": "bulletin",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "run-job"
+}

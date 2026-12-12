@@ -1,0 +1,142 @@
+{
+ "url": "/?layout=radar&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "CRSP"
+ ],
+ "paneTitles": [
+  "Repositories 9",
+  "Runs now 5",
+  "Jobs now 13",
+  "Machines 5",
+  "Runners 20",
+  "Warnings and errors 0"
+ ],
+ "headings": [
+  "h3:Repositories 9",
+  "h3:Runs now 5",
+  "h3:Jobs now 13",
+  "h3:Machines 5",
+  "h3:Runners 20",
+  "h3:Warnings and errors 0"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    76,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    16,
+    67,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    814,
+    175,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    976,
+    175,
+    144,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1132,
+    175,
+    125,
+    36
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      76,
+      36
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      16,
+      67,
+      36
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    167,
+    37
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1180,
+ "release": "B",
+ "layout": "radar",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "overview"
+}

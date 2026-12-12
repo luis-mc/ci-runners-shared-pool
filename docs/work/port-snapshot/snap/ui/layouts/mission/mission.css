@@ -1,0 +1,1619 @@
+/*
+ * The Mission Control layout (slug `mission`, CRSP483). A control room: the areas in a rail of numbered key caps at the
+ * left with the sub-pages under the open one, one status sentence across the top of the page with a bar in the colour
+ * of its state, panels as thin console frames with corner marks, the legend of keys at the foot. Shape belongs to the
+ * layout, colour to the theme (tokens.md): corners 2 px, 1 px lines, no shadow, no gradient. Every rule sits under the
+ * page root class `layout-mission`; sizes are in the type scale (`--ds-size-*`), so the Text size choice moves them
+ * (UX-111). Colours come from `mission.tokens.css`, from `themeData.ts`; a state tint is derived with `color-mix` from
+ * the theme's tokens (UX-103: no new colour token).
+ */
+:root.layout-mission {
+  --ds-radius-1: 2px;
+  --ds-radius-2: 2px;
+  --ds-radius-3: 2px;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ds-glow-focus: none;
+  --ds-scanline-focus: none;
+  --ds-font-body:
+    'Mission JetBrains Mono', 'JetBrains Mono Variable', ui-monospace, 'SF Mono',
+    'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+.layout-mission body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+/* The arrangement (CRSP509, the approved prototype): the rail and the content column. Under 1100 px the rail is a band
+   across the top (the product and the Menu button, the clock, the status lines), the content column under it. */
+.layout-mission .mission-shell {
+  --mission-rail: 14.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+.layout-mission .mission-col {
+  position: relative;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+.layout-mission .mission-col > .ds-main {
+  flex: 1 1 auto;
+}
+/* the content column fills its width: no centred wide frame inside it */
+.layout-mission .mission-col .ds-band {
+  max-inline-size: none;
+}
+
+/* the rail: the product, the clock, the status lines and the numbered menu on the surface */
+.layout-mission .mission-rail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-4);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  background: var(--ds-color-surface);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.layout-mission .mission-brand {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.02em;
+}
+:root .mission-clock {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+  margin: 0;
+}
+:root .mission-clock__date {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-mission .mission-rail__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  margin: 0;
+  font-size: var(--ds-size-2);
+}
+
+/* a status line as a lamp: the glyph lit in a round bulb, then the word */
+.layout-mission .mission-lamp .ds-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-mission .mission-lamp .ds-status__glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.35em;
+  block-size: 1.35em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.layout-mission .mission-lamp .ds-status[data-status='ok'] .ds-status__glyph {
+  color: var(--ds-color-done);
+}
+.layout-mission .mission-lamp .ds-status[data-status='waiting'] .ds-status__glyph {
+  color: var(--ds-color-needs-you);
+}
+.layout-mission .mission-lamp .ds-status[data-status='failed'] .ds-status__glyph {
+  color: var(--ds-color-problem);
+}
+.layout-mission .mission-lamp[data-pulse] .ds-status[data-status='ok'] .ds-status__glyph {
+  animation: mission-pulse 2.4s ease-in-out infinite;
+}
+@keyframes mission-pulse {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 30%, transparent);
+  }
+}
+
+/* segmented numerals: the lit-off segments as a ghost behind the value */
+:root .mission-seg {
+  position: relative;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ds-weight-bold);
+  line-height: 1;
+  white-space: pre;
+}
+:root .mission-seg[data-size='s'] {
+  font-size: var(--ds-size-3);
+}
+:root .mission-seg[data-size='m'] {
+  font-size: var(--ds-size-6);
+}
+:root .mission-seg[data-size='l'] {
+  font-size: calc(var(--ds-size-6) * 1.6);
+}
+:root .mission-seg__ghost {
+  position: absolute;
+  inset: 0;
+  color: var(--ds-color-text-inactive);
+  opacity: 0.22;
+}
+:root .mission-seg__value {
+  position: relative;
+  color: var(--ds-color-text);
+}
+
+/* the menu in the rail: numbered key caps, the open area filled with the accent, its sub-pages under it */
+.layout-mission .mission-rail .ds-topmenu--rail {
+  grid-column: 1 / -1;
+  inline-size: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.layout-mission .mission-rail .ds-topmenu__rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.layout-mission .mission-rail .ds-topmenu__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  box-sizing: border-box;
+  min-block-size: 2.5rem;
+  padding: 0 var(--ds-space-3);
+  border: var(--ds-border-thin) solid transparent;
+  border-radius: var(--ds-radius-1);
+  color: var(--ds-color-text);
+  font-weight: var(--ds-weight-semibold);
+  text-decoration: none;
+}
+.layout-mission .mission-rail .ds-topmenu__link:hover {
+  background: var(--ds-color-selection);
+}
+.layout-mission .mission-rail .ds-topmenu__link[aria-current='page'],
+.layout-mission .mission-rail .ds-topmenu__link[aria-current='page']:visited,
+.layout-mission .mission-rail .ds-topmenu__link[aria-current='page']:hover,
+.layout-mission .mission-rail .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border-color: var(--ds-color-primary);
+}
+.layout-mission .ds-topmenu__num {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border: var(--ds-border-thin) solid currentColor;
+  border-radius: var(--ds-radius-1);
+  color: inherit;
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  opacity: 0.85;
+}
+.layout-mission .mission-rail .ds-topmenu__pages {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1);
+  margin: var(--ds-space-1) 0 0;
+  padding: var(--ds-space-1) 0 0;
+  border-block-start: var(--ds-border-thin) dashed var(--ds-color-border);
+  list-style: none;
+}
+.layout-mission .mission-rail [data-current] {
+  display: contents;
+}
+.layout-mission .mission-rail .ds-topmenu__sublink {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 2.5rem;
+  padding: 0 var(--ds-space-3);
+  border: var(--ds-border-thin) solid transparent;
+  border-radius: var(--ds-radius-1);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+  font-weight: var(--ds-weight-regular);
+  text-decoration: none;
+}
+.layout-mission .mission-rail .ds-topmenu__sublink[aria-current='page'],
+.layout-mission .mission-rail .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-mission .mission-rail .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-mission .mission-rail .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  background: var(--ds-color-selection);
+  color: var(--ds-color-text);
+  border-color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+  box-shadow: none;
+}
+/* the Menu button: shown on a phone only, at the top of the band */
+.layout-mission .mission-rail .ds-topmenu__toggle {
+  display: none;
+  padding: 0;
+}
+
+/* a phone: the areas behind one Menu button */
+@media (max-width: 719px) {
+  /* the Menu button stands at the right of the product, the list opens under the band's last line */
+  .layout-mission .mission-rail .ds-topmenu--rail {
+    display: contents;
+  }
+  .layout-mission .mission-rail .mission-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding-inline-end: calc(var(--ds-space-7) * 3);
+  }
+  .layout-mission .mission-rail .ds-topmenu__toggle {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+    inline-size: auto;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail {
+    grid-column: 1 / -1;
+  }
+  .layout-mission .mission-rail .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail {
+    display: none;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail,
+  .layout-mission .mission-rail .ds-topmenu__pages {
+    flex-direction: column;
+  }
+  .layout-mission .mission-rail .ds-topmenu__link,
+  .layout-mission .mission-rail .ds-topmenu__sublink {
+    inline-size: 100%;
+    min-block-size: var(--ds-target-min);
+  }
+}
+
+/* a wide screen: the rail stands at the left, the full height of the window, the content column beside it */
+@media (min-width: 1100px) {
+  .layout-mission .mission-shell {
+    grid-template-columns: var(--mission-rail) minmax(0, 1fr);
+  }
+  .layout-mission .mission-rail {
+    position: sticky;
+    inset-block-start: 0;
+    box-sizing: border-box;
+    block-size: 100dvh;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--ds-space-4) var(--ds-space-3);
+    border-block-end: 0;
+    border-inline-end: var(--ds-border-thin) solid var(--ds-color-border);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .layout-mission .mission-rail__state {
+    flex-direction: column;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: var(--ds-space-0);
+  }
+  .layout-mission .mission-rail [data-current] {
+    display: block;
+  }
+  .layout-mission .mission-rail .ds-topmenu__link {
+    inline-size: 100%;
+    min-block-size: 2.25rem;
+  }
+  .layout-mission .mission-rail .ds-topmenu__pages {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: var(--ds-space-2) 0 var(--ds-space-1) var(--ds-space-2);
+    padding: 0;
+    border-block-start: 0;
+    border-inline-start: var(--ds-border-thin) solid var(--ds-color-border);
+  }
+  .layout-mission .mission-rail .ds-topmenu__sublink {
+    inline-size: 100%;
+    min-block-size: 2rem;
+  }
+  /* the legend of keys stays at the window foot, under the content column only */
+  .layout-mission .mission-col .ds-keyhints {
+    inset-inline-start: var(--mission-rail);
+  }
+}
+
+/* the bar over the content column: Commands and the account at the right, a thin line under it */
+.layout-mission .mission-bar {
+  padding-block: var(--ds-space-1);
+  background: transparent;
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+.layout-mission .mission-bar .ds-header__frame {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  min-block-size: 2.5rem;
+}
+.layout-mission .mission-bar .ds-header__group {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-inline-start: auto;
+}
+.layout-mission .mission-bar .ds-button {
+  border-radius: var(--ds-radius-1);
+}
+
+/* the problem banner on top of the page: a 6 px bar in the colour of its state, the state's tint behind it */
+.layout-mission .mission-col .ds-message {
+  border: var(--ds-border-thin) solid var(--ds-color-needs-you);
+  border-inline-start-width: var(--ds-border-double);
+  border-radius: var(--ds-radius-1);
+  padding: var(--ds-space-2) var(--ds-space-4);
+  background: color-mix(in srgb, var(--ds-color-needs-you) 12%, var(--ds-color-surface));
+}
+.layout-mission .mission-col .ds-message[data-tone='problem'] {
+  border-color: var(--ds-color-problem);
+  background: color-mix(in srgb, var(--ds-color-problem) 12%, var(--ds-color-surface));
+}
+.layout-mission .mission-col .ds-message[data-tone='note'] {
+  border-color: var(--ds-color-note);
+  background: color-mix(in srgb, var(--ds-color-note) 12%, var(--ds-color-surface));
+}
+
+/* the status sentence: the banner slot, a bar in the colour of the state, the state's tint behind it */
+.layout-mission .ds-needsyou {
+  border: var(--ds-border-thin) solid var(--ds-color-needs-you);
+  border-inline-start-width: var(--ds-border-thick);
+  border-radius: var(--ds-radius-1);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: color-mix(in srgb, var(--ds-color-needs-you) 12%, var(--ds-color-surface));
+}
+.layout-mission .ds-needsyou[data-tone='problem'] {
+  border-color: var(--ds-color-problem);
+  background: color-mix(in srgb, var(--ds-color-problem) 12%, var(--ds-color-surface));
+}
+
+/* panels: a thin console frame, the corner marks at two corners */
+.layout-mission .ds-pane {
+  position: relative;
+  background: var(--ds-color-surface);
+  border-color: var(--ds-color-divider);
+  border-radius: var(--ds-radius-1);
+  box-shadow: none;
+}
+.layout-mission .ds-pane::before,
+.layout-mission .ds-pane::after {
+  content: '';
+  position: absolute;
+  inline-size: var(--ds-space-3);
+  block-size: var(--ds-space-3);
+  border: 0 solid var(--ds-color-border);
+  pointer-events: none;
+}
+.layout-mission .ds-pane::before {
+  inset-block-start: calc(var(--ds-border-thin) * -1);
+  inset-inline-start: calc(var(--ds-border-thin) * -1);
+  border-block-start-width: var(--ds-border-medium);
+  border-inline-start-width: var(--ds-border-medium);
+}
+.layout-mission .ds-pane::after {
+  inset-block-end: calc(var(--ds-border-thin) * -1);
+  inset-inline-end: calc(var(--ds-border-thin) * -1);
+  border-block-end-width: var(--ds-border-medium);
+  border-inline-end-width: var(--ds-border-medium);
+}
+
+/* the foot: the legend of keys in the small muted type on the page, a thin line above it */
+.layout-mission .ds-keyhints,
+.layout-mission .ds-statusline {
+  background: var(--ds-color-page);
+  border-block-start-color: var(--ds-color-divider);
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+.layout-mission .ds-kbd {
+  border-color: var(--ds-color-border);
+  border-radius: var(--ds-radius-1);
+  background: transparent;
+  color: var(--ds-color-text);
+}
+
+/* focus: a plain ring, no glow */
+.layout-mission :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------------------------------ page bodies (CRSP509)
+   The page bodies of the approved prototype (LOOK76 `layouts/mission/style.css`, "the wall"), drawn over the shared
+   parts the console screens already use. Every page: the content column's padding and the title line (the title, the
+   lead beside it on its baseline). */
+.layout-mission .mission-col > .ds-main {
+  padding: var(--ds-space-3) var(--ds-space-4);
+}
+.layout-mission .mission-col .ds-page {
+  gap: var(--ds-space-3);
+}
+.layout-mission .ds-page-header__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-1) var(--ds-space-4);
+}
+.layout-mission .ds-page-header .ds-h1 {
+  margin: 0;
+  font-size: var(--ds-size-6);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.layout-mission .ds-page-header__lead {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+
+/* a pane head: the title in small capitals, its count in a box */
+.layout-mission .ds-pane > h2.ds-pane__title,
+.layout-mission
+  [data-screen='overview']
+  .ds-page
+  > .ds-card-grid:last-of-type
+  .ds-pane__title {
+  font-size: var(--ds-size-1);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission .ds-pane__count {
+  min-inline-size: 1.5rem;
+  padding: 0 var(--ds-space-1);
+  text-align: center;
+  color: var(--ds-color-text);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  letter-spacing: 0;
+}
+
+/* Overview: the title as a small label, the six counters in one row, the units of the machines, the panes. */
+.layout-mission [data-screen='overview'] .ds-page-header .ds-h1 {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission [data-screen='overview'] .ds-page {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.layout-mission [data-screen='overview'] .ds-page > * {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-stat-grid {
+  display: contents;
+}
+/* the prototype's order: counters, machines, the queue and the labels, the best next change, the timeline */
+.layout-mission [data-screen='overview'] .ds-page > .ds-card-grid {
+  order: 1;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-card-grid ~ .ds-card-grid {
+  order: 2;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-pane:not(:has(.ds-timeline)) {
+  order: 3;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-pane:has(.ds-timeline) {
+  order: 4;
+}
+/* the machines pane (wave 4) stands where the bare grid of units stood */
+.layout-mission
+  [data-screen='overview']
+  .ds-page
+  > .ds-pane:has(.ds-card-grid .ds-level) {
+  order: 1;
+}
+.layout-mission [data-screen='overview'] .ds-page > .ds-stat-grid > .ds-stat {
+  grid-column: span 1;
+}
+
+/* a counter: the bar of its state on top, the label in small capitals, the value large */
+.layout-mission .ds-stat {
+  --mission-tone: var(--ds-color-text-muted);
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-block-start: var(--ds-border-thick) solid var(--mission-tone);
+  border-radius: var(--ds-radius-1);
+}
+.layout-mission .ds-stat[data-tone='ok'] {
+  --mission-tone: var(--ds-color-done);
+}
+.layout-mission .ds-stat[data-tone='info'] {
+  --mission-tone: var(--ds-color-note);
+}
+.layout-mission .ds-stat[data-tone='warn'] {
+  --mission-tone: var(--ds-color-needs-you);
+}
+.layout-mission .ds-stat[data-tone='problem'] {
+  --mission-tone: var(--ds-color-problem);
+}
+.layout-mission .ds-stat[data-tone='time'],
+.layout-mission .ds-stat[data-tone='money'] {
+  --mission-tone: var(--ds-color-accent);
+}
+.layout-mission .ds-stat__label {
+  font-size: var(--ds-size-1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-text);
+}
+.layout-mission .ds-stat__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ds-space-2);
+  font-size: clamp(2.2rem, 1vw + 1.6rem, 3.1rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ds-color-text);
+}
+.layout-mission .ds-stat__unit,
+.layout-mission .ds-stat__change,
+.layout-mission .ds-stat__note {
+  font-size: var(--ds-size-1);
+  font-weight: 400;
+  color: var(--ds-color-text-muted);
+}
+
+/* a machine as a unit: a bar in the colour of its state at its left */
+.layout-mission [data-screen='overview'] .ds-card-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr));
+  gap: var(--ds-space-3);
+  row-gap: var(--ds-space-3);
+}
+.layout-mission [data-screen='overview'] .ds-card-grid > .ds-pane:has(.ds-level) {
+  border-inline-start: var(--ds-border-thick) solid var(--ds-color-note);
+  background: var(--ds-color-page);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-card-grid
+  > .ds-pane:has(.ds-level):has(.ds-status[data-status='ok']) {
+  border-inline-start-color: var(--ds-color-done);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-card-grid
+  > .ds-pane:has(.ds-level):has(.ds-status[data-status='waiting']) {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-card-grid
+  > .ds-pane:has(.ds-level):has(.ds-status[data-status='failed']) {
+  border-inline-start-color: var(--ds-color-problem);
+  background: color-mix(in srgb, var(--ds-color-problem) 10%, var(--ds-color-page));
+}
+
+/* a machine unit's meters (CRSP509 wave 4): label, a row of cells in the colour of the unit's state with the budget
+   tick, and the value, all on one line, as the prototype's gauges; the slots are one bulb per slot */
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-meters__grid {
+  --mission-unit: var(--ds-color-note);
+  grid-template-columns: 4.25rem minmax(0, 1fr) max-content max-content;
+  row-gap: var(--ds-space-1);
+  column-gap: var(--ds-space-2);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane:has(.ds-status[data-status='ok'])
+  .ds-meters__grid {
+  --mission-unit: var(--ds-color-done);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane:has(.ds-status[data-status='waiting'])
+  .ds-meters__grid,
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane:has(.ds-status[data-status='off'])
+  .ds-meters__grid {
+  --mission-unit: var(--ds-color-needs-you);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane:has(.ds-status[data-status='failed'])
+  .ds-meters__grid {
+  --mission-unit: var(--ds-color-problem);
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level {
+  margin-block-end: 0;
+  font-size: calc(0.75rem * var(--ds-type-scale, 1));
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level > * {
+  grid-row: 1;
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level__name {
+  grid-column: 1;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level__bar {
+  grid-column: 2;
+  block-size: 0.7rem;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ds-color-divider) 0 5px,
+    transparent 5px 7px
+  );
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level__fill {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--mission-unit) 0 5px,
+    transparent 5px 7px
+  );
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level__used {
+  grid-column: 3;
+  font-weight: 600;
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level__rest {
+  grid-column: 4;
+  font-weight: 600;
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level__text {
+  grid-column: 3 / 5;
+  font-weight: 600;
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane
+  .ds-level:last-child
+  .ds-level__bar {
+  background: none;
+  block-size: auto;
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane
+  .ds-level:last-child
+  .ds-level__fill {
+  display: none;
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-pane .ds-level:last-child .ds-segs {
+  display: flex;
+  gap: var(--ds-space-1);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane
+  .ds-level:last-child
+  .ds-segs__cell {
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: var(--ds-radius-round);
+  background: transparent;
+  box-shadow: inset 0 0 0 var(--ds-border-thin) var(--ds-color-text-muted);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-pane
+  .ds-level:last-child
+  .ds-segs__cell:not([data-fill='empty']) {
+  background: var(--mission-unit);
+  box-shadow: none;
+}
+
+@media (min-width: 720px) {
+  .layout-mission [data-screen='overview'] .ds-page {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .layout-mission [data-screen='overview'] .ds-page > .ds-stat-grid > .ds-stat {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1100px) {
+  .layout-mission .mission-col > .ds-main {
+    padding: var(--ds-space-3) var(--ds-space-5);
+  }
+  .layout-mission [data-screen='overview'] .ds-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* Reduced motion (UX-106): Mission Control has no motion of its own; the shared parts' transitions go too. */
+/* The status sentence on top of every page (CRSP509 wave 4, the prototype's caution banner): a 6 px bar at the left in
+   the colour of the worst state, a tint of it behind, the lamp and the count, the first item as the heading, the
+   others as lines, the action at the right. On a phone it stacks. */
+:root .mission-caution {
+  --mission-tone: var(--ds-color-needs-you);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--ds-space-2) calc(var(--ds-space-1) * 5);
+  margin-inline: var(--ds-space-4);
+  padding: calc(var(--ds-space-2) * 1.2) var(--ds-space-4);
+  border: var(--ds-border-thin) solid var(--mission-tone);
+  border-inline-start-width: 6px;
+  border-radius: var(--ds-radius-1);
+  background: color-mix(in srgb, var(--mission-tone) 12%, var(--ds-color-surface));
+}
+:root .mission-caution[data-tone='problem'] {
+  --mission-tone: var(--ds-color-problem);
+}
+:root .mission-caution[data-big] {
+  padding: calc(var(--ds-space-3) * 1.2) calc(var(--ds-space-1) * 5);
+}
+:root .mission-caution__lamp {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--ds-space-3) * 1.2);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-mission .mission-lamp[data-big] .ds-status__glyph {
+  inline-size: 1.9em;
+  block-size: 1.9em;
+  font-size: var(--ds-size-2);
+}
+:root .mission-caution__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1.3;
+}
+:root .mission-caution[data-big] .mission-caution__title {
+  font-size: clamp(1.2rem, 0.9vw + 0.9rem, 1.75rem);
+  font-weight: var(--ds-weight-bold);
+}
+:root .mission-caution__more {
+  margin: calc(var(--ds-space-1) * 0.8) 0 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-2);
+}
+@media (max-width: 719px) {
+  :root .mission-caution {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .mission-caution__act,
+  :root .mission-caution__act .ds-button {
+    inline-size: 100%;
+  }
+}
+
+/* Jobs over time (CRSP509, the prototype's flight plan): the shared Timeline in its `lanes` form, thin slot lines.
+   The legend stands in the pane's head line at the right, as in the prototype. Bars: running solid, done a dark fill
+   with its line, failed and timer ran out solid problem, the waiting states a needs-you tint with its line. The
+   "Scroll left ... right" line is not shown: in this form nothing scrolls (a deliberate difference listed in the pull request). */
+.layout-mission .ds-timeline[data-form='lanes'] {
+  --tl-lane: 0.8rem;
+  gap: var(--ds-space-2);
+}
+.layout-mission .ds-pane:has(.ds-timeline[data-form='lanes']) {
+  position: relative;
+}
+.layout-mission
+  .ds-pane__body:has(.ds-timeline[data-form='lanes'])
+  > .ds-text[data-tone='muted'] {
+  display: none;
+}
+/* The legend is its own full-width row under the head, as in the prototype (CRSP544): it stays in the flow, so a wrapped
+   legend pushes the lanes down and never lies over them. */
+.layout-mission .ds-timeline[data-form='lanes'] > .ds-timeline__legend {
+  justify-content: flex-start;
+  padding-block-end: var(--ds-space-2);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+}
+.layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='running'] {
+  --tl-fill: var(--ds-color-running);
+  --tl-line: var(--ds-color-running);
+  --tl-ink: var(--ds-color-on-running);
+}
+.layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='done'] {
+  --tl-fill: var(--ds-color-done-bg);
+  --tl-line: var(--ds-color-done);
+  --tl-ink: var(--ds-color-done);
+  background: var(--tl-fill);
+}
+.layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='failed'],
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='timer_ran_out'] {
+  --tl-fill: var(--ds-color-problem);
+  --tl-line: var(--ds-color-problem);
+  --tl-ink: var(--ds-color-on-problem);
+  background: var(--tl-fill);
+}
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='waiting_runner'],
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='waiting_room'],
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='reserved'] {
+  --tl-fill: var(--ds-color-needs-you-bg);
+  --tl-line: var(--ds-color-needs-you);
+  --tl-ink: var(--ds-color-needs-you);
+  background: var(--tl-fill);
+}
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='forecast'] {
+  --tl-line: var(--ds-color-border);
+  --tl-ink: var(--ds-color-text-muted);
+  background: transparent;
+}
+.layout-mission
+  .ds-timeline[data-form='lanes']
+  .ds-timeline__item[data-state='no_runner_fits'] {
+  --tl-fill: var(--ds-color-problem-bg);
+  --tl-line: var(--ds-color-problem);
+  --tl-ink: var(--ds-color-problem);
+  background: var(--tl-fill);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-mission *,
+  .layout-mission *::before,
+  .layout-mission *::after {
+    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* a machine unit in the Machines pane (CRSP509 wave 4): the title sits inside the unit, not cut into its border, and the
+   unit is tight, as the prototype's units are */
+.layout-mission [data-screen='overview'] .ds-pane .ds-card-grid > .ds-pane {
+  gap: var(--ds-space-1);
+  padding: calc(var(--ds-space-1) * 2.4) var(--ds-space-3);
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-card-grid > .ds-pane::before,
+.layout-mission [data-screen='overview'] .ds-pane .ds-card-grid > .ds-pane::after {
+  content: none;
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-card-grid
+  > .ds-pane
+  > .ds-pane__title {
+  position: static;
+  max-inline-size: none;
+  padding-inline: 0;
+  transform: none;
+  font-size: calc(0.9375rem * var(--ds-type-scale, 1));
+  font-weight: 700;
+  background: none;
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-card-grid
+  > .ds-pane
+  > .ds-pane__title::before,
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-card-grid
+  > .ds-pane
+  > .ds-pane__title::after {
+  content: none;
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-card-grid
+  > .ds-pane
+  > .ds-pane__title
+  .ds-link {
+  color: var(--ds-color-text);
+}
+.layout-mission
+  [data-screen='overview']
+  .ds-pane
+  .ds-card-grid
+  > .ds-pane
+  > .ds-pane__body {
+  gap: var(--ds-space-1);
+  padding-block-start: 0;
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-card-grid > .ds-pane .ds-stack {
+  gap: var(--ds-space-1);
+}
+.layout-mission [data-screen='overview'] .ds-pane .ds-card-grid > .ds-pane .ds-text {
+  font-size: calc(0.75rem * var(--ds-type-scale, 1));
+}
+
+/* Pool setup (CRSP509 wave 4): the three groups of repositories side by side, as the prototype has them; each row is a
+   box of its own. Everything else on the page takes the full width. */
+.layout-mission
+  [data-screen='repositories']
+  .ds-stack:has(> .ds-pane .ds-choice__row)
+  > .ds-pane:has(.ds-choice__row) {
+  align-self: start;
+}
+.layout-mission [data-screen='repositories'] .ds-pane .ds-choice__row {
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+@media (min-width: 1100px) {
+  .layout-mission [data-screen='repositories'] .ds-stack:has(> .ds-pane .ds-choice__row) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--ds-space-3);
+  }
+  .layout-mission
+    [data-screen='repositories']
+    .ds-stack:has(> .ds-pane .ds-choice__row)
+    > * {
+    grid-column: 1 / -1;
+  }
+  .layout-mission
+    [data-screen='repositories']
+    .ds-stack:has(> .ds-pane .ds-choice__row)
+    > .ds-pane:has(.ds-choice__row) {
+    grid-column: auto;
+  }
+}
+
+/* an area's sub-pages (CRSP509 wave 4, CRSP535): the rail lists them under the open area (on a phone behind the Menu
+   button), so the area's own row of the same sub-pages (the tab row named "<area> sections") is not drawn twice, at any
+   width, as in the prototype. The rail stays the keyboard and screen-reader path to the same pages. */
+.layout-mission .mission-shell[data-menu='rail'] .ds-tabs[aria-label$=' sections'] {
+  display: none;
+}
+
+/* a line link of the status banner keeps its 44 px target (UX-16) but does not make its line taller: the target
+   reaches over the line's own leading, as a link inside a sentence */
+:root .mission-caution__more .ds-link {
+  margin-block: calc((var(--ds-target-min) - 1lh) / -2);
+  vertical-align: baseline;
+}
+/* two line links never share a pixel of target: the next line starts a little lower */
+:root .mission-caution__more + .mission-caution__more {
+  margin-block-start: var(--ds-space-2);
+}
+
+/* Add a machine (CRSP547): a choice of a few short answers is a row of bordered chips with the radio dot inside, the
+   selected chip outlined in the accent colour, as the prototype draws System and How to join. The shared wizard and the
+   shared choice part keep their markup, keyboard, label and disabled state; this is the look only. */
+.layout-mission [data-screen='add-machine'] .ds-choice[data-short] {
+  column-gap: var(--ds-space-2);
+  row-gap: var(--ds-space-2);
+}
+.layout-mission [data-screen='add-machine'] .ds-choice[data-short] > .ds-choice__row {
+  padding-inline: var(--ds-space-2);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-radius: var(--ds-radius-1, 2px);
+}
+.layout-mission
+  [data-screen='add-machine']
+  .ds-choice[data-short]
+  > .ds-choice__row[data-selected] {
+  border-color: var(--ds-color-accent);
+  outline: var(--ds-border-thin) solid var(--ds-color-accent);
+}
+
+/* ------------------------------------------------------------------------------------------ pool and jobs (CRSP545)
+   The tables of the prototype's "wall": a row 54 px high on desk widths (a fine pointer; UX-16 keeps its 44 px target on a
+   coarse pointer and a narrow width), the job name bold over its repository, a left bar and a tint on a row that waits
+   or failed, the Why action as plain accent text. */
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table {
+  font-size: var(--ds-size-2);
+}
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table thead th {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table th,
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table td {
+  padding-block: var(--ds-space-2);
+  vertical-align: top;
+}
+.layout-mission :is([data-screen='jobs'], [data-screen='pool']) .ds-table td .ds-code {
+  font-weight: 700;
+}
+.layout-mission
+  :is([data-screen='jobs'], [data-screen='pool'])
+  .ds-table
+  td
+  .ds-text[data-tone='muted'] {
+  font-size: var(--ds-size-1);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting']),
+.layout-mission
+  [data-screen='pool']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting']) {
+  background: color-mix(in srgb, var(--ds-color-needs-you) 8%, transparent);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed']) {
+  background: color-mix(in srgb, var(--ds-color-problem) 8%, transparent);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='waiting'])
+  > :first-child {
+  box-shadow: inset 4px 0 0 var(--ds-color-needs-you);
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed'])
+  > :first-child {
+  box-shadow: inset 4px 0 0 var(--ds-color-problem);
+}
+.layout-mission [data-screen='jobs'] .ds-table tbody tr > :first-child {
+  padding-inline-start: var(--ds-space-3);
+}
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission
+    [data-screen='jobs']
+    .ds-table[data-one-line]
+    tbody
+    tr:not(.ds-table__expanded) {
+    block-size: auto;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th .ds-table__sort,
+  .layout-mission [data-screen='jobs'] .ds-table__action .ds-button-wrap {
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table__action .ds-button {
+    min-block-size: 0;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-color-primary);
+  }
+}
+
+/* Jobs: one pane, as the prototype draws it: the title and strip first, then the state choice, the view and the search in
+   one row, the filters summary, the filter fields in one column, then the table. The console puts the filters in a pane
+   beside the list; here the two panes' parts flow in one frame in that order (CSS only, the parts and their DOM order
+   stay; the keyboard order is the page's). */
+.layout-mission [data-screen='jobs'] .ds-search-table__grid {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3) var(--ds-space-4);
+  padding: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-radius: var(--ds-radius-1);
+}
+.layout-mission [data-screen='jobs'] .ds-search-table__main,
+.layout-mission [data-screen='jobs'] .ds-search-table__main > .ds-pane,
+.layout-mission [data-screen='jobs'] .ds-search-table__main > .ds-pane > .ds-pane__body,
+.layout-mission [data-screen='jobs'] .ds-filter-pane,
+.layout-mission [data-screen='jobs'] .ds-filter-pane > .ds-pane__body,
+.layout-mission [data-screen='jobs'] .ds-filter-pane__body,
+.layout-mission [data-screen='jobs'] .ds-filter-pane__fields {
+  display: contents;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane > .ds-pane__title {
+  display: none;
+}
+.layout-mission [data-screen='jobs'] .ds-search-table__main > .ds-pane > .ds-pane__title {
+  order: 1;
+  flex: 1 1 100%;
+  margin: 0;
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-search-table__main
+  .ds-pane__body
+  > .ds-text:first-child {
+  order: 2;
+  flex: 1 1 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-state-strip {
+  order: 3;
+  flex: 1 1 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__fields > .ds-segmented:first-child {
+  order: 4;
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-filter-pane__fields
+  > .ds-segmented:nth-child(2) {
+  order: 5;
+}
+.layout-mission [data-screen='jobs'] .ds-search {
+  order: 6;
+  flex: 0 1 15rem;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__summary {
+  order: 7;
+  display: block;
+  flex: 1 1 100%;
+  color: var(--ds-color-primary);
+  font-weight: 700;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane[data-open='true'] .ds-button-wrap {
+  display: none;
+}
+.layout-mission
+  [data-screen='jobs']
+  .ds-filter-pane[data-open='false']
+  .ds-filter-pane__summary
+  .ds-button-wrap {
+  display: inline-block;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__fields .ds-filter-pane__grid {
+  order: 8;
+  flex: 1 1 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+.layout-mission [data-screen='jobs'] .ds-filter-pane__close {
+  order: 9;
+  flex: 1 1 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-table-frame,
+.layout-mission
+  [data-screen='jobs']
+  .ds-search-table__main
+  .ds-pane__body
+  > :not(.ds-text:first-child, .ds-state-strip) {
+  order: 10;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+}
+.layout-mission [data-screen='jobs'] .ds-tabs {
+  display: none;
+}
+
+/* a phone: a job is a boxed card, its labels in small capitals, the Why action plain accent text (its 44 px target stays, UX-16) */
+@media (max-width: 599px) {
+  .layout-mission [data-screen='jobs'] .ds-table tbody tr {
+    margin-block-end: var(--ds-space-3);
+    padding: var(--ds-space-1) 0;
+    background-color: var(--ds-color-surface);
+    border: var(--ds-border-thin) solid var(--ds-color-divider);
+    border-radius: var(--ds-radius-1);
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td {
+    padding-inline: var(--ds-space-3);
+    padding-block: var(--ds-space-1);
+    border-block-end: var(--ds-border-thin) dashed var(--ds-color-divider);
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td::before {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td:last-child {
+    border-block-end: 0;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table__action .ds-button {
+    padding-inline: 0;
+    border: 0;
+    background: none;
+    color: var(--ds-color-primary);
+  }
+}
+
+/* Jobs, desk widths: the filter fields as the prototype sets them (a small muted label, a 40 px select) and the table's
+   columns in its proportions. A fine pointer only: UX-16 keeps 44 px on a coarse pointer. */
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission [data-screen='jobs'] .ds-filter-pane__grid .ds-field__label {
+    font-size: var(--ds-size-1);
+    font-weight: 400;
+    color: var(--ds-color-text-muted);
+  }
+  .layout-mission [data-screen='jobs'] .ds-filter-pane__grid select.ds-input {
+    min-block-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(1) {
+    inline-size: 30%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(2) {
+    inline-size: 17%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(3) {
+    inline-size: 18%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table th:nth-child(4) {
+    inline-size: 29%;
+  }
+  .layout-mission [data-screen='jobs'] .ds-table td .ds-table__text:has(.ds-code) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+  }
+}
+
+/* the frame never grows past the column: a wide table scrolls inside its own frame */
+.layout-mission [data-screen='jobs'] .ds-search-table,
+.layout-mission [data-screen='jobs'] .ds-search-table__grid {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.layout-mission [data-screen='jobs'] .ds-search-table__grid > *,
+.layout-mission [data-screen='jobs'] .ds-table-frame {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* the rail at a desk width (CRSP535): the sub-pages of the open area stand under all seven areas, after a dashed line,
+   as the prototype draws them, not inside the open area's row */
+@media (min-width: 1100px) {
+  .layout-mission .mission-rail .ds-topmenu__rail > [data-current] {
+    display: contents;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail > [data-current] > .ds-topmenu__pages {
+    order: 1;
+    margin: var(--ds-space-3) 0 0;
+    padding: var(--ds-space-3) 0 0 var(--ds-space-1);
+    border-block-start: var(--ds-border-thin) dashed var(--ds-color-border);
+    border-inline-start: 0;
+  }
+}
+
+/* Suggestions (CRSP535): the prototype's list. The views and the repository chips on one row, bordered square chips; the
+   table compact, its number cell large, the confidence as three bars and its word, the Review button at the left under
+   the list. 44 px targets stay at a narrow width (UX-16); a desk width with a fine pointer takes the prototype's density. */
+.layout-mission [data-screen='suggestions'] .ds-segmented__option,
+.layout-mission [data-screen='suggestions'] .ds-chip {
+  border-radius: var(--ds-radius-1);
+  padding-inline: var(--ds-space-3);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-mission [data-screen='suggestions'] .ds-chip[aria-pressed='true'] {
+  background: var(--ds-color-primary);
+  color: var(--ds-color-on-primary);
+  border: var(--ds-border-thin) solid var(--ds-color-primary);
+}
+.layout-mission [data-screen='suggestions'] .ds-table th,
+.layout-mission [data-screen='suggestions'] .ds-table td {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  vertical-align: top;
+}
+.layout-mission [data-screen='suggestions'] .ds-table thead th {
+  font-size: var(--ds-size-1);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission [data-screen='suggestions'] .ds-table tbody td:first-child {
+  font-size: var(--ds-size-5);
+  font-weight: var(--ds-weight-bold);
+  line-height: 1.1;
+}
+.layout-mission [data-screen='suggestions'] .ds-segmeter {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.layout-mission [data-screen='suggestions'] .ds-segs__cell {
+  inline-size: 0.4rem;
+}
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission [data-screen='suggestions'] .ds-segmented__option,
+  .layout-mission [data-screen='suggestions'] .ds-chip {
+    min-block-size: 2.25rem;
+  }
+}
+
+/* Desk density (CRSP535, AC.md "Spacing is too loose"): with a fine pointer from 720 px the prototype's rhythm wins over
+   the 44 px target (UX-16 keeps it for a coarse pointer and a narrow width). A table row is as tall as its text, a link in
+   a cell and a sort button have no minimum height, a title block sits close to the page head. */
+@media (pointer: fine) and (min-width: 720px) {
+  .layout-mission .ds-table[data-one-line] tbody tr:not(.ds-table__expanded) {
+    block-size: auto;
+  }
+  .layout-mission .ds-table td .ds-link,
+  .layout-mission .ds-table .ds-table__sort {
+    min-block-size: 0;
+  }
+  .layout-mission .ds-table[data-one-line] .ds-table__text .ds-link,
+  .layout-mission .ds-table[data-one-line] .ds-cut__head .ds-link {
+    line-height: inherit;
+  }
+  .layout-mission .ds-table td .ds-link {
+    justify-content: flex-start;
+  }
+  .layout-mission .ds-table th,
+  .layout-mission .ds-table td {
+    padding-block: var(--ds-space-2);
+  }
+  .layout-mission .ds-table td .ds-stack {
+    gap: var(--ds-space-1);
+  }
+}
+
+/* Suggestions: the views and the repository chips share one row, the list under them, the Review button at the left */
+.layout-mission [data-screen='suggestions'] .ds-stack:has(> .ds-segmented) {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+.layout-mission [data-screen='suggestions'] .ds-stack:has(> .ds-segmented) > .ds-stack {
+  flex: 1 1 100%;
+}
+/* the Review button stands at the left under the list, as the prototype draws it inside the panel; it stays the one bar
+   of the page (UX-71) and keeps its place in the slot after the main column */
+.layout-mission [data-screen='suggestions'] .mission-col > .ds-main {
+  flex: 0 0 auto;
+}
+.layout-mission [data-screen='suggestions'] .mission-col > .ds-bar-slot > .ds-action-bar {
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding-inline: var(--ds-space-4);
+  padding-block-start: 0;
+  border-block-start: 0;
+  position: static;
+}
+.layout-mission
+  [data-screen='suggestions']
+  .mission-col
+  > .ds-bar-slot
+  > .ds-action-bar
+  > :first-child {
+  margin-inline-start: 0;
+}
+
+/* The rail's rhythm at a desk width (CRSP535, spacing pass over the frame): the product name breaks before its last word
+   as the prototype's does, the area rows stand 1.5 px apart (3/8 of a space token) (a 37.5 px pitch), the sub-pages on a 33 px pitch. */
+@media (min-width: 1100px) {
+  .layout-mission .mission-rail .mission-brand {
+    max-inline-size: 21ch;
+  }
+  .layout-mission .mission-rail .ds-topmenu__rail {
+    gap: calc(var(--ds-space-1) * 0.375);
+  }
+  .layout-mission .mission-rail .ds-topmenu__sublink {
+    min-block-size: 2.0625rem;
+  }
+}
+
+/* Machines (CRSP534): a row per machine as the prototype's unit rows: a bar on the left in the colour of its state and a
+   tint behind it (offline red, not taking jobs amber), the state as a lamp with a second line under it */
+.layout-mission [data-screen='machines'] .ds-table tbody tr > td:first-child {
+  border-inline-start: var(--ds-border-thick) solid var(--ds-color-note);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='ok'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-done);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='running'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-running);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='off'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='off']) {
+  background: color-mix(in srgb, var(--ds-color-needs-you) 10%, var(--ds-color-page));
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed'])
+  > td:first-child {
+  border-inline-start-color: var(--ds-color-problem);
+}
+.layout-mission
+  [data-screen='machines']
+  .ds-table
+  tbody
+  tr:has(.ds-status[data-status='failed']) {
+  background: color-mix(in srgb, var(--ds-color-problem) 10%, var(--ds-color-page));
+}
+.layout-mission [data-screen='machines'] .ds-table .ds-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-weight: var(--ds-weight-semibold);
+}
+.layout-mission [data-screen='machines'] .ds-table .ds-status__glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.35em;
+  block-size: 1.35em;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: var(--ds-size-1);
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+/* the list takes eight of twelve columns at desk width, as the prototype's split does; cells are compact and the chip
+   counts read as the prototype's dim number */
+@media (min-width: 1100px) {
+  .layout-mission [data-screen='machines'] .ds-page > .ds-pane {
+    max-inline-size: calc(
+      (100% - 11 * var(--ds-space-4)) * 8 / 12 + 7 * var(--ds-space-4)
+    );
+  }
+}
+.layout-mission [data-screen='machines'] .ds-chip__count {
+  color: var(--ds-color-muted);
+}
+@media (min-width: 600px) {
+  .layout-mission [data-screen='machines'] .ds-table th,
+  .layout-mission [data-screen='machines'] .ds-table td {
+    padding-block: var(--ds-space-2);
+    padding-inline: var(--ds-space-3);
+  }
+}
+.layout-mission [data-screen='machines'] .ds-pane .ds-toolbar {
+  row-gap: var(--ds-space-2);
+}
+.layout-mission [data-screen='machines'] .ds-table thead th {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ds-color-muted);
+}
+
+/* the one button under the list sits at the left, under the table, as the prototype puts it */
+.layout-mission [data-screen='machines'] .ds-action-bar > :first-child {
+  margin-inline-start: 0;
+}
+
+/* Pool setup bar (CRSP534, V.md 14:20): one boxed row the width of the page, the count at the left, the two buttons
+   together at the right; the hint of Add a repository sits under the pair and never moves the button (UX-4 and UX-71
+   stay: one primary, locked until a row is ticked, with its reason) */
+@media (min-width: 600px) {
+  .layout-mission [data-screen='repositories'] .ds-action-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: var(--ds-space-3);
+    row-gap: var(--ds-space-1);
+    padding-inline: var(--ds-space-3);
+    border: var(--ds-border-thin) solid var(--ds-color-border);
+    background: var(--ds-color-surface, var(--ds-color-page));
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar__status {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar__side,
+  .layout-mission [data-screen='repositories'] .ds-action-bar__side > .ds-stack {
+    display: contents;
+  }
+  .layout-mission
+    [data-screen='repositories']
+    .ds-action-bar__side
+    > .ds-stack
+    > :first-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .layout-mission
+    [data-screen='repositories']
+    .ds-action-bar__side
+    > .ds-stack
+    > :not(:first-child) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    text-align: end;
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar__main {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .layout-mission [data-screen='repositories'] .ds-action-bar > :first-child {
+    margin-inline-start: 0;
+  }
+}
+
+/* Facts, label over value (CRSP534, V.md 13:10): each fact is a small-caps label above its value with a thin bar at
+   its left, as many to a row as the pane holds; the words and links are the page's own */
+@media (min-width: 600px) {
+  .layout-mission .ds-facts {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--ds-space-2) var(--ds-space-3);
+  }
+  .layout-mission .ds-facts__row {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    padding-inline-start: var(--ds-space-2);
+    border-inline-start: var(--ds-border-thick) solid var(--ds-color-note);
+  }
+  .layout-mission .ds-facts dt {
+    font-size: calc(0.6875rem * var(--ds-type-scale, 1));
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .layout-mission .ds-facts dd {
+    color: var(--ds-color-text);
+    font-weight: var(--ds-weight-semibold);
+  }
+}
+
+/* The run as a board (CRSP546): the summary line under the board's title, full width */
+.layout-mission [data-screen='run'] .mission-runline,
+.layout-mission .mission-runline {
+  margin: 0 0 var(--ds-space-3);
+  padding-inline-start: var(--ds-space-3);
+  border-inline-start: var(--ds-border-thick) solid var(--ds-color-done);
+}
+.layout-mission .mission-runpanel {
+  padding: var(--ds-space-3);
+}
+.layout-mission .mission-runpanel .ds-stepboard__title {
+  font-size: var(--ds-size-1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ds-color-text-muted);
+}
+.layout-mission .mission-runpanel .ds-stepboard__l2 {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.layout-mission .mission-runpanel .ds-stepboard__empty {
+  visibility: hidden;
+}

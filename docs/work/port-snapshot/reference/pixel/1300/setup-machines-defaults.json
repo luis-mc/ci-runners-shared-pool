@@ -1,0 +1,357 @@
+{
+ "url": "/pool/machines/defaults?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Machines"
+ ],
+ "paneTitles": [
+  "DEFAULT SETTINGS 4"
+ ],
+ "headings": [
+  "h2:DEFAULT SETTINGS 4"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    16,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    201,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    964,
+    201,
+    146,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1122,
+    201,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    24,
+    347,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    162,
+    347,
+    163,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    349,
+    347,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    454,
+    347,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "List",
+   "box": [
+    24,
+    451,
+    49,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Default settings",
+   "box": [
+    97,
+    451,
+    147,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Issues",
+   "box": [
+    267,
+    451,
+    65,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines with this value ↕",
+   "box": [
+    607,
+    588,
+    208,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Apply to all machines",
+   "box": [
+    834,
+    682,
+    207,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Apply to all machines",
+   "box": [
+    834,
+    801,
+    207,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Apply to all machines",
+   "box": [
+    834,
+    920,
+    207,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Apply to all machines",
+   "box": [
+    834,
+    1039,
+    207,
+    44
+   ],
+   "disabled": true
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Default for every machine",
+    "Machines with this value ↕",
+    "Apply"
+   ],
+   "rows": 4,
+   "box": [
+    42,
+    576,
+    1201,
+    545
+   ]
+  }
+ ],
+ "rowCount": 4,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      16,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      24,
+      347,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      162,
+      347,
+      163,
+      44
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": true,
+     "box": [
+      349,
+      347,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      454,
+      347,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    347,
+    1237,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "List",
+     "selected": false,
+     "box": [
+      24,
+      451,
+      49,
+      44
+     ]
+    },
+    {
+     "text": "Default settings",
+     "selected": true,
+     "box": [
+      97,
+      451,
+      147,
+      44
+     ]
+    },
+    {
+     "text": "Issues",
+     "selected": false,
+     "box": [
+      267,
+      451,
+      65,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    451,
+    1237,
+    46
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1203,
+ "release": "C",
+ "layout": "pixel",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-machines-defaults"
+}

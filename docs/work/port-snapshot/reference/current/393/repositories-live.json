@@ -1,0 +1,392 @@
+{
+ "url": "/repositories?layout=current&t=184&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "REPOSITORIES"
+ ],
+ "paneTitles": [
+  "REPOSITORIES 9"
+ ],
+ "headings": [
+  "h2:REPOSITORIES 9"
+ ],
+ "buttons": [
+  {
+   "text": "PROTOTYPE",
+   "box": [
+    84,
+    4,
+    50,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESEARCH",
+   "box": [
+    158,
+    4,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "PLAY",
+   "box": [
+    16,
+    61,
+    58,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESTART",
+   "box": [
+    149,
+    61,
+    75,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:56",
+   "box": [
+    28,
+    534,
+    72,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "COMMANDS",
+   "box": [
+    175,
+    490,
+    79,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "LUIS-MC",
+   "box": [
+    263,
+    490,
+    99,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "MENU: POOL",
+   "box": [
+    16,
+    602,
+    106,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "REPOSITORIES",
+   "box": [
+    16,
+    654,
+    100,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "TIMELINE",
+   "box": [
+    140,
+    654,
+    72,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "BOARD",
+   "box": [
+    237,
+    654,
+    51,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RADAR",
+   "box": [
+    16,
+    698,
+    51,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "POOL MAP",
+   "box": [
+    91,
+    698,
+    72,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "HISTORY",
+   "box": [
+    188,
+    698,
+    65,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "FILTERS",
+   "box": [
+    16,
+    842,
+    85,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "SORT ↕",
+   "box": [
+    265,
+    933,
+    82,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Status ↕",
+   "box": [
+    31,
+    1005,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repository ↕",
+   "box": [
+    43,
+    1078,
+    85,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Active runs ↕",
+   "box": [
+    43,
+    1151,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Waiting jobs ↕",
+   "box": [
+    43,
+    1224,
+    99,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Last 10 runs ↕",
+   "box": [
+    43,
+    1297,
+    99,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Passed ↕",
+   "box": [
+    43,
+    1370,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Average run ↕",
+   "box": [
+    43,
+    1443,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Last run ended ↕",
+   "box": [
+    43,
+    1516,
+    113,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Status ↕",
+    "Repository ↕",
+    "Active runs ↕",
+    "Waiting jobs ↕",
+    "Last 10 runs ↕",
+    "Passed ↕",
+    "Average run ↕",
+    "Last run ended ↕"
+   ],
+   "rows": 9,
+   "box": [
+    31,
+    985,
+    316,
+    701
+   ]
+  }
+ ],
+ "rowCount": 9,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "PROTOTYPE",
+     "selected": true,
+     "box": [
+      84,
+      4,
+      50,
+      44
+     ]
+    },
+    {
+     "text": "RESEARCH",
+     "selected": false,
+     "box": [
+      158,
+      4,
+      45,
+      44
+     ]
+    }
+   ],
+   "box": [
+    84,
+    4,
+    119,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "REPOSITORIES",
+     "selected": true,
+     "box": [
+      16,
+      654,
+      100,
+      44
+     ]
+    },
+    {
+     "text": "TIMELINE",
+     "selected": false,
+     "box": [
+      140,
+      654,
+      72,
+      44
+     ]
+    },
+    {
+     "text": "BOARD",
+     "selected": false,
+     "box": [
+      237,
+      654,
+      51,
+      44
+     ]
+    },
+    {
+     "text": "RADAR",
+     "selected": false,
+     "box": [
+      16,
+      698,
+      51,
+      44
+     ]
+    },
+    {
+     "text": "POOL MAP",
+     "selected": false,
+     "box": [
+      91,
+      698,
+      72,
+      44
+     ]
+    },
+    {
+     "text": "HISTORY",
+     "selected": false,
+     "box": [
+      188,
+      698,
+      65,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    654,
+    346,
+    89
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 1761,
+ "release": "B",
+ "layout": "current",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "repositories-live"
+}

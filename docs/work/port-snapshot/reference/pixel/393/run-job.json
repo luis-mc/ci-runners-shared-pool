@@ -1,0 +1,418 @@
+{
+ "url": "/runs/8000001/jobs/9000034?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Runner pool: retry a lost job once · CI #1894 · ci-runners-shared-pool"
+ ],
+ "paneTitles": [],
+ "headings": [],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    4,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    62,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    62,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    507,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    134,
+    529,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    235,
+    529,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Pool",
+   "box": [
+    16,
+    609,
+    118,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    661,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    154,
+    661,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    259,
+    661,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    16,
+    705,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    97,
+    705,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    202,
+    705,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel run",
+   "box": [
+    16,
+    897,
+    167,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "See it on GitHub",
+   "box": [
+    195,
+    897,
+    167,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Debug shell",
+   "box": [
+    16,
+    953,
+    167,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Jobs",
+   "box": [
+    16,
+    1216,
+    69,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Steps",
+   "box": [
+    16,
+    1276,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Info",
+   "box": [
+    97,
+    1276,
+    49,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Expand all",
+   "box": [
+    18,
+    1475,
+    86,
+    21
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Collapse all",
+   "box": [
+    108,
+    1475,
+    99,
+    21
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ Set up job 2 min",
+   "box": [
+    18,
+    1573,
+    342,
+    46
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ Run actions/checkout@v5 3 min 12 s",
+   "box": [
+    18,
+    1618,
+    342,
+    46
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶ Install dependencies 49 s",
+   "box": [
+    18,
+    1664,
+    342,
+    46
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▶Run pnpm install --frozen-lockfile (127 lines)",
+   "box": [
+    57,
+    1716,
+    295,
+    33
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 6,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      4,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      661,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": true,
+     "box": [
+      154,
+      661,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      259,
+      661,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      16,
+      705,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      97,
+      705,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      202,
+      705,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    661,
+    346,
+    90
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Steps",
+     "selected": true,
+     "box": [
+      16,
+      1276,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Info",
+     "selected": false,
+     "box": [
+      97,
+      1276,
+      49,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    1276,
+    346,
+    46
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 2003,
+ "release": "B",
+ "layout": "pixel",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "run-job"
+}

@@ -1,0 +1,432 @@
+{
+ "url": "/pool/history?show=jobs&layout=bulletin&t=184&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "JOBS"
+ ],
+ "paneTitles": [
+  "FINISHED JOBS 100"
+ ],
+ "headings": [
+  "h2:FINISHED JOBS 100"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    4,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:56",
+   "box": [
+    26,
+    545,
+    54,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    136,
+    567,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    567,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Pool",
+   "box": [
+    14,
+    651,
+    350,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    14,
+    711,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    167,
+    711,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    14,
+    747,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    109,
+    747,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    203,
+    747,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    14,
+    783,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runs",
+   "box": [
+    14,
+    890,
+    152,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Jobs",
+   "box": [
+    14,
+    934,
+    152,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Full screen f",
+   "box": [
+    210,
+    890,
+    154,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Filters",
+   "box": [
+    14,
+    978,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Sort: Started ▼ , descending",
+   "box": [
+    183,
+    1070,
+    161,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "STATUS ↕",
+   "box": [
+    34,
+    1139,
+    58,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "JOB ↕",
+   "box": [
+    46,
+    1185,
+    35,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "REPOSITORY ↕",
+   "box": [
+    46,
+    1231,
+    90,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RUN ↕",
+   "box": [
+    46,
+    1277,
+    35,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "MACHINE ↕",
+   "box": [
+    46,
+    1323,
+    66,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RUNNER ↕",
+   "box": [
+    46,
+    1369,
+    58,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "TOOK ↕",
+   "box": [
+    46,
+    1415,
+    43,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "STARTED ▼",
+   "box": [
+    46,
+    1461,
+    66,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Export as CSV",
+   "box": [
+    14,
+    19159,
+    145,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "STATUS ↕",
+    "JOB ↕",
+    "REPOSITORY ↕",
+    "RUN ↕",
+    "MACHINE ↕",
+    "RUNNER ↕",
+    "TOOK ↕",
+    "STARTED ▼"
+   ],
+   "rows": 100,
+   "box": [
+    34,
+    1122,
+    310,
+    17756
+   ]
+  }
+ ],
+ "rowCount": 100,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      4,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      14,
+      711,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": false,
+     "box": [
+      167,
+      711,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      14,
+      747,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      109,
+      747,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      203,
+      747,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "History",
+     "selected": true,
+     "box": [
+      14,
+      783,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    14,
+    711,
+    350,
+    105
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 19114,
+ "release": "B",
+ "layout": "bulletin",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "pool-history-jobs"
+}

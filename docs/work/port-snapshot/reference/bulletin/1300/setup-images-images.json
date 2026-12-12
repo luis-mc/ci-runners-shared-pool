@@ -1,0 +1,643 @@
+{
+ "url": "/pool/configuration/images?layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "POOL CONFIGURATION"
+ ],
+ "paneTitles": [
+  "IMAGES IN THE REGISTRY 8"
+ ],
+ "headings": [
+  "h2:IMAGES IN THE REGISTRY 8"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    16,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    209,
+    92,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    969,
+    209,
+    148,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1128,
+    209,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    18,
+    355,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    171,
+    355,
+    196,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    375,
+    355,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    495,
+    355,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool",
+   "box": [
+    18,
+    461,
+    78,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "GitHub App",
+   "box": [
+    104,
+    461,
+    129,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Images",
+   "box": [
+    241,
+    461,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cloud connectors",
+   "box": [
+    344,
+    461,
+    179,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Images",
+   "box": [
+    18,
+    579,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Builds",
+   "box": [
+    121,
+    579,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Profiles",
+   "box": [
+    224,
+    579,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Caches",
+   "box": [
+    344,
+    579,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Mirror",
+   "box": [
+    447,
+    579,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Retention",
+   "box": [
+    550,
+    579,
+    120,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Scans",
+   "box": [
+    678,
+    579,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Settings",
+   "box": [
+    773,
+    579,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "IMAGE ↕",
+   "box": [
+    38,
+    681,
+    51,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "KEY ↕",
+   "box": [
+    200,
+    681,
+    35,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "STATE ↕",
+   "box": [
+    340,
+    681,
+    51,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "SIZE ↕",
+   "box": [
+    516,
+    681,
+    43,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "PULLS 7 D ↕",
+   "box": [
+    597,
+    681,
+    82,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "SCAN ↕",
+   "box": [
+    962,
+    681,
+    43,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1067,
+    746,
+    180,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1067,
+    845,
+    180,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1067,
+    957,
+    180,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1067,
+    1044,
+    180,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Replace",
+   "box": [
+    1067,
+    1131,
+    180,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1067,
+    1255,
+    180,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1067,
+    1379,
+    180,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1067,
+    1516,
+    180,
+    25
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "IMAGE ↕",
+    "KEY ↕",
+    "STATE ↕",
+    "SIZE ↕",
+    "PULLS 7 D ↕",
+    "USED BY",
+    "BUILD",
+    "SCAN ↕",
+    "OPEN"
+   ],
+   "rows": 8,
+   "box": [
+    38,
+    672,
+    1209,
+    931
+   ]
+  }
+ ],
+ "rowCount": 8,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      16,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      18,
+      355,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": true,
+     "box": [
+      171,
+      355,
+      196,
+      32
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      375,
+      355,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      495,
+      355,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    355,
+    1249,
+    33
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Pool",
+     "selected": false,
+     "box": [
+      18,
+      461,
+      78,
+      32
+     ]
+    },
+    {
+     "text": "GitHub App",
+     "selected": false,
+     "box": [
+      104,
+      461,
+      129,
+      32
+     ]
+    },
+    {
+     "text": "Images",
+     "selected": true,
+     "box": [
+      241,
+      461,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Cloud connectors",
+     "selected": false,
+     "box": [
+      344,
+      461,
+      179,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    461,
+    1249,
+    33
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Images",
+     "selected": true,
+     "box": [
+      18,
+      579,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Builds",
+     "selected": false,
+     "box": [
+      121,
+      579,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Profiles",
+     "selected": false,
+     "box": [
+      224,
+      579,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Caches",
+     "selected": false,
+     "box": [
+      344,
+      579,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Mirror",
+     "selected": false,
+     "box": [
+      447,
+      579,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Retention",
+     "selected": false,
+     "box": [
+      550,
+      579,
+      120,
+      32
+     ]
+    },
+    {
+     "text": "Scans",
+     "selected": false,
+     "box": [
+      678,
+      579,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Settings",
+     "selected": false,
+     "box": [
+      773,
+      579,
+      112,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    579,
+    1249,
+    33
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1726,
+ "release": "C",
+ "layout": "bulletin",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-images-images"
+}

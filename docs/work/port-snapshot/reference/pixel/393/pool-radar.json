@@ -1,0 +1,822 @@
+{
+ "url": "/pool/radar?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Radar"
+ ],
+ "paneTitles": [
+  "RADAR 20"
+ ],
+ "headings": [
+  "h2:RADAR 20"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    4,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    62,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    62,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    507,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    134,
+    529,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    235,
+    529,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Pool",
+   "box": [
+    16,
+    609,
+    118,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    661,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    154,
+    661,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    259,
+    661,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    16,
+    705,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    97,
+    705,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    202,
+    705,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Full screen f",
+   "box": [
+    210,
+    850,
+    152,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Filters",
+   "box": [
+    16,
+    902,
+    93,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "‖ Pause p",
+   "box": [
+    38,
+    1037,
+    119,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open full size",
+   "box": [
+    190,
+    1037,
+    150,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/moobablemoobable",
+   "box": [
+    222,
+    1085,
+    38,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/ci-runners-shared-poolci-runners-shared-pool",
+   "box": [
+    279,
+    1133,
+    82,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/dev-standardsdev-standards",
+   "box": [
+    292,
+    1207,
+    54,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/home-automationhome-automation",
+   "box": [
+    255,
+    1272,
+    60,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/padeviapadevia",
+   "box": [
+    184,
+    1298,
+    34,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/lan-linklan-link",
+   "box": [
+    114,
+    1272,
+    38,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/comics-organizercomics-organizer",
+   "box": [
+    76,
+    1207,
+    63,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/personal-finances-managementpersonal-finances-management",
+   "box": [
+    -2,
+    1133,
+    101,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "●luis-mc/shared-product-frameworkshared-product-framework",
+   "box": [
+    68,
+    1085,
+    88,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Raspberry Pi 5 1: held by validate config",
+   "box": [
+    190,
+    1133,
+    17,
+    13
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Raspberry Pi 5 2: free",
+   "box": [
+    205,
+    1136,
+    19,
+    16
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◐Raspberry Pi 5RaspberryPi 5Memory 43% of an 85% limit for crspM 43%",
+   "box": [
+    200,
+    1149,
+    26,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Linux server 1: held by web e2e (shard 8 of 12)",
+   "box": [
+    218,
+    1145,
+    18,
+    18
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Linux server 2: held by web e2e (shard 12 of 12)",
+   "box": [
+    229,
+    1158,
+    16,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Linux server 3: free",
+   "box": [
+    236,
+    1175,
+    13,
+    17
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Linux server 4: free",
+   "box": [
+    236,
+    1193,
+    13,
+    17
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Linux server 5: free",
+   "box": [
+    229,
+    1209,
+    16,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Linux server 6: free",
+   "box": [
+    218,
+    1222,
+    18,
+    18
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◐Linux serverLinuxserverMemory 14% of an 85% limit for crspM 14%",
+   "box": [
+    210,
+    1189,
+    17,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot GameRoomPC 1: held by web e2e (shard 10 of 12)",
+   "box": [
+    205,
+    1233,
+    19,
+    16
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot GameRoomPC 2: held by web e2e (shard 9 of 12)",
+   "box": [
+    190,
+    1240,
+    17,
+    13
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot GameRoomPC 3: held by web e2e (shard 11 of 12)",
+   "box": [
+    171,
+    1240,
+    17,
+    13
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot GameRoomPC 4: held by plugin tests",
+   "box": [
+    155,
+    1233,
+    19,
+    16
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot GameRoomPC 5: held by e2e (console)",
+   "box": [
+    141,
+    1222,
+    18,
+    18
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot GameRoomPC 6: free",
+   "box": [
+    133,
+    1209,
+    16,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◐GameRoomPCGameRoomPCMemory 38% of an 85% limit for crspM 38%",
+   "box": [
+    152,
+    1203,
+    29,
+    26
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Windows build box 1: held by e2e (installer)",
+   "box": [
+    129,
+    1193,
+    13,
+    17
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Windows build box 2: free",
+   "box": [
+    129,
+    1175,
+    13,
+    17
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Windows build box 3: free",
+   "box": [
+    133,
+    1158,
+    16,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◐Windows build boxWindowsbuild boxMemory 24% of an 85% limit for crspM 24%",
+   "box": [
+    141,
+    1165,
+    26,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Mac mini 1: held by app smoke (macos)",
+   "box": [
+    141,
+    1145,
+    18,
+    18
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Mac mini 2: free",
+   "box": [
+    155,
+    1136,
+    19,
+    16
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Slot Mac mini 3: free",
+   "box": [
+    171,
+    1133,
+    17,
+    13
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◐Mac miniMac miniMemory 31% of an 85% limit for crspM 31%",
+   "box": [
+    172,
+    1144,
+    23,
+    26
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷",
+   "box": [
+    252,
+    1170,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷",
+   "box": [
+    239,
+    1145,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷",
+   "box": [
+    244,
+    1153,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "⊘",
+   "box": [
+    246,
+    1262,
+    9,
+    9
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◇",
+   "box": [
+    274,
+    1208,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▤",
+   "box": [
+    267,
+    1163,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◆",
+   "box": [
+    225,
+    1120,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "≡",
+   "box": [
+    134,
+    1136,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◷",
+   "box": [
+    117,
+    1189,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "◔",
+   "box": [
+    159,
+    1136,
+    6,
+    7
+   ],
+   "disabled": false
+  },
+  {
+   "text": "1 Labels ⊘ 1 no runner with its labels",
+   "box": [
+    31,
+    1480,
+    316,
+    60
+   ],
+   "disabled": false
+  },
+  {
+   "text": "2 Machine ◇ 1 machine not taking jobs",
+   "box": [
+    31,
+    1541,
+    316,
+    60
+   ],
+   "disabled": false
+  },
+  {
+   "text": "3 Room ▤ 1 over memory",
+   "box": [
+    31,
+    1601,
+    316,
+    60
+   ],
+   "disabled": false
+  },
+  {
+   "text": "4 Reservation ◆ 1 reserved",
+   "box": [
+    31,
+    1662,
+    316,
+    60
+   ],
+   "disabled": false
+  },
+  {
+   "text": "5 Queue order ≡ 1 repository limit",
+   "box": [
+    31,
+    1723,
+    316,
+    60
+   ],
+   "disabled": false
+  },
+  {
+   "text": "6 Slot ◷ 4 waits for a slot",
+   "box": [
+    31,
+    1784,
+    316,
+    60
+   ],
+   "disabled": false
+  },
+  {
+   "text": "7 Starting ◔ 1 a runner is starting for it",
+   "box": [
+    31,
+    1845,
+    316,
+    60
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      4,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      661,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": false,
+     "box": [
+      154,
+      661,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      259,
+      661,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": true,
+     "box": [
+      16,
+      705,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      97,
+      705,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      202,
+      705,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    661,
+    346,
+    90
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 1984,
+ "release": "B",
+ "layout": "pixel",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "pool-radar"
+}

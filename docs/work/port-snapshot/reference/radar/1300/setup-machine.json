@@ -1,0 +1,556 @@
+{
+ "url": "/pool/machines/gameroompc?layout=radar&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "GameRoomPC"
+ ],
+ "paneTitles": [
+  "Needs a look 1",
+  "Machine facts",
+  "Runners 6",
+  "Add runners",
+  "Uptime",
+  "Disks 2",
+  "When it works",
+  "Budget and slots",
+  "Machine actions"
+ ],
+ "headings": [
+  "h2:Needs a look 1",
+  "h2:Machine facts",
+  "h2:Runners 6",
+  "h2:Add runners",
+  "h2:Uptime",
+  "h2:Disks 2",
+  "h2:When it works",
+  "h2:Budget and slots",
+  "h2:Machine actions"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    76,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    16,
+    67,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    814,
+    175,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    976,
+    175,
+    144,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1132,
+    175,
+    125,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    300,
+    114,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    154,
+    300,
+    163,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    341,
+    300,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    446,
+    300,
+    73,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "State ↕",
+   "box": [
+    33,
+    782,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runner ↕",
+   "box": [
+    189,
+    782,
+    61,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1096,
+    853,
+    69,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1096,
+    935,
+    69,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1096,
+    1016,
+    69,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1096,
+    1097,
+    69,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1096,
+    1179,
+    69,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1096,
+    1260,
+    69,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "See this machine's runners",
+   "box": [
+    33,
+    1356,
+    248,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "1 runner",
+   "box": [
+    33,
+    1470,
+    99,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "2 runners",
+   "box": [
+    132,
+    1470,
+    106,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "3 runners",
+   "box": [
+    239,
+    1470,
+    106,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "4 runners",
+   "box": [
+    345,
+    1470,
+    106,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Review 1 runner",
+   "box": [
+    33,
+    1739,
+    158,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "From ↕",
+   "box": [
+    33,
+    2030,
+    45,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "On",
+   "box": [
+    33,
+    2685,
+    44,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pause for an hour",
+   "box": [
+    33,
+    2765,
+    175,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "85%",
+   "box": [
+    33,
+    2891,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "60%",
+   "box": [
+    280,
+    2891,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "6",
+   "box": [
+    527,
+    2891,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "30 min",
+   "box": [
+    774,
+    2891,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "10 GB",
+   "box": [
+    1021,
+    2891,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "2 min",
+   "box": [
+    33,
+    3074,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    33,
+    3491,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel",
+   "box": [
+    1103,
+    815,
+    85,
+    36
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Save",
+   "box": [
+    1200,
+    815,
+    69,
+    36
+   ],
+   "disabled": true
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "State ↕",
+    "Runner ↕",
+    "Actions"
+   ],
+   "rows": 6,
+   "box": [
+    33,
+    770,
+    1219,
+    549
+   ]
+  },
+  {
+   "heads": [
+    "From ↕",
+    "Lasted",
+    "State",
+    "Why"
+   ],
+   "rows": 6,
+   "box": [
+    33,
+    2018,
+    1219,
+    333
+   ]
+  },
+  {
+   "heads": [
+    "Disk",
+    "Free",
+    "Size",
+    "Days until full",
+    "Docker in use"
+   ],
+   "rows": 2,
+   "box": [
+    33,
+    2402,
+    1219,
+    136
+   ]
+  }
+ ],
+ "rowCount": 14,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      76,
+      36
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      16,
+      67,
+      36
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    167,
+    37
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      300,
+      114,
+      36
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      154,
+      300,
+      163,
+      36
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": true,
+     "box": [
+      341,
+      300,
+      81,
+      36
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      446,
+      300,
+      73,
+      36
+     ]
+    }
+   ],
+   "box": [
+    16,
+    300,
+    1253,
+    37
+   ]
+  }
+ ],
+ "status": [
+  ""
+ ],
+ "actionBar": [
+  {
+   "text": "Cancel Save Nothing has changed yet.",
+   "box": [
+    16,
+    802,
+    1253,
+    61
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 3658,
+ "release": "C",
+ "layout": "radar",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-machine"
+}

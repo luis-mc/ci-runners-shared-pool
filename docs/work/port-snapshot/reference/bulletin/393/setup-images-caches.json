@@ -1,0 +1,731 @@
+{
+ "url": "/pool/configuration/images?tab=caches&layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "POOL CONFIGURATION"
+ ],
+ "paneTitles": [
+  "SHARED CACHE",
+  "ONE BUDGET",
+  "ACTIONS CACHE",
+  "REPOSITORY MIRRORS",
+  "REGISTRY MIRROR",
+  "PACKAGE PROXY",
+  "WARMTH BY REPOSITORY 6",
+  "CACHES OF EACH MACHINE 6"
+ ],
+ "headings": [
+  "h2:SHARED CACHE",
+  "h2:ONE BUDGET",
+  "h3:ACTIONS CACHE",
+  "h3:REPOSITORY MIRRORS",
+  "h3:REGISTRY MIRROR",
+  "h3:PACKAGE PROXY",
+  "h2:WARMTH BY REPOSITORY 6",
+  "h2:CACHES OF EACH MACHINE 6"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    4,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    26,
+    545,
+    54,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    136,
+    567,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    567,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Setup",
+   "box": [
+    14,
+    651,
+    350,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    14,
+    711,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    167,
+    711,
+    196,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    14,
+    747,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    134,
+    747,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool",
+   "box": [
+    14,
+    838,
+    78,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "GitHub App",
+   "box": [
+    100,
+    838,
+    129,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Images",
+   "box": [
+    237,
+    838,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cloud connectors",
+   "box": [
+    14,
+    874,
+    179,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Images",
+   "box": [
+    14,
+    992,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Builds",
+   "box": [
+    117,
+    992,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Profiles",
+   "box": [
+    220,
+    992,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Caches",
+   "box": [
+    14,
+    1028,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Mirror",
+   "box": [
+    117,
+    1028,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Retention",
+   "box": [
+    220,
+    1028,
+    120,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Scans",
+   "box": [
+    14,
+    1064,
+    87,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Settings",
+   "box": [
+    109,
+    1064,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "60 GiB",
+   "box": [
+    34,
+    1852,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "On",
+   "box": [
+    34,
+    1984,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Wipe",
+   "box": [
+    34,
+    2130,
+    310,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "On",
+   "box": [
+    34,
+    2262,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Wipe",
+   "box": [
+    34,
+    2407,
+    310,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "On",
+   "box": [
+    34,
+    2539,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Wipe",
+   "box": [
+    34,
+    2624,
+    310,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "On",
+   "box": [
+    34,
+    2756,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Wipe",
+   "box": [
+    34,
+    2982,
+    310,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Sort ↕",
+   "box": [
+    258,
+    3801,
+    86,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "CACHE ↕",
+   "box": [
+    34,
+    3870,
+    51,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "SIZE ↕",
+   "box": [
+    46,
+    3916,
+    43,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "ENTRIES ↕",
+   "box": [
+    46,
+    4002,
+    66,
+    24
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Clear",
+   "box": [
+    46,
+    3947,
+    65,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Clear",
+   "box": [
+    46,
+    4076,
+    65,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Clear",
+   "box": [
+    46,
+    4205,
+    65,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Clear",
+   "box": [
+    46,
+    4334,
+    65,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Clear",
+   "box": [
+    46,
+    4463,
+    65,
+    25
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Clear",
+   "box": [
+    46,
+    4592,
+    65,
+    25
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "REPOSITORY",
+    "HITS",
+    "MISSES",
+    "WARMTH",
+    "SIZE"
+   ],
+   "rows": 6,
+   "box": [
+    34,
+    3106,
+    310,
+    614
+   ]
+  },
+  {
+   "heads": [
+    "CACHE ↕",
+    "SIZE ↕",
+    "STATE",
+    "ENTRIES ↕",
+    "MACHINE",
+    "LAST CLEARED",
+    "CLEAR"
+   ],
+   "rows": 6,
+   "box": [
+    34,
+    3853,
+    310,
+    774
+   ]
+  }
+ ],
+ "rowCount": 12,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      4,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      14,
+      711,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": true,
+     "box": [
+      167,
+      711,
+      196,
+      32
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      14,
+      747,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      134,
+      747,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    14,
+    711,
+    350,
+    69
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Pool",
+     "selected": false,
+     "box": [
+      14,
+      838,
+      78,
+      32
+     ]
+    },
+    {
+     "text": "GitHub App",
+     "selected": false,
+     "box": [
+      100,
+      838,
+      129,
+      32
+     ]
+    },
+    {
+     "text": "Images",
+     "selected": true,
+     "box": [
+      237,
+      838,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Cloud connectors",
+     "selected": false,
+     "box": [
+      14,
+      874,
+      179,
+      32
+     ]
+    }
+   ],
+   "box": [
+    14,
+    838,
+    350,
+    69
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Images",
+     "selected": false,
+     "box": [
+      14,
+      992,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Builds",
+     "selected": false,
+     "box": [
+      117,
+      992,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Profiles",
+     "selected": false,
+     "box": [
+      220,
+      992,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Caches",
+     "selected": true,
+     "box": [
+      14,
+      1028,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Mirror",
+     "selected": false,
+     "box": [
+      117,
+      1028,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Retention",
+     "selected": false,
+     "box": [
+      220,
+      1028,
+      120,
+      32
+     ]
+    },
+    {
+     "text": "Scans",
+     "selected": false,
+     "box": [
+      14,
+      1064,
+      87,
+      32
+     ]
+    },
+    {
+     "text": "Settings",
+     "selected": false,
+     "box": [
+      109,
+      1064,
+      112,
+      32
+     ]
+    }
+   ],
+   "box": [
+    14,
+    992,
+    350,
+    105
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 4786,
+ "release": "C",
+ "layout": "bulletin",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "setup-images-caches"
+}

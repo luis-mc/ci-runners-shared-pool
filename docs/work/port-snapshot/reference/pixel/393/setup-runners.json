@@ -1,0 +1,400 @@
+{
+ "url": "/pool/runners?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Runners"
+ ],
+ "paneTitles": [
+  "ALL RUNNERS 20"
+ ],
+ "headings": [
+  "h2:ALL RUNNERS 20"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    4,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    62,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    62,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    507,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    134,
+    529,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    235,
+    529,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Setup",
+   "box": [
+    16,
+    609,
+    126,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    661,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    154,
+    661,
+    163,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    16,
+    705,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    121,
+    705,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "List",
+   "box": [
+    16,
+    808,
+    49,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Issues 0",
+   "box": [
+    89,
+    808,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Filters",
+   "box": [
+    16,
+    870,
+    93,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Sort ↕",
+   "box": [
+    263,
+    948,
+    85,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Status ↕",
+   "box": [
+    30,
+    1020,
+    61,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runner ↕",
+   "box": [
+    42,
+    1094,
+    61,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machine ↕",
+   "box": [
+    42,
+    1168,
+    69,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Type ↕",
+   "box": [
+    42,
+    1242,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "System ↕",
+   "box": [
+    42,
+    1316,
+    61,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Size ↕",
+   "box": [
+    42,
+    1390,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Add runners",
+   "box": [
+    16,
+    748,
+    346,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Status ↕",
+    "Runner ↕",
+    "Machine ↕",
+    "Type ↕",
+    "System ↕",
+    "Size ↕"
+   ],
+   "rows": 20,
+   "box": [
+    30,
+    1000,
+    318,
+    1338
+   ]
+  }
+ ],
+ "rowCount": 20,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      4,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      661,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      154,
+      661,
+      163,
+      44
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      16,
+      705,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": true,
+     "box": [
+      121,
+      705,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    661,
+    346,
+    90
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "List",
+     "selected": true,
+     "box": [
+      16,
+      808,
+      49,
+      44
+     ]
+    },
+    {
+     "text": "Issues 0",
+     "selected": false,
+     "box": [
+      89,
+      808,
+      81,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    808,
+    346,
+    46
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [
+  {
+   "text": "Add runners",
+   "box": [
+    16,
+    734,
+    346,
+    70
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 2487,
+ "release": "C",
+ "layout": "pixel",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "setup-runners"
+}

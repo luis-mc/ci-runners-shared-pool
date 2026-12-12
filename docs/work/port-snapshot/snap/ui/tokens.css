@@ -1,0 +1,3143 @@
+/* Design tokens. Source: docs/design-system/next-version/tokens.md (Colour themes). Six themes (data-theme-name), each dark and light; the default is Phosphor. The mode: dark by default, light under the system setting and [data-theme=light]. */
+:root {
+  --ds-font-body:
+    ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+  --ds-font-mono:
+    ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+  --ds-type-scale: 0.85;
+  --ds-size-1: max(0.6875rem, calc(0.75rem * var(--ds-type-scale)));
+  --ds-size-2: max(0.6875rem, calc(0.875rem * var(--ds-type-scale)));
+  --ds-size-3: max(0.75rem, calc(1rem * var(--ds-type-scale)));
+  --ds-size-4: calc(1.125rem * var(--ds-type-scale));
+  --ds-size-5: calc(1.25rem * var(--ds-type-scale));
+  --ds-size-6: calc(1.75rem * var(--ds-type-scale));
+  /* LOOK211: one type scale for rows that list things over time. A timeline row and a log step row (name and duration)
+     use --ds-size-row and the same --ds-row-block height; log lines (code) use --ds-size-code; an axis, a legend and any
+     other caption use --ds-size-caption. */
+  --ds-size-row: var(--ds-size-3);
+  --ds-size-code: var(--ds-size-1);
+  --ds-size-caption: var(--ds-size-1);
+  --ds-row-block: calc(
+    var(--ds-size-4) * var(--ds-line-height-tight) + 2 * var(--ds-space-1)
+  );
+  --ds-line-height: 1.5;
+  --ds-line-height-tight: 1.25;
+  --ds-weight-regular: 400;
+  --ds-weight-semibold: 600;
+  --ds-weight-bold: 700;
+  --ds-space-0: 0;
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  --ds-space-7: 48px;
+  --ds-target-min: 44px;
+  /* D397 (CRSP753): the selected compact chip's words take the primary moved this far toward the text ink, so small bold
+     words on the chip's tint read at 4.5:1 or more in every theme, dark and light; the look stays the primary. */
+  --ds-chip-on-ink-mix: 85%;
+  --ds-seg-gap: 2px;
+  --ds-radius-round: 999px;
+  --ds-shadow-1: 0 0 0 rgba(0, 0, 0, 0);
+  --ds-cursor-blink: 1000ms;
+  --ds-bp-min: 360px;
+  --ds-bp-sm: 600px;
+  --ds-bp-md: 900px;
+  --ds-bp-lg: 1200px;
+  --ds-bp-wide: 1400px;
+  --ds-bp-xl: 1600px;
+  --ds-card-min: 280px;
+  --ds-width-field-short: 8rem;
+  --ds-width-field-medium: 20rem;
+  --ds-width-field-full: 100%;
+  --ds-page-gutter: 16px;
+  --ds-page-padding: 16px;
+  --ds-pane-inner: 12px;
+  --ds-frame-narrow: 40rem;
+  --ds-frame-wide: 100%; /* LOOK279: the frame fills the window (was 96rem); every band, bar and strip follows this one token */
+  --ds-frame-marketing: 72rem;
+  --ds-measure-prose: 72ch;
+  --ds-control-height: 44px;
+  --ds-control-height-large: 52px;
+  --ds-row-action-width: 8rem;
+  --ds-row-action-width-wide: 12rem;
+  --ds-cell-grow-min: 6rem;
+  --ds-border-thin: 1px;
+  --ds-border-width: var(--ds-border-thin);
+  --ds-border-medium: 2px;
+  --ds-border-thick: 3px;
+  --ds-border-double: 6px;
+  --ds-duration-fast: 100ms;
+  --ds-duration-base: 200ms;
+  --ds-duration-slow: 400ms;
+  --ds-duration-loop: 1200ms;
+  --ds-duration-reduced: 0ms;
+  --ds-duration-screen: 300ms;
+  --ds-duration-progress: 300ms;
+  --ds-duration-toast: 5000ms;
+  /* LOOK315, LOOK319: the Radar's motion, in the page's clock: a job moving between rings, one turn of the sweep (a blip fades over one turn), how long the track of a job that moved stays */
+  /* LOOK319: the dash pattern of a dotted, subtle line (the repository link of a highlighted job on the Radar) */
+  --ds-dash-dotted: 1 5;
+  --ds-duration-travel: 5000ms;
+  --ds-duration-sweep: 12000ms;
+  --ds-duration-trail: 20000ms;
+  --ds-duration-blip: 3000ms;
+  /* LOOK320: how long a finished job's result mark stays in the Radar's DONE ring (passed or cancelled; failed). Not 0 under reduced motion: the mark is steady there instead of fading */
+  --ds-duration-done: 180000ms;
+  --ds-duration-done-failed: 600000ms;
+  /* LOOK320: one wave of the Radar's pulse, from the centre out to the rim (0ms under reduced motion: no wave) */
+  --ds-duration-pulse: 4000ms;
+  --ds-ease: cubic-bezier(0.2, 0, 0, 1);
+  --ds-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --ds-row: 56px;
+  --ds-row-picture: 88px;
+  --ds-hairline: 1px;
+  --ds-dot-r: 2px;
+  --ds-dot-gap: 3px;
+  --ds-icon-size: calc(16px * var(--ds-type-scale));
+  --ds-tone-bar: 12px;
+  --ds-focus-width: 3px;
+  --ds-focus-offset: 2px;
+  --ds-z-base: 0;
+  --ds-z-sticky: 100;
+  --ds-z-menu: 200;
+  --ds-z-overlay: 300;
+  --ds-z-dialog: 400;
+  --ds-z-toast: 500;
+}
+
+/* Text size (CRSP399): the Settings choice moves the one root factor; 100% is the base 0.85. */
+:root[data-text-size='70'] {
+  --ds-type-scale: 0.595;
+}
+
+:root[data-text-size='80'] {
+  --ds-type-scale: 0.68;
+}
+
+:root[data-text-size='90'] {
+  --ds-type-scale: 0.765;
+}
+
+:root[data-text-size='110'] {
+  --ds-type-scale: 0.935;
+}
+
+:root[data-text-size='120'] {
+  --ds-type-scale: 1.02;
+}
+
+:root[data-text-size='130'] {
+  --ds-type-scale: 1.105;
+}
+
+/* themes:start (generated by scripts/design/gen-themes.ts; do not edit by hand) */
+/* Default: Phosphor. Dark, then light under the system setting, then light by choice. */
+:root {
+  --ds-color-page: #040a05;
+  --ds-color-surface: #08130a;
+  --ds-color-text: #b9f7b4;
+  --ds-color-text-muted: #78b874;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #4a8a47;
+  --ds-color-divider: #1c371c;
+  --ds-color-primary: #4dff88;
+  --ds-color-on-primary: #021207;
+  --ds-color-focus: #4dff88;
+  --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
+  --ds-color-accent: #7fe7ff;
+  --ds-color-warm: #ffc94d;
+  --ds-color-done: #6dff8f;
+  --ds-color-done-bg: #16341d;
+  --ds-color-on-done: #021207;
+  --ds-color-done-tint: #16341d;
+  --ds-color-on-done-tint: #6dff8f;
+  --ds-color-note: #7fe7ff;
+  --ds-color-note-bg: #19312c;
+  --ds-color-on-note: #021207;
+  --ds-color-note-tint: #19312c;
+  --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
+  --ds-color-needs-you: #ffc94d;
+  --ds-color-needs-you-bg: #2b2c13;
+  --ds-color-on-needs-you: #021207;
+  --ds-color-needs-you-tint: #2b2c13;
+  --ds-color-on-needs-you-tint: #ffc94d;
+  --ds-color-problem: #ff7466;
+  --ds-color-problem-bg: #2b2117;
+  --ds-color-on-problem: #021207;
+  --ds-color-problem-tint: #2b2117;
+  --ds-color-on-problem-tint: #ff7466;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --ds-color-page: #eef5ea;
+    --ds-color-surface: #f9fcf7;
+    --ds-color-text: #0e2a12;
+    --ds-color-text-muted: #3f5e41;
+    --ds-color-text-inactive: #5c635c;
+    --ds-color-border: #5f7d61;
+    --ds-color-divider: #cbd6ca;
+    --ds-color-primary: #0f6b2c;
+    --ds-color-on-primary: #ffffff;
+    --ds-color-focus: #0f6b2c;
+    --ds-color-selection: #d4ead2;
+    --ds-color-neutral: #6d6d6d;
+    --ds-color-running-alt: #b3d0ba;
+    --ds-color-problem-alt: #e4bcb6;
+    --ds-color-accent: #005f73;
+    --ds-color-warm: #8a5200;
+    --ds-color-done: #0f6b2c;
+    --ds-color-done-bg: #ddebdf;
+    --ds-color-on-done: #ffffff;
+    --ds-color-done-tint: #ddebdf;
+    --ds-color-on-done-tint: #0f6b2c;
+    --ds-color-note: #005f73;
+    --ds-color-note-bg: #dbe9e7;
+    --ds-color-on-note: #ffffff;
+    --ds-color-note-tint: #dbe9e7;
+    --ds-color-on-note-tint: #005f73;
+    --ds-color-running: #0f6b2c;
+    --ds-color-running-bg: #ddebdf;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #ddebdf;
+    --ds-color-on-running-tint: #0f6b2c;
+    --ds-color-needs-you: #8a5200;
+    --ds-color-needs-you-bg: #ece8d9;
+    --ds-color-on-needs-you: #ffffff;
+    --ds-color-needs-you-tint: #ece8d9;
+    --ds-color-on-needs-you-tint: #8a5200;
+    --ds-color-problem: #b3261e;
+    --ds-color-problem-bg: #f1e2dd;
+    --ds-color-on-problem: #ffffff;
+    --ds-color-problem-tint: #f1e2dd;
+    --ds-color-on-problem-tint: #b3261e;
+  }
+}
+[data-theme='light'] {
+  --ds-color-page: #eef5ea;
+  --ds-color-surface: #f9fcf7;
+  --ds-color-text: #0e2a12;
+  --ds-color-text-muted: #3f5e41;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #5f7d61;
+  --ds-color-divider: #cbd6ca;
+  --ds-color-primary: #0f6b2c;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #0f6b2c;
+  --ds-color-selection: #d4ead2;
+  --ds-color-neutral: #6d6d6d;
+  --ds-color-running-alt: #b3d0ba;
+  --ds-color-problem-alt: #e4bcb6;
+  --ds-color-accent: #005f73;
+  --ds-color-warm: #8a5200;
+  --ds-color-done: #0f6b2c;
+  --ds-color-done-bg: #ddebdf;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #ddebdf;
+  --ds-color-on-done-tint: #0f6b2c;
+  --ds-color-note: #005f73;
+  --ds-color-note-bg: #dbe9e7;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #dbe9e7;
+  --ds-color-on-note-tint: #005f73;
+  --ds-color-running: #0f6b2c;
+  --ds-color-running-bg: #ddebdf;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #ddebdf;
+  --ds-color-on-running-tint: #0f6b2c;
+  --ds-color-needs-you: #8a5200;
+  --ds-color-needs-you-bg: #ece8d9;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #ece8d9;
+  --ds-color-on-needs-you-tint: #8a5200;
+  --ds-color-problem: #b3261e;
+  --ds-color-problem-bg: #f1e2dd;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #f1e2dd;
+  --ds-color-on-problem-tint: #b3261e;
+}
+/* Phosphor */
+[data-theme-id='phosphor'],
+[data-theme-name='phosphor'] {
+  --ds-color-page: #040a05;
+  --ds-color-surface: #08130a;
+  --ds-color-text: #b9f7b4;
+  --ds-color-text-muted: #78b874;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #4a8a47;
+  --ds-color-divider: #1c371c;
+  --ds-color-primary: #4dff88;
+  --ds-color-on-primary: #021207;
+  --ds-color-focus: #4dff88;
+  --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
+  --ds-color-accent: #7fe7ff;
+  --ds-color-warm: #ffc94d;
+  --ds-color-done: #6dff8f;
+  --ds-color-done-bg: #16341d;
+  --ds-color-on-done: #021207;
+  --ds-color-done-tint: #16341d;
+  --ds-color-on-done-tint: #6dff8f;
+  --ds-color-note: #7fe7ff;
+  --ds-color-note-bg: #19312c;
+  --ds-color-on-note: #021207;
+  --ds-color-note-tint: #19312c;
+  --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
+  --ds-color-needs-you: #ffc94d;
+  --ds-color-needs-you-bg: #2b2c13;
+  --ds-color-on-needs-you: #021207;
+  --ds-color-needs-you-tint: #2b2c13;
+  --ds-color-on-needs-you-tint: #ffc94d;
+  --ds-color-problem: #ff7466;
+  --ds-color-problem-bg: #2b2117;
+  --ds-color-on-problem: #021207;
+  --ds-color-problem-tint: #2b2117;
+  --ds-color-on-problem-tint: #ff7466;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-theme-id='phosphor'],
+  :root:not([data-theme='dark'])[data-theme-id='phosphor'],
+  :root:not([data-theme='dark']) [data-theme-name='phosphor'],
+  :root:not([data-theme='dark'])[data-theme-name='phosphor'] {
+    --ds-color-page: #eef5ea;
+    --ds-color-surface: #f9fcf7;
+    --ds-color-text: #0e2a12;
+    --ds-color-text-muted: #3f5e41;
+    --ds-color-text-inactive: #5c635c;
+    --ds-color-border: #5f7d61;
+    --ds-color-divider: #cbd6ca;
+    --ds-color-primary: #0f6b2c;
+    --ds-color-on-primary: #ffffff;
+    --ds-color-focus: #0f6b2c;
+    --ds-color-selection: #d4ead2;
+    --ds-color-neutral: #6d6d6d;
+    --ds-color-running-alt: #b3d0ba;
+    --ds-color-problem-alt: #e4bcb6;
+    --ds-color-accent: #005f73;
+    --ds-color-warm: #8a5200;
+    --ds-color-done: #0f6b2c;
+    --ds-color-done-bg: #ddebdf;
+    --ds-color-on-done: #ffffff;
+    --ds-color-done-tint: #ddebdf;
+    --ds-color-on-done-tint: #0f6b2c;
+    --ds-color-note: #005f73;
+    --ds-color-note-bg: #dbe9e7;
+    --ds-color-on-note: #ffffff;
+    --ds-color-note-tint: #dbe9e7;
+    --ds-color-on-note-tint: #005f73;
+    --ds-color-running: #0f6b2c;
+    --ds-color-running-bg: #ddebdf;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #ddebdf;
+    --ds-color-on-running-tint: #0f6b2c;
+    --ds-color-needs-you: #8a5200;
+    --ds-color-needs-you-bg: #ece8d9;
+    --ds-color-on-needs-you: #ffffff;
+    --ds-color-needs-you-tint: #ece8d9;
+    --ds-color-on-needs-you-tint: #8a5200;
+    --ds-color-problem: #b3261e;
+    --ds-color-problem-bg: #f1e2dd;
+    --ds-color-on-problem: #ffffff;
+    --ds-color-problem-tint: #f1e2dd;
+    --ds-color-on-problem-tint: #b3261e;
+  }
+}
+[data-theme='light'] [data-theme-id='phosphor'],
+[data-theme='light'][data-theme-id='phosphor'],
+[data-theme='light'] [data-theme-name='phosphor'],
+[data-theme='light'][data-theme-name='phosphor'] {
+  --ds-color-page: #eef5ea;
+  --ds-color-surface: #f9fcf7;
+  --ds-color-text: #0e2a12;
+  --ds-color-text-muted: #3f5e41;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #5f7d61;
+  --ds-color-divider: #cbd6ca;
+  --ds-color-primary: #0f6b2c;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #0f6b2c;
+  --ds-color-selection: #d4ead2;
+  --ds-color-neutral: #6d6d6d;
+  --ds-color-running-alt: #b3d0ba;
+  --ds-color-problem-alt: #e4bcb6;
+  --ds-color-accent: #005f73;
+  --ds-color-warm: #8a5200;
+  --ds-color-done: #0f6b2c;
+  --ds-color-done-bg: #ddebdf;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #ddebdf;
+  --ds-color-on-done-tint: #0f6b2c;
+  --ds-color-note: #005f73;
+  --ds-color-note-bg: #dbe9e7;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #dbe9e7;
+  --ds-color-on-note-tint: #005f73;
+  --ds-color-running: #0f6b2c;
+  --ds-color-running-bg: #ddebdf;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #ddebdf;
+  --ds-color-on-running-tint: #0f6b2c;
+  --ds-color-needs-you: #8a5200;
+  --ds-color-needs-you-bg: #ece8d9;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #ece8d9;
+  --ds-color-on-needs-you-tint: #8a5200;
+  --ds-color-problem: #b3261e;
+  --ds-color-problem-bg: #f1e2dd;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #f1e2dd;
+  --ds-color-on-problem-tint: #b3261e;
+}
+[data-theme='dark'] [data-theme-id='phosphor'],
+[data-theme='dark'][data-theme-id='phosphor'],
+[data-theme='dark'] [data-theme-name='phosphor'],
+[data-theme='dark'][data-theme-name='phosphor'] {
+  --ds-color-page: #040a05;
+  --ds-color-surface: #08130a;
+  --ds-color-text: #b9f7b4;
+  --ds-color-text-muted: #78b874;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #4a8a47;
+  --ds-color-divider: #1c371c;
+  --ds-color-primary: #4dff88;
+  --ds-color-on-primary: #021207;
+  --ds-color-focus: #4dff88;
+  --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
+  --ds-color-accent: #7fe7ff;
+  --ds-color-warm: #ffc94d;
+  --ds-color-done: #6dff8f;
+  --ds-color-done-bg: #16341d;
+  --ds-color-on-done: #021207;
+  --ds-color-done-tint: #16341d;
+  --ds-color-on-done-tint: #6dff8f;
+  --ds-color-note: #7fe7ff;
+  --ds-color-note-bg: #19312c;
+  --ds-color-on-note: #021207;
+  --ds-color-note-tint: #19312c;
+  --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
+  --ds-color-needs-you: #ffc94d;
+  --ds-color-needs-you-bg: #2b2c13;
+  --ds-color-on-needs-you: #021207;
+  --ds-color-needs-you-tint: #2b2c13;
+  --ds-color-on-needs-you-tint: #ffc94d;
+  --ds-color-problem: #ff7466;
+  --ds-color-problem-bg: #2b2117;
+  --ds-color-on-problem: #021207;
+  --ds-color-problem-tint: #2b2117;
+  --ds-color-on-problem-tint: #ff7466;
+}
+:root [data-theme='light'][data-theme-id='phosphor'],
+:root [data-theme='light'][data-theme-name='phosphor'] {
+  --ds-color-page: #eef5ea;
+  --ds-color-surface: #f9fcf7;
+  --ds-color-text: #0e2a12;
+  --ds-color-text-muted: #3f5e41;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #5f7d61;
+  --ds-color-divider: #cbd6ca;
+  --ds-color-primary: #0f6b2c;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #0f6b2c;
+  --ds-color-selection: #d4ead2;
+  --ds-color-neutral: #6d6d6d;
+  --ds-color-running-alt: #b3d0ba;
+  --ds-color-problem-alt: #e4bcb6;
+  --ds-color-accent: #005f73;
+  --ds-color-warm: #8a5200;
+  --ds-color-done: #0f6b2c;
+  --ds-color-done-bg: #ddebdf;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #ddebdf;
+  --ds-color-on-done-tint: #0f6b2c;
+  --ds-color-note: #005f73;
+  --ds-color-note-bg: #dbe9e7;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #dbe9e7;
+  --ds-color-on-note-tint: #005f73;
+  --ds-color-running: #0f6b2c;
+  --ds-color-running-bg: #ddebdf;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #ddebdf;
+  --ds-color-on-running-tint: #0f6b2c;
+  --ds-color-needs-you: #8a5200;
+  --ds-color-needs-you-bg: #ece8d9;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #ece8d9;
+  --ds-color-on-needs-you-tint: #8a5200;
+  --ds-color-problem: #b3261e;
+  --ds-color-problem-bg: #f1e2dd;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #f1e2dd;
+  --ds-color-on-problem-tint: #b3261e;
+}
+:root [data-theme='dark'][data-theme-id='phosphor'],
+:root [data-theme='dark'][data-theme-name='phosphor'] {
+  --ds-color-page: #040a05;
+  --ds-color-surface: #08130a;
+  --ds-color-text: #b9f7b4;
+  --ds-color-text-muted: #78b874;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #4a8a47;
+  --ds-color-divider: #1c371c;
+  --ds-color-primary: #4dff88;
+  --ds-color-on-primary: #021207;
+  --ds-color-focus: #4dff88;
+  --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
+  --ds-color-accent: #7fe7ff;
+  --ds-color-warm: #ffc94d;
+  --ds-color-done: #6dff8f;
+  --ds-color-done-bg: #16341d;
+  --ds-color-on-done: #021207;
+  --ds-color-done-tint: #16341d;
+  --ds-color-on-done-tint: #6dff8f;
+  --ds-color-note: #7fe7ff;
+  --ds-color-note-bg: #19312c;
+  --ds-color-on-note: #021207;
+  --ds-color-note-tint: #19312c;
+  --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
+  --ds-color-needs-you: #ffc94d;
+  --ds-color-needs-you-bg: #2b2c13;
+  --ds-color-on-needs-you: #021207;
+  --ds-color-needs-you-tint: #2b2c13;
+  --ds-color-on-needs-you-tint: #ffc94d;
+  --ds-color-problem: #ff7466;
+  --ds-color-problem-bg: #2b2117;
+  --ds-color-on-problem: #021207;
+  --ds-color-problem-tint: #2b2117;
+  --ds-color-on-problem-tint: #ff7466;
+}
+/* Tokyo Night */
+[data-theme-id='tokyo-night'],
+[data-theme-name='tokyo-night'] {
+  --ds-color-page: #16161e;
+  --ds-color-surface: #1a1b26;
+  --ds-color-text: #c0caf5;
+  --ds-color-text-muted: #9aa5ce;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #6b74a3;
+  --ds-color-divider: #32364c;
+  --ds-color-primary: #7aa2f7;
+  --ds-color-on-primary: #11121a;
+  --ds-color-focus: #7aa2f7;
+  --ds-color-selection: #292e48;
+  --ds-color-neutral: #868686;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #7dcfff;
+  --ds-color-warm: #e0af68;
+  --ds-color-done: #9ece6a;
+  --ds-color-done-bg: #2c3430;
+  --ds-color-on-done: #11121a;
+  --ds-color-done-tint: #2c3430;
+  --ds-color-on-done-tint: #9ece6a;
+  --ds-color-note: #7dcfff;
+  --ds-color-note-bg: #283444;
+  --ds-color-on-note: #11121a;
+  --ds-color-note-tint: #283444;
+  --ds-color-on-note-tint: #7dcfff;
+  --ds-color-running: #7dcfff;
+  --ds-color-running-bg: #283444;
+  --ds-color-on-running: #11121a;
+  --ds-color-running-tint: #283444;
+  --ds-color-on-running-tint: #7dcfff;
+  --ds-color-needs-you: #e0af68;
+  --ds-color-needs-you-bg: #36302f;
+  --ds-color-on-needs-you: #11121a;
+  --ds-color-needs-you-tint: #36302f;
+  --ds-color-on-needs-you-tint: #e0af68;
+  --ds-color-problem: #ff8aa0;
+  --ds-color-problem-bg: #3a2b37;
+  --ds-color-on-problem: #11121a;
+  --ds-color-problem-tint: #3a2b37;
+  --ds-color-on-problem-tint: #ff8aa0;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-theme-id='tokyo-night'],
+  :root:not([data-theme='dark'])[data-theme-id='tokyo-night'],
+  :root:not([data-theme='dark']) [data-theme-name='tokyo-night'],
+  :root:not([data-theme='dark'])[data-theme-name='tokyo-night'] {
+    --ds-color-page: #e1e2e7;
+    --ds-color-surface: #f4f5f8;
+    --ds-color-text: #343b58;
+    --ds-color-text-muted: #4f5574;
+    --ds-color-text-inactive: #5c635c;
+    --ds-color-border: #6b7194;
+    --ds-color-divider: #cbcdda;
+    --ds-color-primary: #2350b5;
+    --ds-color-on-primary: #ffffff;
+    --ds-color-focus: #2350b5;
+    --ds-color-selection: #d5d9ea;
+    --ds-color-neutral: #626262;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #0f6587;
+    --ds-color-warm: #865500;
+    --ds-color-done: #3a6a17;
+    --ds-color-done-bg: #dee4dd;
+    --ds-color-on-done: #ffffff;
+    --ds-color-done-tint: #dee4dd;
+    --ds-color-on-done-tint: #3a6a17;
+    --ds-color-note: #0f6587;
+    --ds-color-note-bg: #d9e4ea;
+    --ds-color-on-note: #ffffff;
+    --ds-color-note-tint: #d9e4ea;
+    --ds-color-on-note-tint: #0f6587;
+    --ds-color-running: #0f6587;
+    --ds-color-running-bg: #d9e4ea;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #d9e4ea;
+    --ds-color-on-running-tint: #0f6587;
+    --ds-color-needs-you: #865500;
+    --ds-color-needs-you-bg: #e7e2da;
+    --ds-color-on-needs-you: #ffffff;
+    --ds-color-needs-you-tint: #e7e2da;
+    --ds-color-on-needs-you-tint: #865500;
+    --ds-color-problem: #b4214a;
+    --ds-color-problem-bg: #ecdce3;
+    --ds-color-on-problem: #ffffff;
+    --ds-color-problem-tint: #ecdce3;
+    --ds-color-on-problem-tint: #b4214a;
+  }
+}
+[data-theme='light'] [data-theme-id='tokyo-night'],
+[data-theme='light'][data-theme-id='tokyo-night'],
+[data-theme='light'] [data-theme-name='tokyo-night'],
+[data-theme='light'][data-theme-name='tokyo-night'] {
+  --ds-color-page: #e1e2e7;
+  --ds-color-surface: #f4f5f8;
+  --ds-color-text: #343b58;
+  --ds-color-text-muted: #4f5574;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #6b7194;
+  --ds-color-divider: #cbcdda;
+  --ds-color-primary: #2350b5;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #2350b5;
+  --ds-color-selection: #d5d9ea;
+  --ds-color-neutral: #626262;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #0f6587;
+  --ds-color-warm: #865500;
+  --ds-color-done: #3a6a17;
+  --ds-color-done-bg: #dee4dd;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #dee4dd;
+  --ds-color-on-done-tint: #3a6a17;
+  --ds-color-note: #0f6587;
+  --ds-color-note-bg: #d9e4ea;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #d9e4ea;
+  --ds-color-on-note-tint: #0f6587;
+  --ds-color-running: #0f6587;
+  --ds-color-running-bg: #d9e4ea;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d9e4ea;
+  --ds-color-on-running-tint: #0f6587;
+  --ds-color-needs-you: #865500;
+  --ds-color-needs-you-bg: #e7e2da;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #e7e2da;
+  --ds-color-on-needs-you-tint: #865500;
+  --ds-color-problem: #b4214a;
+  --ds-color-problem-bg: #ecdce3;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #ecdce3;
+  --ds-color-on-problem-tint: #b4214a;
+}
+[data-theme='dark'] [data-theme-id='tokyo-night'],
+[data-theme='dark'][data-theme-id='tokyo-night'],
+[data-theme='dark'] [data-theme-name='tokyo-night'],
+[data-theme='dark'][data-theme-name='tokyo-night'] {
+  --ds-color-page: #16161e;
+  --ds-color-surface: #1a1b26;
+  --ds-color-text: #c0caf5;
+  --ds-color-text-muted: #9aa5ce;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #6b74a3;
+  --ds-color-divider: #32364c;
+  --ds-color-primary: #7aa2f7;
+  --ds-color-on-primary: #11121a;
+  --ds-color-focus: #7aa2f7;
+  --ds-color-selection: #292e48;
+  --ds-color-neutral: #868686;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #7dcfff;
+  --ds-color-warm: #e0af68;
+  --ds-color-done: #9ece6a;
+  --ds-color-done-bg: #2c3430;
+  --ds-color-on-done: #11121a;
+  --ds-color-done-tint: #2c3430;
+  --ds-color-on-done-tint: #9ece6a;
+  --ds-color-note: #7dcfff;
+  --ds-color-note-bg: #283444;
+  --ds-color-on-note: #11121a;
+  --ds-color-note-tint: #283444;
+  --ds-color-on-note-tint: #7dcfff;
+  --ds-color-running: #7dcfff;
+  --ds-color-running-bg: #283444;
+  --ds-color-on-running: #11121a;
+  --ds-color-running-tint: #283444;
+  --ds-color-on-running-tint: #7dcfff;
+  --ds-color-needs-you: #e0af68;
+  --ds-color-needs-you-bg: #36302f;
+  --ds-color-on-needs-you: #11121a;
+  --ds-color-needs-you-tint: #36302f;
+  --ds-color-on-needs-you-tint: #e0af68;
+  --ds-color-problem: #ff8aa0;
+  --ds-color-problem-bg: #3a2b37;
+  --ds-color-on-problem: #11121a;
+  --ds-color-problem-tint: #3a2b37;
+  --ds-color-on-problem-tint: #ff8aa0;
+}
+:root [data-theme='light'][data-theme-id='tokyo-night'],
+:root [data-theme='light'][data-theme-name='tokyo-night'] {
+  --ds-color-page: #e1e2e7;
+  --ds-color-surface: #f4f5f8;
+  --ds-color-text: #343b58;
+  --ds-color-text-muted: #4f5574;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #6b7194;
+  --ds-color-divider: #cbcdda;
+  --ds-color-primary: #2350b5;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #2350b5;
+  --ds-color-selection: #d5d9ea;
+  --ds-color-neutral: #626262;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #0f6587;
+  --ds-color-warm: #865500;
+  --ds-color-done: #3a6a17;
+  --ds-color-done-bg: #dee4dd;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #dee4dd;
+  --ds-color-on-done-tint: #3a6a17;
+  --ds-color-note: #0f6587;
+  --ds-color-note-bg: #d9e4ea;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #d9e4ea;
+  --ds-color-on-note-tint: #0f6587;
+  --ds-color-running: #0f6587;
+  --ds-color-running-bg: #d9e4ea;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d9e4ea;
+  --ds-color-on-running-tint: #0f6587;
+  --ds-color-needs-you: #865500;
+  --ds-color-needs-you-bg: #e7e2da;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #e7e2da;
+  --ds-color-on-needs-you-tint: #865500;
+  --ds-color-problem: #b4214a;
+  --ds-color-problem-bg: #ecdce3;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #ecdce3;
+  --ds-color-on-problem-tint: #b4214a;
+}
+:root [data-theme='dark'][data-theme-id='tokyo-night'],
+:root [data-theme='dark'][data-theme-name='tokyo-night'] {
+  --ds-color-page: #16161e;
+  --ds-color-surface: #1a1b26;
+  --ds-color-text: #c0caf5;
+  --ds-color-text-muted: #9aa5ce;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #6b74a3;
+  --ds-color-divider: #32364c;
+  --ds-color-primary: #7aa2f7;
+  --ds-color-on-primary: #11121a;
+  --ds-color-focus: #7aa2f7;
+  --ds-color-selection: #292e48;
+  --ds-color-neutral: #868686;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #7dcfff;
+  --ds-color-warm: #e0af68;
+  --ds-color-done: #9ece6a;
+  --ds-color-done-bg: #2c3430;
+  --ds-color-on-done: #11121a;
+  --ds-color-done-tint: #2c3430;
+  --ds-color-on-done-tint: #9ece6a;
+  --ds-color-note: #7dcfff;
+  --ds-color-note-bg: #283444;
+  --ds-color-on-note: #11121a;
+  --ds-color-note-tint: #283444;
+  --ds-color-on-note-tint: #7dcfff;
+  --ds-color-running: #7dcfff;
+  --ds-color-running-bg: #283444;
+  --ds-color-on-running: #11121a;
+  --ds-color-running-tint: #283444;
+  --ds-color-on-running-tint: #7dcfff;
+  --ds-color-needs-you: #e0af68;
+  --ds-color-needs-you-bg: #36302f;
+  --ds-color-on-needs-you: #11121a;
+  --ds-color-needs-you-tint: #36302f;
+  --ds-color-on-needs-you-tint: #e0af68;
+  --ds-color-problem: #ff8aa0;
+  --ds-color-problem-bg: #3a2b37;
+  --ds-color-on-problem: #11121a;
+  --ds-color-problem-tint: #3a2b37;
+  --ds-color-on-problem-tint: #ff8aa0;
+}
+/* Catppuccin */
+[data-theme-id='catppuccin'],
+[data-theme-name='catppuccin'] {
+  --ds-color-page: #181825;
+  --ds-color-surface: #1e1e2e;
+  --ds-color-text: #cdd6f4;
+  --ds-color-text-muted: #a6adc8;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #7f849c;
+  --ds-color-divider: #3b3d4f;
+  --ds-color-primary: #cba6f7;
+  --ds-color-on-primary: #1e1e2e;
+  --ds-color-focus: #cba6f7;
+  --ds-color-selection: #313244;
+  --ds-color-neutral: #898989;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #89dceb;
+  --ds-color-warm: #f9e2af;
+  --ds-color-done: #a6e3a1;
+  --ds-color-done-bg: #313a3e;
+  --ds-color-on-done: #1e1e2e;
+  --ds-color-done-tint: #313a3e;
+  --ds-color-on-done-tint: #a6e3a1;
+  --ds-color-note: #89dceb;
+  --ds-color-note-bg: #2d3948;
+  --ds-color-on-note: #1e1e2e;
+  --ds-color-note-tint: #2d3948;
+  --ds-color-on-note-tint: #89dceb;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #2d334b;
+  --ds-color-on-running: #1e1e2e;
+  --ds-color-running-tint: #2d334b;
+  --ds-color-on-running-tint: #89b4fa;
+  --ds-color-needs-you: #f9e2af;
+  --ds-color-needs-you-bg: #3d3940;
+  --ds-color-on-needs-you: #1e1e2e;
+  --ds-color-needs-you-tint: #3d3940;
+  --ds-color-on-needs-you-tint: #f9e2af;
+  --ds-color-problem: #f38ba8;
+  --ds-color-problem-bg: #3c2d3f;
+  --ds-color-on-problem: #1e1e2e;
+  --ds-color-problem-tint: #3c2d3f;
+  --ds-color-on-problem-tint: #f38ba8;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-theme-id='catppuccin'],
+  :root:not([data-theme='dark'])[data-theme-id='catppuccin'],
+  :root:not([data-theme='dark']) [data-theme-name='catppuccin'],
+  :root:not([data-theme='dark'])[data-theme-name='catppuccin'] {
+    --ds-color-page: #e6e9ef;
+    --ds-color-surface: #eff1f5;
+    --ds-color-text: #4c4f69;
+    --ds-color-text-muted: #5c5f77;
+    --ds-color-text-inactive: #5c635c;
+    --ds-color-border: #7c7f93;
+    --ds-color-divider: #cccfd8;
+    --ds-color-primary: #7a2ee0;
+    --ds-color-on-primary: #ffffff;
+    --ds-color-focus: #7a2ee0;
+    --ds-color-selection: #dce0e8;
+    --ds-color-neutral: #676767;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #0b6680;
+    --ds-color-warm: #835300;
+    --ds-color-done: #2f6d1a;
+    --ds-color-done-bg: #d8e1db;
+    --ds-color-on-done: #ffffff;
+    --ds-color-done-tint: #d8e1db;
+    --ds-color-on-done-tint: #2f6d1a;
+    --ds-color-note: #0b6680;
+    --ds-color-note-bg: #d4e0e7;
+    --ds-color-on-note: #ffffff;
+    --ds-color-note-tint: #d4e0e7;
+    --ds-color-on-note-tint: #0b6680;
+    --ds-color-running: #1a55d6;
+    --ds-color-running-bg: #d5def1;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #d5def1;
+    --ds-color-on-running-tint: #1a55d6;
+    --ds-color-needs-you: #835300;
+    --ds-color-needs-you-bg: #e2ded8;
+    --ds-color-on-needs-you: #ffffff;
+    --ds-color-needs-you-tint: #e2ded8;
+    --ds-color-on-needs-you-tint: #835300;
+    --ds-color-problem: #b5163a;
+    --ds-color-problem-bg: #e8d7df;
+    --ds-color-on-problem: #ffffff;
+    --ds-color-problem-tint: #e8d7df;
+    --ds-color-on-problem-tint: #b5163a;
+  }
+}
+[data-theme='light'] [data-theme-id='catppuccin'],
+[data-theme='light'][data-theme-id='catppuccin'],
+[data-theme='light'] [data-theme-name='catppuccin'],
+[data-theme='light'][data-theme-name='catppuccin'] {
+  --ds-color-page: #e6e9ef;
+  --ds-color-surface: #eff1f5;
+  --ds-color-text: #4c4f69;
+  --ds-color-text-muted: #5c5f77;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #7c7f93;
+  --ds-color-divider: #cccfd8;
+  --ds-color-primary: #7a2ee0;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #7a2ee0;
+  --ds-color-selection: #dce0e8;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #0b6680;
+  --ds-color-warm: #835300;
+  --ds-color-done: #2f6d1a;
+  --ds-color-done-bg: #d8e1db;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #d8e1db;
+  --ds-color-on-done-tint: #2f6d1a;
+  --ds-color-note: #0b6680;
+  --ds-color-note-bg: #d4e0e7;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #d4e0e7;
+  --ds-color-on-note-tint: #0b6680;
+  --ds-color-running: #1a55d6;
+  --ds-color-running-bg: #d5def1;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d5def1;
+  --ds-color-on-running-tint: #1a55d6;
+  --ds-color-needs-you: #835300;
+  --ds-color-needs-you-bg: #e2ded8;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #e2ded8;
+  --ds-color-on-needs-you-tint: #835300;
+  --ds-color-problem: #b5163a;
+  --ds-color-problem-bg: #e8d7df;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #e8d7df;
+  --ds-color-on-problem-tint: #b5163a;
+}
+[data-theme='dark'] [data-theme-id='catppuccin'],
+[data-theme='dark'][data-theme-id='catppuccin'],
+[data-theme='dark'] [data-theme-name='catppuccin'],
+[data-theme='dark'][data-theme-name='catppuccin'] {
+  --ds-color-page: #181825;
+  --ds-color-surface: #1e1e2e;
+  --ds-color-text: #cdd6f4;
+  --ds-color-text-muted: #a6adc8;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #7f849c;
+  --ds-color-divider: #3b3d4f;
+  --ds-color-primary: #cba6f7;
+  --ds-color-on-primary: #1e1e2e;
+  --ds-color-focus: #cba6f7;
+  --ds-color-selection: #313244;
+  --ds-color-neutral: #898989;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #89dceb;
+  --ds-color-warm: #f9e2af;
+  --ds-color-done: #a6e3a1;
+  --ds-color-done-bg: #313a3e;
+  --ds-color-on-done: #1e1e2e;
+  --ds-color-done-tint: #313a3e;
+  --ds-color-on-done-tint: #a6e3a1;
+  --ds-color-note: #89dceb;
+  --ds-color-note-bg: #2d3948;
+  --ds-color-on-note: #1e1e2e;
+  --ds-color-note-tint: #2d3948;
+  --ds-color-on-note-tint: #89dceb;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #2d334b;
+  --ds-color-on-running: #1e1e2e;
+  --ds-color-running-tint: #2d334b;
+  --ds-color-on-running-tint: #89b4fa;
+  --ds-color-needs-you: #f9e2af;
+  --ds-color-needs-you-bg: #3d3940;
+  --ds-color-on-needs-you: #1e1e2e;
+  --ds-color-needs-you-tint: #3d3940;
+  --ds-color-on-needs-you-tint: #f9e2af;
+  --ds-color-problem: #f38ba8;
+  --ds-color-problem-bg: #3c2d3f;
+  --ds-color-on-problem: #1e1e2e;
+  --ds-color-problem-tint: #3c2d3f;
+  --ds-color-on-problem-tint: #f38ba8;
+}
+:root [data-theme='light'][data-theme-id='catppuccin'],
+:root [data-theme='light'][data-theme-name='catppuccin'] {
+  --ds-color-page: #e6e9ef;
+  --ds-color-surface: #eff1f5;
+  --ds-color-text: #4c4f69;
+  --ds-color-text-muted: #5c5f77;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #7c7f93;
+  --ds-color-divider: #cccfd8;
+  --ds-color-primary: #7a2ee0;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #7a2ee0;
+  --ds-color-selection: #dce0e8;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #0b6680;
+  --ds-color-warm: #835300;
+  --ds-color-done: #2f6d1a;
+  --ds-color-done-bg: #d8e1db;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #d8e1db;
+  --ds-color-on-done-tint: #2f6d1a;
+  --ds-color-note: #0b6680;
+  --ds-color-note-bg: #d4e0e7;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #d4e0e7;
+  --ds-color-on-note-tint: #0b6680;
+  --ds-color-running: #1a55d6;
+  --ds-color-running-bg: #d5def1;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d5def1;
+  --ds-color-on-running-tint: #1a55d6;
+  --ds-color-needs-you: #835300;
+  --ds-color-needs-you-bg: #e2ded8;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #e2ded8;
+  --ds-color-on-needs-you-tint: #835300;
+  --ds-color-problem: #b5163a;
+  --ds-color-problem-bg: #e8d7df;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #e8d7df;
+  --ds-color-on-problem-tint: #b5163a;
+}
+:root [data-theme='dark'][data-theme-id='catppuccin'],
+:root [data-theme='dark'][data-theme-name='catppuccin'] {
+  --ds-color-page: #181825;
+  --ds-color-surface: #1e1e2e;
+  --ds-color-text: #cdd6f4;
+  --ds-color-text-muted: #a6adc8;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #7f849c;
+  --ds-color-divider: #3b3d4f;
+  --ds-color-primary: #cba6f7;
+  --ds-color-on-primary: #1e1e2e;
+  --ds-color-focus: #cba6f7;
+  --ds-color-selection: #313244;
+  --ds-color-neutral: #898989;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #89dceb;
+  --ds-color-warm: #f9e2af;
+  --ds-color-done: #a6e3a1;
+  --ds-color-done-bg: #313a3e;
+  --ds-color-on-done: #1e1e2e;
+  --ds-color-done-tint: #313a3e;
+  --ds-color-on-done-tint: #a6e3a1;
+  --ds-color-note: #89dceb;
+  --ds-color-note-bg: #2d3948;
+  --ds-color-on-note: #1e1e2e;
+  --ds-color-note-tint: #2d3948;
+  --ds-color-on-note-tint: #89dceb;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #2d334b;
+  --ds-color-on-running: #1e1e2e;
+  --ds-color-running-tint: #2d334b;
+  --ds-color-on-running-tint: #89b4fa;
+  --ds-color-needs-you: #f9e2af;
+  --ds-color-needs-you-bg: #3d3940;
+  --ds-color-on-needs-you: #1e1e2e;
+  --ds-color-needs-you-tint: #3d3940;
+  --ds-color-on-needs-you-tint: #f9e2af;
+  --ds-color-problem: #f38ba8;
+  --ds-color-problem-bg: #3c2d3f;
+  --ds-color-on-problem: #1e1e2e;
+  --ds-color-problem-tint: #3c2d3f;
+  --ds-color-on-problem-tint: #f38ba8;
+}
+/* Gruvbox */
+[data-theme-id='gruvbox'],
+[data-theme-name='gruvbox'] {
+  --ds-color-page: #1d2021;
+  --ds-color-surface: #282828;
+  --ds-color-text: #ebdbb2;
+  --ds-color-text-muted: #bdae93;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #7c6f64;
+  --ds-color-divider: #413d3a;
+  --ds-color-primary: #fabd2f;
+  --ds-color-on-primary: #1d2021;
+  --ds-color-focus: #fabd2f;
+  --ds-color-selection: #32302f;
+  --ds-color-neutral: #919191;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #8ec0a8;
+  --ds-color-warm: #fe8019;
+  --ds-color-done: #b8bb26;
+  --ds-color-done-bg: #3c3d28;
+  --ds-color-on-done: #1d2021;
+  --ds-color-done-tint: #3c3d28;
+  --ds-color-on-done-tint: #b8bb26;
+  --ds-color-note: #8ec0a8;
+  --ds-color-note-bg: #363d3a;
+  --ds-color-on-note: #1d2021;
+  --ds-color-note-tint: #363d3a;
+  --ds-color-on-note-tint: #8ec0a8;
+  --ds-color-running: #7ab0e0;
+  --ds-color-running-bg: #333b42;
+  --ds-color-on-running: #1d2021;
+  --ds-color-running-tint: #333b42;
+  --ds-color-on-running-tint: #7ab0e0;
+  --ds-color-needs-you: #fe8019;
+  --ds-color-needs-you-bg: #463426;
+  --ds-color-on-needs-you: #1d2021;
+  --ds-color-needs-you-tint: #463426;
+  --ds-color-on-needs-you-tint: #fe8019;
+  --ds-color-problem: #ff6b5a;
+  --ds-color-problem-bg: #3e2f2d;
+  --ds-color-on-problem: #1d2021;
+  --ds-color-problem-tint: #3e2f2d;
+  --ds-color-on-problem-tint: #ff6b5a;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-theme-id='gruvbox'],
+  :root:not([data-theme='dark'])[data-theme-id='gruvbox'],
+  :root:not([data-theme='dark']) [data-theme-name='gruvbox'],
+  :root:not([data-theme='dark'])[data-theme-name='gruvbox'] {
+    --ds-color-page: #f2e5bc;
+    --ds-color-surface: #fbf1c7;
+    --ds-color-text: #3c3836;
+    --ds-color-text-muted: #5a514a;
+    --ds-color-text-inactive: #5c635c;
+    --ds-color-border: #7c6f64;
+    --ds-color-divider: #d5caa9;
+    --ds-color-primary: #076678;
+    --ds-color-on-primary: #ffffff;
+    --ds-color-focus: #076678;
+    --ds-color-selection: #ebdbb2;
+    --ds-color-neutral: #646464;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #076678;
+    --ds-color-warm: #8f3e02;
+    --ds-color-done: #5d5a0a;
+    --ds-color-done-bg: #e8dfb0;
+    --ds-color-on-done: #ffffff;
+    --ds-color-done-tint: #e8dfb0;
+    --ds-color-on-done-tint: #5d5a0a;
+    --ds-color-note: #076678;
+    --ds-color-note-bg: #dee0be;
+    --ds-color-on-note: #ffffff;
+    --ds-color-note-tint: #dee0be;
+    --ds-color-on-note-tint: #076678;
+    --ds-color-running: #076678;
+    --ds-color-running-bg: #dee0be;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #dee0be;
+    --ds-color-on-running-tint: #076678;
+    --ds-color-needs-you: #8f3e02;
+    --ds-color-needs-you-bg: #eedcaf;
+    --ds-color-on-needs-you: #ffffff;
+    --ds-color-needs-you-tint: #eedcaf;
+    --ds-color-on-needs-you-tint: #8f3e02;
+    --ds-color-problem: #9d0006;
+    --ds-color-problem-bg: #f0d4b0;
+    --ds-color-on-problem: #ffffff;
+    --ds-color-problem-tint: #f0d4b0;
+    --ds-color-on-problem-tint: #9d0006;
+  }
+}
+[data-theme='light'] [data-theme-id='gruvbox'],
+[data-theme='light'][data-theme-id='gruvbox'],
+[data-theme='light'] [data-theme-name='gruvbox'],
+[data-theme='light'][data-theme-name='gruvbox'] {
+  --ds-color-page: #f2e5bc;
+  --ds-color-surface: #fbf1c7;
+  --ds-color-text: #3c3836;
+  --ds-color-text-muted: #5a514a;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #7c6f64;
+  --ds-color-divider: #d5caa9;
+  --ds-color-primary: #076678;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #076678;
+  --ds-color-selection: #ebdbb2;
+  --ds-color-neutral: #646464;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #076678;
+  --ds-color-warm: #8f3e02;
+  --ds-color-done: #5d5a0a;
+  --ds-color-done-bg: #e8dfb0;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #e8dfb0;
+  --ds-color-on-done-tint: #5d5a0a;
+  --ds-color-note: #076678;
+  --ds-color-note-bg: #dee0be;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #dee0be;
+  --ds-color-on-note-tint: #076678;
+  --ds-color-running: #076678;
+  --ds-color-running-bg: #dee0be;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee0be;
+  --ds-color-on-running-tint: #076678;
+  --ds-color-needs-you: #8f3e02;
+  --ds-color-needs-you-bg: #eedcaf;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #eedcaf;
+  --ds-color-on-needs-you-tint: #8f3e02;
+  --ds-color-problem: #9d0006;
+  --ds-color-problem-bg: #f0d4b0;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #f0d4b0;
+  --ds-color-on-problem-tint: #9d0006;
+}
+[data-theme='dark'] [data-theme-id='gruvbox'],
+[data-theme='dark'][data-theme-id='gruvbox'],
+[data-theme='dark'] [data-theme-name='gruvbox'],
+[data-theme='dark'][data-theme-name='gruvbox'] {
+  --ds-color-page: #1d2021;
+  --ds-color-surface: #282828;
+  --ds-color-text: #ebdbb2;
+  --ds-color-text-muted: #bdae93;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #7c6f64;
+  --ds-color-divider: #413d3a;
+  --ds-color-primary: #fabd2f;
+  --ds-color-on-primary: #1d2021;
+  --ds-color-focus: #fabd2f;
+  --ds-color-selection: #32302f;
+  --ds-color-neutral: #919191;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #8ec0a8;
+  --ds-color-warm: #fe8019;
+  --ds-color-done: #b8bb26;
+  --ds-color-done-bg: #3c3d28;
+  --ds-color-on-done: #1d2021;
+  --ds-color-done-tint: #3c3d28;
+  --ds-color-on-done-tint: #b8bb26;
+  --ds-color-note: #8ec0a8;
+  --ds-color-note-bg: #363d3a;
+  --ds-color-on-note: #1d2021;
+  --ds-color-note-tint: #363d3a;
+  --ds-color-on-note-tint: #8ec0a8;
+  --ds-color-running: #7ab0e0;
+  --ds-color-running-bg: #333b42;
+  --ds-color-on-running: #1d2021;
+  --ds-color-running-tint: #333b42;
+  --ds-color-on-running-tint: #7ab0e0;
+  --ds-color-needs-you: #fe8019;
+  --ds-color-needs-you-bg: #463426;
+  --ds-color-on-needs-you: #1d2021;
+  --ds-color-needs-you-tint: #463426;
+  --ds-color-on-needs-you-tint: #fe8019;
+  --ds-color-problem: #ff6b5a;
+  --ds-color-problem-bg: #3e2f2d;
+  --ds-color-on-problem: #1d2021;
+  --ds-color-problem-tint: #3e2f2d;
+  --ds-color-on-problem-tint: #ff6b5a;
+}
+:root [data-theme='light'][data-theme-id='gruvbox'],
+:root [data-theme='light'][data-theme-name='gruvbox'] {
+  --ds-color-page: #f2e5bc;
+  --ds-color-surface: #fbf1c7;
+  --ds-color-text: #3c3836;
+  --ds-color-text-muted: #5a514a;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #7c6f64;
+  --ds-color-divider: #d5caa9;
+  --ds-color-primary: #076678;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #076678;
+  --ds-color-selection: #ebdbb2;
+  --ds-color-neutral: #646464;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #076678;
+  --ds-color-warm: #8f3e02;
+  --ds-color-done: #5d5a0a;
+  --ds-color-done-bg: #e8dfb0;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #e8dfb0;
+  --ds-color-on-done-tint: #5d5a0a;
+  --ds-color-note: #076678;
+  --ds-color-note-bg: #dee0be;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #dee0be;
+  --ds-color-on-note-tint: #076678;
+  --ds-color-running: #076678;
+  --ds-color-running-bg: #dee0be;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee0be;
+  --ds-color-on-running-tint: #076678;
+  --ds-color-needs-you: #8f3e02;
+  --ds-color-needs-you-bg: #eedcaf;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #eedcaf;
+  --ds-color-on-needs-you-tint: #8f3e02;
+  --ds-color-problem: #9d0006;
+  --ds-color-problem-bg: #f0d4b0;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #f0d4b0;
+  --ds-color-on-problem-tint: #9d0006;
+}
+:root [data-theme='dark'][data-theme-id='gruvbox'],
+:root [data-theme='dark'][data-theme-name='gruvbox'] {
+  --ds-color-page: #1d2021;
+  --ds-color-surface: #282828;
+  --ds-color-text: #ebdbb2;
+  --ds-color-text-muted: #bdae93;
+  --ds-color-text-inactive: #8a948a;
+  --ds-color-border: #7c6f64;
+  --ds-color-divider: #413d3a;
+  --ds-color-primary: #fabd2f;
+  --ds-color-on-primary: #1d2021;
+  --ds-color-focus: #fabd2f;
+  --ds-color-selection: #32302f;
+  --ds-color-neutral: #919191;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #8ec0a8;
+  --ds-color-warm: #fe8019;
+  --ds-color-done: #b8bb26;
+  --ds-color-done-bg: #3c3d28;
+  --ds-color-on-done: #1d2021;
+  --ds-color-done-tint: #3c3d28;
+  --ds-color-on-done-tint: #b8bb26;
+  --ds-color-note: #8ec0a8;
+  --ds-color-note-bg: #363d3a;
+  --ds-color-on-note: #1d2021;
+  --ds-color-note-tint: #363d3a;
+  --ds-color-on-note-tint: #8ec0a8;
+  --ds-color-running: #7ab0e0;
+  --ds-color-running-bg: #333b42;
+  --ds-color-on-running: #1d2021;
+  --ds-color-running-tint: #333b42;
+  --ds-color-on-running-tint: #7ab0e0;
+  --ds-color-needs-you: #fe8019;
+  --ds-color-needs-you-bg: #463426;
+  --ds-color-on-needs-you: #1d2021;
+  --ds-color-needs-you-tint: #463426;
+  --ds-color-on-needs-you-tint: #fe8019;
+  --ds-color-problem: #ff6b5a;
+  --ds-color-problem-bg: #3e2f2d;
+  --ds-color-on-problem: #1d2021;
+  --ds-color-problem-tint: #3e2f2d;
+  --ds-color-on-problem-tint: #ff6b5a;
+}
+/* Solarized */
+[data-theme-id='solarized'],
+[data-theme-name='solarized'] {
+  --ds-color-page: #002b36;
+  --ds-color-surface: #073642;
+  --ds-color-text: #d2dbd9;
+  --ds-color-text-muted: #a5b4b5;
+  --ds-color-text-inactive: #9aa29a;
+  --ds-color-border: #7a9497;
+  --ds-color-divider: #2a525c;
+  --ds-color-primary: #6cbcf5;
+  --ds-color-on-primary: #002b36;
+  --ds-color-focus: #6cbcf5;
+  --ds-color-selection: #0a3f4c;
+  --ds-color-neutral: #9b9b9b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #4fcfc4;
+  --ds-color-warm: #e0b13a;
+  --ds-color-done: #a5c23a;
+  --ds-color-done-bg: #1d4a41;
+  --ds-color-on-done: #002b36;
+  --ds-color-done-tint: #1d4a41;
+  --ds-color-on-done-tint: #a5c23a;
+  --ds-color-note: #4fcfc4;
+  --ds-color-note-bg: #114b54;
+  --ds-color-on-note: #002b36;
+  --ds-color-note-tint: #114b54;
+  --ds-color-on-note-tint: #4fcfc4;
+  --ds-color-running: #6cbcf5;
+  --ds-color-running-bg: #15495b;
+  --ds-color-on-running: #002b36;
+  --ds-color-running-tint: #15495b;
+  --ds-color-on-running-tint: #6cbcf5;
+  --ds-color-needs-you: #e0b13a;
+  --ds-color-needs-you-bg: #254741;
+  --ds-color-on-needs-you: #002b36;
+  --ds-color-needs-you-tint: #254741;
+  --ds-color-on-needs-you-tint: #e0b13a;
+  --ds-color-problem: #ff9a95;
+  --ds-color-problem-bg: #2a444e;
+  --ds-color-on-problem: #002b36;
+  --ds-color-problem-tint: #2a444e;
+  --ds-color-on-problem-tint: #ff9a95;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-theme-id='solarized'],
+  :root:not([data-theme='dark'])[data-theme-id='solarized'],
+  :root:not([data-theme='dark']) [data-theme-name='solarized'],
+  :root:not([data-theme='dark'])[data-theme-name='solarized'] {
+    --ds-color-page: #fdf6e3;
+    --ds-color-surface: #fffbf0;
+    --ds-color-text: #073642;
+    --ds-color-text-muted: #4c6168;
+    --ds-color-text-inactive: #5c635c;
+    --ds-color-border: #6d7f83;
+    --ds-color-divider: #d3d6cf;
+    --ds-color-primary: #1a5f96;
+    --ds-color-on-primary: #ffffff;
+    --ds-color-focus: #1a5f96;
+    --ds-color-selection: #eee8d5;
+    --ds-color-neutral: #6f6f6f;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #1d6e68;
+    --ds-color-warm: #7d5300;
+    --ds-color-done: #4f6000;
+    --ds-color-done-bg: #eae8d3;
+    --ds-color-on-done: #ffffff;
+    --ds-color-done-tint: #eae8d3;
+    --ds-color-on-done-tint: #4f6000;
+    --ds-color-note: #1d6e68;
+    --ds-color-note-bg: #e4eae0;
+    --ds-color-on-note: #ffffff;
+    --ds-color-note-tint: #e4eae0;
+    --ds-color-on-note-tint: #1d6e68;
+    --ds-color-running: #1a5f96;
+    --ds-color-running-bg: #e4e8e5;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #e4e8e5;
+    --ds-color-on-running-tint: #1a5f96;
+    --ds-color-needs-you: #7d5300;
+    --ds-color-needs-you-bg: #efe7d3;
+    --ds-color-on-needs-you: #ffffff;
+    --ds-color-needs-you-tint: #efe7d3;
+    --ds-color-on-needs-you-tint: #7d5300;
+    --ds-color-problem: #b0201d;
+    --ds-color-problem-bg: #f6e1d7;
+    --ds-color-on-problem: #ffffff;
+    --ds-color-problem-tint: #f6e1d7;
+    --ds-color-on-problem-tint: #b0201d;
+  }
+}
+[data-theme='light'] [data-theme-id='solarized'],
+[data-theme='light'][data-theme-id='solarized'],
+[data-theme='light'] [data-theme-name='solarized'],
+[data-theme='light'][data-theme-name='solarized'] {
+  --ds-color-page: #fdf6e3;
+  --ds-color-surface: #fffbf0;
+  --ds-color-text: #073642;
+  --ds-color-text-muted: #4c6168;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #6d7f83;
+  --ds-color-divider: #d3d6cf;
+  --ds-color-primary: #1a5f96;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #1a5f96;
+  --ds-color-selection: #eee8d5;
+  --ds-color-neutral: #6f6f6f;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #1d6e68;
+  --ds-color-warm: #7d5300;
+  --ds-color-done: #4f6000;
+  --ds-color-done-bg: #eae8d3;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #eae8d3;
+  --ds-color-on-done-tint: #4f6000;
+  --ds-color-note: #1d6e68;
+  --ds-color-note-bg: #e4eae0;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #e4eae0;
+  --ds-color-on-note-tint: #1d6e68;
+  --ds-color-running: #1a5f96;
+  --ds-color-running-bg: #e4e8e5;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #e4e8e5;
+  --ds-color-on-running-tint: #1a5f96;
+  --ds-color-needs-you: #7d5300;
+  --ds-color-needs-you-bg: #efe7d3;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #efe7d3;
+  --ds-color-on-needs-you-tint: #7d5300;
+  --ds-color-problem: #b0201d;
+  --ds-color-problem-bg: #f6e1d7;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #f6e1d7;
+  --ds-color-on-problem-tint: #b0201d;
+}
+[data-theme='dark'] [data-theme-id='solarized'],
+[data-theme='dark'][data-theme-id='solarized'],
+[data-theme='dark'] [data-theme-name='solarized'],
+[data-theme='dark'][data-theme-name='solarized'] {
+  --ds-color-page: #002b36;
+  --ds-color-surface: #073642;
+  --ds-color-text: #d2dbd9;
+  --ds-color-text-muted: #a5b4b5;
+  --ds-color-text-inactive: #9aa29a;
+  --ds-color-border: #7a9497;
+  --ds-color-divider: #2a525c;
+  --ds-color-primary: #6cbcf5;
+  --ds-color-on-primary: #002b36;
+  --ds-color-focus: #6cbcf5;
+  --ds-color-selection: #0a3f4c;
+  --ds-color-neutral: #9b9b9b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #4fcfc4;
+  --ds-color-warm: #e0b13a;
+  --ds-color-done: #a5c23a;
+  --ds-color-done-bg: #1d4a41;
+  --ds-color-on-done: #002b36;
+  --ds-color-done-tint: #1d4a41;
+  --ds-color-on-done-tint: #a5c23a;
+  --ds-color-note: #4fcfc4;
+  --ds-color-note-bg: #114b54;
+  --ds-color-on-note: #002b36;
+  --ds-color-note-tint: #114b54;
+  --ds-color-on-note-tint: #4fcfc4;
+  --ds-color-running: #6cbcf5;
+  --ds-color-running-bg: #15495b;
+  --ds-color-on-running: #002b36;
+  --ds-color-running-tint: #15495b;
+  --ds-color-on-running-tint: #6cbcf5;
+  --ds-color-needs-you: #e0b13a;
+  --ds-color-needs-you-bg: #254741;
+  --ds-color-on-needs-you: #002b36;
+  --ds-color-needs-you-tint: #254741;
+  --ds-color-on-needs-you-tint: #e0b13a;
+  --ds-color-problem: #ff9a95;
+  --ds-color-problem-bg: #2a444e;
+  --ds-color-on-problem: #002b36;
+  --ds-color-problem-tint: #2a444e;
+  --ds-color-on-problem-tint: #ff9a95;
+}
+:root [data-theme='light'][data-theme-id='solarized'],
+:root [data-theme='light'][data-theme-name='solarized'] {
+  --ds-color-page: #fdf6e3;
+  --ds-color-surface: #fffbf0;
+  --ds-color-text: #073642;
+  --ds-color-text-muted: #4c6168;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #6d7f83;
+  --ds-color-divider: #d3d6cf;
+  --ds-color-primary: #1a5f96;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #1a5f96;
+  --ds-color-selection: #eee8d5;
+  --ds-color-neutral: #6f6f6f;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #1d6e68;
+  --ds-color-warm: #7d5300;
+  --ds-color-done: #4f6000;
+  --ds-color-done-bg: #eae8d3;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #eae8d3;
+  --ds-color-on-done-tint: #4f6000;
+  --ds-color-note: #1d6e68;
+  --ds-color-note-bg: #e4eae0;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #e4eae0;
+  --ds-color-on-note-tint: #1d6e68;
+  --ds-color-running: #1a5f96;
+  --ds-color-running-bg: #e4e8e5;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #e4e8e5;
+  --ds-color-on-running-tint: #1a5f96;
+  --ds-color-needs-you: #7d5300;
+  --ds-color-needs-you-bg: #efe7d3;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #efe7d3;
+  --ds-color-on-needs-you-tint: #7d5300;
+  --ds-color-problem: #b0201d;
+  --ds-color-problem-bg: #f6e1d7;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #f6e1d7;
+  --ds-color-on-problem-tint: #b0201d;
+}
+:root [data-theme='dark'][data-theme-id='solarized'],
+:root [data-theme='dark'][data-theme-name='solarized'] {
+  --ds-color-page: #002b36;
+  --ds-color-surface: #073642;
+  --ds-color-text: #d2dbd9;
+  --ds-color-text-muted: #a5b4b5;
+  --ds-color-text-inactive: #9aa29a;
+  --ds-color-border: #7a9497;
+  --ds-color-divider: #2a525c;
+  --ds-color-primary: #6cbcf5;
+  --ds-color-on-primary: #002b36;
+  --ds-color-focus: #6cbcf5;
+  --ds-color-selection: #0a3f4c;
+  --ds-color-neutral: #9b9b9b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #4fcfc4;
+  --ds-color-warm: #e0b13a;
+  --ds-color-done: #a5c23a;
+  --ds-color-done-bg: #1d4a41;
+  --ds-color-on-done: #002b36;
+  --ds-color-done-tint: #1d4a41;
+  --ds-color-on-done-tint: #a5c23a;
+  --ds-color-note: #4fcfc4;
+  --ds-color-note-bg: #114b54;
+  --ds-color-on-note: #002b36;
+  --ds-color-note-tint: #114b54;
+  --ds-color-on-note-tint: #4fcfc4;
+  --ds-color-running: #6cbcf5;
+  --ds-color-running-bg: #15495b;
+  --ds-color-on-running: #002b36;
+  --ds-color-running-tint: #15495b;
+  --ds-color-on-running-tint: #6cbcf5;
+  --ds-color-needs-you: #e0b13a;
+  --ds-color-needs-you-bg: #254741;
+  --ds-color-on-needs-you: #002b36;
+  --ds-color-needs-you-tint: #254741;
+  --ds-color-on-needs-you-tint: #e0b13a;
+  --ds-color-problem: #ff9a95;
+  --ds-color-problem-bg: #2a444e;
+  --ds-color-on-problem: #002b36;
+  --ds-color-problem-tint: #2a444e;
+  --ds-color-on-problem-tint: #ff9a95;
+}
+/* Nord */
+[data-theme-id='nord'],
+[data-theme-name='nord'] {
+  --ds-color-page: #20242c;
+  --ds-color-surface: #2e3440;
+  --ds-color-text: #eceff4;
+  --ds-color-text-muted: #b4bccb;
+  --ds-color-text-inactive: #9aa29a;
+  --ds-color-border: #76829b;
+  --ds-color-divider: #444b5b;
+  --ds-color-primary: #88c0d0;
+  --ds-color-on-primary: #1b2029;
+  --ds-color-focus: #88c0d0;
+  --ds-color-selection: #363c4a;
+  --ds-color-neutral: #9e9e9e;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #93b4d6;
+  --ds-color-warm: #ebcb8b;
+  --ds-color-done: #a3be8c;
+  --ds-color-done-bg: #3e474b;
+  --ds-color-on-done: #1b2029;
+  --ds-color-done-tint: #3e474b;
+  --ds-color-on-done-tint: #a3be8c;
+  --ds-color-note: #93b4d6;
+  --ds-color-note-bg: #38414f;
+  --ds-color-on-note: #1b2029;
+  --ds-color-note-tint: #38414f;
+  --ds-color-on-note-tint: #93b4d6;
+  --ds-color-running: #88c0d0;
+  --ds-color-running-bg: #3b4854;
+  --ds-color-on-running: #1b2029;
+  --ds-color-running-tint: #3b4854;
+  --ds-color-on-running-tint: #88c0d0;
+  --ds-color-needs-you: #ebcb8b;
+  --ds-color-needs-you-bg: #48494b;
+  --ds-color-on-needs-you: #1b2029;
+  --ds-color-needs-you-tint: #48494b;
+  --ds-color-on-needs-you-tint: #ebcb8b;
+  --ds-color-problem: #ef9aa1;
+  --ds-color-problem-bg: #49424e;
+  --ds-color-on-problem: #1b2029;
+  --ds-color-problem-tint: #49424e;
+  --ds-color-on-problem-tint: #ef9aa1;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-theme-id='nord'],
+  :root:not([data-theme='dark'])[data-theme-id='nord'],
+  :root:not([data-theme='dark']) [data-theme-name='nord'],
+  :root:not([data-theme='dark'])[data-theme-name='nord'] {
+    --ds-color-page: #e5e9f0;
+    --ds-color-surface: #f6f8fb;
+    --ds-color-text: #2e3440;
+    --ds-color-text-muted: #4c566a;
+    --ds-color-text-inactive: #5c635c;
+    --ds-color-border: #6b768c;
+    --ds-color-divider: #ccd1da;
+    --ds-color-primary: #2f6585;
+    --ds-color-on-primary: #ffffff;
+    --ds-color-focus: #2f6585;
+    --ds-color-selection: #dde3ec;
+    --ds-color-neutral: #666666;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #3a5d88;
+    --ds-color-warm: #805600;
+    --ds-color-done: #466a2c;
+    --ds-color-done-bg: #e1e7e2;
+    --ds-color-on-done: #ffffff;
+    --ds-color-done-tint: #e1e7e2;
+    --ds-color-on-done-tint: #466a2c;
+    --ds-color-note: #3a5d88;
+    --ds-color-note-bg: #dfe5ed;
+    --ds-color-on-note: #ffffff;
+    --ds-color-note-tint: #dfe5ed;
+    --ds-color-on-note-tint: #3a5d88;
+    --ds-color-running: #2f6585;
+    --ds-color-running-bg: #dee6ed;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #dee6ed;
+    --ds-color-on-running-tint: #2f6585;
+    --ds-color-needs-you: #805600;
+    --ds-color-needs-you-bg: #e8e5dd;
+    --ds-color-on-needs-you: #ffffff;
+    --ds-color-needs-you-tint: #e8e5dd;
+    --ds-color-on-needs-you-tint: #805600;
+    --ds-color-problem: #a3343f;
+    --ds-color-problem-bg: #ece0e4;
+    --ds-color-on-problem: #ffffff;
+    --ds-color-problem-tint: #ece0e4;
+    --ds-color-on-problem-tint: #a3343f;
+  }
+}
+[data-theme='light'] [data-theme-id='nord'],
+[data-theme='light'][data-theme-id='nord'],
+[data-theme='light'] [data-theme-name='nord'],
+[data-theme='light'][data-theme-name='nord'] {
+  --ds-color-page: #e5e9f0;
+  --ds-color-surface: #f6f8fb;
+  --ds-color-text: #2e3440;
+  --ds-color-text-muted: #4c566a;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #6b768c;
+  --ds-color-divider: #ccd1da;
+  --ds-color-primary: #2f6585;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #2f6585;
+  --ds-color-selection: #dde3ec;
+  --ds-color-neutral: #666666;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #3a5d88;
+  --ds-color-warm: #805600;
+  --ds-color-done: #466a2c;
+  --ds-color-done-bg: #e1e7e2;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #e1e7e2;
+  --ds-color-on-done-tint: #466a2c;
+  --ds-color-note: #3a5d88;
+  --ds-color-note-bg: #dfe5ed;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #dfe5ed;
+  --ds-color-on-note-tint: #3a5d88;
+  --ds-color-running: #2f6585;
+  --ds-color-running-bg: #dee6ed;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee6ed;
+  --ds-color-on-running-tint: #2f6585;
+  --ds-color-needs-you: #805600;
+  --ds-color-needs-you-bg: #e8e5dd;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #e8e5dd;
+  --ds-color-on-needs-you-tint: #805600;
+  --ds-color-problem: #a3343f;
+  --ds-color-problem-bg: #ece0e4;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #ece0e4;
+  --ds-color-on-problem-tint: #a3343f;
+}
+[data-theme='dark'] [data-theme-id='nord'],
+[data-theme='dark'][data-theme-id='nord'],
+[data-theme='dark'] [data-theme-name='nord'],
+[data-theme='dark'][data-theme-name='nord'] {
+  --ds-color-page: #20242c;
+  --ds-color-surface: #2e3440;
+  --ds-color-text: #eceff4;
+  --ds-color-text-muted: #b4bccb;
+  --ds-color-text-inactive: #9aa29a;
+  --ds-color-border: #76829b;
+  --ds-color-divider: #444b5b;
+  --ds-color-primary: #88c0d0;
+  --ds-color-on-primary: #1b2029;
+  --ds-color-focus: #88c0d0;
+  --ds-color-selection: #363c4a;
+  --ds-color-neutral: #9e9e9e;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #93b4d6;
+  --ds-color-warm: #ebcb8b;
+  --ds-color-done: #a3be8c;
+  --ds-color-done-bg: #3e474b;
+  --ds-color-on-done: #1b2029;
+  --ds-color-done-tint: #3e474b;
+  --ds-color-on-done-tint: #a3be8c;
+  --ds-color-note: #93b4d6;
+  --ds-color-note-bg: #38414f;
+  --ds-color-on-note: #1b2029;
+  --ds-color-note-tint: #38414f;
+  --ds-color-on-note-tint: #93b4d6;
+  --ds-color-running: #88c0d0;
+  --ds-color-running-bg: #3b4854;
+  --ds-color-on-running: #1b2029;
+  --ds-color-running-tint: #3b4854;
+  --ds-color-on-running-tint: #88c0d0;
+  --ds-color-needs-you: #ebcb8b;
+  --ds-color-needs-you-bg: #48494b;
+  --ds-color-on-needs-you: #1b2029;
+  --ds-color-needs-you-tint: #48494b;
+  --ds-color-on-needs-you-tint: #ebcb8b;
+  --ds-color-problem: #ef9aa1;
+  --ds-color-problem-bg: #49424e;
+  --ds-color-on-problem: #1b2029;
+  --ds-color-problem-tint: #49424e;
+  --ds-color-on-problem-tint: #ef9aa1;
+}
+:root [data-theme='light'][data-theme-id='nord'],
+:root [data-theme='light'][data-theme-name='nord'] {
+  --ds-color-page: #e5e9f0;
+  --ds-color-surface: #f6f8fb;
+  --ds-color-text: #2e3440;
+  --ds-color-text-muted: #4c566a;
+  --ds-color-text-inactive: #5c635c;
+  --ds-color-border: #6b768c;
+  --ds-color-divider: #ccd1da;
+  --ds-color-primary: #2f6585;
+  --ds-color-on-primary: #ffffff;
+  --ds-color-focus: #2f6585;
+  --ds-color-selection: #dde3ec;
+  --ds-color-neutral: #666666;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #3a5d88;
+  --ds-color-warm: #805600;
+  --ds-color-done: #466a2c;
+  --ds-color-done-bg: #e1e7e2;
+  --ds-color-on-done: #ffffff;
+  --ds-color-done-tint: #e1e7e2;
+  --ds-color-on-done-tint: #466a2c;
+  --ds-color-note: #3a5d88;
+  --ds-color-note-bg: #dfe5ed;
+  --ds-color-on-note: #ffffff;
+  --ds-color-note-tint: #dfe5ed;
+  --ds-color-on-note-tint: #3a5d88;
+  --ds-color-running: #2f6585;
+  --ds-color-running-bg: #dee6ed;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee6ed;
+  --ds-color-on-running-tint: #2f6585;
+  --ds-color-needs-you: #805600;
+  --ds-color-needs-you-bg: #e8e5dd;
+  --ds-color-on-needs-you: #ffffff;
+  --ds-color-needs-you-tint: #e8e5dd;
+  --ds-color-on-needs-you-tint: #805600;
+  --ds-color-problem: #a3343f;
+  --ds-color-problem-bg: #ece0e4;
+  --ds-color-on-problem: #ffffff;
+  --ds-color-problem-tint: #ece0e4;
+  --ds-color-on-problem-tint: #a3343f;
+}
+:root [data-theme='dark'][data-theme-id='nord'],
+:root [data-theme='dark'][data-theme-name='nord'] {
+  --ds-color-page: #20242c;
+  --ds-color-surface: #2e3440;
+  --ds-color-text: #eceff4;
+  --ds-color-text-muted: #b4bccb;
+  --ds-color-text-inactive: #9aa29a;
+  --ds-color-border: #76829b;
+  --ds-color-divider: #444b5b;
+  --ds-color-primary: #88c0d0;
+  --ds-color-on-primary: #1b2029;
+  --ds-color-focus: #88c0d0;
+  --ds-color-selection: #363c4a;
+  --ds-color-neutral: #9e9e9e;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #93b4d6;
+  --ds-color-warm: #ebcb8b;
+  --ds-color-done: #a3be8c;
+  --ds-color-done-bg: #3e474b;
+  --ds-color-on-done: #1b2029;
+  --ds-color-done-tint: #3e474b;
+  --ds-color-on-done-tint: #a3be8c;
+  --ds-color-note: #93b4d6;
+  --ds-color-note-bg: #38414f;
+  --ds-color-on-note: #1b2029;
+  --ds-color-note-tint: #38414f;
+  --ds-color-on-note-tint: #93b4d6;
+  --ds-color-running: #88c0d0;
+  --ds-color-running-bg: #3b4854;
+  --ds-color-on-running: #1b2029;
+  --ds-color-running-tint: #3b4854;
+  --ds-color-on-running-tint: #88c0d0;
+  --ds-color-needs-you: #ebcb8b;
+  --ds-color-needs-you-bg: #48494b;
+  --ds-color-on-needs-you: #1b2029;
+  --ds-color-needs-you-tint: #48494b;
+  --ds-color-on-needs-you-tint: #ebcb8b;
+  --ds-color-problem: #ef9aa1;
+  --ds-color-problem-bg: #49424e;
+  --ds-color-on-problem: #1b2029;
+  --ds-color-problem-tint: #49424e;
+  --ds-color-on-problem-tint: #ef9aa1;
+}
+/* Terminal */
+[data-theme-id='terminal-green'],
+[data-theme-name='terminal'] {
+  --ds-color-page: #0b0e0d;
+  --ds-color-surface: #0f1413;
+  --ds-color-text: #cfd8d3;
+  --ds-color-text-muted: #8b9892;
+  --ds-color-text-inactive: #8b9892;
+  --ds-color-border: #6b7a73;
+  --ds-color-divider: #2b3330;
+  --ds-color-primary: #4fd18b;
+  --ds-color-on-primary: #0b0e0d;
+  --ds-color-focus: #4fd18b;
+  --ds-color-selection: #17332a;
+  --ds-color-neutral: #808080;
+  --ds-color-running-alt: #224d37;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #b48ae0;
+  --ds-color-warm: #e8944a;
+  --ds-color-done: #4fd18b;
+  --ds-color-done-bg: #182e24;
+  --ds-color-on-done: #0b0e0d;
+  --ds-color-done-tint: #182e24;
+  --ds-color-on-done-tint: #4fd18b;
+  --ds-color-note: #4fc3d9;
+  --ds-color-note-bg: #182d2f;
+  --ds-color-on-note: #0b0e0d;
+  --ds-color-note-tint: #182d2f;
+  --ds-color-on-note-tint: #4fc3d9;
+  --ds-color-running: #4fd18b;
+  --ds-color-running-bg: #182e24;
+  --ds-color-on-running: #0b0e0d;
+  --ds-color-running-tint: #182e24;
+  --ds-color-on-running-tint: #4fd18b;
+  --ds-color-needs-you: #d9c04a;
+  --ds-color-needs-you-bg: #2b2c1b;
+  --ds-color-on-needs-you: #0b0e0d;
+  --ds-color-needs-you-tint: #2b2c1b;
+  --ds-color-on-needs-you-tint: #d9c04a;
+  --ds-color-problem: #e0605a;
+  --ds-color-problem-bg: #2c1f1d;
+  --ds-color-on-problem: #0b0e0d;
+  --ds-color-problem-tint: #2c1f1d;
+  --ds-color-on-problem-tint: #e0605a;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) [data-theme-id='terminal-green'],
+  :root:not([data-theme='dark'])[data-theme-id='terminal-green'],
+  :root:not([data-theme='dark']) [data-theme-name='terminal'],
+  :root:not([data-theme='dark'])[data-theme-name='terminal'] {
+    --ds-color-page: #e9efe5;
+    --ds-color-surface: #f4f8f1;
+    --ds-color-text: #14221a;
+    --ds-color-text-muted: #3d5646;
+    --ds-color-text-inactive: #3d5646;
+    --ds-color-border: #5a7263;
+    --ds-color-divider: #c6d0c6;
+    --ds-color-primary: #1b6a3d;
+    --ds-color-on-primary: #e9efe5;
+    --ds-color-focus: #1b6a3d;
+    --ds-color-selection: #cde4d2;
+    --ds-color-neutral: #696969;
+    --ds-color-running-alt: #b3cdbb;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #74429f;
+    --ds-color-warm: #9c4f10;
+    --ds-color-done: #1b6a3d;
+    --ds-color-done-bg: #dae7db;
+    --ds-color-on-done: #e9efe5;
+    --ds-color-done-tint: #dae7db;
+    --ds-color-on-done-tint: #1b6a3d;
+    --ds-color-note: #0d6277;
+    --ds-color-note-bg: #d8e6e2;
+    --ds-color-on-note: #e9efe5;
+    --ds-color-note-tint: #d8e6e2;
+    --ds-color-on-note-tint: #0d6277;
+    --ds-color-running: #1b6a3d;
+    --ds-color-running-bg: #dae7db;
+    --ds-color-on-running: #e9efe5;
+    --ds-color-running-tint: #dae7db;
+    --ds-color-on-running-tint: #1b6a3d;
+    --ds-color-needs-you: #785a00;
+    --ds-color-needs-you-bg: #e5e5d4;
+    --ds-color-on-needs-you: #e9efe5;
+    --ds-color-needs-you-tint: #e5e5d4;
+    --ds-color-on-needs-you-tint: #785a00;
+    --ds-color-problem: #a52f2a;
+    --ds-color-problem-bg: #ebe0d9;
+    --ds-color-on-problem: #e9efe5;
+    --ds-color-problem-tint: #ebe0d9;
+    --ds-color-on-problem-tint: #a52f2a;
+  }
+}
+[data-theme='light'] [data-theme-id='terminal-green'],
+[data-theme='light'][data-theme-id='terminal-green'],
+[data-theme='light'] [data-theme-name='terminal'],
+[data-theme='light'][data-theme-name='terminal'] {
+  --ds-color-page: #e9efe5;
+  --ds-color-surface: #f4f8f1;
+  --ds-color-text: #14221a;
+  --ds-color-text-muted: #3d5646;
+  --ds-color-text-inactive: #3d5646;
+  --ds-color-border: #5a7263;
+  --ds-color-divider: #c6d0c6;
+  --ds-color-primary: #1b6a3d;
+  --ds-color-on-primary: #e9efe5;
+  --ds-color-focus: #1b6a3d;
+  --ds-color-selection: #cde4d2;
+  --ds-color-neutral: #696969;
+  --ds-color-running-alt: #b3cdbb;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #74429f;
+  --ds-color-warm: #9c4f10;
+  --ds-color-done: #1b6a3d;
+  --ds-color-done-bg: #dae7db;
+  --ds-color-on-done: #e9efe5;
+  --ds-color-done-tint: #dae7db;
+  --ds-color-on-done-tint: #1b6a3d;
+  --ds-color-note: #0d6277;
+  --ds-color-note-bg: #d8e6e2;
+  --ds-color-on-note: #e9efe5;
+  --ds-color-note-tint: #d8e6e2;
+  --ds-color-on-note-tint: #0d6277;
+  --ds-color-running: #1b6a3d;
+  --ds-color-running-bg: #dae7db;
+  --ds-color-on-running: #e9efe5;
+  --ds-color-running-tint: #dae7db;
+  --ds-color-on-running-tint: #1b6a3d;
+  --ds-color-needs-you: #785a00;
+  --ds-color-needs-you-bg: #e5e5d4;
+  --ds-color-on-needs-you: #e9efe5;
+  --ds-color-needs-you-tint: #e5e5d4;
+  --ds-color-on-needs-you-tint: #785a00;
+  --ds-color-problem: #a52f2a;
+  --ds-color-problem-bg: #ebe0d9;
+  --ds-color-on-problem: #e9efe5;
+  --ds-color-problem-tint: #ebe0d9;
+  --ds-color-on-problem-tint: #a52f2a;
+}
+[data-theme='dark'] [data-theme-id='terminal-green'],
+[data-theme='dark'][data-theme-id='terminal-green'],
+[data-theme='dark'] [data-theme-name='terminal'],
+[data-theme='dark'][data-theme-name='terminal'] {
+  --ds-color-page: #0b0e0d;
+  --ds-color-surface: #0f1413;
+  --ds-color-text: #cfd8d3;
+  --ds-color-text-muted: #8b9892;
+  --ds-color-text-inactive: #8b9892;
+  --ds-color-border: #6b7a73;
+  --ds-color-divider: #2b3330;
+  --ds-color-primary: #4fd18b;
+  --ds-color-on-primary: #0b0e0d;
+  --ds-color-focus: #4fd18b;
+  --ds-color-selection: #17332a;
+  --ds-color-neutral: #808080;
+  --ds-color-running-alt: #224d37;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #b48ae0;
+  --ds-color-warm: #e8944a;
+  --ds-color-done: #4fd18b;
+  --ds-color-done-bg: #182e24;
+  --ds-color-on-done: #0b0e0d;
+  --ds-color-done-tint: #182e24;
+  --ds-color-on-done-tint: #4fd18b;
+  --ds-color-note: #4fc3d9;
+  --ds-color-note-bg: #182d2f;
+  --ds-color-on-note: #0b0e0d;
+  --ds-color-note-tint: #182d2f;
+  --ds-color-on-note-tint: #4fc3d9;
+  --ds-color-running: #4fd18b;
+  --ds-color-running-bg: #182e24;
+  --ds-color-on-running: #0b0e0d;
+  --ds-color-running-tint: #182e24;
+  --ds-color-on-running-tint: #4fd18b;
+  --ds-color-needs-you: #d9c04a;
+  --ds-color-needs-you-bg: #2b2c1b;
+  --ds-color-on-needs-you: #0b0e0d;
+  --ds-color-needs-you-tint: #2b2c1b;
+  --ds-color-on-needs-you-tint: #d9c04a;
+  --ds-color-problem: #e0605a;
+  --ds-color-problem-bg: #2c1f1d;
+  --ds-color-on-problem: #0b0e0d;
+  --ds-color-problem-tint: #2c1f1d;
+  --ds-color-on-problem-tint: #e0605a;
+}
+:root [data-theme='light'][data-theme-id='terminal-green'],
+:root [data-theme='light'][data-theme-name='terminal'] {
+  --ds-color-page: #e9efe5;
+  --ds-color-surface: #f4f8f1;
+  --ds-color-text: #14221a;
+  --ds-color-text-muted: #3d5646;
+  --ds-color-text-inactive: #3d5646;
+  --ds-color-border: #5a7263;
+  --ds-color-divider: #c6d0c6;
+  --ds-color-primary: #1b6a3d;
+  --ds-color-on-primary: #e9efe5;
+  --ds-color-focus: #1b6a3d;
+  --ds-color-selection: #cde4d2;
+  --ds-color-neutral: #696969;
+  --ds-color-running-alt: #b3cdbb;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #74429f;
+  --ds-color-warm: #9c4f10;
+  --ds-color-done: #1b6a3d;
+  --ds-color-done-bg: #dae7db;
+  --ds-color-on-done: #e9efe5;
+  --ds-color-done-tint: #dae7db;
+  --ds-color-on-done-tint: #1b6a3d;
+  --ds-color-note: #0d6277;
+  --ds-color-note-bg: #d8e6e2;
+  --ds-color-on-note: #e9efe5;
+  --ds-color-note-tint: #d8e6e2;
+  --ds-color-on-note-tint: #0d6277;
+  --ds-color-running: #1b6a3d;
+  --ds-color-running-bg: #dae7db;
+  --ds-color-on-running: #e9efe5;
+  --ds-color-running-tint: #dae7db;
+  --ds-color-on-running-tint: #1b6a3d;
+  --ds-color-needs-you: #785a00;
+  --ds-color-needs-you-bg: #e5e5d4;
+  --ds-color-on-needs-you: #e9efe5;
+  --ds-color-needs-you-tint: #e5e5d4;
+  --ds-color-on-needs-you-tint: #785a00;
+  --ds-color-problem: #a52f2a;
+  --ds-color-problem-bg: #ebe0d9;
+  --ds-color-on-problem: #e9efe5;
+  --ds-color-problem-tint: #ebe0d9;
+  --ds-color-on-problem-tint: #a52f2a;
+}
+:root [data-theme='dark'][data-theme-id='terminal-green'],
+:root [data-theme='dark'][data-theme-name='terminal'] {
+  --ds-color-page: #0b0e0d;
+  --ds-color-surface: #0f1413;
+  --ds-color-text: #cfd8d3;
+  --ds-color-text-muted: #8b9892;
+  --ds-color-text-inactive: #8b9892;
+  --ds-color-border: #6b7a73;
+  --ds-color-divider: #2b3330;
+  --ds-color-primary: #4fd18b;
+  --ds-color-on-primary: #0b0e0d;
+  --ds-color-focus: #4fd18b;
+  --ds-color-selection: #17332a;
+  --ds-color-neutral: #808080;
+  --ds-color-running-alt: #224d37;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #b48ae0;
+  --ds-color-warm: #e8944a;
+  --ds-color-done: #4fd18b;
+  --ds-color-done-bg: #182e24;
+  --ds-color-on-done: #0b0e0d;
+  --ds-color-done-tint: #182e24;
+  --ds-color-on-done-tint: #4fd18b;
+  --ds-color-note: #4fc3d9;
+  --ds-color-note-bg: #182d2f;
+  --ds-color-on-note: #0b0e0d;
+  --ds-color-note-tint: #182d2f;
+  --ds-color-on-note-tint: #4fc3d9;
+  --ds-color-running: #4fd18b;
+  --ds-color-running-bg: #182e24;
+  --ds-color-on-running: #0b0e0d;
+  --ds-color-running-tint: #182e24;
+  --ds-color-on-running-tint: #4fd18b;
+  --ds-color-needs-you: #d9c04a;
+  --ds-color-needs-you-bg: #2b2c1b;
+  --ds-color-on-needs-you: #0b0e0d;
+  --ds-color-needs-you-tint: #2b2c1b;
+  --ds-color-on-needs-you-tint: #d9c04a;
+  --ds-color-problem: #e0605a;
+  --ds-color-problem-bg: #2c1f1d;
+  --ds-color-on-problem: #0b0e0d;
+  --ds-color-problem-tint: #2c1f1d;
+  --ds-color-on-problem-tint: #e0605a;
+}
+/* Terminal, amber palette: dark, then light under the system setting, then light and dark by choice. */
+:root[data-theme-id='terminal-amber'],
+.ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='amber'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
+  --ds-color-page: #0e0b06;
+  --ds-color-surface: #140f08;
+  --ds-color-text: #e8d9b8;
+  --ds-color-text-muted: #9f8c67;
+  --ds-color-text-inactive: #9f8c67;
+  --ds-color-border: #8a7650;
+  --ds-color-divider: #372e1e;
+  --ds-color-primary: #e8b44a;
+  --ds-color-on-primary: #0e0b06;
+  --ds-color-focus: #e8b44a;
+  --ds-color-selection: #33260f;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #54411c;
+  --ds-color-problem-alt: #512c21;
+  --ds-color-accent: #c8907a;
+  --ds-color-warm: #e8944a;
+  --ds-color-done: #e8b44a;
+  --ds-color-done-bg: #322611;
+  --ds-color-on-done: #0e0b06;
+  --ds-color-done-tint: #322611;
+  --ds-color-on-done-tint: #e8b44a;
+  --ds-color-note: #d9a24f;
+  --ds-color-note-bg: #302412;
+  --ds-color-on-note: #0e0b06;
+  --ds-color-note-tint: #302412;
+  --ds-color-on-note-tint: #d9a24f;
+  --ds-color-running: #e8b44a;
+  --ds-color-running-bg: #322611;
+  --ds-color-on-running: #0e0b06;
+  --ds-color-running-tint: #322611;
+  --ds-color-on-running-tint: #e8b44a;
+  --ds-color-needs-you: #f0d060;
+  --ds-color-needs-you-bg: #332a14;
+  --ds-color-on-needs-you: #0e0b06;
+  --ds-color-needs-you-tint: #332a14;
+  --ds-color-on-needs-you-tint: #f0d060;
+  --ds-color-problem: #e0705a;
+  --ds-color-problem-bg: #311d13;
+  --ds-color-on-problem: #0e0b06;
+  --ds-color-problem-tint: #311d13;
+  --ds-color-on-problem-tint: #e0705a;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme-id='terminal-amber']:not([data-theme='dark']),
+  :root[data-theme-name='terminal'][data-pal='amber']:not([data-theme='dark']) {
+    --ds-color-page: #f2eadb;
+    --ds-color-surface: #faf5e8;
+    --ds-color-text: #2b200c;
+    --ds-color-text-muted: #5a4620;
+    --ds-color-text-inactive: #5a4620;
+    --ds-color-border: #7d6535;
+    --ds-color-divider: #d5cab2;
+    --ds-color-primary: #865400;
+    --ds-color-on-primary: #f2eadb;
+    --ds-color-focus: #865400;
+    --ds-color-selection: #ebd8a6;
+    --ds-color-neutral: #686868;
+    --ds-color-running-alt: #d7c5a2;
+    --ds-color-problem-alt: #e1bbaf;
+    --ds-color-accent: #8a4a3a;
+    --ds-color-warm: #9c4f10;
+    --ds-color-done: #865400;
+    --ds-color-done-bg: #ece2cc;
+    --ds-color-on-done: #f2eadb;
+    --ds-color-done-tint: #ece2cc;
+    --ds-color-on-done-tint: #865400;
+    --ds-color-note: #7a5516;
+    --ds-color-note-bg: #ebe2cf;
+    --ds-color-on-note: #f2eadb;
+    --ds-color-note-tint: #ebe2cf;
+    --ds-color-on-note-tint: #7a5516;
+    --ds-color-running: #865400;
+    --ds-color-running-bg: #ece2cc;
+    --ds-color-on-running: #f2eadb;
+    --ds-color-running-tint: #ece2cc;
+    --ds-color-on-running-tint: #865400;
+    --ds-color-needs-you: #6a5400;
+    --ds-color-needs-you-bg: #e9e2cc;
+    --ds-color-on-needs-you: #f2eadb;
+    --ds-color-needs-you-tint: #e9e2cc;
+    --ds-color-on-needs-you-tint: #6a5400;
+    --ds-color-problem: #a5352a;
+    --ds-color-problem-bg: #f0ded1;
+    --ds-color-on-problem: #f2eadb;
+    --ds-color-problem-tint: #f0ded1;
+    --ds-color-on-problem-tint: #a5352a;
+  }
+}
+:root[data-theme-id='terminal-amber'][data-theme='light'],
+.ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='light'],
+:root[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'] {
+  --ds-color-page: #f2eadb;
+  --ds-color-surface: #faf5e8;
+  --ds-color-text: #2b200c;
+  --ds-color-text-muted: #5a4620;
+  --ds-color-text-inactive: #5a4620;
+  --ds-color-border: #7d6535;
+  --ds-color-divider: #d5cab2;
+  --ds-color-primary: #865400;
+  --ds-color-on-primary: #f2eadb;
+  --ds-color-focus: #865400;
+  --ds-color-selection: #ebd8a6;
+  --ds-color-neutral: #686868;
+  --ds-color-running-alt: #d7c5a2;
+  --ds-color-problem-alt: #e1bbaf;
+  --ds-color-accent: #8a4a3a;
+  --ds-color-warm: #9c4f10;
+  --ds-color-done: #865400;
+  --ds-color-done-bg: #ece2cc;
+  --ds-color-on-done: #f2eadb;
+  --ds-color-done-tint: #ece2cc;
+  --ds-color-on-done-tint: #865400;
+  --ds-color-note: #7a5516;
+  --ds-color-note-bg: #ebe2cf;
+  --ds-color-on-note: #f2eadb;
+  --ds-color-note-tint: #ebe2cf;
+  --ds-color-on-note-tint: #7a5516;
+  --ds-color-running: #865400;
+  --ds-color-running-bg: #ece2cc;
+  --ds-color-on-running: #f2eadb;
+  --ds-color-running-tint: #ece2cc;
+  --ds-color-on-running-tint: #865400;
+  --ds-color-needs-you: #6a5400;
+  --ds-color-needs-you-bg: #e9e2cc;
+  --ds-color-on-needs-you: #f2eadb;
+  --ds-color-needs-you-tint: #e9e2cc;
+  --ds-color-on-needs-you-tint: #6a5400;
+  --ds-color-problem: #a5352a;
+  --ds-color-problem-bg: #f0ded1;
+  --ds-color-on-problem: #f2eadb;
+  --ds-color-problem-tint: #f0ded1;
+  --ds-color-on-problem-tint: #a5352a;
+}
+:root[data-theme-id='terminal-amber'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
+  --ds-color-page: #0e0b06;
+  --ds-color-surface: #140f08;
+  --ds-color-text: #e8d9b8;
+  --ds-color-text-muted: #9f8c67;
+  --ds-color-text-inactive: #9f8c67;
+  --ds-color-border: #8a7650;
+  --ds-color-divider: #372e1e;
+  --ds-color-primary: #e8b44a;
+  --ds-color-on-primary: #0e0b06;
+  --ds-color-focus: #e8b44a;
+  --ds-color-selection: #33260f;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #54411c;
+  --ds-color-problem-alt: #512c21;
+  --ds-color-accent: #c8907a;
+  --ds-color-warm: #e8944a;
+  --ds-color-done: #e8b44a;
+  --ds-color-done-bg: #322611;
+  --ds-color-on-done: #0e0b06;
+  --ds-color-done-tint: #322611;
+  --ds-color-on-done-tint: #e8b44a;
+  --ds-color-note: #d9a24f;
+  --ds-color-note-bg: #302412;
+  --ds-color-on-note: #0e0b06;
+  --ds-color-note-tint: #302412;
+  --ds-color-on-note-tint: #d9a24f;
+  --ds-color-running: #e8b44a;
+  --ds-color-running-bg: #322611;
+  --ds-color-on-running: #0e0b06;
+  --ds-color-running-tint: #322611;
+  --ds-color-on-running-tint: #e8b44a;
+  --ds-color-needs-you: #f0d060;
+  --ds-color-needs-you-bg: #332a14;
+  --ds-color-on-needs-you: #0e0b06;
+  --ds-color-needs-you-tint: #332a14;
+  --ds-color-on-needs-you-tint: #f0d060;
+  --ds-color-problem: #e0705a;
+  --ds-color-problem-bg: #311d13;
+  --ds-color-on-problem: #0e0b06;
+  --ds-color-problem-tint: #311d13;
+  --ds-color-on-problem-tint: #e0705a;
+}
+/* Terminal, ice palette: dark, then light under the system setting, then light and dark by choice. */
+:root[data-theme-id='terminal-ice'],
+.ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='ice'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
+  --ds-color-page: #070b10;
+  --ds-color-surface: #0b1219;
+  --ds-color-text: #c9d6e2;
+  --ds-color-text-muted: #7f92a3;
+  --ds-color-text-inactive: #7f92a3;
+  --ds-color-border: #62778a;
+  --ds-color-divider: #25303b;
+  --ds-color-primary: #5fd0c4;
+  --ds-color-on-primary: #070b10;
+  --ds-color-focus: #5fd0c4;
+  --ds-color-selection: #112a3d;
+  --ds-color-neutral: #7f7f7f;
+  --ds-color-running-alt: #244b4c;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #a98ae8;
+  --ds-color-warm: #f0a060;
+  --ds-color-done: #5fd0c4;
+  --ds-color-done-bg: #172d31;
+  --ds-color-on-done: #070b10;
+  --ds-color-done-tint: #172d31;
+  --ds-color-on-done-tint: #5fd0c4;
+  --ds-color-note: #5aa9f0;
+  --ds-color-note-bg: #162737;
+  --ds-color-on-note: #070b10;
+  --ds-color-note-tint: #162737;
+  --ds-color-on-note-tint: #5aa9f0;
+  --ds-color-running: #5fd0c4;
+  --ds-color-running-bg: #172d31;
+  --ds-color-on-running: #070b10;
+  --ds-color-running-tint: #172d31;
+  --ds-color-on-running-tint: #5fd0c4;
+  --ds-color-needs-you: #e0c868;
+  --ds-color-needs-you-bg: #292b24;
+  --ds-color-on-needs-you: #070b10;
+  --ds-color-needs-you-tint: #292b24;
+  --ds-color-on-needs-you-tint: #e0c868;
+  --ds-color-problem: #e86a7a;
+  --ds-color-problem-bg: #2a1e27;
+  --ds-color-on-problem: #070b10;
+  --ds-color-problem-tint: #2a1e27;
+  --ds-color-on-problem-tint: #e86a7a;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme-id='terminal-ice']:not([data-theme='dark']),
+  :root[data-theme-name='terminal'][data-pal='ice']:not([data-theme='dark']) {
+    --ds-color-page: #e7edf3;
+    --ds-color-surface: #f2f6fa;
+    --ds-color-text: #0e1e2c;
+    --ds-color-text-muted: #394f63;
+    --ds-color-text-inactive: #394f63;
+    --ds-color-border: #587086;
+    --ds-color-divider: #c4ced7;
+    --ds-color-primary: #08666f;
+    --ds-color-on-primary: #e7edf3;
+    --ds-color-focus: #08666f;
+    --ds-color-selection: #c9dcec;
+    --ds-color-neutral: #696969;
+    --ds-color-running-alt: #accbd0;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #5a3aaa;
+    --ds-color-warm: #9a4710;
+    --ds-color-done: #08666f;
+    --ds-color-done-bg: #d6e5e9;
+    --ds-color-on-done: #e7edf3;
+    --ds-color-done-tint: #d6e5e9;
+    --ds-color-on-done-tint: #08666f;
+    --ds-color-note: #1b5ca6;
+    --ds-color-note-bg: #d8e4f0;
+    --ds-color-on-note: #e7edf3;
+    --ds-color-note-tint: #d8e4f0;
+    --ds-color-on-note-tint: #1b5ca6;
+    --ds-color-running: #08666f;
+    --ds-color-running-bg: #d6e5e9;
+    --ds-color-on-running: #e7edf3;
+    --ds-color-running-tint: #d6e5e9;
+    --ds-color-on-running-tint: #08666f;
+    --ds-color-needs-you: #675700;
+    --ds-color-needs-you-bg: #e1e3dc;
+    --ds-color-on-needs-you: #e7edf3;
+    --ds-color-needs-you-tint: #e1e3dc;
+    --ds-color-on-needs-you-tint: #675700;
+    --ds-color-problem: #a3253d;
+    --ds-color-problem-bg: #e9dde3;
+    --ds-color-on-problem: #e7edf3;
+    --ds-color-problem-tint: #e9dde3;
+    --ds-color-on-problem-tint: #a3253d;
+  }
+}
+:root[data-theme-id='terminal-ice'][data-theme='light'],
+.ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='light'],
+:root[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'] {
+  --ds-color-page: #e7edf3;
+  --ds-color-surface: #f2f6fa;
+  --ds-color-text: #0e1e2c;
+  --ds-color-text-muted: #394f63;
+  --ds-color-text-inactive: #394f63;
+  --ds-color-border: #587086;
+  --ds-color-divider: #c4ced7;
+  --ds-color-primary: #08666f;
+  --ds-color-on-primary: #e7edf3;
+  --ds-color-focus: #08666f;
+  --ds-color-selection: #c9dcec;
+  --ds-color-neutral: #696969;
+  --ds-color-running-alt: #accbd0;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #5a3aaa;
+  --ds-color-warm: #9a4710;
+  --ds-color-done: #08666f;
+  --ds-color-done-bg: #d6e5e9;
+  --ds-color-on-done: #e7edf3;
+  --ds-color-done-tint: #d6e5e9;
+  --ds-color-on-done-tint: #08666f;
+  --ds-color-note: #1b5ca6;
+  --ds-color-note-bg: #d8e4f0;
+  --ds-color-on-note: #e7edf3;
+  --ds-color-note-tint: #d8e4f0;
+  --ds-color-on-note-tint: #1b5ca6;
+  --ds-color-running: #08666f;
+  --ds-color-running-bg: #d6e5e9;
+  --ds-color-on-running: #e7edf3;
+  --ds-color-running-tint: #d6e5e9;
+  --ds-color-on-running-tint: #08666f;
+  --ds-color-needs-you: #675700;
+  --ds-color-needs-you-bg: #e1e3dc;
+  --ds-color-on-needs-you: #e7edf3;
+  --ds-color-needs-you-tint: #e1e3dc;
+  --ds-color-on-needs-you-tint: #675700;
+  --ds-color-problem: #a3253d;
+  --ds-color-problem-bg: #e9dde3;
+  --ds-color-on-problem: #e7edf3;
+  --ds-color-problem-tint: #e9dde3;
+  --ds-color-on-problem-tint: #a3253d;
+}
+:root[data-theme-id='terminal-ice'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
+  --ds-color-page: #070b10;
+  --ds-color-surface: #0b1219;
+  --ds-color-text: #c9d6e2;
+  --ds-color-text-muted: #7f92a3;
+  --ds-color-text-inactive: #7f92a3;
+  --ds-color-border: #62778a;
+  --ds-color-divider: #25303b;
+  --ds-color-primary: #5fd0c4;
+  --ds-color-on-primary: #070b10;
+  --ds-color-focus: #5fd0c4;
+  --ds-color-selection: #112a3d;
+  --ds-color-neutral: #7f7f7f;
+  --ds-color-running-alt: #244b4c;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #a98ae8;
+  --ds-color-warm: #f0a060;
+  --ds-color-done: #5fd0c4;
+  --ds-color-done-bg: #172d31;
+  --ds-color-on-done: #070b10;
+  --ds-color-done-tint: #172d31;
+  --ds-color-on-done-tint: #5fd0c4;
+  --ds-color-note: #5aa9f0;
+  --ds-color-note-bg: #162737;
+  --ds-color-on-note: #070b10;
+  --ds-color-note-tint: #162737;
+  --ds-color-on-note-tint: #5aa9f0;
+  --ds-color-running: #5fd0c4;
+  --ds-color-running-bg: #172d31;
+  --ds-color-on-running: #070b10;
+  --ds-color-running-tint: #172d31;
+  --ds-color-on-running-tint: #5fd0c4;
+  --ds-color-needs-you: #e0c868;
+  --ds-color-needs-you-bg: #292b24;
+  --ds-color-on-needs-you: #070b10;
+  --ds-color-needs-you-tint: #292b24;
+  --ds-color-on-needs-you-tint: #e0c868;
+  --ds-color-problem: #e86a7a;
+  --ds-color-problem-bg: #2a1e27;
+  --ds-color-on-problem: #070b10;
+  --ds-color-problem-tint: #2a1e27;
+  --ds-color-on-problem-tint: #e86a7a;
+}
+/* Terminal, btop palette: dark, then light under the system setting, then light and dark by choice. */
+:root[data-theme-id='terminal-btop'],
+.ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='btop'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
+  --ds-color-page: #000000;
+  --ds-color-surface: #0a0a0a;
+  --ds-color-text: #cccccc;
+  --ds-color-text-muted: #b0b0b0;
+  --ds-color-text-inactive: #b0b0b0;
+  --ds-color-border: #707070;
+  --ds-color-divider: #292929;
+  --ds-color-primary: #77ca9b;
+  --ds-color-on-primary: #000000;
+  --ds-color-focus: #77ca9b;
+  --ds-color-selection: #6a2f2f;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: #2b4436;
+  --ds-color-problem-alt: #4a2422;
+  --ds-color-accent: #dcafde;
+  --ds-color-warm: #ffb814;
+  --ds-color-done: #77ca9b;
+  --ds-color-done-bg: #19251e;
+  --ds-color-on-done: #000000;
+  --ds-color-done-tint: #19251e;
+  --ds-color-on-done-tint: #77ca9b;
+  --ds-color-note: #5fb8e8;
+  --ds-color-note-bg: #162229;
+  --ds-color-on-note: #000000;
+  --ds-color-note-tint: #162229;
+  --ds-color-on-note-tint: #5fb8e8;
+  --ds-color-running: #77ca9b;
+  --ds-color-running-bg: #19251e;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #19251e;
+  --ds-color-on-running-tint: #77ca9b;
+  --ds-color-needs-you: #dca032;
+  --ds-color-needs-you-bg: #271f10;
+  --ds-color-on-needs-you: #000000;
+  --ds-color-needs-you-tint: #271f10;
+  --ds-color-on-needs-you-tint: #dca032;
+  --ds-color-problem: #e0605a;
+  --ds-color-problem-bg: #281615;
+  --ds-color-on-problem: #000000;
+  --ds-color-problem-tint: #281615;
+  --ds-color-on-problem-tint: #e0605a;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme-id='terminal-btop']:not([data-theme='dark']),
+  :root[data-theme-name='terminal'][data-pal='btop']:not([data-theme='dark']) {
+    --ds-color-page: #e6eae7;
+    --ds-color-surface: #f4f6f4;
+    --ds-color-text: #1a1a1a;
+    --ds-color-text-muted: #444444;
+    --ds-color-text-inactive: #444444;
+    --ds-color-border: #666666;
+    --ds-color-divider: #c9cbc9;
+    --ds-color-primary: #1d6b44;
+    --ds-color-on-primary: #e6eae7;
+    --ds-color-focus: #1d6b44;
+    --ds-color-selection: #cdd8d1;
+    --ds-color-neutral: #676767;
+    --ds-color-running-alt: #b3ccbf;
+    --ds-color-problem-alt: #ddbbb7;
+    --ds-color-accent: #7d3f85;
+    --ds-color-warm: #8f5200;
+    --ds-color-done: #1d6b44;
+    --ds-color-done-bg: #dae5df;
+    --ds-color-on-done: #e6eae7;
+    --ds-color-done-tint: #dae5df;
+    --ds-color-on-done-tint: #1d6b44;
+    --ds-color-note: #14618f;
+    --ds-color-note-bg: #d9e4e8;
+    --ds-color-on-note: #e6eae7;
+    --ds-color-note-tint: #d9e4e8;
+    --ds-color-on-note-tint: #14618f;
+    --ds-color-running: #1d6b44;
+    --ds-color-running-bg: #dae5df;
+    --ds-color-on-running: #e6eae7;
+    --ds-color-running-tint: #dae5df;
+    --ds-color-on-running-tint: #1d6b44;
+    --ds-color-needs-you: #7a5400;
+    --ds-color-needs-you-bg: #e5e3d7;
+    --ds-color-on-needs-you: #e6eae7;
+    --ds-color-needs-you-tint: #e5e3d7;
+    --ds-color-on-needs-you-tint: #7a5400;
+    --ds-color-problem: #a8302a;
+    --ds-color-problem-bg: #ebdedc;
+    --ds-color-on-problem: #e6eae7;
+    --ds-color-problem-tint: #ebdedc;
+    --ds-color-on-problem-tint: #a8302a;
+  }
+}
+:root[data-theme-id='terminal-btop'][data-theme='light'],
+.ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='light'],
+:root[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'] {
+  --ds-color-page: #e6eae7;
+  --ds-color-surface: #f4f6f4;
+  --ds-color-text: #1a1a1a;
+  --ds-color-text-muted: #444444;
+  --ds-color-text-inactive: #444444;
+  --ds-color-border: #666666;
+  --ds-color-divider: #c9cbc9;
+  --ds-color-primary: #1d6b44;
+  --ds-color-on-primary: #e6eae7;
+  --ds-color-focus: #1d6b44;
+  --ds-color-selection: #cdd8d1;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: #b3ccbf;
+  --ds-color-problem-alt: #ddbbb7;
+  --ds-color-accent: #7d3f85;
+  --ds-color-warm: #8f5200;
+  --ds-color-done: #1d6b44;
+  --ds-color-done-bg: #dae5df;
+  --ds-color-on-done: #e6eae7;
+  --ds-color-done-tint: #dae5df;
+  --ds-color-on-done-tint: #1d6b44;
+  --ds-color-note: #14618f;
+  --ds-color-note-bg: #d9e4e8;
+  --ds-color-on-note: #e6eae7;
+  --ds-color-note-tint: #d9e4e8;
+  --ds-color-on-note-tint: #14618f;
+  --ds-color-running: #1d6b44;
+  --ds-color-running-bg: #dae5df;
+  --ds-color-on-running: #e6eae7;
+  --ds-color-running-tint: #dae5df;
+  --ds-color-on-running-tint: #1d6b44;
+  --ds-color-needs-you: #7a5400;
+  --ds-color-needs-you-bg: #e5e3d7;
+  --ds-color-on-needs-you: #e6eae7;
+  --ds-color-needs-you-tint: #e5e3d7;
+  --ds-color-on-needs-you-tint: #7a5400;
+  --ds-color-problem: #a8302a;
+  --ds-color-problem-bg: #ebdedc;
+  --ds-color-on-problem: #e6eae7;
+  --ds-color-problem-tint: #ebdedc;
+  --ds-color-on-problem-tint: #a8302a;
+}
+:root[data-theme-id='terminal-btop'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
+  --ds-color-page: #000000;
+  --ds-color-surface: #0a0a0a;
+  --ds-color-text: #cccccc;
+  --ds-color-text-muted: #b0b0b0;
+  --ds-color-text-inactive: #b0b0b0;
+  --ds-color-border: #707070;
+  --ds-color-divider: #292929;
+  --ds-color-primary: #77ca9b;
+  --ds-color-on-primary: #000000;
+  --ds-color-focus: #77ca9b;
+  --ds-color-selection: #6a2f2f;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: #2b4436;
+  --ds-color-problem-alt: #4a2422;
+  --ds-color-accent: #dcafde;
+  --ds-color-warm: #ffb814;
+  --ds-color-done: #77ca9b;
+  --ds-color-done-bg: #19251e;
+  --ds-color-on-done: #000000;
+  --ds-color-done-tint: #19251e;
+  --ds-color-on-done-tint: #77ca9b;
+  --ds-color-note: #5fb8e8;
+  --ds-color-note-bg: #162229;
+  --ds-color-on-note: #000000;
+  --ds-color-note-tint: #162229;
+  --ds-color-on-note-tint: #5fb8e8;
+  --ds-color-running: #77ca9b;
+  --ds-color-running-bg: #19251e;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #19251e;
+  --ds-color-on-running-tint: #77ca9b;
+  --ds-color-needs-you: #dca032;
+  --ds-color-needs-you-bg: #271f10;
+  --ds-color-on-needs-you: #000000;
+  --ds-color-needs-you-tint: #271f10;
+  --ds-color-on-needs-you-tint: #dca032;
+  --ds-color-problem: #e0605a;
+  --ds-color-problem-bg: #281615;
+  --ds-color-on-problem: #000000;
+  --ds-color-problem-tint: #281615;
+  --ds-color-on-problem-tint: #e0605a;
+}
+/* Terminal, dracula palette: dark, then light under the system setting, then light and dark by choice. */
+:root[data-theme-id='terminal-dracula'],
+.ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='dracula'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
+  --ds-color-page: #000000;
+  --ds-color-surface: #0a0a0a;
+  --ds-color-text: #f8f8f2;
+  --ds-color-text-muted: #b4bce0;
+  --ds-color-text-inactive: #b4bce0;
+  --ds-color-border: #6c7cb0;
+  --ds-color-divider: #272c3c;
+  --ds-color-primary: #50fa7b;
+  --ds-color-on-primary: #000000;
+  --ds-color-focus: #50fa7b;
+  --ds-color-selection: #44475a;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #bd93f9;
+  --ds-color-warm: #ffb86c;
+  --ds-color-done: #50fa7b;
+  --ds-color-done-bg: #142c1a;
+  --ds-color-on-done: #000000;
+  --ds-color-done-tint: #142c1a;
+  --ds-color-on-done-tint: #50fa7b;
+  --ds-color-note: #8be9fd;
+  --ds-color-note-bg: #1c292c;
+  --ds-color-on-note: #000000;
+  --ds-color-note-tint: #1c292c;
+  --ds-color-on-note-tint: #8be9fd;
+  --ds-color-running: #8be9fd;
+  --ds-color-running-bg: #1c292c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c292c;
+  --ds-color-on-running-tint: #8be9fd;
+  --ds-color-needs-you: #f1fa8c;
+  --ds-color-needs-you-bg: #2a2c1c;
+  --ds-color-on-needs-you: #000000;
+  --ds-color-needs-you-tint: #2a2c1c;
+  --ds-color-on-needs-you-tint: #f1fa8c;
+  --ds-color-problem: #ff5555;
+  --ds-color-problem-bg: #2c1515;
+  --ds-color-on-problem: #000000;
+  --ds-color-problem-tint: #2c1515;
+  --ds-color-on-problem-tint: #ff5555;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme-id='terminal-dracula']:not([data-theme='dark']),
+  :root[data-theme-name='terminal'][data-pal='dracula']:not([data-theme='dark']) {
+    --ds-color-page: #ebe8f5;
+    --ds-color-surface: #f6f4fc;
+    --ds-color-text: #1c1930;
+    --ds-color-text-muted: #423c6a;
+    --ds-color-text-inactive: #423c6a;
+    --ds-color-border: #625b9c;
+    --ds-color-divider: #cac6df;
+    --ds-color-primary: #17702f;
+    --ds-color-on-primary: #ebe8f5;
+    --ds-color-focus: #17702f;
+    --ds-color-selection: #d6cff0;
+    --ds-color-neutral: #676767;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #6b3fb0;
+    --ds-color-warm: #a24a10;
+    --ds-color-done: #17702f;
+    --ds-color-done-bg: #dbe4e3;
+    --ds-color-on-done: #ebe8f5;
+    --ds-color-done-tint: #dbe4e3;
+    --ds-color-on-done-tint: #17702f;
+    --ds-color-note: #0a6a85;
+    --ds-color-note-bg: #dae3ee;
+    --ds-color-on-note: #ebe8f5;
+    --ds-color-note-tint: #dae3ee;
+    --ds-color-on-note-tint: #0a6a85;
+    --ds-color-running: #0a6a85;
+    --ds-color-running-bg: #dae3ee;
+    --ds-color-on-running: #ebe8f5;
+    --ds-color-running-tint: #dae3ee;
+    --ds-color-on-running-tint: #0a6a85;
+    --ds-color-needs-you: #6b5a00;
+    --ds-color-needs-you-bg: #e5e2de;
+    --ds-color-on-needs-you: #ebe8f5;
+    --ds-color-needs-you-tint: #e5e2de;
+    --ds-color-on-needs-you-tint: #6b5a00;
+    --ds-color-problem: #b01e3c;
+    --ds-color-problem-bg: #eedae5;
+    --ds-color-on-problem: #ebe8f5;
+    --ds-color-problem-tint: #eedae5;
+    --ds-color-on-problem-tint: #b01e3c;
+  }
+}
+:root[data-theme-id='terminal-dracula'][data-theme='light'],
+.ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='light'],
+:root[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'] {
+  --ds-color-page: #ebe8f5;
+  --ds-color-surface: #f6f4fc;
+  --ds-color-text: #1c1930;
+  --ds-color-text-muted: #423c6a;
+  --ds-color-text-inactive: #423c6a;
+  --ds-color-border: #625b9c;
+  --ds-color-divider: #cac6df;
+  --ds-color-primary: #17702f;
+  --ds-color-on-primary: #ebe8f5;
+  --ds-color-focus: #17702f;
+  --ds-color-selection: #d6cff0;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #6b3fb0;
+  --ds-color-warm: #a24a10;
+  --ds-color-done: #17702f;
+  --ds-color-done-bg: #dbe4e3;
+  --ds-color-on-done: #ebe8f5;
+  --ds-color-done-tint: #dbe4e3;
+  --ds-color-on-done-tint: #17702f;
+  --ds-color-note: #0a6a85;
+  --ds-color-note-bg: #dae3ee;
+  --ds-color-on-note: #ebe8f5;
+  --ds-color-note-tint: #dae3ee;
+  --ds-color-on-note-tint: #0a6a85;
+  --ds-color-running: #0a6a85;
+  --ds-color-running-bg: #dae3ee;
+  --ds-color-on-running: #ebe8f5;
+  --ds-color-running-tint: #dae3ee;
+  --ds-color-on-running-tint: #0a6a85;
+  --ds-color-needs-you: #6b5a00;
+  --ds-color-needs-you-bg: #e5e2de;
+  --ds-color-on-needs-you: #ebe8f5;
+  --ds-color-needs-you-tint: #e5e2de;
+  --ds-color-on-needs-you-tint: #6b5a00;
+  --ds-color-problem: #b01e3c;
+  --ds-color-problem-bg: #eedae5;
+  --ds-color-on-problem: #ebe8f5;
+  --ds-color-problem-tint: #eedae5;
+  --ds-color-on-problem-tint: #b01e3c;
+}
+:root[data-theme-id='terminal-dracula'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
+  --ds-color-page: #000000;
+  --ds-color-surface: #0a0a0a;
+  --ds-color-text: #f8f8f2;
+  --ds-color-text-muted: #b4bce0;
+  --ds-color-text-inactive: #b4bce0;
+  --ds-color-border: #6c7cb0;
+  --ds-color-divider: #272c3c;
+  --ds-color-primary: #50fa7b;
+  --ds-color-on-primary: #000000;
+  --ds-color-focus: #50fa7b;
+  --ds-color-selection: #44475a;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #bd93f9;
+  --ds-color-warm: #ffb86c;
+  --ds-color-done: #50fa7b;
+  --ds-color-done-bg: #142c1a;
+  --ds-color-on-done: #000000;
+  --ds-color-done-tint: #142c1a;
+  --ds-color-on-done-tint: #50fa7b;
+  --ds-color-note: #8be9fd;
+  --ds-color-note-bg: #1c292c;
+  --ds-color-on-note: #000000;
+  --ds-color-note-tint: #1c292c;
+  --ds-color-on-note-tint: #8be9fd;
+  --ds-color-running: #8be9fd;
+  --ds-color-running-bg: #1c292c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c292c;
+  --ds-color-on-running-tint: #8be9fd;
+  --ds-color-needs-you: #f1fa8c;
+  --ds-color-needs-you-bg: #2a2c1c;
+  --ds-color-on-needs-you: #000000;
+  --ds-color-needs-you-tint: #2a2c1c;
+  --ds-color-on-needs-you-tint: #f1fa8c;
+  --ds-color-problem: #ff5555;
+  --ds-color-problem-bg: #2c1515;
+  --ds-color-on-problem: #000000;
+  --ds-color-problem-tint: #2c1515;
+  --ds-color-on-problem-tint: #ff5555;
+}
+/* Terminal, mocha palette: dark, then light under the system setting, then light and dark by choice. */
+:root[data-theme-id='terminal-mocha'],
+.ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='mocha'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
+  --ds-color-page: #000000;
+  --ds-color-surface: #0a0a0a;
+  --ds-color-text: #cdd6f4;
+  --ds-color-text-muted: #a6adc8;
+  --ds-color-text-inactive: #a6adc8;
+  --ds-color-border: #6c7086;
+  --ds-color-divider: #27292f;
+  --ds-color-primary: #a6e3a1;
+  --ds-color-on-primary: #000000;
+  --ds-color-focus: #a6e3a1;
+  --ds-color-selection: #313244;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #cba6f7;
+  --ds-color-warm: #fab387;
+  --ds-color-done: #a6e3a1;
+  --ds-color-done-bg: #20281f;
+  --ds-color-on-done: #000000;
+  --ds-color-done-tint: #20281f;
+  --ds-color-on-done-tint: #a6e3a1;
+  --ds-color-note: #89b4fa;
+  --ds-color-note-bg: #1c222c;
+  --ds-color-on-note: #000000;
+  --ds-color-note-tint: #1c222c;
+  --ds-color-on-note-tint: #89b4fa;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #1c222c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c222c;
+  --ds-color-on-running-tint: #89b4fa;
+  --ds-color-needs-you: #f9e2af;
+  --ds-color-needs-you-bg: #2b2821;
+  --ds-color-on-needs-you: #000000;
+  --ds-color-needs-you-tint: #2b2821;
+  --ds-color-on-needs-you-tint: #f9e2af;
+  --ds-color-problem: #f38ba8;
+  --ds-color-problem-bg: #2b1c20;
+  --ds-color-on-problem: #000000;
+  --ds-color-problem-tint: #2b1c20;
+  --ds-color-on-problem-tint: #f38ba8;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme-id='terminal-mocha']:not([data-theme='dark']),
+  :root[data-theme-name='terminal'][data-pal='mocha']:not([data-theme='dark']) {
+    --ds-color-page: #e4e8f0;
+    --ds-color-surface: #f3f5f9;
+    --ds-color-text: #2f3249;
+    --ds-color-text-muted: #4f5270;
+    --ds-color-text-inactive: #4f5270;
+    --ds-color-border: #70748a;
+    --ds-color-divider: #ccced8;
+    --ds-color-primary: #276b1a;
+    --ds-color-on-primary: #e4e8f0;
+    --ds-color-focus: #276b1a;
+    --ds-color-selection: #c9cfdd;
+    --ds-color-neutral: #666666;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
+    --ds-color-accent: #6f2fc4;
+    --ds-color-warm: #a8450a;
+    --ds-color-done: #276b1a;
+    --ds-color-done-bg: #dbe4de;
+    --ds-color-on-done: #e4e8f0;
+    --ds-color-done-tint: #dbe4de;
+    --ds-color-on-done-tint: #276b1a;
+    --ds-color-note: #1a52c4;
+    --ds-color-note-bg: #d9e1f3;
+    --ds-color-on-note: #e4e8f0;
+    --ds-color-note-tint: #d9e1f3;
+    --ds-color-on-note-tint: #1a52c4;
+    --ds-color-running: #1a52c4;
+    --ds-color-running-bg: #d9e1f3;
+    --ds-color-on-running: #e4e8f0;
+    --ds-color-running-tint: #d9e1f3;
+    --ds-color-on-running-tint: #1a52c4;
+    --ds-color-needs-you: #8a5a00;
+    --ds-color-needs-you-bg: #e6e2db;
+    --ds-color-on-needs-you: #e4e8f0;
+    --ds-color-needs-you-tint: #e6e2db;
+    --ds-color-on-needs-you-tint: #8a5a00;
+    --ds-color-problem: #c0203f;
+    --ds-color-problem-bg: #eddbe3;
+    --ds-color-on-problem: #e4e8f0;
+    --ds-color-problem-tint: #eddbe3;
+    --ds-color-on-problem-tint: #c0203f;
+  }
+}
+:root[data-theme-id='terminal-mocha'][data-theme='light'],
+.ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='light'],
+:root[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'] {
+  --ds-color-page: #e4e8f0;
+  --ds-color-surface: #f3f5f9;
+  --ds-color-text: #2f3249;
+  --ds-color-text-muted: #4f5270;
+  --ds-color-text-inactive: #4f5270;
+  --ds-color-border: #70748a;
+  --ds-color-divider: #ccced8;
+  --ds-color-primary: #276b1a;
+  --ds-color-on-primary: #e4e8f0;
+  --ds-color-focus: #276b1a;
+  --ds-color-selection: #c9cfdd;
+  --ds-color-neutral: #666666;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #6f2fc4;
+  --ds-color-warm: #a8450a;
+  --ds-color-done: #276b1a;
+  --ds-color-done-bg: #dbe4de;
+  --ds-color-on-done: #e4e8f0;
+  --ds-color-done-tint: #dbe4de;
+  --ds-color-on-done-tint: #276b1a;
+  --ds-color-note: #1a52c4;
+  --ds-color-note-bg: #d9e1f3;
+  --ds-color-on-note: #e4e8f0;
+  --ds-color-note-tint: #d9e1f3;
+  --ds-color-on-note-tint: #1a52c4;
+  --ds-color-running: #1a52c4;
+  --ds-color-running-bg: #d9e1f3;
+  --ds-color-on-running: #e4e8f0;
+  --ds-color-running-tint: #d9e1f3;
+  --ds-color-on-running-tint: #1a52c4;
+  --ds-color-needs-you: #8a5a00;
+  --ds-color-needs-you-bg: #e6e2db;
+  --ds-color-on-needs-you: #e4e8f0;
+  --ds-color-needs-you-tint: #e6e2db;
+  --ds-color-on-needs-you-tint: #8a5a00;
+  --ds-color-problem: #c0203f;
+  --ds-color-problem-bg: #eddbe3;
+  --ds-color-on-problem: #e4e8f0;
+  --ds-color-problem-tint: #eddbe3;
+  --ds-color-on-problem-tint: #c0203f;
+}
+:root[data-theme-id='terminal-mocha'][data-theme='dark'],
+:root[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
+  --ds-color-page: #000000;
+  --ds-color-surface: #0a0a0a;
+  --ds-color-text: #cdd6f4;
+  --ds-color-text-muted: #a6adc8;
+  --ds-color-text-inactive: #a6adc8;
+  --ds-color-border: #6c7086;
+  --ds-color-divider: #27292f;
+  --ds-color-primary: #a6e3a1;
+  --ds-color-on-primary: #000000;
+  --ds-color-focus: #a6e3a1;
+  --ds-color-selection: #313244;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
+  --ds-color-accent: #cba6f7;
+  --ds-color-warm: #fab387;
+  --ds-color-done: #a6e3a1;
+  --ds-color-done-bg: #20281f;
+  --ds-color-on-done: #000000;
+  --ds-color-done-tint: #20281f;
+  --ds-color-on-done-tint: #a6e3a1;
+  --ds-color-note: #89b4fa;
+  --ds-color-note-bg: #1c222c;
+  --ds-color-on-note: #000000;
+  --ds-color-note-tint: #1c222c;
+  --ds-color-on-note-tint: #89b4fa;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #1c222c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c222c;
+  --ds-color-on-running-tint: #89b4fa;
+  --ds-color-needs-you: #f9e2af;
+  --ds-color-needs-you-bg: #2b2821;
+  --ds-color-on-needs-you: #000000;
+  --ds-color-needs-you-tint: #2b2821;
+  --ds-color-on-needs-you-tint: #f9e2af;
+  --ds-color-problem: #f38ba8;
+  --ds-color-problem-bg: #2b1c20;
+  --ds-color-on-problem: #000000;
+  --ds-color-problem-tint: #2b1c20;
+  --ds-color-on-problem-tint: #f38ba8;
+}
+/* themes:end */
+
+@media (min-width: 600px) {
+  :root {
+    --ds-page-gutter: 24px;
+    --ds-page-padding: 24px;
+    --ds-pane-inner: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ds-duration-fast: 0ms;
+    --ds-duration-base: 0ms;
+    --ds-duration-slow: 0ms;
+    --ds-duration-loop: 0ms;
+    --ds-duration-reduced: 0ms;
+    --ds-duration-screen: 0ms;
+    --ds-duration-progress: 0ms;
+    --ds-duration-toast: 0ms;
+    --ds-duration-travel: 0ms;
+    --ds-duration-sweep: 0ms;
+    --ds-duration-trail: 0ms;
+    --ds-duration-blip: 0ms;
+    --ds-duration-pulse: 0ms;
+    --ds-cursor-blink: 0ms;
+  }
+}

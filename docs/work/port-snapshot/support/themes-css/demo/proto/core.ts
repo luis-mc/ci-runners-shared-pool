@@ -1,0 +1,402 @@
+// LOOK270 (WP1): runs, jobs, machines, runners, overview, timeline, logs and repositories answered from the prototype's
+// records at the sim second. Handlers added here override the e2e fixtures (see `Mock.protoMode`).
+import { MACHINES, REPOS } from '../../../data';
+import { buildJobLog } from '../../../joblog12data';
+import { machineStateAt } from '../../../data';
+import type { Mock } from '../fixtures';
+import { protoClock, isoOf } from './clock';
+import {
+  allRunners,
+  apiJob,
+  apiJobDetail,
+  apiMachine,
+  apiOverview,
+  apiRunItem,
+  apiRunSummary,
+  apiRunner,
+  exact,
+  jobAt,
+  jobRec,
+  jobsNow,
+  machineOf,
+  repoId,
+  repoOfId,
+  runAt,
+  runRec,
+  runnerByApiId,
+  runsNow,
+  type Schemas,
+} from './build';
+import { apiRepository, repositoryActivity } from './repos';
+
+type Q = URLSearchParams;
+const T = () => protoClock.t;
+const stale = { stale: false } as const;
+
+/** A page of an array by the `cursor` (an offset) and `limit` of the query. */
+function pageOf<X>(
+  items: X[],
+  q: Q,
+  max = 100,
+): { items: X[]; next_cursor?: string; total: number } {
+  const from = Number(q.get('cursor') ?? 0) || 0;
+  const limit = Math.min(Number(q.get('limit') ?? max) || max, max);
+  const slice = items.slice(from, from + limit);
+  return {
+    items: slice,
+    ...(from + limit < items.length ? { next_cursor: String(from + limit) } : {}),
+    total: items.length,
+  };
+}
+
+const inWindow = (q: Q, at: string | undefined): boolean => {
+  if (!at) return true;
+  const from = q.get('from');
+  const to = q.get('to');
+  return (!from || at >= from) && (!to || at <= to);
+};
+
+function jobFilter(q: Q) {
+  const repo = q.get('repository_id')
+    ? repoOfId(Number(q.get('repository_id')))
+    : undefined;
+  const text = (q.get('q') ?? '').toLowerCase();
+  const runner = q.get('runner');
+  return (j: Schemas['Job']): boolean =>
+    (!q.get('state') || j.state === q.get('state')) &&
+    (!repo || j.repository === repo) &&
+    (!q.get('machine_id') || j.machine_id === q.get('machine_id')) &&
+    (!q.get('backend') || j.backend === q.get('backend')) &&
+    (!q.get('result') || j.result === q.get('result')) &&
+    (!runner ||
+      j.runner_id === runner ||
+      j.runner_name === runner ||
+      j.runner?.name === runner) &&
+    (!q.get('runner_kind') || j.runner_origin === q.get('runner_kind')) &&
+    (!q.get('job_ident') || j.job_ident === q.get('job_ident')) &&
+    (!q.get('branch') || j.branch === q.get('branch')) &&
+    (!q.get('run_id') || j.run_id === Number(q.get('run_id'))) &&
+    (!q.get('label') || j.labels.includes(q.get('label') ?? '')) &&
+    (!text ||
+      `${j.job_name} ${j.repository} ${j.run_title ?? ''} ${j.branch ?? ''}`
+        .toLowerCase()
+        .includes(text)) &&
+    inWindow(q, j.completed_at ?? j.created_at);
+}
+
+function listJobs(q: Q): Schemas['Job'][] {
+  const all = jobsNow(T()).map(apiJob).filter(jobFilter(q));
+  const at = (j: Schemas['Job']) =>
+    j.completed_at ?? j.started_at ?? j.queued_at ?? j.created_at ?? '';
+  const queued = all
+    .filter((j) => j.state === 'queued')
+    .sort((a, b) => at(a).localeCompare(at(b)));
+  const running = all
+    .filter((j) => j.state === 'running')
+    .sort((a, b) => at(b).localeCompare(at(a)));
+  const done = all
+    .filter((j) => j.state === 'done')
+    .sort((a, b) => at(b).localeCompare(at(a)));
+  return [...queued, ...running, ...done];
+}
+
+function listRuns(q: Q): Schemas['RunSummary'][] {
+  const repo = q.get('repository_id')
+    ? repoOfId(Number(q.get('repository_id')))
+    : undefined;
+  const text = (q.get('q') ?? '').toLowerCase();
+  const rows = runsNow(T())
+    .map(apiRunSummary)
+    .filter(
+      (r) =>
+        (!q.get('state') || r.state === q.get('state')) &&
+        (!q.get('result') || r.result === q.get('result')) &&
+        (!repo || r.repository === repo) &&
+        (!q.get('branch') || r.branch === q.get('branch')) &&
+        (!q.get('workflow') ||
+          r.workflow_name === q.get('workflow') ||
+          r.workflow === q.get('workflow')) &&
+        (!q.get('actor') || r.actor === q.get('actor')) &&
+        (!text ||
+          `${r.title ?? ''} ${r.repository} ${r.branch}`.toLowerCase().includes(text)) &&
+        inWindow(q, r.completed_at ?? r.created_at),
+    );
+  const at = (r: Schemas['RunSummary']) => r.completed_at ?? r.created_at;
+  return rows.sort((a, b) => at(b).localeCompare(at(a)));
+}
+
+function timeline(q: Q): Schemas['Timeline'] {
+  const t = T();
+  const hours = Number(q.get('hours') ?? 6) || 6;
+  const only = q.get('machine_id');
+  const machines = MACHINES.filter((m) => !only || m.id === only);
+  const rows: Schemas['TimelineRow'][] = machines.flatMap((m) => [
+    ...Array.from({ length: m.slots }, (_, i) => ({
+      key: `${m.id}:${i + 1}`,
+      machine_id: m.id,
+      machine_name: m.name,
+      slot: i + 1,
+      label: `${m.name} slot ${i + 1}`,
+    })),
+    {
+      key: `${m.id}:waiting`,
+      machine_id: m.id,
+      machine_name: m.name,
+      label: `${m.name} waiting`,
+    },
+  ]);
+  const bars: Schemas['TimelineBar'][] = [];
+  for (const v of jobsNow(t)) {
+    const d = v.def;
+    if (!machines.some((m) => m.id === d.machine)) continue;
+    if (v.state === 'skipped') continue;
+    if (v.state === 'waiting') {
+      bars.push(
+        exact<Schemas['TimelineBar']>({
+          id: `b${d.id}`,
+          job_id: d.id,
+          row_id: `${d.machine}:waiting`,
+          state:
+            d.waitReason === 'no_runner_with_labels'
+              ? 'no_runner_fits'
+              : 'waiting_runner',
+          label: d.name,
+          repository: v.run.repo,
+          start: isoOf(d.queuedAt),
+          wait_from: isoOf(d.queuedAt),
+          detail: v.waitText,
+        }),
+      );
+      continue;
+    }
+    if (v.state === 'upcoming') continue;
+    const ended = v.endedAt !== undefined;
+    bars.push(
+      exact<Schemas['TimelineBar']>({
+        id: `b${d.id}`,
+        job_id: d.id,
+        row_id: `${d.machine}:${Math.min(d.slot || 1, machineOf(d.machine)?.slots ?? 1)}`,
+        state:
+          v.state === 'running'
+            ? 'running'
+            : v.state === 'failed' || v.state === 'timed out'
+              ? 'failed'
+              : 'done',
+        label: d.name,
+        repository: v.run.repo,
+        start: isoOf(d.startAt),
+        end: ended ? isoOf(v.endedAt ?? d.startAt) : undefined,
+        detail: v.state,
+      }),
+    );
+  }
+  const from = isoOf(t - hours * 3600);
+  return {
+    now: isoOf(t),
+    from,
+    to: isoOf(t + 5400),
+    rows,
+    bars: bars.filter((b) => (b.end ?? b.start) >= from),
+    more_before: true,
+  };
+}
+
+function jobLog(id: number, q: Q): Schemas['JobLog'] {
+  const def = jobRec(id);
+  if (!def) return { available: false, reason: 'not_found', steps: [], lines: [] };
+  const v = jobAt(def, T());
+  if (v.state === 'skipped' || v.state === 'upcoming' || v.state === 'waiting')
+    return { available: false, reason: 'not_found', steps: [], lines: [] };
+  const log = buildJobLog(v);
+  const steps = log.steps.map((s) =>
+    exact<Schemas['JobLogStep']>({
+      number: s.n,
+      name: s.name,
+      state: s.state === 'pending' ? 'queued' : s.state,
+      lines: s.lineCount,
+      seconds: s.secs,
+    }),
+  );
+  const want =
+    Number(q.get('step') ?? 0) ||
+    (
+      log.steps.find((s) => s.state === 'failed') ??
+      log.steps.find((s) => s.state === 'running') ??
+      log.steps[0]
+    )?.n;
+  const step = log.steps.find((s) => s.n === want);
+  const lines: Schemas['JobLogLine'][] = [];
+  for (const it of step?.items ?? []) {
+    const all = it.type === 'line' ? [it.line] : [it.group.head, ...it.group.lines];
+    for (const l of all)
+      lines.push({
+        n: l.no,
+        text: l.text,
+        kind: l.kind === 'notice' ? 'plain' : l.kind,
+        at: l.ts,
+      });
+  }
+  const from = Number(q.get('from') ?? 0) || 0;
+  return {
+    available: true,
+    steps,
+    ...(step ? { step: step.n } : {}),
+    lines: lines.filter((l) => l.n > from),
+  };
+}
+
+export function installCore(mock: Mock): void {
+  const t = T;
+  mock
+    .on('GET', '/api/v1/overview', () => apiOverview(t()))
+    .on('GET', '/api/v1/machines', () => ({
+      items: MACHINES.map((m) => apiMachine(m, t())),
+    }))
+    .on('GET', '/api/v1/machines/:id', (_c: unknown, p: Record<string, string>) => {
+      const m = machineOf(p.id ?? '');
+      return m
+        ? apiMachine(m, t())
+        : { status: 404, error: { code: 'not_found', message: 'No such machine' } };
+    })
+    .on('GET', '/api/v1/runners', (c: { query: Q }) => {
+      const mid = c.query.get('machine_id');
+      const st = c.query.get('state');
+      return {
+        items: allRunners(t()).filter(
+          (r) => (!mid || r.machine_id === mid) && (!st || r.state === st),
+        ),
+      };
+    })
+    .on('GET', '/api/v1/runners/:id', (_c: unknown, p: Record<string, string>) => {
+      const r = runnerByApiId(decodeURIComponent(p.id ?? ''));
+      return r
+        ? apiRunner(r, t())
+        : { status: 404, error: { code: 'not_found', message: 'No such runner' } };
+    })
+    .on('GET', '/api/v1/runs', (c: { query: Q }) => ({
+      ...pageOf(listRuns(c.query), c.query),
+      stale,
+    }))
+    // LOOK312: the checks of one commit (the 'all checks of <sha>' link): every demo run on that commit, one row per job.
+    .on('GET', '/api/v1/commits/:sha/checks', (c: { query: Q }, p: Record<string, string>) => {
+      const sha = (p.sha ?? '').toLowerCase();
+      const repo = c.query.get('repository');
+      const runs = runsNow(t())
+        .map(apiRunItem)
+        .filter(
+          (r) =>
+            (r.head_sha.startsWith(sha) || sha.startsWith(r.head_sha)) &&
+            (!repo || r.repository === repo),
+        );
+      const first = runs[0];
+      if (!first)
+        return { status: 404, error: { code: 'not_found', message: 'No such commit' } };
+      const stateOf = (j: Schemas['Job']): Schemas['CommitCheck']['state'] =>
+        j.state === 'queued'
+          ? 'queued'
+          : j.state === 'running'
+            ? 'running'
+            : j.result === 'success'
+              ? 'passed'
+              : j.result === 'failure'
+                ? 'failed'
+                : j.result === 'skipped'
+                  ? 'skipped'
+                  : 'cancelled';
+      const items = runs.flatMap((r) =>
+        r.jobs.map((j) => {
+          const s = j.started_at ? Date.parse(j.started_at) : undefined;
+          const e = j.completed_at ? Date.parse(j.completed_at) : undefined;
+          return {
+            name: `${r.workflow_name} / ${j.job_name}`,
+            state: stateOf(j),
+            ...(s !== undefined && e !== undefined ? { seconds: Math.round((e - s) / 1000) } : {}),
+            required: false,
+            external: false,
+            run_id: r.id,
+            job_id: j.id,
+          };
+        }),
+      );
+      return {
+        sha: first.head_sha,
+        repository: first.repository,
+        ...(first.title ? { message: first.title } : {}),
+        branch: first.branch,
+        ...(first.pull_request
+          ? { pull_request: { number: first.pull_request, title: first.pull_request_title ?? first.title ?? `#${first.pull_request}` } }
+          : {}),
+        required_known: false,
+        items,
+      } satisfies Schemas['CommitChecks'];
+    })
+    .on('GET', '/api/v1/runs/:id', (c: { query: Q }, p: Record<string, string>) => {
+      const rec = runRec(Number(p.id));
+      if (!rec)
+        return { status: 404, error: { code: 'not_found', message: 'No such run' } };
+      return apiRunItem(runAt(rec, t()));
+    })
+    .on(
+      'GET',
+      '/api/v1/runs/:id/annotations',
+      (_c: unknown, p: Record<string, string>) => {
+        const rec = runRec(Number(p.id));
+        const run = rec ? runAt(rec, t()) : undefined;
+        const items = (run?.jobs ?? []).flatMap((j) =>
+          j.failedStep
+            ? [
+                {
+                  level: 'error' as const,
+                  message: `${j.failedStep.name} failed.`,
+                  title: j.def.name,
+                  job_id: j.def.id,
+                  job_name: j.def.name,
+                },
+              ]
+            : [],
+        );
+        return { items, available: true } satisfies Schemas['RunAnnotationList'];
+      },
+    )
+    .on('GET', '/api/v1/runs/:id/artifacts', (_c: unknown, p: Record<string, string>) => {
+      const rec = runRec(Number(p.id));
+      const items = (rec?.artifacts ?? []).map((a, i) => {
+        const [n, unit] = a.size.split(' ');
+        const mult = unit === 'GB' ? 1024 ** 3 : unit === 'MB' ? 1024 ** 2 : 1024;
+        return {
+          id: `${rec?.id}-${i}`,
+          name: a.name,
+          size_bytes: Math.round(Number(n) * mult),
+          expired: false,
+        };
+      });
+      return { items, available: true } satisfies Schemas['RunArtifactList'];
+    })
+    .on('GET', '/api/v1/jobs', (c: { query: Q }) => ({
+      ...pageOf(listJobs(c.query), c.query),
+      stale,
+    }))
+    .on('GET', '/api/v1/jobs/:id', (_c: unknown, p: Record<string, string>) => {
+      const def = jobRec(Number(p.id));
+      if (!def)
+        return { status: 404, error: { code: 'not_found', message: 'No such job' } };
+      return apiJobDetail(jobAt(def, t()), t());
+    })
+    .on('GET', '/api/v1/jobs/:id/log', (c: { query: Q }, p: Record<string, string>) =>
+      jobLog(Number(p.id), c.query),
+    )
+    .on('GET', '/api/v1/timeline', (c: { query: Q }) => timeline(c.query))
+    .on('GET', '/api/v1/github/repositories', (c: { query: Q }) => {
+      const pool = c.query.get('pool');
+      const text = (c.query.get('q') ?? '').toLowerCase();
+      const rows = REPOS.map(apiRepository).filter(
+        (r) =>
+          (!pool || (pool === 'on') === r.pool_on) &&
+          (!text || r.full_name.toLowerCase().includes(text)),
+      );
+      return { ...pageOf(rows, c.query, 100), stale };
+    })
+    .on('GET', '/api/v1/repositories/activity', () => repositoryActivity(t()));
+  void machineStateAt;
+  void repoId;
+}

@@ -1,0 +1,315 @@
+{
+ "url": "/pool/configuration/registry/img_docsv4/replace?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Replace an image"
+ ],
+ "paneTitles": [],
+ "headings": [],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    16,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    201,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    964,
+    201,
+    146,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1122,
+    201,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    24,
+    347,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    162,
+    347,
+    163,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    349,
+    347,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    454,
+    347,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "1 Compare",
+   "box": [
+    24,
+    467,
+    303,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "2 Review",
+   "box": [
+    335,
+    467,
+    303,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "3 Replacing",
+   "box": [
+    647,
+    467,
+    303,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "4 Done",
+   "box": [
+    958,
+    467,
+    303,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "7 days",
+   "box": [
+    24,
+    826,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Back",
+   "box": [
+    1095,
+    796,
+    69,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Review",
+   "box": [
+    1176,
+    796,
+    85,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Stack file",
+    "In b7e204",
+    "In c57a88"
+   ],
+   "rows": 1,
+   "box": [
+    26,
+    605,
+    1233,
+    117
+   ]
+  }
+ ],
+ "rowCount": 1,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      16,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      24,
+      347,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": true,
+     "box": [
+      162,
+      347,
+      163,
+      44
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      349,
+      347,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      454,
+      347,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    347,
+    1237,
+    46
+   ]
+  }
+ ],
+ "status": [
+  ""
+ ],
+ "actionBar": [
+  {
+   "text": "Back Review",
+   "box": [
+    24,
+    782,
+    1237,
+    70
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1063,
+ "release": "C",
+ "layout": "pixel",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-registry-replace"
+}

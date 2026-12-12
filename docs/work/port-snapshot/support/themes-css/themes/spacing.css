@@ -1,0 +1,104 @@
+/* Owner, 09 Dec 19:00: in every layout a menu number keeps a space from its word, and a button's words keep a space
+   from its edge (the lit menu item, a boxed tab). Loaded after the layouts, so it sets the floor each one keeps. */
+:root[data-layout] .ds-frame :is(.ds-topmenu__link, .ds-topmenu__sublink) {
+  column-gap: 0.45em;
+}
+:root:is(
+    [data-layout='current'],
+    [data-layout='radar'],
+    [data-layout='phosphor'],
+    [data-layout='gates'],
+    [data-layout='mission']
+  )
+  .ds-frame
+  :is(.ds-topmenu__link, .ds-topmenu__sublink) {
+  padding-inline: var(--ds-space-2, 8px);
+}
+:root[data-layout]:not([data-layout='bulletin'], [data-layout='pixel'])
+  .ds-frame
+  .ds-tab {
+  padding-inline: var(--ds-space-2, 8px);
+}
+/* Owner, 09 Dec 19:00: Phosphor's menu reads as one bar: one screen-ink frame round the list, the items side by side
+   with a thin rule between them, the lit item filling its cell; its number keeps the lit ink. */
+:root[data-layout='phosphor'] .ds-frame .ds-topmenu__list {
+  gap: 0;
+  border: 1px solid color-mix(in srgb, var(--ds-color-text) 45%, transparent);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  /* the list's own side padding is the page gutter: it moves outside the frame */
+  margin-inline: var(--ds-page-gutter, 24px) 0;
+  padding-inline: 0;
+  justify-self: start;
+}
+:root[data-layout='phosphor'] .ds-frame .ds-topmenu__list > li + li {
+  border-inline-start: 1px solid color-mix(in srgb, var(--ds-color-text) 30%, transparent);
+}
+:root[data-layout='phosphor'] .ds-frame .ds-topmenu__link {
+  margin: 0;
+  padding: var(--ds-space-1, 4px) var(--ds-space-3, 12px);
+  border: 0;
+  outline-offset: -2px;
+}
+:root[data-layout='phosphor']
+  .ds-frame
+  .ds-topmenu__link[aria-current='page']
+  .ds-topmenu__num {
+  color: inherit;
+  opacity: 0.75;
+}
+
+/* Owner, 09 Dec 19:10: one tight rhythm, in every layout, from the menu to the page's views: menu -> section tabs
+   8 px, section tabs -> title 16 px, title -> page tabs 16 px, page tabs -> view tabs 12 px. Only the white space;
+   fonts and buttons keep their sizes. --sp-gap is the page's own row gap (set here so the margins can count on it),
+   --sp-frame the frame's gap above the main area. */
+:root[data-layout] {
+  --sp-gap: 32px;
+  --sp-frame: 16px;
+}
+:root[data-layout='radar'] {
+  --sp-gap: 16px;
+}
+:root[data-layout='prompt'] {
+  --sp-gap: 20px;
+  --sp-frame: 0px;
+}
+:root[data-layout='sheet'] {
+  --sp-frame: 0px;
+}
+:root[data-layout] .ds-frame .ds-page {
+  row-gap: var(--sp-gap);
+}
+:root[data-layout] .ds-frame .ds-main {
+  padding-block-start: 0;
+  margin-block-start: calc(var(--ds-space-2, 8px) - var(--sp-frame));
+}
+:root[data-layout] .ds-frame .ds-main > .ds-tabs:first-child {
+  margin-block-end: var(--ds-space-4, 16px);
+}
+:root[data-layout] .ds-frame .ds-main:not(:has(> .ds-tabs:first-child)) {
+  margin-block-start: calc(var(--ds-space-4, 16px) - var(--sp-frame));
+}
+:root[data-layout] .ds-frame .ds-page > .ds-page-header + .ds-tabs {
+  margin-block-start: calc(var(--ds-space-4, 16px) - var(--sp-gap));
+}
+:root[data-layout] .ds-frame .ds-page > .ds-tabs + .ds-page-controls {
+  margin-block-start: calc(var(--ds-space-3, 12px) - var(--sp-gap));
+}
+/* Sheet: its ruler row is the line between the menu and the page; it sits right under the menu, 8 px above the tabs */
+:root[data-layout='sheet'] .ds-frame .ds-main,
+:root[data-layout='sheet'] .ds-frame .ds-main:not(:has(> .ds-tabs:first-child)) {
+  margin-block-start: 0;
+}
+:root[data-layout='sheet'] .ds-frame .ds-main::before {
+  margin-block-end: var(--ds-space-2, 8px);
+}
+
+/* Owner, 09 Dec 19:30: a page's width does not change with its length (the scroll bar's room is always kept), so the
+   top menu wraps the same on every page; Bulletin's menu keeps 4 px between its keys so its seven fit at 838 px */
+:root[data-layout] {
+  scrollbar-gutter: stable;
+}
+:root[data-layout='bulletin'] .ds-topmenu__list {
+  column-gap: var(--ds-space-1, 4px);
+}

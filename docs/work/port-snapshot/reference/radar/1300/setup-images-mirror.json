@@ -1,0 +1,586 @@
+{
+ "url": "/pool/configuration/images?tab=mirror&layout=radar&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Pool configuration"
+ ],
+ "paneTitles": [
+  "Mirror",
+  "Settings",
+  "Downloads",
+  "Installers 1",
+  "Docker Desktop",
+  "Runner packages 1",
+  "GitHub Actions runner"
+ ],
+ "headings": [
+  "h2:Mirror",
+  "h2:Settings",
+  "h2:Downloads",
+  "h2:Installers 1",
+  "h3:Docker Desktop",
+  "h2:Runner packages 1",
+  "h3:GitHub Actions runner"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    76,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    16,
+    67,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    814,
+    175,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    976,
+    175,
+    144,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1132,
+    175,
+    125,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    300,
+    114,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    154,
+    300,
+    163,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    341,
+    300,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    446,
+    300,
+    73,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool",
+   "box": [
+    16,
+    395,
+    49,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "GitHub App",
+   "box": [
+    89,
+    395,
+    98,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Images",
+   "box": [
+    210,
+    395,
+    65,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cloud connectors",
+   "box": [
+    299,
+    395,
+    147,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Images",
+   "box": [
+    16,
+    484,
+    65,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Builds",
+   "box": [
+    105,
+    484,
+    65,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Profiles",
+   "box": [
+    194,
+    484,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Caches",
+   "box": [
+    299,
+    484,
+    65,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Mirror",
+   "box": [
+    388,
+    484,
+    65,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Retention",
+   "box": [
+    477,
+    484,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Scans",
+   "box": [
+    591,
+    484,
+    57,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Settings",
+   "box": [
+    671,
+    484,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "10 GB",
+   "box": [
+    33,
+    830,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "60 minutes",
+   "box": [
+    33,
+    898,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Download now",
+   "box": [
+    175,
+    1214,
+    134,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Import a file",
+   "box": [
+    175,
+    1266,
+    142,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Download again",
+   "box": [
+    167,
+    1611,
+    150,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Import a file",
+   "box": [
+    167,
+    1663,
+    142,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel",
+   "box": [
+    1103,
+    815,
+    85,
+    36
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Save",
+   "box": [
+    1200,
+    815,
+    69,
+    36
+   ],
+   "disabled": true
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      76,
+      36
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      16,
+      67,
+      36
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    167,
+    37
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      300,
+      114,
+      36
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": true,
+     "box": [
+      154,
+      300,
+      163,
+      36
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      341,
+      300,
+      81,
+      36
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      446,
+      300,
+      73,
+      36
+     ]
+    }
+   ],
+   "box": [
+    16,
+    300,
+    1253,
+    37
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Pool",
+     "selected": false,
+     "box": [
+      16,
+      395,
+      49,
+      36
+     ]
+    },
+    {
+     "text": "GitHub App",
+     "selected": false,
+     "box": [
+      89,
+      395,
+      98,
+      36
+     ]
+    },
+    {
+     "text": "Images",
+     "selected": true,
+     "box": [
+      210,
+      395,
+      65,
+      36
+     ]
+    },
+    {
+     "text": "Cloud connectors",
+     "selected": false,
+     "box": [
+      299,
+      395,
+      147,
+      36
+     ]
+    }
+   ],
+   "box": [
+    16,
+    395,
+    1253,
+    37
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Images",
+     "selected": false,
+     "box": [
+      16,
+      484,
+      65,
+      36
+     ]
+    },
+    {
+     "text": "Builds",
+     "selected": false,
+     "box": [
+      105,
+      484,
+      65,
+      36
+     ]
+    },
+    {
+     "text": "Profiles",
+     "selected": false,
+     "box": [
+      194,
+      484,
+      81,
+      36
+     ]
+    },
+    {
+     "text": "Caches",
+     "selected": false,
+     "box": [
+      299,
+      484,
+      65,
+      36
+     ]
+    },
+    {
+     "text": "Mirror",
+     "selected": true,
+     "box": [
+      388,
+      484,
+      65,
+      36
+     ]
+    },
+    {
+     "text": "Retention",
+     "selected": false,
+     "box": [
+      477,
+      484,
+      89,
+      36
+     ]
+    },
+    {
+     "text": "Scans",
+     "selected": false,
+     "box": [
+      591,
+      484,
+      57,
+      36
+     ]
+    },
+    {
+     "text": "Settings",
+     "selected": false,
+     "box": [
+      671,
+      484,
+      81,
+      36
+     ]
+    }
+   ],
+   "box": [
+    16,
+    484,
+    1253,
+    37
+   ]
+  }
+ ],
+ "status": [
+  ""
+ ],
+ "actionBar": [
+  {
+   "text": "Cancel Save Nothing has changed yet.",
+   "box": [
+    16,
+    802,
+    1253,
+    61
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1864,
+ "release": "C",
+ "layout": "radar",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-images-mirror"
+}

@@ -1,0 +1,485 @@
+{
+ "url": "/pool/configuration/sizes?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Sizes and backends"
+ ],
+ "paneTitles": [
+  "SIZE CLASSES 4",
+  "BACKENDS 3",
+  "MACHINES 5",
+  "COST TABLE 1",
+  "DEMAND 1"
+ ],
+ "headings": [
+  "h2:SIZE CLASSES 4",
+  "h2:BACKENDS 3",
+  "h2:MACHINES 5",
+  "h2:COST TABLE 1",
+  "h2:DEMAND 1"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    4,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    62,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    62,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    507,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    134,
+    529,
+    93,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    235,
+    529,
+    119,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Setup",
+   "box": [
+    16,
+    609,
+    126,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    661,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    154,
+    661,
+    163,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    16,
+    705,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    121,
+    705,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Sort ↕",
+   "box": [
+    263,
+    1446,
+    85,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Backend ↕",
+   "box": [
+    30,
+    1518,
+    69,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Sort ↕",
+   "box": [
+    263,
+    1820,
+    85,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machine ↕",
+   "box": [
+    30,
+    1892,
+    69,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    30,
+    1961,
+    318,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    30,
+    2104,
+    318,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    30,
+    2247,
+    318,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    30,
+    2390,
+    318,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    30,
+    2534,
+    318,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Kind↕",
+   "box": [
+    30,
+    2792,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Name↕",
+   "box": [
+    42,
+    2866,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Size↕",
+   "box": [
+    42,
+    2940,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "CPU units↕",
+   "box": [
+    42,
+    3014,
+    85,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Memory (GiB)↕",
+   "box": [
+    42,
+    3088,
+    110,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Basis↕",
+   "box": [
+    42,
+    3162,
+    53,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Class",
+    "CPU",
+    "Memory",
+    "Good for"
+   ],
+   "rows": 4,
+   "box": [
+    30,
+    887,
+    318,
+    451
+   ]
+  },
+  {
+   "heads": [
+    "Backend ↕",
+    "Allowed",
+    "Version"
+   ],
+   "rows": 3,
+   "box": [
+    30,
+    1498,
+    318,
+    262
+   ]
+  },
+  {
+   "heads": [
+    "Machine ↕",
+    "Job slots",
+    "Backends",
+    "Open"
+   ],
+   "rows": 5,
+   "box": [
+    30,
+    1872,
+    318,
+    716
+   ]
+  },
+  {
+   "heads": [
+    "Kind↕",
+    "Name↕",
+    "Size↕",
+    "CPU units↕",
+    "Memory (GiB)↕",
+    "Basis↕"
+   ],
+   "rows": 1,
+   "box": [
+    30,
+    2772,
+    318,
+    160
+   ]
+  },
+  {
+   "heads": [
+    "Labels",
+    "Slots",
+    "Busy",
+    "Jobs an hour",
+    "Wait, middle",
+    "Wait, slow end"
+   ],
+   "rows": 1,
+   "box": [
+    30,
+    2800,
+    318,
+    112
+   ]
+  },
+  {
+   "heads": [
+    "Series",
+    "When",
+    "Value",
+    "Range",
+    "Note"
+   ],
+   "rows": 1,
+   "box": [
+    30,
+    3305,
+    318,
+    136
+   ]
+  }
+ ],
+ "rowCount": 15,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      4,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      661,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": true,
+     "box": [
+      154,
+      661,
+      163,
+      44
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      16,
+      705,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      121,
+      705,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    661,
+    346,
+    90
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 3376,
+ "release": "C",
+ "layout": "pixel",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "setup-configuration-sizes"
+}

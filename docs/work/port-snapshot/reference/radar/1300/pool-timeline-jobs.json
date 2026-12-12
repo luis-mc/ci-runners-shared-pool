@@ -1,0 +1,542 @@
+{
+ "url": "/pool/timeline?show=jobs&layout=radar&t=184&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Jobs"
+ ],
+ "paneTitles": [
+  "Timeline 19"
+ ],
+ "headings": [
+  "h2:Timeline 19"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    76,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    16,
+    67,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:56",
+   "box": [
+    814,
+    175,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    976,
+    175,
+    144,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1132,
+    175,
+    125,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    300,
+    114,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    154,
+    300,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    259,
+    300,
+    57,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    340,
+    300,
+    57,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    421,
+    300,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    526,
+    300,
+    73,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runs",
+   "box": [
+    16,
+    395,
+    51,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Jobs",
+   "box": [
+    67,
+    395,
+    50,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Full screen f",
+   "box": [
+    1127,
+    395,
+    142,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "All 19",
+   "box": [
+    53,
+    443,
+    67,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Running 15",
+   "box": [
+    124,
+    443,
+    95,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Waiting 3",
+   "box": [
+    223,
+    443,
+    87,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Failed 1",
+   "box": [
+    315,
+    443,
+    79,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Expand all",
+   "box": [
+    33,
+    512,
+    86,
+    21
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Collapse all",
+   "box": [
+    123,
+    512,
+    99,
+    21
+   ],
+   "disabled": true
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    545,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    623,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    688,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    753,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    819,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    884,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    950,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1015,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1080,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1146,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1211,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1277,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1342,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1420,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1485,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1551,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1616,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1681,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    41,
+    1747,
+    15,
+    20
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      76,
+      36
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      16,
+      67,
+      36
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    167,
+    37
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      300,
+      114,
+      36
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": true,
+     "box": [
+      154,
+      300,
+      81,
+      36
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      259,
+      300,
+      57,
+      36
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      340,
+      300,
+      57,
+      36
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      421,
+      300,
+      81,
+      36
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      526,
+      300,
+      73,
+      36
+     ]
+    }
+   ],
+   "box": [
+    16,
+    300,
+    1253,
+    37
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1897,
+ "release": "B",
+ "layout": "radar",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "pool-timeline-jobs"
+}

@@ -1,0 +1,422 @@
+{
+ "url": "/pool/machines?layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "MACHINES"
+ ],
+ "paneTitles": [
+  "ALL MACHINES 5"
+ ],
+ "headings": [
+  "h2:ALL MACHINES 5"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    16,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    209,
+    92,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    969,
+    209,
+    148,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1128,
+    209,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    18,
+    355,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    171,
+    355,
+    196,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    375,
+    355,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    495,
+    355,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "List",
+   "box": [
+    18,
+    461,
+    78,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Default settings",
+   "box": [
+    104,
+    461,
+    179,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Issues",
+   "box": [
+    291,
+    461,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Every system",
+   "box": [
+    65,
+    534,
+    145,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Windows",
+   "box": [
+    214,
+    534,
+    97,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "macOS",
+   "box": [
+    316,
+    534,
+    78,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Linux",
+   "box": [
+    398,
+    534,
+    78,
+    28
+   ],
+   "disabled": false
+  },
+  {
+   "text": "STATUS ↕",
+   "box": [
+    38,
+    627,
+    58,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "MACHINE ↕",
+   "box": [
+    149,
+    627,
+    66,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "SYSTEM ↕",
+   "box": [
+    291,
+    627,
+    58,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "LAST SEEN ↕",
+   "box": [
+    465,
+    627,
+    82,
+    19
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Agent installers",
+   "box": [
+    939,
+    787,
+    170,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Add a machine",
+   "box": [
+    1122,
+    787,
+    145,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "STATUS ↕",
+    "MACHINE ↕",
+    "SYSTEM ↕",
+    "VERSION",
+    "LAST SEEN ↕",
+    "RUNNERS"
+   ],
+   "rows": 5,
+   "box": [
+    38,
+    618,
+    1209,
+    459
+   ]
+  }
+ ],
+ "rowCount": 5,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      16,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      18,
+      355,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      171,
+      355,
+      196,
+      32
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": true,
+     "box": [
+      375,
+      355,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      495,
+      355,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    355,
+    1249,
+    33
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "List",
+     "selected": true,
+     "box": [
+      18,
+      461,
+      78,
+      32
+     ]
+    },
+    {
+     "text": "Default settings",
+     "selected": false,
+     "box": [
+      104,
+      461,
+      179,
+      32
+     ]
+    },
+    {
+     "text": "Issues",
+     "selected": false,
+     "box": [
+      291,
+      461,
+      95,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    461,
+    1249,
+    33
+   ]
+  }
+ ],
+ "status": [
+  ""
+ ],
+ "actionBar": [
+  {
+   "text": "Agent installers Add a machine",
+   "box": [
+    18,
+    774,
+    1249,
+    69
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1268,
+ "release": "C",
+ "layout": "bulletin",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-machines"
+}

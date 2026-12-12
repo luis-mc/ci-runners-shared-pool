@@ -1,0 +1,478 @@
+{
+ "url": "/runs/8000001?layout=radar&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Runner pool: retry a lost job once · CI #1894 · ci-runners-shared-pool"
+ ],
+ "paneTitles": [],
+ "headings": [],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    4,
+    76,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    4,
+    67,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    16,
+    61,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    185,
+    61,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    500,
+    53,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands",
+   "box": [
+    138,
+    522,
+    91,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    237,
+    522,
+    117,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Menu: Pool",
+   "box": [
+    16,
+    600,
+    118,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    652,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    154,
+    652,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Board",
+   "box": [
+    259,
+    652,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Radar",
+   "box": [
+    16,
+    696,
+    57,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool map",
+   "box": [
+    97,
+    696,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "History",
+   "box": [
+    202,
+    696,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel run",
+   "box": [
+    16,
+    887,
+    167,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "See it on GitHub",
+   "box": [
+    195,
+    887,
+    167,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Jobs",
+   "box": [
+    16,
+    1193,
+    69,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Hide",
+   "box": [
+    301,
+    1307,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Timeline",
+   "box": [
+    16,
+    1437,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Flow",
+   "box": [
+    121,
+    1437,
+    49,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Info",
+   "box": [
+    194,
+    1437,
+    49,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Expand all",
+   "box": [
+    16,
+    1526,
+    86,
+    21
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Collapse all",
+   "box": [
+    106,
+    1526,
+    99,
+    21
+   ],
+   "disabled": true
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1581,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1636,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1690,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1745,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1799,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1853,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1908,
+    15,
+    20
+   ],
+   "disabled": false
+  },
+  {
+   "text": "▸",
+   "box": [
+    24,
+    1962,
+    15,
+    20
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      4,
+      76,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      4,
+      67,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    4,
+    167,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      652,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Timeline",
+     "selected": true,
+     "box": [
+      154,
+      652,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Board",
+     "selected": false,
+     "box": [
+      259,
+      652,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Radar",
+     "selected": false,
+     "box": [
+      16,
+      696,
+      57,
+      44
+     ]
+    },
+    {
+     "text": "Pool map",
+     "selected": false,
+     "box": [
+      97,
+      696,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "History",
+     "selected": false,
+     "box": [
+      202,
+      696,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    652,
+    346,
+    89
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Timeline",
+     "selected": true,
+     "box": [
+      16,
+      1437,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Flow",
+     "selected": false,
+     "box": [
+      121,
+      1437,
+      49,
+      44
+     ]
+    },
+    {
+     "text": "Info",
+     "selected": false,
+     "box": [
+      194,
+      1437,
+      49,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    1437,
+    346,
+    45
+   ]
+  }
+ ],
+ "status": [],
+ "actionBar": [],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 2147,
+ "release": "B",
+ "layout": "radar",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "run"
+}

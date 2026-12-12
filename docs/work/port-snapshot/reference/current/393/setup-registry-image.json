@@ -1,0 +1,373 @@
+{
+ "url": "/pool/configuration/registry/img_docsv4?layout=current&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "NODE WEB"
+ ],
+ "paneTitles": [
+  "STATE",
+  "WHERE IT CAME FROM",
+  "LAYERS SHARED WITH OTHER IMAGES 2",
+  "PULLS BY DAY",
+  "MACHINES THAT HOLD IT 1",
+  "REPOSITORIES THAT USE IT 1",
+  "WHAT IS IN IT",
+  "DELETE"
+ ],
+ "headings": [
+  "h2:STATE",
+  "h2:WHERE IT CAME FROM",
+  "h2:LAYERS SHARED WITH OTHER IMAGES 2",
+  "h2:PULLS BY DAY",
+  "h2:MACHINES THAT HOLD IT 1",
+  "h2:REPOSITORIES THAT USE IT 1",
+  "h2:WHAT IS IN IT",
+  "h2:DELETE"
+ ],
+ "buttons": [
+  {
+   "text": "PROTOTYPE",
+   "box": [
+    84,
+    4,
+    50,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESEARCH",
+   "box": [
+    158,
+    4,
+    45,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "PLAY",
+   "box": [
+    16,
+    61,
+    58,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RESTART",
+   "box": [
+    149,
+    61,
+    75,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● 07:58",
+   "box": [
+    28,
+    534,
+    72,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "COMMANDS",
+   "box": [
+    175,
+    490,
+    79,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "LUIS-MC",
+   "box": [
+    263,
+    490,
+    99,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "MENU: SETUP",
+   "box": [
+    16,
+    602,
+    113,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "REPOSITORIES",
+   "box": [
+    16,
+    654,
+    100,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "POOL CONFIGURATION",
+   "box": [
+    140,
+    654,
+    143,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "MACHINES",
+   "box": [
+    16,
+    698,
+    72,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "RUNNERS",
+   "box": [
+    112,
+    698,
+    65,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "OPEN",
+   "box": [
+    31,
+    1502,
+    316,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "DELETE",
+   "box": [
+    31,
+    2877,
+    316,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "OPEN THE IMAGES",
+   "box": [
+    16,
+    752,
+    346,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "REVIEW THE REPLACEMENT",
+   "box": [
+    16,
+    696,
+    346,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "RELATION",
+    "IMAGE",
+    "KEY",
+    "STATE",
+    "OPEN"
+   ],
+   "rows": 1,
+   "box": [
+    31,
+    1389,
+    316,
+    166
+   ]
+  },
+  {
+   "heads": [
+    "LAYER",
+    "SIZE",
+    "SHARED"
+   ],
+   "rows": 2,
+   "box": [
+    31,
+    1665,
+    316,
+    171
+   ]
+  },
+  {
+   "heads": [
+    "Series",
+    "When",
+    "Value",
+    "Range",
+    "Note"
+   ],
+   "rows": 14,
+   "box": [
+    31,
+    2211,
+    316,
+    1877
+   ]
+  },
+  {
+   "heads": [
+    "MACHINE",
+    "STATE",
+    "PULLED"
+   ],
+   "rows": 1,
+   "box": [
+    31,
+    2293,
+    316,
+    86
+   ]
+  },
+  {
+   "heads": [
+    "REPOSITORY",
+    "PROFILE",
+    "MOVED"
+   ],
+   "rows": 1,
+   "box": [
+    31,
+    2441,
+    316,
+    86
+   ]
+  }
+ ],
+ "rowCount": 19,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "PROTOTYPE",
+     "selected": true,
+     "box": [
+      84,
+      4,
+      50,
+      44
+     ]
+    },
+    {
+     "text": "RESEARCH",
+     "selected": false,
+     "box": [
+      158,
+      4,
+      45,
+      44
+     ]
+    }
+   ],
+   "box": [
+    84,
+    4,
+    119,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "REPOSITORIES",
+     "selected": false,
+     "box": [
+      16,
+      654,
+      100,
+      44
+     ]
+    },
+    {
+     "text": "POOL CONFIGURATION",
+     "selected": true,
+     "box": [
+      140,
+      654,
+      143,
+      44
+     ]
+    },
+    {
+     "text": "MACHINES",
+     "selected": false,
+     "box": [
+      16,
+      698,
+      72,
+      44
+     ]
+    },
+    {
+     "text": "RUNNERS",
+     "selected": false,
+     "box": [
+      112,
+      698,
+      65,
+      44
+     ]
+    }
+   ],
+   "box": [
+    16,
+    654,
+    346,
+    89
+   ]
+  }
+ ],
+ "status": [
+  "Nothing changes until you confirm."
+ ],
+ "actionBar": [
+  {
+   "text": "Nothing changes until you confirm. OPEN THE IMAGES REVIEW THE REPLACEMENT",
+   "box": [
+    16,
+    627,
+    346,
+    181
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 378,
+ "clientWidth": 393,
+ "pageHeight": 3177,
+ "release": "C",
+ "layout": "current",
+ "viewport": [
+  393,
+  852
+ ],
+ "slug": "setup-registry-image"
+}

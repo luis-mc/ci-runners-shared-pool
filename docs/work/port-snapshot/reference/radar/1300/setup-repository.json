@@ -1,0 +1,641 @@
+{
+ "url": "/pool/repositories/luis-mc/ci-runners-shared-pool?layout=radar&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "octo/app"
+ ],
+ "paneTitles": [
+  "What this repository needs",
+  "State",
+  "Its runs",
+  "Policy",
+  "Hosted fallback",
+  "Extra packages",
+  "Image profile",
+  "CI checks 1",
+  "Guardrails",
+  "Job slots",
+  "Job sizes 4",
+  "Cost table"
+ ],
+ "headings": [
+  "h2:What this repository needs",
+  "h2:State",
+  "h2:Its runs",
+  "h2:Policy",
+  "h2:Hosted fallback",
+  "h2:Extra packages",
+  "h2:Image profile",
+  "h2:CI checks 1",
+  "h2:Guardrails",
+  "h2:Job slots",
+  "h2:Job sizes 4",
+  "h2:Cost table"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    76,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    16,
+    67,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    814,
+    175,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    976,
+    175,
+    144,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1132,
+    175,
+    125,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    300,
+    114,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    154,
+    300,
+    163,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    341,
+    300,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    446,
+    300,
+    73,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Use pool",
+   "box": [
+    1168,
+    353,
+    101,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Scan again",
+   "box": [
+    33,
+    495,
+    118,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "2",
+   "box": [
+    33,
+    984,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "10",
+   "box": [
+    173,
+    984,
+    128,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "×",
+   "box": [
+    1200,
+    1777,
+    36,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "×",
+   "box": [
+    1200,
+    2187,
+    36,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "×",
+   "box": [
+    1200,
+    2263,
+    36,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Use this profile",
+   "box": [
+    33,
+    2327,
+    167,
+    36
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Status ↕",
+   "box": [
+    33,
+    2425,
+    61,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Job ↕",
+   "box": [
+    33,
+    2795,
+    36,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Size ↕",
+   "box": [
+    214,
+    2795,
+    45,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Where the size came from ↕",
+   "box": [
+    352,
+    2795,
+    208,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "No override",
+   "box": [
+    907,
+    2859,
+    124,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Light",
+   "box": [
+    1030,
+    2859,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Normal",
+   "box": [
+    907,
+    2895,
+    82,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Heavy",
+   "box": [
+    989,
+    2895,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Copy line",
+   "box": [
+    1132,
+    2877,
+    120,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "No override",
+   "box": [
+    907,
+    2956,
+    124,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Light",
+   "box": [
+    1030,
+    2956,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Normal",
+   "box": [
+    907,
+    2992,
+    82,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Heavy",
+   "box": [
+    989,
+    2992,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Copy line",
+   "box": [
+    1132,
+    2974,
+    120,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "No override",
+   "box": [
+    907,
+    3053,
+    124,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Light",
+   "box": [
+    1030,
+    3053,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Normal",
+   "box": [
+    907,
+    3089,
+    82,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Heavy",
+   "box": [
+    989,
+    3089,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Copy line",
+   "box": [
+    1132,
+    3071,
+    120,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "No override",
+   "box": [
+    907,
+    3150,
+    124,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Light",
+   "box": [
+    1030,
+    3150,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Normal",
+   "box": [
+    907,
+    3186,
+    82,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Heavy",
+   "box": [
+    989,
+    3186,
+    74,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Copy line",
+   "box": [
+    1132,
+    3168,
+    120,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open the cost table",
+   "box": [
+    33,
+    3285,
+    191,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel",
+   "box": [
+    1103,
+    815,
+    85,
+    36
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Save",
+   "box": [
+    1200,
+    815,
+    69,
+    36
+   ],
+   "disabled": true
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Status ↕",
+    "Rule",
+    "Job",
+    "Line",
+    "Fix"
+   ],
+   "rows": 1,
+   "box": [
+    33,
+    2413,
+    1219,
+    106
+   ]
+  },
+  {
+   "heads": [
+    "Job ↕",
+    "Size ↕",
+    "Where the size came from ↕",
+    "From .crsp.yml",
+    "Set here",
+    "Change the size here",
+    "Copy line"
+   ],
+   "rows": 4,
+   "box": [
+    33,
+    2781,
+    1219,
+    454
+   ]
+  }
+ ],
+ "rowCount": 5,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      76,
+      36
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      16,
+      67,
+      36
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    167,
+    37
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": true,
+     "box": [
+      16,
+      300,
+      114,
+      36
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      154,
+      300,
+      163,
+      36
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      341,
+      300,
+      81,
+      36
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      446,
+      300,
+      73,
+      36
+     ]
+    }
+   ],
+   "box": [
+    16,
+    300,
+    1253,
+    37
+   ]
+  }
+ ],
+ "status": [
+  ""
+ ],
+ "actionBar": [
+  {
+   "text": "Cancel Save Nothing has changed yet.",
+   "box": [
+    16,
+    802,
+    1253,
+    61
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 3452,
+ "release": "C",
+ "layout": "radar",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-repository"
+}

@@ -1,0 +1,180 @@
+/* LOOK99: the Pixel Overview arrangement (prototype: design/pixel.md, section 3.1). Colours are tokens; spacing is the
+   --ds-space scale. Every rule sits under `layout-pixel`. */
+:root .px-ov {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-5);
+  min-width: 0;
+}
+:root .px-ov > * {
+  min-width: 0;
+}
+/* the prototype's resets: no list marks, no stray margins inside the page parts */
+:root .px-ov :is(ul, ol, p, h2, h3, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .px-ov code {
+  font-size: inherit;
+}
+:root .px-scores > * {
+  min-width: 0;
+}
+:root .px-board__lane[data-empty='true'] {
+  padding-top: var(--ds-space-1);
+}
+:root .px-scores {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 720px) {
+  :root .px-scores {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  :root .px-pair {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  :root .px-yard__row {
+    grid-template-columns: auto minmax(0, 1.2fr) auto minmax(0, 1.4fr) auto;
+    grid-template-areas:
+      'sprite name state meters bays'
+      'link link link meters bays'
+      'why why why why why';
+  }
+  :root .px-yard__row > .px-yard__sprite {
+    grid-area: sprite;
+  }
+  :root .px-yard__row > .px-yard__name {
+    grid-area: name;
+  }
+  :root .px-yard__row > .px-yard__state {
+    grid-area: state;
+  }
+  :root .px-yard__row > .px-yard__meters {
+    grid-area: meters;
+    flex-direction: column;
+    gap: var(--ds-space-1);
+  }
+  :root .px-yard__row > .px-bays {
+    grid-area: bays;
+    grid-column: auto;
+    justify-self: end;
+    flex-wrap: nowrap;
+  }
+  :root .px-yard__row > .px-yard__link {
+    grid-area: link;
+    grid-column: auto;
+  }
+  :root .px-yard__row {
+    padding: var(--ds-space-3) var(--ds-space-3);
+    row-gap: var(--ds-space-3);
+  }
+  :root .px-yard__row > .px-yard__why {
+    grid-area: why;
+    grid-column: auto;
+  }
+}
+:root .px-tl__bar,
+:root .px-tl__track--axis > span:not([class]),
+:root .px-tl__now {
+  left: var(--at);
+}
+:root .px-tl__bar {
+  width: var(--len);
+}
+:root .px-tl__machine {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  margin-top: var(--ds-space-2);
+}
+:root .px-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+}
+:root .px-board__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2) var(--ds-space-4);
+}
+:root .px-board__ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+:root .px-board__status {
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border-left: 4px solid var(--ds-color-primary);
+  background: var(--ds-color-surface);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+:root .px-board__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  overflow-x: auto;
+}
+:root .px-board__heads,
+:root .px-board__cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(9rem, 1fr));
+  gap: var(--ds-space-2);
+  list-style: none;
+  padding: 0;
+}
+:root .px-board__heads li {
+  padding-bottom: var(--ds-space-1);
+  border-bottom: 2px solid var(--ds-color-border);
+  font-size: 0.8rem;
+  color: var(--ds-color-text-muted);
+}
+:root .px-board__lane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  padding-top: var(--ds-space-2);
+  border-top: 2px solid var(--ds-color-divider);
+}
+:root .px-board__name a {
+  color: var(--ds-color-primary);
+}
+:root .px-board__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+:root .px-board__done {
+  color: var(--ds-color-done);
+}
+:root .px-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 var(--ds-space-2);
+  border: 2px solid var(--px-tone, var(--ds-color-border));
+  background: var(--px-tone-bg, var(--ds-color-selection));
+  color: var(--ds-color-text);
+  font-size: 0.8rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+:root .px-yard__link .px-link {
+  color: var(--ds-color-text-muted);
+  text-decoration: none;
+}
+:root .px-tl__track {
+  overflow: hidden;
+}
+:root .px-tl__track--axis {
+  overflow: visible;
+}
+:root .px-tile__value {
+  flex-wrap: wrap;
+  min-width: 0;
+}

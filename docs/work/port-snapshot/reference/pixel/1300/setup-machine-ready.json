@@ -1,0 +1,334 @@
+{
+ "url": "/pool/machines/gameroompc/ready?layout=pixel&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Get this machine ready"
+ ],
+ "paneTitles": [
+  "THIS PC CANNOT RUN LINUX CONTAINERS YET"
+ ],
+ "headings": [
+  "h2:THIS PC CANNOT RUN LINUX CONTAINERS YET"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    92,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    228,
+    16,
+    83,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    201,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    964,
+    201,
+    146,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1122,
+    201,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    24,
+    347,
+    114,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    162,
+    347,
+    163,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    349,
+    347,
+    81,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    454,
+    347,
+    73,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "✓ Look",
+   "box": [
+    24,
+    467,
+    200,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "2 Choose",
+   "box": [
+    232,
+    467,
+    200,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "3 Review",
+   "box": [
+    439,
+    467,
+    200,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "4 Installing",
+   "box": [
+    647,
+    467,
+    200,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "5 Verify",
+   "box": [
+    854,
+    467,
+    200,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "6 Done",
+   "box": [
+    1062,
+    467,
+    200,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Do it myself",
+   "box": [
+    42,
+    662,
+    134,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Use another machine",
+   "box": [
+    42,
+    714,
+    191,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Back",
+   "box": [
+    957,
+    796,
+    69,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Install WSL2 and Docker",
+   "box": [
+    1037,
+    796,
+    224,
+    44
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      92,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      228,
+      16,
+      83,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    199,
+    46
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      24,
+      347,
+      114,
+      44
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": false,
+     "box": [
+      162,
+      347,
+      163,
+      44
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": true,
+     "box": [
+      349,
+      347,
+      81,
+      44
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      454,
+      347,
+      73,
+      44
+     ]
+    }
+   ],
+   "box": [
+    24,
+    347,
+    1237,
+    46
+   ]
+  }
+ ],
+ "status": [
+  ""
+ ],
+ "actionBar": [
+  {
+   "text": "Back Install WSL2 and Docker",
+   "box": [
+    24,
+    782,
+    1237,
+    70
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 1063,
+ "release": "C",
+ "layout": "pixel",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-machine-ready"
+}

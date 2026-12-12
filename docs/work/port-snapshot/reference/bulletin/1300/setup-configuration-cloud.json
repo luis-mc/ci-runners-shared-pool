@@ -1,0 +1,474 @@
+{
+ "url": "/pool/configuration/cloud?layout=bulletin&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "POOL CONFIGURATION"
+ ],
+ "paneTitles": [
+  "WHEN",
+  "WHERE JOBS GO NOW",
+  "MINUTES AND MONEY USED THIS MONTH",
+  "ORDER",
+  "GITHUB-HOSTED RUNNERS",
+  "AWS EC2 RUNNERS"
+ ],
+ "headings": [
+  "h3:WHEN",
+  "h3:WHERE JOBS GO NOW",
+  "h3:MINUTES AND MONEY USED THIS MONTH",
+  "h3:ORDER",
+  "h3:GITHUB-HOSTED RUNNERS",
+  "h3:AWS EC2 RUNNERS"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    96,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    232,
+    16,
+    88,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    802,
+    209,
+    92,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    969,
+    209,
+    148,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1128,
+    209,
+    127,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    18,
+    355,
+    145,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    171,
+    355,
+    196,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    375,
+    355,
+    112,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    495,
+    355,
+    103,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool",
+   "box": [
+    18,
+    461,
+    78,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "GitHub App",
+   "box": [
+    104,
+    461,
+    129,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Images",
+   "box": [
+    241,
+    461,
+    95,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cloud connectors",
+   "box": [
+    344,
+    461,
+    179,
+    32
+   ],
+   "disabled": false
+  },
+  {
+   "text": "↑",
+   "box": [
+    253,
+    1429,
+    44,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "↓",
+   "box": [
+    301,
+    1429,
+    44,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "↑",
+   "box": [
+    253,
+    1479,
+    44,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "↓",
+   "box": [
+    301,
+    1479,
+    44,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "600 min",
+   "box": [
+    38,
+    1855,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "0 min",
+   "box": [
+    283,
+    1855,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "0 USD",
+   "box": [
+    528,
+    1855,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "0 USD",
+   "box": [
+    773,
+    1855,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "0 min",
+   "box": [
+    38,
+    2533,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "0 min",
+   "box": [
+    283,
+    2533,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "0 USD",
+   "box": [
+    528,
+    2533,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "0 USD",
+   "box": [
+    773,
+    2533,
+    128,
+    44
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Cancel",
+   "box": [
+    1099,
+    787,
+    86,
+    44
+   ],
+   "disabled": true
+  },
+  {
+   "text": "Save",
+   "box": [
+    1197,
+    787,
+    70,
+    44
+   ],
+   "disabled": true
+  }
+ ],
+ "tables": [],
+ "rowCount": 0,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      96,
+      44
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      232,
+      16,
+      88,
+      44
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    208,
+    45
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      18,
+      355,
+      145,
+      32
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": true,
+     "box": [
+      171,
+      355,
+      196,
+      32
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      375,
+      355,
+      112,
+      32
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      495,
+      355,
+      103,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    355,
+    1249,
+    33
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Pool",
+     "selected": false,
+     "box": [
+      18,
+      461,
+      78,
+      32
+     ]
+    },
+    {
+     "text": "GitHub App",
+     "selected": false,
+     "box": [
+      104,
+      461,
+      129,
+      32
+     ]
+    },
+    {
+     "text": "Images",
+     "selected": false,
+     "box": [
+      241,
+      461,
+      95,
+      32
+     ]
+    },
+    {
+     "text": "Cloud connectors",
+     "selected": true,
+     "box": [
+      344,
+      461,
+      179,
+      32
+     ]
+    }
+   ],
+   "box": [
+    18,
+    461,
+    1249,
+    33
+   ]
+  }
+ ],
+ "status": [
+  ""
+ ],
+ "actionBar": [
+  {
+   "text": "Cancel Save",
+   "box": [
+    18,
+    774,
+    1249,
+    69
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 3093,
+ "release": "C",
+ "layout": "bulletin",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-configuration-cloud"
+}

@@ -1,0 +1,151 @@
+// LOOK240, LOOK272: the frame of the Prototype: the Review bar (Prototype, Research, and the clock: Pause or Play, the
+// second of the recording, Restart, a named moment), then the Theme switcher (Layout, Colour scheme, CRT, the Theme's name),
+// then the console. The switcher writes root attributes only (`themeRoot.ts`). The clock is `sim.tsx`: `?t=`, `?pause=1`
+// and `?preset=` open it at a moment, as they did in the old prototype.
+import { useSyncExternalStore, type ReactNode } from 'react';
+import { Button, SelectField, Tabs } from '@snap/ui';
+import { PRESETS, useSim } from '../sim';
+import {
+  DEFAULT_SCHEME,
+  THEME_LAYOUTS,
+  CRT_NAMES,
+  CRT_STRENGTHS,
+  setCrt,
+  THEME_SCHEMES,
+  getTheme,
+  isLayoutId,
+  setTheme,
+  subscribeTheme,
+  themeName,
+} from './themeRoot';
+
+/** The settings of the Review app that ride on every address as query params, beside the console's own (LOOK298). */
+const REVIEW_KEYS = ['layout', 'scheme', 'crt', 'preset', 'problem', 't', 'pause'] as const;
+
+/**
+ * LOOK298: the address is the console's own path (`/runs/8000003/jobs/9000041`), the Review settings are extra query
+ * params. An old `?page=<path>` link becomes that path once, at load. A navigation of the console builds its address
+ * from the path alone, so every history write that carries none of the settings gets the current ones added.
+ */
+export function installRealPaths(): void {
+  const here = new URL(window.location.href);
+  const page = here.searchParams.get('page');
+  if (page && page.startsWith('/')) {
+    const to = new URL(page, here.origin);
+    for (const k of REVIEW_KEYS)
+      if (here.searchParams.has(k) && !to.searchParams.has(k))
+        to.searchParams.set(k, here.searchParams.get(k) ?? '');
+    window.history.replaceState(window.history.state, '', to);
+  } else if (page !== null) {
+    here.searchParams.delete('page');
+    window.history.replaceState(window.history.state, '', here);
+  }
+  const carry = (url: string | URL | null | undefined): string | URL | null | undefined => {
+    if (url === null || url === undefined) return url;
+    const u = new URL(String(url), window.location.href);
+    if (u.origin !== window.location.origin) return url;
+    if (REVIEW_KEYS.some((k) => u.searchParams.has(k) && k !== 't' && k !== 'pause')) return url;
+    const now = new URL(window.location.href);
+    for (const k of REVIEW_KEYS) {
+      const v = now.searchParams.get(k);
+      if (v !== null && !u.searchParams.has(k)) u.searchParams.set(k, v);
+    }
+    u.searchParams.delete('page');
+    return u.pathname + u.search + u.hash;
+  };
+  for (const m of ['pushState', 'replaceState'] as const) {
+    const orig = window.history[m].bind(window.history);
+    window.history[m] = (state: unknown, title: string, url?: string | URL | null) =>
+      orig(state, title, carry(url));
+  }
+}
+
+const SECTIONS = [
+  { id: 'prototype', label: 'Prototype', to: '/' },
+  { id: 'research', label: 'Research', to: '/research' },
+];
+
+/** The clock of the simulated pool, in the Review chrome: it is not part of the product screen. */
+function SimBar() {
+  const { t, paused, setPaused, restart, jump } = useSim();
+  const here = [...PRESETS].reverse().find((p) => t >= p.t - 12 && t <= p.t + 40);
+  return (
+    <div className="tc-sim" data-tc-sim>
+      <Button kind="default" onPress={() => setPaused(!paused)}>
+        {paused ? 'Play' : 'Pause'}
+      </Button>
+      <span className="tc-sim__t" data-tc-sim-t>
+        t = {t} s
+      </span>
+      <Button kind="default" onPress={restart}>
+        Restart
+      </Button>
+      <SelectField
+        label="Moment"
+        value={here?.id ?? ''}
+        choices={[
+          { value: '', label: 'Pick a moment' },
+          ...PRESETS.map((p) => ({ value: p.id, label: p.label })),
+        ]}
+        onChange={(v) => {
+          const p = PRESETS.find((x) => x.id === v);
+          if (!p) return;
+          const u = new URL(window.location.href);
+          u.searchParams.set('preset', p.id);
+          const problem = (p as { problem?: string }).problem;
+          if (problem) u.searchParams.set('problem', problem);
+          else u.searchParams.delete('problem');
+          window.history.replaceState(window.history.state, '', u);
+          jump(p.t);
+        }}
+      />
+    </div>
+  );
+}
+
+export function ThemesPage({ children }: { children: ReactNode }) {
+  const theme = useSyncExternalStore(subscribeTheme, getTheme);
+  return (
+    <>
+      <div className="tc-review" data-tc-review>
+        <span className="tc-review__name">Review app</span>
+        <Tabs
+          label="Review app areas"
+          tabs={SECTIONS.map(({ id, label }) => ({ id, label }))}
+          current="prototype"
+          onChange={(id) => {
+            const to = SECTIONS.find((s) => s.id === id)?.to;
+            if (to && id !== 'prototype') window.location.assign(to);
+          }}
+        />
+        <SimBar />
+      </div>
+      <div className="tc-switch" data-tc-switch>
+        <SelectField
+          label="Layout"
+          value={theme.layout}
+          choices={THEME_LAYOUTS.map((l) => ({ value: l.id, label: l.name }))}
+          onChange={(v) => {
+            if (isLayoutId(v)) setTheme({ layout: v, scheme: DEFAULT_SCHEME[v] });
+          }}
+        />
+        <SelectField
+          label="Colour scheme"
+          value={theme.scheme}
+          choices={THEME_SCHEMES.map((s) => ({ value: s.id, label: s.name }))}
+          onChange={(v) => setTheme({ ...theme, scheme: v })}
+        />
+        <SelectField
+          label="CRT"
+          value={theme.crt}
+          choices={CRT_STRENGTHS.map((c) => ({ value: c, label: CRT_NAMES[c] }))}
+          onChange={(v) => setCrt(CRT_STRENGTHS.find((c) => c === v) ?? 'off')}
+        />
+        <p className="tc-switch__theme">
+          Theme: <strong data-tc-theme>{themeName(theme)}</strong>
+        </p>
+      </div>
+      <div data-tc-console>{children}</div>
+    </>
+  );
+}

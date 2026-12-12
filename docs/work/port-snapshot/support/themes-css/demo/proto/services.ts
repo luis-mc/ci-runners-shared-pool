@@ -1,0 +1,500 @@
+// LOOK270 (WP5): services, registry, images, caches, GitHub App, doctor, settings, audit, users and the session,
+// answered from the prototype's stores (store.ts, registry217.ts, services217data.ts, checks.ts, images218.ts).
+// Mutations that have an endpoint call the matching store action, so a click still changes the demo live.
+import { MACHINES, REPOS } from '../../../data';
+import { demoOn } from '../../../demo';
+import { serverChecks, webhookCheck } from '../../../checks';
+import {
+  REG_ADDRESS,
+  FREE_DISK_GB,
+  cleanUpNow,
+  setMirror,
+  usedGb,
+} from '../../../registry217';
+import type { RegImage } from '../../../registry217';
+import { stepNow, type Build } from '../../../services217data';
+import { SETTING_DEFS, renamePool, saveSetting, type AuditEntry } from '../../../store';
+import type { Mock } from '../fixtures';
+import { exact, repoId, type Schemas } from './build';
+import { isoOf, protoClock } from './clock';
+import { registryState, servicesState, storeState } from './stores';
+
+const GIB = 1024 ** 3;
+const t = () => protoClock.t;
+
+// --------------------------------------------------------------------------------------------------- session, users
+
+const user = (login: string, role: Schemas['Role'], seen: string): Schemas['User'] => ({
+  id: login === 'luis-mc' ? 1 : login.length,
+  login,
+  role,
+  added_at: isoOf(-86400 * 60),
+  last_sign_in_at: seen === 'now' ? isoOf(t()) : isoOf(-86400 * 2),
+});
+
+// --------------------------------------------------------------------------------------------------- audit
+
+function auditAt(at: string): string {
+  const m = /^(Today|Yesterday)\s+(\d+):(\d+)(?::(\d+))?$/.exec(at);
+  if (!m) return isoOf(0);
+  return protoClock.isoAtClock(
+    m[1] === 'Today' ? 0 : -1,
+    Number(m[2]),
+    Number(m[3]),
+    Number(m[4] ?? 0),
+  );
+}
+
+function apiAudit(e: AuditEntry, i: number, n: number): Schemas['AuditEvent'] {
+  const action = e.code.split(' ')[0] ?? 'event';
+  const target = /(?:machine|repo|key|image|old)=(\S+)/.exec(e.code)?.[1] ?? '';
+  return {
+    id: n - i,
+    at: auditAt(e.at),
+    sentence: e.text,
+    kind: e.kind,
+    actor: e.who,
+    source: e.kind === 'person' ? 'web' : 'agent',
+    action,
+    target_type: action.split('.')[0] ?? 'pool',
+    target_id: target,
+    summary: e.text,
+    result: 'done',
+  };
+}
+
+// --------------------------------------------------------------------------------------------------- registry
+
+const SCAN: Record<RegImage['scan'], Schemas['RegistryScanState']> = {
+  done: 'done',
+  pending: 'queued',
+  running: 'scanning',
+  failed: 'failed',
+};
+
+function apiRegImage(i: RegImage): Schemas['RegistryImageSummary'] {
+  return exact<Schemas['RegistryImageSummary']>({
+    id: i.id,
+    kind: i.kind,
+    name: i.name,
+    key: i.tag,
+    profile: i.profile,
+    arch: i.arch,
+    state: i.state,
+    manifest_digest: `sha256:${i.tag}${'0'.repeat(Math.max(0, 64 - i.tag.length))}`,
+    source_repository: i.repos[0],
+    branch: i.state === 'variant' ? i.note : undefined,
+    size_bytes: Math.round(i.gb * GIB),
+    unique_bytes: Math.round(i.uniqueGb * GIB),
+    pulls_7_days: i.pulls7,
+    last_pull_at: i.lastPull === null ? undefined : isoOf(-i.lastPull * 60),
+    keep_until: undefined,
+    scan_state: SCAN[i.scan],
+    pushed_at: isoOf(-86400 * 3),
+    update_found: i.updateBy ? true : undefined,
+    unused_days: undefined,
+  });
+}
+
+const BUILD_STATE: Record<Build['state'], Schemas['ImageBuildState']> = {
+  done: 'done',
+  running: 'building',
+  failed: 'failed',
+};
+
+function apiBuild(b: Build): Schemas['ImageBuild'] {
+  const now = stepNow(b, t());
+  return exact<Schemas['ImageBuild']>({
+    id: b.id,
+    machine_id:
+      MACHINES.find((m) => m.name === b.machine || m.id === b.machine)?.id ?? b.machine,
+    machine_name: b.machine,
+    profile: b.profile,
+    arch: b.arch,
+    key: b.image,
+    reason: 'layers_changed',
+    state: BUILD_STATE[b.state],
+    push_state:
+      b.state === 'done' ? 'promoted' : b.state === 'failed' ? 'failed' : 'none',
+    step:
+      b.state === 'running'
+        ? now.step
+        : b.state === 'done'
+          ? b.of
+          : Math.max(1, b.of - 1),
+    steps_total: b.of,
+    step_name:
+      b.steps[Math.min(b.steps.length, b.state === 'running' ? now.step : b.of) - 1],
+    typical_seconds: b.typical,
+    seconds_left: b.state === 'running' ? Math.max(0, b.typical - now.secs) : undefined,
+    failure:
+      b.state === 'failed'
+        ? {
+            step: b.steps[b.of - 1] ?? 'build',
+            class: 'other',
+            why: b.failure ?? 'The build failed.',
+          }
+        : undefined,
+    log_tail: b.tail.join('\n'),
+    queued_at: isoOf(-(b.at ?? 600)),
+    started_at: isoOf(-(b.at ?? 600)),
+    finished_at: b.state === 'running' ? undefined : isoOf(-(b.at ?? 600) + b.secs),
+  });
+}
+
+function registryOverview(): Schemas['RegistryOverview'] {
+  const r = registryState();
+  const s = r.settings;
+  const std = r.images.filter((i) => i.kind === 'standard').length;
+  const cus = r.images.filter((i) => i.kind === 'custom').length;
+  const usedStd = usedGb(r, 'standard');
+  const usedCus = usedGb(r, 'custom');
+  return {
+    where: { host: REG_ADDRESS, folder: s.folder, read_only: false, running: true },
+    budgets: [
+      {
+        kind: 'standard',
+        limit_bytes: s.stdBudget * GIB,
+        used_bytes: Math.round(usedStd * GIB),
+        shared_bytes: 0,
+        over: usedStd > s.stdBudget,
+      },
+      {
+        kind: 'custom',
+        limit_bytes: s.customBudget * GIB,
+        used_bytes: Math.round(usedCus * GIB),
+        shared_bytes: 0,
+        over: usedCus > s.customBudget,
+      },
+    ],
+    last_7_days: {
+      pulls: r.images.reduce((n, i) => n + i.pulls7, 0),
+      builds_avoided: 31,
+      saved_seconds: 5400,
+      bytes_pulled: 48 * GIB,
+    },
+    recommendations: [],
+    images: { standard: std, custom: cus },
+    in_flight: {
+      builds: servicesState().builds.filter((b) => b.state === 'running').length,
+      pulls: 0,
+      pushes: 0,
+    },
+    last_cleanup: {
+      id: 1,
+      trigger: 'weekly',
+      state: 'done',
+      freed_bytes: Math.round(3.9 * GIB),
+      started_at: isoOf(-86400 * 4),
+      finished_at: isoOf(-86400 * 4 + 120),
+    },
+    next_cleanup_at: isoOf(86400 * 3),
+  };
+}
+
+// --------------------------------------------------------------------------------------------------- caches, images
+
+const cacheKind = (name: string): Schemas['CacheKind'] =>
+  /rust|cargo/i.test(name)
+    ? 'rust_cache'
+    : /go|node|npm|pnpm|gradle|nuget|pip/i.test(name)
+      ? 'dependency_cache'
+      : 'tool_cache';
+
+function apiCaches(): Schemas['Cache'][] {
+  return servicesState().caches.map((c, i) => ({
+    id: c.id,
+    kind: cacheKind(c.name),
+    machine_id: MACHINES[i % MACHINES.length]?.id ?? 'linuxsrv',
+    runner_name: c.name,
+    size_bytes: Math.round(c.gb * GIB),
+    cap_bytes: Math.round(servicesState().cacheBudget * GIB),
+    entry_count: c.entries,
+    state: 'ready',
+  }));
+}
+
+function apiImages(): Schemas['Image'][] {
+  const failed = demoOn('image');
+  return MACHINES.filter((m) => m.runners.some((r) => r.backend !== 'native')).map((m) =>
+    exact<Schemas['Image']>({
+      base_tools: [],
+      extra_packages: [],
+      id: `img-${m.id}`,
+      machine_id: m.id,
+      os: m.os,
+      base: m.os === 'macos' ? 'macos15-xcode16' : 'crsp-linux 24.04',
+      layers: [],
+      size_bytes: Math.round((m.os === 'macos' ? 38 : 4.2) * GIB),
+      built_at: isoOf(-86400),
+      newest: true,
+      state: failed && m.os === 'macos' ? 'failed' : 'ready',
+      error:
+        failed && m.os === 'macos' ? 'The image build failed at step 4 of 6.' : undefined,
+      can_act: true,
+      built_images: undefined,
+      needs_rebuild: undefined,
+    }),
+  );
+}
+
+// --------------------------------------------------------------------------------------------------- doctor
+
+function apiFindings(): Schemas['DoctorFinding'][] {
+  const checks = [
+    ...serverChecks().filter((c) => c.id !== 'webhook'),
+    webhookCheck(demoOn('webhook')),
+  ];
+  return checks.map((c) =>
+    exact<Schemas['DoctorFinding']>({
+      check: c.id,
+      subject: { kind: c.group, id: c.target ?? c.id, name: c.target ?? c.group },
+      severity: c.ok ? 'ok' : 'fail',
+      title: c.name,
+      detail: c.ok ? c.fact : (c.detail ?? c.fact),
+      fix: {
+        text: c.ok ? c.fact : (c.detail ?? c.fact),
+        ...(c.command ? { command: c.command } : {}),
+        ...(c.admin !== undefined ? { admin: c.admin } : {}),
+        ...(c.target ? { target: c.target } : {}),
+      },
+      needs_admin: Boolean(c.admin),
+      finding_id: c.id,
+      items: undefined,
+      action: undefined,
+      manual: undefined,
+      capacity_hint: undefined,
+      milestone: 1,
+      checked_at: isoOf(t()),
+    }),
+  );
+}
+
+// --------------------------------------------------------------------------------------------------- install
+
+export function installServices(mock: Mock): void {
+  mock
+    .on('GET', '/api/v1/me', () => ({
+      user: user('luis-mc', 'owner', 'now'),
+      csrf: 'proto-csrf',
+      github_signin: { state: 'active', expires_at: isoOf(t() + 8 * 3600) },
+    }))
+    .on('GET', '/api/v1/users', () => ({
+      items: servicesState().people.map((p) =>
+        user(p.login, p.role, p.seen === 'now' ? 'now' : ''),
+      ),
+    }))
+    .on('GET', '/api/v1/auth/cli/tokens', () => ({
+      items: servicesState().tokens.map((k, i) => ({
+        id: k.id,
+        name: `${k.login} token ${i + 1}`,
+        user_id: 1,
+        user_login: k.login,
+        created_at: isoOf(-86400 * 20),
+        expires_at: isoOf(86400 * 60),
+      })),
+    }))
+    .on('GET', '/api/v1/audit', (c: { query: URLSearchParams }) => {
+      const all = storeState().audit;
+      const kind = c.query.get('kind');
+      const rows = all
+        .map((e, i) => apiAudit(e, i, all.length))
+        .filter((e) => !kind || kind === 'all' || e.kind === kind);
+      const from = Number(c.query.get('cursor') ?? 0) || 0;
+      const limit = Number(c.query.get('limit') ?? 100) || 100;
+      return {
+        items: rows.slice(from, from + limit),
+        ...(from + limit < rows.length ? { next_cursor: String(from + limit) } : {}),
+      };
+    })
+    .on('GET', '/api/v1/settings', () => {
+      const s = storeState().settings;
+      return exact<Schemas['Settings']>({
+        retention_job_history_days: Number(s.history ?? 90),
+        retention_logs_days: Number(s.logs ?? 30),
+        retention_audit_days: 365,
+        overflow_after_minutes: 10,
+        auto_update: true,
+        backup_time_local: '03:00',
+        backup_keep_days: 7,
+        max_event_streams: undefined,
+        retention_logs_mib_per_machine: undefined,
+        retention_load_raw_hours: undefined,
+        fallback_grace_minutes: undefined,
+        insights_keep_ci_data: undefined,
+        insights_ci_data_days: undefined,
+        insights_ci_data_mib_per_repository: undefined,
+        insights_test_results_days: undefined,
+        insights_resource_samples_days: undefined,
+        insights_hold_cap_seconds: undefined,
+        insights_guardrail_artifact: undefined,
+        insights_update_period: undefined,
+        insights_update_every_n_runs: undefined,
+        overflow_label: undefined,
+        overflow_targets: [
+          { kind: 'github_hosted', enabled: s.cloud === 'on', cap_minutes: 600 },
+        ],
+        overflow_usage: undefined,
+      });
+    })
+    .on('PUT', '/api/v1/settings', (c: { body?: Record<string, unknown> }) => {
+      const b = c.body ?? {};
+      if (typeof b.retention_job_history_days === 'number')
+        saveSetting('history', String(b.retention_job_history_days));
+      if (typeof b.retention_logs_days === 'number')
+        saveSetting('logs', String(b.retention_logs_days));
+      return { ...b };
+    })
+    .on('GET', '/api/v1/settings/sign-in', () => ({
+      idle_minutes: 60,
+      max_age_minutes: Number(storeState().settings.signin ?? 12) * 60,
+      idle_min_minutes: 5,
+      idle_max_minutes: 480,
+      max_age_min_minutes: 60,
+      max_age_max_minutes: 1440,
+      default_idle_minutes: 60,
+      default_max_age_minutes: 720,
+    }))
+    .on('GET', '/api/v1/settings/pool', () => ({
+      budget_memory_pct: MACHINES[0]?.memoryBudget ?? 85,
+      budget_cpu_pct: MACHINES[0]?.cpuBudget ?? 60,
+      size_slots_from_machine: true,
+      default_job_slots: 4,
+      drain_timeout_minutes: 30,
+    }))
+    .on('GET', '/api/v1/timer-settings', () => ({
+      job_minutes: Number(storeState().settings.timeout ?? 360),
+      run_minutes: 360,
+      hold_minutes: 30,
+      timeout_minutes: 360,
+      queued_minutes: 1440,
+      startup_minutes: 10,
+      enforce: true,
+      grace_seconds: 60,
+      extend_minutes: 30,
+    }))
+    .on('GET', '/api/v1/settings/queue', () => ({
+      order: ['queued_at'],
+      fair_share: false,
+      no_runner_wait_minutes: 10,
+    }))
+    .on('GET', '/api/v1/pool/name', () => ({
+      name: storeState().poolName,
+      source: 'stored',
+      env_override: false,
+    }))
+    .on('PUT', '/api/v1/pool/name', (c: { body?: { name?: string } }) => {
+      renamePool(c.body?.name ?? '');
+      return { name: storeState().poolName, source: 'stored', env_override: false };
+    })
+    .on('GET', '/api/v1/github/installations', () => ({
+      items: [
+        {
+          id: 1,
+          account_login: 'luis-mc',
+          account_type: 'User',
+          suspended: false,
+          repository_selection: 'selected',
+          missing_permissions: servicesState()
+            .perms.filter((p) => !p.granted)
+            .map((p) => p.name),
+        },
+      ],
+      stale: { stale: false },
+    }))
+    .on('GET', '/api/v1/app/webhook', () => ({
+      state: demoOn('webhook') || servicesState().polling ? 'failing' : 'on',
+      address: `https://${storeState().settings.address ?? 'crsp.home.lan'}/hooks/github`,
+      last_delivery_at: isoOf(t() - 12),
+      last_result: demoOn('webhook') ? 'failed' : 'ok',
+    }))
+    .on('GET', '/api/v1/doctor/findings', () => ({
+      items: apiFindings(),
+      last_run_at: isoOf(t() - 30),
+    }))
+    .on('POST', '/api/v1/doctor/runs', () => {
+      const findings = apiFindings();
+      const counts: Record<string, number> = {};
+      for (const f of findings) counts[f.severity] = (counts[f.severity] ?? 0) + 1;
+      return {
+        id: `run-${Math.round(t())}`,
+        trigger: 'web' as const,
+        state: 'done' as const,
+        started_at: isoOf(t()),
+        finished_at: isoOf(t()),
+        worst: findings.some((f) => f.severity === 'fail')
+          ? ('fail' as const)
+          : ('ok' as const),
+        counts,
+        findings,
+      } satisfies Schemas['DoctorRun'];
+    })
+    .on('GET', '/api/v1/images', () => ({ items: apiImages() }))
+    .on('GET', '/api/v1/caches', () => ({ items: apiCaches() }))
+    .on('GET', '/api/v1/caches/hub', () => {
+      const v = servicesState();
+      const caches = apiCaches();
+      const used = caches.reduce((n, c) => n + c.size_bytes, 0);
+      const hits = v.caches.reduce((n, c) => n + c.hits, 0);
+      const misses = v.caches.reduce((n, c) => n + c.misses, 0);
+      return {
+        settings: {
+          actions_cache: true,
+          git_mirror: true,
+          registry_mirror: registryState().mirrorOn,
+          package_proxy: true,
+          budget_gib: v.cacheBudget,
+        },
+        budget_bytes: v.cacheBudget * GIB,
+        used_bytes: used,
+        cards: (
+          ['actions_cache', 'git_mirror', 'registry_mirror', 'package_proxy'] as const
+        ).map((kind, i) => ({
+          kind,
+          on: kind !== 'registry_mirror' || registryState().mirrorOn,
+          size_bytes: Math.round(used / 4),
+          entry_count: 40 + i * 12,
+          hits: Math.round(hits / 4),
+          misses: Math.round(misses / 4),
+          served_bytes: Math.round(used / 3),
+          status: 'ok' as const,
+          wipe_id: caches[i]?.id ?? kind,
+        })),
+        hits,
+        misses,
+        served_bytes: Math.round(used * 2),
+        warm_machines: MACHINES.length - 1,
+        repos: REPOS.slice(0, 6).map((r, i) => ({
+          repo: r,
+          hits: 90 - i * 8,
+          misses: 5 + i,
+          size_bytes: Math.round((used / 8) * (1 - i / 8)),
+          warmth: 0.9 - i * 0.07,
+        })),
+      } satisfies Schemas['CacheHub'];
+    })
+    .on('GET', '/api/v1/registry/overview', () => registryOverview())
+    .on('GET', '/api/v1/registry/images', () => ({
+      items: registryState().images.map(apiRegImage),
+    }))
+    .on('GET', '/api/v1/registry/builds', () => ({
+      items: servicesState().builds.map(apiBuild),
+    }))
+    .on('POST', '/api/v1/registry/cleanup', () => {
+      cleanUpNow();
+      return {
+        id: 2,
+        trigger: 'now',
+        state: 'running',
+        freed_bytes: 0,
+        started_at: isoOf(t()),
+      };
+    })
+    .on('PUT', '/api/v1/registry/mirror', (c: { body?: { enabled?: boolean } }) => {
+      setMirror(Boolean(c.body?.enabled));
+      return {};
+    });
+  void FREE_DISK_GB;
+  void SETTING_DEFS;
+  void repoId;
+}

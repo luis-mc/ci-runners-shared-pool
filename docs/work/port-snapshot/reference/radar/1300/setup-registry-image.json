@@ -1,0 +1,363 @@
+{
+ "url": "/pool/configuration/registry/img_docsv4?layout=radar&t=300&pause=1",
+ "title": "crsp review: Prototype",
+ "h1": [
+  "Node web"
+ ],
+ "paneTitles": [
+  "State",
+  "Where it came from",
+  "Layers shared with other images 2",
+  "Pulls by day",
+  "Machines that hold it 1",
+  "Repositories that use it 1",
+  "What is in it",
+  "Delete"
+ ],
+ "headings": [
+  "h2:State",
+  "h2:Where it came from",
+  "h2:Layers shared with other images 2",
+  "h2:Pulls by day",
+  "h2:Machines that hold it 1",
+  "h2:Repositories that use it 1",
+  "h2:What is in it",
+  "h2:Delete"
+ ],
+ "buttons": [
+  {
+   "text": "Prototype",
+   "box": [
+    112,
+    16,
+    76,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Research",
+   "box": [
+    212,
+    16,
+    67,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Play",
+   "box": [
+    827,
+    17,
+    70,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Restart",
+   "box": [
+    996,
+    17,
+    95,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "● live 07:58",
+   "box": [
+    814,
+    175,
+    89,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Commands Ctrl+K",
+   "box": [
+    976,
+    175,
+    144,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "luis-mc",
+   "box": [
+    1132,
+    175,
+    125,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Repositories",
+   "box": [
+    16,
+    300,
+    114,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Pool configuration",
+   "box": [
+    154,
+    300,
+    163,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Machines",
+   "box": [
+    341,
+    300,
+    81,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Runners",
+   "box": [
+    446,
+    300,
+    73,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open",
+   "box": [
+    1132,
+    936,
+    120,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Delete",
+   "box": [
+    1167,
+    2250,
+    85,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Open the images",
+   "box": [
+    883,
+    815,
+    158,
+    36
+   ],
+   "disabled": false
+  },
+  {
+   "text": "Review the replacement",
+   "box": [
+    1053,
+    815,
+    216,
+    36
+   ],
+   "disabled": false
+  }
+ ],
+ "tables": [
+  {
+   "heads": [
+    "Relation",
+    "Image",
+    "Key",
+    "State",
+    "Open"
+   ],
+   "rows": 1,
+   "box": [
+    33,
+    879,
+    1219,
+    107
+   ]
+  },
+  {
+   "heads": [
+    "Layer",
+    "Size",
+    "Shared"
+   ],
+   "rows": 2,
+   "box": [
+    33,
+    1080,
+    1219,
+    168
+   ]
+  },
+  {
+   "heads": [
+    "Series",
+    "When",
+    "Value",
+    "Range",
+    "Note"
+   ],
+   "rows": 14,
+   "box": [
+    33,
+    1614,
+    1219,
+    441
+   ]
+  },
+  {
+   "heads": [
+    "Machine",
+    "State",
+    "Pulled"
+   ],
+   "rows": 1,
+   "box": [
+    33,
+    1700,
+    1219,
+    107
+   ]
+  },
+  {
+   "heads": [
+    "Repository",
+    "Profile",
+    "Moved"
+   ],
+   "rows": 1,
+   "box": [
+    33,
+    1873,
+    1219,
+    107
+   ]
+  }
+ ],
+ "rowCount": 19,
+ "tabRows": [
+  {
+   "tabs": [
+    {
+     "text": "Prototype",
+     "selected": true,
+     "box": [
+      112,
+      16,
+      76,
+      36
+     ]
+    },
+    {
+     "text": "Research",
+     "selected": false,
+     "box": [
+      212,
+      16,
+      67,
+      36
+     ]
+    }
+   ],
+   "box": [
+    112,
+    16,
+    167,
+    37
+   ]
+  },
+  {
+   "tabs": [
+    {
+     "text": "Repositories",
+     "selected": false,
+     "box": [
+      16,
+      300,
+      114,
+      36
+     ]
+    },
+    {
+     "text": "Pool configuration",
+     "selected": true,
+     "box": [
+      154,
+      300,
+      163,
+      36
+     ]
+    },
+    {
+     "text": "Machines",
+     "selected": false,
+     "box": [
+      341,
+      300,
+      81,
+      36
+     ]
+    },
+    {
+     "text": "Runners",
+     "selected": false,
+     "box": [
+      446,
+      300,
+      73,
+      36
+     ]
+    }
+   ],
+   "box": [
+    16,
+    300,
+    1253,
+    37
+   ]
+  }
+ ],
+ "status": [
+  "Nothing changes until you confirm."
+ ],
+ "actionBar": [
+  {
+   "text": "Nothing changes until you confirm. Open the images Review the replacement",
+   "box": [
+    16,
+    802,
+    1253,
+    61
+   ]
+  }
+ ],
+ "overflowX": false,
+ "scrollWidth": 1285,
+ "clientWidth": 1300,
+ "pageHeight": 2418,
+ "release": "C",
+ "layout": "radar",
+ "viewport": [
+  1300,
+  900
+ ],
+ "slug": "setup-registry-image"
+}
