@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 23:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 23:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -57,7 +57,7 @@ gantt
 | <sub>`LOOK347`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B1: Pool runs and jobs pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK348`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B2: overview, repositories, Radar and Pool map pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK349`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B3: run and job page, checks page</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK351`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B5: layouts, themes, leftover part CSS</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK351`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B5: layouts, themes, leftover part CSS</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 
 </details>
 
@@ -70,7 +70,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~02:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-158 CI as of 23:29 UTC** · CI 7 workflows: 7 passed
+**RELEASE-158 CI as of 23:39 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -301,7 +301,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (66)
+## Shipped in the last 48 hours (60)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -368,12 +368,6 @@ gantt
 | <sub>`LOOK297`</sub> | <sub>Job steps: one list, timeline rows open to their logs</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
 | <sub>`LOOK298`</sub> | <sub>Prototype address uses real paths; review params kept on every click</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
 | <sub>`LOOK296`</sub> | <sub>Run/Job frame follow-ups: axis labels, side list width, header row, step logs</sub> | <sub>—</sub> | <sub>11 Dec 03:33</sub> |
-| <sub>`LOOK290`</sub> | <sub>Radar and Pool map become Pool tabs next to Runs and Jobs</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
-| <sub>`LOOK292`</sub> | <sub>Run page: Timeline and Flow as tabs, no All jobs list, steps panel titled</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
-| <sub>`LOOK293`</sub> | <sub>Radar: room between sections and frames</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
-| <sub>`LOOK294`</sub> | <sub>Job page: pressing a step opens its log below; no repeat panel</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
-| <sub>`LOOK295`</sub> | <sub>Run and Job pages: job list left, picked job's steps and log right</sub> | <sub>—</sub> | <sub>10 Dec 23:36</sub> |
-| <sub>`LOOK289`</sub> | <sub>Open and hovered timeline rows use the scheme's tint, not grey</sub> | <sub>—</sub> | <sub>10 Dec 23:35</sub> |
 
 </details>
 
