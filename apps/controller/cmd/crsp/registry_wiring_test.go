@@ -43,7 +43,7 @@ func registryTestDeps(t *testing.T) (context.Context, context.CancelFunc, contro
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	dir := t.TempDir()
-	db, err := store.Open(ctx, dir)
+	db, err := store.OpenForTests(ctx, dir)
 	if err != nil {
 		t.Fatal(err)
 	}

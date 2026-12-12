@@ -69,7 +69,7 @@ func TestRemoveReportsAStartFailure(t *testing.T) {
 
 func TestRemoveWritesAnAuditRowWithActorAndResult(t *testing.T) {
 	ctx := context.Background()
-	db, err := store.Open(ctx, t.TempDir())
+	db, err := store.OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
