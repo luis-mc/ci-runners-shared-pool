@@ -9052,3 +9052,15 @@ fieldset.ds-chips {
   gap: 0 var(--ds-space-3);
   color: var(--ds-color-text-muted);
 }
+
+/* BEGIN LOOK341 port parts (A1 layout and frame); only LOOK341 writes between these markers */
+/* END LOOK341 */
+
+/* BEGIN LOOK342 port parts (A2 pictures); only LOOK342 writes between these markers */
+/* END LOOK342 */
+
+/* BEGIN LOOK343 port parts (A3 timelines and logs); only LOOK343 writes between these markers */
+/* END LOOK343 */
+
+/* BEGIN LOOK344 port parts (A4 tokens and themes); only LOOK344 writes between these markers */
+/* END LOOK344 */
