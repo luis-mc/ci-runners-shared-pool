@@ -10782,24 +10782,4 @@ button.ds-jobslist__row:hover {
 }
 /* END LOOK342 */
 /* BEGIN LOOK344 port parts (A4 tokens and themes); only LOOK344 writes between these markers */
-/* LOOK338 (Table block): a head cell that does not sort may wrap (a long head like Change the size here), so it never
-   widens the table. The rule sits here, after the Table block, and wins by order and by specificity. */
-.ds-table th:not([data-sortable]) {
-  white-space: normal;
-}
-/* LOOK338: a long status word in a cell (variant of Branch cache-warm, merged 2 days ago) may wrap, so one long word
-   never makes the table wider than its frame; a short word stays on one line. */
-.ds-table td .ds-status {
-  white-space: normal;
-}
-@media (min-width: 600px) {
-  /* LOOK338: the narrow-table rule of the Table block sets every head and cell to one line; a head that does not sort
-     and a long status word may wrap again, so they never widen the table past its frame. */
-  .ds-table:not([data-one-line]) th:not([data-sortable]) {
-    white-space: normal;
-  }
-  .ds-table:not([data-one-line]) td .ds-status {
-    white-space: normal;
-  }
-}
 /* END LOOK344 */
