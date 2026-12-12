@@ -49,13 +49,13 @@ describe('theme choice with a preview', () => {
     expect(document.querySelectorAll('.ds-theme-preview')).toHaveLength(
       THEMES.length * 2 + 12,
     );
-    const iceLight = screen.getByRole('img', { name: 'Terminal Ice, light' });
+    const iceLight = screen.getByRole('img', { name: 'Ice, light' });
     expect(iceLight.getAttribute('data-pal')).toBe('ice');
     expect(iceLight.getAttribute('data-theme')).toBe('light');
-    const ice = screen.getByRole('img', { name: 'Terminal Ice, dark' });
+    const ice = screen.getByRole('img', { name: 'Ice, dark' });
     expect(ice.getAttribute('data-theme-name')).toBe('terminal');
     expect(ice.getAttribute('data-pal')).toBe('ice');
-    const green = screen.getByRole('img', { name: 'Terminal Green, dark' });
+    const green = screen.getByRole('img', { name: 'Green, dark' });
     expect(green.hasAttribute('data-pal')).toBe(false);
   });
 
