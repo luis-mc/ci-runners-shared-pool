@@ -4730,3 +4730,17 @@ Words the port snapshot's data layer adds to `words.ts` and `runPageWords.ts` (R
 | Wall time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
 | Where it ran | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
 | of job time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| How a job finds a runner | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Open job page | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Open machine page | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Run #<n> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Slot <n> on <machine> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| On <machine> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Not on a slot yet | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Waiting <time> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Running <time> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Ran <time> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Done ring words (finished jobs by machine, passed, failed, timed out, cancelled, skipped, just now, n min ago) | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Open full size | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Fit to width | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Load not reported | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |

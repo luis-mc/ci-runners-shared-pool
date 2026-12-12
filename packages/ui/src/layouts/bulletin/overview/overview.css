@@ -748,9 +748,19 @@
 }
 
 :root .bov-span[data-state='running'] {
-  background: var(--bov-n-green);
-  color: var(--bov-on-green);
-  border-color: var(--bov-b-green);
+  /* LOOK303 (D531): running is its own colour, and a moving stripe in a one-colour look */
+  background-color: var(--ds-color-running);
+  color: var(--ds-color-on-running);
+  border-color: var(--ds-color-running);
+  background-image: linear-gradient(
+    135deg,
+    var(--ds-color-running) 25%,
+    var(--ds-color-running-alt) 25% 50%,
+    var(--ds-color-running) 50% 75%,
+    var(--ds-color-running-alt) 75%
+  );
+  background-size: 16px 16px;
+  animation: ds-running-stripe 1s linear infinite;
 }
 :root .bov-span[data-state='waiting_runner'] {
   background: var(--bov-n-brown);

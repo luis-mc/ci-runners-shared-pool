@@ -308,10 +308,11 @@
   }
 }
 
-/* The prototype's vertical rhythm: sections of a page sit one row apart, not a section apart (CRSP532). */
+/* LOOK293 (owner 10 Dec, "the spacing between sections/boxes is too tight"): stacked sections and frames sit one section gap
+   apart, the same token Terminal and Mission use (--ds-space-6), which is also room for the frame's legend title. */
 .layout-radar .ds-stack[data-gap='section'],
 .layout-radar .ds-stack[data-gap='normal']:has(> .ds-pane) {
-  gap: calc(var(--rdr-px) * 10);
+  gap: var(--ds-space-6);
 }
 
 /* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/radar.css). */

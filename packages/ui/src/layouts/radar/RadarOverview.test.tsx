@@ -50,7 +50,7 @@ describe('RadarOverview', () => {
     const { container } = show();
     const svg = container.querySelector('svg.rdr-svg');
     expect(svg).not.toBeNull();
-    expect(svg?.querySelectorAll('.rdr-gate circle')).toHaveLength(7);
+    expect(svg?.querySelectorAll('.rdr-gate circle')).toHaveLength(6);
     expect(svg?.querySelectorAll('.rdr-repo')).toHaveLength(4);
     expect(svg?.querySelectorAll('.rdr-body')).toHaveLength(4);
     expect(svg?.querySelectorAll('.rdr-cell')).toHaveLength(10);

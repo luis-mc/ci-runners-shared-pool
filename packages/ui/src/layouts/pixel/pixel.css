@@ -242,8 +242,34 @@
 .layout-pixel .ds-pane .ds-pane {
   box-shadow: none;
 }
+/* the drawn title is one line high; the press area is still 44 px (an invisible area around the link, no layout height) */
+.layout-pixel .ds-pane__title .ds-link {
+  position: relative;
+}
+.layout-pixel .ds-pane__title .ds-link::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--ds-target-min) - 1lh) / -2) calc(var(--ds-space-2) * -1);
+}
+.layout-pixel .ds-pane__title .ds-link {
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: 0;
+  line-height: 1;
+}
 .layout-pixel .ds-pane__title {
-  background: var(--ds-color-surface);
+  /* LOOK277: the border line pauses for the title and nothing more: the backing hugs the text (about half a character
+     each side, no extra height), the page colour above the line and the pane colour below it. */
+  background: linear-gradient(
+    to bottom,
+    var(--ds-color-page) 0 50%,
+    var(--ds-color-surface) 50% 100%
+  );
+  min-block-size: 0;
+  align-items: center;
+  padding-inline: 0.5ch;
+  padding-block: 0;
+  line-height: 1;
   color: var(--ds-color-text);
   font-weight: var(--ds-weight-bold);
   text-transform: uppercase;
@@ -344,8 +370,23 @@
 /* Pixel over the shared frame: a small yard of tiles. Main's pixel.css (no corners, 2 px edges, hard offset shadows,
    tile menu, plates) already applies under `layout-pixel`. Main's frame added a cartridge strip (the product in a
    5 by 7 bitmap face and one bot); here the header is the Terminal topbar in Pixel's colours (LOOK257). */
+/* LOOK277: the cut runs up past the title (the title sits on the top border, half above it): the four corners keep
+   their steps, the top edge between them opens upward, so the stepped corner never clips a pane title. */
 :root[data-layout='pixel'] .ds-pane {
-  clip-path: var(--px-cut);
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px calc(-1 * var(--ds-target-min)),
+    calc(100% - 4px) calc(-1 * var(--ds-target-min)),
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
 }
 :root[data-layout='pixel'] .ds-frame-crumb {
   display: inline-block;
