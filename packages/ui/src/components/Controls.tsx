@@ -24,11 +24,14 @@ export function SearchBar({
   label = 'Search',
   placeholder,
   autoFocus = false,
+  onEnter,
 }: {
   value: string;
   onChange: (value: string) => void;
   label?: string | undefined;
   placeholder?: string | undefined;
+  /** Enter in the box (the keyboard only: the next match of a log search). */
+  onEnter?: (() => void) | undefined;
   /** Focus starts in the box (a list page whose first act is to search). */
   autoFocus?: boolean | undefined;
 }) {
@@ -47,6 +50,12 @@ export function SearchBar({
         placeholder={placeholder ?? label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && onEnter) {
+            e.preventDefault();
+            onEnter();
+          }
+        }}
       />
       {value ? (
         <button

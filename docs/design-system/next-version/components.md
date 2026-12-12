@@ -1776,3 +1776,22 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Component 3 Tabs (view tab row):** see 139 Picture views.
 - **Components 94, 95, 96 (Look settings):** the first two rows are **Layout** (94, the 10 layouts with their picture) and **Colour scheme** (one list of 21 schemes, with 95 swatches drawn in each scheme's own colours; LOOK287), each applied at once to the whole page as the live preview and saved; a line under them names the Theme (*Theme: Terminal · Dracula*). Picking a layout applies the layout's own scheme `<slug>-default` (LOOK286); a scheme picked after it stays. With no record the defaults are Terminal and Dracula (D469).
 
+
+## 140. State legend
+
+- **Status:** built (LOOK343, ported from the review prototype, LOOK309, D540); not on a screen yet: the timeline pages place it.
+- **Used for:** the legend of a timeline: five small samples of a bar, each with its word (Waiting, Running, Done, Failed, Not started). Each sample is drawn by the same rules as a bar of that state, so it is right in every scheme and layout (the hatch of waiting, the stripe of running in a one-colour look, the cross-hatch of failed where colour alone cannot tell it).
+- **Anatomy and looks:** a row of samples; a sample is its mark, then its word. Tokens only.
+- **States:** one per state; `forecast` is the dashed "Not started" bar.
+- **Keyboard and screen reader:** not interactive; the word is the text (CORE-5: state is never colour alone).
+- **Narrow screens:** wraps (UX-49).
+- **Props:** `StateSwatch`: `state`, `word?`; `StateLegend`: none (the five states, in order).
+- **Source:** `packages/ui/src/components/StateSwatch.tsx`, `components.css` (`.ds-state-swatch`, `.ds-state-legend`)
+- **Rules:** CORE-5, UX-17, UX-55, UX-58, UX-49.
+- **Guard:** `packages/ui/src/components/Look343.test.tsx`
+
+### Amended by LOOK343 (port of LOOK268 to LOOK309)
+
+- **129 Row timeline:** a run header (a group with `bar`) has a caret that folds its jobs, Expand all and Collapse all in the empty left cell of the ruler row (`rulerStart`, by default its own pair), and `oneLine` makes a header one line like a step row (D543, D544). A row with nothing to open is a plain line, not a button; a row opens details (`detail`), a log (`log`, `logKey`, with the timeline's `logs`), or picks (`onPress`, `selected`). A line may carry a second line `sub` and a third `where`; a bar waiting is hatched. `flat` draws the rows as a plain list of steps without an axis. Added props: `startFolded`, `logs`, `rulerStart`, `oneLine`, `flat`. Words of the log tools (Search logs, Timestamps, Follow, Expand all, Collapse all) are in content.md.
+- **130 Job log:** the lines (`LogLines`) and the log tools (`useRowLogs`, `findLogHits`) are their own parts: a timeline row with a `log` opens to its numbered lines, groups fold, a search of two characters or more marks every match, Enter goes to the next. `JobLog` keeps its props; the flat form of the prototype is the timeline's `flat` mode.
+- **97 Step board:** `rich` draws one lane per repository (`group`, a foldable header with counts), six step columns with one sticky header, cards that carry their own lines (`lines`) and an `action`, a crowded cell with a Show N more button, and no detail pane; `noSwitch` hides the Board / Tree / Table switch. The default `more` word is `+N more`.
