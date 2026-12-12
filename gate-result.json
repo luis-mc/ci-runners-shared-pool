@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "kind": "branch-gate",
+  "branch": "LOOK317-port-snapshot",
+  "head": "1c3dc07271704cd54f27b73938c92cd202aa6cd8",
+  "base": "106bb6b2883c834445487f8625a269c00953a3c4",
+  "base_ref": "origin/main",
+  "base_fetched": true,
+  "widened": false,
+  "changed_dirs": [
+    "."
+  ],
+  "steps": [
+    {
+      "name": "setup",
+      "outcome": "pass",
+      "seconds": 19.6,
+      "command": "go mod download && go mod verify && go list -mod=readonly -m all && go list -mod=readonly -deps -test ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/setup.log"
+    },
+    {
+      "name": "secret-scan",
+      "outcome": "pass",
+      "seconds": 0.9,
+      "command": "gitleaks git --log-opts=106bb6b2883c834445487f8625a269c00953a3c4..HEAD --redact --no-banner",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/secret-scan.log"
+    },
+    {
+      "name": "change-notes",
+      "outcome": "pass",
+      "seconds": 0.4,
+      "command": "python3 scripts/delivery/change_notes.py check --base-ref 106bb6b2883c834445487f8625a269c00953a3c4 || python scripts/delivery/change_notes.py check --base-ref 106bb6b2883c834445487f8625a269c00953a3c4",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/change-notes.log"
+    },
+    {
+      "name": "guards",
+      "outcome": "pass",
+      "seconds": 3.9,
+      "command": "go test -timeout 10s -run \"^TestGuard\" ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/guards.log"
+    },
+    {
+      "name": "lint",
+      "outcome": "pass",
+      "seconds": 4.1,
+      "command": "golangci-lint run --timeout=5m ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/lint.log"
+    },
+    {
+      "name": "typecheck",
+      "outcome": "pass",
+      "seconds": 3.4,
+      "command": "go vet ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/typecheck.log"
+    },
+    {
+      "name": "lint-windows",
+      "outcome": "pass",
+      "seconds": 4.1,
+      "command": "golangci-lint run --timeout=5m ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/lint-windows.log"
+    },
+    {
+      "name": "lint-web",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "no ui_paths change"
+    },
+    {
+      "name": "unit",
+      "outcome": "pass",
+      "seconds": 77.9,
+      "command": "bash scripts/ci/go-test.sh -short",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/unit.log"
+    },
+    {
+      "name": "e2e",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "no ui_paths change"
+    },
+    {
+      "name": "guards-ts",
+      "outcome": "pass",
+      "seconds": 1.4,
+      "command": "pnpm vitest run --project guard --testTimeout=10000",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/guards-ts.log"
+    },
+    {
+      "name": "mock-handler-guard",
+      "outcome": "pass",
+      "seconds": 0.1,
+      "command": "python3 scripts/delivery/mock_handler_guard.py --base-ref 106bb6b2883c834445487f8625a269c00953a3c4 || python scripts/delivery/mock_handler_guard.py --base-ref 106bb6b2883c834445487f8625a269c00953a3c4",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/mock-handler-guard.log"
+    },
+    {
+      "name": "guards-go",
+      "outcome": "pass",
+      "seconds": 4.9,
+      "command": "go test -timeout 10s -run \"^TestGuard\" ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/guards-go.log"
+    },
+    {
+      "name": "lint-ts",
+      "outcome": "pass",
+      "seconds": 44.1,
+      "command": "pnpm run lint",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/lint-ts.log"
+    },
+    {
+      "name": "typecheck-ts",
+      "outcome": "pass",
+      "seconds": 11.7,
+      "command": "pnpm run typecheck",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/typecheck-ts.log"
+    },
+    {
+      "name": "lint-go",
+      "outcome": "pass",
+      "seconds": 4.4,
+      "command": "golangci-lint run --timeout=5m ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/lint-go.log"
+    },
+    {
+      "name": "typecheck-go",
+      "outcome": "pass",
+      "seconds": 3.4,
+      "command": "go vet ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/typecheck-go.log"
+    },
+    {
+      "name": "unit-ts",
+      "outcome": "pass",
+      "seconds": 19.8,
+      "command": "pnpm vitest run --project web --project site --project ui --project design --testTimeout=10000 --passWithNoTests .",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/unit-ts.log"
+    },
+    {
+      "name": "unit-go",
+      "outcome": "pass",
+      "seconds": 78.4,
+      "command": "bash scripts/ci/go-test.sh -short",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/unit-go.log"
+    }
+  ],
+  "required_steps": [
+    "typecheck",
+    "lint"
+  ],
+  "pass": true,
+  "timed_out": false,
+  "partial": false,
+  "e2e_only": false,
+  "ui_changed": false,
+  "e2e": {
+    "required": false,
+    "step": "e2e",
+    "outcome": "skip",
+    "selection": "none",
+    "specs": [],
+    "changed_specs": []
+  },
+  "started_at": "2026-12-12T00:37:40Z",
+  "finished_at": "2026-12-12T00:42:23Z",
+  "tool": "branch_gate.py 2",
+  "test_cost_findings": [
+    "NOTE test-cost baseline: 123 existing finding(s) covered by scripts/delivery/test-cost-baseline.json (2026-12-10); strict applies to new and changed lines"
+  ]
+}
