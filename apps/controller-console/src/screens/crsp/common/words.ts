@@ -7,6 +7,37 @@ export const WORDS = {
   // States and times of a job and a step.
   wait: 'Waiting for a runner',
   noRunner: 'no runner',
+  // LOOK281 (D521): Jobs > Timeline and the boards, one row or card per job or run.
+  jobWaitsForRunner: 'waiting for a runner',
+  jobNeedsLabels: 'needs',
+  jobOn: 'on',
+  // LOOK283: the Full screen button of the live views.
+  fullScreen: 'Full screen',
+  exitFullScreen: 'Exit full screen',
+  fullScreenFilters: 'Filters on',
+  boardWaiting: 'Waiting',
+  boardRunning: 'Running',
+  boardDone: 'Done',
+  boardEmptyColumn: 'Nothing here.',
+  boardMore: 'Newest shown. The rest are in History.',
+  stateLabel: 'State',
+  stateAll: 'All',
+  stateRunning: 'Running',
+  stateWaiting: 'Waiting',
+  stateFailed: 'Failed',
+  // LOOK315 (D546), LOOK319 (D555): the Radar's three motion switches, in its filter line.
+  motionLabel: 'Motion',
+  motionTrails: 'Trails',
+  motionProgress: 'Progress rings',
+  motionSweep: 'Sweep',
+  motionPulse: 'Pulse',
+  // LOOK314 (D548): the Board's State buttons are its columns (Waiting, Running, Done) and Failed.
+  stateDone: 'Done',
+  statePassed: 'Passed',
+  stateTimedOut: 'Timed out',
+  stateCancelled: 'Cancelled',
+  noJobBoard: 'No job matches. Change the filters to see more.',
+  noRunBoard: 'No run matches. Change the filters to see more.',
   notStarted: 'not started',
   notQueued: 'not queued yet',
   skipped: 'skipped',
@@ -72,6 +103,24 @@ export const WORDS = {
   moreLead: 'Everything else crsp keeps for this page.',
   // Pool configuration: only "Only my machines" works (CRSP724).
   notBuilt: 'Not built yet',
+
+  // LOOK268 / LOOK271 (owner D507): the one tab row of Runs and the run header of a timeline.
+  runsViewTimeline: 'Timeline',
+  runsViewRadar: 'Radar',
+  runsViewMap: 'Pool map',
+  runsViewBoard: 'Board',
+  /** Run header of a timeline: "started 07:58:12". */
+  timelineStarted: 'started',
+  /** LOOK276 (D510): the Flow tab and the flow of a run. */
+  runsViewFlow: 'Flow',
+  flowLabel: 'Flow of the run',
+  flowEmpty: 'This run has no jobs yet.',
+  flowAllJobs: 'All jobs',
+  flowShowAll: 'Show all jobs',
+  flowHide: 'Hide jobs',
+  flowBlocked: 'Waiting for pending jobs',
+  flowAfter: 'after',
+  flowNoRun: 'No run to show. Pick one in Timeline.',
 } as const;
 
 /** How the run was started: `ready PR` and its number, `push to main`. */
@@ -142,6 +191,7 @@ export const TOP_WORDS = {
   going: 'going',
   waiting: 'waiting',
   failed: 'failed',
+  done: 'done',
   running: 'running',
   stuck: 'stuck',
   finished: 'finished',
@@ -157,6 +207,9 @@ export const TAB_WORDS = {
   list: 'List',
   timeline: 'Timeline',
   view: 'View',
+  show: 'Show',
+  showRuns: 'Runs',
+  showJobs: 'Jobs',
   stuck: 'Stuck jobs',
   stuckEmpty: 'No job is stuck. Every waiting job waits for a free slot.',
   failedHour: 'Failed in the last hour',
