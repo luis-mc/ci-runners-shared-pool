@@ -1274,3 +1274,7 @@ html.layout-bulletin {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+/* D508: Bulletin's live mark keeps the header's own size. */
+:root.layout-bulletin .ds-header .ds-header__live-chip {
+  font: inherit;
+}

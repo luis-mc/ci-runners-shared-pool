@@ -10811,23 +10811,17 @@ button.ds-jobslist__row:hover {
 .ds-header__live {
   min-inline-size: 0;
 }
-:root[data-layout] .ds-header .ds-header__live-chip {
+:root .ds-header .ds-header__live-chip {
   font-size: var(--ds-size-3); /* the row size (--ds-size-row) */
-}
-:root[data-layout='bulletin'] .ds-header .ds-header__live-chip {
-  font: inherit;
 }
 /* D508, phone: in a grid top bar the live mark has its own line, so it never lies over the version or Commands. */
 @media (max-width: 599px) {
-  :root[data-layout]
+  :root
     .ds-header
     .ds-header__frame
     > .ds-header__group
     > .ds-header__state:has(.ds-header__live-chip),
-  :root[data-layout]
-    .ds-header
-    .ds-header__frame
-    > .ds-header__state:has(.ds-header__live-chip) {
+  :root .ds-header .ds-header__frame > .ds-header__state:has(.ds-header__live-chip) {
     grid-row: 3;
     grid-column: 1 / -1;
   }

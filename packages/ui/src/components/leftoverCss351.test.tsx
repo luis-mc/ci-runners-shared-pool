@@ -48,10 +48,15 @@ describe('leftover part CSS (LOOK351 block)', () => {
   });
   it('the top bar live mark has the version size, Bulletin keeps its own, a phone gives it a line (D508)', () => {
     expect(block).toMatch(
-      /:root\[data-layout\] \.ds-header \.ds-header__live-chip\s*\{\s*font-size: var\(--ds-size-3\)/,
+      /:root \.ds-header \.ds-header__live-chip\s*\{\s*font-size: var\(--ds-size-3\)/,
     );
-    expect(block).toMatch(
-      /:root\[data-layout='bulletin'\] \.ds-header \.ds-header__live-chip\s*\{\s*font: inherit/,
+    expect(
+      readFileSync(
+        join(import.meta.dirname, '..', 'layouts/bulletin/bulletin.css'),
+        'utf8',
+      ),
+    ).toMatch(
+      /\.layout-bulletin \.ds-header \.ds-header__live-chip\s*\{\s*font: inherit/,
     );
     expect(block).toMatch(/@media \(max-width: 599px\)[\s\S]*grid-column: 1 \/ -1/);
   });
