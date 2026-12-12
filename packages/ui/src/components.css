@@ -6822,79 +6822,6 @@ a.ds-stat:focus-visible {
   justify-content: flex-end;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* LOOK211: the opened details of a list row sit on the page's dark surface; the facts wrap (a one-line table must not keep
    them on one line). The row timeline sits on the same surface. A picked line (a step or a job that opens in the log below)
    keeps the selection fill and a bar on its start edge. */
@@ -6968,16 +6895,16 @@ a.ds-stat:focus-visible {
 /* LOOK309: the pair sits in the ruler row, compact (a fine pointer; a touch screen keeps the 44 px target, UX-16). */
 @media (pointer: fine) {
   .ds-row-timeline__axis .ds-expand-all {
-      flex-wrap: nowrap;
-      gap: var(--ds-space-1);
-    }
+    flex-wrap: nowrap;
+    gap: var(--ds-space-1);
+  }
   .ds-row-timeline__axis .ds-expand-all .ds-button {
-      min-block-size: var(--ds-size-4);
-      min-inline-size: 0;
-      padding-block: 0;
-      padding-inline: var(--ds-space-2);
-      font-size: var(--ds-size-caption);
-    }
+    min-block-size: var(--ds-size-4);
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--ds-space-2);
+    font-size: var(--ds-size-caption);
+  }
 }
 
 .ds-row-timeline {
@@ -7102,7 +7029,8 @@ a.ds-stat:focus-visible {
 /* LOOK289: an open or picked row takes the scheme's tint (10%) and a 1 px primary border (40%), never a grey and never an accent bar. */
 .ds-row-timeline__job[data-open] .ds-row-timeline__line {
   background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
-  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
 }
 
 .ds-row-timeline__name {
@@ -7276,36 +7204,36 @@ a.ds-stat:focus-visible {
 @media (pointer: coarse) {
   .ds-row-timeline__line,
   .ds-row-timeline__run {
-      min-block-size: var(--ds-target-min);
-    }
+    min-block-size: var(--ds-target-min);
+  }
 }
 
 @container (max-inline-size: 559px) {
   .ds-row-timeline__axis,
   .ds-row-timeline__line {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0 var(--ds-space-2);
-    }
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--ds-space-2);
+  }
   .ds-row-timeline__axis > span:first-child:not(.ds-row-timeline__fold-all),
   .ds-row-timeline__axis > span:last-child {
-      display: none;
-    }
+    display: none;
+  }
   .ds-row-timeline__axis > .ds-row-timeline__fold-all {
-      grid-column: 1 / -1;
-      align-items: center;
-      /* As high as the Full screen button at the corner of the view, so the ticks below never sit under it. */
-      min-block-size: var(--ds-target-min);
-    }
+    grid-column: 1 / -1;
+    align-items: center;
+    /* As high as the Full screen button at the corner of the view, so the ticks below never sit under it. */
+    min-block-size: var(--ds-target-min);
+  }
   .ds-row-timeline__ticks {
-      grid-column: 1 / -1;
-    }
+    grid-column: 1 / -1;
+  }
   .ds-row-timeline__track {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
   .ds-row-timeline__tick:not(:first-child):not(.ds-row-timeline__tick--now) {
-      display: none;
-    }
+    display: none;
+  }
 }
 
 .ds-row-timeline {
@@ -7314,13 +7242,15 @@ a.ds-stat:focus-visible {
 
 .ds-row-timeline__job[data-selected] .ds-row-timeline__line {
   background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
-  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
 }
 
 /* LOOK292: the picked job of a run, as a header row (its steps under it, its log below). */
 .ds-row-timeline__group[data-selected] > .ds-row-timeline__run {
   background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
-  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
 }
 
 .ds-row-timeline__group[data-run] > .ds-row-timeline__run:hover {
@@ -7406,21 +7336,21 @@ a.ds-row-timeline__line {
 
 @container (max-inline-size: 559px) {
   .ds-row-timeline__aside {
-      display: none;
-    }
+    display: none;
+  }
   .ds-row-timeline__head {
-      flex-wrap: wrap;
-      row-gap: 0;
-    }
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
   .ds-row-timeline__head > .ds-row-timeline__runname {
-      flex-basis: 100%;
-    }
+    flex-basis: 100%;
+  }
   .ds-row-timeline__head > .ds-row-timeline__lead {
-      max-inline-size: none;
-    }
+    max-inline-size: none;
+  }
   .ds-row-timeline__lead::after {
-      content: none;
-    }
+    content: none;
+  }
 }
 
 .ds-row-timeline__head > .ds-status::after,
@@ -7565,16 +7495,16 @@ a.ds-row-timeline__line {
 
 @container (max-inline-size: 559px) {
   .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--ds-space-1) var(--ds-space-2);
-    }
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
   .ds-row-timeline__group[data-run] > .ds-row-timeline__run > .ds-row-timeline__runtrack {
-      grid-column: 1 / -1;
-      grid-row: 3;
-    }
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
   .ds-row-timeline__runvalue {
-      grid-column: 2;
-    }
+    grid-column: 2;
+  }
 }
 
 /* LOOK268: a waiting job's time ("waits 1 min 13 s") needs more than 11ch on the wide grid; axis, job rows and run header share it. */
@@ -7582,8 +7512,8 @@ a.ds-row-timeline__line {
   .ds-row-timeline__axis,
   .ds-row-timeline__line,
   .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
-      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 17ch;
-    }
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 17ch;
+  }
 }
 
 /* LOOK211: the job log part (JobLog.tsx; first drawn by LOOK201): GitHub-like steps and log lines. Tokens only.
@@ -7935,32 +7865,32 @@ a.ds-row-timeline__line {
 
 @media (max-width: 759px) {
   .ds-stepboard__cells {
-      grid-template-columns: minmax(0, 1fr);
-      overflow-x: visible;
-    }
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
   .ds-stepboard__cell[data-n='none'] .ds-stepboard__cellhead {
-      border-block-end-width: 1px;
-      color: var(--ds-color-text-muted);
-      font-weight: 400;
-    }
+    border-block-end-width: 1px;
+    color: var(--ds-color-text-muted);
+    font-weight: 400;
+  }
   .ds-stepboard__table,
   .ds-stepboard__table tbody,
   .ds-stepboard__table tr,
   .ds-stepboard__table td,
   .ds-stepboard__table th {
-      display: block;
-    }
+    display: block;
+  }
   .ds-stepboard__table thead {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .ds-stepboard__table td[data-label]::before {
-      content: attr(data-label) ': ';
-      color: var(--ds-color-text-muted);
-    }
+    content: attr(data-label) ': ';
+    color: var(--ds-color-text-muted);
+  }
 }
 
 /* LOOK276 (D512): the rich Step board. One lane per repository, the six step columns across (their headers once at the
@@ -8065,17 +7995,17 @@ button.ds-stepboard__more {
 
 @media (max-width: 899px) {
   .ds-stepboard__cols {
-      display: none;
-    }
+    display: none;
+  }
   .ds-stepboard__lanes .ds-stepboard__cells {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    grid-template-columns: minmax(0, 1fr);
+  }
   .ds-stepboard__cell[data-n='none'] {
-      display: none;
-    }
+    display: none;
+  }
   .ds-stepboard__cellhead--phone {
-      display: block;
-    }
+    display: block;
+  }
 }
 
 .ds-view-frame[data-full] .ds-row-timeline {
@@ -8101,8 +8031,8 @@ button.ds-stepboard__more {
   .ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
   .ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
   .ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
-      animation: none;
-    }
+    animation: none;
+  }
 }
 
 /* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
@@ -8129,7 +8059,9 @@ button.ds-stepboard__more {
 
 /* LOOK309 (D543, D544): a header row of the run's Timeline (RowTimeline oneLine) is one line like a step row: the same columns, padding,
    height and type size; caret, state symbol and name | bar | time. Where it runs and when it started are in its open part. */
-.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]
+  > .ds-row-timeline__run {
   grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 11ch;
   gap: 0 var(--ds-space-3);
   align-items: center;
@@ -8167,21 +8099,29 @@ button.ds-stepboard__more {
 .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run],
 .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:nth-child(even),
 .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:not([data-folded]),
-.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]
+  + .ds-row-timeline__group[data-run] {
   background: none;
   border: 0;
 }
 
-.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]
+  > .ds-row-timeline__run {
   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
 }
 
 /* The picked row is tinted like an open Steps row (10% and a 40% border); hover as a Steps row. */
-.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-selected] > .ds-row-timeline__run {
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-selected]
+  > .ds-row-timeline__run {
   background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
 }
 
-.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:not([data-selected]) > .ds-row-timeline__run:hover {
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]:not([data-selected])
+  > .ds-row-timeline__run:hover {
   background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
 }
 
@@ -8193,29 +8133,33 @@ button.ds-stepboard__more {
 }
 
 @container (min-inline-size: 560px) {
-  .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
-      grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 17ch;
-    }
+  .ds-row-timeline[data-one-line]
+    .ds-row-timeline__group[data-run]
+    > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 17ch;
+  }
 }
 
 @container (max-inline-size: 559px) {
-  .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: var(--ds-space-1) var(--ds-space-2);
-    }
+  .ds-row-timeline[data-one-line]
+    .ds-row-timeline__group[data-run]
+    > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
   .ds-row-timeline[data-one-line] .ds-row-timeline__head {
-      flex-wrap: nowrap;
-    }
+    flex-wrap: nowrap;
+  }
   .ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-row-timeline__runname {
-      flex-basis: auto;
-    }
+    flex-basis: auto;
+  }
   .ds-row-timeline[data-one-line] .ds-row-timeline__runvalue {
-      grid-column: 2;
-    }
+    grid-column: 2;
+  }
   .ds-row-timeline[data-one-line] .ds-row-timeline__runtrack {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 /* LOOK309 (D540): the legend of the step and job timelines shows each state as a small sample of its own mark, drawn by the same
@@ -8296,27 +8240,11 @@ button.ds-stepboard__more {
   min-width: 0;
 }
 
-
-
-
-
 .ds-stepboard__empty,
 .ds-pooltree__empty {
   margin: 0;
   color: var(--ds-color-text-muted);
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 .ds-stepboard__rowbtn,
 .ds-pooltree__pick,
@@ -8328,11 +8256,6 @@ button.ds-stepboard__more {
   font: inherit;
   cursor: pointer;
 }
-
-
-
-
-
 
 /* Pool tree: two outlines, wires in the gutter. A row is one fixed height in the type scale. */
 .ds-pooltree {
@@ -8489,11 +8412,6 @@ button.ds-stepboard__more {
     display: grid;
     gap: var(--ds-space-1);
   }
-  
-  
-  
-  
-  
 }
 /* Detail pane: beside the view from 1100 px, a sheet from the bottom below, the whole screen on a phone. */
 .ds-detail {
