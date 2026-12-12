@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 18:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 19:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (95)
+## Shipped in the last 48 hours (93)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -389,8 +389,6 @@ gantt
 | <sub>`CRSP805`</sub> | <sub>Removed Windows runner accounts leave their C:\Users profile folders</sub> | <sub>CRSP806</sub> | <sub>10 Dec 19:17</sub> |
 | <sub>`CRSP806`</sub> | <sub>RELEASE-151: job result fill-in + Windows profile cleanup</sub> | <sub>RELEASE-151</sub> | <sub>10 Dec 19:17</sub> |
 | <sub>`LOOK270`</sub> | <sub>Prototype data baseline + adapter: prototype sample data served to Themes as CSS</sub> | <sub>—</sub> | <sub>10 Dec 19:16</sub> |
-| <sub>`CRSP801`</sub> | <sub>Delivery 1.94.1 CI installer applied in full (D481)</sub> | <sub>RELEASE-149</sub> | <sub>10 Dec 19:06</sub> |
-| <sub>`LOOK272`</sub> | <sub>Review app: Themes as CSS becomes Prototype; delete old + Examples + 7 layouts</sub> | <sub>—</sub> | <sub>10 Dec 19:02</sub> |
 
 </details>
 
