@@ -1500,6 +1500,51 @@ message HealthReport {
   DockerUseHealth docker_use = 10;
   ThermalHealth thermal = 11;
   LoadAverageHealth load_average = 12;
+  // OPS104: the CPU and memory of each pool container, read from the engine's
+  // counters, with the spin and auto-start state the agent keeps.
+  PoolUseHealth pool_use = 13;
+}
+
+// PoolUseHealth is what the engine says each pool container uses now (OPS104).
+// known is false, with the reason, when the engine cannot be read.
+message PoolUseHealth {
+  bool known = 1;
+  string unknown_reason = 2;
+  int64 read_unix_ms = 3;
+  repeated PoolContainerUse containers = 4;
+  // The newest auto-starts, oldest first, at most 20 and at most 24 hours old.
+  repeated PoolAutoStart auto_starts = 5;
+}
+
+// PoolContainerUse is one pool container. cpu_pct is the percent of one CPU
+// core (200 is two cores); cpu_limit is the cores its cap allows, 0 for none.
+message PoolContainerUse {
+  string name = 1;
+  bool running = 2;
+  double cpu_pct = 3;
+  int64 memory_bytes = 4;
+  int64 memory_limit_bytes = 5;
+  double cpu_limit = 6;
+  // True while a job runs in the container.
+  bool job_running = 7;
+  // Seconds the container has held high CPU with no job; 0 when it does not.
+  int64 spin_seconds = 8;
+  // True when spin_seconds passed the spin limit: a problem for the Doctor.
+  bool spinning = 9;
+  // True when the container is stopped, crsp gave up starting it again and an
+  // owner has to look.
+  bool gave_up = 10;
+}
+
+// PoolAutoStart is one try to start a pool container that exited without crsp
+// asking for it. outcome is started or failed.
+message PoolAutoStart {
+  string container = 1;
+  int64 at_unix_ms = 2;
+  int32 attempt = 3;
+  string outcome = 4;
+  int32 exit_code = 5;
+  string error = 6;
 }
 
 message BootHealth {

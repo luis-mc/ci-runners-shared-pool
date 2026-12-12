@@ -50,6 +50,21 @@ type MachineHealth struct {
 
 	ThrottleKnown, Throttled bool
 	ThrottleDetail           string
+
+	// OPS104: the pool containers. PoolKnown is false when the agent could not
+	// read the engine (or has no pool). PoolSpins are the containers that held
+	// high CPU with no job for longer than the spin limit; PoolGaveUp the
+	// stopped ones crsp stopped trying to start.
+	PoolKnown  bool
+	PoolSpins  []PoolSpin
+	PoolGaveUp []string
+}
+
+// PoolSpin is one pool container that spins: high CPU, no job.
+type PoolSpin struct {
+	Name    string
+	CPUPct  float64
+	Seconds int64
 }
 
 // HealthThresholds are the editable limits of the health checks (doctor R5.66).

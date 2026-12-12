@@ -270,7 +270,7 @@ func startMachines(ctx context.Context, cfg config.Config, logger *slog.Logger, 
 			acfg := agent.Config{
 				Controller: loop, Pin: ca.Fingerprint(), LocalCredentialFile: credFile, Secrets: agentStore, DataDir: agentDir,
 				Version: version, Logger: logger.With("component", "local-agent"), Caches: agentCacheSource(), DiskFloorGiB: diskFloorFor(cfg),
-				Images: agentImageSource(), Redactor: secretRedactor, Sampler: sampler, Gate: gate,
+				Images: agentImageSource(), Redactor: secretRedactor, Sampler: sampler, Gate: gate, PoolUse: poolUseHealth,
 			}
 			// The runner hooks of this computer's own runners call this agent: without a
 			// socket a controller-only install refuses every job-started and job-completed call (CRSP720).

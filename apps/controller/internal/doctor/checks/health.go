@@ -25,6 +25,8 @@ func HealthChecks() []doctor.Check {
 		doctor.NewCheck("machine.health.heartbeat", doctor.GroupMachine, M1, false, healthHeartbeat),
 		doctor.NewCheck("machine.health.oom", doctor.GroupMachine, M1, false, healthOOM),
 		doctor.NewCheck("machine.health.throttle", doctor.GroupMachine, M1, false, healthThrottle),
+		doctor.NewCheck("machine.health.poolspin", doctor.GroupMachine, M1, false, healthPoolSpin),
+		doctor.NewCheck("machine.health.poolstart", doctor.GroupMachine, M1, false, healthPoolStart),
 	}
 }
 
@@ -288,6 +290,47 @@ func healthThrottle(ctx context.Context, env doctor.Env) []doctor.Finding {
 				doctor.Fix{Text: "Clean the fans and give the machine air, or lower its CPU cap."}))
 		default:
 			out = append(out, okFinding(check, r, "The CPU of "+r.m.Name+" is not throttled"))
+		}
+	}
+	return out
+}
+
+// healthPoolSpin (OPS104): a pool container holds a CPU core with no job.
+func healthPoolSpin(ctx context.Context, env doctor.Env) []doctor.Finding {
+	const check = "machine.health.poolspin"
+	rows, _, out := healthRows(ctx, env, check, false)
+	for _, r := range rows {
+		switch {
+		case !r.h.PoolKnown:
+			out = append(out, skip(check, machineSubject(r.m), "The pool containers of "+r.m.Name+" are not read", "The agent has no reading of the container engine yet, or this machine has no pool."))
+		case len(r.h.PoolSpins) == 0:
+			out = append(out, okFinding(check, r, "No pool container on "+r.m.Name+" spins"))
+		default:
+			s := r.h.PoolSpins[0]
+			out = append(out, healthFinding(check, r, doctor.Warn, "A pool container on "+r.m.Name+" spins",
+				fmt.Sprintf("%s has used %.0f%% of a CPU core for %d minutes with no job running.", s.Name, s.CPUPct, s.Seconds/60),
+				fmt.Sprintf("%s uses %.0f%% of a CPU core with no job (%d minutes).", s.Name, s.CPUPct, s.Seconds/60),
+				doctor.Fix{Text: "Restart the pool container, or lower the pool CPUs of this machine so one process cannot take the whole machine."}))
+		}
+	}
+	return out
+}
+
+// healthPoolStart (OPS104): a pool container exited and crsp stopped trying to start it.
+func healthPoolStart(ctx context.Context, env doctor.Env) []doctor.Finding {
+	const check = "machine.health.poolstart"
+	rows, _, out := healthRows(ctx, env, check, false)
+	for _, r := range rows {
+		switch {
+		case !r.h.PoolKnown:
+			out = append(out, skip(check, machineSubject(r.m), "The pool containers of "+r.m.Name+" are not read", "The agent has no reading of the container engine yet, or this machine has no pool."))
+		case len(r.h.PoolGaveUp) == 0:
+			out = append(out, okFinding(check, r, "Every pool container on "+r.m.Name+" runs, or crsp is starting it"))
+		default:
+			out = append(out, healthFinding(check, r, doctor.Fail, "A pool container on "+r.m.Name+" is stopped",
+				r.h.PoolGaveUp[0]+" exited and crsp started it again several times without success, so it stopped trying. Jobs for that pool wait.",
+				r.h.PoolGaveUp[0]+" is stopped; crsp stopped trying to start it.",
+				doctor.Fix{Text: "Start the container by hand and look at the audit log for the error of each try."}))
 		}
 	}
 	return out

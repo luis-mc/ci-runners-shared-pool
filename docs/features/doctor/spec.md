@@ -9,7 +9,7 @@ owner: owner
 type: reference
 code: ["apps/controller/internal/doctor/**"]
 design_system: [UX-4, UX-6, UX-11, UX-13, UX-17, UX-18, UX-19, UX-25, UX-26, UX-28, UX-29, UX-31, UX-52, UX-53, UX-58, UX-61, "components 1, 10, 11, 12, 15, 16, 17, 18, 19, 21"]
-last_verified: 2026-12-10
+last_verified: 2026-12-12
 last_verified: 2026-12-09
 artifact:
 generator: luismc-docs 2.6.1
@@ -259,6 +259,8 @@ States:
 | `machine.health.heartbeat` | no heartbeat for N s (default 120); it reads the last message, so it also works for an offline machine | fail |
 | `machine.health.oom` | an OOM kill inside the last N minutes (default 60) | warn |
 | `machine.health.throttle` | the CPU is throttled by heat | warn |
+| `machine.health.poolspin` | a pool container held at least 80% of one CPU core for 10 minutes with no job running (machines R5.95, OPS104) | warn |
+| `machine.health.poolstart` | a pool container exited and crsp stopped trying to start it after 5 tries (machines R5.95, OPS104) | fail |
 
 **R5.66** (M1, built OPS83) — **The limits are editable settings.** `disk_days_under`, `disk_free_pct_under`, `no_heartbeat_seconds`, `clock_skew_seconds` and `oom_window_minutes` are one settings row (`health_thresholds`) with a range each; `GET` and `PUT /api/v1/health-thresholds` read and change it (`PUT` needs an admin; a value out of range is a 400 with the range). A missing or damaged row gives the defaults.
 
@@ -607,7 +609,7 @@ Rows that name a file without "planned" are built. Planned rows have no test yet
 | R5.67 | `apps/controller/internal/doctor/checks/runnerpin_test.go` TestRunnerPinAge |
 | R5.68 | `apps/controller/internal/doctor/checks/containerdns_test.go`; `apps/controller/cmd/crsp/doctorfix_agent_test.go` TestContainerDNSFix |
 | R5.65 | `apps/controller/internal/doctor/checks/timers_test.go` TestTimersMode |
-| R5.65 | `apps/controller/internal/doctor/checks/health_test.go` TestHealthDisk, TestHealthRestartSleepBattery, TestHealthClockVersionsOOMThrottle, TestHealthHeartbeat, TestHealthSkips, TestHealthChecksAreNineAndNotInRegister; `apps/controller/cmd/crsp/health_wiring_test.go` TestDoctorHealthMapping | built (OPS83) |
+| R5.65 | `apps/controller/internal/doctor/checks/health_test.go` TestHealthDisk, TestHealthRestartSleepBattery, TestHealthClockVersionsOOMThrottle, TestHealthHeartbeat, TestHealthSkips, TestHealthChecksAreElevenAndNotInRegister, TestHealthPoolSpinAndStart; `apps/controller/cmd/crsp/health_wiring_test.go` TestDoctorHealthMapping, TestDoctorHealthReadsPoolUse | built (OPS83) |
 | R5.66 | `apps/controller/internal/machinehealth/service_test.go` TestThresholds; `apps/controller/internal/api/handlers_machinehealth_test.go` TestHealthThresholdsRoutes; `apps/controller/internal/doctor/checks/health_test.go` TestHealthDisk (the limit is read from the settings) | built (OPS83) |
 | R5.66 | `apps/controller/internal/doctor/checks/listenergate_test.go` TestListenerGateMode |
 | R5.67 | `apps/controller/internal/doctor/fixes/fixes_test.go` TestFixRunsRechecksAndAuditsOnce, TestRefusals, TestDestructiveNeedsConfirm, TestRateLimit, TestPoolLeftovers, TestDecorator, TestRecheckThroughRealDoctor; `apps/controller/internal/doctor/checks/capacity_test.go` TestCapacityHintForTheOneMac; `apps/controller/internal/api/handlers_doctor_fixes_test.go` |

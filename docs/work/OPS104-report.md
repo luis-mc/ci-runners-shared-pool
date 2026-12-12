@@ -14,4 +14,8 @@ PASS (setup, secret-scan, change-notes, guards, guards-ts, mock-handler-guard, g
 5. Docs: feature spec and change note.
 
 ## Status
-- step 1 (setup, gate): done
+- step 1 (setup, gate): done, draft PR #1009 open
+- step 2 (agent): pool watch (stats reading, spin, auto-start), HealthReport.pool_use, default CPU cap: done, tested
+- step 3 (controller): API pool_use, audit row machine.pool.autostart, Doctor checks poolspin and poolstart: done, tested
+- step 4 (docs): machines R5.95, doctor table, change notes: done
+- next: gate, push, PR body, remove this file
