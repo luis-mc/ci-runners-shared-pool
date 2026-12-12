@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"database/sql/driver"
+	"errors"
 	"os"
 	"path/filepath"
 	"sync/atomic"
@@ -51,7 +52,16 @@ func OpenCounted(ctx context.Context, dataDir string) (*Store, *QueryCount, erro
 	open := func(dsn string) (*sql.DB, error) {
 		return sql.OpenDB(countConnector{dsn: dsn, drv: &sqlite.Driver{}, count: c}), nil
 	}
-	s, err := openPathWith(ctx, filepath.Join(dataDir, DatabaseFile), open, "synchronous(OFF)")
+	path := filepath.Join(dataDir, DatabaseFile)
+	// Same template as OpenForTests: a copy of one migrated database, so the migrate step has nothing to do.
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		if tpl := testTemplate(); tpl != "" {
+			if err := copyFile(tpl, path); err != nil {
+				_ = os.Remove(path)
+			}
+		}
+	}
+	s, err := openPathWith(ctx, path, open, "synchronous(OFF)")
 	return s, c, err
 }
 
