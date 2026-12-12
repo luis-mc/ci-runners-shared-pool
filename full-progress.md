@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 00:48 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 00:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Built | Waiting | To do | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**178**</sub> | <sub>**8**</sub> | <sub>**11**</sub> | <sub>**54**</sub> |
+| Needs you | Running | Built | Waiting | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**54**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -33,7 +33,7 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**12 Dec ~02:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits snapshot LOOK322 ~00:50; agents 50, join 10, CI 25, merge+install 25</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**12 Dec ~02:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits snapshot LOOK322 ~00:50; agents 50, join 10, CI 25, merge+install 25</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
@@ -45,11 +45,11 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK341`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
-| <sub>`LOOK342`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
-| <sub>`LOOK343`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
-| <sub>`LOOK344`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
-| <sub>`LOOK345`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>A5 port console data layer (crsp/common model, words, paths)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`LOOK341`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`LOOK342`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`LOOK343`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`LOOK344`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`LOOK345`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A5 port console data layer (crsp/common model, words, paths)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
 
 </details>
 
