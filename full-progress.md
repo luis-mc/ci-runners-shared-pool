@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 00:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 01:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -46,9 +46,9 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK341`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
-| <sub>`LOOK342`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`LOOK342`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK343`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
-| <sub>`LOOK344`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
+| <sub>`LOOK344`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`LOOK345`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A5 port console data layer (crsp/common model, words, paths)</sub> | <sub>12 Dec ~01:45</sub> | <sub>—</sub> |
 
 </details>
@@ -276,7 +276,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (103)
+## Shipped in the last 48 hours (102)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -385,7 +385,6 @@ gantt
 | <sub>`CRSP790`</sub> | <sub>RELEASE-140: CI shard balance fix (CRSP789 plan P0-P2)</sub> | <sub>RELEASE-140</sub> | <sub>10 Dec 01:28</sub> |
 | <sub>`CRSP791`</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
 | <sub>`CRSP792`</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
-| <sub>`CRSP793`</sub> | <sub>Plugin config: delivery 1.93.0, docs 2.46.3, project-setup 1.29.0</sub> | <sub>RELEASE-141</sub> | <sub>10 Dec 00:59</sub> |
 
 </details>
 
