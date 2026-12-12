@@ -19317,14 +19317,32 @@ components:
       properties:
         name: { type: string }
         running: { type: boolean }
-        cpu_pct: { type: number, description: 'Percent of one CPU core; 200 is two cores. Absent while the container is stopped.' }
-        cpu_limit: { type: number, description: 'Cores its cap allows; absent for no cap.' }
+        cpu_pct:
+          {
+            type: number,
+            description: 'Percent of one CPU core; 200 is two cores. Absent while the container is stopped.',
+          }
+        cpu_limit:
+          { type: number, description: 'Cores its cap allows; absent for no cap.' }
         memory_bytes: { type: integer, format: int64 }
         memory_limit_bytes: { type: integer, format: int64 }
         job_running: { type: boolean }
-        spin_seconds: { type: integer, format: int64, description: 'Seconds it has held high CPU with no job; 0 when it does not.' }
-        spinning: { type: boolean, description: 'True when spin_seconds passed the spin limit (Doctor: machine.pool.spin).' }
-        gave_up: { type: boolean, description: 'True when the container is stopped and crsp stopped trying to start it (Doctor: machine.pool.autostart).' }
+        spin_seconds:
+          {
+            type: integer,
+            format: int64,
+            description: 'Seconds it has held high CPU with no job; 0 when it does not.',
+          }
+        spinning:
+          {
+            type: boolean,
+            description: 'True when spin_seconds passed the spin limit (Doctor: machine.pool.spin).',
+          }
+        gave_up:
+          {
+            type: boolean,
+            description: 'True when the container is stopped and crsp stopped trying to start it (Doctor: machine.pool.autostart).',
+          }
     HealthPoolAutoStart:
       type: object
       required: [container, at, attempt, outcome]
