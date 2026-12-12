@@ -21,7 +21,7 @@ export const where = (): string => last;
 
 export function renderPage(api: MockApi, page: ReactNode, address: string) {
   FakeEventSource.reset();
-  const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
+  const client = createApiClient('http://controller.example.com', api.fetch as typeof fetch);
   return render(
     <MemoryRouter initialEntries={[address]}>
       <ApiProvider client={client}>
