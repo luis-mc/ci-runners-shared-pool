@@ -1828,7 +1828,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Action bar (LOOK333):** an idle bar draws no status text; the status line keeps its place so the buttons do not move.
 - **Chip `toggle` (LOOK318):** the mark of an on/off chip (`data-toggle`).
 - **Live mark (D508):** `TopLiveMark` is the one live mark of the top bar; a page's own `live` stays until the shell moves to it.
-## 140. Run flow
+## 144. Run flow
 
 - **Status:** built (LOOK276, LOOK314; ported by LOOK342), not on a screen yet.
 - **Used for:** the flow of a run: jobs in columns by dependency, a connector from a job to the jobs it needs, like a workflow graph.
@@ -1839,7 +1839,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/RunFlow.tsx`, `packages/ui/src/components.css` (`ds-runflow`)
 - **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-5, CORE-6.
 
-## 141. Run jobs list
+## 145. Run jobs list
 
 - **Status:** built (LOOK276, LOOK295, LOOK302, LOOK309; ported by LOOK342), not on a screen yet.
 - **Used for:** the "All jobs" list of a run, like the sidebar of a job page.
@@ -1850,7 +1850,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/RunJobsList.tsx`, `packages/ui/src/components.css` (`ds-jobslist`)
 - **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-6.
 
-## 142. State board
+## 146. State board
 
 - **Status:** built (LOOK281, LOOK314; ported by LOOK342), not on a screen yet.
 - **Used for:** the one board of Runs and Jobs: columns of states, one card per job or run.
@@ -1861,7 +1861,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Source:** `packages/ui/src/components/StateBoard.tsx`, `packages/ui/src/components.css` (`ds-state-board`)
 - **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-6.
 
-## 143. State swatch
+## 147. State swatch
 
 - **Status:** built (LOOK309, D540; ported by LOOK342), not on a screen yet.
 - **Used for:** the legend of a timeline: each state as a small sample of its own mark, then its word.
@@ -1875,7 +1875,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 ### Amended by LOOK342
 
 - **98 Pool tree:** the row under the pointer or with the focus lights its route, from either tree (`data-lit` on the rows and the wires, `data-active` on the body); the line lane takes the space between the two trees (`fit-content(40%) | 1fr | fit-content(40%)`); a picked row can show its facts and link under itself (`info`). The side pane stays for a caller that gives no `info` (`action`, `facts`). (LOOK314, D512, D547 to D549; CORE-1, CORE-3.)
-## 140. State legend
+## 148. State legend
 
 - **Status:** built (LOOK343, ported from the review prototype, LOOK309, D540); not on a screen yet: the timeline pages place it.
 - **Used for:** the legend of a timeline: five small samples of a bar, each with its word (Waiting, Running, Done, Failed, Not started). Each sample is drawn by the same rules as a bar of that state, so it is right in every scheme and layout (the hatch of waiting, the stripe of running in a one-colour look, the cross-hatch of failed where colour alone cannot tell it).
@@ -1883,6 +1883,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **States:** one per state; `forecast` is the dashed "Not started" bar.
 - **Keyboard and screen reader:** not interactive; the word is the text (CORE-5: state is never colour alone).
 - **Narrow screens:** wraps (UX-49).
+- **Shares:** `StateSwatch.tsx` with 147 State swatch, which draws one sample.
 - **Props:** `StateSwatch`: `state`, `word?`; `StateLegend`: none (the five states, in order).
 - **Source:** `packages/ui/src/components/StateSwatch.tsx`, `components.css` (`.ds-state-swatch`, `.ds-state-legend`)
 - **Rules:** CORE-5, UX-17, UX-55, UX-58, UX-49.

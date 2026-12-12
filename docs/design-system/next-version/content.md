@@ -4674,7 +4674,7 @@ A Setup list passes `fullScreen={false}`: no button and no key `f` (LOOK332).
 
 | Words | Where |
 | --- | --- |
-| Waiting / Running / Done / Failed / Not started | The five samples of the state swatch legend (State swatch, component 143). |
+| Waiting / Running / Done / Failed / Not started | The five samples of the state swatch legend (State swatch, component 147). |
 
 ## Timeline and log words (LOOK343, ported from LOOK276, LOOK297 and LOOK309)
 
@@ -4682,7 +4682,7 @@ The words the ported timeline and log parts draw by default; a page may pass its
 
 | Word | Where |
 |---|---|
-| Waiting; Running; Done; Failed; Not started | The five samples of the state legend (component 140). |
+| Waiting; Running; Done; Failed; Not started | The five samples of the state legend (component 148). |
 | Press a line to see its details. | The timeline's hint under the ruler. |
 | Fold the jobs of {run}; Show the jobs of {run} | The caret of a run header. |
 | Search logs; no match; {n} of {total} | The search of a timeline whose rows open to logs, and its count. |
