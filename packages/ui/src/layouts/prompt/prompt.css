@@ -1155,6 +1155,25 @@
     0 100%
   );
 }
+/* D508: the live mark is the first segment (flat left edge); the version after it is notched like the other segments,
+   so the arrows nest into each other. */
+:root[data-layout='prompt']
+  .ds-header:has(.ds-header__live-chip)
+  .ds-header__group
+  .ds-header__login
+  > .ds-link {
+  --tc-seg: var(--prompt-s1);
+  padding-inline-start: calc(var(--ds-space-2) + 0.75rem);
+  margin-inline-start: calc(-1 * var(--ds-space-3) - 0.5rem);
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.75rem) 0,
+    100% 50%,
+    calc(100% - 0.75rem) 100%,
+    0 100%,
+    0.75rem 50%
+  );
+}
 :root[data-layout='prompt'] .ds-header .ds-usermenu > .ds-button {
   --tc-seg: var(--prompt-s1);
 }
