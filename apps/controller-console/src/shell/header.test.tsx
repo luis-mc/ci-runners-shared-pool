@@ -105,12 +105,21 @@ describe('Pool pages', () => {
   it.each([
     ['/runs', 'Runs sections'],
     ['/jobs', 'Jobs sections'],
-    ['/repositories', 'Repositories sections'],
   ])('%s opens Live', async (from, label) => {
     renderApp(api(), from, { layout: 'current' });
     // CRSP770: Live and History are the page's tab row.
     const tabs = await screen.findByRole('tablist', { name: label });
     expect(within(tabs).getByRole('tab', { name: 'Live', selected: true })).toBeTruthy();
+  });
+
+  // LOOK348 (D534): the live Repositories page has no Live / History tab row; it is the one live list.
+  it('/repositories opens the live repositories page and has no Live / History tab row', async () => {
+    renderApp(api(), '/repositories', { layout: 'current' });
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Repositories' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('tablist', { name: 'Repositories sections' })).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'History' })).toBeNull();
   });
 
   it('opens Queue analysis at /analytics/queue', async () => {

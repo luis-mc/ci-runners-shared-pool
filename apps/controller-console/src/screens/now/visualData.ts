@@ -84,6 +84,7 @@ export function visualJobs(
       id: j.id,
       name: j.job_name,
       state,
+      runTitle: j.run_title,
       repo: j.repository,
       runNumber: j.run_id,
       machineId: j.machine_id,

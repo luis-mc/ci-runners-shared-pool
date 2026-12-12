@@ -1,12 +1,12 @@
 // CRSP732 (WP-A; prototype `reporting11.RepositoriesLiveScreen`): Pool opens here. Every repository with its active runs,
-// waiting jobs and last 10 runs; a repository name opens Runs filtered to it; a row opens that repository's runs on a
-// timeline. Counts come from the live runs and jobs (CRSP728's repository activity replaces the aggregate through
+// waiting jobs and last 10 runs; a row (or its name) opens Timeline filtered to that repository (LOOK316: a row no longer
+// expands, and the Pool filters stay with it). Counts come from the live runs and jobs (CRSP728's repository activity replaces the aggregate through
 // `useRepoActivity`). CRSP770 (owner 08 Dec): the prototype's title line (runs going, jobs waiting, live mark), no
 // sentence under the title and no breadcrumb, Live/History tabs, search, Status chips and the count on one control row.
 import {
+  DateTime,
   Empty,
   FilterBar,
-  Loading,
   Page,
   PageControls,
   PageHeader,
@@ -14,55 +14,45 @@ import {
   PercentMeter,
   Status,
   Table,
+  TextLink,
   useNow,
   type Column,
 } from '@crsp/ui';
+import { useNavigate } from 'react-router-dom';
 import { Load } from '../../../common';
-import { repoShort } from '../../common/format';
-import { HistorySwitch, Reloadable, useListFilters } from '../../common/listParts';
-import { REPOSITORIES_HISTORY, REPOSITORIES_LIVE, RepoLink } from '../../common/links';
+import { dur, repoShort } from '../../common/format';
+import { Reloadable, useListFilters, useNoCrumbs } from '../../common/listParts';
 import { LastResults } from '../../common/marks';
-import { useLiveRuns, useRunsWithJobs } from '../../common/model/hooks';
 import { passRate, plural, useRepoRows, type RepoRow } from '../../common/model/lists';
-import type { RunView } from '../../common/model/types';
-import { RunsTimeline } from '../../common/runsTimeline';
+import { POOL_TIMELINE, withQuery } from '../../common/paths';
 import { repoStatus, type RepoState } from '../../common/states';
 import { fact, liveAt } from '../../common/titleLine';
 import { TOP_WORDS, WORDS } from '../../common/words';
 
-/** The detail under a repository row: its live runs on one clock. */
-function RepoRuns({ repo }: { repo: string }) {
-  const live = useLiveRuns({ repo });
-  return (
-    <Load result={live} what="the runs of this repository" reload={() => undefined}>
-      {(p) =>
-        p.rows.length === 0 ? (
-          <Empty title={WORDS.noRepoRun} />
-        ) : (
-          <RepoRunsTimeline runs={p.rows} repo={repo} />
-        )
-      }
-    </Load>
-  );
-}
-
-function RepoRunsTimeline({ runs, repo }: { runs: readonly RunView[]; repo: string }) {
-  const t = useNow() / 1000;
-  const withJobs = useRunsWithJobs(runs);
-  if (withJobs.state !== 'ready') return <Loading what="Loading the runs" />;
-  return <RunsTimeline runs={withJobs.data} t={t} label={`Runs of ${repoShort(repo)}`} />;
-}
+/** The Status of the shared State: `running` is the repositories with a run going. Any other word is for another view. */
+const STATUS_WORDS: readonly string[] = ['running', 'waiting', 'idle'];
+const statusWord = (state: string): string => (STATUS_WORDS.includes(state) ? state : '');
+const statusOf = (state: string): '' | RepoState => {
+  const w = statusWord(state);
+  return w === 'running' ? 'active' : (w as '' | RepoState);
+};
 
 export function RepositoriesLivePage() {
   return <Reloadable>{(reload) => <RepositoriesLive reload={reload} />}</Reloadable>;
 }
 
 function RepositoriesLive({ reload }: { reload: () => void }) {
+  useNoCrumbs();
   const t = useNow() / 1000;
   const rows = useRepoRows();
+  const navigate = useNavigate();
   const [fv, setFv] = useListFilters();
   const q = fv.q ?? '';
-  const f = (fv.state ?? '') as '' | RepoState;
+  // LOOK316: Status is the shared State: Running and Waiting are the same words on Timeline; Idle only exists here.
+  const f = statusOf(fv.state ?? '');
+  // A repository opens Timeline with the Pool filters now on and its Repository set (a row, its name and Enter agree).
+  const timelineOf = (r: RepoRow): string =>
+    withQuery(POOL_TIMELINE, { ...fv, repo: r.repo });
   return (
     <Page>
       <Load result={rows} what="repositories" reload={reload} heading="Repositories">
@@ -86,7 +76,7 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
               id: 'name',
               header: WORDS.repo,
               grow: 2,
-              cell: (r) => <RepoLink repo={r.repo} />,
+              cell: (r) => <TextLink to={timelineOf(r)}>{repoShort(r.repo)}</TextLink>,
               sort: (r) => r.name,
               title: (r) => r.repo,
               line: 1,
@@ -130,6 +120,26 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
                 ) : (
                   'no run yet'
                 ),
+              sort: (r) => passRate(r.last),
+              secondary: true,
+            },
+            {
+              id: 'took',
+              header: 'Average run',
+              cell: (r) => (r.avgSecs === undefined ? '' : dur(r.avgSecs)),
+              sort: (r) => r.avgSecs ?? 0,
+              secondary: true,
+            },
+            {
+              id: 'when',
+              header: 'Last run ended',
+              cell: (r) =>
+                r.lastEndedAt === undefined ? (
+                  'never'
+                ) : (
+                  <DateTime value={r.lastEndedAt * 1000} />
+                ),
+              sort: (r) => r.lastEndedAt ?? 0,
               secondary: true,
             },
           ];
@@ -142,11 +152,6 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
                   fact(queued, TOP_WORDS.jobsWaiting, 'warning'),
                 ]}
                 live={liveAt(t)}
-              />
-              <HistorySwitch
-                live={REPOSITORIES_LIVE}
-                history={REPOSITORIES_HISTORY}
-                label="Repositories sections"
               />
               <PageControls>
                 <FilterBar
@@ -162,9 +167,9 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
                       label: WORDS.status,
                       kind: 'chips',
                       allLabel: 'All',
-                      value: f,
+                      value: statusWord(fv.state ?? ''),
                       options: [
-                        { value: 'active', label: 'Running' },
+                        { value: 'running', label: 'Running' },
                         { value: 'waiting', label: 'Waiting' },
                         { value: 'idle', label: 'Idle' },
                       ],
@@ -185,11 +190,7 @@ function RepositoriesLive({ reload }: { reload: () => void }) {
                     rowKey={(r) => r.repo}
                     rowLabel={(r) => r.name}
                     fold="lines"
-                    detail={{
-                      label: 'Runs',
-                      rowOpen: true,
-                      render: (r) => <RepoRuns repo={r.repo} />,
-                    }}
+                    onPress={(r) => void navigate(timelineOf(r))}
                   />
                 )}
               </Pane>
