@@ -16,7 +16,9 @@
   --rdr-ring-hot: var(--ds-color-border);
   --rdr-grid: color-mix(in srgb, var(--ds-color-border) 14%, transparent);
   /* One unit of map text: 22 user units at the default Text size. */
-  --rdr-u: calc(var(--ds-size-3) * 1.6);
+  /* the map's text keeps its size on screen: `--rdr-k` (1260 / the drawing's width in px, set by the map) turns the label
+     size into user units, so labels never shrink with the drawing; the smallest is 0.9 of a label (12 px) */
+  --rdr-u: calc(var(--ds-size-3) * var(--rdr-k, 1.6));
 }
 
 /* what a tone means: the colour a node, a chip, a tile or the pane takes */
@@ -214,13 +216,21 @@
   align-items: center;
 }
 :root .rdr-stage {
+  /* LOOK279: the drawing is as wide as the frame (from 700 px, one unit one pixel: text keeps its size, the distances
+     adapt); a band above it is the corner of Pause, so no rim label can sit under the button. "Open full size" (a
+     phone) shows the native 1260 and pans. */
+  inline-size: 100%;
+  overflow-x: auto;
+  padding-block-start: 3.25rem;
+  margin-inline: auto;
   position: relative;
   background-color: var(--rdr-scope);
   background-image:
     linear-gradient(var(--rdr-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--rdr-grid) 1px, transparent 1px);
   background-size: 32px 32px;
-  border: 1px solid var(--ds-color-border);
+  /* LOOK321: the shared view frame draws the only border; the map sits in it without a card of its own */
+  border: 0;
   min-height: 15rem;
 }
 :root .rdr-ws[data-view='map'] .rdr-stage {
@@ -228,11 +238,15 @@
 }
 :root .rdr-svg {
   display: block;
-  width: 100%;
-  height: auto;
-  max-height: none;
-  min-height: 20rem;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  min-height: 0;
   margin: 0 auto;
+}
+:root .rdr-stage[data-full] .rdr-svg {
+  inline-size: 1260px;
+  block-size: 1000px;
 }
 :root .rdr-ws__side {
   min-width: 0;
@@ -433,6 +447,13 @@
   stroke: var(--ds-color-primary);
   stroke-width: 2;
 }
+:root .rdr-wires line[data-k='repo'] {
+  /* LOOK319: the connection of a highlighted job to its repository: thin, dotted, muted */
+  stroke: var(--ds-color-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--ds-dash-dotted);
+  stroke-linecap: round;
+}
 :root .rdr-wires line[data-k='ticket'] {
   stroke: var(--ds-color-needs-you);
   stroke-width: 2;
@@ -560,16 +581,16 @@
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-sysname {
-  font-size: calc(var(--rdr-u) * 0.727);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-gate text {
-  font-size: calc(var(--rdr-u) * 0.727);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-pool__name {
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-pool__label {
-  font-size: calc(var(--rdr-u) * 0.727);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-glyph {
   font-size: calc(var(--rdr-u) * 0.955);
@@ -581,13 +602,18 @@
   font-size: var(--rdr-u);
 }
 :root .rdr-svg .rdr-name--small {
-  font-size: calc(var(--rdr-u) * 0.773);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 :root .rdr-svg .rdr-num {
-  font-size: calc(var(--rdr-u) * 0.727);
+  /* LOOK321: the load word ("CPU 36%") is a little smaller than the names so it fits the pie */
+  font-size: max(11px, calc(var(--rdr-u) * 0.8));
+}
+:root .rdr-svg .rdr-num[data-short='true'] {
+  /* the one-letter word at the small scale also takes a smaller size */
+  font-size: calc(var(--rdr-u) * 0.62);
 }
 :root .rdr-svg .rdr-callout text {
-  font-size: calc(var(--rdr-u) * 0.864);
+  font-size: max(12px, calc(var(--rdr-u) * 0.9));
 }
 
 /* ------------------------------------------------------------------------------------ Where the jobs are */
@@ -856,9 +882,39 @@
 }
 
 /* ------------------------------------------------------------------------------------ widths */
-@media (min-width: 1100px) {
-  :root .rdr-ws {
-    grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 27.5rem);
+/* LOOK276 (D512): no column at the side. The drawing takes the full width; Pause sits in its top-left corner and a picked
+   node shows a small card in its top-right corner (below the drawing on a phone). */
+:root .rdr-stage__pause {
+  position: absolute;
+  inset-block-start: var(--ds-space-2);
+  inset-inline-start: var(--ds-space-2);
+  z-index: var(--ds-z-base);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+}
+:root .rdr-ws__card {
+  position: absolute;
+  inset-block-start: var(--ds-space-2);
+  inset-inline-end: var(--ds-space-2);
+  z-index: var(--ds-z-base);
+  inline-size: clamp(15rem, 26%, 21rem);
+  max-block-size: calc(100% - var(--ds-space-4));
+  overflow: auto;
+}
+:root .rdr-ws__card .ds-detail {
+  border-top: 4px solid var(--t, var(--ds-color-border));
+  border-radius: 0;
+  background: var(--ds-color-surface);
+  font-size: var(--ds-size-2);
+}
+@media (max-width: 699px) {
+  :root .rdr-ws__card {
+    position: static;
+    inline-size: auto;
+    max-block-size: none;
+    margin: var(--ds-space-2);
   }
 }
 @media (max-width: 899px) {
@@ -949,4 +1005,333 @@
 }
 :root .rdr-trio > .ds-pane:has(> h3.ds-pane__title) > .ds-pane__body {
   padding-block-start: 0;
+}
+
+/* a phone: the whole drawing scales to the frame, text included; "Open full size" shows it at its own size to pan */
+@media (max-width: 700px) {
+  :root .rdr-stage:not([data-full]) {
+    overflow-x: clip;
+  }
+  :root .rdr-stage:not([data-full]) .rdr-svg {
+    inline-size: 100%;
+    block-size: auto;
+    min-height: 20rem;
+  }
+}
+:root .rdr-stage__full {
+  display: none;
+}
+@media (max-width: 700px) {
+  :root .rdr-stage__full {
+    display: block;
+    position: absolute;
+    inset-block-start: var(--ds-space-2);
+    inset-inline-end: var(--ds-space-2);
+  }
+}
+
+/* `--rdr-u` is resolved where it is used, so the map's own `--rdr-k` reaches it */
+:root .rdr-svg {
+  --rdr-u: calc(var(--ds-size-3) * var(--rdr-k, 1.6));
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   LOOK315 (D546), LOOK319 (D555, D556): the Radar's motion, like an air-traffic screen. Three kinds, each its own switch in
+   the page's filter line, all on by default: Trails (a job is a blip that moves inward and leaves a fading track), Progress
+   rings on busy runners, and a Sweep that lights each blip as it passes. No streaming dots. The positions come from the
+   page's clock in `OrbitMotion.tsx`; this block only paints them, with the colour and time tokens. Reduced motion (UX-106):
+   no sweep, travel or fading is drawn; blips are steady, a track is one faint line, the progress ring keeps its value.
+   ------------------------------------------------------------------------------------------------------------------ */
+:root .rdr-motion {
+  pointer-events: none;
+}
+:root .rdr-motion [data-dim='true'] {
+  opacity: 0.32;
+}
+/* a job drawn flying is hidden where its state would put it, until it has arrived */
+:root .rdr-tok[data-flight] {
+  opacity: 0;
+  transition: none;
+}
+:root .rdr-fly rect {
+  fill: var(--rdr-tile);
+  stroke: var(--t);
+  stroke-width: 2;
+}
+:root .rdr-fly .rdr-glyph {
+  fill: var(--t);
+  font-weight: 700;
+}
+:root .rdr-blip {
+  fill: color-mix(in srgb, var(--ds-color-primary) 30%, transparent);
+  stroke: var(--ds-color-primary);
+  stroke-width: 2;
+}
+:root .rdr-slot-lit {
+  fill: color-mix(in srgb, var(--ds-color-primary) 35%, transparent);
+  stroke: var(--ds-color-primary);
+  stroke-width: 3;
+}
+:root .rdr-trail__pt {
+  fill: var(--ds-color-primary);
+}
+:root .rdr-trail__line {
+  fill: none;
+  stroke: var(--ds-color-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+  opacity: 0.3;
+}
+:root .rdr-arc rect {
+  fill: none;
+  stroke-width: 2.5;
+}
+:root .rdr-arc__track {
+  stroke: var(--ds-color-divider);
+}
+:root .rdr-arc__fill {
+  stroke: var(--ds-color-primary);
+}
+:root .rdr-arc[data-over='true'] .rdr-arc__fill {
+  stroke: var(--ds-color-needs-you);
+}
+:root .rdr-sweep__line {
+  stroke: var(--ds-color-primary);
+  stroke-width: 2;
+  opacity: 0.85;
+}
+:root .rdr-sweep__trail {
+  fill: var(--ds-color-primary);
+  opacity: 0.1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .rdr-fly,
+  :root .rdr-slot-lit,
+  :root .rdr-sweep {
+    display: none;
+  }
+  :root .rdr-tok[data-flight] {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   LOOK320 (owner 11 Dec): the Radar read by distance from the centre, which is progress, and by angle, which is where.
+   Bands by state, outside in: WAITING (the seven step rings, Labels outermost, Runner innermost, each labelled in the
+   gutter at the top with its number, name and count, in its step box's colour), RUNNING (each machine's slice of the pie
+   runs out as a wedge, one sub-wedge per runner slot: idle dim, busy lit), and DONE (a thin ring round the pool where a
+   finished job's result mark fades). A ring and its step box are one: hovering either lights both and the jobs on it.
+   ------------------------------------------------------------------------------------------------------------------ */
+:root .rdr-svg .rdr-sysname {
+  font-size: max(11px, calc(var(--rdr-u) * 0.8));
+}
+:root .rdr-mslice {
+  fill: none;
+  stroke: var(--rdr-ring);
+  stroke-width: 1;
+}
+:root .rdr-band-edge,
+:root .rdr-done-edge {
+  fill: none;
+  stroke: var(--rdr-ring);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+/* owner 11 Dec: at rest the step rings are thin and muted and run the full circle; a ring whose jobs need you keeps a
+   faint red tint so it is never lost; the pulse (below) brightens each ring in turn */
+:root .rdr-gate circle,
+:root .rdr-svg .rdr-band-edge {
+  fill: none;
+  stroke: var(--rdr-ring);
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+:root .rdr-gate[data-bad='true'] circle {
+  stroke: color-mix(in srgb, var(--ds-color-problem) 45%, var(--rdr-ring));
+  stroke-width: 1.5;
+}
+:root .rdr-pulse {
+  pointer-events: none;
+}
+:root .rdr-pulse circle {
+  fill: none;
+  stroke-width: 2.5;
+  stroke: var(--ds-color-primary);
+}
+:root .rdr-pulse circle[data-tone='needs-you'] {
+  stroke: var(--ds-color-needs-you);
+}
+:root .rdr-pulse circle[data-tone='problem'] {
+  stroke: var(--ds-color-problem);
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, var(--ds-color-problem) 70%, transparent)
+  );
+}
+:root .rdr-pulse circle[data-tone='off'] {
+  stroke: var(--ds-color-text-muted);
+  stroke-width: 1.5;
+}
+:root .rdr-arcpath {
+  fill: none;
+  stroke: none;
+}
+:root .rdr-sweep-links line {
+  /* the sweep-lit connection of a job to its repository: the dotted repository line, fading with the blip */
+  stroke: var(--ds-color-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--ds-dash-dotted);
+  stroke-linecap: round;
+}
+:root .rdr-arcchip {
+  fill: none;
+  stroke: var(--rdr-scope);
+  stroke-width: max(15px, calc(var(--rdr-u) * 1.05));
+  stroke-linecap: round;
+}
+:root .rdr-gate[data-on='true'] circle,
+:root .rdr-gate[data-hot='true'] circle {
+  stroke: var(--ds-color-primary);
+  stroke-width: 3;
+}
+:root .rdr-gate-hits .rdr-gate__hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  filter: none;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+:root .rdr-svg .rdr-gate .rdr-gate__label {
+  font-size: max(11px, calc(var(--rdr-u) * 0.72));
+  fill: var(--ds-color-text-muted);
+  font-weight: 700;
+  stroke: none;
+  cursor: pointer;
+}
+:root .rdr-svg .rdr-gate__n {
+  fill: var(--ds-color-primary);
+}
+:root .rdr-svg .rdr-gate[data-open='true'] .rdr-gate__count {
+  fill: var(--ds-color-needs-you);
+}
+:root .rdr-svg .rdr-gate[data-bad='true'] .rdr-gate__count {
+  fill: var(--ds-color-problem);
+}
+:root .rdr-svg .rdr-gate[data-hot='true'] .rdr-gate__label,
+:root .rdr-svg .rdr-gate[data-on='true'] .rdr-gate__label {
+  fill: var(--ds-color-text);
+}
+:root .rdr-svg .rdr-band {
+  font-size: max(11px, calc(var(--rdr-u) * 0.72));
+  fill: var(--ds-color-text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  stroke: none;
+}
+:root .rdr-svg .rdr-band__count {
+  fill: var(--ds-color-text);
+}
+/* the runners: sub-wedges of each machine's wedge in the RUNNING band */
+:root .rdr-cell path {
+  fill: color-mix(in srgb, var(--ds-color-text) 3%, transparent);
+  stroke: var(--rdr-ring);
+  stroke-width: 1;
+}
+:root .rdr-cell[data-held='true'] path {
+  fill: color-mix(in srgb, var(--ds-color-note) 22%, transparent);
+  stroke: var(--ds-color-note);
+  stroke-width: 1.5;
+}
+/* a waiting job on its ring: its box carries the step's mark; a stuck one stands out, the jobs of a lit ring are lit */
+:root .rdr-tok__stuck {
+  fill: none;
+  stroke: var(--t);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--t) 70%, transparent));
+}
+:root .rdr-tok[data-stuck='true'] .rdr-tok__in > rect {
+  stroke-width: 3;
+}
+:root .rdr-tok[data-hot='true'] .rdr-tok__in > rect {
+  stroke: var(--ds-color-primary);
+  stroke-width: 3;
+}
+:root .rdr-tok[data-gate='7'] .rdr-tok__in > rect {
+  /* step 7, Starting: at the outer lip of its runner wedge, a dashed outline that turns while the runner starts */
+  stroke-dasharray: 4 3;
+  animation: rdr-starting var(--ds-duration-loop) linear infinite;
+}
+@keyframes rdr-starting {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+:root .rdr-cell[data-starting='true'] path {
+  stroke: var(--ds-color-needs-you);
+  stroke-dasharray: 4 3;
+}
+:root .rdr-cell[data-hot='true'] path {
+  stroke: var(--ds-color-primary);
+  stroke-width: 3;
+}
+:root .rdr-gates button[data-hot='true'] {
+  box-shadow: inset 0 0 0 2px var(--ds-color-primary);
+}
+/* the DONE ring: result marks in the result colour (passed, failed, cancelled) */
+:root .rdr-done__hit {
+  fill: transparent;
+}
+:root .rdr-done[data-shape='ok'] .rdr-done__mark {
+  fill: var(--t);
+}
+:root .rdr-done[data-shape='fail'] .rdr-done__mark {
+  fill: none;
+  stroke: var(--t);
+  stroke-width: 2.5;
+}
+:root .rdr-done[data-shape='off'] .rdr-done__mark {
+  fill: none;
+  stroke: var(--t);
+  stroke-width: 1.5;
+}
+:root .rdr-legend {
+  margin: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font-size: var(--ds-size-2);
+  color: var(--ds-color-text-muted);
+}
+:root .rdr-legend__item {
+  white-space: nowrap;
+  margin-inline-start: var(--ds-space-2);
+  color: var(--ds-color-text);
+}
+:root .rdr-legend__item > span[aria-hidden] {
+  color: var(--t);
+}
+/* a job that moved to a new ring, flashing once as the sweep passes */
+:root .rdr-advance {
+  fill: none;
+  stroke: var(--ds-color-primary);
+  stroke-width: 3;
+}
+:root .rdr-arc circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .rdr-advance {
+    display: none;
+  }
+  /* no pulse: each ring keeps a soft tint of its severity instead */
+  :root .rdr-gate[data-open='true'] circle {
+    stroke: color-mix(in srgb, var(--ds-color-needs-you) 45%, var(--rdr-ring));
+    stroke-width: 1.5;
+  }
+  :root .rdr-gate[data-bad='true'] circle {
+    stroke: color-mix(in srgb, var(--ds-color-problem) 55%, var(--rdr-ring));
+  }
+  :root .rdr-tok[data-gate='7'] .rdr-tok__in > rect {
+    animation: none;
+  }
 }

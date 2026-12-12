@@ -84,6 +84,7 @@ The steps in words:
 5. The first-run checklist then leads through two more wizards: add the first machine, and turn the pool on for the first repository.
 6. After that, the console opens on the overview. A live event stream keeps every screen current.
 7. When the session ends, the console says so over the current page. The user signs in again and comes back to the same page.
+8. The ten layouts draw the Radar, the Pool map and the Runs board as the approved prototype does (LOOK351): the Radar lights a node's route in both directions and draws the Waiting, Running and Done bands; the Bulletin Pool map has no box of its own, opens a picked row in place and can hide its view switch; the running state has its own colour in every layout. Layout CSS stays under `packages/ui/src/layouts/`; every layout uses the one shared frame.
 
 ## 4. Screens and states
 

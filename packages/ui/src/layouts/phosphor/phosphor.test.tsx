@@ -116,3 +116,10 @@ describe('Phosphor preview', () => {
       );
   });
 });
+
+describe('Phosphor running tokens (LOOK351)', () => {
+  it('sets the running tokens and the dimmer stripe colour in all four blocks', () => {
+    expect(tokens.match(/--ds-color-running:/g)).toHaveLength(4);
+    expect(tokens.match(/--ds-color-running-alt:/g)).toHaveLength(4);
+  });
+});
