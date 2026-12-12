@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 20:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 21:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (79)
+## Shipped in the last 48 hours (78)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -374,7 +374,6 @@ gantt
 | <sub>`CRSP803`</sub> | <sub>Pool container restart killed comics jobs; stale runner restart loop</sub> | <sub>—</sub> | <sub>10 Dec 21:23</sub> |
 | <sub>`CRSP807`</sub> | <sub>RELEASE-152: pool runner repairs after VM crashes, Windows list right</sub> | <sub>RELEASE-152</sub> | <sub>10 Dec 21:23</sub> |
 | <sub>`CRSP808`</sub> | <sub>Pool runner repairs: sync, damaged runner set aside, Windows RX list right</sub> | <sub>CRSP807</sub> | <sub>10 Dec 21:23</sub> |
-| <sub>`LOOK277`</sub> | <sub>Prototype: Repositories as one table, Live/History tabs dropped (D513)</sub> | <sub>—</sub> | <sub>10 Dec 21:08</sub> |
 
 </details>
 
