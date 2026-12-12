@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 20:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 20:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (88)
+## Shipped in the last 48 hours (80)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -376,14 +376,6 @@ gantt
 | <sub>`CRSP808`</sub> | <sub>Pool runner repairs: sync, damaged runner set aside, Windows RX list right</sub> | <sub>CRSP807</sub> | <sub>10 Dec 21:23</sub> |
 | <sub>`LOOK277`</sub> | <sub>Prototype: Repositories as one table, Live/History tabs dropped (D513)</sub> | <sub>—</sub> | <sub>10 Dec 21:08</sub> |
 | <sub>`LOOK276`</sub> | <sub>Flow view: run job graph (needs arrows, matrix box) on Runs tab + run page</sub> | <sub>—</sub> | <sub>10 Dec 20:20</sub> |
-| <sub>`LOOK240`</sub> | <sub>Themes as CSS prototype: layout + colour scheme = Theme, same content</sub> | <sub>—</sub> | <sub>10 Dec 20:17</sub> |
-| <sub>`LOOK262`</sub> | <sub>Themes port G2a: Terminal, Radar, Bulletin, Phosphor, Neon looks</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:17</sub> |
-| <sub>`LOOK263`</sub> | <sub>Themes port G2b: Gates, Prompt, Mission, Pixel, Worksheet looks</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:17</sub> |
-| <sub>`LOOK264`</sub> | <sub>Themes as CSS port G3: 13 shared views on Runs and Jobs</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:17</sub> |
-| <sub>`LOOK265`</sub> | <sub>Themes as CSS port G4: Layout + Colour scheme pickers, look reset, Go default</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:17</sub> |
-| <sub>`LOOK260`</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:16</sub> |
-| <sub>`LOOK261`</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:16</sub> |
-| <sub>`LOOK266`</sub> | <sub>Themes as CSS in the console (LOOK240 port)</sub> | <sub>RELEASE-142</sub> | <sub>10 Dec 20:16</sub> |
 
 </details>
 
