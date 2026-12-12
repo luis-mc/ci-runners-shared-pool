@@ -39,7 +39,7 @@ func realController(t *testing.T) (*controller, http.Handler) {
 	cfg := config.Config{DataDir: dir, ListenAddr: "127.0.0.1:8460"}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 
-	db, err := store.Open(ctx, dir)
+	db, err := store.OpenForTests(ctx, dir)
 	if err != nil {
 		t.Fatal(err)
 	}
