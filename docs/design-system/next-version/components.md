@@ -18,6 +18,7 @@ One numbered section per shared component. A part that nearly fits is extended w
 - **Used for:** moving between the main areas, and showing the path back up. The console has exactly seven areas: Overview, Shared Pool, Repositories, Jobs, Doctor, Settings, Help (LOOK44). An area with parts (Shared Pool, Jobs, Settings) shows them as one tab row (component 3) under the menu, never as more menu items.
 - **Looks:** a row of the main areas, starting on the frame edge, with the current one marked as a tab is marked: bold primary text and a 3 px underline, never a box (UX-69). A quiet trail of links shows the path back up. The top bar above it holds the product name and status on the left and Commands and the login on the right inside the same frame; at phone width it is two lines, name and login, then status and Commands. On a phone the areas are one Menu button (`TopMenuButton`), its box on the same frame edge as the title and the tab row; it opens the list under it (UX-15, UX-69). LOOK36.
 - **Rail menu (CRSP472, D161):** `TopMenu placement="rail"`. Wide (1024 px and up) it is a column at the left (`Frame menuPlacement="rail"`), each area a number, an optional glyph and its label, with the sub-pages (`NavItem.pages`) listed under the current area only. On a tablet (768 to 1023 px) it is one row of tabs and the sub-pages a second row. On a phone (under 768 px) it is one Menu button that opens the list; Esc closes it and the focus goes back to the button, and following a link closes it. The open area is marked by `aria-current` only. Keys: Up and Down (Left and Right on a row) move along it, Home and End jump, and the digits 1 to 9 open that area unless the user is typing; `numberKeys` turns the digits off, and they are off by default for `placement="top"`. `NavItem.glyph` and `numberKeys` also work in the top row. The top row without them is as before. A layout restyles the rail with its own CSS.
+- **No breadcrumb (D493, LOOK310):** no page and no layout draws a breadcrumb or a trail of links. The lit menu area and its tab row say where the page is; a run or job page lights its Pool tab (Timeline), which is the way up. The shared `Breadcrumbs` and `FrameCrumb` parts are removed. The Radar frame draws its prompt line (`❯ crsp <Area > Page> <address>`) only when it has its command field (`commands`).
 - **Place (CRSP511):** `Frame` takes an optional `place`: the trail of the page (area first, each step up a link, the page itself last) and its address. A layout that draws a place bar or a breadcrumb reads it (Bulletin: a blue bar under the menu and the shared `Breadcrumbs` over the page, left out when the page draws its own); a layout that does not leaves it unused. A layout entry may set `numberKeys`, and the shell then passes `TopMenu numberKeys` in the top row.
 - **One breadcrumb (CRSP715, component 112, UX-112):** the frame draws the one trail of the screen from `place`, in every layout (`placeInBand` says the layout draws it in its own place band); a page draws no `Breadcrumbs` and no Back link.
 - **Source:** `packages/ui/src/components/Shell.tsx` (`Header`, `TopMenu`, `TopMenuButton`, `Frame`)
@@ -1665,7 +1666,7 @@ button[aria-checked="true"] { /* pressed = filled */ }
 ## 133. Setting row
 
 - **Status:** proposed (CRSP724, ported from the review prototype, LOOK211); built in `packages/ui`; the owner approves this entry.
-- **Used for:** a setting that has a pool default (runner, machine, repository pages): the field on the left, the pool default and "Same as default" or "Use the default" on the right.
+- **Used for:** a setting that has a pool default (runner, machine, repository pages): the field on the left, the pool default and, only when the value differs, "Use the default" on the right (LOOK330: a value at its default adds no "Same as default" line).
 - **Anatomy and looks:** `SettingRows` lays rows in columns that fill the pane.
 - **States:** as the words and data the page passes; loading, empty and failed are drawn by the page around it (components 19).
 - **Keyboard and screen reader:** every control is a real button or link with a name; state is never colour alone (CORE-5).
@@ -1776,3 +1777,120 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Component 3 Tabs (view tab row):** see 139 Picture views.
 - **Components 94, 95, 96 (Look settings):** the first two rows are **Layout** (94, the 10 layouts with their picture) and **Colour scheme** (one list of 21 schemes, with 95 swatches drawn in each scheme's own colours; LOOK287), each applied at once to the whole page as the live preview and saved; a line under them names the Theme (*Theme: Terminal · Dracula*). Picking a layout applies the layout's own scheme `<slug>-default` (LOOK286); a scheme picked after it stays. With no record the defaults are Terminal and Dracula (D469).
 
+
+## 140. View frame
+
+- **Status:** proposed (LOOK341, ported from the review prototype: LOOK283, LOOK314, LOOK318, LOOK332); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the ONE frame of every Pool view (Timeline, Board, Radar, Pool map, History) and of a Setup list: the same titled pane under the same control lines.
+- **Anatomy and looks:** line 1 is the view's switch (`switcher`, Runs | Jobs) at the start and *Full screen* with the key `f` at the end; line 2 is the filter bar (`controls`); then one pane (`title`, `count`) holding the view. The two lines never share a row. Full screen shows only the view: the browser's Fullscreen API on the frame, or, when it refuses, a fixed layer over the window. Esc, the same button (*Exit full screen*) or `f` leave it and focus returns to the button.
+- **States:** closed, full screen by the browser, full screen by the layer. `fullScreen={false}` (a Setup list, LOOK332): no button, no key `f`; the switch, if any, stays on line 1.
+- **Keyboard and screen reader:** `f` is ignored in a text box and with Ctrl, Meta or Alt; the button says `aria-pressed`; the pane is a named region (CORE-5).
+- **Narrow screens:** the button wraps onto its own line; nothing scrolls sideways (UX-49).
+- **Props:** `title`, `count?`, `words`, `switcher?`, `controls?`, `fullScreen?` (default true), children. `filterLine(filters)` names what each filter is set to.
+- **Source:** `packages/ui/src/components/ViewFrame.tsx`, `components.css` (`.ds-view-frame`)
+- **Rules:** CORE-1, CORE-3, CORE-5, UX-16, UX-49.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+## 141. Side frame
+
+- **Status:** proposed (LOOK341, ported from LOOK295, LOOK296, LOOK305, LOOK308); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the frame of a run or job page: a list at the side and the picked thing beside it.
+- **Anatomy and looks:** from 761 px the list is a column at the start; under it the list is one block on top that folds behind a button (`toggle`), then the content. The list stays in view (sticky) while it fits the window and scrolls with the page when taller; a rule and a section gap set the page header apart from the frame.
+- **Keyboard and screen reader:** the list is a `nav` named by `label`; the fold button says `aria-expanded`.
+- **Props:** `side`, `label`, `toggle`, children.
+- **Source:** `packages/ui/src/components/SideFrame.tsx`, `components.css` (`.ds-sideframe`)
+- **Rules:** CORE-1, CORE-3, UX-49.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+## 142. Info panel
+
+- **Status:** proposed (LOOK341, ported from LOOK311, D541, D542); built in `packages/ui`; the owner approves this entry.
+- **Used for:** the Info tab of a run and of a job: one layout for both.
+- **Anatomy and looks:** groups (`title`, `items` of name and value, or a `part` that draws its own pane such as a table). Short groups stand side by side on a wide screen (`PaneColumns`) and one above the other on a phone; a group with a table takes the full width. One label column for every group, labels and values on one baseline, token spacing; a group with no items and no part is left out.
+- **Props:** `groups`.
+- **Source:** `packages/ui/src/components/InfoPanel.tsx`, `components.css` (`.ds-info-panel`)
+- **Rules:** CORE-3, CORE-5, UX-16, UX-49.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+## 143. Action slot and fixed cluster
+
+- **Status:** proposed (LOOK341, ported from LOOK314, D547 to D549); built in `packages/ui`; the owner approves this entry.
+- **Used for:** a page header's action row. `Cluster` with `fixed` keeps one arrangement: one line from 600 px, two equal columns below, whatever buttons are in it. An action that exists only in some states (Debug shell) sits in an `ActionSlot`: it fills the place when it exists; when it does not, the place stays empty at the size of a button with the `reserve` label, hidden from a screen reader, so the buttons beside it never move and the row never changes height (UX-3).
+- **Props:** `Cluster fixed`; `ActionSlot reserve`, children.
+- **Source:** `packages/ui/src/components/layout.tsx`, `components.css` (`.ds-cluster[data-fixed]`, `.ds-action-slot`)
+- **Rules:** UX-3, UX-16, CORE-3.
+- **Guard:** `packages/ui/src/components/FrameParts341.test.tsx`
+
+### Amended by LOOK341
+
+- **Filter bar, `kind: 'toggle'` (LOOK314, D549; LOOK318):** one chip with a count: `options[0]` is its answer; pressed it sets the filter to that value, pressed again clears it. The chip draws a mark (check when on, empty circle when off) so the state never rests on colour alone. Toggles that follow each other with the same `group` stand under one small name. `visibleCount` leaves the count out when it only repeats the number on the lit chip; a screen turns it on with `dedupeCount`.
+- **Pane, `plain` (LOOK311, D545):** the content of a tab: no frame, no title and no padding; the title still names the region.
+- **Action bar (LOOK333):** an idle bar draws no status text; the status line keeps its place so the buttons do not move.
+- **Chip `toggle` (LOOK318):** the mark of an on/off chip (`data-toggle`).
+- **Live mark (D508):** `TopLiveMark` is the one live mark of the top bar; a page's own `live` stays until the shell moves to it.
+## 144. Run flow
+
+- **Status:** built (LOOK276, LOOK314; ported by LOOK342), not on a screen yet.
+- **Used for:** the flow of a run: jobs in columns by dependency, a connector from a job to the jobs it needs, like a workflow graph.
+- **Looks:** columns from the shared `layoutGraph` of the job graph; SVG connectors measured from the real boxes, so a box that opens still joins; three or more jobs of one matrix fold into one box with *Show all jobs*; a job that waits for another is hatched and says so; status is the shared glyph plus a word, never colour alone (UX-58). The box under the pointer or with the focus lights its lines and the boxes at their other ends in `--ds-color-primary` (`data-lit`, `data-active`); the other lines step back. Below 600 px the columns stack and each job says *after: a, b*; no connectors.
+- **Props:** `nodes`, `edges`, `words` (group, show, hide, blocked, after, label), `empty`. A node has `status`, `word`, `sub`, `group`, `blocked`, `current`, `onOpen`.
+- **States:** empty, folded group, open group, blocked, current, hot or focused, failed, running.
+- **Layouts:** all; the page passes data only.
+- **Source:** `packages/ui/src/components/RunFlow.tsx`, `packages/ui/src/components.css` (`ds-runflow`)
+- **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-5, CORE-6.
+
+## 145. Run jobs list
+
+- **Status:** built (LOOK276, LOOK295, LOOK302, LOOK309; ported by LOOK342), not on a screen yet.
+- **Used for:** the "All jobs" list of a run, like the sidebar of a job page.
+- **Looks:** jobs in run order, each a button with its status glyph and word; three or more jobs of one matrix fold into one row with a chevron and the worst state (the folding rule of Run flow); the job on show is marked (`aria-current`); an optional lead entry (the run's summary) above the jobs shows the run's own state, read from the jobs with `runState` when the caller gives none.
+- **Props:** `nodes`, `label`, `empty`, `groupText`, `groupTitle`, `lead`.
+- **States:** empty, folded group, open group (opens by itself when it holds the current job), current, lead current.
+- **Layouts:** all.
+- **Source:** `packages/ui/src/components/RunJobsList.tsx`, `packages/ui/src/components.css` (`ds-jobslist`)
+- **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-6.
+
+## 146. State board
+
+- **Status:** built (LOOK281, LOOK314; ported by LOOK342), not on a screen yet.
+- **Used for:** the one board of Runs and Jobs: columns of states, one card per job or run.
+- **Looks:** a column per state with its title and the full count in the heading, even when fewer cards are drawn; a card is a link to its page: the state icon and name, then up to two short lines; a failed card is red; an empty column says why in one line. Columns stack in a narrow container (below 700 px).
+- **Props:** `label`, `columns` (`id`, `title`, `count`, `cards`, `emptyText`; a card has `id`, `to`, `title`, `status`, `word`, `lines`).
+- **States:** empty column, waiting, running, done, failed.
+- **Layouts:** all; pages pass data only.
+- **Source:** `packages/ui/src/components/StateBoard.tsx`, `packages/ui/src/components.css` (`ds-state-board`)
+- **Rules:** UX-58, UX-17, CORE-1, CORE-3, CORE-6.
+
+## 147. State swatch
+
+- **Status:** built (LOOK309, D540; ported by LOOK342), not on a screen yet.
+- **Used for:** the legend of a timeline: each state as a small sample of its own mark, then its word.
+- **Looks:** the sample is drawn by the same rules as a bar of that state (`ds-state-swatch` shares the rules of the bars), so it is right in every scheme: the hatch of waiting, the stripe of running in a one-colour look, the cross-hatch of failed where colour alone cannot tell it, the dashed line of not started.
+- **Props:** `state` (waiting, running, ok, failed, forecast), `word` (default from `SWATCH_WORDS`).
+- **States:** the five states.
+- **Layouts:** all.
+- **Source:** `packages/ui/src/components/StateSwatch.tsx`, `packages/ui/src/components.css` (`ds-state-swatch`)
+- **Rules:** UX-58, UX-60, CORE-1, CORE-5.
+
+### Amended by LOOK342
+
+- **98 Pool tree:** the row under the pointer or with the focus lights its route, from either tree (`data-lit` on the rows and the wires, `data-active` on the body); the line lane takes the space between the two trees (`fit-content(40%) | 1fr | fit-content(40%)`); a picked row can show its facts and link under itself (`info`). The side pane stays for a caller that gives no `info` (`action`, `facts`). (LOOK314, D512, D547 to D549; CORE-1, CORE-3.)
+## 148. State legend
+
+- **Status:** built (LOOK343, ported from the review prototype, LOOK309, D540); not on a screen yet: the timeline pages place it.
+- **Used for:** the legend of a timeline: five small samples of a bar, each with its word (Waiting, Running, Done, Failed, Not started). Each sample is drawn by the same rules as a bar of that state, so it is right in every scheme and layout (the hatch of waiting, the stripe of running in a one-colour look, the cross-hatch of failed where colour alone cannot tell it).
+- **Anatomy and looks:** a row of samples; a sample is its mark, then its word. Tokens only.
+- **States:** one per state; `forecast` is the dashed "Not started" bar.
+- **Keyboard and screen reader:** not interactive; the word is the text (CORE-5: state is never colour alone).
+- **Narrow screens:** wraps (UX-49).
+- **Shares:** `StateSwatch.tsx` with 147 State swatch, which draws one sample.
+- **Props:** `StateSwatch`: `state`, `word?`; `StateLegend`: none (the five states, in order).
+- **Source:** `packages/ui/src/components/StateSwatch.tsx`, `components.css` (`.ds-state-swatch`, `.ds-state-legend`)
+- **Rules:** CORE-5, UX-17, UX-55, UX-58, UX-49.
+- **Guard:** `packages/ui/src/components/Look343.test.tsx`
+
+### Amended by LOOK343 (port of LOOK268 to LOOK309)
+
+- **129 Row timeline:** a run header (a group with `bar`) has a caret that folds its jobs, Expand all and Collapse all in the empty left cell of the ruler row (`rulerStart`, by default its own pair), and `oneLine` makes a header one line like a step row (D543, D544). A row with nothing to open is a plain line, not a button; a row opens details (`detail`), a log (`log`, `logKey`, with the timeline's `logs`), or picks (`onPress`, `selected`). A line may carry a second line `sub` and a third `where`; a bar waiting is hatched. `flat` draws the rows as a plain list of steps without an axis. Added props: `startFolded`, `logs`, `rulerStart`, `oneLine`, `flat`. Words of the log tools (Search logs, Timestamps, Follow, Expand all, Collapse all) are in content.md.
+- **130 Job log:** the lines (`LogLines`) and the log tools (`useRowLogs`, `findLogHits`) are their own parts: a timeline row with a `log` opens to its numbered lines, groups fold, a search of two characters or more marks every match, Enter goes to the next. `JobLog` keeps its props; the flat form of the prototype is the timeline's `flat` mode.
+- **97 Step board:** `rich` draws one lane per repository (`group`, a foldable header with counts), six step columns with one sticky header, cards that carry their own lines (`lines`) and an `action`, a crowded cell with a Show N more button, and no detail pane; `noSwitch` hides the Board / Tree / Table switch. The default `more` word is `+N more`.

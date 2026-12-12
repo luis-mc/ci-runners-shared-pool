@@ -49,13 +49,13 @@ describe('Pool configuration, the Pool pane (CRSP767)', () => {
     expect(screen.getAllByText(/30 minutes/).length).toBeGreaterThan(0);
   });
 
-  it('says Same as default for a value at its default and offers Use the default for another', async () => {
+  it('says nothing for a value at its default (LOOK330) and offers Use the default for another', async () => {
     renderApp(poolApi(), '/pool/configuration');
     // The name is crsp-lab, the timeout 120 and the queue oldest first: three rows differ; Public repositories is off.
     await waitFor(() =>
       expect(screen.getAllByRole('button', { name: /Use the default/ })).toHaveLength(3),
     );
-    expect(screen.getAllByText(/Same as default/)).toHaveLength(1);
+    expect(screen.queryByText(/Same as default/)).toBeNull();
   });
 
   it('Use the default puts the 30 minute timeout back', async () => {

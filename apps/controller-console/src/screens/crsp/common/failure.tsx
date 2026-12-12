@@ -2,6 +2,7 @@
 // error line is the first `##[error]` line of the failed step (else its last line), read from the log API one step at a
 // time; when the log cannot be read the line says only where it failed.
 import { Code, Message } from '@crsp/ui';
+import { useState } from 'react';
 import { unwrap, useClient } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { JobLink } from './links';
@@ -72,4 +73,30 @@ export function FailureNote({
       {job.def.failHint ? ` ${job.def.failHint}` : ''}
     </Message>
   );
+}
+
+const DISMISSED = 'crsp-failure-dismissed:';
+
+/** LOOK311: the Problem banner of a run or a job can be dismissed; it stays dismissed for this session, per run or job
+ * (`key` is `run:<id>` or `job:<id>`). A failure on another run or job shows its own banner. */
+export function useDismissedFailure(key: string): [boolean, () => void] {
+  const read = () => {
+    try {
+      return window.sessionStorage.getItem(DISMISSED + key) === '1';
+    } catch {
+      return false;
+    }
+  };
+  const [gone, setGone] = useState(read);
+  return [
+    gone,
+    () => {
+      try {
+        window.sessionStorage.setItem(DISMISSED + key, '1');
+      } catch {
+        /* blocked storage: it is hidden for this view only */
+      }
+      setGone(true);
+    },
+  ];
 }

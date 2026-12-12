@@ -146,7 +146,9 @@ describe('Images page', () => {
       'rust',
     );
     expect(screen.getAllByText('Default: Let crsp decide')).toHaveLength(2);
-    expect(screen.getAllByText('Same as default')).toHaveLength(1);
+    // LOOK330: a value at its default says nothing: no "Same as default", and no "Use the default" button for it.
+    expect(screen.queryByText('Same as default')).toBeNull();
+    expect(screen.getAllByRole('button', { name: /Use the default/ })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: 'Extra packages' })).toHaveLength(2);
   });
 

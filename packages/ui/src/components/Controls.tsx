@@ -24,11 +24,14 @@ export function SearchBar({
   label = 'Search',
   placeholder,
   autoFocus = false,
+  onEnter,
 }: {
   value: string;
   onChange: (value: string) => void;
   label?: string | undefined;
   placeholder?: string | undefined;
+  /** Enter in the box (the keyboard only: the next match of a log search). */
+  onEnter?: (() => void) | undefined;
   /** Focus starts in the box (a list page whose first act is to search). */
   autoFocus?: boolean | undefined;
 }) {
@@ -47,6 +50,12 @@ export function SearchBar({
         placeholder={placeholder ?? label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && onEnter) {
+            e.preventDefault();
+            onEnter();
+          }
+        }}
       />
       {value ? (
         <button
@@ -201,6 +210,7 @@ export function Chip({
   meta,
   clip = false,
   removes = false,
+  toggle = false,
   name,
   tip,
 }: {
@@ -216,6 +226,8 @@ export function Chip({
   meta?: ReactNode;
   clip?: boolean | undefined;
   removes?: boolean | undefined;
+  /** An on/off switch rather than one answer of a few: the chip draws a mark (check when on, empty circle when off). */
+  toggle?: boolean | undefined;
   /** The accessible name when it differs from the words (the whole title of a clipped chip). */
   name?: string | undefined;
   /** The tooltip: the whole text of a clipped chip. */
@@ -229,6 +241,7 @@ export function Chip({
       aria-label={name}
       title={tip}
       data-clip={clip || undefined}
+      data-toggle={toggle || undefined}
       onClick={onPress}
     >
       {mark}
