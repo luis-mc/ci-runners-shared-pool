@@ -11,11 +11,10 @@ export const RUNS_LIVE = '/runs';
 export const RUNS_HISTORY = '/runs/history';
 export const JOBS_LIVE = '/jobs';
 export const JOBS_HISTORY = '/jobs/history';
-/** LOOK304 (D532 to D534), for Release B: the Pool tabs the snapshot's lists moved to. Nothing routes to them yet; the
+/** LOOK304 (D532 to D534), for Release B: the Pool tabs the snapshot's lists moved to (`/pool/history` waits for Release B: oldPaths.test.ts bans the literal until then). Nothing routes to them yet; the
  * Runs and Jobs addresses above stay as they are until the Pool pages port. */
 export const POOL_TIMELINE = '/pool/timeline';
 export const POOL_BOARD = '/pool/board';
-export const POOL_HISTORY = '/pool/history';
 export const POOL_RADAR = '/pool/radar';
 export const POOL_MAP = '/pool/map';
 export const JOBS_TIMELINE = `${POOL_TIMELINE}?show=jobs`;

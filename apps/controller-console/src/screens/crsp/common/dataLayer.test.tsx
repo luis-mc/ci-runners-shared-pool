@@ -9,7 +9,6 @@ import {
   JOBS_TIMELINE,
   JOBS_HISTORY,
   POOL_BOARD,
-  POOL_HISTORY,
   POOL_MAP,
   POOL_RADAR,
   POOL_TIMELINE,
@@ -49,10 +48,9 @@ describe('model map: needs', () => {
 
 describe('paths: Pool tabs for Release B', () => {
   it('names the addresses and keeps the old lists', () => {
-    expect([POOL_TIMELINE, POOL_BOARD, POOL_HISTORY, POOL_RADAR, POOL_MAP]).toEqual([
+    expect([POOL_TIMELINE, POOL_BOARD, POOL_RADAR, POOL_MAP]).toEqual([
       '/pool/timeline',
       '/pool/board',
-      '/pool/history',
       '/pool/radar',
       '/pool/map',
     ]);
