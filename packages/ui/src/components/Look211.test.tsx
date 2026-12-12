@@ -113,6 +113,7 @@ describe('shared row timeline', () => {
                   end: 10,
                   value: '10 s',
                   words: 'build passed',
+                  detail: () => <p>build passed</p>,
                 },
               ],
             },

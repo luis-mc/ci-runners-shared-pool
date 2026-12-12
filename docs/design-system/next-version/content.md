@@ -734,7 +734,7 @@ The words of the pane *Image profile per repository* on the Profiles tab of Imag
 | Row name and select label | the short repository name (ci-runners for luis-mc/ci-runners) |
 | First choice, and the default | Let crsp decide |
 | Default line | Default: Let crsp decide |
-| Mark, same | Same as default |
+| Mark, same | (nothing; LOOK330: a value at its default adds no line) |
 | Mark, different | Use the default (button) |
 | Row button, opens the extra packages | Extra packages |
 | Extra packages dialog | Title: Extra packages of {repository}; field Extra packages; help: System packages, one for each line, for example ffmpeg. Add packages only when a job needs one the workflows do not install.; Save packages (busy word: Saving) |
@@ -3018,6 +3018,28 @@ How long a console sign-in lasts (D163) and the sentence the sign-in page shows 
 | Sign-in page, maximum age | Your sign-in reached its maximum age. |
 | Release note | Console sign-ins now end after 12 hours without use or 7 days after sign-in, whichever comes first; the owner can change both in Settings, Access, Sign-in. A sign-in made before this update counts its 7 days from when it was made (or from the update, if that is unknown), so it may end soon after the update. |
 
+## Radar motion words (LOOK315, LOOK319)
+
+The three switches in the Radar page's filter line, each a toggle button that is pressed while its motion is on: **Trails** (each job is a blip that moves inward from its repository to its place and leaves a fading track), **Progress rings** (a ring on each busy runner fills with the job's time against its usual length), **Sweep** (a turning line that lights each blip as it passes, the blip fading until it comes round again). All three start on. The words Jobs travel and Flow are retired.
+
+## Radar progress words (LOOK320)
+
+The Radar reads by distance from the centre: progress. Words the page adds (overviewWords.ts, console words.ts).
+
+| Place | Word |
+|---|---|
+| Band names, along their band edges | Waiting {n}; Running {n}; Done {n} |
+| Step ring words, along each ring | {number} {step name} {count}; on a phone {number} {count} (the name is in the step box) |
+| Step 7 (no ring: its job waits at the outer lip of its runner wedge) | Starting; reason: a runner is starting for it |
+| Stuck mark | stuck |
+| DONE ring, list name | Done: {n} finished job / jobs, by the machine they ran on |
+| DONE ring, one mark (name and tooltip) | {job} ({repository}): {result}, ended {just now / n min ago} on {machine} |
+| Results | passed; failed; timed out; cancelled; skipped |
+| Legend under the map | Done ring, round crsp: each finished job by the machine it ran on, for {n} min (failed {m} min). ■ passed ✕ failed □ cancelled or skipped |
+| Motion switch | Pulse (a soft wave from the centre out that brightens each step ring that holds a job in turn; an empty ring keeps its time slot and stays muted) |
+| Machine load bar, number (LOOK321) | {CPU / Mem} {n}%, with ▲ when over its limit; a dash when not reported. On a phone where it does not fit: C {n}% / M {n}% |
+| Machine load bar, tooltip and accessible name (LOOK321) | CPU {n}% of a {limit}% limit for crsp; Memory {n}% of an {limit}% limit — over; CPU {n}%, no limit set; Load not reported |
+
 ## Radar overview words (CRSP508)
 
 The words the Radar layout adds to the Overview (the pool as a map, its gates and "Where the jobs are"). The console's own words are used as they are: the one-line wait reasons (One-line row words), Queued, Running, Open, Close, Machines and the tile and panel words. A job with no known reason reads *Queued* and sits on gate 7.
@@ -3027,7 +3049,7 @@ The words the Radar layout adds to the Overview (the pool as a map, its gates an
 | Workspace, name of the map | The pool as a map |
 | View switch | View; Map; Tree; Table |
 | Gates strip | Gates: where a job waits; Gate; none |
-| Gate names | Labels; Machine; Room; Reservation; Queue order; Slot; Runner |
+| Gate names | Labels; Machine; Room; Reservation; Queue order; Slot; Starting (was Runner, LOOK320) |
 | Gate meaning (hover text) | one runner carries every label of the job; the machine is online, taking jobs and of the job’s system; the job fits the pool size, under the load budget; no bigger job holds the room; its turn by priority and fair share, under the parallel limit; a free slot of the job’s kind; the smallest runner that holds the job starts it |
 | Tree and table | Supply tree: what you own; Demand tree: what asks for work; columns Kind, State, Why |
 | Node kinds | System; Machine; Slot; Repository; Job |
@@ -4386,7 +4408,7 @@ The words of Setup > Machines and Setup > Pool configuration, as the review buil
 | Default settings, dialog | `Apply {setting} to all machines`, `These machines have another value than the default {value}. Tick the ones to overwrite; the others keep theirs.`, `Has {value} now`, `Overwrite N machines`, `Tick at least one machine.` | |
 | Default settings, result | `{setting} is now {value} on N machines.` / `Could not save the default. {why}` / `Could not apply the default. {why}` | |
 | Issues, pane | `Machine and runner setup issues N`, empty `No machine or runner has a setup issue.` | Rows are the Doctor's own, each with its fix. `Could not check again. {why}` |
-| Pool configuration, pane | `Pool N` with rows `Pool name` (`Rename`), `Public repositories` (`On` / `Off`), `Job timeout` (`min`), `Queue order` (`Oldest first`, `Shortest first`, `Fair share`) | Right side: `Default: {value}` and `Same as default`, or `Use the default`. |
+| Pool configuration, pane | `Pool N` with rows `Pool name` (`Rename`), `Public repositories` (`On` / `Off`), `Job timeout` (`min`), `Queue order` (`Oldest first`, `Shortest first`, `Fair share`) | Right side: `Default: {value}`, and `Use the default` only when the value differs (LOOK330: no `Same as default`). |
 | Pool configuration, reasons | `Type a new name.`, `Set by CRSP_POOL_NAME on the service.`, `Use a value from 1 to 1440 min.`, `Could not save. {why}` | |
 | Pool configuration, modes | `Not built yet` only on Only AWS, Only GitHub runners and Mix; Only my machines has no such line | |
 | Settings | The rows `Memory jobs may use`, `CPU jobs may use`, `Public repositories`, `Job timeout` and `Queue order` are gone; the group `Pool` is gone with them | `/settings/memory` and `/settings/cpu` open Machines > Default settings; `/settings/public`, `/settings/timeout` and `/settings/order` open Pool configuration. |
@@ -4548,3 +4570,163 @@ The view tab row of Pool > Runs and Pool > Jobs (component 139), added by LOOK26
 |---|---|
 | Steps; Board; Radar; Tree; Table; Pool map; Gates; Telemetry; Yard; Session; Worksheet | The tab names after List and Timeline, in this order. The keys are `TAB_WORDS` in `apps/controller-console/src/screens/crsp/common/words.ts`. |
 
+## Run page and Pool picture words, LOOK292 to LOOK296
+
+Review prototype only (D328; owner decisions D524, D525). Source of truth: `apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/runPageWords.ts`, `common/words.ts`. The run and its jobs are one frame (a job list on the left, the run or the picked job on the right); Radar and Pool map are their own Pool pages.
+
+| Where | Words |
+|---|---|
+| Job list (left), first entry | Run Summary (LOOK302: bold, primary bar, a rule under it; the run's facts and the Timeline and Flow tabs; it is current when no job is picked) |
+| Job list, label | Jobs of this run |
+| Run Summary side, tabs | Timeline · Flow (how the jobs are shown) |
+| Run Summary, line under the title | Run of {repo} · {PR} · {branch} · commit {sha} · by {actor} · {state} · {time} · Started {time} · all checks of {sha} (LOOK306: Started and the checks link moved here from the More fold; the job view's line does not have them) |
+| Run Summary, after the tabs | Only what has content, no "None" boxes: Waiting banner, layer a queued job waits for, Artifacts, Attempt tabs, Earlier attempts, Task, Started next, Should end. No More fold (LOOK306). |
+| Run Summary, Queue wait in all | The saving of the run as a second muted line under the fact, only when there is one, such as "The run would end 4 min sooner if build started as soon as queued." |
+| Job view, header | Debug shell (a button next to Cancel run and See it on GitHub; only while the job runs on a crsp runner; opens the Debug access card of the job above its steps) |
+| Job view, banner | Waiting: {reason word}. {sentence} It needs: self-hosted, {labels}. {next action button} {said line}. Or: Not queued yet. It queues when {jobs} finish. (Same place as the failure Problem banner. It never says "waiting for a runner" or how long: the first row of the Steps timeline does, once.) |
+| Run and job view, tabs | Run: Timeline · Flow · Info (Timeline first; the facts, the savings line, Artifacts, Task, Attempts, Follow-ups and the run's Waiting note are the Info tab; address `?tab=info`). Job: Steps · Info (Steps first; the job's facts are the Info tab; `?tab=info`). Tab row label: How the jobs are shown / How the job is shown. (LOOK311, D541, D542) |
+| Problem banner, hide | Hide (button, name "Hide this problem"; right-aligned in the banner; the banner stays hidden for this session on that run or job; another failed run or job shows its own). The banner has one ✕, its leading glyph. |
+| Run and job Info, groups | Failures (only when something failed; Job, Failed step, Exit code, Annotations, Error lines, "Show all N lines") · Outcome · Timing · Where it ran · Workflow (run) · Dependencies (job). Facts: Jobs, Wall time vs job time, Queue wait in all, Slowest job, Longest wait, Job time, Ended, Workflow, Trigger; Result, Steps, Slowest step, Started, Ran on, Runner labels, Matrix, Needs, Needed by, Attempt. |
+| Run and job Info, layout | One shared InfoPanel: one label column for every group, label and value on one baseline, groups of a row as tall as the tallest, a group that holds a table full width. The content of a tab has no frame and no title (`Pane plain`); the tab names it. |
+| Job view, no More | The job view has no More fold (LOOK307, D537). Machine ready in, Waited in line, Ran, Start to end, Runs on, the steps source and CPU and memory are gone. |
+| Picked job, frame title | Steps (one frame: the step rows of the timeline, each opening to its log lines) |
+| Steps frame, tools | Search this job's logs (highlights every match and opens its steps; Enter goes to the next match) · Timestamps · Expand all · Collapse all · Follow (a running step). No Prev, Next or Copy: copy by selecting the text. |
+| Job line above Steps | {state} in {time} · {runner} on {machine} · {labels} (a waiting job: just the state word; its labels and why it waits are in the Waiting banner. No CPU or memory: LOOK307) |
+| Job list, group row | counts with their icons, such as ✕1 ✓2 (hover: the words, such as 3 jobs: 1 failed, 2 passed); a child with the group's own name reads {name} (shard {n} of {total}) |
+| Step timeline legend | A row of five samples of the bars, each followed by its word: Waiting, Running, Done, Failed, Not started. Then Dashed line: now (+x). Press a step to open its log. (LOOK309, D540; the samples are drawn by the bars' own rules, so the hatch, stripe and cross-hatch show as the bars do) |
+| Run Timeline row | One line: caret, state symbol (✓ ✕ ▶ ◷, no word; its word is the symbol's name and tooltip), job name, bar, time. Tooltip and open part: on {machine} · {runner} · started {time} (LOOK309, D543, D544) |
+| Timeline, a failed step | Opens to its error and the lines before it. A running step shows its last 3 log lines. |
+| Pool tabs, in order | Repositories · Timeline · Board · Radar · Pool map · History (LOOK304, D532 to D534; Runs and Jobs are a switch inside Timeline, Board and History) |
+| Runs views | Timeline · Board · History |
+| Radar page | Title: Radar. Summary line: {n} going · {n} waiting · {n} failed. Filters: Repository, Machine, Runner (no State). The picture has Full screen and Pause. |
+| Pool map page | Title: Pool map. Summary line: {n} going · {n} waiting · {n} failed. Filters: Repository, Machine, Runner (no State). The picture has Full screen. |
+
+## Pool tabs and the Runs | Jobs switch words
+
+Review prototype only (LOOK304; owner decisions D532, D533, D534). Source of truth: `apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/words.ts` (`TAB_WORDS`), `shell/areas/pool.ts`.
+
+| Where | Words |
+|---|---|
+| Pool tab row, in order | Repositories · Timeline · Board · Radar · Pool map · History (the row is named "Pool sections") |
+| Switch on Timeline, Board and History | Group name: Show. Choices: Runs · Jobs. Runs is the default. |
+| Title line of a page | Runs, or Jobs when the switch says Jobs |
+| Addresses | `/pool/timeline`, `/pool/board`, `/pool/history`, `/pool/radar`, `/pool/map`; Jobs adds `?show=jobs` |
+| Run page and job page | The Timeline tab is lit. Breadcrumb: Pool / Timeline / {run} (/ {job}); Timeline opens `/pool/timeline`. |
+
+## Setup management words, LOOK327 to LOOK331
+
+Prototype only. Setup is the management and configuration of the pool; what runs is in Pool.
+
+| Where | Words |
+|---|---|
+| Runner and machine states in Setup | online · offline · paused · removing · Draining · Over budget · Taking jobs · not reported |
+| Runner page, Setup | Runner version |
+| Repositories, Action column | Fix · Turn on · Turn off |
+| Turn off repository | Turn off a repository · Turn off repository · Nothing changes until you press Turn off. · Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. You can turn it on again. · Turning off |
+| Repositories, access link | Give crsp access to more repositories · A repository missing here: give the crsp GitHub App access to it. |
+| Pool configuration tabs | Pool · GitHub App · Images · Cloud connectors · Pool configuration sections |
+| Removed | Shared services (tab, page and words) · Jobs today · Slots busy · Running · Same as default · Add a repository (button on the list) · Remove (row action on the list) · Live. State and load update... (Setup lines) |
+
+## Machine page, budget hint (LOOK334)
+
+| Where | Word |
+| --- | --- |
+| Hint on the memory and CPU budget fields | Recommended: {pct}% (about {n} GiB, {n} CPUs). |
+| Settings groups | When it works · Budget and slots |
+| Short facts | Status · System · Hardware · Memory · Runners live as · Agent · Controller · Runner app · Docker · WSL · Power · Sleep |
+
+## Runner page, dependencies (LOOK335)
+
+| Where | Word |
+| --- | --- |
+| Pane | Dependencies |
+| Setting | Keep downloaded dependencies · Pool default: Yes |
+| Line, kept | Temporary files of each job are always removed. Downloaded dependencies stay for the next job. |
+| Line, not kept | Temporary files of each job are always removed. Downloaded dependencies are removed after each job too. |
+| Fact (only when measured) | Dependency cache size |
+| Button | Clear now; busy: Clearing |
+| Confirmation title | Clear the dependencies? |
+| Confirmation line | Removes the downloaded dependencies of {runner} now. About {size} is freed. The next job downloads them again. |
+| Bar status (only when changed) | Keep downloaded dependencies: Yes / No |
+| Fact name | GitHub runner ID |
+
+## Machine questions without job names (LOOK339)
+
+| Where | Words |
+| --- | --- |
+| Pause a machine, lines | Running jobs finish first, for up to {n} min. · Nothing is removed. Resume undoes it. |
+| Remove a machine, lines | Running jobs finish first. A running job is never cut. · Its runners, images, caches, settings and key go. |
+| Drain a runner (page text) | Drain lets its job finish, then stops. |
+| Removed words | Disk used (Machines list) · Over budget · Hosted minutes this month |
+
+## Pool view frame words (LOOK341, from LOOK283, LOOK314, LOOK332)
+
+The shared `ViewFrame` (component 140) passes these as `words`; the page gives the title.
+
+| Word | Where |
+|---|---|
+| Full screen | The button at the end of the first control line of a Pool view, with the key hint `f`. |
+| Exit full screen | The same button while the view fills the screen. |
+| Filters on | The accessible name of the read-only line of the filters that are on (shown in full screen). |
+
+A Setup list passes `fullScreen={false}`: no button and no key `f` (LOOK332).
+## Picture part words (LOOK342)
+
+| Words | Where |
+| --- | --- |
+| Waiting / Running / Done / Failed / Not started | The five samples of the state swatch legend (State swatch, component 147). |
+
+## Timeline and log words (LOOK343, ported from LOOK276, LOOK297 and LOOK309)
+
+The words the ported timeline and log parts draw by default; a page may pass its own.
+
+| Word | Where |
+|---|---|
+| Waiting; Running; Done; Failed; Not started | The five samples of the state legend (component 148). |
+| Press a line to see its details. | The timeline's hint under the ruler. |
+| Fold the jobs of {run}; Show the jobs of {run} | The caret of a run header. |
+| Search logs; no match; {n} of {total} | The search of a timeline whose rows open to logs, and its count. |
+| Timestamps; Follow | The log switches; Follow only while a step runs. |
+| +{n} more; Show {n} more {step} jobs of {repository}; Show fewer; Show fewer {step} jobs of {repository} | A crowded cell of the rich Step board and its button. |
+| Fold {repository}; Open {repository} | The lane header of the rich Step board. |
+
+## Run page and list words of the port (LOOK345)
+
+Words the port snapshot's data layer adds to `words.ts` and `runPageWords.ts` (Release A: no screen shows them yet; the Pool and run pages of Release B do).
+
+| Word | Where |
+|---|---|
+| Debug shell | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Error lines | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Exit code | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Exit full screen | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Failed step | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Filters on | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Flow of the run | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Full screen | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Hide jobs | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| How the job is shown | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| How the jobs are shown | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Jobs of this run | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Machines of this run | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Matrix | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Motion | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Needed by | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Newest shown. The rest are in History. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| No job matches. Change the filters to see more. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| No run matches. Change the filters to see more. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| No run to show. Pick one in Timeline. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Outcome | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Progress rings | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Run Summary | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Runner labels | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Show all jobs | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Slowest step | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Sweep | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| This run has no jobs yet. | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Timing | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Trails | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Waiting for pending jobs | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Wall time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| Where it ran | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| of job time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |

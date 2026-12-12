@@ -52,6 +52,7 @@ export interface PoolTreeWords {
   views: Record<PoolView, string>;
   /** The table view: the columns job, gate, machine, slot. */
   columns: { job: string; gate: string; machine: string; slot: string };
+  /** The side pane of a picked node (kept for callers that give no `info`). */
   pane: DetailPaneWords;
 }
 
@@ -113,9 +114,11 @@ export interface PoolTreeProps {
   headingLevel?: 2 | 3;
   bare?: boolean;
   id?: string;
-  /** The one action of the selected node, for the detail pane. */
+  /** LOOK276 (D512): what the selected row shows in place, under itself (no side box): its facts and its link. */
+  info?: (node: PoolNode) => ReactNode;
+  /** The one action of the selected node, for the side pane (shown only when `info` is not given). */
   action?: (node: PoolNode) => ReactNode;
-  /** Facts of the selected node for the detail pane. */
+  /** Facts of the selected node for the side pane (shown only when `info` is not given). */
   facts?: (node: PoolNode) => readonly (readonly [string, string])[];
 }
 
@@ -130,9 +133,14 @@ function Outline({
   words,
   onPick,
   onToggle,
+  onHot,
   compact,
   gates,
+  info,
 }: {
+  /** LOOK314: the row under the pointer or with the focus (null when none): its route lights. */
+  onHot: (id: string | null) => void;
+  info?: ((node: PoolNode) => ReactNode) | undefined;
   gates?: Readonly<Record<string, PoolGate>> | undefined;
   rows: readonly TreeRow[];
   side: Side;
@@ -165,6 +173,10 @@ function Outline({
               data-kind={r.node.kind}
               data-lit={lit.has(r.node.id) ? 'true' : undefined}
               data-dim={dim && !lit.has(r.node.id) ? 'true' : undefined}
+              onPointerEnter={() => onHot(r.node.id)}
+              onPointerLeave={() => onHot(null)}
+              onFocus={() => onHot(r.node.id)}
+              onBlur={() => onHot(null)}
             >
               <span className="ds-pooltree__guide" aria-hidden="true">
                 {r.guide}
@@ -214,6 +226,9 @@ function Outline({
                   {gates[r.node.id]?.label}
                 </span>
               ) : null}
+              {info && r.node.id === selected ? (
+                <div className="ds-pooltree__info">{info(r.node)}</div>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -242,6 +257,7 @@ export function PoolTree({
   headingLevel = 2,
   bare = false,
   id = 'pooltree',
+  info,
   action,
   facts,
 }: PoolTreeProps) {
@@ -274,9 +290,12 @@ export function PoolTree({
   );
   useImperativeHandle(handleRef, () => ({ select }), [select]);
 
+  // LOOK314: the route that lights is the one of the row under the pointer or with the focus, else the picked row's.
+  const [hot, setHot] = useState<string | null>(null);
+  const active = hot ?? selected;
   const route = useMemo(
-    () => routeOf({ nodes, links: data.links }, selected),
-    [nodes, data.links, selected],
+    () => routeOf({ nodes, links: data.links }, active),
+    [nodes, data.links, active],
   );
   const workRows = useMemo(() => rowsOf(nodes, 'work', open), [nodes, open]);
   const poolRows = useMemo(() => rowsOf(nodes, 'pool', open), [nodes, open]);
@@ -286,7 +305,7 @@ export function PoolTree({
   const wires = wireLinks
     .map((l) => ({ l, a: rowIndex(workRows, l.from), b: rowIndex(poolRows, l.to) }))
     .filter((w) => w.a >= 0 && w.b >= 0);
-  const chosen = nodes.find((n) => n.id === selected) ?? null;
+  const chosen = info ? null : (nodes.find((n) => n.id === selected) ?? null);
   const toggle = (nid: string, o: boolean) =>
     setState((s) => ({ ...s, open: { ...s.open, [nid]: o } }));
   const byId = new Map(nodes.map((n) => [n.id, n] as const));
@@ -294,14 +313,16 @@ export function PoolTree({
   const rowsMax = Math.max(workRows.length, poolRows.length, 1);
   const common = {
     lit: route.nodes,
-    dim: selected !== null,
+    dim: active !== null,
     selected,
     marks,
     words,
     onPick: (nid: string) => select(nid === selected ? null : nid),
     onToggle: toggle,
+    onHot: setHot,
     compact,
     gates,
+    info,
   };
 
   return (
@@ -377,7 +398,11 @@ export function PoolTree({
           </tbody>
         </table>
       ) : (
-        <div className="ds-pooltree__body" data-view={view}>
+        <div
+          className="ds-pooltree__body"
+          data-view={view}
+          data-active={active !== null ? '' : undefined}
+        >
           {only !== 'pool' ? (
             <Outline rows={workRows} side="work" title={words.work} {...common} />
           ) : null}
@@ -391,7 +416,14 @@ export function PoolTree({
                 data-rows={rowsMax}
               >
                 {wires.map((w) => (
-                  <g key={`${w.l.from}>${w.l.to}`}>
+                  <g
+                    key={`${w.l.from}>${w.l.to}`}
+                    data-lit={
+                      route.links.some((l) => l.from === w.l.from && l.to === w.l.to)
+                        ? ''
+                        : undefined
+                    }
+                  >
                     <line
                       x1="0"
                       y1={w.a + 0.5}

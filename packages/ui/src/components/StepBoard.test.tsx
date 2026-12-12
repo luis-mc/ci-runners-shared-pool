@@ -92,7 +92,7 @@ describe('StepBoard', () => {
       update: '',
     }));
     render(<StepBoard jobs={many} chipLimit={4} />);
-    expect(screen.getByText('+2')).toBeTruthy();
+    expect(screen.getByText('+2 more')).toBeTruthy();
   });
   it('shows the live mark inside a provider', () => {
     render(

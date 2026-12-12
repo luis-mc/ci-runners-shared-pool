@@ -4,68 +4,24 @@
 // red, warnings amber, a timestamps switch. A failed step opens at its error line; a running step tails live. The lines
 // flow with the page (no inner scrollbar, long lines wrap); Follow scrolls the page to the last line until you scroll up.
 // Data in, words in: the part knows no job model. The app builds `JobLogStepData[]` from its own job (`joblog12.tsx`).
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './Button';
 import { SearchBar } from './Controls';
 import { ExpandAll } from './ExpandAll';
 import { CheckRow } from './Fields';
-import { Status, type StatusKind } from './Status';
+import {
+  JobLogIcon,
+  LogMarked,
+  type JobLogFocus,
+  type JobLogGroup,
+  type JobLogHit,
+  type JobLogLine,
+  type JobLogStepData,
+} from './LogLines';
+import type { StatusKind } from './Status';
 
-export type JobLogKind = 'plain' | 'command' | 'group' | 'error' | 'warning' | 'notice';
-export interface JobLogLine {
-  /** Number inside its step, the one an anchor link uses. */
-  no: number;
-  ts: string;
-  kind: JobLogKind;
-  text: string;
-}
-export interface JobLogGroup {
-  id: number;
-  head: JobLogLine;
-  lines: readonly JobLogLine[];
-}
-export type JobLogItem =
-  { type: 'line'; line: JobLogLine } | { type: 'group'; group: JobLogGroup };
-export interface JobLogStepData {
-  n: number;
-  name: string;
-  /** The state as a glyph kind; `running` tails live, `failed` opens at its error line. */
-  kind: StatusKind;
-  /** The state in words, for screen readers ("passed", "not started"). */
-  stateWord: string;
-  /** The short time or state at the right: "12 s", "not started". */
-  time: string;
-  items: readonly JobLogItem[];
-  lineCount: number;
-  /** The first error line, where a failed step opens. */
-  errorNo?: number | undefined;
-  /**
-   * CRSP724: the lines of this step are fetched when it opens (the controller serves one step's lines per call).
-   * `false` means "not fetched yet": the step can open although `lineCount` is 0, and `onOpenStep` asks the page for
-   * them. Left out, the lines are all here.
-   */
-  loaded?: boolean | undefined;
-  /** The page is fetching the lines of this step now. */
-  loading?: boolean | undefined;
-}
-export interface JobLogHit {
-  step: number;
-  no: number;
-}
-export interface JobLogFocus {
-  step: number;
-  no: number;
-  /** A new number each time, so the same line can be asked for twice. */
-  token: number;
-}
+export * from './LogLines';
 
 export interface JobLogProps {
   jobId: number;
@@ -88,11 +44,6 @@ export interface JobLogProps {
   onOpenStep?: ((n: number) => void) | undefined;
   /** The words of a step that is fetching its lines ("Loading the lines of this step"). Needed with `loaded: false` steps. */
   loadingText?: string | undefined;
-}
-
-/** The state as a glyph with its word for screen readers (colour never stands alone). */
-export function JobLogIcon({ kind, word }: { kind: StatusKind; word: string }) {
-  return <Status kind={kind} word={word} iconOnly />;
 }
 
 export function JobLog({
@@ -371,27 +322,6 @@ export function JobLog({
       )}
     </section>
   );
-}
-
-/** The text with the query marked. */
-export function LogMarked({ text, query }: { text: string; query: string }) {
-  const q = query.trim();
-  if (q.length < 2) return <>{text}</>;
-  const parts: ReactNode[] = [];
-  const low = text.toLowerCase();
-  const ql = q.toLowerCase();
-  let at = 0;
-  for (let i = low.indexOf(ql); i >= 0; i = low.indexOf(ql, at)) {
-    if (i > at) parts.push(text.slice(at, i));
-    parts.push(
-      <mark key={i} className="ds-job-log__mark">
-        {text.slice(i, i + q.length)}
-      </mark>,
-    );
-    at = i + q.length;
-  }
-  parts.push(text.slice(at));
-  return <>{parts}</>;
 }
 
 /** Every line of the log as text, step by step (Copy). */

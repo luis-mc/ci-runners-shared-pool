@@ -6192,11 +6192,7 @@ a.ds-stat:focus-visible {
   align-items: center;
   gap: var(--ds-space-2);
 }
-.ds-row-timeline__fold-all {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: var(--ds-space-2);
-}
+
 /* Component 110: trend bars. 32 bars, the full width of the row, one fixed height, at every range. */
 .ds-trend-bars {
   display: flex;
@@ -6766,11 +6762,6 @@ a.ds-stat:focus-visible {
   align-items: center;
   gap: var(--ds-space-2);
 }
-.ds-filter-bar__count {
-  font-size: var(--ds-size-1);
-  color: var(--ds-color-primary);
-  white-space: nowrap;
-}
 /* CRSP742 (UX-11): the filters folded behind "More filters" open on a row of their own under the toolbar. */
 .ds-filter-bar__folded {
   display: flex;
@@ -6825,411 +6816,7 @@ a.ds-stat:focus-visible {
 .ds-filter-bar__foot {
   justify-content: flex-end;
 }
-.ds-row-timeline {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--ds-space-1);
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  container-type: inline-size;
-}
-.ds-row-timeline__axis,
-.ds-row-timeline__line {
-  display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 11ch;
-  gap: var(--ds-space-3);
-  align-items: center;
-}
-.ds-row-timeline__ticks {
-  position: relative;
-  block-size: var(--ds-size-4);
-  font-size: var(--ds-size-caption);
-  color: var(--ds-color-text-muted);
-}
-.ds-row-timeline__tick {
-  position: absolute;
-  inset-inline-start: var(--ds-rt-a);
-  transform: translateX(-50%);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.ds-row-timeline__tick:first-child {
-  transform: none;
-}
-.ds-row-timeline__tick[data-end] {
-  transform: translateX(-100%);
-}
-.ds-row-timeline__tick--now {
-  inset-inline-start: var(--ds-rt-now);
-  font-weight: var(--ds-weight-semibold);
-  color: var(--ds-color-text);
-}
-.ds-row-timeline__rows,
-.ds-row-timeline__jobs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ds-row-timeline__run {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  inline-size: 100%;
-  min-inline-size: 0;
-  padding: var(--ds-space-1) var(--ds-space-2);
-  font: inherit;
-  font-size: var(--ds-size-row);
-  text-align: start;
-  color: var(--ds-color-text);
-  background: var(--ds-color-page);
-  border: 0;
-  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
-  cursor: pointer;
-}
-.ds-row-timeline__group + .ds-row-timeline__group .ds-row-timeline__run {
-  margin-block-start: var(--ds-space-2);
-}
-.ds-row-timeline__fold {
-  color: var(--ds-color-text-muted);
-}
-.ds-row-timeline__runname {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  overflow: hidden;
-  font-weight: var(--ds-weight-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ds-row-timeline__runmeta {
-  flex: 0 1 auto;
-  min-inline-size: 0;
-  overflow: hidden;
-  font-size: var(--ds-size-caption);
-  color: var(--ds-color-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ds-row-timeline__line {
-  inline-size: 100%;
-  box-sizing: border-box;
-  padding: var(--ds-space-1) var(--ds-space-2);
-  /* The row is the control that opens the job: one row high, never under the touch target (UX-16; CRSP738). */
-  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
-  font: inherit;
-  font-size: var(--ds-size-row);
-  text-align: start;
-  color: var(--ds-color-text);
-  background: none;
-  border: 0;
-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
-  cursor: pointer;
-}
-.ds-row-timeline__line:hover,
-.ds-row-timeline__job[data-open] .ds-row-timeline__line {
-  background: var(--ds-color-selection);
-}
-.ds-row-timeline__name {
-  display: flex;
-  gap: var(--ds-space-2);
-  min-inline-size: 0;
-}
-.ds-row-timeline__label {
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ds-row-timeline__glyph {
-  color: var(--ds-color-primary);
-}
-.ds-row-timeline__value {
-  font-size: var(--ds-size-row);
-  color: var(--ds-color-text-muted);
-  text-align: end;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.ds-row-timeline__track {
-  position: relative;
-  block-size: var(--ds-size-4);
-  border-inline: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.ds-row-timeline[data-now] .ds-row-timeline__track::after {
-  content: '';
-  position: absolute;
-  inset-block: calc(var(--ds-space-1) * -1);
-  inset-inline-start: var(--ds-rt-now);
-  border-inline-start: var(--ds-border-medium) dashed var(--ds-color-text);
-}
-.ds-row-timeline__wait,
-.ds-row-timeline__bar {
-  position: absolute;
-  inset-block: var(--ds-space-1);
-}
-.ds-row-timeline__wait {
-  inset-inline-start: var(--ds-rt-a);
-  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-b) - var(--ds-rt-a)));
-  background: repeating-linear-gradient(
-    135deg,
-    var(--ds-color-needs-you) 0 var(--ds-border-medium),
-    transparent var(--ds-border-medium) var(--ds-space-2)
-  );
-  border-block: var(--ds-border-thin) dashed var(--ds-color-needs-you);
-}
-.ds-row-timeline__bar {
-  inset-inline-start: var(--ds-rt-b);
-  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-c) - var(--ds-rt-b)));
-  background: var(--ds-color-primary);
-}
-.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__bar {
-  background: var(--ds-color-done);
-}
-.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar {
-  background: var(--ds-color-problem);
-}
-.ds-row-timeline__job[data-status='off'] .ds-row-timeline__bar {
-  background: var(--ds-color-text-muted);
-}
-.ds-row-timeline__job[data-status='info'] .ds-row-timeline__bar {
-  background: var(--ds-color-note);
-}
-.ds-row-timeline__job[data-forecast] .ds-row-timeline__bar {
-  background: none;
-  border: var(--ds-border-thin) dashed var(--ds-color-text-muted);
-}
-.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__glyph {
-  color: var(--ds-color-done);
-}
-.ds-row-timeline__job[data-status='waiting'] .ds-row-timeline__glyph {
-  color: var(--ds-color-needs-you);
-}
-.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__glyph {
-  color: var(--ds-color-problem);
-}
-.ds-row-timeline__job[data-status='off'] .ds-row-timeline__glyph {
-  color: var(--ds-color-text-muted);
-}
-.ds-row-timeline__detail {
-  padding: var(--ds-space-2) var(--ds-space-3);
-  background: var(--ds-color-selection);
-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.ds-row-timeline__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-4);
-  margin: var(--ds-space-2) 0 0;
-}
-.ds-row-timeline__words {
-  margin: 0;
-}
-.ds-row-timeline__legend {
-  margin: 0;
-  font-size: var(--ds-size-caption);
-  color: var(--ds-color-text-muted);
-}
-@media (pointer: coarse) {
-  /* A touch screen keeps the 44 px target (UX-16); a mouse gets the dense one-line rows. */
-  .ds-row-timeline__line,
-  .ds-row-timeline__run {
-    min-block-size: var(--ds-target-min);
-  }
-}
-@container (max-inline-size: 559px) {
-  /* A narrow pane: the name over the bar, the time beside the name; still no sideways scroll. */
-  .ds-row-timeline__axis,
-  .ds-row-timeline__line {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 var(--ds-space-2);
-  }
-  .ds-row-timeline__axis > span:first-child,
-  .ds-row-timeline__axis > span:last-child {
-    display: none;
-  }
-  .ds-row-timeline__ticks {
-    grid-column: 1 / -1;
-  }
-  .ds-row-timeline__track {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .ds-row-timeline__tick:not(:first-child):not(.ds-row-timeline__tick--now) {
-    display: none;
-  }
-}
-.ds-row-timeline {
-  background: var(--ds-color-surface);
-}
-.ds-row-timeline__job[data-selected] .ds-row-timeline__line {
-  background: var(--ds-color-selection);
-  box-shadow: inset var(--ds-border-medium) 0 0 var(--ds-color-primary);
-}
-a.ds-row-timeline__line {
-  text-decoration: none;
-}
-/* LOOK211: the job log part (JobLog.tsx; first drawn by LOOK201): GitHub-like steps and log lines. Tokens only.
-   One type scale with the row timeline: step rows and their times use --ds-size-row, log lines (code) --ds-size-code.
-   No inner scrollbar: the lines flow with the page and long lines wrap. */
-.ds-job-log {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ds-space-2);
-  min-width: 0;
-}
-.ds-job-log__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2) var(--ds-space-3);
-}
-.ds-job-log__title {
-  margin: 0;
-  font-size: var(--ds-size-3);
-}
-.ds-job-log__sub,
-.ds-job-log__count {
-  color: var(--ds-color-text-muted);
-}
-.ds-job-log__tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ds-space-2);
-  margin-left: auto;
-}
-.ds-job-log__empty {
-  margin: 0;
-  color: var(--ds-color-text-muted);
-}
-.ds-job-log__steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border: var(--ds-border-thin) solid var(--ds-color-border);
-}
-.ds-job-log__step {
-  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
-}
-.ds-job-log__step:last-child {
-  border-bottom: 0;
-}
-.ds-job-log__step-head {
-  display: grid;
-  grid-template-columns: 1.5em minmax(0, 1fr) auto 1.5em;
-  gap: var(--ds-space-2);
-  box-sizing: border-box;
-  align-items: center;
-  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
-  width: 100%;
-  padding: var(--ds-space-1) var(--ds-space-2);
-  border: 0;
-  /* the same 1px line as a timeline row, so both rows are one height */
-  border-block-end: var(--ds-border-thin) solid transparent;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--ds-size-row);
-  text-align: left;
-  cursor: pointer;
-}
-.ds-job-log__step-head:disabled {
-  cursor: default;
-  color: var(--ds-color-text-inactive);
-}
-.ds-job-log__step[data-kind='failed'] .ds-job-log__step-head {
-  color: var(--ds-color-problem);
-  font-weight: var(--ds-weight-semibold);
-}
-.ds-job-log__step[data-open] > .ds-job-log__step-head {
-  background: var(--ds-color-page);
-}
-.ds-job-log__step-time {
-  color: var(--ds-color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.ds-job-log__lines {
-  padding: var(--ds-space-1) 0;
-  background: var(--ds-color-page);
-  border-top: var(--ds-border-thin) solid var(--ds-color-divider);
-  font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-code);
-}
-.ds-job-log__line {
-  display: flex;
-  gap: var(--ds-space-2);
-  padding: 0 var(--ds-space-2);
-}
-.ds-job-log__line[data-in-group] {
-  padding-left: var(--ds-space-5);
-}
-.ds-job-log__no {
-  flex: none;
-  min-width: 3.5ch;
-  text-align: right;
-  color: var(--ds-color-text-muted);
-  text-decoration: none;
-  user-select: none;
-}
-.ds-job-log__ts {
-  flex: none;
-  color: var(--ds-color-text-muted);
-}
-.ds-job-log__text {
-  min-width: 0;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.ds-job-log__text--group {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-weight: var(--ds-weight-semibold);
-  text-align: left;
-  padding: 0;
-  cursor: pointer;
-}
-.ds-job-log__tri {
-  display: inline-block;
-  width: 1.4em;
-  color: var(--ds-color-text-muted);
-}
-.ds-job-log__gcount {
-  color: var(--ds-color-text-muted);
-  font-weight: var(--ds-weight-regular);
-}
-.ds-job-log__line[data-kind='command'] .ds-job-log__text {
-  color: var(--ds-color-note);
-}
-.ds-job-log__line[data-kind='error'] {
-  background: var(--ds-color-problem-tint);
-}
-.ds-job-log__line[data-kind='error'] .ds-job-log__text {
-  color: var(--ds-color-on-problem-tint);
-  font-weight: var(--ds-weight-semibold);
-}
-.ds-job-log__line[data-kind='warning'] .ds-job-log__text {
-  color: var(--ds-color-needs-you);
-}
-.ds-job-log__line[data-current] {
-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
-}
-.ds-job-log__mark {
-  background: var(--ds-color-needs-you-tint);
-  color: var(--ds-color-on-needs-you-tint);
-}
-.ds-job-log__live {
-  padding: 0 var(--ds-space-2);
-  color: var(--ds-color-primary);
-}
-.ds-job-log__page {
-  white-space: nowrap;
-}
-.ds-job-log__line {
-  min-inline-size: 0;
-}
+
 /* LOOK211: the opened details of a list row sit on the page's dark surface; the facts wrap (a one-line table must not keep
    them on one line). The row timeline sits on the same surface. A picked line (a step or a job that opens in the log below)
    keeps the selection fill and a bar on its start edge. */
@@ -7246,9 +6833,7 @@ a.ds-row-timeline__line {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-a.ds-row-timeline__line {
-  text-decoration: none;
-}
+
 .ds-status--icon {
   white-space: nowrap;
 }
@@ -7294,6 +6879,1311 @@ a.ds-row-timeline__line {
     margin-inline-start: 0;
   }
 }
+/* BEGIN LOOK343 port parts (A3 timelines and logs); only LOOK343 writes between these markers */
+
+.ds-row-timeline__fold-all {
+  display: flex;
+  justify-content: flex-start;
+  min-inline-size: 0;
+}
+
+/* LOOK309: the pair sits in the ruler row, compact (a fine pointer; a touch screen keeps the 44 px target, UX-16). */
+@media (pointer: fine) {
+  .ds-row-timeline__axis .ds-expand-all {
+    flex-wrap: nowrap;
+    gap: var(--ds-space-1);
+  }
+  .ds-row-timeline__axis .ds-expand-all .ds-button {
+    min-block-size: var(--ds-size-4);
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--ds-space-2);
+    font-size: var(--ds-size-caption);
+  }
+}
+
+.ds-row-timeline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  container-type: inline-size;
+}
+
+.ds-row-timeline__axis,
+.ds-row-timeline__line {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 11ch;
+  gap: var(--ds-space-3);
+  align-items: center;
+}
+
+.ds-row-timeline__ticks {
+  position: relative;
+  block-size: var(--ds-size-4);
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-row-timeline__tick {
+  position: absolute;
+  inset-inline-start: var(--ds-rt-a);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-row-timeline__tick:first-child {
+  transform: none;
+}
+
+.ds-row-timeline__tick[data-end] {
+  transform: translateX(-100%);
+}
+
+.ds-row-timeline__tick--now {
+  inset-inline-start: var(--ds-rt-now);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text);
+}
+
+.ds-row-timeline__rows,
+.ds-row-timeline__jobs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-row-timeline__run {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font: inherit;
+  font-size: var(--ds-size-row);
+  text-align: start;
+  color: var(--ds-color-text);
+  background: var(--ds-color-page);
+  border: 0;
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+  cursor: pointer;
+}
+
+.ds-row-timeline__group + .ds-row-timeline__group .ds-row-timeline__run {
+  margin-block-start: var(--ds-space-2);
+}
+
+.ds-row-timeline__fold {
+  color: var(--ds-color-text-muted);
+}
+
+.ds-row-timeline__runname {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: var(--ds-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-row-timeline__runmeta {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-row-timeline__line {
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  /* The row is the control that opens the job: one row high, never under the touch target (UX-16; CRSP738). */
+  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
+  font: inherit;
+  font-size: var(--ds-size-row);
+  text-align: start;
+  color: var(--ds-color-text);
+  background: none;
+  border: 0;
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+  cursor: pointer;
+}
+
+.ds-row-timeline__line:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
+
+/* LOOK289: an open or picked row takes the scheme's tint (10%) and a 1 px primary border (40%), never a grey and never an accent bar. */
+.ds-row-timeline__job[data-open] .ds-row-timeline__line {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+
+.ds-row-timeline__name {
+  display: flex;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+
+.ds-row-timeline__label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-row-timeline__glyph {
+  color: var(--ds-color-primary);
+}
+
+/* LOOK281: a line with a second and third text line (a job: its run, then where it runs). */
+.ds-row-timeline__text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.ds-row-timeline__sub {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-row-timeline__value {
+  font-size: var(--ds-size-row);
+  color: var(--ds-color-text-muted);
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-row-timeline__track {
+  position: relative;
+  block-size: var(--ds-size-4);
+  border-inline: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+.ds-row-timeline[data-now] .ds-row-timeline__track::after {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--ds-space-1) * -1);
+  inset-inline-start: var(--ds-rt-now);
+  border-inline-start: var(--ds-border-medium) dashed var(--ds-color-text);
+}
+
+.ds-row-timeline__wait,
+.ds-row-timeline__bar {
+  position: absolute;
+  inset-block: var(--ds-space-1);
+}
+
+.ds-row-timeline__wait {
+  inset-inline-start: var(--ds-rt-a);
+  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-b) - var(--ds-rt-a)));
+}
+
+/* LOOK309 (D540): the Waiting sample of the legend (StateSwatch) is drawn by this same rule. */
+.ds-row-timeline__wait,
+.ds-state-swatch[data-status='waiting'] .ds-state-swatch__mark {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-color-needs-you) 0 var(--ds-border-medium),
+    transparent var(--ds-border-medium) var(--ds-space-2)
+  );
+  border-block: var(--ds-border-thin) dashed var(--ds-color-needs-you);
+}
+
+.ds-row-timeline__bar {
+  inset-inline-start: var(--ds-rt-b);
+  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-c) - var(--ds-rt-b)));
+  background: var(--ds-color-running);
+}
+
+.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__bar,
+.ds-state-swatch[data-status='ok'] .ds-state-swatch__mark {
+  background: var(--ds-color-done);
+}
+
+.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar,
+.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark {
+  background: var(--ds-color-problem);
+}
+
+.ds-row-timeline__job[data-status='off'] .ds-row-timeline__bar {
+  background: var(--ds-color-neutral);
+}
+
+.ds-row-timeline__job[data-status='info'] .ds-row-timeline__bar {
+  background: var(--ds-color-note);
+}
+
+.ds-row-timeline__job[data-forecast] .ds-row-timeline__bar,
+.ds-state-swatch[data-forecast] .ds-state-swatch__mark {
+  background: none;
+  border: var(--ds-border-thin) dashed var(--ds-color-text-muted);
+}
+
+.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__glyph {
+  color: var(--ds-color-done);
+}
+
+.ds-row-timeline__job[data-status='waiting'] .ds-row-timeline__glyph {
+  color: var(--ds-color-needs-you);
+}
+
+.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__glyph {
+  color: var(--ds-color-problem);
+}
+
+.ds-row-timeline__job[data-status='running'] .ds-row-timeline__glyph {
+  color: var(--ds-color-running);
+}
+
+.ds-row-timeline__job[data-status='off'] .ds-row-timeline__glyph {
+  color: var(--ds-color-neutral);
+}
+
+.ds-row-timeline__detail {
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+/* LOOK297: the log tools at the head of a timeline whose rows open to logs, and a flat timeline (no axis, no bars). */
+.ds-row-timeline > .ds-job-log__tools {
+  margin-block-end: var(--ds-space-2);
+}
+
+.ds-row-timeline[data-flat] .ds-row-timeline__line {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ds-row-timeline[data-flat] .ds-row-timeline__track {
+  display: none;
+}
+
+/* LOOK297: a step's log lines under its row: full width, the log's own page colour, no padding (the lines have theirs). */
+.ds-row-timeline__detail[data-wide] {
+  padding: 0;
+  background: var(--ds-color-page);
+}
+
+.ds-row-timeline__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-4);
+  margin: var(--ds-space-2) 0 0;
+}
+
+.ds-row-timeline__words {
+  margin: 0;
+}
+
+.ds-row-timeline__legend {
+  margin: 0;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+}
+
+@media (pointer: coarse) {
+  .ds-row-timeline__line,
+  .ds-row-timeline__run {
+    min-block-size: var(--ds-target-min);
+  }
+}
+
+@container (max-inline-size: 559px) {
+  .ds-row-timeline__axis,
+  .ds-row-timeline__line {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 var(--ds-space-2);
+  }
+  .ds-row-timeline__axis > span:first-child:not(.ds-row-timeline__fold-all),
+  .ds-row-timeline__axis > span:last-child {
+    display: none;
+  }
+  .ds-row-timeline__axis > .ds-row-timeline__fold-all {
+    grid-column: 1 / -1;
+    align-items: center;
+    /* As high as the Full screen button at the corner of the view, so the ticks below never sit under it. */
+    min-block-size: var(--ds-target-min);
+  }
+  .ds-row-timeline__ticks {
+    grid-column: 1 / -1;
+  }
+  .ds-row-timeline__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ds-row-timeline__tick:not(:first-child):not(.ds-row-timeline__tick--now) {
+    display: none;
+  }
+}
+
+.ds-row-timeline {
+  background: var(--ds-color-surface);
+}
+
+.ds-row-timeline__job[data-selected] .ds-row-timeline__line {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+
+/* LOOK292: the picked job of a run, as a header row (its steps under it, its log below). */
+.ds-row-timeline__group[data-selected] > .ds-row-timeline__run {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+
+.ds-row-timeline__group[data-run] > .ds-row-timeline__run:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
+
+a.ds-row-timeline__line {
+  text-decoration: none;
+}
+
+/* LOOK268 (ported from the prototype's proto.css, run header of RowTimeline): the run header row is the PARENT of the job rows under it. No box per run; the run bar (first job start to last job end, or now) on the header row itself, the jobs nested behind
+   a tree rule with a connector at each row, a caret that folds them. Tokens only. */
+.ds-row-timeline__group[data-run] {
+  border: 0;
+  background: none;
+}
+
+/* Owner 10 Dec ("too many boxes"): no box per run; one rule between runs, the open run's jobs on the surface tone. */
+/* Owner 10 Dec: the runs are told apart by alternate shading (the run's two lines read as one band), not by rules. */
+.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+  margin-block-start: 0;
+}
+
+.ds-row-timeline__group[data-run]:nth-child(even) {
+  background: color-mix(in srgb, var(--ds-color-accent) 9%, var(--ds-color-surface));
+}
+
+.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+
+.ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+  display: grid;
+  grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 11ch;
+  gap: 0 var(--ds-space-3);
+  margin-block-start: 0;
+  padding: 0 var(--ds-space-2) var(--ds-space-2);
+  background: none;
+  border: 0;
+}
+
+.ds-row-timeline__group[data-run]:not([data-folded]) {
+  border-block: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+.ds-row-timeline__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+
+/* Owner 10 Dec: one size and one centre line for caret, status, repo and run name; the link keeps its 44 px target. */
+.ds-row-timeline__head > .ds-status,
+.ds-row-timeline__head > .ds-row-timeline__lead,
+.ds-row-timeline__head > .ds-row-timeline__runname {
+  font-size: var(--ds-size-row);
+}
+
+.ds-row-timeline__head > .ds-row-timeline__runname {
+  display: block;
+  line-height: var(--ds-target-min);
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-row-timeline__head > .ds-row-timeline__lead {
+  flex: 0 1 auto;
+  max-inline-size: 45%;
+}
+
+.ds-row-timeline__aside {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  white-space: nowrap;
+}
+
+@container (max-inline-size: 559px) {
+  .ds-row-timeline__aside {
+    display: none;
+  }
+  .ds-row-timeline__head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .ds-row-timeline__head > .ds-row-timeline__runname {
+    flex-basis: 100%;
+  }
+  .ds-row-timeline__head > .ds-row-timeline__lead {
+    max-inline-size: none;
+  }
+  .ds-row-timeline__lead::after {
+    content: none;
+  }
+}
+
+.ds-row-timeline__head > .ds-status::after,
+.ds-row-timeline__lead::after {
+  content: ' ›';
+  color: var(--ds-color-text-muted);
+}
+
+.ds-row-timeline__caret {
+  flex: none;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  inline-size: var(--ds-size-4);
+  text-align: center;
+  color: var(--ds-color-text);
+}
+
+.ds-row-timeline__lead {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-row-timeline__runfoot {
+  display: contents;
+}
+
+.ds-row-timeline__head {
+  grid-column: 1 / -1;
+}
+
+.ds-row-timeline__runfoot > .ds-row-timeline__runmeta {
+  grid-column: 1;
+  grid-row: 2;
+  /* Where a job runs (line 2) is never cut with an ellipsis: it has the wider column and wraps when it must. */
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.ds-row-timeline__runtrack {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.ds-row-timeline__runvalue {
+  grid-column: 3;
+  grid-row: 2;
+  font-size: var(--ds-size-row);
+  font-weight: var(--ds-weight-semibold);
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-row-timeline__runtrack {
+  block-size: var(--ds-size-5);
+}
+
+.ds-row-timeline__runbar {
+  position: absolute;
+  inset-block: var(--ds-space-1);
+  inset-inline-start: var(--ds-rt-b);
+  inline-size: max(var(--ds-border-thick), calc(var(--ds-rt-c) - var(--ds-rt-b)));
+  box-sizing: border-box;
+  background: var(--ds-color-running);
+  border-inline: var(--ds-border-thick) solid var(--ds-color-text);
+  border-block-end: var(--ds-border-medium) solid var(--ds-color-text);
+}
+
+.ds-row-timeline__runtrack[data-status='ok'] .ds-row-timeline__runbar {
+  background: var(--ds-color-done);
+}
+
+.ds-row-timeline__runtrack[data-status='failed'] .ds-row-timeline__runbar {
+  background: var(--ds-color-problem);
+}
+
+.ds-row-timeline__runtrack[data-status='off'] .ds-row-timeline__runbar {
+  background: var(--ds-color-neutral);
+}
+
+.ds-row-timeline__runtrack[data-status='waiting'] .ds-row-timeline__runbar {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-color-needs-you) 0 var(--ds-border-medium),
+    transparent var(--ds-border-medium) var(--ds-space-2)
+  );
+  border-block-start: var(--ds-border-thin) dashed var(--ds-color-needs-you);
+}
+
+/* LOOK291: a row with nothing more to show is plain: no hover, no press, no open state. */
+.ds-row-timeline__line[data-plain] {
+  cursor: default;
+}
+
+.ds-row-timeline__line[data-plain]:hover {
+  background: none;
+}
+
+.ds-row-timeline__runtrack[data-live] .ds-row-timeline__runbar {
+  border-inline-end-style: dashed;
+}
+
+/* The jobs: indented under the header, a tree rule on the left, a connector into each row. */
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs {
+  margin-inline-start: var(--ds-space-4);
+  padding-block: var(--ds-space-1);
+  border-inline-start: var(--ds-border-medium) solid var(--ds-color-border);
+}
+
+.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job {
+  position: relative;
+}
+
+.ds-row-timeline__group[data-run]
+  > .ds-row-timeline__jobs
+  > .ds-row-timeline__job::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  inline-size: var(--ds-space-2);
+  border-block-start: var(--ds-border-medium) solid var(--ds-color-border);
+  pointer-events: none;
+}
+
+.ds-row-timeline__group[data-run]
+  > .ds-row-timeline__jobs
+  > .ds-row-timeline__job
+  > .ds-row-timeline__line {
+  padding-inline-start: var(--ds-space-3);
+}
+
+@container (max-inline-size: 559px) {
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run > .ds-row-timeline__runtrack {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+  .ds-row-timeline__runvalue {
+    grid-column: 2;
+  }
+}
+
+/* LOOK268: a waiting job's time ("waits 1 min 13 s") needs more than 11ch on the wide grid; axis, job rows and run header share it. */
+@container (min-inline-size: 560px) {
+  .ds-row-timeline__axis,
+  .ds-row-timeline__line,
+  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 17ch;
+  }
+}
+
+/* LOOK211: the job log part (JobLog.tsx; first drawn by LOOK201): GitHub-like steps and log lines. Tokens only.
+   One type scale with the row timeline: step rows and their times use --ds-size-row, log lines (code) --ds-size-code.
+   No inner scrollbar: the lines flow with the page and long lines wrap. */
+.ds-job-log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+
+.ds-job-log__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2) var(--ds-space-3);
+}
+
+.ds-job-log__title {
+  margin: 0;
+  font-size: var(--ds-size-3);
+}
+
+.ds-job-log__sub,
+.ds-job-log__count {
+  color: var(--ds-color-text-muted);
+}
+
+.ds-job-log__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+  margin-left: auto;
+}
+
+.ds-job-log__empty {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+}
+
+.ds-job-log__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+}
+
+.ds-job-log__step {
+  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+.ds-job-log__step:last-child {
+  border-bottom: 0;
+}
+
+.ds-job-log__step-head {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr) auto 1.5em;
+  gap: var(--ds-space-2);
+  box-sizing: border-box;
+  align-items: center;
+  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
+  width: 100%;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  /* the same 1px line as a timeline row, so both rows are one height */
+  border-block-end: var(--ds-border-thin) solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ds-size-row);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ds-job-log__step-head:disabled {
+  cursor: default;
+  color: var(--ds-color-text-inactive);
+}
+
+.ds-job-log__step[data-kind='failed'] .ds-job-log__step-head {
+  color: var(--ds-color-problem);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-job-log__step[data-open] > .ds-job-log__step-head {
+  background: var(--ds-color-page);
+}
+
+.ds-job-log__step-time {
+  color: var(--ds-color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-job-log__lines {
+  padding: var(--ds-space-1) 0;
+  background: var(--ds-color-page);
+  border-top: var(--ds-border-thin) solid var(--ds-color-divider);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-size-code);
+}
+
+.ds-job-log__line {
+  display: flex;
+  gap: var(--ds-space-2);
+  padding: 0 var(--ds-space-2);
+}
+
+.ds-job-log__line[data-in-group] {
+  padding-left: var(--ds-space-5);
+}
+
+.ds-job-log__no {
+  flex: none;
+  min-width: 3.5ch;
+  text-align: right;
+  color: var(--ds-color-text-muted);
+  text-decoration: none;
+  user-select: none;
+}
+
+.ds-job-log__ts {
+  flex: none;
+  color: var(--ds-color-text-muted);
+}
+
+.ds-job-log__text {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ds-job-log__text--group {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--ds-weight-semibold);
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ds-job-log__tri {
+  display: inline-block;
+  width: 1.4em;
+  color: var(--ds-color-text-muted);
+}
+
+.ds-job-log__gcount {
+  color: var(--ds-color-text-muted);
+  font-weight: var(--ds-weight-regular);
+}
+
+.ds-job-log__line[data-kind='command'] .ds-job-log__text {
+  color: var(--ds-color-note);
+}
+
+.ds-job-log__line[data-kind='error'] {
+  background: var(--ds-color-problem-tint);
+}
+
+.ds-job-log__line[data-kind='error'] .ds-job-log__text {
+  color: var(--ds-color-on-problem-tint);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-job-log__line[data-kind='warning'] .ds-job-log__text {
+  color: var(--ds-color-needs-you);
+}
+
+.ds-job-log__line[data-current] {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+}
+
+.ds-job-log__mark {
+  background: var(--ds-color-needs-you-tint);
+  color: var(--ds-color-on-needs-you-tint);
+}
+
+.ds-job-log__live {
+  padding: 0 var(--ds-space-2);
+  color: var(--ds-color-primary);
+}
+
+.ds-job-log__page {
+  white-space: nowrap;
+}
+
+.ds-job-log__line {
+  min-inline-size: 0;
+}
+
+a.ds-row-timeline__line {
+  text-decoration: none;
+}
+
+.ds-stepboard {
+  font-size: var(--ds-size-row);
+  color: var(--ds-color-text);
+  min-width: 0;
+}
+
+/* Step board: six lanes of cards. */
+.ds-stepboard__cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(8rem, 1fr));
+  gap: var(--ds-space-2);
+  overflow-x: auto;
+}
+
+.ds-stepboard__cell {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+
+.ds-stepboard__cellhead {
+  margin: 0;
+  padding-block-end: var(--ds-space-1);
+  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
+  font-size: var(--ds-size-row);
+  font-weight: 700;
+}
+
+.ds-stepboard__cellhead span {
+  color: var(--ds-color-text-muted);
+  font-weight: 400;
+}
+
+.ds-stepboard__cell[data-step='finished'] .ds-stepboard__cellhead {
+  border-block-end-color: var(--ds-color-done);
+}
+
+.ds-stepboard__more {
+  color: var(--ds-color-text-muted);
+}
+
+.ds-stepboard__card {
+  display: grid;
+  gap: var(--ds-space-1);
+  min-height: 2.75rem;
+  padding: var(--ds-space-2);
+  border: var(--ds-border-width) solid var(--ds-color-border);
+  border-inline-start-width: var(--ds-border-thick);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.ds-stepboard__card[aria-pressed='true'] {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+}
+
+.ds-stepboard__card[data-moved='true'] {
+  animation: ds-stepboard-arrive 300ms ease-out;
+}
+
+@keyframes ds-stepboard-arrive {
+  from {
+    opacity: 0.4;
+    transform: translateY(-0.5rem);
+  }
+}
+
+.ds-stepboard__l1 {
+  display: flex;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+
+.ds-stepboard__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.ds-stepboard__tag {
+  margin-inline-start: auto;
+  color: var(--ds-color-text-muted);
+}
+
+.ds-stepboard__l2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ds-color-text-muted);
+}
+
+.ds-stepboard__tree,
+.ds-stepboard__tree > li > div {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-stepboard__tree > li > div {
+  padding-inline-start: var(--ds-space-4);
+}
+
+.ds-stepboard__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.ds-stepboard__table th,
+.ds-stepboard__table td {
+  padding: var(--ds-space-1) var(--ds-space-2);
+  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
+  text-align: start;
+}
+
+.ds-stepboard__rowbtn[aria-pressed='true'] {
+  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+}
+
+.ds-stepboard [data-tone='ok'] .ds-stepboard__glyph,
+.ds-stepboard__card[data-tone='ok'] {
+  border-inline-start-color: var(--ds-color-done);
+}
+
+.ds-stepboard__card[data-tone='info'] {
+  border-inline-start-color: var(--ds-color-note);
+}
+
+.ds-stepboard__card[data-tone='warn'] {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+
+.ds-stepboard__card[data-tone='problem'] {
+  border-inline-start-color: var(--ds-color-problem);
+}
+
+.ds-stepboard__card[data-tone='off'],
+.ds-stepboard__card[data-tone='time'] {
+  border-inline-start-color: var(--ds-color-text-inactive);
+}
+
+@media (max-width: 759px) {
+  .ds-stepboard__cells {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: visible;
+  }
+  .ds-stepboard__cell[data-n='none'] .ds-stepboard__cellhead {
+    border-block-end-width: 1px;
+    color: var(--ds-color-text-muted);
+    font-weight: 400;
+  }
+  .ds-stepboard__table,
+  .ds-stepboard__table tbody,
+  .ds-stepboard__table tr,
+  .ds-stepboard__table td,
+  .ds-stepboard__table th {
+    display: block;
+  }
+  .ds-stepboard__table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ds-stepboard__table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--ds-color-text-muted);
+  }
+}
+
+/* LOOK276 (D512): the rich Step board. One lane per repository, the six step columns across (their headers once at the
+   top, sticky), cards that carry their own info and link; a crowded cell opens with its "+N more" button. */
+.ds-stepboard__lanes {
+  display: grid;
+  gap: var(--ds-space-3);
+  min-inline-size: 0;
+}
+
+.ds-stepboard__cols {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--ds-z-sticky);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ds-space-2);
+  padding-block: var(--ds-space-1);
+  background: var(--ds-color-page);
+}
+
+.ds-stepboard__lanes .ds-stepboard__cells {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow-x: visible;
+}
+
+.ds-stepboard__cellhead--phone {
+  display: none;
+}
+
+.ds-stepboard__lane {
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+  padding-block-start: var(--ds-space-2);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+.ds-stepboard__lanehead {
+  margin: 0;
+  font-size: var(--ds-size-row);
+}
+
+.ds-stepboard__lanehead > button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: center;
+  min-block-size: var(--ds-target-min);
+  padding: 0;
+  font: inherit;
+  font-weight: var(--ds-weight-bold);
+  color: var(--ds-color-text);
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ds-stepboard__lanecount {
+  font-weight: var(--ds-weight-regular);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-stepboard__card[data-rich] {
+  cursor: default;
+  min-inline-size: 0;
+}
+
+.ds-stepboard__card[data-rich] .ds-stepboard__name {
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.ds-stepboard__card[data-rich] .ds-stepboard__l2,
+.ds-stepboard__l3 {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-size-1);
+}
+
+.ds-stepboard__act {
+  margin-block-start: var(--ds-space-1);
+}
+
+button.ds-stepboard__more {
+  justify-self: start;
+  min-block-size: var(--ds-target-min);
+  padding: 0 var(--ds-space-1);
+  font: inherit;
+  color: var(--ds-color-primary);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 899px) {
+  .ds-stepboard__cols {
+    display: none;
+  }
+  .ds-stepboard__lanes .ds-stepboard__cells {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ds-stepboard__cell[data-n='none'] {
+    display: none;
+  }
+  .ds-stepboard__cellhead--phone {
+    display: block;
+  }
+}
+
+.ds-view-frame[data-full] .ds-row-timeline {
+  align-content: start;
+}
+
+.ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
+.ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
+.ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
+  --ds-running-tile: 16px;
+  background-image: linear-gradient(
+    135deg,
+    var(--ds-color-running) 25%,
+    var(--ds-color-running-alt) 25% 50%,
+    var(--ds-color-running) 50% 75%,
+    var(--ds-color-running-alt) 75%
+  );
+  background-size: var(--ds-running-tile) var(--ds-running-tile);
+  animation: ds-running-stripe 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
+  .ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
+  .ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
+    animation: none;
+  }
+}
+
+/* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
+   40 degrees of theirs), failed is told by a cross-hatch and a thicker edge: --ds-color-problem-alt is set there only (like
+   --ds-color-running-alt), so every image below is invalid, and not drawn, elsewhere. Done stays solid, waiting is a diagonal hatch,
+   running a moving stripe; the cross-hatch is static. A bar, a row edge and a status word each take it. */
+.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar,
+.ds-row-timeline__runtrack[data-status='failed'] .ds-row-timeline__runbar,
+.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark {
+  --ds-failed-line: 2px;
+  --ds-failed-tile: 6px;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      var(--ds-color-problem) 0 var(--ds-failed-line),
+      transparent var(--ds-failed-line) var(--ds-failed-tile)
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      var(--ds-color-problem) 0 var(--ds-failed-line),
+      var(--ds-color-problem-alt) var(--ds-failed-line) var(--ds-failed-tile)
+    );
+}
+
+/* LOOK309 (D543, D544): a header row of the run's Timeline (RowTimeline oneLine) is one line like a step row: the same columns, padding,
+   height and type size; caret, state symbol and name | bar | time. Where it runs and when it started are in its open part. */
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]
+  > .ds-row-timeline__run {
+  grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 11ch;
+  gap: 0 var(--ds-space-3);
+  align-items: center;
+  box-sizing: border-box;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
+  font-size: var(--ds-size-row);
+}
+
+.ds-row-timeline[data-one-line] .ds-row-timeline__head {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ds-row-timeline[data-one-line] .ds-row-timeline__runtrack {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ds-row-timeline[data-one-line] .ds-row-timeline__runvalue {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-row-timeline__runname {
+  line-height: inherit;
+}
+
+.ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-status::after {
+  content: none;
+}
+
+/* Owner 11 Dec: like the Steps rows, no alternating tint and no box per run: one thin divider under each row, the open or picked
+   row tinted by the rules above (10% and a 40% border). */
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run],
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:nth-child(even),
+.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:not([data-folded]),
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]
+  + .ds-row-timeline__group[data-run] {
+  background: none;
+  border: 0;
+}
+
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]
+  > .ds-row-timeline__run {
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+/* The picked row is tinted like an open Steps row (10% and a 40% border); hover as a Steps row. */
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-selected]
+  > .ds-row-timeline__run {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+}
+
+.ds-row-timeline[data-one-line]
+  .ds-row-timeline__group[data-run]:not([data-selected])
+  > .ds-row-timeline__run:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
+
+.ds-row-timeline__facts {
+  padding: var(--ds-space-1) var(--ds-space-3);
+  font-size: var(--ds-size-caption);
+  color: var(--ds-color-text-muted);
+  list-style: none;
+}
+
+@container (min-inline-size: 560px) {
+  .ds-row-timeline[data-one-line]
+    .ds-row-timeline__group[data-run]
+    > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 17ch;
+  }
+}
+
+@container (max-inline-size: 559px) {
+  .ds-row-timeline[data-one-line]
+    .ds-row-timeline__group[data-run]
+    > .ds-row-timeline__run {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ds-space-1) var(--ds-space-2);
+  }
+  .ds-row-timeline[data-one-line] .ds-row-timeline__head {
+    flex-wrap: nowrap;
+  }
+  .ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-row-timeline__runname {
+    flex-basis: auto;
+  }
+  .ds-row-timeline[data-one-line] .ds-row-timeline__runvalue {
+    grid-column: 2;
+  }
+  .ds-row-timeline[data-one-line] .ds-row-timeline__runtrack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* LOOK309 (D540): the legend of the step and job timelines shows each state as a small sample of its own mark, drawn by the same
+   rules as the bars above (the swatch sits where a bar sits in a row, so the selectors share the lists), then its word. */
+.ds-state-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  align-items: center;
+  margin-inline-end: var(--ds-space-2);
+}
+
+.ds-state-swatch {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  align-items: center;
+  color: var(--ds-color-text);
+}
+
+.ds-state-swatch__mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ds-space-6);
+  block-size: var(--ds-space-3);
+  background: var(--ds-color-running);
+}
+/* END LOOK343 */
+
 /* CRSP471: Live mark (99), Step board (97), Pool tree (98) and Detail pane (104). Colours come from --ds-* tokens
    only and every size from the type scale (--ds-size-*), so the Text size choice moves the parts (UX-111). */
 .ds-live {
@@ -7320,12 +8210,6 @@ a.ds-row-timeline__line {
     opacity: 0.35;
   }
 }
-.ds-stepboard,
-.ds-pooltree {
-  font-size: var(--ds-size-2);
-  color: var(--ds-color-text);
-  min-width: 0;
-}
 .ds-stepboard__head,
 .ds-pooltree__head {
   display: flex;
@@ -7345,111 +8229,13 @@ a.ds-row-timeline__line {
   gap: var(--ds-space-3);
   min-width: 0;
 }
-/* Step board: six lanes of cards. */
-.ds-stepboard__cells {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(8rem, 1fr));
-  gap: var(--ds-space-2);
-  overflow-x: auto;
-}
-.ds-stepboard__cell {
-  display: grid;
-  align-content: start;
-  gap: var(--ds-space-2);
-  min-width: 0;
-}
-.ds-stepboard__cellhead {
-  margin: 0;
-  padding-block-end: var(--ds-space-1);
-  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
-  font-size: var(--ds-size-2);
-  font-weight: 700;
-}
-.ds-stepboard__cellhead span {
-  color: var(--ds-color-text-muted);
-  font-weight: 400;
-}
-.ds-stepboard__cell[data-step='finished'] .ds-stepboard__cellhead {
-  border-block-end-color: var(--ds-color-done);
-}
+
 .ds-stepboard__empty,
 .ds-pooltree__empty {
   margin: 0;
   color: var(--ds-color-text-muted);
 }
-.ds-stepboard__more {
-  color: var(--ds-color-text-muted);
-}
-.ds-stepboard__card {
-  display: grid;
-  gap: var(--ds-space-1);
-  min-height: 2.75rem;
-  padding: var(--ds-space-2);
-  border: var(--ds-border-width) solid var(--ds-color-border);
-  border-inline-start-width: var(--ds-border-thick);
-  background: var(--ds-color-surface);
-  color: var(--ds-color-text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: transform 200ms ease;
-}
-.ds-stepboard__card[aria-pressed='true'] {
-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
-  background: var(--ds-color-selection);
-}
-.ds-stepboard__card[data-moved='true'] {
-  animation: ds-stepboard-arrive 300ms ease-out;
-}
-@keyframes ds-stepboard-arrive {
-  from {
-    opacity: 0.4;
-    transform: translateY(-0.5rem);
-  }
-}
-.ds-stepboard__l1 {
-  display: flex;
-  gap: var(--ds-space-1);
-  min-width: 0;
-}
-.ds-stepboard__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 700;
-}
-.ds-stepboard__tag {
-  margin-inline-start: auto;
-  color: var(--ds-color-text-muted);
-}
-.ds-stepboard__l2 {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ds-color-text-muted);
-}
-.ds-stepboard__tree,
-.ds-stepboard__tree > li > div {
-  display: grid;
-  gap: var(--ds-space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ds-stepboard__tree > li > div {
-  padding-inline-start: var(--ds-space-4);
-}
-.ds-stepboard__table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: start;
-}
-.ds-stepboard__table th,
-.ds-stepboard__table td {
-  padding: var(--ds-space-1) var(--ds-space-2);
-  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
-  text-align: start;
-}
+
 .ds-stepboard__rowbtn,
 .ds-pooltree__pick,
 .ds-pooltree__twist,
@@ -7460,43 +8246,16 @@ a.ds-row-timeline__line {
   font: inherit;
   cursor: pointer;
 }
-.ds-stepboard__rowbtn[aria-pressed='true'] {
-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
-}
-.ds-stepboard [data-tone='ok'] .ds-stepboard__glyph,
-.ds-stepboard__card[data-tone='ok'] {
-  border-inline-start-color: var(--ds-color-done);
-}
-.ds-stepboard__card[data-tone='info'] {
-  border-inline-start-color: var(--ds-color-note);
-}
-.ds-stepboard__card[data-tone='warn'] {
-  border-inline-start-color: var(--ds-color-needs-you);
-}
-.ds-stepboard__card[data-tone='problem'] {
-  border-inline-start-color: var(--ds-color-problem);
-}
-.ds-stepboard__card[data-tone='off'],
-.ds-stepboard__card[data-tone='time'] {
-  border-inline-start-color: var(--ds-color-text-inactive);
-}
+
 /* Pool tree: two outlines, wires in the gutter. A row is one fixed height in the type scale. */
 .ds-pooltree {
   --ds-pooltree-row: calc(var(--ds-size-2) * 2.4);
 }
-.ds-pooltree__body {
-  grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr);
-  gap: 0;
-}
+
 .ds-pooltree[data-only] .ds-pooltree__body {
   grid-template-columns: minmax(0, 1fr);
 }
-.ds-pooltree__sidehead {
-  margin: 0;
-  height: var(--ds-pooltree-row);
-  font-size: var(--ds-size-2);
-  color: var(--ds-color-text-muted);
-}
+
 .ds-pooltree__rows {
   margin: 0;
   padding: 0;
@@ -7585,15 +8344,7 @@ a.ds-row-timeline__line {
 .ds-pooltree[data-view] .ds-pooltree__body[data-view='tree'] {
   grid-template-columns: minmax(0, 1fr);
 }
-.ds-pooltree__gate {
-  margin-inline-start: auto;
-  padding-inline: var(--ds-space-1);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 12em;
-  background: var(--ds-color-surface);
-  font-size: var(--ds-size-1);
-}
+
 .ds-pooltree__gate[data-tone='warn'] {
   color: var(--ds-color-needs-you);
 }
@@ -7634,33 +8385,6 @@ a.ds-row-timeline__line {
   .ds-pooltree__chips {
     display: grid;
     gap: var(--ds-space-1);
-  }
-  .ds-stepboard__cells {
-    grid-template-columns: minmax(0, 1fr);
-    overflow-x: visible;
-  }
-  .ds-stepboard__cell[data-n='none'] .ds-stepboard__cellhead {
-    border-block-end-width: 1px;
-    color: var(--ds-color-text-muted);
-    font-weight: 400;
-  }
-  .ds-stepboard__table,
-  .ds-stepboard__table tbody,
-  .ds-stepboard__table tr,
-  .ds-stepboard__table td,
-  .ds-stepboard__table th {
-    display: block;
-  }
-  .ds-stepboard__table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .ds-stepboard__table td[data-label]::before {
-    content: attr(data-label) ': ';
-    color: var(--ds-color-text-muted);
   }
 }
 /* Detail pane: beside the view from 1100 px, a sheet from the bottom below, the whole screen on a phone. */
@@ -9052,3 +9776,1010 @@ fieldset.ds-chips {
   gap: 0 var(--ds-space-3);
   color: var(--ds-color-text-muted);
 }
+
+/* BEGIN LOOK341 port parts (A1 layout and frame); only LOOK341 writes between these markers */
+/* LOOK314: a fixed row (a page header's actions) keeps one arrangement: one line from 600 px, two equal columns below. */
+.ds-cluster[data-fixed] {
+  flex-wrap: nowrap;
+}
+
+.ds-action-slot {
+  display: inline-flex;
+  min-inline-size: calc(var(--ds-target-min) * 3);
+}
+
+.ds-action-slot__ghost {
+  visibility: hidden;
+  pointer-events: none;
+  inline-size: 100%;
+}
+
+.ds-action-slot > .ds-button-wrap {
+  inline-size: 100%;
+}
+
+@media (min-width: 600px) {
+  .ds-page-header__action:has(> .ds-cluster[data-fixed]) {
+    flex: 0 0 auto;
+    max-inline-size: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .ds-cluster[data-fixed] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ds-cluster[data-fixed] > .ds-action-slot {
+    min-inline-size: 0;
+  }
+  .ds-cluster[data-fixed] > .ds-action-slot > .ds-button-wrap {
+    inline-size: 100%;
+  }
+}
+
+/* A plain pane is the content of a tab: no frame, no title, no padding (LOOK311, D545). */
+.ds-pane[data-plain] {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* LOOK314/LOOK318: a toggle chip draws a mark (check when on, empty circle when off), so the state never rests on colour alone. */
+.ds-chip[data-toggle]::before {
+  content: '○' / '';
+  flex: none;
+}
+
+.ds-chip[data-toggle][aria-pressed='true']::before {
+  content: '✓' / '';
+}
+
+/* LOOK318 (C): the filter bar's count is a readable text token; the primary colour is a dark fill in some schemes (Bulletin). */
+.ds-filter-bar__count {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text);
+  white-space: nowrap;
+}
+
+/* The Info tab of a run and of a job (LOOK311): one label column for every group, labels and values on one first baseline,
+   room between the rows. Tokens only. */
+.ds-info-panel {
+  --ds-info-label: 9rem;
+  min-inline-size: 0;
+}
+
+.ds-info-panel .ds-pane {
+  padding: var(--ds-space-4);
+}
+
+.ds-info-panel .ds-inline-facts {
+  grid-template-columns: var(--ds-info-label) minmax(0, 1fr);
+  gap: var(--ds-space-3) var(--ds-space-4);
+  align-items: baseline;
+}
+
+.ds-info-panel .ds-inline-facts__name,
+.ds-info-panel .ds-inline-facts__value {
+  line-height: var(--ds-line-height);
+  margin: 0;
+}
+
+.ds-info-panel .ds-inline-facts__value > * {
+  margin: 0;
+}
+
+/* Every fact row has the same height (owner 11 Dec): on a fine pointer a link in a value is plain inline text with no
+   44 px box; on a touch screen every row keeps the 44 px target, so links and text rows match there too (UX-16). */
+@media (pointer: fine) {
+  .ds-info-panel .ds-inline-facts__value .ds-link {
+    display: inline;
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .ds-info-panel .ds-inline-facts__name,
+  .ds-info-panel .ds-inline-facts__value {
+    min-block-size: var(--ds-target-min);
+  }
+}
+
+/* LOOK283: the frame of a live view with a Full screen button in its top-right corner. In full screen (the browser's own,
+   or a fixed layer under the CRT overlay) only the view shows and it fills the screen; the radar fits the height. */
+.ds-view-frame {
+  position: relative;
+  display: grid;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+
+/* LOOK314: the button is the last item of the view's control row (`PageControls`), pushed to the row's end; it wraps to its
+   own line on a phone and never lies over the view. */
+.ds-view-frame__button {
+  margin-inline-start: auto;
+  align-self: flex-start;
+}
+
+/* LOOK318: the frame draws TWO control lines. Line 1: the Runs | Jobs switch (start) and Full screen (end). Line 2: the
+   filters. The two never share a line, so nothing is squeezed and the count adds no row. LOOK318 (A): from 1300 px the
+   filter line is ONE row, State chips or Failed toggle, the three boxes, the count, "N filter on" and Clear, at compact
+   sizing (smaller side padding and gaps; the 44 px height stays); under 1300 px it wraps as before. */
+@media (min-width: 1300px) {
+  .ds-view-frame > .ds-page-controls .ds-list-toolbar {
+    flex-wrap: nowrap;
+    column-gap: var(--ds-space-2);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter,
+  .ds-view-frame > .ds-page-controls .ds-filter .ds-chips {
+    flex-wrap: nowrap;
+    gap: var(--ds-space-1);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter__name {
+    white-space: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip-row__area {
+    flex: none;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip-row__wrap {
+    flex-wrap: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-chip {
+    white-space: nowrap;
+  }
+  .ds-view-frame > .ds-page-controls .ds-button,
+  .ds-view-frame > .ds-page-controls .ds-chip,
+  .ds-view-frame > .ds-page-controls .ds-filter .ds-input.ds-filter__box {
+    padding-inline: var(--ds-space-2);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter__name {
+    font-size: var(--ds-size-1);
+  }
+  .ds-view-frame > .ds-page-controls .ds-filter-bar__on {
+    gap: var(--ds-space-1);
+  }
+}
+
+.ds-view-frame__filters {
+  margin-inline-end: auto;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-view-frame__body {
+  min-inline-size: 0;
+  /* LOOK318: a frame title is cut into its border, half above it: this room keeps it a token space clear of the control row. */
+  padding-block-start: var(--ds-space-3);
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body {
+  padding-block-start: 0;
+}
+
+.ds-view-frame[data-full] > .ds-page-controls {
+  inline-size: 100%;
+}
+
+.ds-view-frame[data-full] {
+  box-sizing: border-box;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  padding: var(--ds-space-3);
+  overflow: auto;
+  align-content: start;
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+
+.ds-view-frame[data-full='layer'] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+}
+
+/* Full screen is a column that fills the screen: the top line, then the view (it takes the rest of the height and
+   scrolls inside), then the legend pinned at the bottom (the radar's gate strip). Nothing is left empty below. */
+.ds-view-frame[data-full] {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body > * {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body > .ds-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-view-frame[data-full] .ds-view-frame__body > .ds-pane > .ds-pane__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.ds-view-frame[data-full] .ds-row-timeline,
+.ds-view-frame[data-full] .ds-state-board__cards {
+  align-content: start;
+}
+
+.ds-view-frame[data-full] .ds-state-board {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.ds-view-frame[data-full] .ds-state-board__column {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.ds-view-frame[data-full] .ds-state-board__head {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--ds-color-page);
+}
+
+.ds-view-frame[data-full] .rdr-ws,
+.ds-view-frame[data-full] .rdr-ws__main {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.ds-view-frame[data-full] .rdr-ws > .rdr-ws__main {
+  flex: 1 1 auto;
+}
+
+.ds-view-frame[data-full] .rdr-ws__main > .rdr-stage {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: hidden;
+}
+
+.ds-view-frame[data-full] .rdr-ws__main > .rdr-gates {
+  flex: 0 0 auto;
+}
+
+/* LOOK295 (D525): the run frame (SideFrame): the list at the start, the picked content beside it; on a phone the list is one
+   block on top. One section gap between the list and the content, and between the panes of the content. */
+.ds-sideframe {
+  display: grid;
+  grid-template-columns: fit-content(20rem) minmax(0, 1fr);
+  gap: var(--ds-space-6);
+  align-items: start;
+  min-inline-size: 0;
+  /* LOOK305: a rule and a section gap set the run's header (title, lead line) apart from the frame below it. */
+  margin-block-start: var(--ds-space-2);
+  padding-block-start: var(--ds-space-5);
+  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+}
+
+.ds-sideframe__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-2);
+  min-inline-size: 12rem;
+  /* LOOK296: the list stays in view while the right side scrolls. LOOK308: never a scroll box of its own; a list taller
+     than the window (data-long, set by SideFrame) scrolls with the page. */
+  position: sticky;
+  align-self: start;
+  inset-block-start: var(--ds-space-4);
+}
+
+.ds-sideframe__side[data-long] {
+  position: static;
+}
+
+.ds-sideframe__side .ds-runflow__sub {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ds-sideframe__main {
+  display: grid;
+  gap: var(--ds-space-6);
+  min-inline-size: 0;
+}
+
+@media (max-width: 760px) {
+  .ds-sideframe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ds-space-4);
+  }
+  .ds-sideframe__side {
+    position: static;
+    max-block-size: none;
+    min-inline-size: 0;
+  }
+}
+/* END LOOK341 */
+
+/* BEGIN LOOK342 port parts (A2 pictures); only LOOK342 writes between these markers */
+/* LOOK342: pooltree, runflow, jobslist, state board and state swatch, ported from the prototype snapshot. The old pooltree
+   blocks (body, sidehead, gate) and the pooltree part of the stepboard font-size rule moved here in their new version. */
+/* LOOK309 (D540): the Waiting sample of the legend (StateSwatch) is drawn by this same rule. */
+.ds-state-swatch[data-status='waiting'] .ds-state-swatch__mark {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-color-needs-you) 0 var(--ds-border-medium),
+    transparent var(--ds-border-medium) var(--ds-space-2)
+  );
+  border-block: var(--ds-border-thin) dashed var(--ds-color-needs-you);
+}
+
+.ds-state-swatch[data-status='ok'] .ds-state-swatch__mark {
+  background: var(--ds-color-done);
+}
+
+.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark {
+  background: var(--ds-color-problem);
+}
+
+.ds-state-swatch[data-forecast] .ds-state-swatch__mark {
+  background: none;
+  border: var(--ds-border-thin) dashed var(--ds-color-text-muted);
+}
+
+.ds-pooltree {
+  font-size: var(--ds-size-3);
+  color: var(--ds-color-text);
+  min-width: 0;
+}
+
+.ds-pooltree__body {
+  /* LOOK314: each tree is as wide as its rows (up to 40% of the view); the line lane takes everything between them, so the
+     lines are long and the two trees sit balanced at any width. */
+  grid-template-columns: fit-content(40%) minmax(8rem, 1fr) fit-content(40%);
+  gap: 0;
+}
+
+.ds-pooltree__sidehead {
+  margin: 0;
+  height: var(--ds-pooltree-row);
+  font-size: var(--ds-size-3);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-pooltree__wires g {
+  opacity: 0.55;
+}
+
+/* LOOK314: the lines of the item that is hovered, focused or picked (and the item at their other end) are the primary colour
+   and bold; the other lines step back. Without any such item every line shows the same. */
+.ds-pooltree__body[data-active] .ds-pooltree__wires g:not([data-lit]) {
+  opacity: 0.2;
+}
+
+.ds-pooltree__wires g[data-lit] {
+  opacity: 1;
+  stroke: var(--ds-color-primary);
+  stroke-width: 3px;
+}
+
+.ds-pooltree__row[data-lit='true'] .ds-pooltree__pick {
+  color: var(--ds-color-primary);
+}
+
+.ds-pooltree__gate {
+  margin-inline-start: var(--ds-space-2);
+  padding-inline: var(--ds-space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 12em;
+  background: var(--ds-color-surface);
+  font-size: var(--ds-size-1);
+}
+
+/* LOOK276 (D510): the flow of a run (RunFlow). Columns by dependency depth, connectors measured from the boxes. */
+.ds-runflow__chart {
+  position: relative;
+  display: flex;
+  gap: var(--ds-space-6);
+  align-items: flex-start;
+  overflow-x: auto;
+  padding-block: var(--ds-space-2);
+}
+
+.ds-runflow__edges {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ds-runflow__edge {
+  fill: none;
+  stroke: var(--ds-color-text-muted);
+  stroke-width: var(--ds-border-medium);
+}
+
+/* LOOK314: the box that is hovered or focused lights its lines (primary, bold) and the boxes at their other ends; the other
+   lines step back. */
+.ds-runflow[data-active] .ds-runflow__edge:not([data-lit]) {
+  opacity: 0.3;
+}
+
+.ds-runflow__edge[data-lit] {
+  stroke: var(--ds-color-primary);
+  stroke-width: calc(var(--ds-border-medium) * 2);
+}
+
+.ds-runflow__item[data-lit] > :is(.ds-runflow__node, .ds-runflow__group) {
+  outline: var(--ds-border-medium) solid var(--ds-color-primary);
+}
+
+.ds-runflow__col {
+  position: relative;
+  z-index: var(--ds-z-base);
+  display: grid;
+  flex: 0 0 auto;
+  gap: var(--ds-space-2);
+  align-content: start;
+  min-inline-size: 14em;
+  max-inline-size: 18em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-runflow__item {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.ds-runflow__node,
+.ds-runflow__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-2);
+  align-items: flex-start;
+  min-inline-size: 0;
+  padding: var(--ds-space-2);
+  font: inherit;
+  text-align: start;
+  color: var(--ds-color-text);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-inline-start-width: var(--ds-tone-bar);
+}
+
+button.ds-runflow__node {
+  cursor: pointer;
+  min-block-size: var(--ds-target-min);
+}
+
+button.ds-runflow__node:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
+
+.ds-runflow__node[data-status='ok'],
+.ds-runflow__group[data-status='ok'] {
+  border-inline-start-color: var(--ds-color-done);
+}
+
+.ds-runflow__node[data-status='waiting'],
+.ds-runflow__group[data-status='waiting'] {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+
+.ds-runflow__node[data-status='failed'],
+.ds-runflow__group[data-status='failed'] {
+  border-inline-start-color: var(--ds-color-problem);
+}
+
+.ds-runflow__node[data-status='running'],
+.ds-runflow__group[data-status='running'] {
+  border-inline-start-color: var(--ds-color-running);
+}
+
+.ds-runflow__node[data-status='off'],
+.ds-runflow__group[data-status='off'] {
+  border-inline-start-color: var(--ds-color-neutral);
+}
+
+.ds-runflow__node[data-blocked],
+.ds-runflow__group[data-blocked] {
+  color: var(--ds-color-text-muted);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--ds-color-text) 10%, transparent) 5px 6px
+  );
+}
+
+.ds-runflow__node[data-current] {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+
+.ds-runflow__text {
+  display: grid;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.ds-runflow__name {
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-runflow__sub,
+.ds-runflow__after {
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-runflow__after {
+  display: none;
+}
+
+.ds-runflow__toggle {
+  flex: 1 0 100%;
+  padding: var(--ds-space-1) 0;
+  font: inherit;
+  font-size: var(--ds-size-1);
+  text-align: start;
+  color: var(--ds-color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.ds-runflow__members {
+  display: grid;
+  flex: 1 0 100%;
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-runflow__empty {
+  color: var(--ds-color-text-muted);
+}
+
+@media (max-width: 599px) {
+  .ds-runflow,
+  .ds-runflow__chart {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}
+
+@media (max-width: 599px) {
+  .ds-runflow__chart {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--ds-space-2);
+    overflow-x: visible;
+  }
+}
+
+@media (max-width: 599px) {
+  .ds-runflow__col {
+    min-inline-size: 0;
+    max-inline-size: none;
+    inline-size: auto;
+  }
+}
+
+@media (max-width: 599px) {
+  .ds-runflow__edges {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .ds-runflow__after {
+    display: block;
+  }
+}
+
+/* LOOK276: the "All jobs" list of a run (RunJobsList): a column of job rows, matrix groups fold behind a chevron. */
+.ds-jobslist__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-jobslist__item[data-nested] {
+  padding-inline-start: var(--ds-space-5);
+}
+
+.ds-jobslist__row {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: baseline;
+  inline-size: 100%;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding: var(--ds-space-1) var(--ds-space-2);
+  font: inherit;
+  text-align: start;
+  color: var(--ds-color-text);
+  background: transparent;
+  border: var(--ds-border-thin) solid transparent;
+  border-inline-start: var(--ds-tone-bar) solid transparent;
+}
+
+button.ds-jobslist__row {
+  cursor: pointer;
+  min-block-size: var(--ds-target-min);
+  align-items: center;
+}
+
+button.ds-jobslist__row:hover {
+  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+}
+
+.ds-jobslist__row[data-current] {
+  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+  box-shadow: inset 0 0 0 var(--ds-border-thin)
+    color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+}
+
+.ds-jobslist__row[data-status='ok'] {
+  border-inline-start-color: var(--ds-color-done);
+}
+
+.ds-jobslist__row[data-status='waiting'] {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+
+.ds-jobslist__row[data-status='failed'] {
+  border-inline-start-color: var(--ds-color-problem);
+}
+
+.ds-jobslist__row[data-status='running'] {
+  border-inline-start-color: var(--ds-color-running);
+}
+
+.ds-jobslist__row[data-status='off'] {
+  border-inline-start-color: var(--ds-color-neutral);
+}
+
+.ds-jobslist__row .ds-runflow__name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  /* LOOK296: one line; a name past the column cap is cut and the full name is in its title. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-jobslist__chevron {
+  flex: none;
+}
+
+/* LOOK302: the lead entry ("Run Summary") is the run's main view: stronger type and a rule under it that sets it apart
+   from the jobs. LOOK309 (D538): its bar is the run's own state (data-status, the same rules as a job row), not the primary colour. */
+.ds-jobslist__lead {
+  padding-block-end: var(--ds-space-2);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+}
+
+.ds-jobslist__row[data-lead] {
+  font-weight: var(--ds-weight-bold);
+}
+
+.ds-jobslist__row[data-lead] .ds-runflow__glyph {
+  color: var(--ds-color-primary);
+}
+
+/* LOOK276 (D512): the row that is picked opens its facts in place, under itself. In the map (wires by row index) it lies
+   over the rows below instead of pushing them, so the wires stay on their rows. */
+.ds-pooltree__row {
+  position: relative;
+}
+
+.ds-pooltree__info {
+  display: grid;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-inline-start-width: var(--ds-tone-bar);
+  border-inline-start-color: var(--ds-color-primary);
+  white-space: normal;
+}
+
+.ds-pooltree__body[data-view='map'] .ds-pooltree__info {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  z-index: var(--ds-z-menu);
+}
+
+/* LOOK276: a row of the pool tree never widens the page; what does not fit is cut at the side's edge. */
+.ds-pooltree__side {
+  min-inline-size: 0;
+  overflow-x: clip;
+}
+
+.ds-pooltree__pick {
+  overflow: hidden;
+}
+
+/* LOOK281 (D521): the board of Runs and Jobs, Waiting / Running / Done. Tokens only; one column under 700 px. */
+.ds-state-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-space-3);
+  min-inline-size: 0;
+}
+
+@container (max-inline-size: 699px) {
+  .ds-state-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 699px) {
+  .ds-state-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ds-state-board__column {
+  display: grid;
+  align-content: start;
+  gap: var(--ds-space-2);
+  min-inline-size: 0;
+}
+
+.ds-state-board__head {
+  margin: 0;
+  padding-block-end: var(--ds-space-1);
+  font-size: var(--ds-size-3);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+}
+
+.ds-state-board__cards {
+  display: grid;
+  gap: var(--ds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-state-board__card {
+  display: grid;
+  gap: var(--ds-space-1);
+  min-inline-size: 0;
+  padding: var(--ds-space-2);
+  border: var(--ds-border-thin) solid var(--ds-color-divider);
+  border-inline-start-width: var(--ds-border-medium);
+}
+
+.ds-state-board__card[data-status='waiting'] {
+  border-inline-start-color: var(--ds-color-needs-you);
+}
+
+.ds-state-board__card[data-status='running'] {
+  border-inline-start-color: var(--ds-color-running);
+}
+
+.ds-state-board__card[data-status='off'] {
+  border-inline-start-color: var(--ds-color-neutral);
+}
+
+.ds-state-board__card[data-status='ok'] {
+  border-inline-start-color: var(--ds-color-done);
+}
+
+.ds-state-board__card[data-status='failed'] {
+  color: var(--ds-color-problem);
+  border-color: var(--ds-color-problem);
+}
+
+.ds-state-board__link:visited {
+  color: var(--ds-color-primary);
+}
+.ds-state-board__link:hover {
+  color: var(--ds-color-text);
+}
+.ds-state-board__link:focus-visible {
+  color: var(--ds-color-primary);
+}
+.ds-state-board__link {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.ds-state-board__link,
+.ds-state-board__line,
+.ds-state-board__empty {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-state-board__line,
+.ds-state-board__empty {
+  margin: 0;
+  font-size: var(--ds-size-1);
+  color: var(--ds-color-text-muted);
+}
+
+.ds-state-board__card[data-status='failed'] .ds-state-board__line {
+  color: inherit;
+}
+
+.ds-state-board__head {
+  display: flex;
+  gap: var(--ds-space-2);
+  align-items: center;
+  min-block-size: calc(var(--ds-target-min) + var(--ds-space-2));
+}
+
+.ds-view-frame[data-full] .ds-state-board__cards {
+  align-content: start;
+}
+
+.ds-view-frame[data-full] .ds-state-board {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.ds-view-frame[data-full] .ds-state-board__column {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  overflow: auto;
+}
+
+.ds-view-frame[data-full] .ds-state-board__head {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--ds-color-page);
+}
+
+.ds-sideframe__side .ds-runflow__sub {
+  flex: none;
+  white-space: nowrap;
+}
+
+.ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
+  --ds-running-tile: 16px;
+  background-image: linear-gradient(
+    135deg,
+    var(--ds-color-running) 25%,
+    var(--ds-color-running-alt) 25% 50%,
+    var(--ds-color-running) 50% 75%,
+    var(--ds-color-running-alt) 75%
+  );
+  background-size: var(--ds-running-tile) var(--ds-running-tile);
+  animation: ds-running-stripe 1s linear infinite;
+}
+
+.ds-jobslist__row[data-status='running'],
+.ds-runflow__node[data-status='running'],
+.ds-runflow__group[data-status='running'],
+.ds-state-board__card[data-status='running'] {
+  position: relative;
+}
+
+.ds-jobslist__row[data-status='running']::before,
+.ds-runflow__node[data-status='running']::before,
+.ds-runflow__group[data-status='running']::before,
+.ds-state-board__card[data-status='running']::before {
+  --ds-running-tile: var(--ds-tone-bar);
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--ds-border-thin) * -1);
+  inset-inline-start: calc(var(--ds-tone-bar) * -1);
+  inline-size: var(--ds-tone-bar);
+  pointer-events: none;
+  background-color: var(--ds-color-running);
+  background-image: linear-gradient(
+    135deg,
+    var(--ds-color-running) 25%,
+    var(--ds-color-running-alt) 25% 50%,
+    var(--ds-color-running) 50% 75%,
+    var(--ds-color-running-alt) 75%
+  );
+  background-size: var(--ds-running-tile) var(--ds-running-tile);
+  animation: ds-running-stripe 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-state-swatch[data-status='running'] .ds-state-swatch__mark,
+  .ds-jobslist__row[data-status='running']::before,
+  .ds-runflow__node[data-status='running']::before,
+  .ds-runflow__group[data-status='running']::before,
+  .ds-state-board__card[data-status='running']::before {
+    animation: none;
+  }
+}
+
+/* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
+   40 degrees of theirs), failed is told by a cross-hatch and a thicker edge: --ds-color-problem-alt is set there only (like
+   --ds-color-running-alt), so every image below is invalid, and not drawn, elsewhere. Done stays solid, waiting is a diagonal hatch,
+   running a moving stripe; the cross-hatch is static. A bar, a row edge and a status word each take it. */
+.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark,
+.ds-jobslist__row[data-status='failed']::before,
+.ds-runflow__node[data-status='failed']::before,
+.ds-runflow__group[data-status='failed']::before,
+.ds-state-board__card[data-status='failed']::before {
+  --ds-failed-line: 2px;
+  --ds-failed-tile: 6px;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      var(--ds-color-problem) 0 var(--ds-failed-line),
+      transparent var(--ds-failed-line) var(--ds-failed-tile)
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      var(--ds-color-problem) 0 var(--ds-failed-line),
+      var(--ds-color-problem-alt) var(--ds-failed-line) var(--ds-failed-tile)
+    );
+}
+
+.ds-jobslist__row[data-status='failed'],
+.ds-runflow__node[data-status='failed'],
+.ds-runflow__group[data-status='failed'],
+.ds-state-board__card[data-status='failed'] {
+  position: relative;
+}
+
+.ds-jobslist__row[data-status='failed']::before,
+.ds-runflow__node[data-status='failed']::before,
+.ds-runflow__group[data-status='failed']::before,
+.ds-state-board__card[data-status='failed']::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(var(--ds-border-thin) * -1);
+  inset-inline-start: calc(var(--ds-tone-bar) * -1);
+  inline-size: calc(var(--ds-tone-bar) + var(--ds-border-medium));
+  pointer-events: none;
+}
+
+/* LOOK309 (D540): the legend of the step and job timelines shows each state as a small sample of its own mark, drawn by the same
+   rules as the bars above (the swatch sits where a bar sits in a row, so the selectors share the lists), then its word. */
+.ds-state-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-3);
+  align-items: center;
+  margin-inline-end: var(--ds-space-2);
+}
+
+.ds-state-swatch {
+  display: inline-flex;
+  gap: var(--ds-space-1);
+  align-items: center;
+  color: var(--ds-color-text);
+}
+
+.ds-state-swatch__mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ds-space-6);
+  block-size: var(--ds-space-3);
+  background: var(--ds-color-running);
+}
+/* END LOOK342 */
+/* BEGIN LOOK344 port parts (A4 tokens and themes); only LOOK344 writes between these markers */
+/* END LOOK344 */

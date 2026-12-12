@@ -42,9 +42,44 @@ export function ratio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** The hue of a colour in degrees (0 to 360). */
+function hue(h: string): number {
+  const [r, g, b] = toRgb(h).map((n) => n / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const k =
+    max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return k * 60;
+}
+/** The distance between the hues of two colours, 0 to 180 degrees. */
+export function hueGap(a: string, b: string): number {
+  const d = Math.abs(hue(a) - hue(b));
+  return d > 180 ? 360 - d : d;
+}
+
+/** The grey that reads at least 4.65:1 on the page and on the surface, the nearest to them: the darkest in a dark mode, the lightest in a light one (LOOK303). */
+export function neutralGrey(
+  page: string,
+  surface: string,
+  mode: 'dark' | 'light',
+): string {
+  const grey = (v: number): string => '#' + v.toString(16).padStart(2, '0').repeat(3);
+  const ok = (v: number): boolean =>
+    Math.min(ratio(grey(v), page), ratio(grey(v), surface)) >= NEUTRAL_RATIO;
+  if (mode === 'dark') {
+    for (let v = 0; v < 256; v++) if (ok(v)) return grey(v);
+  } else {
+    for (let v = 255; v >= 0; v--) if (ok(v)) return grey(v);
+  }
+  throw new Error(`no grey reads ${NEUTRAL_RATIO}:1 on ${page} and ${surface}`);
+}
+export const NEUTRAL_RATIO = 4.65;
+
 const TONES = [
   ['done', 'done', 'onok'],
   ['note', 'note', 'onnote'],
+  ['running', 'running', 'onok'],
   ['needs-you', 'needs', 'onwaiting'],
   ['problem', 'problem', 'onproblem'],
 ] as const;
@@ -64,6 +99,15 @@ export function colourTokens(p: Palette, mode: 'dark' | 'light'): Record<string,
     focus: p.primary,
     selection: p.sel,
   };
+  // LOOK303 (D531): a state colour of its own for cancelled, skipped and stopped, and the two colours of the single-colour stripe.
+  t.neutral = neutralGrey(p.page, p.surface, mode);
+  // Only a single-colour look has them; in a look with distinct hues they are `initial` (invalid, so the stripe does not draw).
+  t['running-alt'] = p.stripe ? mix(p.surface, p.running, 0.3) : 'initial';
+  // problem-alt: a single-colour look where failed is within 40 degrees of hue of done or waiting (LOOK309) tells failed by a cross-hatch.
+  t['problem-alt'] =
+    p.stripe && (hueGap(p.problem, p.done) <= 40 || hueGap(p.problem, p.needs) <= 40)
+      ? mix(p.surface, p.problem, 0.3)
+      : 'initial';
   t.accent = p.accent ?? p.note;
   t.warm = p.warm ?? p.needs;
   for (const [name, key, onKey] of TONES) {
@@ -275,17 +319,19 @@ function renderPaletteBlocks(decl: Declarations, scope: Scope): string[] {
       `[data-theme-name='terminal'][data-pal='${pal}']`,
     ];
     const both = { ...t, dark: TERMINAL[pal], light: TERMINAL_LIGHT[pal] };
+    // A sample of the palette (LOOK287): the colour rules list the swatch before the preview (the snapshot's order); the shape rules keep theirs.
+    const samples = (b: string, mode: 'dark' | 'light'): string[] => {
+      const swatch = `.ds-theme-swatch${b}[data-theme='${mode}']`;
+      const preview = `.ds-theme-preview${b}[data-theme='${mode}']`;
+      return decl === themeDeclarations ? [swatch, preview] : [preview, swatch];
+    };
     const dark = decl(both, 'dark', '  ');
     const light = decl(both, 'light', '  ');
     const lightIn = decl(both, 'light', '    ');
     return [
       `/* Terminal, ${pal} palette: dark, then light under the system setting, then light and dark by choice. */`,
       rule(
-        bases.flatMap((b) => [
-          `:root${b}`,
-          `.ds-theme-preview${b}[data-theme='dark']`,
-          `.ds-theme-swatch${b}[data-theme='dark']`,
-        ]),
+        bases.flatMap((b) => [`:root${b}`, ...samples(b, 'dark')]),
         dark,
         scope,
       ),
@@ -298,11 +344,7 @@ function renderPaletteBlocks(decl: Declarations, scope: Scope): string[] {
         ),
       ),
       rule(
-        bases.flatMap((b) => [
-          `:root${b}[data-theme='light']`,
-          `.ds-theme-preview${b}[data-theme='light']`,
-          `.ds-theme-swatch${b}[data-theme='light']`,
-        ]),
+        bases.flatMap((b) => [`:root${b}[data-theme='light']`, ...samples(b, 'light')]),
         light,
         scope,
       ),

@@ -57,7 +57,7 @@
   --ds-page-padding: 16px;
   --ds-pane-inner: 12px;
   --ds-frame-narrow: 40rem;
-  --ds-frame-wide: 96rem;
+  --ds-frame-wide: 100%; /* LOOK279: the frame fills the window (was 96rem); every band, bar and strip follows this one token */
   --ds-frame-marketing: 72rem;
   --ds-measure-prose: 72ch;
   --ds-control-height: 44px;
@@ -78,6 +78,18 @@
   --ds-duration-screen: 300ms;
   --ds-duration-progress: 300ms;
   --ds-duration-toast: 5000ms;
+  /* LOOK315, LOOK319: the Radar's motion, in the page's clock: a job moving between rings, one turn of the sweep (a blip fades over one turn), how long the track of a job that moved stays */
+  /* LOOK319: the dash pattern of a dotted, subtle line (the repository link of a highlighted job on the Radar) */
+  --ds-dash-dotted: 1 5;
+  --ds-duration-travel: 5000ms;
+  --ds-duration-sweep: 12000ms;
+  --ds-duration-trail: 20000ms;
+  --ds-duration-blip: 3000ms;
+  /* LOOK320: how long a finished job's result mark stays in the Radar's DONE ring (passed or cancelled; failed). Not 0 under reduced motion: the mark is steady there instead of fading */
+  --ds-duration-done: 180000ms;
+  --ds-duration-done-failed: 600000ms;
+  /* LOOK320: one wave of the Radar's pulse, from the centre out to the rim (0ms under reduced motion: no wave) */
+  --ds-duration-pulse: 4000ms;
   --ds-ease: cubic-bezier(0.2, 0, 0, 1);
   --ds-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
   --ds-row: 56px;
@@ -136,6 +148,9 @@
   --ds-color-on-primary: #021207;
   --ds-color-focus: #4dff88;
   --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
   --ds-color-accent: #7fe7ff;
   --ds-color-warm: #ffc94d;
   --ds-color-done: #6dff8f;
@@ -148,6 +163,11 @@
   --ds-color-on-note: #021207;
   --ds-color-note-tint: #19312c;
   --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
   --ds-color-needs-you: #ffc94d;
   --ds-color-needs-you-bg: #2b2c13;
   --ds-color-on-needs-you: #021207;
@@ -172,6 +192,9 @@
     --ds-color-on-primary: #ffffff;
     --ds-color-focus: #0f6b2c;
     --ds-color-selection: #d4ead2;
+    --ds-color-neutral: #6d6d6d;
+    --ds-color-running-alt: #b3d0ba;
+    --ds-color-problem-alt: #e4bcb6;
     --ds-color-accent: #005f73;
     --ds-color-warm: #8a5200;
     --ds-color-done: #0f6b2c;
@@ -184,6 +207,11 @@
     --ds-color-on-note: #ffffff;
     --ds-color-note-tint: #dbe9e7;
     --ds-color-on-note-tint: #005f73;
+    --ds-color-running: #0f6b2c;
+    --ds-color-running-bg: #ddebdf;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #ddebdf;
+    --ds-color-on-running-tint: #0f6b2c;
     --ds-color-needs-you: #8a5200;
     --ds-color-needs-you-bg: #ece8d9;
     --ds-color-on-needs-you: #ffffff;
@@ -208,6 +236,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #0f6b2c;
   --ds-color-selection: #d4ead2;
+  --ds-color-neutral: #6d6d6d;
+  --ds-color-running-alt: #b3d0ba;
+  --ds-color-problem-alt: #e4bcb6;
   --ds-color-accent: #005f73;
   --ds-color-warm: #8a5200;
   --ds-color-done: #0f6b2c;
@@ -220,6 +251,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #dbe9e7;
   --ds-color-on-note-tint: #005f73;
+  --ds-color-running: #0f6b2c;
+  --ds-color-running-bg: #ddebdf;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #ddebdf;
+  --ds-color-on-running-tint: #0f6b2c;
   --ds-color-needs-you: #8a5200;
   --ds-color-needs-you-bg: #ece8d9;
   --ds-color-on-needs-you: #ffffff;
@@ -245,6 +281,9 @@
   --ds-color-on-primary: #021207;
   --ds-color-focus: #4dff88;
   --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
   --ds-color-accent: #7fe7ff;
   --ds-color-warm: #ffc94d;
   --ds-color-done: #6dff8f;
@@ -257,6 +296,11 @@
   --ds-color-on-note: #021207;
   --ds-color-note-tint: #19312c;
   --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
   --ds-color-needs-you: #ffc94d;
   --ds-color-needs-you-bg: #2b2c13;
   --ds-color-on-needs-you: #021207;
@@ -284,6 +328,9 @@
     --ds-color-on-primary: #ffffff;
     --ds-color-focus: #0f6b2c;
     --ds-color-selection: #d4ead2;
+    --ds-color-neutral: #6d6d6d;
+    --ds-color-running-alt: #b3d0ba;
+    --ds-color-problem-alt: #e4bcb6;
     --ds-color-accent: #005f73;
     --ds-color-warm: #8a5200;
     --ds-color-done: #0f6b2c;
@@ -296,6 +343,11 @@
     --ds-color-on-note: #ffffff;
     --ds-color-note-tint: #dbe9e7;
     --ds-color-on-note-tint: #005f73;
+    --ds-color-running: #0f6b2c;
+    --ds-color-running-bg: #ddebdf;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #ddebdf;
+    --ds-color-on-running-tint: #0f6b2c;
     --ds-color-needs-you: #8a5200;
     --ds-color-needs-you-bg: #ece8d9;
     --ds-color-on-needs-you: #ffffff;
@@ -323,6 +375,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #0f6b2c;
   --ds-color-selection: #d4ead2;
+  --ds-color-neutral: #6d6d6d;
+  --ds-color-running-alt: #b3d0ba;
+  --ds-color-problem-alt: #e4bcb6;
   --ds-color-accent: #005f73;
   --ds-color-warm: #8a5200;
   --ds-color-done: #0f6b2c;
@@ -335,6 +390,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #dbe9e7;
   --ds-color-on-note-tint: #005f73;
+  --ds-color-running: #0f6b2c;
+  --ds-color-running-bg: #ddebdf;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #ddebdf;
+  --ds-color-on-running-tint: #0f6b2c;
   --ds-color-needs-you: #8a5200;
   --ds-color-needs-you-bg: #ece8d9;
   --ds-color-on-needs-you: #ffffff;
@@ -361,6 +421,9 @@
   --ds-color-on-primary: #021207;
   --ds-color-focus: #4dff88;
   --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
   --ds-color-accent: #7fe7ff;
   --ds-color-warm: #ffc94d;
   --ds-color-done: #6dff8f;
@@ -373,6 +436,11 @@
   --ds-color-on-note: #021207;
   --ds-color-note-tint: #19312c;
   --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
   --ds-color-needs-you: #ffc94d;
   --ds-color-needs-you-bg: #2b2c13;
   --ds-color-on-needs-you: #021207;
@@ -397,6 +465,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #0f6b2c;
   --ds-color-selection: #d4ead2;
+  --ds-color-neutral: #6d6d6d;
+  --ds-color-running-alt: #b3d0ba;
+  --ds-color-problem-alt: #e4bcb6;
   --ds-color-accent: #005f73;
   --ds-color-warm: #8a5200;
   --ds-color-done: #0f6b2c;
@@ -409,6 +480,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #dbe9e7;
   --ds-color-on-note-tint: #005f73;
+  --ds-color-running: #0f6b2c;
+  --ds-color-running-bg: #ddebdf;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #ddebdf;
+  --ds-color-on-running-tint: #0f6b2c;
   --ds-color-needs-you: #8a5200;
   --ds-color-needs-you-bg: #ece8d9;
   --ds-color-on-needs-you: #ffffff;
@@ -433,6 +509,9 @@
   --ds-color-on-primary: #021207;
   --ds-color-focus: #4dff88;
   --ds-color-selection: #123d1a;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #1d5a30;
+  --ds-color-problem-alt: #523026;
   --ds-color-accent: #7fe7ff;
   --ds-color-warm: #ffc94d;
   --ds-color-done: #6dff8f;
@@ -445,6 +524,11 @@
   --ds-color-on-note: #021207;
   --ds-color-note-tint: #19312c;
   --ds-color-on-note-tint: #7fe7ff;
+  --ds-color-running: #4dff88;
+  --ds-color-running-bg: #12341c;
+  --ds-color-on-running: #021207;
+  --ds-color-running-tint: #12341c;
+  --ds-color-on-running-tint: #4dff88;
   --ds-color-needs-you: #ffc94d;
   --ds-color-needs-you-bg: #2b2c13;
   --ds-color-on-needs-you: #021207;
@@ -470,6 +554,9 @@
   --ds-color-on-primary: #11121a;
   --ds-color-focus: #7aa2f7;
   --ds-color-selection: #292e48;
+  --ds-color-neutral: #868686;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #7dcfff;
   --ds-color-warm: #e0af68;
   --ds-color-done: #9ece6a;
@@ -482,6 +569,11 @@
   --ds-color-on-note: #11121a;
   --ds-color-note-tint: #283444;
   --ds-color-on-note-tint: #7dcfff;
+  --ds-color-running: #7dcfff;
+  --ds-color-running-bg: #283444;
+  --ds-color-on-running: #11121a;
+  --ds-color-running-tint: #283444;
+  --ds-color-on-running-tint: #7dcfff;
   --ds-color-needs-you: #e0af68;
   --ds-color-needs-you-bg: #36302f;
   --ds-color-on-needs-you: #11121a;
@@ -509,6 +601,9 @@
     --ds-color-on-primary: #ffffff;
     --ds-color-focus: #2350b5;
     --ds-color-selection: #d5d9ea;
+    --ds-color-neutral: #626262;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #0f6587;
     --ds-color-warm: #865500;
     --ds-color-done: #3a6a17;
@@ -521,6 +616,11 @@
     --ds-color-on-note: #ffffff;
     --ds-color-note-tint: #d9e4ea;
     --ds-color-on-note-tint: #0f6587;
+    --ds-color-running: #0f6587;
+    --ds-color-running-bg: #d9e4ea;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #d9e4ea;
+    --ds-color-on-running-tint: #0f6587;
     --ds-color-needs-you: #865500;
     --ds-color-needs-you-bg: #e7e2da;
     --ds-color-on-needs-you: #ffffff;
@@ -548,6 +648,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #2350b5;
   --ds-color-selection: #d5d9ea;
+  --ds-color-neutral: #626262;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #0f6587;
   --ds-color-warm: #865500;
   --ds-color-done: #3a6a17;
@@ -560,6 +663,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #d9e4ea;
   --ds-color-on-note-tint: #0f6587;
+  --ds-color-running: #0f6587;
+  --ds-color-running-bg: #d9e4ea;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d9e4ea;
+  --ds-color-on-running-tint: #0f6587;
   --ds-color-needs-you: #865500;
   --ds-color-needs-you-bg: #e7e2da;
   --ds-color-on-needs-you: #ffffff;
@@ -586,6 +694,9 @@
   --ds-color-on-primary: #11121a;
   --ds-color-focus: #7aa2f7;
   --ds-color-selection: #292e48;
+  --ds-color-neutral: #868686;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #7dcfff;
   --ds-color-warm: #e0af68;
   --ds-color-done: #9ece6a;
@@ -598,6 +709,11 @@
   --ds-color-on-note: #11121a;
   --ds-color-note-tint: #283444;
   --ds-color-on-note-tint: #7dcfff;
+  --ds-color-running: #7dcfff;
+  --ds-color-running-bg: #283444;
+  --ds-color-on-running: #11121a;
+  --ds-color-running-tint: #283444;
+  --ds-color-on-running-tint: #7dcfff;
   --ds-color-needs-you: #e0af68;
   --ds-color-needs-you-bg: #36302f;
   --ds-color-on-needs-you: #11121a;
@@ -622,6 +738,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #2350b5;
   --ds-color-selection: #d5d9ea;
+  --ds-color-neutral: #626262;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #0f6587;
   --ds-color-warm: #865500;
   --ds-color-done: #3a6a17;
@@ -634,6 +753,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #d9e4ea;
   --ds-color-on-note-tint: #0f6587;
+  --ds-color-running: #0f6587;
+  --ds-color-running-bg: #d9e4ea;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d9e4ea;
+  --ds-color-on-running-tint: #0f6587;
   --ds-color-needs-you: #865500;
   --ds-color-needs-you-bg: #e7e2da;
   --ds-color-on-needs-you: #ffffff;
@@ -658,6 +782,9 @@
   --ds-color-on-primary: #11121a;
   --ds-color-focus: #7aa2f7;
   --ds-color-selection: #292e48;
+  --ds-color-neutral: #868686;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #7dcfff;
   --ds-color-warm: #e0af68;
   --ds-color-done: #9ece6a;
@@ -670,6 +797,11 @@
   --ds-color-on-note: #11121a;
   --ds-color-note-tint: #283444;
   --ds-color-on-note-tint: #7dcfff;
+  --ds-color-running: #7dcfff;
+  --ds-color-running-bg: #283444;
+  --ds-color-on-running: #11121a;
+  --ds-color-running-tint: #283444;
+  --ds-color-on-running-tint: #7dcfff;
   --ds-color-needs-you: #e0af68;
   --ds-color-needs-you-bg: #36302f;
   --ds-color-on-needs-you: #11121a;
@@ -695,6 +827,9 @@
   --ds-color-on-primary: #1e1e2e;
   --ds-color-focus: #cba6f7;
   --ds-color-selection: #313244;
+  --ds-color-neutral: #898989;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #89dceb;
   --ds-color-warm: #f9e2af;
   --ds-color-done: #a6e3a1;
@@ -707,6 +842,11 @@
   --ds-color-on-note: #1e1e2e;
   --ds-color-note-tint: #2d3948;
   --ds-color-on-note-tint: #89dceb;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #2d334b;
+  --ds-color-on-running: #1e1e2e;
+  --ds-color-running-tint: #2d334b;
+  --ds-color-on-running-tint: #89b4fa;
   --ds-color-needs-you: #f9e2af;
   --ds-color-needs-you-bg: #3d3940;
   --ds-color-on-needs-you: #1e1e2e;
@@ -734,6 +874,9 @@
     --ds-color-on-primary: #ffffff;
     --ds-color-focus: #7a2ee0;
     --ds-color-selection: #dce0e8;
+    --ds-color-neutral: #676767;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #0b6680;
     --ds-color-warm: #835300;
     --ds-color-done: #2f6d1a;
@@ -746,6 +889,11 @@
     --ds-color-on-note: #ffffff;
     --ds-color-note-tint: #d4e0e7;
     --ds-color-on-note-tint: #0b6680;
+    --ds-color-running: #1a55d6;
+    --ds-color-running-bg: #d5def1;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #d5def1;
+    --ds-color-on-running-tint: #1a55d6;
     --ds-color-needs-you: #835300;
     --ds-color-needs-you-bg: #e2ded8;
     --ds-color-on-needs-you: #ffffff;
@@ -773,6 +921,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #7a2ee0;
   --ds-color-selection: #dce0e8;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #0b6680;
   --ds-color-warm: #835300;
   --ds-color-done: #2f6d1a;
@@ -785,6 +936,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #d4e0e7;
   --ds-color-on-note-tint: #0b6680;
+  --ds-color-running: #1a55d6;
+  --ds-color-running-bg: #d5def1;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d5def1;
+  --ds-color-on-running-tint: #1a55d6;
   --ds-color-needs-you: #835300;
   --ds-color-needs-you-bg: #e2ded8;
   --ds-color-on-needs-you: #ffffff;
@@ -811,6 +967,9 @@
   --ds-color-on-primary: #1e1e2e;
   --ds-color-focus: #cba6f7;
   --ds-color-selection: #313244;
+  --ds-color-neutral: #898989;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #89dceb;
   --ds-color-warm: #f9e2af;
   --ds-color-done: #a6e3a1;
@@ -823,6 +982,11 @@
   --ds-color-on-note: #1e1e2e;
   --ds-color-note-tint: #2d3948;
   --ds-color-on-note-tint: #89dceb;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #2d334b;
+  --ds-color-on-running: #1e1e2e;
+  --ds-color-running-tint: #2d334b;
+  --ds-color-on-running-tint: #89b4fa;
   --ds-color-needs-you: #f9e2af;
   --ds-color-needs-you-bg: #3d3940;
   --ds-color-on-needs-you: #1e1e2e;
@@ -847,6 +1011,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #7a2ee0;
   --ds-color-selection: #dce0e8;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #0b6680;
   --ds-color-warm: #835300;
   --ds-color-done: #2f6d1a;
@@ -859,6 +1026,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #d4e0e7;
   --ds-color-on-note-tint: #0b6680;
+  --ds-color-running: #1a55d6;
+  --ds-color-running-bg: #d5def1;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #d5def1;
+  --ds-color-on-running-tint: #1a55d6;
   --ds-color-needs-you: #835300;
   --ds-color-needs-you-bg: #e2ded8;
   --ds-color-on-needs-you: #ffffff;
@@ -883,6 +1055,9 @@
   --ds-color-on-primary: #1e1e2e;
   --ds-color-focus: #cba6f7;
   --ds-color-selection: #313244;
+  --ds-color-neutral: #898989;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #89dceb;
   --ds-color-warm: #f9e2af;
   --ds-color-done: #a6e3a1;
@@ -895,6 +1070,11 @@
   --ds-color-on-note: #1e1e2e;
   --ds-color-note-tint: #2d3948;
   --ds-color-on-note-tint: #89dceb;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #2d334b;
+  --ds-color-on-running: #1e1e2e;
+  --ds-color-running-tint: #2d334b;
+  --ds-color-on-running-tint: #89b4fa;
   --ds-color-needs-you: #f9e2af;
   --ds-color-needs-you-bg: #3d3940;
   --ds-color-on-needs-you: #1e1e2e;
@@ -920,6 +1100,9 @@
   --ds-color-on-primary: #1d2021;
   --ds-color-focus: #fabd2f;
   --ds-color-selection: #32302f;
+  --ds-color-neutral: #919191;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #8ec0a8;
   --ds-color-warm: #fe8019;
   --ds-color-done: #b8bb26;
@@ -932,6 +1115,11 @@
   --ds-color-on-note: #1d2021;
   --ds-color-note-tint: #363d3a;
   --ds-color-on-note-tint: #8ec0a8;
+  --ds-color-running: #7ab0e0;
+  --ds-color-running-bg: #333b42;
+  --ds-color-on-running: #1d2021;
+  --ds-color-running-tint: #333b42;
+  --ds-color-on-running-tint: #7ab0e0;
   --ds-color-needs-you: #fe8019;
   --ds-color-needs-you-bg: #463426;
   --ds-color-on-needs-you: #1d2021;
@@ -959,6 +1147,9 @@
     --ds-color-on-primary: #ffffff;
     --ds-color-focus: #076678;
     --ds-color-selection: #ebdbb2;
+    --ds-color-neutral: #646464;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #076678;
     --ds-color-warm: #8f3e02;
     --ds-color-done: #5d5a0a;
@@ -971,6 +1162,11 @@
     --ds-color-on-note: #ffffff;
     --ds-color-note-tint: #dee0be;
     --ds-color-on-note-tint: #076678;
+    --ds-color-running: #076678;
+    --ds-color-running-bg: #dee0be;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #dee0be;
+    --ds-color-on-running-tint: #076678;
     --ds-color-needs-you: #8f3e02;
     --ds-color-needs-you-bg: #eedcaf;
     --ds-color-on-needs-you: #ffffff;
@@ -998,6 +1194,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #076678;
   --ds-color-selection: #ebdbb2;
+  --ds-color-neutral: #646464;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #076678;
   --ds-color-warm: #8f3e02;
   --ds-color-done: #5d5a0a;
@@ -1010,6 +1209,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #dee0be;
   --ds-color-on-note-tint: #076678;
+  --ds-color-running: #076678;
+  --ds-color-running-bg: #dee0be;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee0be;
+  --ds-color-on-running-tint: #076678;
   --ds-color-needs-you: #8f3e02;
   --ds-color-needs-you-bg: #eedcaf;
   --ds-color-on-needs-you: #ffffff;
@@ -1036,6 +1240,9 @@
   --ds-color-on-primary: #1d2021;
   --ds-color-focus: #fabd2f;
   --ds-color-selection: #32302f;
+  --ds-color-neutral: #919191;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #8ec0a8;
   --ds-color-warm: #fe8019;
   --ds-color-done: #b8bb26;
@@ -1048,6 +1255,11 @@
   --ds-color-on-note: #1d2021;
   --ds-color-note-tint: #363d3a;
   --ds-color-on-note-tint: #8ec0a8;
+  --ds-color-running: #7ab0e0;
+  --ds-color-running-bg: #333b42;
+  --ds-color-on-running: #1d2021;
+  --ds-color-running-tint: #333b42;
+  --ds-color-on-running-tint: #7ab0e0;
   --ds-color-needs-you: #fe8019;
   --ds-color-needs-you-bg: #463426;
   --ds-color-on-needs-you: #1d2021;
@@ -1072,6 +1284,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #076678;
   --ds-color-selection: #ebdbb2;
+  --ds-color-neutral: #646464;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #076678;
   --ds-color-warm: #8f3e02;
   --ds-color-done: #5d5a0a;
@@ -1084,6 +1299,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #dee0be;
   --ds-color-on-note-tint: #076678;
+  --ds-color-running: #076678;
+  --ds-color-running-bg: #dee0be;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee0be;
+  --ds-color-on-running-tint: #076678;
   --ds-color-needs-you: #8f3e02;
   --ds-color-needs-you-bg: #eedcaf;
   --ds-color-on-needs-you: #ffffff;
@@ -1108,6 +1328,9 @@
   --ds-color-on-primary: #1d2021;
   --ds-color-focus: #fabd2f;
   --ds-color-selection: #32302f;
+  --ds-color-neutral: #919191;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #8ec0a8;
   --ds-color-warm: #fe8019;
   --ds-color-done: #b8bb26;
@@ -1120,6 +1343,11 @@
   --ds-color-on-note: #1d2021;
   --ds-color-note-tint: #363d3a;
   --ds-color-on-note-tint: #8ec0a8;
+  --ds-color-running: #7ab0e0;
+  --ds-color-running-bg: #333b42;
+  --ds-color-on-running: #1d2021;
+  --ds-color-running-tint: #333b42;
+  --ds-color-on-running-tint: #7ab0e0;
   --ds-color-needs-you: #fe8019;
   --ds-color-needs-you-bg: #463426;
   --ds-color-on-needs-you: #1d2021;
@@ -1145,6 +1373,9 @@
   --ds-color-on-primary: #002b36;
   --ds-color-focus: #6cbcf5;
   --ds-color-selection: #0a3f4c;
+  --ds-color-neutral: #9b9b9b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #4fcfc4;
   --ds-color-warm: #e0b13a;
   --ds-color-done: #a5c23a;
@@ -1157,6 +1388,11 @@
   --ds-color-on-note: #002b36;
   --ds-color-note-tint: #114b54;
   --ds-color-on-note-tint: #4fcfc4;
+  --ds-color-running: #6cbcf5;
+  --ds-color-running-bg: #15495b;
+  --ds-color-on-running: #002b36;
+  --ds-color-running-tint: #15495b;
+  --ds-color-on-running-tint: #6cbcf5;
   --ds-color-needs-you: #e0b13a;
   --ds-color-needs-you-bg: #254741;
   --ds-color-on-needs-you: #002b36;
@@ -1184,6 +1420,9 @@
     --ds-color-on-primary: #ffffff;
     --ds-color-focus: #1a5f96;
     --ds-color-selection: #eee8d5;
+    --ds-color-neutral: #6f6f6f;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #1d6e68;
     --ds-color-warm: #7d5300;
     --ds-color-done: #4f6000;
@@ -1196,6 +1435,11 @@
     --ds-color-on-note: #ffffff;
     --ds-color-note-tint: #e4eae0;
     --ds-color-on-note-tint: #1d6e68;
+    --ds-color-running: #1a5f96;
+    --ds-color-running-bg: #e4e8e5;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #e4e8e5;
+    --ds-color-on-running-tint: #1a5f96;
     --ds-color-needs-you: #7d5300;
     --ds-color-needs-you-bg: #efe7d3;
     --ds-color-on-needs-you: #ffffff;
@@ -1223,6 +1467,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #1a5f96;
   --ds-color-selection: #eee8d5;
+  --ds-color-neutral: #6f6f6f;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #1d6e68;
   --ds-color-warm: #7d5300;
   --ds-color-done: #4f6000;
@@ -1235,6 +1482,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #e4eae0;
   --ds-color-on-note-tint: #1d6e68;
+  --ds-color-running: #1a5f96;
+  --ds-color-running-bg: #e4e8e5;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #e4e8e5;
+  --ds-color-on-running-tint: #1a5f96;
   --ds-color-needs-you: #7d5300;
   --ds-color-needs-you-bg: #efe7d3;
   --ds-color-on-needs-you: #ffffff;
@@ -1261,6 +1513,9 @@
   --ds-color-on-primary: #002b36;
   --ds-color-focus: #6cbcf5;
   --ds-color-selection: #0a3f4c;
+  --ds-color-neutral: #9b9b9b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #4fcfc4;
   --ds-color-warm: #e0b13a;
   --ds-color-done: #a5c23a;
@@ -1273,6 +1528,11 @@
   --ds-color-on-note: #002b36;
   --ds-color-note-tint: #114b54;
   --ds-color-on-note-tint: #4fcfc4;
+  --ds-color-running: #6cbcf5;
+  --ds-color-running-bg: #15495b;
+  --ds-color-on-running: #002b36;
+  --ds-color-running-tint: #15495b;
+  --ds-color-on-running-tint: #6cbcf5;
   --ds-color-needs-you: #e0b13a;
   --ds-color-needs-you-bg: #254741;
   --ds-color-on-needs-you: #002b36;
@@ -1297,6 +1557,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #1a5f96;
   --ds-color-selection: #eee8d5;
+  --ds-color-neutral: #6f6f6f;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #1d6e68;
   --ds-color-warm: #7d5300;
   --ds-color-done: #4f6000;
@@ -1309,6 +1572,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #e4eae0;
   --ds-color-on-note-tint: #1d6e68;
+  --ds-color-running: #1a5f96;
+  --ds-color-running-bg: #e4e8e5;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #e4e8e5;
+  --ds-color-on-running-tint: #1a5f96;
   --ds-color-needs-you: #7d5300;
   --ds-color-needs-you-bg: #efe7d3;
   --ds-color-on-needs-you: #ffffff;
@@ -1333,6 +1601,9 @@
   --ds-color-on-primary: #002b36;
   --ds-color-focus: #6cbcf5;
   --ds-color-selection: #0a3f4c;
+  --ds-color-neutral: #9b9b9b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #4fcfc4;
   --ds-color-warm: #e0b13a;
   --ds-color-done: #a5c23a;
@@ -1345,6 +1616,11 @@
   --ds-color-on-note: #002b36;
   --ds-color-note-tint: #114b54;
   --ds-color-on-note-tint: #4fcfc4;
+  --ds-color-running: #6cbcf5;
+  --ds-color-running-bg: #15495b;
+  --ds-color-on-running: #002b36;
+  --ds-color-running-tint: #15495b;
+  --ds-color-on-running-tint: #6cbcf5;
   --ds-color-needs-you: #e0b13a;
   --ds-color-needs-you-bg: #254741;
   --ds-color-on-needs-you: #002b36;
@@ -1370,6 +1646,9 @@
   --ds-color-on-primary: #1b2029;
   --ds-color-focus: #88c0d0;
   --ds-color-selection: #363c4a;
+  --ds-color-neutral: #9e9e9e;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #93b4d6;
   --ds-color-warm: #ebcb8b;
   --ds-color-done: #a3be8c;
@@ -1382,6 +1661,11 @@
   --ds-color-on-note: #1b2029;
   --ds-color-note-tint: #38414f;
   --ds-color-on-note-tint: #93b4d6;
+  --ds-color-running: #88c0d0;
+  --ds-color-running-bg: #3b4854;
+  --ds-color-on-running: #1b2029;
+  --ds-color-running-tint: #3b4854;
+  --ds-color-on-running-tint: #88c0d0;
   --ds-color-needs-you: #ebcb8b;
   --ds-color-needs-you-bg: #48494b;
   --ds-color-on-needs-you: #1b2029;
@@ -1409,6 +1693,9 @@
     --ds-color-on-primary: #ffffff;
     --ds-color-focus: #2f6585;
     --ds-color-selection: #dde3ec;
+    --ds-color-neutral: #666666;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #3a5d88;
     --ds-color-warm: #805600;
     --ds-color-done: #466a2c;
@@ -1421,6 +1708,11 @@
     --ds-color-on-note: #ffffff;
     --ds-color-note-tint: #dfe5ed;
     --ds-color-on-note-tint: #3a5d88;
+    --ds-color-running: #2f6585;
+    --ds-color-running-bg: #dee6ed;
+    --ds-color-on-running: #ffffff;
+    --ds-color-running-tint: #dee6ed;
+    --ds-color-on-running-tint: #2f6585;
     --ds-color-needs-you: #805600;
     --ds-color-needs-you-bg: #e8e5dd;
     --ds-color-on-needs-you: #ffffff;
@@ -1448,6 +1740,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #2f6585;
   --ds-color-selection: #dde3ec;
+  --ds-color-neutral: #666666;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #3a5d88;
   --ds-color-warm: #805600;
   --ds-color-done: #466a2c;
@@ -1460,6 +1755,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #dfe5ed;
   --ds-color-on-note-tint: #3a5d88;
+  --ds-color-running: #2f6585;
+  --ds-color-running-bg: #dee6ed;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee6ed;
+  --ds-color-on-running-tint: #2f6585;
   --ds-color-needs-you: #805600;
   --ds-color-needs-you-bg: #e8e5dd;
   --ds-color-on-needs-you: #ffffff;
@@ -1486,6 +1786,9 @@
   --ds-color-on-primary: #1b2029;
   --ds-color-focus: #88c0d0;
   --ds-color-selection: #363c4a;
+  --ds-color-neutral: #9e9e9e;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #93b4d6;
   --ds-color-warm: #ebcb8b;
   --ds-color-done: #a3be8c;
@@ -1498,6 +1801,11 @@
   --ds-color-on-note: #1b2029;
   --ds-color-note-tint: #38414f;
   --ds-color-on-note-tint: #93b4d6;
+  --ds-color-running: #88c0d0;
+  --ds-color-running-bg: #3b4854;
+  --ds-color-on-running: #1b2029;
+  --ds-color-running-tint: #3b4854;
+  --ds-color-on-running-tint: #88c0d0;
   --ds-color-needs-you: #ebcb8b;
   --ds-color-needs-you-bg: #48494b;
   --ds-color-on-needs-you: #1b2029;
@@ -1522,6 +1830,9 @@
   --ds-color-on-primary: #ffffff;
   --ds-color-focus: #2f6585;
   --ds-color-selection: #dde3ec;
+  --ds-color-neutral: #666666;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #3a5d88;
   --ds-color-warm: #805600;
   --ds-color-done: #466a2c;
@@ -1534,6 +1845,11 @@
   --ds-color-on-note: #ffffff;
   --ds-color-note-tint: #dfe5ed;
   --ds-color-on-note-tint: #3a5d88;
+  --ds-color-running: #2f6585;
+  --ds-color-running-bg: #dee6ed;
+  --ds-color-on-running: #ffffff;
+  --ds-color-running-tint: #dee6ed;
+  --ds-color-on-running-tint: #2f6585;
   --ds-color-needs-you: #805600;
   --ds-color-needs-you-bg: #e8e5dd;
   --ds-color-on-needs-you: #ffffff;
@@ -1558,6 +1874,9 @@
   --ds-color-on-primary: #1b2029;
   --ds-color-focus: #88c0d0;
   --ds-color-selection: #363c4a;
+  --ds-color-neutral: #9e9e9e;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #93b4d6;
   --ds-color-warm: #ebcb8b;
   --ds-color-done: #a3be8c;
@@ -1570,6 +1889,11 @@
   --ds-color-on-note: #1b2029;
   --ds-color-note-tint: #38414f;
   --ds-color-on-note-tint: #93b4d6;
+  --ds-color-running: #88c0d0;
+  --ds-color-running-bg: #3b4854;
+  --ds-color-on-running: #1b2029;
+  --ds-color-running-tint: #3b4854;
+  --ds-color-on-running-tint: #88c0d0;
   --ds-color-needs-you: #ebcb8b;
   --ds-color-needs-you-bg: #48494b;
   --ds-color-on-needs-you: #1b2029;
@@ -1595,6 +1919,9 @@
   --ds-color-on-primary: #0b0e0d;
   --ds-color-focus: #4fd18b;
   --ds-color-selection: #17332a;
+  --ds-color-neutral: #808080;
+  --ds-color-running-alt: #224d37;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #b48ae0;
   --ds-color-warm: #e8944a;
   --ds-color-done: #4fd18b;
@@ -1607,6 +1934,11 @@
   --ds-color-on-note: #0b0e0d;
   --ds-color-note-tint: #182d2f;
   --ds-color-on-note-tint: #4fc3d9;
+  --ds-color-running: #4fd18b;
+  --ds-color-running-bg: #182e24;
+  --ds-color-on-running: #0b0e0d;
+  --ds-color-running-tint: #182e24;
+  --ds-color-on-running-tint: #4fd18b;
   --ds-color-needs-you: #d9c04a;
   --ds-color-needs-you-bg: #2b2c1b;
   --ds-color-on-needs-you: #0b0e0d;
@@ -1634,6 +1966,9 @@
     --ds-color-on-primary: #e9efe5;
     --ds-color-focus: #1b6a3d;
     --ds-color-selection: #cde4d2;
+    --ds-color-neutral: #696969;
+    --ds-color-running-alt: #b3cdbb;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #74429f;
     --ds-color-warm: #9c4f10;
     --ds-color-done: #1b6a3d;
@@ -1646,6 +1981,11 @@
     --ds-color-on-note: #e9efe5;
     --ds-color-note-tint: #d8e6e2;
     --ds-color-on-note-tint: #0d6277;
+    --ds-color-running: #1b6a3d;
+    --ds-color-running-bg: #dae7db;
+    --ds-color-on-running: #e9efe5;
+    --ds-color-running-tint: #dae7db;
+    --ds-color-on-running-tint: #1b6a3d;
     --ds-color-needs-you: #785a00;
     --ds-color-needs-you-bg: #e5e5d4;
     --ds-color-on-needs-you: #e9efe5;
@@ -1673,6 +2013,9 @@
   --ds-color-on-primary: #e9efe5;
   --ds-color-focus: #1b6a3d;
   --ds-color-selection: #cde4d2;
+  --ds-color-neutral: #696969;
+  --ds-color-running-alt: #b3cdbb;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #74429f;
   --ds-color-warm: #9c4f10;
   --ds-color-done: #1b6a3d;
@@ -1685,6 +2028,11 @@
   --ds-color-on-note: #e9efe5;
   --ds-color-note-tint: #d8e6e2;
   --ds-color-on-note-tint: #0d6277;
+  --ds-color-running: #1b6a3d;
+  --ds-color-running-bg: #dae7db;
+  --ds-color-on-running: #e9efe5;
+  --ds-color-running-tint: #dae7db;
+  --ds-color-on-running-tint: #1b6a3d;
   --ds-color-needs-you: #785a00;
   --ds-color-needs-you-bg: #e5e5d4;
   --ds-color-on-needs-you: #e9efe5;
@@ -1711,6 +2059,9 @@
   --ds-color-on-primary: #0b0e0d;
   --ds-color-focus: #4fd18b;
   --ds-color-selection: #17332a;
+  --ds-color-neutral: #808080;
+  --ds-color-running-alt: #224d37;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #b48ae0;
   --ds-color-warm: #e8944a;
   --ds-color-done: #4fd18b;
@@ -1723,6 +2074,11 @@
   --ds-color-on-note: #0b0e0d;
   --ds-color-note-tint: #182d2f;
   --ds-color-on-note-tint: #4fc3d9;
+  --ds-color-running: #4fd18b;
+  --ds-color-running-bg: #182e24;
+  --ds-color-on-running: #0b0e0d;
+  --ds-color-running-tint: #182e24;
+  --ds-color-on-running-tint: #4fd18b;
   --ds-color-needs-you: #d9c04a;
   --ds-color-needs-you-bg: #2b2c1b;
   --ds-color-on-needs-you: #0b0e0d;
@@ -1747,6 +2103,9 @@
   --ds-color-on-primary: #e9efe5;
   --ds-color-focus: #1b6a3d;
   --ds-color-selection: #cde4d2;
+  --ds-color-neutral: #696969;
+  --ds-color-running-alt: #b3cdbb;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #74429f;
   --ds-color-warm: #9c4f10;
   --ds-color-done: #1b6a3d;
@@ -1759,6 +2118,11 @@
   --ds-color-on-note: #e9efe5;
   --ds-color-note-tint: #d8e6e2;
   --ds-color-on-note-tint: #0d6277;
+  --ds-color-running: #1b6a3d;
+  --ds-color-running-bg: #dae7db;
+  --ds-color-on-running: #e9efe5;
+  --ds-color-running-tint: #dae7db;
+  --ds-color-on-running-tint: #1b6a3d;
   --ds-color-needs-you: #785a00;
   --ds-color-needs-you-bg: #e5e5d4;
   --ds-color-on-needs-you: #e9efe5;
@@ -1783,6 +2147,9 @@
   --ds-color-on-primary: #0b0e0d;
   --ds-color-focus: #4fd18b;
   --ds-color-selection: #17332a;
+  --ds-color-neutral: #808080;
+  --ds-color-running-alt: #224d37;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #b48ae0;
   --ds-color-warm: #e8944a;
   --ds-color-done: #4fd18b;
@@ -1795,6 +2162,11 @@
   --ds-color-on-note: #0b0e0d;
   --ds-color-note-tint: #182d2f;
   --ds-color-on-note-tint: #4fc3d9;
+  --ds-color-running: #4fd18b;
+  --ds-color-running-bg: #182e24;
+  --ds-color-on-running: #0b0e0d;
+  --ds-color-running-tint: #182e24;
+  --ds-color-on-running-tint: #4fd18b;
   --ds-color-needs-you: #d9c04a;
   --ds-color-needs-you-bg: #2b2c1b;
   --ds-color-on-needs-you: #0b0e0d;
@@ -1808,11 +2180,11 @@
 }
 /* Terminal, amber palette: dark, then light under the system setting, then light and dark by choice. */
 :root[data-theme-id='terminal-amber'],
-.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='dark'],
 .ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='dark'],
 :root[data-theme-name='terminal'][data-pal='amber'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='dark'] {
   --ds-color-page: #0e0b06;
   --ds-color-surface: #140f08;
   --ds-color-text: #e8d9b8;
@@ -1824,6 +2196,9 @@
   --ds-color-on-primary: #0e0b06;
   --ds-color-focus: #e8b44a;
   --ds-color-selection: #33260f;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #54411c;
+  --ds-color-problem-alt: #512c21;
   --ds-color-accent: #c8907a;
   --ds-color-warm: #e8944a;
   --ds-color-done: #e8b44a;
@@ -1836,6 +2211,11 @@
   --ds-color-on-note: #0e0b06;
   --ds-color-note-tint: #302412;
   --ds-color-on-note-tint: #d9a24f;
+  --ds-color-running: #e8b44a;
+  --ds-color-running-bg: #322611;
+  --ds-color-on-running: #0e0b06;
+  --ds-color-running-tint: #322611;
+  --ds-color-on-running-tint: #e8b44a;
   --ds-color-needs-you: #f0d060;
   --ds-color-needs-you-bg: #332a14;
   --ds-color-on-needs-you: #0e0b06;
@@ -1861,6 +2241,9 @@
     --ds-color-on-primary: #f2eadb;
     --ds-color-focus: #865400;
     --ds-color-selection: #ebd8a6;
+    --ds-color-neutral: #686868;
+    --ds-color-running-alt: #d7c5a2;
+    --ds-color-problem-alt: #e1bbaf;
     --ds-color-accent: #8a4a3a;
     --ds-color-warm: #9c4f10;
     --ds-color-done: #865400;
@@ -1873,6 +2256,11 @@
     --ds-color-on-note: #f2eadb;
     --ds-color-note-tint: #ebe2cf;
     --ds-color-on-note-tint: #7a5516;
+    --ds-color-running: #865400;
+    --ds-color-running-bg: #ece2cc;
+    --ds-color-on-running: #f2eadb;
+    --ds-color-running-tint: #ece2cc;
+    --ds-color-on-running-tint: #865400;
     --ds-color-needs-you: #6a5400;
     --ds-color-needs-you-bg: #e9e2cc;
     --ds-color-on-needs-you: #f2eadb;
@@ -1886,11 +2274,11 @@
   }
 }
 :root[data-theme-id='terminal-amber'][data-theme='light'],
-.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='light'],
 .ds-theme-swatch[data-theme-id='terminal-amber'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-amber'][data-theme='light'],
 :root[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='light'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='amber'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='amber'][data-theme='light'] {
   --ds-color-page: #f2eadb;
   --ds-color-surface: #faf5e8;
   --ds-color-text: #2b200c;
@@ -1902,6 +2290,9 @@
   --ds-color-on-primary: #f2eadb;
   --ds-color-focus: #865400;
   --ds-color-selection: #ebd8a6;
+  --ds-color-neutral: #686868;
+  --ds-color-running-alt: #d7c5a2;
+  --ds-color-problem-alt: #e1bbaf;
   --ds-color-accent: #8a4a3a;
   --ds-color-warm: #9c4f10;
   --ds-color-done: #865400;
@@ -1914,6 +2305,11 @@
   --ds-color-on-note: #f2eadb;
   --ds-color-note-tint: #ebe2cf;
   --ds-color-on-note-tint: #7a5516;
+  --ds-color-running: #865400;
+  --ds-color-running-bg: #ece2cc;
+  --ds-color-on-running: #f2eadb;
+  --ds-color-running-tint: #ece2cc;
+  --ds-color-on-running-tint: #865400;
   --ds-color-needs-you: #6a5400;
   --ds-color-needs-you-bg: #e9e2cc;
   --ds-color-on-needs-you: #f2eadb;
@@ -1938,6 +2334,9 @@
   --ds-color-on-primary: #0e0b06;
   --ds-color-focus: #e8b44a;
   --ds-color-selection: #33260f;
+  --ds-color-neutral: #7e7e7e;
+  --ds-color-running-alt: #54411c;
+  --ds-color-problem-alt: #512c21;
   --ds-color-accent: #c8907a;
   --ds-color-warm: #e8944a;
   --ds-color-done: #e8b44a;
@@ -1950,6 +2349,11 @@
   --ds-color-on-note: #0e0b06;
   --ds-color-note-tint: #302412;
   --ds-color-on-note-tint: #d9a24f;
+  --ds-color-running: #e8b44a;
+  --ds-color-running-bg: #322611;
+  --ds-color-on-running: #0e0b06;
+  --ds-color-running-tint: #322611;
+  --ds-color-on-running-tint: #e8b44a;
   --ds-color-needs-you: #f0d060;
   --ds-color-needs-you-bg: #332a14;
   --ds-color-on-needs-you: #0e0b06;
@@ -1963,11 +2367,11 @@
 }
 /* Terminal, ice palette: dark, then light under the system setting, then light and dark by choice. */
 :root[data-theme-id='terminal-ice'],
-.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='dark'],
 .ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='dark'],
 :root[data-theme-name='terminal'][data-pal='ice'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='dark'] {
   --ds-color-page: #070b10;
   --ds-color-surface: #0b1219;
   --ds-color-text: #c9d6e2;
@@ -1979,6 +2383,9 @@
   --ds-color-on-primary: #070b10;
   --ds-color-focus: #5fd0c4;
   --ds-color-selection: #112a3d;
+  --ds-color-neutral: #7f7f7f;
+  --ds-color-running-alt: #244b4c;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #a98ae8;
   --ds-color-warm: #f0a060;
   --ds-color-done: #5fd0c4;
@@ -1991,6 +2398,11 @@
   --ds-color-on-note: #070b10;
   --ds-color-note-tint: #162737;
   --ds-color-on-note-tint: #5aa9f0;
+  --ds-color-running: #5fd0c4;
+  --ds-color-running-bg: #172d31;
+  --ds-color-on-running: #070b10;
+  --ds-color-running-tint: #172d31;
+  --ds-color-on-running-tint: #5fd0c4;
   --ds-color-needs-you: #e0c868;
   --ds-color-needs-you-bg: #292b24;
   --ds-color-on-needs-you: #070b10;
@@ -2016,6 +2428,9 @@
     --ds-color-on-primary: #e7edf3;
     --ds-color-focus: #08666f;
     --ds-color-selection: #c9dcec;
+    --ds-color-neutral: #696969;
+    --ds-color-running-alt: #accbd0;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #5a3aaa;
     --ds-color-warm: #9a4710;
     --ds-color-done: #08666f;
@@ -2028,6 +2443,11 @@
     --ds-color-on-note: #e7edf3;
     --ds-color-note-tint: #d8e4f0;
     --ds-color-on-note-tint: #1b5ca6;
+    --ds-color-running: #08666f;
+    --ds-color-running-bg: #d6e5e9;
+    --ds-color-on-running: #e7edf3;
+    --ds-color-running-tint: #d6e5e9;
+    --ds-color-on-running-tint: #08666f;
     --ds-color-needs-you: #675700;
     --ds-color-needs-you-bg: #e1e3dc;
     --ds-color-on-needs-you: #e7edf3;
@@ -2041,11 +2461,11 @@
   }
 }
 :root[data-theme-id='terminal-ice'][data-theme='light'],
-.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='light'],
 .ds-theme-swatch[data-theme-id='terminal-ice'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-ice'][data-theme='light'],
 :root[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='light'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='ice'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='ice'][data-theme='light'] {
   --ds-color-page: #e7edf3;
   --ds-color-surface: #f2f6fa;
   --ds-color-text: #0e1e2c;
@@ -2057,6 +2477,9 @@
   --ds-color-on-primary: #e7edf3;
   --ds-color-focus: #08666f;
   --ds-color-selection: #c9dcec;
+  --ds-color-neutral: #696969;
+  --ds-color-running-alt: #accbd0;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #5a3aaa;
   --ds-color-warm: #9a4710;
   --ds-color-done: #08666f;
@@ -2069,6 +2492,11 @@
   --ds-color-on-note: #e7edf3;
   --ds-color-note-tint: #d8e4f0;
   --ds-color-on-note-tint: #1b5ca6;
+  --ds-color-running: #08666f;
+  --ds-color-running-bg: #d6e5e9;
+  --ds-color-on-running: #e7edf3;
+  --ds-color-running-tint: #d6e5e9;
+  --ds-color-on-running-tint: #08666f;
   --ds-color-needs-you: #675700;
   --ds-color-needs-you-bg: #e1e3dc;
   --ds-color-on-needs-you: #e7edf3;
@@ -2093,6 +2521,9 @@
   --ds-color-on-primary: #070b10;
   --ds-color-focus: #5fd0c4;
   --ds-color-selection: #112a3d;
+  --ds-color-neutral: #7f7f7f;
+  --ds-color-running-alt: #244b4c;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #a98ae8;
   --ds-color-warm: #f0a060;
   --ds-color-done: #5fd0c4;
@@ -2105,6 +2536,11 @@
   --ds-color-on-note: #070b10;
   --ds-color-note-tint: #162737;
   --ds-color-on-note-tint: #5aa9f0;
+  --ds-color-running: #5fd0c4;
+  --ds-color-running-bg: #172d31;
+  --ds-color-on-running: #070b10;
+  --ds-color-running-tint: #172d31;
+  --ds-color-on-running-tint: #5fd0c4;
   --ds-color-needs-you: #e0c868;
   --ds-color-needs-you-bg: #292b24;
   --ds-color-on-needs-you: #070b10;
@@ -2118,11 +2554,11 @@
 }
 /* Terminal, btop palette: dark, then light under the system setting, then light and dark by choice. */
 :root[data-theme-id='terminal-btop'],
-.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='dark'],
 .ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='dark'],
 :root[data-theme-name='terminal'][data-pal='btop'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='dark'] {
   --ds-color-page: #000000;
   --ds-color-surface: #0a0a0a;
   --ds-color-text: #cccccc;
@@ -2134,6 +2570,9 @@
   --ds-color-on-primary: #000000;
   --ds-color-focus: #77ca9b;
   --ds-color-selection: #6a2f2f;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: #2b4436;
+  --ds-color-problem-alt: #4a2422;
   --ds-color-accent: #dcafde;
   --ds-color-warm: #ffb814;
   --ds-color-done: #77ca9b;
@@ -2146,6 +2585,11 @@
   --ds-color-on-note: #000000;
   --ds-color-note-tint: #162229;
   --ds-color-on-note-tint: #5fb8e8;
+  --ds-color-running: #77ca9b;
+  --ds-color-running-bg: #19251e;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #19251e;
+  --ds-color-on-running-tint: #77ca9b;
   --ds-color-needs-you: #dca032;
   --ds-color-needs-you-bg: #271f10;
   --ds-color-on-needs-you: #000000;
@@ -2171,6 +2615,9 @@
     --ds-color-on-primary: #e6eae7;
     --ds-color-focus: #1d6b44;
     --ds-color-selection: #cdd8d1;
+    --ds-color-neutral: #676767;
+    --ds-color-running-alt: #b3ccbf;
+    --ds-color-problem-alt: #ddbbb7;
     --ds-color-accent: #7d3f85;
     --ds-color-warm: #8f5200;
     --ds-color-done: #1d6b44;
@@ -2183,6 +2630,11 @@
     --ds-color-on-note: #e6eae7;
     --ds-color-note-tint: #d9e4e8;
     --ds-color-on-note-tint: #14618f;
+    --ds-color-running: #1d6b44;
+    --ds-color-running-bg: #dae5df;
+    --ds-color-on-running: #e6eae7;
+    --ds-color-running-tint: #dae5df;
+    --ds-color-on-running-tint: #1d6b44;
     --ds-color-needs-you: #7a5400;
     --ds-color-needs-you-bg: #e5e3d7;
     --ds-color-on-needs-you: #e6eae7;
@@ -2196,11 +2648,11 @@
   }
 }
 :root[data-theme-id='terminal-btop'][data-theme='light'],
-.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='light'],
 .ds-theme-swatch[data-theme-id='terminal-btop'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-btop'][data-theme='light'],
 :root[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='light'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='btop'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='btop'][data-theme='light'] {
   --ds-color-page: #e6eae7;
   --ds-color-surface: #f4f6f4;
   --ds-color-text: #1a1a1a;
@@ -2212,6 +2664,9 @@
   --ds-color-on-primary: #e6eae7;
   --ds-color-focus: #1d6b44;
   --ds-color-selection: #cdd8d1;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: #b3ccbf;
+  --ds-color-problem-alt: #ddbbb7;
   --ds-color-accent: #7d3f85;
   --ds-color-warm: #8f5200;
   --ds-color-done: #1d6b44;
@@ -2224,6 +2679,11 @@
   --ds-color-on-note: #e6eae7;
   --ds-color-note-tint: #d9e4e8;
   --ds-color-on-note-tint: #14618f;
+  --ds-color-running: #1d6b44;
+  --ds-color-running-bg: #dae5df;
+  --ds-color-on-running: #e6eae7;
+  --ds-color-running-tint: #dae5df;
+  --ds-color-on-running-tint: #1d6b44;
   --ds-color-needs-you: #7a5400;
   --ds-color-needs-you-bg: #e5e3d7;
   --ds-color-on-needs-you: #e6eae7;
@@ -2248,6 +2708,9 @@
   --ds-color-on-primary: #000000;
   --ds-color-focus: #77ca9b;
   --ds-color-selection: #6a2f2f;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: #2b4436;
+  --ds-color-problem-alt: #4a2422;
   --ds-color-accent: #dcafde;
   --ds-color-warm: #ffb814;
   --ds-color-done: #77ca9b;
@@ -2260,6 +2723,11 @@
   --ds-color-on-note: #000000;
   --ds-color-note-tint: #162229;
   --ds-color-on-note-tint: #5fb8e8;
+  --ds-color-running: #77ca9b;
+  --ds-color-running-bg: #19251e;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #19251e;
+  --ds-color-on-running-tint: #77ca9b;
   --ds-color-needs-you: #dca032;
   --ds-color-needs-you-bg: #271f10;
   --ds-color-on-needs-you: #000000;
@@ -2273,11 +2741,11 @@
 }
 /* Terminal, dracula palette: dark, then light under the system setting, then light and dark by choice. */
 :root[data-theme-id='terminal-dracula'],
-.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
 .ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='dark'],
 :root[data-theme-name='terminal'][data-pal='dracula'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='dark'] {
   --ds-color-page: #000000;
   --ds-color-surface: #0a0a0a;
   --ds-color-text: #f8f8f2;
@@ -2289,6 +2757,9 @@
   --ds-color-on-primary: #000000;
   --ds-color-focus: #50fa7b;
   --ds-color-selection: #44475a;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #bd93f9;
   --ds-color-warm: #ffb86c;
   --ds-color-done: #50fa7b;
@@ -2301,6 +2772,11 @@
   --ds-color-on-note: #000000;
   --ds-color-note-tint: #1c292c;
   --ds-color-on-note-tint: #8be9fd;
+  --ds-color-running: #8be9fd;
+  --ds-color-running-bg: #1c292c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c292c;
+  --ds-color-on-running-tint: #8be9fd;
   --ds-color-needs-you: #f1fa8c;
   --ds-color-needs-you-bg: #2a2c1c;
   --ds-color-on-needs-you: #000000;
@@ -2326,6 +2802,9 @@
     --ds-color-on-primary: #ebe8f5;
     --ds-color-focus: #17702f;
     --ds-color-selection: #d6cff0;
+    --ds-color-neutral: #676767;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #6b3fb0;
     --ds-color-warm: #a24a10;
     --ds-color-done: #17702f;
@@ -2338,6 +2817,11 @@
     --ds-color-on-note: #ebe8f5;
     --ds-color-note-tint: #dae3ee;
     --ds-color-on-note-tint: #0a6a85;
+    --ds-color-running: #0a6a85;
+    --ds-color-running-bg: #dae3ee;
+    --ds-color-on-running: #ebe8f5;
+    --ds-color-running-tint: #dae3ee;
+    --ds-color-on-running-tint: #0a6a85;
     --ds-color-needs-you: #6b5a00;
     --ds-color-needs-you-bg: #e5e2de;
     --ds-color-on-needs-you: #ebe8f5;
@@ -2351,11 +2835,11 @@
   }
 }
 :root[data-theme-id='terminal-dracula'][data-theme='light'],
-.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='light'],
 .ds-theme-swatch[data-theme-id='terminal-dracula'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-dracula'][data-theme='light'],
 :root[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='dracula'][data-theme='light'] {
   --ds-color-page: #ebe8f5;
   --ds-color-surface: #f6f4fc;
   --ds-color-text: #1c1930;
@@ -2367,6 +2851,9 @@
   --ds-color-on-primary: #ebe8f5;
   --ds-color-focus: #17702f;
   --ds-color-selection: #d6cff0;
+  --ds-color-neutral: #676767;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #6b3fb0;
   --ds-color-warm: #a24a10;
   --ds-color-done: #17702f;
@@ -2379,6 +2866,11 @@
   --ds-color-on-note: #ebe8f5;
   --ds-color-note-tint: #dae3ee;
   --ds-color-on-note-tint: #0a6a85;
+  --ds-color-running: #0a6a85;
+  --ds-color-running-bg: #dae3ee;
+  --ds-color-on-running: #ebe8f5;
+  --ds-color-running-tint: #dae3ee;
+  --ds-color-on-running-tint: #0a6a85;
   --ds-color-needs-you: #6b5a00;
   --ds-color-needs-you-bg: #e5e2de;
   --ds-color-on-needs-you: #ebe8f5;
@@ -2403,6 +2895,9 @@
   --ds-color-on-primary: #000000;
   --ds-color-focus: #50fa7b;
   --ds-color-selection: #44475a;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #bd93f9;
   --ds-color-warm: #ffb86c;
   --ds-color-done: #50fa7b;
@@ -2415,6 +2910,11 @@
   --ds-color-on-note: #000000;
   --ds-color-note-tint: #1c292c;
   --ds-color-on-note-tint: #8be9fd;
+  --ds-color-running: #8be9fd;
+  --ds-color-running-bg: #1c292c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c292c;
+  --ds-color-on-running-tint: #8be9fd;
   --ds-color-needs-you: #f1fa8c;
   --ds-color-needs-you-bg: #2a2c1c;
   --ds-color-on-needs-you: #000000;
@@ -2428,11 +2928,11 @@
 }
 /* Terminal, mocha palette: dark, then light under the system setting, then light and dark by choice. */
 :root[data-theme-id='terminal-mocha'],
-.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='dark'],
 .ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='dark'],
+.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='dark'],
 :root[data-theme-name='terminal'][data-pal='mocha'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='dark'] {
   --ds-color-page: #000000;
   --ds-color-surface: #0a0a0a;
   --ds-color-text: #cdd6f4;
@@ -2444,6 +2944,9 @@
   --ds-color-on-primary: #000000;
   --ds-color-focus: #a6e3a1;
   --ds-color-selection: #313244;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #cba6f7;
   --ds-color-warm: #fab387;
   --ds-color-done: #a6e3a1;
@@ -2456,6 +2959,11 @@
   --ds-color-on-note: #000000;
   --ds-color-note-tint: #1c222c;
   --ds-color-on-note-tint: #89b4fa;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #1c222c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c222c;
+  --ds-color-on-running-tint: #89b4fa;
   --ds-color-needs-you: #f9e2af;
   --ds-color-needs-you-bg: #2b2821;
   --ds-color-on-needs-you: #000000;
@@ -2481,6 +2989,9 @@
     --ds-color-on-primary: #e4e8f0;
     --ds-color-focus: #276b1a;
     --ds-color-selection: #c9cfdd;
+    --ds-color-neutral: #666666;
+    --ds-color-running-alt: initial;
+    --ds-color-problem-alt: initial;
     --ds-color-accent: #6f2fc4;
     --ds-color-warm: #a8450a;
     --ds-color-done: #276b1a;
@@ -2493,6 +3004,11 @@
     --ds-color-on-note: #e4e8f0;
     --ds-color-note-tint: #d9e1f3;
     --ds-color-on-note-tint: #1a52c4;
+    --ds-color-running: #1a52c4;
+    --ds-color-running-bg: #d9e1f3;
+    --ds-color-on-running: #e4e8f0;
+    --ds-color-running-tint: #d9e1f3;
+    --ds-color-on-running-tint: #1a52c4;
     --ds-color-needs-you: #8a5a00;
     --ds-color-needs-you-bg: #e6e2db;
     --ds-color-on-needs-you: #e4e8f0;
@@ -2506,11 +3022,11 @@
   }
 }
 :root[data-theme-id='terminal-mocha'][data-theme='light'],
-.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='light'],
 .ds-theme-swatch[data-theme-id='terminal-mocha'][data-theme='light'],
+.ds-theme-preview[data-theme-id='terminal-mocha'][data-theme='light'],
 :root[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
-.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
-.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'] {
+.ds-theme-swatch[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'],
+.ds-theme-preview[data-theme-name='terminal'][data-pal='mocha'][data-theme='light'] {
   --ds-color-page: #e4e8f0;
   --ds-color-surface: #f3f5f9;
   --ds-color-text: #2f3249;
@@ -2522,6 +3038,9 @@
   --ds-color-on-primary: #e4e8f0;
   --ds-color-focus: #276b1a;
   --ds-color-selection: #c9cfdd;
+  --ds-color-neutral: #666666;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #6f2fc4;
   --ds-color-warm: #a8450a;
   --ds-color-done: #276b1a;
@@ -2534,6 +3053,11 @@
   --ds-color-on-note: #e4e8f0;
   --ds-color-note-tint: #d9e1f3;
   --ds-color-on-note-tint: #1a52c4;
+  --ds-color-running: #1a52c4;
+  --ds-color-running-bg: #d9e1f3;
+  --ds-color-on-running: #e4e8f0;
+  --ds-color-running-tint: #d9e1f3;
+  --ds-color-on-running-tint: #1a52c4;
   --ds-color-needs-you: #8a5a00;
   --ds-color-needs-you-bg: #e6e2db;
   --ds-color-on-needs-you: #e4e8f0;
@@ -2558,6 +3082,9 @@
   --ds-color-on-primary: #000000;
   --ds-color-focus: #a6e3a1;
   --ds-color-selection: #313244;
+  --ds-color-neutral: #7b7b7b;
+  --ds-color-running-alt: initial;
+  --ds-color-problem-alt: initial;
   --ds-color-accent: #cba6f7;
   --ds-color-warm: #fab387;
   --ds-color-done: #a6e3a1;
@@ -2570,6 +3097,11 @@
   --ds-color-on-note: #000000;
   --ds-color-note-tint: #1c222c;
   --ds-color-on-note-tint: #89b4fa;
+  --ds-color-running: #89b4fa;
+  --ds-color-running-bg: #1c222c;
+  --ds-color-on-running: #000000;
+  --ds-color-running-tint: #1c222c;
+  --ds-color-on-running-tint: #89b4fa;
   --ds-color-needs-you: #f9e2af;
   --ds-color-needs-you-bg: #2b2821;
   --ds-color-on-needs-you: #000000;
@@ -2601,6 +3133,11 @@
     --ds-duration-screen: 0ms;
     --ds-duration-progress: 0ms;
     --ds-duration-toast: 0ms;
+    --ds-duration-travel: 0ms;
+    --ds-duration-sweep: 0ms;
+    --ds-duration-trail: 0ms;
+    --ds-duration-blip: 0ms;
+    --ds-duration-pulse: 0ms;
     --ds-cursor-blink: 0ms;
   }
 }
