@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 19:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 19:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (89)
+## Shipped in the last 48 hours (88)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -384,7 +384,6 @@ gantt
 | <sub>`LOOK260`</sub> | <sub>Themes port G0: shared contracts, CSS, words, spec, parity</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:16</sub> |
 | <sub>`LOOK261`</sub> | <sub>Themes as CSS port G1: one frame, top bar, page start, live chip (TSX)</sub> | <sub>LOOK266</sub> | <sub>10 Dec 20:16</sub> |
 | <sub>`LOOK266`</sub> | <sub>Themes as CSS in the console (LOOK240 port)</sub> | <sub>RELEASE-142</sub> | <sub>10 Dec 20:16</sub> |
-| <sub>`LOOK271`</sub> | <sub>Themes as CSS Runs: LOOK268 timeline in shared RowTimeline, D507 tabs</sub> | <sub>—</sub> | <sub>10 Dec 19:21</sub> |
 
 </details>
 
