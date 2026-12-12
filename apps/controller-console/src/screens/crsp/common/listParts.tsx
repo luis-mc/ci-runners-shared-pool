@@ -7,7 +7,6 @@ import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { repoShort } from './format';
 import { useWhereChoices, type Choice } from './model/lists';
 import { PageTabs, type PageTab } from './pageTabs';
-import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { TAB_WORDS, WORDS } from './words';
 
 export type { FilterDef };
@@ -37,7 +36,7 @@ export function HistorySwitch({
   );
 }
 
-/** CRSP770: the top pages of Pool (Repositories, Runs, Jobs) carry no breadcrumb, as the prototype: the title says
+/** CRSP770: the top pages of Pool (Repositories, Timeline, Board, History) carry no breadcrumb, as the prototype: the title says
  * where you are. The frame's trail is emptied while the page is open. */
 export function useNoCrumbs(): void {
   usePageCrumbs(NO_CRUMBS);
@@ -172,13 +171,6 @@ export const FRAME_WORDS = {
   exit: WORDS.exitFullScreen,
   filters: WORDS.fullScreenFilters,
 };
-
-/** CRSP770: the top pages of Pool (Timeline, Board, History) carry no breadcrumb, as the prototype: the title says
- * where you are. The frame's trail is emptied while the page is open. */
-export function useNoCrumbs(): void {
-  usePageCrumbs(NO_CRUMBS);
-}
-const NO_CRUMBS: readonly Crumb[] = [];
 
 /** LOOK314 (D549): a Board has no State chips: one Failed toggle with the count of the red cards (a run or job still going with
  * a failed job, in Running, and one that ended failed, in Done). On shows only the red cards. */
