@@ -11909,6 +11909,7 @@ export interface components {
             docker_use?: components["schemas"]["HealthDockerUse"];
             thermal?: components["schemas"]["HealthThermal"];
             load?: components["schemas"]["HealthLoad"];
+            pool_use?: components["schemas"]["HealthPoolUse"];
         };
         HealthBoot: {
             unknown_reason?: string;
@@ -12038,6 +12039,47 @@ export interface components {
             max_temp_celsius?: number;
             throttled?: boolean;
             throttle_detail?: string;
+        };
+        /** @description OPS104 (machines R5.72). What the container engine says each pool container of this machine uses now, read from its counters (never from the container logs), with the spin and auto-start state. unknown_reason says why the figures are missing; a missing figure is never 0. */
+        HealthPoolUse: {
+            unknown_reason?: string;
+            /** Format: date-time */
+            read_at?: string;
+            containers?: components["schemas"]["HealthPoolContainer"][];
+            /** @description The tries of the last 24 hours to start a pool container that exited without crsp asking for it, oldest first. */
+            auto_starts?: components["schemas"]["HealthPoolAutoStart"][];
+        };
+        HealthPoolContainer: {
+            name: string;
+            running: boolean;
+            /** @description Percent of one CPU core; 200 is two cores. Absent while the container is stopped. */
+            cpu_pct?: number;
+            /** @description Cores its cap allows; absent for no cap. */
+            cpu_limit?: number;
+            /** Format: int64 */
+            memory_bytes?: number;
+            /** Format: int64 */
+            memory_limit_bytes?: number;
+            job_running?: boolean;
+            /**
+             * Format: int64
+             * @description Seconds it has held high CPU with no job; 0 when it does not.
+             */
+            spin_seconds?: number;
+            /** @description True when spin_seconds passed the spin limit (Doctor: machine.pool.spin). */
+            spinning?: boolean;
+            /** @description True when the container is stopped and crsp stopped trying to start it (Doctor: machine.pool.autostart). */
+            gave_up?: boolean;
+        };
+        HealthPoolAutoStart: {
+            container: string;
+            /** Format: date-time */
+            at: string;
+            attempt: number;
+            /** @enum {string} */
+            outcome: "started" | "failed";
+            exit_code?: number;
+            error?: string;
         };
         HealthLoad: {
             load_unknown_reason?: string;

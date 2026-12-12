@@ -35,6 +35,9 @@ type Config struct {
 	// Intervals of the slow collectors; 0 takes the defaults (GitHub 5 min,
 	// Docker use 10 min, power 10 min, updates 10 min and, on macOS, 1 hour).
 	GitHubEvery, DockerEvery, PowerEvery, UpdatesEvery time.Duration
+	// PoolUse gives what the pool watch last read from the engine (OPS104); nil
+	// reports no pool use, and says so.
+	PoolUse func() *agentv1.PoolUseHealth
 }
 
 // Monitor builds HealthReports.
@@ -177,6 +180,8 @@ func (m *Monitor) Collect(ctx context.Context) *agentv1.HealthReport {
 		func(why string) *agentv1.LoadAverageHealth {
 			return &agentv1.LoadAverageHealth{LoadUnknownReason: why, StealUnknownReason: why}
 		})
+
+	r.PoolUse = m.poolUse()
 
 	// Slow items.
 	if g, ok := m.slowRead("github", m.cfg.GitHubEvery, func() any { return m.githubProbe(ctx) }).(githubProbe); ok {
@@ -424,4 +429,16 @@ func parseDockerDF(out string) *agentv1.DockerUseHealth {
 	}
 	h.Known = true
 	return h
+}
+
+// poolUse is the pool containers' own CPU and memory, read by the container
+// backend's watch (OPS104). It is never zero when it is not known.
+func (m *Monitor) poolUse() *agentv1.PoolUseHealth {
+	if m.cfg.PoolUse == nil {
+		return &agentv1.PoolUseHealth{UnknownReason: "this machine has no pool containers to read"}
+	}
+	if h := m.cfg.PoolUse(); h != nil {
+		return h
+	}
+	return &agentv1.PoolUseHealth{UnknownReason: notYet}
 }

@@ -14,6 +14,8 @@ func TestRepositoryShowsWebhookHealthAndSwitchesBack(t *testing.T) { // RES14
 	h.fake.AddInstall(10, "alice", "User", 1)
 	h.fake.AddRepo(100, 10, "alice", "app", true, 1)
 	_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+	// The first listing starts the sync in the background; repository 100 exists once it has finished.
+	waitFor(t, func() bool { return !h.repos.SyncRunning() })
 
 	_, b := h.do("GET", "/api/v1/repositories/100", nil, owner, nil)
 	if !strings.Contains(string(b), `"webhook":{"failures_in_a_row":0,"mode":"webhook"}`) {
@@ -49,6 +51,8 @@ func TestRepositoryTellsWhenTheAppHasNoWebhook(t *testing.T) { // OPS22
 	h.fake.AddInstall(10, "alice", "User", 1)
 	h.fake.AddRepo(100, 10, "alice", "app", true, 1)
 	_, _ = h.do("GET", "/api/v1/github/repositories", nil, owner, nil)
+	// The first listing starts the sync in the background; repository 100 exists once it has finished.
+	waitFor(t, func() bool { return !h.repos.SyncRunning() })
 	h.health.HooksOn = func() bool { return false }
 	_, b := h.do("GET", "/api/v1/repositories/100", nil, owner, nil)
 	if !strings.Contains(string(b), `"webhooks_off":true`) {
