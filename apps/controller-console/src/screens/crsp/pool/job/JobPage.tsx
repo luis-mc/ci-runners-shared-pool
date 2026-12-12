@@ -14,12 +14,7 @@ import { JobStepper, RunLead, jobCrumbs, usePageCrumbs } from '../../common/crum
 import { FailureNote } from '../../common/failure';
 import { jobFacts } from '../../common/facts';
 import { JobLogViewer, type LogFocus } from '../../common/jobLog';
-import {
-  JobStepsTimeline,
-  JobUsage,
-  usageOf,
-  usageTitle,
-} from '../../common/jobTimeline';
+import { JobUsage, usageOf, usageTitle } from '../../common/jobTimeline';
 import { useNowSeconds } from '../../common/model/hooks';
 import { useJobPage, type JobPageData } from '../../common/model/pages';
 import type { JobView } from '../../common/model/types';
@@ -90,15 +85,14 @@ function JobBody({ data, onChanged }: { data: JobPageData; onChanged: () => void
       <Pane title={usageTitle(job)}>
         <UsageCard job={job} now={now} />
       </Pane>
-      <Pane title={RUN_WORDS.timeline}>
-        <JobStepsTimeline
-          job={job}
-          t={now}
-          picked={stepFocus?.step}
-          onStep={(n) => setStepFocus({ step: n, no: 1, token: Date.now() })}
-        />
-      </Pane>
-      <JobLogViewer key={def.id} job={job} focus={stepFocus} />
+      {/* LOOK349: the log draws the job's steps on one clock itself (the snapshot's one Steps frame). */}
+      <JobLogViewer
+        key={def.id}
+        job={job}
+        focus={stepFocus}
+        picked={stepFocus?.step}
+        onPickStep={(n) => setStepFocus({ step: n, no: 0, token: Date.now() })}
+      />
       <MoreSection title={RUN_WORDS.moreTitle}>
         <Text tone="muted">{RUN_WORDS.moreJob}</Text>
         <JobMore job={data.raw} />

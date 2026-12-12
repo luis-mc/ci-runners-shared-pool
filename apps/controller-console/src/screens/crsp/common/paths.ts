@@ -64,9 +64,9 @@ export function withQuery(
   return s ? `${path}${path.includes('?') ? '&' : '?'}${s}` : path;
 }
 
-/** The run page; `job` picks that job's log on it; `attempt` opens an earlier attempt. */
+/** The run page; with `job` the run with that job picked (`/runs/<run>/jobs/<job>`); `attempt` opens an earlier attempt. */
 export const runPath = (id: number, job?: number, attempt?: number): string =>
-  withQuery(`${RUNS_LIVE}/${id}`, { job, attempt });
+  withQuery(`${RUNS_LIVE}/${id}${job === undefined ? '' : `/jobs/${job}`}`, { attempt });
 export const jobPath = (id: number): string => `${JOBS_LIVE}/${id}`;
 /** The checks of one commit (kept from the console; the prototype has no page for it). */
 export const checksPath = (sha: string, repo?: string): string =>

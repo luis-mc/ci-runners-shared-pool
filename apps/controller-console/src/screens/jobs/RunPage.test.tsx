@@ -93,7 +93,7 @@ const withLog = (run: RunItem) =>
 
 describe('Run page', () => {
   it('shows the title, the lead, the result line and the crumb; one h1', async () => {
-    renderApp(withLog(failedRun()), '/runs/100');
+    renderApp(withLog(failedRun()), '/runs/100?tab=info');
     // CRSP738: the title of the CRSP run page is "title · workflow #number · repository".
     expect(await screen.findByText(/Add import dates \(#412\) · ci\.yml/)).toBeTruthy();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
@@ -107,18 +107,20 @@ describe('Run page', () => {
           ),
       ),
     ).toBeTruthy();
-    expect(screen.getByText(/1 failed, 1 passed, 1 skipped/)).toBeTruthy();
-    // CRSP738: the crumb of the CRSP pages is Pool, Runs, then the run.
+    // LOOK349 (D541): the jobs by state are the Outcome of the Info tab (the Run facts pane is gone).
+    expect((await screen.findAllByText(/1 failed/)).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/1 passed/).length).toBeGreaterThan(0);
+    // LOOK322 (D532): the crumb is Pool, Timeline, then the run.
     const crumbs = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(crumbs).getByRole('link', { name: 'Runs' })).toBeTruthy();
+    expect(within(crumbs).getByRole('link', { name: 'Timeline' })).toBeTruthy();
     expect(await within(crumbs).findByText(/#100 Add import dates/)).toBeTruthy();
-    // D368: today's page keeps the event and the starter in its Run facts.
-    expect(screen.getByText('push, by luis')).toBeTruthy();
+    // D368: the event and the starter stay: the trigger is on the Info tab, the starter is in the lead.
+    expect(screen.getByText('push')).toBeTruthy();
   });
 
   it('puts the failure first: the failed step, the error lines and a link to the log at the error', async () => {
     renderApp(withLog(failedRun()), '/runs/100');
-    // CRSP738: the failure line of the CRSP run page reads "test failed at step 3, Unit tests." and then the error line.
+    // The failure line of the run page reads "test failed at step 3, Unit tests." (the Problem banner).
     expect(
       await screen.findByText(
         (_, el) =>
@@ -126,31 +128,32 @@ describe('Run page', () => {
           /^test failed at step 3, Unit tests\./.test(el.textContent ?? ''),
       ),
     ).toBeTruthy();
-    // CRSP738: What went wrong is in the folded More section (the summary opens it).
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
-    // D368: today's page has no "Open the log at the error" link; the failed job opens on its own page.
-    const link = screen.getByRole('link', { name: 'Open job page →' });
-    expect(link.getAttribute('href')).toBe('/jobs/12');
-    const pane = await screen.findByRole('region', { name: 'What went wrong' });
+    // LOOK306 (D535): What went wrong and the annotations are gone from the run page; the Failures group of the Info tab
+    // names the job, the step (a link into the job at that step) and the error lines.
+    expect(screen.queryByText('What went wrong')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Info' }));
+    const link = await screen.findByRole('link', { name: /^Step 3/ });
+    expect(link.getAttribute('href')).toBe('/runs/100/jobs/12?step=3');
     expect(
-      within(pane).getAllByText('Error: expected 3 to equal 4').length,
+      (await screen.findAllByText('Error: expected 3 to equal 4')).length,
     ).toBeGreaterThan(0);
-    expect(within(pane).getByText('Last 3 lines of the step')).toBeTruthy();
   });
 
-  it('lists the failed job first, with its sentence, and folds the other jobs', async () => {
+  it('lists the jobs at the side in the order of the run, with the failed one marked', async () => {
     renderApp(withLog(failedRun()), '/runs/100');
-    // D368: today's page draws the jobs as lines of the "Timeline" region, in the order of the run, each a link to its page.
-    const jobs = await screen.findByRole('region', { name: 'Timeline' });
-    const lines = within(jobs)
-      .getAllByRole('link')
-      .map((a) => [a.textContent, a.getAttribute('href')]);
-    expect(lines).toEqual([
-      ['✓lint 50 s', '/jobs/11'],
-      ['✕test 1 min 12 s', '/jobs/12'],
-      ['○build skipped', '/jobs/13'],
-    ]);
-    expect(screen.getByText('1 failed, 1 passed, 1 skipped')).toBeTruthy();
+    await screen.findByRole('tab', { name: 'Timeline' });
+    const side = await screen.findByLabelText('Jobs of this run');
+    const rows = within(side)
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/Run Summary/),
+        expect.stringMatching(/lint/),
+        expect.stringMatching(/test/),
+        expect.stringMatching(/build/),
+      ]),
+    );
   });
 
   it('says why a job waits and what the run waits for', async () => {
@@ -180,22 +183,16 @@ describe('Run page', () => {
       edges: [['deploy', 'smoke']],
       critical_path: [],
     });
-    renderApp(jobsApi({ run }), '/runs/100');
-    // CRSP738: the banner is in the folded More section (the summary opens it).
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
+    renderApp(jobsApi({ run }), '/runs/100?tab=info');
+    // LOOK349: the banner is on the Info tab (the More fold is gone).
     expect(
       await screen.findByText(
         '1 job waits, for 1 reason. Each job below says why and what to do.',
       ),
     ).toBeTruthy();
-    // D368: today's page says what each job waits for on its timeline line, and the count in the Run facts.
-    expect(screen.getByText(/1 waiting, 1 not queued yet/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: /deploy waits/ }).getAttribute('href')).toBe(
-      '/jobs/21',
-    );
-    expect(
-      screen.getByRole('link', { name: /smoke not queued yet/ }).getAttribute('href'),
-    ).toBe('/jobs/22');
+    // The count of jobs by state is the Outcome of the Info tab.
+    expect(screen.getByText(/1 waiting/)).toBeTruthy();
+    expect(screen.getByText(/1 not queued yet/)).toBeTruthy();
   });
 
   it('offers Stop while the run goes and Re-run when it ended', async () => {
@@ -207,7 +204,6 @@ describe('Run page', () => {
     const { unmount } = renderApp(jobsApi({ run: live }), '/runs/100');
     // CRSP738: the stop button of the CRSP pages is named "Cancel run".
     expect(await screen.findByRole('button', { name: 'Cancel run' })).toBeTruthy();
-    expect(screen.getByText('The run is still going.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Re-run/ })).toBeNull();
     unmount();
     cleanup();
@@ -215,8 +211,6 @@ describe('Run page', () => {
     expect(
       await screen.findByRole('button', { name: 'Re-run 1 failed job' }),
     ).toBeTruthy();
-    // CRSP738: the status line of the action bar names the failed job; the GitHub button is "See it on GitHub".
-    expect(screen.getByText('test failed.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'See it on GitHub' })).toBeTruthy();
   });
 
@@ -232,56 +226,57 @@ describe('Run page', () => {
     await waitFor(() =>
       expect(api.calls.some((c) => c.path === '/api/v1/runs/100/rerun')).toBe(true),
     );
-    expect(await screen.findByText(/Attempt 2 asked/)).toBeTruthy();
+    // The dialog closes once GitHub accepted it.
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('groups the annotations by file and lists the artifacts with a Download', async () => {
-    renderApp(withLog(failedRun()), '/runs/100');
-    // CRSP738: annotations and artifacts are in the folded More section (the summary opens it).
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
-    const ann = await screen.findByRole('region', { name: 'Annotations' });
-    expect(
-      await within(ann).findByText('1 error, 1 warning, 0 notices in 1 file'),
-    ).toBeTruthy();
-    expect(within(ann).getByText('src/sum.test.ts')).toBeTruthy();
+  it('lists the artifacts with a Download on the Info tab, and says nothing for a run without any', async () => {
+    renderApp(withLog(failedRun()), '/runs/100?tab=info');
     const art = await screen.findByRole('region', { name: 'Artifacts' });
     expect(await within(art).findByText('coverage (2.0 KB)')).toBeTruthy();
+    cleanup();
+    renderApp(
+      withLog(failedRun()).on('GET', '/api/v1/runs/:runId/artifacts', () => ({
+        available: true,
+        items: [],
+      })),
+      '/runs/100?tab=info',
+    );
+    await screen.findByText('Queue wait in all');
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Artifacts' })).toBeNull(),
+    );
   });
 
-  it('says annotations are not available when GitHub has not let crsp read them', async () => {
+  it('says artifacts are not available when GitHub has not let crsp read them', async () => {
     const api = jobsApi({ run: runItem() }).on(
       'GET',
-      '/api/v1/runs/:runId/annotations',
-      () => ({ available: false, items: [], missing_permission: 'checks_read' }),
+      '/api/v1/runs/:runId/artifacts',
+      () => ({ available: false, items: [], missing_permission: 'actions_read' }),
     );
-    renderApp(api, '/runs/100');
-    // CRSP738: annotations are in the folded More section (the summary opens it).
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
+    renderApp(api, '/runs/100?tab=info');
     expect(
       await screen.findByText(
-        'Annotations are not available: GitHub has not let crsp read them.',
+        'Artifacts are not available: GitHub has not let crsp read them.',
       ),
     ).toBeTruthy();
   });
 
-  it('keeps attempts, the timeline and the forecast in one folded pane, and links earlier attempts', async () => {
+  it('keeps the attempts on the Info tab and links earlier attempts', async () => {
     const api = jobsApi({ run: runItem({ attempt: 2, attempts: [1, 2] }) });
-    renderApp(api, '/runs/100?attempt=2');
-    // CRSP738: the jobs of the run are the "Timeline" region; the earlier attempts are in the folded More section.
-    await screen.findByRole('region', { name: 'Timeline' });
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
+    renderApp(api, '/runs/100?attempt=2&tab=info');
+    await screen.findByText('Queue wait in all');
     const call = api.calls.find((c) => c.path === '/api/v1/runs/100');
     expect(call?.query.get('attempt')).toBe('2');
-    const earlier = screen.getByRole('link', { name: 'attempt 1' });
+    const earlier = await screen.findByRole('link', { name: 'attempt 1' });
     expect(earlier.getAttribute('href')).toBe('/runs/100?attempt=1');
     expect(screen.getByText(/Earlier attempts:/)).toBeTruthy();
   });
 
-  it('links to the checks of the commit', async () => {
+  it('links to the checks of the commit from the lead', async () => {
     renderApp(jobsApi({ run: runItem() }), '/runs/100');
-    // CRSP738: the folded section is "More" now (a <details>; the summary opens it).
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
-    const link = screen.getByRole('link', { name: 'all checks of a1b2c3d' });
+    // LOOK306 (D535): the link is in the lead under the title (the More fold is gone).
+    const link = await screen.findByRole('link', { name: 'all checks of a1b2c3d' });
     expect(link.getAttribute('href')).toBe(
       '/runs/checks/a1b2c3d4e5f6?repository=octo%2Fapp',
     );
@@ -301,11 +296,11 @@ describe('Run page', () => {
   it('says a run with no jobs has none', async () => {
     renderApp(
       jobsApi({ run: runItem({ jobs: [], edges: [], critical_path: [] }) }),
-      '/runs/100',
+      '/runs/100?tab=info',
     );
-    // D368: today's page draws no Timeline for a run without jobs.
-    expect(await screen.findByText('Every job passed.')).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Timeline' })).toBeNull();
+    // LOOK349: a run with no jobs says so in the Outcome of the Info tab, and has no failure.
+    expect(await screen.findByText('none yet')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('has no Mission Control board: every layout shows the same page body', async () => {

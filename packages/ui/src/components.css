@@ -10791,6 +10791,15 @@ button.ds-jobslist__row:hover {
 /* END LOOK348 */
 
 /* BEGIN LOOK349 port parts (B3 run and job page); only LOOK349 writes between these markers */
+/* LOOK311: the text Hide of a banner that a page lets the person hide (Message onDismiss) */
+.ds-message__dismiss[data-text] {
+  text-decoration: underline;
+}
+/* a step that never ran or was cancelled reads neutral in the step board of the job panel */
+.ds-step[data-state='skipped'] .ds-step__glyph,
+.ds-step[data-state='cancelled'] .ds-step__glyph {
+  color: var(--ds-color-neutral);
+}
 /* END LOOK349 */
 
 /* BEGIN LOOK351 port parts (B5 layouts, themes and leftover part CSS); only LOOK351 writes between these markers */
