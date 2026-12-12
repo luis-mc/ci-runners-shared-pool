@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 01:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 01:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -45,7 +45,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK341`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK341`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 | <sub>`LOOK342`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK343`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK344`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 5 workflows: 5 passed</sub> |
@@ -276,7 +276,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (102)
+## Shipped in the last 48 hours (99)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -382,9 +382,6 @@ gantt
 | <sub>`CRSP797`</sub> | <sub>Removing an idle pool runner finishes: no endless 'finishing jobs'</sub> | <sub>RELEASE-145</sub> | <sub>10 Dec 05:16</sub> |
 | <sub>`CRSP796`</sub> | <sub>Runner page answers in time: live checks run side by side under one deadline</sub> | <sub>RELEASE-144</sub> | <sub>10 Dec 03:59</sub> |
 | <sub>`CRSP795`</sub> | <sub>Runner removal finishes when the pool container is stopped</sub> | <sub>RELEASE-143</sub> | <sub>10 Dec 03:20</sub> |
-| <sub>`CRSP790`</sub> | <sub>RELEASE-140: CI shard balance fix (CRSP789 plan P0-P2)</sub> | <sub>RELEASE-140</sub> | <sub>10 Dec 01:28</sub> |
-| <sub>`CRSP791`</sub> | <sub>Shard balance fix: K/N names, ci_run_times, planned Bulletin specs, CI weights</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
-| <sub>`CRSP792`</sub> | <sub>Layout headers broken: version left, aligned buttons, readable title</sub> | <sub>CRSP790</sub> | <sub>10 Dec 01:28</sub> |
 
 </details>
 
