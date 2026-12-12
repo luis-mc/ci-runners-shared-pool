@@ -137,6 +137,11 @@ export * from './components/CardLines';
 // END LOOK341
 
 // BEGIN LOOK342 exports (A2 pictures); only LOOK342 writes between these markers
+export * from './components/RunFlow';
+export * from './components/RunJobsList';
+export * from './components/PoolTree';
+export * from './components/StateSwatch';
+export * from './components/StateBoard';
 // END LOOK342
 
 // BEGIN LOOK343 exports (A3 timelines and logs); only LOOK343 writes between these markers

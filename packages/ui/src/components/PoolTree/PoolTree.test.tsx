@@ -103,4 +103,46 @@ describe('PoolTree', () => {
     const { container } = render(<PoolTree data={data} selected="j1" />);
     expect(container.querySelector('.ds-pooltree__token')).toBeTruthy();
   });
+  // LOOK314 (D512): the row under the pointer or with the focus lights its route, in both directions.
+  it('lights the wire and the far end when a work row is hot, and clears on leave', async () => {
+    const { container } = render(<PoolTree data={data} />);
+    const body = container.querySelector('.ds-pooltree__body') as HTMLElement;
+    expect(body.hasAttribute('data-active')).toBe(false);
+    const work = screen.getByRole('tree', { name: 'Work' });
+    await userEvent.hover(within(work).getByRole('button', { name: /j1/ }));
+    expect(body.hasAttribute('data-active')).toBe(true);
+    expect(container.querySelectorAll('.ds-pooltree__wires g[data-lit]')).toHaveLength(1);
+    const pool = screen.getByRole('tree', { name: 'Pool' });
+    expect(
+      within(pool).getByRole('button', { name: /m1/ }).closest('li')?.getAttribute('data-lit'),
+    ).toBe('true');
+    await userEvent.unhover(within(work).getByRole('button', { name: /j1/ }));
+    expect(body.hasAttribute('data-active')).toBe(false);
+    expect(container.querySelectorAll('.ds-pooltree__wires g[data-lit]')).toHaveLength(0);
+  });
+  it('lights the wire and the far end when a pool row is hot', async () => {
+    const { container } = render(<PoolTree data={data} />);
+    const pool = screen.getByRole('tree', { name: 'Pool' });
+    await userEvent.hover(within(pool).getByRole('button', { name: /m1/ }));
+    expect(container.querySelectorAll('.ds-pooltree__wires g[data-lit]')).toHaveLength(1);
+    const work = screen.getByRole('tree', { name: 'Work' });
+    expect(
+      within(work).getByRole('button', { name: /j1/ }).closest('li')?.getAttribute('data-lit'),
+    ).toBe('true');
+  });
+  it('lights a route by keyboard focus and drops it on blur', () => {
+    const { container } = render(<PoolTree data={data} />);
+    const pool = screen.getByRole('tree', { name: 'Pool' });
+    const m1 = within(pool).getByRole('button', { name: /m1/ });
+    act(() => m1.focus());
+    expect(container.querySelectorAll('.ds-pooltree__wires g[data-lit]')).toHaveLength(1);
+    act(() => m1.blur());
+    expect(container.querySelectorAll('.ds-pooltree__wires g[data-lit]')).toHaveLength(0);
+  });
+  it('shows the info of the picked row under itself and no side pane', async () => {
+    render(<PoolTree data={data} info={(node) => <p>facts of {node.id}</p>} />);
+    await userEvent.click(screen.getByRole('button', { name: /j1/ }));
+    expect(screen.getByText('facts of j1')).toBeTruthy();
+    expect(screen.queryByRole('complementary')).toBeNull();
+  });
 });

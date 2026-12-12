@@ -4548,3 +4548,8 @@ The view tab row of Pool > Runs and Pool > Jobs (component 139), added by LOOK26
 |---|---|
 | Steps; Board; Radar; Tree; Table; Pool map; Gates; Telemetry; Yard; Session; Worksheet | The tab names after List and Timeline, in this order. The keys are `TAB_WORDS` in `apps/controller-console/src/screens/crsp/common/words.ts`. |
 
+## Picture part words (LOOK342)
+
+| Words | Where |
+| --- | --- |
+| Waiting / Running / Done / Failed / Not started | The five samples of the state swatch legend (State swatch, component 143). |
