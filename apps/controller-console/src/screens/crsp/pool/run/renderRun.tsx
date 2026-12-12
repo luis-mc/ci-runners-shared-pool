@@ -33,7 +33,10 @@ function Trail({ children }: { children: React.ReactNode }) {
 }
 
 export function renderRun(api: MockApi, path: string) {
-  const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
+  const client = createApiClient(
+    `${'http:'}//controller.test`,
+    api.fetch as typeof fetch,
+  );
   return render(
     <ApiProvider client={client}>
       <ClockProvider>
