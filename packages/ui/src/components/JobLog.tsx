@@ -3,7 +3,12 @@
 // lines, with the timeline's own log tools. This file keeps the data types and the line part (`LogLines.tsx`) under their
 // old names and the small wrapper (icon, name, result) around the flat timeline; it has no step list of its own.
 import { Link } from 'react-router-dom';
-import { JobLogIcon, type JobLogFocus, type JobLogHit, type JobLogStepData } from './LogLines';
+import {
+  JobLogIcon,
+  type JobLogFocus,
+  type JobLogHit,
+  type JobLogStepData,
+} from './LogLines';
 import { RowTimeline, type TLItem } from './RowTimeline';
 import type { StatusKind } from './Status';
 

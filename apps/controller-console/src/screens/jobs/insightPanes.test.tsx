@@ -40,8 +40,9 @@ describe('insight panes', () => {
   });
 
   it('Run page shows the savings', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/runs/100');
-    expect(await screen.findByRole('region', { name: 'Savings' })).toBeTruthy();
-    expect(screen.getByText(/The run would end 4 min sooner/)).toBeTruthy();
+    renderApp(jobsApi({ run: runItem() }), '/runs/100?tab=info');
+    // LOOK306 (D535): the saving is said under Queue wait in the Info tab; there is no Savings box.
+    expect(await screen.findByText(/The run would end 4 min sooner/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Savings' })).toBeNull();
   });
 });

@@ -57,15 +57,15 @@ describe('Job page (CRSP733)', () => {
 
   it('draws the steps on one clock and the log once, with no inner scrollbar part of its own', async () => {
     renderApp(api().a, '/jobs/12');
-    const steps = await screen.findByRole('region', { name: 'Timeline' });
-    expect(within(steps).getByText(/Press a step to open its log below/)).toBeTruthy();
-    expect(screen.getAllByRole('region', { name: 'Timeline' })).toHaveLength(1);
+    const steps = await screen.findByRole('region', { name: 'Steps' });
+    expect(within(steps).getByText(/Press a step to open its log/)).toBeTruthy();
+    expect(screen.getAllByRole('region', { name: 'Steps' })).toHaveLength(1);
   });
 
   it('reads one step of the log per call and only when it opens', async () => {
     const { a, calls } = api();
     renderApp(a, '/jobs/12');
-    const steps = await screen.findByRole('region', { name: 'Timeline' });
+    const steps = await screen.findByRole('region', { name: 'Steps' });
     const before = calls.filter((c) => c !== 'head').length;
     const press = within(steps).getAllByRole('button', { name: /Run tests/ })[0];
     if (!press) throw new Error('no step line');

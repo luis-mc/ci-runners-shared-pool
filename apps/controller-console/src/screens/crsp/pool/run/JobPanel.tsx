@@ -37,7 +37,7 @@ function JobPanelBody({ data, debug }: { data: JobPageData; debug: boolean }) {
   const tab = params.get('tab') === 'info' ? 'info' : 'steps';
   const [failGone, dismissFail] = useDismissedFailure(`job:${def.id}`);
   const pickedStep = Number(params.get('step')) || undefined;
-  const [stepFocus, setStepFocus] = useState<LogFocus | undefined>(
+  const [stepFocus] = useState<LogFocus | undefined>(
     () =>
       lineFocus(params.get('line')) ??
       (pickedStep ? { step: pickedStep, no: 0, token: 1 } : undefined),

@@ -28,14 +28,13 @@ import { dur } from '../../common/format';
 import { RunJobsTimeline } from '../../common/jobsTimeline';
 import { useNowSeconds } from '../../common/model/hooks';
 import { useRunPage, type RunPageData } from '../../common/model/pages';
-import type { RunDef, RunView } from '../../common/model/types';
+import type { RunDef } from '../../common/model/types';
 import { RunFlowView, RunJobsView } from '../../common/runFlow';
 import { RUN_WORDS } from '../../common/runPageWords';
 import { checksPath, runPath } from '../../common/paths';
 import { runStatus } from '../../common/states';
 import { GITHUB_HOSTED } from '../../common/model/types';
 import { WORDS, runLabel } from '../../common/words';
-import type { Fact } from '../../common/facts';
 import { JobPanel } from './JobPanel';
 import { RunInfo } from './RunInfo';
 
