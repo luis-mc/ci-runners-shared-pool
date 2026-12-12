@@ -22,12 +22,20 @@ const items: JobLogItem[] = [
   { type: 'line', line: ln(1, 'start') },
   {
     type: 'group',
-    group: { id: 1, head: ln(2, 'Run build'), lines: [ln(3, 'compiling'), ln(4, 'linking')] },
+    group: {
+      id: 1,
+      head: ln(2, 'Run build'),
+      lines: [ln(3, 'compiling'), ln(4, 'linking')],
+    },
   },
   { type: 'line', line: ln(5, 'boom', 'error') },
 ];
 
-const step = (n: number, name: string, over: Partial<JobLogStepData> = {}): JobLogStepData => ({
+const step = (
+  n: number,
+  name: string,
+  over: Partial<JobLogStepData> = {},
+): JobLogStepData => ({
   n,
   name,
   kind: 'ok',
@@ -100,7 +108,17 @@ describe('LOOK343 row timeline', () => {
     const plain: TLGroup[] = [
       {
         id: 'p',
-        items: [{ id: 'x', label: 'lint', status: 'ok', start: 0, end: 5, value: '5 s', words: 'lint passed' }],
+        items: [
+          {
+            id: 'x',
+            label: 'lint',
+            status: 'ok',
+            start: 0,
+            end: 5,
+            value: '5 s',
+            words: 'lint passed',
+          },
+        ],
       },
     ];
     const { container } = render(timeline(plain));
@@ -205,7 +223,9 @@ describe('LOOK343 log lines', () => {
 describe('LOOK343 state legend', () => {
   it('lists the five states with their words', () => {
     const { container } = render(<StateLegend />);
-    const words = [...container.querySelectorAll('.ds-state-swatch')].map((e) => e.textContent);
+    const words = [...container.querySelectorAll('.ds-state-swatch')].map(
+      (e) => e.textContent,
+    );
     expect(words).toEqual(['Waiting', 'Running', 'Done', 'Failed', 'Not started']);
   });
   it('one swatch can carry its own word', () => {
@@ -227,7 +247,9 @@ describe('LOOK343 rich step board', () => {
     }));
     render(<StepBoard jobs={many} rich noSwitch chipLimit={2} />);
     expect(screen.queryByRole('tab')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Show 4 more Running jobs of repo-a' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Show 4 more Running jobs of repo-a' }),
+    );
     expect(screen.getByText('job 5')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Fold repo-a' }));
     expect(screen.queryByText('job 0')).toBeNull();

@@ -66,8 +66,13 @@ export function useRowLogs(
   cfg: RowLogsConfig | undefined,
 ): RowLogs {
   const id = cfg?.id ?? 0;
-  const { focus, onPick, onOpen, onSearch, loadingText = 'Loading the lines of this step.' } =
-    cfg ?? {};
+  const {
+    focus,
+    onPick,
+    onOpen,
+    onSearch,
+    loadingText = 'Loading the lines of this step.',
+  } = cfg ?? {};
   const failed = steps.find((s) => s.kind === 'failed');
   const running = steps.find((s) => s.kind === 'running');
   const [open, setOpen] = useState<ReadonlySet<number>>(
@@ -165,7 +170,9 @@ export function useRowLogs(
   useEffect(() => {
     if (!scroll) return;
     const el = document.getElementById(
-      scroll.no === 0 ? `jl-step-${id}-${scroll.step}` : `jl-${id}-${scroll.step}-${scroll.no}`,
+      scroll.no === 0
+        ? `jl-step-${id}-${scroll.step}`
+        : `jl-${id}-${scroll.step}-${scroll.no}`,
     );
     el?.scrollIntoView?.({ block: scroll.no === 0 ? 'start' : 'center' });
   }, [scroll, id, targetLines]);
@@ -273,7 +280,9 @@ export function useRowLogs(
           </span>
         ) : null}
         <CheckRow label="Timestamps" checked={stamps} onChange={setStamps} />
-        {running ? <CheckRow label="Follow" checked={follow} onChange={setFollow} /> : null}
+        {running ? (
+          <CheckRow label="Follow" checked={follow} onChange={setFollow} />
+        ) : null}
       </div>
     );
 

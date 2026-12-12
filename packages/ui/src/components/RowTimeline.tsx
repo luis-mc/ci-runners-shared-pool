@@ -228,8 +228,18 @@ export function RowTimeline({
         what="groups"
         allOpen={titled.every((g) => !isFolded1(g))}
         allClosed={titled.every((g) => isFolded1(g))}
-        onExpand={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => g.folded ?? startFolded).map((g) => g.id)])}
-        onCollapse={() => setFlip([...flip.filter((id) => !titled.some((g) => g.id === id)), ...titled.filter((g) => !(g.folded ?? startFolded)).map((g) => g.id)])}
+        onExpand={() =>
+          setFlip([
+            ...flip.filter((id) => !titled.some((g) => g.id === id)),
+            ...titled.filter((g) => g.folded ?? startFolded).map((g) => g.id),
+          ])
+        }
+        onCollapse={() =>
+          setFlip([
+            ...flip.filter((id) => !titled.some((g) => g.id === id)),
+            ...titled.filter((g) => !(g.folded ?? startFolded)).map((g) => g.id),
+          ])
+        }
       />
     ) : null;
   const slot = rulerStart ?? groupFold ?? (logSteps.length > 0 ? rowLogs.fold : null);
@@ -347,7 +357,11 @@ export function RowTimeline({
                 <div
                   className="ds-row-timeline__run"
                   id={`ds-rt-run-${g.id}`}
-                  title={oneLine ? [g.meta, g.aside].filter(Boolean).join(' \u00b7 ') || undefined : undefined}
+                  title={
+                    oneLine
+                      ? [g.meta, g.aside].filter(Boolean).join(' \u00b7 ') || undefined
+                      : undefined
+                  }
                   tabIndex={g.onSelect ? 0 : undefined}
                   aria-current={g.selected ? 'true' : undefined}
                   onClick={(ev) => {
@@ -379,7 +393,11 @@ export function RowTimeline({
                         {isFolded ? '▸' : '▾'}
                       </button>
                       {g.status ? (
-                        <Status kind={g.status} word={g.statusWord ?? g.status} iconOnly={oneLine} />
+                        <Status
+                          kind={g.status}
+                          word={g.statusWord ?? g.status}
+                          iconOnly={oneLine}
+                        />
                       ) : null}
                       {g.lead ? (
                         <span className="ds-row-timeline__lead">{g.lead}</span>

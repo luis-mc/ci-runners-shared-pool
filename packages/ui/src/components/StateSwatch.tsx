@@ -5,7 +5,8 @@
 import type { StatusKind } from './Status';
 
 /** The states a timeline bar can be in, in the order the legend lists them. */
-export type SwatchState = Extract<StatusKind, 'waiting' | 'running' | 'ok' | 'failed'> | 'forecast';
+export type SwatchState =
+  Extract<StatusKind, 'waiting' | 'running' | 'ok' | 'failed'> | 'forecast';
 
 /** The words of the legend swatches (content.md, Timeline legend). */
 export const SWATCH_WORDS: Record<SwatchState, string> = {
@@ -18,7 +19,13 @@ export const SWATCH_WORDS: Record<SwatchState, string> = {
 const ORDER: readonly SwatchState[] = ['waiting', 'running', 'ok', 'failed', 'forecast'];
 
 /** One state: its sample mark and its word. */
-export function StateSwatch({ state, word }: { state: SwatchState; word?: string | undefined }) {
+export function StateSwatch({
+  state,
+  word,
+}: {
+  state: SwatchState;
+  word?: string | undefined;
+}) {
   return (
     <span
       className="ds-state-swatch"

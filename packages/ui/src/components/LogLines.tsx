@@ -160,7 +160,6 @@ export function LogLines({
         </div>
       ) : null}
     </div>
-
   );
 }
 

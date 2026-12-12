@@ -4,13 +4,7 @@
 // red, warnings amber, a timestamps switch. A failed step opens at its error line; a running step tails live. The lines
 // flow with the page (no inner scrollbar, long lines wrap); Follow scrolls the page to the last line until you scroll up.
 // Data in, words in: the part knows no job model. The app builds `JobLogStepData[]` from its own job (`joblog12.tsx`).
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type RefObject,
-} from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from './Button';
 import { SearchBar } from './Controls';
