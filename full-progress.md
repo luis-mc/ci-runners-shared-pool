@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 16:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 18:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**186**</sub> | <sub>**3**</sub> | <sub>**29**</sub> |
+| <sub>**0**</sub> | <sub>**3**</sub> | <sub>**186**</sub> | <sub>**3**</sub> | <sub>**25**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -289,7 +289,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (97)
+## Shipped in the last 48 hours (95)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -391,8 +391,6 @@ gantt
 | <sub>`LOOK270`</sub> | <sub>Prototype data baseline + adapter: prototype sample data served to Themes as CSS</sub> | <sub>—</sub> | <sub>10 Dec 19:16</sub> |
 | <sub>`CRSP801`</sub> | <sub>Delivery 1.94.1 CI installer applied in full (D481)</sub> | <sub>RELEASE-149</sub> | <sub>10 Dec 19:06</sub> |
 | <sub>`LOOK272`</sub> | <sub>Review app: Themes as CSS becomes Prototype; delete old + Examples + 7 layouts</sub> | <sub>—</sub> | <sub>10 Dec 19:02</sub> |
-| <sub>`LOOK269`</sub> | <sub>Plan: Themes as CSS becomes the Prototype, keeping its sample data and changes</sub> | <sub>—</sub> | <sub>10 Dec 17:33</sub> |
-| <sub>`LOOK268`</sub> | <sub>One run timeline on Run page and Runs > Timeline (prototype)</sub> | <sub>—</sub> | <sub>10 Dec 16:37</sub> |
 
 </details>
 
