@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 10:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 11:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**3**</sub> | <sub>**56**</sub> |
+| <sub>**0**</sub> | <sub>**4**</sub> | <sub>**185**</sub> | <sub>**3**</sub> | <sub>**45**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -25,7 +25,7 @@ gantt
   R157 install :r157p4, 2026-12-12T12:45, 2026-12-12T13:05
   R157 Live :milestone, r157m, 2026-12-12T13:05, 0m
   section RELEASE-158
-  R158 agents :active, r158p0, 2026-12-12T09:05, 2026-12-12T10:50
+  R158 agents :done, r158p0, 2026-12-12T09:05, 2026-12-12T10:50
   R158 join :r158p1, 2026-12-12T13:05, 2026-12-12T13:15
   R158 ci :r158p2, 2026-12-12T13:15, 2026-12-12T13:45
   R158 merge :r158p3, 2026-12-12T13:45, 2026-12-12T13:50
@@ -52,7 +52,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK350`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>12 Dec ~11:05</sub> | <sub>—</sub> |
+| <sub>`LOOK350`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>12 Dec ~11:05</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK352`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>12 Dec ~12:00</sub> | <sub>—</sub> |
 | <sub>`LOOK347`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B1: Pool runs and jobs pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK348`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B2: overview, repositories, Radar and Pool map pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
@@ -72,7 +72,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>09:05</sub> | <sub>10:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>09:05</sub> | <sub>10:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>13:05</sub> | <sub>13:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>13:15</sub> | <sub>13:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>13:45</sub> | <sub>13:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
