@@ -10783,3 +10783,19 @@ button.ds-jobslist__row:hover {
 /* END LOOK342 */
 /* BEGIN LOOK344 port parts (A4 tokens and themes); only LOOK344 writes between these markers */
 /* END LOOK344 */
+
+/* BEGIN LOOK347 port parts (B1 pool runs and jobs pages); only LOOK347 writes between these markers */
+/* END LOOK347 */
+
+/* BEGIN LOOK348 port parts (B2 pool pictures and repositories); only LOOK348 writes between these markers */
+/* LOOK316 (ported by LOOK348): a row that opens by a press shows the pointer. */
+.ds-table tr[data-press] {
+  cursor: pointer;
+}
+/* END LOOK348 */
+
+/* BEGIN LOOK349 port parts (B3 run and job page); only LOOK349 writes between these markers */
+/* END LOOK349 */
+
+/* BEGIN LOOK351 port parts (B5 layouts, themes and leftover part CSS); only LOOK351 writes between these markers */
+/* END LOOK351 */
