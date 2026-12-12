@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "e7f59826e4e8275f1c2429c9045901e5122a475609c8c5785938fd9cf20ecaa7",
+  "state": "success",
+  "sha": "7bdda49f376c54d1d62715d4318d49ef973dcb9c",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-12T02:58:33Z",
+  "copied_from": "LOOK340-integration"
+}
