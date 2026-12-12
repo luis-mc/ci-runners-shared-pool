@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 02:14 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 02:24 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**178**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**54**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**183**</sub> | <sub>**2**</sub> | <sub>**11**</sub> | <sub>**54**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,12 +18,12 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-156
-  R156 agents :done, r156p0, 2026-12-12T00:55, 2026-12-12T01:45
-  R156 join :done, r156p1, 2026-12-12T01:45, 2026-12-12T01:55
-  R156 ci :active, r156p2, 2026-12-12T01:55, 2026-12-12T02:20
-  R156 merge :r156p3, 2026-12-12T02:20, 2026-12-12T02:25
-  R156 install :r156p4, 2026-12-12T02:25, 2026-12-12T02:45
-  R156 Live :milestone, r156m, 2026-12-12T02:45, 0m
+  R156 agents :done, r156p0, 2026-12-12T00:50, 2026-12-12T01:45
+  R156 join :done, r156p1, 2026-12-12T01:45, 2026-12-12T02:23
+  R156 ci :active, r156p2, 2026-12-12T02:23, 2026-12-12T02:48
+  R156 merge :r156p3, 2026-12-12T02:48, 2026-12-12T02:53
+  R156 install :r156p4, 2026-12-12T02:53, 2026-12-12T03:15
+  R156 Live :milestone, r156m, 2026-12-12T03:15, 0m
 ```
 
 ### RELEASE-156 — Port release A: shared UI parts + console data layer (nothing visible)
@@ -33,23 +33,33 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**12 Dec ~02:45**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits snapshot LOOK322 ~00:50; agents 50, join 10, CI 25, merge+install 25</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**12 Dec ~03:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>waits snapshot LOOK322 ~00:50; agents 50, join 10, CI 25, merge+install 25</sub> |
+
+**RELEASE-156 CI as of 02:24 UTC** · CI 5 workflows: 4 running, 1 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[CI run 48918884048 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918884048 "CI run 48918884048 · pull request on LOOK340-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>in 40s</sub> | <sub>[dev-standards run 48918883989 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883989 "dev-standards run 48918883989 · pull request on LOOK340-integration")</sub> |
+| <sub>Installer</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[Installer run 48918884004 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918884004 "Installer run 48918884004 · pull request on LOOK340-integration")</sub> |
+| <sub>Tray smoke</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[Tray smoke run 48918883967 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883967 "Tray smoke run 48918883967 · pull request on LOOK340-integration")</sub> |
+| <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>02:23 UTC</sub> | <sub>elapsed 25s</sub> | <sub>[website run 48918883926 · pull request on LOOK340-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/48918883926 "website run 48918883926 · pull request on LOOK340-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>00:55</sub> | <sub>01:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>01:45</sub> | <sub>01:55</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>01:55</sub> | <sub>02:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>02:20</sub> | <sub>02:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>02:25</sub> | <sub>02:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>00:50</sub> | <sub>01:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>01:45</sub> | <sub>02:23</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>02:23</sub> | <sub>02:48</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>02:48</sub> | <sub>02:53</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>02:53</sub> | <sub>03:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK341`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK342`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK343`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK344`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 5 workflows: 5 passed</sub> |
-| <sub>`LOOK345`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>A5 port console data layer (crsp/common model, words, paths)</sub> | <sub>12 Dec ~01:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK341`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK342`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK343`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK344`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>12 Dec</sub> | <sub>CI 5 workflows: 5 passed</sub> |
+| <sub>`LOOK345`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>A5 port console data layer (crsp/common model, words, paths)</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
 
@@ -393,7 +403,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>10</sub> | <sub>47</sub> | <sub>281</sub> | <sub>344</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>52</sub> | <sub>281</sub> | <sub>344</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>4</sub> | <sub>0</sub> | <sub>104</sub> | <sub>114</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
