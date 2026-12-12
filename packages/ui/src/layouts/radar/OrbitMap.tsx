@@ -26,7 +26,6 @@ import {
   RIM_R,
   RUN_IN,
   RUN_OUT,
-  RUN_R,
   VIEW_ORBIT,
   WAIT_LABEL_R,
   arcLabelAt,

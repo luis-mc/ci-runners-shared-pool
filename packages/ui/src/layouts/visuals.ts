@@ -94,6 +94,7 @@ export interface VisualProps {
         readonly trails: boolean;
         readonly progress: boolean;
         readonly sweep: boolean;
+        readonly pulse?: boolean | undefined;
       }
     | undefined;
   /** CRSP770 (prototype LOOK227): which of the visual's `views` the page picked (its value). */

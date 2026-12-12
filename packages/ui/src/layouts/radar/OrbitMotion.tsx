@@ -190,7 +190,6 @@ function OrbitMotionView({
       ringOf.current.set(t.job.id, t.job.gate);
     }
     // frozenAt is read, not watched: a change is stamped when the page first sees it
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [layout.tokens]);
   useEffect(() => {
     for (const t of layout.tokens) {

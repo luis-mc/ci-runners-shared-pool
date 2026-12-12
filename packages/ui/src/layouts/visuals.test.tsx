@@ -225,7 +225,9 @@ describe('the plain visual', () => {
     const V = VISUALS.steps.Visual;
     const titled = {
       ...BUSY,
-      jobs: BUSY.jobs.map((j) => (j.id === 1 ? { ...j, runTitle: 'Fix the login flow' } : j)),
+      jobs: BUSY.jobs.map((j) =>
+        j.id === 1 ? { ...j, runTitle: 'Fix the login flow' } : j,
+      ),
     };
     render(
       <MemoryRouter>
@@ -238,6 +240,8 @@ describe('the plain visual', () => {
     expect(screen.getByText('Slot 1 on build-1')).not.toBeNull();
     expect(screen.getByText('Not on a slot yet')).not.toBeNull();
     expect(document.querySelector('a[href="/pool/machines/build-1"]')).toBeNull();
-    expect(document.querySelectorAll('a[href^="/pool/now/jobs/"]').length).toBeGreaterThan(0);
+    expect(
+      document.querySelectorAll('a[href^="/pool/now/jobs/"]').length,
+    ).toBeGreaterThan(0);
   });
 });

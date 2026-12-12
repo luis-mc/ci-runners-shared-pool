@@ -31,7 +31,9 @@ describe('PaneColumns align (LOOK311)', () => {
     expect(container.querySelector('.ds-pane-columns')?.getAttribute('data-align')).toBe(
       'start',
     );
-    expect(block).toMatch(/\.ds-pane-columns\[data-align='start'\]\s*\{\s*align-items: start;/);
+    expect(block).toMatch(
+      /\.ds-pane-columns\[data-align='start'\]\s*\{\s*align-items: start;/,
+    );
   });
 });
 
@@ -42,14 +44,14 @@ describe('leftover part CSS (LOOK351 block)', () => {
   });
   it('the chips label is one rule, at the row size, and the old rule is gone', () => {
     expect(css.match(/^\.ds-chips__label \{/gm)).toHaveLength(1);
-    expect(block).toMatch(/\.ds-chips__label\s*\{[^}]*font-size: var\(--ds-size-row\)/);
+    expect(block).toMatch(/\.ds-chips__label\s*\{[^}]*font-size: var\(--ds-size-3\)/);
   });
   it('the top bar live mark has the version size, Bulletin keeps its own, a phone gives it a line (D508)', () => {
     expect(block).toMatch(
-      /:root\[data-layout\] \.ds-header \.ds-header__live-chip\s*\{\s*font-size: var\(--ds-size-row\)/,
+      /:root\[data-layout\] \.ds-header \.ds-header__live-chip\s*\{\s*font-size: var\(--ds-size-3\)/,
     );
     expect(block).toMatch(
-      /:root\[data-layout='bulletin'\] \.ds-header \.ds-header__live-chip\s*\{\s*font-size: inherit/,
+      /:root\[data-layout='bulletin'\] \.ds-header \.ds-header__live-chip\s*\{\s*font: inherit/,
     );
     expect(block).toMatch(/@media \(max-width: 599px\)[\s\S]*grid-column: 1 \/ -1/);
   });

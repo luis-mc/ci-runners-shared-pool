@@ -15,7 +15,12 @@ export function PaneColumns({
   align?: 'start' | undefined;
 }) {
   return (
-    <div className="ds-pane-columns" data-columns={columns} data-align={align} data-layout-group>
+    <div
+      className="ds-pane-columns"
+      data-columns={columns}
+      data-align={align}
+      data-layout-group
+    >
       {children}
     </div>
   );
