@@ -6,6 +6,7 @@ import {
   Loading,
   Message,
   RowTimeline,
+  RowTimelineNote,
   TimelineRows,
   type TLGroup,
   type TLItem,
@@ -47,13 +48,13 @@ function StepRows({ id, t, pct }: { id: number; t: number; pct: (x: number) => s
   const { job } = useJobView(id);
   if (job.state === 'ready') return <StepRowsLogs view={job.data} t={t} pct={pct} />;
   return (
-    <li className="ds-row-timeline__open">
+    <RowTimelineNote>
       {job.state === 'failed' ? (
         <Message tone="problem">The steps of this job could not be read.</Message>
       ) : (
         <Loading what="Loading the steps" />
       )}
-    </li>
+    </RowTimelineNote>
   );
 }
 
