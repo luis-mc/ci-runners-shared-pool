@@ -11,7 +11,7 @@ import {
 } from '@crsp/ui/visuals';
 import { useSearchParams } from 'react-router-dom';
 import { POOL_MAP, POOL_RADAR } from './paths';
-import { TAB_WORDS } from './words';
+import { TAB_WORDS, WORDS } from './words';
 
 /** 'list', 'timeline', or the id of one picture. */
 export type ViewKind = string;
@@ -21,6 +21,8 @@ export interface PictureView {
   readonly id: PictureId;
   readonly label: string;
   readonly visual: LayoutVisual;
+  /** The `view` the visual is handed (Radar's picture, the Map without its own switch); undefined for a visual with one picture. */
+  readonly inner?: string | undefined;
 }
 
 /** Every picture, in the one fixed order of the tab row. The same list in every layout. */
@@ -93,3 +95,19 @@ export function useRetiredViewPath(): string | undefined {
   const q = rest.toString();
   return `${raw === 'radar' ? POOL_RADAR : POOL_MAP}${q ? `?${q}` : ''}`;
 }
+
+/** LOOK290 (D507), LOOK348: the two pictures that are pages of Pool of their own (`/pool/radar`, `/pool/map`). */
+export type PoolPictureId = 'radar' | 'map';
+
+const RUNS_PICTURES: Readonly<Record<PoolPictureId, PictureView>> = {
+  radar: {
+    id: 'radar',
+    label: WORDS.runsViewRadar,
+    visual: VISUALS.radar,
+    inner: 'visual',
+  },
+  map: { id: 'map', label: WORDS.runsViewMap, visual: VISUALS.map, inner: 'map' },
+};
+
+/** The picture of a Pool picture page. */
+export const runsPictureOf = (id: PoolPictureId): PictureView => RUNS_PICTURES[id];

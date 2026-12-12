@@ -4744,3 +4744,13 @@ Words the port snapshot's data layer adds to `words.ts` and `runPageWords.ts` (R
 | Open full size | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
 | Fit to width | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
 | Load not reported | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+
+## Pool map in-place words (LOOK348)
+
+The words of the Pool map's fold and of a row that opens in place (`packages/ui/src/layouts/bulletin/pool/mapWords.ts`).
+
+| Word | Where |
+| --- | --- |
+| How a job finds a runner | The fold under the gate row; opens the legend of the seven gates. |
+| Open job page; Open machine page | The link button of a picked job or machine row. |
+| Run; State; Runner; Time | The labels of the facts of a picked job; Time reads `waiting 2 min 5 s` or `running 40 s`. |

@@ -3,6 +3,7 @@
 // Everything is a shared part from `@crsp/ui`; the pages pass data and words.
 import { Message, useQueryFilters, type FilterDef } from '@crsp/ui';
 import { Fragment, useState, type ReactNode } from 'react';
+import { usePageCrumbs, type Crumb } from '../../../shell/pageCrumbs';
 import { repoShort } from './format';
 import { useWhereChoices, type Choice } from './model/lists';
 import { PageTabs, type PageTab } from './pageTabs';
@@ -35,6 +36,14 @@ export function HistorySwitch({
     />
   );
 }
+
+/** CRSP770: the top pages of Pool (Repositories, Runs, Jobs) carry no breadcrumb, as the prototype: the title says
+ * where you are. The frame's trail is emptied while the page is open. */
+export function useNoCrumbs(): void {
+  usePageCrumbs(NO_CRUMBS);
+}
+
+const NO_CRUMBS: readonly Crumb[] = [];
 
 /** The filters of Runs and Jobs in the address; choosing another machine drops a runner that is not on it. */
 export function useListFilters(): [

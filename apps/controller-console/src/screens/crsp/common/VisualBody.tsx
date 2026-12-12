@@ -1,4 +1,4 @@
-// CRSP732 (WP-A; prototype `VisualBody`): the picture of the pool the view row picked (the same pictures in every layout, D458), drawn under the Runs and Jobs lists when
+// CRSP732 (WP-A; prototype `VisualBody`): the layout's own picture of the pool, drawn under the Runs and Jobs lists when
 // the View switch says so. It is the body of the old Pool > visual page (CRSP724 retires that page and its address): the
 // same live data (`overview`, `machines`, finished jobs, `timeline`) feed the shared `@crsp/ui/visuals`; only the
 // addresses it links to are the new ones (`paths.ts`). Nothing is drawn from demo data. CRSP770: no freshness line of
@@ -11,8 +11,8 @@ import {
   useNow,
   type OverviewScreenData,
 } from '@crsp/ui';
-import { type LayoutVisual, type VisualPool } from '@crsp/ui/visuals';
-import { Suspense, useMemo, useRef } from 'react';
+import { type LayoutVisual, type VisualPool, type VisualProps } from '@crsp/ui/visuals';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
 import { useMachines, useRefreshTick } from '../../../api/machines';
@@ -69,7 +69,34 @@ function overviewViewOf(
   };
 }
 
-export function VisualBody({ visual }: { visual: LayoutVisual }) {
+/** LOOK276 (D512): the filter line of Runs (repository, machine, runner) narrows what a picture draws. */
+export interface WhereFilter {
+  repo?: string | undefined;
+  machine?: string | undefined;
+  runner?: string | undefined;
+}
+
+const keeps = (w: WhereFilter | undefined) => (j: Job) =>
+  (!w?.repo || j.repository === w.repo) &&
+  (!w?.machine || j.machine_id === w.machine) &&
+  (!w?.runner || j.runner_name === w.runner);
+
+export function VisualBody({
+  visual,
+  view,
+  where,
+  onCount,
+  motion,
+}: {
+  /** LOOK315: the Radar's motion switches, passed to the picture. */
+  motion?: VisualProps['motion'];
+  where?: WhereFilter | undefined;
+  /** The number of jobs the picture shows (the board: every card; the others: the jobs that wait or run). */
+  onCount?: ((n: number) => void) | undefined;
+  visual: LayoutVisual;
+  /** CRSP770: which of the visual's own views the view row picked. */
+  view?: string | undefined;
+}) {
   const client = useClient();
   const nowMs = useNow();
   const tick = useRefreshTick();
@@ -116,10 +143,23 @@ export function VisualBody({ visual }: { visual: LayoutVisual }) {
   const seen = useRef<VisualPool[]>([]);
   const props = useMemo(() => {
     if (!overview || !list) return undefined;
-    const finishedJobs = done ?? [];
+    const keep = keeps(where);
+    const finishedJobs = (done ?? []).filter(keep);
+    const shownMachines = where?.machine
+      ? list.filter((m) => m.id === where.machine)
+      : list;
+    const o = {
+      ...overview,
+      running: overview.running.filter(keep),
+      queued: (overview.queued ?? []).filter(keep),
+    };
+    o.queued_count =
+      where?.repo || where?.machine || where?.runner
+        ? o.queued.length
+        : overview.queued_count;
     const now = visualPool(
-      overview,
-      list.map((m) => withLiveLoad(m, overview)),
+      o,
+      shownMachines.map((m) => withLiveLoad(m, o)),
       finishedJobs,
       nowMs,
       changedAt,
@@ -130,8 +170,8 @@ export function VisualBody({ visual }: { visual: LayoutVisual }) {
     return {
       pool: { ...now, history },
       data: overviewViewOf(
-        overview,
-        list,
+        o,
+        shownMachines,
         finishedJobs,
         names ?? [],
         tl,
@@ -142,8 +182,27 @@ export function VisualBody({ visual }: { visual: LayoutVisual }) {
       runPath,
       machinePath,
     };
-  }, [overview, list, done, names, tl, nowMs, changedAt]);
+  }, [
+    overview,
+    list,
+    done,
+    names,
+    tl,
+    nowMs,
+    changedAt,
+    where?.repo,
+    where?.machine,
+    where?.runner,
+  ]);
 
+  const shownCount = props
+    ? view === 'board'
+      ? props.pool.jobs.length
+      : props.data.running.length + props.data.queued.length
+    : undefined;
+  useEffect(() => {
+    if (shownCount !== undefined) onCount?.(shownCount);
+  }, [shownCount, onCount]);
   if (failed && !overview)
     return (
       <Message tone="problem">
@@ -161,7 +220,7 @@ export function VisualBody({ visual }: { visual: LayoutVisual }) {
   const V = visual.Visual;
   return (
     <Suspense fallback={<Loading what={`Loading ${visual.name}`} />}>
-      <V {...props} view={visual.inner} />
+      <V {...props} view={view ?? visual.inner} motion={motion} />
     </Suspense>
   );
 }

@@ -3,6 +3,17 @@
 import type { GateKey } from './mapModel';
 
 export const MAP_WORDS = {
+  /** LOOK276 (D512): the fold under the step tabs and the words of a row that opens in place. */
+  howTitle: 'How a job finds a runner',
+  openJob: 'Open job page',
+  openMachine: 'Open machine page',
+  run: 'Run',
+  state: 'State',
+  where: 'Runner',
+  time: 'Time',
+  waiting: 'waiting',
+  runningFor: 'running',
+  ranFor: 'ran',
   title: 'The pool as a map',
   gatesLabel: 'Gates: jobs stopped at each',
   demand: 'Demand tree: what asks for work',
