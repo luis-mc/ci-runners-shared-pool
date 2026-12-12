@@ -29,7 +29,7 @@ func (p *capturePub) Publish(t events.Type, data []byte) {
 // CRSP613: every committed audit row is published as one audit.added event carrying the row as the list shows it.
 func TestAuditRowIsPublishedOnInsert(t *testing.T) {
 	ctx := context.Background()
-	db, err := store.Open(ctx, t.TempDir())
+	db, err := store.OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestAuditRowIsPublishedOnInsert(t *testing.T) {
 // D201: inside a Doctor fix the machine service and the runner service write no row of their own.
 func TestCoveredContextWritesNoServiceRow(t *testing.T) {
 	ctx := context.Background()
-	db, err := store.Open(ctx, t.TempDir())
+	db, err := store.OpenForTests(ctx, t.TempDir())
 	if err != nil {
 		t.Fatal(err)
 	}
