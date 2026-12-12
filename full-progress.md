@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 12 Dec 2026, 22:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 12 Dec 2026, 22:30 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -70,13 +70,13 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~23:20**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-158 CI as of 22:29 UTC** · CI 6 workflows: 1 failed, 2 running, 3 passed
+**RELEASE-158 CI as of 22:30 UTC** · CI 6 workflows: 1 failed, 1 running, 1 queued, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>elapsed 2m 57s</sub> | <sub>[CI run 49034253165 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253165 "CI run 49034253165 · pull request on OPS115-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>elapsed 3m 57s</sub> | <sub>[CI run 49034253165 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253165 "CI run 49034253165 · pull request on OPS115-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Needs you](https://img.shields.io/badge/failed-cf222e?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>in 26s</sub> | <sub>[dev-standards run 49034253113 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253113 "dev-standards run 49034253113 · pull request on OPS115-integration")</sub> |
-| <sub>Installer packages</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>elapsed 2m 57s</sub> | <sub>[Installer packages run 49034253161 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253161 "Installer packages run 49034253161 · pull request on OPS115-integration")</sub> |
+| <sub>Installer packages</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>—</sub> | <sub>[Installer packages run 49034253161 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253161 "Installer packages run 49034253161 · pull request on OPS115-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>in 1m 14s</sub> | <sub>[Package run 49034253108 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253108 "Package run 49034253108 · pull request on OPS115-integration")</sub> |
 | <sub>Tray smoke</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>in 3m 12s</sub> | <sub>[Tray smoke run 49034253125 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253125 "Tray smoke run 49034253125 · pull request on OPS115-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:26 UTC</sub> | <sub>in 1m 09s</sub> | <sub>[website run 49034253105 · pull request on OPS115-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49034253105 "website run 49034253105 · pull request on OPS115-integration")</sub> |
