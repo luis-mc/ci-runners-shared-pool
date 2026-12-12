@@ -1,0 +1,4819 @@
+diff --git a/packages/ui/src/components.css b/packages/ui/src/components.css
+index f11f1612..c9d58022 100644
+--- a/packages/ui/src/components.css
++++ b/packages/ui/src/components.css
+@@ -6192,11 +6192,7 @@ a.ds-stat:focus-visible {
+   align-items: center;
+   gap: var(--ds-space-2);
+ }
+-.ds-row-timeline__fold-all {
+-  display: flex;
+-  justify-content: flex-end;
+-  margin-bottom: var(--ds-space-2);
+-}
++
+ /* Component 110: trend bars. 32 bars, the full width of the row, one fixed height, at every range. */
+ .ds-trend-bars {
+   display: flex;
+@@ -6825,2241 +6821,3074 @@ a.ds-stat:focus-visible {
+ .ds-filter-bar__foot {
+   justify-content: flex-end;
+ }
+-.ds-row-timeline {
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++/* LOOK211: the opened details of a list row sit on the page's dark surface; the facts wrap (a one-line table must not keep
++   them on one line). The row timeline sits on the same surface. A picked line (a step or a job that opens in the log below)
++   keeps the selection fill and a bar on its start edge. */
++.ds-row-detail {
+   display: grid;
+   grid-template-columns: minmax(0, 1fr);
+-  gap: var(--ds-space-1);
++  gap: var(--ds-space-4);
++  padding-block: var(--ds-space-2);
++  white-space: normal;
+   min-inline-size: 0;
+-  max-inline-size: 100%;
+-  container-type: inline-size;
+-}
+-.ds-row-timeline__axis,
+-.ds-row-timeline__line {
+-  display: grid;
+-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 11ch;
+-  gap: var(--ds-space-3);
+-  align-items: center;
+ }
+-.ds-row-timeline__ticks {
+-  position: relative;
+-  block-size: var(--ds-size-4);
+-  font-size: var(--ds-size-caption);
+-  color: var(--ds-color-text-muted);
++.ds-table__expanded .ds-fact-grid__value,
++.ds-table__expanded .ds-fact-grid__label {
++  white-space: normal;
++  overflow-wrap: anywhere;
+ }
+-.ds-row-timeline__tick {
+-  position: absolute;
+-  inset-inline-start: var(--ds-rt-a);
+-  transform: translateX(-50%);
++
++.ds-status--icon {
+   white-space: nowrap;
+-  font-variant-numeric: tabular-nums;
+ }
+-.ds-row-timeline__tick:first-child {
+-  transform: none;
++/* LOOK211: tables fit their pane (moved from the review prototype). A table too wide for its pane scrolls inside the shared
++   HScroll (Table wraps it); free text wraps, ids never break. */
++.ds-table-frame,
++.ds-pane__body {
++  min-inline-size: 0;
+ }
+-.ds-row-timeline__tick[data-end] {
+-  transform: translateX(-100%);
++.ds-table td .ds-spark {
++  inline-size: max-content;
++  max-inline-size: 100%;
+ }
+-.ds-row-timeline__tick--now {
+-  inset-inline-start: var(--ds-rt-now);
+-  font-weight: var(--ds-weight-semibold);
+-  color: var(--ds-color-text);
++.ds-bars__label,
++.ds-bars__value {
++  overflow-wrap: anywhere;
+ }
+-.ds-row-timeline__rows,
+-.ds-row-timeline__jobs {
+-  display: grid;
+-  grid-template-columns: minmax(0, 1fr);
+-  margin: 0;
+-  padding: 0;
+-  list-style: none;
++@media (min-width: 600px) {
++  .ds-table:not([data-one-line]) th,
++  .ds-table:not([data-one-line]) td {
++    padding-inline: var(--ds-space-2);
++    white-space: nowrap;
++    overflow-wrap: normal;
++  }
++  .ds-table:not([data-one-line]) td:has([data-long]),
++  .ds-table:not([data-one-line]) td[data-wrap] {
++    white-space: normal;
++    overflow-wrap: break-word;
++    min-inline-size: var(--ds-cell-grow-min);
++  }
++  .ds-table[data-one-line] td[data-kind='grow']:not([data-wrap]):not(:has([data-long])) {
++    white-space: nowrap;
++  }
++  /* CRSP738: in every table, as in the one-line table (CRSP710), a status word, its reason and the button that opens
++       the full text stack in one column of the cell, so the row is taller by design and nothing runs into the next cell. */
++  .ds-table:not([data-one-line]) .ds-table__value:has(> [data-long]) {
++    display: flex;
++    flex-direction: column;
++    align-items: flex-start;
++    gap: var(--ds-space-1);
++  }
++  .ds-table:not([data-one-line]) .ds-table__value:has(> [data-long]) > * + [data-long] {
++    margin-inline-start: 0;
++  }
+ }
+-.ds-row-timeline__run {
+-  display: flex;
++/* CRSP471: Live mark (99), Step board (97), Pool tree (98) and Detail pane (104). Colours come from --ds-* tokens
++   only and every size from the type scale (--ds-size-*), so the Text size choice moves the parts (UX-111). */
++.ds-live {
++  display: inline-flex;
++  flex-wrap: wrap;
+   align-items: center;
+   gap: var(--ds-space-2);
+-  inline-size: 100%;
+-  min-inline-size: 0;
+-  padding: var(--ds-space-1) var(--ds-space-2);
+-  font: inherit;
+-  font-size: var(--ds-size-row);
+-  text-align: start;
+-  color: var(--ds-color-text);
+-  background: var(--ds-color-page);
+-  border: 0;
+-  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
+-  cursor: pointer;
++  font-size: var(--ds-size-2);
+ }
+-.ds-row-timeline__group + .ds-row-timeline__group .ds-row-timeline__run {
+-  margin-block-start: var(--ds-space-2);
++.ds-live__mark {
++  display: inline-flex;
++  gap: var(--ds-space-1);
++  color: var(--ds-color-text);
+ }
+-.ds-row-timeline__fold {
+-  color: var(--ds-color-text-muted);
++.ds-live[data-state='live'] .ds-live__dot {
++  color: var(--ds-color-done);
++  animation: ds-live-pulse 2s ease-in-out infinite;
+ }
+-.ds-row-timeline__runname {
+-  flex: 1 1 auto;
+-  min-inline-size: 0;
+-  overflow: hidden;
+-  font-weight: var(--ds-weight-semibold);
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
++.ds-live[data-state='paused'] .ds-live__dot {
++  color: var(--ds-color-needs-you);
+ }
+-.ds-row-timeline__runmeta {
+-  flex: 0 1 auto;
+-  min-inline-size: 0;
+-  overflow: hidden;
+-  font-size: var(--ds-size-caption);
+-  color: var(--ds-color-text-muted);
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
++@keyframes ds-live-pulse {
++  50% {
++    opacity: 0.35;
++  }
+ }
+-.ds-row-timeline__line {
+-  inline-size: 100%;
+-  box-sizing: border-box;
+-  padding: var(--ds-space-1) var(--ds-space-2);
+-  /* The row is the control that opens the job: one row high, never under the touch target (UX-16; CRSP738). */
+-  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
+-  font: inherit;
+-  font-size: var(--ds-size-row);
+-  text-align: start;
++.ds-pooltree {
++  font-size: var(--ds-size-2);
+   color: var(--ds-color-text);
+-  background: none;
+-  border: 0;
+-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+-  cursor: pointer;
+-}
+-.ds-row-timeline__line:hover,
+-.ds-row-timeline__job[data-open] .ds-row-timeline__line {
+-  background: var(--ds-color-selection);
++  min-width: 0;
+ }
+-.ds-row-timeline__name {
++.ds-stepboard__head,
++.ds-pooltree__head {
+   display: flex;
+-  gap: var(--ds-space-2);
+-  min-inline-size: 0;
+-}
+-.ds-row-timeline__label {
+-  min-inline-size: 0;
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--ds-space-2) var(--ds-space-4);
++  margin-block-end: var(--ds-space-3);
+ }
+-.ds-row-timeline__glyph {
+-  color: var(--ds-color-primary);
++.ds-stepboard__title,
++.ds-pooltree__title {
++  margin: 0;
++  font-size: var(--ds-size-3);
+ }
+-.ds-row-timeline__value {
+-  font-size: var(--ds-size-row);
++.ds-stepboard__body,
++.ds-pooltree__body {
++  display: grid;
++  gap: var(--ds-space-3);
++  min-width: 0;
++}
++
++
++
++
++
++.ds-stepboard__empty,
++.ds-pooltree__empty {
++  margin: 0;
+   color: var(--ds-color-text-muted);
+-  text-align: end;
+-  white-space: nowrap;
+-  font-variant-numeric: tabular-nums;
+ }
+-.ds-row-timeline__track {
+-  position: relative;
+-  block-size: var(--ds-size-4);
+-  border-inline: var(--ds-border-thin) solid var(--ds-color-divider);
++
++
++
++
++
++
++
++
++
++
++
++
++
++.ds-stepboard__rowbtn,
++.ds-pooltree__pick,
++.ds-pooltree__twist,
++.ds-pooltree__foldbtn {
++  border: 0;
++  background: none;
++  color: inherit;
++  font: inherit;
++  cursor: pointer;
+ }
+-.ds-row-timeline[data-now] .ds-row-timeline__track::after {
+-  content: '';
+-  position: absolute;
+-  inset-block: calc(var(--ds-space-1) * -1);
+-  inset-inline-start: var(--ds-rt-now);
+-  border-inline-start: var(--ds-border-medium) dashed var(--ds-color-text);
++
++
++
++
++
++
++/* Pool tree: two outlines, wires in the gutter. A row is one fixed height in the type scale. */
++.ds-pooltree {
++  --ds-pooltree-row: calc(var(--ds-size-2) * 2.4);
+ }
+-.ds-row-timeline__wait,
+-.ds-row-timeline__bar {
+-  position: absolute;
+-  inset-block: var(--ds-space-1);
++.ds-pooltree__body {
++  grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr);
++  gap: 0;
+ }
+-.ds-row-timeline__wait {
+-  inset-inline-start: var(--ds-rt-a);
+-  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-b) - var(--ds-rt-a)));
+-  background: repeating-linear-gradient(
+-    135deg,
+-    var(--ds-color-needs-you) 0 var(--ds-border-medium),
+-    transparent var(--ds-border-medium) var(--ds-space-2)
+-  );
+-  border-block: var(--ds-border-thin) dashed var(--ds-color-needs-you);
++.ds-pooltree[data-only] .ds-pooltree__body {
++  grid-template-columns: minmax(0, 1fr);
+ }
+-.ds-row-timeline__bar {
+-  inset-inline-start: var(--ds-rt-b);
+-  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-c) - var(--ds-rt-b)));
+-  background: var(--ds-color-primary);
++.ds-pooltree__sidehead {
++  margin: 0;
++  height: var(--ds-pooltree-row);
++  font-size: var(--ds-size-2);
++  color: var(--ds-color-text-muted);
+ }
+-.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__bar {
+-  background: var(--ds-color-done);
++.ds-pooltree__rows {
++  margin: 0;
++  padding: 0;
++  list-style: none;
+ }
+-.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar {
+-  background: var(--ds-color-problem);
++.ds-pooltree__row {
++  display: flex;
++  align-items: center;
++  height: var(--ds-pooltree-row);
++  min-width: 0;
++  white-space: pre;
++  font-family: var(--ds-font-mono);
+ }
+-.ds-row-timeline__job[data-status='off'] .ds-row-timeline__bar {
+-  background: var(--ds-color-text-muted);
++.ds-pooltree__row[data-dim='true'] {
++  opacity: 0.45;
+ }
+-.ds-row-timeline__job[data-status='info'] .ds-row-timeline__bar {
+-  background: var(--ds-color-note);
++.ds-pooltree__row[data-lit='true'] .ds-pooltree__label {
++  font-weight: 700;
+ }
+-.ds-row-timeline__job[data-forecast] .ds-row-timeline__bar {
+-  background: none;
+-  border: var(--ds-border-thin) dashed var(--ds-color-text-muted);
++.ds-pooltree__guide {
++  color: var(--ds-color-text-inactive);
+ }
+-.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__glyph {
+-  color: var(--ds-color-done);
++.ds-pooltree__pick {
++  display: inline-flex;
++  gap: var(--ds-space-1);
++  align-items: center;
++  min-width: 0;
++  height: 100%;
++  padding-inline: var(--ds-space-1);
++  text-align: start;
+ }
+-.ds-row-timeline__job[data-status='waiting'] .ds-row-timeline__glyph {
+-  color: var(--ds-color-needs-you);
++.ds-pooltree__pick[aria-pressed='true'] {
++  background: var(--ds-color-selection);
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+ }
+-.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__glyph {
+-  color: var(--ds-color-problem);
++.ds-pooltree__twist {
++  height: 100%;
++  padding-inline: var(--ds-space-1);
+ }
+-.ds-row-timeline__job[data-status='off'] .ds-row-timeline__glyph {
++.ds-pooltree__label {
++  overflow: hidden;
++  text-overflow: ellipsis;
++}
++.ds-pooltree__note,
++.ds-pooltree__mark {
+   color: var(--ds-color-text-muted);
+ }
+-.ds-row-timeline__detail {
+-  padding: var(--ds-space-2) var(--ds-space-3);
+-  background: var(--ds-color-selection);
+-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
++.ds-pooltree__row[data-tone='ok'] .ds-pooltree__glyph {
++  color: var(--ds-color-done);
+ }
+-.ds-row-timeline__links {
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: var(--ds-space-4);
+-  margin: var(--ds-space-2) 0 0;
++.ds-pooltree__row[data-tone='info'] .ds-pooltree__glyph {
++  color: var(--ds-color-note);
+ }
+-.ds-row-timeline__words {
+-  margin: 0;
++.ds-pooltree__row[data-tone='warn'] .ds-pooltree__glyph {
++  color: var(--ds-color-needs-you);
+ }
+-.ds-row-timeline__legend {
+-  margin: 0;
+-  font-size: var(--ds-size-caption);
+-  color: var(--ds-color-text-muted);
++.ds-pooltree__row[data-tone='problem'] .ds-pooltree__glyph {
++  color: var(--ds-color-problem);
+ }
+-@media (pointer: coarse) {
+-  /* A touch screen keeps the 44 px target (UX-16); a mouse gets the dense one-line rows. */
+-  .ds-row-timeline__line,
+-  .ds-row-timeline__run {
+-    min-block-size: var(--ds-target-min);
+-  }
++.ds-pooltree__gutter {
++  position: relative;
++  margin-block-start: var(--ds-pooltree-row);
+ }
+-@container (max-inline-size: 559px) {
+-  /* A narrow pane: the name over the bar, the time beside the name; still no sideways scroll. */
+-  .ds-row-timeline__axis,
+-  .ds-row-timeline__line {
+-    grid-template-columns: minmax(0, 1fr) auto;
+-    gap: 0 var(--ds-space-2);
+-  }
+-  .ds-row-timeline__axis > span:first-child,
+-  .ds-row-timeline__axis > span:last-child {
+-    display: none;
+-  }
+-  .ds-row-timeline__ticks {
+-    grid-column: 1 / -1;
+-  }
+-  .ds-row-timeline__track {
+-    grid-column: 1 / -1;
+-    grid-row: 2;
+-  }
+-  .ds-row-timeline__tick:not(:first-child):not(.ds-row-timeline__tick--now) {
+-    display: none;
++.ds-pooltree__wires {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  fill: none;
++  stroke: var(--ds-color-focus);
++  stroke-width: 1.5px;
++}
++.ds-pooltree__token {
++  stroke-width: 4px;
++  stroke-dasharray: 1 12;
++  animation: ds-pooltree-token 1.6s ease-in-out infinite;
++}
++@keyframes ds-pooltree-token {
++  50% {
++    opacity: 0.2;
+   }
+ }
+-.ds-row-timeline {
++.ds-pooltree__chips {
++  display: none;
++}
++.ds-pooltree[data-view] .ds-pooltree__body[data-view='tree'] {
++  grid-template-columns: minmax(0, 1fr);
++}
++.ds-pooltree__gate {
++  margin-inline-start: auto;
++  padding-inline: var(--ds-space-1);
++  overflow: hidden;
++  text-overflow: ellipsis;
++  max-width: 12em;
+   background: var(--ds-color-surface);
++  font-size: var(--ds-size-1);
+ }
+-.ds-row-timeline__job[data-selected] .ds-row-timeline__line {
+-  background: var(--ds-color-selection);
+-  box-shadow: inset var(--ds-border-medium) 0 0 var(--ds-color-primary);
++.ds-pooltree__gate[data-tone='warn'] {
++  color: var(--ds-color-needs-you);
+ }
+-a.ds-row-timeline__line {
+-  text-decoration: none;
++.ds-pooltree__gate[data-tone='problem'] {
++  color: var(--ds-color-problem);
+ }
+-/* LOOK211: the job log part (JobLog.tsx; first drawn by LOOK201): GitHub-like steps and log lines. Tokens only.
+-   One type scale with the row timeline: step rows and their times use --ds-size-row, log lines (code) --ds-size-code.
+-   No inner scrollbar: the lines flow with the page and long lines wrap. */
+-.ds-job-log {
+-  display: flex;
+-  flex-direction: column;
+-  gap: var(--ds-space-2);
+-  min-width: 0;
++.ds-pooltree__table {
++  width: 100%;
++  border-collapse: collapse;
++  text-align: start;
+ }
+-.ds-job-log__head {
+-  display: flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  gap: var(--ds-space-2) var(--ds-space-3);
++.ds-pooltree__table th,
++.ds-pooltree__table td {
++  padding: var(--ds-space-1) var(--ds-space-2);
++  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
++  text-align: start;
+ }
+-.ds-job-log__title {
+-  margin: 0;
+-  font-size: var(--ds-size-3);
++.ds-pooltree__fold {
++  display: inline-flex;
++  gap: var(--ds-space-1);
++}
++.ds-pooltree__foldbtn {
++  min-height: 2.75rem;
++  padding-inline: var(--ds-space-2);
++  border: var(--ds-border-width) solid var(--ds-color-border);
++}
++.ds-pooltree__foldbtn[aria-pressed='true'] {
++  background: var(--ds-color-primary);
++  color: var(--ds-color-on-primary);
++}
++@media (max-width: 759px) {
++  .ds-pooltree__body {
++    grid-template-columns: minmax(0, 1fr);
++  }
++  .ds-pooltree__gutter {
++    display: none;
++  }
++  .ds-pooltree__chips {
++    display: grid;
++    gap: var(--ds-space-1);
++  }
++  
++  
++  
++  
++  
++}
++/* Detail pane: beside the view from 1100 px, a sheet from the bottom below, the whole screen on a phone. */
++.ds-detail {
++  display: grid;
++  align-content: start;
++  gap: var(--ds-space-2);
++  padding: var(--ds-space-3);
++  border: var(--ds-border-width) solid var(--ds-color-border);
++  background: var(--ds-color-surface);
++  color: var(--ds-color-text);
++  font-size: var(--ds-size-2);
++  overflow-y: auto;
++  position: fixed;
++  inset: auto 0 0 0;
++  max-height: 60vh;
++  z-index: 20;
++}
++.ds-detail__head {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: var(--ds-space-2);
++}
++.ds-detail__title {
++  margin: 0;
++  font-size: var(--ds-size-3);
++}
++.ds-detail__facts {
++  display: grid;
++  gap: var(--ds-space-1);
++  margin: 0;
++}
++.ds-detail__facts > div {
++  display: grid;
++  grid-template-columns: minmax(6rem, 1fr) 2fr;
++  gap: var(--ds-space-2);
++}
++.ds-detail__facts dt {
++  color: var(--ds-color-text-muted);
++}
++.ds-detail__facts dd {
++  margin: 0;
++  overflow-wrap: anywhere;
++}
++@media (max-width: 759px) {
++  .ds-detail {
++    inset: 0;
++    max-height: none;
++  }
++  .ds-detail__facts > div {
++    grid-template-columns: minmax(0, 1fr);
++    gap: 0;
++  }
++}
++@media (min-width: 1100px) {
++  .ds-stepboard__body:has(.ds-detail),
++  .ds-pooltree__body:has(.ds-detail) {
++    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
++  }
++  .ds-pooltree__body:has(.ds-detail) {
++    grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr) minmax(
++        16rem,
++        22rem
++      );
++  }
++  .ds-detail {
++    position: sticky;
++    inset: auto;
++    top: var(--ds-space-3);
++    align-self: start;
++    max-height: none;
++    z-index: auto;
++  }
++}
++@media (prefers-reduced-motion: reduce) {
++  /* UX-106: every loop and slide of these parts stops when the user asks for less motion. */
++  .ds-live__dot,
++  .ds-stepboard__card,
++  .ds-pooltree__token {
++    animation: none;
++    transition: none;
++  }
++  .ds-pooltree__token {
++    display: none;
++  }
++}
++@media (forced-colors: active) {
++  .ds-stepboard__card,
++  .ds-detail {
++    border-color: CanvasText;
++  }
++}
++/* CRSP472: Needs-you list (100), Status line (101), Command echo (102), Slot row (103), inline and legend key hints
++   (41) and the rail menu (2, placement rail). Tokens only; the top menu and the key-hint bar above are untouched. */
++.ds-needsyou {
++  display: grid;
++  gap: var(--ds-space-2);
++  margin-block: 0;
++}
++.ds-needsyou__title {
++  margin-block: 0;
++  font-size: var(--ds-size-3);
++}
++.ds-needsyou__count {
++  color: var(--ds-color-text-muted);
++}
++.ds-needsyou__list {
++  display: grid;
++  gap: var(--ds-space-2);
++  margin-block: 0;
++  padding-inline: 0;
++  list-style: none;
++}
++.ds-needsyou__row {
++  display: grid;
++  grid-template-columns: max-content minmax(0, 1fr) max-content;
++  align-items: center;
++  gap: var(--ds-space-2) var(--ds-space-4);
++  min-block-size: var(--ds-target-min);
++  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
++}
++.ds-needsyou__text {
++  min-inline-size: 0;
++  overflow-wrap: anywhere;
++}
++.ds-needsyou [data-tone='problem'] .ds-needsyou__status,
++.ds-needsyou[data-tone='problem'] .ds-needsyou__lead {
++  color: var(--ds-color-problem);
++}
++.ds-needsyou [data-tone='needs-you'] .ds-needsyou__status,
++.ds-needsyou[data-tone='needs-you'] .ds-needsyou__lead {
++  color: var(--ds-color-needs-you);
++}
++.ds-needsyou [data-tone='note'] .ds-needsyou__status,
++.ds-needsyou[data-tone='note'] .ds-needsyou__lead {
++  color: var(--ds-color-note);
++}
++.ds-needsyou__word {
++  font-weight: var(--ds-weight-bold);
++}
++.ds-needsyou__text {
++  color: var(--ds-color-text);
++}
++.ds-needsyou--strip {
++  grid-template-columns: minmax(0, 1fr) max-content max-content;
++  align-items: center;
++  gap: var(--ds-space-2) var(--ds-space-4);
++  border-block: var(--ds-border-thin) solid var(--ds-color-border);
++  padding-block: var(--ds-space-2);
++}
++.ds-needsyou--count {
++  display: inline-flex;
++  gap: var(--ds-space-1);
++  color: var(--ds-color-needs-you);
++}
++.ds-needsyou--empty {
++  color: var(--ds-color-text-muted);
++}
++@media (max-width: 599px) {
++  .ds-needsyou__row {
++    grid-template-columns: minmax(0, 1fr);
++  }
++  .ds-needsyou--strip {
++    grid-template-columns: minmax(0, 1fr);
++  }
++}
++.ds-cmdecho {
++  display: inline-flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--ds-space-2);
++  max-inline-size: 100%;
++  min-inline-size: 0;
++}
++.ds-cmdecho__line {
++  min-inline-size: 0;
++  color: var(--ds-color-text-muted);
++  font-family: var(--ds-font-mono);
++  font-size: var(--ds-size-2);
++  overflow-wrap: anywhere;
++}
++.ds-slotrow {
++  font-family: var(--ds-font-mono);
++  overflow-wrap: anywhere;
++}
++.ds-slotrow__glyphs [data-slot='busy'] {
++  color: var(--ds-color-primary);
++}
++.ds-slotrow__glyphs [data-slot='free'] {
++  color: var(--ds-color-text-muted);
++}
++.ds-slotrow__glyphs [data-slot='not-ready'] {
++  color: var(--ds-color-needs-you);
++}
++.ds-statusline {
++  padding-block: var(--ds-space-2);
++  color: var(--ds-color-text-muted);
++  background: var(--ds-color-page);
++  font-family: var(--ds-font-mono);
++  font-size: var(--ds-size-2);
++  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
++}
++.ds-statusline__row {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--ds-space-2) var(--ds-space-4);
++}
++.ds-statusline__slot {
++  min-inline-size: 0;
++  overflow-wrap: anywhere;
++}
++.ds-statusline__slot[data-slot='cli'] {
++  margin-inline-start: auto;
++}
++.ds-keyhints-inline,
++.ds-keyhints-legend {
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--ds-space-1) var(--ds-space-4);
++  margin-block: 0;
++  padding-inline: 0;
++  list-style: none;
++}
++.ds-keyhints-legend {
++  gap: var(--ds-space-2) var(--ds-space-5);
++}
++@media (pointer: coarse), (hover: none) {
++  .ds-keyhints-inline,
++  .ds-keyhints-legend {
++    display: none;
++  }
++}
++/* The rail menu. Wide (1024 px and up): a column at the left. Tablet (768 to 1023 px): one row of tabs. Phone (under
++   768 px): one Menu button that opens the list. The open area is bold primary with the bar, as the top menu marks it. */
++.ds-frame__body {
++  display: grid;
++  grid-template-columns: max-content minmax(0, 1fr);
++  align-items: start;
++}
++.ds-frame__page {
++  min-inline-size: 0;
++}
++.ds-topmenu--rail {
++  display: grid;
++  align-content: start;
++  inline-size: 14.5rem;
++  padding-inline-start: var(--ds-page-gutter);
++}
++.ds-topmenu--rail .ds-topmenu__toggle {
++  display: none;
++}
++.ds-topmenu--rail .ds-topmenu__rail {
++  display: grid;
++  gap: 0;
++  padding-inline: 0;
++}
++.ds-topmenu--rail .ds-topmenu__link {
++  justify-content: flex-start;
++  gap: var(--ds-space-2);
++  inline-size: 100%;
++  box-sizing: border-box;
++  border-block-end-color: transparent;
++  border-inline-start: var(--ds-border-thick) solid transparent;
++  padding-inline-start: var(--ds-space-2);
++}
++.ds-topmenu--rail .ds-topmenu__link[aria-current='page'] {
++  border-block-end-color: transparent;
++  border-inline-start-color: var(--ds-color-primary);
++}
++.ds-topmenu__num {
++  color: var(--ds-color-text-muted);
++  font-family: var(--ds-font-mono);
++}
++.ds-topmenu__glyph {
++  font-family: var(--ds-font-mono);
++}
++.ds-topmenu__pages {
++  display: grid;
++  margin-block: 0;
++  padding-inline: var(--ds-space-5) 0;
++  list-style: none;
++}
++.ds-topmenu__sublink {
++  display: inline-flex;
++  align-items: center;
++  min-block-size: var(--ds-target-min);
++  color: var(--ds-color-text-muted);
++  text-decoration: none;
++}
++.ds-topmenu__sublink:visited {
++  color: var(--ds-color-text-muted);
++}
++.ds-topmenu__sublink:hover {
++  color: var(--ds-color-primary);
++}
++.ds-topmenu__sublink:focus-visible {
++  color: var(--ds-color-text);
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++  outline-offset: var(--ds-border-medium);
++}
++.ds-topmenu__sublink[aria-current='page'] {
++  font-weight: var(--ds-weight-bold);
++  color: var(--ds-color-primary);
++}
++.ds-topmenu__sublink[aria-current='page']:visited,
++.ds-topmenu__sublink[aria-current='page']:hover,
++.ds-topmenu__sublink[aria-current='page']:focus-visible {
++  color: var(--ds-color-primary);
++}
++@media (max-width: 1023px) {
++  .ds-frame__body {
++    grid-template-columns: minmax(0, 1fr);
++  }
++  .ds-topmenu--rail {
++    inline-size: auto;
++    padding-inline: 0;
++  }
++  .ds-topmenu--rail .ds-topmenu__rail {
++    display: flex;
++    flex-wrap: wrap;
++    gap: 0 var(--ds-space-5);
++    padding-inline: var(--ds-page-gutter);
++  }
++  .ds-topmenu--rail .ds-topmenu__link {
++    inline-size: auto;
++    border-inline-start: 0;
++    padding-inline-start: 0;
++    border-block-end: var(--ds-border-thick) solid transparent;
++  }
++  .ds-topmenu--rail .ds-topmenu__link[aria-current='page'] {
++    border-block-end-color: var(--ds-color-primary);
++  }
++  /* On a tablet the sub-pages are a second row of tabs under the areas. */
++  .ds-topmenu--rail [data-current] {
++    display: contents;
++  }
++  .ds-topmenu--rail .ds-topmenu__pages {
++    display: flex;
++    flex-wrap: wrap;
++    flex-basis: 100%;
++    gap: 0 var(--ds-space-5);
++    padding-inline: 0;
++  }
++}
++@media (max-width: 767px) {
++  .ds-topmenu--rail .ds-topmenu__toggle {
++    display: block;
++  }
++  .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail {
++    display: none;
++  }
++  .ds-topmenu--rail .ds-topmenu__rail {
++    display: grid;
++    gap: 0;
++  }
++  .ds-topmenu--rail .ds-topmenu__link {
++    inline-size: 100%;
++  }
++  .ds-topmenu--rail [data-current] {
++    display: block;
++  }
++  .ds-topmenu--rail .ds-topmenu__pages {
++    display: grid;
++    padding-inline: var(--ds-space-5) 0;
++  }
+ }
+-.ds-job-log__sub,
+-.ds-job-log__count {
+-  color: var(--ds-color-text-muted);
++/* LOOK224 (D367): the phone menu (component 2, `PhoneMenu`) is a tab bar fixed to the foot of the window, as in a
++   phone app: one slot per area, an icon over a short label, 44 px at least, the open area marked by `aria-current`
++   (primary text and a bar along its top edge). It clears the home bar (`env(safe-area-inset-bottom)`). While it is
++   on screen `--ds-tabbar-space` is its height: the page leaves that room at its foot, and the action bar, the key-hint
++   bar and the bottom panels sit above it. A dialog or sheet (z dialog) and a toast (z toast) sit above it. Tokens only. */
++:root:has(.ds-tabbar) {
++  --ds-tabbar-space: calc(
++    var(--ds-target-min) + var(--ds-space-4) + env(safe-area-inset-bottom)
++  );
+ }
+-.ds-job-log__tools {
+-  display: flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  gap: var(--ds-space-2);
+-  margin-left: auto;
++body:has(.ds-tabbar) {
++  padding-block-end: var(--ds-tabbar-space);
+ }
+-.ds-job-log__empty {
+-  margin: 0;
+-  color: var(--ds-color-text-muted);
++.ds-tabbar {
++  position: fixed;
++  inset-inline: 0;
++  inset-block-end: 0;
++  z-index: var(--ds-z-menu);
++  padding-block-end: env(safe-area-inset-bottom);
++  background: var(--ds-color-surface);
++  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+ }
+-.ds-job-log__steps {
+-  list-style: none;
++.ds-tabbar__list {
++  display: grid;
++  grid-auto-flow: column;
++  grid-auto-columns: minmax(0, 1fr);
+   margin: 0;
+   padding: 0;
+-  border: var(--ds-border-thin) solid var(--ds-color-border);
+-}
+-.ds-job-log__step {
+-  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+-}
+-.ds-job-log__step:last-child {
+-  border-bottom: 0;
++  list-style: none;
+ }
+-.ds-job-log__step-head {
+-  display: grid;
+-  grid-template-columns: 1.5em minmax(0, 1fr) auto 1.5em;
+-  gap: var(--ds-space-2);
+-  box-sizing: border-box;
++.ds-tabbar__tab {
++  display: flex;
++  flex-direction: column;
+   align-items: center;
+-  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
+-  width: 100%;
+-  padding: var(--ds-space-1) var(--ds-space-2);
+-  border: 0;
+-  /* the same 1px line as a timeline row, so both rows are one height */
+-  border-block-end: var(--ds-border-thin) solid transparent;
+-  background: transparent;
+-  color: inherit;
++  justify-content: center;
++  gap: var(--ds-space-1);
++  box-sizing: border-box;
++  inline-size: 100%;
++  min-inline-size: var(--ds-target-min);
++  min-block-size: calc(var(--ds-target-min) + var(--ds-space-4));
++  padding: var(--ds-space-1);
+   font: inherit;
+-  font-size: var(--ds-size-row);
+-  text-align: left;
++  font-size: var(--ds-size-2);
++  color: var(--ds-color-text-muted);
++  text-decoration: none;
++  background: none;
++  border: 0;
++  border-block-start: var(--ds-border-thick) solid transparent;
+   cursor: pointer;
+ }
+-.ds-job-log__step-head:disabled {
+-  cursor: default;
+-  color: var(--ds-color-text-inactive);
+-}
+-.ds-job-log__step[data-kind='failed'] .ds-job-log__step-head {
+-  color: var(--ds-color-problem);
+-  font-weight: var(--ds-weight-semibold);
+-}
+-.ds-job-log__step[data-open] > .ds-job-log__step-head {
+-  background: var(--ds-color-page);
+-}
+-.ds-job-log__step-time {
++.ds-tabbar__tab:visited {
+   color: var(--ds-color-text-muted);
+-  font-variant-numeric: tabular-nums;
+ }
+-.ds-job-log__lines {
+-  padding: var(--ds-space-1) 0;
+-  background: var(--ds-color-page);
+-  border-top: var(--ds-border-thin) solid var(--ds-color-divider);
+-  font-family: var(--ds-font-mono);
+-  font-size: var(--ds-size-code);
++.ds-tabbar__tab[aria-current],
++.ds-tabbar__tab[aria-current]:visited {
++  color: var(--ds-color-primary);
++  font-weight: var(--ds-weight-bold);
++  border-block-start-color: var(--ds-color-primary);
+ }
+-.ds-job-log__line {
+-  display: flex;
+-  gap: var(--ds-space-2);
+-  padding: 0 var(--ds-space-2);
++.ds-tabbar__tab:focus-visible {
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++  outline-offset: calc(-1 * var(--ds-border-medium));
+ }
+-.ds-job-log__line[data-in-group] {
+-  padding-left: var(--ds-space-5);
++.ds-tabbar__label {
++  max-inline-size: 100%;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
+ }
+-.ds-job-log__no {
++.ds-icon {
+   flex: none;
+-  min-width: 3.5ch;
+-  text-align: right;
+-  color: var(--ds-color-text-muted);
+-  text-decoration: none;
+-  user-select: none;
++  inline-size: var(--ds-icon-size);
++  block-size: var(--ds-icon-size);
+ }
+-.ds-job-log__ts {
+-  flex: none;
+-  color: var(--ds-color-text-muted);
++.ds-icon[data-size='nav'] {
++  inline-size: calc(var(--ds-icon-size) * 1.375);
++  block-size: calc(var(--ds-icon-size) * 1.375);
+ }
+-.ds-job-log__text {
+-  min-width: 0;
+-  white-space: pre-wrap;
+-  overflow-wrap: anywhere;
++.ds-icon__knob {
++  fill: var(--ds-color-surface);
+ }
+-.ds-job-log__text--group {
+-  border: 0;
+-  background: transparent;
+-  color: inherit;
+-  font: inherit;
+-  font-weight: var(--ds-weight-semibold);
+-  text-align: left;
+-  padding: 0;
+-  cursor: pointer;
++/* What sits at the foot of the window rides above the bar. */
++.ds-keyhints {
++  inset-block-end: var(--ds-tabbar-space, 0px);
+ }
+-.ds-job-log__tri {
+-  display: inline-block;
+-  width: 1.4em;
+-  color: var(--ds-color-text-muted);
++.ds-action-bar {
++  inset-block-end: calc(var(--ds-keyhints-height, 0px) + var(--ds-tabbar-space, 0px));
+ }
+-.ds-job-log__gcount {
+-  color: var(--ds-color-text-muted);
+-  font-weight: var(--ds-weight-regular);
++.ds-action-bar[data-dock='foot'] {
++  inset-block-end: calc(
++    var(--ds-foot-height, var(--ds-keyhints-height, 0px)) + var(--ds-tabbar-space, 0px)
++  );
+ }
+-.ds-job-log__line[data-kind='command'] .ds-job-log__text {
+-  color: var(--ds-color-note);
++@media (max-width: 700px) {
++  .ds-search-table .ds-side,
++  .ds-detail {
++    inset-block-end: var(--ds-tabbar-space, 0px);
++  }
+ }
+-.ds-job-log__line[data-kind='error'] {
+-  background: var(--ds-color-problem-tint);
++@media (max-width: 600px) {
++  .ds-termhelp__panel {
++    inset-block-end: var(--ds-tabbar-space, 0px);
++  }
+ }
+-.ds-job-log__line[data-kind='error'] .ds-job-log__text {
+-  color: var(--ds-color-on-problem-tint);
+-  font-weight: var(--ds-weight-semibold);
++/* The More sheet of the tab bar (the shared PickerSheet): the other areas, one row each, then Commands and the version. */
++.ds-phonemenu {
++  display: grid;
++  gap: var(--ds-space-3);
+ }
+-.ds-job-log__line[data-kind='warning'] .ds-job-log__text {
+-  color: var(--ds-color-needs-you);
++.ds-phonemenu__list {
++  display: grid;
++  margin: 0;
++  padding: 0;
++  list-style: none;
+ }
+-.ds-job-log__line[data-current] {
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++.ds-phonemenu__area {
++  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+ }
+-.ds-job-log__mark {
+-  background: var(--ds-color-needs-you-tint);
+-  color: var(--ds-color-on-needs-you-tint);
++.ds-phonemenu__area > .ds-topmenu__link {
++  display: flex;
++  align-items: center;
++  justify-content: flex-start;
++  inline-size: 100%;
++  box-sizing: border-box;
++  min-block-size: var(--ds-target-min);
++  padding-inline: var(--ds-space-2);
++  font-weight: var(--ds-weight-bold);
++  color: var(--ds-color-text);
++  border-block-end: 0;
++  border-inline-start: var(--ds-border-thick) solid transparent;
+ }
+-.ds-job-log__live {
+-  padding: 0 var(--ds-space-2);
++.ds-phonemenu__area > .ds-topmenu__link[aria-current='page'] {
+   color: var(--ds-color-primary);
++  border-inline-start-color: var(--ds-color-primary);
+ }
+-.ds-job-log__page {
+-  white-space: nowrap;
+-}
+-.ds-job-log__line {
+-  min-inline-size: 0;
+-}
+-/* LOOK211: the opened details of a list row sit on the page's dark surface; the facts wrap (a one-line table must not keep
+-   them on one line). The row timeline sits on the same surface. A picked line (a step or a job that opens in the log below)
+-   keeps the selection fill and a bar on its start edge. */
+-.ds-row-detail {
+-  display: grid;
+-  grid-template-columns: minmax(0, 1fr);
+-  gap: var(--ds-space-4);
+-  padding-block: var(--ds-space-2);
+-  white-space: normal;
+-  min-inline-size: 0;
+-}
+-.ds-table__expanded .ds-fact-grid__value,
+-.ds-table__expanded .ds-fact-grid__label {
+-  white-space: normal;
+-  overflow-wrap: anywhere;
+-}
+-a.ds-row-timeline__line {
+-  text-decoration: none;
+-}
+-.ds-status--icon {
+-  white-space: nowrap;
++.ds-phonemenu__foot {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--ds-space-3);
+ }
+-/* LOOK211: tables fit their pane (moved from the review prototype). A table too wide for its pane scrolls inside the shared
+-   HScroll (Table wraps it); free text wraps, ids never break. */
+-.ds-table-frame,
+-.ds-pane__body {
+-  min-inline-size: 0;
++/* CRSP474: wizard steps variants, progress list and picture (component 4), the text form of the slot timeline
++   (component 77) and the inline command palette (component 38). Tokens only; no colour or size of its own. */
++.ds-wizard[data-steps-variant='list'] .ds-steps,
++.ds-wizard[data-steps-variant='rail'] .ds-steps {
++  display: grid;
++  grid-auto-flow: row;
++  grid-auto-columns: auto;
++  align-content: start;
+ }
+-.ds-table td .ds-spark {
+-  inline-size: max-content;
+-  max-inline-size: 100%;
++.ds-wizard[data-steps-variant='list'] .ds-steps__button,
++.ds-wizard[data-steps-variant='rail'] .ds-steps__button {
++  inline-size: 100%;
++  text-align: start;
++  border-block-end-width: 0;
++  border-inline-start: var(--ds-border-medium) solid var(--ds-color-divider);
+ }
+-.ds-bars__label,
+-.ds-bars__value {
+-  overflow-wrap: anywhere;
++.ds-wizard[data-steps-variant='list']
++  .ds-steps__item[data-standing='now']
++  .ds-steps__button,
++.ds-wizard[data-steps-variant='rail']
++  .ds-steps__item[data-standing='now']
++  .ds-steps__button {
++  border-inline-start-color: var(--ds-color-primary);
+ }
+-@media (min-width: 600px) {
+-  .ds-table:not([data-one-line]) th,
+-  .ds-table:not([data-one-line]) td {
+-    padding-inline: var(--ds-space-2);
+-    white-space: nowrap;
+-    overflow-wrap: normal;
+-  }
+-  .ds-table:not([data-one-line]) td:has([data-long]),
+-  .ds-table:not([data-one-line]) td[data-wrap] {
+-    white-space: normal;
+-    overflow-wrap: break-word;
+-    min-inline-size: var(--ds-cell-grow-min);
+-  }
+-  .ds-table[data-one-line] td[data-kind='grow']:not([data-wrap]):not(:has([data-long])) {
+-    white-space: nowrap;
++.ds-wizard[data-steps-variant='list']
++  .ds-steps__item[data-standing='now']
++  .ds-steps__button[data-failed],
++.ds-wizard[data-steps-variant='rail']
++  .ds-steps__item[data-standing='now']
++  .ds-steps__button[data-failed] {
++  border-inline-start-color: var(--ds-color-problem, currentColor);
++}
++@media (min-width: 601px) {
++  /* The rail sits beside the work from a tablet up; on a phone it is the list above it. */
++  .ds-wizard[data-steps-variant='rail'] {
++    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
++    column-gap: var(--ds-space-6);
+   }
+-  /* CRSP738: in every table, as in the one-line table (CRSP710), a status word, its reason and the button that opens
+-       the full text stack in one column of the cell, so the row is taller by design and nothing runs into the next cell. */
+-  .ds-table:not([data-one-line]) .ds-table__value:has(> [data-long]) {
+-    display: flex;
+-    flex-direction: column;
+-    align-items: flex-start;
+-    gap: var(--ds-space-1);
++  .ds-wizard[data-steps-variant='rail'] > .ds-steps {
++    grid-column: 1;
++    grid-row: 1 / span 2;
+   }
+-  .ds-table:not([data-one-line]) .ds-table__value:has(> [data-long]) > * + [data-long] {
+-    margin-inline-start: 0;
++  .ds-wizard[data-steps-variant='rail'] > :not(.ds-steps) {
++    grid-column: 2;
+   }
+ }
+-/* CRSP471: Live mark (99), Step board (97), Pool tree (98) and Detail pane (104). Colours come from --ds-* tokens
+-   only and every size from the type scale (--ds-size-*), so the Text size choice moves the parts (UX-111). */
+-.ds-live {
+-  display: inline-flex;
++.ds-wizard__progress {
++  display: grid;
++  gap: var(--ds-space-1);
++  margin: 0;
++  padding: 0;
++  list-style: none;
++}
++.ds-wizard__progress-row {
++  display: flex;
+   flex-wrap: wrap;
+-  align-items: center;
+   gap: var(--ds-space-2);
+-  font-size: var(--ds-size-2);
++  min-inline-size: 0;
+ }
+-.ds-live__mark {
+-  display: inline-flex;
+-  gap: var(--ds-space-1);
+-  color: var(--ds-color-text);
++.ds-wizard__progress-row[data-status='active'] {
++  font-weight: var(--ds-weight-bold);
+ }
+-.ds-live[data-state='live'] .ds-live__dot {
+-  color: var(--ds-color-done);
+-  animation: ds-live-pulse 2s ease-in-out infinite;
++.ds-wizard__progress-row[data-status='later'],
++.ds-wizard__progress-word {
++  color: var(--ds-color-text-muted);
+ }
+-.ds-live[data-state='paused'] .ds-live__dot {
+-  color: var(--ds-color-needs-you);
++.ds-wizard__progress-detail {
++  flex-basis: 100%;
++  min-inline-size: 0;
++  overflow-wrap: anywhere;
++  color: var(--ds-color-text-muted);
+ }
+-@keyframes ds-live-pulse {
+-  50% {
+-    opacity: 0.35;
+-  }
++.ds-wizard__guide {
++  color: var(--ds-color-text-muted);
+ }
+-.ds-stepboard,
+-.ds-pooltree {
+-  font-size: var(--ds-size-2);
+-  color: var(--ds-color-text);
+-  min-width: 0;
++.ds-wizard__progress-row[data-status='failed'] .ds-wizard__progress-glyph {
++  color: var(--ds-color-problem, currentColor);
+ }
+-.ds-stepboard__head,
+-.ds-pooltree__head {
+-  display: flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  gap: var(--ds-space-2) var(--ds-space-4);
+-  margin-block-end: var(--ds-space-3);
++.ds-wizard__picture {
++  display: grid;
++  justify-items: center;
++  min-inline-size: 0;
++  overflow: hidden;
+ }
+-.ds-stepboard__title,
+-.ds-pooltree__title {
++.ds-timeline__text-axis {
++  display: flex;
++  justify-content: space-between;
++  gap: var(--ds-space-2);
+   margin: 0;
+-  font-size: var(--ds-size-3);
+-}
+-.ds-stepboard__body,
+-.ds-pooltree__body {
+-  display: grid;
+-  gap: var(--ds-space-3);
+-  min-width: 0;
++  color: var(--ds-color-text-muted);
+ }
+-/* Step board: six lanes of cards. */
+-.ds-stepboard__cells {
++.ds-timeline__text {
+   display: grid;
+-  grid-template-columns: repeat(6, minmax(8rem, 1fr));
+-  gap: var(--ds-space-2);
+-  overflow-x: auto;
++  gap: var(--ds-space-1);
++  margin: 0;
++  padding: 0;
++  list-style: none;
++  min-inline-size: 0;
+ }
+-.ds-stepboard__cell {
++.ds-timeline__text-row {
+   display: grid;
+-  align-content: start;
++  grid-template-columns: minmax(4rem, 8rem) minmax(0, 1fr);
+   gap: var(--ds-space-2);
+-  min-width: 0;
++  align-items: baseline;
+ }
+-.ds-stepboard__cellhead {
+-  margin: 0;
+-  padding-block-end: var(--ds-space-1);
+-  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
+-  font-size: var(--ds-size-2);
+-  font-weight: 700;
++.ds-timeline__cells {
++  display: flex;
++  min-inline-size: 0;
++  overflow: hidden;
++  font-family: var(--ds-font-mono, monospace);
++  line-height: 1;
+ }
+-.ds-stepboard__cellhead span {
++.ds-timeline__cell {
++  flex: 1 1 0;
++  min-inline-size: 0;
++  text-align: center;
+   color: var(--ds-color-text-muted);
+-  font-weight: 400;
+ }
+-.ds-stepboard__cell[data-step='finished'] .ds-stepboard__cellhead {
+-  border-block-end-color: var(--ds-color-done);
++.ds-timeline__cell[data-state] {
++  color: var(--ds-color-text);
+ }
+-.ds-stepboard__empty,
+-.ds-pooltree__empty {
+-  margin: 0;
++.ds-timeline__cell[data-now] {
++  font-weight: var(--ds-weight-bold);
++  text-decoration: underline;
++}
++.ds-palette {
++  position: relative;
++  display: grid;
++  gap: var(--ds-space-1);
++  min-inline-size: 0;
++}
++.ds-palette[data-placement='inline'] > .ds-results {
++  position: absolute;
++  inset-block-start: 100%;
++  inset-inline: 0;
++  z-index: 1;
++  background: var(--ds-color-surface, Canvas);
++  border: var(--ds-border-thin, 1px) solid var(--ds-color-divider);
++}
++/* ---------------------------------------------------------------------------------------------------------------
++   CRSP473: Pane, Stat tile, meters, Spark and Action bar extensions (components 8, 58, 79, 80, 85, 48). Every rule
++   needs an attribute or class that only the new props write, so a part without them draws as before.
++   --------------------------------------------------------------------------------------------------------------- */
++/* Pane: the command that reads the pane sits on the top border at the right; the key digit is raised before the title. */
++.ds-pane__cli {
++  position: absolute;
++  inset-block-start: 0;
++  inset-inline-end: var(--ds-space-3);
++  max-inline-size: calc(100% - var(--ds-space-5));
++  padding-inline: var(--ds-space-1);
++  transform: translateY(-50%);
++  overflow: hidden;
++  font-family: var(--ds-font-mono);
++  font-size: var(--ds-size-2);
++  line-height: var(--ds-line-height-tight);
+   color: var(--ds-color-text-muted);
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  background: var(--ds-color-page);
+ }
+-.ds-stepboard__more {
++.ds-pane__number {
++  margin-inline-end: var(--ds-space-1);
+   color: var(--ds-color-text-muted);
+ }
+-.ds-stepboard__card {
+-  display: grid;
+-  gap: var(--ds-space-1);
+-  min-height: 2.75rem;
+-  padding: var(--ds-space-2);
+-  border: var(--ds-border-width) solid var(--ds-color-border);
+-  border-inline-start-width: var(--ds-border-thick);
+-  background: var(--ds-color-surface);
+-  color: var(--ds-color-text);
+-  font: inherit;
+-  text-align: start;
++/* A folded pane: one summary line (the native disclosure: Enter and Space open it, the state is announced). */
++.ds-pane__fold > summary {
++  min-block-size: var(--ds-target-min);
++  /* list-item keeps the disclosure marker: flex or grid here drops it and the summary reads as plain text (CRSP704). */
++  display: list-item;
++  /* The label sits in the middle of the touch target. */
++  align-content: center;
+   cursor: pointer;
+-  transition: transform 200ms ease;
+ }
+-.ds-stepboard__card[aria-pressed='true'] {
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+-  background: var(--ds-color-selection);
++.ds-pane__fold > summary::marker {
++  color: var(--ds-color-text-muted);
+ }
+-.ds-stepboard__card[data-moved='true'] {
+-  animation: ds-stepboard-arrive 300ms ease-out;
++.ds-pane__fold > .ds-pane__body {
++  padding-block-start: var(--ds-space-2);
+ }
+-@keyframes ds-stepboard-arrive {
+-  from {
+-    opacity: 0.4;
+-    transform: translateY(-0.5rem);
+-  }
++/* Pane tone, in every theme: the border and the title take the state colour; focus still wins on the border. */
++.ds-pane[data-tone='ok']:not(:focus-within) {
++  border-color: var(--ds-color-done);
+ }
+-.ds-stepboard__l1 {
+-  display: flex;
+-  gap: var(--ds-space-1);
+-  min-width: 0;
++.ds-pane[data-tone='note']:not(:focus-within) {
++  border-color: var(--ds-color-note);
+ }
+-.ds-stepboard__name {
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
+-  font-weight: 700;
++.ds-pane[data-tone='needs']:not(:focus-within) {
++  border-color: var(--ds-color-needs-you);
+ }
+-.ds-stepboard__tag {
+-  margin-inline-start: auto;
+-  color: var(--ds-color-text-muted);
++.ds-pane[data-tone='problem']:not(:focus-within) {
++  border-color: var(--ds-color-problem);
+ }
+-.ds-stepboard__l2 {
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
+-  color: var(--ds-color-text-muted);
++.ds-pane[data-tone='accent']:not(:focus-within) {
++  border-color: var(--ds-color-accent);
+ }
+-.ds-stepboard__tree,
+-.ds-stepboard__tree > li > div {
+-  display: grid;
+-  gap: var(--ds-space-2);
+-  margin: 0;
+-  padding: 0;
+-  list-style: none;
++.ds-pane[data-tone='quiet']:not(:focus-within) {
++  border-color: var(--ds-color-text-muted);
+ }
+-.ds-stepboard__tree > li > div {
+-  padding-inline-start: var(--ds-space-4);
++.ds-pane[data-tone='ok'] > .ds-pane__title {
++  color: var(--ds-color-done);
+ }
+-.ds-stepboard__table {
+-  width: 100%;
+-  border-collapse: collapse;
+-  text-align: start;
++.ds-pane[data-tone='note'] > .ds-pane__title {
++  color: var(--ds-color-note);
+ }
+-.ds-stepboard__table th,
+-.ds-stepboard__table td {
+-  padding: var(--ds-space-1) var(--ds-space-2);
+-  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
+-  text-align: start;
++.ds-pane[data-tone='needs'] > .ds-pane__title {
++  color: var(--ds-color-needs-you);
+ }
+-.ds-stepboard__rowbtn,
+-.ds-pooltree__pick,
+-.ds-pooltree__twist,
+-.ds-pooltree__foldbtn {
+-  border: 0;
+-  background: none;
+-  color: inherit;
+-  font: inherit;
+-  cursor: pointer;
++.ds-pane[data-tone='problem'] > .ds-pane__title {
++  color: var(--ds-color-problem);
+ }
+-.ds-stepboard__rowbtn[aria-pressed='true'] {
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++.ds-pane[data-tone='accent'] > .ds-pane__title {
++  color: var(--ds-color-accent);
+ }
+-.ds-stepboard [data-tone='ok'] .ds-stepboard__glyph,
+-.ds-stepboard__card[data-tone='ok'] {
+-  border-inline-start-color: var(--ds-color-done);
++.ds-pane[data-tone='quiet'] > .ds-pane__title {
++  color: var(--ds-color-text-muted);
+ }
+-.ds-stepboard__card[data-tone='info'] {
+-  border-inline-start-color: var(--ds-color-note);
++/* Stat tile: the note line, the tone glyph and the big number. */
++.ds-stat__note {
++  overflow-wrap: anywhere;
++  color: var(--ds-color-text-muted);
+ }
+-.ds-stepboard__card[data-tone='warn'] {
+-  border-inline-start-color: var(--ds-color-needs-you);
++.ds-stat__glyph {
++  color: var(--ds-color-text);
+ }
+-.ds-stepboard__card[data-tone='problem'] {
+-  border-inline-start-color: var(--ds-color-problem);
++/* The link as a visible line, for a layout that asks for it (LayoutInfo.statTile). */
++.ds-stat__go {
++  overflow-wrap: anywhere;
++  color: var(--ds-color-text-muted);
+ }
+-.ds-stepboard__card[data-tone='off'],
+-.ds-stepboard__card[data-tone='time'] {
+-  border-inline-start-color: var(--ds-color-text-inactive);
++.ds-stat[data-size='big'] .ds-stat__value {
++  font-size: calc(var(--ds-size-6) * 1.5);
+ }
+-/* Pool tree: two outlines, wires in the gutter. A row is one fixed height in the type scale. */
+-.ds-pooltree {
+-  --ds-pooltree-row: calc(var(--ds-size-2) * 2.4);
++/* Meters: the budget mark is the right edge of the cell where the budget ends; the dots form follows Graphs. */
++.ds-segs__cell[data-budget='end'] {
++  box-shadow: inset calc(-1 * var(--ds-border-medium)) 0 0 var(--ds-color-text);
+ }
+-.ds-pooltree__body {
+-  grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr);
+-  gap: 0;
++/* The dots form (opt-in `dots`): braille dots drawn beside the blocks, shown instead of them when Graphs is Dots.
++   Without the prop the bar stays blocks in every setting (owner, 27 Nov). */
++.ds-meterform {
++  display: contents;
+ }
+-.ds-pooltree[data-only] .ds-pooltree__body {
+-  grid-template-columns: minmax(0, 1fr);
++.ds-meterform__dots {
++  display: none;
+ }
+-.ds-pooltree__sidehead {
+-  margin: 0;
+-  height: var(--ds-pooltree-row);
+-  font-size: var(--ds-size-2);
+-  color: var(--ds-color-text-muted);
++[data-graphs='dotted'] .ds-meterform__blocks {
++  display: none;
+ }
+-.ds-pooltree__rows {
+-  margin: 0;
+-  padding: 0;
+-  list-style: none;
++[data-graphs='dotted'] .ds-meterform__dots {
++  display: contents;
+ }
+-.ds-pooltree__row {
+-  display: flex;
++.ds-dotbar {
++  display: inline-flex;
+   align-items: center;
+-  height: var(--ds-pooltree-row);
+-  min-width: 0;
++  color: var(--ds-color-done);
+   white-space: pre;
+-  font-family: var(--ds-font-mono);
+ }
+-.ds-pooltree__row[data-dim='true'] {
+-  opacity: 0.45;
++.ds-dotbar__cell[data-fill='empty'] {
++  color: var(--ds-color-divider);
+ }
+-.ds-pooltree__row[data-lit='true'] .ds-pooltree__label {
+-  font-weight: 700;
++.ds-dotbar__cell[data-budget='end'] {
++  box-shadow: inset calc(-1 * var(--ds-border-medium)) 0 0 var(--ds-color-text);
+ }
+-.ds-pooltree__guide {
+-  color: var(--ds-color-text-inactive);
++.ds-meter[data-level='warn'] .ds-dotbar,
++.ds-segmeter[data-level='warn'] .ds-dotbar {
++  color: var(--ds-color-needs-you);
+ }
+-.ds-pooltree__pick {
+-  display: inline-flex;
+-  gap: var(--ds-space-1);
+-  align-items: center;
+-  min-width: 0;
+-  height: 100%;
+-  padding-inline: var(--ds-space-1);
+-  text-align: start;
++.ds-meter[data-level='bad'] .ds-dotbar,
++.ds-segmeter[data-level='bad'] .ds-dotbar {
++  color: var(--ds-color-problem);
+ }
+-.ds-pooltree__pick[aria-pressed='true'] {
+-  background: var(--ds-color-selection);
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++.ds-meter[data-over] .ds-meter__text,
++.ds-segmeter[data-over] .ds-segmeter__text {
++  color: var(--ds-color-problem);
+ }
+-.ds-pooltree__twist {
+-  height: 100%;
+-  padding-inline: var(--ds-space-1);
++/* Spark: the last block pulses while the values still arrive. Reduced motion: it stays still. */
++@keyframes ds-spark-live {
++  50% {
++    opacity: 0.35;
++  }
+ }
+-.ds-pooltree__label {
+-  overflow: hidden;
+-  text-overflow: ellipsis;
++@media (prefers-reduced-motion: no-preference) {
++  .ds-spark[data-live] .ds-spark__live {
++    animation: ds-spark-live 1.2s ease-in-out infinite;
++  }
+ }
+-.ds-pooltree__note,
+-.ds-pooltree__mark {
+-  color: var(--ds-color-text-muted);
++/* Action bar, dock foot: across the whole window, directly above the layout's status line (--ds-foot-height). */
++.ds-action-bar[data-dock='foot'] {
++  inset-block-end: var(--ds-foot-height, var(--ds-keyhints-height, 0px));
++  padding-inline: var(--ds-page-gutter);
+ }
+-.ds-pooltree__row[data-tone='ok'] .ds-pooltree__glyph {
+-  color: var(--ds-color-done);
++.ds-frame > .ds-bar-slot > .ds-action-bar[data-dock='foot'] {
++  inline-size: 100%;
++  max-inline-size: none;
++  margin-inline: 0;
+ }
+-.ds-pooltree__row[data-tone='info'] .ds-pooltree__glyph {
+-  color: var(--ds-color-note);
++/* CRSP470 Settings, Look: Text size choice (105), Theme swatch (95), Layout picker (94). Tokens only. */
++.ds-textsize {
++  display: grid;
++  gap: var(--ds-space-3);
++  justify-items: center;
+ }
+-.ds-pooltree__row[data-tone='warn'] .ds-pooltree__glyph {
+-  color: var(--ds-color-needs-you);
++.ds-textsize__row {
++  display: flex;
++  gap: var(--ds-space-2);
++  justify-content: center;
+ }
+-.ds-pooltree__row[data-tone='problem'] .ds-pooltree__glyph {
+-  color: var(--ds-color-problem);
++.ds-textsize__line {
++  display: flex;
++  gap: var(--ds-space-2);
++  justify-content: center;
+ }
+-.ds-pooltree__gutter {
+-  position: relative;
+-  margin-block-start: var(--ds-pooltree-row);
++.ds-textsize__button {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  inline-size: 4.875rem;
++  block-size: 3.25rem;
++  box-sizing: border-box;
++  padding: 0;
++  font-family: inherit;
++  line-height: 1;
++  color: var(--ds-color-text);
++  background: var(--ds-color-surface);
++  border: var(--ds-border-thin) solid var(--ds-color-border);
++  border-radius: var(--ds-radius-2);
++  cursor: pointer;
+ }
+-.ds-pooltree__wires {
+-  position: absolute;
+-  inset: 0;
+-  width: 100%;
+-  height: 100%;
+-  fill: none;
+-  stroke: var(--ds-color-focus);
+-  stroke-width: 1.5px;
++.ds-textsize__button[data-step='70'] {
++  font-size: calc(var(--ds-size-2) * 0.7);
+ }
+-.ds-pooltree__token {
+-  stroke-width: 4px;
+-  stroke-dasharray: 1 12;
+-  animation: ds-pooltree-token 1.6s ease-in-out infinite;
++.ds-textsize__button[data-step='80'] {
++  font-size: calc(var(--ds-size-2) * 0.8);
++}
++.ds-textsize__button[data-step='90'] {
++  font-size: calc(var(--ds-size-2) * 0.9);
++}
++.ds-textsize__button[data-step='100'] {
++  font-size: var(--ds-size-2);
+ }
+-@keyframes ds-pooltree-token {
+-  50% {
+-    opacity: 0.2;
+-  }
++.ds-textsize__button[data-step='110'] {
++  font-size: calc(var(--ds-size-2) * 1.1);
+ }
+-.ds-pooltree__chips {
+-  display: none;
++.ds-textsize__button[data-step='120'] {
++  font-size: calc(var(--ds-size-2) * 1.2);
+ }
+-.ds-pooltree[data-view] .ds-pooltree__body[data-view='tree'] {
+-  grid-template-columns: minmax(0, 1fr);
++.ds-textsize__button[data-step='130'] {
++  font-size: calc(var(--ds-size-2) * 1.3);
+ }
+-.ds-pooltree__gate {
+-  margin-inline-start: auto;
+-  padding-inline: var(--ds-space-1);
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-  max-width: 12em;
+-  background: var(--ds-color-surface);
+-  font-size: var(--ds-size-1);
++.ds-textsize__button:hover {
++  border-color: var(--ds-color-primary);
+ }
+-.ds-pooltree__gate[data-tone='warn'] {
+-  color: var(--ds-color-needs-you);
++.ds-textsize__button:focus-visible {
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++  outline-offset: 2px;
+ }
+-.ds-pooltree__gate[data-tone='problem'] {
+-  color: var(--ds-color-problem);
++.ds-textsize__button[aria-checked='true'] {
++  color: var(--ds-color-on-primary);
++  background: var(--ds-color-primary);
++  border-color: var(--ds-color-primary);
+ }
+-.ds-pooltree__table {
+-  width: 100%;
+-  border-collapse: collapse;
+-  text-align: start;
++.ds-textsize__sample {
++  margin: 0;
++  text-align: center;
+ }
+-.ds-pooltree__table th,
+-.ds-pooltree__table td {
+-  padding: var(--ds-space-1) var(--ds-space-2);
+-  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
+-  text-align: start;
++@media (max-width: 899px) {
++  .ds-textsize__row {
++    flex-direction: column;
++    align-items: center;
++  }
+ }
+-.ds-pooltree__fold {
+-  display: inline-flex;
++.ds-theme-swatch {
++  display: grid;
+   gap: var(--ds-space-1);
++  padding: var(--ds-space-2);
++  box-sizing: border-box;
++  min-inline-size: 0;
++  color: var(--ds-color-text);
++  background: var(--ds-color-page);
++  border: var(--ds-border-thin) solid var(--ds-color-divider);
++  border-radius: var(--ds-radius-1);
++  font-family: var(--ds-font-mono);
++  font-size: var(--ds-size-1);
+ }
+-.ds-pooltree__foldbtn {
+-  min-height: 2.75rem;
+-  padding-inline: var(--ds-space-2);
+-  border: var(--ds-border-width) solid var(--ds-color-border);
++.ds-theme-swatch__chips {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--ds-space-1);
+ }
+-.ds-pooltree__foldbtn[aria-pressed='true'] {
+-  background: var(--ds-color-primary);
+-  color: var(--ds-color-on-primary);
++.ds-theme-swatch__text {
++  color: var(--ds-color-text);
+ }
+-@media (max-width: 759px) {
+-  .ds-pooltree__body {
+-    grid-template-columns: minmax(0, 1fr);
+-  }
+-  .ds-pooltree__gutter {
+-    display: none;
+-  }
+-  .ds-pooltree__chips {
+-    display: grid;
+-    gap: var(--ds-space-1);
+-  }
+-  .ds-stepboard__cells {
+-    grid-template-columns: minmax(0, 1fr);
+-    overflow-x: visible;
+-  }
+-  .ds-stepboard__cell[data-n='none'] .ds-stepboard__cellhead {
+-    border-block-end-width: 1px;
+-    color: var(--ds-color-text-muted);
+-    font-weight: 400;
+-  }
+-  .ds-stepboard__table,
+-  .ds-stepboard__table tbody,
+-  .ds-stepboard__table tr,
+-  .ds-stepboard__table td,
+-  .ds-stepboard__table th {
+-    display: block;
+-  }
+-  .ds-stepboard__table thead {
+-    position: absolute;
+-    width: 1px;
+-    height: 1px;
+-    overflow: hidden;
+-    clip-path: inset(50%);
+-  }
+-  .ds-stepboard__table td[data-label]::before {
+-    content: attr(data-label) ': ';
+-    color: var(--ds-color-text-muted);
+-  }
++.ds-theme-swatch__label {
++  color: var(--ds-color-text);
+ }
+-/* Detail pane: beside the view from 1100 px, a sheet from the bottom below, the whole screen on a phone. */
+-.ds-detail {
++.ds-layout-picker {
++  display: grid;
++  /* CRSP658: small cards of one fixed width, about five to a row at 1300 px, the same size in every layout. */
++  grid-template-columns: repeat(auto-fill, 14rem);
++  justify-content: start;
++  gap: var(--ds-space-3);
++}
++.ds-layout-picker[data-variant='rows'] {
++  grid-template-columns: minmax(0, 1fr);
++}
++.ds-layout-picker > p {
++  grid-column: 1 / -1;
++}
++.ds-layout-card {
+   display: grid;
+-  align-content: start;
+   gap: var(--ds-space-2);
++  align-content: start;
+   padding: var(--ds-space-3);
+-  border: var(--ds-border-width) solid var(--ds-color-border);
+-  background: var(--ds-color-surface);
++  box-sizing: border-box;
++  min-inline-size: 0;
++  min-block-size: var(--ds-target-min);
++  font: inherit;
++  text-align: start;
+   color: var(--ds-color-text);
+-  font-size: var(--ds-size-2);
+-  overflow-y: auto;
+-  position: fixed;
+-  inset: auto 0 0 0;
+-  max-height: 60vh;
+-  z-index: 20;
++  background: var(--ds-color-surface);
++  border: var(--ds-border-thin) solid var(--ds-color-border);
++  border-radius: var(--ds-radius-2);
++  cursor: pointer;
+ }
+-.ds-detail__head {
+-  display: flex;
+-  align-items: center;
+-  justify-content: space-between;
+-  gap: var(--ds-space-2);
++.ds-layout-card:hover {
++  border-color: var(--ds-color-primary);
+ }
+-.ds-detail__title {
+-  margin: 0;
+-  font-size: var(--ds-size-3);
++.ds-layout-card:focus-visible {
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++  outline-offset: 2px;
+ }
+-.ds-detail__facts {
++.ds-layout-card[aria-pressed='true'] {
++  border: var(--ds-border-medium) solid var(--ds-color-primary);
++  padding: calc(var(--ds-space-3) - var(--ds-border-width));
++}
++.ds-layout-card__picture {
++  display: block;
++  min-inline-size: 0;
++  aspect-ratio: 3 / 2;
++  overflow: hidden;
++  pointer-events: none;
++}
++.ds-layout-card__picture > * {
++  display: block;
++  inline-size: 100%;
++  block-size: 100%;
++}
++.ds-layout-card__text {
+   display: grid;
+   gap: var(--ds-space-1);
+-  margin: 0;
++  min-inline-size: 0;
+ }
+-.ds-detail__facts > div {
+-  display: grid;
+-  grid-template-columns: minmax(6rem, 1fr) 2fr;
+-  gap: var(--ds-space-2);
++.ds-layout-card__name {
++  font-weight: 700;
+ }
+-.ds-detail__facts dt {
++.ds-layout-card__line {
+   color: var(--ds-color-text-muted);
+ }
+-.ds-detail__facts dd {
+-  margin: 0;
+-  overflow-wrap: anywhere;
+-}
+-@media (max-width: 759px) {
+-  .ds-detail {
+-    inset: 0;
+-    max-height: none;
+-  }
+-  .ds-detail__facts > div {
+-    grid-template-columns: minmax(0, 1fr);
+-    gap: 0;
+-  }
++.ds-layout-card__mark {
++  font-weight: 700;
+ }
+-@media (min-width: 1100px) {
+-  .ds-stepboard__body:has(.ds-detail),
+-  .ds-pooltree__body:has(.ds-detail) {
+-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+-  }
+-  .ds-pooltree__body:has(.ds-detail) {
+-    grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) minmax(0, 1fr) minmax(
+-        16rem,
+-        22rem
+-      );
+-  }
+-  .ds-detail {
+-    position: sticky;
+-    inset: auto;
+-    top: var(--ds-space-3);
+-    align-self: start;
+-    max-height: none;
+-    z-index: auto;
+-  }
++.ds-layout-picker[data-variant='rows'] .ds-layout-card {
++  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
++  align-items: center;
+ }
+-@media (prefers-reduced-motion: reduce) {
+-  /* UX-106: every loop and slide of these parts stops when the user asks for less motion. */
+-  .ds-live__dot,
+-  .ds-stepboard__card,
+-  .ds-pooltree__token {
+-    animation: none;
+-    transition: none;
+-  }
+-  .ds-pooltree__token {
+-    display: none;
++@media (max-width: 599px) {
++  .ds-layout-picker[data-variant='cards'] {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
+   }
+ }
+-@media (forced-colors: active) {
+-  .ds-stepboard__card,
+-  .ds-detail {
+-    border-color: CanvasText;
++@media (max-width: 374px) {
++  .ds-layout-picker[data-variant='cards'] {
++    grid-template-columns: minmax(0, 1fr);
+   }
+ }
+-/* CRSP472: Needs-you list (100), Status line (101), Command echo (102), Slot row (103), inline and legend key hints
+-   (41) and the rail menu (2, placement rail). Tokens only; the top menu and the key-hint bar above are untouched. */
+-.ds-needsyou {
+-  display: grid;
+-  gap: var(--ds-space-2);
+-  margin-block: 0;
+-}
+-.ds-needsyou__title {
+-  margin-block: 0;
+-  font-size: var(--ds-size-3);
+-}
+-.ds-needsyou__count {
+-  color: var(--ds-color-text-muted);
++/* RELEASE-89 (CRSP499): the progress words of a wizard carry a repository name; a long one breaks instead of
++   making the page scroll sideways at 360 px (UX-12). */
++.ds-wizard .ds-text,
++.ds-wizard [role='status'],
++.ds-wizard .ds-progress {
++  min-inline-size: 0;
++  overflow-wrap: anywhere;
+ }
+-.ds-needsyou__list {
++/* Component 106: choice chips (CRSP518). A real radio group; the chosen chip has three marks: accent border, filled
++   dot and bold words (UX-17). Chips wrap between chips, never inside one (UX-16, UX-107). */
++fieldset.ds-chips {
+   display: grid;
+   gap: var(--ds-space-2);
+-  margin-block: 0;
+-  padding-inline: 0;
+-  list-style: none;
++  min-inline-size: 0;
++  margin: 0;
++  padding: 0;
++  border: 0;
+ }
+-.ds-needsyou__row {
+-  display: grid;
+-  grid-template-columns: max-content minmax(0, 1fr) max-content;
+-  align-items: center;
+-  gap: var(--ds-space-2) var(--ds-space-4);
+-  min-block-size: var(--ds-target-min);
+-  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
++.ds-chips__label {
++  padding: 0;
++  margin-block-end: var(--ds-space-1);
++  color: var(--ds-color-text-muted);
++  font-size: var(--ds-size-2);
++  font-variant-caps: small-caps;
++  letter-spacing: 0.04em;
+ }
+-.ds-needsyou__text {
++.ds-chips__row {
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--ds-space-2);
+   min-inline-size: 0;
+-  overflow-wrap: anywhere;
+ }
+-.ds-needsyou [data-tone='problem'] .ds-needsyou__status,
+-.ds-needsyou[data-tone='problem'] .ds-needsyou__lead {
+-  color: var(--ds-color-problem);
++/* LOOK226: the size and border come from the one compact chip (component 12); a choice chip holds its radio dot. */
++/* The whole chip is the radio's label and hit area, so the dot is drawn at icon size inside the compact chip. */
++.ds-chip > .ds-radio {
++  inline-size: var(--ds-icon-size);
++  block-size: var(--ds-icon-size);
+ }
+-.ds-needsyou [data-tone='needs-you'] .ds-needsyou__status,
+-.ds-needsyou[data-tone='needs-you'] .ds-needsyou__lead {
+-  color: var(--ds-color-needs-you);
++.ds-chip > .ds-radio::before {
++  inset: 0;
+ }
+-.ds-needsyou [data-tone='note'] .ds-needsyou__status,
+-.ds-needsyou[data-tone='note'] .ds-needsyou__lead {
+-  color: var(--ds-color-note);
++.ds-chip:has(input:focus-visible) {
++  outline: var(--ds-focus-width) solid var(--ds-color-focus);
++  outline-offset: var(--ds-focus-offset);
+ }
+-.ds-needsyou__word {
++.ds-chip[data-selected] {
++  /* D397: as the selected compact chip, the primary a little toward the text ink. */
++  color: color-mix(
++    in srgb,
++    var(--ds-color-primary) var(--ds-chip-on-ink-mix),
++    var(--ds-color-text)
++  );
++  background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
++  border-color: var(--ds-color-primary);
++  outline: var(--ds-border-thin) solid var(--ds-color-primary);
++  outline-offset: calc(var(--ds-border-thin) * -2);
+   font-weight: var(--ds-weight-bold);
+ }
+-.ds-needsyou__text {
+-  color: var(--ds-color-text);
++.ds-chip[data-disabled] {
++  border-style: dashed;
++  color: var(--ds-color-text-muted);
++  cursor: not-allowed;
+ }
+-.ds-needsyou--strip {
+-  grid-template-columns: minmax(0, 1fr) max-content max-content;
+-  align-items: center;
+-  gap: var(--ds-space-2) var(--ds-space-4);
+-  border-block: var(--ds-border-thin) solid var(--ds-color-border);
+-  padding-block: var(--ds-space-2);
++.ds-chips[aria-invalid] .ds-chip:not([data-selected]) {
++  border-color: var(--ds-color-problem);
+ }
+-.ds-needsyou--count {
+-  display: inline-flex;
+-  gap: var(--ds-space-1);
+-  color: var(--ds-color-needs-you);
++/* LOOK199: card grid with 2 or 3 equal columns, or a 3 to 2 split; one column under 1100 px. */
++.ds-card-grid[data-columns='2'] {
++  grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+-.ds-needsyou--empty {
+-  color: var(--ds-color-text-muted);
++.ds-card-grid[data-columns='3'] {
++  grid-template-columns: repeat(3, minmax(0, 1fr));
+ }
+-@media (max-width: 599px) {
+-  .ds-needsyou__row {
+-    grid-template-columns: minmax(0, 1fr);
+-  }
+-  .ds-needsyou--strip {
++.ds-card-grid[data-columns='split'] {
++  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
++}
++@media (max-width: 1099px) {
++  .ds-card-grid[data-columns='2'],
++  .ds-card-grid[data-columns='3'],
++  .ds-card-grid[data-columns='split'] {
+     grid-template-columns: minmax(0, 1fr);
+   }
+ }
+-.ds-cmdecho {
+-  display: inline-flex;
+-  flex-wrap: wrap;
+-  align-items: center;
++/* LOOK199: dense fact grid, as many facts to a row as fit. */
++.ds-fact-grid[data-dense] {
++  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
++  gap: var(--ds-space-2) var(--ds-space-4);
++}
++.ds-fact-grid[data-dense] .ds-fact-grid__item {
++  gap: 0;
++}
++/* LOOK199: dense waterfall, one line to a row. */
++.ds-waterfall[data-dense] .ds-waterfall__sub,
++.ds-waterfall[data-dense] .ds-waterfall__detail {
++  display: none;
++}
++.ds-waterfall[data-dense] .ds-waterfall__axis,
++.ds-waterfall[data-dense] .ds-waterfall__row {
++  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+   gap: var(--ds-space-2);
+-  max-inline-size: 100%;
++}
++.ds-waterfall[data-dense][data-value] .ds-waterfall__axis,
++.ds-waterfall[data-dense][data-value] .ds-waterfall__row {
++  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 7ch;
++}
++.ds-waterfall[data-dense] .ds-waterfall__row {
++  padding-block: 0;
++}
++/* Component 107: fact grid (CRSP518). Two facts to a row; one when the pane is under 30rem (container width). */
++.ds-fact-grid__frame {
++  container-type: inline-size;
+   min-inline-size: 0;
+ }
+-.ds-cmdecho__line {
++.ds-fact-grid {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: var(--ds-space-3) var(--ds-space-4);
++  margin: 0;
++}
++@container (max-width: 30rem) {
++  .ds-fact-grid {
++    grid-template-columns: minmax(0, 1fr);
++  }
++}
++.ds-fact-grid__item {
++  display: grid;
++  align-content: start;
++  gap: var(--ds-space-1);
+   min-inline-size: 0;
++  padding-inline-start: var(--ds-space-3);
++  border-inline-start: var(--ds-border-medium) solid var(--ds-color-primary);
++}
++.ds-fact-grid__label {
+   color: var(--ds-color-text-muted);
+-  font-family: var(--ds-font-mono);
+   font-size: var(--ds-size-2);
+-  overflow-wrap: anywhere;
++  font-variant-caps: small-caps;
++  letter-spacing: 0.04em;
+ }
+-.ds-slotrow {
+-  font-family: var(--ds-font-mono);
++.ds-fact-grid__value {
++  margin: 0;
+   overflow-wrap: anywhere;
+ }
+-.ds-slotrow__glyphs [data-slot='busy'] {
+-  color: var(--ds-color-primary);
++/* Components 109 to 116 (LOOK127): the shared parts of the redesigned pages. Tokens only; every layout root class
++   restyles the frame through the part's hooks and never changes its structure (UX-105). */
++/* Small text under a name: one quiet line, never clipped (UX-16). */
++.ds-sub {
++  display: block;
++  margin: var(--ds-space-1) 0 0;
++  color: var(--ds-color-text-muted);
++  font-size: var(--ds-size-1);
++  overflow-wrap: anywhere;
+ }
+-.ds-slotrow__glyphs [data-slot='free'] {
++/* A quiet line under a pane's first words, and the line before an action row. */
++.ds-fold-line {
++  margin: var(--ds-space-2) 0 0;
+   color: var(--ds-color-text-muted);
+ }
+-.ds-slotrow__glyphs [data-slot='not-ready'] {
+-  color: var(--ds-color-needs-you);
++.ds-plain-list {
++  list-style: none;
++  margin: 0;
++  padding: 0;
+ }
+-.ds-statusline {
+-  padding-block: var(--ds-space-2);
+-  color: var(--ds-color-text-muted);
+-  background: var(--ds-color-page);
+-  font-family: var(--ds-font-mono);
+-  font-size: var(--ds-size-2);
+-  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
++.ds-plain-list li {
++  padding: var(--ds-space-1) 0;
++  overflow-wrap: anywhere;
+ }
+-.ds-statusline__row {
+-  display: flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  gap: var(--ds-space-2) var(--ds-space-4);
++/* Component 109: row list. The rows are open rows (UX-72); the list is one tight stack. */
++.ds-row-list {
++  min-inline-size: 0;
+ }
+-.ds-statusline__slot {
++/* Component 109: docs layout. Tokens only; the tree is hidden behind a Topics button under 900 px, On this page moves to
++   the right at 1300 px. */
++.ds-docs {
++  display: grid;
++  gap: var(--ds-space-5);
+   min-inline-size: 0;
+-  overflow-wrap: anywhere;
+ }
+-.ds-statusline__slot[data-slot='cli'] {
+-  margin-inline-start: auto;
++.ds-docs__side {
++  display: grid;
++  gap: var(--ds-space-3);
++  align-content: start;
++  min-inline-size: 0;
+ }
+-.ds-keyhints-inline,
+-.ds-keyhints-legend {
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: var(--ds-space-1) var(--ds-space-4);
+-  margin-block: 0;
+-  padding-inline: 0;
+-  list-style: none;
++.ds-docs__nav {
++  display: none;
++  gap: var(--ds-space-4);
++  min-inline-size: 0;
+ }
+-.ds-keyhints-legend {
+-  gap: var(--ds-space-2) var(--ds-space-5);
++.ds-docs__nav[data-open] {
++  display: grid;
+ }
+-@media (pointer: coarse), (hover: none) {
+-  .ds-keyhints-inline,
+-  .ds-keyhints-legend {
+-    display: none;
+-  }
++.ds-docs__nav .ds-search {
++  max-inline-size: none;
+ }
+-/* The rail menu. Wide (1024 px and up): a column at the left. Tablet (768 to 1023 px): one row of tabs. Phone (under
+-   768 px): one Menu button that opens the list. The open area is bold primary with the bar, as the top menu marks it. */
+-.ds-frame__body {
++.ds-docs__group {
+   display: grid;
+-  grid-template-columns: max-content minmax(0, 1fr);
+-  align-items: start;
++  gap: var(--ds-space-1);
++}
++.ds-docs__group-title {
++  margin: 0;
++  font-size: var(--ds-size-2);
++  font-variant-caps: small-caps;
++  color: var(--ds-color-text-muted);
+ }
+-.ds-frame__page {
+-  min-inline-size: 0;
++.ds-docs__list {
++  display: grid;
++  gap: 0;
++  margin: 0;
++  padding: 0;
++  list-style: none;
+ }
+-.ds-topmenu--rail {
++.ds-docs__main {
+   display: grid;
++  gap: var(--ds-space-5);
+   align-content: start;
+-  inline-size: 14.5rem;
+-  padding-inline-start: var(--ds-page-gutter);
++  min-inline-size: 0;
+ }
+-.ds-topmenu--rail .ds-topmenu__toggle {
++.ds-docs__body {
++  min-inline-size: 0;
++}
++.ds-docs__aside {
+   display: none;
+ }
+-.ds-topmenu--rail .ds-topmenu__rail {
++.ds-docs__toc {
+   display: grid;
+-  gap: 0;
+-  padding-inline: 0;
+-}
+-.ds-topmenu--rail .ds-topmenu__link {
+-  justify-content: flex-start;
+-  gap: var(--ds-space-2);
+-  inline-size: 100%;
+-  box-sizing: border-box;
+-  border-block-end-color: transparent;
+-  border-inline-start: var(--ds-border-thick) solid transparent;
+-  padding-inline-start: var(--ds-space-2);
+-}
+-.ds-topmenu--rail .ds-topmenu__link[aria-current='page'] {
+-  border-block-end-color: transparent;
+-  border-inline-start-color: var(--ds-color-primary);
++  gap: var(--ds-space-1);
+ }
+-.ds-topmenu__num {
++.ds-docs__toc-title {
++  margin: 0;
++  font-size: var(--ds-size-2);
++  font-variant-caps: small-caps;
+   color: var(--ds-color-text-muted);
+-  font-family: var(--ds-font-mono);
+ }
+-.ds-topmenu__glyph {
+-  font-family: var(--ds-font-mono);
+-}
+-.ds-topmenu__pages {
++.ds-docs__toc-list {
+   display: grid;
+-  margin-block: 0;
+-  padding-inline: var(--ds-space-5) 0;
++  gap: var(--ds-space-1);
++  margin: 0;
++  padding: 0;
+   list-style: none;
+ }
+-.ds-topmenu__sublink {
+-  display: inline-flex;
+-  align-items: center;
+-  min-block-size: var(--ds-target-min);
+-  color: var(--ds-color-text-muted);
+-  text-decoration: none;
+-}
+-.ds-topmenu__sublink:visited {
+-  color: var(--ds-color-text-muted);
++.ds-docs__toc-link {
++  color: var(--ds-color-primary);
++  overflow-wrap: anywhere;
+ }
+-.ds-topmenu__sublink:hover {
++.ds-docs__toc-link:visited {
+   color: var(--ds-color-primary);
+ }
+-.ds-topmenu__sublink:focus-visible {
++.ds-docs__toc-link:hover {
+   color: var(--ds-color-text);
++}
++.ds-docs__toc-link:focus-visible {
++  color: var(--ds-color-primary);
+   outline: var(--ds-border-medium) solid var(--ds-color-focus);
+   outline-offset: var(--ds-border-medium);
+ }
+-.ds-topmenu__sublink[aria-current='page'] {
+-  font-weight: var(--ds-weight-bold);
++.ds-docs__pager {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  gap: var(--ds-space-3);
++  padding-block-start: var(--ds-space-4);
++  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
++}
++.ds-docs__pager-link {
++  display: grid;
++  gap: var(--ds-space-1);
++  min-block-size: var(--ds-target-min);
+   color: var(--ds-color-primary);
++  overflow-wrap: anywhere;
+ }
+-.ds-topmenu__sublink[aria-current='page']:visited,
+-.ds-topmenu__sublink[aria-current='page']:hover,
+-.ds-topmenu__sublink[aria-current='page']:focus-visible {
++.ds-docs__pager-link:visited {
+   color: var(--ds-color-primary);
+ }
+-@media (max-width: 1023px) {
+-  .ds-frame__body {
+-    grid-template-columns: minmax(0, 1fr);
+-  }
+-  .ds-topmenu--rail {
+-    inline-size: auto;
+-    padding-inline: 0;
+-  }
+-  .ds-topmenu--rail .ds-topmenu__rail {
+-    display: flex;
+-    flex-wrap: wrap;
+-    gap: 0 var(--ds-space-5);
+-    padding-inline: var(--ds-page-gutter);
+-  }
+-  .ds-topmenu--rail .ds-topmenu__link {
+-    inline-size: auto;
+-    border-inline-start: 0;
+-    padding-inline-start: 0;
+-    border-block-end: var(--ds-border-thick) solid transparent;
+-  }
+-  .ds-topmenu--rail .ds-topmenu__link[aria-current='page'] {
+-    border-block-end-color: var(--ds-color-primary);
+-  }
+-  /* On a tablet the sub-pages are a second row of tabs under the areas. */
+-  .ds-topmenu--rail [data-current] {
+-    display: contents;
+-  }
+-  .ds-topmenu--rail .ds-topmenu__pages {
+-    display: flex;
+-    flex-wrap: wrap;
+-    flex-basis: 100%;
+-    gap: 0 var(--ds-space-5);
+-    padding-inline: 0;
+-  }
++.ds-docs__pager-link:hover {
++  color: var(--ds-color-text);
+ }
+-@media (max-width: 767px) {
+-  .ds-topmenu--rail .ds-topmenu__toggle {
+-    display: block;
++.ds-docs__pager-link:focus-visible {
++  color: var(--ds-color-primary);
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++  outline-offset: var(--ds-border-medium);
++}
++.ds-docs__pager-link[data-way='next'] {
++  grid-column: 2;
++  text-align: end;
++}
++.ds-docs__pager-way {
++  font-size: var(--ds-size-2);
++  font-variant-caps: small-caps;
++  color: var(--ds-color-text-muted);
++}
++@media (min-width: 900px) {
++  .ds-docs {
++    grid-template-columns: 16rem minmax(0, 1fr);
++    align-items: start;
+   }
+-  .ds-topmenu--rail:not([data-open]) .ds-topmenu__rail {
++  .ds-docs__menu-button {
+     display: none;
+   }
+-  .ds-topmenu--rail .ds-topmenu__rail {
++  .ds-docs__nav {
+     display: grid;
+-    gap: 0;
+   }
+-  .ds-topmenu--rail .ds-topmenu__link {
+-    inline-size: 100%;
++}
++@media (min-width: 1300px) {
++  .ds-docs:has(> .ds-docs__aside) {
++    grid-template-columns: 16rem minmax(0, 1fr) 13rem;
+   }
+-  .ds-topmenu--rail [data-current] {
++  .ds-docs__aside {
+     display: block;
+   }
+-  .ds-topmenu--rail .ds-topmenu__pages {
+-    display: grid;
+-    padding-inline: var(--ds-space-5) 0;
++  .ds-docs__toc-narrow {
++    display: none;
+   }
+ }
+-/* LOOK224 (D367): the phone menu (component 2, `PhoneMenu`) is a tab bar fixed to the foot of the window, as in a
+-   phone app: one slot per area, an icon over a short label, 44 px at least, the open area marked by `aria-current`
+-   (primary text and a bar along its top edge). It clears the home bar (`env(safe-area-inset-bottom)`). While it is
+-   on screen `--ds-tabbar-space` is its height: the page leaves that room at its foot, and the action bar, the key-hint
+-   bar and the bottom panels sit above it. A dialog or sheet (z dialog) and a toast (z toast) sit above it. Tokens only. */
+-:root:has(.ds-tabbar) {
+-  --ds-tabbar-space: calc(
+-    var(--ds-target-min) + var(--ds-space-4) + env(safe-area-inset-bottom)
+-  );
+-}
+-body:has(.ds-tabbar) {
+-  padding-block-end: var(--ds-tabbar-space);
+-}
+-.ds-tabbar {
+-  position: fixed;
+-  inset-inline: 0;
+-  inset-block-end: 0;
+-  z-index: var(--ds-z-menu);
+-  padding-block-end: env(safe-area-inset-bottom);
+-  background: var(--ds-color-surface);
+-  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+-}
+-.ds-tabbar__list {
+-  display: grid;
+-  grid-auto-flow: column;
+-  grid-auto-columns: minmax(0, 1fr);
++/* Component 138: card lines (CRSP767, prototype overview205 `p-ov-*`). One inline line per fact inside an overview
++   card: no small-caps label stack, no rule at the left. Tokens only. */
++.ds-count-line,
++.ds-quiet-line {
+   margin: 0;
+-  padding: 0;
+-  list-style: none;
+-}
+-.ds-tabbar__tab {
+-  display: flex;
+-  flex-direction: column;
+-  align-items: center;
+-  justify-content: center;
+-  gap: var(--ds-space-1);
+-  box-sizing: border-box;
+-  inline-size: 100%;
+-  min-inline-size: var(--ds-target-min);
+-  min-block-size: calc(var(--ds-target-min) + var(--ds-space-4));
+-  padding: var(--ds-space-1);
+-  font: inherit;
+-  font-size: var(--ds-size-2);
+-  color: var(--ds-color-text-muted);
+-  text-decoration: none;
+-  background: none;
+-  border: 0;
+-  border-block-start: var(--ds-border-thick) solid transparent;
+-  cursor: pointer;
+-}
+-.ds-tabbar__tab:visited {
+   color: var(--ds-color-text-muted);
++  font-size: var(--ds-size-1);
++  overflow-wrap: anywhere;
+ }
+-.ds-tabbar__tab[aria-current],
+-.ds-tabbar__tab[aria-current]:visited {
+-  color: var(--ds-color-primary);
++.ds-count-line__n {
++  color: var(--ds-color-text);
++  font-size: var(--ds-size-3);
+   font-weight: var(--ds-weight-bold);
+-  border-block-start-color: var(--ds-color-primary);
+-}
+-.ds-tabbar__tab:focus-visible {
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+-  outline-offset: calc(-1 * var(--ds-border-medium));
+-}
+-.ds-tabbar__label {
+-  max-inline-size: 100%;
+-  overflow: hidden;
+-  text-overflow: ellipsis;
+-  white-space: nowrap;
+-}
+-.ds-icon {
+-  flex: none;
+-  inline-size: var(--ds-icon-size);
+-  block-size: var(--ds-icon-size);
+-}
+-.ds-icon[data-size='nav'] {
+-  inline-size: calc(var(--ds-icon-size) * 1.375);
+-  block-size: calc(var(--ds-icon-size) * 1.375);
+ }
+-.ds-icon__knob {
+-  fill: var(--ds-color-surface);
+-}
+-/* What sits at the foot of the window rides above the bar. */
+-.ds-keyhints {
+-  inset-block-end: var(--ds-tabbar-space, 0px);
++.ds-count-line__item[data-tone='warning'],
++.ds-count-line__item[data-tone='warning'] .ds-count-line__n {
++  color: var(--ds-color-needs-you);
+ }
+-.ds-action-bar {
+-  inset-block-end: calc(var(--ds-keyhints-height, 0px) + var(--ds-tabbar-space, 0px));
++.ds-count-line__item[data-tone='danger'],
++.ds-count-line__item[data-tone='danger'] .ds-count-line__n {
++  color: var(--ds-color-problem);
+ }
+-.ds-action-bar[data-dock='foot'] {
+-  inset-block-end: calc(
+-    var(--ds-foot-height, var(--ds-keyhints-height, 0px)) + var(--ds-tabbar-space, 0px)
+-  );
++.ds-inline-facts {
++  display: grid;
++  grid-template-columns: auto minmax(0, 1fr);
++  gap: var(--ds-space-1) var(--ds-space-2);
++  align-items: center;
++  margin: 0;
++  font-size: var(--ds-size-1);
+ }
+-@media (max-width: 700px) {
+-  .ds-search-table .ds-side,
+-  .ds-detail {
+-    inset-block-end: var(--ds-tabbar-space, 0px);
+-  }
++.ds-inline-facts__row {
++  display: contents;
+ }
+-@media (max-width: 600px) {
+-  .ds-termhelp__panel {
+-    inset-block-end: var(--ds-tabbar-space, 0px);
+-  }
++.ds-inline-facts__name {
++  color: var(--ds-color-text-muted);
+ }
+-/* The More sheet of the tab bar (the shared PickerSheet): the other areas, one row each, then Commands and the version. */
+-.ds-phonemenu {
+-  display: grid;
+-  gap: var(--ds-space-3);
++.ds-inline-facts__value {
++  margin: 0;
++  min-inline-size: 0;
++  overflow-wrap: anywhere;
+ }
+-.ds-phonemenu__list {
++.ds-state-lines,
++.ds-unit-blocks {
+   display: grid;
++  gap: var(--ds-space-1);
+   margin: 0;
+   padding: 0;
+   list-style: none;
++  min-inline-size: 0;
+ }
+-.ds-phonemenu__area {
++/* One state column for every row, as wide as the longest state word (at least 7.5em): a long word such as
++   "not taking jobs" never runs under the link beside it. */
++.ds-state-lines {
++  grid-template-columns: minmax(7.5em, max-content) minmax(0, 1fr);
++  column-gap: var(--ds-space-2);
++}
++.ds-state-lines__row {
++  display: grid;
++  grid-column: 1 / -1;
++  grid-template-columns: subgrid;
++  align-items: baseline;
++  min-inline-size: 0;
++  font-size: var(--ds-size-1);
++}
++.ds-state-lines__body {
++  min-inline-size: 0;
++  overflow-wrap: anywhere;
++}
++.ds-unit-blocks__item {
++  display: grid;
++  grid-template-columns: minmax(0, 1fr) auto;
++  gap: 0 var(--ds-space-2);
++  align-items: baseline;
++  padding-block-end: var(--ds-space-1);
+   border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
++  font-size: var(--ds-size-1);
+ }
+-.ds-phonemenu__area > .ds-topmenu__link {
+-  display: flex;
+-  align-items: center;
+-  justify-content: flex-start;
+-  inline-size: 100%;
+-  box-sizing: border-box;
+-  min-block-size: var(--ds-target-min);
+-  padding-inline: var(--ds-space-2);
+-  font-weight: var(--ds-weight-bold);
+-  color: var(--ds-color-text);
++.ds-unit-blocks__item:last-child {
+   border-block-end: 0;
+-  border-inline-start: var(--ds-border-thick) solid transparent;
++  padding-block-end: 0;
+ }
+-.ds-phonemenu__area > .ds-topmenu__link[aria-current='page'] {
+-  color: var(--ds-color-primary);
+-  border-inline-start-color: var(--ds-color-primary);
++.ds-unit-blocks__head {
++  min-inline-size: 0;
++  overflow-wrap: anywhere;
+ }
+-.ds-phonemenu__foot {
++.ds-unit-blocks__aside {
++  justify-self: end;
++}
++.ds-unit-blocks__line {
++  grid-column: 1 / -1;
+   display: flex;
+   flex-wrap: wrap;
+-  align-items: center;
+-  gap: var(--ds-space-3);
++  gap: 0 var(--ds-space-3);
++  color: var(--ds-color-text-muted);
+ }
+-/* CRSP474: wizard steps variants, progress list and picture (component 4), the text form of the slot timeline
+-   (component 77) and the inline command palette (component 38). Tokens only; no colour or size of its own. */
+-.ds-wizard[data-steps-variant='list'] .ds-steps,
+-.ds-wizard[data-steps-variant='rail'] .ds-steps {
++
++/* BEGIN LOOK341 port parts (A1 layout and frame); only LOOK341 writes between these markers */
++/* END LOOK341 */
++
++/* BEGIN LOOK342 port parts (A2 pictures); only LOOK342 writes between these markers */
++/* END LOOK342 */
++
++/* BEGIN LOOK343 port parts (A3 timelines and logs); only LOOK343 writes between these markers */
++
++.ds-row-timeline__fold-all {
++  display: flex;
++  justify-content: flex-start;
++  min-inline-size: 0;
++}
++
++/* LOOK309: the pair sits in the ruler row, compact (a fine pointer; a touch screen keeps the 44 px target, UX-16). */
++@media (pointer: fine) {
++  .ds-row-timeline__axis .ds-expand-all {
++      flex-wrap: nowrap;
++      gap: var(--ds-space-1);
++    }
++  .ds-row-timeline__axis .ds-expand-all .ds-button {
++      min-block-size: var(--ds-size-4);
++      min-inline-size: 0;
++      padding-block: 0;
++      padding-inline: var(--ds-space-2);
++      font-size: var(--ds-size-caption);
++    }
++}
++
++.ds-row-timeline {
+   display: grid;
+-  grid-auto-flow: row;
+-  grid-auto-columns: auto;
+-  align-content: start;
++  grid-template-columns: minmax(0, 1fr);
++  gap: var(--ds-space-1);
++  min-inline-size: 0;
++  max-inline-size: 100%;
++  container-type: inline-size;
+ }
+-.ds-wizard[data-steps-variant='list'] .ds-steps__button,
+-.ds-wizard[data-steps-variant='rail'] .ds-steps__button {
+-  inline-size: 100%;
+-  text-align: start;
+-  border-block-end-width: 0;
+-  border-inline-start: var(--ds-border-medium) solid var(--ds-color-divider);
++
++.ds-row-timeline__axis,
++.ds-row-timeline__line {
++  display: grid;
++  grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 11ch;
++  gap: var(--ds-space-3);
++  align-items: center;
+ }
+-.ds-wizard[data-steps-variant='list']
+-  .ds-steps__item[data-standing='now']
+-  .ds-steps__button,
+-.ds-wizard[data-steps-variant='rail']
+-  .ds-steps__item[data-standing='now']
+-  .ds-steps__button {
+-  border-inline-start-color: var(--ds-color-primary);
++
++.ds-row-timeline__ticks {
++  position: relative;
++  block-size: var(--ds-size-4);
++  font-size: var(--ds-size-caption);
++  color: var(--ds-color-text-muted);
+ }
+-.ds-wizard[data-steps-variant='list']
+-  .ds-steps__item[data-standing='now']
+-  .ds-steps__button[data-failed],
+-.ds-wizard[data-steps-variant='rail']
+-  .ds-steps__item[data-standing='now']
+-  .ds-steps__button[data-failed] {
+-  border-inline-start-color: var(--ds-color-problem, currentColor);
++
++.ds-row-timeline__tick {
++  position: absolute;
++  inset-inline-start: var(--ds-rt-a);
++  transform: translateX(-50%);
++  white-space: nowrap;
++  font-variant-numeric: tabular-nums;
+ }
+-@media (min-width: 601px) {
+-  /* The rail sits beside the work from a tablet up; on a phone it is the list above it. */
+-  .ds-wizard[data-steps-variant='rail'] {
+-    grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr);
+-    column-gap: var(--ds-space-6);
+-  }
+-  .ds-wizard[data-steps-variant='rail'] > .ds-steps {
+-    grid-column: 1;
+-    grid-row: 1 / span 2;
+-  }
+-  .ds-wizard[data-steps-variant='rail'] > :not(.ds-steps) {
+-    grid-column: 2;
+-  }
++
++.ds-row-timeline__tick:first-child {
++  transform: none;
+ }
+-.ds-wizard__progress {
++
++.ds-row-timeline__tick[data-end] {
++  transform: translateX(-100%);
++}
++
++.ds-row-timeline__tick--now {
++  inset-inline-start: var(--ds-rt-now);
++  font-weight: var(--ds-weight-semibold);
++  color: var(--ds-color-text);
++}
++
++.ds-row-timeline__rows,
++.ds-row-timeline__jobs {
+   display: grid;
+-  gap: var(--ds-space-1);
++  grid-template-columns: minmax(0, 1fr);
+   margin: 0;
+   padding: 0;
+   list-style: none;
+ }
+-.ds-wizard__progress-row {
++
++.ds-row-timeline__run {
+   display: flex;
+-  flex-wrap: wrap;
++  align-items: center;
+   gap: var(--ds-space-2);
++  inline-size: 100%;
+   min-inline-size: 0;
++  padding: var(--ds-space-1) var(--ds-space-2);
++  font: inherit;
++  font-size: var(--ds-size-row);
++  text-align: start;
++  color: var(--ds-color-text);
++  background: var(--ds-color-page);
++  border: 0;
++  border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
++  cursor: pointer;
+ }
+-.ds-wizard__progress-row[data-status='active'] {
+-  font-weight: var(--ds-weight-bold);
++
++.ds-row-timeline__group + .ds-row-timeline__group .ds-row-timeline__run {
++  margin-block-start: var(--ds-space-2);
+ }
+-.ds-wizard__progress-row[data-status='later'],
+-.ds-wizard__progress-word {
++
++.ds-row-timeline__fold {
+   color: var(--ds-color-text-muted);
+ }
+-.ds-wizard__progress-detail {
+-  flex-basis: 100%;
++
++.ds-row-timeline__runname {
++  flex: 1 1 auto;
+   min-inline-size: 0;
+-  overflow-wrap: anywhere;
+-  color: var(--ds-color-text-muted);
++  overflow: hidden;
++  font-weight: var(--ds-weight-semibold);
++  text-overflow: ellipsis;
++  white-space: nowrap;
+ }
+-.ds-wizard__guide {
++
++.ds-row-timeline__runmeta {
++  flex: 0 1 auto;
++  min-inline-size: 0;
++  overflow: hidden;
++  font-size: var(--ds-size-caption);
+   color: var(--ds-color-text-muted);
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++.ds-row-timeline__line {
++  inline-size: 100%;
++  box-sizing: border-box;
++  padding: var(--ds-space-1) var(--ds-space-2);
++  /* The row is the control that opens the job: one row high, never under the touch target (UX-16; CRSP738). */
++  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
++  font: inherit;
++  font-size: var(--ds-size-row);
++  text-align: start;
++  color: var(--ds-color-text);
++  background: none;
++  border: 0;
++  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
++  cursor: pointer;
+ }
+-.ds-wizard__progress-row[data-status='failed'] .ds-wizard__progress-glyph {
+-  color: var(--ds-color-problem, currentColor);
++
++.ds-row-timeline__line:hover {
++  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+ }
+-.ds-wizard__picture {
+-  display: grid;
+-  justify-items: center;
+-  min-inline-size: 0;
+-  overflow: hidden;
++
++/* LOOK289: an open or picked row takes the scheme's tint (10%) and a 1 px primary border (40%), never a grey and never an accent bar. */
++.ds-row-timeline__job[data-open] .ds-row-timeline__line {
++  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
++  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+ }
+-.ds-timeline__text-axis {
++
++.ds-row-timeline__name {
+   display: flex;
+-  justify-content: space-between;
+   gap: var(--ds-space-2);
+-  margin: 0;
+-  color: var(--ds-color-text-muted);
+-}
+-.ds-timeline__text {
+-  display: grid;
+-  gap: var(--ds-space-1);
+-  margin: 0;
+-  padding: 0;
+-  list-style: none;
+   min-inline-size: 0;
+ }
+-.ds-timeline__text-row {
+-  display: grid;
+-  grid-template-columns: minmax(4rem, 8rem) minmax(0, 1fr);
+-  gap: var(--ds-space-2);
+-  align-items: baseline;
+-}
+-.ds-timeline__cells {
+-  display: flex;
++
++.ds-row-timeline__label {
+   min-inline-size: 0;
+   overflow: hidden;
+-  font-family: var(--ds-font-mono, monospace);
+-  line-height: 1;
+-}
+-.ds-timeline__cell {
+-  flex: 1 1 0;
+-  min-inline-size: 0;
+-  text-align: center;
+-  color: var(--ds-color-text-muted);
+-}
+-.ds-timeline__cell[data-state] {
+-  color: var(--ds-color-text);
++  text-overflow: ellipsis;
++  white-space: nowrap;
+ }
+-.ds-timeline__cell[data-now] {
+-  font-weight: var(--ds-weight-bold);
+-  text-decoration: underline;
++
++.ds-row-timeline__glyph {
++  color: var(--ds-color-primary);
+ }
+-.ds-palette {
+-  position: relative;
++
++/* LOOK281: a line with a second and third text line (a job: its run, then where it runs). */
++.ds-row-timeline__text {
+   display: grid;
+-  gap: var(--ds-space-1);
+   min-inline-size: 0;
+ }
+-.ds-palette[data-placement='inline'] > .ds-results {
+-  position: absolute;
+-  inset-block-start: 100%;
+-  inset-inline: 0;
+-  z-index: 1;
+-  background: var(--ds-color-surface, Canvas);
+-  border: var(--ds-border-thin, 1px) solid var(--ds-color-divider);
+-}
+-/* ---------------------------------------------------------------------------------------------------------------
+-   CRSP473: Pane, Stat tile, meters, Spark and Action bar extensions (components 8, 58, 79, 80, 85, 48). Every rule
+-   needs an attribute or class that only the new props write, so a part without them draws as before.
+-   --------------------------------------------------------------------------------------------------------------- */
+-/* Pane: the command that reads the pane sits on the top border at the right; the key digit is raised before the title. */
+-.ds-pane__cli {
+-  position: absolute;
+-  inset-block-start: 0;
+-  inset-inline-end: var(--ds-space-3);
+-  max-inline-size: calc(100% - var(--ds-space-5));
+-  padding-inline: var(--ds-space-1);
+-  transform: translateY(-50%);
++
++.ds-row-timeline__sub {
++  min-inline-size: 0;
+   overflow: hidden;
+-  font-family: var(--ds-font-mono);
+-  font-size: var(--ds-size-2);
+-  line-height: var(--ds-line-height-tight);
++  font-size: var(--ds-size-caption);
+   color: var(--ds-color-text-muted);
+   text-overflow: ellipsis;
+   white-space: nowrap;
+-  background: var(--ds-color-page);
+ }
+-.ds-pane__number {
+-  margin-inline-end: var(--ds-space-1);
++
++.ds-row-timeline__value {
++  font-size: var(--ds-size-row);
+   color: var(--ds-color-text-muted);
++  text-align: end;
++  white-space: nowrap;
++  font-variant-numeric: tabular-nums;
+ }
+-/* A folded pane: one summary line (the native disclosure: Enter and Space open it, the state is announced). */
+-.ds-pane__fold > summary {
+-  min-block-size: var(--ds-target-min);
+-  /* list-item keeps the disclosure marker: flex or grid here drops it and the summary reads as plain text (CRSP704). */
+-  display: list-item;
+-  /* The label sits in the middle of the touch target. */
+-  align-content: center;
+-  cursor: pointer;
++
++.ds-row-timeline__track {
++  position: relative;
++  block-size: var(--ds-size-4);
++  border-inline: var(--ds-border-thin) solid var(--ds-color-divider);
+ }
+-.ds-pane__fold > summary::marker {
+-  color: var(--ds-color-text-muted);
++
++.ds-row-timeline[data-now] .ds-row-timeline__track::after {
++  content: '';
++  position: absolute;
++  inset-block: calc(var(--ds-space-1) * -1);
++  inset-inline-start: var(--ds-rt-now);
++  border-inline-start: var(--ds-border-medium) dashed var(--ds-color-text);
+ }
+-.ds-pane__fold > .ds-pane__body {
+-  padding-block-start: var(--ds-space-2);
++
++.ds-row-timeline__wait,
++.ds-row-timeline__bar {
++  position: absolute;
++  inset-block: var(--ds-space-1);
+ }
+-/* Pane tone, in every theme: the border and the title take the state colour; focus still wins on the border. */
+-.ds-pane[data-tone='ok']:not(:focus-within) {
+-  border-color: var(--ds-color-done);
++
++.ds-row-timeline__wait {
++  inset-inline-start: var(--ds-rt-a);
++  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-b) - var(--ds-rt-a)));
+ }
+-.ds-pane[data-tone='note']:not(:focus-within) {
+-  border-color: var(--ds-color-note);
++
++/* LOOK309 (D540): the Waiting sample of the legend (StateSwatch) is drawn by this same rule. */
++.ds-row-timeline__wait,
++.ds-state-swatch[data-status='waiting'] .ds-state-swatch__mark {
++  background: repeating-linear-gradient(
++    135deg,
++    var(--ds-color-needs-you) 0 var(--ds-border-medium),
++    transparent var(--ds-border-medium) var(--ds-space-2)
++  );
++  border-block: var(--ds-border-thin) dashed var(--ds-color-needs-you);
+ }
+-.ds-pane[data-tone='needs']:not(:focus-within) {
+-  border-color: var(--ds-color-needs-you);
++
++.ds-row-timeline__bar {
++  inset-inline-start: var(--ds-rt-b);
++  inline-size: max(var(--ds-border-medium), calc(var(--ds-rt-c) - var(--ds-rt-b)));
++  background: var(--ds-color-running);
+ }
+-.ds-pane[data-tone='problem']:not(:focus-within) {
+-  border-color: var(--ds-color-problem);
++
++.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__bar,
++.ds-state-swatch[data-status='ok'] .ds-state-swatch__mark {
++  background: var(--ds-color-done);
+ }
+-.ds-pane[data-tone='accent']:not(:focus-within) {
+-  border-color: var(--ds-color-accent);
++
++.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar,
++.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark {
++  background: var(--ds-color-problem);
+ }
+-.ds-pane[data-tone='quiet']:not(:focus-within) {
+-  border-color: var(--ds-color-text-muted);
++
++.ds-row-timeline__job[data-status='off'] .ds-row-timeline__bar {
++  background: var(--ds-color-neutral);
+ }
+-.ds-pane[data-tone='ok'] > .ds-pane__title {
+-  color: var(--ds-color-done);
++
++.ds-row-timeline__job[data-status='info'] .ds-row-timeline__bar {
++  background: var(--ds-color-note);
+ }
+-.ds-pane[data-tone='note'] > .ds-pane__title {
+-  color: var(--ds-color-note);
++
++.ds-row-timeline__job[data-forecast] .ds-row-timeline__bar,
++.ds-state-swatch[data-forecast] .ds-state-swatch__mark {
++  background: none;
++  border: var(--ds-border-thin) dashed var(--ds-color-text-muted);
+ }
+-.ds-pane[data-tone='needs'] > .ds-pane__title {
++
++.ds-row-timeline__job[data-status='ok'] .ds-row-timeline__glyph {
++  color: var(--ds-color-done);
++}
++
++.ds-row-timeline__job[data-status='waiting'] .ds-row-timeline__glyph {
+   color: var(--ds-color-needs-you);
+ }
+-.ds-pane[data-tone='problem'] > .ds-pane__title {
++
++.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__glyph {
+   color: var(--ds-color-problem);
+ }
+-.ds-pane[data-tone='accent'] > .ds-pane__title {
+-  color: var(--ds-color-accent);
+-}
+-.ds-pane[data-tone='quiet'] > .ds-pane__title {
+-  color: var(--ds-color-text-muted);
++
++.ds-row-timeline__job[data-status='running'] .ds-row-timeline__glyph {
++  color: var(--ds-color-running);
+ }
+-/* Stat tile: the note line, the tone glyph and the big number. */
+-.ds-stat__note {
+-  overflow-wrap: anywhere;
+-  color: var(--ds-color-text-muted);
++
++.ds-row-timeline__job[data-status='off'] .ds-row-timeline__glyph {
++  color: var(--ds-color-neutral);
+ }
+-.ds-stat__glyph {
+-  color: var(--ds-color-text);
++
++.ds-row-timeline__detail {
++  padding: var(--ds-space-2) var(--ds-space-3);
++  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
++  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+ }
+-/* The link as a visible line, for a layout that asks for it (LayoutInfo.statTile). */
+-.ds-stat__go {
+-  overflow-wrap: anywhere;
+-  color: var(--ds-color-text-muted);
++
++/* LOOK297: the log tools at the head of a timeline whose rows open to logs, and a flat timeline (no axis, no bars). */
++.ds-row-timeline > .ds-job-log__tools {
++  margin-block-end: var(--ds-space-2);
+ }
+-.ds-stat[data-size='big'] .ds-stat__value {
+-  font-size: calc(var(--ds-size-6) * 1.5);
++
++.ds-row-timeline[data-flat] .ds-row-timeline__line {
++  grid-template-columns: minmax(0, 1fr) auto;
+ }
+-/* Meters: the budget mark is the right edge of the cell where the budget ends; the dots form follows Graphs. */
+-.ds-segs__cell[data-budget='end'] {
+-  box-shadow: inset calc(-1 * var(--ds-border-medium)) 0 0 var(--ds-color-text);
++
++.ds-row-timeline[data-flat] .ds-row-timeline__track {
++  display: none;
+ }
+-/* The dots form (opt-in `dots`): braille dots drawn beside the blocks, shown instead of them when Graphs is Dots.
+-   Without the prop the bar stays blocks in every setting (owner, 27 Nov). */
+-.ds-meterform {
+-  display: contents;
++
++/* LOOK297: a step's log lines under its row: full width, the log's own page colour, no padding (the lines have theirs). */
++.ds-row-timeline__detail[data-wide] {
++  padding: 0;
++  background: var(--ds-color-page);
+ }
+-.ds-meterform__dots {
+-  display: none;
++
++.ds-row-timeline__links {
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--ds-space-4);
++  margin: var(--ds-space-2) 0 0;
+ }
+-[data-graphs='dotted'] .ds-meterform__blocks {
+-  display: none;
++
++.ds-row-timeline__words {
++  margin: 0;
+ }
+-[data-graphs='dotted'] .ds-meterform__dots {
+-  display: contents;
++
++.ds-row-timeline__legend {
++  margin: 0;
++  font-size: var(--ds-size-caption);
++  color: var(--ds-color-text-muted);
+ }
+-.ds-dotbar {
+-  display: inline-flex;
+-  align-items: center;
+-  color: var(--ds-color-done);
+-  white-space: pre;
++
++@media (pointer: coarse) {
++  .ds-row-timeline__line,
++  .ds-row-timeline__run {
++      min-block-size: var(--ds-target-min);
++    }
+ }
+-.ds-dotbar__cell[data-fill='empty'] {
+-  color: var(--ds-color-divider);
++
++@container (max-inline-size: 559px) {
++  .ds-row-timeline__axis,
++  .ds-row-timeline__line {
++      grid-template-columns: minmax(0, 1fr) auto;
++      gap: 0 var(--ds-space-2);
++    }
++  .ds-row-timeline__axis > span:first-child:not(.ds-row-timeline__fold-all),
++  .ds-row-timeline__axis > span:last-child {
++      display: none;
++    }
++  .ds-row-timeline__axis > .ds-row-timeline__fold-all {
++      grid-column: 1 / -1;
++      align-items: center;
++      /* As high as the Full screen button at the corner of the view, so the ticks below never sit under it. */
++      min-block-size: var(--ds-target-min);
++    }
++  .ds-row-timeline__ticks {
++      grid-column: 1 / -1;
++    }
++  .ds-row-timeline__track {
++      grid-column: 1 / -1;
++      grid-row: 2;
++    }
++  .ds-row-timeline__tick:not(:first-child):not(.ds-row-timeline__tick--now) {
++      display: none;
++    }
+ }
+-.ds-dotbar__cell[data-budget='end'] {
+-  box-shadow: inset calc(-1 * var(--ds-border-medium)) 0 0 var(--ds-color-text);
++
++.ds-row-timeline {
++  background: var(--ds-color-surface);
+ }
+-.ds-meter[data-level='warn'] .ds-dotbar,
+-.ds-segmeter[data-level='warn'] .ds-dotbar {
+-  color: var(--ds-color-needs-you);
++
++.ds-row-timeline__job[data-selected] .ds-row-timeline__line {
++  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
++  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+ }
+-.ds-meter[data-level='bad'] .ds-dotbar,
+-.ds-segmeter[data-level='bad'] .ds-dotbar {
+-  color: var(--ds-color-problem);
++
++/* LOOK292: the picked job of a run, as a header row (its steps under it, its log below). */
++.ds-row-timeline__group[data-selected] > .ds-row-timeline__run {
++  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
++  box-shadow: inset 0 0 0 var(--ds-border-thin) color-mix(in srgb, var(--ds-color-primary) 40%, transparent);
+ }
+-.ds-meter[data-over] .ds-meter__text,
+-.ds-segmeter[data-over] .ds-segmeter__text {
+-  color: var(--ds-color-problem);
++
++.ds-row-timeline__group[data-run] > .ds-row-timeline__run:hover {
++  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
+ }
+-/* Spark: the last block pulses while the values still arrive. Reduced motion: it stays still. */
+-@keyframes ds-spark-live {
+-  50% {
+-    opacity: 0.35;
+-  }
++
++a.ds-row-timeline__line {
++  text-decoration: none;
+ }
+-@media (prefers-reduced-motion: no-preference) {
+-  .ds-spark[data-live] .ds-spark__live {
+-    animation: ds-spark-live 1.2s ease-in-out infinite;
+-  }
++
++/* LOOK268 (ported from the prototype's proto.css, run header of RowTimeline): the run header row is the PARENT of the job rows under it. No box per run; the run bar (first job start to last job end, or now) on the header row itself, the jobs nested behind
++   a tree rule with a connector at each row, a caret that folds them. Tokens only. */
++.ds-row-timeline__group[data-run] {
++  border: 0;
++  background: none;
+ }
+-/* Action bar, dock foot: across the whole window, directly above the layout's status line (--ds-foot-height). */
+-.ds-action-bar[data-dock='foot'] {
+-  inset-block-end: var(--ds-foot-height, var(--ds-keyhints-height, 0px));
+-  padding-inline: var(--ds-page-gutter);
++
++/* Owner 10 Dec ("too many boxes"): no box per run; one rule between runs, the open run's jobs on the surface tone. */
++/* Owner 10 Dec: the runs are told apart by alternate shading (the run's two lines read as one band), not by rules. */
++.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
++  margin-block-start: 0;
+ }
+-.ds-frame > .ds-bar-slot > .ds-action-bar[data-dock='foot'] {
+-  inline-size: 100%;
+-  max-inline-size: none;
+-  margin-inline: 0;
++
++.ds-row-timeline__group[data-run]:nth-child(even) {
++  background: color-mix(in srgb, var(--ds-color-accent) 9%, var(--ds-color-surface));
+ }
+-/* CRSP470 Settings, Look: Text size choice (105), Theme swatch (95), Layout picker (94). Tokens only. */
+-.ds-textsize {
++
++.ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
++  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
++}
++
++.ds-row-timeline__group[data-run] > .ds-row-timeline__run {
+   display: grid;
+-  gap: var(--ds-space-3);
+-  justify-items: center;
++  grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 11ch;
++  gap: 0 var(--ds-space-3);
++  margin-block-start: 0;
++  padding: 0 var(--ds-space-2) var(--ds-space-2);
++  background: none;
++  border: 0;
+ }
+-.ds-textsize__row {
+-  display: flex;
+-  gap: var(--ds-space-2);
+-  justify-content: center;
++
++.ds-row-timeline__group[data-run]:not([data-folded]) {
++  border-block: var(--ds-border-thin) solid var(--ds-color-divider);
+ }
+-.ds-textsize__line {
++
++.ds-row-timeline__head {
+   display: flex;
++  align-items: center;
+   gap: var(--ds-space-2);
+-  justify-content: center;
++  min-inline-size: 0;
+ }
+-.ds-textsize__button {
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  inline-size: 4.875rem;
+-  block-size: 3.25rem;
+-  box-sizing: border-box;
+-  padding: 0;
+-  font-family: inherit;
+-  line-height: 1;
+-  color: var(--ds-color-text);
+-  background: var(--ds-color-surface);
+-  border: var(--ds-border-thin) solid var(--ds-color-border);
+-  border-radius: var(--ds-radius-2);
+-  cursor: pointer;
++
++/* Owner 10 Dec: one size and one centre line for caret, status, repo and run name; the link keeps its 44 px target. */
++.ds-row-timeline__head > .ds-status,
++.ds-row-timeline__head > .ds-row-timeline__lead,
++.ds-row-timeline__head > .ds-row-timeline__runname {
++  font-size: var(--ds-size-row);
+ }
+-.ds-textsize__button[data-step='70'] {
+-  font-size: calc(var(--ds-size-2) * 0.7);
++
++.ds-row-timeline__head > .ds-row-timeline__runname {
++  display: block;
++  line-height: var(--ds-target-min);
++  flex: 0 1 auto;
++  min-inline-size: 0;
++  overflow: hidden;
++  text-align: start;
++  text-overflow: ellipsis;
++  white-space: nowrap;
+ }
+-.ds-textsize__button[data-step='80'] {
+-  font-size: calc(var(--ds-size-2) * 0.8);
++
++.ds-row-timeline__head > .ds-row-timeline__lead {
++  flex: 0 1 auto;
++  max-inline-size: 45%;
+ }
+-.ds-textsize__button[data-step='90'] {
+-  font-size: calc(var(--ds-size-2) * 0.9);
++
++.ds-row-timeline__aside {
++  flex: none;
++  margin-inline-start: auto;
++  font-size: var(--ds-size-caption);
++  color: var(--ds-color-text-muted);
++  white-space: nowrap;
+ }
+-.ds-textsize__button[data-step='100'] {
+-  font-size: var(--ds-size-2);
++
++@container (max-inline-size: 559px) {
++  .ds-row-timeline__aside {
++      display: none;
++    }
++  .ds-row-timeline__head {
++      flex-wrap: wrap;
++      row-gap: 0;
++    }
++  .ds-row-timeline__head > .ds-row-timeline__runname {
++      flex-basis: 100%;
++    }
++  .ds-row-timeline__head > .ds-row-timeline__lead {
++      max-inline-size: none;
++    }
++  .ds-row-timeline__lead::after {
++      content: none;
++    }
+ }
+-.ds-textsize__button[data-step='110'] {
+-  font-size: calc(var(--ds-size-2) * 1.1);
++
++.ds-row-timeline__head > .ds-status::after,
++.ds-row-timeline__lead::after {
++  content: ' ›';
++  color: var(--ds-color-text-muted);
+ }
+-.ds-textsize__button[data-step='120'] {
+-  font-size: calc(var(--ds-size-2) * 1.2);
++
++.ds-row-timeline__caret {
++  flex: none;
++  padding: 0;
++  font: inherit;
++  background: none;
++  border: 0;
++  cursor: pointer;
++  inline-size: var(--ds-size-4);
++  text-align: center;
++  color: var(--ds-color-text);
+ }
+-.ds-textsize__button[data-step='130'] {
+-  font-size: calc(var(--ds-size-2) * 1.3);
++
++.ds-row-timeline__lead {
++  flex: 0 1 auto;
++  min-inline-size: 0;
++  overflow: hidden;
++  font-weight: var(--ds-weight-semibold);
++  color: var(--ds-color-text);
++  text-overflow: ellipsis;
++  white-space: nowrap;
+ }
+-.ds-textsize__button:hover {
+-  border-color: var(--ds-color-primary);
++
++.ds-row-timeline__runfoot {
++  display: contents;
+ }
+-.ds-textsize__button:focus-visible {
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+-  outline-offset: 2px;
++
++.ds-row-timeline__head {
++  grid-column: 1 / -1;
+ }
+-.ds-textsize__button[aria-checked='true'] {
+-  color: var(--ds-color-on-primary);
+-  background: var(--ds-color-primary);
+-  border-color: var(--ds-color-primary);
++
++.ds-row-timeline__runfoot > .ds-row-timeline__runmeta {
++  grid-column: 1;
++  grid-row: 2;
++  /* Where a job runs (line 2) is never cut with an ellipsis: it has the wider column and wraps when it must. */
++  overflow: visible;
++  overflow-wrap: anywhere;
++  text-overflow: clip;
++  white-space: normal;
+ }
+-.ds-textsize__sample {
+-  margin: 0;
+-  text-align: center;
++
++.ds-row-timeline__runtrack {
++  grid-column: 2;
++  grid-row: 2;
+ }
+-@media (max-width: 899px) {
+-  .ds-textsize__row {
+-    flex-direction: column;
+-    align-items: center;
+-  }
++
++.ds-row-timeline__runvalue {
++  grid-column: 3;
++  grid-row: 2;
++  font-size: var(--ds-size-row);
++  font-weight: var(--ds-weight-semibold);
++  text-align: end;
++  white-space: nowrap;
++  font-variant-numeric: tabular-nums;
+ }
+-.ds-theme-swatch {
+-  display: grid;
+-  gap: var(--ds-space-1);
+-  padding: var(--ds-space-2);
++
++.ds-row-timeline__runtrack {
++  block-size: var(--ds-size-5);
++}
++
++.ds-row-timeline__runbar {
++  position: absolute;
++  inset-block: var(--ds-space-1);
++  inset-inline-start: var(--ds-rt-b);
++  inline-size: max(var(--ds-border-thick), calc(var(--ds-rt-c) - var(--ds-rt-b)));
+   box-sizing: border-box;
+-  min-inline-size: 0;
+-  color: var(--ds-color-text);
+-  background: var(--ds-color-page);
+-  border: var(--ds-border-thin) solid var(--ds-color-divider);
+-  border-radius: var(--ds-radius-1);
+-  font-family: var(--ds-font-mono);
+-  font-size: var(--ds-size-1);
++  background: var(--ds-color-running);
++  border-inline: var(--ds-border-thick) solid var(--ds-color-text);
++  border-block-end: var(--ds-border-medium) solid var(--ds-color-text);
+ }
+-.ds-theme-swatch__chips {
+-  display: flex;
+-  flex-wrap: wrap;
+-  align-items: center;
+-  gap: var(--ds-space-1);
++
++.ds-row-timeline__runtrack[data-status='ok'] .ds-row-timeline__runbar {
++  background: var(--ds-color-done);
+ }
+-.ds-theme-swatch__text {
+-  color: var(--ds-color-text);
++
++.ds-row-timeline__runtrack[data-status='failed'] .ds-row-timeline__runbar {
++  background: var(--ds-color-problem);
+ }
+-.ds-theme-swatch__label {
+-  color: var(--ds-color-text);
++
++.ds-row-timeline__runtrack[data-status='off'] .ds-row-timeline__runbar {
++  background: var(--ds-color-neutral);
+ }
+-.ds-layout-picker {
+-  display: grid;
+-  /* CRSP658: small cards of one fixed width, about five to a row at 1300 px, the same size in every layout. */
+-  grid-template-columns: repeat(auto-fill, 14rem);
+-  justify-content: start;
+-  gap: var(--ds-space-3);
++
++.ds-row-timeline__runtrack[data-status='waiting'] .ds-row-timeline__runbar {
++  background: repeating-linear-gradient(
++    135deg,
++    var(--ds-color-needs-you) 0 var(--ds-border-medium),
++    transparent var(--ds-border-medium) var(--ds-space-2)
++  );
++  border-block-start: var(--ds-border-thin) dashed var(--ds-color-needs-you);
+ }
+-.ds-layout-picker[data-variant='rows'] {
+-  grid-template-columns: minmax(0, 1fr);
++
++/* LOOK291: a row with nothing more to show is plain: no hover, no press, no open state. */
++.ds-row-timeline__line[data-plain] {
++  cursor: default;
+ }
+-.ds-layout-picker > p {
+-  grid-column: 1 / -1;
++
++.ds-row-timeline__line[data-plain]:hover {
++  background: none;
+ }
+-.ds-layout-card {
+-  display: grid;
+-  gap: var(--ds-space-2);
+-  align-content: start;
+-  padding: var(--ds-space-3);
+-  box-sizing: border-box;
+-  min-inline-size: 0;
+-  min-block-size: var(--ds-target-min);
+-  font: inherit;
+-  text-align: start;
+-  color: var(--ds-color-text);
+-  background: var(--ds-color-surface);
+-  border: var(--ds-border-thin) solid var(--ds-color-border);
+-  border-radius: var(--ds-radius-2);
+-  cursor: pointer;
++
++.ds-row-timeline__runtrack[data-live] .ds-row-timeline__runbar {
++  border-inline-end-style: dashed;
+ }
+-.ds-layout-card:hover {
+-  border-color: var(--ds-color-primary);
++
++/* The jobs: indented under the header, a tree rule on the left, a connector into each row. */
++.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs {
++  margin-inline-start: var(--ds-space-4);
++  padding-block: var(--ds-space-1);
++  border-inline-start: var(--ds-border-medium) solid var(--ds-color-border);
+ }
+-.ds-layout-card:focus-visible {
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+-  outline-offset: 2px;
++
++.ds-row-timeline__group[data-run] > .ds-row-timeline__jobs > .ds-row-timeline__job {
++  position: relative;
++}
++
++.ds-row-timeline__group[data-run]
++  > .ds-row-timeline__jobs
++  > .ds-row-timeline__job::before {
++  content: '';
++  position: absolute;
++  inset-block-start: 50%;
++  inset-inline-start: 0;
++  inline-size: var(--ds-space-2);
++  border-block-start: var(--ds-border-medium) solid var(--ds-color-border);
++  pointer-events: none;
++}
++
++.ds-row-timeline__group[data-run]
++  > .ds-row-timeline__jobs
++  > .ds-row-timeline__job
++  > .ds-row-timeline__line {
++  padding-inline-start: var(--ds-space-3);
+ }
+-.ds-layout-card[aria-pressed='true'] {
+-  border: var(--ds-border-medium) solid var(--ds-color-primary);
+-  padding: calc(var(--ds-space-3) - var(--ds-border-width));
++
++@container (max-inline-size: 559px) {
++  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
++      grid-template-columns: minmax(0, 1fr) auto;
++      gap: var(--ds-space-1) var(--ds-space-2);
++    }
++  .ds-row-timeline__group[data-run] > .ds-row-timeline__run > .ds-row-timeline__runtrack {
++      grid-column: 1 / -1;
++      grid-row: 3;
++    }
++  .ds-row-timeline__runvalue {
++      grid-column: 2;
++    }
+ }
+-.ds-layout-card__picture {
+-  display: block;
+-  min-inline-size: 0;
+-  aspect-ratio: 3 / 2;
+-  overflow: hidden;
+-  pointer-events: none;
++
++/* LOOK268: a waiting job's time ("waits 1 min 13 s") needs more than 11ch on the wide grid; axis, job rows and run header share it. */
++@container (min-inline-size: 560px) {
++  .ds-row-timeline__axis,
++  .ds-row-timeline__line,
++  .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
++      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 17ch;
++    }
+ }
+-.ds-layout-card__picture > * {
+-  display: block;
+-  inline-size: 100%;
+-  block-size: 100%;
++
++/* LOOK211: the job log part (JobLog.tsx; first drawn by LOOK201): GitHub-like steps and log lines. Tokens only.
++   One type scale with the row timeline: step rows and their times use --ds-size-row, log lines (code) --ds-size-code.
++   No inner scrollbar: the lines flow with the page and long lines wrap. */
++.ds-job-log {
++  display: flex;
++  flex-direction: column;
++  gap: var(--ds-space-2);
++  min-width: 0;
+ }
+-.ds-layout-card__text {
+-  display: grid;
+-  gap: var(--ds-space-1);
+-  min-inline-size: 0;
++
++.ds-job-log__head {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: var(--ds-space-2) var(--ds-space-3);
+ }
+-.ds-layout-card__name {
+-  font-weight: 700;
++
++.ds-job-log__title {
++  margin: 0;
++  font-size: var(--ds-size-3);
+ }
+-.ds-layout-card__line {
++
++.ds-job-log__sub,
++.ds-job-log__count {
+   color: var(--ds-color-text-muted);
+ }
+-.ds-layout-card__mark {
+-  font-weight: 700;
+-}
+-.ds-layout-picker[data-variant='rows'] .ds-layout-card {
+-  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
++
++.ds-job-log__tools {
++  display: flex;
++  flex-wrap: wrap;
+   align-items: center;
++  gap: var(--ds-space-2);
++  margin-left: auto;
+ }
+-@media (max-width: 599px) {
+-  .ds-layout-picker[data-variant='cards'] {
+-    grid-template-columns: repeat(2, minmax(0, 1fr));
+-  }
++
++.ds-job-log__empty {
++  margin: 0;
++  color: var(--ds-color-text-muted);
+ }
+-@media (max-width: 374px) {
+-  .ds-layout-picker[data-variant='cards'] {
+-    grid-template-columns: minmax(0, 1fr);
+-  }
++
++.ds-job-log__steps {
++  list-style: none;
++  margin: 0;
++  padding: 0;
++  border: var(--ds-border-thin) solid var(--ds-color-border);
+ }
+-/* RELEASE-89 (CRSP499): the progress words of a wizard carry a repository name; a long one breaks instead of
+-   making the page scroll sideways at 360 px (UX-12). */
+-.ds-wizard .ds-text,
+-.ds-wizard [role='status'],
+-.ds-wizard .ds-progress {
+-  min-inline-size: 0;
+-  overflow-wrap: anywhere;
++
++.ds-job-log__step {
++  border-bottom: var(--ds-border-thin) solid var(--ds-color-divider);
+ }
+-/* Component 106: choice chips (CRSP518). A real radio group; the chosen chip has three marks: accent border, filled
+-   dot and bold words (UX-17). Chips wrap between chips, never inside one (UX-16, UX-107). */
+-fieldset.ds-chips {
++
++.ds-job-log__step:last-child {
++  border-bottom: 0;
++}
++
++.ds-job-log__step-head {
+   display: grid;
++  grid-template-columns: 1.5em minmax(0, 1fr) auto 1.5em;
+   gap: var(--ds-space-2);
+-  min-inline-size: 0;
+-  margin: 0;
+-  padding: 0;
++  box-sizing: border-box;
++  align-items: center;
++  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
++  width: 100%;
++  padding: var(--ds-space-1) var(--ds-space-2);
+   border: 0;
++  /* the same 1px line as a timeline row, so both rows are one height */
++  border-block-end: var(--ds-border-thin) solid transparent;
++  background: transparent;
++  color: inherit;
++  font: inherit;
++  font-size: var(--ds-size-row);
++  text-align: left;
++  cursor: pointer;
+ }
+-.ds-chips__label {
+-  padding: 0;
+-  margin-block-end: var(--ds-space-1);
++
++.ds-job-log__step-head:disabled {
++  cursor: default;
++  color: var(--ds-color-text-inactive);
++}
++
++.ds-job-log__step[data-kind='failed'] .ds-job-log__step-head {
++  color: var(--ds-color-problem);
++  font-weight: var(--ds-weight-semibold);
++}
++
++.ds-job-log__step[data-open] > .ds-job-log__step-head {
++  background: var(--ds-color-page);
++}
++
++.ds-job-log__step-time {
+   color: var(--ds-color-text-muted);
+-  font-size: var(--ds-size-2);
+-  font-variant-caps: small-caps;
+-  letter-spacing: 0.04em;
++  font-variant-numeric: tabular-nums;
+ }
+-.ds-chips__row {
++
++.ds-job-log__lines {
++  padding: var(--ds-space-1) 0;
++  background: var(--ds-color-page);
++  border-top: var(--ds-border-thin) solid var(--ds-color-divider);
++  font-family: var(--ds-font-mono);
++  font-size: var(--ds-size-code);
++}
++
++.ds-job-log__line {
+   display: flex;
+-  flex-wrap: wrap;
+   gap: var(--ds-space-2);
+-  min-inline-size: 0;
+-}
+-/* LOOK226: the size and border come from the one compact chip (component 12); a choice chip holds its radio dot. */
+-/* The whole chip is the radio's label and hit area, so the dot is drawn at icon size inside the compact chip. */
+-.ds-chip > .ds-radio {
+-  inline-size: var(--ds-icon-size);
+-  block-size: var(--ds-icon-size);
+-}
+-.ds-chip > .ds-radio::before {
+-  inset: 0;
++  padding: 0 var(--ds-space-2);
+ }
+-.ds-chip:has(input:focus-visible) {
+-  outline: var(--ds-focus-width) solid var(--ds-color-focus);
+-  outline-offset: var(--ds-focus-offset);
++
++.ds-job-log__line[data-in-group] {
++  padding-left: var(--ds-space-5);
+ }
+-.ds-chip[data-selected] {
+-  /* D397: as the selected compact chip, the primary a little toward the text ink. */
+-  color: color-mix(
+-    in srgb,
+-    var(--ds-color-primary) var(--ds-chip-on-ink-mix),
+-    var(--ds-color-text)
+-  );
+-  background: color-mix(in srgb, var(--ds-color-primary) 10%, transparent);
+-  border-color: var(--ds-color-primary);
+-  outline: var(--ds-border-thin) solid var(--ds-color-primary);
+-  outline-offset: calc(var(--ds-border-thin) * -2);
+-  font-weight: var(--ds-weight-bold);
++
++.ds-job-log__no {
++  flex: none;
++  min-width: 3.5ch;
++  text-align: right;
++  color: var(--ds-color-text-muted);
++  text-decoration: none;
++  user-select: none;
+ }
+-.ds-chip[data-disabled] {
+-  border-style: dashed;
++
++.ds-job-log__ts {
++  flex: none;
+   color: var(--ds-color-text-muted);
+-  cursor: not-allowed;
+ }
+-.ds-chips[aria-invalid] .ds-chip:not([data-selected]) {
+-  border-color: var(--ds-color-problem);
++
++.ds-job-log__text {
++  min-width: 0;
++  white-space: pre-wrap;
++  overflow-wrap: anywhere;
+ }
+-/* LOOK199: card grid with 2 or 3 equal columns, or a 3 to 2 split; one column under 1100 px. */
+-.ds-card-grid[data-columns='2'] {
+-  grid-template-columns: repeat(2, minmax(0, 1fr));
++
++.ds-job-log__text--group {
++  border: 0;
++  background: transparent;
++  color: inherit;
++  font: inherit;
++  font-weight: var(--ds-weight-semibold);
++  text-align: left;
++  padding: 0;
++  cursor: pointer;
+ }
+-.ds-card-grid[data-columns='3'] {
+-  grid-template-columns: repeat(3, minmax(0, 1fr));
++
++.ds-job-log__tri {
++  display: inline-block;
++  width: 1.4em;
++  color: var(--ds-color-text-muted);
+ }
+-.ds-card-grid[data-columns='split'] {
+-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
++
++.ds-job-log__gcount {
++  color: var(--ds-color-text-muted);
++  font-weight: var(--ds-weight-regular);
+ }
+-@media (max-width: 1099px) {
+-  .ds-card-grid[data-columns='2'],
+-  .ds-card-grid[data-columns='3'],
+-  .ds-card-grid[data-columns='split'] {
+-    grid-template-columns: minmax(0, 1fr);
+-  }
++
++.ds-job-log__line[data-kind='command'] .ds-job-log__text {
++  color: var(--ds-color-note);
+ }
+-/* LOOK199: dense fact grid, as many facts to a row as fit. */
+-.ds-fact-grid[data-dense] {
+-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+-  gap: var(--ds-space-2) var(--ds-space-4);
++
++.ds-job-log__line[data-kind='error'] {
++  background: var(--ds-color-problem-tint);
+ }
+-.ds-fact-grid[data-dense] .ds-fact-grid__item {
+-  gap: 0;
++
++.ds-job-log__line[data-kind='error'] .ds-job-log__text {
++  color: var(--ds-color-on-problem-tint);
++  font-weight: var(--ds-weight-semibold);
+ }
+-/* LOOK199: dense waterfall, one line to a row. */
+-.ds-waterfall[data-dense] .ds-waterfall__sub,
+-.ds-waterfall[data-dense] .ds-waterfall__detail {
+-  display: none;
++
++.ds-job-log__line[data-kind='warning'] .ds-job-log__text {
++  color: var(--ds-color-needs-you);
++}
++
++.ds-job-log__line[data-current] {
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+ }
+-.ds-waterfall[data-dense] .ds-waterfall__axis,
+-.ds-waterfall[data-dense] .ds-waterfall__row {
+-  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+-  gap: var(--ds-space-2);
++
++.ds-job-log__mark {
++  background: var(--ds-color-needs-you-tint);
++  color: var(--ds-color-on-needs-you-tint);
+ }
+-.ds-waterfall[data-dense][data-value] .ds-waterfall__axis,
+-.ds-waterfall[data-dense][data-value] .ds-waterfall__row {
+-  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 7ch;
++
++.ds-job-log__live {
++  padding: 0 var(--ds-space-2);
++  color: var(--ds-color-primary);
+ }
+-.ds-waterfall[data-dense] .ds-waterfall__row {
+-  padding-block: 0;
++
++.ds-job-log__page {
++  white-space: nowrap;
+ }
+-/* Component 107: fact grid (CRSP518). Two facts to a row; one when the pane is under 30rem (container width). */
+-.ds-fact-grid__frame {
+-  container-type: inline-size;
++
++.ds-job-log__line {
+   min-inline-size: 0;
+ }
+-.ds-fact-grid {
+-  display: grid;
+-  grid-template-columns: repeat(2, minmax(0, 1fr));
+-  gap: var(--ds-space-3) var(--ds-space-4);
+-  margin: 0;
++
++a.ds-row-timeline__line {
++  text-decoration: none;
+ }
+-@container (max-width: 30rem) {
+-  .ds-fact-grid {
+-    grid-template-columns: minmax(0, 1fr);
+-  }
++
++.ds-stepboard {
++  font-size: var(--ds-size-row);
++  color: var(--ds-color-text);
++  min-width: 0;
+ }
+-.ds-fact-grid__item {
++
++/* Step board: six lanes of cards. */
++.ds-stepboard__cells {
+   display: grid;
+-  align-content: start;
+-  gap: var(--ds-space-1);
+-  min-inline-size: 0;
+-  padding-inline-start: var(--ds-space-3);
+-  border-inline-start: var(--ds-border-medium) solid var(--ds-color-primary);
++  grid-template-columns: repeat(6, minmax(8rem, 1fr));
++  gap: var(--ds-space-2);
++  overflow-x: auto;
+ }
+-.ds-fact-grid__label {
+-  color: var(--ds-color-text-muted);
+-  font-size: var(--ds-size-2);
+-  font-variant-caps: small-caps;
+-  letter-spacing: 0.04em;
++
++.ds-stepboard__cell {
++  display: grid;
++  align-content: start;
++  gap: var(--ds-space-2);
++  min-width: 0;
+ }
+-.ds-fact-grid__value {
++
++.ds-stepboard__cellhead {
+   margin: 0;
+-  overflow-wrap: anywhere;
+-}
+-/* Components 109 to 116 (LOOK127): the shared parts of the redesigned pages. Tokens only; every layout root class
+-   restyles the frame through the part's hooks and never changes its structure (UX-105). */
+-/* Small text under a name: one quiet line, never clipped (UX-16). */
+-.ds-sub {
+-  display: block;
+-  margin: var(--ds-space-1) 0 0;
+-  color: var(--ds-color-text-muted);
+-  font-size: var(--ds-size-1);
+-  overflow-wrap: anywhere;
++  padding-block-end: var(--ds-space-1);
++  border-block-end: var(--ds-border-width) solid var(--ds-color-border);
++  font-size: var(--ds-size-row);
++  font-weight: 700;
+ }
+-/* A quiet line under a pane's first words, and the line before an action row. */
+-.ds-fold-line {
+-  margin: var(--ds-space-2) 0 0;
++
++.ds-stepboard__cellhead span {
+   color: var(--ds-color-text-muted);
++  font-weight: 400;
+ }
+-.ds-plain-list {
+-  list-style: none;
+-  margin: 0;
+-  padding: 0;
+-}
+-.ds-plain-list li {
+-  padding: var(--ds-space-1) 0;
+-  overflow-wrap: anywhere;
+-}
+-/* Component 109: row list. The rows are open rows (UX-72); the list is one tight stack. */
+-.ds-row-list {
+-  min-inline-size: 0;
++
++.ds-stepboard__cell[data-step='finished'] .ds-stepboard__cellhead {
++  border-block-end-color: var(--ds-color-done);
+ }
+-/* Component 109: docs layout. Tokens only; the tree is hidden behind a Topics button under 900 px, On this page moves to
+-   the right at 1300 px. */
+-.ds-docs {
+-  display: grid;
+-  gap: var(--ds-space-5);
+-  min-inline-size: 0;
++
++.ds-stepboard__more {
++  color: var(--ds-color-text-muted);
+ }
+-.ds-docs__side {
++
++.ds-stepboard__card {
+   display: grid;
+-  gap: var(--ds-space-3);
+-  align-content: start;
+-  min-inline-size: 0;
++  gap: var(--ds-space-1);
++  min-height: 2.75rem;
++  padding: var(--ds-space-2);
++  border: var(--ds-border-width) solid var(--ds-color-border);
++  border-inline-start-width: var(--ds-border-thick);
++  background: var(--ds-color-surface);
++  color: var(--ds-color-text);
++  font: inherit;
++  text-align: start;
++  cursor: pointer;
++  transition: transform 200ms ease;
+ }
+-.ds-docs__nav {
+-  display: none;
+-  gap: var(--ds-space-4);
+-  min-inline-size: 0;
++
++.ds-stepboard__card[aria-pressed='true'] {
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
++  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
+ }
+-.ds-docs__nav[data-open] {
+-  display: grid;
++
++.ds-stepboard__card[data-moved='true'] {
++  animation: ds-stepboard-arrive 300ms ease-out;
+ }
+-.ds-docs__nav .ds-search {
+-  max-inline-size: none;
++
++@keyframes ds-stepboard-arrive {
++  from {
++    opacity: 0.4;
++    transform: translateY(-0.5rem);
++  }
+ }
+-.ds-docs__group {
+-  display: grid;
++
++.ds-stepboard__l1 {
++  display: flex;
+   gap: var(--ds-space-1);
++  min-width: 0;
+ }
+-.ds-docs__group-title {
+-  margin: 0;
+-  font-size: var(--ds-size-2);
+-  font-variant-caps: small-caps;
++
++.ds-stepboard__name {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  font-weight: 700;
++}
++
++.ds-stepboard__tag {
++  margin-inline-start: auto;
+   color: var(--ds-color-text-muted);
+ }
+-.ds-docs__list {
++
++.ds-stepboard__l2 {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  color: var(--ds-color-text-muted);
++}
++
++.ds-stepboard__tree,
++.ds-stepboard__tree > li > div {
+   display: grid;
+-  gap: 0;
++  gap: var(--ds-space-2);
+   margin: 0;
+   padding: 0;
+   list-style: none;
+ }
+-.ds-docs__main {
+-  display: grid;
+-  gap: var(--ds-space-5);
+-  align-content: start;
+-  min-inline-size: 0;
++
++.ds-stepboard__tree > li > div {
++  padding-inline-start: var(--ds-space-4);
+ }
+-.ds-docs__body {
+-  min-inline-size: 0;
++
++.ds-stepboard__table {
++  width: 100%;
++  border-collapse: collapse;
++  text-align: start;
+ }
+-.ds-docs__aside {
+-  display: none;
++
++.ds-stepboard__table th,
++.ds-stepboard__table td {
++  padding: var(--ds-space-1) var(--ds-space-2);
++  border-block-end: var(--ds-border-width) solid var(--ds-color-divider);
++  text-align: start;
+ }
+-.ds-docs__toc {
+-  display: grid;
+-  gap: var(--ds-space-1);
++
++.ds-stepboard__rowbtn[aria-pressed='true'] {
++  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+ }
+-.ds-docs__toc-title {
+-  margin: 0;
+-  font-size: var(--ds-size-2);
+-  font-variant-caps: small-caps;
+-  color: var(--ds-color-text-muted);
++
++.ds-stepboard [data-tone='ok'] .ds-stepboard__glyph,
++.ds-stepboard__card[data-tone='ok'] {
++  border-inline-start-color: var(--ds-color-done);
+ }
+-.ds-docs__toc-list {
+-  display: grid;
+-  gap: var(--ds-space-1);
+-  margin: 0;
+-  padding: 0;
+-  list-style: none;
++
++.ds-stepboard__card[data-tone='info'] {
++  border-inline-start-color: var(--ds-color-note);
+ }
+-.ds-docs__toc-link {
+-  color: var(--ds-color-primary);
+-  overflow-wrap: anywhere;
++
++.ds-stepboard__card[data-tone='warn'] {
++  border-inline-start-color: var(--ds-color-needs-you);
+ }
+-.ds-docs__toc-link:visited {
+-  color: var(--ds-color-primary);
++
++.ds-stepboard__card[data-tone='problem'] {
++  border-inline-start-color: var(--ds-color-problem);
+ }
+-.ds-docs__toc-link:hover {
+-  color: var(--ds-color-text);
++
++.ds-stepboard__card[data-tone='off'],
++.ds-stepboard__card[data-tone='time'] {
++  border-inline-start-color: var(--ds-color-text-inactive);
+ }
+-.ds-docs__toc-link:focus-visible {
+-  color: var(--ds-color-primary);
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+-  outline-offset: var(--ds-border-medium);
++
++@media (max-width: 759px) {
++  .ds-stepboard__cells {
++      grid-template-columns: minmax(0, 1fr);
++      overflow-x: visible;
++    }
++  .ds-stepboard__cell[data-n='none'] .ds-stepboard__cellhead {
++      border-block-end-width: 1px;
++      color: var(--ds-color-text-muted);
++      font-weight: 400;
++    }
++  .ds-stepboard__table,
++  .ds-stepboard__table tbody,
++  .ds-stepboard__table tr,
++  .ds-stepboard__table td,
++  .ds-stepboard__table th {
++      display: block;
++    }
++  .ds-stepboard__table thead {
++      position: absolute;
++      width: 1px;
++      height: 1px;
++      overflow: hidden;
++      clip-path: inset(50%);
++    }
++  .ds-stepboard__table td[data-label]::before {
++      content: attr(data-label) ': ';
++      color: var(--ds-color-text-muted);
++    }
+ }
+-.ds-docs__pager {
++
++/* LOOK276 (D512): the rich Step board. One lane per repository, the six step columns across (their headers once at the
++   top, sticky), cards that carry their own info and link; a crowded cell opens with its "+N more" button. */
++.ds-stepboard__lanes {
+   display: grid;
+-  grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: var(--ds-space-3);
+-  padding-block-start: var(--ds-space-4);
+-  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
++  min-inline-size: 0;
+ }
+-.ds-docs__pager-link {
++
++.ds-stepboard__cols {
++  position: sticky;
++  inset-block-start: 0;
++  z-index: var(--ds-z-sticky);
+   display: grid;
+-  gap: var(--ds-space-1);
+-  min-block-size: var(--ds-target-min);
+-  color: var(--ds-color-primary);
+-  overflow-wrap: anywhere;
++  grid-template-columns: repeat(6, minmax(0, 1fr));
++  gap: var(--ds-space-2);
++  padding-block: var(--ds-space-1);
++  background: var(--ds-color-page);
+ }
+-.ds-docs__pager-link:visited {
+-  color: var(--ds-color-primary);
++
++.ds-stepboard__lanes .ds-stepboard__cells {
++  grid-template-columns: repeat(6, minmax(0, 1fr));
++  overflow-x: visible;
+ }
+-.ds-docs__pager-link:hover {
+-  color: var(--ds-color-text);
++
++.ds-stepboard__cellhead--phone {
++  display: none;
+ }
+-.ds-docs__pager-link:focus-visible {
+-  color: var(--ds-color-primary);
+-  outline: var(--ds-border-medium) solid var(--ds-color-focus);
+-  outline-offset: var(--ds-border-medium);
++
++.ds-stepboard__lane {
++  display: grid;
++  gap: var(--ds-space-2);
++  min-inline-size: 0;
++  padding-block-start: var(--ds-space-2);
++  border-block-start: var(--ds-border-thin) solid var(--ds-color-divider);
+ }
+-.ds-docs__pager-link[data-way='next'] {
+-  grid-column: 2;
+-  text-align: end;
++
++.ds-stepboard__lanehead {
++  margin: 0;
++  font-size: var(--ds-size-row);
+ }
+-.ds-docs__pager-way {
+-  font-size: var(--ds-size-2);
+-  font-variant-caps: small-caps;
++
++.ds-stepboard__lanehead > button {
++  display: flex;
++  flex-wrap: wrap;
++  gap: var(--ds-space-2);
++  align-items: center;
++  min-block-size: var(--ds-target-min);
++  padding: 0;
++  font: inherit;
++  font-weight: var(--ds-weight-bold);
++  color: var(--ds-color-text);
++  text-align: start;
++  background: none;
++  border: 0;
++  cursor: pointer;
++}
++
++.ds-stepboard__lanecount {
++  font-weight: var(--ds-weight-regular);
+   color: var(--ds-color-text-muted);
+ }
+-@media (min-width: 900px) {
+-  .ds-docs {
+-    grid-template-columns: 16rem minmax(0, 1fr);
+-    align-items: start;
+-  }
+-  .ds-docs__menu-button {
+-    display: none;
+-  }
+-  .ds-docs__nav {
+-    display: grid;
+-  }
++
++.ds-stepboard__card[data-rich] {
++  cursor: default;
++  min-inline-size: 0;
+ }
+-@media (min-width: 1300px) {
+-  .ds-docs:has(> .ds-docs__aside) {
+-    grid-template-columns: 16rem minmax(0, 1fr) 13rem;
+-  }
+-  .ds-docs__aside {
+-    display: block;
+-  }
+-  .ds-docs__toc-narrow {
+-    display: none;
+-  }
++
++.ds-stepboard__card[data-rich] .ds-stepboard__name {
++  overflow: hidden;
++  white-space: normal;
++  overflow-wrap: anywhere;
++  display: -webkit-box;
++  -webkit-line-clamp: 2;
++  -webkit-box-orient: vertical;
+ }
+-/* Component 138: card lines (CRSP767, prototype overview205 `p-ov-*`). One inline line per fact inside an overview
+-   card: no small-caps label stack, no rule at the left. Tokens only. */
+-.ds-count-line,
+-.ds-quiet-line {
+-  margin: 0;
++
++.ds-stepboard__card[data-rich] .ds-stepboard__l2,
++.ds-stepboard__l3 {
++  overflow-wrap: anywhere;
++  white-space: normal;
+   color: var(--ds-color-text-muted);
+   font-size: var(--ds-size-1);
+-  overflow-wrap: anywhere;
+ }
+-.ds-count-line__n {
+-  color: var(--ds-color-text);
+-  font-size: var(--ds-size-3);
+-  font-weight: var(--ds-weight-bold);
++
++.ds-stepboard__act {
++  margin-block-start: var(--ds-space-1);
+ }
+-.ds-count-line__item[data-tone='warning'],
+-.ds-count-line__item[data-tone='warning'] .ds-count-line__n {
+-  color: var(--ds-color-needs-you);
++
++button.ds-stepboard__more {
++  justify-self: start;
++  min-block-size: var(--ds-target-min);
++  padding: 0 var(--ds-space-1);
++  font: inherit;
++  color: var(--ds-color-primary);
++  text-decoration: underline;
++  background: none;
++  border: 0;
++  cursor: pointer;
+ }
+-.ds-count-line__item[data-tone='danger'],
+-.ds-count-line__item[data-tone='danger'] .ds-count-line__n {
+-  color: var(--ds-color-problem);
++
++@media (max-width: 899px) {
++  .ds-stepboard__cols {
++      display: none;
++    }
++  .ds-stepboard__lanes .ds-stepboard__cells {
++      grid-template-columns: minmax(0, 1fr);
++    }
++  .ds-stepboard__cell[data-n='none'] {
++      display: none;
++    }
++  .ds-stepboard__cellhead--phone {
++      display: block;
++    }
+ }
+-.ds-inline-facts {
+-  display: grid;
+-  grid-template-columns: auto minmax(0, 1fr);
+-  gap: var(--ds-space-1) var(--ds-space-2);
+-  align-items: center;
+-  margin: 0;
+-  font-size: var(--ds-size-1);
++
++.ds-view-frame[data-full] .ds-row-timeline {
++  align-content: start;
+ }
+-.ds-inline-facts__row {
+-  display: contents;
++
++.ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
++.ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
++.ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
++  --ds-running-tile: 16px;
++  background-image: linear-gradient(
++    135deg,
++    var(--ds-color-running) 25%,
++    var(--ds-color-running-alt) 25% 50%,
++    var(--ds-color-running) 50% 75%,
++    var(--ds-color-running-alt) 75%
++  );
++  background-size: var(--ds-running-tile) var(--ds-running-tile);
++  animation: ds-running-stripe 1s linear infinite;
+ }
+-.ds-inline-facts__name {
+-  color: var(--ds-color-text-muted);
++
++@media (prefers-reduced-motion: reduce) {
++  .ds-row-timeline__job[data-status='running'] .ds-row-timeline__bar,
++  .ds-row-timeline__runtrack[data-status='running'] .ds-row-timeline__runbar,
++  .ds-state-swatch[data-status='running'] .ds-state-swatch__mark {
++      animation: none;
++    }
+ }
+-.ds-inline-facts__value {
+-  margin: 0;
+-  min-inline-size: 0;
+-  overflow-wrap: anywhere;
++
++/* LOOK309 (D539, UX-58, UX-60): in a single-colour look where failed cannot be told from done or waiting by colour (its hue is within
++   40 degrees of theirs), failed is told by a cross-hatch and a thicker edge: --ds-color-problem-alt is set there only (like
++   --ds-color-running-alt), so every image below is invalid, and not drawn, elsewhere. Done stays solid, waiting is a diagonal hatch,
++   running a moving stripe; the cross-hatch is static. A bar, a row edge and a status word each take it. */
++.ds-row-timeline__job[data-status='failed'] .ds-row-timeline__bar,
++.ds-row-timeline__runtrack[data-status='failed'] .ds-row-timeline__runbar,
++.ds-state-swatch[data-status='failed'] .ds-state-swatch__mark {
++  --ds-failed-line: 2px;
++  --ds-failed-tile: 6px;
++  background-image:
++    repeating-linear-gradient(
++      45deg,
++      var(--ds-color-problem) 0 var(--ds-failed-line),
++      transparent var(--ds-failed-line) var(--ds-failed-tile)
++    ),
++    repeating-linear-gradient(
++      -45deg,
++      var(--ds-color-problem) 0 var(--ds-failed-line),
++      var(--ds-color-problem-alt) var(--ds-failed-line) var(--ds-failed-tile)
++    );
+ }
+-.ds-state-lines,
+-.ds-unit-blocks {
+-  display: grid;
+-  gap: var(--ds-space-1);
+-  margin: 0;
+-  padding: 0;
+-  list-style: none;
+-  min-inline-size: 0;
++
++/* LOOK309 (D543, D544): a header row of the run's Timeline (RowTimeline oneLine) is one line like a step row: the same columns, padding,
++   height and type size; caret, state symbol and name | bar | time. Where it runs and when it started are in its open part. */
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
++  grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 11ch;
++  gap: 0 var(--ds-space-3);
++  align-items: center;
++  box-sizing: border-box;
++  padding: var(--ds-space-1) var(--ds-space-2);
++  min-block-size: max(var(--ds-row-block), var(--ds-target-min));
++  font-size: var(--ds-size-row);
+ }
+-/* One state column for every row, as wide as the longest state word (at least 7.5em): a long word such as
+-   "not taking jobs" never runs under the link beside it. */
+-.ds-state-lines {
+-  grid-template-columns: minmax(7.5em, max-content) minmax(0, 1fr);
+-  column-gap: var(--ds-space-2);
++
++.ds-row-timeline[data-one-line] .ds-row-timeline__head {
++  grid-column: 1;
++  grid-row: 1;
+ }
+-.ds-state-lines__row {
+-  display: grid;
+-  grid-column: 1 / -1;
+-  grid-template-columns: subgrid;
+-  align-items: baseline;
+-  min-inline-size: 0;
+-  font-size: var(--ds-size-1);
++
++.ds-row-timeline[data-one-line] .ds-row-timeline__runtrack {
++  grid-column: 2;
++  grid-row: 1;
+ }
+-.ds-state-lines__body {
+-  min-inline-size: 0;
+-  overflow-wrap: anywhere;
++
++.ds-row-timeline[data-one-line] .ds-row-timeline__runvalue {
++  grid-column: 3;
++  grid-row: 1;
+ }
+-.ds-unit-blocks__item {
+-  display: grid;
+-  grid-template-columns: minmax(0, 1fr) auto;
+-  gap: 0 var(--ds-space-2);
+-  align-items: baseline;
+-  padding-block-end: var(--ds-space-1);
+-  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+-  font-size: var(--ds-size-1);
++
++.ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-row-timeline__runname {
++  line-height: inherit;
+ }
+-.ds-unit-blocks__item:last-child {
+-  border-block-end: 0;
+-  padding-block-end: 0;
++
++.ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-status::after {
++  content: none;
+ }
+-.ds-unit-blocks__head {
+-  min-inline-size: 0;
+-  overflow-wrap: anywhere;
++
++/* Owner 11 Dec: like the Steps rows, no alternating tint and no box per run: one thin divider under each row, the open or picked
++   row tinted by the rules above (10% and a 40% border). */
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run],
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:nth-child(even),
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:not([data-folded]),
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] + .ds-row-timeline__group[data-run] {
++  background: none;
++  border: 0;
+ }
+-.ds-unit-blocks__aside {
+-  justify-self: end;
++
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
++  border-block-end: var(--ds-border-thin) solid var(--ds-color-divider);
+ }
+-.ds-unit-blocks__line {
+-  grid-column: 1 / -1;
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: 0 var(--ds-space-3);
++
++/* The picked row is tinted like an open Steps row (10% and a 40% border); hover as a Steps row. */
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-selected] > .ds-row-timeline__run {
++  background: color-mix(in srgb, var(--ds-color-primary) 10%, var(--ds-color-surface));
++}
++
++.ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run]:not([data-selected]) > .ds-row-timeline__run:hover {
++  background: color-mix(in srgb, var(--ds-color-primary) 6%, var(--ds-color-surface));
++}
++
++.ds-row-timeline__facts {
++  padding: var(--ds-space-1) var(--ds-space-3);
++  font-size: var(--ds-size-caption);
+   color: var(--ds-color-text-muted);
++  list-style: none;
+ }
+ 
+-/* BEGIN LOOK341 port parts (A1 layout and frame); only LOOK341 writes between these markers */
+-/* END LOOK341 */
++@container (min-inline-size: 560px) {
++  .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
++      grid-template-columns: minmax(0, var(--ds-rt-name, 20rem)) minmax(0, 1fr) 17ch;
++    }
++}
+ 
+-/* BEGIN LOOK342 port parts (A2 pictures); only LOOK342 writes between these markers */
+-/* END LOOK342 */
++@container (max-inline-size: 559px) {
++  .ds-row-timeline[data-one-line] .ds-row-timeline__group[data-run] > .ds-row-timeline__run {
++      grid-template-columns: minmax(0, 1fr) auto;
++      gap: var(--ds-space-1) var(--ds-space-2);
++    }
++  .ds-row-timeline[data-one-line] .ds-row-timeline__head {
++      flex-wrap: nowrap;
++    }
++  .ds-row-timeline[data-one-line] .ds-row-timeline__head > .ds-row-timeline__runname {
++      flex-basis: auto;
++    }
++  .ds-row-timeline[data-one-line] .ds-row-timeline__runvalue {
++      grid-column: 2;
++    }
++  .ds-row-timeline[data-one-line] .ds-row-timeline__runtrack {
++      grid-column: 1 / -1;
++      grid-row: 2;
++    }
++}
+ 
+-/* BEGIN LOOK343 port parts (A3 timelines and logs); only LOOK343 writes between these markers */
++/* LOOK309 (D540): the legend of the step and job timelines shows each state as a small sample of its own mark, drawn by the same
++   rules as the bars above (the swatch sits where a bar sits in a row, so the selectors share the lists), then its word. */
++.ds-state-legend {
++  display: inline-flex;
++  flex-wrap: wrap;
++  gap: var(--ds-space-1) var(--ds-space-3);
++  align-items: center;
++  margin-inline-end: var(--ds-space-2);
++}
++
++.ds-state-swatch {
++  display: inline-flex;
++  gap: var(--ds-space-1);
++  align-items: center;
++  color: var(--ds-color-text);
++}
++
++.ds-state-swatch__mark {
++  display: inline-block;
++  flex: none;
++  box-sizing: border-box;
++  inline-size: var(--ds-space-6);
++  block-size: var(--ds-space-3);
++  background: var(--ds-color-running);
++}
+ /* END LOOK343 */
+ 
+ /* BEGIN LOOK344 port parts (A4 tokens and themes); only LOOK344 writes between these markers */

@@ -28,8 +28,14 @@ export interface StepBoardWords {
   steps: Record<StepId, string>;
   /** A lane with nothing in it. */
   empty: string;
-  /** `+3`: the rest of a crowded cell. */
+  /** `+3 more`: the rest of a crowded cell, a button on a rich board. */
   more: (n: number) => string;
+  /** The rich board's words; a page that draws the plain board may leave them out (the defaults are used). */
+  moreName?: (n: number, step: string, group: string) => string;
+  fewer?: string;
+  fewerName?: (step: string, group: string) => string;
+  /** A lane header (a repository) folds and opens its columns. */
+  laneName?: (group: string, open: boolean) => string;
   columns: { job: string; step: string; update: string };
   pane: DetailPaneWords;
 }
@@ -47,7 +53,12 @@ export const STEP_BOARD_WORDS: StepBoardWords = {
     finished: 'Finished',
   },
   empty: 'Nothing here',
-  more: (n) => `+${n}`,
+  more: (n) => `+${n} more`,
+  moreName: (n, step, group) =>
+    `Show ${n} more ${step} jobs${group ? ` of ${group}` : ''}`,
+  fewer: 'Show fewer',
+  fewerName: (step, group) => `Show fewer ${step} jobs${group ? ` of ${group}` : ''}`,
+  laneName: (group, open) => `${open ? 'Fold' : 'Open'} ${group}`,
   columns: { job: 'Job', step: 'Step', update: 'Update' },
   pane: DETAIL_PANE_WORDS,
 };
@@ -60,6 +71,10 @@ export interface StepBoardProps {
   headingLevel?: 2 | 3;
   /** Hide the title and the view switch (a layout that draws its own frame). */
   bare?: boolean;
+  /** The page picked the view (Runs > Steps shows the Board only): the Board / Tree / Table switch is not drawn. */
+  noSwitch?: boolean;
+  /** LOOK276 (D512): cards carry their own info and a link (`action`), one lane per `group`, no detail pane. */
+  rich?: boolean;
   /** Prefix of the element ids; give each board on a page its own. */
   id?: string;
   view?: StepView;
@@ -126,12 +141,48 @@ function Card({
   );
 }
 
+/** A card that carries its info and its link itself (D512): no detail box. */
+function RichCard({
+  job,
+  moved,
+  action,
+}: {
+  job: StepJob;
+  moved: boolean;
+  action?: ReactNode;
+}) {
+  return (
+    <article
+      className="ds-stepboard__card"
+      data-rich="true"
+      data-tone={job.tone}
+      data-moved={moved ? 'true' : undefined}
+    >
+      <span className="ds-stepboard__l1">
+        <span className="ds-stepboard__glyph" aria-hidden="true">
+          {STEP_TONE_GLYPH[job.tone]}
+        </span>
+        <span className="ds-stepboard__name">{job.name}</span>
+      </span>
+      <span className="ds-stepboard__l2">{job.update}</span>
+      {(job.lines ?? []).map((l) => (
+        <span key={l} className="ds-stepboard__l3">
+          {l}
+        </span>
+      ))}
+      {action ? <span className="ds-stepboard__act">{action}</span> : null}
+    </article>
+  );
+}
+
 export function StepBoard({
   jobs,
-  words = STEP_BOARD_WORDS,
+  words: wordsIn = STEP_BOARD_WORDS,
   liveWords,
   headingLevel = 2,
   bare = false,
+  noSwitch = false,
+  rich = false,
   id = 'stepboard',
   view: viewProp,
   defaultView = 'board',
@@ -147,6 +198,15 @@ export function StepBoard({
   const [ownSel, setOwnSel] = useState<string | null>(null);
   const selId = selectedProp === undefined ? ownSel : selectedProp;
   const live = useLiveOptional();
+  const words = { ...STEP_BOARD_WORDS, ...wordsIn } as Required<StepBoardWords>;
+  const [wide, setWide] = useState<ReadonlySet<string>>(new Set());
+  const [shut, setShut] = useState<ReadonlySet<string>>(new Set());
+  const flip = (set: ReadonlySet<string>, k: string): Set<string> => {
+    const n = new Set(set);
+    if (n.has(k)) n.delete(k);
+    else n.add(k);
+    return n;
+  };
 
   const prev = useRef<ReadonlyMap<string, StepId>>(new Map());
   const moved = useMemo(() => movedJobs(prev.current, jobs), [jobs]);
@@ -191,17 +251,105 @@ export function StepBoard({
             {words.title}
           </H>
           {live ? <LiveMark {...(liveWords ? { words: liveWords } : {})} /> : null}
-          <Segmented<StepView>
-            label={words.views}
-            options={STEP_VIEWS.map((v) => ({ value: v, label: words.view[v] }))}
-            value={view}
-            onChange={setView}
-            allLabel={null}
-          />
+          {noSwitch ? null : (
+            <Segmented<StepView>
+              label={words.views}
+              options={STEP_VIEWS.map((v) => ({ value: v, label: words.view[v] }))}
+              value={view}
+              onChange={setView}
+              allLabel={null}
+            />
+          )}
         </div>
       )}
       <div className="ds-stepboard__body">
-        {view === 'board' ? (
+        {view === 'board' && rich ? (
+          <div className="ds-stepboard__lanes">
+            <div className="ds-stepboard__cols" aria-hidden="true">
+              {lanes.map((lane) => (
+                <h4 key={lane.step} className="ds-stepboard__cellhead">
+                  {words.steps[lane.step]} <span>{lane.jobs.length}</span>
+                </h4>
+              ))}
+            </div>
+            {[...new Set(jobs.map((j) => j.group ?? ''))].map((group) => {
+              const mine = jobs.filter((j) => (j.group ?? '') === group);
+              const isOpen = !shut.has(group);
+              return (
+                <section key={group} className="ds-stepboard__lane" data-open={isOpen}>
+                  {group ? (
+                    <h3 className="ds-stepboard__lanehead">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-label={words.laneName(group, isOpen)}
+                        onClick={() => setShut((s) => flip(s, group))}
+                      >
+                        <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                        <span className="ds-stepboard__lanename">{group}</span>
+                        <span className="ds-stepboard__lanecount">
+                          {lanesOf(mine)
+                            .filter((l) => l.jobs.length > 0)
+                            .map(
+                              (l) =>
+                                `${l.jobs.length} ${words.steps[l.step].toLowerCase()}`,
+                            )
+                            .join(' · ')}
+                        </span>
+                      </button>
+                    </h3>
+                  ) : null}
+                  {isOpen ? (
+                    <div className="ds-stepboard__cells">
+                      {lanesOf(mine).map((lane) => {
+                        const key = `${group}|${lane.step}`;
+                        const all = wide.has(key);
+                        const { shown, more } = chipsOf(lane.jobs, chipLimit);
+                        const list = all ? lane.jobs : shown;
+                        return (
+                          <div
+                            key={lane.step}
+                            className="ds-stepboard__cell"
+                            data-step={lane.step}
+                            data-n={lane.jobs.length === 0 ? 'none' : 'some'}
+                          >
+                            <h4 className="ds-stepboard__cellhead ds-stepboard__cellhead--phone">
+                              {words.steps[lane.step]} <span>{lane.jobs.length}</span>
+                            </h4>
+                            {list.map((j) => (
+                              <RichCard
+                                key={j.id}
+                                job={j}
+                                moved={moved.has(j.id)}
+                                action={action?.(j)}
+                              />
+                            ))}
+                            {more > 0 ? (
+                              <button
+                                type="button"
+                                className="ds-stepboard__more"
+                                aria-expanded={all}
+                                aria-label={
+                                  all
+                                    ? words.fewerName(words.steps[lane.step], group)
+                                    : words.moreName(more, words.steps[lane.step], group)
+                                }
+                                onClick={() => setWide((s) => flip(s, key))}
+                              >
+                                {all ? words.fewer : words.more(more)}
+                              </button>
+                            ) : null}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </section>
+              );
+            })}
+          </div>
+        ) : null}
+        {view === 'board' && !rich ? (
           <div className="ds-stepboard__cells">
             {lanes.map((lane) => (
               <div
@@ -270,7 +418,7 @@ export function StepBoard({
             </tbody>
           </table>
         ) : null}
-        {chosen ? (
+        {chosen && !rich ? (
           <DetailPane
             title={chosen.name}
             tone={chosen.tone}

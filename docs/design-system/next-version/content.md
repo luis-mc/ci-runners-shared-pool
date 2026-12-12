@@ -4675,3 +4675,17 @@ A Setup list passes `fullScreen={false}`: no button and no key `f` (LOOK332).
 | Words | Where |
 | --- | --- |
 | Waiting / Running / Done / Failed / Not started | The five samples of the state swatch legend (State swatch, component 143). |
+
+## Timeline and log words (LOOK343, ported from LOOK276, LOOK297 and LOOK309)
+
+The words the ported timeline and log parts draw by default; a page may pass its own.
+
+| Word | Where |
+|---|---|
+| Waiting; Running; Done; Failed; Not started | The five samples of the state legend (component 140). |
+| Press a line to see its details. | The timeline's hint under the ruler. |
+| Fold the jobs of {run}; Show the jobs of {run} | The caret of a run header. |
+| Search logs; no match; {n} of {total} | The search of a timeline whose rows open to logs, and its count. |
+| Timestamps; Follow | The log switches; Follow only while a step runs. |
+| +{n} more; Show {n} more {step} jobs of {repository}; Show fewer; Show fewer {step} jobs of {repository} | A crowded cell of the rich Step board and its button. |
+| Fold {repository}; Open {repository} | The lane header of the rich Step board. |
