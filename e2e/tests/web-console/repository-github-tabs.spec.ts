@@ -51,12 +51,12 @@ const REPO_REGIONS: (string | RegExp)[] = [
 ];
 
 for (const width of WIDTHS) {
-  for (const query of ['', '?tab=rules']) {
-    test(`repository page, one page with every part open at ${width} px${query ? ' by an old address' : ''}`, async ({
-      page,
-    }) => {
-      await world().install(page);
-      await page.setViewportSize({ width, height: 900 });
+  test(`repository page, one page with every part open, also by an old ?tab= address, at ${width} px`, async ({
+    page,
+  }) => {
+    await world().install(page);
+    await page.setViewportSize({ width, height: 900 });
+    for (const query of ['', '?tab=rules']) {
       await page.goto(`/pool/repositories/octo/app${query}`);
       await expect(page.getByRole('heading', { level: 1, name: 'app' })).toBeVisible();
       await expect(page.getByRole('tablist', { name: 'app sections' })).toHaveCount(0);
@@ -68,8 +68,8 @@ for (const width of WIDTHS) {
         0,
       );
       await noSideScroll(page);
-    });
-  }
+    }
+  });
 }
 
 test('repository page: an address with a part scrolls to that part', async ({ page }) => {

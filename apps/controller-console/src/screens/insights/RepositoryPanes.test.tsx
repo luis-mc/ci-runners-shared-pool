@@ -1,5 +1,5 @@
 // The insight panes of a Repository page (spec 4.4) and the Demand section of Size and backends (spec 4.3).
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { withInsights } from '../../testing/jobsData';
 import { apiError, renderApp, repository, signedIn } from '../../testing/mock';
