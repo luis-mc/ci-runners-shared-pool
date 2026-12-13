@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 03:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 03:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -70,7 +70,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~02:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-158 CI as of 03:29 UTC** · CI 7 workflows: 7 passed
+**RELEASE-158 CI as of 03:39 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -301,7 +301,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (60)
+## Shipped in the last 48 hours (59)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -367,7 +367,6 @@ gantt
 | <sub>`LOOK299`</sub> | <sub>Side list at top, axis ticks clear, step logs on Jobs timeline</sub> | <sub>—</sub> | <sub>11 Dec 04:26</sub> |
 | <sub>`LOOK297`</sub> | <sub>Job steps: one list, timeline rows open to their logs</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
 | <sub>`LOOK298`</sub> | <sub>Prototype address uses real paths; review params kept on every click</sub> | <sub>—</sub> | <sub>11 Dec 04:14</sub> |
-| <sub>`LOOK296`</sub> | <sub>Run/Job frame follow-ups: axis labels, side list width, header row, step logs</sub> | <sub>—</sub> | <sub>11 Dec 03:33</sub> |
 
 </details>
 
