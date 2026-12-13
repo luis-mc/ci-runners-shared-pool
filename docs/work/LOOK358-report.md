@@ -12,7 +12,11 @@ Base: origin/LOOK352-port-parity 12a39abd0. Draft PR #1023.
 7. Checks page differences needing a new shared part: default list as left, no hand-made markup.
 
 ## Open decisions
-(none yet)
+1. Windows scrollbar room at 393 px: prototype reference keeps 15 px at the right on a phone, console keeps the room from 600 px only (D484/LOOK266, UX-122). Default: left as is (owner decision); causes the 105 vs 69 px tab row. Option: `scrollbar-gutter: stable` on phones.
+2. Terminal reference text is upper case (prototype scheme), console Terminal is not. Default: left, D469.
 
 ## Progress
 - Setup done (Node 24, pnpm install).
+- Item 1: Runs/Jobs 199.4 -> 152 px (bulletin.css phone rule). Tab row 69 vs 105 px: not a console bug (see decision 1).
+- Item 2: Checks page: breadcrumb removed (useNoCrumbs). Rest left (banner, Commands 44 px guard, scrollbar 15 px, data).
+- Item 3: Radar Board tab 56.8 px matches 57; history row heights differ by prototype data (wrapped titles).
