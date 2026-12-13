@@ -581,7 +581,7 @@ export function MachineBody({
     if (cpu < 1 || cpu > 100)
       problems.push(`${BUDGET_WORDS.cpu.label} must be from 1% to 100%.`);
     if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
-    if (hook < 1 || hook > HOOK_WAIT_MAX)
+    if (hook !== hookSaved && (hook < 1 || hook > HOOK_WAIT_MAX))
       problems.push(
         `${BUDGET_WORDS.gate.label} must be from 1 to ${HOOK_WAIT_MAX} minutes.`,
       );

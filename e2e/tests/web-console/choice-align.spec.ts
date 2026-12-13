@@ -7,7 +7,7 @@ import { signedIn } from './fixtures';
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
 const ROUTES = [
-  '/pool/machines/m1?tab=settings',
+  '/pool/machines/m1',
   '/pool/runners/add',
   '/settings/console',
 ];
@@ -107,19 +107,12 @@ for (const layout of LAYOUTS)
           graphs: 'blocks',
         });
         await mock.install(page);
-        await page.goto('/pool/machines/m1?tab=settings');
-        await page.locator('details').first().waitFor({ state: 'attached' });
-        await page.evaluate(() =>
-          document.querySelectorAll('details').forEach((d) => (d.open = true)),
-        );
-        // The page may draw its folds again while it settles: each poll try opens them once more.
-        const reopen = () =>
-          page.evaluate(() =>
-            document.querySelectorAll('details').forEach((d) => (d.open = true)),
-          );
-        // One try of a measure: open the folds, then the box if it is drawn now; null when the page has not drawn it.
+        await page.goto('/pool/machines/m1');
+        await expect(
+          page.getByRole('heading', { level: 1, name: 'build-1' }),
+        ).toBeVisible();
+        // One try of a measure: the box if it is drawn now; null when the page has not drawn it.
         const measure = async (loc: Locator) => {
-          await reopen();
           return (await loc.first().isVisible())
             ? loc
                 .first()
@@ -136,9 +129,8 @@ for (const layout of LAYOUTS)
         const tops: Record<string, number> = {};
         for (const n of names) {
           const box = page.getByRole('button', { name: new RegExp(n) });
-          // The machine's settings sit in the page's closed More section, and the page draws again soon after it
-          // opens, which closes the section or takes the box away for a moment. Each try opens the folds and asks
-          // at once (no wait inside a try), so a box the page took away is tried again, not waited for.
+          // The page may draw again while it settles and take the box away for a moment. Each try asks at once (no
+          // wait inside a try), so a box the page took away is tried again, not waited for.
           await expect
             .poll(
               async () => {

@@ -2,7 +2,7 @@
 // on a question, add a user, the repository policy, the session-ended dialog, and the Budgets (split from
 // flows.spec.ts, LOOK129; the assertions are unchanged).
 import { expect, test } from '@playwright/test';
-import { failure, machine, repository, signedIn, type Call, openFolds } from './fixtures';
+import { failure, machine, repository, signedIn, type Call } from './fixtures';
 
 test('Turn on the pool: choose, Review, Turning on, Done with what was really done', async ({
   page,
@@ -70,7 +70,6 @@ test('Pause asks first, names the running jobs, and pauses the machine on yes', 
   });
   await mock.install(page);
   await page.goto('/pool/machines/m1');
-  await openFolds(page);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   // LOOK185: the question is in the row of Machine actions, never in a dialog (prototype MachineActionsPane).
   const actions = page.getByRole('region', { name: 'Machine actions' });
@@ -91,7 +90,6 @@ test('Escape closes the question and nothing changes (UX-46)', async ({ page }) 
   });
   await mock.install(page);
   await page.goto('/pool/machines/m1');
-  await openFolds(page);
   await page.getByRole('button', { name: 'Remove from pool' }).click();
   const actions = page.getByRole('region', { name: 'Machine actions' });
   await expect(actions.getByText(/^Remove build-1\?$/)).toBeVisible();

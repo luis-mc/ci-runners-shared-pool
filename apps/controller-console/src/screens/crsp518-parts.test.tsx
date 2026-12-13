@@ -25,21 +25,21 @@ describe('CRSP518 shared parts on the screens', () => {
     ).toEqual(['Linux', 'macOS', 'Windows']);
   });
 
-  it('Machine page: the Facts pane is a fact grid with its words and links', async () => {
+  it('Machine page: the Machine facts pane is a fact grid with the short list of facts (LOOK334)', async () => {
     renderApp(
       signedIn()
         .on('GET', '/api/v1/machines', { items: [machine()] })
         .on('GET', '/api/v1/machines/:id', machine()),
-      '/pool/machines/m1?tab=settings',
+      '/pool/machines/m1',
     );
-    const panes = await screen.findAllByRole('region', { name: 'Facts' });
+    const panes = await screen.findAllByRole('region', { name: 'Machine facts' });
     const pane = panes[0]!;
     const grid = pane.querySelector('dl.ds-fact-grid');
     expect(grid).not.toBeNull();
     const names = Array.from(grid!.querySelectorAll('dt')).map((d) => d.textContent);
-    expect(names).toEqual(
-      expect.arrayContaining(['State', 'Last seen', 'Slots in use', 'Load budget']),
-    );
+    expect(names).toEqual(expect.arrayContaining(['Status', 'System']));
+    for (const gone of ['Slots in use', 'Load budget', 'Last seen', 'Runner limit'])
+      expect(names).not.toContain(gone);
     expect(pane.querySelector('dl.ds-facts')).toBeNull();
   });
 
