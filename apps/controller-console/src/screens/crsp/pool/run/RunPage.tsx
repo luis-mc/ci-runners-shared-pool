@@ -18,11 +18,13 @@ import {
   formatDateTime,
 } from '@crsp/ui';
 import { useState } from 'react';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useSession } from '../../../../auth/session';
+import { NotFound } from '../../../Later';
 import { Load } from '../../../common';
 import { RunActions } from '../../common/actions';
-import { RunLead, jobCrumbs, runCrumbs, usePageCrumbs } from '../../common/crumbs';
+import { RunLead } from '../../common/crumbs';
+import { useNoCrumbs } from '../../common/listParts';
 import { FailureNote, useDismissedFailure } from '../../common/failure';
 import { dur } from '../../common/format';
 import { RunJobsTimeline } from '../../common/jobsTimeline';
@@ -38,23 +40,12 @@ import { WORDS, runLabel } from '../../common/words';
 import { JobPanel } from './JobPanel';
 import { RunInfo } from './RunInfo';
 
-/** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address; Runs lit). */
+/** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address). */
 export function RunPage() {
   const { runId = '', jobId } = useParams();
-  const [params] = useSearchParams();
-  // An old address `/runs/<run>?job=<id>` is the path `/runs/<run>/jobs/<id>` (keeping `step`, `line`, `view`).
-  const old = params.get('job');
-  if (jobId === undefined && old && /^\d+$/.test(old)) {
-    const keep = new URLSearchParams(params);
-    keep.delete('job');
-    const q = keep.toString();
-    return (
-      <Navigate
-        to={`${runPath(Number(runId), Number(old))}${q ? `?${q}` : ''}`}
-        replace
-      />
-    );
-  }
+  // A run and a job are numbers: `/runs/history` and the like are not pages (LOOK350, D551).
+  if (!/^\d+$/.test(runId) || (jobId !== undefined && !/^\d+$/.test(jobId)))
+    return <NotFound />;
   return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} />;
 }
 
@@ -106,7 +97,8 @@ function RunBody({
   const [debugOpen, setDebugOpen] = useState(false);
   // The picked job (`/runs/<run>/jobs/<job>`); a job that is not in this run is Summary.
   const job = run.jobs.find((j) => j.def.id === jobId);
-  usePageCrumbs(!job ? runCrumbs(run) : jobCrumbs(job, run));
+  // LOOK310 (D544): no page of the console draws a breadcrumb.
+  useNoCrumbs();
   const tab =
     params.get('tab') === 'info'
       ? 'info'

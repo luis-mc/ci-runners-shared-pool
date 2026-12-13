@@ -14,7 +14,7 @@ import type { Schemas } from '../../api/api';
 import { jobNames, labelsInUse, sizeWords, startWord } from './poolPanes';
 import { startsAbout, needsYou } from './poolWords';
 import { machineStatus } from './poolShared';
-import { JOBS_HISTORY, jobPath, repositoryPath } from '../crsp/common/paths';
+import { JOBS_HISTORY, repositoryPath, runPath } from '../crsp/common/paths';
 
 type Machine = Schemas['Machine'];
 type Job = Schemas['Job'];
@@ -60,14 +60,14 @@ export function boardLanes(
         step,
         tone: chipTone(j, step),
         title: j.job_name,
-        to: jobPath(j.id),
+        to: runPath(j.run_id, j.id),
       };
     });
     return {
       name,
       chips,
       finished: finishedBy.get(name) ?? 0,
-      to: mine[0] ? jobPath(mine[0].id) : JOBS_HISTORY,
+      to: mine[0] ? runPath(mine[0].run_id, mine[0].id) : JOBS_HISTORY,
     };
   });
 }
@@ -243,7 +243,6 @@ export function timelineView(page: Schemas['Timeline'], nowMs: number): Overview
       startMs: Date.parse(b.start),
       endMs: ms(b.end),
       waitFromMs: ms(b.wait_from),
-      to: b.job_id === undefined ? undefined : jobPath(b.job_id),
     })),
     fromMs: Date.parse(page.from),
     toMs: Date.parse(page.to),

@@ -10868,3 +10868,55 @@ button.ds-jobslist__row:hover {
   }
 }
 /* END LOOK351 */
+
+/* BEGIN LOOK350 port parts (B4 routes: fixes the guards found on the routed pages); only LOOK350 writes between these markers */
+/* LOOK350: the box of the view switch takes the free width of line 1, so the gap to Full screen is one row gap. */
+.ds-view-frame__switch {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+/* LOOK350 (D584, UX-69): a head that does not sort wraps to two lines at most on a phone (its width never falls under
+   9 characters), and stays on one line from 900 px, where the table has the room. */
+.ds-table th:not([data-sortable]) {
+  min-inline-size: 9ch;
+}
+@media (min-width: 900px) {
+  .ds-table:not([data-one-line]) th:not([data-sortable]) {
+    white-space: nowrap;
+  }
+}
+/* LOOK350 (UX-6): the frame's rule and the stack gap are the one step between the header and the frame (16 px, not 16 + 8). */
+.ds-sideframe {
+  margin-block-start: 0;
+}
+/* LOOK350 (UX-16, D396): the caret of a timeline row keeps its painted size; an invisible box is its 44 px hit area. */
+.ds-row-timeline__caret {
+  position: relative;
+}
+.ds-row-timeline__caret::after {
+  content: '';
+  position: absolute;
+  inset-block: min(0px, calc((100% - var(--ds-target-min)) / 2));
+  inset-inline: calc(max(0px, (var(--ds-target-min) - 100%) / 2) * -1);
+}
+/* LOOK350 (UX-3): a plain pane (a tab's content) keeps one step of room above and below, so the first and last line never
+   sit on its edge. */
+.ds-pane[data-plain] {
+  padding-block: var(--ds-space-1);
+}
+@media (max-width: 599px) {
+  /* LOOK350: the line of a state-board card wraps on a phone instead of being cut. */
+  .ds-state-board__line {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 759px) {
+  /* LOOK350: the two trees of the pool map stand one above the other on a phone (the wires between them are hidden), so
+     no row is cut. */
+  .ds-pooltree__body,
+  .ds-pooltree__body:has(.ds-detail) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* END LOOK350 */

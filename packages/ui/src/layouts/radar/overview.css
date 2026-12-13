@@ -471,6 +471,11 @@
 :root .rdr-repo rect {
   stroke: var(--ds-color-border);
 }
+/* LOOK350 (UX-16): the unpainted hit area of a node */
+:root .rdr-n rect.rdr-hit {
+  fill: transparent;
+  stroke: none;
+}
 :root .rdr-svg .rdr-glyph {
   fill: var(--t);
   font-weight: 700;

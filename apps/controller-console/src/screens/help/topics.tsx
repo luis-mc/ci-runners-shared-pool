@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { TextLink } from '@crsp/ui';
 import type { SettingGroup } from '../settings/settingRows';
-import { JOBS_HISTORY, JOBS_LIVE, MACHINES_PATH } from '../crsp/common/paths';
+import { JOBS_HISTORY, JOBS_TIMELINE, MACHINES_PATH } from '../crsp/common/paths';
 import {
   ADD_MACHINE,
   GITHUB_PATH,
@@ -430,7 +430,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           cancels the older run, so it frees its place.
         </>,
       ),
-      go({ to: JOBS_LIVE, label: 'Open Jobs' }),
+      go({ to: JOBS_TIMELINE, label: 'Open Jobs' }),
     ],
   },
 
@@ -505,7 +505,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           {to('fix-webhook', 'Send a test delivery')}.
         </>,
       ),
-      go({ to: JOBS_LIVE, label: 'Jobs' }, { to: JOBS_HISTORY, label: 'Job history' }),
+      go({ to: JOBS_TIMELINE, label: 'Jobs' }, { to: JOBS_HISTORY, label: 'Job history' }),
     ],
   },
 
@@ -610,7 +610,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       ]),
       p('The row also says where the job ran and how long it waited.'),
       go(
-        { to: JOBS_LIVE, label: 'Open Jobs' },
+        { to: JOBS_TIMELINE, label: 'Open Jobs' },
         { to: JOBS_HISTORY, label: 'Job history' },
       ),
       h('runner', 'When it was the runner'),
@@ -641,7 +641,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A re-run costs $0 on the pool. If it passes, crsp marks the first failure as flaky.',
       ),
       p('You can ask for debug logs in the same window.'),
-      go({ to: JOBS_LIVE, label: 'Open Jobs' }),
+      go({ to: JOBS_TIMELINE, label: 'Open Jobs' }),
     ],
   },
 

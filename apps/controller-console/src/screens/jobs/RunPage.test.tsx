@@ -92,7 +92,7 @@ const withLog = (run: RunItem) =>
     }));
 
 describe('Run page', () => {
-  it('shows the title, the lead, the result line and the crumb; one h1', async () => {
+  it('shows the title, the lead and the result line, and no crumb; one h1', async () => {
     renderApp(withLog(failedRun()), '/runs/100?tab=info');
     // CRSP738: the title of the CRSP run page is "title · workflow #number · repository".
     expect(await screen.findByText(/Add import dates \(#412\) · ci\.yml/)).toBeTruthy();
@@ -110,10 +110,10 @@ describe('Run page', () => {
     // LOOK349 (D541): the jobs by state are the Outcome of the Info tab (the Run facts pane is gone).
     expect((await screen.findAllByText(/1 failed/)).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/1 passed/).length).toBeGreaterThan(0);
-    // LOOK322 (D532): the crumb is Pool, Timeline, then the run.
-    const crumbs = screen.getByRole('navigation', { name: 'You are here' });
-    expect(within(crumbs).getByRole('link', { name: 'Timeline' })).toBeTruthy();
-    expect(await within(crumbs).findByText(/#100 Add import dates/)).toBeTruthy();
+    // LOOK350 (D544, LOOK310): no breadcrumb; the Timeline tab of the Pool is the way up.
+    await waitFor(() =>
+      expect(screen.queryByRole('navigation', { name: 'You are here' })).toBeNull(),
+    );
     // D368: the event and the starter stay: the trigger is on the Info tab, the starter is in the lead.
     expect(screen.getByText('push')).toBeTruthy();
   });

@@ -93,24 +93,14 @@ describe('header', () => {
 // CRSP738: the Pool tab row (Now, History, the layout's visual, Machines) is gone. Today each Pool page (Runs, Jobs,
 // Repositories) has a Live and History switch ("Show"), and Runs has a "View" switch that names the layout's visual.
 describe('Pool pages', () => {
-  it.each([
-    ['current', 'Steps'],
-    ['bulletin', 'Pool map'],
-  ])('%s names its visual view %s', async (layout, name) => {
-    renderApp(api(), '/runs', { layout });
-    const views = await screen.findByRole('tablist', { name: 'View' });
-    expect(within(views).getByRole('tab', { name })).toBeTruthy();
-  });
-
-  it.each([
-    ['/runs', 'Runs sections'],
-    ['/jobs', 'Jobs sections'],
-  ])('%s opens Live', async (from, label) => {
-    renderApp(api(), from, { layout: 'current' });
-    // CRSP770: Live and History are the page's tab row.
-    const tabs = await screen.findByRole('tablist', { name: label });
-    expect(within(tabs).getByRole('tab', { name: 'Live', selected: true })).toBeTruthy();
-  });
+  it.each(['/pool/timeline', '/pool/board', '/pool/radar', '/pool/map', '/pool/history'])(
+    '%s opens its page with the Pool tab row',
+    async (at) => {
+      renderApp(api(), at, { layout: 'current' });
+      const tabs = await screen.findByRole('navigation', { name: 'Pool sections' });
+      expect(within(tabs).getAllByRole('link')).toHaveLength(6);
+    },
+  );
 
   // LOOK348 (D534): the live Repositories page has no Live / History tab row; it is the one live list.
   it('/repositories opens the live repositories page and has no Live / History tab row', async () => {
@@ -119,7 +109,8 @@ describe('Pool pages', () => {
       await screen.findByRole('heading', { level: 1, name: 'Repositories' }),
     ).toBeTruthy();
     expect(screen.queryByRole('tablist', { name: 'Repositories sections' })).toBeNull();
-    expect(screen.queryByRole('tab', { name: 'History' })).toBeNull();
+    // The Pool tab row names a History page (LOOK350); the Live tab is gone.
+    expect(screen.queryByRole('tab', { name: 'Live' })).toBeNull();
   });
 
   it('opens Queue analysis at /analytics/queue', async () => {

@@ -80,14 +80,20 @@ export function RunActions(props: RunActionsProps) {
   return (
     <>
       {parts.cancel ? (
-        <Button {...parts.cancel.props}>{parts.cancel.label}</Button>
+        <Button kind="primary" {...parts.cancel.props}>
+          {parts.cancel.label}
+        </Button>
       ) : null}
       {parts.force ? (
         <Button kind="stop" {...parts.force.props}>
           {parts.force.label}
         </Button>
       ) : null}
-      {parts.rerun ? <Button {...parts.rerun.props}>{parts.rerun.label}</Button> : null}
+      {parts.rerun ? (
+        <Button kind="primary" {...parts.rerun.props}>
+          {parts.rerun.label}
+        </Button>
+      ) : null}
       {href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null}
       {extra}
       {parts.dialogs}

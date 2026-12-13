@@ -9,13 +9,22 @@ import { useNarrow } from './useNarrow';
 const isAt = (pathname: string, to: string, end?: boolean): boolean =>
   end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
 
+interface PageLike {
+  to: string;
+  end?: boolean | undefined;
+  also?: readonly string[] | undefined;
+}
+/** A page is open at its own address or at one of its `also` addresses (a run page is under Timeline; LOOK350). */
+export const pageIsAt = (pathname: string, p: PageLike): boolean =>
+  isAt(pathname, p.to, p.end) || (p.also ?? []).some((a) => isAt(pathname, a));
+
 /** The area an address belongs to by one of its pages (Runs is Pool although Pool opens on Repositories). */
 export function areaHere(
   pathname: string,
   areas: readonly NavItem[],
 ): NavItem | undefined {
   return (
-    areas.find((a) => (a.pages ?? []).some((p) => isAt(pathname, p.to, p.end))) ??
+    areas.find((a) => (a.pages ?? []).some((p) => pageIsAt(pathname, p))) ??
     // CRSP738: an area's own address (`/pool`, Setup's first page) is in the area although no page has that address.
     areas.find((a) => a.pages !== undefined && pathname === a.to)
   );
@@ -27,7 +36,7 @@ export function pageHere(
   area: NavItem,
 ): { to: string; label: string } | undefined {
   return [...(area.pages ?? [])]
-    .filter((p) => isAt(pathname, p.to, p.end))
+    .filter((p) => pageIsAt(pathname, p))
     .sort((a, b) => b.to.length - a.to.length)[0];
 }
 

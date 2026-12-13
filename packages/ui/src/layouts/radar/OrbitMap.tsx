@@ -270,7 +270,13 @@ function OrbitMapView({
     const d = describeNode(model, id);
     return d ? `${d.kindWord} ${d.name}: ${d.state}${d.why ? `, ${d.why}` : ''}` : id;
   };
-  const nodeProps = (id: string) => ({
+  // LOOK350 (UX-16): below ADAPT_FROM the drawing is a thumbnail (one unit is far less than a pixel), so its nodes are not
+  // pressed there: a press is not 44 px. "Open full size" (and the step list under the drawing) is where a node is chosen.
+  const nodeProps = (id: string) =>
+    !adaptive
+      ? ({ 'data-nid': id, 'aria-hidden': true, 'data-dim': dim(id) } as const)
+      : pressProps(id);
+  const pressProps = (id: string) => ({
     'data-nid': id,
     role: 'button' as const,
     tabIndex: id === stop ? 0 : -1,
@@ -583,6 +589,10 @@ function OrbitMapView({
             {...nodeProps(r.repo.id)}
           >
             <rect x={r.at.x - 19} y={r.at.y - 19} width="38" height="38" />
+            {/* LOOK350 (UX-16): an unpainted 44 px box is the node's hit area (the tile is 38 px) */}
+            {adaptive ? (
+              <rect className="rdr-hit" x={r.at.x - 22} y={r.at.y - 22} width="44" height="44" />
+            ) : null}
             <text x={r.at.x} y={r.at.y + 7} textAnchor="middle" className="rdr-glyph">
               {d?.glyph}
             </text>

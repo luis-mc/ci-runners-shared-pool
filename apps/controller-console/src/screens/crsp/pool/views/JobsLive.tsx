@@ -4,7 +4,6 @@
 // page, in the one More section: the timer alert and the busy runners the pool does not track.
 import { usePoolFilters as useListFilters } from '../../common/poolFilters';
 import { Empty, FilterBar, MoreSection, Page, ViewFrame, useNow } from '@crsp/ui';
-import { Navigate } from 'react-router-dom';
 import { Load } from '../../../common';
 import { useOverview } from '../../../pool/livePool';
 import { TimerAlert, UntrackedBusyNotice } from '../../../pool/poolPanes';
@@ -22,7 +21,7 @@ import { liveStateOf } from '../../common/poolFilters';
 import { JobsBoard } from '../../common/stateBoards';
 import { JobsTimeline } from '../../common/jobsTimeline';
 import { ShowSwitch } from '../../common/showSwitch';
-import { useRetiredViewPath, type JobsView } from '../../common/views';
+import type { JobsView } from '../../common/views';
 import { WORDS } from '../../common/words';
 import { JobsTop, useJobIssues } from './jobsTop';
 
@@ -42,8 +41,6 @@ function LiveNotices() {
 }
 
 export function JobsLiveView({ view }: { view: JobsView }) {
-  const retired = useRetiredViewPath();
-  if (retired) return <Navigate to={retired} replace />;
   return <Reloadable>{(reload) => <JobsLive view={view} reload={reload} />}</Reloadable>;
 }
 

@@ -36,7 +36,7 @@ export function JobInfo({ data }: { data: JobPageData }) {
       {names.map((j, i) => (
         <span key={`${j.id}-${j.name}`}>
           {i > 0 ? ', ' : ''}
-          {j.id ? <JobLink job={j} /> : j.name}
+          {j.id ? <JobLink job={{ ...j, runId: d.runId }} /> : j.name}
         </span>
       ))}
     </>

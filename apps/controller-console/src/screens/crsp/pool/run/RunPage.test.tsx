@@ -142,14 +142,12 @@ describe('Run page, the Run Summary (LOOK349)', () => {
     expect(screen.queryByRole('region', { name: 'More' })).toBeNull();
   });
 
-  it('hands its trail up: Pool, Timeline, the run (D532)', async () => {
+  it('draws no breadcrumb: the lit Timeline tab is the way up (LOOK310, D544)', async () => {
     renderRun(withLog(failedRun()), '/runs/100');
-    const trail = await screen.findByRole('navigation', { name: 'You are here' });
-    expect((await within(trail).findByText('Timeline')).getAttribute('href')).toBe(
-      '/pool/timeline',
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.queryByRole('navigation', { name: 'You are here' })).toBeNull(),
     );
-    expect(within(trail).getByText('Pool').getAttribute('href')).toBe('/repositories');
-    expect(within(trail).getByText('#100 Add import dates (#412)')).toBeTruthy();
   });
 
   it('puts the Problem banner, then the tab row Timeline, Flow, Info; Timeline is the default', async () => {
@@ -250,10 +248,15 @@ describe('Run page, the Run Summary (LOOK349)', () => {
     expect(screen.getAllByText('Only an admin can do this.').length).toBeGreaterThan(0);
   });
 
-  it('opens the old address ?job= as the job path (a link made before LOOK300)', async () => {
+  it('the old address ?job= is not the job path: it opens the run Summary (D551, no redirect)', async () => {
     renderRun(withLog(failedRun()), '/runs/100?job=12&step=3');
-    expect(await screen.findByRole('tab', { name: 'Steps' })).toBeTruthy();
-    expect(selected('How the job is shown')).toBe('Steps');
+    expect(await screen.findByRole('tab', { name: 'Timeline' })).toBeTruthy();
+    expect(screen.queryByRole('tab', { name: 'Steps' })).toBeNull();
+  });
+
+  it('a run id that is not a number is the not-found page', async () => {
+    renderRun(withLog(failedRun()), '/runs/history');
+    expect(await screen.findByText('This page does not exist.')).toBeTruthy();
   });
 });
 

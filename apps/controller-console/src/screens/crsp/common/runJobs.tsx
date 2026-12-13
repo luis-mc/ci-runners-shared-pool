@@ -6,7 +6,8 @@
 import { DateTime, Status, Table, type Column } from '@crsp/ui';
 import { useNavigate } from 'react-router-dom';
 import { dur, repoShort } from './format';
-import { JobLink, MachineLink, RunLink, jobPath, runPath } from './links';
+import { JobLink, MachineLink, RunLink } from './links';
+import { runPath } from './paths';
 import type { JobItem, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
 import { WORDS, refOf, runLabel } from './words';
@@ -141,7 +142,7 @@ export function JobsByRun({
       id: 'job',
       header: WORDS.job,
       grow: 2,
-      cell: (j) => <JobLink job={{ id: j.id, name: j.job.name }} />,
+      cell: (j) => <JobLink job={{ id: j.id, runId: j.run.id, name: j.job.name }} />,
       sort: (j) => j.job.name,
       title: (j) => j.job.name,
       line: 1,
@@ -221,7 +222,7 @@ export function JobsByRun({
       rows={jobs}
       rowKey={(j) => String(j.id)}
       rowLabel={(j) => `${j.job.name}, ${jobStatus(j.state).word}, ${jobTime(j)}`}
-      onOpen={(j) => void navigate(jobPath(j.id))}
+      onOpen={(j) => void navigate(runPath(j.run.id, j.id))}
       fold="lines"
       sortStart={NEWEST}
     />

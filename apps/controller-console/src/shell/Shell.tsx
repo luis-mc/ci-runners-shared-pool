@@ -205,7 +205,9 @@ export function placeOf(
   let at = area.to;
   if (page) {
     trail.push({ label: page.label, to: page.to });
-    at = page.to;
+    // A page that also answers another address (Timeline answers /runs/...) owns the steps below that address.
+    at =
+      page.also?.find((a) => pathname === a || pathname.startsWith(`${a}/`)) ?? page.to;
   }
   const rest = (pathname === '/' ? '' : pathname)
     .slice(at.length)

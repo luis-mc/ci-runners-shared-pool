@@ -9,14 +9,12 @@ describe('placeOf', () => {
   it('has no trail on the top page of an area or a tab of it (LOOK238)', () => {
     for (const p of [
       '/',
-      '/overview',
       '/repositories',
-      '/repositories/history',
-      '/runs',
-      '/runs/history',
-      '/jobs',
-      '/jobs/history',
-      '/jobs/issues',
+      '/pool/timeline',
+      '/pool/board',
+      '/pool/history',
+      '/pool/radar',
+      '/pool/map',
       '/pool',
       '/pool/repositories',
       '/pool/configuration',
@@ -51,10 +49,9 @@ describe('placeOf', () => {
   it('links each step up and keeps a name deeper down as it is', () => {
     expect(placeOf('/runs/100').trail).toEqual([
       { label: 'Pool', to: '/repositories' },
-      { label: 'Runs', to: '/runs' },
+      { label: 'Timeline', to: '/pool/timeline' },
       { label: 'Run 100' },
     ]);
-    expect(labels('/jobs/7')).toEqual(['Pool', 'Jobs', 'Job 7']);
     expect(labels('/pool/repositories/octo/app')).toEqual([
       'Setup',
       'Repositories',
@@ -80,7 +77,7 @@ describe('placeOf', () => {
     expect(labels('/pool/machines/m-9', name)).toEqual(['Setup', 'Machines', 'm-9']);
   });
   it('leaves out words that only group pages and names the verb pages', () => {
-    expect(labels('/runs/checks/abc123')).toEqual(['Pool', 'Runs', 'Checks of abc123']);
+    expect(labels('/runs/checks/abc123')).toEqual(['Pool', 'Timeline', 'Checks of abc123']);
     expect(labels('/analytics/finding/f1/change')).toEqual([
       'Analytics',
       'f1',

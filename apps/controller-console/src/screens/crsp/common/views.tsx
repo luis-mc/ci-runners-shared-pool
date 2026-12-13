@@ -84,18 +84,6 @@ export function ViewTabs({
 export type RunsView = 'timeline' | 'board';
 export type JobsView = RunsView;
 
-/** The page a retired `?view=radar` or `?view=map` of Runs or Jobs now lives on (the other filters go with it); undefined
- * for any other address. */
-export function useRetiredViewPath(): string | undefined {
-  const [p] = useSearchParams();
-  const raw = p.get('view');
-  if (raw !== 'radar' && raw !== 'map') return undefined;
-  const rest = new URLSearchParams(p);
-  rest.delete('view');
-  const q = rest.toString();
-  return `${raw === 'radar' ? POOL_RADAR : POOL_MAP}${q ? `?${q}` : ''}`;
-}
-
 /** LOOK290 (D507), LOOK348: the two pictures that are pages of Pool of their own (`/pool/radar`, `/pool/map`). */
 export type PoolPictureId = 'radar' | 'map';
 

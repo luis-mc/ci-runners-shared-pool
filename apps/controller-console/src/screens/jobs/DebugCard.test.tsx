@@ -5,7 +5,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../api/api';
 import { renderApp } from '../../testing/mock';
-import { jobDetail, jobsApi } from '../../testing/jobsData';
+import { jobDetail, jobsApi, runItem } from '../../testing/jobsData';
 import { reasonProblem } from './DebugCard';
 
 afterEach(cleanup);
@@ -41,20 +41,36 @@ const session: Schemas['DebugSession'] = {
   recorded: true,
 };
 
-function render(debug: JobDebug) {
-  const api = jobsApi({ detail: jobDetail({ state: 'running' }) }).on(
+function runningJob<T extends { result?: unknown; completed_at?: unknown }>(j: T) {
+  const { result: _r, completed_at: _c, ...rest } = j;
+  return { ...rest, state: 'running' as const };
+}
+
+/** LOOK350: the debug card is the "Debug shell" pane of a running job on the run page (it opens with its button). */
+async function render(debug: JobDebug) {
+  // The run page offers Debug shell for a job that runs: job 12 of the run is running on a crsp runner.
+  const done = runItem();
+  const run = runItem({
+    state: 'running',
+    jobs: done.jobs.map((j) =>
+      j.id === 12 ? runningJob(j) : j,
+    ),
+  });
+  const api = jobsApi({ detail: jobDetail({ state: 'running' }), run }).on(
     'GET',
     '/api/v1/jobs/:jobId/debug',
     debug,
   );
-  // CRSP738: the run and job pages are /runs/:id and /jobs/:id (serverLinks.ts OLD_TO_NEW).
-  renderApp(api, '/jobs/12');
+  renderApp(api, '/runs/100/jobs/12');
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Debug shell' }, { timeout: 5000 }),
+  );
   return api;
 }
 
 describe('Debug access card', () => {
   it('shows the button disabled with the reason and what the shell sees (R5.2, R5.14)', async () => {
-    render(
+    await render(
       card({
         why_not_code: 'repo_off',
         why_not: 'Debug access is off for this repository.',
@@ -75,13 +91,15 @@ describe('Debug access card', () => {
   });
 
   it('asks for a reason first and sends it (R5.3)', async () => {
-    const api = render(
-      card({
-        allowed: true,
-        repository_enabled: true,
-        limit_min: 30,
-        idle_min: 10,
-      }),
+    const api = (
+      await render(
+        card({
+          allowed: true,
+          repository_enabled: true,
+          limit_min: 30,
+          idle_min: 10,
+        }),
+      )
     ).on('POST', '/api/v1/jobs/:jobId/debug-sessions', session);
     expect(
       await screen.findByText(
@@ -106,7 +124,7 @@ describe('Debug access card', () => {
   });
 
   it('warns before a session on a persistent runner and on macOS (R5.10, R5.34)', async () => {
-    render(
+    await render(
       card({
         warnings: ['This runner keeps files between jobs.', 'Not run on a real Mac yet.'],
       }),
@@ -116,7 +134,7 @@ describe('Debug access card', () => {
   });
 
   it('offers Extend and End on an open session; End asks first (R5.19, R5.26)', async () => {
-    render(card({ open_session: session, sessions: [session] }));
+    await render(card({ open_session: session, sessions: [session] }));
     const region = await screen.findByRole('region', { name: 'Debug access' });
     expect(await within(region).findAllByText('admin1')).toBeTruthy();
     expect(within(region).getByRole('button', { name: /Extend/ })).toBeTruthy();

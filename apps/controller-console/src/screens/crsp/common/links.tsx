@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { repoShort, runnerShort } from './format';
 import { GITHUB_HOSTED } from './model/types';
 import { runWord } from './words';
-import { jobPath, machinePath, repoRunsPath, runPath, runnerPath } from './paths';
+import { machinePath, repoRunsPath, runPath, runnerPath } from './paths';
 
 export * from './paths';
 // ------------------------------------------------------------------------------------------ links
@@ -31,10 +31,10 @@ export function JobLink({
   job,
   children,
 }: {
-  job: { id: number; name: string };
+  job: { id: number; runId: number; name: string };
   children?: ReactNode;
 }) {
-  return <TextLink to={jobPath(job.id)}>{children ?? job.name}</TextLink>;
+  return <TextLink to={runPath(job.runId, job.id)}>{children ?? job.name}</TextLink>;
 }
 
 export function RepoLink({ repo, history = false }: { repo: string; history?: boolean }) {

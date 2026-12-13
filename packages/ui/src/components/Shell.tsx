@@ -31,7 +31,15 @@ export interface NavItem {
   /** The area's icon in the phone tab bar, from the shared set (LOOK224); an area without one shows a dot. */
   icon?: IconName | undefined;
   /** The sub-pages of this area. The rail menu shows them under the area while it is the current one. */
-  pages?: readonly { to: string; label: string; end?: boolean | undefined }[] | undefined;
+  pages?:
+    | readonly {
+        to: string;
+        label: string;
+        end?: boolean | undefined;
+        /** Other addresses that belong to this page (a run or job page is under Timeline; LOOK350). */
+        also?: readonly string[] | undefined;
+      }[]
+    | undefined;
 }
 
 export interface TopMenuProps {
@@ -63,11 +71,19 @@ function isHere(pathname: string, to: string, end?: boolean): boolean {
   return pathname === to || pathname.startsWith(to.endsWith('/') ? to : `${to}/`);
 }
 
+/** A page is open at its own address or at one of its `also` addresses. */
+function pageIsHere(
+  pathname: string,
+  p: { to: string; end?: boolean | undefined; also?: readonly string[] | undefined },
+): boolean {
+  return isHere(pathname, p.to, p.end) || (p.also ?? []).some((a) => isHere(pathname, a));
+}
+
 /** An area is current at its own address or at any of its pages (LOOK210: Pool opens Runs, and Jobs and States are Pool too). */
 function areaHere(pathname: string, i: NavItem): boolean {
   return (
     isHere(pathname, i.to, i.end) ||
-    (i.pages ?? []).some((p) => isHere(pathname, p.to, p.end))
+    (i.pages ?? []).some((p) => pageIsHere(pathname, p))
   );
 }
 
@@ -341,7 +357,7 @@ export const PHONE_TAB_SLOTS = 4;
 function pageHere(pathname: string, area: NavItem | undefined): string {
   const pages = area?.pages ?? [];
   const hit = [...pages]
-    .filter((p) => isHere(pathname, p.to, p.end))
+    .filter((p) => pageIsHere(pathname, p))
     .sort((a, b) => b.to.length - a.to.length)[0];
   return hit?.to ?? pages[0]?.to ?? '';
 }

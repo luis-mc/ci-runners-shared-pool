@@ -29,7 +29,7 @@ import {
   timelineView,
 } from '../../pool/poolView';
 import { poolCounts } from '../../pool/poolWords';
-import { MACHINE_ADD_PATH, jobPath, machinePath, runPath } from './paths';
+import { JOBS_TIMELINE, MACHINE_ADD_PATH, machinePath, runPath } from './paths';
 
 type Job = Schemas['Job'];
 
@@ -164,6 +164,14 @@ export function VisualBody({
       nowMs,
       changedAt,
     );
+    // The layouts name a job by its id; its page is the run's panel, so the run comes from the jobs the view holds (LOOK350).
+    const runOf = new Map<number, number>(
+      [...o.running, ...o.queued, ...finishedJobs].map((j) => [j.id, j.run_id]),
+    );
+    const jobPath = (id: number): string => {
+      const run = runOf.get(id);
+      return run === undefined ? JOBS_TIMELINE : runPath(run, id);
+    };
     const past = seen.current.filter((p) => p.nowMs < nowMs && nowMs - p.nowMs < 60_000);
     const history = [...past, now];
     seen.current = history;

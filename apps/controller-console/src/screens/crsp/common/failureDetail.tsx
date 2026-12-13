@@ -97,7 +97,7 @@ function FailedJob({
           ? [
               {
                 name: RUN_WORDS.failedJob,
-                value: <JobLink job={{ id: job.def.id, name: job.def.name }} />,
+                value: <JobLink job={{ id: job.def.id, runId: job.def.runId, name: job.def.name }} />,
               },
             ]
           : []),
