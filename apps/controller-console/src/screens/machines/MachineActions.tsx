@@ -39,14 +39,23 @@ function Row({
   );
 }
 
+/** What Remove asks, in words that do not name a running job (LOOK339). */
+const REMOVE_LINES = [
+  'Running jobs finish first. A running job is never cut.',
+  'Its runners, images, caches, settings and key go.',
+];
+
 export function MachineActionsPane({
   m,
   onChanged,
   onRemoved,
+  flat = false,
 }: {
   m: Machine;
   onChanged: () => void;
   onRemoved: () => void;
+  /** No fold: the pane is always open. */
+  flat?: boolean;
 }) {
   const client = useClient();
   const session = useSession();
@@ -54,7 +63,6 @@ export function MachineActionsPane({
   const admin = session.can('admin');
   const why = session.whyNot('admin');
   const stopped = takingState(m).reason === 'stopped';
-  const jobs = (m.running_jobs ?? []).map((j) => `${j.repository} ${j.job_name}`);
 
   const drain = useQuestion(
     () =>
@@ -89,7 +97,8 @@ export function MachineActionsPane({
       await remove(false);
     } catch (e) {
       if (e instanceof ApiError && e.code === 'needs_confirmation') {
-        removeQ.ask(e.details.map((d) => d.text ?? d.id ?? '').filter(Boolean));
+        // LOOK339: the question says what goes, never which jobs run (no live job names in Setup).
+        removeQ.ask(REMOVE_LINES);
         setRemoving(true);
         return;
       }
@@ -120,11 +129,15 @@ export function MachineActionsPane({
   return (
     <Pane
       title="Machine actions"
-      fold={{
-        summary: m.is_controller
-          ? 'Restart the service'
-          : 'Pause or resume, restart the service, remove from the pool',
-      }}
+      {...(flat
+        ? {}
+        : {
+            fold: {
+              summary: m.is_controller
+                ? 'Restart the service'
+                : 'Pause or resume, restart the service, remove from the pool',
+            },
+          })}
     >
       <Stack>
         {m.is_controller ? (
@@ -143,9 +156,7 @@ export function MachineActionsPane({
             {drain.question ? (
               <Stack gap="tight">
                 <Text>{`Pause ${m.name}?`}</Text>
-                <BulletList
-                  items={[...drain.question.items, ...drain.question.waitsFor]}
-                />
+                <BulletList items={drain.question.items} />
                 <Cluster>
                   <Button
                     onPress={() => void drain.confirm()}
@@ -177,7 +188,7 @@ export function MachineActionsPane({
                       `Running jobs finish first, for up to ${m.settings.drain_timeout_minutes} min.`,
                       'Nothing is removed. Resume undoes it.',
                     ],
-                    jobs,
+                    [],
                   )
                 }
                 disabled={!admin}
@@ -218,9 +229,7 @@ export function MachineActionsPane({
             {removing && removeQ.question ? (
               <Stack gap="tight">
                 <Text>{`Remove ${m.name}?`}</Text>
-                <BulletList
-                  items={[...removeQ.question.items, ...removeQ.question.waitsFor]}
-                />
+                <BulletList items={removeQ.question.items} />
                 <Cluster>
                   <Button
                     kind="danger"

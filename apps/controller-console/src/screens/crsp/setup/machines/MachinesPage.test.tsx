@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Schemas } from '../../../../api/api';
-import { machine, renderApp, signedIn, viewer } from '../../../../testing/mock';
+import { machine, renderApp, runner, signedIn, viewer } from '../../../../testing/mock';
 import { headName } from '../../../../testing/table';
 import { DEFAULT_DEFS } from './MachineDefaults';
 import { isSetupIssue, machineIssues } from './MachineIssues';
@@ -42,52 +42,45 @@ const finding = (over: Partial<Finding> = {}): Finding => ({
 });
 
 describe('Setup machines list', () => {
-  it('draws the title line, the tabs and one table with the load bars and no stat cards', async () => {
-    renderApp(
-      list([
-        machine({ worst_disk_used_pct: 55 }),
-        machine({ id: 'm2', name: 'win-1', os: 'windows', online: false }),
-      ]),
-      '/pool/machines',
-    );
-    const table = await screen.findByRole('treegrid', {
+  it('draws the title line, the tabs and one table with the runners and no load columns (LOOK327, LOOK336)', async () => {
+    const api = list([
+      machine({ worst_disk_used_pct: 55 }),
+      machine({ id: 'm2', name: 'win-1', os: 'windows', online: false }),
+    ]).on('GET', '/api/v1/runners', {
+      items: [runner({ id: 'r1', name: 'run-a', machine_id: 'm1' })],
+    });
+    renderApp(api, '/pool/machines');
+    const table = await screen.findByRole('table', {
       name: 'Every machine of the pool, problems first',
     });
     const heads = within(table)
       .getAllByRole('columnheader')
       .map((h) => headName(h));
-    for (const h of [
-      'Status',
-      'Machine',
-      'System',
-      'Slots busy',
-      'CPU',
-      'Memory',
-      'Disk used',
-      'Version',
-      'Last seen',
-    ])
+    for (const h of ['Status', 'Machine', 'System', 'Version', 'Last seen', 'Runners'])
       expect(heads).toContain(h);
+    for (const h of ['Slots busy', 'CPU', 'Memory', 'Disk used'])
+      expect(heads).not.toContain(h);
+    expect(within(table).queryByRole('meter')).toBeNull();
     expect(screen.getAllByText('2 machines').length).toBeGreaterThan(0);
     expect(screen.getByText('1 needs a look')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'List' })).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'Default settings' })).toBeTruthy();
-    expect(within(table).getByRole('meter', { name: 'CPU of build-1' })).toBeTruthy();
-    expect(
-      within(table).getByRole('meter', { name: 'Disk used on build-1' }),
-    ).toBeTruthy();
-    // An offline machine has no load: "no data", never a bar.
-    expect(within(table).queryByRole('meter', { name: 'CPU of win-1' })).toBeNull();
     expect(within(table).getByText('Offline')).toBeTruthy();
     expect(screen.queryByText('Machines online')).toBeNull();
     expect(
       within(table).getByRole('link', { name: 'build-1' }).getAttribute('href'),
     ).toBe('/pool/machines/m1');
+    // The runners of a machine are links with their state word; a machine without one says so.
+    expect(within(table).getByRole('link', { name: 'run-a' }).getAttribute('href')).toBe(
+      '/pool/runners/r1',
+    );
+    expect(within(table).getByText(/\(online\)/)).toBeTruthy();
+    expect(within(table).getByText('No runner is on win-1.')).toBeTruthy();
   });
 
   it('has no row ticks and no search box any more (Pause, Resume and Remove are on the machine page)', async () => {
     renderApp(list(), '/pool/machines');
-    await screen.findByRole('treegrid', { name: /Every machine/ });
+    await screen.findByRole('table', { name: /Every machine/ });
     expect(screen.queryByRole('checkbox')).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Search machines' })).toBeNull();
   });
@@ -97,7 +90,7 @@ describe('Setup machines list', () => {
       list([machine(), machine({ id: 'm2', name: 'win-1', os: 'windows' })]),
       '/pool/machines',
     );
-    const table = await screen.findByRole('treegrid', { name: /Every machine/ });
+    const table = await screen.findByRole('table', { name: /Every machine/ });
     expect(within(table).getByRole('link', { name: 'win-1' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Windows' }));
     await waitFor(() =>
@@ -116,7 +109,7 @@ describe('Setup machines list', () => {
       }),
       '/pool/machines',
     );
-    await screen.findByRole('treegrid', { name: /Every machine/ });
+    await screen.findByRole('table', { name: /Every machine/ });
     const bar = screen.getByRole('region', { name: 'Machines' });
     expect(
       within(bar)

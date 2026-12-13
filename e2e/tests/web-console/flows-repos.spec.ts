@@ -2,7 +2,7 @@
 // on a question, add a user, the repository policy, the session-ended dialog, and the Budgets (split from
 // flows.spec.ts, LOOK129; the assertions are unchanged).
 import { expect, test } from '@playwright/test';
-import { failure, machine, repository, signedIn, type Call, openFolds } from './fixtures';
+import { failure, machine, repository, signedIn, type Call } from './fixtures';
 
 test('Turn on the pool: choose, Review, Turning on, Done with what was really done', async ({
   page,
@@ -57,7 +57,7 @@ test('Turn on the pool: choose, Review, Turning on, Done with what was really do
   await expect(page.getByRole('button', { name: 'Open Repositories' })).toBeVisible();
 });
 
-test('Pause asks first, names the running jobs, and pauses the machine on yes', async ({
+test('Pause asks first, says running jobs finish first, and pauses the machine on yes', async ({
   page,
 }) => {
   const mock = signedIn().on('POST', '/api/v1/machines/:id/drain', {
@@ -70,12 +70,13 @@ test('Pause asks first, names the running jobs, and pauses the machine on yes', 
   });
   await mock.install(page);
   await page.goto('/pool/machines/m1');
-  await openFolds(page);
   await page.getByRole('button', { name: 'Pause', exact: true }).click();
   // LOOK185: the question is in the row of Machine actions, never in a dialog (prototype MachineActionsPane).
   const actions = page.getByRole('region', { name: 'Machine actions' });
   await expect(actions.getByText('Pause build-1?')).toBeVisible();
-  await expect(actions).toContainText('octo/app e2e');
+  // LOOK339: the question says that running jobs finish first; it names no running job.
+  await expect(actions).toContainText('Running jobs finish first, for up to 30 min.');
+  await expect(actions).not.toContainText('octo/app e2e');
   expect(mock.count('POST', '/api/v1/machines/m1/drain')).toBe(0);
   await actions.getByRole('button', { name: 'Pause', exact: true }).click();
   await expect.poll(() => mock.count('POST', '/api/v1/machines/m1/drain')).toBe(1);
@@ -91,7 +92,6 @@ test('Escape closes the question and nothing changes (UX-46)', async ({ page }) 
   });
   await mock.install(page);
   await page.goto('/pool/machines/m1');
-  await openFolds(page);
   await page.getByRole('button', { name: 'Remove from pool' }).click();
   const actions = page.getByRole('region', { name: 'Machine actions' });
   await expect(actions.getByText(/^Remove build-1\?$/)).toBeVisible();

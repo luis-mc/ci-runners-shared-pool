@@ -432,16 +432,11 @@ for (const width of [1300, 393, 360]) {
     await page.setViewportSize({ width, height: 900 });
     const measure = async (word: string) => {
       await page.goto('/pool/machines/m1');
-      await page.locator('details').first().waitFor({ state: 'attached' });
-      await page.evaluate(() =>
-        document.querySelectorAll('details').forEach((d) => (d.open = true)),
-      );
       const button = page.getByRole('button', { name: word, exact: true });
       await expect(button).toBeVisible();
       const header = (await page.locator('.ds-page-header').boundingBox())!;
       const b = (await button.boundingBox())!;
-      // The Facts pane is measured from the pane before it: the Jobs over time pane above has a height that varies
-      // between loads with the same data, so the box is judged by its gap to that pane.
+      // The Facts pane is measured from the block before it, so the box is judged by its gap to that block.
       const facts = await page
         .getByRole('region', { name: 'Machine facts' })
         .evaluate((el) => {
@@ -760,13 +755,9 @@ for (const width of [1300, 393, 360]) {
     const mock = jobsAndDoctor(signedIn());
     await mock.install(page);
     await page.setViewportSize({ width, height: 900 });
-    // CRSP763: the machine page has tabs; Budget and slots is on Settings.
-    await page.goto('/pool/machines/m1?tab=settings');
+    // LOOK334 (D598): one page, no tabs and no fold; Budget and slots is a section of it.
+    await page.goto('/pool/machines/m1');
     await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
-    // The panes of the machine page are folded; the fields are measured open.
-    await page.evaluate(() =>
-      document.querySelectorAll('details').forEach((d) => (d.open = true)),
-    );
     await expect(page.getByText('Time to finish running jobs')).toBeVisible();
     const rows = await page.evaluate(() => {
       const grid = document.querySelector('.ds-field-grid');
@@ -776,9 +767,9 @@ for (const width of [1300, 393, 360]) {
         box: Math.round(f.querySelector('.ds-number')?.getBoundingClientRect().top ?? -1),
       }));
     });
-    // CRSP500, LOOK183: four fields; the job-started hook wait left this grid for its own row on the machine page
+    // CRSP500, LOOK336: five fields; the job-started hook wait is in this grid again, saved by the page Save bar
     // (judged by machine-restart-gate.spec.ts).
-    expect(rows.length).toBe(4);
+    expect(rows.length).toBe(5);
     const byTop = new Map<number, number[]>();
     for (const r of rows) byTop.set(r.top, [...(byTop.get(r.top) ?? []), r.box]);
     for (const boxes of byTop.values()) expect(new Set(boxes).size).toBe(1);

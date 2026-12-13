@@ -9,7 +9,7 @@ import {
   judgeLayout,
   type LayoutProblem,
 } from '../../../scripts/design/dom-layout';
-import { machine, signedIn, openFolds } from './fixtures';
+import { machine, signedIn } from './fixtures';
 
 const WIDTHS = [
   { width: 360, height: 780 },
@@ -39,12 +39,12 @@ const change = (state: string) => ({
   waiting_for: [],
 });
 
-test('the machine page has Gate maximum wait, saved by the one Save', async ({
+test('the machine page has Gate maximum wait, saved by the page Save', async ({
   page,
 }) => {
   const mock = signedIn().on('PATCH', '/api/v1/machines/:id', machine());
   await mock.install(page);
-  await page.goto('/pool/machines/m1?tab=settings#gate-max-wait');
+  await page.goto('/pool/machines/m1#gate-max-wait');
   const field = page.getByRole('button', { name: /Wait for the job-started hook/ });
   await expect(field).toBeVisible();
   await expect(field).toBeInViewport();
@@ -52,7 +52,9 @@ test('the machine page has Gate maximum wait, saved by the one Save', async ({
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: '1', exact: true }).click();
   await dialog.getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('button', { name: 'Save hook wait' }).click();
+  // LOOK336 (D597): the field does not save at once; the one Save bar at the foot of the page carries it.
+  expect(mock.count('PATCH', '/api/v1/machines/m1')).toBe(0);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect.poll(() => mock.count('PATCH', '/api/v1/machines/m1')).toBe(1);
   expect(
     (mock.calls.find((c) => c.method === 'PATCH')?.body as Record<string, unknown>)
@@ -79,7 +81,6 @@ test('Restart the service: Review names the job, Restarting, then Done', async (
     });
   await mock.install(page);
   await page.goto('/pool/machines/m1');
-  await openFolds(page);
   await page.getByRole('button', { name: 'Restart', exact: true }).click();
   await expect(page.getByRole('group', { name: 'Restart the service' })).toBeVisible();
   await expect(page.getByText('octo/app e2e')).toBeVisible();
