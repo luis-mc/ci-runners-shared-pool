@@ -97,8 +97,8 @@ describe('Pool pages', () => {
     '%s opens its page with the Pool tab row',
     async (at) => {
       renderApp(api(), at, { layout: 'current' });
-      const tabs = await screen.findByRole('navigation', { name: 'Pool sections' });
-      expect(within(tabs).getAllByRole('link')).toHaveLength(6);
+      const tabs = await screen.findByRole('tablist', { name: 'Pool sections' });
+      expect(within(tabs).getAllByRole('tab')).toHaveLength(6);
     },
   );
 
