@@ -231,7 +231,7 @@ function OrbitMapView({
   const any = active !== null;
   const dim = (id: string) => (any && !route.ids.has(id) ? 'true' : undefined);
 
-  // Keyboard: one tab stop; arrows walk the nodes in identity order.
+  // Keyboard: one tab stop; Left and Right walk the nodes in identity order.
   const order = useMemo(
     () => [
       ...layout.repos.map((r) => r.repo.id),
@@ -246,9 +246,10 @@ function OrbitMapView({
     const cur = (document.activeElement as HTMLElement | null)?.dataset['nid'];
     const at = cur ? order.indexOf(cur) : -1;
     let next = -1;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')
-      next = Math.min(order.length - 1, at + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, at - 1);
+    // Left and Right walk the nodes (a roving group, UX-57); Up and Down are the page's own: they go on to the control
+    // before or after the map in reading order, as on every page (UX-17), so the nodes never trap them.
+    if (e.key === 'ArrowRight') next = Math.min(order.length - 1, at + 1);
+    else if (e.key === 'ArrowLeft') next = Math.max(0, at - 1);
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = order.length - 1;
     else if (e.key === 'Escape') onSelect(null);
