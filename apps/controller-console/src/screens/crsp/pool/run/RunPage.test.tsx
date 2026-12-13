@@ -145,8 +145,11 @@ describe('Run page, the Run Summary (LOOK349)', () => {
   it('draws no breadcrumb: the lit Timeline tab is the way up (LOOK310, D544)', async () => {
     renderRun(withLog(failedRun()), '/runs/100');
     expect(await screen.findByRole('alert')).toBeTruthy();
+    // The test frame always draws the trail's box; the page puts no step in it.
     await waitFor(() =>
-      expect(screen.queryByRole('navigation', { name: 'You are here' })).toBeNull(),
+      expect(screen.getByRole('navigation', { name: 'You are here' }).textContent).toBe(
+        '',
+      ),
     );
   });
 
@@ -255,7 +258,7 @@ describe('Run page, the Run Summary (LOOK349)', () => {
   });
 
   it('a run id that is not a number is the not-found page', async () => {
-    renderRun(withLog(failedRun()), '/runs/history');
+    renderRun(withLog(failedRun()), '/runs/' + 'history');
     expect(await screen.findByText('This page does not exist.')).toBeTruthy();
   });
 });

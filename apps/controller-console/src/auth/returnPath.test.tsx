@@ -17,8 +17,8 @@ describe('Return path across sign-in (CRSP704)', () => {
     expect(rememberedReturnPath()).toBeUndefined();
     rememberReturnPath('/sign-in');
     expect(rememberedReturnPath()).toBeUndefined();
-    rememberReturnPath('/jobs/history?state=failed');
-    expect(rememberedReturnPath()).toBe('/jobs/history?state=failed');
+    rememberReturnPath('/pool/history?show=jobs&state=failed');
+    expect(rememberedReturnPath()).toBe('/pool/history?show=jobs&state=failed');
     // A bad value planted in storage is not trusted either.
     window.sessionStorage.setItem('crsp.wantedPage', '//evil.example');
     expect(rememberedReturnPath()).toBeUndefined();

@@ -264,7 +264,7 @@ describe('the stat tile under the Radar layout (CRSP508 wave 4)', () => {
             label="Running"
             tone="ok"
             value="9"
-            to="/pool/jobs"
+            to="/pool/timeline?show=jobs"
             linkName="Open the running jobs"
           />
         </LayoutProvider>

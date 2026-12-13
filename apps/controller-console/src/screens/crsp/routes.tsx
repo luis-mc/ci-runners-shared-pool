@@ -172,8 +172,7 @@ function EverySecond() {
 }
 
 // The addresses from before the port that still open the page that replaced them. They name no leading slash, so they are
-// not links; the guard in `oldPaths.test.ts` reads links. The Pool reporting pages of the old console (`/pool/live`,
-// `/pool/queue`, `/pool/jobs`, `/pool/runs`, `/runs`, `/runs/history`, `/jobs`, `/repositories/history`) are gone with no
+// not links; the guard in `oldPaths.test.ts` reads links. The Pool reporting pages and the run and job lists of the old console are gone with no
 // redirect (LOOK350, D551): they answer Not found. `setup` itself is the first-run page (App.tsx), so only its children are here.
 const OLD_ADDRESSES = [
   'shared-pool/*',

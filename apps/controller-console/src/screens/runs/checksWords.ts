@@ -85,7 +85,7 @@ export const checksPath = (sha: string, repository?: string): string =>
 /** A check of crsp's own runs opens its job, else its run; one from outside Actions has no address. */
 export function checkLink(c: CommitCheck): string | undefined {
   if (c.external) return undefined;
-  if (c.job_id) return `/jobs/${c.job_id}`;
+  if (c.job_id && c.run_id) return `/runs/${c.run_id}/jobs/${c.job_id}`;
   if (c.run_id) return `/runs/${c.run_id}`;
   return undefined;
 }

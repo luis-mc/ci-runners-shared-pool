@@ -136,7 +136,7 @@ describe('BulletinPoolMap', () => {
 
 describe('BulletinPoolMap map lane (LOOK276, LOOK322, D507)', () => {
   const paths = {
-    jobPath: (id: number) => `/pool/jobs/${id}`,
+    jobPath: (id: number) => `/runs/9/jobs/${id}`,
     machinePath: (id: string) => `/pool/machines/${id}`,
   };
   const draw = (fixedMap: boolean) =>
@@ -171,7 +171,7 @@ describe('BulletinPoolMap map lane (LOOK276, LOOK322, D507)', () => {
     expect(facts?.textContent).toMatch(/Runner lin-1/);
     expect(
       screen.getByRole('button', { name: 'Open job page' }).getAttribute('href'),
-    ).toBe('/pool/jobs/1');
+    ).toBe('/runs/9/jobs/1');
   });
   it('draws no box of its own: the shared view frame is the only border (LOOK322)', () => {
     const css = readFileSync(join(import.meta.dirname, 'pool.css'), 'utf8');

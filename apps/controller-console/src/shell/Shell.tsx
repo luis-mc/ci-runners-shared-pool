@@ -147,7 +147,6 @@ const GROUP_PATHS = new Set(['/runs/checks', '/analytics/finding']);
 /** What a name or id under a page is called, as the page says it ("Run 100"); only an id in numbers takes it. */
 const ID_WORDS: Record<string, string> = {
   '/runs': 'Run ',
-  '/jobs': 'Job ',
   '/runs/checks': 'Checks of ',
 };
 /** Pages whose last address part is a verb, not a name: `/pool/machines/:id/restart` and its kin (by the page's own title). */
@@ -160,10 +159,6 @@ const PAGE_WORDS: Record<string, string> = {
 
 /** The in-page tabs of an area's pages (Live/History, Issues, Defaults, Sizes, Updates, Audit log): a tab is no deeper page. */
 const TAB_PATHS = new Set([
-  '/repositories/history',
-  '/runs/history',
-  '/jobs/history',
-  '/jobs/issues',
   '/pool/configuration/sizes',
   '/pool/machines/defaults',
   '/pool/machines/issues',
@@ -429,7 +424,7 @@ export function AppShell({ children }: { children?: ReactNode }) {
   const refresh = useRefreshTick();
   // Now says in one line while a repository runs on GitHub-hosted runners (github-integration R5.44, Q-X3).
   const [hosted, setHosted] = useState(0);
-  const onNow = ['/', '/overview'].includes(location.pathname);
+  const onNow = location.pathname === '/';
   useEffect(() => {
     if (!onNow) return;
     let on = true;

@@ -43,7 +43,7 @@ import { RunInfo } from './RunInfo';
 /** The run screen: `/runs/<run>`, and `/runs/<run>/jobs/<job>` with that job picked (LOOK300, D530: a job's one address). */
 export function RunPage() {
   const { runId = '', jobId } = useParams();
-  // A run and a job are numbers: `/runs/history` and the like are not pages (LOOK350, D551).
+  // A run and a job are numbers: a word after `/runs/` is not a page (LOOK350, D551).
   if (!/^\d+$/.test(runId) || (jobId !== undefined && !/^\d+$/.test(jobId)))
     return <NotFound />;
   return <RunScreen runId={Number(runId)} {...(jobId ? { jobId: Number(jobId) } : {})} />;

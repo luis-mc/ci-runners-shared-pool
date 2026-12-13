@@ -2,7 +2,7 @@
 // the Doctor links read them too). `links.tsx` re-exports everything here and adds the link parts. The old addresses
 // (under Pool Now, History and the old Setup) are gone and answer Not found (no redirects, owner decision).
 
-/** The CRSP overview is the console's home (LOOK350: `/overview` is gone, no redirect, D551). */
+/** The CRSP overview is the console's home (LOOK350: its old address is gone, no redirect, D551). */
 export const OVERVIEW_PATH = '/';
 
 // Pool: the reporting area (LOOK304, D532 to D534). One flat row of tabs: Repositories, Timeline, Board, Radar, Pool map and
@@ -60,8 +60,10 @@ export function withQuery(
 }
 
 /** The run page; with `job` the run with that job picked (`/runs/<run>/jobs/<job>`); `attempt` opens an earlier attempt. */
-export const runPath = (id: number, job?: number, attempt?: number): string =>
-  withQuery(`${RUNS_ROOT}/${id}${job === undefined ? '' : `/jobs/${job}`}`, { attempt });
+export const runPath = (id: number, job?: number, attempt?: number): string => {
+  const run = `${RUNS_ROOT}/${id}`;
+  return withQuery(job === undefined ? run : `${run}/jobs/${job}`, { attempt });
+};
 /** The checks of one commit (kept from the console; the prototype has no page for it). */
 export const checksPath = (sha: string, repo?: string): string =>
   withQuery(`${RUNS_ROOT}/checks/${sha}`, { repository: repo });

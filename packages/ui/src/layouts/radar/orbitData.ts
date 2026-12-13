@@ -331,6 +331,8 @@ export function stepOfJob(
 export interface OrbitJob {
   id: string;
   jobId: number;
+  /** The run the job belongs to; its page is `/runs/<run>/jobs/<job>`. Not known: the Jobs timeline. */
+  runId?: number | undefined;
   name: string;
   /** The id of its repository node. */
   repoId: string;
@@ -496,6 +498,7 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
     return {
       id: `job:${j.id}`,
       jobId: j.id,
+      runId: j.run_id,
       name: j.job_name,
       repoId: `repo:${j.repository}`,
       repository: j.repository,
@@ -519,6 +522,7 @@ export function buildOrbit(data: OverviewScreenData): OrbitModel {
     .map((j) => ({
       id: `job:${j.id}`,
       jobId: j.id,
+      runId: j.run_id,
       name: j.job_name,
       repoId: `repo:${j.repository}`,
       repository: j.repository,
@@ -1314,13 +1318,20 @@ export function factsOf(
   return [];
 }
 
+/** The page of a job: the run page with the job picked; a job whose run is not known opens the Jobs timeline. */
+export function jobAddress(j: Pick<OrbitJob, 'jobId' | 'runId'>): string {
+  return j.runId === undefined
+    ? '/pool/timeline?show=jobs'
+    : `/runs/${j.runId}/jobs/${j.jobId}`;
+}
+
 /** Where a node leads in the console, or null. */
 export function openTarget(model: OrbitModel, id: string): string | null {
   const idx = indexOrbit(model);
   const m = idx.machine.get(id);
   if (m) return `/setup/pool/machines/${encodeURIComponent(m.rawId)}`;
   const j = idx.job.get(id);
-  if (j) return `/pool/jobs/${j.jobId}`;
+  if (j) return jobAddress(j);
   const r = idx.repo.get(id);
   if (r)
     return `/setup/repositories/${r.name.split('/').map(encodeURIComponent).join('/')}`;

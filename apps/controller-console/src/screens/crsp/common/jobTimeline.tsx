@@ -154,7 +154,7 @@ export interface JobUsageData {
   memSeries: readonly number[];
 }
 
-/** The measured samples of `/jobs/{id}/resources` as the card's numbers. `size` is the job's size from `sizeOf(labels)`. */
+/** The measured samples of the job's resources endpoint as the card's numbers. `size` is the job's size from `sizeOf(labels)`. */
 export function usageOf(
   r: Pick<Schemas['JobResources'], 'samples'>,
   size: { cpus: number; gb: number } | undefined,

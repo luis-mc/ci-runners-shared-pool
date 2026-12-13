@@ -272,8 +272,11 @@ function OrbitMapView({
   };
   // LOOK350 (UX-16): below ADAPT_FROM the drawing is a thumbnail (one unit is far less than a pixel), so its nodes are not
   // pressed there: a press is not 44 px. "Open full size" (and the step list under the drawing) is where a node is chosen.
+  // An unmeasured frame (width 0: before the first measure, and in a test without layout) counts as wide: the nodes
+  // are pressable until the frame says otherwise, which a browser does at once.
+  const pressable = adaptive || frameW === 0;
   const nodeProps = (id: string) =>
-    !adaptive
+    !pressable
       ? ({ 'data-nid': id, 'aria-hidden': true, 'data-dim': dim(id) } as const)
       : pressProps(id);
   const pressProps = (id: string) => ({

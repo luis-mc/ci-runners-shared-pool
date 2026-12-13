@@ -1,5 +1,5 @@
-// LOOK295 (D525): the picked job of the run frame, which is also what the old job page showed (`/jobs/<id>` now opens the
-// run with `?job=`). The job's failure line, its facts, its steps on one clock (a step row picks
+// LOOK295 (D525): the picked job of the run frame, which is also what the old job page showed (a job's address is now the
+// run's address with the job after it). The job's failure line, its facts, its steps on one clock (a step row picks
 // the step: `?step=`, the log below opens and shows it) and the one log (LOOK294). It has no More fold (LOOK307).
 // The page passes the job's id; every part is shared.
 import { Pane, Stack, Tabs } from '@crsp/ui';

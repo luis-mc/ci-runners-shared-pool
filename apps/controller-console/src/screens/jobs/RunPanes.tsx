@@ -145,7 +145,9 @@ export function AnnotationsPane({ runId }: { runId: number }) {
                   {a.title ? `${a.title}. ` : ''}
                   {a.message}{' '}
                   {a.job_id ? (
-                    <TextLink to={jobPath(a.job_id)}>{a.job_name ?? 'the job'}</TextLink>
+                    <TextLink to={jobPath(runId, a.job_id)}>
+                      {a.job_name ?? 'the job'}
+                    </TextLink>
                   ) : null}
                 </Text>
               ))}
