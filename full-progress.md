@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 11:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 12:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -256,7 +256,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (46)
+## Shipped in the last 48 hours (42)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -305,10 +305,6 @@ gantt
 | <sub>`LOOK316`</sub> | <sub>Prototype: repo row opens Timeline; Pool filters stick across views</sub> | <sub>—</sub> | <sub>11 Dec 13:09</sub> |
 | <sub>`LOOK317`</sub> | <sub>Plan the port of the prototype into the real console (two releases)</sub> | <sub>—</sub> | <sub>11 Dec 12:56</sub> |
 | <sub>`LOOK314`</sub> | <sub>Prototype: header buttons one line, Full screen place, run Failures step total</sub> | <sub>—</sub> | <sub>11 Dec 12:50</sub> |
-| <sub>`LOOK306`</sub> | <sub>Prototype: run page keeps only More facts that add value</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
-| <sub>`LOOK307`</sub> | <sub>Prototype: no CPU or memory metrics on run and job views</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
-| <sub>`LOOK309`</sub> | <sub>Prototype: summary bar run state, phosphor failed pattern, legend swatches</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
-| <sub>`LOOK311`</sub> | <sub>Prototype: run and job facts move to an Info tab</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
 
 </details>
 
