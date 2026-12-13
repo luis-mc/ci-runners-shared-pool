@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 11:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 11:39 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -256,7 +256,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (47)
+## Shipped in the last 48 hours (46)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -309,7 +309,6 @@ gantt
 | <sub>`LOOK307`</sub> | <sub>Prototype: no CPU or memory metrics on run and job views</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
 | <sub>`LOOK309`</sub> | <sub>Prototype: summary bar run state, phosphor failed pattern, legend swatches</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
 | <sub>`LOOK311`</sub> | <sub>Prototype: run and job facts move to an Info tab</sub> | <sub>—</sub> | <sub>11 Dec 12:06</sub> |
-| <sub>`LOOK313`</sub> | <sub>Prototype: Neon state words without the bubble</sub> | <sub>—</sub> | <sub>11 Dec 11:30</sub> |
 
 </details>
 
