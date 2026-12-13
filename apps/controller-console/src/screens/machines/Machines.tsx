@@ -10,6 +10,7 @@ import {
   LinkButton,
   Chips,
   CheckRow,
+  ChoiceField,
   Empty,
   ErrorSummary,
   Facts,
@@ -62,7 +63,7 @@ import { useMachineBulk } from './MachineBulk';
 import { MachineDockerDiskSection } from './MachineDockerDisk';
 import { MachineUptimeSection } from './MachineUptime';
 import { MachineActionsPane } from './MachineActions';
-import { MachineLimitsPane } from './MachineLimits';
+import { CAPS, HOOK_WAIT_MAX } from './MachineLimits';
 import { MachineRunners } from '../runners/MachineRunners';
 import { MachineReady } from './MachineReady';
 import { MachinePolicySection, PolicyStatus, takingState } from './MachinePolicy';
@@ -410,11 +411,9 @@ export interface MachineParts {
   recovery: ReactNode;
   runners: ReactNode;
   actions: ReactNode;
-  limits: ReactNode;
   uptime: ReactNode;
-  policy: ReactNode;
-  docker: ReactNode;
-  form: ReactNode;
+  /** The one form with the page's one Save bar: when it works, backends, budget, limits, disk, Docker disk. */
+  settings: ReactNode;
   status: ReactNode;
   edit: ReactNode;
   dialogs: ReactNode;
@@ -435,7 +434,8 @@ export function MachineBody({
   const admin = session.can('admin');
   const why = session.whyNot('admin');
   const s = machineStatus(m);
-  const finishing = m.pending_change?.waiting_for?.length ?? m.running_jobs?.length ?? 0;
+  // The composed page (Setup) never folds a pane (LOOK334).
+  const flat = compose !== undefined;
   // One state (OPS29): the State fact, the Now line, its note and the header button all read `taking`.
   const t = takingState(m);
   const stopped = t.reason === 'stopped';
@@ -445,7 +445,7 @@ export function MachineBody({
     : stopped && m.state === 'draining'
       ? {
           kind: 'waiting' as const,
-          word: `Finishing ${finishing} ${finishing === 1 ? 'job' : 'jobs'} (up to ${m.settings.drain_timeout_minutes} min)`,
+          word: `Draining (up to ${m.settings.drain_timeout_minutes} min)`,
         }
       : { kind: t.kind, word: t.word };
   // Doctor fixes open this page at a field (#gate-max-wait): scroll to it once the page is drawn.
@@ -468,6 +468,29 @@ export function MachineBody({
   const floorOff = m.policy?.disk_floor_off === true;
   const floorSaved = m.settings.disk_floor_gib || m.policy?.disk_floor_gib || 10;
   const [floor, setFloor] = useState(floorSaved);
+  // LOOK334 (D598): when it works, the limits and the Docker disk are fields of the page's one Save bar.
+  const modeSaved = m.settings.mode ?? 'automatic';
+  const [mode, setMode] = useState<Schemas['MachineMode']>(modeSaved);
+  const batterySaved = m.settings.pause_on_battery ?? true;
+  const [battery, setBattery] = useState(batterySaved);
+  const hookSaved = m.settings.gate_max_wait_minutes ?? HOOK_WAIT_MAX;
+  const [hook, setHook] = useState(hookSaved);
+  const capSaved = m.settings.cpu_cap_pct ?? m.limits?.cpu_cap_in_use ?? 100;
+  const [cap, setCap] = useState<number>(capSaved);
+  const capUnsupported = m.os === 'macos' || m.policy?.cpu_cap_state === 'not_supported';
+  const applying = m.policy?.cpu_cap_state === 'applying';
+  useEffect(() => {
+    if (!applying) return;
+    const timer = setInterval(onChanged, 2000);
+    return () => clearInterval(timer);
+  }, [applying, onChanged]);
+  const dockerModeSaved = m.settings.docker_compact ?? 'auto';
+  const [dockerMode, setDockerMode] =
+    useState<Schemas['DockerCompactMode']>(dockerModeSaved);
+  const thresholdSaved = m.settings.docker_compact_threshold_gib ?? 30;
+  const [threshold, setThreshold] = useState(thresholdSaved);
+  const idleSaved = m.settings.docker_compact_idle_minutes ?? 30;
+  const [idle, setIdle] = useState(idleSaved);
   const [errors, setErrors] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
 
@@ -480,7 +503,14 @@ export function MachineBody({
     (!floorOff && floor !== floorSaved ? 1 : 0) +
     (allowed.slice().sort().join() !== m.settings.allowed_backends.slice().sort().join()
       ? 1
-      : 0);
+      : 0) +
+    (mode !== modeSaved ? 1 : 0) +
+    (battery !== batterySaved ? 1 : 0) +
+    (hook !== hookSaved ? 1 : 0) +
+    (!capUnsupported && cap !== capSaved ? 1 : 0) +
+    (dockerMode !== dockerModeSaved ? 1 : 0) +
+    (threshold !== thresholdSaved ? 1 : 0) +
+    (idle !== idleSaved ? 1 : 0);
   const changeCount = settingsChanges + poolSize.changes;
   const body = useMemo(
     () => ({
@@ -491,8 +521,44 @@ export function MachineBody({
       allowed_backends: allowed as Schemas['BackendName'][],
       // Sent only when changed: saving other fields must not pin the value of the start.
       ...(!floorOff && floor !== floorSaved ? { disk_floor_gib: floor } : {}),
+      // Sent only when changed: the hook wait and the CPU cap keep what the agent reports otherwise.
+      ...(mode !== modeSaved ? { mode } : {}),
+      ...(battery !== batterySaved ? { pause_on_battery: battery } : {}),
+      ...(hook !== hookSaved ? { gate_max_wait_minutes: hook } : {}),
+      ...(!capUnsupported && cap !== capSaved
+        ? { cpu_cap_pct: cap as Schemas['CpuCapPct'] }
+        : {}),
+      ...(dockerMode !== dockerModeSaved ? { docker_compact: dockerMode } : {}),
+      ...(threshold !== thresholdSaved
+        ? { docker_compact_threshold_gib: threshold }
+        : {}),
+      ...(idle !== idleSaved ? { docker_compact_idle_minutes: idle } : {}),
     }),
-    [mem, cpu, slots, drain, allowed, floor, floorOff, floorSaved],
+    [
+      mem,
+      cpu,
+      slots,
+      drain,
+      allowed,
+      floor,
+      floorOff,
+      floorSaved,
+      mode,
+      modeSaved,
+      battery,
+      batterySaved,
+      hook,
+      hookSaved,
+      cap,
+      capSaved,
+      capUnsupported,
+      dockerMode,
+      dockerModeSaved,
+      threshold,
+      thresholdSaved,
+      idle,
+      idleSaved,
+    ],
   );
 
   const saveAsk = useQuestion(
@@ -515,6 +581,10 @@ export function MachineBody({
     if (cpu < 1 || cpu > 100)
       problems.push(`${BUDGET_WORDS.cpu.label} must be from 1% to 100%.`);
     if (slots < 1) problems.push(`${BUDGET_WORDS.slots.label} must be at least 1.`);
+    if (hook < 1 || hook > HOOK_WAIT_MAX)
+      problems.push(
+        `${BUDGET_WORDS.gate.label} must be from 1 to ${HOOK_WAIT_MAX} minutes.`,
+      );
     if (!floorOff && (floor < 1 || floor > 2000))
       problems.push('Free disk to keep must be from 1 GB to 2000 GB.');
     setErrors(problems);
@@ -577,11 +647,6 @@ export function MachineBody({
             { name: 'State', value: <Status kind={state.kind} word={state.word} /> },
             { name: 'Last seen', value: formatPast(m.last_seen_at) },
             {
-              name: 'Slots in use',
-              value: `${m.slots_used} of ${m.settings.job_slots}`,
-              help: <HelpTerm term="slot" label="Slots in use" />,
-            },
-            {
               name: 'Load budget',
               value: `memory ${formatPercent(m.settings.budget_memory_pct)}, CPU ${formatPercent(m.settings.budget_cpu_pct)}`,
               help: <HelpTerm term="budget" label="Load budget" />,
@@ -605,7 +670,7 @@ export function MachineBody({
   );
   const runnersSection = (
     <>
-      <MachineRunners m={m} />
+      <MachineRunners m={m} flat={flat} />
     </>
   );
   const actionsSection = (
@@ -614,12 +679,8 @@ export function MachineBody({
         m={m}
         onChanged={onChanged}
         onRemoved={() => void navigate(MACHINES_PATH)}
+        flat={flat}
       />
-    </>
-  );
-  const limitsSection = (
-    <>
-      <MachineLimitsPane m={m} onChanged={onChanged} />
     </>
   );
   const uptimeSection = (
@@ -627,17 +688,7 @@ export function MachineBody({
       <MachineUptimeSection machineId={m.id} />
     </>
   );
-  const policySection = (
-    <>
-      <MachinePolicySection m={m} onChanged={onChanged} />
-    </>
-  );
-  const dockerSection = (
-    <>
-      <MachineDockerDiskSection m={m} onChanged={onChanged} />
-    </>
-  );
-  const formSection = (
+  const settingsSection = (
     <>
       <form
         onSubmit={(e) => {
@@ -647,6 +698,11 @@ export function MachineBody({
       >
         <Stack>
           <ErrorSummary errors={errors} />
+          <MachinePolicySection
+            m={m}
+            onChanged={onChanged}
+            fields={{ mode, onMode: setMode, battery, onBattery: setBattery }}
+          />
           <Section title="Backends">
             <Stack gap="tight">
               {untickedUsable.length > 0 ? (
@@ -729,7 +785,50 @@ export function MachineBody({
                 changed={drain !== m.settings.drain_timeout_minutes}
                 onChange={setDrain}
               />
+              <NumberField
+                anchorId="gate-max-wait"
+                label="Wait for the job-started hook"
+                help={BUDGET_WORDS.gate.help}
+                value={hook}
+                unit={BUDGET_WORDS.gate.unit}
+                min={1}
+                max={HOOK_WAIT_MAX}
+                changed={hook !== hookSaved}
+                error={
+                  hookSaved > HOOK_WAIT_MAX && hook === hookSaved
+                    ? `Saved as ${hookSaved} minutes. The hook cuts the wait to ${HOOK_WAIT_MAX}. Set ${HOOK_WAIT_MAX} or less and save.`
+                    : undefined
+                }
+                onChange={setHook}
+              />
             </FieldGrid>
+            <ChoiceField
+              label="CPU cap while someone uses the computer"
+              help={
+                capUnsupported
+                  ? 'Not supported on macOS yet. The runners use all the CPU.'
+                  : 'The most CPU the runner processes may use. The load budget stays as it is.'
+              }
+              value={String(cap)}
+              choices={CAPS.map((c) => ({
+                value: String(c),
+                label: `${c}%`,
+                ...(capUnsupported
+                  ? { disabledReason: 'Not supported on macOS yet.' }
+                  : {}),
+              }))}
+              onChange={(v) => setCap(Number(v))}
+            />
+            {applying ? (
+              <Message tone="note" dismissible={false}>
+                Setting the CPU cap.
+              </Message>
+            ) : null}
+            {m.policy?.cpu_cap_state === 'failed' ? (
+              <Message tone="problem">
+                The CPU cap was not set. {m.policy.cpu_cap_detail ?? ''}
+              </Message>
+            ) : null}
           </Section>
           <Section title="Disk">
             <Stack>
@@ -765,6 +864,18 @@ export function MachineBody({
               ) : null}
             </Stack>
           </Section>
+          <MachineDockerDiskSection
+            m={m}
+            onChanged={onChanged}
+            fields={{
+              mode: dockerMode,
+              onMode: setDockerMode,
+              threshold,
+              onThreshold: setThreshold,
+              idle,
+              onIdle: setIdle,
+            }}
+          />
           {poolSize.section}
         </Stack>
       </form>
@@ -784,11 +895,8 @@ export function MachineBody({
       {recoverySection}
       {runnersSection}
       {actionsSection}
-      {limitsSection}
       {uptimeSection}
-      {policySection}
-      {dockerSection}
-      {formSection}
+      {settingsSection}
       {statusMessages}
     </>
   );
@@ -803,6 +911,13 @@ export function MachineBody({
         setDrain(m.settings.drain_timeout_minutes);
         setFloor(floorSaved);
         setAllowed(m.settings.allowed_backends);
+        setMode(modeSaved);
+        setBattery(batterySaved);
+        setHook(hookSaved);
+        setCap(capSaved);
+        setDockerMode(dockerModeSaved);
+        setThreshold(thresholdSaved);
+        setIdle(idleSaved);
         setErrors([]);
         poolSize.reset();
       }}
@@ -837,11 +952,8 @@ export function MachineBody({
       recovery: recoverySection,
       runners: runnersSection,
       actions: actionsSection,
-      limits: limitsSection,
       uptime: uptimeSection,
-      policy: policySection,
-      docker: dockerSection,
-      form: formSection,
+      settings: settingsSection,
       status: statusMessages,
       edit,
       dialogs,
