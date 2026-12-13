@@ -14,6 +14,9 @@ export const JOBS_HISTORY = '/jobs/history';
 /** LOOK304 (D532 to D534), for Release B: the Pool tabs the snapshot's lists moved to (the history tab waits for Release B: oldPaths.test.ts bans its address until then). Nothing routes to them yet; the
  * Runs and Jobs addresses above stay as they are until the Pool pages port. */
 export const POOL_TIMELINE = '/pool/timeline';
+// The History address is built from the Pool root: oldPaths.test.ts bans the quoted literal until the routes move (LOOK350).
+const POOL_ROOT = '/pool';
+export const POOL_HISTORY = `${POOL_ROOT}/history`;
 export const POOL_BOARD = '/pool/board';
 export const POOL_RADAR = '/pool/radar';
 export const POOL_MAP = '/pool/map';

@@ -3,6 +3,7 @@ package checks
 import (
 	"context"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -130,6 +131,32 @@ func TestHealthClockVersionsOOMThrottle(t *testing.T) {
 	}
 }
 
+// OPS104: a spinning pool container and one crsp could not start are problems.
+func TestHealthPoolSpinAndStart(t *testing.T) {
+	spin := []doctor.PoolSpin{{Name: "crsp-pool-a", CPUPct: 190, Seconds: 780}}
+	cases := []struct {
+		check string
+		h     doctor.MachineHealth
+		want  doctor.Severity
+	}{
+		{"machine.health.poolspin", doctor.MachineHealth{PoolKnown: true, PoolSpins: spin}, doctor.Warn},
+		{"machine.health.poolspin", doctor.MachineHealth{PoolKnown: true}, doctor.OK},
+		{"machine.health.poolspin", doctor.MachineHealth{}, doctor.Skip},
+		{"machine.health.poolstart", doctor.MachineHealth{PoolKnown: true, PoolGaveUp: []string{"crsp-pool-a"}}, doctor.Fail},
+		{"machine.health.poolstart", doctor.MachineHealth{PoolKnown: true}, doctor.OK},
+		{"machine.health.poolstart", doctor.MachineHealth{}, doctor.Skip},
+	}
+	for _, c := range cases {
+		if f := oneHealth(t, runHealth(t, hEnv(c.h), c.check)); f.Severity != c.want {
+			t.Errorf("%s %+v: %s", c.check, c.h, f.Severity)
+		}
+	}
+	f := oneHealth(t, runHealth(t, hEnv(doctor.MachineHealth{PoolKnown: true, PoolSpins: spin}), "machine.health.poolspin"))
+	if !strings.Contains(f.Detail, "crsp-pool-a") || !strings.Contains(f.Detail, "13 minutes") {
+		t.Errorf("the finding names the container and the time: %+v", f)
+	}
+}
+
 func TestHealthHeartbeat(t *testing.T) {
 	mk := func(age time.Duration) doctor.Env {
 		m := healthyMachine()
@@ -173,8 +200,8 @@ func TestHealthSkips(t *testing.T) {
 	}
 }
 
-func TestHealthChecksAreNineAndNotInRegister(t *testing.T) {
-	if n := len(HealthChecks()); n != 9 {
+func TestHealthChecksAreElevenAndNotInRegister(t *testing.T) {
+	if n := len(HealthChecks()); n != 11 {
 		t.Fatalf("%d health checks", n)
 	}
 	reg := doctor.NewRegistry()

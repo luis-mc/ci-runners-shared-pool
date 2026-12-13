@@ -10,6 +10,7 @@ import {
   type PictureId,
 } from '@crsp/ui/visuals';
 import { useSearchParams } from 'react-router-dom';
+import { POOL_MAP, POOL_RADAR } from './paths';
 import { TAB_WORDS } from './words';
 
 /** 'list', 'timeline', or the id of one picture. */
@@ -74,4 +75,21 @@ export function ViewTabs({
       onChange={(v) => onChange(v || 'list')}
     />
   );
+}
+
+/** The views of Timeline and Board (LOOK304, D532): each is a Pool tab of its own (`/pool/timeline`, `/pool/board`), so the
+ * page takes the view as a prop. Jobs have the same two (D522, D533); History is its own page. */
+export type RunsView = 'timeline' | 'board';
+export type JobsView = RunsView;
+
+/** The page a retired `?view=radar` or `?view=map` of Runs or Jobs now lives on (the other filters go with it); undefined
+ * for any other address. */
+export function useRetiredViewPath(): string | undefined {
+  const [p] = useSearchParams();
+  const raw = p.get('view');
+  if (raw !== 'radar' && raw !== 'map') return undefined;
+  const rest = new URLSearchParams(p);
+  rest.delete('view');
+  const q = rest.toString();
+  return `${raw === 'radar' ? POOL_RADAR : POOL_MAP}${q ? `?${q}` : ''}`;
 }

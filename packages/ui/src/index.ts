@@ -154,6 +154,7 @@ export * from './components/StateBoard';
 // END LOOK344
 
 // BEGIN LOOK347 exports (B1 pool runs and jobs pages); only LOOK347 writes between these markers
+export * from './components/RowTimelineNote';
 // END LOOK347
 
 // BEGIN LOOK348 exports (B2 pool pictures and repositories); only LOOK348 writes between these markers

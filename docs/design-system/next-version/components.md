@@ -1889,6 +1889,20 @@ button[aria-checked="true"] { /* pressed = filled */ }
 - **Rules:** CORE-5, UX-17, UX-55, UX-58, UX-49.
 - **Guard:** `packages/ui/src/components/Look343.test.tsx`
 
+## 150. Row timeline note
+
+- **Status:** built (LOOK347, from the prototype's Jobs timeline, LOOK291).
+- **Used for:** the one row under a timeline row that says "Loading the steps" or that the steps could not be read, while a job's child rows are read. A page passes the content and never writes the row's class.
+- **Anatomy and looks:** a list row inside the timeline's list, the open-row look of 129 Row timeline. Tokens only.
+- **States:** the content decides (loading, problem message).
+- **Keyboard and screen reader:** a list item; the loading and message parts carry their own roles.
+- **Narrow screens:** wraps (UX-49).
+- **Shares:** the `.ds-row-timeline__open` rule of 129 Row timeline.
+- **Props:** `children`.
+- **Source:** `packages/ui/src/components/RowTimelineNote.tsx`
+- **Rules:** CORE-3, CORE-5, UX-49.
+- **Guard:** `packages/ui/src/components/RowTimelineNote.test.tsx`
+
 ### Amended by LOOK343 (port of LOOK268 to LOOK309)
 
 - **129 Row timeline:** a run header (a group with `bar`) has a caret that folds its jobs, Expand all and Collapse all in the empty left cell of the ruler row (`rulerStart`, by default its own pair), and `oneLine` makes a header one line like a step row (D543, D544). A row with nothing to open is a plain line, not a button; a row opens details (`detail`), a log (`log`, `logKey`, with the timeline's `logs`), or picks (`onPress`, `selected`). A line may carry a second line `sub` and a third `where`; a bar waiting is hatched. `flat` draws the rows as a plain list of steps without an axis. Added props: `startFolded`, `logs`, `rulerStart`, `oneLine`, `flat`. Words of the log tools (Search logs, Timestamps, Follow, Expand all, Collapse all) are in content.md.

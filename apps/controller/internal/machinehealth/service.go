@@ -7,7 +7,9 @@ package machinehealth
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"sort"
 	"sync"
 	"time"
 
@@ -57,6 +59,10 @@ type Service struct {
 	Jobs func(ctx context.Context, machineID string) (running int, taking bool)
 	// Slots is the job slots of a machine, for its busy percent; nil or 0 means 1.
 	Slots func(ctx context.Context, machineID string) int
+	// AutoStart is called once for each try of the agent to start a pool
+	// container that exited (OPS104); the wiring writes the audit row. nil
+	// drops the events. A failed call is tried again with the next report.
+	AutoStart func(ctx context.Context, machineID string, e AutoStartEvent) error
 
 	mu        sync.Mutex
 	lastPrune time.Time
@@ -111,6 +117,9 @@ func (s *Service) Ingest(ctx context.Context, machineID string, r *agentv1.Healt
 		if err := s.Store.AddDiskSamples(ctx, machineID, samples); err != nil {
 			return err
 		}
+	}
+	if err := s.autoStarts(ctx, machineID, r.GetPoolUse().GetAutoStarts()); err != nil {
+		return err
 	}
 	return s.prune(ctx, now)
 }
@@ -258,4 +267,57 @@ func (s *Service) build(ctx context.Context, row store.MachineHealthRow) (View, 
 	v.RestartMayHappenNow = u.GetKnown() && u.GetRestartPending() && u.GetRestartAllowedNow()
 	v.RestartMayHitJobs = v.RestartMayHappenNow && (v.RunningJobs > 0 || v.Taking)
 	return v, nil
+}
+
+// AutoStartEvent is one try to start a pool container that exited (OPS104).
+type AutoStartEvent struct {
+	Container string
+	At        time.Time
+	Attempt   int
+	Outcome   string // started or failed
+	ExitCode  int
+	Error     string
+}
+
+func autoStartKey(machineID string) string { return "pool_autostart_seen." + machineID }
+
+// autoStarts hands each try the machine reported and the controller has not
+// seen to AutoStart, oldest first, and remembers the newest one it handled, so
+// a report that repeats the last 24 hours writes each audit row once, also
+// after the controller restarted.
+func (s *Service) autoStarts(ctx context.Context, machineID string, in []*agentv1.PoolAutoStart) error {
+	if s.AutoStart == nil || len(in) == 0 {
+		return nil
+	}
+	var seen int64
+	if raw, ok, err := s.Store.RawSetting(ctx, autoStartKey(machineID)); err != nil {
+		return err
+	} else if ok {
+		_ = json.Unmarshal([]byte(raw), &seen)
+	}
+	newest := seen
+	evs := make([]*agentv1.PoolAutoStart, 0, len(in))
+	for _, a := range in {
+		if a.GetAtUnixMs() > seen {
+			evs = append(evs, a)
+		}
+	}
+	sort.SliceStable(evs, func(i, j int) bool { return evs[i].GetAtUnixMs() < evs[j].GetAtUnixMs() })
+	var firstErr error
+	for _, a := range evs {
+		e := AutoStartEvent{Container: a.GetContainer(), At: time.UnixMilli(a.GetAtUnixMs()).UTC(), Attempt: int(a.GetAttempt()),
+			Outcome: a.GetOutcome(), ExitCode: int(a.GetExitCode()), Error: a.GetError()}
+		if err := s.AutoStart(ctx, machineID, e); err != nil {
+			firstErr = err
+			break // the rest waits for the next report, in order
+		}
+		newest = a.GetAtUnixMs()
+	}
+	if newest > seen {
+		b, _ := json.Marshal(newest)
+		if err := s.Store.PutRawSetting(ctx, autoStartKey(machineID), string(b), "system"); err != nil {
+			return err
+		}
+	}
+	return firstErr
 }
