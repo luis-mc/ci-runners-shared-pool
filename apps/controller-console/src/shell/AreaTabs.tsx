@@ -34,7 +34,7 @@ export function areaHere(
 export function pageHere(
   pathname: string,
   area: NavItem,
-): { to: string; label: string } | undefined {
+): { to: string; label: string; also?: readonly string[] | undefined } | undefined {
   return [...(area.pages ?? [])]
     .filter((p) => pageIsAt(pathname, p))
     .sort((a, b) => b.to.length - a.to.length)[0];

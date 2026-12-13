@@ -1,7 +1,7 @@
 // The job page is the job panel of the run page (`/runs/<run>/jobs/<job>`, LOOK349, LOOK350). Its own screen tests live in
 // `crsp/pool/run/RunPage.test.tsx`; this file keeps the words of a job (the seven reasons a job waits and their one next
 // action, the log lines) and the three things the page does that the old Job page did: Re-run, See it on GitHub, the log.
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { jobDetail, jobsApi, runItem, type JobDetail } from '../../testing/jobsData';

@@ -3,7 +3,6 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { withInsights } from '../../testing/jobsData';
 import { apiError, renderApp, repository, signedIn } from '../../testing/mock';
-import { jobDetail, jobsApi } from '../../testing/jobsData';
 import { mockFindings } from '../../testing/insightsData';
 
 afterEach(cleanup);

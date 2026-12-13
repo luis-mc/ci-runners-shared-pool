@@ -10,7 +10,6 @@ import {
   type PictureId,
 } from '@crsp/ui/visuals';
 import { useSearchParams } from 'react-router-dom';
-import { POOL_MAP, POOL_RADAR } from './paths';
 import { TAB_WORDS, WORDS } from './words';
 
 /** 'list', 'timeline', or the id of one picture. */
