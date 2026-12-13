@@ -1,14 +1,14 @@
 // CRSP770 (prototype LOOK216 `reporting11.JobsScreen`, owner 08 Dec): the top of the three Jobs tabs (Live, History,
 // Issues), one part so every tab has the same title line and tab row. The title line counts the jobs that run, wait and
 // are stuck, with the live mark; the Issues tab carries its count (stuck jobs and the failures of the last hour) and the
-// problem tone above 0. Each tab keeps its own address.
+// problem tone above 0. Each tab keeps its own address. LOOK316 (D553): on the Board the title line is the Runs board's:
+// running, waiting, done, failed, the numbers of the Board's columns and its Failed toggle (the page passes them as `board`);
+// a stuck job keeps its mark on its card.
 import { PageHeader, useNow } from '@crsp/ui';
 import { useMemo } from 'react';
-import { HistorySwitch } from '../../common/listParts';
-import { JOBS_HISTORY, JOBS_ISSUES, JOBS_LIVE } from '../../common/links';
+import { useNoCrumbs } from '../../common/listParts';
 import { useFinishedJobs, useLiveJobs } from '../../common/model/hooks';
 import type { JobItem } from '../../common/model/types';
-import { issuesLabel } from '../../common/pageTabs';
 import { fact, liveAt } from '../../common/titleLine';
 import { TOP_WORDS } from '../../common/words';
 
@@ -39,40 +39,42 @@ export function useJobIssues():
   };
 }
 
-export function JobsTop() {
+/** The numbers of the Jobs board: its three columns and the red cards (the Failed toggle's count). */
+export interface JobsBoardFacts {
+  running: number;
+  waiting: number;
+  done: number;
+  failed: number;
+}
+
+export function JobsTop({ board }: { board?: JobsBoardFacts | undefined }) {
+  useNoCrumbs();
   const t = useNow() / 1000;
   const issues = useJobIssues();
   const running = issues?.live.filter((j) => j.state === 'running').length ?? 0;
   const waiting = issues?.live.filter((j) => j.state === 'waiting').length ?? 0;
   const stuck = issues?.stuck.length ?? 0;
-  const count = issues ? stuck + issues.failed.length : 0;
   return (
     <>
       <PageHeader
         title="Jobs"
         facts={
-          issues
+          board
             ? [
-                fact(running, TOP_WORDS.running),
-                fact(waiting, TOP_WORDS.waiting, 'warning'),
-                ...(stuck ? [fact(stuck, TOP_WORDS.stuck, 'danger')] : []),
+                fact(board.running, TOP_WORDS.running),
+                fact(board.waiting, TOP_WORDS.waiting, 'warning'),
+                fact(board.done, TOP_WORDS.done),
+                fact(board.failed, TOP_WORDS.failed, 'danger'),
               ]
-            : []
+            : issues
+              ? [
+                  fact(running, TOP_WORDS.running),
+                  fact(waiting, TOP_WORDS.waiting, 'warning'),
+                  ...(stuck ? [fact(stuck, TOP_WORDS.stuck, 'danger')] : []),
+                ]
+              : []
         }
         live={liveAt(t)}
-      />
-      <HistorySwitch
-        live={JOBS_LIVE}
-        history={JOBS_HISTORY}
-        label="Jobs sections"
-        more={[
-          {
-            id: 'issues',
-            label: issuesLabel(count),
-            to: JOBS_ISSUES,
-            tone: count ? 'problem' : undefined,
-          },
-        ]}
       />
     </>
   );

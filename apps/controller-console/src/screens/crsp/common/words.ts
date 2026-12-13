@@ -73,7 +73,7 @@ export const WORDS = {
   usageLead: 'Measured on the runner while the job ran. Not the whole machine.',
   usageEmpty: 'Shown once the job starts on a runner.',
   // Timelines.
-  stepLegend: 'Press a step to open its log below.',
+  stepLegend: 'Press a step to open its log.',
   jobLegend: 'Press a job to open its log below.',
   lineLegend: 'Press a job to see its details.',
   noStepYet: 'The job has not started: no step has a time yet.',

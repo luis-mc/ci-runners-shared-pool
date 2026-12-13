@@ -182,3 +182,22 @@ describe('Pixel arranges Pool > Jobs and the run page (LOOK100)', () => {
     expect(LAYOUTS.filter((l) => l.jobsBoard)).toEqual([]);
   });
 });
+
+describe('Pixel pane titles (LOOK277, LOOK351)', () => {
+  it('the title backing hugs the text: page colour above the line, pane colour below', () => {
+    const m = css.match(/\.layout-pixel \.ds-pane__title \{([^}]*\}?[^}]*)\}/);
+    expect(m?.[1]).toContain('var(--ds-color-page) 0 50%');
+    expect(m?.[1]).toContain('var(--ds-color-surface) 50% 100%');
+    expect(m?.[1]).toContain('padding-block: 0');
+  });
+  it('the stepped corner cut opens upward so a title is never clipped', () => {
+    const m = css.match(/:root\[data-layout='pixel'\] \.ds-pane \{([^}]*)\}/);
+    expect(m?.[1]).toContain('calc(-1 * var(--ds-target-min))');
+  });
+  it('keeps the 44 px press area of a link title through an invisible ::before', () => {
+    expect(css).toContain('.layout-pixel .ds-pane__title .ds-link::before');
+  });
+  it('sets the running tokens in all four blocks', () => {
+    expect(tokens.match(/--ds-color-running:/g)).toHaveLength(4);
+  });
+});

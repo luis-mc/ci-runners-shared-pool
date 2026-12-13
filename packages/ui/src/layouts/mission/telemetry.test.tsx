@@ -60,7 +60,7 @@ const props = (m: VisualMachine): VisualProps => {
   return {
     pool,
     data: { machines: [], running: [], queued: [], queuedCount: 0, asOf: NOW },
-    jobPath: (id) => `/jobs/${id}`,
+    jobPath: (id) => `/runs/9/jobs/${id}`,
     runPath: (id) => `/runs/${id}`,
     machinePath: (id) => `/pool/machines/${id}`,
   };

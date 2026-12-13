@@ -76,7 +76,7 @@ const notices = () => [
     state: 'firing',
     tone: 'needs_you',
     summary: 'A job has waited 18 minutes for a free slot.',
-    link: '/pool/jobs/1',
+    link: '/runs/100/jobs/1',
     at: day(26, 11, 5),
     deliveries: [
       delivery('dlv_6a', {

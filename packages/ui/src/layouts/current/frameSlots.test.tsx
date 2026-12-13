@@ -15,7 +15,12 @@ const attention: FrameAttention = {
   tone: 'problem',
   word: 'Problem',
   items: [
-    { id: 'a', text: 'build-01 is offline.', action: 'Open', to: '/pool/jobs' },
+    {
+      id: 'a',
+      text: 'build-01 is offline.',
+      action: 'Open',
+      to: '/pool/timeline?show=jobs',
+    },
     { id: 'b', text: 'No runner has the labels.', action: 'Open', to: '/repositories' },
   ],
 };

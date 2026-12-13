@@ -44,14 +44,21 @@ test('an unknown path shows not found with a link to the overview', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'CRSP' })).toBeVisible();
 });
 
-test('an old address opens the page that replaced it', async ({ page }) => {
+test('an old Setup address opens the page that replaced it', async ({ page }) => {
   await signedIn().install(page);
   await page.goto('/setup/pool/machines/m1');
   await expect.poll(() => new URL(page.url()).pathname).toBe('/pool/machines/m1');
   await expect(page.getByRole('heading', { level: 1, name: 'build-1' })).toBeVisible();
-  await page.goto('/pool/history');
-  await expect(page).toHaveURL(/\/runs\/history$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Runs' })).toBeVisible();
+});
+
+// LOOK350 (D551): the old addresses of the Pool pages and of the run and job lists are removed with no redirect.
+test('an old Pool address opens the not-found page', async ({ page }) => {
+  await signedIn().install(page);
+  for (const old of ['/pool/live', '/jobs', '/runs/history']) {
+    await page.goto(old);
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(old);
+  }
 });
 
 test('a user with no access gets the no-access page and no data', async ({ page }) => {

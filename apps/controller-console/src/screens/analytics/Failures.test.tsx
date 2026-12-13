@@ -95,7 +95,7 @@ describe('Run failures', () => {
   it('links a bar to the failed runs of that repository in the range', () => {
     expect(rankFailures(answer.items).map((i) => i.workflow)).toEqual(['deploy', 'ci']);
     expect(failedRunsLink(answer.items[0]!)).toBe(
-      '/jobs/history?q=octo%2Fapp&result=failed',
+      '/pool/history?show=jobs&q=octo%2Fapp&result=failed',
     );
   });
 

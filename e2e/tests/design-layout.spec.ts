@@ -157,11 +157,11 @@ const SCREENS: {
   },
   { name: 'add a machine', path: '/pool/machines/add', ready: 'Add a machine' },
   { name: 'runners', path: '/pool/runners', ready: 'Runners' },
-  { name: 'pool now', path: '/overview', ready: 'CRSP' },
-  // The layout's own visual page is the live Runs page (the Steps and Pool map pages are gone).
+  { name: 'pool now', path: '/', ready: 'CRSP' },
+  // The layout's own visual page is the Pool timeline (LOOK350: /pool/timeline; the old /runs is the not-found page).
   {
     name: 'pool visual',
-    path: '/runs',
+    path: '/pool/timeline',
     ready: 'Runs',
   },
   { name: 'queue analysis', path: '/analytics/queue', ready: 'Queue analysis' },
@@ -174,8 +174,8 @@ const SCREENS: {
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/overview', busyQueue()),
   },
-  // CRSP770: History is a tab of the Jobs page; the page's h1 is Jobs.
-  { name: 'pool history', path: '/jobs/history', ready: 'Jobs' },
+  // LOOK350: History is a page of the Pool (`/pool/history`); with Jobs shown the page's h1 is Jobs.
+  { name: 'pool history', path: '/pool/history?show=jobs', ready: 'Jobs' },
   // CRSP746 (prototype LOOK215): the Analytics area's pages, each with the title it has now.
   { name: 'analytics overview', path: '/analytics', ready: 'Analytics' },
   { name: 'analytics suggestions', path: '/analytics/suggestions', ready: 'Suggestions' },
@@ -196,12 +196,13 @@ const SCREENS: {
   },
   {
     name: 'pool history empty',
-    path: '/jobs/history',
+    path: '/pool/history?show=jobs',
     ready: 'Jobs',
     tweak: (m: ReturnType<typeof signedIn>) =>
       m.on('GET', '/api/v1/jobs', { items: [], stale: { stale: false } }),
   },
-  { name: 'job detail', path: '/jobs/2', ready: 'test-2' },
+  // LOOK350: a job is a job of its run page (`/runs/<run>/jobs/<job>`).
+  { name: 'job detail', path: '/runs/100/jobs/2', ready: 'ci.yml · app' },
   { name: 'doctor', path: '/doctor', ready: 'Doctor' },
   {
     name: 'doctor with runner leftovers',

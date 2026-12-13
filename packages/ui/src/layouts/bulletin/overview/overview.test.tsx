@@ -116,7 +116,7 @@ const view: OverviewView = {
             step: 'room',
             tone: 'warn',
             title: 'lint',
-            to: '/pool/jobs/1',
+            to: '/runs/9/jobs/1',
           },
           {
             id: 2,
@@ -124,7 +124,7 @@ const view: OverviewView = {
             step: 'running',
             tone: 'info',
             title: 'build',
-            to: '/pool/jobs/2',
+            to: '/runs/9/jobs/2',
           },
         ],
       },

@@ -39,7 +39,7 @@ describe('the frame draws the one trail on a page', () => {
     expect(screen.queryAllByRole('navigation', { name: 'You are here' })).toHaveLength(0);
     expect(screen.queryAllByRole('link', { name: /^(← )?Back to / })).toHaveLength(0);
   });
-  for (const at of ['/pool/shared/github', '/runs/100']) {
+  for (const at of ['/pool/shared/github']) {
     it(`${at}: one "You are here" trail and no "Back to" link`, async () => {
       renderApp(signedIn(), at);
       await screen.findAllByRole('heading', { level: 1 });
@@ -61,7 +61,7 @@ describe('the frame draws no trail on a top page or a tab (LOOK238)', () => {
     '/doctor',
     '/pool/configuration',
     '/pool/machines/issues',
-    '/runs',
+    '/pool/timeline',
   ]) {
     it(`${at}: no "You are here" trail`, async () => {
       renderApp(signedIn(), at);

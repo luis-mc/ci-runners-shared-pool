@@ -35,7 +35,7 @@ const AREAS: NavItem[] = [
     label: 'Pool',
     pages: [
       { to: '/pool/machines', label: 'Machines' },
-      { to: '/pool/queue', label: 'Queue' },
+      { to: '/pool/board', label: 'Queue' },
     ],
   },
   { to: '/doctor', label: 'Doctor' },
@@ -83,7 +83,7 @@ describe('TopMenu placement top (unchanged)', () => {
 
 describe('TopMenu placement rail', () => {
   it('marks the open area with aria-current and shows its sub-pages only', () => {
-    rail('/pool/queue');
+    rail('/pool/board');
     expect(screen.getByRole('link', { name: /Pool/ }).getAttribute('aria-current')).toBe(
       'page',
     );
@@ -312,7 +312,7 @@ describe('PhoneMenu', () => {
       icon: 'pool',
       pages: [
         { to: '/pool/machines', label: 'Machines' },
-        { to: '/pool/queue', label: 'Queue' },
+        { to: '/pool/board', label: 'Queue' },
       ],
     },
     { to: '/setup', label: 'Setup', icon: 'setup' },
@@ -340,7 +340,7 @@ describe('PhoneMenu', () => {
   const more = () => within(bar()).getByRole('button', { name: 'More' });
 
   it('draws five slots: the first four areas as links with an icon each, then More', () => {
-    phone('/pool/queue');
+    phone('/pool/board');
     const slots = within(bar()).getAllByRole('listitem');
     expect(slots.map((li) => li.textContent)).toEqual([
       'CRSP',
@@ -359,7 +359,7 @@ describe('PhoneMenu', () => {
   });
 
   it('marks the open area with aria-current, and More while the page is one of its areas', () => {
-    phone('/pool/queue');
+    phone('/pool/board');
     expect(
       within(bar()).getByRole('link', { name: 'Pool' }).getAttribute('aria-current'),
     ).toBe('page');
@@ -375,13 +375,13 @@ describe('PhoneMenu', () => {
   });
 
   it('moves to an area on a press of its slot', () => {
-    phone('/pool/queue');
+    phone('/pool/board');
     fireEvent.click(within(bar()).getByRole('link', { name: 'Doctor' }));
     expect(screen.getByTestId('where').textContent).toBe('/doctor');
   });
 
   it('shows the open area pages as a tab row at the top, the page open, and moves on a press', () => {
-    phone('/pool/queue');
+    phone('/pool/board');
     const row = screen.getByRole('tablist', { name: 'Pool sections' });
     expect(row.getAttribute('data-scroll')).toBe('true');
     expect(
@@ -437,7 +437,7 @@ describe('PhoneMenu', () => {
   });
 
   it('moves focus into the sheet, closes on Escape and puts focus back on More', () => {
-    phone('/pool/queue');
+    phone('/pool/board');
     more().focus();
     fireEvent.click(more());
     const sheet = screen.getByRole('dialog');
@@ -448,7 +448,7 @@ describe('PhoneMenu', () => {
   });
 
   it('keeps Tab inside the sheet', () => {
-    phone('/pool/queue');
+    phone('/pool/board');
     fireEvent.click(more());
     const sheet = screen.getByRole('dialog');
     const stops = Array.from(
@@ -492,7 +492,7 @@ describe('PhoneMenu', () => {
   });
 
   it('takes its words from the page', () => {
-    phone('/pool/queue', {
+    phone('/pool/board', {
       words: { more: 'Other', title: 'Where to', close: 'Shut' },
     });
     fireEvent.click(within(bar()).getByRole('button', { name: 'Other' }));
