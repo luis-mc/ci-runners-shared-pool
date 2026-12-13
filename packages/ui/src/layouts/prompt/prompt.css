@@ -1163,8 +1163,8 @@
   .ds-header__login
   > .ds-link {
   --tc-seg: var(--prompt-s1);
-  padding-inline-start: calc(var(--ds-space-2) + 0.75rem);
-  margin-inline-start: calc(-1 * var(--ds-space-3) - 0.5rem);
+  padding-inline-start: calc(var(--ds-space-2) + var(--ds-space-3));
+  margin-inline-start: calc(-1 * var(--ds-space-3) - var(--ds-space-2));
   clip-path: polygon(
     0 0,
     calc(100% - 0.75rem) 0,
