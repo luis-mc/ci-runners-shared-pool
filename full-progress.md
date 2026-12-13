@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 16:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 16:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -254,7 +254,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (35)
+## Shipped in the last 48 hours (34)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -295,7 +295,6 @@ gantt
 | <sub>`LOOK325`</sub> | <sub>Remove More section on Setup > Runners and Setup > Pool configuration</sub> | <sub>—</sub> | <sub>11 Dec 18:56</sub> |
 | <sub>`LOOK324`</sub> | <sub>Pool configuration: drop Rename button; bottom-bar Save starts the rename</sub> | <sub>—</sub> | <sub>11 Dec 18:54</sub> |
 | <sub>`LOOK323`</sub> | <sub>Pool map: remove its own double purple border inside the shared frame</sub> | <sub>—</sub> | <sub>11 Dec 18:52</sub> |
-| <sub>`LOOK321`</sub> | <sub>Radar machine load bar: label metric and unit, tooltip with limit</sub> | <sub>—</sub> | <sub>11 Dec 16:14</sub> |
 
 </details>
 
