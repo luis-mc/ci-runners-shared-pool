@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 10:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 11:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -256,7 +256,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (53)
+## Shipped in the last 48 hours (50)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -313,9 +313,6 @@ gantt
 | <sub>`LOOK312`</sub> | <sub>Prototype: 'all checks of <sha>' page has demo data</sub> | <sub>—</sub> | <sub>11 Dec 11:25</sub> |
 | <sub>`LOOK310`</sub> | <sub>Prototype: remove breadcrumb code everywhere (D493)</sub> | <sub>—</sub> | <sub>11 Dec 11:19</sub> |
 | <sub>`LOOK308`</sub> | <sub>Prototype: job list never scrolls inside itself</sub> | <sub>—</sub> | <sub>11 Dec 11:14</sub> |
-| <sub>`LOOK303`</sub> | <sub>Prototype: job state colours distinct in every layout and scheme</sub> | <sub>—</sub> | <sub>11 Dec 11:03</sub> |
-| <sub>`LOOK304`</sub> | <sub>Prototype: Pool views in one row; Runs and Jobs tabs folded</sub> | <sub>—</sub> | <sub>11 Dec 11:03</sub> |
-| <sub>`LOOK305`</sub> | <sub>Prototype: rule between run header and its frame</sub> | <sub>—</sub> | <sub>11 Dec 11:00</sub> |
 
 </details>
 
