@@ -124,7 +124,6 @@
     color-mix(in srgb, var(--ds-color-accent) calc(var(--nn-glow) * 60%), transparent);
 }
 .layout-neon .ds-header__status,
-.layout-neon .ds-header__live,
 .layout-neon .ds-header__needs {
   border: 1.5px solid var(--ds-color-done);
   border-block-end-width: 3px;
@@ -136,12 +135,10 @@
   box-shadow: 0 0 12px
     color-mix(in srgb, var(--ds-color-done) calc(var(--nn-glow) * 55%), transparent);
 }
-.layout-neon .ds-header__live {
-  border-color: var(--ds-color-note);
-  background: color-mix(in srgb, var(--ds-color-note) 12%, transparent);
-  color: var(--ds-color-note);
-  box-shadow: 0 0 12px
-    color-mix(in srgb, var(--ds-color-note) calc(var(--nn-glow) * 55%), transparent);
+/* D508: the live slot holds the live chip (a pill the Theme draws); the slot itself has no box. An empty status
+   draws nothing. */
+.layout-neon .ds-header__status:empty {
+  display: none;
 }
 .layout-neon .ds-header__needs {
   border-color: var(--ds-color-needs-you);

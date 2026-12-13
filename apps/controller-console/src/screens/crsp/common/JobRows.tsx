@@ -26,7 +26,7 @@ export function jobColumns(history: boolean): Column<JobItem>[] {
       id: 'job',
       header: WORDS.job,
       grow: 2,
-      cell: (r) => <JobLink job={{ id: r.id, name: r.job.name }} />,
+      cell: (r) => <JobLink job={{ id: r.id, runId: r.run.id, name: r.job.name }} />,
       title: (r) => r.job.name,
       sort: (r) => r.job.name,
       line: 1,

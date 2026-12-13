@@ -12,7 +12,9 @@ const ALLOWED = new Set([
   'apps/controller-console/src/screens/doctor/serverLinks.ts',
   'apps/controller-console/src/screens/doctor/serverLinks.test.ts',
   'apps/controller-console/src/oldPaths.test.ts',
+  // The not-found truth of the deleted addresses is asserted by name in these two.
   'apps/controller-console/src/screens/jobs/redirects.test.tsx',
+  'e2e/tests/web-console/deep-link.spec.ts',
 ]);
 
 // A string that starts with an old address: /shared-pool, the old top-level lists (/machines, /runners), and the old
@@ -25,10 +27,12 @@ const OLD =
 const OLD_ESCAPED =
   /(?<!now)\\\/(shared-pool|machines|runners|images|caches)\\\/|(?<!setup)(?<!pool)(?<!analytics)%2F(shared-pool|machines|runners|images|caches|pool%2F(images|size))/;
 
-// LOOK176: the old children of Pool (the Overview, Live, Queue Analysis and Jobs tabs and their run and job pages) are gone
-// too; the e2e specs follow in the join's patch and the shared UI's retired layout templates with their own task, so
-// this guard reads the console only.
-const OLD_POOL = /['"`](\/pool\/(live|queue|jobs|runs))(?=[/?#'"`$])/;
+// LOOK176, LOOK350 (D550, D551): the old children of Pool (Live, Queue, Jobs and the run and job pages of Pool) and the
+// old top-level lists of runs and jobs are deleted, with no redirect: an old address opens the not-found page. No source
+// file names one. The current addresses (/, /repositories, /pool/timeline, /pool/board, /pool/history, /pool/radar,
+// /pool/map, /runs/<run>, /runs/<run>/jobs/<job>, /runs/checks/<sha>) are not here.
+const OLD_POOL =
+  /['"`](\/pool\/(live|queue|jobs|runs)|\/jobs|\/runs\/history|\/repositories\/history|\/overview)(?=[/?#'"`$])/;
 
 function files(dir: string): string[] {
   const out: string[] = [];
@@ -62,9 +66,12 @@ describe('old addresses', () => {
 });
 
 describe('old Pool addresses', () => {
-  it('no console source links to /pool/live, /pool/queue, /pool/jobs or /pool/runs', () => {
+  it('no source file names /pool/live, /pool/queue, /pool/jobs, /pool/runs, /jobs, /runs/history, /repositories/history or /overview', () => {
     const hits: string[] = [];
-    for (const file of files(join(root, 'apps/controller-console/src'))) {
+    const roots = ['apps/controller-console/src', 'packages/ui/src', 'e2e'].map((d) =>
+      join(root, d),
+    );
+    for (const file of roots.flatMap(files)) {
       const rel = relative(root, file).replaceAll('\\', '/');
       if (ALLOWED.has(rel)) continue;
       readFileSync(file, 'utf8')
@@ -80,11 +87,11 @@ describe('old Pool addresses', () => {
 
 // CRSP731 (RELEASE-129, owner decision D320): Setup moved under /pool and the reporting pages out of Pool > Now. Since
 // CRSP773 the old addresses redirect, but no console source may link to /setup/<page> (the first-run entry /setup
-// stays) or /pool/now or /pool/history.
+// stays) or /pool/now. (LOOK350: /pool/history is the History page again.)
 describe('addresses before the CRSP port', () => {
   const RETIRED =
-    /['"`](\/setup\/(repos|repositories|machines|runners|pool|shared|images|sizes)|\/pool\/now|\/pool\/history)(?=[/?#'"`$])/;
-  it('no console source links to /setup/<page>, /pool/now or /pool/history', () => {
+    /['"`](\/setup\/(repos|repositories|machines|runners|pool|shared|images|sizes)|\/pool\/now)(?=[/?#'"`$])/;
+  it('no console source links to /setup/<page> or /pool/now', () => {
     const hits: string[] = [];
     for (const file of files(join(root, 'apps/controller-console/src'))) {
       const rel = relative(root, file).replaceAll('\\', '/');

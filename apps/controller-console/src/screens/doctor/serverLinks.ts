@@ -20,19 +20,12 @@ const OLD_TO_NEW: readonly (readonly [RegExp, string])[] = [
   // A repository by its number (Doctor before CRSP731) has no page by number: the list.
   [/^\/repositories\/\d+(?=[?#]|$)/, '/pool/repositories'],
   [/^\/setup\/(?:repos|repositories)(?=[/?#]|$)/, '/pool/repositories'],
-  // The reporting pages moved out of Pool > Now and History.
+  // The reporting pages moved out of Pool > Now (a run keeps its address; the old job and history pages are gone, LOOK350).
   [/^\/pool\/now\/runs\//, '/runs/'],
-  [/^\/pool\/now\/jobs\//, '/jobs/'],
-  [/^\/jobs\/run\//, '/runs/'],
-  [/^\/pool\/history(?=[?#]|$)/, '/runs/history'],
-  [/^\/pool\/jobs(?=[/?#]|$)/, '/jobs'],
-  [/^\/pool\/runs(?=[/?#]|$)/, '/runs'],
-  [/^\/pool\/now(?=[/?#]|$)[^?#]*/, '/overview'],
-  // The old Live, Queue and Insights tabs of Pool, the old Shared Pool page and the old Images tab.
-  [/^\/pool\/live(?=[/?#]|$)[^?#]*/, '/overview'],
-  [/^\/pool\/queue(?=[/?#]|$)[^?#]*/, '/analytics/queue'],
+  [/^\/pool\/now(?=[/?#]|$)[^?#]*/, '/'],
+  // The old Insights tab of Pool, the old Shared Pool page and the old Images tab.
   [/^\/pool\/insights(?=[/?#]|$)[^?#]*/, '/analytics/insights'],
-  [/^\/shared-pool(?=[/?#]|$)[^?#]*/, '/overview'],
+  [/^\/shared-pool(?=[/?#]|$)[^?#]*/, '/'],
   [/^\/pool\/images(?=[/?#]|$)[^?#]*/, '/pool/shared'],
 ];
 

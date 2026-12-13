@@ -60,14 +60,29 @@ function barSpans(text: string): [number, number][] {
   return spans;
 }
 
+/**
+ * LOOK350 (D588): the run page and the job page hold the run's Re-run / Cancel primary in their header. It is drawn
+ * inside `<span className="ds-run-primary">` (the exact class, `display: contents`), and only there.
+ */
+function runPrimarySpans(text: string): [number, number][] {
+  const spans: [number, number][] = [];
+  for (const m of text.matchAll(/<span className="ds-run-primary">/g)) {
+    const end = text.indexOf('</span>', m.index);
+    if (end > 0) spans.push([m.index, end]);
+  }
+  return spans;
+}
+
 export function scanText(file: string, text: string, config = CONFIG): Breach[] {
   if (isTestPath(file) || isUnder(file, config.sharedPaths)) return [];
   if (!config.fileGlobs.some((g) => file.endsWith(g))) return [];
   const spans = barSpans(text);
+  const runSpans = runPrimarySpans(text);
   const found: Breach[] = [];
   const perBar = new Map<number, number>();
   for (const m of text.matchAll(PRIMARY)) {
     const bar = spans.findIndex(([a, b]) => m.index >= a && m.index <= b);
+    if (bar < 0 && runSpans.some(([a, b]) => m.index >= a && m.index <= b)) continue;
     if (bar < 0) found.push({ file, kind: 'outside' });
     else perBar.set(bar, (perBar.get(bar) ?? 0) + 1);
   }

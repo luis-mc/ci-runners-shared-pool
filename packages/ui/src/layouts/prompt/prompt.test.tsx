@@ -124,3 +124,17 @@ describe('Prompt screens (LOOK103)', () => {
     expect(layoutOf('neon').screens?.overview).toBeUndefined();
   });
 });
+
+describe('Prompt version after the live segment (LOOK351, D508)', () => {
+  it('notches the version after the live chip so the arrows nest', () => {
+    const m = css.match(
+      /\.ds-header:has\(\.ds-header__live-chip\)[^{]*\.ds-header__login\s*>\s*\.ds-link\s*\{([^}]*)\}/,
+    );
+    expect(m).not.toBeNull();
+    expect(m?.[1]).toContain('--tc-seg: var(--prompt-s1)');
+    expect(m?.[1]).toContain('0.75rem 50%');
+  });
+  it('sets the running tokens in all four blocks', () => {
+    expect(tokens.match(/--ds-color-running:/g)).toHaveLength(4);
+  });
+});

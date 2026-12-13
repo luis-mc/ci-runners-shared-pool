@@ -8,12 +8,15 @@ const words = (pages: readonly { to: string; label: string }[] = []) =>
   pages.map((p) => [p.to, p.label]);
 
 describe('the sub-pages of the areas', () => {
-  it('are the three pages of Pool and the five of Setup, in order', () => {
+  it('are the six pages of Pool and the five of Setup, in order', () => {
     const pool = areasWithPages(AREAS).find((a) => a.label === 'Pool');
     expect(words(pool?.pages)).toEqual([
       ['/repositories', 'Repositories'],
-      ['/runs', 'Runs'],
-      ['/jobs', 'Jobs'],
+      ['/pool/timeline', 'Timeline'],
+      ['/pool/board', 'Board'],
+      ['/pool/radar', 'Radar'],
+      ['/pool/map', 'Pool map'],
+      ['/pool/history', 'History'],
     ]);
     expect(words(AREA_PAGES['/pool'])).toEqual([
       ['/pool/repositories', 'Repositories'],

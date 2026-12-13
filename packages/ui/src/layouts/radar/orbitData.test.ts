@@ -5,9 +5,9 @@ import {
   buildOrbit,
   describeNode,
   gateOfReason,
+  jobAddress,
   layoutOrbit,
   openTarget,
-  polar,
   routeOf,
   stepOfJob,
   systemName,
@@ -107,9 +107,10 @@ describe('layoutOrbit', () => {
   const model = buildOrbit(data);
   const layout = layoutOrbit(model);
   it('places a waiting job on the ring of its gate', () => {
-    for (const t of layout.tokens.filter((x) => !x.docked)) {
-      const r = Math.hypot(t.at.x - 500, t.at.y - 500);
-      expect(r).toBeCloseTo(GATE_R[t.job.gate ?? 7], 5);
+    // LOOK320: steps 1 to 6 are rings; a job at step 7 (Starting) waits at the lip of a runner slot, not on a ring
+    for (const t of layout.tokens.filter((x) => !x.docked && x.job.gate !== 7)) {
+      const r = Math.hypot(t.at.x - layout.geo.cx, t.at.y - layout.geo.cy);
+      expect(r).toBeCloseTo(GATE_R[t.job.gate ?? 7] * layout.geo.sx, 5);
     }
     expect(layout.tokens.filter((t) => !t.docked)).toHaveLength(6);
   });
@@ -135,7 +136,7 @@ describe('layoutOrbit', () => {
   });
   it('gives a lane to each waiting job of a repository, at different angles', () => {
     const app = layout.tokens.filter((t) => t.job.repository === 'octo/app' && !t.docked);
-    const angles = app.map((t) => polar(0, 0) && Math.atan2(t.at.x - 500, 500 - t.at.y));
+    const angles = app.map((t) => Math.atan2(t.at.x - 500, 500 - t.at.y));
     expect(new Set(angles).size).toBe(app.length);
   });
   it('lights the path of a chosen job', () => {
@@ -154,9 +155,13 @@ describe('words and targets of a node', () => {
     expect(d?.gate).toBe(1);
     expect(d?.why).toContain('no runner with its labels');
   });
+  it('leads a job whose run is not known to the Jobs timeline', () => {
+    expect(jobAddress({ jobId: 4, runId: undefined })).toBe('/pool/timeline?show=jobs');
+    expect(jobAddress({ jobId: 4, runId: 8 })).toBe('/runs/8/jobs/4');
+  });
   it('leads a machine, a repository and a job to their pages', () => {
     expect(openTarget(model, 'machine:build-1')).toBe('/setup/pool/machines/build-1');
-    expect(openTarget(model, 'job:4')).toBe('/pool/jobs/4');
+    expect(openTarget(model, 'job:4')).toBe('/runs/505/jobs/4');
     expect(openTarget(model, 'repo:octo/app')).toBe('/setup/repositories/octo/app');
     expect(openTarget(model, 'slot:build-1:1')).toBeNull();
   });
