@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 04:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 04:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -70,7 +70,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~02:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
 
-**RELEASE-158 CI as of 04:19 UTC** · CI 7 workflows: 7 passed
+**RELEASE-158 CI as of 04:29 UTC** · CI 7 workflows: 7 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -301,7 +301,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (57)
+## Shipped in the last 48 hours (56)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -364,7 +364,6 @@ gantt
 | <sub>`LOOK300`</sub> | <sub>Prototype: one job URL /runs/<run>/jobs/<job>; Runs tab lit</sub> | <sub>—</sub> | <sub>11 Dec 10:31</sub> |
 | <sub>`LOOK302`</sub> | <sub>Prototype: Run Summary entry named and styled as the run's main view</sub> | <sub>—</sub> | <sub>11 Dec 10:31</sub> |
 | <sub>`OPS109`</sub> | <sub>Pool container uses all 20 CPU cores while idle</sub> | <sub>—</sub> | <sub>11 Dec 10:13</sub> |
-| <sub>`LOOK299`</sub> | <sub>Side list at top, axis ticks clear, step logs on Jobs timeline</sub> | <sub>—</sub> | <sub>11 Dec 04:26</sub> |
 
 </details>
 
