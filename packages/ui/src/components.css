@@ -10870,13 +10870,20 @@ button.ds-jobslist__row:hover {
 /* END LOOK351 */
 
 /* BEGIN LOOK350 port parts (B4 routes: fixes the guards found on the routed pages); only LOOK350 writes between these markers */
+/* LOOK350: on a phone the live mark has its own line (D508) and starts at the left edge, before the version below it, in every grid top bar. */
+@media (max-width: 599px) {
+  :root .ds-header .ds-header__frame > .ds-header__state:has(.ds-header__live-chip),
+  :root .ds-header .ds-header__frame > .ds-header__group > .ds-header__state:has(.ds-header__live-chip) {
+    justify-self: start;
+  }
+}
 /* LOOK350: the box of the view switch takes the free width of line 1, so the gap to Full screen is one row gap. */
 .ds-view-frame__switch {
   flex: 1 1 auto;
   min-inline-size: 0;
 }
 /* LOOK350 (D584, UX-69): a head that does not sort wraps to two lines at most on a phone (its width never falls under
-   12 characters), and stays on one line from 900 px, where the table has the room. */
+   14 characters), and stays on one line from 900 px, where the table has the room. */
 .ds-table th:not([data-sortable]) {
   min-inline-size: 14ch;
 }
