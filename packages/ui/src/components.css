@@ -10876,12 +10876,12 @@ button.ds-jobslist__row:hover {
   min-inline-size: 0;
 }
 /* LOOK350 (D584, UX-69): a head that does not sort wraps to two lines at most on a phone (its width never falls under
-   9 characters), and stays on one line from 900 px, where the table has the room. */
+   12 characters), and stays on one line from 900 px, where the table has the room. */
 .ds-table th:not([data-sortable]) {
-  min-inline-size: 9ch;
+  min-inline-size: 12ch;
 }
 @media (min-width: 900px) {
-  .ds-table:not([data-one-line]) th:not([data-sortable]) {
+  .ds-table th:not([data-sortable]) {
     white-space: nowrap;
   }
 }

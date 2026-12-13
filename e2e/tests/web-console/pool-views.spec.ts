@@ -101,7 +101,8 @@ test.describe('LOOK310: no page draws a breadcrumb', () => {
       await api().install(page);
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-      expect(await crumbs(page)).toBe(0);
+      // The frame derives a trail until the page sets its own (none): wait for it to go.
+      await expect.poll(() => crumbs(page)).toBe(0);
     });
 });
 
