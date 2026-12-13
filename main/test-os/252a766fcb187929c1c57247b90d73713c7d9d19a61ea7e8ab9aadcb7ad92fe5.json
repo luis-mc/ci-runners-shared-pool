@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "252a766fcb187929c1c57247b90d73713c7d9d19a61ea7e8ab9aadcb7ad92fe5",
+  "state": "success",
+  "sha": "add90b95c84a94b83378c42fd4c346900596edad",
+  "branch": "main",
+  "seconds": 0.0,
+  "at": "2026-12-13T21:16:35Z",
+  "copied_from": "dependabot/go_modules/go-minor-patch-1d4cf9f99d"
+}
