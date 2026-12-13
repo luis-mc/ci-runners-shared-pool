@@ -110,10 +110,12 @@ func TestSupervisorLoopBlocksBetweenTicks(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = cmd.Process.Signal(syscall.SIGTERM); _ = cmd.Wait() })
-	time.Sleep(500 * time.Millisecond)
+	// the first tick is done once its marker exists; then sample for 3 s
+	if !until(5*time.Second, func() bool { _, err := os.Stat(s.rn + "/supervisor.sum"); return err == nil }) {
+		t.Fatal("the supervisor did not start")
+	}
 	a := cpuTicks(t, cmd.Process.Pid)
-	time.Sleep(3 * time.Second)
-	if used := cpuTicks(t, cmd.Process.Pid) - a; used > 30 { // 0.3 s of 3 s; a busy loop uses ~300
-		t.Fatalf("an idle supervisor used %d ticks of CPU in 3 s", used)
+	if until(3*time.Second, func() bool { return cpuTicks(t, cmd.Process.Pid)-a > 30 }) { // a busy loop uses ~300 ticks in 3 s
+		t.Fatalf("an idle supervisor used %d ticks of CPU in under 3 s", cpuTicks(t, cmd.Process.Pid)-a)
 	}
 }
