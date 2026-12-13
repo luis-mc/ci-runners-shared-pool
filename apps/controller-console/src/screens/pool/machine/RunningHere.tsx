@@ -1,5 +1,5 @@
 // LOOK177: "Running here" and "Waiting for this machine": the jobs of this machine as the shared job rows.
-import { jobPath } from '../../crsp/common/paths';
+import { runPath } from '../../crsp/common/paths';
 import { JobList, Pane, Text, formatDuration, type JobRowData } from '@crsp/ui';
 import { unwrap, useClient, type Schemas } from '../../../api/api';
 import { useLoad } from '../../../api/hooks';
@@ -13,7 +13,7 @@ export function jobRow(j: Job): JobRowData {
   return {
     state: running ? 'running' : 'waiting',
     name: j.job_name,
-    to: jobPath(j.id),
+    to: runPath(j.run_id, j.id),
     inRun: `#${j.run_id}`,
     line: running
       ? `${j.repository}${j.step_current ? `, ${j.step_current.name}` : ''}`

@@ -11,6 +11,7 @@ import type { StepJob, StepView } from '../../components/StepBoard.model';
 import {
   STEP_IDS,
   indexOrbit,
+  jobAddress,
   openTarget,
   reasonShort,
   type OrbitJob,
@@ -210,7 +211,7 @@ export function Board({ model, cards }: { model: OrbitModel; cards?: boolean }) 
                                   key={j.id}
                                   className="ds-stepboard__card"
                                   data-tone={j.tone}
-                                  to={`/pool/jobs/${j.jobId}`}
+                                  to={jobAddress(j)}
                                   title={updateOf(model, j)}
                                 >
                                   <span className="ds-stepboard__l1">
@@ -231,7 +232,7 @@ export function Board({ model, cards }: { model: OrbitModel; cards?: boolean }) 
                                   key={j.id}
                                   className="rdr-chip"
                                   data-tone={j.tone}
-                                  to={`/pool/jobs/${j.jobId}`}
+                                  to={jobAddress(j)}
                                   title={`${j.name}: ${updateOf(model, j)}`}
                                 >
                                   <span aria-hidden="true">{TONE_GLYPH[j.tone]}</span>{' '}

@@ -15,7 +15,7 @@ const columns: BoardColumnData[] = [
     cards: [
       {
         id: 'a',
-        to: '/jobs/a',
+        to: '/runs/9/jobs/a',
         title: 'build',
         status: 'running',
         word: 'Running',
@@ -31,7 +31,7 @@ const columns: BoardColumnData[] = [
     cards: [
       {
         id: 'b',
-        to: '/jobs/b',
+        to: '/runs/9/jobs/b',
         title: 'lint',
         status: 'failed',
         word: 'Failed',
@@ -66,7 +66,7 @@ describe('StateBoard', () => {
   it('makes each card a link with its state and up to its lines', () => {
     const { container } = show();
     const link = screen.getByRole('link', { name: /build/ });
-    expect(link.getAttribute('href')).toBe('/jobs/a');
+    expect(link.getAttribute('href')).toBe('/runs/9/jobs/a');
     expect(screen.getByText('slot 2')).toBeTruthy();
     expect(
       container.querySelector('.ds-state-board__card[data-status="failed"]')?.textContent,

@@ -6,7 +6,7 @@ import { buildOrbit } from './orbitData';
 import { Workspace } from './Workspace';
 import type { VisualProps } from '../visuals';
 
-export function Visual({ data, view }: VisualProps) {
+export function Visual({ data, view, motion }: VisualProps) {
   const model = useMemo(() => buildOrbit(data), [data]);
   const n = model.machines.length;
   return (
@@ -14,6 +14,7 @@ export function Visual({ data, view }: VisualProps) {
       model={model}
       product="crsp"
       centre={`${n} ${n === 1 ? 'machine' : 'machines'}`}
+      motion={motion}
       view={
         view === 'tree' ? 'tree' : view === 'table' ? 'table' : view ? 'map' : undefined
       }

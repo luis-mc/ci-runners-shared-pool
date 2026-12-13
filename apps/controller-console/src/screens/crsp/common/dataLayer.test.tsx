@@ -47,7 +47,7 @@ describe('model map: needs', () => {
 });
 
 describe('paths: Pool tabs for Release B', () => {
-  it('names the addresses and keeps the old lists', () => {
+  it('names the addresses of the Pool pages (LOOK350: the old lists are gone)', () => {
     expect([POOL_TIMELINE, POOL_BOARD, POOL_RADAR, POOL_MAP]).toEqual([
       '/pool/timeline',
       '/pool/board',
@@ -55,7 +55,7 @@ describe('paths: Pool tabs for Release B', () => {
       '/pool/map',
     ]);
     expect(JOBS_TIMELINE).toBe('/pool/timeline?show=jobs');
-    expect(JOBS_HISTORY).toBe('/jobs/history');
+    expect(JOBS_HISTORY).toBe('/pool/history?show=jobs');
   });
 });
 

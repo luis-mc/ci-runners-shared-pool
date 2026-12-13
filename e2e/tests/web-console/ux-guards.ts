@@ -417,13 +417,13 @@ const MEASURES = {
     }
     return bad;`,
   /** UX-4: one primary button on the screen (a screen that offers an action has exactly one). The tabs and
-   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary), the phone Sort of a table (LOOK223: the table head's sort moved out, D427) and the live mark of a page header's title line (LOOK222: a status, not an action, D429) and the Hide x of a note (component 230: it closes the note) are not the screen's actions. */
+   *  segmented switches that switch the section, the filter chips, the sort buttons of a table head, the row buttons of a table, the boxes of the job path (they jump to a card), the bars of the slot timeline (component 77: they open a job, like a row button) and the ? term-help buttons (component 66) and the rows of a row list (component 109, UX-112: a row opens its own page; CRSP636) and the choices of a choice group that saves at once (radio groups, the Layout picker cards of component 94; UX-71: no action bar, so no primary), the phone Sort of a table (LOOK223: the table head's sort moved out, D427) and the live mark of a page header's title line (LOOK222: a status, not an action, D429) and the Hide x of a note (component 230: it closes the note) are not the screen's actions. LOOK350 (D583): a view page, whose only actions are view controls (the Runs | Jobs switch, the filters, the Failed toggle, Full screen), needs no primary; the run and job pages make Re-run their primary. */
   primary: `${VISIBLE}
     // CRSP741 (D360): the docs layout body is prose; its buttons only open pages, so it is not judged here.
     const inDocs = (e) => !!e.closest('.ds-docs__body');
     const all = Array.from(document.querySelectorAll('[data-primary], button[data-kind=primary], a[data-button][data-kind=primary]')).filter((e) => visible(e) && !inDocs(e));
     const names = all.map(label);
-    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row], .ds-table-sort, .ds-page-header__live, .ds-message__dismiss') && !e.hasAttribute('data-term-help'));
+    const hasActions = Array.from(document.querySelectorAll('main button, main a[data-button]')).some((e) => visible(e) && !inDocs(e) && !e.closest('[role=tablist], .ds-docs__menu-button, .ds-segmented, .ds-chips, .ds-filter-bar, .ds-jobpath, .ds-timeline, [role=radiogroup], [role=radio], .ds-layout-card, table, [role=table], [role=row], [data-list-row], .ds-table-sort, .ds-page-header__live, .ds-message__dismiss, .ds-view-frame__button, .rdr-stage__full, .rdr-pausectl button, .rdr-gates button, .ds-pooltree__pick, .ds-pooltree__twist, .ds-pooltree__foldbtn') && !e.hasAttribute('data-term-help'));
     if (names.length > 1) return ['more than one primary: ' + names.join(' | ')];
     if (names.length === 0 && hasActions) return ['no primary button although the screen has actions'];
     return [];`,
@@ -575,7 +575,8 @@ const MEASURES = {
       if (parseFloat(s.borderBottomWidth) < 3) bad.push(label(e) + ' underline is under 3 px');
     }
     return bad;`,
-  /** UX-69 (A6): no table header cell wraps. Phone width hides the header row, so it is judged where it shows. */
+  /** UX-69 (A6): no table header cell wraps. Phone width hides the header row, so it is judged where it shows.
+   *  LOOK350 (D584): a head that does not sort may wrap to two lines at 360 and 393 px; a sortable head stays on one line. */
   tableHead: `${VISIBLE}
     const bad = [];
     for (const th of document.querySelectorAll('main th')) {
@@ -588,7 +589,9 @@ const MEASURES = {
         for (const x of r.getClientRects()) tops.push(Math.round(x.top));
       }
       const lines = new Set(tops);
-      if (lines.size > 1) bad.push(label(th) + ' wraps onto ' + lines.size + ' lines');
+      const phone = window.innerWidth <= 400;
+      const most = phone && !th.hasAttribute('data-sortable') ? 2 : 1;
+      if (lines.size > most) bad.push(label(th) + ' wraps onto ' + lines.size + ' lines');
     }
     return bad;`,
   /** UX-69 (A7): no button sits on a pane border. */

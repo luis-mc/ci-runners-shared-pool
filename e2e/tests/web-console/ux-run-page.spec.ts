@@ -16,7 +16,7 @@ for (const width of [393, 1300]) {
       );
       mock.on('GET', '/api/v1/runs/:id', RUN);
       await page.reload();
-      await page.getByRole('heading', { name: 'Timeline', level: 2 }).waitFor();
+      await page.getByRole('region', { name: 'Timeline' }).waitFor();
       // The run page: the title, the Run pane and the Timeline pane with one line per job of the run.
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Add the run page (#52) · ci.yml #100 · app',
@@ -24,7 +24,9 @@ for (const width of [393, 1300]) {
       const timeline = page.getByRole('region', { name: 'Timeline' });
       const lines = timeline.getByRole('list', { name: /^Jobs of Add the run page/ });
       await expect(lines).toBeVisible();
-      await expect(lines.getByRole('link')).toHaveCount(4);
+      // A line picks its job (a button, no longer a link).
+      const rows = lines.locator(':scope > li');
+      await expect(rows).toHaveCount(4);
       expect(
         await page.evaluate(
           () =>
@@ -37,11 +39,9 @@ for (const width of [393, 1300]) {
       });
       expect(frame).toBe(false);
       if (width >= 1300) {
-        const heights = await lines
-          .getByRole('link')
-          .evaluateAll((els) =>
-            els.map((e) => Math.round(e.getBoundingClientRect().height)),
-          );
+        const heights = await rows.evaluateAll((els) =>
+          els.map((e) => Math.round(e.getBoundingClientRect().height)),
+        );
         expect(heights.length).toBe(4);
         // UX-72 (v3): a line grows only because a value in it wraps; the shortest line is one line.
         expect(Math.min(...heights)).toBeLessThan(64);
@@ -55,9 +55,9 @@ for (const width of [393, 1300]) {
   test(`job page at ${width} px: the job card and the log do not scroll the page sideways`, async ({
     page,
   }) => {
-    await openRoute(page, { url: '/jobs/2', signedOut: false }, { width });
+    await openRoute(page, { url: '/runs/2/jobs/2', signedOut: false }, { width });
     await page.getByRole('heading', { level: 1 }).waitFor();
-    await expect(page.getByRole('region', { name: 'Job', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Steps', selected: true })).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

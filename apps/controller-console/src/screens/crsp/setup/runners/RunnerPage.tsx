@@ -30,11 +30,11 @@ import { RunnerDetail, keepsText, uncleanText } from '../../../runners/RunnerPag
 import { isolationText, runnerStatus } from '../../../runners/Runners';
 import { JobDetail, jobColumns } from '../../common/JobRows';
 import { dur } from '../../common/format';
-import { JobLink, MachineLink, RunLink, jobPath } from '../../common/links';
+import { JobLink, MachineLink, RunLink } from '../../common/links';
 import { useFinishedJobs, useLiveJobs } from '../../common/model/hooks';
 import { useRecommendations } from '../../common/model/seams';
-import { usePageCrumbs } from '../../common/crumbs';
-import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
+import { usePageCrumbs } from '../../../../shell/pageCrumbs';
+import { MACHINES_PATH, RUNNERS_PATH, runPath } from '../../common/paths';
 import { Recommendations } from '../../common/runnerParts';
 import { RunnerActionBar } from './RunnerActionBar';
 import { RUNNER_WORDS as W } from './words';
@@ -80,7 +80,11 @@ function NowPane({ r }: { r: Runner }) {
   const facts: FactItem[] = [
     {
       name: 'Job',
-      value: item ? <JobLink job={{ id: item.id, name: item.job.name }} /> : W.nothing,
+      value: item ? (
+        <JobLink job={{ id: item.id, runId: item.run.id, name: item.job.name }} />
+      ) : (
+        W.nothing
+      ),
     },
     {
       name: 'Run',
@@ -90,7 +94,11 @@ function NowPane({ r }: { r: Runner }) {
     { name: 'Elapsed', value: item ? dur(item.ran) : W.none },
     {
       name: 'Log',
-      value: item ? <TextLink to={jobPath(item.id)}>{W.openLog}</TextLink> : W.none,
+      value: item ? (
+        <TextLink to={runPath(item.run.id, item.id)}>{W.openLog}</TextLink>
+      ) : (
+        W.none
+      ),
     },
     { name: W.jobsWindow, value: stats ? String(stats.counts.total) : W.noData },
     {
@@ -365,7 +373,13 @@ function RunnerBodyView({
     {
       name: 'Current job',
       value: r.current_job ? (
-        <JobLink job={{ id: r.current_job.id, name: r.current_job.job_name }} />
+        <JobLink
+          job={{
+            id: r.current_job.id,
+            runId: r.current_job.run_id,
+            name: r.current_job.job_name,
+          }}
+        />
       ) : (
         W.nothing
       ),

@@ -88,3 +88,18 @@ describe('the CRSP overview', () => {
     expect(within(warnings).getByRole('link', { name: 'Open Doctor' })).toBeTruthy();
   });
 });
+
+// LOOK348: the Runs and Jobs cards open the Pool tabs (Timeline), not the old lists.
+describe('the CRSP overview links (LOOK348)', () => {
+  it('opens Runs and Jobs on the Pool Timeline tab', async () => {
+    renderApp(api(), '/');
+    const runs = await screen.findByRole('region', { name: 'Runs now' });
+    expect(
+      within(runs).getByRole('link', { name: 'Open Runs' }).getAttribute('href'),
+    ).toBe('/pool/timeline');
+    const jobs = await screen.findByRole('region', { name: 'Jobs now' });
+    expect(
+      within(jobs).getByRole('link', { name: 'Open Jobs' }).getAttribute('href'),
+    ).toBe('/pool/timeline?show=jobs');
+  });
+});
