@@ -10873,7 +10873,11 @@ button.ds-jobslist__row:hover {
 /* LOOK350: on a phone the live mark has its own line (D508) and starts at the left edge, before the version below it, in every grid top bar. */
 @media (max-width: 599px) {
   :root .ds-header .ds-header__frame > .ds-header__state:has(.ds-header__live-chip),
-  :root .ds-header .ds-header__frame > .ds-header__group > .ds-header__state:has(.ds-header__live-chip) {
+  :root
+    .ds-header
+    .ds-header__frame
+    > .ds-header__group
+    > .ds-header__state:has(.ds-header__live-chip) {
     justify-self: start;
   }
 }
