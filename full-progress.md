@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 09:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 10:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -256,7 +256,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (61)
+## Shipped in the last 48 hours (53)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -316,14 +316,6 @@ gantt
 | <sub>`LOOK303`</sub> | <sub>Prototype: job state colours distinct in every layout and scheme</sub> | <sub>—</sub> | <sub>11 Dec 11:03</sub> |
 | <sub>`LOOK304`</sub> | <sub>Prototype: Pool views in one row; Runs and Jobs tabs folded</sub> | <sub>—</sub> | <sub>11 Dec 11:03</sub> |
 | <sub>`LOOK305`</sub> | <sub>Prototype: rule between run header and its frame</sub> | <sub>—</sub> | <sub>11 Dec 11:00</sub> |
-| <sub>`LOOK285`</sub> | <sub>Release: console Look settings fix</sub> | <sub>RELEASE-153</sub> | <sub>11 Dec 10:41</sub> |
-| <sub>`LOOK286`</sub> | <sub>Console Settings > Look: scheme pick sticks; layout applies its default scheme</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
-| <sub>`LOOK287`</sub> | <sub>Look settings: no Default scheme, one scheme list, drop Terminal prefix</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
-| <sub>`OPS107`</sub> | <sub>Push check matches CI: Go test groups, 5 browser test cost fixes</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
-| <sub>`OPS108`</sub> | <sub>Go toolchain 1.27.5: standard library fixes the dependency scan now needs</sub> | <sub>LOOK285</sub> | <sub>11 Dec 10:41</sub> |
-| <sub>`LOOK300`</sub> | <sub>Prototype: one job URL /runs/<run>/jobs/<job>; Runs tab lit</sub> | <sub>—</sub> | <sub>11 Dec 10:31</sub> |
-| <sub>`LOOK302`</sub> | <sub>Prototype: Run Summary entry named and styled as the run's main view</sub> | <sub>—</sub> | <sub>11 Dec 10:31</sub> |
-| <sub>`OPS109`</sub> | <sub>Pool container uses all 20 CPU cores while idle</sub> | <sub>—</sub> | <sub>11 Dec 10:13</sub> |
 
 </details>
 
