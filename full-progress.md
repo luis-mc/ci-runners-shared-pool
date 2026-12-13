@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 21:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 21:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,10 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-157
-  R157 ci :active, r157p0, 2026-12-13T21:35, 2026-12-13T22:00
-  R157 merge :r157p1, 2026-12-13T22:00, 2026-12-13T22:05
-  R157 install :r157p2, 2026-12-13T22:05, 2026-12-13T22:25
-  R157 Live :milestone, r157m, 2026-12-13T22:25, 0m
+  R157 fix :r157p0, 2026-12-13T21:56, 2026-12-13T22:45
+  R157 ci :r157p1, 2026-12-13T22:45, 2026-12-13T23:10
+  R157 merge :r157p2, 2026-12-13T23:10, 2026-12-13T23:15
+  R157 install :r157p3, 2026-12-13T23:15, 2026-12-13T23:35
+  R157 Live :milestone, r157m, 2026-12-13T23:35, 0m
   section RELEASE-159
   R159 agents :active, r159p0, 2026-12-13T21:15, 2026-12-13T22:15
   R159 ci :r159p1, 2026-12-13T22:15, 2026-12-13T22:40
@@ -44,9 +45,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~22:25**</sub> | <sub>[PR #1016](https://github.com/luis-mc/ci-runners-shared-pool/pull/1016)</sub> | <sub>PR #1016 CI from 21:35 ~25 min, merge, tag, install ~20</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~23:35**</sub> | <sub>[PR #1016](https://github.com/luis-mc/ci-runners-shared-pool/pull/1016)</sub> | <sub>CI red 21:50; cloud fix 21:56 ~50 min, CI ~25, merge, install ~20</sub> |
 
-**RELEASE-157 CI as of 21:47 UTC** · CI 4 workflows: 3 passed, 1 cancelled
+**RELEASE-157 CI as of 21:52 UTC** · CI 4 workflows: 3 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -57,9 +58,10 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>21:35</sub> | <sub>22:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>22:00</sub> | <sub>22:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>22:05</sub> | <sub>22:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>21:56</sub> | <sub>22:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>22:45</sub> | <sub>23:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>23:10</sub> | <sub>23:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>23:15</sub> | <sub>23:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -113,8 +115,8 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK352`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>13 Dec ~23:10</sub> | <sub>—</sub> |
-| <sub>`LOOK354`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T2: machines list and one-page machine view</sub> | <sub>13 Dec ~22:55</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
-| <sub>`LOOK355`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T3: runners list and one-page runner view</sub> | <sub>13 Dec ~22:40</sub> | <sub>CI 4 workflows: 1 running, 3 passed</sub> |
+| <sub>`LOOK354`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T2: machines list and one-page machine view</sub> | <sub>13 Dec ~22:55</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK355`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T3: runners list and one-page runner view</sub> | <sub>13 Dec ~22:40</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK356`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T4: repositories list and one-page repository view</sub> | <sub>13 Dec ~22:50</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK357`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~00:25</sub> | <sub>—</sub> |
 
