@@ -190,3 +190,19 @@ describe('gates jobs seam (LOOK96)', () => {
     expect(LAYOUTS.filter((l) => l.jobsFirst).map((l) => l.slug)).toEqual([]);
   });
 });
+
+describe('gates state tokens (LOOK303)', () => {
+  it('sets running, neutral and the alt colours in dark, light and the system light block', () => {
+    expect(tokens.match(/--ds-color-running: /g)).toHaveLength(4);
+    expect(tokens.match(/--ds-color-neutral: /g)).toHaveLength(4);
+    expect(tokens.match(/--ds-color-problem-alt: initial;/g)).toHaveLength(4);
+  });
+});
+
+describe('Gate Board tab row (LOOK318)', () => {
+  it('puts the area tab row one token space under the dashed stripe (LOOK318)', () => {
+    expect(css).toMatch(
+      /\.layout-gates \.gates-col \.ds-tabs\[aria-label\$=' sections'\] \{\s*margin-block-start: var\(--ds-space-3\);/,
+    );
+  });
+});

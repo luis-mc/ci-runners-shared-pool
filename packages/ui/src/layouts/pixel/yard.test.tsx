@@ -61,7 +61,7 @@ const props = (m: VisualMachine): VisualProps => {
   return {
     pool,
     data: { machines: [], running: [], queued: [], queuedCount: 0, asOf: NOW },
-    jobPath: (id) => `/jobs/${id}`,
+    jobPath: (id) => `/runs/9/jobs/${id}`,
     runPath: (id) => `/runs/${id}`,
     machinePath: (id) => `/pool/machines/${id}`,
   };
@@ -79,8 +79,8 @@ describe('the Yard picture', () => {
     const { container } = draw(machine());
     expect(container.querySelectorAll('.px-yard__row')).toHaveLength(1);
     expect(container.querySelectorAll('.px-bay')).toHaveLength(3);
-    expect(container.querySelector('a[href="/jobs/1"]')).not.toBeNull();
-    expect(container.querySelector('a[href="/jobs/2"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/runs/9/jobs/1"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/runs/9/jobs/2"]')).not.toBeNull();
     expect(screen.getByText('Open build-1').getAttribute('href')).toBe(
       '/pool/machines/build-1',
     );

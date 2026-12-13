@@ -144,6 +144,29 @@ const CASES: {
     bad: '<span class="ds-page-header__live"><button>Live 08:02</button></span><button>Retry</button>',
     good: '<span class="ds-page-header__live"><button aria-expanded="false">Live 08:02</button></span>',
   },
+  {
+    // LOOK350 (D583): the Full screen button of a view frame is a view control, not a screen action; another button still is
+    measure: 'primary',
+    needle: 'no primary button although the screen has actions',
+    bad: '<span class="ds-view-frame__button"><button>Full screen</button></span><button>Retry</button>',
+    good: '<span class="ds-view-frame__button"><button>Full screen</button></span>',
+  },
+  {
+    // LOOK350 (D584): at phone width a head that does not sort may wrap to two lines; a sortable head stays on one
+    measure: 'tableHead',
+    width: 393,
+    needle: 'wraps onto 2 lines',
+    bad: '<table style="table-layout:fixed;width:90px"><thead><tr><th data-sortable="">Change the size</th></tr></thead></table>',
+    good: '<table style="table-layout:fixed;width:90px"><thead><tr><th>Change the size</th></tr></thead></table>',
+  },
+  {
+    // LOOK350 (D584): a head over two lines fails even when it does not sort
+    measure: 'tableHead',
+    width: 393,
+    needle: 'wraps onto',
+    bad: '<table style="table-layout:fixed;width:60px"><thead><tr><th>Change the size here now please</th></tr></thead></table>',
+    good: '<table style="table-layout:fixed;width:90px"><thead><tr><th>Change the size</th></tr></thead></table>',
+  },
 ];
 
 CASES.forEach((c, i) => {

@@ -22,7 +22,7 @@ import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { useLoad } from '../../../../api/hooks';
 import { TIMING } from '../../../../timing';
 import { useVersion } from '../../../../live/LiveProvider';
-import { jobPath, repoRunsPath } from '../../common/paths';
+import { repoRunsPath, runPath } from '../../common/paths';
 import { waitWords } from '../../../jobs/words';
 import { needNotMet, repairPath, repoPath } from '../../../repositories/needs';
 import { variableStatus } from '../../../repositories/Repositories';
@@ -307,7 +307,7 @@ function jobRowOf(j: Job): JobRowData {
   return {
     state,
     name: j.job_name,
-    to: jobPath(j.id),
+    to: runPath(j.run_id, j.id),
     inRun: `#${j.run_id}`,
     line:
       j.state === 'queued'

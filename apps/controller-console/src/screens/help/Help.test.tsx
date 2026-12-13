@@ -14,11 +14,13 @@ afterEach(cleanup);
 
 // CRSP742: the addresses of today (`screens/crsp/common/paths.ts`); the old /setup and /pool/now addresses are gone.
 const routePaths = (): string[] => [
-  '/overview',
-  '/runs',
-  '/runs/history',
-  '/jobs',
-  '/jobs/history',
+  '/',
+  '/repositories',
+  '/pool/timeline',
+  '/pool/board',
+  '/pool/history',
+  '/pool/radar',
+  '/pool/map',
   '/pool/machines',
   '/pool/machines/defaults',
   '/pool/configuration',
@@ -149,7 +151,7 @@ describe('Help (CRSP740)', () => {
       for (const b of t.blocks) {
         if (b.k === 'go') {
           for (const l of b.links) {
-            if (!allowed.has(l.to) && !l.to.startsWith('/settings/'))
+            if (!allowed.has(l.to.split('?')[0] ?? '') && !l.to.startsWith('/settings/'))
               bad.push(`${t.id}: ${l.to}`);
           }
         }

@@ -47,7 +47,7 @@ describe('Run elsewhere', () => {
       '/api/v1/overview',
       overview({ queued, queued_count: 2 }),
     );
-    renderApp(api, '/jobs');
+    renderApp(api, '/pool/timeline?show=jobs');
     expect(await screen.findByText(/mine/)).toBeTruthy();
     expect(screen.queryByText(/theirs/)).toBeNull();
   });

@@ -34,12 +34,12 @@ import { Load } from '../../common';
 import { repoShort, clockSeconds, dur } from '../common/format';
 import {
   JOBS_HISTORY,
-  JOBS_LIVE,
+  JOBS_TIMELINE,
   MACHINES_PATH,
   REPOSITORIES_LIVE,
   RUNNERS_PATH,
-  RUNS_HISTORY,
-  RUNS_LIVE,
+  POOL_HISTORY,
+  POOL_TIMELINE,
   JobLink,
   RunLink,
   listPath,
@@ -70,8 +70,6 @@ import {
   warningsOf,
   type RunnerBucket,
 } from './overviewData';
-
-export const OVERVIEW_PATH = '/overview';
 
 const DAY = 24 * 3600;
 const HOUR = 3600;
@@ -257,12 +255,12 @@ function RunsCard() {
     <Card
       title="Runs now"
       count={live.state === 'ready' ? live.data.rows.length : undefined}
-      to={RUNS_LIVE}
+      to={POOL_TIMELINE}
       footer={
         <OpenLinks
           links={[
-            { to: RUNS_LIVE, text: 'Open Runs' },
-            { to: listPath(RUNS_HISTORY, { result: 'failed' }), text: 'Failed runs' },
+            { to: POOL_TIMELINE, text: 'Open Runs' },
+            { to: listPath(POOL_HISTORY, { result: 'failed' }), text: 'Failed runs' },
           ]}
         />
       }
@@ -330,13 +328,18 @@ function JobsCard() {
     <Card
       title="Jobs now"
       count={live.state === 'ready' ? live.data.rows.length : undefined}
-      to={JOBS_LIVE}
+      to={JOBS_TIMELINE}
       footer={
         <OpenLinks
           links={[
-            { to: JOBS_LIVE, text: 'Open Jobs' },
+            { to: JOBS_TIMELINE, text: 'Open Jobs' },
             ...(waitingNow
-              ? [{ to: listPath(JOBS_LIVE, { state: 'waiting' }), text: 'Waiting jobs' }]
+              ? [
+                  {
+                    to: listPath(JOBS_TIMELINE, { state: 'waiting' }),
+                    text: 'Waiting jobs',
+                  },
+                ]
               : []),
             { to: JOBS_HISTORY, text: 'Finished jobs' },
           ]}
@@ -376,7 +379,13 @@ function JobsCard() {
                   {
                     name: 'Longest wait now',
                     value: longest ? (
-                      <JobLink job={{ id: longest.id, name: longest.job.name }}>
+                      <JobLink
+                        job={{
+                          id: longest.id,
+                          runId: longest.run.id,
+                          name: longest.job.name,
+                        }}
+                      >
                         {dur(longest.waited)}, {longest.job.name}
                       </JobLink>
                     ) : (

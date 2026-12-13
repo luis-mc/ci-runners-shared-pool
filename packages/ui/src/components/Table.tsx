@@ -238,6 +238,7 @@ export function Table<T>({
   rows,
   rowKey,
   onOpen,
+  onPress,
   selected,
   found,
   onToggle,
@@ -264,6 +265,8 @@ export function Table<T>({
   rows: readonly T[];
   rowKey: (row: T) => string;
   onOpen?: ((row: T) => void) | undefined;
+  /** LOOK316: a press on the row opens it (a click anywhere on the row but a link, button or box in it, and Enter on the focused row): the row is the link. */
+  onPress?: ((row: T) => void) | undefined;
   /** Keys of the ticked rows, with `onToggle` to change one (a choice list): the box shows it, the row has no fill (LOOK216). */
   selected?: ReadonlySet<string> | undefined;
   /** LOOK211: keys of the rows that match a search (the fourth row state, beside cursor, ticked and open). */
@@ -331,7 +334,9 @@ export function Table<T>({
     rows.length > 0
       ? [
           { keys: 'j / k', does: 'Move' },
-          ...(onOpen || detail?.rowOpen ? [{ keys: 'Enter', does: 'Open' }] : []),
+          ...(onOpen || onPress || detail?.rowOpen
+            ? [{ keys: 'Enter', does: 'Open' }]
+            : []),
         ]
       : [],
   );
@@ -411,6 +416,7 @@ export function Table<T>({
                       data-list-row
                       data-found={found?.has(key) || undefined}
                       data-inactive={inactive?.(row) || undefined}
+                      data-press={onPress ? true : undefined}
                       aria-current={current === key ? 'true' : undefined}
                       tabIndex={0}
                       aria-level={detail?.rowOpen ? 1 : undefined}
@@ -428,10 +434,15 @@ export function Table<T>({
                               if (!(e.target as HTMLElement).closest('a, button'))
                                 toggleOpen(key);
                             }
-                          : onSelect || onPick
-                            ? () => {
+                          : onSelect || onPick || onPress
+                            ? (e) => {
                                 onSelect?.(row);
                                 onPick?.(row);
+                                // a link or button inside the row does its own thing
+                                if (
+                                  !(e.target as HTMLElement).closest('a, button, input')
+                                )
+                                  onPress?.(row);
                               }
                             : undefined
                       }
@@ -454,10 +465,12 @@ export function Table<T>({
                                 toggleOpen(key);
                               }
                             }
-                          : onOpen
+                          : onOpen || onPress
                             ? (e) => {
-                                if (e.key === 'Enter' && e.target === e.currentTarget)
-                                  onOpen(row);
+                                if (e.key === 'Enter' && e.target === e.currentTarget) {
+                                  onOpen?.(row);
+                                  onPress?.(row);
+                                }
                               }
                             : undefined
                       }

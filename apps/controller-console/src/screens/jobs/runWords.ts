@@ -128,9 +128,9 @@ export function leadLine(run: RunItem): string {
 export const titleOf = (run: RunItem): string =>
   run.title ?? run.pull_request_title ?? `${run.workflow} on ${run.branch}`;
 
-/** The address of a job's page; a failed job opens at the first error line of its failed step. */
-export const jobPath = (id: number, line?: { step: number; line: number }): string =>
-  `/jobs/${id}${line ? `?line=${line.step}:${line.line}` : ''}`;
+/** The address of a job's page (the run page with the job picked); a failed job opens at its failed step (`?step=`). */
+export const jobPath = (runId: number, id: number, step?: number): string =>
+  `/runs/${runId}/jobs/${id}${step === undefined ? '' : `?step=${step}`}`;
 
 export const checksPath = (run: Pick<RunItem, 'head_sha' | 'repository'>): string =>
   `/runs/checks/${run.head_sha}?repository=${encodeURIComponent(run.repository)}`;

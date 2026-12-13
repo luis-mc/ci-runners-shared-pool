@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { MachineDetail } from '../../../machines/Machines';
 import { MachinePanes } from '../../common/machinePanes';
-import { usePageCrumbs } from '../../common/crumbs';
+import { usePageCrumbs } from '../../../../shell/pageCrumbs';
 import { MACHINES_PATH, REPOSITORIES_PATH } from '../../common/links';
 
 export function MachinePage() {

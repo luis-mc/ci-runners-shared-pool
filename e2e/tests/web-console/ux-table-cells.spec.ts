@@ -98,7 +98,7 @@ function seeded() {
 // show the same long values now are History (finished jobs, with the long workflow, branch and repository) and the queue
 // analysis (waiting jobs with the long wait reason). The Runners table is unchanged.
 const SCREENS = [
-  { name: 'History', path: '/jobs/history', ready: 'Finished jobs' },
+  { name: 'History', path: '/pool/history?show=jobs', ready: 'Finished jobs' },
   { name: 'Queue analysis', path: '/analytics/queue', ready: 'Queue' },
   { name: 'Runners', path: '/pool/runners', ready: 'Runners on' },
 ];

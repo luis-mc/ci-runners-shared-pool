@@ -15,9 +15,10 @@ describe('addresses the controller sends', () => {
     '/pool/configuration',
     '/pool/shared',
     '/runs/42',
-    '/jobs',
-    '/jobs/9',
-    '/overview',
+    '/runs/42/jobs/9',
+    '/pool/timeline?show=jobs',
+    '/pool/history',
+    '/',
     '/doctor',
     '/settings/updates',
     '/notices',
@@ -44,9 +45,8 @@ describe('addresses the controller sends', () => {
     ['/setup/pool/runners/r-1', '/pool/runners/r-1'],
     ['/setup/repositories/o/r', '/pool/repositories/o/r'],
     ['/pool/now/runs/42', '/runs/42'],
-    ['/pool/now/jobs/9?line=3:12', '/jobs/9?line=3:12'],
-    ['/pool/jobs', '/jobs'],
-    ['/pool/history', '/runs/history'],
+    // LOOK350: the old job and history pages are gone with no redirect; what was under Pool > Now opens the overview.
+    ['/pool/now/jobs/9?line=3:12', '/?line=3:12'],
   ])('old %s opens %s', (from, to) => {
     expect(consoleAddress(from)).toBe(to);
   });
