@@ -80,9 +80,11 @@ export function RunActions(props: RunActionsProps) {
   return (
     <>
       {parts.cancel ? (
-        <Button kind="primary" {...parts.cancel.props}>
-          {parts.cancel.label}
-        </Button>
+        <span className="ds-run-primary">
+          <Button kind="primary" {...parts.cancel.props}>
+            {parts.cancel.label}
+          </Button>
+        </span>
       ) : null}
       {parts.force ? (
         <Button kind="stop" {...parts.force.props}>
@@ -90,9 +92,11 @@ export function RunActions(props: RunActionsProps) {
         </Button>
       ) : null}
       {parts.rerun ? (
-        <Button kind="primary" {...parts.rerun.props}>
-          {parts.rerun.label}
-        </Button>
+        <span className="ds-run-primary">
+          <Button kind="primary" {...parts.rerun.props}>
+            {parts.rerun.label}
+          </Button>
+        </span>
       ) : null}
       {href ? <ExternalButton href={href}>{WORDS.onGitHub}</ExternalButton> : null}
       {extra}

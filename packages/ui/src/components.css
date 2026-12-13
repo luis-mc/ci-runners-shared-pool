@@ -10940,4 +10940,8 @@ button.ds-jobslist__row:hover {
   inline-size: max(100%, var(--ds-target-min));
   transform: translate(-50%, -50%);
 }
+/* LOOK350 (D588): the wrapper of the run page's Re-run / Cancel primary takes no box of its own. */
+.ds-run-primary {
+  display: contents;
+}
 /* END LOOK350 */

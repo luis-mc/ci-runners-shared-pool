@@ -13,7 +13,6 @@ import { useJobPage, type JobPageData } from '../../common/model/pages';
 import { JobInfo } from './JobInfo';
 import { WaitingNote } from './JobBanners';
 import { RUN_WORDS } from '../../common/runPageWords';
-import { WORDS } from '../../common/words';
 
 /** `?line=3:12` opens the log at line 12 of step 3 (the run page's link to the first error). */
 function lineFocus(raw: string | null): LogFocus | undefined {
@@ -24,7 +23,7 @@ function lineFocus(raw: string | null): LogFocus | undefined {
 export function JobPanel({ jobId, debug = false }: { jobId: number; debug?: boolean }) {
   const { result, reload } = useJobPage(jobId);
   return (
-    <Load result={result} what="the job" reload={reload} heading={WORDS.job}>
+    <Load result={result} what="the job" reload={reload}>
       {(d) => <JobPanelBody key={d.view.def.id} data={d} debug={debug} />}
     </Load>
   );

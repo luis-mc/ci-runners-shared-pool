@@ -659,6 +659,12 @@ function OrbitMapView({
               data-tone={d?.tone}
               data-over={mc.over ? 'true' : undefined}
               {...nodeProps(mc.id)}
+              {...(pressable && d
+                ? {
+                    // The name holds the words the node draws, in the order it draws them (axe: label in name).
+                    'aria-label': `${d.kindWord} ${mc.name} ${loadLabel(mc, smallScale(met))}: ${d.state}${d.why ? `, ${d.why}` : ''}`,
+                  }
+                : {})}
               data-dim={undefined}
             >
               <rect x={p.box.x} y={p.box.y} width={p.box.s} height={p.box.s} />
@@ -669,7 +675,7 @@ function OrbitMapView({
                 className="rdr-glyph rdr-glyph--big"
               >
                 {d?.glyph}
-              </text>
+              </text>{' '}
               <text
                 x={m.at.x}
                 y={p.nameY[0]}
@@ -682,7 +688,7 @@ function OrbitMapView({
                     {l}
                   </tspan>
                 ))}
-              </text>
+              </text>{' '}
               <g
                 className="rdr-load"
                 data-over={mc.over ? 'true' : undefined}

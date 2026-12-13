@@ -33,8 +33,9 @@ test('Jobs: a waiting job is listed with its state; History: Passed lists finish
   await expect(
     page.getByRole('heading', { level: 1, name: 'Jobs' }).first(),
   ).toBeVisible();
-  await expect(page.getByText('e2e').first()).toBeVisible();
-  await expect(page.getByText('build').first()).toBeVisible();
+  const active = page.getByRole('list', { name: 'Active jobs' });
+  await expect(active.getByRole('link', { name: 'e2e' })).toBeVisible();
+  await expect(active.getByRole('link', { name: 'build' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Why' })).toHaveCount(0);
   await page.goto('/pool/history?show=jobs');
   // The State buttons count every result, so the list is read once and narrowed in the console (LOOK281).
@@ -79,15 +80,28 @@ test('History: the range asks for a from date, and Export asks for the same list
 test('History: a job goes straight to the job page', async ({ page }) => {
   await jobsAndDoctor(signedIn())
     .on('GET', '/api/v1/machines', { items: [] })
+    // The run of a finished job (the fixture's job n belongs to run 100 + n) lists that job.
+    .on('GET', '/api/v1/runs/:id', (_c: Call, p: Record<string, string>) => ({
+      ...RUN,
+      id: Number(p.id),
+      run_number: Number(p.id),
+      jobs: [doneJob(Number(p.id) - 100)],
+      edges: [],
+      critical_path: [],
+    }))
     .install(page);
   await page.goto('/pool/history?show=jobs');
-  await page
+  const link = page
     .getByRole('table', { name: 'Finished jobs' })
     .getByRole('link', { name: /^test-\d$/ })
-    .first()
-    .click();
+    .first();
+  const href = await link.getAttribute('href');
+  await link.click();
+  // The job page is the run page with the job open: its address is the job's own, and Steps is the tab shown.
   await expect(page).toHaveURL(/\/runs\/\d+\/jobs\/\d+/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('test-');
+  expect(page.url().endsWith(href ?? '?')).toBe(true);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Steps', selected: true })).toBeVisible();
 });
 
 test('History: an empty pool says so', async ({ page }) => {

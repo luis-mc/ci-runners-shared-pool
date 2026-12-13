@@ -16,7 +16,7 @@ for (const width of [393, 1300]) {
       );
       mock.on('GET', '/api/v1/runs/:id', RUN);
       await page.reload();
-      await page.getByRole('heading', { name: 'Timeline', level: 2 }).waitFor();
+      await page.getByRole('region', { name: 'Timeline' }).waitFor();
       // The run page: the title, the Run pane and the Timeline pane with one line per job of the run.
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(
         'Add the run page (#52) · ci.yml #100 · app',
@@ -25,7 +25,7 @@ for (const width of [393, 1300]) {
       const lines = timeline.getByRole('list', { name: /^Jobs of Add the run page/ });
       await expect(lines).toBeVisible();
       // A line picks its job (a button, no longer a link).
-      const rows = lines.locator('.ds-row-timeline__line');
+      const rows = lines.locator(':scope > li');
       await expect(rows).toHaveCount(4);
       expect(
         await page.evaluate(
@@ -57,7 +57,7 @@ for (const width of [393, 1300]) {
   }) => {
     await openRoute(page, { url: '/runs/2/jobs/2', signedOut: false }, { width });
     await page.getByRole('heading', { level: 1 }).waitFor();
-    await expect(page.getByRole('region', { name: 'Steps', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Steps', selected: true })).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
