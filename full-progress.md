@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 12:49 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 12:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -256,7 +256,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (42)
+## Shipped in the last 48 hours (40)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -303,8 +303,6 @@ gantt
 | <sub>`LOOK319`</sub> | <sub>Prototype: Radar blips with fading trails replace the flow dots</sub> | <sub>—</sub> | <sub>11 Dec 14:14</sub> |
 | <sub>`LOOK315`</sub> | <sub>Prototype: Radar motion (jobs travel, progress ring, link flow, sweep)</sub> | <sub>—</sub> | <sub>11 Dec 13:32</sub> |
 | <sub>`LOOK316`</sub> | <sub>Prototype: repo row opens Timeline; Pool filters stick across views</sub> | <sub>—</sub> | <sub>11 Dec 13:09</sub> |
-| <sub>`LOOK317`</sub> | <sub>Plan the port of the prototype into the real console (two releases)</sub> | <sub>—</sub> | <sub>11 Dec 12:56</sub> |
-| <sub>`LOOK314`</sub> | <sub>Prototype: header buttons one line, Full screen place, run Failures step total</sub> | <sub>—</sub> | <sub>11 Dec 12:50</sub> |
 
 </details>
 
