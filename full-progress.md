@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 23:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 23:08 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**185**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**5**</sub> |
+| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**5**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -43,7 +43,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~23:45**</sub> | <sub>[PR #1016](https://github.com/luis-mc/ci-runners-shared-pool/pull/1016)</sub> | <sub>v0.1.95 build held by watcher till RELEASE-159 CI ends ~23:20</sub> |
 
-**RELEASE-157 CI as of 23:04 UTC** · CI 6 workflows: 5 passed, 1 cancelled
+**RELEASE-157 CI as of 23:08 UTC** · CI 6 workflows: 5 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -63,7 +63,7 @@ gantt
 | <sub>`LOOK347`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B1: Pool runs and jobs pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK348`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B2: overview, repositories, Radar and Pool map pages</sub> | <sub>12 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 21:46 UTC, 1 h old</sub> |
 | <sub>`LOOK349`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B3: run and job page, checks page</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
-| <sub>`LOOK350`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>13 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 22:49 UTC, 15 min old</sub> |
+| <sub>`LOOK350`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>13 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 22:49 UTC, 19 min old</sub> |
 | <sub>`LOOK351`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B5: layouts, themes, leftover part CSS</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
@@ -77,11 +77,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~00:05**</sub> | <sub>[PR #1022](https://github.com/luis-mc/ci-runners-shared-pool/pull/1022)</sub> | <sub>main merge conflict fixed; CI from ~22:55 ~25 min, tag, install</sub> |
 
-**RELEASE-159 CI as of 23:04 UTC** · CI 4 workflows: 1 running, 3 passed
+**RELEASE-159 CI as of 23:08 UTC** · CI 4 workflows: 1 running, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:53 UTC</sub> | <sub>elapsed 10m 33s</sub> | <sub>[CI run 49175248209 · pull request on OPS118-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49175248209 "CI run 49175248209 · pull request on OPS118-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>22:53 UTC</sub> | <sub>elapsed 14m 33s</sub> | <sub>[CI run 49175248209 · pull request on OPS118-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49175248209 "CI run 49175248209 · pull request on OPS118-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:53 UTC</sub> | <sub>in 50s</sub> | <sub>[dev-standards run 49175248216 · pull request on OPS118-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49175248216 "dev-standards run 49175248216 · pull request on OPS118-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:53 UTC</sub> | <sub>in 1m 13s</sub> | <sub>[Package run 49175248119 · pull request on OPS118-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49175248119 "Package run 49175248119 · pull request on OPS118-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:53 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[website run 49175248128 · pull request on OPS118-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49175248128 "website run 49175248128 · pull request on OPS118-integration")</sub> |
@@ -119,9 +119,9 @@ gantt
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK352`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>13 Dec ~23:10</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK355`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T3: runners list and one-page runner view</sub> | <sub>13 Dec ~22:40</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`LOOK356`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T4: repositories list and one-page repository view</sub> | <sub>13 Dec ~22:50</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK357`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~00:25</sub> | <sub>—</sub> |
 | <sub>`LOOK354`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T2: machines list and one-page machine view</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK356`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T4: repositories list and one-page repository view</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 
 </details>
 
@@ -362,7 +362,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>6</sub> | <sub>53</sub> | <sub>287</sub> | <sub>356</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>54</sub> | <sub>287</sub> | <sub>356</sub> | <sub>83%</sub> |
 | <sub>operations</sub> | <sub>2</sub> | <sub>1</sub> | <sub>109</sub> | <sub>118</sub> | <sub>97%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
