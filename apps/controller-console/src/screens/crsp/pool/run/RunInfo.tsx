@@ -54,7 +54,9 @@ const ran = (j: JobView) =>
   j.state !== 'waiting' &&
   j.state !== 'upcoming' &&
   j.state !== 'skipped';
-const jobLink = (j: JobView) => <JobLink job={{ id: j.def.id, runId: j.def.runId, name: j.def.name }} />;
+const jobLink = (j: JobView) => (
+  <JobLink job={{ id: j.def.id, runId: j.def.runId, name: j.def.name }} />
+);
 
 interface MachineRow {
   machine: string;

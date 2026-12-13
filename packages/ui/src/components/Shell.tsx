@@ -82,8 +82,7 @@ function pageIsHere(
 /** An area is current at its own address or at any of its pages (LOOK210: Pool opens Runs, and Jobs and States are Pool too). */
 function areaHere(pathname: string, i: NavItem): boolean {
   return (
-    isHere(pathname, i.to, i.end) ||
-    (i.pages ?? []).some((p) => pageIsHere(pathname, p))
+    isHere(pathname, i.to, i.end) || (i.pages ?? []).some((p) => pageIsHere(pathname, p))
   );
 }
 

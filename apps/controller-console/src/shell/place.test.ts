@@ -77,7 +77,11 @@ describe('placeOf', () => {
     expect(labels('/pool/machines/m-9', name)).toEqual(['Setup', 'Machines', 'm-9']);
   });
   it('leaves out words that only group pages and names the verb pages', () => {
-    expect(labels('/runs/checks/abc123')).toEqual(['Pool', 'Timeline', 'Checks of abc123']);
+    expect(labels('/runs/checks/abc123')).toEqual([
+      'Pool',
+      'Timeline',
+      'Checks of abc123',
+    ]);
     expect(labels('/analytics/finding/f1/change')).toEqual([
       'Analytics',
       'f1',

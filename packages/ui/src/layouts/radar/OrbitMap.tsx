@@ -591,7 +591,13 @@ function OrbitMapView({
             <rect x={r.at.x - 19} y={r.at.y - 19} width="38" height="38" />
             {/* LOOK350 (UX-16): an unpainted 44 px box is the node's hit area (the tile is 38 px) */}
             {adaptive ? (
-              <rect className="rdr-hit" x={r.at.x - 22} y={r.at.y - 22} width="44" height="44" />
+              <rect
+                className="rdr-hit"
+                x={r.at.x - 22}
+                y={r.at.y - 22}
+                width="44"
+                height="44"
+              />
             ) : null}
             <text x={r.at.x} y={r.at.y + 7} textAnchor="middle" className="rdr-glyph">
               {d?.glyph}

@@ -379,7 +379,13 @@ function JobsCard() {
                   {
                     name: 'Longest wait now',
                     value: longest ? (
-                      <JobLink job={{ id: longest.id, runId: longest.run.id, name: longest.job.name }}>
+                      <JobLink
+                        job={{
+                          id: longest.id,
+                          runId: longest.run.id,
+                          name: longest.job.name,
+                        }}
+                      >
                         {dur(longest.waited)}, {longest.job.name}
                       </JobLink>
                     ) : (

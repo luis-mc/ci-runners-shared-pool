@@ -23,8 +23,7 @@ const OverviewPage = later(
   },
 );
 const RepositoriesLivePage = later(
-  () =>
-    import('./pool/repositories').then((m) => m.RepositoriesLivePage),
+  () => import('./pool/repositories').then((m) => m.RepositoriesLivePage),
   { heading: 'Repositories' },
 );
 // LOOK350: Timeline, Board and History show Runs or Jobs (`?show=jobs`), so the heading follows the address.

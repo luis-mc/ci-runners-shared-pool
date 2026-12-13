@@ -52,9 +52,7 @@ async function render(debug: JobDebug) {
   const done = runItem();
   const run = runItem({
     state: 'running',
-    jobs: done.jobs.map((j) =>
-      j.id === 12 ? runningJob(j) : j,
-    ),
+    jobs: done.jobs.map((j) => (j.id === 12 ? runningJob(j) : j)),
   });
   const api = jobsApi({ detail: jobDetail({ state: 'running' }), run }).on(
     'GET',

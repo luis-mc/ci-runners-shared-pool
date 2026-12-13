@@ -117,7 +117,9 @@ export function ViewFrame({
       {fullScreen ? (
         <PageControls>
           {/* LOOK350: the switch sits in a box that takes the free width, so the gap to Full screen is the row's gap (a step), not an auto margin. */}
-          {mode || !switcher ? null : <span className="ds-view-frame__switch">{switcher}</span>}
+          {mode || !switcher ? null : (
+            <span className="ds-view-frame__switch">{switcher}</span>
+          )}
           <span className="ds-view-frame__button" ref={button}>
             <Button onPress={toggle} pressed={mode !== false}>
               {mode ? words.exit : words.enter} <kbd className="ds-kbd">f</kbd>

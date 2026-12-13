@@ -505,7 +505,10 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           {to('fix-webhook', 'Send a test delivery')}.
         </>,
       ),
-      go({ to: JOBS_TIMELINE, label: 'Jobs' }, { to: JOBS_HISTORY, label: 'Job history' }),
+      go(
+        { to: JOBS_TIMELINE, label: 'Jobs' },
+        { to: JOBS_HISTORY, label: 'Job history' },
+      ),
     ],
   },
 

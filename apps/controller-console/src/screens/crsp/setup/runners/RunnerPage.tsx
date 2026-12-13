@@ -80,7 +80,11 @@ function NowPane({ r }: { r: Runner }) {
   const facts: FactItem[] = [
     {
       name: 'Job',
-      value: item ? <JobLink job={{ id: item.id, runId: item.run.id, name: item.job.name }} /> : W.nothing,
+      value: item ? (
+        <JobLink job={{ id: item.id, runId: item.run.id, name: item.job.name }} />
+      ) : (
+        W.nothing
+      ),
     },
     {
       name: 'Run',
@@ -90,7 +94,11 @@ function NowPane({ r }: { r: Runner }) {
     { name: 'Elapsed', value: item ? dur(item.ran) : W.none },
     {
       name: 'Log',
-      value: item ? <TextLink to={runPath(item.run.id, item.id)}>{W.openLog}</TextLink> : W.none,
+      value: item ? (
+        <TextLink to={runPath(item.run.id, item.id)}>{W.openLog}</TextLink>
+      ) : (
+        W.none
+      ),
     },
     { name: W.jobsWindow, value: stats ? String(stats.counts.total) : W.noData },
     {
