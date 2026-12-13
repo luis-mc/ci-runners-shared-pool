@@ -767,9 +767,9 @@ for (const width of [1300, 393, 360]) {
         box: Math.round(f.querySelector('.ds-number')?.getBoundingClientRect().top ?? -1),
       }));
     });
-    // CRSP500, LOOK183: four fields; the job-started hook wait left this grid for its own row on the machine page
+    // CRSP500, LOOK336: five fields; the job-started hook wait is in this grid again, saved by the page Save bar
     // (judged by machine-restart-gate.spec.ts).
-    expect(rows.length).toBe(4);
+    expect(rows.length).toBe(5);
     const byTop = new Map<number, number[]>();
     for (const r of rows) byTop.set(r.top, [...(byTop.get(r.top) ?? []), r.box]);
     for (const boxes of byTop.values()) expect(new Set(boxes).size).toBe(1);

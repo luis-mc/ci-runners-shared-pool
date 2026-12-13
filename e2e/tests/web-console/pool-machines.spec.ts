@@ -69,7 +69,9 @@ for (const width of [360, 393, 1300]) {
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
       // LOOK334 (D598): one page, every section in view (no tabs, no folded pane), each by its name.
-      await expect(page.getByRole('tablist', { name: 'build-1 sections' })).toHaveCount(0);
+      await expect(page.getByRole('tablist', { name: 'build-1 sections' })).toHaveCount(
+        0,
+      );
       expect(new URL(page.url()).search).toBe('');
       for (const name of [
         /^Needs a look\d*$/,
@@ -82,18 +84,25 @@ for (const width of [360, 393, 1300]) {
         'Machine actions',
       ])
         await expect(
-          page.getByRole('region', typeof name === 'string' ? { name, exact: true } : { name }),
+          page.getByRole(
+            'region',
+            typeof name === 'string' ? { name, exact: true } : { name },
+          ),
         ).toBeVisible();
       // LOOK327 (D599): no load, no jobs running here, no job stats, no busy slots.
       for (const gone of ['Job stats', 'Running here', 'Jobs over time', 'Limits'])
-        await expect(page.getByRole('region', { name: gone, exact: true })).toHaveCount(0);
+        await expect(page.getByRole('region', { name: gone, exact: true })).toHaveCount(
+          0,
+        );
       await expect(page.locator('h1')).toHaveCount(1);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);
     });
 
-    test('the machine page shows only the facts the machine reports, never a star', async ({ page }) => {
+    test('the machine page shows only the facts the machine reports, never a star', async ({
+      page,
+    }) => {
       const mock = signedIn()
         .on('GET', '/api/v1/machines/:id', machine({ os: 'windows' }))
         .on('GET', '/api/v1/machines/:id/health', unknownWindows);

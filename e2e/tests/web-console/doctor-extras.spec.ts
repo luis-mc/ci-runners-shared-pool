@@ -90,7 +90,11 @@ test('Machine page: one page, no tabs, Needs a look on it', async ({ page }) => 
   // LOOK334 (D598): no tabs, no `?tab=` address; every section is on the one page.
   await expect(page.getByRole('tablist', { name: 'build-1 sections' })).toHaveCount(0);
   await expect(page.getByRole('region', { name: /Needs a look/ })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Machine facts', exact: true })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Machine actions', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Machine facts', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Machine actions', exact: true }),
+  ).toBeVisible();
   expect(new URL(page.url()).search).toBe('');
 });

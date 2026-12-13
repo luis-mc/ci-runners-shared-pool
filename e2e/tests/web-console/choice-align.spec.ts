@@ -6,11 +6,7 @@ import { signedIn } from './fixtures';
 
 const WIDTHS = [360, 393, 1300];
 const LAYOUTS = ['current', 'bulletin'];
-const ROUTES = [
-  '/pool/machines/m1',
-  '/pool/runners/add',
-  '/settings/console',
-];
+const ROUTES = ['/pool/machines/m1', '/pool/runners/add', '/settings/console'];
 
 for (const layout of LAYOUTS)
   for (const width of WIDTHS)
@@ -44,8 +40,7 @@ for (const layout of LAYOUTS)
           page.on('load', () => loads++);
           await page.goto(url);
           await page.locator('.ds-choice__row').first().waitFor({ state: 'attached' });
-          // A pane folded by default (the machine page) holds its boxes out of sight; open every fold to measure them.
-          // A fold can mount after the first box (a list that loads late), so the folds are opened again on every try
+          // A fold can mount after the first box (a list that loads late), so any fold is opened again on every try
           // until the first box shows, and once more in the measuring step itself.
           await expect
             .poll(() =>
@@ -125,6 +120,7 @@ for (const layout of LAYOUTS)
           'CPU budget',
           'Job slots',
           'Time to finish running jobs',
+          'Wait for the job-started hook',
         ];
         const tops: Record<string, number> = {};
         for (const n of names) {
@@ -194,7 +190,6 @@ for (const layout of LAYOUTS)
         // them, a fold opened). The tops judged are read again: all boxes in one call, in a page that is at rest (two
         // reads, a drawn frame apart, give the same tops).
         const readAll = async (): Promise<number[] | null> => {
-          await reopen();
           const handles = await Promise.all(
             names.map((n) =>
               page
