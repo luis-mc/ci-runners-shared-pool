@@ -17,10 +17,10 @@ import (
 // addresses the plan keeps (first run, Doctor, Settings, notices, the tray pages). A segment that starts with ":" is
 // one path segment of any value.
 var routes = []string{
-	"/overview",
-	"/repositories", "/repositories/history",
-	"/runs", "/runs/:id", "/runs/history",
-	"/jobs", "/jobs/:id", "/jobs/history",
+	"/",
+	"/repositories",
+	"/pool/timeline", "/pool/board", "/pool/history", "/pool/radar", "/pool/map",
+	"/runs/:id", "/runs/:id/jobs/:job", "/runs/checks/:sha",
 	"/pool/repositories", "/pool/repositories/add", "/pool/repositories/:owner/:name",
 	"/pool/configuration",
 	"/pool/machines", "/pool/machines/add", "/pool/machines/:id",
@@ -74,7 +74,7 @@ func requireRoutes(t *testing.T, all []string) {
 
 func TestEveryBuiltAddressIsARoute_MenuPages(t *testing.T) {
 	requireRoutes(t, []string{
-		Overview, Runs, Jobs, PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners, PoolShared,
+		Overview, PoolTimeline, Jobs, PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners, PoolShared,
 	})
 }
 
@@ -87,7 +87,7 @@ func TestEveryBuiltAddressIsARoute_AddSetupAndSettingsPages(t *testing.T) {
 
 func TestEveryBuiltAddressIsARoute_AddressesWithAnIdOrSuffix(t *testing.T) {
 	requireRoutes(t, []string{
-		Run(7), Job(9), Machine("m1"), Runner("r_1"), Repository("o/r"), Repository("o/r") + "#needs",
+		Run(7), Job(7, 9), Machine("m1"), Runner("r_1"), Repository("o/r"), Repository("o/r") + "#needs",
 		Machine("m1") + "?setup=deps",
 	})
 }
@@ -95,7 +95,7 @@ func TestEveryBuiltAddressIsARoute_AddressesWithAnIdOrSuffix(t *testing.T) {
 func TestBuiltAddresses(t *testing.T) {
 	cases := map[string]string{
 		Run(42):             "/runs/42",
-		Job(9):              "/jobs/9",
+		Job(7, 9):           "/runs/7/jobs/9",
 		Machine("m 1"):      "/pool/machines/m%201",
 		Runner("r_1"):       "/pool/runners/r_1",
 		Repository("o/r"):   "/pool/repositories/o/r",

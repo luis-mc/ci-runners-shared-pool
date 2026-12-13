@@ -18,6 +18,28 @@ export const WORDS = {
     saved: 'Minutes saved',
   },
   gatesTitle: 'Gates: where a job waits',
+  /** LOOK320: the Radar's bands by state, outside in, and the mark of a waiting job that needs the owner or has waited long. */
+  bands: { waiting: 'Waiting', running: 'Running', done: 'Done' },
+  stuck: 'stuck',
+  /** LOOK320: the DONE ring round crsp: what it is, and one line per finished job. */
+  done: {
+    list: (n: number) =>
+      `Done: ${n} finished ${n === 1 ? 'job' : 'jobs'}, by the machine they ran on`,
+    result: {
+      success: 'passed',
+      failure: 'failed',
+      timed_out: 'timed out',
+      cancelled: 'cancelled',
+      skipped: 'skipped',
+    } as Readonly<Record<string, string>>,
+    offLegend: 'cancelled or skipped',
+    justNow: 'just now',
+    minAgo: (n: number) => `${n} min ago`,
+    mark: (name: string, repo: string, result: string, ago: string, machine: string) =>
+      `${name} (${repo}): ${result}, ended ${ago} on ${machine}`,
+    legend: (ok: number, failed: number) =>
+      `Done ring, round crsp: each finished job by the machine it ran on, for ${ok} min (failed ${failed} min).`,
+  },
   gateWord: 'Gate',
   noJobs: 'none',
   supply: 'Supply tree: what you own',
@@ -46,6 +68,25 @@ export const WORDS = {
   },
   of: 'of',
   overBudget: 'over budget',
+  /** LOOK321: the load bar under a machine's name says which load it shows (the one closest to its limit). */
+  load: {
+    cpu: 'CPU',
+    memory: 'Mem',
+    cpuShort: 'C',
+    memoryShort: 'M',
+    cpuLong: 'CPU',
+    memoryLong: 'Memory',
+    over: 'over',
+    unknown: 'Load not reported',
+    text: (metric: string, pct: number, over: boolean) =>
+      `${metric} ${Math.round(pct)}%${over ? '▲' : ''}`,
+    tip: (metric: string, pct: number, limit: number | null, over: boolean) => {
+      if (limit === null) return `${metric} ${Math.round(pct)}%, no limit set`;
+      const l = Math.round(limit);
+      const an = /^(8|11|18)/.test(String(l)) ? 'an' : 'a';
+      return `${metric} ${Math.round(pct)}% of ${an} ${l}% limit${over ? ' — over' : ' for crsp'}`;
+    },
+  },
   machineState: {
     online: 'Taking jobs',
     busy: 'Busy',
@@ -124,7 +165,7 @@ export const GATE_NAMES: Readonly<Record<GateId, string>> = {
   4: 'Reservation',
   5: 'Queue order',
   6: 'Slot',
-  7: 'Runner',
+  7: 'Starting',
 };
 
 /** What a job needs to pass each gate (the title of a gate button). */
@@ -169,5 +210,5 @@ export const REASON_SHORT: Readonly<Record<string, string>> = {
   on_battery: 'machine on battery',
   over_memory: 'over memory',
   starting: 'starting',
-  unknown: 'reason not known yet',
+  unknown: 'a runner is starting for it',
 };

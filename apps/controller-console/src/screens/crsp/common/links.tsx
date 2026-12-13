@@ -2,14 +2,14 @@
 // Every run, job, repository, runner and machine link of the CRSP, Pool and Setup pages is one of these parts (on the
 // shared TextLink); the GitHub pages (PR, branch, commit) open in a new tab with the external marker. A repository links
 // to Runs filtered to it. A job that ran on GitHub-hosted has no machine or runner page: its where is text. No other file
-// of these pages writes a `/runs`, `/jobs` or `/pool` path: it imports the constant from here. The old addresses
+// of these pages writes a run, job or pool path: it imports the constant from here. The old addresses
 // (under Pool Now, History and the old Setup) are gone and answer Not found (no redirects, owner decision).
 import { TextLink } from '@crsp/ui';
 import type { ReactNode } from 'react';
 import { repoShort, runnerShort } from './format';
 import { GITHUB_HOSTED } from './model/types';
 import { runWord } from './words';
-import { jobPath, machinePath, repoRunsPath, runPath, runnerPath } from './paths';
+import { machinePath, repoRunsPath, runPath, runnerPath } from './paths';
 
 export * from './paths';
 // ------------------------------------------------------------------------------------------ links
@@ -31,10 +31,10 @@ export function JobLink({
   job,
   children,
 }: {
-  job: { id: number; name: string };
+  job: { id: number; runId: number; name: string };
   children?: ReactNode;
 }) {
-  return <TextLink to={jobPath(job.id)}>{children ?? job.name}</TextLink>;
+  return <TextLink to={runPath(job.runId, job.id)}>{children ?? job.name}</TextLink>;
 }
 
 export function RepoLink({ repo, history = false }: { repo: string; history?: boolean }) {

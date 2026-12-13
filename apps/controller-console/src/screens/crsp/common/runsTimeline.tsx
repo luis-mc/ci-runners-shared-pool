@@ -15,7 +15,6 @@ import {
 import { useSearchParams } from 'react-router-dom';
 import { clock, dur, repoShort } from './format';
 import { jobFacts } from './facts';
-import { jobPath } from './links';
 import { runPath } from './paths';
 import type { JobView, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
@@ -156,7 +155,7 @@ export function jobLine(
     words: `${j.def.name}: ${st.word}${timed ? `, queued ${clock(j.def.queuedAt)}, waited ${dur(we - j.def.queuedAt)}${q ? '' : `, ran ${dur(j.elapsed)}`}` : notYet ? `, ${WORDS.notQueued}` : ''}.`,
     // LOOK347: a header timeline (the Pool pages) opens the job on its run page; the run page's own timeline (LOOK348 moves it)
     // still shows the job's facts under the line and links to the job page.
-    to: navigate ? runPath(j.def.runId, j.def.id) : jobPath(j.def.id),
+    to: runPath(j.def.runId, j.def.id),
     toLabel: 'Open the job and its log',
     ...(onPick
       ? { onPress: () => onPick(j.def.id), selected: picked === j.def.id }

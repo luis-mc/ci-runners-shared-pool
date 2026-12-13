@@ -24,7 +24,7 @@ const screens = [
   },
   {
     name: 'jobs empty',
-    url: '/overview',
+    url: '/',
     signedOut: false,
     recovery: false,
     emptyJobs: true,

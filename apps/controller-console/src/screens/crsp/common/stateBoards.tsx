@@ -3,7 +3,7 @@
 // (already narrowed by its State buttons); a column draws at most CARDS cards and says how many there are.
 import { StateBoard, type BoardCardData, type BoardColumnData } from '@crsp/ui';
 import { dur, repoShort } from './format';
-import { jobPath, runPath } from './paths';
+import { runPath } from './paths';
 import type { JobItem, RunView } from './model/types';
 import { jobStatus, runStatus } from './states';
 import { isStuck } from '../pool/views/jobsTop';
@@ -29,7 +29,7 @@ const jobCard = (j: JobItem): BoardCardData => {
   const st = jobStatus(j.state);
   return {
     id: String(j.id),
-    to: jobPath(j.id),
+    to: runPath(j.run.id, j.id),
     title: j.job.name,
     status: st.kind,
     // LOOK316 (D553): the header no longer counts stuck jobs; a stuck job keeps its mark on the card.

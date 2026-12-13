@@ -22,9 +22,9 @@ async function openRoute(page: Page, route: { url: string }, opts: { width: numb
 }
 
 const SCREENS = [
-  { name: 'Now', url: '/overview' },
-  { name: 'History', url: '/jobs/history' },
-  { name: 'History grouped by repository', url: '/jobs/history?result=failed' },
+  { name: 'Now', url: '/' },
+  { name: 'History', url: '/pool/history?show=jobs' },
+  { name: 'History grouped by repository', url: '/pool/history?show=jobs&result=failed' },
   { name: 'Queue analysis', url: '/analytics/queue' },
   { name: 'Machines', url: '/pool/machines' },
   { name: 'Run elsewhere', url: '/analytics/elsewhere' },
@@ -126,9 +126,9 @@ for (const s of SCREENS) {
 test('a job of History lands on the job page and the page does not scroll sideways at 1300 px', async ({
   page,
 }) => {
-  await openRoute(page, { url: '/jobs/history' }, { width: 1300 });
-  await page.locator('table a[href^="/jobs/"]').first().click();
-  await expect(page).toHaveURL(/\/jobs\/\d+/);
+  await openRoute(page, { url: '/pool/history?show=jobs' }, { width: 1300 });
+  await page.locator('table a[href^="/runs/"][href*=jobs]').first().click();
+  await expect(page).toHaveURL(/\/runs\/\d+\/jobs\/\d+/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   // A build that is not the one the service reports reloads the page once, on the first move (CRSP723): the
   // measure is tried again when the reload takes its page away.

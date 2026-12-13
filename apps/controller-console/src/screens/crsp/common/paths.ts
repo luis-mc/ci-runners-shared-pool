@@ -2,27 +2,22 @@
 // the Doctor links read them too). `links.tsx` re-exports everything here and adds the link parts. The old addresses
 // (under Pool Now, History and the old Setup) are gone and answer Not found (no redirects, owner decision).
 
-export const OVERVIEW_PATH = '/overview';
+/** The CRSP overview is the console's home (LOOK350: its old address is gone, no redirect, D551). */
+export const OVERVIEW_PATH = '/';
 
-// Pool: the reporting area. Live and History are a switch inside each page, not menu pages.
+// Pool: the reporting area (LOOK304, D532 to D534). One flat row of tabs: Repositories, Timeline, Board, Radar, Pool map and
+// History; Timeline, Board and History each show Runs or Jobs (`?show=jobs`). A run or job page is under Timeline.
 export const REPOSITORIES_LIVE = '/repositories';
-export const REPOSITORIES_HISTORY = '/repositories/history';
-export const RUNS_LIVE = '/runs';
-export const RUNS_HISTORY = '/runs/history';
-export const JOBS_LIVE = '/jobs';
-export const JOBS_HISTORY = '/jobs/history';
-/** LOOK304 (D532 to D534), for Release B: the Pool tabs the snapshot's lists moved to (the history tab waits for Release B: oldPaths.test.ts bans its address until then). Nothing routes to them yet; the
- * Runs and Jobs addresses above stay as they are until the Pool pages port. */
 export const POOL_TIMELINE = '/pool/timeline';
-// The History address is built from the Pool root: oldPaths.test.ts bans the quoted literal until the routes move (LOOK350).
-const POOL_ROOT = '/pool';
-export const POOL_HISTORY = `${POOL_ROOT}/history`;
+export const POOL_HISTORY = '/pool/history';
 export const POOL_BOARD = '/pool/board';
 export const POOL_RADAR = '/pool/radar';
 export const POOL_MAP = '/pool/map';
+/** The Jobs view of Timeline and of History (`?show=jobs`). */
 export const JOBS_TIMELINE = `${POOL_TIMELINE}?show=jobs`;
-/** CRSP770: the Jobs Issues tab (stuck jobs, failures of the last hour). */
-export const JOBS_ISSUES = '/jobs/issues';
+export const JOBS_HISTORY = `${POOL_HISTORY}?show=jobs`;
+/** The root of the run page, the job page and the checks page. */
+export const RUNS_ROOT = '/runs';
 
 // Setup: the management area (its addresses start with /pool).
 export const SETUP_ROOT = '/pool';
@@ -64,13 +59,14 @@ export function withQuery(
   return s ? `${path}${path.includes('?') ? '&' : '?'}${s}` : path;
 }
 
-/** The run page; `job` picks that job's log on it; `attempt` opens an earlier attempt. */
-export const runPath = (id: number, job?: number, attempt?: number): string =>
-  withQuery(`${RUNS_LIVE}/${id}`, { job, attempt });
-export const jobPath = (id: number): string => `${JOBS_LIVE}/${id}`;
+/** The run page; with `job` the run with that job picked (`/runs/<run>/jobs/<job>`); `attempt` opens an earlier attempt. */
+export const runPath = (id: number, job?: number, attempt?: number): string => {
+  const run = `${RUNS_ROOT}/${id}`;
+  return withQuery(job === undefined ? run : `${run}/jobs/${job}`, { attempt });
+};
 /** The checks of one commit (kept from the console; the prototype has no page for it). */
 export const checksPath = (sha: string, repo?: string): string =>
-  withQuery(`${RUNS_LIVE}/checks/${sha}`, { repository: repo });
+  withQuery(`${RUNS_ROOT}/checks/${sha}`, { repository: repo });
 export const machinePath = (id: string): string => `${MACHINES_PATH}/${id}`;
 export const machineRestartPath = (id: string): string =>
   `${MACHINES_PATH}/${id}/restart`;
@@ -79,9 +75,9 @@ export const machineReadyPath = (id: string): string => `${MACHINES_PATH}/${id}/
 export const runnerPath = (id: string): string => `${RUNNERS_PATH}/${id}`;
 /** A repository's Setup page: `luis-mc/moobable` opens /pool/repositories/luis-mc/moobable. */
 export const repositoryPath = (repo: string): string => `${REPOSITORIES_PATH}/${repo}`;
-/** Runs (live, or the finished ones) filtered to one repository. */
+/** The Timeline (or, with `history`, the History) of runs filtered to one repository. */
 export const repoRunsPath = (repo: string, history = false): string =>
-  withQuery(history ? RUNS_HISTORY : RUNS_LIVE, { repo });
-/** A list filtered by one value: `/jobs?state=waiting`. */
+  withQuery(history ? POOL_HISTORY : POOL_TIMELINE, { repo });
+/** A list filtered by one value: `/pool/timeline?show=jobs&state=waiting`. */
 export const listPath = (list: string, q: Record<string, string | undefined>): string =>
   withQuery(list, q);
