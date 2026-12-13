@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 19:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 20:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -252,7 +252,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (30)
+## Shipped in the last 48 hours (24)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -283,12 +283,6 @@ gantt
 | <sub>`LOOK334`</sub> | <sub>Setup machine page: one page, no More, no duplicates, nothing collapsible</sub> | <sub>—</sub> | <sub>11 Dec 21:53</sub> |
 | <sub>`OPS112`</sub> | <sub>Release: branch gate green on main (test-cost specs, Go unit budget)</sub> | <sub>RELEASE-155</sub> | <sub>11 Dec 21:53</sub> |
 | <sub>`OPS113`</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>OPS112</sub> | <sub>11 Dec 21:53</sub> |
-| <sub>`LOOK332`</sub> | <sub>Setup lists: no Full screen button (Pool views only)</sub> | <sub>—</sub> | <sub>11 Dec 20:03</sub> |
-| <sub>`LOOK327`</sub> | <sub>Setup section: remove live info that the Pool section already shows</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
-| <sub>`LOOK328`</sub> | <sub>Setup > Repositories: access link, Turn off instead of Remove, one Action column</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
-| <sub>`LOOK329`</sub> | <sub>Move Shared services list into Pool configuration; drop its Setup tab</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
-| <sub>`LOOK330`</sub> | <sub>Setting rows: drop the 'Same as default' line</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
-| <sub>`LOOK331`</sub> | <sub>Setup lists use the Pool views' filter layout (view frame)</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
 
 </details>
 
