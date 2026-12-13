@@ -1,6 +1,6 @@
 // LOOK233: the facts of how the jobs of a repository are routed, kept from the old State grid (where the jobs go and
 // why, the runner type, the webhook, the hosted minutes, the variables). The prototype's Rules tab has no such pane;
-// the console reads these from the controller, so they stay here, in the Rules tab.
+// the console reads these from the controller, so they stay here, on the one page.
 import { FactGrid, Pane, Status } from '@crsp/ui';
 import type { Schemas } from '../../../../api/api';
 import { WhereJobsGo as RoutingStatus, routingWhy } from '../../../repositories/fallback';
