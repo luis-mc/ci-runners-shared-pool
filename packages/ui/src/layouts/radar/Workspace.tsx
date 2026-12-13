@@ -442,7 +442,7 @@ export function usePausable(model: OrbitModel): {
 /** Pause and Resume of the map, with the held-updates line while paused. */
 function PauseButton({ pause }: { pause: ReturnType<typeof usePausable> }) {
   return (
-    <>
+    <span className="rdr-pausectl">
       <Button pressed={pause.paused} onPress={pause.toggle}>
         <span aria-hidden="true">{pause.paused ? '▶' : '‖'}</span>{' '}
         {pause.paused ? WORDS.live.resume : WORDS.live.pause}{' '}
@@ -453,7 +453,7 @@ function PauseButton({ pause }: { pause: ReturnType<typeof usePausable> }) {
           {WORDS.live.paused} · {pause.held} {WORDS.live.held}
         </span>
       ) : null}
-    </>
+    </span>
   );
 }
 

@@ -10878,7 +10878,7 @@ button.ds-jobslist__row:hover {
 /* LOOK350 (D584, UX-69): a head that does not sort wraps to two lines at most on a phone (its width never falls under
    12 characters), and stays on one line from 900 px, where the table has the room. */
 .ds-table th:not([data-sortable]) {
-  min-inline-size: 12ch;
+  min-inline-size: 14ch;
 }
 @media (min-width: 900px) {
   .ds-table th:not([data-sortable]) {
@@ -10918,5 +10918,26 @@ button.ds-jobslist__row:hover {
   .ds-pooltree__body:has(.ds-detail) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+/* LOOK350 (D586, UX-16, D396): a Pool tree row keeps its drawn height; its buttons and the "How a job finds a runner"
+   summary carry an invisible 44 px hit area. */
+.ds-pooltree__pick,
+.ds-pooltree__twist,
+.bulletin-map__how > summary {
+  position: relative;
+}
+.ds-pooltree__pick {
+  overflow: visible;
+}
+.ds-pooltree__pick::after,
+.ds-pooltree__twist::after,
+.bulletin-map__how > summary::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  block-size: var(--ds-target-min);
+  inline-size: max(100%, var(--ds-target-min));
+  transform: translate(-50%, -50%);
 }
 /* END LOOK350 */
