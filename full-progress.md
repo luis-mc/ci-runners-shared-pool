@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 21:52 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 21:53 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -47,7 +47,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~23:35**</sub> | <sub>[PR #1016](https://github.com/luis-mc/ci-runners-shared-pool/pull/1016)</sub> | <sub>CI red 21:50; cloud fix 21:56 ~50 min, CI ~25, merge, install ~20</sub> |
 
-**RELEASE-157 CI as of 21:52 UTC** · CI 4 workflows: 3 passed, 1 cancelled
+**RELEASE-157 CI as of 21:53 UTC** · CI 4 workflows: 3 passed, 1 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -324,7 +324,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (24)
+## Shipped in the last 48 hours (20)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -351,10 +351,6 @@ gantt
 | <sub>`LOOK337`</sub> | <sub>Pool configuration: remove the My machines pane</sub> | <sub>—</sub> | <sub>11 Dec 22:40</sub> |
 | <sub>`LOOK335`</sub> | <sub>Setup runner page: one page, no More, Save in bar, Clear now in Dependencies</sub> | <sub>—</sub> | <sub>11 Dec 22:08</sub> |
 | <sub>`OPS114`</sub> | <sub>Update drain: Cancel waits for the drain loop, so the machine never stays held</sub> | <sub>OPS112</sub> | <sub>11 Dec 21:54</sub> |
-| <sub>`LOOK333`</sub> | <sub>Repos: drop More section; save bars show text only when something to save</sub> | <sub>—</sub> | <sub>11 Dec 21:53</sub> |
-| <sub>`LOOK334`</sub> | <sub>Setup machine page: one page, no More, no duplicates, nothing collapsible</sub> | <sub>—</sub> | <sub>11 Dec 21:53</sub> |
-| <sub>`OPS112`</sub> | <sub>Release: branch gate green on main (test-cost specs, Go unit budget)</sub> | <sub>RELEASE-155</sub> | <sub>11 Dec 21:53</sub> |
-| <sub>`OPS113`</sub> | <sub>Make main's branch gate pass: 5 test-cost lines, images tests in 10 s</sub> | <sub>OPS112</sub> | <sub>11 Dec 21:53</sub> |
 
 </details>
 
