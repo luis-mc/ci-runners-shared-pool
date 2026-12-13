@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 13:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 15:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -22,7 +22,7 @@ gantt
   R157 join :done, r157p1, 2026-12-13T12:30, 2026-12-13T12:40
   R157 ci :done, r157p2, 2026-12-13T12:40, 2026-12-13T13:10
   R157 merge :done, r157p3, 2026-12-13T13:10, 2026-12-13T13:15
-  R157 install :active, r157p4, 2026-12-13T13:15, 2026-12-13T13:35
+  R157 install :done, r157p4, 2026-12-13T13:15, 2026-12-13T13:35
   R157 Live :milestone, r157m, 2026-12-13T13:35, 0m
 ```
 
@@ -41,7 +41,7 @@ gantt
 | <sub>Join</sub> | <sub>12:30</sub> | <sub>12:40</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>12:40</sub> | <sub>13:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>13:10</sub> | <sub>13:15</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>13:15</sub> | <sub>13:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>13:15</sub> | <sub>13:35</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -256,7 +256,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (39)
+## Shipped in the last 48 hours (35)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -298,10 +298,6 @@ gantt
 | <sub>`LOOK324`</sub> | <sub>Pool configuration: drop Rename button; bottom-bar Save starts the rename</sub> | <sub>—</sub> | <sub>11 Dec 18:54</sub> |
 | <sub>`LOOK323`</sub> | <sub>Pool map: remove its own double purple border inside the shared frame</sub> | <sub>—</sub> | <sub>11 Dec 18:52</sub> |
 | <sub>`LOOK321`</sub> | <sub>Radar machine load bar: label metric and unit, tooltip with limit</sub> | <sub>—</sub> | <sub>11 Dec 16:14</sub> |
-| <sub>`LOOK318`</sub> | <sub>Prototype: view switch + Full screen own line; no repeated count; tab gaps</sub> | <sub>—</sub> | <sub>11 Dec 15:29</sub> |
-| <sub>`LOOK320`</sub> | <sub>Prototype: Radar as state bands, runner wedges, jobs curve to their runner</sub> | <sub>—</sub> | <sub>11 Dec 15:22</sub> |
-| <sub>`LOOK319`</sub> | <sub>Prototype: Radar blips with fading trails replace the flow dots</sub> | <sub>—</sub> | <sub>11 Dec 14:14</sub> |
-| <sub>`LOOK315`</sub> | <sub>Prototype: Radar motion (jobs travel, progress ring, link flow, sweep)</sub> | <sub>—</sub> | <sub>11 Dec 13:32</sub> |
 
 </details>
 
