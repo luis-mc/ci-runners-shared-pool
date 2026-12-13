@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 17:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 17:32 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**182**</sub> | <sub>**4**</sub> | <sub>**5**</sub> |
+| <sub>**0**</sub> | <sub>**1**</sub> | <sub>**183**</sub> | <sub>**3**</sub> | <sub>**5**</sub> |
 
 ![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
@@ -18,10 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-157
-  R157 join :r157p0, 2026-12-13T18:00, 2026-12-13T18:15
-  R157 ci :r157p1, 2026-12-13T18:15, 2026-12-13T18:40
-  R157 merge :r157p2, 2026-12-13T18:40, 2026-12-13T18:45
-  R157 install :r157p3, 2026-12-13T18:45, 2026-12-13T19:05
+  R157 ci :r157p0, 2026-12-13T18:00, 2026-12-13T18:25
+  R157 merge :r157p1, 2026-12-13T18:25, 2026-12-13T18:30
+  R157 install :r157p2, 2026-12-13T18:30, 2026-12-13T19:05
   R157 Live :milestone, r157m, 2026-12-13T19:05, 0m
 ```
 
@@ -32,22 +31,21 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~19:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>LOOK352 ~18:00, join+CI+merge ~45m, install ~20m</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~19:05**</sub> | <sub>own run (not opened yet)</sub> | <sub>push when PC CPU<45% (WSL runners busy), CI ~25 min, install ~20 min</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Join</sub> | <sub>18:00</sub> | <sub>18:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>18:15</sub> | <sub>18:40</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>18:40</sub> | <sub>18:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>18:45</sub> | <sub>19:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>18:00</sub> | <sub>18:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>18:25</sub> | <sub>18:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>18:30</sub> | <sub>19:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK350`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>13 Dec ~17:00</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK352`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>13 Dec ~18:00</sub> | <sub>—</sub> |
 | <sub>`LOOK347`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B1: Pool runs and jobs pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK348`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B2: overview, repositories, Radar and Pool map pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK349`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B3: run and job page, checks page</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`LOOK350`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>13 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK351`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B5: layouts, themes, leftover part CSS</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
@@ -62,7 +60,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>13 Dec ~15:25</sub> | <sub>after RELEASE-157 Live ~13:35; loop ~1 h 50</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>13 Dec ~21:05</sub> | <sub>starts when RELEASE-157 Live ~19:05; comics CI loop ~2 h</sub> |
 
 </details>
 
@@ -306,7 +304,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>3</sub> | <sub>51</sub> | <sub>287</sub> | <sub>351</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>2</sub> | <sub>52</sub> | <sub>287</sub> | <sub>351</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>0</sub> | <sub>109</sub> | <sub>116</sub> | <sub>99%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
