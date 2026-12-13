@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 11:09 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 11:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -256,7 +256,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (50)
+## Shipped in the last 48 hours (49)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -312,7 +312,6 @@ gantt
 | <sub>`LOOK313`</sub> | <sub>Prototype: Neon state words without the bubble</sub> | <sub>—</sub> | <sub>11 Dec 11:30</sub> |
 | <sub>`LOOK312`</sub> | <sub>Prototype: 'all checks of <sha>' page has demo data</sub> | <sub>—</sub> | <sub>11 Dec 11:25</sub> |
 | <sub>`LOOK310`</sub> | <sub>Prototype: remove breadcrumb code everywhere (D493)</sub> | <sub>—</sub> | <sub>11 Dec 11:19</sub> |
-| <sub>`LOOK308`</sub> | <sub>Prototype: job list never scrolls inside itself</sub> | <sub>—</sub> | <sub>11 Dec 11:14</sub> |
 
 </details>
 
