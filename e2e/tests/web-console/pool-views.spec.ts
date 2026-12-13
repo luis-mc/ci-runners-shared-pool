@@ -19,8 +19,10 @@ const lit = (page: Page) =>
     const t = document.querySelector('[aria-label="Pool sections"]');
     if (!t) return null;
     return {
-      all: [...t.querySelectorAll('[role=tab], a')].map((x) => x.textContent?.trim()),
-      on: [...t.querySelectorAll('[role=tab], a')]
+      all: Array.from(t.querySelectorAll('[role=tab], a')).map((x) =>
+        x.textContent?.trim(),
+      ),
+      on: Array.from(t.querySelectorAll('[role=tab], a'))
         .filter(
           (x) =>
             x.getAttribute('aria-selected') === 'true' ||
@@ -134,8 +136,10 @@ test.describe('LOOK314: Full screen has one place; the action row of the run pag
             .querySelector('.ds-view-frame__body')!
             .getBoundingClientRect();
           const over = [
-            ...document.querySelectorAll(
-              'main button, main a, main input, main select, main [role=tab]',
+            ...Array.from(
+              document.querySelectorAll(
+                'main button, main a, main input, main select, main [role=tab]',
+              ),
             ),
           ]
             .filter((e) => e !== fb && !fb.contains(e) && !e.contains(fb))
