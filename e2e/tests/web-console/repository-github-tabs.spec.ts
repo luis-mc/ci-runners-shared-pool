@@ -1,6 +1,6 @@
-// CRSP772 (prototype `setup6.RepoSetupScreen` and `pages217.GithubAppScreen`): the repository page and the GitHub App page
-// have the prototype's tabs, each at its own `?tab=` address (none for the first tab), against the mocked API. One
-// frame at 360, 393 and 1300 px: no scroll sideways in any tab.
+// CRSP772, LOOK336 (prototype `setup6.RepoSetupScreen` and `pages217.GithubAppScreen`): the repository page is one page
+// with no tabs; the GitHub App page has the prototype's tabs, each at its own `?tab=` address, against the mocked API.
+// One frame at 360, 393 and 1300 px: no scroll sideways.
 import { expect, test, type Page } from '@playwright/test';
 import { failure, repository, signedIn } from './fixtures';
 
@@ -39,35 +39,31 @@ async function noSideScroll(page: Page) {
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
-// LOOK233: Overview's runs pane is "Its last jobs" with a count, and the Advice tab carries its count ("Advice 0").
-const REPO_TABS: {
-  query: string;
-  tab: string;
-  name: string | RegExp;
-  region: string | RegExp;
-}[] = [
-  { query: '', tab: 'Overview', name: 'Overview', region: /^Its last jobs/ },
-  { query: '?tab=runs-on', tab: 'runs-on', name: 'runs-on', region: 'Job sizes' },
-  { query: '?tab=rules', tab: 'Rules', name: 'Rules', region: 'Policy' },
-  { query: '?tab=runners', tab: 'Runners', name: 'Runners', region: 'Extra packages' },
-  { query: '?tab=advice', tab: 'Advice', name: /^Advice( \d+)?$/, region: 'Job slots' },
+// LOOK336: the repository page is one page, everything open, no tabs. An old `?tab=` address opens the same page.
+const REPO_REGIONS: (string | RegExp)[] = [
+  /^Where its jobs go/,
+  'Its runs',
+  'Job sizes',
+  'Policy',
+  'Extra packages',
+  'Guardrails',
+  'Job slots',
 ];
 
 for (const width of WIDTHS) {
-  for (const t of REPO_TABS) {
-    test(`repository page, tab ${t.tab} by address at ${width} px`, async ({ page }) => {
+  for (const query of ['', '?tab=rules']) {
+    test(`repository page, one page with every part open at ${width} px${query ? ' by an old address' : ''}`, async ({
+      page,
+    }) => {
       await world().install(page);
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(`/pool/repositories/octo/app${t.query}`);
-      const tabs = page.getByRole('tablist', { name: 'app sections' });
-      await expect(tabs).toBeVisible();
-      await expect(tabs.getByRole('tab', { name: t.name, exact: true })).toHaveAttribute(
-        'aria-selected',
-        'true',
-      );
-      await expect(
-        page.getByRole('region', { name: t.region, exact: true }),
-      ).toBeVisible();
+      await page.goto(`/pool/repositories/octo/app${query}`);
+      await expect(page.getByRole('heading', { level: 1, name: 'app' })).toBeVisible();
+      await expect(page.getByRole('tablist', { name: 'app sections' })).toHaveCount(0);
+      for (const name of REPO_REGIONS)
+        await expect(
+          page.getByRole('region', { name, exact: typeof name === 'string' }),
+        ).toBeVisible();
       await expect(page.getByRole('main').getByText('More', { exact: true })).toHaveCount(
         0,
       );
@@ -76,17 +72,12 @@ for (const width of WIDTHS) {
   }
 }
 
-test('repository page: pressing a tab changes the address and Overview has no query', async ({
-  page,
-}) => {
+test('repository page: an address with a part scrolls to that part', async ({ page }) => {
   await world().install(page);
-  await page.goto('/pool/repositories/octo/app');
-  const tabs = page.getByRole('tablist', { name: 'app sections' });
-  await tabs.getByRole('tab', { name: 'Rules', exact: true }).click();
-  await expect(page).toHaveURL(/\/pool\/repositories\/octo\/app\?tab=rules$/);
-  await expect(page.getByRole('region', { name: 'Policy', exact: true })).toBeVisible();
-  await tabs.getByRole('tab', { name: 'Overview', exact: true }).click();
-  await expect(page).toHaveURL(/\/pool\/repositories\/octo\/app$/);
+  await page.goto('/pool/repositories/octo/app#hosted-fallback');
+  await expect(
+    page.getByRole('region', { name: 'Hosted fallback', exact: true }),
+  ).toBeInViewport();
 });
 
 const GITHUB_TABS: {

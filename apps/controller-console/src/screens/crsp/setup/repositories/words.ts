@@ -10,13 +10,13 @@ export const SETUP_WORDS = {
   addGuide: 'Pick the repository. Nothing changes until you press Add.',
   addDone: 'is on the pool.',
   addMissing: 'Missing one?',
-  removeTitle: 'Remove a repository',
+  removeTitle: 'Turn off a repository',
   removeLead:
     'Its jobs stop using your machines. You merge the pull request that puts its workflows back.',
-  removeStart: 'Remove repository',
+  removeStart: 'Turn off repository',
   removeFacts:
-    'Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories.',
-  removeGuide: 'Nothing changes until you press Remove.',
+    'Its jobs go back to GitHub-hosted runners. The pool keeps its other repositories. You can turn it on again.',
+  removeGuide: 'Nothing changes until you press Turn off.',
   removeDone: 'is off the pool.',
   removeNotOn: 'This repository is not on the pool.',
   stoppedNote: 'Stopped. What finished stays; Continue picks up where it stopped.',
@@ -38,5 +38,7 @@ export const SETUP_WORDS = {
   stateOff: 'Not using the pool',
   fix: 'Fix',
   turnOn: 'Turn on',
-  remove: 'Remove',
+  turnOff: 'Turn off',
+  accessLink: 'Give crsp access to more repositories',
+  accessHint: 'A repository missing here: give the crsp GitHub App access to it.',
 } as const;

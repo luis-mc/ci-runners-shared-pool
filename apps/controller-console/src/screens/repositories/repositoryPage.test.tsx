@@ -48,7 +48,7 @@ describe('repository page', () => {
   });
 
   it('puts What this repository needs first in the Runners tab, before Extra packages', async () => {
-    renderApp(page(), '/pool/repositories/octo/app?tab=runners');
+    renderApp(page(), '/pool/repositories/octo/app');
     const needs = (
       await screen.findByRole('heading', { name: 'What this repository needs' })
     ).closest('.ds-pane') as HTMLElement;

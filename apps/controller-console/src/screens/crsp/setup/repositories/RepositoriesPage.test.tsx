@@ -23,14 +23,38 @@ describe('Setup repositories list', () => {
     ).toEqual(['Add a repository']);
   });
 
-  it('opens the Remove wizard from a row on the pool', async () => {
+  it('has one button for each state: Turn on for a repository off the pool, a quiet Turn off for one on it (LOOK328)', async () => {
     renderApp(withList(), '/pool/repositories');
     const table = await screen.findByRole('table', { name: 'Repositories' });
-    fireEvent.click(within(table).getByRole('button', { name: /^Remove/ }));
+    expect(within(table).getByRole('button', { name: /^Turn on/ })).toBeTruthy();
+    const off = within(table).getByRole('button', { name: /^Turn off/ });
+    expect(off.getAttribute('data-kind')).toBe('default');
+    expect(within(table).queryByRole('button', { name: /^Remove/ })).toBeNull();
+    expect(within(table).queryByRole('columnheader', { name: 'Jobs today' })).toBeNull();
+  });
+
+  it('has the GitHub access link under the list, and the filters in the list frame (LOOK328, LOOK331)', async () => {
+    renderApp(
+      withList().on('GET', '/api/v1/github/install-url', {
+        url: 'https://github.com/apps/x/installations/new',
+      }),
+      '/pool/repositories',
+    );
+    await screen.findByRole('table', { name: 'Repositories' });
+    expect(
+      await screen.findByRole('link', { name: /Give crsp access to more repositories/ }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Full screen/ })).toBeNull();
+  });
+
+  it('opens the Turn off wizard from a row on the pool', async () => {
+    renderApp(withList(), '/pool/repositories');
+    const table = await screen.findByRole('table', { name: 'Repositories' });
+    fireEvent.click(within(table).getByRole('button', { name: /^Turn off/ }));
     expect(await screen.findByText('Review')).toBeTruthy();
   });
 
-  it('disables Remove for a viewer', async () => {
+  it('disables Turn off for a viewer', async () => {
     renderApp(
       withList().on('GET', '/api/v1/me', {
         user: viewer,
@@ -41,7 +65,8 @@ describe('Setup repositories list', () => {
     );
     const table = await screen.findByRole('table', { name: 'Repositories' });
     expect(
-      within(table).getByRole<HTMLButtonElement>('button', { name: /^Remove/ }).disabled,
+      within(table).getByRole<HTMLButtonElement>('button', { name: /^Turn off/ })
+        .disabled,
     ).toBe(true);
   });
 });

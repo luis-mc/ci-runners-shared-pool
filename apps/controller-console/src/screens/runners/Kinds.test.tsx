@@ -334,10 +334,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       .on('PATCH', '/api/v1/repositories/:id/policy', r);
 
   it('shows the kind with (default) and the capacity line on the repository page', async () => {
-    renderApp(
-      apiFor({ ...pub, visibility: 'private' }),
-      '/pool/repositories/octo/app?tab=rules',
-    );
+    renderApp(apiFor({ ...pub, visibility: 'private' }), '/pool/repositories/octo/app');
     expect(await screen.findByText('Ephemeral only (default)')).toBeTruthy();
     expect(
       screen.getByText('No ephemeral runner capacity: jobs would wait.'),
@@ -353,12 +350,12 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
         runner_kinds_set: true,
       },
     });
-    renderApp(apiFor(r), '/pool/repositories/octo/app?tab=rules');
+    renderApp(apiFor(r), '/pool/repositories/octo/app');
     expect((await screen.findAllByText('Ephemeral only')).length).toBeGreaterThan(0);
   });
 
   it('links to Add runners from the repository page when there is no capacity', async () => {
-    renderApp(apiFor(), '/pool/repositories/octo/app?tab=rules');
+    renderApp(apiFor(), '/pool/repositories/octo/app');
     const note = await screen.findByText(
       'No ephemeral runner capacity: jobs would wait.',
     );
@@ -371,7 +368,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
 
   it('asks before a public repository takes Any runner, then saves it', async () => {
     const api = apiFor();
-    renderApp(api, '/pool/repositories/octo/app?tab=rules');
+    renderApp(api, '/pool/repositories/octo/app');
     fireEvent.click(await screen.findByRole('radio', { name: /^Any runner/ }));
     expect(
       screen.getAllByText(/Anyone who can open a pull request may reach it/).length,
@@ -400,7 +397,7 @@ describe('Repositories: runner kind (github-integration R5.60)', () => {
       },
     });
     const api = apiFor(chosen);
-    renderApp(api, '/pool/repositories/octo/app?tab=rules');
+    renderApp(api, '/pool/repositories/octo/app');
     fireEvent.click(
       await screen.findByRole('radio', { name: /^Use the default \(Any runner\)/ }),
     );
