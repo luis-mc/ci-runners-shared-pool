@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 18:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 13 Dec 2026, 19:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -20,7 +20,7 @@ gantt
   section RELEASE-157
   R157 ci :done, r157p0, 2026-12-13T18:00, 2026-12-13T18:25
   R157 merge :done, r157p1, 2026-12-13T18:25, 2026-12-13T18:30
-  R157 install :active, r157p2, 2026-12-13T18:30, 2026-12-13T19:05
+  R157 install :done, r157p2, 2026-12-13T18:30, 2026-12-13T19:05
   R157 Live :milestone, r157m, 2026-12-13T19:05, 0m
 ```
 
@@ -37,7 +37,7 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Ci</sub> | <sub>18:00</sub> | <sub>18:25</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>18:25</sub> | <sub>18:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>18:30</sub> | <sub>19:05</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>18:30</sub> | <sub>19:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -252,7 +252,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (34)
+## Shipped in the last 48 hours (30)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -289,10 +289,6 @@ gantt
 | <sub>`LOOK329`</sub> | <sub>Move Shared services list into Pool configuration; drop its Setup tab</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
 | <sub>`LOOK330`</sub> | <sub>Setting rows: drop the 'Same as default' line</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
 | <sub>`LOOK331`</sub> | <sub>Setup lists use the Pool views' filter layout (view frame)</sub> | <sub>—</sub> | <sub>11 Dec 19:57</sub> |
-| <sub>`LOOK326`</sub> | <sub>Setup > Runners: remove Running and Jobs today columns</sub> | <sub>—</sub> | <sub>11 Dec 18:58</sub> |
-| <sub>`LOOK325`</sub> | <sub>Remove More section on Setup > Runners and Setup > Pool configuration</sub> | <sub>—</sub> | <sub>11 Dec 18:56</sub> |
-| <sub>`LOOK324`</sub> | <sub>Pool configuration: drop Rename button; bottom-bar Save starts the rename</sub> | <sub>—</sub> | <sub>11 Dec 18:54</sub> |
-| <sub>`LOOK323`</sub> | <sub>Pool map: remove its own double purple border inside the shared frame</sub> | <sub>—</sub> | <sub>11 Dec 18:52</sub> |
 
 </details>
 
