@@ -132,7 +132,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>13 Dec ~21:05</sub> | <sub>starts when RELEASE-157 Live ~19:05; comics CI loop ~2 h</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~01:35</sub> | <sub>starts when RELEASE-157 Live ~23:35; comics CI loop ~2 h</sub> |
 
 </details>
 
