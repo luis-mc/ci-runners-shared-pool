@@ -51,11 +51,14 @@ export function RunnerActions({
   admin,
   why,
   onChanged,
+  onRemoved,
 }: {
   r: Runner;
   admin: boolean;
   why: string | undefined;
   onChanged: () => void;
+  /** Called instead of `onChanged` once the runner is removed (the runner page leaves for the list). */
+  onRemoved?: (() => void) | undefined;
 }) {
   const client = useClient();
   const [confirm, setConfirm] = useState(false);
@@ -84,7 +87,7 @@ export function RunnerActions({
       if (!(e instanceof ApiError && e.code === 'not_found')) throw e;
     }
     setConfirm(false);
-    onChanged();
+    (onRemoved ?? onChanged)();
   });
   // A layout effect: Escape is heard from the moment the question shows.
   useLayoutEffect(() => {
