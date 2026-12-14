@@ -2,12 +2,14 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/hygiene"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
@@ -212,7 +214,10 @@ func (l *link) applyContainerHygiene(ctx context.Context, m *agentv1.RunnerHygie
 	cr := cs.ContainerRunners()
 	name := m.GetRunnerName()
 	known := false
-	if states, err := cr.Clean(ctx); err == nil {
+	states, err := cr.Clean(ctx)
+	if err != nil {
+		l.reportWedge(ctx, m, err)
+	} else {
 		for _, s := range states {
 			known = known || s.Name == name
 		}
@@ -223,6 +228,7 @@ func (l *link) applyContainerHygiene(ctx context.Context, m *agentv1.RunnerHygie
 	if !m.GetClearCache() {
 		if err := cr.Apply(ctx, name, m.GetKeepDependencies(), false); err != nil {
 			l.cfg.Logger.Warn("hygiene setting not written", "runner", name, "err", err)
+			l.reportWedge(ctx, m, err)
 		}
 		if m.GetKeepDependencies() {
 			return
@@ -251,6 +257,8 @@ func (l *link) applyContainerHygiene(ctx context.Context, m *agentv1.RunnerHygie
 			if idle, _ := l.cfg.Gate.HoldRunner(name); idle {
 				if err := cr.Apply(ctx, name, m.GetKeepDependencies(), true); err != nil {
 					l.cfg.Logger.Warn("dependency cache not cleared", "runner", name, "err", err)
+					l.reportWedge(ctx, m, err)
+					return
 				}
 				l.reportClean(ctx)
 				return
@@ -262,4 +270,18 @@ func (l *link) applyContainerHygiene(ctx context.Context, m *agentv1.RunnerHygie
 			}
 		}
 	}()
+}
+
+// reportWedge tells the controller that the pool container of this machine is
+// stuck (OPS120), as the unclean reason of the runner the controller asked
+// about, so the owner reads the fix and not "a job may still run". It does
+// nothing for any other error. The reason is the engine's PoolWedgedReason text
+// unchanged; a Clean up now ends with it (CleanedNow).
+func (l *link) reportWedge(ctx context.Context, m *agentv1.RunnerHygiene, err error) {
+	var w *container.PoolWedgedError
+	if !errors.As(err, &w) {
+		return
+	}
+	st := &agentv1.RunnerCleanStatus{RunnerName: m.GetRunnerName(), UncleanReason: w.Error(), CleanedNow: m.GetCleanNow()}
+	_ = l.send(&agentv1.SessionRequest{Message: &agentv1.SessionRequest_RunnerClean{RunnerClean: &agentv1.RunnerClean{Runners: []*agentv1.RunnerCleanStatus{st}}}})
 }

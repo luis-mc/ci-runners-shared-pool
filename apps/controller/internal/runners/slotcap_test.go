@@ -78,3 +78,17 @@ func TestLinuxPoolWedgedReadsTheReasonsOfThisMachineOnly(t *testing.T) {
 		t.Fatal("a stuck runner of the machine must count")
 	}
 }
+
+// OPS120: a failed pool runner whose clean-up reason says Docker is stuck
+// counts, so the doctor names the fix (the owner saw it only as "not clean").
+func TestLinuxPoolWedgedCountsTheUncleanReason(t *testing.T) {
+	is := func(s string) bool { return strings.HasPrefix(s, "Docker is stuck") }
+	r := Record{ID: "p", MachineID: "m1", OS: "linux", Scope: Scope{Kind: ScopePool}, State: Failed, UncleanReason: "Docker is stuck: restart it"}
+	if !LinuxPoolWedged([]Record{r}, "m1", is) {
+		t.Fatal("an unclean reason of the wedge must count")
+	}
+	r.UncleanReason = "Clean up now did not finish in 3m0s: a job may still run on it"
+	if LinuxPoolWedged([]Record{r}, "m1", is) {
+		t.Fatal("the generic reason is not the wedge")
+	}
+}

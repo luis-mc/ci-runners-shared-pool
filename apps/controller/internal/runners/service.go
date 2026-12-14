@@ -137,7 +137,9 @@ type Service struct {
 	asideMu    sync.Mutex // guards asideNotes
 	asideNotes []string   // plain notes about state set aside, for the step that ran
 	draining   map[string]bool
-	removals   map[string]*removal // the removal now running for a runner id (CRSP797)
+	removals   map[string]*removal  // the removal now running for a runner id (CRSP797)
+	stuckSeen  map[string]time.Time // runners seen draining or removing with no run (CRSP810)
+	rm         removalBook          // the removal plans, live and just finished (CRSP810)
 	paused     map[string]bool
 
 	hygMu        sync.Mutex           // guards clearPending
@@ -985,18 +987,14 @@ func (s *Service) BeginRemove(ctx context.Context, id string, confirm bool, acto
 		}
 		r.State = Draining
 	}
+	// The plan is decided now: its steps and their number do not change while it runs.
+	s.beginPlan(r, []planTarget{{rec: r}}, prev == Failed)
 	finish := func(ctx context.Context) error {
 		ctx, current, end := s.startRemoval(ctx, id)
 		defer end()
+		e, gen := s.beginPlan(r, []planTarget{{rec: r}}, prev == Failed)
 		s.removeNote(ctx, actor, r, "remove asked; checking GitHub for a job")
-		err := s.finishRemove(ctx, r, prev, actor)
-		if err != nil && !current() {
-			return err // a newer Remove took over and owns the row
-		}
-		if err != nil {
-			s.removeNote(ctx, actor, r, "the removal failed: "+err.Error())
-		}
-		return err
+		return s.executeRemoval(ctx, e, gen, r, prev, actor, current)
 	}
 	return r, finish, nil
 }

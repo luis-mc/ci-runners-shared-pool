@@ -56,6 +56,9 @@ type Config struct {
 	// DeleteProfile deletes the user profile of an account by SID (DeleteProfileW). Nil means profiles are not
 	// deleted (tests, non-Windows). CRSP805.
 	DeleteProfile func(sid string) error
+	// StopWait is how long a service gets to stop before its own process is
+	// ended. Zero is 20 seconds.
+	StopWait time.Duration
 }
 
 // DefaultConfig is the production layout.
@@ -81,6 +84,10 @@ type Backend struct {
 	// profNext is when the heal pass next looks for profiles of removed accounts (CRSP805).
 	profMu   sync.Mutex
 	profNext time.Time
+	// removed holds the services being removed, or removed in the last hour
+	// (service name in lower case -> when marked). The heal pass skips them.
+	removeMu sync.Mutex
+	removed  map[string]time.Time
 }
 
 var (
@@ -312,6 +319,8 @@ func (b *Backend) start(ctx context.Context, r backend.RunnerSpec, cfg backend.S
 	account := runners.AccountName(r.Name, nil)
 	wantMeta, wantEnv := b.want(r, account)
 	h := backend.Handle{RunnerID: r.ID, Ref: wantMeta.Service}
+	// A runner made again under the name of a removed one is not "being removed".
+	b.unmarkRemoving(wantMeta.Service)
 
 	have, err := persistent.ReadMeta(b.d.FS, Join(folder, persistent.MetaFile))
 	if err != nil {
@@ -749,7 +758,7 @@ func (b *Backend) Stop(ctx context.Context, h backend.Handle) error {
 // listener that outlives it keeps the session, and a second one is refused
 // (runners R5.46).
 func (b *Backend) stopService(ctx context.Context, env map[string]string, folder string) error {
-	if err := b.psOK(ctx, "stop", scriptStopService, env, nil); err != nil {
+	if err := b.stopServiceBounded(ctx, env["CRSP_SERVICE"]); err != nil {
 		return err
 	}
 	if folder == "" {
@@ -798,18 +807,32 @@ func (b *Backend) guardStart(ctx context.Context, folder string) error {
 // Deregister removes the runner from GitHub with a remove token and checks the
 // result. On failure nothing else is touched (runners R5.19, R5.4).
 func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken string) error {
+	// Marked on entry: the heal pass must not start the service while it goes.
+	// A removal that stops before it did anything takes the mark back.
+	was := b.markRemoving(h.Ref)
+	undo := func() {
+		if !was {
+			b.unmarkRemoving(h.Ref)
+		}
+	}
 	f, ok, err := b.lookup(ctx, h.Ref)
 	if err != nil {
+		undo()
 		return err
 	}
 	if !ok {
 		return nil // already gone
 	}
 	if err := b.stopService(ctx, map[string]string{"CRSP_SERVICE": h.Ref}, f.Folder); err != nil {
+		undo()
 		return err
 	}
 	if err := b.runner(ctx, "deregister", f.Folder, []string{"remove"}, removeToken); err != nil {
-		_ = b.startService(ctx, map[string]string{"CRSP_SERVICE": h.Ref}, f.Account)
+		if !was {
+			// The replace flow: nothing was removed, so the runner runs again.
+			b.unmarkRemoving(h.Ref)
+			_ = b.startService(ctx, map[string]string{"CRSP_SERVICE": h.Ref}, f.Account)
+		}
 		return fmt.Errorf("%w: %v", ErrRemovalFailed, err)
 	}
 	return nil
@@ -818,13 +841,13 @@ func (b *Backend) Deregister(ctx context.Context, h backend.Handle, removeToken 
 // CleanUp removes the service, the account and the folder. It is safe to call
 // twice (runners R5.10). Deregister runs first.
 func (b *Backend) CleanUp(ctx context.Context, h backend.Handle) error {
+	b.markRemoving(h.Ref)
 	f, ok, err := b.lookup(ctx, h.Ref)
 	if err != nil {
 		return err
 	}
-	env := map[string]string{"CRSP_SERVICE": h.Ref}
 	var errs []error
-	if err := b.psOK(ctx, "delete service", scriptDeleteService, env, nil); err != nil {
+	if err := b.deleteService(ctx, h.Ref); err != nil {
 		errs = append(errs, err)
 	}
 	if ok {

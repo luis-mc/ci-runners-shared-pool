@@ -7,6 +7,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
+	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/hygiene"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runnercache"
 )
@@ -47,5 +49,38 @@ func TestCleanStatusesReadStateAndDependencySize(t *testing.T) {
 	}
 	if got[1].GetUncleanReason() != "left /tmp/x" {
 		t.Fatalf("dirty: %v", got[1])
+	}
+}
+
+type stuckContainer struct{ err error }
+
+func (s stuckContainer) Clean(context.Context) ([]ContainerClean, error) { return nil, s.err }
+func (s stuckContainer) Apply(context.Context, string, bool, bool) error { return s.err }
+
+// OPS120: a Clean up now of a runner in a stuck pool container is answered with
+// the plain wedge reason at once, not left for the controller's time limit.
+func TestContainerCleanNowOfAStuckPoolReportsTheWedgeReason(t *testing.T) {
+	var got []*agentv1.RunnerCleanStatus
+	cfg := Config{Caches: FoundRunners{Container: stuckContainer{err: &container.PoolWedgedError{}}, Find: func(context.Context) ([]CacheRunner, error) { return nil, nil }}}
+	cfg.Gate = NewGate(nil)
+	cfg.defaults()
+	l := &link{cfg: cfg, facts: &agentv1.Facts{Os: "linux"}}
+	l.out = func(m *agentv1.SessionRequest) error {
+		got = append(got, m.GetRunnerClean().GetRunners()...)
+		return nil
+	}
+	l.applyHygiene(context.Background(), &agentv1.RunnerHygiene{RunnerName: "pool-2", CleanNow: true})
+	if len(got) != 1 || got[0].GetRunnerName() != "pool-2" || !got[0].GetCleanedNow() || got[0].GetUncleanReason() != container.PoolWedgedReason {
+		t.Fatalf("reported %v", got)
+	}
+	if !container.IsPoolWedgedReason(got[0].GetUncleanReason()) {
+		t.Error("the controller cannot tell the reason")
+	}
+	// Any other error says nothing.
+	got = nil
+	l.cfg.Caches = FoundRunners{Container: stuckContainer{err: os.ErrNotExist}, Find: func(context.Context) ([]CacheRunner, error) { return nil, nil }}
+	l.applyHygiene(context.Background(), &agentv1.RunnerHygiene{RunnerName: "pool-2", CleanNow: true})
+	if len(got) != 0 {
+		t.Fatalf("reported %v", got)
 	}
 }
