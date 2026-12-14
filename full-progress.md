@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**187**</sub> | <sub>**3**</sub> | <sub>**32**</sub> |
+| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**3**</sub> | <sub>**31**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit
 
@@ -103,13 +103,14 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK376`</sub> | <sub>Prototype: Add a machine Done step</sub> | <sub>14 Dec ~21:35</sub> | <sub>local agent resumed: Done step boxes, 1 file + 16 renders, ~35 min</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>14 Dec ~22:00</sub> | <sub>RES24d cloud from 20:57: plan ~20 min + gate ~13 min + push</sub> |
 
 </details>
@@ -321,14 +322,13 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (37)
+## Shipped in the last 48 hours (36)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
-| <sub>`LOOK376`</sub> | <sub>Prototype: Add a machine Done step</sub> | <sub>—</sub> | <sub>14 Dec 20:51</sub> |
 | <sub>`LOOK373`</sub> | <sub>Prototype: LOOK372 follow-ups</sub> | <sub>—</sub> | <sub>14 Dec 20:01</sub> |
 | <sub>`LOOK374`</sub> | <sub>Prototype: Setup tab Pool first</sub> | <sub>—</sub> | <sub>14 Dec 20:01</sub> |
 | <sub>`LOOK375`</sub> | <sub>Prototype: no Issues 0</sub> | <sub>—</sub> | <sub>14 Dec 20:01</sub> |
@@ -376,7 +376,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>4</sub> | <sub>132</sub> | <sub>650</sub> | <sub>843</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>2</sub> | <sub>54</sub> | <sub>309</sub> | <sub>375</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>54</sub> | <sub>308</sub> | <sub>375</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
