@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 17:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 18:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -28,8 +28,8 @@ gantt
   R165 install :done, r165p2, 2026-12-14T16:05, 2026-12-14T16:15
   R165 Live :milestone, r165m, 2026-12-14T16:15, 0m
   section RELEASE-166
-  R166 agents :active, r166p0, 2026-12-14T16:22, 2026-12-14T18:00
-  R166 join :r166p1, 2026-12-14T18:00, 2026-12-14T18:10
+  R166 agents :done, r166p0, 2026-12-14T16:22, 2026-12-14T18:00
+  R166 join :active, r166p1, 2026-12-14T18:00, 2026-12-14T18:10
   R166 ci :r166p2, 2026-12-14T18:10, 2026-12-14T18:45
   R166 merge :r166p3, 2026-12-14T18:45, 2026-12-14T18:50
   R166 install :r166p4, 2026-12-14T18:50, 2026-12-14T19:05
@@ -45,7 +45,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~17:25**</sub> | <sub>[PR #1038](https://github.com/luis-mc/ci-runners-shared-pool/pull/1038)</sub> | <sub>—</sub> |
 
-**RELEASE-163 CI as of 17:55 UTC** · CI 5 workflows: 5 passed
+**RELEASE-163 CI as of 18:05 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -63,7 +63,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP813`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~14:30</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
+| <sub>`CRSP813`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~14:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP809`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~14:45</sub> | <sub>CI 4 workflows: 3 passed, 1 cancelled</sub> |
 | <sub>`CRSP816`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Rejoin RELEASE-163 without LOOK359, refresh e2e weights</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK367`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Repositories page gets List and Issues N inner tabs (port of LOOK366)</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
@@ -102,8 +102,8 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>16:22</sub> | <sub>18:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>18:00</sub> | <sub>18:10</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>16:22</sub> | <sub>18:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>18:00</sub> | <sub>18:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>18:10</sub> | <sub>18:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>18:45</sub> | <sub>18:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>18:50</sub> | <sub>19:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
