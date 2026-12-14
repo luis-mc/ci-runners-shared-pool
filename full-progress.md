@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 08:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 08:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**16**</sub> |
+| <sub>**4**</sub> | <sub>**3**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**17**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -24,6 +24,13 @@ gantt
   R163 merge :r163p3, 2026-12-14T10:20, 2026-12-14T10:25
   R163 install :r163p4, 2026-12-14T10:25, 2026-12-14T10:35
   R163 Live :milestone, r163m, 2026-12-14T10:35, 0m
+  section RELEASE-164
+  R164 agents :active, r164p0, 2026-12-14T08:06, 2026-12-14T09:20
+  R164 join :r164p1, 2026-12-14T09:20, 2026-12-14T09:30
+  R164 ci :r164p2, 2026-12-14T09:30, 2026-12-14T10:00
+  R164 merge :r164p3, 2026-12-14T10:00, 2026-12-14T10:05
+  R164 install :r164p4, 2026-12-14T10:05, 2026-12-14T10:15
+  R164 Live :milestone, r164m, 2026-12-14T10:15, 0m
 ```
 
 ### RELEASE-163 — 80s Terminal, machine schemes, CRT and a compact Look settings
@@ -46,7 +53,31 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK359`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~09:10</sub> | <sub>—</sub> |
-| <sub>`LOOK361`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~09:40</sub> | <sub>—</sub> |
+| <sub>`LOOK361`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~09:40</sub> | <sub>—</sub> |
+
+</details>
+
+### RELEASE-164 — runner page and runner removal fixes
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**14 Dec ~10:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>08:06</sub> | <sub>09:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:30</sub> | <sub>10:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>10:00</sub> | <sub>10:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:05</sub> | <sub>10:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP810`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec ~09:20</sub> | <sub>—</sub> |
+| <sub>`CRSP809`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~09:20</sub> | <sub>—</sub> |
 
 </details>
 
@@ -71,7 +102,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK360`</sub> | <sub>Prototype: Graphs, Text size, Mode and CRT in one compact Look section</sub> | <sub>14 Dec ~08:30</sub> | <sub>local agent: one settings component, 25 min</sub> |
+| <sub>`LOOK363`</sub> | <sub>Prototype: Remove a runner as a wizard (D626)</sub> | <sub>14 Dec ~08:45</sub> | <sub>local agent: runner page + shared Wizard, 30 min</sub> |
 
 </details>
 
@@ -280,13 +311,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (22)
+## Shipped in the last 48 hours (23)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK360`</sub> | <sub>Prototype: Graphs, Text size, Mode and CRT in one compact Look section</sub> | <sub>—</sub> | <sub>14 Dec 08:06</sub> |
 | <sub>`OPS119`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0 (D593)</sub> | <sub>RELEASE-162</sub> | <sub>14 Dec 05:02</sub> |
 | <sub>`OPS120`</sub> | <sub>Pool: wedged container after clean-up; Windows runner reads ProgramData</sub> | <sub>OPS121</sub> | <sub>14 Dec 04:59</sub> |
 | <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 04:59</sub> |
@@ -312,15 +344,15 @@ gantt
 
 </details>
 
-## All tasks by feature (1402)
+## All tasks by feature (1406)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>52</sub> | <sub>294</sub> | <sub>361</sub> | <sub>84%</sub> |
+| <sub>project</sub> | <sub>4</sub> | <sub>131</sub> | <sub>645</sub> | <sub>837</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>52</sub> | <sub>295</sub> | <sub>362</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
