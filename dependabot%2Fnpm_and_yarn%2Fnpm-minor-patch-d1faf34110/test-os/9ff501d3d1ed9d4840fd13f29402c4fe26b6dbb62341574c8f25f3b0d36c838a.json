@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "test-os",
+  "key": "9ff501d3d1ed9d4840fd13f29402c4fe26b6dbb62341574c8f25f3b0d36c838a",
+  "state": "success",
+  "sha": "cc7a27bed5733be23bc06bf3f1a71bf33db33598",
+  "branch": "dependabot/npm_and_yarn/npm-minor-patch-d1faf34110",
+  "seconds": 0.0,
+  "at": "2026-12-14T03:30:44Z"
+}
