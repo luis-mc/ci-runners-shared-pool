@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
@@ -150,6 +151,11 @@ type Backend struct {
 	d   sys.Deps
 	eng Engine
 	cfg Config
+
+	wedged atomic.Bool // the pool container does not answer (OPS120, wedge.go)
+	// wedgeProbe and wedgeProbeFor replace the probe and its limit in tests.
+	wedgeProbe    func(ctx context.Context, name string) (sys.Result, error)
+	wedgeProbeFor time.Duration
 
 	mu        sync.Mutex
 	draining  map[string]bool   // pool name -> a swap waits for idle
@@ -373,7 +379,8 @@ func (b *Backend) stepOut(ctx context.Context, step string, args []string, stdin
 }
 
 func (b *Backend) run(ctx context.Context, args ...string) (sys.Result, error) {
-	return b.eng.Run(ctx, args...)
+	res, err := b.eng.Run(ctx, args...)
+	return b.noteWedge(ctx, args, res, err)
 }
 
 // keyOf reads the image key from an image tag of the form `crsp-pool:<key>`.

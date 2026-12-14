@@ -1669,6 +1669,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/machines/{machineId}/runner-fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How many runners of a size still fit on a machine
+         * @description runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+         */
+        get: operations["getMachineRunnerFit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/machines/{machineId}/redetect": {
         parameters: {
             query?: never;
@@ -2368,6 +2388,46 @@ export interface paths {
          * @description runners R5.4. Without `confirm=true` it answers 409 needs_confirmation naming what goes and the job it waits for.
          */
         delete: operations["deleteRunner"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runners/{runnerId}/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The removal plan of a runner
+         * @description runners R5.4, CRSP810. The fixed list of steps of a removal, each with its state and reason, and step k of n with n fixed at start. It stays readable for ten minutes after the runner record is gone (then `record_gone` is true and the state is done). 404 when no removal is known. To retry a failed or stopped removal, call DELETE on the runner again with `confirm=true`: it resumes this plan.
+         */
+        get: operations["getRunnerRemoval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runners/{runnerId}/removal/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a removal after the current step
+         * @description runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped after the step it is on; DELETE with `confirm=true` resumes it.
+         */
+        post: operations["stopRunnerRemoval"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -8741,6 +8801,47 @@ export interface components {
             disk_floor_gib?: number;
             layers_from_job_needs?: components["schemas"]["LayerNeedsMode"];
         };
+        RemovalStep: {
+            id: string;
+            /**
+             * @description wait for the job, unregister on GitHub, stop the service, delete the service and files, delete the record.
+             * @enum {string}
+             */
+            kind: "wait" | "unregister" | "stop" | "files" | "record";
+            /** @description The registration or runner the step works on. */
+            target: string;
+            /** @enum {string} */
+            state: "waiting" | "running" | "done" | "failed" | "skipped";
+            /** @description Why a step failed or was skipped, or a note on a done one. */
+            reason?: string;
+            /** Format: date-time */
+            started_at?: string;
+            /** Format: date-time */
+            finished_at?: string;
+        };
+        /** @description The removal of one runner (CRSP810, D626): a fixed plan decided at start. `total` never shrinks while it runs. A failed removal keeps what was done; `can_retry` says Retry is offered. */
+        RemovalPlan: {
+            runner_id: string;
+            runner_name: string;
+            /** @enum {string} */
+            state: "running" | "stopping" | "stopped" | "failed" | "done";
+            /** @description The step and why, for a failed or stopped removal. */
+            reason?: string;
+            steps: components["schemas"]["RemovalStep"][];
+            /** @description The 1-based number of the running or failed step; 0 when none. */
+            current: number;
+            total: number;
+            can_stop: boolean;
+            can_retry: boolean;
+            record_gone: boolean;
+            attempt: number;
+            /** Format: date-time */
+            started_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+            /** Format: date-time */
+            finished_at?: string;
+        };
         /**
          * @example {
          *       "id": "r_01JCRSP0001",
@@ -8780,8 +8881,9 @@ export interface components {
             cleanup_pending?: boolean;
             /** @description True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153). */
             can_reregister?: boolean;
-            /** @description True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). */
+            /** @description True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). Never true while the runner is being removed. */
             can_start?: boolean;
+            removal?: components["schemas"]["RemovalPlan"];
             os: components["schemas"]["OS"];
             arch: components["schemas"]["Arch"];
             kind: components["schemas"]["RunnerKind"];
@@ -8839,6 +8941,103 @@ export interface components {
             keep_dependencies?: boolean;
         };
         /**
+         * @description CRSP812. How many runners of one size fit on a machine. `recommended` is the smaller of `fits_more` and the most jobs for the system that waited or ran at the same time over the last 7 days on the pool, at least 1 when `fits_more` is 1 or more; with no job history it is the smaller of `fits_more` and 2.
+         * @example {
+         *       "known": true,
+         *       "size": "medium",
+         *       "os": "linux",
+         *       "kind": "persistent",
+         *       "basis": "measured",
+         *       "need": {
+         *         "cpus": 4,
+         *         "memory_gib": 8
+         *       },
+         *       "held": [
+         *         {
+         *           "size": "medium",
+         *           "count": 1,
+         *           "cpus": 4,
+         *           "memory_gib": 8
+         *         }
+         *       ],
+         *       "reserved_cpus": 4,
+         *       "reserved_memory_gib": 8,
+         *       "capacity_cpus": 12,
+         *       "capacity_memory_gib": 24,
+         *       "fits_more": 2,
+         *       "recommended": 2,
+         *       "reason": "no job history yet",
+         *       "reason_code": "no_job_history"
+         *     }
+         */
+        RunnerFit: {
+            /** @description False while the machine's budget is not known; `fits_more` and the capacity are then left out and nothing is refused. */
+            known: boolean;
+            /** @enum {string} */
+            size: "small" | "medium" | "large" | "xl";
+            os: components["schemas"]["OS"];
+            kind: components["schemas"]["RunnerKind"];
+            /**
+             * @description What the budget rests on; `measuring` until 24 hours of the PC's own use are measured (machines R5.71).
+             * @enum {string}
+             */
+            basis: "measured" | "measuring" | "unknown";
+            /** @description What one runner of the size reserves. */
+            need: {
+                cpus: number;
+                memory_gib: number;
+                /** @description Left out when no disk is declared for the size. */
+                disk_gib?: number;
+            };
+            /** @description The runners on the machine, by size, smallest first. Hidden registrations and failed runners reserve nothing and are not counted. */
+            held: {
+                /** @enum {string} */
+                size: "small" | "medium" | "large" | "xl";
+                count: number;
+                cpus: number;
+                memory_gib: number;
+            }[];
+            reserved_cpus: number;
+            reserved_memory_gib: number;
+            /** @description The CPUs the machine gives runners now. */
+            capacity_cpus?: number;
+            /** @description The memory the machine gives runners now. */
+            capacity_memory_gib?: number;
+            /** @description How many more runners of this size fit in the budget now. */
+            fits_more?: number;
+            recommended?: number;
+            /** @description The recommendation's reason in plain words. */
+            reason: string;
+            /** @enum {string} */
+            reason_code: "no_job_history" | "job_history" | "no_room" | "budget_unknown";
+            /** @description The most jobs for the system that waited or ran at once over the last 7 days. Left out when there is no history. */
+            peak_jobs?: number;
+            /**
+             * @description Set when `fits_more` is 0 - which budget is short. `docker` is the memory of the Docker VM a Windows host shares among its Linux runners.
+             * @enum {string}
+             */
+            short?: "memory" | "cpu" | "both" | "docker";
+            /** @description Set when `fits_more` is 0 - what frees room. */
+            frees?: {
+                /** @enum {string} */
+                kind: "smaller_size" | "remove_runner" | "larger_budget";
+                /**
+                 * @description The smaller size, for `smaller_size`.
+                 * @enum {string}
+                 */
+                size?: "small" | "medium" | "large" | "xl";
+                text: string;
+            }[];
+            /** @description Set when the runners already reserve more than the budget holds, as a budget that shrank would leave them. It only reports; no runner is removed. */
+            over_budget?: {
+                /** @description CPUs above the budget */
+                cpus: number;
+                /** @description GiB above the budget */
+                memory_gib: number;
+                text: string;
+            };
+        };
+        /**
          * @example {
          *       "os": "linux",
          *       "kind": "persistent",
@@ -8856,6 +9055,11 @@ export interface components {
             kind: components["schemas"]["RunnerKind"];
             machine_id: string;
             count: number;
+            /**
+             * @description The size class of the runners. Leave it out for the default class (medium). The request is refused with 409 `runners_do_not_fit`, and nothing is added, when `count` is above what still fits the machine (`getMachineRunnerFit`, CRSP812).
+             * @enum {string}
+             */
+            size?: "small" | "medium" | "large" | "xl";
             labels?: string[];
             /** @description Persistent runners only: keep downloaded dependencies (tool cache, package manager caches, browsers, image layers) between jobs. Default true. Temporary files of each job are always removed (runners R5.90, R5.91). Ignored for an ephemeral runner. */
             keep_dependencies?: boolean;
@@ -14602,6 +14806,36 @@ export interface operations {
             default: components["responses"]["Error"];
         };
     };
+    getMachineRunnerFit: {
+        parameters: {
+            query?: {
+                /** @description The system of the runners. Leave it out for the machine's own system. */
+                os?: components["schemas"]["OS"];
+                /** @description Leave it out for persistent. */
+                kind?: components["schemas"]["RunnerKind"];
+                /** @description The size class. Leave it out for the default class (medium). */
+                size?: "small" | "medium" | "large" | "xl";
+            };
+            header?: never;
+            path: {
+                machineId: components["parameters"]["MachineId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunnerFit"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
     redetectMachine: {
         parameters: {
             query?: never;
@@ -15622,6 +15856,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Runner"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRunnerRemoval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The removal plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalPlan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    stopRunnerRemoval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stopping after the current step. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalPlan"];
                 };
             };
             default: components["responses"]["Error"];

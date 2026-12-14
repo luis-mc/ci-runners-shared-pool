@@ -18,8 +18,11 @@ Branch LOOK357-port-config. Base: main + LOOK352, LOOK354, LOOK355, LOOK356 (joi
 12. e2e specs: committed as spec files (latest rule in agent-common.md), run for the routes touched.
 13. Prototype snap files are read only; nothing copied over the branch.
 
-## Status
-- Join pushed: pending the branch gate.
+## Status (14 Dec 2026, rerun)
+- Branch merged with origin/main (no code changes yet).
+- BLOCKED before code: the owner decisions D596-D600 and D604-D612 (and D625, D629 text) are not in docs/project/content/look/decisions.json on origin/main (the file ends at D80), and no other remote branch holds them (searched every origin LOOK*, CRSP816-integration, CRSP590-work-notes). The Release C plan is also not in docs/ on any branch. The 13 defaults above come from the lost first run and cannot be checked against the decisions.
+- Plan once the decisions are readable: port Pool tabs (item 1-2), moves of addresses (3-5), Go consolepath PoolGithub/PoolImages/PoolCloud (6), D605 --ds-size-row in parts-live-css.test.ts (7), delete RepositoriesList and its 51 part tests under D625 only (8-9), docs and change notes (11).
+- Tests expected to change: parts-live-css.test.ts (D605); RepositoriesList and its org pools, owners, public repositories, sync part tests (D625); consolepath Go tests (new addresses). Any other failing test: report only (D629).
 
 ## Open decisions
 (none yet)

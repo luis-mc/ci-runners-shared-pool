@@ -37,6 +37,16 @@ describe('live store (R5.6)', () => {
     expect(store.getState().overview?.machines[0]?.name).toBe('build-1');
   });
 
+  it('stays paused while it asks the stream again, so the banner does not come and go', () => {
+    const store = started();
+    const first = FakeEventSource.latest();
+    first.fail();
+    expect(store.getState().status).toBe('paused');
+    vi.advanceTimersByTime(1000);
+    expect(FakeEventSource.instances).toHaveLength(2);
+    expect(store.getState().status).toBe('paused');
+  });
+
   it('applies machine, load and job events to the overview', () => {
     const store = started();
     const es = FakeEventSource.latest();

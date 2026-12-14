@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	agentv1 "github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/gen/agent/v1"
@@ -58,4 +59,41 @@ func (c Config) redactor() *redact.Redactor {
 		return c.Redactor
 	}
 	return redact.New()
+}
+
+// listRightRepairer is the backend step that gives the runner accounts their
+// list right on the folders above their runner (runners R5.183, OPS120).
+type listRightRepairer interface {
+	RepairListRights(ctx context.Context) (int, error)
+}
+
+// listRightTimeout bounds the repair at start: the agent must not wait for a
+// slow icacls before it takes work.
+const listRightTimeout = 60 * time.Second
+
+// repairListRightsAtStart is the migration step for installs that exist. The
+// installer sets the access list of the data folder again on every install and
+// update and the grants are gone; this runs to the end before the agent opens
+// its session, so the first job after an update finds the folders listable. It
+// is idempotent and a failure is logged, never fatal.
+func repairListRightsAtStart(ctx context.Context, cfg Config) {
+	var r listRightRepairer
+	if c, ok := cfg.Healer.(listRightRepairer); ok {
+		r = c
+	} else if c, ok := cfg.Runners.(listRightRepairer); ok {
+		r = c
+	}
+	if r == nil {
+		return
+	}
+	cctx, cancel := context.WithTimeout(ctx, listRightTimeout)
+	defer cancel()
+	n, err := r.RepairListRights(cctx)
+	if err != nil && cfg.Logger != nil {
+		cfg.Logger.Warn("list right at start", "err", cfg.redactor().Redact(err.Error()))
+		return
+	}
+	if cfg.Logger != nil && n > 0 {
+		cfg.Logger.Info("list right at start", "runners", n)
+	}
 }

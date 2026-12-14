@@ -90,6 +90,14 @@ func startRecovery(ctx context.Context, logger *slog.Logger, svc *runners.Servic
 					logger.Info("a runner stuck in creating was settled", "runner", n)
 				}
 			}
+			// A removal that no run drives any more ends as failed, never as an endless "removing" (CRSP810).
+			if settled, err := svc.SettleStuckRemovals(ctx, creatingAfter, "recovery"); err != nil && ctx.Err() == nil {
+				logger.Warn("settle removing runners", "err", err)
+			} else {
+				for _, n := range settled {
+					logger.Info("a removal that no run drives was settled", "runner", n)
+				}
+			}
 			// A pause or drain asked during a job takes hold when the job ends.
 			if err := svc.EnforceHolds(ctx); err != nil && ctx.Err() == nil {
 				logger.Warn("runner holds", "err", err)

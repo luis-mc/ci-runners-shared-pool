@@ -21,10 +21,13 @@ func (b *Backend) Listener() *persistent.Control {
 		Listeners: func(ctx context.Context, folder string) ([]int, error) { return b.psPIDs(ctx, scriptListeners, folder) },
 		Workers:   func(ctx context.Context, folder string) ([]int, error) { return b.psPIDs(ctx, scriptWorkers, folder) },
 		StartService: func(ctx context.Context, ref string, _ bool) error {
+			if b.isRemoving(ref) {
+				return fmt.Errorf("start: the service %s is being removed", ref)
+			}
 			return b.psOK(ctx, "start", scriptStartService, map[string]string{"CRSP_SERVICE": ref}, nil)
 		},
 		StopService: func(ctx context.Context, ref string) error {
-			return b.psOK(ctx, "stop", scriptStopService, map[string]string{"CRSP_SERVICE": ref}, nil)
+			return b.stopServiceBounded(ctx, ref)
 		},
 		Sleep: b.d.Sleep,
 	}

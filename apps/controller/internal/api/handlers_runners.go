@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/api/gen"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
@@ -62,7 +63,10 @@ func runnerFail(err error) (int, gen.ErrorEnvelope) {
 	var re *runners.RefusalError
 	var nc *runners.NeedsConfirmation
 	var pub *repos.PublicOffError
+	var fe *runners.FitError
 	switch {
+	case errors.As(err, &fe):
+		return fitRefusal(fe)
 	case errors.As(err, &pub):
 		return http.StatusConflict, gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodePublicRepositoriesOff, Message: pub.Error()}}
 	case errors.As(err, &nc):
@@ -165,6 +169,10 @@ func toGenRunner(v runners.View) gen.Runner {
 	if v.CanStart {
 		yes := true
 		out.CanStart = &yes
+	}
+	if v.Removal != nil {
+		p := toGenRemoval(*v.Removal)
+		out.Removal = &p
 	}
 	if r.RunnerVersion != "" {
 		ver := r.RunnerVersion
@@ -269,6 +277,9 @@ func (s *server) PlanRunners(ctx context.Context, req gen.PlanRunnersRequestObje
 		ar.Labels = *b.Labels
 	}
 	ar.KeepDependencies = b.KeepDependencies
+	if b.Size != nil {
+		ar.Size = string(*b.Size)
+	}
 	p, err := s.opts.Runners.PlanAdd(ctx, ar, actorFrom(ctx))
 	if err != nil {
 		code, body := runnerFail(err)
@@ -337,7 +348,78 @@ func (s *server) DeleteRunner(ctx context.Context, req gen.DeleteRunnerRequestOb
 	}
 	s.opts.Runners.StartRemove(ctx, finish)
 	// The runner is draining now; the machine's name comes with the next list.
-	return gen.DeleteRunner202JSONResponse(toGenRunner(runners.View{Record: r, State: r.State, Reason: r.Reason, MachineName: r.MachineID})), nil
+	v := runners.View{Record: r, State: r.State, Reason: r.Reason, MachineName: r.MachineID}
+	if rp, ok := s.opts.Runners.(removalPlans); ok {
+		if p, err := rp.RemovalPlanOf(ctx, r.ID); err == nil {
+			v.Removal = &p
+		}
+	}
+	return gen.DeleteRunner202JSONResponse(toGenRunner(v)), nil
+}
+
+// removalPlans is the removal plan of a runner (CRSP810); runners.Service has it.
+type removalPlans interface {
+	RemovalPlanOf(ctx context.Context, id string) (runners.RemovalPlan, error)
+	StopRemoval(ctx context.Context, id, actor string) (runners.RemovalPlan, error)
+}
+
+func toGenRemoval(p runners.RemovalPlan) gen.RemovalPlan {
+	out := gen.RemovalPlan{RunnerId: p.RunnerID, RunnerName: p.RunnerName, State: gen.RemovalPlanState(p.State),
+		Current: p.Current, Total: p.Total, CanStop: p.CanStop(), CanRetry: p.CanRetry(), RecordGone: p.RecordGone, Attempt: p.Attempt,
+		Steps: make([]gen.RemovalStep, 0, len(p.Steps))}
+	if p.Reason != "" {
+		why := p.Reason
+		out.Reason = &why
+	}
+	opt := func(t time.Time) *time.Time {
+		if t.IsZero() {
+			return nil
+		}
+		return &t
+	}
+	out.StartedAt, out.UpdatedAt, out.FinishedAt = opt(p.StartedAt), opt(p.UpdatedAt), opt(p.FinishedAt)
+	for _, st := range p.Steps {
+		g := gen.RemovalStep{Id: st.ID, Kind: gen.RemovalStepKind(st.Kind), Target: st.Target, State: gen.RemovalStepState(st.State),
+			StartedAt: opt(st.StartedAt), FinishedAt: opt(st.FinishedAt)}
+		if st.Reason != "" {
+			why := st.Reason
+			g.Reason = &why
+		}
+		out.Steps = append(out.Steps, g)
+	}
+	return out
+}
+
+// GetRunnerRemoval implements GET /api/v1/runners/{runnerId}/removal.
+func (s *server) GetRunnerRemoval(ctx context.Context, req gen.GetRunnerRemovalRequestObject) (gen.GetRunnerRemovalResponseObject, error) {
+	rp, ok := s.opts.Runners.(removalPlans)
+	if !ok || s.opts.Runners == nil {
+		return gen.GetRunnerRemovaldefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
+	}
+	p, err := rp.RemovalPlanOf(ctx, req.RunnerId)
+	if errors.Is(err, runners.ErrNotFound) {
+		return gen.GetRunnerRemovaldefaultJSONResponse{StatusCode: http.StatusNotFound, Body: gen.ErrorEnvelope{Error: gen.ErrorBody{
+			Code: CodeNotFound, Message: "no removal is known for this runner: it was removed more than ten minutes ago, or it never existed"}}}, nil
+	}
+	if err != nil {
+		code, body := runnerFail(err)
+		return gen.GetRunnerRemovaldefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.GetRunnerRemoval200JSONResponse(toGenRemoval(p)), nil
+}
+
+// StopRunnerRemoval implements POST /api/v1/runners/{runnerId}/removal/stop.
+func (s *server) StopRunnerRemoval(ctx context.Context, req gen.StopRunnerRemovalRequestObject) (gen.StopRunnerRemovalResponseObject, error) {
+	rp, ok := s.opts.Runners.(removalPlans)
+	if !ok || s.opts.Runners == nil {
+		return gen.StopRunnerRemovaldefaultJSONResponse{StatusCode: http.StatusNotImplemented, Body: notImplemented()}, nil
+	}
+	p, err := rp.StopRemoval(ctx, req.RunnerId, actorFrom(ctx))
+	if err != nil {
+		code, body := runnerFail(err)
+		return gen.StopRunnerRemovaldefaultJSONResponse{StatusCode: code, Body: body}, nil
+	}
+	return gen.StopRunnerRemoval202JSONResponse(toGenRemoval(p)), nil
 }
 
 // DeleteRunnerRegistration implements DELETE /api/v1/runners/{runnerId}/registration

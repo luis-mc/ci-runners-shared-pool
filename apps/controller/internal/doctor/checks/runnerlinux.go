@@ -22,7 +22,13 @@ func runnerLinux(ctx context.Context, env doctor.Env) []doctor.Finding {
 		}
 		f := doctor.Finding{Check: "runner.linux", Subject: machineSubject(m), Severity: doctor.OK,
 			Title: fmt.Sprintf("%s: %d of %d Linux runners can take a job", m.Name, m.LinuxRunnersUsable, m.LinuxRunners)}
-		if m.LinuxRunnersUsable == 0 {
+		if m.LinuxPoolWedged {
+			// OPS120: the one fix is Docker Desktop; Repair and Remove do not help.
+			f.Severity = doctor.Fail
+			f.Title = fmt.Sprintf("%s takes no Linux job: Docker is stuck", m.Name)
+			f.Detail = "A process in the Linux pool cannot be ended, so the pool container does not answer. Docker still says it is running. Repair on a runner does not help."
+			f.Fix = doctor.Fix{Text: fmt.Sprintf("Restart Docker Desktop on %s (quit it and start it again). crsp starts the Linux runners again by itself afterwards.", m.Name), Link: machineLink(m)}
+		} else if m.LinuxRunnersUsable == 0 {
 			f.Severity = doctor.Fail
 			f.Title = fmt.Sprintf("%s takes no Linux job: all %d Linux runners are failed", m.Name, m.LinuxRunners)
 			f.Detail = "Every Linux runner of this machine is failed or going away, so Linux jobs wait in the queue even when the machine says it takes jobs."

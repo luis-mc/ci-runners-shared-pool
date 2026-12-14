@@ -107,3 +107,18 @@ func LinuxPoolRunners(rs []Record, machineID string) (total, usable int) {
 	}
 	return total, usable
 }
+
+// LinuxPoolWedged is true when a Linux pool runner of the machine failed (or stays not clean) with a
+// reason that says the pool container is stuck (OPS120). wedgeReason tells
+// those reasons; the runners package does not know the container backend.
+func LinuxPoolWedged(rs []Record, machineID string, wedgeReason func(string) bool) bool {
+	for _, r := range rs {
+		if r.MachineID != machineID || !IsPoolRunner(r) || r.OS != "linux" {
+			continue
+		}
+		if wedgeReason(r.Reason) || wedgeReason(r.FailedReason) || wedgeReason(r.UncleanReason) {
+			return true
+		}
+	}
+	return false
+}

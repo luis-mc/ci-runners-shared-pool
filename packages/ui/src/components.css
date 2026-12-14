@@ -10893,7 +10893,8 @@ button.ds-jobslist__row:hover {
   min-inline-size: 14ch;
 }
 @media (min-width: 900px) {
-  .ds-table th:not([data-sortable]) {
+  .ds-table th:not([data-sortable]),
+  .ds-table:not([data-one-line]) th:not([data-sortable]) {
     white-space: nowrap;
   }
 }
