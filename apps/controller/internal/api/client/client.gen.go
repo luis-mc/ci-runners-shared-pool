@@ -3329,6 +3329,30 @@ func (e PlanRepositoryChangesRequestChangesPool) Valid() bool {
 	}
 }
 
+// Defines values for PlanRunnersRequestSize.
+const (
+	PlanRunnersRequestSizeLarge  PlanRunnersRequestSize = "large"
+	PlanRunnersRequestSizeMedium PlanRunnersRequestSize = "medium"
+	PlanRunnersRequestSizeSmall  PlanRunnersRequestSize = "small"
+	PlanRunnersRequestSizeXl     PlanRunnersRequestSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the PlanRunnersRequestSize enum.
+func (e PlanRunnersRequestSize) Valid() bool {
+	switch e {
+	case PlanRunnersRequestSizeLarge:
+		return true
+	case PlanRunnersRequestSizeMedium:
+		return true
+	case PlanRunnersRequestSizeSmall:
+		return true
+	case PlanRunnersRequestSizeXl:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PlanStepAction.
 const (
 	PlanStepActionAddRunner       PlanStepAction = "add_runner"
@@ -5216,6 +5240,168 @@ func (e RunnerClassesInputPreset) Valid() bool {
 	case RunnerClassesInputPresetMemoryHeavy:
 		return true
 	case RunnerClassesInputPresetStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitBasis.
+const (
+	RunnerFitBasisMeasured  RunnerFitBasis = "measured"
+	RunnerFitBasisMeasuring RunnerFitBasis = "measuring"
+	RunnerFitBasisUnknown   RunnerFitBasis = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitBasis enum.
+func (e RunnerFitBasis) Valid() bool {
+	switch e {
+	case RunnerFitBasisMeasured:
+		return true
+	case RunnerFitBasisMeasuring:
+		return true
+	case RunnerFitBasisUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitFreesKind.
+const (
+	LargerBudget RunnerFitFreesKind = "larger_budget"
+	RemoveRunner RunnerFitFreesKind = "remove_runner"
+	SmallerSize  RunnerFitFreesKind = "smaller_size"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitFreesKind enum.
+func (e RunnerFitFreesKind) Valid() bool {
+	switch e {
+	case LargerBudget:
+		return true
+	case RemoveRunner:
+		return true
+	case SmallerSize:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitFreesSize.
+const (
+	RunnerFitFreesSizeLarge  RunnerFitFreesSize = "large"
+	RunnerFitFreesSizeMedium RunnerFitFreesSize = "medium"
+	RunnerFitFreesSizeSmall  RunnerFitFreesSize = "small"
+	RunnerFitFreesSizeXl     RunnerFitFreesSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitFreesSize enum.
+func (e RunnerFitFreesSize) Valid() bool {
+	switch e {
+	case RunnerFitFreesSizeLarge:
+		return true
+	case RunnerFitFreesSizeMedium:
+		return true
+	case RunnerFitFreesSizeSmall:
+		return true
+	case RunnerFitFreesSizeXl:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitHeldSize.
+const (
+	RunnerFitHeldSizeLarge  RunnerFitHeldSize = "large"
+	RunnerFitHeldSizeMedium RunnerFitHeldSize = "medium"
+	RunnerFitHeldSizeSmall  RunnerFitHeldSize = "small"
+	RunnerFitHeldSizeXl     RunnerFitHeldSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitHeldSize enum.
+func (e RunnerFitHeldSize) Valid() bool {
+	switch e {
+	case RunnerFitHeldSizeLarge:
+		return true
+	case RunnerFitHeldSizeMedium:
+		return true
+	case RunnerFitHeldSizeSmall:
+		return true
+	case RunnerFitHeldSizeXl:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitReasonCode.
+const (
+	BudgetUnknown RunnerFitReasonCode = "budget_unknown"
+	JobHistory    RunnerFitReasonCode = "job_history"
+	NoJobHistory  RunnerFitReasonCode = "no_job_history"
+	NoRoom        RunnerFitReasonCode = "no_room"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitReasonCode enum.
+func (e RunnerFitReasonCode) Valid() bool {
+	switch e {
+	case BudgetUnknown:
+		return true
+	case JobHistory:
+		return true
+	case NoJobHistory:
+		return true
+	case NoRoom:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitShort.
+const (
+	RunnerFitShortBoth   RunnerFitShort = "both"
+	RunnerFitShortCpu    RunnerFitShort = "cpu"
+	RunnerFitShortDocker RunnerFitShort = "docker"
+	RunnerFitShortMemory RunnerFitShort = "memory"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitShort enum.
+func (e RunnerFitShort) Valid() bool {
+	switch e {
+	case RunnerFitShortBoth:
+		return true
+	case RunnerFitShortCpu:
+		return true
+	case RunnerFitShortDocker:
+		return true
+	case RunnerFitShortMemory:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitSize.
+const (
+	RunnerFitSizeLarge  RunnerFitSize = "large"
+	RunnerFitSizeMedium RunnerFitSize = "medium"
+	RunnerFitSizeSmall  RunnerFitSize = "small"
+	RunnerFitSizeXl     RunnerFitSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitSize enum.
+func (e RunnerFitSize) Valid() bool {
+	switch e {
+	case RunnerFitSizeLarge:
+		return true
+	case RunnerFitSizeMedium:
+		return true
+	case RunnerFitSizeSmall:
+		return true
+	case RunnerFitSizeXl:
 		return true
 	default:
 		return false
@@ -7307,6 +7493,30 @@ func (e GetMachineJobStatsParamsWindow) Valid() bool {
 	case GetMachineJobStatsParamsWindowN24h:
 		return true
 	case GetMachineJobStatsParamsWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMachineRunnerFitParamsSize.
+const (
+	GetMachineRunnerFitParamsSizeLarge  GetMachineRunnerFitParamsSize = "large"
+	GetMachineRunnerFitParamsSizeMedium GetMachineRunnerFitParamsSize = "medium"
+	GetMachineRunnerFitParamsSizeSmall  GetMachineRunnerFitParamsSize = "small"
+	GetMachineRunnerFitParamsSizeXl     GetMachineRunnerFitParamsSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the GetMachineRunnerFitParamsSize enum.
+func (e GetMachineRunnerFitParamsSize) Valid() bool {
+	switch e {
+	case GetMachineRunnerFitParamsSizeLarge:
+		return true
+	case GetMachineRunnerFitParamsSizeMedium:
+		return true
+	case GetMachineRunnerFitParamsSizeSmall:
+		return true
+	case GetMachineRunnerFitParamsSizeXl:
 		return true
 	default:
 		return false
@@ -11535,7 +11745,13 @@ type PlanRunnersRequest struct {
 
 	// Scope Leave it out to add pool runners (scope `pool`): the user adds runners per machine, never a repository (runners R5.88). For an ephemeral pool request `count` is the number of ephemeral runners that may run at once on the machine (a ceiling, not standing runners; runners R5.92).
 	Scope *RunnerScope `json:"scope,omitempty"`
+
+	// Size The size class of the runners. Leave it out for the default class (medium). The request is refused with 409 `runners_do_not_fit`, and nothing is added, when `count` is above what still fits the machine (`getMachineRunnerFit`, CRSP812).
+	Size *PlanRunnersRequestSize `json:"size,omitempty"`
 }
+
+// PlanRunnersRequestSize The size class of the runners. Leave it out for the default class (medium). The request is refused with 409 `runners_do_not_fit`, and nothing is added, when `count` is above what still fits the machine (`getMachineRunnerFit`, CRSP812).
+type PlanRunnersRequestSize string
 
 // PlanStep defines model for PlanStep.
 type PlanStep struct {
@@ -13566,6 +13782,97 @@ type RunnerEnv struct {
 	RunnerId string           `json:"runner_id"`
 	Vars     []ResolvedEnvVar `json:"vars"`
 }
+
+// RunnerFit CRSP812. How many runners of one size fit on a machine. `recommended` is the smaller of `fits_more` and the most jobs for the system that waited or ran at the same time over the last 7 days on the pool, at least 1 when `fits_more` is 1 or more; with no job history it is the smaller of `fits_more` and 2.
+type RunnerFit struct {
+	// Basis What the budget rests on; `measuring` until 24 hours of the PC's own use are measured (machines R5.71).
+	Basis RunnerFitBasis `json:"basis"`
+
+	// CapacityCpus The CPUs the machine gives runners now.
+	CapacityCpus *int `json:"capacity_cpus,omitempty"`
+
+	// CapacityMemoryGib The memory the machine gives runners now.
+	CapacityMemoryGib *float32 `json:"capacity_memory_gib,omitempty"`
+
+	// FitsMore How many more runners of this size fit in the budget now.
+	FitsMore *int `json:"fits_more,omitempty"`
+
+	// Frees Set when `fits_more` is 0 - what frees room.
+	Frees *[]struct {
+		Kind RunnerFitFreesKind `json:"kind"`
+
+		// Size The smaller size, for `smaller_size`.
+		Size *RunnerFitFreesSize `json:"size,omitempty"`
+		Text string              `json:"text"`
+	} `json:"frees,omitempty"`
+
+	// Held The runners on the machine, by size, smallest first. Hidden registrations and failed runners reserve nothing and are not counted.
+	Held []struct {
+		Count     int               `json:"count"`
+		Cpus      int               `json:"cpus"`
+		MemoryGib float32           `json:"memory_gib"`
+		Size      RunnerFitHeldSize `json:"size"`
+	} `json:"held"`
+	Kind RunnerKind `json:"kind"`
+
+	// Known False while the machine's budget is not known; `fits_more` and the capacity are then left out and nothing is refused.
+	Known bool `json:"known"`
+
+	// Need What one runner of the size reserves.
+	Need struct {
+		Cpus int `json:"cpus"`
+
+		// DiskGib Left out when no disk is declared for the size.
+		DiskGib   *float32 `json:"disk_gib,omitempty"`
+		MemoryGib float32  `json:"memory_gib"`
+	} `json:"need"`
+	Os OS `json:"os"`
+
+	// OverBudget Set when the runners already reserve more than the budget holds, as a budget that shrank would leave them. It only reports; no runner is removed.
+	OverBudget *struct {
+		// Cpus CPUs above the budget
+		Cpus int `json:"cpus"`
+
+		// MemoryGib GiB above the budget
+		MemoryGib float32 `json:"memory_gib"`
+		Text      string  `json:"text"`
+	} `json:"over_budget,omitempty"`
+
+	// PeakJobs The most jobs for the system that waited or ran at once over the last 7 days. Left out when there is no history.
+	PeakJobs *int `json:"peak_jobs,omitempty"`
+
+	// Reason The recommendation's reason in plain words.
+	Reason            string              `json:"reason"`
+	ReasonCode        RunnerFitReasonCode `json:"reason_code"`
+	Recommended       *int                `json:"recommended,omitempty"`
+	ReservedCpus      int                 `json:"reserved_cpus"`
+	ReservedMemoryGib float32             `json:"reserved_memory_gib"`
+
+	// Short Set when `fits_more` is 0 - which budget is short. `docker` is the memory of the Docker VM a Windows host shares among its Linux runners.
+	Short *RunnerFitShort `json:"short,omitempty"`
+	Size  RunnerFitSize   `json:"size"`
+}
+
+// RunnerFitBasis What the budget rests on; `measuring` until 24 hours of the PC's own use are measured (machines R5.71).
+type RunnerFitBasis string
+
+// RunnerFitFreesKind defines model for RunnerFit.Frees.Kind.
+type RunnerFitFreesKind string
+
+// RunnerFitFreesSize The smaller size, for `smaller_size`.
+type RunnerFitFreesSize string
+
+// RunnerFitHeldSize defines model for RunnerFit.Held.Size.
+type RunnerFitHeldSize string
+
+// RunnerFitReasonCode defines model for RunnerFit.ReasonCode.
+type RunnerFitReasonCode string
+
+// RunnerFitShort Set when `fits_more` is 0 - which budget is short. `docker` is the memory of the Docker VM a Windows host shares among its Linux runners.
+type RunnerFitShort string
+
+// RunnerFitSize defines model for RunnerFit.Size.
+type RunnerFitSize string
 
 // RunnerJobStats defines model for RunnerJobStats.
 type RunnerJobStats struct {
@@ -15612,6 +15919,21 @@ type ResumeMachineParams struct {
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
+// GetMachineRunnerFitParams defines parameters for GetMachineRunnerFit.
+type GetMachineRunnerFitParams struct {
+	// Os The system of the runners. Leave it out for the machine's own system.
+	Os *OS `form:"os,omitempty" json:"os,omitempty"`
+
+	// Kind Leave it out for persistent.
+	Kind *RunnerKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Size The size class. Leave it out for the default class (medium).
+	Size *GetMachineRunnerFitParamsSize `form:"size,omitempty" json:"size,omitempty"`
+}
+
+// GetMachineRunnerFitParamsSize defines parameters for GetMachineRunnerFit.
+type GetMachineRunnerFitParamsSize string
+
 // ListNoticesParams defines parameters for ListNotices.
 type ListNoticesParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -17607,6 +17929,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 	ResumeMachine(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetMachineRunnerFit How many runners of a size still fit on a machine
+	//
+	// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+	GetMachineRunnerFit(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RemoveRunnerLeftoversWithBody Remove runner leftovers no controller owns
 	//
@@ -22576,6 +22905,23 @@ func (c *Client) RestartMachineService(ctx context.Context, machineId MachineId,
 // Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 func (c *Client) ResumeMachine(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewResumeMachineRequest(c.Server, machineId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetMachineRunnerFit How many runners of a size still fit on a machine
+//
+// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+func (c *Client) GetMachineRunnerFit(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineRunnerFitRequest(c.Server, machineId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -34050,6 +34396,91 @@ func NewResumeMachineRequest(server string, machineId MachineId, params *ResumeM
 	return req, nil
 }
 
+// NewGetMachineRunnerFitRequest constructs an http.Request for the GetMachineRunnerFit method
+func NewGetMachineRunnerFitRequest(server string, machineId MachineId, params *GetMachineRunnerFitParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-fit", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Os != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "os", *params.Os, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "kind", *params.Kind, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Size != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "size", *params.Size, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRemoveRunnerLeftoversRequest calls the generic RemoveRunnerLeftovers builder with application/json body
 func NewRemoveRunnerLeftoversRequest(server string, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -42730,6 +43161,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 	ResumeMachineWithResponse(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*ResumeMachineResponse, error)
+
+	// GetMachineRunnerFitWithResponse How many runners of a size still fit on a machine
+	//
+	// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+	GetMachineRunnerFitWithResponse(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*GetMachineRunnerFitResponse, error)
 
 	// RemoveRunnerLeftoversWithBodyWithResponse Remove runner leftovers no controller owns
 	//
@@ -52040,6 +52480,54 @@ func (r ResumeMachineResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ResumeMachineResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetMachineRunnerFitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerFit
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineRunnerFitResponse) GetJSON200() *RunnerFit {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineRunnerFitResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineRunnerFitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineRunnerFitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineRunnerFitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineRunnerFitResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -62875,6 +63363,21 @@ func (c *ClientWithResponses) ResumeMachineWithResponse(ctx context.Context, mac
 	return ParseResumeMachineResponse(rsp)
 }
 
+// GetMachineRunnerFitWithResponse How many runners of a size still fit on a machine
+//
+// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+func (c *ClientWithResponses) GetMachineRunnerFitWithResponse(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*GetMachineRunnerFitResponse, error) {
+	rsp, err := c.GetMachineRunnerFit(ctx, machineId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineRunnerFitResponse(rsp)
+}
+
 // RemoveRunnerLeftoversWithBodyWithResponse Remove runner leftovers no controller owns
 //
 // doctor R5.48 (OPS33). Removes the named items from the machine through its agent: the service by its exact name, the folder, the local account and the download. Only items the latest doctor scan of this machine listed and that this controller still does not own are removed; anything owned, or outside the crsp runners folders, is refused. The agent needs administrator rights. Each item has its own result; a partial failure answers 200 with the failed items in `results`.
@@ -71283,6 +71786,39 @@ func ParseResumeMachineResponse(rsp *http.Response) (*ResumeMachineResponse, err
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest Machine
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetMachineRunnerFitResponse parses an HTTP response from a GetMachineRunnerFitWithResponse call
+func ParseGetMachineRunnerFitResponse(rsp *http.Response) (*GetMachineRunnerFitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineRunnerFitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerFit
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

@@ -63,6 +63,9 @@ type Service struct {
 	// repository with the pool on, until every pool repository gets its own
 	// registration (OPS23). Nil, or an error, refuses such a plan.
 	DefaultScope func(ctx context.Context) (Scope, error)
+	// RoomSource gives the saved size table, the machine's budget and the job history
+	// the room check reads (CRSP812). Nil means no add is checked for room.
+	RoomSource FitSource
 	// Drain settings; the idle check and clock are replaceable for tests.
 	Poll, WarnAfter, DrainTimeout time.Duration
 	Sleep                         func(ctx context.Context, d time.Duration) error
@@ -192,6 +195,9 @@ type AddRequest struct {
 	// PoolLevel is set when the request named no scope and the service chose
 	// one; the runners then carry the pool label too.
 	PoolLevel bool
+	// Size is the size class of the runners asked for; empty is the default
+	// class. The room check reads it (CRSP812).
+	Size string
 	// KeepDependencies is the persistent runner's setting (runners R5.90); nil
 	// means on. It is ignored for an ephemeral runner.
 	KeepDependencies *bool
@@ -353,6 +359,9 @@ func (s *Service) PlanAdd(ctx context.Context, req AddRequest, actor string) (Pl
 	if err := s.checkSlotCap(ctx, m, req); err != nil {
 		return Plan{}, err
 	}
+	if err := s.checkFit(ctx, m, req); err != nil {
+		return Plan{}, err
+	}
 	specs, err := s.addSpecs(ctx, m, req)
 	if err != nil {
 		return Plan{}, err
@@ -422,6 +431,10 @@ func (s *Service) addSpecs(ctx context.Context, m Machine, req AddRequest) ([]Ad
 	if err != nil {
 		return nil, refuse("%v", err)
 	}
+	size, err := ParseSize(req.Size)
+	if err != nil {
+		return nil, refuse("%v", err)
+	}
 	keep := req.KeepDependencies == nil || *req.KeepDependencies
 	taken := map[string]bool{}
 	var out []AddSpec
@@ -432,7 +445,7 @@ func (s *Service) addSpecs(ctx context.Context, m Machine, req AddRequest) ([]Ad
 		}
 		out = append(out, AddSpec{Name: name, MachineID: m.ID, OS: req.OS, Arch: m.Arch, Kind: req.Kind,
 			Backend: string(be.Name), Labels: labels, Scope: req.Scope, Symlink: m.Symlink, MaxParallel: m.MaxParallel(),
-			KeepDependencies: keep && req.Kind == "persistent"})
+			KeepDependencies: keep && req.Kind == "persistent", SizeClass: size})
 	}
 	return out, nil
 }
