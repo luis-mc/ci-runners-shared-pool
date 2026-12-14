@@ -3377,3 +3377,30 @@ The words of the runner model (owner D87 to D100, D646 to D652): Linux jobs run 
 |---|---|
 | Setup tab row | Pool · Repositories · Machines · Runners (Pool configuration is retired as a name) |
 | Pool page head | Pool · Where the jobs of your repositories run. · tab row label Pool sections |
+
+### AWS machines words (LOOK380, D669)
+
+Two ways to use AWS, drawn so the owner can pick one. Both run in the owner's own AWS account.
+
+| Where | Words |
+|---|---|
+| Cloud connectors, section | AWS overflow |
+| Cloud connectors, AWS overflow lead | When no crsp machine can take a job, crsp starts one AWS machine for that job. The machine takes the job, then it is ended: nothing is kept and nothing runs while there is no job. You pay AWS for the minutes it ran. |
+| Connect steps (label How to connect AWS) | In AWS, open IAM and create a role that trusts crsp. Use the external ID below. · Give the role the permission to start and end EC2 instances that carry the tag crsp-controller. · Paste the role ARN below and press Connect AWS. |
+| Connect fields | External ID (a copy block, built at run time) · Role ARN. Help: It looks like arn:aws:iam::123456789012:role/crsp-overflow, with your own 12 digit account number. |
+| Connect buttons and states | Connect AWS · Connecting · Disconnect AWS · Status not connected, connected · Facts Status, Account, Role ARN, Spent this month |
+| Wrong ARN | That is not a role ARN. It looks like arn:aws:iam::<12 digits>:role/<name>. |
+| Disconnect question | Title Disconnect AWS? Lines: crsp ends every overflow machine it started and forgets the role. · Jobs then go to the next target. The role stays in your AWS account until you delete it there. Button Disconnect AWS, busy Disconnecting |
+| Limits, pane | Limits |
+| Limits, fields | Region (help: Where the machines start. Pick the region nearest to your repositories.) · Machine for small, medium and large jobs (help: The instance type that runs a job of this size.; choices read c7i.xlarge (4 CPUs, 8 GB, $0.18 an hour)) · Most machines at once (help: When this many are running, a job waits for the next target.) · Most money a month, USD (help: In dollars. crsp starts no new machine once the month has spent this much.) · Order against GitHub-hosted (help: Which target a waiting job tries first.) choices Try AWS first, then GitHub-hosted · Try GitHub-hosted first, then AWS |
+| Limits, save | AWS overflow saved. · Unsaved change · Saving · Could not save. {reason} · Cancel · Save |
+| Overflow machines now | Pane Overflow machines now. Columns Job · Size · Instance type · State (starting, running, ending) · Age · Cost so far. Under it: Each one is a virtual machine for one job. Nothing is kept between jobs. |
+| Overflow machines, empty | No overflow machine is running. · A machine appears here when a job waits and no crsp machine can take it. |
+| Add a machine, way | Cloud machine (AWS), beside Run a command, This PC, Over SSH, Installer file. The System question is not asked: the image sets it. |
+| Cloud machine, step 1 | Lead: crsp starts an EC2 instance in your AWS account. It joins the pool like any machine and keeps its caches between jobs. It runs, and AWS bills it by the hour, until you stop it. Pane Cloud machine. Fields Region (Where the instance starts.) · Operating system image (The system the instance boots. Its architecture picks the sizes below.) · Size (The instance type, with its CPUs, memory and price.) · How many (Each one is a machine of its own. From 1 to 10.) |
+| Cloud machine, not connected | AWS is not connected. Connect it once, then add cloud machines here. Link Open Cloud connectors. Next says: Connect AWS first, in Setup > Pool > Cloud connectors. · Enter a count from 1 to 10. |
+| Cloud machine, Review | Guide: Check the instance and what it costs, then start it. Nothing is started yet. Facts Region · Image · Size ({n} x {type} ({c} CPUs, {g} GB each)) · Cost while it runs ({price} an hour) · How it joins (crsp starts it with the join command in its start-up data). Line: Next crsp starts the instance in AWS with the join command in its start-up data. Nothing runs in AWS before you press the button. Primary Start the instance, busy Starting in AWS |
+| Cloud machine, Joining | Guide: crsp starts the instance in AWS and waits for its agent to join. Lines: Starting the instance in AWS. · The instance is starting. The agent on it joins the pool by itself. Steps: Starting the instance in AWS · Agent joining · Runners created · Machine ready |
+| Cloud machine, Done | The machine joined the pool. Facts Name · System · CPU · Memory · Instance ({n} x {type} in {region}) · Cost ({price} an hour). Note: It keeps running and costs money until you end it. To stop it, terminate {ids} in the AWS console, or remove the machine in Machines. |
+| Cloud machine, Stopped | Stopped. The instance is ended in AWS and no machine joined. Start again to try once more. |
+| Help topic | Title AWS machines: pay per job, or always on. Intro: Two ways to use AWS. Both run in your own AWS account. Headings AWS overflow: pay per job · Cloud machine: always on. Overflow: crsp starts one machine for one waiting job and ends it when the job ends. Cost: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits. Caches: none are kept. Every job starts on a clean machine. Best for: a few jobs now and then, when your own machines are full or off. Cloud machine: crsp starts an instance that joins the pool like any machine and stays until you stop it. Cost: by the hour, all the time it exists, with or without jobs. Caches: they stay warm between jobs, so builds start faster. Best for: steady work that needs a bigger or different machine than yours. Links Open Cloud connectors · Add a machine |

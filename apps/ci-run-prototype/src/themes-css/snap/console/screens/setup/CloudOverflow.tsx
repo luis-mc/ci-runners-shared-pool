@@ -6,6 +6,7 @@ import { unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { Load } from '../common';
+import { AwsOverflowSection } from './AwsOverflow';
 import { completeTargets, OverflowForm, waitWords } from '../settings/Overflow';
 
 export function CloudOverflowPage() {
@@ -36,6 +37,8 @@ export function CloudOverflowPage() {
           </>
         )}
       </Load>
+      {/* LOOK380 (D669): the per-job AWS way. The other way, a machine that stays, is in Add a machine. */}
+      <AwsOverflowSection />
     </>
   );
 }

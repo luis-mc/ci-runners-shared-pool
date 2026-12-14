@@ -17,6 +17,7 @@ import {
   Facts,
   LinkButton,
   Message,
+  SelectField,
   ChoiceChips,
   FieldGrid,
   NumberField,
@@ -39,6 +40,14 @@ import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
 import { fileNameOf, saveBlob } from '../../api/download';
 import { Ask } from '../common';
 import { TIMING } from '../../timing';
+import {
+  awsDelete,
+  awsGet,
+  awsPost,
+  perHour,
+  type AwsCatalog,
+  type AwsLaunch,
+} from '../setup/awsApi';
 
 type JoinCode = Schemas['JoinCode'];
 type Machine = Schemas['Machine'];
@@ -46,14 +55,15 @@ type OS = Schemas['OS'];
 type Progress = NonNullable<JoinCode['progress']>;
 type Method = 'copy' | 'ssh' | 'download';
 type ThisPc = Schemas['ThisPc'];
-type Target = 'this-pc' | 'other';
+type Target = 'this-pc' | 'other' | 'cloud';
 
-type Way = 'command' | 'this-pc' | 'ssh' | 'installer';
+type Way = 'command' | 'this-pc' | 'ssh' | 'installer' | 'cloud';
 const WAY_LABELS: readonly { value: Way; label: string }[] = [
   { value: 'command', label: 'Run a command' },
   { value: 'this-pc', label: 'This PC' },
   { value: 'ssh', label: 'Over SSH' },
   { value: 'installer', label: 'Installer file' },
+  { value: 'cloud', label: 'Cloud machine (AWS)' },
 ];
 
 /** The note under the join way, per system (prototype Add a machine, pane 2). */
@@ -83,6 +93,33 @@ export const ADD_MACHINE_GUIDE = [
 ] as const;
 const TTL_MINUTES = 15;
 
+/** LOOK380 (D669): the words of Cloud machine (AWS), the way that keeps an EC2 instance in the pool (content.md, Cloud machine words). */
+export const CLOUD_WORDS = {
+  lead: 'crsp starts an EC2 instance in your AWS account. It joins the pool like any machine and keeps its caches between jobs. It runs, and AWS bills it by the hour, until you stop it.',
+  paneTitle: 'Cloud machine',
+  notConnected: 'AWS is not connected. Connect it once, then add cloud machines here.',
+  region: 'Region',
+  regionHelp: 'Where the instance starts.',
+  image: 'Operating system image',
+  imageHelp: 'The system the instance boots. Its architecture picks the sizes below.',
+  size: 'Size',
+  sizeHelp: 'The instance type, with its CPUs, memory and price.',
+  count: 'How many',
+  countHelp: 'Each one is a machine of its own. From 1 to 10.',
+  reviewNext: 'Next crsp starts the instance in AWS with the join command in its start-up data. Nothing runs in AWS before you press the button.',
+  making: 'Starting the instance in AWS.',
+  joining: 'The instance is starting. The agent on it joins the pool by itself.',
+  stopped: 'The instance is ended in AWS and no machine joined.',
+  cost: 'Cost',
+  terminate: (ids: readonly string[]) =>
+    `It keeps running and costs money until you end it. To stop it, terminate ${ids.join(', ')} in the AWS console, or remove the machine in Machines.`,
+  review: 'Cost while it runs',
+  startLabel: 'Start the instance',
+  startBusy: 'Starting in AWS',
+  guideReview: 'Check the instance and what it costs, then start it. Nothing is started yet.',
+  guideJoining: 'crsp starts the instance in AWS and waits for its agent to join.',
+} as const;
+
 /** RES3: the three live steps of a join, in order, and the words the page says for each. */
 export const PROGRESS_STEPS: readonly { id: Progress; name: string }[] = [
   { id: 'waiting', name: 'Waiting for the agent' },
@@ -102,11 +139,33 @@ export function stepsDone(at: Progress): number {
   return at === 'waiting' ? 0 : PROGRESS_STEPS.findIndex((p) => p.id === at) + 1;
 }
 
-function ProgressSteps({ at }: { at: Progress }) {
-  const done = stepsDone(at);
+/** LOOK380 (D669): the four live steps of a cloud machine, in order. The instance starts first, then the agent joins. */
+export const CLOUD_STEPS: readonly { id: AwsLaunch['state']; name: string }[] = [
+  { id: 'launching', name: 'Starting the instance in AWS' },
+  { id: 'connecting', name: 'Agent joining' },
+  { id: 'runners', name: 'Runners created' },
+  { id: 'ready', name: 'Machine ready' },
+];
+
+/** How many of the cloud steps are done for a launch state. */
+export function cloudStepsDone(state: AwsLaunch['state']): number {
+  const i = CLOUD_STEPS.findIndex((p) => p.id === state);
+  return i < 0 ? 0 : state === 'ready' ? CLOUD_STEPS.length : i;
+}
+
+function ProgressSteps({
+  at,
+  steps = PROGRESS_STEPS,
+  doneCount,
+}: {
+  at: Progress;
+  steps?: readonly { id: string; name: string }[];
+  doneCount?: number;
+}) {
+  const done = doneCount ?? stepsDone(at);
   return (
     <Facts
-      items={PROGRESS_STEPS.map((p, i) => ({
+      items={steps.map((p, i) => ({
         name: p.name,
         value:
           i < done ? (
@@ -200,6 +259,13 @@ export function AddMachineWizard({ onDone }: Props) {
   const [target, setTarget] = useState<Target>('other');
   // LOOK368 (D91): the one question at Done, Yes preselected.
   const [containers, setContainers] = useState(true);
+  // LOOK380 (D669): a cloud machine, the way that starts an EC2 instance in the owner's AWS account and keeps it.
+  const [catalog, setCatalog] = useState<AwsCatalog | undefined>(undefined);
+  const [region, setRegion] = useState('');
+  const [image, setImage] = useState('');
+  const [instanceType, setInstanceType] = useState('');
+  const [count, setCount] = useState(1);
+  const [launch, setLaunch] = useState<AwsLaunch | undefined>(undefined);
   const known = useRef<Set<string>>(new Set());
   const live = useRef(false);
 
@@ -236,6 +302,15 @@ export function AddMachineWizard({ onDone }: Props) {
         const pc = await unwrap(client.GET('/api/v1/this-pc')).catch(() => undefined);
         if (!on) return;
         setThisPc(pc);
+        // An older controller has no AWS answer: the wizard then offers no cloud machine.
+        const aws = await awsGet<AwsCatalog>(client, '/api/v1/aws/catalog').catch(() => undefined);
+        if (!on) return;
+        if (aws) {
+          setCatalog(aws);
+          setRegion((r) => r || aws.default_region);
+          setImage((i) => i || aws.images[0]?.id || '');
+          setInstanceType((t) => t || aws.types[1]?.id || aws.types[0]?.id || '');
+        }
         // LOOK372 (D648): opened for a system (`?os=`), the wizard stays on another machine of that system.
         if (pc?.can_add && !params.get('os')) {
           setTarget('this-pc');
@@ -317,8 +392,56 @@ export function AddMachineWizard({ onDone }: Props) {
     return () => clearInterval(timer);
   }, [phase, target, client, finish, onDone]);
 
+  // LOOK380: Cloud machine. One press starts the instance; the page then follows it until the agent has joined.
+  const cloudImage = catalog?.images.find((i) => i.id === image);
+  const cloudType = catalog?.types.find((t) => t.id === instanceType);
+  const startCloud = async () => {
+    setStep(2);
+    setPhase('running');
+    setProgress('waiting');
+    live.current = true;
+    try {
+      const made = await awsPost<AwsLaunch>(client, '/api/v1/aws/machines', {
+        region,
+        image,
+        type: instanceType,
+        count,
+      });
+      setLaunch(made);
+    } catch (e) {
+      live.current = false;
+      setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
+      setStep(3);
+      setPhase('failed');
+    }
+  };
+
+  useEffect(() => {
+    if (phase !== 'running' || target !== 'cloud' || !launch) return;
+    const timer = setInterval(() => {
+      void awsGet<AwsLaunch>(client, `/api/v1/aws/machines/${launch.id}`)
+        .then((l) => {
+          if (!live.current) return;
+          setLaunch(l);
+          if (l.state === 'ready') {
+            live.current = false;
+            setStep(3);
+            setPhase('done');
+          }
+        })
+        .catch(() => undefined);
+    }, TIMING.joinPollMs);
+    return () => clearInterval(timer);
+  }, [phase, target, launch, client]);
+
   // Planning: the install command for the chosen system.
   const toReview = async () => {
+    if (target === 'cloud') {
+      // A cloud machine has no install command: the instance starts with the join command in its start-up data.
+      setStep(1);
+      setPhase('ready-to-review');
+      return;
+    }
     setStep(1);
     setPhase('planning');
     try {
@@ -469,6 +592,20 @@ export function AddMachineWizard({ onDone }: Props) {
   }, [phase, created, client, finish, onDone]);
 
   const stop = async () => {
+    if (target === 'cloud') {
+      // The instance is ended in AWS and no machine joins.
+      live.current = false;
+      setStopping(true);
+      try {
+        if (launch) await awsDelete(client, `/api/v1/aws/machines/${launch.id}`);
+      } catch {
+        // It may already be gone.
+      }
+      setStopping(false);
+      setStep(3);
+      setPhase('stopped');
+      return;
+    }
     if (!created) {
       // Add this PC has no join code to withdraw: stopping ends the wait.
       live.current = false;
@@ -506,6 +643,7 @@ export function AddMachineWizard({ onDone }: Props) {
     setDownloadError(undefined);
     setFileName(undefined);
     setIdentity('');
+    setLaunch(undefined);
     live.current = false;
     setStep(0);
     setPhase('first-run');
@@ -516,6 +654,17 @@ export function AddMachineWizard({ onDone }: Props) {
     if (target === 'this-pc') {
       setStep(1);
       setPhase('ready-to-review');
+      return;
+    }
+    if (target === 'cloud') {
+      const problems: string[] = [];
+      if (!catalog?.connected)
+        problems.push('Connect AWS first, in Setup > Pool > Cloud connectors.');
+      if (!Number.isInteger(count) || count < 1 || count > 10)
+        problems.push('Enter a count from 1 to 10.');
+      setErrors(problems);
+      if (problems.length) return;
+      await toReview();
       return;
     }
     if (method === 'ssh') {
@@ -530,37 +679,62 @@ export function AddMachineWizard({ onDone }: Props) {
   };
   const usingSsh = method === 'ssh';
   const addingThisPc = target === 'this-pc';
+  const addingCloud = target === 'cloud';
   const way: Way = addingThisPc
     ? 'this-pc'
-    : method === 'copy'
+    : addingCloud
+      ? 'cloud'
+      : method === 'copy'
       ? 'command'
       : method === 'ssh'
         ? 'ssh'
         : 'installer';
   const pickWay = (v: string) => {
     if (v === 'this-pc') setTarget('this-pc');
+    else if (v === 'cloud') setTarget('cloud');
     else {
       setTarget('other');
       setMethod(v === 'command' ? 'copy' : v === 'ssh' ? 'ssh' : 'download');
     }
   };
-  const ways = WAY_LABELS.filter((w) => w.value !== 'this-pc' || thisPc?.can_add);
+  const ways = WAY_LABELS.filter(
+    (w) => (w.value !== 'this-pc' || thisPc?.can_add) && (w.value !== 'cloud' || catalog),
+  );
+  const cloudFacts = [
+    { name: 'Region', value: region },
+    {
+      name: 'Image',
+      value: cloudImage ? `${cloudImage.name}, ${cloudImage.arch}` : '',
+    },
+    {
+      name: 'Size',
+      value: cloudType
+        ? `${count} x ${cloudType.id} (${cloudType.cpus} CPUs, ${cloudType.gb} GB each)`
+        : '',
+    },
+    {
+      name: CLOUD_WORDS.review,
+      value: cloudType ? perHour(cloudType.usd_per_hour * count) : '',
+    },
+  ];
   let body;
   if (step === 0) {
     body = (
       <Stack>
         {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
         <FieldGrid>
-          <ChoiceChips
-            label="System"
-            value={os}
-            onChange={(v) => setOs(v as OS)}
-            choices={[
-              { value: 'linux', label: 'Linux' },
-              { value: 'macos', label: 'macOS' },
-              { value: 'windows', label: 'Windows' },
-            ]}
-          />
+          {addingCloud ? null : (
+            <ChoiceChips
+              label="System"
+              value={os}
+              onChange={(v) => setOs(v as OS)}
+              choices={[
+                { value: 'linux', label: 'Linux' },
+                { value: 'macos', label: 'macOS' },
+                { value: 'windows', label: 'Windows' },
+              ]}
+            />
+          )}
           <ChoiceChips
             label="How it joins"
             value={way}
@@ -579,9 +753,77 @@ export function AddMachineWizard({ onDone }: Props) {
             This PC runs the controller. It joins the pool by itself: no join code, no
             command and no installer.
           </Text>
+        ) : addingCloud ? (
+          <Text>{CLOUD_WORDS.lead}</Text>
         ) : (
           <Text>{systemNote(os)}</Text>
         )}
+        {addingCloud && catalog ? (
+          <Pane title={CLOUD_WORDS.paneTitle}>
+            <Stack>
+              <ErrorSummary errors={errors} />
+              {catalog.connected ? null : (
+                <Message
+                  tone="needs-you"
+                  action={
+                    <LinkButton to="/pool/configuration/cloud">Open Cloud connectors</LinkButton>
+                  }
+                >
+                  {CLOUD_WORDS.notConnected}
+                </Message>
+              )}
+              <FieldGrid>
+                <SelectField
+                  label={CLOUD_WORDS.region}
+                  help={CLOUD_WORDS.regionHelp}
+                  value={region}
+                  choices={catalog.regions.map((r) => ({
+                    value: r.id,
+                    label: `${r.name}, ${r.id}`,
+                  }))}
+                  onChange={setRegion}
+                />
+                <SelectField
+                  label={CLOUD_WORDS.image}
+                  help={CLOUD_WORDS.imageHelp}
+                  value={image}
+                  choices={catalog.images.map((i) => ({
+                    value: i.id,
+                    label: `${i.name}, ${i.arch}`,
+                  }))}
+                  onChange={(v) => {
+                    setImage(v);
+                    // An Arm image needs an Arm size and an x64 image an x64 size.
+                    const arch = catalog.images.find((i) => i.id === v)?.arch;
+                    const now = catalog.types.find((t) => t.id === instanceType);
+                    if (arch && now?.arch !== arch)
+                      setInstanceType(catalog.types.find((t) => t.arch === arch)?.id ?? '');
+                  }}
+                />
+                <SelectField
+                  label={CLOUD_WORDS.size}
+                  help={CLOUD_WORDS.sizeHelp}
+                  value={instanceType}
+                  choices={catalog.types
+                    .filter((t) => !cloudImage || t.arch === cloudImage.arch)
+                    .map((t) => ({
+                      value: t.id,
+                      label: `${t.id} (${t.cpus} CPUs, ${t.gb} GB, ${perHour(t.usd_per_hour)})`,
+                    }))}
+                  onChange={setInstanceType}
+                />
+                <NumberField
+                  label={CLOUD_WORDS.count}
+                  help={CLOUD_WORDS.countHelp}
+                  value={count}
+                  min={1}
+                  max={10}
+                  onChange={setCount}
+                />
+              </FieldGrid>
+            </Stack>
+          </Pane>
+        ) : null}
         {usingSsh ? (
           <Pane title="Sign in over SSH">
             <Stack>
@@ -636,18 +878,22 @@ export function AddMachineWizard({ onDone }: Props) {
       <Stack>
         <Facts
           items={[
-            { name: 'System', value: OS_LABEL[os] },
+            ...(addingCloud
+              ? cloudFacts
+              : [{ name: 'System', value: OS_LABEL[os] }]),
             {
               name: 'How it joins',
               value: addingThisPc
                 ? 'This PC, no join code or command'
-                : usingSsh
+                : addingCloud
+                  ? 'crsp starts it with the join command in its start-up data'
+                  : usingSsh
                   ? `Over SSH as ${user} on ${host}`
                   : method === 'download'
                     ? 'A downloaded installer'
                     : 'A copied command',
             },
-            ...(addingThisPc
+            ...(addingThisPc || addingCloud
               ? []
               : [
                   {
@@ -660,7 +906,9 @@ export function AddMachineWizard({ onDone }: Props) {
         <Text>
           {addingThisPc
             ? 'The controller on this PC adds it to the pool within a minute.'
-            : usingSsh
+            : addingCloud
+              ? CLOUD_WORDS.reviewNext
+              : usingSsh
               ? 'crsp signs in once with your key and runs the install command.'
               : method === 'download'
                 ? 'Next you get an installer file with the join code in it.'
@@ -672,6 +920,17 @@ export function AddMachineWizard({ onDone }: Props) {
         {downloadError ? (
           <Message tone="problem">Could not make the installer. {downloadError}</Message>
         ) : null}
+      </Stack>
+    );
+  } else if (step === 2 && addingCloud) {
+    body = (
+      <Stack>
+        <Text>{launch ? CLOUD_WORDS.joining : CLOUD_WORDS.making}</Text>
+        <ProgressSteps
+          at="waiting"
+          steps={CLOUD_STEPS}
+          doneCount={launch ? cloudStepsDone(launch.state) : 0}
+        />
       </Stack>
     );
   } else if (step === 2 && addingThisPc) {
@@ -732,14 +991,33 @@ export function AddMachineWizard({ onDone }: Props) {
           Stopped.{' '}
           {addingThisPc
             ? 'No machine joined.'
-            : 'The join code is withdrawn and no machine joined.'}{' '}
+            : addingCloud
+              ? CLOUD_WORDS.stopped
+              : 'The join code is withdrawn and no machine joined.'}{' '}
           Start again to try once more.
         </Message>
       ) : (
         <Stack>
           <Message tone="done">The machine joined the pool.</Message>
+          {addingCloud && launch ? (
+            <>
+              <InlineFacts
+                items={[
+                  { name: 'Name', value: launch.names.join(', ') },
+                  { name: 'System', value: `${cloudImage?.os === 'windows' ? 'Windows' : 'Linux'} ${launch.arch}` },
+                  { name: 'CPU', value: `${launch.cpus} CPUs each` },
+                  { name: 'Memory', value: `${launch.gb} GB each` },
+                  { name: 'Instance', value: `${launch.count} x ${launch.instance_type} in ${launch.region}` },
+                  { name: CLOUD_WORDS.cost, value: perHour(launch.usd_per_hour) },
+                ]}
+              />
+              <Message tone="note">
+                {CLOUD_WORDS.terminate(launch.instance_ids)}
+              </Message>
+            </>
+          ) : null}
           {/* LOOK376: the machine first, in the compact facts the machine page uses; then what it can run. */}
-          {machine ? (
+          {addingCloud ? null : machine ? (
             <InlineFacts
               items={[
                 { name: 'Name', value: machine.name },
@@ -812,14 +1090,26 @@ export function AddMachineWizard({ onDone }: Props) {
       guide={
         step === 2 && addingThisPc
           ? 'The controller on this PC adds it to the pool. Nothing to run.'
-          : ADD_MACHINE_GUIDE[step]
+          : addingCloud && step === 1
+            ? CLOUD_WORDS.guideReview
+            : addingCloud && step === 2
+              ? CLOUD_WORDS.guideJoining
+              : ADD_MACHINE_GUIDE[step]
       }
       phase={phase}
       reading="Reading the controller"
       progress={
         phase === 'running' && addingThisPc
           ? { text: 'Waiting for this PC to join' }
-          : phase === 'running'
+          : phase === 'running' && addingCloud
+            ? {
+                text: launch
+                  ? (CLOUD_STEPS.find((p) => p.id === launch.state)?.name ?? CLOUD_WORDS.making)
+                  : CLOUD_WORDS.making,
+                value: launch ? cloudStepsDone(launch.state) : 0,
+                max: CLOUD_STEPS.length,
+              }
+            : phase === 'running'
             ? {
                 text: created
                   ? `${PROGRESS_STEPS.find((p) => p.id === progress)?.name ?? 'Waiting for the agent'}, ${formatTimeLeft(Date.parse(created.join.expires_at) - now)}`
@@ -852,7 +1142,13 @@ export function AddMachineWizard({ onDone }: Props) {
         setPhase(i === 0 ? 'first-run' : 'ready-to-review');
       }}
       primary={
-        step >= 1 && addingThisPc
+        step >= 1 && addingCloud
+          ? {
+              label: CLOUD_WORDS.startLabel,
+              busyLabel: CLOUD_WORDS.startBusy,
+              onPress: () => void startCloud(),
+            }
+          : step >= 1 && addingThisPc
           ? {
               label: 'Add this PC',
               busyLabel: 'Adding this PC',

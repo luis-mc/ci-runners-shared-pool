@@ -9,6 +9,7 @@ import { startEvents } from './events';
 import { installRemoval } from './removal';
 import { installRunnerFit } from './runnerFit';
 import { installRunnerModel } from './runnerModel';
+import { installAws } from './aws';
 
 export { ProtoClockBridge } from './bridge';
 
@@ -22,6 +23,7 @@ export function installProtoApi(mock: Mock): void {
   installRemoval(mock);
   installRunnerFit(mock);
   installRunnerModel(mock);
+  installAws(mock);
   mock.protoMode = false;
   startEvents(mock);
   const w = window as unknown as { __demo?: Record<string, unknown> };

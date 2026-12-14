@@ -207,3 +207,15 @@ The runner model of LOOK368 now holds in every world (the full demo pool and `?w
 | Add runners, Runners, runner page, Help | `/pool/runners/add`, `/pool/runners`, `/help/runner-kinds` | Sizes 2/4, 4/8, 8/16 (D647); no Type column; "Runs as: Kept runner"; no "Most at once"; Help "How jobs run, and sizes". | `runners/*`, `help/*` | runner-fit sizes |
 
 Mock: `world.ts` lists no container runner in the full pool (D89); `runnerModel.ts` sizes, `budgetOf`, too_large, `PATCH machines/:id`; `runnerFit.ts` model sizes everywhere; `build.ts` `container_os` and saved budget. Not changed (owned by LOOK370 at the time): the Repositories list "Runs on" column still reads the old "Any runner (default)" from `repositories/runnerKinds.ts`.
+
+## LOOK380 (14 Dec): the two ways AWS machines could work (D669)
+
+Drawn in the Terminal layout so the owner can pick one. Review switches (kept for the tab): `?aws=new` AWS not connected, `?aws=none` connected with no overflow machine, `?aws=all` back to the default (connected, three machines).
+
+| Screen | Route | What changed | Main target | API needed |
+| --- | --- | --- | --- | --- |
+| A. AWS overflow (per job) | `/pool/configuration/cloud` (`?aws=new`, `?aws=none`) | New section: connect (role ARN, external ID), Limits, live Overflow machines table and its empty state. | `screens/setup/AwsOverflow.tsx` | `GET/PUT /api/v1/aws/overflow`, `POST/DELETE /api/v1/aws/overflow/connect`, `GET /api/v1/aws/catalog` |
+| B. Cloud machine (long-lived) | `/pool/machines/add` (pick Cloud machine (AWS)) | New way in Add a machine: region, image, size, count; Review with hourly cost; Joining with the instance starting; Done with cost and end-in-AWS note. | `screens/machines/AddMachine.tsx` | `POST/GET/DELETE /api/v1/aws/machines` |
+| Compare | `/help/aws-two-ways` | Help topic with the trade-off in plain words. | `screens/help/topics.tsx` | none |
+
+Mock: `demo/proto/aws.ts`; client calls `screens/setup/awsApi.ts` (untyped until the contract has the paths). Done of a cloud machine shows facts from the launch, not a machine record: the demo fleet has no cloud machine to open.

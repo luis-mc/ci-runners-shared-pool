@@ -55,6 +55,7 @@ export const HELP_TOPIC_IDS = [
   'crsp-page',
   'pool',
   'runner-kinds',
+  'aws-two-ways',
   'how-crsp-picks',
   'limits',
   'live-history',
@@ -374,6 +375,32 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         'A kept runner stays and takes job after job; crsp cleans it between jobs and starts it clean again after 100 jobs or 7 days. Windows and macOS jobs run on kept runners. A public repository never uses one.',
       ),
       go({ to: RUNNERS_PATH, label: 'Open Runners' }),
+    ],
+  },
+
+  'aws-two-ways': {
+    id: 'aws-two-ways',
+    section: 'concepts',
+    title: 'AWS machines: pay per job, or always on',
+    intro: 'Two ways to use AWS. Both run in your own AWS account.',
+    keywords: 'aws ec2 cloud overflow instance cost hour cache cloud machine per job',
+    blocks: [
+      h('overflow', 'AWS overflow: pay per job'),
+      p('crsp starts one machine for one waiting job and ends it when the job ends.'),
+      list([
+        <>{b('Cost')}: only the minutes a job ran. Nothing runs, and nothing is billed, while no job waits.</>,
+        <>{b('Caches')}: none are kept. Every job starts on a clean machine.</>,
+        <>{b('Best for')}: a few jobs now and then, when your own machines are full or off.</>,
+      ]),
+      go({ to: '/pool/configuration/cloud', label: 'Open Cloud connectors' }),
+      h('cloud-machine', 'Cloud machine: always on'),
+      p('crsp starts an instance that joins the pool like any machine and stays until you stop it.'),
+      list([
+        <>{b('Cost')}: by the hour, all the time it exists, with or without jobs.</>,
+        <>{b('Caches')}: they stay warm between jobs, so builds start faster.</>,
+        <>{b('Best for')}: steady work that needs a bigger or different machine than yours.</>,
+      ]),
+      go({ to: ADD_MACHINE, label: 'Add a machine' }),
     ],
   },
 
