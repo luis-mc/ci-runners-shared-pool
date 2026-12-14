@@ -69,7 +69,7 @@ func (b *Backend) cleanFailedStart(ctx context.Context, r backend.RunnerSpec, cf
 		}
 	}
 	if st.service {
-		done("service "+service, b.psOK(ctx, "delete service", scriptDeleteService, map[string]string{"CRSP_SERVICE": service}, nil))
+		done("service "+service, b.deleteService(ctx, service))
 	}
 	if st.registered && cfg.Removal != "" {
 		done("GitHub registration "+r.Name, b.runner(ctx, "remove registration", folder, []string{"remove"}, cfg.Removal))
