@@ -13,7 +13,7 @@ import {
   PageHeader,
   Pane,
   ErrorSummary,
-  FactGrid,
+  InlineFacts,
   Facts,
   LinkButton,
   Message,
@@ -740,8 +740,7 @@ export function AddMachineWizard({ onDone }: Props) {
           <Message tone="done">The machine joined the pool.</Message>
           {/* LOOK376: the machine first, in the compact facts the machine page uses; then what it can run. */}
           {machine ? (
-            <FactGrid
-              dense
+            <InlineFacts
               items={[
                 { name: 'Name', value: machine.name },
                 { name: 'System', value: `${OS_LABEL[machine.os]} ${machine.arch}` },

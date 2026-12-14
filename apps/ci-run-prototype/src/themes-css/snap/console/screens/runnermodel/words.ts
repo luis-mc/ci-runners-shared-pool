@@ -94,10 +94,10 @@ export const MODEL_WORDS = {
   listNoKept: (os: System) => `${SYSTEM_WORD[os]}: no kept runner yet`,
 
   // Add a machine (D91)
-  containersQuestion: 'Run Linux jobs in fresh containers on this machine? (recommended)',
-  containersYes: 'Yes, a fresh container for each job',
+  containersQuestion: 'Run Linux jobs in fresh containers on this machine?',
+  containersYes: 'Yes, a fresh container for each job (recommended)',
   containersNo: 'No, keep a Linux runner on the machine',
-  containersNoHelp: 'Only for a machine you trust with every repository: files stay between jobs.',
+  containersNoHelp: 'Choose No only for a machine you trust with every repository: files stay between jobs.',
   // D650: a Windows machine with Docker in WSL2 asks the same one question.
   containersWslHelp:
     'Docker runs in WSL2 here. Linux jobs run in its containers; Windows jobs keep running on Windows itself.',

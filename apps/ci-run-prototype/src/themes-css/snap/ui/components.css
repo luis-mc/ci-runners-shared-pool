@@ -2183,8 +2183,8 @@ legend > .ds-field__changed {
   }
 }
 /* option with a name, a value and a description: radio on the first line, the whole option is the target.
-   LOOK364: the options of one field are one group, a tight stack of light boxes under the field name (no divider
-   between them, no bar); each box has room on all sides around the radio and the filled radio plus a tint marks the choice. */
+   LOOK376 (owner 14 Dec): no box around any option and no tint: the options of one field are one plain list, every
+   option the same with or without a description or a reason; the filled radio and the bold name mark the choice. */
 .ds-choice:has(> .ds-choice__option) {
   gap: var(--ds-space-1);
   margin-block-end: var(--ds-space-2);
@@ -2192,24 +2192,24 @@ legend > .ds-field__changed {
 .ds-choice__option {
   display: grid;
   gap: var(--ds-space-2);
-  border: var(--ds-border-thin) solid var(--ds-color-border);
-  border-radius: var(--ds-radius-2, var(--ds-radius-1, 2px));
 }
 .ds-choice__row[data-structured] {
   align-items: flex-start;
-  padding: var(--ds-space-1) var(--ds-space-3);
-  border-radius: inherit;
+  padding: var(--ds-space-1) 0;
   /* LOOK277 (owner 10 Dec): no bar on the chosen row; the filled radio and the bold name mark it. */
   cursor: pointer;
 }
 .ds-choice__row[data-structured]:hover {
   background: var(--ds-color-surface-hover, var(--ds-color-surface));
 }
-.ds-choice__row[data-structured][data-selected] {
-  background: color-mix(in srgb, var(--ds-color-primary) 8%, transparent);
+.ds-choice__row[data-structured][data-selected] .ds-choice__name {
+  color: var(--ds-color-text);
 }
 .ds-choice__row[data-structured][data-disabled] {
   cursor: not-allowed;
+}
+.ds-choice__row[data-structured][data-disabled] .ds-choice__name {
+  color: var(--ds-color-text-muted);
 }
 .ds-choice__row[data-structured] .ds-choice__text {
   display: grid;
@@ -2228,7 +2228,7 @@ legend > .ds-field__changed {
 .ds-choice__extra {
   /* LOOK144: the radio's hit area is pulled left, so its net width is the mean of the area and the drawn box. */
   padding-inline-start: calc(
-    (var(--ds-target-min) + var(--ds-icon-size)) / 2 + var(--ds-space-3)
+    (var(--ds-target-min) + var(--ds-icon-size)) / 2 + var(--ds-space-2)
   );
   padding-block-end: var(--ds-space-2);
 }

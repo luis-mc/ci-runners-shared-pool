@@ -1,7 +1,7 @@
 // LOOK368 (D91, RES23 section 4 step 1): at Done of Add a machine, what the new machine can run, its CI budget with
 // the basis, and, when Docker answers there, the one question "Run Linux jobs in fresh containers on this machine?
 // (recommended)" with Yes preselected. Nothing else to pick. The wizard's Done button saves the answer.
-import { ChoiceField, FactGrid, Pane, Stack } from '@snap/ui';
+import { ChoiceField, InlineFacts, Pane, Stack } from '@snap/ui';
 import type { ApiClient } from '@snap/contract';
 import { Load } from '../common';
 import { modelPut, type MachineJobsModel } from './api';
@@ -43,7 +43,7 @@ export function MachineJoined({
 }) {
   const { result, reload } = useJobsModel(machineId);
   return (
-    <Pane title={MODEL_WORDS.canRun}>
+    <Pane title={MODEL_WORDS.canRun} plain>
       <Load result={result} what="what this machine can run" reload={reload}>
         {(m) => (
           <Stack>
@@ -57,22 +57,19 @@ export function MachineJoined({
               // D650: a Windows machine with Docker in WSL2 gets the same one-time question; its Windows jobs stay native.
               <ChoiceField
                 label={MODEL_WORDS.containersQuestion}
-                {...(wsl(m) ? { help: MODEL_WORDS.containersWslHelp } : {})}
+                help={wsl(m) ? MODEL_WORDS.containersWslHelp : MODEL_WORDS.containersNoHelp}
                 value={containers ? 'yes' : 'no'}
                 onChange={(v) => onContainers(v === 'yes')}
                 choices={[
                   { value: 'yes', label: MODEL_WORDS.containersYes },
-                  wsl(m)
-                    ? { value: 'no', label: MODEL_WORDS.containersWslNo }
-                    : {
-                        value: 'no',
-                        label: MODEL_WORDS.containersNo,
-                        description: MODEL_WORDS.containersNoHelp,
-                      },
+                  {
+                    value: 'no',
+                    label: wsl(m) ? MODEL_WORDS.containersWslNo : MODEL_WORDS.containersNo,
+                  },
                 ]}
               />
             ) : null}
-            <FactGrid dense items={budgetFacts(m)} />
+            <InlineFacts items={budgetFacts(m)} />
           </Stack>
         )}
       </Load>
