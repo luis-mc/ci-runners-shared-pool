@@ -217,7 +217,16 @@ describe('the timeline', () => {
       ['slot 1', false],
       ['waiting', true],
     ]);
-    expect(t.bars[0]).toMatchObject({ rowKey: 'm1:1', to: '/jobs/7' });
+    expect(t.bars[0]).toMatchObject({
+      id: 'b',
+      rowKey: 'm1:1',
+      state: 'done',
+      label: 'x',
+      startMs: Date.parse('2026-11-29T12:00:00Z'),
+      endMs: Date.parse('2026-11-29T12:05:00Z'),
+    });
+    // The bar is a button now: it carries no address.
+    expect(t.bars[0]).not.toHaveProperty('to');
     expect(t.toMs - t.fromMs).toBe(6 * 3_600_000);
   });
 });

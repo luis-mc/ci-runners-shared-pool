@@ -65,6 +65,23 @@ describe('one action bar for the main action', () => {
         ).map((b) => b.kind),
       ).toEqual(['many']);
     });
+    it('a primary inside the run header class passes (LOOK350, D588), next to it it fails', () => {
+      expect(
+        count(
+          '<span className="ds-run-primary"><Button kind="primary">Re-run</Button></span>',
+        ),
+      ).toEqual([]);
+      expect(
+        count(
+          '<span className="ds-run-primary"><Button>A</Button></span><Button kind="primary">B</Button>',
+        ).map((b) => b.kind),
+      ).toEqual(['outside']);
+      expect(
+        count('<span className="ds-other"><Button kind="primary">A</Button></span>').map(
+          (b) => b.kind,
+        ),
+      ).toEqual(['outside']);
+    });
     it('two primaries in one bar fail', () => {
       expect(
         count(

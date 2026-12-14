@@ -60,7 +60,7 @@
   [data-screen='overview']
   .ds-pane__body
   .ds-text
-  > .ds-link[href='/pool/queue'] {
+  > .ds-link[href='/pool/board?show=jobs'] {
   margin-block: calc(-1 * var(--ds-space-1) / 2);
 }
 

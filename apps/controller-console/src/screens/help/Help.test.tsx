@@ -1,10 +1,12 @@
 // CRSP740: Help as a documentation site (port of the prototype `help214.tsx`): the tree of topics in four groups, search,
 // one address per topic, Previous and Next, buttons that open console pages, no On this page column; and the terms that
 // open their topics.
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { machine, renderApp, signedIn } from '../../testing/mock';
+import { MemoryRouter } from 'react-router-dom';
+import { HelpTerm } from './HelpTerm';
+import { renderApp, signedIn } from '../../testing/mock';
 import { TERMS } from './helpContent';
 import { HELP_WORDS } from './helpWords';
 import { FIX_TOPIC, fixTopicOf, helpPath } from './Help';
@@ -14,11 +16,13 @@ afterEach(cleanup);
 
 // CRSP742: the addresses of today (`screens/crsp/common/paths.ts`); the old /setup and /pool/now addresses are gone.
 const routePaths = (): string[] => [
-  '/overview',
-  '/runs',
-  '/runs/history',
-  '/jobs',
-  '/jobs/history',
+  '/',
+  '/repositories',
+  '/pool/timeline',
+  '/pool/board',
+  '/pool/history',
+  '/pool/radar',
+  '/pool/map',
   '/pool/machines',
   '/pool/machines/defaults',
   '/pool/configuration',
@@ -149,7 +153,7 @@ describe('Help (CRSP740)', () => {
       for (const b of t.blocks) {
         if (b.k === 'go') {
           for (const l of b.links) {
-            if (!allowed.has(l.to) && !l.to.startsWith('/settings/'))
+            if (!allowed.has(l.to.split('?')[0] ?? '') && !l.to.startsWith('/settings/'))
               bad.push(`${t.id}: ${l.to}`);
           }
         }
@@ -185,9 +189,11 @@ describe('Help (CRSP740)', () => {
 
 describe('a term opens its own help (LOOK44, LOOK63, UX-93)', () => {
   it('opens a short answer with a link to its Help section and closes with Escape', async () => {
-    renderApp(
-      signedIn().on('GET', '/api/v1/machines/:id', machine()),
-      '/pool/machines/m1?tab=settings',
+    // LOOK354 (D599): the one-page machine view carries no term help any more, so the part is drawn by itself.
+    render(
+      <MemoryRouter>
+        <HelpTerm term="slot" label="Slots in use" />
+      </MemoryRouter>,
     );
     const ask = await screen.findByRole('button', { name: 'Slots in use' });
     expect(ask.getAttribute('aria-expanded')).toBe('false');

@@ -489,9 +489,22 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-:root .pov-span[data-state='running'],
 :root .pov-span[data-state='done'] {
   --s: var(--pov-ok);
+}
+/* LOOK303 (D531): running is its own colour, and a moving stripe in a one-colour look */
+:root .pov-span[data-state='running'] {
+  --s: var(--ds-color-running);
+  background-color: color-mix(in srgb, var(--s) 18%, var(--ds-color-surface));
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--ds-color-running) 30%, var(--ds-color-surface)) 25%,
+    var(--ds-color-running-alt) 25% 50%,
+    var(--ds-color-running) 50% 75%,
+    var(--ds-color-running-alt) 75%
+  );
+  background-size: 16px 16px;
+  animation: ds-running-stripe 1s linear infinite;
 }
 :root .pov-span[data-state='waiting_runner'],
 :root .pov-span[data-state='waiting_room'] {

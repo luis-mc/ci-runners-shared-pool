@@ -50,7 +50,7 @@ describe('RadarOverview', () => {
     const { container } = show();
     const svg = container.querySelector('svg.rdr-svg');
     expect(svg).not.toBeNull();
-    expect(svg?.querySelectorAll('.rdr-gate circle')).toHaveLength(7);
+    expect(svg?.querySelectorAll('.rdr-gate circle')).toHaveLength(6);
     expect(svg?.querySelectorAll('.rdr-repo')).toHaveLength(4);
     expect(svg?.querySelectorAll('.rdr-body')).toHaveLength(4);
     expect(svg?.querySelectorAll('.rdr-cell')).toHaveLength(10);
@@ -264,7 +264,7 @@ describe('the stat tile under the Radar layout (CRSP508 wave 4)', () => {
             label="Running"
             tone="ok"
             value="9"
-            to="/pool/jobs"
+            to="/pool/timeline?show=jobs"
             linkName="Open the running jobs"
           />
         </LayoutProvider>

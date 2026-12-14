@@ -1,13 +1,22 @@
-// CRSP724 WP0 (prototype `AreaTabs`): the area's second row for a layout whose frame does not draw it: the shared `Tabs`,
-// current by the address. A layout that draws the pages in its frame (Radar, Prompt) or in a rail menu gets none. A run,
+// CRSP724 WP0 (prototype `AreaTabs`): the area's second row: the shared `Tabs`, current by the address. A layout with a
+// rail menu or a phone gets none (the menu draws the pages). LOOK352: Radar and Prompt get the row too (they drew none, as no
+// layout draws the pages in its own frame since D442; the prototype shows the row in every layout). A run,
 // a job, a machine or a runner page belongs to the area's page it opens from (a run is under Runs), so the row stays.
 import { Tabs, useMenuPlacement, type NavItem } from '@crsp/ui';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useFrameDrawsPages } from './areaPages';
 import { useNarrow } from './useNarrow';
 
 const isAt = (pathname: string, to: string, end?: boolean): boolean =>
   end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`);
+
+interface PageLike {
+  to: string;
+  end?: boolean | undefined;
+  also?: readonly string[] | undefined;
+}
+/** A page is open at its own address or at one of its `also` addresses (a run page is under Timeline; LOOK350). */
+export const pageIsAt = (pathname: string, p: PageLike): boolean =>
+  isAt(pathname, p.to, p.end) || (p.also ?? []).some((a) => isAt(pathname, a));
 
 /** The area an address belongs to by one of its pages (Runs is Pool although Pool opens on Repositories). */
 export function areaHere(
@@ -15,7 +24,7 @@ export function areaHere(
   areas: readonly NavItem[],
 ): NavItem | undefined {
   return (
-    areas.find((a) => (a.pages ?? []).some((p) => isAt(pathname, p.to, p.end))) ??
+    areas.find((a) => (a.pages ?? []).some((p) => pageIsAt(pathname, p))) ??
     // CRSP738: an area's own address (`/pool`, Setup's first page) is in the area although no page has that address.
     areas.find((a) => a.pages !== undefined && pathname === a.to)
   );
@@ -25,20 +34,19 @@ export function areaHere(
 export function pageHere(
   pathname: string,
   area: NavItem,
-): { to: string; label: string } | undefined {
+): { to: string; label: string; also?: readonly string[] | undefined } | undefined {
   return [...(area.pages ?? [])]
-    .filter((p) => isAt(pathname, p.to, p.end))
+    .filter((p) => pageIsAt(pathname, p))
     .sort((a, b) => b.to.length - a.to.length)[0];
 }
 
 export function AreaTabs({ areas }: { areas: readonly NavItem[] }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const framed = useFrameDrawsPages();
   const rail = useMenuPlacement() === 'rail';
   // CRSP772: on a phone the shared phone menu draws the area's pages as its own row of tabs (LOOK224).
   const narrow = useNarrow();
-  if (framed || rail || narrow) return null;
+  if (rail || narrow) return null;
   const area = areaHere(pathname, areas);
   if (!area?.pages) return null;
   const current = pageHere(pathname, area)?.to ?? area.pages[0]?.to ?? '';

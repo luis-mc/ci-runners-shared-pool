@@ -84,7 +84,7 @@ describe('the five Setup tabs', () => {
   it('lists the machines on the Machines tab', async () => {
     renderApp(api(), '/pool/machines');
     expect(
-      await screen.findByRole('treegrid', { name: /Every machine of the pool/ }),
+      await screen.findByRole('table', { name: /Every machine of the pool/ }),
     ).toBeTruthy();
   });
 

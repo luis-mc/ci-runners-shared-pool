@@ -145,7 +145,9 @@ export function AnnotationsPane({ runId }: { runId: number }) {
                   {a.title ? `${a.title}. ` : ''}
                   {a.message}{' '}
                   {a.job_id ? (
-                    <TextLink to={jobPath(a.job_id)}>{a.job_name ?? 'the job'}</TextLink>
+                    <TextLink to={jobPath(runId, a.job_id)}>
+                      {a.job_name ?? 'the job'}
+                    </TextLink>
                   ) : null}
                 </Text>
               ))}
@@ -157,7 +159,14 @@ export function AnnotationsPane({ runId }: { runId: number }) {
 }
 
 /** The files the run saved, each with its size, its expiry and a Download that GitHub answers. */
-export function ArtifactsPane({ runId }: { runId: number }) {
+export function ArtifactsPane({
+  runId,
+  hideEmpty = false,
+}: {
+  runId: number;
+  /** LOOK349: the run page draws nothing for a run that saved no files. */
+  hideEmpty?: boolean;
+}) {
   const client = useClient();
   const { result, reload } = useLoad(
     () =>
@@ -187,6 +196,7 @@ export function ArtifactsPane({ runId }: { runId: number }) {
         </Stack>
       </Pane>
     );
+  if (hideEmpty && d.items.length === 0) return null;
   return (
     <Pane
       title="Artifacts"

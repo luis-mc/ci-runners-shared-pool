@@ -148,3 +148,14 @@ describe('Neon preview', () => {
     }
   });
 });
+
+describe('Neon live slot (LOOK351, D508)', () => {
+  it('draws no box round the live slot and hides an empty status', () => {
+    expect(css).not.toMatch(/\.layout-neon \.ds-header__live[\s,{]/);
+    expect(css).toMatch(/\.layout-neon \.ds-header__status:empty\s*\{\s*display: none;/);
+  });
+  it('sets the running tokens in all four blocks', () => {
+    expect(tokens.match(/--ds-color-running:/g)).toHaveLength(4);
+    expect(tokens.match(/--ds-color-neutral:/g)).toHaveLength(4);
+  });
+});

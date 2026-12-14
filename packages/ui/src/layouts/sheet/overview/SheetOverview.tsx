@@ -361,7 +361,7 @@ export function SheetOverview({
             tone: 'ok',
             label: 'Running',
             value: String(v.counts.running),
-            to: '/pool/jobs?state=running',
+            to: '/pool/timeline?show=jobs',
             link: W.tiles.running,
           },
           {
@@ -369,7 +369,7 @@ export function SheetOverview({
             tone: 'info',
             label: 'Starting',
             value: String(v.counts.starting),
-            to: '/pool/jobs?state=running',
+            to: '/pool/timeline?show=jobs',
             link: W.tiles.starting,
           },
           {
@@ -377,7 +377,7 @@ export function SheetOverview({
             tone: 'warn',
             label: 'Queued',
             value: String(v.counts.queued),
-            to: '/pool/queue',
+            to: '/pool/board?show=jobs',
             link: W.tiles.queued,
           },
           {
@@ -385,7 +385,7 @@ export function SheetOverview({
             tone: 'problem',
             label: 'No runner fits',
             value: String(v.counts.noRunner),
-            to: '/pool/queue',
+            to: '/pool/board?show=jobs',
             link: W.tiles.noRunner,
           },
         ]
@@ -603,7 +603,7 @@ export function SheetOverview({
           {W.nextTitle.toUpperCase()} {data.queuedCount}
         </span>
         <span className="sh-band__r">
-          <LinkText to="/pool/queue">
+          <LinkText to="/pool/board?show=jobs">
             {W.planLink(data.queuedCount).replace(/ \(\d+\)$/, '')} ({data.queuedCount})
           </LinkText>
         </span>

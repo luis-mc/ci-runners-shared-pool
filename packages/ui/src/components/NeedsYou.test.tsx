@@ -60,25 +60,21 @@ describe('NeedsYou', () => {
   });
 
   it('strip: the worst item, the count and Open all', () => {
-    at(<NeedsYou items={items} variant="strip" to="/overview" />);
+    at(<NeedsYou items={items} variant="strip" to="/" />);
     const strip = screen.getByRole('region', { name: 'Needs you' });
     expect(strip.textContent).toContain('A runner failed');
     expect(strip.textContent).toContain('Needs you 4');
-    expect(screen.getByRole('link', { name: 'Open all' }).getAttribute('href')).toBe(
-      '/overview',
-    );
+    expect(screen.getByRole('link', { name: 'Open all' }).getAttribute('href')).toBe('/');
   });
 
   it('count: a link with the count, nothing when there is nothing to do', () => {
-    const { container, rerender } = at(
-      <NeedsYou items={items} variant="count" to="/overview" />,
-    );
+    const { container, rerender } = at(<NeedsYou items={items} variant="count" to="/" />);
     expect(screen.getByRole('link', { name: /Needs you 4/ }).getAttribute('href')).toBe(
-      '/overview',
+      '/',
     );
     rerender(
       <MemoryRouter>
-        <NeedsYou items={[]} variant="count" to="/overview" />
+        <NeedsYou items={[]} variant="count" to="/" />
       </MemoryRouter>,
     );
     expect(container.textContent).toBe('');

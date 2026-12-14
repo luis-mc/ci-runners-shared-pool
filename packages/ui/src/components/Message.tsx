@@ -50,6 +50,7 @@ export function Message({
   action,
   dismissible = true,
   id,
+  onDismiss,
 }: {
   tone: Tone;
   children: ReactNode;
@@ -58,6 +59,8 @@ export function Message({
   dismissible?: boolean | undefined;
   /** Names the note in storage. Default: the note's text, so a new text is a new note. */
   id?: string | undefined;
+  /** Any tone: a text button Hide (named "Hide this problem") that calls this. The page decides what is remembered and where (LOOK311, LOOK349). */
+  onDismiss?: (() => void) | undefined;
 }) {
   const text = textOf(children);
   const noteId = id ?? text;
@@ -68,7 +71,7 @@ export function Message({
     <div
       className="ds-message"
       data-tone={tone}
-      data-dismissible={canDismiss || undefined}
+      data-dismissible={canDismiss || onDismiss !== undefined || undefined}
       role={tone === 'problem' ? 'alert' : 'status'}
       data-layout-group
     >
@@ -77,6 +80,17 @@ export function Message({
       </span>
       <span className="ds-message__body">{children}</span>
       {action ? <span className="ds-message__action">{action}</span> : null}
+      {onDismiss ? (
+        <button
+          type="button"
+          className="ds-message__dismiss"
+          data-text
+          aria-label="Hide this problem"
+          onClick={onDismiss}
+        >
+          Hide
+        </button>
+      ) : null}
       {canDismiss ? (
         <button
           type="button"

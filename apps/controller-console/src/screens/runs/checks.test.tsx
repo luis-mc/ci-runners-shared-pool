@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ApiProvider } from '../../api/api';
 import { SessionProvider } from '../../auth/session';
+import { CrumbContext, type Crumb } from '../../shell/pageCrumbs';
 import { type MockApi, apiError, signedIn } from '../../testing/mock';
 import { ChecksPage } from './ChecksPage';
 import {
@@ -87,7 +88,7 @@ describe('checks words', () => {
       'octo/app · pull request #42 · feature/retry-loop · commit a1b2c3d',
     );
     const [bad, ext] = [data().items[1] as CommitCheck, data().items[3] as CommitCheck];
-    expect(checkLink(bad)).toBe('/jobs/77');
+    expect(checkLink(bad)).toBe('/runs/8141/jobs/77');
     expect(checkLink(check({ name: bad.name, state: 'failed', run_id: 8141 }))).toBe(
       '/runs/8141',
     );
@@ -115,6 +116,29 @@ function show(api: MockApi, path = '/runs/checks/a1b2c3d4e5f6') {
 const base = () => signedIn();
 
 describe('Checks page', () => {
+  it('hands the frame an empty trail: no page draws a breadcrumb (LOOK358, D544)', async () => {
+    const api = base().on('GET', '/api/v1/commits/:sha/checks', data());
+    const trails: (readonly Crumb[] | null)[] = [];
+    const client = createApiClient('http://controller.test', api.fetch as typeof fetch);
+    render(
+      <MemoryRouter initialEntries={['/runs/checks/a1b2c3d4e5f6']}>
+        <ApiProvider client={client}>
+          <ClockProvider>
+            <SessionProvider>
+              <CrumbContext.Provider value={(t) => trails.push(t)}>
+                <Routes>
+                  <Route path="runs/checks/:sha" element={<ChecksPage />} />
+                </Routes>
+              </CrumbContext.Provider>
+            </SessionProvider>
+          </ClockProvider>
+        </ApiProvider>
+      </MemoryRouter>,
+    );
+    await screen.findByRole('heading', { level: 1, name: 'Retry the upload' });
+    expect(trails[0]).toEqual([]);
+  });
+
   it('shows the commit, the result line, the failed check first and links', async () => {
     const api = base().on('GET', '/api/v1/commits/:sha/checks', data());
     show(api);
@@ -135,7 +159,7 @@ describe('Checks page', () => {
     expect(within(rows[1] as HTMLElement).getByText('test (node 24)')).toBeTruthy();
     expect(
       screen.getAllByRole('link', { name: 'test (node 24)' })[0]?.getAttribute('href'),
-    ).toBe('/jobs/77');
+    ).toBe('/runs/8141/jobs/77');
     // An outside check is plain text.
     expect(screen.queryByRole('link', { name: 'vercel' })).toBeNull();
     expect(screen.getByText('4 checks, 1 failed.')).toBeTruthy();

@@ -37,6 +37,12 @@
 # and a `.note` (time, then what its threads were doing) is kept for list.sh;
 # a note older than CRSP_NOTE_TTL seconds (default a day) is dropped. A listener
 # that runs a job, or that is quiet, is left alone.
+# OPS117: a `busy` file is written by the job-started hook and removed by the
+# job-completed hook. A job cut short (a stop, a crash, a heal) never runs the
+# second hook, and the stale file switched the spin check above off for that
+# runner, and kept the supervisor from loading a newer copy of itself, for ever.
+# Now a busy file older than CRSP_BUSY_GRACE seconds (default 60) that no job
+# worker of its runner backs is removed each tick.
 # On TERM (docker stop) the supervisor ends every runner, waits for each
 # session, KILLs one still there after CRSP_STOP_KILL_AFTER seconds (default
 # 10) and exits within the container's stop grace.
@@ -58,6 +64,7 @@ SPIN_PCT=${CRSP_SPIN_PCT:-90}
 SPIN_WINDOW=${CRSP_SPIN_WINDOW:-300}
 NOTE_TTL=${CRSP_NOTE_TTL:-86400}
 STOP_KILL_AFTER=${CRSP_STOP_KILL_AFTER:-10}
+BUSY_GRACE=${CRSP_BUSY_GRACE:-60}
 CLK=$(getconf CLK_TCK 2>/dev/null)
 case "$CLK" in '' | *[!0-9]*) CLK=100 ;; esac
 mkdir -p "$RUN" "$STATE/busy"
@@ -304,7 +311,34 @@ backoff_for() {
   echo "$d"
 }
 
+# drop_stale_busy removes the busy file of a runner that has no job worker once
+# the file is older than BUSY_GRACE seconds (OPS117). One read of every command
+# line, and only while a busy file exists.
+drop_stale_busy() {
+  have=
+  for b in "$STATE"/busy/*; do
+    [ -e "$b" ] && have=1
+  done
+  [ -n "$have" ] || return 0
+  if command -v timeout >/dev/null 2>&1; then
+    cmds=$(timeout -s KILL 5 sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"')
+  else
+    cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
+  fi
+  [ -n "$cmds" ] || return 0
+  for b in "$STATE"/busy/*; do
+    [ -e "$b" ] || continue
+    bn=$(basename "$b")
+    case "$cmds" in *"$STATE/$bn/bin/Runner.Worker"*) continue ;; esac
+    mt=$(stat -c %Y "$b" 2>/dev/null) || continue
+    [ $(($(now) - mt)) -ge "$BUSY_GRACE" ] || continue
+    echo "crsp supervisor: runner $bn: no job runs, removing its stale busy file"
+    rm -f "$b"
+  done
+}
+
 tick() {
+  drop_stale_busy
   for f in "$STATE"/runners.d/*.env; do
     [ -e "$f" ] || continue
     n=$(basename "$f" .env)

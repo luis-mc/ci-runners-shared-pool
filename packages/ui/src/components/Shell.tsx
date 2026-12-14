@@ -31,7 +31,15 @@ export interface NavItem {
   /** The area's icon in the phone tab bar, from the shared set (LOOK224); an area without one shows a dot. */
   icon?: IconName | undefined;
   /** The sub-pages of this area. The rail menu shows them under the area while it is the current one. */
-  pages?: readonly { to: string; label: string; end?: boolean | undefined }[] | undefined;
+  pages?:
+    | readonly {
+        to: string;
+        label: string;
+        end?: boolean | undefined;
+        /** Other addresses that belong to this page (a run or job page is under Timeline; LOOK350). */
+        also?: readonly string[] | undefined;
+      }[]
+    | undefined;
 }
 
 export interface TopMenuProps {
@@ -63,21 +71,32 @@ function isHere(pathname: string, to: string, end?: boolean): boolean {
   return pathname === to || pathname.startsWith(to.endsWith('/') ? to : `${to}/`);
 }
 
+/** A page is open at its own address or at one of its `also` addresses. */
+function pageIsHere(
+  pathname: string,
+  p: { to: string; end?: boolean | undefined; also?: readonly string[] | undefined },
+): boolean {
+  return isHere(pathname, p.to, p.end) || (p.also ?? []).some((a) => isHere(pathname, a));
+}
+
 /** An area is current at its own address or at any of its pages (LOOK210: Pool opens Runs, and Jobs and States are Pool too). */
 function areaHere(pathname: string, i: NavItem): boolean {
   return (
-    isHere(pathname, i.to, i.end) ||
-    (i.pages ?? []).some((p) => isHere(pathname, p.to, p.end))
+    isHere(pathname, i.to, i.end) || (i.pages ?? []).some((p) => pageIsHere(pathname, p))
   );
 }
 
 /** The area's link. An area with pages is marked by `aria-current` here, because the address of the link alone does not say it. */
 function AreaLink({
   item,
+  all,
   children,
   ...rest
 }: {
   item: NavItem;
+  /** The areas of the menu: one area is current, the first whose pages the address is in (LOOK352: /pool/board is Pool,
+   * not Setup, although Setup's own address /pool starts it). */
+  all: readonly NavItem[];
   children: ReactNode;
   'aria-keyshortcuts'?: string;
 }) {
@@ -98,7 +117,9 @@ function AreaLink({
     <Link
       to={item.to}
       className="ds-topmenu__link"
-      {...(areaHere(pathname, item) ? { 'aria-current': 'page' as const } : {})}
+      {...(all.find((a) => areaHere(pathname, a)) === item
+        ? { 'aria-current': 'page' as const }
+        : {})}
       {...rest}
     >
       {children}
@@ -155,6 +176,7 @@ function FlatMenu({
           <li key={i.to}>
             <AreaLink
               item={i}
+              all={items}
               {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
             >
               {i.glyph ? (
@@ -255,6 +277,7 @@ function RailMenu({
             <li key={i.to} data-current={current || undefined}>
               <AreaLink
                 item={i}
+                all={items}
                 {...(numberKeys && at < 9 ? { 'aria-keyshortcuts': String(at + 1) } : {})}
               >
                 {numberKeys && at < 9 ? (
@@ -341,7 +364,7 @@ export const PHONE_TAB_SLOTS = 4;
 function pageHere(pathname: string, area: NavItem | undefined): string {
   const pages = area?.pages ?? [];
   const hit = [...pages]
-    .filter((p) => isHere(pathname, p.to, p.end))
+    .filter((p) => pageIsHere(pathname, p))
     .sort((a, b) => b.to.length - a.to.length)[0];
   return hit?.to ?? pages[0]?.to ?? '';
 }
@@ -456,7 +479,9 @@ export function PhoneMenu({
                   className="ds-phonemenu__area"
                   data-current={i === here || undefined}
                 >
-                  <AreaLink item={i}>{i.label}</AreaLink>
+                  <AreaLink item={i} all={items}>
+                    {i.label}
+                  </AreaLink>
                 </li>
               ))}
             </ul>

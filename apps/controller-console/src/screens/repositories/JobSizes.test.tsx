@@ -56,7 +56,7 @@ const sizes = (
 };
 
 const open = async (api: MockApi) => {
-  renderApp(api, '/pool/repositories/octo/app?tab=runs-on');
+  renderApp(api, '/pool/repositories/octo/app');
   return screen.findByRole('table', { name: 'Job sizes' });
 };
 
@@ -146,7 +146,7 @@ describe('Job sizes', () => {
   });
 
   it('shows an empty sentence', async () => {
-    renderApp(sizes([]), '/pool/repositories/octo/app?tab=runs-on');
+    renderApp(sizes([]), '/pool/repositories/octo/app');
     expect(
       await screen.findByText(/No jobs are known for this repository yet/),
     ).toBeTruthy();
@@ -166,7 +166,7 @@ describe('Job sizes', () => {
           },
         ],
       }),
-      '/pool/repositories/octo/app?tab=runs-on',
+      '/pool/repositories/octo/app',
     );
     await screen.findByRole('table', { name: 'Job sizes' });
     expect(screen.queryByRole('table', { name: 'Cost table' })).toBeNull();
@@ -178,7 +178,7 @@ describe('Job sizes', () => {
   });
 
   it('shows loading first', () => {
-    renderApp(sizes([row()]), '/pool/repositories/octo/app?tab=runs-on');
+    renderApp(sizes([row()]), '/pool/repositories/octo/app');
     expect(screen.queryByRole('table', { name: 'Job sizes' })).toBeNull();
   });
 });

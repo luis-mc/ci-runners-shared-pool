@@ -6,13 +6,21 @@ import type { ReactNode } from 'react';
 export function PaneColumns({
   children,
   columns = 2,
+  align,
 }: {
   children: ReactNode;
   /** The most columns on a wide screen. */
   columns?: 2 | 3 | undefined;
+  /** `start`: panes of different heights keep their own height (no empty space under the short ones; LOOK311). */
+  align?: 'start' | undefined;
 }) {
   return (
-    <div className="ds-pane-columns" data-columns={columns} data-layout-group>
+    <div
+      className="ds-pane-columns"
+      data-columns={columns}
+      data-align={align}
+      data-layout-group
+    >
       {children}
     </div>
   );

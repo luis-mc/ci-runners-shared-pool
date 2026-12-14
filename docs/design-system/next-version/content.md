@@ -1425,6 +1425,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Apply to all machines | Row action of a setting row (Machines, Default settings; prototype D306): writes the default into every machine, and asks first which machines to overwrite when some differ. A press. Admin only (busy word: Applying). CRSP767. |
 | I did this, check again | Row action of a problem crsp cannot fix by itself, when no page fixes it (Doctor, Machines Issues; LOOK237): runs the check again. A press. Admin only (busy word: Checking). |
 | Open Runners, Open Machines, Open Repositories, Open Pool configuration, Open Shared services, Open Settings | Row action of a problem crsp cannot fix by itself (Doctor, Machines Issues; LOOK237): opens the page where it is fixed. The page's name follows *Open*. A press that opens the page. |
+| Turn on, Turn off | Row action of a repository (Pool Repositories, Setup Repositories; LOOK353): Turn on opens the Turn on wizard for a repository the pool does not serve (a link); Turn off, quiet and never danger, opens the Turn off wizard for one it serves (a press). Admin only. |
 
 ## Jobs redesign words (LOOK40, concept A, owner decisions of 20 Nov 2026; feature ci-run-insights)
 
@@ -4730,3 +4731,27 @@ Words the port snapshot's data layer adds to `words.ts` and `runPageWords.ts` (R
 | Wall time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
 | Where it ran | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
 | of job time | `apps/controller-console/src/screens/crsp/common/words.ts` or `runPageWords.ts`; shown by the Pool lists and the run and job pages of Release B. |
+| How a job finds a runner | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Open job page | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Open machine page | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Run #<n> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Slot <n> on <machine> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| On <machine> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Not on a slot yet | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Waiting <time> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Running <time> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Ran <time> | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Done ring words (finished jobs by machine, passed, failed, timed out, cancelled, skipped, just now, n min ago) | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Open full size | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Fit to width | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+| Load not reported | `packages/ui/src/layouts/` (Bulletin pool map, Radar workspace and Done ring, the plain Runs board); LOOK351. |
+
+## Pool map in-place words (LOOK348)
+
+The words of the Pool map's fold and of a row that opens in place (`packages/ui/src/layouts/bulletin/pool/mapWords.ts`).
+
+| Word | Where |
+| --- | --- |
+| How a job finds a runner | The fold under the gate row; opens the legend of the seven gates. |
+| Open job page; Open machine page | The link button of a picked job or machine row. |
+| Run; State; Runner; Time | The labels of the facts of a picked job; Time reads `waiting 2 min 5 s` or `running 40 s`. |

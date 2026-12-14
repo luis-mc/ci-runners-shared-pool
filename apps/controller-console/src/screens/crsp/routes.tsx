@@ -1,5 +1,5 @@
-// The routes of the CRSP, Pool and Setup areas (CRSP724 WP0): the overview, Pool (Repositories, Runs, Jobs, each with a
-// History page, a run, a job and the checks of a commit) and Setup (every address starts with /pool: Repositories, Pool
+// The routes of the CRSP, Pool and Setup areas (CRSP724 WP0): the overview, Pool (Repositories, Timeline, Board, Radar,
+// Pool map and History, a run, a job and the checks of a commit; LOOK350) and Setup (every address starts with /pool: Repositories, Pool
 // configuration, Machines, Runners, Shared services, and every wizard that opens from them). `/` is the overview as its
 // own index route and `/pool` is Setup's first page. Every address of the old Now, History, Setup and Pool tabs
 // redirects to the page that replaced it (`OLD_ADDRESSES` below, table in `doctor/serverLinks.ts`; CRSP773, D432).
@@ -23,54 +23,30 @@ const OverviewPage = later(
   },
 );
 const RepositoriesLivePage = later(
-  () =>
-    import('./pool/repositories/RepositoriesLivePage').then(
-      (m) => m.RepositoriesLivePage,
-    ),
+  () => import('./pool/repositories').then((m) => m.RepositoriesLivePage),
   { heading: 'Repositories' },
 );
-const RepositoriesHistoryPage = later(
-  () =>
-    import('./pool/repositories/RepositoriesHistoryPage').then(
-      (m) => m.RepositoriesHistoryPage,
-    ),
-  { heading: 'Repositories' },
-);
-const RunsLivePage = later(
-  () => import('./pool/runs/RunsLivePage').then((m) => m.RunsLivePage),
-  {
-    heading: 'Runs',
-  },
-);
-const RunsHistoryPage = later(
-  () => import('./pool/runs/RunsHistoryPage').then((m) => m.RunsHistoryPage),
-  {
-    heading: 'Runs',
-  },
-);
-const JobsLivePage = later(
-  () => import('./pool/jobs/JobsLivePage').then((m) => m.JobsLivePage),
-  {
-    heading: 'Jobs',
-  },
-);
-const JobsHistoryPage = later(
-  () => import('./pool/jobs/JobsHistoryPage').then((m) => m.JobsHistoryPage),
-  {
-    heading: 'Jobs',
-  },
-);
-const JobsIssuesPage = later(
-  () => import('./pool/jobs/JobsIssuesPage').then((m) => m.JobsIssuesPage),
-  {
-    heading: 'Jobs',
-  },
-);
-const RunPage = later(() => import('./pool/run/RunPage').then((m) => m.RunPage), {
-  heading: 'Run',
+// LOOK350: Timeline, Board and History show Runs or Jobs (`?show=jobs`), so the heading follows the address.
+const showHeading = (params: URLSearchParams): string =>
+  params.get('show') === 'jobs' ? 'Jobs' : 'Runs';
+const TimelinePage = later(() => import('./pool/views').then((m) => m.TimelinePage), {
+  heading: showHeading,
 });
-const JobPage = later(() => import('./pool/job/JobPage').then((m) => m.JobPage), {
-  heading: 'Job',
+const BoardPage = later(() => import('./pool/views').then((m) => m.BoardPage), {
+  heading: showHeading,
+});
+const HistoryPage = later(() => import('./pool/views').then((m) => m.HistoryPage), {
+  heading: showHeading,
+});
+const RadarPage = later(() => import('./pool/pictures').then((m) => m.RadarPage), {
+  heading: 'Radar',
+});
+const PoolMapPage = later(() => import('./pool/pictures').then((m) => m.PoolMapPage), {
+  heading: 'Pool map',
+});
+// The run page and the job page are one page: the job is the run's panel (`/runs/:runId/jobs/:jobId`).
+const RunPage = later(() => import('./pool/run').then((m) => m.RunPage), {
+  heading: 'Run',
 });
 const ChecksPage = later(() => import('../runs/ChecksPage').then((m) => m.ChecksPage), {
   heading: 'Checks',
@@ -195,8 +171,9 @@ function EverySecond() {
   );
 }
 
-// The addresses from before the port. They name no leading slash, so they are not links; the guard in
-// `oldPaths.test.ts` reads links. `setup` itself is the first-run page (App.tsx), so only its children are here.
+// The addresses from before the port that still open the page that replaced them. They name no leading slash, so they are
+// not links; the guard in `oldPaths.test.ts` reads links. The Pool reporting pages and the run and job lists of the old console are gone with no
+// redirect (LOOK350, D551): they answer Not found. `setup` itself is the first-run page (App.tsx), so only its children are here.
 const OLD_ADDRESSES = [
   'shared-pool/*',
   'machines/*',
@@ -206,32 +183,24 @@ const OLD_ADDRESSES = [
   'repositories/:id',
   'setup/*',
   'pool/now/*',
-  'pool/history',
-  'pool/live',
-  'pool/queue',
   'pool/insights',
   'pool/images/*',
   'pool/size',
   'pool/sizes',
-  'pool/jobs/*',
-  'pool/runs/*',
-  'jobs/run/*',
 ];
 
 export const crspRoutes = (
   <Route element={<EverySecond />}>
     <Route index element={<OverviewPage />} />
-    <Route path="overview" element={<OverviewPage />} />
     <Route path="repositories" element={<RepositoriesLivePage />} />
-    <Route path="repositories/history" element={<RepositoriesHistoryPage />} />
-    <Route path="runs" element={<RunsLivePage />} />
-    <Route path="runs/history" element={<RunsHistoryPage />} />
+    <Route path="pool/timeline" element={<TimelinePage />} />
+    <Route path="pool/board" element={<BoardPage />} />
+    <Route path="pool/history" element={<HistoryPage />} />
+    <Route path="pool/radar" element={<RadarPage />} />
+    <Route path="pool/map" element={<PoolMapPage />} />
     <Route path="runs/checks/:sha" element={<ChecksPage />} />
     <Route path="runs/:runId" element={<RunPage />} />
-    <Route path="jobs" element={<JobsLivePage />} />
-    <Route path="jobs/history" element={<JobsHistoryPage />} />
-    <Route path="jobs/issues" element={<JobsIssuesPage />} />
-    <Route path="jobs/:id" element={<JobPage />} />
+    <Route path="runs/:runId/jobs/:jobId" element={<RunPage />} />
     <Route path="pool" element={<RepositoriesPage />} />
     <Route path="pool/repositories" element={<RepositoriesPage />} />
     <Route path="pool/repositories/add" element={<AddRepositoryPage />} />

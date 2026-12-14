@@ -1,7 +1,7 @@
-// The job page (port LOOK179, prototype `Job7Screen`): the result line, the failure first with a link to its error line,
-// the seven reasons a job waits and their one next action, the job card, the log from GitHub (and "The log is ready when
-// the job ends" while it runs, Q-X6), the size line of CPU and memory, and the one primary action per state.
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+// The job page is the job panel of the run page (`/runs/<run>/jobs/<job>`, LOOK349, LOOK350). Its own screen tests live in
+// `crsp/pool/run/RunPage.test.tsx`; this file keeps the words of a job (the seven reasons a job waits and their one next
+// action, the log lines) and the three things the page does that the old Job page did: Re-run, See it on GitHub, the log.
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderApp } from '../../testing/mock';
 import { jobDetail, jobsApi, runItem, type JobDetail } from '../../testing/jobsData';
@@ -53,7 +53,7 @@ const failed = (over: Partial<JobDetail> = {}) =>
 const open = (
   detail: JobDetail,
   log: unknown = LOG,
-  path = '/jobs/12',
+  path = '/runs/100/jobs/12',
   run = runItem(),
 ) =>
   renderApp(
@@ -61,104 +61,25 @@ const open = (
     path,
   );
 
-describe('Job page', () => {
-  it('names the job, says where it ran and shows the job card', async () => {
-    open(jobDetail());
-    expect(await screen.findByRole('heading', { level: 1, name: 'test' })).toBeTruthy();
-    // CRSP738: the line under the title is made of links (repository, run, branch, commit), so it is matched on its text.
-    // It names the repository by its short name and the run by its number and workflow. CRSP767: the run number comes
-    // with the run (never the run id), so the line is awaited until the run has loaded.
-    const lead = (re: RegExp) =>
-      screen.findByText((_, el) => el?.tagName === 'P' && re.test(el.textContent ?? ''));
-    expect(
-      await lead(/^Job in app #100 ci\.yml · OPS34-jobs-section.*· commit a1b2c3d/),
-    ).toBeTruthy();
-    // CRSP738: the job card is the body of the folded More section (a <details>; the summary opens it).
-    fireEvent.click(screen.getByText('More', { selector: 'summary' }));
-    const card = screen.getByRole('region', { name: 'More' });
-    expect(within(card).getByText('Runs on')).toBeTruthy();
-    expect(within(card).getByText(/build-1/)).toBeTruthy();
-    expect(within(card).getByText('Start to end')).toBeTruthy();
-  });
-
-  it('puts the failure first: the failed step, its first error line and a link to it', async () => {
+describe('Job on the run page', () => {
+  it('offers Re-run once the job ended and opens the dialog', async () => {
     open(failed());
-    // D368: the failure line of today's job page: "This job failed at step 2, Unit tests. Error: ...".
-    expect(
-      await screen.findByText(
-        (_, el) =>
-          el?.tagName === 'SPAN' &&
-          /^This job failed at step 2, Unit tests\. Error: expected 3 got 4/.test(
-            el.textContent ?? '',
-          ),
-      ),
-    ).toBeTruthy();
-    expect(await screen.findByText('Failed step')).toBeTruthy();
-    expect(screen.getByText('2 of 2, Unit tests')).toBeTruthy();
-    // The log line of the error is a link to its line in the log.
-    expect(
-      (await screen.findByRole('link', { name: 'Line 3' })).getAttribute('href'),
-    ).toBe('#step:2:3');
-  });
-
-  it('draws the log of every step with its failed step open', async () => {
-    open(failed());
-    // CRSP738: the steps of the job are the "Timeline" region of the CRSP job page; the log opens beneath it.
-    expect(await screen.findByRole('region', { name: 'Timeline' })).toBeTruthy();
-    expect(await screen.findByText('2 tests failed')).toBeTruthy();
-  });
-
-  it('says the log is ready when the job ends while it runs (Q-X6)', async () => {
-    // CRSP738: Cancel run shows while the RUN goes, so the run of this job is running too.
-    open(
-      jobDetail({ state: 'running', result: undefined }),
-      {
-        available: false,
-        reason: 'running',
-        steps: [],
-        lines: [],
-      },
-      '/jobs/12',
-      runItem({ state: 'running', result: undefined, completed_at: undefined }),
-    );
-    expect(await screen.findByText('The log is ready when the job ends.')).toBeTruthy();
-    // CRSP738: the action bar of the CRSP pages says "Cancel run" and "Steps update as the runner reports them."
-    expect(screen.getByRole('button', { name: 'Cancel run' })).toBeTruthy();
-    expect(screen.getByText('Steps update as the runner reports them.')).toBeTruthy();
-  });
-
-  it('offers Re-run this job after the job ended and opens the dialog on this job', async () => {
-    open(failed());
-    fireEvent.click(await screen.findByRole('button', { name: 'Re-run this job' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Re-run/ }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });
 
-  it('opens the job on GitHub', async () => {
+  it('opens the run on GitHub', async () => {
     open(jobDetail());
-    // CRSP738: the GitHub button of the CRSP pages is named "See it on GitHub".
     const a = await screen.findByRole('button', { name: 'See it on GitHub' });
-    expect(a.getAttribute('href')).toBe(
-      'https://github.com/octo/app/actions/runs/100/job/1',
+    expect(a.getAttribute('href')).toMatch(
+      /^https:\/\/github\.com\/octo\/app\/actions\/runs\/\d+/,
     );
   });
 
-  it('says why a waiting job waits and offers the one next action', async () => {
-    open(
-      jobDetail({
-        state: 'queued',
-        result: undefined,
-        wait_reason: 'fork_approval',
-        started_at: undefined,
-        completed_at: undefined,
-      }),
-    );
-    // CRSP738: why it waits and its one next action are in the folded More section (the summary opens it).
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
-    const why = await screen.findByRole('region', { name: 'Why it waits' });
-    expect(within(why).getByText('Waits for approval')).toBeTruthy();
-    expect(within(why).getByText('Approve on GitHub')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Approve on GitHub' })).toBeTruthy();
-    expect(screen.getByText('No log yet: the job waits for a runner.')).toBeTruthy();
+  it('shows the Steps of the job and the lines of its failed step', async () => {
+    open(failed());
+    expect(await screen.findByRole('tab', { name: 'Steps' })).toBeTruthy();
+    expect(await screen.findByText('2 tests failed')).toBeTruthy();
   });
 
   it('sends a job with no runner to the runners page, a blocked one to its blocking run, a drained one to its machine', () => {
@@ -201,56 +122,6 @@ describe('Job page', () => {
     );
     expect(said).toEqual([WAITS.fork_approval.done]);
     open.mockRestore();
-  });
-
-  it('says there is nothing to do for a busy pool, and the status line says it was seen', async () => {
-    open(jobDetail({ state: 'queued', result: undefined, wait_reason: 'free_slot' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Wait for a slot' }));
-    expect(screen.getByText(WAITS.busy.done)).toBeTruthy();
-  });
-
-  it('says a job that needs others is not queued yet and goes back to the run', async () => {
-    open(
-      jobDetail({
-        state: 'queued',
-        result: undefined,
-        wait_reason: undefined,
-        needs: ['build', 'lint'],
-      }),
-    );
-    // CRSP738: the note is in the folded More section (the summary opens it).
-    fireEvent.click(await screen.findByText('More', { selector: 'summary' }));
-    expect(
-      await screen.findByText('Not queued yet. It queues when build and lint finish.'),
-    ).toBeTruthy();
-    // D368: today's page links back to its run in the line under the title and in the crumb.
-    expect(screen.getAllByRole('link', { name: '#100 ci.yml' }).length).toBeGreaterThan(
-      0,
-    );
-  });
-
-  it('shows what the job used, as a share of its size', async () => {
-    renderApp(
-      jobsApi({
-        detail: jobDetail({ labels: ['self-hosted', 'crsp-large'] }),
-        run: runItem(),
-      })
-        .on('GET', '/api/v1/jobs/:jobId/log', LOG)
-        .on('GET', '/api/v1/jobs/:jobId/resources', {
-          samples: [0, 1, 2].map((i) => ({
-            at: new Date(Date.parse('2026-11-18T09:00:30Z') + i * 60_000).toISOString(),
-            cpu_cores: 0.5,
-            memory_bytes: 1_000_000_000,
-            known: true,
-          })),
-          cpu_peak_cores: 0.5,
-          memory_peak_bytes: 1_000_000_000,
-        }),
-      '/jobs/12',
-    );
-    // D368: today's page shows what the job used as a share of its size (crsp-large: 4 CPU, 8 GB), not a "Fits" sentence.
-    expect(await screen.findByText('CPU on average')).toBeTruthy();
-    expect((await screen.findAllByText('13%')).length).toBe(2);
   });
 });
 

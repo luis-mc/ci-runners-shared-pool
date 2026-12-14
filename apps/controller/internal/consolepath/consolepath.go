@@ -12,11 +12,13 @@ import (
 
 // Fixed screens.
 const (
-	// Overview is CRSP, the first menu entry.
-	Overview = "/overview"
-	// Runs and Jobs are the live lists of the Pool area.
-	Runs = "/runs"
-	Jobs = "/jobs"
+	// Overview is CRSP, the first menu entry and the console's home.
+	Overview = "/"
+	// Runs is the root of the run page (/runs/<run>); PoolTimeline is the Pool tab that lists the live runs, and Jobs is the
+	// same tab showing jobs (LOOK350: /runs, /jobs and /overview are gone).
+	Runs         = "/runs"
+	PoolTimeline = "/pool/timeline"
+	Jobs         = PoolTimeline + "?show=jobs"
 	// PoolRepositories, PoolConfiguration, PoolMachines, PoolRunners and PoolShared are the Setup pages under /pool.
 	PoolRepositories  = "/pool/repositories"
 	PoolConfiguration = "/pool/configuration"
@@ -46,8 +48,10 @@ const (
 // Run is the page of one run.
 func Run(id int64) string { return Runs + "/" + strconv.FormatInt(id, 10) }
 
-// Job is the page of one job.
-func Job(id int64) string { return Jobs + "/" + strconv.FormatInt(id, 10) }
+// Job is the page of one job: the job panel of its run.
+func Job(runID, id int64) string {
+	return Run(runID) + "/jobs/" + strconv.FormatInt(id, 10)
+}
 
 // Machine is the page of one machine.
 func Machine(id string) string { return PoolMachines + "/" + url.PathEscape(id) }

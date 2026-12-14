@@ -840,9 +840,9 @@
   border-block-end: var(--ds-border-thin) solid var(--ds-color-border);
 }
 .layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='running'] {
-  --tl-fill: var(--ds-color-done);
-  --tl-line: var(--ds-color-done);
-  --tl-ink: var(--ds-color-on-primary);
+  --tl-fill: var(--ds-color-running);
+  --tl-line: var(--ds-color-running);
+  --tl-ink: var(--ds-color-on-running);
 }
 .layout-mission .ds-timeline[data-form='lanes'] .ds-timeline__item[data-state='done'] {
   --tl-fill: var(--ds-color-done-bg);
@@ -1444,7 +1444,7 @@
   tbody
   tr:has(.ds-status[data-status='running'])
   > td:first-child {
-  border-inline-start-color: var(--ds-color-note);
+  border-inline-start-color: var(--ds-color-running);
 }
 .layout-mission
   [data-screen='machines']
@@ -1771,10 +1771,9 @@
   letter-spacing: var(--tc-track-08);
   color: var(--ds-color-text);
 }
-/* the go lamp */
-:root[data-layout='mission']
-  .ds-header
-  :is(.ds-header__login > .ds-link, .ds-header__live-chip)::before {
+/* the go lamp, before the version; the live mark already has its own lamp (its status glyph), so it gets no second dot
+   (LOOK274, LOOK352) */
+:root[data-layout='mission'] .ds-header .ds-header__login > .ds-link::before {
   content: '';
   inline-size: 0.6rem;
   block-size: 0.6rem;

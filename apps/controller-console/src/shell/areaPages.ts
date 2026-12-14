@@ -1,7 +1,6 @@
-// The sub-pages of each area (listed in `areas/<area>.ts`), for a layout that draws the second menu row itself (Radar,
-// CRSP508) and for the shell's tab row (`AreaTabs`). The pages are the same in every layout (CRSP724: the layout's visual
+// The sub-pages of each area (listed in `areas/<area>.ts`), for the shell's tab row (`AreaTabs`). The pages are the same in every layout (CRSP724: the layout's visual
 // is a view of Runs and Jobs, not a page), so `areas/*.ts` is the one list and `areaPages.test.ts` checks it.
-import { useLayout, type NavItem } from '@crsp/ui';
+import type { NavItem } from '@crsp/ui';
 import { analyticsArea } from './areas/analytics';
 import { crspArea } from './areas/crsp';
 import { poolArea } from './areas/pool';
@@ -12,9 +11,10 @@ interface Page {
   to: string;
   label: string;
   end?: boolean | undefined;
+  also?: readonly string[] | undefined;
 }
 
-/** A page whose address is the start of another page's (`/runs` before `/runs/history`) is open only on its own address. */
+/** A page whose address is the start of another page's (`/pool/machines` before `/pool/machines/issues`) is open only on its own address. */
 function withEnds(pages: readonly Page[]): Page[] {
   return pages.map((p) =>
     pages.some((o) => o !== p && o.to.startsWith(`${p.to}/`))
@@ -41,10 +41,4 @@ export function areasWithPages(areas: readonly NavItem[]): NavItem[] {
     const pages = AREA_PAGES[a.to];
     return pages ? { ...a, pages } : a;
   });
-}
-
-/** True when the layout in use draws the sub-pages of the area in its own frame (Radar, Prompt), so the page leaves its tab row out. */
-export function useFrameDrawsPages(): boolean {
-  const slug = useLayout().slug;
-  return slug === 'radar' || slug === 'prompt';
 }

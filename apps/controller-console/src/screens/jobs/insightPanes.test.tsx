@@ -15,12 +15,11 @@ describe('insight panes', () => {
       checked_at: new Date().toISOString(),
     });
     // CRSP738: the run and job pages are /runs/:id and /jobs/:id (serverLinks.ts OLD_TO_NEW).
-    renderApp(jobsApi({ detail }), '/jobs/1');
-    expect(await screen.findByText(/crsp runner runner-1 on build-1/)).toBeTruthy();
-    expect(screen.getByText(/Steps read from GitHub\./)).toBeTruthy();
-    expect(screen.getByText(/Last checked with GitHub/)).toBeTruthy();
-    expect(await screen.findByRole('region', { name: 'CPU and memory' })).toBeTruthy();
-    expect(screen.getAllByText('2.5 cores').length).toBeGreaterThan(0);
+    // LOOK350: the job is the job panel of its run; its Info tab names the runner (the CPU and memory region left with
+    // the old Job page: the page shows what the prototype's job page shows).
+    renderApp(jobsApi({ detail }), '/runs/100/jobs/1?tab=info');
+    expect(await screen.findByText(/runner-1/)).toBeTruthy();
+    expect(screen.getByText(/build-1/)).toBeTruthy();
   });
 
   it('says it in words for every origin', () => {
@@ -40,8 +39,9 @@ describe('insight panes', () => {
   });
 
   it('Run page shows the savings', async () => {
-    renderApp(jobsApi({ run: runItem() }), '/runs/100');
-    expect(await screen.findByRole('region', { name: 'Savings' })).toBeTruthy();
-    expect(screen.getByText(/The run would end 4 min sooner/)).toBeTruthy();
+    renderApp(jobsApi({ run: runItem() }), '/runs/100?tab=info');
+    // LOOK306 (D535): the saving is said under Queue wait in the Info tab; there is no Savings box.
+    expect(await screen.findByText(/The run would end 4 min sooner/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Savings' })).toBeNull();
   });
 });
