@@ -2,6 +2,8 @@
 // sees: its state, where its jobs run, Fix or Turn on, and Remove
 // (which opens the short Remove wizard). LOOK366: two tabs, List and Issues N, each at its own address (like Machines). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
 import {
+  ActionBar,
+  Button,
   Empty,
   FilterBar,
   LinkButton,
@@ -19,7 +21,7 @@ import {
   type Column,
   type StatusKind,
 } from '@snap/ui';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TIMING } from '../../../../timing';
 import { unwrap, useClient } from '../../../../api/api';
@@ -135,6 +137,11 @@ export function RepositoriesPage() {
   const f = (fv.state ?? '') as Filter;
   const admin = session.can('admin');
   const issueCount = useRepositoryIssueCount();
+  // LOOK370 (owner): several repositories at once. A row that does not use the pool has a tick; the bar's one Turn on
+  // opens the Turn on the pool wizard at Review with every ticked repository (?repo= once for each).
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const turnOnPath = (ids: readonly number[]) =>
+    `${REPOSITORY_CHANGE_PATH}?to=on&${ids.map((id) => `repo=${id}`).join('&')}`;
   const tabs: PageTab[] = [
     { id: 'list', label: 'List', to: REPOSITORIES_PATH },
     {
@@ -156,6 +163,9 @@ export function RepositoriesPage() {
           const shown = rows.filter(
             (r) => (!f || r.filter === f) && r.name.toLowerCase().includes(q),
           );
+          // Only ticks on a row that can still be turned on count; a row that went on since is left out.
+          const ticked = rows.filter((r) => !r.repo.pool_on && picked.has(r.repo.full_name));
+          const canTick = rows.some((r) => !r.repo.pool_on);
           const filterDefs: FilterDef[] = [
             {
               id: 'state',
@@ -270,10 +280,42 @@ export function RepositoriesPage() {
                         columns={columns}
                         rows={shown}
                         rowKey={(r) => r.repo.full_name}
+                        {...(canTick
+                          ? {
+                              selected: picked,
+                              onToggle: (k: string) =>
+                                setPicked((p) => {
+                                  const n = new Set(p);
+                                  if (n.has(k)) n.delete(k);
+                                  else n.add(k);
+                                  return n;
+                                }),
+                              pickable: (r: Row) => !r.repo.pool_on,
+                              toggleLabel: (r: Row) => W.tickTo(r.name),
+                            }
+                          : {})}
                       />
                     </ViewFrame>
                   )}
                   <AccessLink admin={admin} onReturn={reload} />
+                  {canTick ? (
+                    <ActionBar
+                      label={W.listTitle}
+                      status={W.selected(ticked.length)}
+                      primary={
+                        <Button
+                          kind="primary"
+                          disabled={!admin || ticked.length === 0}
+                          reason={session.whyNot('admin') ?? W.turnOnReason}
+                          onPress={() =>
+                            void navigate(turnOnPath(ticked.map((r) => r.repo.id)))
+                          }
+                        >
+                          {W.turnOnN(ticked.length)}
+                        </Button>
+                      }
+                    />
+                  ) : null}
                 </>
               )}
             </>

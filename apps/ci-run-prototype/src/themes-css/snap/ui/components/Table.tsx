@@ -243,6 +243,7 @@ export function Table<T>({
   found,
   onToggle,
   toggleLabel,
+  pickable,
   inactive,
   title,
   expandLabel = 'Details',
@@ -273,6 +274,8 @@ export function Table<T>({
   found?: ReadonlySet<string> | undefined;
   onToggle?: ((key: string) => void) | undefined;
   toggleLabel?: ((row: T) => string) | undefined;
+  /** LOOK370: a row that cannot be ticked (the action does not apply to it) gets no box; its cell stays, so columns line up. */
+  pickable?: ((row: T) => boolean) | undefined;
   /** A row the screen shows in grey because it cannot be used now (UX-70): text and links grey, links underlined; its reason sits in the row. */
   inactive?: ((row: T) => boolean) | undefined;
   /** The word on the button of a column's `long` text, for example "Full error" or "Details". */
@@ -473,13 +476,15 @@ export function Table<T>({
                     >
                       {onToggle ? (
                         <td className="ds-table__pick">
-                          <input
-                            type="checkbox"
-                            className="ds-checkbox"
-                            checked={selected?.has(key) ?? false}
-                            aria-label={toggleLabel ? toggleLabel(row) : key}
-                            onChange={() => onToggle(key)}
-                          />
+                          {pickable && !pickable(row) ? null : (
+                            <input
+                              type="checkbox"
+                              className="ds-checkbox"
+                              checked={selected?.has(key) ?? false}
+                              aria-label={toggleLabel ? toggleLabel(row) : key}
+                              onChange={() => onToggle(key)}
+                            />
+                          )}
                         </td>
                       ) : null}
                       {columns.map((c, i) => {

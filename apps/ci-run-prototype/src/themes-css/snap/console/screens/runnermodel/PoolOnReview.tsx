@@ -1,94 +1,237 @@
-// LOOK368 (D90, D96; RES23 section 4 step 2): the Review of Turn on for one repository. crsp read its workflow files;
-// each need is one line with one answer, and the wizard's one Apply does them all:
-//   Linux jobs run in fresh containers (with their sizes), so nothing is created;
-//   Windows or macOS jobs with no kept runner: "Add 1 kept Windows runner on <machine>, size medium", ticked when
-//   exactly one machine fits, a machine choice when several do;
-//   a system no machine runs, or a public repository's Windows/macOS jobs (never kept runners): they wait, with an
-//   unticked "Run it on GitHub-hosted instead";
-//   jobs that name GitHub's own labels (ubuntu-latest): they still run on GitHub, with the switch pull request;
-//   a runs-on crsp cannot read: "can't tell", with Doctor.
-// Shared parts only (Pane, StatusRow, CheckRow, SelectField, LinkButton); words from words.ts.
+// LOOK368 (D90, D96; RES23 section 4 step 2), redesigned in LOOK370 (owner, 14 Dec: "extremely confusing"): the
+// Review and the Done of Turn on the pool, for every repository at once. In one look:
+//   1. Where the jobs run: one table of the jobs by system across the repositories (Linux: a fresh container per job,
+//      sized per job; Windows and macOS: a kept runner), one plain line each, no box per repository;
+//   2. Your answers: only the needs that need a person, each already on the recommended answer (add the kept runner
+//      on the machine that fits; jobs no machine can take stay on GitHub-hosted, as today). One Apply does them all;
+//      nothing is silent, every answer is on the page;
+//   3. Not moved to the pool: jobs that name GitHub's own labels and jobs crsp cannot read, one line and one action.
+// Done reads the same table again with what is true now (settings saved, the kept runner online), one sentence that
+// never says more than the table, and one next step.
+// Shared parts only (Pane, Table, Status, ChoiceField, SelectField, StatusRows, Message); words from words.ts.
 import {
-  CheckRow,
+  ChoiceField,
   LinkButton,
   Message,
   Pane,
   SelectField,
   Stack,
+  Status,
   StatusRow,
   StatusRows,
+  Table,
   Text,
+  type Column,
   type StatusKind,
 } from '@snap/ui';
-import { useEffect, useState, type ReactNode } from 'react';
-import { errorText, useClient } from '../../api/api';
+import { useEffect, useState } from 'react';
+import { errorText, unwrap, useClient } from '../../api/api';
 import { useLoad } from '../../api/hooks';
 import { Load } from '../common';
+import { allRepositories, type Repository } from '../repositories/plans';
 import { modelGet, modelPut, type PoolReview, type ReviewItem } from './api';
-import { MODEL_WORDS, SIZE_SHORT } from './words';
+import { MODEL_WORDS as W, SIZE_SHORT, SYSTEM_WORD, type System } from './words';
 
 const reviewPath = (id: number) => `/api/v1/repositories/${id}/pool-review`;
 
-/** How many kept runners the ticks add: the wizard's primary says it (CORE-5). */
+/** The answers the Review keeps; `hosted` is the LOOK370 third answer of a kept runner to add. */
+type Choices = PoolReview['choices'] & { hosted?: Record<string, boolean> };
+type Answer = 'add' | 'hosted' | 'wait';
+type Decision = Extract<ReviewItem, { kind: 'add_kept' | 'no_machine' | 'public_kept' }>;
+
+const short = (full: string) => full.split('/').pop() ?? full;
+
+/** How many kept runners the answers add: the wizard's primary says it (CORE-5). */
 export const keptToAdd = (r: PoolReview): number =>
   r.items.filter((it) => it.kind === 'add_kept' && r.choices.ticked[it.id]).length;
 
-function line(it: ReviewItem, r: PoolReview): { kind: StatusKind; word: string; title: string } {
-  const w = MODEL_WORDS.status;
-  const ticked = r.choices.ticked[it.id] === true;
-  switch (it.kind) {
-    case 'linux':
-      return it.machine
-        ? {
-            kind: 'ok',
-            word: w.ready,
-            title: MODEL_WORDS.linuxJobs(
-              it.jobs,
-              it.sizes.map((s) => `${s.jobs} ${SIZE_SHORT[s.size]}`).join(', '),
-              it.machine.name,
-              it.up_to,
-            ),
-          }
-        : { kind: 'waiting', word: w.waits, title: MODEL_WORDS.linuxNoMachine(it.jobs) };
-    case 'add_kept':
-      return {
-        kind: ticked ? 'running' : 'waiting',
-        word: ticked ? w.adds : w.waits,
-        title: MODEL_WORDS.needsKept(it.jobs, it.os),
-      };
-    case 'kept_ready':
-      return { kind: 'ok', word: w.ready, title: MODEL_WORDS.keptReady(it.jobs, it.os, it.machine) };
-    case 'no_machine':
-    case 'public_kept':
-      return {
-        kind: ticked ? 'info' : 'waiting',
-        word: ticked ? w.github : w.waits,
-        title: (it.kind === 'no_machine' ? MODEL_WORDS.noMachine : MODEL_WORDS.publicKept)(
-          it.jobs,
-          it.os,
-        ),
-      };
-    case 'hosted_label':
-      return { kind: 'info', word: w.github, title: MODEL_WORDS.hostedLabel(it.jobs, it.label) };
-    case 'cant_tell':
-      return { kind: 'off', word: w.cantTell, title: MODEL_WORDS.cantTell(it.jobs, it.what) };
-  }
+function answerOf(it: Decision, c: Choices): Answer {
+  if (it.kind === 'add_kept')
+    return c.ticked[it.id] ? 'add' : c.hosted?.[it.id] ? 'hosted' : 'wait';
+  return c.ticked[it.id] ? 'hosted' : 'wait';
 }
 
+function answerBody(it: Decision, a: Answer): Partial<Choices> {
+  if (it.kind === 'add_kept')
+    return { ticked: { [it.id]: a === 'add' }, hosted: { [it.id]: a === 'hosted' } };
+  return { ticked: { [it.id]: a === 'hosted' } };
+}
+
+const isDecision = (it: ReviewItem): it is Decision =>
+  it.kind === 'add_kept' || it.kind === 'no_machine' || it.kind === 'public_kept';
+
+/** One row of the table: a system's jobs of one repository and where they run. */
+interface Line {
+  key: string;
+  system: string;
+  repo: string;
+  jobs: number;
+  where: string;
+  kind: StatusKind;
+  word: string;
+  /** Done: a kept runner that is not online yet holds these jobs. */
+  waitsFor?: { os: System; machine: string } | undefined;
+  onPool: boolean;
+}
+
+const ORDER: Record<string, number> = { linux: 0, windows: 1, macos: 2 };
+
+/** What the answers make of each need (Review), or what is true now (Done: `online` names the systems with a runner up). */
+function linesOf(
+  reviews: readonly PoolReview[],
+  done?: { online: ReadonlySet<string>; saved: ReadonlySet<number> },
+): Line[] {
+  const out: (Line & { order: number })[] = [];
+  for (const r of reviews) {
+    for (const it of r.items) {
+      if (it.kind === 'hosted_label' || it.kind === 'cant_tell') continue;
+      const base = { key: `${r.repository_id}:${it.id}`, repo: short(r.full_name), jobs: it.jobs };
+      const os: System = it.kind === 'linux' ? 'linux' : it.os;
+      const hosted = { where: W.whereHosted, kind: 'info' as const, word: W.state.hosted, onPool: false };
+      let l: Omit<Line, 'key' | 'repo' | 'jobs' | 'system'>;
+      switch (it.kind) {
+        case 'linux':
+          l = it.machine
+            ? {
+                where: W.whereLinux(
+                  it.machine.name,
+                  it.sizes.map((s) => `${s.jobs} ${SIZE_SHORT[s.size]}`).join(', '),
+                  it.up_to,
+                ),
+                kind: 'ok',
+                word: W.state.ready,
+                onPool: true,
+              }
+            : { where: W.whereLinuxNone, kind: 'waiting', word: W.state.waits, onPool: false };
+          break;
+        case 'kept_ready':
+          l = { where: W.whereKept(it.machine), kind: 'ok', word: W.state.ready, onPool: true };
+          break;
+        case 'add_kept': {
+          const a = answerOf(it, r.choices as Choices);
+          const id = r.choices.machine[it.id] ?? it.machines[0]?.id ?? '';
+          const name = it.machines.find((m) => m.id === id)?.name ?? '';
+          l =
+            a === 'add'
+              ? {
+                  where: W.whereKeptNew(name, it.size),
+                  kind: 'running',
+                  word: W.state.adds,
+                  onPool: true,
+                  waitsFor: { os, machine: name },
+                }
+              : a === 'hosted'
+                ? hosted
+                : { where: W.whereNoKept(os), kind: 'waiting', word: W.state.waits, onPool: false };
+          break;
+        }
+        case 'no_machine':
+        case 'public_kept':
+          l = (r.choices.ticked[it.id] ?? false)
+            ? hosted
+            : {
+                where: it.kind === 'no_machine' ? W.whereNoMachine(os) : W.wherePublic,
+                kind: 'waiting',
+                word: W.state.waits,
+                onPool: false,
+              };
+          break;
+      }
+      if (done && l.onPool) {
+        // Done says only what is true now: the setting saved, and for a kept runner, that it is online.
+        if (!done.saved.has(r.repository_id))
+          l = { ...l, kind: 'waiting', word: W.state.notSaved, onPool: false, waitsFor: undefined };
+        else if (os !== 'linux' && !done.online.has(os))
+          l = {
+            ...l,
+            where: l.waitsFor ? W.whereKept(l.waitsFor.machine) : l.where,
+            kind: 'waiting',
+            word: W.state.waitsRunner,
+          };
+        else l = { ...l, kind: 'ok', word: W.state.runs, waitsFor: undefined };
+      } else if (done) l = { ...l, waitsFor: undefined };
+      out.push({ ...base, ...l, system: SYSTEM_WORD[os], order: ORDER[os] ?? 9 });
+    }
+  }
+  return out.sort((a, b) => a.order - b.order || a.repo.localeCompare(b.repo));
+}
+
+/** The one table of the jobs by system: the Review's and the Done's (one part, CORE-1). */
+function JobsTable({ lines, caption }: { lines: readonly Line[]; caption: string }) {
+  // One repository: its name is the page's already, so the column is left out (no repeat).
+  const many = new Set(lines.map((l) => l.repo)).size > 1;
+  const cols: Column<Line>[] = [
+    { id: 'system', header: W.colSystem, cell: (l) => l.system, line: 1 },
+    ...(many
+      ? [{ id: 'repo', header: W.colRepository, cell: (l: Line) => l.repo, line: 1 as const }]
+      : []),
+    { id: 'jobs', header: W.colJobs, cell: (l) => l.jobs, line: 1, end: true },
+    { id: 'where', header: W.colRunsOn, cell: (l) => l.where, wrap: true, line: 3, grow: 3 },
+    {
+      id: 'state',
+      header: W.colState,
+      cell: (l) => <Status kind={l.kind} word={l.word} />,
+      line: 2,
+    },
+  ];
+  return (
+    <Table caption={caption} columns={cols} rows={lines} rowKey={(l) => l.key} fold="lines" />
+  );
+}
+
+/** Not moved to the pool: GitHub's own labels and jobs crsp cannot read, one line and one action each. */
+function NotTaken({ reviews }: { reviews: readonly PoolReview[] }) {
+  const rows = reviews.flatMap((r) =>
+    r.items.flatMap((it) =>
+      it.kind === 'hosted_label'
+        ? [
+            <StatusRow
+              key={`${r.repository_id}:${it.id}`}
+              kind="info"
+              word={W.state.hosted}
+              title={W.notTakenHosted(short(r.full_name), it.jobs, it.label)}
+              actions={
+                <LinkButton to={`/pool/repositories/${r.full_name}#runs-on-pr`}>
+                  {W.openSwitch}
+                </LinkButton>
+              }
+            />,
+          ]
+        : it.kind === 'cant_tell'
+          ? [
+              <StatusRow
+                key={`${r.repository_id}:${it.id}`}
+                kind="off"
+                word={W.status.cantTell}
+                title={W.notTakenCantTell(short(r.full_name), it.jobs, it.what)}
+                actions={<LinkButton to="/doctor">{W.openDoctor}</LinkButton>}
+              />,
+            ]
+          : [],
+    ),
+  );
+  if (rows.length === 0) return null;
+  return (
+    <Pane title={W.notTakenTitle} count={rows.length}>
+      <StatusRows label={W.notTakenTitle}>{rows}</StatusRows>
+    </Pane>
+  );
+}
+
+const loadAll = (client: ReturnType<typeof useClient>, ids: readonly number[], signal: AbortSignal) =>
+  Promise.all(ids.map((id) => modelGet<PoolReview>(client, reviewPath(id), signal)));
+
 export function PoolOnReview({
-  repositoryId,
+  ids,
   onRead,
 }: {
-  repositoryId: number;
-  /** The Review was read (and each time an answer changes): the wizard turns its Apply on and counts what it adds. */
-  onRead: (r: PoolReview) => void;
+  ids: readonly number[];
+  /** Every Review was read (and each time an answer changes): the wizard turns its Apply on and counts what it adds. */
+  onRead: (reviews: readonly PoolReview[]) => void;
 }) {
   const client = useClient();
-  const { result, reload } = useLoad(
-    (signal) => modelGet<PoolReview>(client, reviewPath(repositoryId), signal),
-    [repositoryId],
-  );
-  const [now, setNow] = useState<PoolReview | undefined>(undefined);
+  const { result, reload } = useLoad((signal) => loadAll(client, ids, signal), [ids.join(',')]);
+  const [now, setNow] = useState<readonly PoolReview[] | undefined>(undefined);
   const [error, setError] = useState<string | undefined>(undefined);
   const loaded = result.state === 'ready' ? result.data : undefined;
   useEffect(() => {
@@ -97,93 +240,158 @@ export function PoolOnReview({
       onRead(loaded);
     }
   }, [loaded]);
-  const answer = (body: { ticked?: Record<string, boolean>; machine?: Record<string, string> }) => {
+  const answer = (repositoryId: number, body: Partial<Choices>) => {
     setError(undefined);
     void modelPut<PoolReview>(client, `${reviewPath(repositoryId)}/choices`, body)
       .then((r) => {
-        setNow(r);
-        onRead(r);
+        const next = (now ?? loaded ?? []).map((x) => (x.repository_id === r.repository_id ? r : x));
+        setNow(next);
+        onRead(next);
       })
       .catch((e: unknown) => setError(errorText(e)));
-  };
-
-  const actionOf = (it: ReviewItem, r: PoolReview): ReactNode => {
-    const ticked = r.choices.ticked[it.id] === true;
-    switch (it.kind) {
-      case 'add_kept': {
-        const machineId = r.choices.machine[it.id] ?? it.machines[0]?.id ?? '';
-        const name = it.machines.find((m) => m.id === machineId)?.name ?? '';
-        return (
-          <Stack>
-            {it.machines.length > 1 ? (
-              <SelectField
-                label={MODEL_WORDS.machineName}
-                value={machineId}
-                choices={it.machines.map((m) => ({ value: m.id, label: m.name }))}
-                onChange={(v) => answer({ machine: { [it.id]: v } })}
-              />
-            ) : null}
-            <CheckRow
-              label={MODEL_WORDS.addKept(it.os, name, it.size)}
-              help={MODEL_WORDS.addKeptHelp(it.machines.length)}
-              stacked
-              checked={ticked}
-              onChange={(v) => answer({ ticked: { [it.id]: v } })}
-            />
-          </Stack>
-        );
-      }
-      case 'no_machine':
-      case 'public_kept':
-        return (
-          <CheckRow
-            label={MODEL_WORDS.hostedInstead(it.jobs)}
-            help={MODEL_WORDS.hostedHelp}
-            stacked
-            checked={ticked}
-            onChange={(v) => answer({ ticked: { [it.id]: v } })}
-          />
-        );
-      case 'hosted_label':
-        return (
-          <LinkButton to={`/pool/repositories/${r.full_name}#runs-on-pr`}>
-            {MODEL_WORDS.openSwitch}
-          </LinkButton>
-        );
-      case 'cant_tell':
-        return <LinkButton to="/doctor">{MODEL_WORDS.openDoctor}</LinkButton>;
-      default:
-        return undefined;
-    }
   };
 
   return (
     <Load result={result} what="the workflow files" reload={reload}>
       {() => {
-        const r = now ?? loaded;
-        if (!r) return null;
+        const reviews = now ?? loaded ?? [];
+        const decisions = reviews.flatMap((r) =>
+          r.items.filter(isDecision).map((it) => ({ r, it })),
+        );
         return (
-          <Pane title={MODEL_WORDS.reviewTitle(r.full_name)} count={r.items.length}>
-            <Stack>
-              <Text tone="muted">{MODEL_WORDS.reviewLead}</Text>
-              <StatusRows label={MODEL_WORDS.reviewTitle(r.full_name)}>
-                {r.items.map((it) => {
-                  const l = line(it, r);
-                  const act = actionOf(it, r);
-                  return (
-                    <StatusRow
-                      key={it.id}
-                      kind={l.kind}
-                      word={l.word}
-                      title={l.title}
-                      actions={act}
-                    />
-                  );
-                })}
-              </StatusRows>
-              {error ? <Message tone="problem">{`Could not save. ${error}`}</Message> : null}
-            </Stack>
-          </Pane>
+          <Stack>
+            <Pane title={W.whereTitle}>
+              <Stack>
+                <Text tone="muted">{W.whereLead}</Text>
+                <JobsTable lines={linesOf(reviews)} caption={W.whereTitle} />
+              </Stack>
+            </Pane>
+            {decisions.length > 0 ? (
+              <Pane title={W.answersTitle} count={decisions.length}>
+                <Stack>
+                  {decisions.map(({ r, it }) => {
+                    const c = r.choices as Choices;
+                    const a = answerOf(it, c);
+                    const machineId =
+                      it.kind === 'add_kept' ? (c.machine[it.id] ?? it.machines[0]?.id ?? '') : '';
+                    const choices =
+                      it.kind === 'add_kept'
+                        ? [
+                            { value: 'add', label: W.answerAdd },
+                            { value: 'hosted', label: W.answerHosted },
+                            { value: 'wait', label: W.answerWait },
+                          ]
+                        : [
+                            { value: 'hosted', label: W.answerHosted },
+                            { value: 'wait', label: W.answerWait },
+                          ];
+                    const help =
+                      it.kind === 'add_kept'
+                        ? W.answerKept(
+                            it.os,
+                            it.machines.length === 1 ? it.machines[0]?.name : undefined,
+                          )
+                        : it.kind === 'no_machine'
+                          ? W.answerNoMachine(it.os)
+                          : W.answerPublic;
+                    return (
+                      <Stack key={`${r.repository_id}:${it.id}`} gap="tight">
+                        <ChoiceField
+                          label={W.answerLabel(it.os, short(r.full_name), it.jobs)}
+                          help={help}
+                          value={a}
+                          choices={choices}
+                          onChange={(v) => answer(r.repository_id, answerBody(it, v as Answer))}
+                        />
+                        {it.kind === 'add_kept' && a === 'add' && it.machines.length > 1 ? (
+                          <SelectField
+                            label={W.machineName}
+                            value={machineId}
+                            choices={it.machines.map((m) => ({ value: m.id, label: m.name }))}
+                            onChange={(v) => answer(r.repository_id, { machine: { [it.id]: v } })}
+                          />
+                        ) : null}
+                      </Stack>
+                    );
+                  })}
+                </Stack>
+              </Pane>
+            ) : null}
+            <NotTaken reviews={reviews} />
+            {error ? <Message tone="problem">{`Could not save. ${error}`}</Message> : null}
+          </Stack>
+        );
+      }}
+    </Load>
+  );
+}
+
+/** Done of Turn on: the same table read again with what is true now, one sentence, one next step. */
+export function PoolOnDone({ ids }: { ids: readonly number[] }) {
+  const client = useClient();
+  const { result, reload } = useLoad(
+    async (signal) => {
+      const [reviews, repos, runners] = await Promise.all([
+        loadAll(client, ids, signal),
+        allRepositories(client, {}, signal),
+        unwrap(client.GET('/api/v1/runners')),
+      ]);
+      return { reviews, repos: repos.items, runners: runners.items };
+    },
+    [ids.join(',')],
+  );
+  return (
+    <Load result={result} what="where the jobs run" reload={reload}>
+      {({ reviews, repos, runners }) => {
+        const saved = new Set(
+          repos
+            .filter((r: Repository) => ids.includes(r.id))
+            .filter(
+              (r) =>
+                r.pool_on &&
+                r.variables.some((v) => v.name.startsWith('CRSP_RUNS_ON_')) &&
+                r.variables.every((v) => v.status === 'ok'),
+            )
+            .map((r) => r.id),
+        );
+        const online = new Set(
+          runners
+            .filter((x) => x.state === 'idle' || x.state === 'busy')
+            .map((x) => String(x.os ?? '').toLowerCase()),
+        );
+        const lines = linesOf(reviews, { online, saved });
+        const onPool = lines.filter((l) => l.word === W.state.runs).reduce((a, l) => a + l.jobs, 0);
+        const forRunner = lines.filter((l) => l.word === W.state.waitsRunner && l.waitsFor);
+        const waitNone = lines.filter((l) => l.word === W.state.waits).reduce((a, l) => a + l.jobs, 0);
+        const notSaved = reviews.filter((r) => !saved.has(r.repository_id));
+        return (
+          <Stack>
+            <Message
+              tone={forRunner.length + waitNone + notSaved.length > 0 ? 'note' : 'done'}
+              action={
+                forRunner.length > 0 ? <LinkButton to="/pool/runners">{W.openRunners}</LinkButton> : undefined
+              }
+            >
+              {[
+                W.doneOn(ids.length, onPool),
+                ...forRunner.map((l) =>
+                  W.doneWaitRunner(l.jobs, l.waitsFor!.os, l.waitsFor!.machine),
+                ),
+                ...(waitNone > 0 ? [W.doneWaitNone(waitNone)] : []),
+                ...notSaved.map((r) => W.doneNotSaved(short(r.full_name))),
+              ].join(' ')}
+            </Message>
+            <Pane title={W.whereTitle}>
+              <JobsTable lines={lines} caption={W.whereTitle} />
+            </Pane>
+            <NotTaken reviews={reviews} />
+            <Pane title={W.doneNextTitle}>
+              <Stack>
+                <Text>{W.doneNext}</Text>
+                <LinkButton to="/analytics/queue">{W.openQueue}</LinkButton>
+              </Stack>
+            </Pane>
+          </Stack>
         );
       }}
     </Load>

@@ -33,8 +33,8 @@ export const WIZARD_GUIDE: Record<
 > = {
   on: {
     pick: 'Choose the repositories whose jobs should run on your machines. Nothing changes yet.',
-    check:
-      'crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet.',
+    // LOOK370: the Wizard part says "Nothing has changed yet." under the step; the guide does not say it again.
+    check: 'Where each job will run, and the answers that need you.',
     apply:
       'crsp turns the pool on in each repository, one step at a time. Your code and workflows are not touched.',
     done: 'What changed, and whether the jobs can run now.',

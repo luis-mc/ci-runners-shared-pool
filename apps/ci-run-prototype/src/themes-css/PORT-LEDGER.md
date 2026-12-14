@@ -168,6 +168,15 @@ Other ledger additions of this task: Pool map has no Map / Tree / Table switch o
 | --- | --- | --- | --- |
 | `snap/console/screens/crsp/setup/repositories/RepositoriesPage.tsx` (the "Repository issues" box leaves the list; `PageTabs` List and Issues N under the page title row, tab from `usePageTab`), `RepositoryIssues.tsx` (new: `RepositoryIssues`, `useRepositoryIssueCount`), `crsp/common/paths.ts` (`REPOSITORIES_ISSUES_PATH`), `crsp/routes.tsx` (route `pool/repositories/issues`) | `apps/console/src/screens/crsp/setup/repositories/RepositoriesPage.tsx`, new `RepositoryIssues.tsx`, main paths and routes | `/pool/repositories` shows the List tab with no issues box; `/pool/repositories/issues` shows the Issues tab with the "Repository issues" pane (or "No repository has an issue."); label is "Issues" at 0 and "Issues N" with the problem tone above 0; the "Give crsp access to more repositories" line stays on List only; no sideways overflow at 393 and 1300 | Same look and parts as Machines and Runners (`PageTabs`, `usePageTab`, `ElementProblems`). The count is the Doctor findings of kind `repository` that are problems. Route `pool/repositories/issues` sits before `pool/repositories/:owner/:name`. No new words or CSS. |
 
+## LOOK370 (14 Dec): Turn on the pool, entry, Review and Done
+
+| Screen | Route | What changed | Main target | API needed |
+| --- | --- | --- | --- | --- |
+| Setup > Repositories | `/pool/repositories?world=res23` | Ticks on the rows that do not use the pool; action bar "{n} selected" and "Turn on {n}" opens `/pool/repositories/change?to=on&repo=..&repo=..`. Table `pickable`. | `crsp/setup/repositories/RepositoriesPage.tsx`, `packages/ui` Table | none |
+| Repository page | `/pool/repositories/luis-mc/padevia?world=res23` | Header Turn on opens the Turn on wizard (`return=` the page); Turn off renamed. | `screens/repositories/Repositories.tsx` | none |
+| Turn on, Review | `/pool/repositories/change?to=on&repo=5&repo=6&world=res23` | One table "Where the jobs run", "Your answers" on the recommended answers, "Not moved to the pool". | `RepositoryWizard.tsx`, `runnermodel/PoolOnReview.tsx` | pool-review choices take `hosted` (third answer of a kept runner to add); first answers recommended |
+| Turn on, Done | same, after Apply | Same table read again (saved setting, runner online), one sentence, What now. | same, `PoolOnDone` | repository variables read back after apply |
+
 ## LOOK368 (14 Dec): runner model (RES23 D87-D96)
 
 Review switches: `?world=res23` shows the small pool (Linux server with Docker, Windows build box, no Mac; `luis-mc/padevia` private, `luis-mc/lan-link` public), kept for the tab; `?world=all` goes back to the full demo. `?join=review-linux|review-windows` finishes Add machine on that machine. `?wait=no_system|no_label|too_large|busy|offline|public_kept` forces a job's wait reason. Terminal layout only (`&layout=current`). New words: `snap/console/screens/runnermodel/words.ts`.

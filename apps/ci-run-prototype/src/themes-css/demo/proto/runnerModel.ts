@@ -24,6 +24,7 @@ import {
   keptAdded,
   machineInWorld,
   res23,
+  saveVar,
   turnOn,
 } from './world';
 
@@ -153,7 +154,13 @@ const NEEDS: Record<string, Needs> = {
 const ANY: Needs = { linux: { medium: 4 } };
 
 type Item = Record<string, unknown> & { id: string; kind: string };
-const choices = new Map<number, { ticked: Record<string, boolean>; machine: Record<string, string> }>();
+type Choices = {
+  ticked: Record<string, boolean>;
+  machine: Record<string, string>;
+  /** LOOK370: a need with a kept runner to add may instead run on GitHub-hosted. */
+  hosted: Record<string, boolean>;
+};
+const choices = new Map<number, Choices>();
 
 function reviewOf(id: number) {
   const full = repoOfId(id);
@@ -205,19 +212,21 @@ function reviewOf(id: number) {
     items.push({ id: 'hosted', kind: 'hosted_label', jobs: needs.hosted.jobs, label: needs.hosted.label });
   if (needs.cantTell)
     items.push({ id: 'cant_tell', kind: 'cant_tell', jobs: needs.cantTell.jobs, what: needs.cantTell.what });
-  // The first answers: a kept runner to add is ticked when exactly one machine fits; GitHub-hosted starts unticked.
+  // LOOK370 (owner): every answer starts on the recommended one, shown and changeable on the Review (never silent):
+  // a kept runner to add is ticked on the first machine that fits; jobs no machine can take stay on GitHub-hosted,
+  // where they run today.
   if (!choices.has(id)) {
     const ticked: Record<string, boolean> = {};
     const machine: Record<string, string> = {};
     for (const it of items) {
       if (it.kind === 'add_kept') {
         const list = it.machines as { id: string }[];
-        ticked[it.id] = list.length === 1;
+        ticked[it.id] = list.length > 0;
         machine[it.id] = list[0]?.id ?? '';
       }
-      if (it.kind === 'no_machine' || it.kind === 'public_kept') ticked[it.id] = false;
+      if (it.kind === 'no_machine' || it.kind === 'public_kept') ticked[it.id] = true;
     }
-    choices.set(id, { ticked, machine });
+    choices.set(id, { ticked, machine, hosted: {} });
   }
   return { repository_id: id, full_name: full, visibility, items, choices: choices.get(id)! };
 }
@@ -261,7 +270,10 @@ function planSteps(repos: number[]): Step[] {
           true,
         );
       }
-      if ((it.kind === 'no_machine' || it.kind === 'public_kept') && r.choices.ticked[it.id])
+      if (
+        ((it.kind === 'no_machine' || it.kind === 'public_kept') && r.choices.ticked[it.id]) ||
+        (it.kind === 'add_kept' && !r.choices.ticked[it.id] && r.choices.hosted[it.id])
+      )
         s(
           'write_variable',
           `Write CRSP_RUNS_ON_${String(it.os).toUpperCase()}: ${SYS[it.os as System]} jobs run on GitHub-hosted`,
@@ -286,6 +298,10 @@ function planNow(id: string) {
   if (done) {
     for (const s of steps) {
       if (s.action === 'pool_on' && s.repository_id) turnOn(s.repository_id);
+      // LOOK370: the settings Apply wrote are saved, so Done reads them back as saved.
+      const v = /^Write (CRSP_RUNS_ON_[A-Z]+): (.*)$/.exec(s.text);
+      if (s.action === 'write_variable' && s.repository_id && v)
+        saveVar(s.repository_id, v[1]!, v[2]!);
       if (s.action === 'add_runner') {
         const m = MACHINES.find((x) => s.text.includes(`on ${x.name},`));
         if (m) addKept(m.id);
@@ -359,13 +375,23 @@ export function installRunnerModel(mock: Mock): void {
     .on(
       'PUT',
       '/api/v1/repositories/:id/pool-review/choices',
-      (c: { body?: { ticked?: Record<string, boolean>; machine?: Record<string, string> } }, p: P) => {
+      (
+        c: {
+          body?: {
+            ticked?: Record<string, boolean>;
+            machine?: Record<string, string>;
+            hosted?: Record<string, boolean>;
+          };
+        },
+        p: P,
+      ) => {
         const id = Number(p.id);
         const now = reviewOf(id);
         if (!now) return { status: 404, error: { code: 'not_found', message: 'No such repository' } };
         choices.set(id, {
           ticked: { ...now.choices.ticked, ...(c.body?.ticked ?? {}) },
           machine: { ...now.choices.machine, ...(c.body?.machine ?? {}) },
+          hosted: { ...now.choices.hosted, ...(c.body?.hosted ?? {}) },
         });
         return reviewOf(id);
       },

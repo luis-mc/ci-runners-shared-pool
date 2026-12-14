@@ -132,6 +132,66 @@ export const MODEL_WORDS = {
   } as const,
   applyAdds: (n: number) => (n === 0 ? '' : ` and add ${plural(n, 'kept runner')}`),
 
+  // LOOK370 (owner): one Review for every repository: where the jobs run (one table by system), your answers (each on
+  // the recommended one), and what the pool does not take. Done reads the same table back with what is true now.
+  whereTitle: 'Where the jobs run',
+  whereLead: 'Each repository gets one setting for each system. Its code and workflows stay as they are.',
+  colSystem: 'System',
+  colRepository: 'Repository',
+  colJobs: 'Jobs',
+  colRunsOn: 'Runs on',
+  colState: 'State',
+  whereLinux: (machine: string, sizes: string, upTo: number) =>
+    `Fresh container per job on ${machine} (${sizes}), up to ${upTo} at once`,
+  whereLinuxNone: 'No machine with Docker runs Linux jobs yet',
+  whereKeptNew: (machine: string, size: SizeName) =>
+    `New kept runner on ${machine}, size ${SIZE_SHORT[size]}`,
+  whereKept: (machine: string) => `Kept runner on ${machine}`,
+  whereHosted: 'GitHub-hosted, as today',
+  whereNoMachine: (os: System) => `No machine runs ${SYSTEM_WORD[os]}`,
+  wherePublic: 'A public repository never uses kept runners',
+  whereNoKept: (os: System) => `No kept ${SYSTEM_WORD[os]} runner`,
+  state: {
+    ready: 'ready',
+    adds: 'adds a runner',
+    hosted: 'not on the pool',
+    waits: 'waits',
+    runs: 'runs on the pool',
+    waitsRunner: 'waits for its runner',
+    notSaved: 'setting not saved',
+  } as const,
+  answersTitle: 'Your answers',
+  answerLabel: (os: System, repo: string, n: number) =>
+    `${SYSTEM_WORD[os]} jobs of ${repo} (${jobsWord(n)})`,
+  answerKept: (os: System, machine: string | undefined) =>
+    machine
+      ? `No kept ${SYSTEM_WORD[os]} runner yet. Recommended: add one on ${machine}.`
+      : `No kept ${SYSTEM_WORD[os]} runner yet. Recommended: add one, on the machine you pick.`,
+  answerNoMachine: (os: System) =>
+    `No machine runs ${SYSTEM_WORD[os]}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner.`,
+  answerPublic: 'A public repository never uses kept runners. Recommended: GitHub-hosted, as today.',
+  answerAdd: 'Add runner',
+  answerHosted: 'GitHub-hosted',
+  answerWait: 'Wait',
+  notTakenTitle: 'Not moved to the pool',
+  notTakenHosted: (repo: string, n: number, label: string) =>
+    `${repo}: ${jobsWord(n)} name ${label}, so ${n === 1 ? 'it stays' : 'they stay'} on GitHub-hosted until the switch pull request is merged.`,
+  notTakenCantTell: (repo: string, n: number, what: string) =>
+    `${repo}: crsp cannot tell where ${n === 1 ? '1 job runs' : `${n} jobs run`} (${what}).`,
+  // Done of Turn on (LOOK370): one true sentence, the table read again, one next step.
+  doneOn: (repos: number, onPool: number) =>
+    `The pool is on for ${plural(repos, 'repository', 'repositories')}. ${onPool === 1 ? '1 job runs' : `${onPool} jobs run`} on the pool now.`,
+  doneWaitRunner: (n: number, os: System, machine: string) =>
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]} ${n === 1 ? 'waits' : 'wait'} until the kept runner on ${machine} is online.`,
+  doneWaitNone: (n: number) =>
+    `${jobsWord(n)} ${n === 1 ? 'waits' : 'wait'}: no machine can take ${n === 1 ? 'it' : 'them'} yet.`,
+  doneNotSaved: (repo: string) =>
+    `The setting of ${repo} is not saved yet: its jobs still run on GitHub-hosted. Run Turn on again to save it.`,
+  doneNextTitle: 'What now?',
+  doneNext: 'Push a commit or re-run a job: its jobs that use the pool show in Pool, Queue.',
+  openRunners: 'Open Runners',
+  openQueue: 'Open the pool queue',
+
   // Repository page (D87, D96)
   howTitle: 'How jobs run',
   keepCaches: 'Keep caches between jobs (private repositories only)',

@@ -754,7 +754,7 @@ function RepositoryBody({
               reason={session.whyNot('admin')}
               onPress={() => void navigate(`/pool/repositories/${r.full_name}/remove`)}
             >
-              Stop using pool
+              Turn off
             </Button>
           ) : (
             <Button
@@ -768,9 +768,14 @@ function RepositoryBody({
                       ? 'Public repositories are off. Turn them on in Settings first.'
                       : undefined
               }
-              onPress={() => void navigate(`/pool/repositories/add?repo=${r.id}`)}
+              // LOOK370: the one Turn on the pool wizard, at Review for this repository; Done comes back here.
+              onPress={() =>
+                void navigate(
+                  `/pool/repositories/change?to=on&repo=${r.id}&return=${encodeURIComponent(`/pool/repositories/${r.full_name}`)}`,
+                )
+              }
             >
-              Use pool
+              Turn on
             </Button>
           )
         }

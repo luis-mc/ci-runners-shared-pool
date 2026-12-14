@@ -39,6 +39,11 @@ export const SETUP_WORDS = {
   fix: 'Fix',
   turnOn: 'Turn on',
   turnOff: 'Turn off',
+  // LOOK370: tick several repositories that do not use the pool, then one Turn on opens the wizard at Review.
+  tickTo: (name: string) => `Tick ${name} to turn it on`,
+  selected: (n: number) => (n === 0 ? 'Nothing selected' : `${n} selected`),
+  turnOnN: (n: number) => (n === 0 ? 'Turn on' : `Turn on ${n}`),
+  turnOnReason: 'Tick at least one repository under Not using the pool.',
   accessLink: 'Give crsp access to more repositories',
   accessHint: 'A repository missing here: give the crsp GitHub App access to it.',
 } as const;

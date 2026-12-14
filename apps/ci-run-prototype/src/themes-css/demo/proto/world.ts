@@ -68,3 +68,24 @@ export function turnOn(id: number): void {
     // A tab without storage keeps nothing.
   }
 }
+
+/** LOOK370: the CRSP_RUNS_ON_* settings the Review's Apply wrote, per repository, kept for this tab. */
+const VARS = 'crsp-proto-vars';
+type SavedVars = Record<string, { name: string; value: string }[]>;
+export function savedVars(id: number): { name: string; value: string }[] {
+  try {
+    return (JSON.parse(window.sessionStorage.getItem(VARS) ?? '{}') as SavedVars)[String(id)] ?? [];
+  } catch {
+    return [];
+  }
+}
+export function saveVar(id: number, name: string, value: string): void {
+  try {
+    const all = JSON.parse(window.sessionStorage.getItem(VARS) ?? '{}') as SavedVars;
+    const list = (all[String(id)] ?? []).filter((v) => v.name !== name);
+    all[String(id)] = [...list, { name, value }];
+    window.sessionStorage.setItem(VARS, JSON.stringify(all));
+  } catch {
+    // A tab without storage keeps nothing.
+  }
+}

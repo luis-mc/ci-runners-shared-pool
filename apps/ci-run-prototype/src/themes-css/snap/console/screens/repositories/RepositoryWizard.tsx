@@ -55,7 +55,7 @@ import {
 import { useGitHubRefresh } from './useGitHubRefresh';
 import { RepositoryCheck, leftWords, type NeedsReport } from './check';
 import { WhatNow, type Waiting } from './WhatNow';
-import { PoolOnReview, keptToAdd } from '../runnermodel/PoolOnReview';
+import { PoolOnDone, PoolOnReview, keptToAdd } from '../runnermodel/PoolOnReview';
 import { MODEL_WORDS } from '../runnermodel/words';
 import {
   APPLY,
@@ -484,13 +484,6 @@ export function RepositoryWizard({
     (reports[r.id]?.open ?? []).map((need) => ({ fullName: r.full_name, need })),
   );
   const checkLeft = leftWords(open);
-  // A repository whose every job names GitHub's own runners: turning on changes nothing until the switch PR merges (CRSP630).
-  const hostedOnly = named
-    .filter((r) => {
-      const items = reports[r.id]?.needs?.items ?? [];
-      return items.length > 0 && items.every((n) => n.status === 'not_served');
-    })
-    .map((r) => r.full_name);
 
   const staleMessage = stale ? (
     <Message
@@ -650,6 +643,29 @@ export function RepositoryWizard({
         {details}
       </Stack>
     );
+  } else if (step === CHECK && dir === 'on') {
+    // LOOK370 (owner): one Review for all the repositories: where the jobs run (one table by system), the answers
+    // that need the person (each on the recommended one) and what the pool does not take. No box per repository,
+    // no repeat of the repository list or of the step guide.
+    body = (
+      <Stack>
+        {staleMessage}
+        <PoolOnReview
+          ids={named.map((r) => r.id)}
+          onRead={(all) => {
+            setReports(
+              Object.fromEntries(
+                all.map((x) => [
+                  x.repository_id,
+                  { repositoryId: x.repository_id, fullName: x.full_name, open: [] },
+                ]),
+              ),
+            );
+            setAdds(Object.fromEntries(all.map((x) => [x.repository_id, keptToAdd(x)])));
+          }}
+        />
+      </Stack>
+    );
   } else if (step === CHECK) {
     body = (
       <Stack>
@@ -667,42 +683,20 @@ export function RepositoryWizard({
         </Pane>
         {checkLeft ? (
           <Message tone="needs-you">
-            {`${checkLeft} Fix ${open.length === 1 ? 'it' : 'them'} here before you ${dir === 'on' ? 'turn the pool on' : 'repair'}, or after: the jobs wait for ${open.length === 1 ? 'it' : 'them'} either way.`}
+            {`${checkLeft} Fix ${open.length === 1 ? 'it' : 'them'} here before you repair, or after: the jobs wait for ${open.length === 1 ? 'it' : 'them'} either way.`}
           </Message>
         ) : null}
-        {dir === 'on' && hostedOnly.length > 0 ? (
-          <Message tone="note">
-            {hostedOnly.length === 1
-              ? `Every job of ${hostedOnly[0]} names GitHub's own runners, so turning the pool on changes nothing until the switch pull request is merged.`
-              : `${hostedOnly.length} repositories name only GitHub's own runners, so turning the pool on changes nothing there until the switch pull request is merged.`}
-          </Message>
-        ) : null}
-        {named.map((r) =>
-          dir === 'on' ? (
-            // LOOK368 (D90, D96): Turn on shows the runner model's Review: each need one line, one Apply.
-            <PoolOnReview
-              key={r.id}
-              repositoryId={r.id}
-              onRead={(x) => {
-                setReports((m) => ({
-                  ...m,
-                  [r.id]: { repositoryId: r.id, fullName: r.full_name, open: [] },
-                }));
-                setAdds((m) => ({ ...m, [r.id]: keptToAdd(x) }));
-              }}
-            />
-          ) : (
-            <RepositoryCheck
-              key={r.id}
-              repositoryId={r.id}
-              fullName={r.full_name}
-              back={checkBack}
-              scanOnOpen
-              asOn={false}
-              onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
-            />
-          ),
-        )}
+        {named.map((r) => (
+          <RepositoryCheck
+            key={r.id}
+            repositoryId={r.id}
+            fullName={r.full_name}
+            back={checkBack}
+            scanOnOpen
+            asOn={false}
+            onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
+          />
+        ))}
       </Stack>
     );
   } else if (step === APPLY) {
@@ -712,7 +706,8 @@ export function RepositoryWizard({
         {stopError ? (
           <Message tone="problem">{`Could not stop. ${stopError}`}</Message>
         ) : null}
-        {line && phase === 'running' ? <Text>{line}</Text> : null}
+        {/* LOOK370: before the first live event the wizard's own progress line says it; never twice. */}
+        {line && phase === 'running' && log.events.length > 0 ? <Text>{line}</Text> : null}
         {/* Before the first live event the wizard's own line says the counter; after it, this line does. */}
         {log.events.length > 0 ? <Text tone="muted">{counter.short}</Text> : null}
       </Stack>
@@ -759,7 +754,11 @@ export function RepositoryWizard({
         ? { kind: 'waiting', word: 'using the pool, jobs wait for a fix' }
         : { kind: 'ok', word: 'using the pool' };
     };
-    body = (
+    body =
+      isDone && dir === 'on' && doneRepos.length > 0 && failedRepos.length === 0 ? (
+        // LOOK370 (owner): one true status per repository and system, read again after Apply; no second list.
+        <PoolOnDone ids={doneRepos.map((x) => x.r.id)} />
+      ) : (
       <Stack>
         <Pane title="Result">
           <Stack>
@@ -813,7 +812,7 @@ export function RepositoryWizard({
           />
         ) : null}
       </Stack>
-    );
+      );
   }
 
   const n = named.length;
@@ -882,7 +881,8 @@ export function RepositoryWizard({
             }
           : undefined
       }
-      progressList={(step === APPLY || step === DONE) && plan ? rows : undefined}
+      // LOOK370: Done says each repository's outcome in its own body; the progress rows would repeat it.
+      progressList={step === APPLY && plan ? rows : undefined}
       canStop={phase === 'running' && Boolean(plan)}
       stopping={stopping}
       onStop={() => void stop()}

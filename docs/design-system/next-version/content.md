@@ -3277,6 +3277,30 @@ Prototype only. Setup is the management and configuration of the pool; what runs
 | Pool configuration tabs | Pool · GitHub App · Images · Cloud connectors · Pool configuration sections |
 | Removed | Shared services (tab, page and words) · Jobs today · Slots busy · Running · Same as default · Add a repository (button on the list) · Remove (row action on the list) · Live. State and load update... (Setup lines) |
 
+## Turn on the pool, Review and Done words (LOOK370)
+
+Prototype only. The words live in `screens/runnermodel/words.ts` (`MODEL_WORDS`) and `screens/crsp/setup/repositories/words.ts`.
+
+| Where | Words |
+|---|---|
+| Repositories list, tick | Tick {repository} to turn it on (accessible name of the box; only a row that does not use the pool has one) |
+| Repositories list, action bar | Nothing selected · {n} selected · Turn on · Turn on {n} · reason: Tick at least one repository under Not using the pool. |
+| Repository page, header action | Turn on (opens Turn on the pool at Review, Done comes back to the page) · Turn off (replaces Use pool and Stop using pool on this page) |
+| Review guide | Where each job will run, and the answers that need you. |
+| Pane, table caption | Where the jobs run · lead: Each repository gets one setting for each system. Its code and workflows stay as they are. |
+| Columns | System · Repository · Jobs · Runs on · State |
+| Runs on | Fresh container per job on {machine} ({sizes}), up to {n} at once · No machine with Docker runs Linux jobs yet · New kept runner on {machine}, size {size} · Kept runner on {machine} · GitHub-hosted, as today · No machine runs {system} · A public repository never uses kept runners · No kept {system} runner |
+| State | ready · adds a runner · not on the pool · waits · runs on the pool · waits for its runner · setting not saved |
+| Pane | Your answers {n} |
+| Answer | {system} jobs of {repository} ({n} jobs) · Add runner · GitHub-hosted · Wait |
+| Answer help | No kept {system} runner yet. Recommended: add one on {machine}. · No kept {system} runner yet. Recommended: add one, on the machine you pick. · No machine runs {system}. Recommended: GitHub-hosted, as today. GitHub bills the minutes to the owner. · A public repository never uses kept runners. Recommended: GitHub-hosted, as today. |
+| Pane | Not moved to the pool {n} |
+| Not moved lines | {repository}: {n} jobs name {label}, so they stay on GitHub-hosted until the switch pull request is merged. (Open switch pull request) · {repository}: crsp cannot tell where {n} jobs run ({what}). (Open Doctor) |
+| Done sentence | The pool is on for {n} repositories. {n} jobs run on the pool now. · {n} jobs on {system} wait until the kept runner on {machine} is online. (Open Runners) · {n} jobs wait: no machine can take them yet. · The setting of {repository} is not saved yet: its jobs still run on GitHub-hosted. Run Turn on again to save it. |
+| Done, next | What now? · Push a commit or re-run a job: its jobs that use the pool show in Pool, Queue. · Open the pool queue |
+| Removed (Turn on Review) | What the pool will do (pane, repository list, sentence, Show the details) · What {repository} needs (one pane per repository) · crsp read the workflow files. One Apply does all of this; nothing changes before. · the tick rows Add 1 kept {system} runner on {machine}, size {size} and Run it on GitHub-hosted instead · crsp reads the workflow files of each repository and says what the pool will do. Nothing is written yet. (guide of Turn on) |
+| Removed (Turn on Done) | the per-repository Result list and progress rows, and the Settings / Runner / Labels facts of What now? |
+
 ## Machine page, budget hint (LOOK334)
 
 | Where | Word |

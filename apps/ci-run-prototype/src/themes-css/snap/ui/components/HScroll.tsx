@@ -148,7 +148,17 @@ export function HScroll({
     setCells((c) => (c === next ? c : next));
   }, []);
 
+  // LOOK370: a table right at the edge of its area can flip between "scrolls" and "fits" (the bar's row changes the
+  // page, which changes the area). Measuring after every commit then never settles and React stops the page with
+  // "Maximum update depth exceeded". At most 8 measures in one synchronous burst; the next task measures again.
+  const burst = useRef(0);
   useLayoutEffect(() => {
+    if (burst.current === 0)
+      queueMicrotask(() => {
+        burst.current = 0;
+      });
+    burst.current += 1;
+    if (burst.current > 8) return;
     read();
     fit();
   });
