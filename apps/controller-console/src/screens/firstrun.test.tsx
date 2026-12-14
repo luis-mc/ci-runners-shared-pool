@@ -84,7 +84,8 @@ describe('Add runners (findings 10, 11, 12)', () => {
     await screen.findByRole('group', { name: 'Add runners' });
     await screen.findByRole('textbox', { name: /Labels/ });
     expect(screen.getByText('System')).toBeTruthy();
-    expect(screen.getByText('Number of runners')).toBeTruthy();
+    // The step's section is titled the same, so the label is the second match.
+    expect(screen.getAllByText('Runners to add')).toHaveLength(2);
     for (const name of ['Repository', 'Organization', 'Scope'])
       expect(screen.queryByText(name)).toBeNull();
     expect(screen.queryByRole('radio', { name: 'octo/app' })).toBeNull();
