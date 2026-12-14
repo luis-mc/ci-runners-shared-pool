@@ -1289,7 +1289,7 @@ The words of Add runners step 1, the Runners list, the runner page and the Repos
 | Keep downloaded dependencies | Check box on Add runners step 1 for a persistent runner (on by default) and on the runner page. On the runner page it saves when clicked, with no action bar (CRSP654). |
 | Saved | Message under that check box on the runner page after the click is stored. A failed save puts the box back and says Could not save, with the reason. |
 | Temporary files of each job are always removed. | Help line of that check box. Not a setting. |
-| Most ephemeral runners at once | Label of the count for an ephemeral runner. Help: The pool makes a fresh container for each job, up to this many at the same time. |
+| Most at once | Label of the count for an ephemeral runner (CRSP813; before it read Most ephemeral runners at once). Help: The pool makes a fresh container for each job, up to this many at the same time. See Add runners count words. |
 | Allow {n} ephemeral runner(s) | The primary of Review for ephemeral runners (busy word: Registering). |
 | {n} persistent runner(s) on {machine}. | Review text, then the dependency sentence: Downloaded dependencies are kept between jobs. / Downloaded dependencies are removed after each job too. / Each job gets a fresh container (ephemeral: Up to {n} ephemeral runner(s) at once on {machine}.). |
 | Persistent. Keeps dependencies: yes | Third line of the Isolation cell in the Runners list. Ephemeral shows Ephemeral only. |
@@ -4755,3 +4755,19 @@ The words of the Pool map's fold and of a row that opens in place (`packages/ui/
 | How a job finds a runner | The fold under the gate row; opens the legend of the seven gates. |
 | Open job page; Open machine page | The link button of a picked job or machine row. |
 | Run; State; Runner; Time | The labels of the facts of a picked job; Time reads `waiting 2 min 5 s` or `running 40 s`. |
+
+## Add runners count words (CRSP813, prototype LOOK365, owner D638)
+
+The words of the runner count on Add runners step 1 (`apps/controller-console/src/screens/runners/fitWords.ts`). `{room}`, `{size}`, `{machine}`, `{memory}`, `{cpus}`, `{recommended}` and `{reason}` come from the controller's answer to `getMachineRunnerFit`; the page asks for the size `medium` until it has a size field.
+
+| Word | Where |
+| --- | --- |
+| Runners to add | Label of the count for a persistent runner. Help: Each runner runs one job at a time. |
+| Most at once | Label of the count for an ephemeral runner (help in the words of Runners above). |
+| Room for {room} more {size} runners on {machine} ({memory} GiB and {cpus} CPUs each). Recommended: {recommended} — {reason}. | The line under the count. `runner` and `CPU` in the singular for 1. |
+| (estimate until 24 h of measurements) | Added at the end of that line while the controller's basis is `measuring`. |
+| {machine} has room for {room} more {size} runners; asked for {count}. | The error of the count above the room and the reason of the disabled Next; the controller's own refusal (409 `runners_do_not_fit`) says the same, with `runner` in the singular for 1. |
+| No room for another runner on this machine. | The reason of the disabled Next when nothing more fits. |
+| {machine} has no room for another {size} runner: it is short of {memory, CPUs, memory and CPUs, or memory in the Docker VM}. To make room: {what frees room, in the controller's words, with `;` and `or`}. | The note when nothing fits; the count is disabled. |
+| Pool configuration | The button of that note; opens Pool configuration. |
+| Room not known yet. | The line when the machine's budget is not known: no limit is checked. |

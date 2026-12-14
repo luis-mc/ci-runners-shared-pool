@@ -44,6 +44,17 @@ import {
   sentence,
   type Kind,
 } from './kinds';
+import {
+  FIT_HELP,
+  FIT_LABEL,
+  FIT_NO_ROOM,
+  FIT_POOL_CONFIGURATION,
+  FIT_SIZE,
+  FIT_UNKNOWN,
+  fullText,
+  overText,
+  roomLine,
+} from './fitWords';
 
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
 
@@ -126,7 +137,18 @@ export function AddRunnersWizard() {
   const [repos, setRepos] = useState<Repository[]>([]);
   const [os, setOs] = useState<OS>('linux');
   const [machineId, setMachineId] = useState('');
-  const [count, setCount] = useState(1);
+  const [count, setCountValue] = useState(1);
+  // The count follows the recommendation until the person (or the address) sets it (CRSP813).
+  const countSet = useRef(false);
+  const setCount = (n: number) => {
+    countSet.current = true;
+    setCountValue(n);
+  };
+  // The room of the chosen machine, system and type; `key` says which of them it answers.
+  const [fit, setFit] = useState<
+    { key: string; answer: Schemas['RunnerFit'] } | undefined
+  >(undefined);
+  const [fitReads, setFitReads] = useState(0);
   // The kind the user picked; until then the D94(b) default stands. Keep dependencies is for a persistent runner.
   const [kindPick, setKindPick] = useState<Kind | undefined>(undefined);
   const [keepDeps, setKeepDeps] = useState(true);
@@ -234,7 +256,10 @@ export function AddRunnersWizard() {
           if (kept && (keptKind === 'persistent' || keptKind === 'ephemeral'))
             setKindPick(keptKind);
           const keptCount = Number(params.get('count'));
-          if (kept && Number.isInteger(keptCount) && keptCount >= 1) setCount(keptCount);
+          if (kept && Number.isInteger(keptCount) && keptCount >= 1) {
+            countSet.current = true;
+            setCountValue(keptCount);
+          }
         }
         if (storedPlan) {
           const p = await withDeadline(
@@ -280,6 +305,43 @@ export function AddRunnersWizard() {
   const supports = (m: Schemas['Machine']) => machineSupports(m, os);
   const picked = machines.find((m) => m.id === machineId);
   const choice = chooseKind(picked, os, repos, kindPick);
+  // Read again when the machine, the system or the type changes, and after a refusal (runners R5.218).
+  const fitKey = `${machineId}|${os}|${choice.kind}`;
+  const fitAsked = picked !== undefined && supports(picked);
+  useEffect(() => {
+    if (!machineId || !fitAsked) {
+      setFit(undefined);
+      return;
+    }
+    let on = true;
+    void unwrap(
+      client.GET('/api/v1/machines/{machineId}/runner-fit', {
+        params: {
+          path: { machineId },
+          query: { os, kind: choice.kind, size: FIT_SIZE },
+        },
+      }),
+    )
+      .then((answer) => {
+        if (!on) return;
+        setFit({ key: fitKey, answer });
+        if (!countSet.current)
+          setCountValue(Math.max(1, answer.known ? (answer.recommended ?? 1) : 1));
+      })
+      .catch(() => {
+        if (on) setFit(undefined);
+      });
+    return () => {
+      on = false;
+    };
+  }, [client, fitKey, fitAsked, fitReads]);
+  const answer = fit?.key === fitKey ? fit.answer : undefined;
+  const room = answer?.known ? answer.fits_more : undefined;
+  const overRoom = room !== undefined && count > room;
+  const over =
+    overRoom && room >= 1 && picked
+      ? overText(picked.name, room, answer?.size ?? FIT_SIZE, count)
+      : undefined;
   const labelList = labels
     .split(',')
     .map((x) => x.trim())
@@ -290,6 +352,7 @@ export function AddRunnersWizard() {
     if (!machineId || !machines.some((m) => m.id === machineId && supports(m)))
       e.machine = 'Pick a machine that runs this system.';
     if (count < 1) e.count = 'Add at least 1 runner.';
+    if (over) e.count = over;
     setErrors(e);
     setRefusal(undefined);
     if (Object.keys(e).length) return;
@@ -326,6 +389,8 @@ export function AddRunnersWizard() {
       setRefusal(sentence(errorText(err)));
       setStep(1);
       setPhase('first-run');
+      // The room may have changed since it was read: read it again (runners_do_not_fit).
+      setFitReads((n) => n + 1);
     }
   };
 
@@ -568,18 +633,35 @@ export function AddRunnersWizard() {
           </Message>
         ) : null}
         <NumberField
-          label={ephemeral ? 'Most ephemeral runners at once' : 'Number of runners'}
-          {...(ephemeral
-            ? {
-                help: 'The pool makes a fresh container for each job, up to this many at the same time.',
-              }
-            : {})}
+          label={FIT_LABEL[choice.kind]}
+          help={FIT_HELP[choice.kind]}
           value={count}
           min={1}
-          max={32}
+          max={room !== undefined && room >= 1 ? room : 32}
+          disabled={room === 0}
           onChange={setCount}
-          {...(errors.count ? { error: errors.count } : {})}
+          {...(errors.count || over ? { error: errors.count ?? over } : {})}
         />
+        {answer && picked ? (
+          answer.known ? (
+            (answer.fits_more ?? 0) >= 1 ? (
+              <Text tone="muted">{roomLine(picked.name, answer)}</Text>
+            ) : (
+              <Message
+                tone="note"
+                action={
+                  <LinkButton to="/pool/configuration">
+                    {FIT_POOL_CONFIGURATION}
+                  </LinkButton>
+                }
+              >
+                {fullText(picked.name, answer)}
+              </Message>
+            )
+          ) : (
+            <Text tone="muted">{FIT_UNKNOWN}</Text>
+          )
+        ) : null}
         {ephemeral ? null : (
           <CheckRow
             label="Keep downloaded dependencies"
@@ -741,8 +823,13 @@ export function AddRunnersWizard() {
           ? {
               label: 'Next',
               onPress: () => void toReview(),
-              disabled: machines.length === 0 || containerOff,
-              reason: machines.length === 0 ? 'Add a machine first.' : NOT_ALLOWED,
+              disabled: machines.length === 0 || containerOff || overRoom,
+              reason:
+                machines.length === 0
+                  ? 'Add a machine first.'
+                  : containerOff
+                    ? NOT_ALLOWED
+                    : (over ?? FIT_NO_ROOM),
             }
           : {
               label: ephemeral
