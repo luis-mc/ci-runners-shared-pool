@@ -1,0 +1,246 @@
+From e7d5d30f2fa619c414dfe10fd9d35ab6f4f5ea53 Mon Sep 17 00:00:00 2001
+From: prototype <noreply@example.invalid>
+Date: Mon, 14 Dec 2026 12:37:12 +0000
+Subject: [PATCH] LOOK366: Repositories issues in their own tab, like Machines
+
+---
+ .../src/themes-css/PORT-LEDGER.md             |   6 +
+ .../snap/console/screens/crsp/common/paths.ts |   2 +
+ .../snap/console/screens/crsp/routes.tsx      |   1 +
+ .../setup/repositories/RepositoriesPage.tsx   | 111 ++++++++++--------
+ .../setup/repositories/RepositoryIssues.tsx   |  31 +++++
+ 5 files changed, 105 insertions(+), 46 deletions(-)
+ create mode 100644 apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoryIssues.tsx
+
+diff --git a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+index 782999df5..145fb9354 100644
+--- a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
++++ b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+@@ -161,3 +161,9 @@ Other ledger additions of this task: Pool map has no Map / Tree / Table switch o
+ | Prototype file | Themes as CSS file | Main target | Test to add | Note |
+ | --- | --- | --- | --- | --- |
+ | Setup > Runners > Add runners, field "Number of runners" becomes "Runners to add" (persistent, help "Each runner runs one job at a time.") or "Most at once" (ephemeral, existing help). Under the box one line: "Room for N more medium runners on <machine> (<memory> GiB and <cpus> CPUs each). Recommended: R — <reason>." The box starts at the recommendation (until the user or the address sets a count); max = fits_more; Next is disabled with "<machine> has room for N more medium runners; asked for X." when the count is above it (the same words show as the field error). fits_more 0: the box is disabled and a note says what is short and what frees room (smaller size, remove a runner, larger pool budget) with a "Pool configuration" link. basis measuring adds "(estimate until 24 h of measurements)"; known false: no limit, line "Room not known yet." Machine, system and type changes read the answer again. The page has no size field yet, so it asks for `medium`. | `snap/console/screens/runners/AddRunners.tsx`, `fitWords.ts` (new), `snap/ui/components/Controls.tsx` (`NumberField` gains `disabled`) | `apps/console/src/screens/runners/AddRunners.tsx`, new words file (content.md, "Add runners count words"), `packages/ui/src/components/Controls.tsx` | Per case (room, tight, full, measuring, unknown): the line, the max, the default and the Next state read from the answer; changing machine, system or type reads again and resets an untouched count to the recommendation; a count above fits_more disables Next with the reason; fits_more 0 disables the box; known false never refuses; a 409 from POST /runner-plans shows its message on step 1; no sideways overflow at 1300 and 393 in Terminal, Radar, Worksheet | Review switch `?fit=room\|tight\|full\|measuring\|unknown` on `/pool/runners/add` (add `&machine=linuxsrv&os=linux&count=5` for a count above the room). **API read:** `GET /api/v1/machines/{machineId}/runner-fit?os=&kind=&size=` (CRSP812): `need {cpus, memory_gib, disk_gib?}`, `held[]`, `capacity_cpus`, `capacity_memory_gib`, `fits_more`, `recommended {count, reason, reason_code}`, `basis` measured\|measuring\|unknown, `known`, and when `fits_more` is 0 `short` (memory\|cpu\|both\|docker) and `frees[]` (the prototype uses `smaller_size`, `remove_runner`, `larger_budget`: confirm the codes). Mock in `demo/proto/runnerFit.ts`. The path is not in the contract types yet, so the page calls it through an untyped client view; remove that cast once the contract has it. |
++
++## LOOK366 (14 Dec): Repositories issues in their own tab, like Machines
++
++| Prototype / Themes as CSS file | Main target | Test to add | Note |
++| --- | --- | --- | --- |
++| `snap/console/screens/crsp/setup/repositories/RepositoriesPage.tsx` (the "Repository issues" box leaves the list; `PageTabs` List and Issues N under the page title row, tab from `usePageTab`), `RepositoryIssues.tsx` (new: `RepositoryIssues`, `useRepositoryIssueCount`), `crsp/common/paths.ts` (`REPOSITORIES_ISSUES_PATH`), `crsp/routes.tsx` (route `pool/repositories/issues`) | `apps/console/src/screens/crsp/setup/repositories/RepositoriesPage.tsx`, new `RepositoryIssues.tsx`, main paths and routes | `/pool/repositories` shows the List tab with no issues box; `/pool/repositories/issues` shows the Issues tab with the "Repository issues" pane (or "No repository has an issue."); label is "Issues" at 0 and "Issues N" with the problem tone above 0; the "Give crsp access to more repositories" line stays on List only; no sideways overflow at 393 and 1300 | Same look and parts as Machines and Runners (`PageTabs`, `usePageTab`, `ElementProblems`). The count is the Doctor findings of kind `repository` that are problems. Route `pool/repositories/issues` sits before `pool/repositories/:owner/:name`. No new words or CSS. |
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/paths.ts b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/paths.ts
+index bab38655a..94b857e2e 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/paths.ts
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/common/paths.ts
+@@ -26,6 +26,8 @@ export const JOBS_HISTORY = `${POOL_HISTORY}?show=jobs`;
+ // Setup: the management area (its addresses start with /pool).
+ export const SETUP_ROOT = '/pool';
+ export const REPOSITORIES_PATH = '/pool/repositories';
++/** The Issues tab of Repositories: its own address, matched before `/pool/repositories/:owner/:name`. */
++export const REPOSITORIES_ISSUES_PATH = '/pool/repositories/issues';
+ export const POOL_PATH = '/pool/configuration';
+ export const SIZES_PATH = '/pool/configuration/sizes';
+ export const MACHINES_PATH = '/pool/machines';
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx
+index 116ab1dec..7c6c5e478 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx
+@@ -209,6 +209,7 @@ export const crspRoutes = (
+     <Route path="pool/map" element={<PoolMapPage />} />
+     <Route path="pool" element={<RepositoriesPage />} />
+     <Route path="pool/repositories" element={<RepositoriesPage />} />
++    <Route path="pool/repositories/issues" element={<RepositoriesPage />} />
+     <Route path="pool/repositories/add" element={<AddRepositoryPage />} />
+     <Route path="pool/repositories/change" element={<ChangePoolPage />} />
+     <Route path="pool/repositories/turn-on" element={<TurnOnPoolPage />} />
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoriesPage.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoriesPage.tsx
+index 82e695422..4f127bd86 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoriesPage.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoriesPage.tsx
+@@ -1,7 +1,6 @@
+ // CRSP734 (prototype `elements9.RepositoriesScreen`): Setup > Repositories. One table of the repositories the crsp App
+ // sees: its state, where its jobs run, Fix or Turn on, and Remove
+-// (which opens the short Remove wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
+-import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
++// (which opens the short Remove wizard). LOOK366: two tabs, List and Issues N, each at its own address (like Machines). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
+ import {
+   Empty,
+   FilterBar,
+@@ -33,7 +32,10 @@ import { needNotMet, needsPath } from '../../../repositories/needs';
+ import { allRepositories, type Repository } from '../../../repositories/plans';
+ import { runnerKindText } from '../../../repositories/runnerKinds';
+ import { repoShort } from '../../common/format';
++import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
+ import {
++  REPOSITORIES_ISSUES_PATH,
++  REPOSITORIES_PATH,
+   REPOSITORY_CHANGE_PATH,
+   repositoryPath,
+   withQuery,
+@@ -41,6 +43,7 @@ import {
+ import { WORDS } from '../../common/words';
+ import { FRAME_WORDS } from '../../common/listParts';
+ import { whyNotRemove } from './operation';
++import { RepositoryIssues, useRepositoryIssueCount } from './RepositoryIssues';
+ import { SETUP_WORDS as W } from './words';
+ 
+ type Filter = '' | 'needs' | 'using' | 'off';
+@@ -131,6 +134,17 @@ export function RepositoriesPage() {
+   const q = (fv.q ?? '').trim().toLowerCase();
+   const f = (fv.state ?? '') as Filter;
+   const admin = session.can('admin');
++  const issueCount = useRepositoryIssueCount();
++  const tabs: PageTab[] = [
++    { id: 'list', label: 'List', to: REPOSITORIES_PATH },
++    {
++      id: 'issues',
++      label: issueCount > 0 ? `Issues ${issueCount}` : 'Issues',
++      to: REPOSITORIES_ISSUES_PATH,
++      tone: issueCount > 0 ? 'problem' : undefined,
++    },
++  ];
++  const tab = usePageTab(tabs);
+   return (
+     <Page>
+       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
+@@ -210,53 +224,58 @@ export function RepositoriesPage() {
+                 lead={`${using} ${using === 1 ? 'repository uses' : 'repositories use'} the pool.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
+                 cli="crsp repo list"
+               />
+-              {rows.length === 0 && syncing ? (
+-                <Pane title={W.listTitle}>
+-                  <Empty title="Reading the list from GitHub." />
+-                </Pane>
+-              ) : rows.length === 0 ? (
+-                <Pane title={W.listTitle}>
+-                  <Empty
+-                    title="No repositories yet. Install the App on a repository to start."
+-                    action={<InstallAppButton label={W.accessLink} onReturn={reload} />}
+-                  />
+-                </Pane>
++              <PageTabs label="Repositories sections" tabs={tabs} />
++              {tab === 'issues' ? (
++                <RepositoryIssues />
+               ) : (
+-                // LOOK331: the search, the filter and the list share the frame of the Pool views.
+-                <ViewFrame fullScreen={false}
+-                  title={W.listTitle}
+-                  count={shown.length}
+-                  filters={filterDefs}
+-                  words={FRAME_WORDS}
+-                  controls={
+-                    <FilterBar
+-                      label={W.listTitle}
+-                      search={{
+-                        value: fv.q ?? '',
+-                        onChange: (x) => setFv('q', x),
+-                        label: W.search,
+-                      }}
++                <>
++                  {rows.length === 0 && syncing ? (
++                    <Pane title={W.listTitle}>
++                      <Empty title="Reading the list from GitHub." />
++                    </Pane>
++                  ) : rows.length === 0 ? (
++                    <Pane title={W.listTitle}>
++                      <Empty
++                        title="No repositories yet. Install the App on a repository to start."
++                        action={
++                          <InstallAppButton label={W.accessLink} onReturn={reload} />
++                        }
++                      />
++                    </Pane>
++                  ) : (
++                    // LOOK331: the search, the filter and the list share the frame of the Pool views.
++                    <ViewFrame
++                      fullScreen={false}
++                      title={W.listTitle}
++                      count={shown.length}
+                       filters={filterDefs}
+-                      onChange={(_id, x) => setFv('state', x)}
+-                      fold={false}
+-                      count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+-                    />
+-                  }
+-                >
+-                  <Table
+-                    caption={W.listTitle}
+-                    columns={columns}
+-                    rows={shown}
+-                    rowKey={(r) => r.repo.full_name}
+-                  />
+-                </ViewFrame>
++                      words={FRAME_WORDS}
++                      controls={
++                        <FilterBar
++                          label={W.listTitle}
++                          search={{
++                            value: fv.q ?? '',
++                            onChange: (x) => setFv('q', x),
++                            label: W.search,
++                          }}
++                          filters={filterDefs}
++                          onChange={(_id, x) => setFv('state', x)}
++                          fold={false}
++                          count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
++                        />
++                      }
++                    >
++                      <Table
++                        caption={W.listTitle}
++                        columns={columns}
++                        rows={shown}
++                        rowKey={(r) => r.repo.full_name}
++                      />
++                    </ViewFrame>
++                  )}
++                  <AccessLink admin={admin} onReturn={reload} />
++                </>
+               )}
+-              <ElementProblems
+-                match={ofKinds('repository')}
+-                title="Repository issues"
+-                emptyText="No repository has an issue."
+-              />
+-              <AccessLink admin={admin} onReturn={reload} />
+             </>
+           );
+         }}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoryIssues.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoryIssues.tsx
+new file mode 100644
+index 000000000..9d3df408c
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/repositories/RepositoryIssues.tsx
+@@ -0,0 +1,31 @@
++// LOOK366 (owner): Setup > Repositories > Issues tab, like Machines and Runners. The Doctor's problems about the
++// repositories, drawn by the one `ElementProblems` part (the same fixes as on Doctor) under the "Repository issues" pane.
++// `useRepositoryIssueCount` gives the number the tab label carries.
++import { unwrap, useClient } from '../../../../api/api';
++import { useLoad } from '../../../../api/hooks';
++import { useVersion } from '../../../../live/LiveProvider';
++import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
++import { problemsOf } from '../../../doctor/problems';
++
++/** How many repository problems the Doctor reports; 0 while the findings load or when they cannot be read. */
++export function useRepositoryIssueCount(): number {
++  const client = useClient();
++  const dv = useVersion('doctor');
++  const { result } = useLoad(
++    () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
++    [client, dv],
++  );
++  return result.state === 'ready'
++    ? problemsOf(result.data.items.filter(ofKinds('repository'))).length
++    : 0;
++}
++
++export function RepositoryIssues() {
++  return (
++    <ElementProblems
++      match={ofKinds('repository')}
++      title="Repository issues"
++      emptyText="No repository has an issue."
++    />
++  );
++}
+-- 
+2.54.0.windows.1
+
