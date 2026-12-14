@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 21:12 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 21:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**187**</sub> | <sub>**3**</sub> | <sub>**33**</sub> |
+| <sub>**0**</sub> | <sub>**6**</sub> | <sub>**188**</sub> | <sub>**5**</sub> | <sub>**34**</sub> |
 
-![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit
+![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
 
 ## Releases in flight (2)
 
@@ -41,11 +41,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~21:55**</sub> | <sub>[PR #1039](https://github.com/luis-mc/ci-runners-shared-pool/pull/1039)</sub> | <sub>—</sub> |
 
-**RELEASE-165 CI as of 21:12 UTC** · CI 6 workflows: 1 running, 5 passed
+**RELEASE-165 CI as of 21:17 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>elapsed 12m 24s</sub> | <sub>[CI run 49391420471 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420471 "CI run 49391420471 · pull request on CRSP814-integration")</sub> |
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>in 16m 19s</sub> | <sub>[CI run 49391420471 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420471 "CI run 49391420471 · pull request on CRSP814-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>in 51s</sub> | <sub>[dev-standards run 49391420283 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420283 "dev-standards run 49391420283 · pull request on CRSP814-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>in 4m 42s</sub> | <sub>[Installer packages run 49391420706 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420706 "Installer packages run 49391420706 · pull request on CRSP814-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>in 1m 30s</sub> | <sub>[Package run 49391420396 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420396 "Package run 49391420396 · pull request on CRSP814-integration")</sub> |
@@ -61,6 +61,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`CRSP813`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~21:55</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP815`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Containers accept cpu=N and ram=N size labels (RES23 F1)</sub> | <sub>14 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
@@ -93,29 +94,19 @@ gantt
 
 </details>
 
-## Needs you (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`CRSP813`</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~14:30</sub> | <sub>owner allows push + 2 label tests in its session (D643)</sub> |
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
+| <sub>`LOOK380`</sub> | <sub>Prototype: AWS machines, overflow vs Add machine</sub> | <sub>14 Dec ~22:20</sub> | <sub>local Sonnet agent, 2 flows ~45-60 min</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>14 Dec ~22:00</sub> | <sub>RES24d cloud from 20:57: plan ~20 min + gate ~13 min + push</sub> |
 
 </details>
 
-## Waiting and on hold (3)
+## Waiting and on hold (5)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -124,6 +115,8 @@ gantt
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
 | <sub>`CRSP817`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0</sub> | <sub>14 Dec ~22:30</sub> | <sub>starts after RELEASE-165 merges (~21:40); one train in CI at a time</sub> |
+| <sub>`LOOK378`</sub> | <sub>Console: plain choice part (no per-option border or tint)</sub> | <sub>15 Dec ~01:30</sub> | <sub>starts after RELEASE-166 merges ~01:25</sub> |
+| <sub>`LOOK379`</sub> | <sub>Console: Add machine Joining guidance + install in command</sub> | <sub>15 Dec ~01:30</sub> | <sub>starts after RELEASE-166 merges ~01:25</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~22:30</sub> | <sub>starts once RELEASE-165 (~20:50) and RELEASE-166 (LOOK359c) are Live</sub> |
 
 </details>
@@ -322,13 +315,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (38)
+## Shipped in the last 48 hours (39)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK381`</sub> | <sub>Prototype: help text mono in Terminal layout</sub> | <sub>—</sub> | <sub>14 Dec 21:16</sub> |
 | <sub>`LOOK376`</sub> | <sub>Prototype: Add a machine Done step</sub> | <sub>—</sub> | <sub>14 Dec 21:04</sub> |
 | <sub>`LOOK377`</sub> | <sub>Prototype join command installs crsp first</sub> | <sub>—</sub> | <sub>14 Dec 21:04</sub> |
 | <sub>`LOOK373`</sub> | <sub>Prototype: LOOK372 follow-ups</sub> | <sub>—</sub> | <sub>14 Dec 20:01</sub> |
@@ -370,15 +364,15 @@ gantt
 
 </details>
 
-## All tasks by feature (1429)
+## All tasks by feature (1433)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>5</sub> | <sub>132</sub> | <sub>650</sub> | <sub>844</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>2</sub> | <sub>54</sub> | <sub>310</sub> | <sub>376</sub> | <sub>85%</sub> |
+| <sub>project</sub> | <sub>4</sub> | <sub>133</sub> | <sub>650</sub> | <sub>844</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>54</sub> | <sub>311</sub> | <sub>380</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
