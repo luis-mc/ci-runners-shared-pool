@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 04:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 04:59 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -21,10 +21,9 @@ gantt
   R161 install :active, r161p0, 2026-12-14T04:45, 2026-12-14T05:05
   R161 Live :milestone, r161m, 2026-12-14T05:05, 0m
   section RELEASE-162
-  R162 agents :active, r162p0, 2026-12-14T04:48, 2026-12-14T05:20
-  R162 ci :r162p1, 2026-12-14T05:25, 2026-12-14T05:53
-  R162 merge :r162p2, 2026-12-14T05:53, 2026-12-14T05:58
-  R162 Live :milestone, r162m, 2026-12-14T05:58, 0m
+  R162 ci :active, r162p0, 2026-12-14T04:59, 2026-12-14T05:27
+  R162 merge :r162p1, 2026-12-14T05:27, 2026-12-14T05:32
+  R162 Live :milestone, r162m, 2026-12-14T05:32, 0m
 ```
 
 ### RELEASE-161 — Release: pool wedge detection and Windows runner folder access (OPS120)
@@ -36,7 +35,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~05:05**</sub> | <sub>[PR #1026](https://github.com/luis-mc/ci-runners-shared-pool/pull/1026)</sub> | <sub>merged 04:43; release build ~15 min, install 5</sub> |
 
-**RELEASE-161 CI as of 04:57 UTC** · CI 9 workflows: 9 passed
+**RELEASE-161 CI as of 04:59 UTC** · CI 9 workflows: 9 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -67,13 +66,19 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~05:58**</sub> | <sub>own run (not opened yet)</sub> | <sub>local agent 04:48 ~30 min + gate; CI ~28; merge 5</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~05:32**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI started 04:59 ~28 min; merge 5</sub> |
+
+**RELEASE-162 CI as of 04:59 UTC** · CI 2 workflows: 2 passed
+
+| CI workflow | State | Started | Time | Run |
+|:--|:--|:-:|--:|:-:|
+| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:58 UTC</sub> | <sub>in 29s</sub> | <sub>[CI run 49215965964 · pull request on OPS119-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49215965964 "CI run 49215965964 · pull request on OPS119-integration")</sub> |
+| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:58 UTC</sub> | <sub>in 37s</sub> | <sub>[dev-standards run 49215965805 · pull request on OPS119-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49215965805 "dev-standards run 49215965805 · pull request on OPS119-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>04:48</sub> | <sub>05:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>05:25</sub> | <sub>05:53</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>05:53</sub> | <sub>05:58</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>04:59</sub> | <sub>05:27</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>05:27</sub> | <sub>05:32</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 </details>
 
