@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 17:02 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 17:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**6**</sub> | <sub>**190**</sub> | <sub>**3**</sub> | <sub>**22**</sub> |
+| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**190**</sub> | <sub>**3**</sub> | <sub>**23**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit
 
@@ -45,7 +45,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~17:25**</sub> | <sub>[PR #1038](https://github.com/luis-mc/ci-runners-shared-pool/pull/1038)</sub> | <sub>—</sub> |
 
-**RELEASE-163 CI as of 17:02 UTC** · CI 3 workflows: 1 failed, 2 passed
+**RELEASE-163 CI as of 17:04 UTC** · CI 3 workflows: 1 failed, 2 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -115,7 +115,7 @@ gantt
 
 </details>
 
-## Running outside a release (4)
+## Running outside a release (3)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -123,7 +123,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK357`</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~19:00</sub> | <sub>cloud 16:56: setup 10 + merge main 20 + work 60 + gate 25</sub> |
-| <sub>`LOOK370`</sub> | <sub>Prototype: Turn on the pool, clear entry and Review</sub> | <sub>14 Dec ~16:55</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`LOOK372`</sub> | <sub>Prototype: new runner model in every world (D646-D651)</sub> | <sub>14 Dec ~17:25</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>14 Dec ~18:00</sub> | <sub>cloud Opus from 16:56: read 15 + write plan 45</sub> |
 
@@ -335,13 +334,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (27)
+## Shipped in the last 48 hours (28)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK370`</sub> | <sub>Prototype: Turn on the pool, clear entry and Review</sub> | <sub>—</sub> | <sub>14 Dec 17:03</sub> |
 | <sub>`LOOK369`</sub> | <sub>Prototype: Add a machine, fewer words, vertical choices, Review works</sub> | <sub>—</sub> | <sub>14 Dec 16:36</sub> |
 | <sub>`LOOK368`</sub> | <sub>Prototype runner model: Add machine, repo Review, wait reasons</sub> | <sub>—</sub> | <sub>14 Dec 15:13</sub> |
 | <sub>`RES23`</sub> | <sub>Research: how CRSP creates runners (types, sizes, on demand, fitting machines)</sub> | <sub>—</sub> | <sub>14 Dec 13:59</sub> |
@@ -380,7 +380,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>3</sub> | <sub>134</sub> | <sub>648</sub> | <sub>842</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>55</sub> | <sub>301</sub> | <sub>371</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>55</sub> | <sub>302</sub> | <sub>371</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
