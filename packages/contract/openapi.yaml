@@ -14151,7 +14151,20 @@ components:
         or ran at the same time over the last 7 days on the pool, at least 1
         when `fits_more` is 1 or more; with no job history it is the smaller of
         `fits_more` and 2.
-      required: [known, size, os, kind, basis, need, held, reserved_cpus, reserved_memory_gib, reason, reason_code]
+      required:
+        [
+          known,
+          size,
+          os,
+          kind,
+          basis,
+          need,
+          held,
+          reserved_cpus,
+          reserved_memory_gib,
+          reason,
+          reason_code,
+        ]
       properties:
         known:
           type: boolean
@@ -14172,8 +14185,8 @@ components:
           description: What one runner of the size reserves.
           required: [cpus, memory_gib]
           properties:
-            cpus: {type: integer}
-            memory_gib: {type: number}
+            cpus: { type: integer }
+            memory_gib: { type: number }
             disk_gib:
               type: number
               description: Left out when no disk is declared for the size.
@@ -14184,10 +14197,10 @@ components:
             type: object
             required: [size, count, cpus, memory_gib]
             properties:
-              size: {type: string, enum: [small, medium, large, xl]}
-              count: {type: integer}
-              cpus: {type: integer}
-              memory_gib: {type: number}
+              size: { type: string, enum: [small, medium, large, xl] }
+              count: { type: integer }
+              cpus: { type: integer }
+              memory_gib: { type: number }
         reserved_cpus:
           type: integer
         reserved_memory_gib:
@@ -14225,28 +14238,28 @@ components:
             type: object
             required: [kind, text]
             properties:
-              kind: {type: string, enum: [smaller_size, remove_runner, larger_budget]}
+              kind: { type: string, enum: [smaller_size, remove_runner, larger_budget] }
               size:
                 type: string
                 enum: [small, medium, large, xl]
                 description: The smaller size, for `smaller_size`.
-              text: {type: string}
+              text: { type: string }
         over_budget:
           type: object
           description: Set when the runners already reserve more than the budget holds, as a budget that shrank would leave them. It only reports; no runner is removed.
           required: [cpus, memory_gib, text]
           properties:
-            cpus: {type: integer, description: CPUs above the budget}
-            memory_gib: {type: number, description: GiB above the budget}
-            text: {type: string}
+            cpus: { type: integer, description: CPUs above the budget }
+            memory_gib: { type: number, description: GiB above the budget }
+            text: { type: string }
       example:
         known: true
         size: medium
         os: linux
         kind: persistent
         basis: measured
-        need: {cpus: 4, memory_gib: 8}
-        held: [{size: medium, count: 1, cpus: 4, memory_gib: 8}]
+        need: { cpus: 4, memory_gib: 8 }
+        held: [{ size: medium, count: 1, cpus: 4, memory_gib: 8 }]
         reserved_cpus: 4
         reserved_memory_gib: 8
         capacity_cpus: 12
