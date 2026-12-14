@@ -4,15 +4,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { applyLookRoot } from '../layouts';
-import { LAYOUT_ORDER, resolveLook } from '../layouts/registry';
+import { applyLookRoot } from '.';
+import { LAYOUT_ORDER, resolveLook } from './registry';
 import { defaultCrtOf, MACHINE_SCHEME_CHOICES, SCHEME_CHOICES } from '../themes';
 
 const read = (...p: string[]) => readFileSync(join(import.meta.dirname, ...p), 'utf8');
 const crt = read('crt.css');
-const eighties = read('eighties.css');
-const machines = read('..', 'layouts', 'current', 'eighties.tokens.css');
-const phosphor = read('..', 'layouts', 'phosphor', 'phosphor.css');
+const eighties = read('current', 'eighties.css');
+const machines = read('current', 'eighties.tokens.css');
+const phosphor = read('phosphor', 'phosphor.css');
 
 /** The rules of a stylesheet as [selector, body] pairs; at-rule wrappers are flattened. */
 function rules(css: string): [string, string][] {
@@ -206,10 +206,10 @@ describe('the 80s Terminal shape (LOOK359, D518)', () => {
   });
 
   it('ships the face with its licence', () => {
-    const licence = read('fonts', 'OFL.txt');
+    const licence = read('current', 'fonts', 'OFL.txt');
     expect(licence).toContain('SIL OPEN FONT LICENSE Version 1.1');
     expect(
-      readFileSync(join(import.meta.dirname, 'fonts', 'VT323.ttf')).length,
+      readFileSync(join(import.meta.dirname, 'current', 'fonts', 'VT323.ttf')).length,
     ).toBeGreaterThan(1000);
   });
 });

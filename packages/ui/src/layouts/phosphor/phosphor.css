@@ -49,7 +49,7 @@
   color: var(--ds-color-primary);
 }
 
-/* the glass (scanlines, band, glow) is the CRT layer's one source: themes/crt.css, keyed on data-crt (LOOK284). With CRT Off
+/* the glass (scanlines, band, glow) is the CRT layer's one source: layouts/crt.css, keyed on data-crt (LOOK284). With CRT Off
    every glow token is empty, so no text-shadow is drawn. */
 :root.layout-phosphor[data-crt='off'] {
   --ph-glow: none;
@@ -271,13 +271,13 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* the band is the CRT layer's now (themes/crt.css); nothing of the layout is left to roll */
+  /* the band is the CRT layer's now (layouts/crt.css); nothing of the layout is left to roll */
   .layout-phosphor body::after {
     display: none;
   }
 }
 
-/* LOOK262 (D442): the look over the one shared frame. The scan lines and the screen glow are the CRT layer's (themes/crt.css, LOOK284). */
+/* LOOK262 (D442): the look over the one shared frame. The scan lines and the screen glow are the CRT layer's (layouts/crt.css, LOOK284). */
 
 /* LOOK258 topbar: an amber CRT's sign-on line. CRSP in block pixels cut by scan lines with a phosphor bloom (both in
    the mask, painted in the primary), then a glowing block cursor; the controls are plain screen text that turns

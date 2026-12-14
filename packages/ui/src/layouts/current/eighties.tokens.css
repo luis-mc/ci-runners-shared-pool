@@ -1,4 +1,4 @@
-/* LOOK278 (D516, D517): three 80s terminal colour schemes, colour only (the D515 palette rule: tokens, no shape). VT100 green is P1 phosphor green on near-black, IBM amber is P3 amber on black, Micro is a C64 light blue on blue. Dark only: the selectors out-rank the light blocks, so a light mode or a light device never paints a machine light; the CRT strength is a layout option (themes/crt.css), not a scheme. Only token files hold a raw colour (design-system-follow guard). */
+/* LOOK278 (D516, D517): three 80s terminal colour schemes, colour only (the D515 palette rule: tokens, no shape). VT100 green is P1 phosphor green on near-black, IBM amber is P3 amber on black, Micro is a C64 light blue on blue. Dark only: the selectors out-rank the light blocks, so a light mode or a light device never paints a machine light; the CRT strength is a layout option (layouts/crt.css), not a scheme. Only token files hold a raw colour (design-system-follow guard). */
 :root[data-theme-id='vt100-green'][data-theme-name='terminal']:is(
     [data-theme],
     :not([data-theme])
