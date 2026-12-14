@@ -147,3 +147,21 @@ func TestLinuxVariableServedByWindowsWithLinuxContainers(t *testing.T) {
 		t.Fatalf("windows containers: %v", got)
 	}
 }
+
+// CRSP815: a host carries the room of its pool (pool size, else what it
+// reported), so a job that asks for more waits.
+func TestHostsCarryTheRoomOfThePool(t *testing.T) {
+	ctx := context.Background()
+	v := linuxView(true, true)
+	v.Machine.Facts.Threads = 12
+	v.Machine.Facts.MemoryBytes = 32 << 30
+	h, _ := demandEnv{machines: fakeMachines{[]machines.View{v}}}.Hosts(ctx)
+	if h[0].CPUs != 12 || h[0].MemoryGiB != 32 {
+		t.Fatalf("reported room: %+v", h[0])
+	}
+	v.Settings.PoolCPUs, v.Settings.PoolMemoryGiB = 6, 16
+	h, _ = demandEnv{machines: fakeMachines{[]machines.View{v}}}.Hosts(ctx)
+	if h[0].CPUs != 6 || h[0].MemoryGiB != 16 {
+		t.Fatalf("pool size: %+v", h[0])
+	}
+}

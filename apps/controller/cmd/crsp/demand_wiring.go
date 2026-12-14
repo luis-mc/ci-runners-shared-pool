@@ -89,7 +89,15 @@ func (e demandEnv) Hosts(ctx context.Context) ([]demand.Host, error) {
 		}
 		for _, b := range v.Backends {
 			if b.Name == string(backend.Docker) && b.Allowed && b.Present && b.Usable {
-				out = append(out, demand.Host{MachineID: m.ID, Arch: m.Arch, Slots: v.Settings.JobSlots})
+				// The room of the pool: its pool size, else what the machine reported.
+				cpus, mem := float64(v.Settings.PoolCPUs), v.Settings.PoolMemoryGiB
+				if cpus <= 0 {
+					cpus = float64(m.Facts.Threads)
+				}
+				if mem <= 0 {
+					mem = float64(m.Facts.MemoryBytes) / (1 << 30)
+				}
+				out = append(out, demand.Host{MachineID: m.ID, Name: m.Name, Arch: m.Arch, Slots: v.Settings.JobSlots, CPUs: cpus, MemoryGiB: mem})
 				break
 			}
 		}
@@ -274,10 +282,10 @@ func (d *demandRunner) Stop() {
 // startDemand runs the poller, the demand loop and the quiet-demand watchdog
 // until the returned stop is called. The watchdog's state is what the doctor
 // check `demand.quiet` reads.
-func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env demandEnv, svc *runners.Service, pool *poolname.Name, quiet time.Duration, scaleSet bool, onQueued func(string, int64), onJob func(github.Job)) (stop func(), wd *demand.Watchdog, dr *demandRunner) {
+func startDemand(ctx context.Context, logger *slog.Logger, gh *github.REST, env demandEnv, svc *runners.Service, pool *poolname.Name, quiet time.Duration, scaleSet bool, onQueued func(string, int64), onJob func(github.Job), classes func() runners.ClassSizes) (stop func(), wd *demand.Watchdog, dr *demandRunner) {
 	ctx, cancel := context.WithCancel(ctx)
 	dr = &demandRunner{logger: logger, gh: gh, env: env, pool: pool, ctx: ctx, scaleSet: scaleSet, onQueued: onQueued, onJob: onJob,
-		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Logger: logger, ReadJob: gh.GetJob}}
+		loop: &demand.Loop{Env: env, Runners: svc, PoolName: pool.Get(), Pools: pool.Accepted, Classes: classes, Logger: logger, ReadJob: gh.GetJob}}
 	dr.mu.Lock()
 	dr.start()
 	dr.mu.Unlock()

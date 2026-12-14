@@ -14,12 +14,14 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/sizelabel"
 )
 
 // RunnerPrefix starts the name of every runner the loop makes. The rest is the
@@ -48,6 +50,13 @@ type Host struct {
 	MachineID string
 	Arch      string // x64 or arm64
 	Slots     int
+	// Name is what the owner calls the machine; empty falls back to MachineID.
+	Name string
+	// CPUs and MemoryGiB are the room of the machine's pool (its pool size, else
+	// what it reported). Zero means not known and a size is not checked on that
+	// part (scheduling R5.67a, CRSP815).
+	CPUs      float64
+	MemoryGiB float64
 }
 
 // Env is the controller's view the loop reads.
@@ -89,8 +98,12 @@ type Loop struct {
 	PoolName string
 	// Pools, when set, gives every name that means the pool now (the one in force
 	// first, the old one while a rename runs). It wins over PoolName.
-	Pools  func() []string
-	Logger *slog.Logger
+	Pools func() []string
+	// Classes gives the size classes in force (scheduling R5.89); nil means the
+	// built-in table. A job that names a class (small, medium, large, xl) asks
+	// for its CPUs and memory.
+	Classes func() runners.ClassSizes
+	Logger  *slog.Logger
 	// Every is how often waiting jobs are tried again (default 5 s). Now is a
 	// seam for tests.
 	Every time.Duration
@@ -424,9 +437,15 @@ func (l *Loop) try(ctx context.Context, j github.Job, w *waiting, hosts []Host, 
 		}
 	}
 	for _, h := range sorted {
-		labels, why := matchPools(j.Labels, h.Arch, l.PoolName, l.Pools)
+		labels, size, why := matchPools(j.Labels, h.Arch, l.PoolName, l.Pools, l.classes())
 		if why != "" {
 			reason(1, why)
+			continue
+		}
+		// A size above what the machine holds never starts; the job waits and
+		// the reason names the figures (scheduling R5.67a, R5.90).
+		if err := size.Fit(sizelabel.Machine{Name: hostName(h), OS: "linux", CPUs: h.CPUs, MemoryGiB: h.MemoryGiB}); err != nil {
+			reason(2, err.Error())
 			continue
 		}
 		if limit[h.MachineID] < 0 {
@@ -550,8 +569,21 @@ func (l *Loop) fail(j github.Job, w *waiting, err error) {
 // a machine of the given architecture can carry. It returns the runner labels,
 // or the reason the job does not match. The runner carries the job's labels
 // and its architecture; every label must be generic and one a container can
-// honour: self-hosted and linux are required, kvm and gpu are not offered.
+// honour: self-hosted and linux are required, kvm and gpu are not offered. A
+// size label (cpu=N, ram=N or a class name) is honoured when its value is valid
+// (scheduling R5.67a); MatchSize also returns the size it asks.
 func Match(jobLabels []string, arch, pool string) ([]string, string) {
+	out, _, why := MatchSize(jobLabels, arch, pool, runners.TableSizes())
+	return out, why
+}
+
+// MatchSize is Match that also gives the size the job asks, read from its
+// cpu=N and ram=N labels and from a class name (small, medium, large, xl) in
+// the table classes. A class name stands for its CPUs and memory; an explicit
+// cpu or ram wins for its part. The runner carries the labels of the size it
+// stands for, so the container backend lowers its caps to them. A bad value,
+// a key given twice or two class names refuse the job with the reason.
+func MatchSize(jobLabels []string, arch, pool string, classes runners.ClassSizes) ([]string, sizelabel.Spec, string) {
 	have := map[string]bool{}
 	for _, raw := range jobLabels {
 		l := strings.ToLower(strings.TrimSpace(raw))
@@ -560,14 +592,14 @@ func Match(jobLabels []string, arch, pool string) ([]string, string) {
 		}
 	}
 	if !have["self-hosted"] || !have["linux"] {
-		return nil, "the job does not ask for a self-hosted Linux runner"
+		return nil, sizelabel.Spec{}, "the job does not ask for a self-hosted Linux runner"
 	}
 	other := "arm64"
 	if arch == "arm64" {
 		other = "x64"
 	}
 	if have[other] {
-		return nil, "the job asks for " + other + " and the machine is " + arch
+		return nil, sizelabel.Spec{}, "the job asks for " + other + " and the machine is " + arch
 	}
 	set := map[string]bool{arch: true}
 	// Sorted, so the label named in the reason is the same on every call (a map
@@ -577,14 +609,44 @@ func Match(jobLabels []string, arch, pool string) ([]string, string) {
 		asked = append(asked, l)
 	}
 	sort.Strings(asked)
+	var sizeLabels, classLabels []string
 	for _, l := range asked {
 		switch {
 		case l == "self-hosted", l == "linux", l == "x64", l == "arm64", l == "docker", l == runners.EphemeralLabel:
 			set[l] = true
 		case pool != "" && l == strings.ToLower(pool):
 			set[pool] = true
+		case sizelabel.IsSizeLabel(l):
+			sizeLabels = append(sizeLabels, l)
+			set[l] = true
+		case isClass(l):
+			classLabels = append(classLabels, l)
+			set[l] = true
 		default:
-			return nil, "label " + l + " is not offered by a container runner"
+			return nil, sizelabel.Spec{}, "label " + l + " is not offered by a container runner"
+		}
+	}
+	size, err := sizelabel.Parse(sizeLabels)
+	if err != nil {
+		return nil, sizelabel.Spec{}, err.Error()
+	}
+	if len(classLabels) > 1 {
+		return nil, sizelabel.Spec{}, "the job asks for two sizes (" + strings.Join(classLabels, " and ") + "); keep one"
+	}
+	if len(classLabels) == 1 {
+		sp, ok := classes.Spec(runners.SizeClass(classLabels[0]))
+		if !ok {
+			return nil, sizelabel.Spec{}, "size " + classLabels[0] + " is not in the size classes"
+		}
+		// The class fills the part the job did not ask for; the runner carries
+		// that part as a label so the container caps follow it.
+		if size.CPUs == 0 {
+			size.CPUs = float64(sp.CPUs)
+			set["cpu="+strconv.Itoa(sp.CPUs)] = true
+		}
+		if size.MemoryGiB == 0 {
+			size.MemoryGiB = float64(sp.MemoryGiB)
+			set["ram="+strconv.Itoa(sp.MemoryGiB)] = true
 		}
 	}
 	out := make([]string, 0, len(set))
@@ -592,12 +654,31 @@ func Match(jobLabels []string, arch, pool string) ([]string, string) {
 		out = append(out, l)
 	}
 	sort.Strings(out)
-	return out, ""
+	return out, size, ""
 }
 
-// matchPools is Match under every name that means the pool: while a rename
+func isClass(l string) bool {
+	_, err := runners.ParseSize(l)
+	return l != "" && err == nil
+}
+
+func hostName(h Host) string {
+	if h.Name != "" {
+		return h.Name
+	}
+	return h.MachineID
+}
+
+func (l *Loop) classes() runners.ClassSizes {
+	if l.Classes != nil {
+		return l.Classes()
+	}
+	return runners.TableSizes()
+}
+
+// matchPools is MatchSize under every name that means the pool: while a rename
 // runs a job queued with the old label is still served.
-func matchPools(jobLabels []string, arch, pool string, pools func() []string) ([]string, string) {
+func matchPools(jobLabels []string, arch, pool string, pools func() []string, classes runners.ClassSizes) ([]string, sizelabel.Spec, string) {
 	names := []string{pool}
 	if pools != nil {
 		if n := pools(); len(n) > 0 {
@@ -606,13 +687,13 @@ func matchPools(jobLabels []string, arch, pool string, pools func() []string) ([
 	}
 	var first string
 	for _, n := range names {
-		out, why := Match(jobLabels, arch, n)
+		out, size, why := MatchSize(jobLabels, arch, n, classes)
 		if why == "" {
-			return out, ""
+			return out, size, ""
 		}
 		if first == "" {
 			first = why
 		}
 	}
-	return nil, first
+	return nil, sizelabel.Spec{}, first
 }
