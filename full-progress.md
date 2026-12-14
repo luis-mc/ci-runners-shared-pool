@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 09:27 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 09:37 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -26,8 +26,8 @@ gantt
   R163 Live :milestone, r163m, 2026-12-14T10:35, 0m
   section RELEASE-164
   R164 agents :done, r164p0, 2026-12-14T08:06, 2026-12-14T09:20
-  R164 join :active, r164p1, 2026-12-14T09:20, 2026-12-14T09:30
-  R164 ci :r164p2, 2026-12-14T09:30, 2026-12-14T10:00
+  R164 join :done, r164p1, 2026-12-14T09:20, 2026-12-14T09:30
+  R164 ci :active, r164p2, 2026-12-14T09:30, 2026-12-14T10:00
   R164 merge :r164p3, 2026-12-14T10:00, 2026-12-14T10:05
   R164 install :r164p4, 2026-12-14T10:05, 2026-12-14T10:15
   R164 Live :milestone, r164m, 2026-12-14T10:15, 0m
@@ -69,8 +69,8 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>08:06</sub> | <sub>09:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:30</sub> | <sub>10:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:30</sub> | <sub>10:00</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:00</sub> | <sub>10:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>10:05</sub> | <sub>10:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
