@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 01:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 02:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-160
-  R160 fix :r160p0, 2026-12-14T01:58, 2026-12-14T02:55
+  R160 fix :active, r160p0, 2026-12-14T01:58, 2026-12-14T02:55
   R160 ci2 :r160p1, 2026-12-14T02:55, 2026-12-14T03:25
   R160 merge :r160p2, 2026-12-14T03:25, 2026-12-14T03:30
   R160 install :r160p3, 2026-12-14T03:30, 2026-12-14T03:50
@@ -34,7 +34,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~03:50**</sub> | <sub>[PR #1025](https://github.com/luis-mc/ci-runners-shared-pool/pull/1025)</sub> | <sub>fix agent 01:58 ~55 min, CI ~28, merge 5, tag+install 20</sub> |
 
-**RELEASE-160 CI as of 01:57 UTC** · CI 3 workflows: 2 failed, 1 passed
+**RELEASE-160 CI as of 02:07 UTC** · CI 3 workflows: 2 failed, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -44,7 +44,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Fix</sub> | <sub>01:58</sub> | <sub>02:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>01:58</sub> | <sub>02:55</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci2</sub> | <sub>02:55</sub> | <sub>03:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>03:25</sub> | <sub>03:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>03:30</sub> | <sub>03:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
