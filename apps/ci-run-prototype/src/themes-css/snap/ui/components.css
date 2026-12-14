@@ -2174,20 +2174,23 @@ legend > .ds-field__changed {
     grid-column: 1 / -1;
   }
 }
-/* option with a name, a value and a description: radio on the first line, a divider between options,
-   the whole option is the target, a hover and a selected bar (LOOK14) */
+/* option with a name, a value and a description: radio on the first line, the whole option is the target.
+   LOOK364: the options of one field are one group, a tight stack of light boxes under the field name (no divider
+   between them, no bar); each box has room on all sides around the radio and the filled radio plus a tint marks the choice. */
+.ds-choice:has(> .ds-choice__option) {
+  gap: var(--ds-space-1);
+  margin-block-end: var(--ds-space-2);
+}
 .ds-choice__option {
   display: grid;
   gap: var(--ds-space-2);
-  padding-block: var(--ds-space-2);
-  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
-}
-.ds-choice__option:first-of-type {
-  border-block-start: 0;
+  border: var(--ds-border-thin) solid var(--ds-color-border);
+  border-radius: var(--ds-radius-2, var(--ds-radius-1, 2px));
 }
 .ds-choice__row[data-structured] {
   align-items: flex-start;
-  padding-inline: var(--ds-space-3);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  border-radius: inherit;
   /* LOOK277 (owner 10 Dec): no bar on the chosen row; the filled radio and the bold name mark it. */
   cursor: pointer;
 }
