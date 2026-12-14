@@ -35,6 +35,15 @@ import {
   type Plan,
   type Repository,
 } from '../repositories/plans';
+import { CLOUD_WORDS } from '../machines/AddMachine';
+import {
+  awsGet,
+  awsPost,
+  perHour,
+  type AwsCatalog,
+  type AwsLaunch,
+  type AwsOverflow,
+} from '../setup/awsApi';
 import { POOL_PATH } from '../crsp/common/paths';
 import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
 import { planNotes, planPhases, useLiveLog } from '../liveLog';
@@ -71,15 +80,18 @@ interface RunnerFit {
 /** LOOK368: the sizes a kept runner can have; the first value is medium (RES23 Q2). */
 const SIZES: readonly SizeName[] = ['small', 'medium', 'large'];
 
+const SYSTEM_LABEL: Record<OS, string> = { linux: 'Linux', windows: 'Windows', macos: 'macOS' };
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
 
 /** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
 export const ADD_RUNNERS_GUIDE = [
-  'Choose the system, the machine, the size and how many kept runners. Nothing changes yet.',
+  'Choose the machine, then its system, the size and how many kept runners. Nothing changes yet.',
   'Check the runners that will be added, then say yes.',
   'crsp starts the runners on the machine and registers them with GitHub. Your code and workflows are not touched.',
 ] as const;
 type OS = Schemas['OS'];
+/** LOOK382 (D672): the Machine pick is AWS (a cloud machine) or one of the machines in the pool. */
+const AWS_PICK = 'aws';
 
 /** A machine takes runners of its own system, and Linux runners too when its
  * container engine runs Linux containers (Docker Desktop on WSL2; runners R5.47). */
@@ -177,6 +189,10 @@ export function AddRunnersWizard() {
   const [repairError, setRepairError] = useState<string | undefined>(undefined);
   const [stopError, setStopError] = useState<string | undefined>(undefined);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // LOOK382: AWS as a place for runners; the connection, the catalog and the instance type each size maps to.
+  const [catalog, setCatalog] = useState<AwsCatalog | undefined>(undefined);
+  const [overflow, setOverflow] = useState<AwsOverflow | undefined>(undefined);
+  const [launched, setLaunched] = useState<AwsLaunch | undefined>(undefined);
 
   // The live run (UX-88): the terminal, the download line and the weighted bar read what the plan's steps do.
   const seenSteps = useRef(new Map<string, string>());
@@ -228,6 +244,12 @@ export function AddRunnersWizard() {
         if (!on) return;
         setMachines(m.items);
         setRepos(r.items);
+        // An older controller has no AWS answer: AWS is then drawn disabled with its reason.
+        const cat = await awsGet<AwsCatalog>(client, '/api/v1/aws/catalog').catch(() => undefined);
+        const ov = await awsGet<AwsOverflow>(client, '/api/v1/aws/overflow').catch(() => undefined);
+        if (!on) return;
+        setCatalog(cat);
+        setOverflow(ov);
         // Coming back from "Get this machine ready" keeps the machine, system, type and count (DEP13).
         const kept = m.items.find((x) => x.id === params.get('machine'));
         // A need that names a system and no machine takes the first machine that runs that system (CRSP498).
@@ -304,7 +326,11 @@ export function AddRunnersWizard() {
     if (!labelsEdited) setLabelsText(wanted);
   }, [wanted, labelsEdited]);
   const supports = (m: Schemas['Machine']) => machineSupports(m, os);
+  const onAws = machineId === AWS_PICK;
   const picked = machines.find((m) => m.id === machineId);
+  const awsReady = Boolean(catalog?.connected && overflow);
+  // The instance type this size maps to (Pool configuration > Cloud connectors, AWS overflow) and its price.
+  const awsType = catalog?.types.find((t) => t.id === overflow?.settings.types[size]);
   const choice: { kind: Kind; none: boolean } = { kind: 'persistent', none: false };
   // The room of the machine for this system, type and size, read again when one of them changes (LOOK365).
   useEffect(() => {
@@ -347,7 +373,9 @@ export function AddRunnersWizard() {
 
   const toReview = async () => {
     const e: Record<string, string> = {};
-    if (!machineId || !machines.some((m) => m.id === machineId && supports(m)))
+    if (onAws) {
+      if (!awsReady) e.machine = CLOUD_WORDS.notConnected;
+    } else if (!machineId || !machines.some((m) => m.id === machineId && supports(m)))
       e.machine = 'Pick a machine that runs this system.';
     if (count < 1) e.count = 'Add at least 1 runner.';
     if (overText_) e.count = overText_;
@@ -356,6 +384,12 @@ export function AddRunnersWizard() {
     if (Object.keys(e).length) return;
     if (containerOff) {
       setRefusal(NOT_ALLOWED);
+      return;
+    }
+    if (onAws) {
+      // A cloud runner has no plan to read: Review says what starts and what it costs.
+      setStep(2);
+      setPhase('ready-to-review');
       return;
     }
     setStep(2);
@@ -392,6 +426,27 @@ export function AddRunnersWizard() {
 
   const { mounted, sleep } = useMounted();
   const apply = async (target?: Plan) => {
+    if (onAws && !target) {
+      setStep(3);
+      setPhase('running');
+      try {
+        const made = await awsPost<AwsLaunch>(client, '/api/v1/aws/machines', {
+          region: catalog?.default_region ?? '',
+          image: catalog?.images.find((i) => i.os === os && i.arch === 'x64')?.id ?? '',
+          type: awsType?.id ?? '',
+          count,
+        });
+        setLaunched(made);
+        setStep(4);
+        setPhase('done');
+      } catch (err) {
+        setProblem(err instanceof Error ? err.message : 'Could not start the cloud runners.');
+        setFailedAt(2);
+        setStep(4);
+        setPhase('failed');
+      }
+      return;
+    }
     const toApply = target ?? plan;
     if (!toApply) return;
     setStep(3);
@@ -554,46 +609,72 @@ export function AddRunnersWizard() {
           </Message>
         ) : null}
         <ChoiceField
-          label="System"
-          value={os}
-          onChange={(v) => {
-            setOs(v as OS);
-            const m = machines.find((x) => machineSupports(x, v as OS));
-            setMachineId(m?.id ?? '');
-          }}
-          choices={[
-            { value: 'linux', label: 'Linux', disabledReason: MODEL_WORDS.linuxDisabled },
-            {
-              value: 'windows',
-              label: 'Windows',
-              description: HOW_LINE.windows,
-              ...(machines.length > 0 && !machines.some((m) => m.os === 'windows')
-                ? { disabledReason: MODEL_WORDS.noWindows }
-                : {}),
-            },
-            {
-              value: 'macos',
-              label: 'macOS',
-              description: HOW_LINE.macos,
-              ...(machines.length > 0 && !machines.some((m) => m.os === 'macos')
-                ? { disabledReason: MODEL_WORDS.noMac }
-                : {}),
-            },
-          ]}
-        />
-        <ChoiceField
           label="Machine"
           value={machineId}
           error={errors.machine}
-          onChange={setMachineId}
-          choices={machines.map((m) => ({
-            value: m.id,
-            label: m.name,
-            ...(supports(m)
-              ? {}
-              : { disabledReason: `This machine runs ${m.os}, not ${os}.` }),
-          }))}
+          onChange={(v) => {
+            setMachineId(v);
+            if (v === AWS_PICK) setOs('windows');
+            else {
+              const m = machines.find((x) => x.id === v);
+              const own = (['windows', 'macos', 'linux'] as const).find(
+                (o) => m && machineSupports(m, o),
+              );
+              if (own) setOs(own);
+            }
+          }}
+          choices={[
+            ...machines.map((m) => ({
+              value: m.id,
+              label: m.name,
+              description: (['linux', 'windows', 'macos'] as const)
+                .filter((o) => machineSupports(m, o))
+                .map((o) => SYSTEM_LABEL[o])
+                .join(', '),
+            })),
+            {
+              value: AWS_PICK,
+              label: 'AWS',
+              description: 'Cloud machines in your AWS account',
+              ...(awsReady
+                ? {}
+                : {
+                    disabledReason: `${CLOUD_WORDS.notConnected} Setup > Pool > Cloud connectors.`,
+                  }),
+            },
+          ]}
         />
+        {machineId ? (
+          <ChoiceField
+            label="System"
+            value={os}
+            onChange={(v) => setOs(v as OS)}
+            choices={[
+              ...(onAws || (picked && machineSupports(picked, 'linux'))
+                ? [
+                    {
+                      value: 'linux',
+                      label: 'Linux',
+                      ...(onAws ? {} : { disabledReason: MODEL_WORDS.linuxDisabled }),
+                    },
+                  ]
+                : []),
+              ...(onAws || (picked && machineSupports(picked, 'windows'))
+                ? [{ value: 'windows', label: 'Windows', description: HOW_LINE.windows }]
+                : []),
+              ...(onAws || (picked && machineSupports(picked, 'macos'))
+                ? [
+                    {
+                      value: 'macos',
+                      label: 'macOS',
+                      description: HOW_LINE.macos,
+                      ...(onAws ? { disabledReason: CLOUD_WORDS.noMac } : {}),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        ) : null}
         {refusal ? <Message tone="problem">{refusal}</Message> : null}
         <ChoiceField
           label={MODEL_WORDS.sizeName}
@@ -602,6 +683,11 @@ export function AddRunnersWizard() {
           onChange={(v) => setSize(v as SizeName)}
           choices={SIZES.map((x) => ({ value: x, label: SIZE_WORD[x] }))}
         />
+        {onAws && awsType ? (
+          <Text tone="muted">
+            {`${SIZE_WORD[size]} runs on ${awsType.id}: ${awsType.cpus} CPUs, ${awsType.gb} GB, ${perHour(awsType.usd_per_hour)} each.`}
+          </Text>
+        ) : null}
         <NumberField
           label={FIT_LABEL}
           help={FIT_HELP}
@@ -653,6 +739,21 @@ export function AddRunnersWizard() {
         <Text tone="muted">Runners serve every repository that uses the pool.</Text>
       </Stack>
     );
+  } else if (step === 2 && onAws) {
+    body = (
+      <Stack>
+        <Facts
+          items={[
+            { name: 'Machine', value: 'AWS' },
+            { name: 'System', value: SYSTEM_LABEL[os] },
+            { name: 'Size', value: SIZE_WORD[size] },
+            { name: 'Instance', value: awsType ? `${count} x ${awsType.id} in ${catalog?.default_region ?? ''}` : '' },
+            { name: CLOUD_WORDS.review, value: awsType ? perHour(awsType.usd_per_hour * count) : '' },
+          ]}
+        />
+        <Text>{CLOUD_WORDS.reviewNext}</Text>
+      </Stack>
+    );
   } else if (step === 2) {
     body = (
       <Stack>
@@ -668,6 +769,8 @@ export function AddRunnersWizard() {
         {picked ? <ReadyMadeLine arch={picked.arch} /> : null}
       </Stack>
     );
+  } else if (step === 3 && onAws) {
+    body = <Text>{CLOUD_WORDS.making}</Text>;
   } else if (step === 3) {
     body = (
       <Stack>
@@ -688,6 +791,22 @@ export function AddRunnersWizard() {
         <Facts
           items={(plan?.steps ?? []).map((s) => ({ name: s.text, value: s.state }))}
         />
+      </Stack>
+    );
+  } else if (onAws && launched && phase === 'done') {
+    body = (
+      <Stack>
+        <Message tone="done">
+          {`${launched.count} cloud ${launched.count === 1 ? 'runner' : 'runners'} starting in AWS.`}
+        </Message>
+        <Facts
+          items={[
+            { name: 'Name', value: launched.names.join(', ') },
+            { name: 'Instance', value: `${launched.count} x ${launched.instance_type} in ${launched.region}` },
+            { name: CLOUD_WORDS.cost, value: perHour(launched.usd_per_hour) },
+          ]}
+        />
+        <Message tone="note">{CLOUD_WORDS.terminate(launched.instance_ids)}</Message>
       </Stack>
     );
   } else {
@@ -792,7 +911,7 @@ export function AddRunnersWizard() {
           ? {
               label: 'Next',
               onPress: () => void toReview(),
-              disabled: machines.length === 0 || containerOff || overRoom,
+              disabled: (machines.length === 0 && !awsReady) || containerOff || overRoom,
               reason:
                 machines.length === 0
                   ? 'Add a machine first.'
@@ -801,7 +920,9 @@ export function AddRunnersWizard() {
                     : (overText_ ?? 'No room for another runner on this machine.'),
             }
           : {
-              label: `Add ${count} kept ${count === 1 ? 'runner' : 'runners'}`,
+              label: onAws
+                ? `Start ${count} cloud ${count === 1 ? 'runner' : 'runners'}`
+                : `Add ${count} kept ${count === 1 ? 'runner' : 'runners'}`,
               busyLabel: 'Registering',
               onPress: () => void apply(),
             }

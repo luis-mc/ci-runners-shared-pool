@@ -84,10 +84,13 @@ const OS_LABEL: Record<OS, string> = {
 const SSH_KEY_HELP = `Paste the content of the PRIVATE key file, for example ~/.ssh/id_ed25519. It starts with ${['-----BEGIN', 'OPENSSH PRIVATE KEY-----'].join(' ')}. The matching public key must be in that user's authorized_keys file. crsp uses the key once for this join and never keeps it. There is no password option.`;
 
 const STEPS = ['Machine', 'Review', 'Joining', 'Done'] as const;
+/** LOOK382 (D672): the same list with Config, drawn only for the ways that need values (Over SSH, Cloud machine). */
+const STEPS_CONFIG = ['Machine', 'Config', 'Review', 'Joining', 'Done'] as const;
 
 /** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
 export const ADD_MACHINE_GUIDE = [
   'Choose the computer to add and how it joins. Nothing is installed yet.',
+  'Set the values this way needs. Nothing is installed yet.',
   'Check the machine and how it joins, then go on.',
   'crsp makes a one-time join code and waits for the machine to connect.',
 ] as const;
@@ -100,8 +103,8 @@ export const CLOUD_WORDS = {
   notConnected: 'AWS is not connected. Connect it once, then add cloud machines here.',
   region: 'Region',
   regionHelp: 'Where the instance starts.',
-  image: 'Operating system image',
-  imageHelp: 'The system the instance boots. Its architecture picks the sizes below.',
+  image: 'Image',
+  noMac: 'macOS needs a dedicated Mac host in AWS, which crsp does not start.',
   size: 'Size',
   sizeHelp: 'The instance type, with its CPUs, memory and price.',
   count: 'How many',
@@ -262,7 +265,6 @@ export function AddMachineWizard({ onDone }: Props) {
   // LOOK380 (D669): a cloud machine, the way that starts an EC2 instance in the owner's AWS account and keeps it.
   const [catalog, setCatalog] = useState<AwsCatalog | undefined>(undefined);
   const [region, setRegion] = useState('');
-  const [image, setImage] = useState('');
   const [instanceType, setInstanceType] = useState('');
   const [count, setCount] = useState(1);
   const [launch, setLaunch] = useState<AwsLaunch | undefined>(undefined);
@@ -284,7 +286,7 @@ export function AddMachineWizard({ onDone }: Props) {
           setMachine(undefined);
         }
       }
-      setStep(3);
+      setStep(4);
       setPhase(afterReload ? 'done-after-reload' : 'done');
     },
     [client],
@@ -308,7 +310,6 @@ export function AddMachineWizard({ onDone }: Props) {
         if (aws) {
           setCatalog(aws);
           setRegion((r) => r || aws.default_region);
-          setImage((i) => i || aws.images[0]?.id || '');
           setInstanceType((t) => t || aws.types[1]?.id || aws.types[0]?.id || '');
         }
         // LOOK372 (D648): opened for a system (`?os=`), the wizard stays on another machine of that system.
@@ -327,13 +328,13 @@ export function AddMachineWizard({ onDone }: Props) {
           if (!on) return;
           if (join.state === 'joined') await finish(join, true);
           else if (join.state === 'waiting') {
-            setStep(2);
+            setStep(3);
             setPhase('paused');
           } else if (join.state === 'revoked') {
-            setStep(3);
+            setStep(4);
             setPhase('stopped');
           } else {
-            setStep(3);
+            setStep(4);
             setProblem('The join code ran out before the agent joined.');
             setPhase('failed');
           }
@@ -353,7 +354,7 @@ export function AddMachineWizard({ onDone }: Props) {
 
   // Add this PC: one press; the built-in agent joins on its next try, within a minute (CRSP496).
   const addThisPc = async () => {
-    setStep(2);
+    setStep(3);
     setPhase('running');
     setProgress('waiting');
     live.current = true;
@@ -362,7 +363,7 @@ export function AddMachineWizard({ onDone }: Props) {
     } catch (e) {
       live.current = false;
       setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
-      setStep(3);
+      setStep(4);
       setPhase('failed');
     }
   };
@@ -393,10 +394,12 @@ export function AddMachineWizard({ onDone }: Props) {
   }, [phase, target, client, finish, onDone]);
 
   // LOOK380: Cloud machine. One press starts the instance; the page then follows it until the agent has joined.
-  const cloudImage = catalog?.images.find((i) => i.id === image);
+  // LOOK382 (D672): the image comes from the System pick; there is no image question.
+  const cloudImage = catalog?.images.find((i) => i.os === os && i.arch === 'x64');
+  const image = cloudImage?.id ?? '';
   const cloudType = catalog?.types.find((t) => t.id === instanceType);
   const startCloud = async () => {
-    setStep(2);
+    setStep(3);
     setPhase('running');
     setProgress('waiting');
     live.current = true;
@@ -411,7 +414,7 @@ export function AddMachineWizard({ onDone }: Props) {
     } catch (e) {
       live.current = false;
       setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
-      setStep(3);
+      setStep(4);
       setPhase('failed');
     }
   };
@@ -425,7 +428,7 @@ export function AddMachineWizard({ onDone }: Props) {
           setLaunch(l);
           if (l.state === 'ready') {
             live.current = false;
-            setStep(3);
+            setStep(4);
             setPhase('done');
           }
         })
@@ -438,11 +441,11 @@ export function AddMachineWizard({ onDone }: Props) {
   const toReview = async () => {
     if (target === 'cloud') {
       // A cloud machine has no install command: the instance starts with the join command in its start-up data.
-      setStep(1);
+      setStep(2);
       setPhase('ready-to-review');
       return;
     }
-    setStep(1);
+    setStep(2);
     setPhase('planning');
     try {
       const cmds = await unwrap(client.GET('/api/v1/install-command'));
@@ -457,7 +460,7 @@ export function AddMachineWizard({ onDone }: Props) {
   // Joining: make the one-time code, then wait for the agent. The code never goes in a URL (R6.4).
   // Over SSH the controller runs the command itself; the key text is sent once and dropped here (RES3).
   const startJoining = async (confirmedHostKey?: string) => {
-    setStep(2);
+    setStep(3);
     setPhase('running');
     setProgress('waiting');
     setSshError(undefined);
@@ -533,7 +536,7 @@ export function AddMachineWizard({ onDone }: Props) {
       if (e instanceof ApiError && e.code === 'needs_confirmation') {
         // The host key is asked once; nothing ran yet (UX-9).
         setHostKey(e.details[0]?.text ?? '');
-        setStep(1);
+        setStep(2);
         setPhase('ready-to-review');
         return;
       }
@@ -543,18 +546,18 @@ export function AddMachineWizard({ onDone }: Props) {
         (e.status < 500 || e.status === 501)
       ) {
         setDownloadError(e.message);
-        setStep(1);
+        setStep(2);
         setPhase('ready-to-review');
         return;
       }
       if (method === 'ssh' && e instanceof ApiError && e.status < 500) {
         setSshError(e.message);
-        setStep(1);
+        setStep(2);
         setPhase('ready-to-review');
         return;
       }
       setProblem(e instanceof Error ? e.message : 'Could not make a join code.');
-      setStep(3);
+      setStep(4);
       setPhase('failed');
     }
   };
@@ -578,11 +581,11 @@ export function AddMachineWizard({ onDone }: Props) {
           } else if (join.state === 'expired') {
             live.current = false;
             setProblem('The join code ran out before the agent joined.');
-            setStep(3);
+            setStep(4);
             setPhase('failed');
           } else if (join.state === 'revoked') {
             live.current = false;
-            setStep(3);
+            setStep(4);
             setPhase('stopped');
           }
         })
@@ -602,14 +605,14 @@ export function AddMachineWizard({ onDone }: Props) {
         // It may already be gone.
       }
       setStopping(false);
-      setStep(3);
+      setStep(4);
       setPhase('stopped');
       return;
     }
     if (!created) {
       // Add this PC has no join code to withdraw: stopping ends the wait.
       live.current = false;
-      setStep(3);
+      setStep(4);
       setPhase('stopped');
       return;
     }
@@ -625,7 +628,7 @@ export function AddMachineWizard({ onDone }: Props) {
       // The code may already be gone; the wizard still ends at Done.
     }
     setStopping(false);
-    setStep(3);
+    setStep(4);
     setPhase('stopped');
   };
 
@@ -652,29 +655,34 @@ export function AddMachineWizard({ onDone }: Props) {
   const next = async () => {
     // This PC needs no install command: Review comes at once, and Add this PC is pressed there.
     if (target === 'this-pc') {
-      setStep(1);
+      setStep(2);
       setPhase('ready-to-review');
       return;
     }
+    // LOOK382 (D672): Over SSH and Cloud machine go on to Config; the others skip it.
+    if (target === 'cloud' || method === 'ssh') {
+      setErrors([]);
+      setStep(1);
+      setPhase('first-run');
+      return;
+    }
+    await toReview();
+  };
+  // The Config step: check its values, then Review.
+  const fromConfig = async () => {
+    const problems: string[] = [];
     if (target === 'cloud') {
-      const problems: string[] = [];
       if (!catalog?.connected)
         problems.push('Connect AWS first, in Setup > Pool > Cloud connectors.');
       if (!Number.isInteger(count) || count < 1 || count > 10)
         problems.push('Enter a count from 1 to 10.');
-      setErrors(problems);
-      if (problems.length) return;
-      await toReview();
-      return;
-    }
-    if (method === 'ssh') {
-      const problems: string[] = [];
+    } else {
       if (!host.trim()) problems.push('Enter the host name or address.');
       if (!user.trim()) problems.push('Enter the user name.');
       if (!identity.trim()) problems.push('Paste the SSH key file.');
-      setErrors(problems);
-      if (problems.length) return;
     }
+    setErrors(problems);
+    if (problems.length) return;
     await toReview();
   };
   const usingSsh = method === 'ssh';
@@ -691,7 +699,11 @@ export function AddMachineWizard({ onDone }: Props) {
         : 'installer';
   const pickWay = (v: string) => {
     if (v === 'this-pc') setTarget('this-pc');
-    else if (v === 'cloud') setTarget('cloud');
+    else if (v === 'cloud') {
+      setTarget('cloud');
+      // Cloud machines start Windows or Linux only; macOS is not offered on AWS.
+      if (os === 'macos') setOs('linux');
+    }
     else {
       setTarget('other');
       setMethod(v === 'command' ? 'copy' : v === 'ssh' ? 'ssh' : 'download');
@@ -700,10 +712,14 @@ export function AddMachineWizard({ onDone }: Props) {
   const ways = WAY_LABELS.filter(
     (w) => (w.value !== 'this-pc' || thisPc?.can_add) && (w.value !== 'cloud' || catalog),
   );
+  const needsConfig = addingCloud || (target === 'other' && usingSsh);
+  const stepList = needsConfig ? STEPS_CONFIG : STEPS;
+  // The page keeps one internal step list (Machine, Config, Review, Joining, Done); the shared wizard shows Config only when this way needs it.
+  const shown = needsConfig || step === 0 ? step : step - 1;
   const cloudFacts = [
     { name: 'Region', value: region },
     {
-      name: 'Image',
+      name: CLOUD_WORDS.image,
       value: cloudImage ? `${cloudImage.name}, ${cloudImage.arch}` : '',
     },
     {
@@ -723,18 +739,20 @@ export function AddMachineWizard({ onDone }: Props) {
       <Stack>
         {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
         <FieldGrid>
-          {addingCloud ? null : (
-            <ChoiceChips
-              label="System"
-              value={os}
-              onChange={(v) => setOs(v as OS)}
-              choices={[
-                { value: 'linux', label: 'Linux' },
-                { value: 'macos', label: 'macOS' },
-                { value: 'windows', label: 'Windows' },
-              ]}
-            />
-          )}
+          <ChoiceChips
+            label="System"
+            value={os}
+            onChange={(v) => setOs(v as OS)}
+            choices={[
+              { value: 'linux', label: 'Linux' },
+              {
+                value: 'macos',
+                label: 'macOS',
+                ...(addingCloud ? { disabledReason: CLOUD_WORDS.noMac } : {}),
+              },
+              { value: 'windows', label: 'Windows' },
+            ]}
+          />
           <ChoiceChips
             label="How it joins"
             value={way}
@@ -742,12 +760,6 @@ export function AddMachineWizard({ onDone }: Props) {
             choices={ways}
           />
         </FieldGrid>
-        {os === 'windows' && usingSsh && !addingThisPc ? (
-          <Message tone="note">
-            A Windows machine needs the OpenSSH server, and the user must be an
-            administrator.
-          </Message>
-        ) : null}
         {addingThisPc ? (
           <Text>
             This PC runs the controller. It joins the pool by itself: no join code, no
@@ -758,6 +770,18 @@ export function AddMachineWizard({ onDone }: Props) {
         ) : (
           <Text>{systemNote(os)}</Text>
         )}
+      </Stack>
+    );
+  } else if (step === 1) {
+    // LOOK382 (D672): Config, only for the ways that need values.
+    body = (
+      <Stack>
+        {os === 'windows' && usingSsh && !addingThisPc ? (
+          <Message tone="note">
+            A Windows machine needs the OpenSSH server, and the user must be an
+            administrator.
+          </Message>
+        ) : null}
         {addingCloud && catalog ? (
           <Pane title={CLOUD_WORDS.paneTitle}>
             <Stack>
@@ -782,23 +806,6 @@ export function AddMachineWizard({ onDone }: Props) {
                     label: `${r.name}, ${r.id}`,
                   }))}
                   onChange={setRegion}
-                />
-                <SelectField
-                  label={CLOUD_WORDS.image}
-                  help={CLOUD_WORDS.imageHelp}
-                  value={image}
-                  choices={catalog.images.map((i) => ({
-                    value: i.id,
-                    label: `${i.name}, ${i.arch}`,
-                  }))}
-                  onChange={(v) => {
-                    setImage(v);
-                    // An Arm image needs an Arm size and an x64 image an x64 size.
-                    const arch = catalog.images.find((i) => i.id === v)?.arch;
-                    const now = catalog.types.find((t) => t.id === instanceType);
-                    if (arch && now?.arch !== arch)
-                      setInstanceType(catalog.types.find((t) => t.arch === arch)?.id ?? '');
-                  }}
                 />
                 <SelectField
                   label={CLOUD_WORDS.size}
@@ -867,20 +874,19 @@ export function AddMachineWizard({ onDone }: Props) {
         ) : null}
       </Stack>
     );
-  } else if (step === 1 && phase === 'failed') {
+  } else if (step === 2 && phase === 'failed') {
     body = (
       <Message tone="problem">
         Could not get the install command. {problem ?? 'The controller did not answer.'}
       </Message>
     );
-  } else if (step === 1) {
+  } else if (step === 2) {
     body = (
       <Stack>
         <Facts
           items={[
-            ...(addingCloud
-              ? cloudFacts
-              : [{ name: 'System', value: OS_LABEL[os] }]),
+            { name: 'System', value: OS_LABEL[os] },
+            ...(addingCloud ? cloudFacts : []),
             {
               name: 'How it joins',
               value: addingThisPc
@@ -922,7 +928,7 @@ export function AddMachineWizard({ onDone }: Props) {
         ) : null}
       </Stack>
     );
-  } else if (step === 2 && addingCloud) {
+  } else if (step === 3 && addingCloud) {
     body = (
       <Stack>
         <Text>{launch ? CLOUD_WORDS.joining : CLOUD_WORDS.making}</Text>
@@ -933,14 +939,14 @@ export function AddMachineWizard({ onDone }: Props) {
         />
       </Stack>
     );
-  } else if (step === 2 && addingThisPc) {
+  } else if (step === 3 && addingThisPc) {
     body = (
       <Stack>
         <Text>This PC joins the pool within a minute.</Text>
         <ProgressSteps at={progress} />
       </Stack>
     );
-  } else if (step === 2) {
+  } else if (step === 3) {
     const left = created ? Date.parse(created.join.expires_at) - now : undefined;
     body = (
       <Stack>
@@ -1085,14 +1091,14 @@ export function AddMachineWizard({ onDone }: Props) {
   return (
     <Wizard
       name="Add a machine"
-      steps={STEPS}
-      current={step}
+      steps={stepList}
+      current={shown}
       guide={
-        step === 2 && addingThisPc
+        step === 3 && addingThisPc
           ? 'The controller on this PC adds it to the pool. Nothing to run.'
-          : addingCloud && step === 1
+          : addingCloud && step === 2
             ? CLOUD_WORDS.guideReview
-            : addingCloud && step === 2
+            : addingCloud && step === 3
               ? CLOUD_WORDS.guideJoining
               : ADD_MACHINE_GUIDE[step]
       }
@@ -1129,26 +1135,30 @@ export function AddMachineWizard({ onDone }: Props) {
       stopping={stopping}
       onStop={() => void stop()}
       // LOOK369: Joining and Done have no Back: a join in progress is stopped, not left, and Done is the end.
-      noBack={step >= 2}
+      noBack={step >= 3}
       onBack={() => {
-        if (step >= 2) return;
-        const i = Math.max(0, step - 1);
+        if (step >= 3) return;
+        const i = step === 2 && !needsConfig ? 0 : Math.max(0, step - 1);
+        setErrors([]);
         setStep(i);
-        setPhase(i === 0 ? 'first-run' : 'ready-to-review');
+        setPhase(i <= 1 ? 'first-run' : 'ready-to-review');
       }}
       onStep={(i) => {
-        if (step >= 2 || i >= 2) return;
-        setStep(i);
-        setPhase(i === 0 ? 'first-run' : 'ready-to-review');
+        // i is the place in the shown list; the page's own list has Config always.
+        const at = needsConfig || i === 0 ? i : i + 1;
+        if (step >= 3 || at >= 3 || at > step) return;
+        setErrors([]);
+        setStep(at);
+        setPhase(at <= 1 ? 'first-run' : 'ready-to-review');
       }}
       primary={
-        step >= 1 && addingCloud
+        step >= 2 && addingCloud
           ? {
               label: CLOUD_WORDS.startLabel,
               busyLabel: CLOUD_WORDS.startBusy,
               onPress: () => void startCloud(),
             }
-          : step >= 1 && addingThisPc
+          : step >= 2 && addingThisPc
           ? {
               label: 'Add this PC',
               busyLabel: 'Adding this PC',
@@ -1160,6 +1170,12 @@ export function AddMachineWizard({ onDone }: Props) {
                 busyLabel: 'Checking',
                 onPress: () => void next(),
               }
+            : step === 1
+              ? {
+                  label: 'Next',
+                  busyLabel: 'Checking',
+                  onPress: () => void fromConfig(),
+                }
             : {
                 label: usingSsh
                   ? 'Connect and install'
@@ -1170,7 +1186,7 @@ export function AddMachineWizard({ onDone }: Props) {
                 onPress: () => void startJoining(),
               }
       }
-      review={step === 1}
+      review={step === 2}
       onStartAgain={startAgain}
       onTryAgain={startAgain}
       {...(onDone
