@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**3**</sub> | <sub>**188**</sub> | <sub>**3**</sub> | <sub>**21**</sub> |
+| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**189**</sub> | <sub>**3**</sub> | <sub>**21**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit; `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -78,7 +78,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP815`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Containers accept cpu=N and ram=N size labels (RES23 F1)</sub> | <sub>14 Dec ~15:35</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP815`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Containers accept cpu=N and ram=N size labels (RES23 F1)</sub> | <sub>14 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
 
@@ -355,7 +355,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>4</sub> | <sub>132</sub> | <sub>648</sub> | <sub>841</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>3</sub> | <sub>133</sub> | <sub>648</sub> | <sub>841</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>55</sub> | <sub>300</sub> | <sub>367</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
