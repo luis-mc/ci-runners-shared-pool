@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 12:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 12:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**15**</sub> |
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**18**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -87,7 +87,7 @@ gantt
 
 </details>
 
-## Built, not released (187)
+## Built, not released (184)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -225,9 +225,6 @@ gantt
 | <sub>`CRSP779`</sub> | <sub>RELEASE-131 CI fix (codegen drift, docs T2, 13 e2e)</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP780`</sub> | <sub>RELEASE-131 CI fix 2: two primary buttons outside the action bar</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
 | <sub>`CRSP781`</sub> | <sub>RELEASE-131 CI fix 3: /help/settings scrolls sideways 4 px at 360 px</sub> | <sub>08 Dec</sub> | <sub>—</sub> |
-| <sub>`CRSP810`</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec</sub> | <sub>—</sub> |
-| <sub>`CRSP811`</sub> | <sub>RELEASE-164: runner page and runner removal fixes</sub> | <sub>14 Dec ~12:45</sub> | <sub>—</sub> |
-| <sub>`CRSP812`</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>14 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK69`</sub> | <sub>Setup section header above tabs</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK70`</sub> | <sub>Pool Overview and Queue Analysis match LOOK54</sub> | <sub>25 Nov</sub> | <sub>—</sub> |
 | <sub>`LOOK71`</sub> | <sub>Runners list: tags, grouped filters, resize</sub> | <sub>25 Nov ~07:00</sub> | <sub>—</sub> |
@@ -284,13 +281,16 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (20)
+## Shipped in the last 48 hours (23)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`CRSP810`</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>CRSP811</sub> | <sub>14 Dec 12:31</sub> |
+| <sub>`CRSP811`</sub> | <sub>RELEASE-164: runner page and runner removal fixes</sub> | <sub>RELEASE-164</sub> | <sub>14 Dec 12:31</sub> |
+| <sub>`CRSP812`</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>CRSP811</sub> | <sub>14 Dec 12:31</sub> |
 | <sub>`LOOK365`</sub> | <sub>Prototype: Add runners count shows room, recommendation and limit</sub> | <sub>—</sub> | <sub>14 Dec 09:55</sub> |
 | <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 09:55</sub> |
 | <sub>`LOOK364`</sub> | <sub>Prototype: option groups with descriptions read as one group, room to breathe</sub> | <sub>—</sub> | <sub>14 Dec 08:21</sub> |
@@ -321,7 +321,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>2</sub> | <sub>135</sub> | <sub>645</sub> | <sub>839</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>2</sub> | <sub>132</sub> | <sub>648</sub> | <sub>839</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>3</sub> | <sub>53</sub> | <sub>298</sub> | <sub>364</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
