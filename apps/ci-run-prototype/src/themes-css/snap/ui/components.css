@@ -5125,6 +5125,10 @@ a.ds-stat:focus-visible {
 [data-layout] .ds-field__help {
   font-family: var(--ds-font-prose);
 }
+/* D666 (LOOK381): in Terminal the field help follows the layout's own font, like its labels and values. */
+[data-layout='current'] .ds-field__help {
+  font-family: inherit;
+}
 /* summary line (component 81, UX-86) */
 .ds-summary {
   margin: 0;
