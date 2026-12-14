@@ -18,6 +18,26 @@ RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
 if [ -z "$CRSP_HELPER_GUARDED" ] && command -v timeout >/dev/null 2>&1; then
   CRSP_HELPER_GUARDED=1 exec timeout -s KILL "${CRSP_HELPER_BOUND:-25}" sh "$0" "$@"
 fi
+# bounded SECONDS CMD [ARG...] prints what CMD prints and waits at most SECONDS
+# for it (OPS120). A process in the D state (uninterruptible disk sleep) ignores
+# SIGKILL, and `timeout` and `$(...)` wait for it, so nothing here waits for a
+# helper that did not answer: it is left behind, its output is dropped, and the
+# status is 124. CMD may be a shell function.
+bounded() {
+  b_s=$1; shift
+  b_f=$(mktemp "${TMPDIR:-/tmp}/crsp-bounded.XXXXXX" 2>/dev/null) || return 125
+  rm -f "$b_f.done"
+  ( "$@" >"$b_f" 2>/dev/null; : >"$b_f.done" ) </dev/null >/dev/null 2>&1 &
+  b_i=0; b_n=$((b_s * 5))
+  while [ ! -e "$b_f.done" ]; do
+    if [ "$b_i" -ge "$b_n" ]; then rm -f "$b_f"; return 124; fi
+    sleep 0.2 2>/dev/null || sleep 1
+    b_i=$((b_i + 1))
+  done
+  cat "$b_f" 2>/dev/null; rm -f "$b_f" "$b_f.done"
+  return 0
+}
+PROC_TIMEOUT=${CRSP_PROC_TIMEOUT:-20}
 mkdir -p "$RUN" 2>/dev/null
 GUARD_DIR=$RUN/lock.$(basename "$0" .sh)
 if ! mkdir "$GUARD_DIR" 2>/dev/null; then
@@ -47,7 +67,7 @@ for d in "$L"/*/ "$L"/.*.tmp/; do
   [ -f "$d/check" ] && grep '|' "$d/check" | sed "s#^#check|$v|#"
 done
 # one read of every command line for all runners, never one scan per runner
-cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
+cmds=$(bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"')
 for e in "$STATE"/runners.d/*.env; do
   [ -e "$e" ] || continue
   n=$(basename "$e" .env)
