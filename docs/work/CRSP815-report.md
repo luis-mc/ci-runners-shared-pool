@@ -2,14 +2,10 @@
 
 Task: the ephemeral container demand matcher accepts the size labels the scheduling spec supports (R5.67, R5.67a).
 
-## Plan
-1. Accept `cpu=N`, `ram=N` and size-class labels in `demand.Match`; refuse malformed values with a clear reason.
-2. Pass the asked size to the container CPU and memory caps; class ceiling and memcap rules (R5.90, R5.95) still apply; a size above the machine budget waits with a reason.
-3. Go tests.
-4. Scheduling spec, change note, generated docs.
-
-## Status
-- [ ] 1 matcher
-- [ ] 2 caps
-- [ ] 3 tests
-- [ ] 4 docs
+## Done
+- `demand.MatchSize` accepts `cpu=N`, `ram=N` (reuses `sizelabel.Parse`) and class names small/medium/large/xl (class table R5.89). `Match` keeps its signature.
+- Runner carries cpu=/ram= labels of the asked size, so the container backend caps follow (never above machine caps).
+- `Host` carries pool room (pool size, else reported); a size above it waits with "machine X has N CPUs, the job asks for cpu=M".
+- `runners.ValidateLabels` accepts class names.
+- Tests: demand/sizelabels_test.go, runners/sizeclass_label_test.go, cmd/crsp Hosts test. No existing test changed.
+- Spec: scheduling R5.67a, runners R5.36, change notes.
