@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 13:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 14:04 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**3**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**19**</sub> |
+| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit; `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -63,17 +63,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK357`</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>cloud from 23:30: setup 10 + merge 4 branches 15 + work 60 + checks 20</sub> |
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`RES23`</sub> | <sub>Research: how CRSP creates runners (types, sizes, on demand, fitting machines)</sub> | <sub>14 Dec ~14:45</sub> | <sub>cloud Opus from 13:29: read specs/code 30 + outside sources 20 + write 25</sub> |
 
 </details>
 
@@ -283,13 +272,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (24)
+## Shipped in the last 48 hours (25)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`RES23`</sub> | <sub>Research: how CRSP creates runners (types, sizes, on demand, fitting machines)</sub> | <sub>—</sub> | <sub>14 Dec 13:59</sub> |
 | <sub>`LOOK366`</sub> | <sub>Prototype: Repositories page gets List and Issues N inner tabs like Machines</sub> | <sub>—</sub> | <sub>14 Dec 13:15</sub> |
 | <sub>`CRSP810`</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>CRSP811</sub> | <sub>14 Dec 12:31</sub> |
 | <sub>`CRSP811`</sub> | <sub>RELEASE-164: runner page and runner removal fixes</sub> | <sub>RELEASE-164</sub> | <sub>14 Dec 12:31</sub> |
@@ -329,7 +319,7 @@ gantt
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
-| <sub>research</sub> | <sub>1</sub> | <sub>0</sub> | <sub>20</sub> | <sub>23</sub> | <sub>95%</sub> |
+| <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>21</sub> | <sub>23</sub> | <sub>100%</sub> |
 | <sub>tray</sub> | <sub>0</sub> | <sub>0</sub> | <sub>12</sub> | <sub>12</sub> | <sub>100%</sub> |
 
 </details>
