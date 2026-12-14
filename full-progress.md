@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 18:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 19:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-163
-  R163 install :active, r163p0, 2026-12-14T18:35, 2026-12-14T18:50
+  R163 install :done, r163p0, 2026-12-14T18:35, 2026-12-14T18:50
   R163 Live :milestone, r163m, 2026-12-14T18:50, 0m
   section RELEASE-165
   R165 agents :done, r165p0, 2026-12-14T14:41, 2026-12-14T15:35
@@ -28,9 +28,9 @@ gantt
   section RELEASE-166
   R166 agents :done, r166p0, 2026-12-14T16:22, 2026-12-14T18:00
   R166 join :done, r166p1, 2026-12-14T18:00, 2026-12-14T18:10
-  R166 ci :active, r166p2, 2026-12-14T18:10, 2026-12-14T18:45
-  R166 merge :r166p3, 2026-12-14T18:45, 2026-12-14T18:50
-  R166 install :r166p4, 2026-12-14T18:50, 2026-12-14T19:05
+  R166 ci :done, r166p2, 2026-12-14T18:10, 2026-12-14T18:45
+  R166 merge :done, r166p3, 2026-12-14T18:45, 2026-12-14T18:50
+  R166 install :done, r166p4, 2026-12-14T18:50, 2026-12-14T19:05
   R166 Live :milestone, r166m, 2026-12-14T19:05, 0m
 ```
 
@@ -43,19 +43,19 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~18:50**</sub> | <sub>[PR #1038](https://github.com/luis-mc/ci-runners-shared-pool/pull/1038)</sub> | <sub>—</sub> |
 
-**RELEASE-163 CI as of 18:35 UTC** · CI 5 workflows: 1 running, 4 passed
+**RELEASE-163 CI as of 19:45 UTC** · CI 5 workflows: 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
 | <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:38 UTC</sub> | <sub>in 44s</sub> | <sub>[CI run 49350123507 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49350123507 "CI run 49350123507 · push on main")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:38 UTC</sub> | <sub>in 9s</sub> | <sub>[dev-standards run 49350123332 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49350123332 "dev-standards run 49350123332 · push on main")</sub> |
-| <sub>Release</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>18:31 UTC</sub> | <sub>elapsed 3m 19s</sub> | <sub>[Release run 49361259988 · push on v0.1.100](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49361259988 "Release run 49361259988 · push on v0.1.100")</sub> |
+| <sub>Release</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>18:31 UTC</sub> | <sub>in 7m 24s</sub> | <sub>[Release run 49361259988 · push on v0.1.100](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49361259988 "Release run 49361259988 · push on v0.1.100")</sub> |
 | <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:38 UTC</sub> | <sub>in 21s</sub> | <sub>[Train cleanup run 49350126738 · pull request on CRSP816-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49350126738 "Train cleanup run 49350126738 · pull request on CRSP816-integration")</sub> |
 | <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>17:12 UTC</sub> | <sub>in 1m 15s</sub> | <sub>[website run 49344650224 · pull request on CRSP816-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49344650224 "website run 49344650224 · pull request on CRSP816-integration")</sub> |
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Install</sub> | <sub>18:35</sub> | <sub>18:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>18:35</sub> | <sub>18:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -100,9 +100,9 @@ gantt
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>16:22</sub> | <sub>18:00</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>18:00</sub> | <sub>18:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>18:10</sub> | <sub>18:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>18:45</sub> | <sub>18:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>18:50</sub> | <sub>19:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>18:10</sub> | <sub>18:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>18:45</sub> | <sub>18:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>18:50</sub> | <sub>19:05</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
