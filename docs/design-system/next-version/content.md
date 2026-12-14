@@ -3106,7 +3106,7 @@ Owner feedback 07 Dec (prototype). Setup > Machines, Setup > Runners and Pool > 
 |---|---|
 | List | The first tab of Machines (`/pool/machines`) and Runners (`/pool/runners`): the filters and the table. |
 | Default settings | The second tab of Machines (`/pool/machines/defaults`). |
-| Issues N | The last tab of Machines, Runners and Jobs (`/pool/machines/issues`, `/pool/runners/issues`, `/jobs/issues`); with N above 0 it has the problem sign and colour. |
+| Issues N | The Issues tab of Repositories, Machines, Runners and Jobs (`/pool/repositories/issues`, `/pool/machines/issues`, `/pool/runners/issues`, `/jobs/issues`); N shows only above 0, with the problem sign and colour; with none the tab says Issues (never Issues 0, LOOK375). |
 | Live / History | The first two tabs of Jobs (`/jobs`, `/jobs/history`). |
 | Stuck jobs | A pane of Jobs > Issues: waiting jobs no free slot will take (no runner has the labels, the machine drains, too little memory). |
 | No job is stuck. Every waiting job waits for a free slot. | Stuck jobs, empty. |
@@ -3366,3 +3366,10 @@ The words of the runner model (owner D87 to D100, D646 to D652): Linux jobs run 
 | Machine budget (LOOK373, D658) | No pool-wide default budget: each new machine starts on its own measured recommendation (Jobs may use {c} of {C} CPUs and {g} of {G} GB). Help says the limit is set for each machine, never as a percent. |
 | Too-large jobs (LOOK373, D659) | Routed by a per-size setting, for example CRSP_RUNS_ON_WINDOWS_LARGE; the Review writes the owner's choice into it. |
 | Retired words (D651) | Runner type · Persistent · Ephemeral · Most at once · Most ephemeral runners at once · one-job · Runners live as · the Machines list Type filter (Docker containers, Tart VMs, Host runners, Other virtual machines) |
+
+### Setup tabs (LOOK374)
+
+| Where | Words |
+|---|---|
+| Setup tab row | Pool · Repositories · Machines · Runners (Pool configuration is retired as a name) |
+| Pool page head | Pool · Where the jobs of your repositories run. · tab row label Pool sections |

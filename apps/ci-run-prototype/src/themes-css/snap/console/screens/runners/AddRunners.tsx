@@ -628,7 +628,7 @@ export function AddRunnersWizard() {
             ) : (
               <Message
                 tone="note"
-                action={<LinkButton to={POOL_PATH}>Pool configuration</LinkButton>}
+                action={<LinkButton to={POOL_PATH}>Pool</LinkButton>}
               >
                 {fullText(picked.name, size, fit.short ?? 'memory', fit.frees ?? [])}
               </Message>

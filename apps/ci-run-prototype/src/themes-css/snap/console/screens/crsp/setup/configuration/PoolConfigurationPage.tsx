@@ -45,7 +45,7 @@ export function PoolConfigurationPage() {
         />
       </Pane>
       <ActionBar
-        label="Pool configuration"
+        label="Pool"
         status={newName ? `Pool name: ${newName}` : ''}
         primary={
           <Button

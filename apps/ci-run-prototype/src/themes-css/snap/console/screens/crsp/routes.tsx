@@ -72,7 +72,7 @@ const PoolConfigurationPage = later(
     import('./setup/configuration/PoolConfigurationPage').then(
       (m) => m.PoolConfigurationPage,
     ),
-  { heading: 'Pool configuration' },
+  { heading: 'Pool' },
 );
 const SizesPage = later(
   () => import('./setup/configuration/SizesPage').then((m) => m.SizesPage),

@@ -12,8 +12,8 @@ export interface PageTab {
   tone?: 'problem' | undefined;
 }
 
-/** The label of an Issues tab: the word and its count. */
-export const issuesLabel = (n: number): string => `Issues ${n}`;
+/** The label of every Issues tab (Repositories, Machines, Runners): the word, and its count only when there is one (owner 14 Dec, LOOK375: no "Issues 0"). */
+export const issuesLabel = (n: number): string => (n > 0 ? `Issues ${n}` : 'Issues');
 
 /** The tab the address names; the first tab when none matches. */
 export function usePageTab(tabs: readonly PageTab[]): string {

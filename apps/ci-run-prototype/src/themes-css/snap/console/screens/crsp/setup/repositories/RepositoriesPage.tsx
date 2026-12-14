@@ -34,7 +34,7 @@ import { needNotMet, needsPath } from '../../../repositories/needs';
 import { allRepositories, type Repository } from '../../../repositories/plans';
 import { runnerKindText } from '../../../repositories/runnerKinds';
 import { repoShort } from '../../common/format';
-import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
+import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../../common/pageTabs';
 import {
   REPOSITORIES_ISSUES_PATH,
   REPOSITORIES_PATH,
@@ -146,7 +146,7 @@ export function RepositoriesPage() {
     { id: 'list', label: 'List', to: REPOSITORIES_PATH },
     {
       id: 'issues',
-      label: issueCount > 0 ? `Issues ${issueCount}` : 'Issues',
+      label: issuesLabel(issueCount),
       to: REPOSITORIES_ISSUES_PATH,
       tone: issueCount > 0 ? 'problem' : undefined,
     },

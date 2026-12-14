@@ -47,7 +47,7 @@ import {
   machinePath,
 } from '../../common/links';
 import { FRAME_WORDS } from '../../common/listParts';
-import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
+import { PageTabs, issuesLabel, usePageTab, type PageTab } from '../../common/pageTabs';
 import { WORDS } from '../../common/words';
 import { MachineDefaults } from './MachineDefaults';
 import { MachineIssues, machineIssues } from './MachineIssues';
@@ -131,7 +131,7 @@ export function MachinesPage() {
     { id: 'defaults', label: 'Default settings', to: MACHINES_DEFAULTS_PATH },
     {
       id: 'issues',
-      label: issues.count > 0 ? `Issues ${issues.count}` : 'Issues',
+      label: issuesLabel(issues.count),
       to: MACHINES_ISSUES_PATH,
       tone: issues.count > 0 ? 'problem' : undefined,
     },

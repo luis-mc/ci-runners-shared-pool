@@ -284,8 +284,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>{b('CRSP')}: this page.</>,
         <>{b('Pool')}: Repositories, Timeline, Board, Radar, Pool map and History. Timeline, Board and History each switch between Runs and Jobs.</>,
         <>
-          {b('Setup')}: Repositories, Pool configuration, Machines, Runners, Shared
-          services.
+          {b('Setup')}: Pool (with its shared services), Repositories, Machines, Runners.
         </>,
         <>
           {b('Doctor')}: checks and fixes. {b('Analytics')}: trends and savings.{' '}
@@ -328,7 +327,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       go(
         { to: MACHINES_PATH, label: 'Machines' },
         { to: REPOSITORIES_PATH, label: 'Repositories' },
-        { to: POOL_PATH, label: 'Pool configuration' },
+        { to: POOL_PATH, label: 'Setup > Pool' },
       ),
     ],
   },
@@ -1073,8 +1072,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
           {b('Pool')}: Repositories, Timeline, Board, Radar, Pool map and History; Timeline, Board and History switch between Runs and Jobs.
         </>,
         <>
-          {b('Setup')}: Repositories, Pool configuration, Machines, Runners and Shared
-          services.
+          {b('Setup')}: Pool (with its shared services), Repositories, Machines and Runners.
         </>,
         <>{b('Doctor')}: the checks and their fixes.</>,
         <>{b('Analytics')}: trends, savings and failures over time.</>,
