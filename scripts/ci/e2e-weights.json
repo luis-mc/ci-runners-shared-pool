@@ -1,5 +1,5 @@
 {
-  "_note": "Seconds per test file (sum of its test durations) and per Bulletin layout guard item (key bulletin:<spec>, the spec run with E2E_LAYOUT=bulletin), from the e2e-time lines of the shard job logs of CI run 48369203245 (four busy workers; the Bulletin a11y key is the sum of its 5 slice reports) (CRSP791; scripts/ci/e2e_times_log.py prints them). routes_wall_seconds: wall time of all of ux-routes.spec.ts at 4 workers = (mean wall of one of the 16 slice runs minus the 6 s run overhead) x 16, used by scripts/ci/e2e_plan.py to cut it into slices. Refresh from a full CI run; a test fails when more than a tenth of the spec files have no weight.",
+  "_note": "Seconds per test file (sum of its test durations) and per Bulletin layout guard item (key bulletin:<spec>, the spec run with E2E_LAYOUT=bulletin), from the e2e-time lines of the shard job logs of CI run 48369203245 (four busy workers; the Bulletin a11y key is the sum of its 5 slice reports) (CRSP791; scripts/ci/e2e_times_log.py prints them). routes_wall_seconds: wall time of all of ux-routes.spec.ts at 4 workers = (mean wall of one of the 16 slice runs minus the 6 s run overhead) x 16, used by scripts/ci/e2e_plan.py to cut it into slices. Refresh from a full CI run; a test fails when more than a tenth of the spec files have no weight. Eight files added on 14 Dec from CI run 49316223763 (CRSP816).",
   "routes_wall_seconds": 232,
   "seconds": {
     "bulletin:e2e/tests/web-console/a11y.spec.ts": 642.0,
@@ -73,6 +73,14 @@
     "e2e/tests/web-console/ux-static.spec.ts": 0.2,
     "e2e/tests/web-console/ux-table-cells.spec.ts": 2.2,
     "e2e/tests/web-console/ux-term-help.spec.ts": 4.6,
-    "e2e/tests/web-console/ux-text-size.spec.ts": 22.2
+    "e2e/tests/web-console/ux-text-size.spec.ts": 22.2,
+    "e2e/tests/web-console/runner-removal-wizard.spec.ts": 6.2,
+    "e2e/tests/web-console/look-picker.spec.ts": 30.8,
+    "e2e/tests/web-console/page-start.spec.ts": 11.8,
+    "e2e/tests/web-console/topbar.spec.ts": 60.2,
+    "e2e/tests/web-console/runner-repair.spec.ts": 6.8,
+    "e2e/tests/web-console/frame-slots.spec.ts": 14.8,
+    "e2e/tests/web-console/loading-bar.spec.ts": 28.1,
+    "e2e/tests/web-console/pool-views.spec.ts": 29.2
   }
 }

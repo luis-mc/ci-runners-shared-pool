@@ -105,7 +105,7 @@ The state words of the progress list of a wizard (component 4). Every other word
 
 | Word | Where |
 |---|---|
-| done, working, waiting, failed | The state word after a progress row, with its glyph (✓, ▍, ○, ✕). |
+| done, working, waiting, failed, skipped | The state word after a progress row, with its glyph (✓, ▍, ○, ✕, –). |
 | Progress | Name of the progress list. |
 
 ## Wizard state words
@@ -4757,3 +4757,28 @@ The words of the Pool map's fold and of a row that opens in place (`packages/ui/
 | How a job finds a runner | The fold under the gate row; opens the legend of the seven gates. |
 | Open job page; Open machine page | The link button of a picked job or machine row. |
 | Run; State; Runner; Time | The labels of the facts of a picked job; Time reads `waiting 2 min 5 s` or `running 40 s`. |
+
+## Remove a runner words (CRSP809, D626)
+
+The words of the Remove a runner wizard, the one line of the runner page while a removal runs, and the Runners list word (`apps/controller-console/src/screens/crsp/setup/runners/words.ts`, `REMOVE_WORDS`).
+
+| Word | Where |
+| --- | --- |
+| Remove a runner | The title of the wizard. |
+| Confirm; Removing; Done | The three steps. |
+| Look at what goes. Nothing is removed until you press Remove. | The guide of Confirm. |
+| Remove {runner} from {machine}. This goes: | The lead of the list of what goes (the controller names each item). |
+| Its dependency cache ({size}) | The last item, when the runner has a measured cache. |
+| Nothing is kept. crsp can make the runner again. | The line under the list. |
+| Remove; Removing; Cancel | The danger primary (busy word Removing) and the left button of Confirm. |
+| The steps are fixed. Each one is done before the next starts. | The guide while it runs. |
+| Step {k} of {n}: {step}; Stopping after this step | The live line while it runs, and after Stop. |
+| Wait for the job of {target}; Take {target} off GitHub; Stop the service of {target}; Delete the service and files of {target}; Delete the record of {target} | The names of the five kinds of step. |
+| already gone | The note on a step whose target was already gone (it ends done). |
+| Resume; Close | The primary of a stopped removal; the left button once it has started. |
+| Removal stopped before step {k} of {n}. {runner} is still there, partly removed, and takes no new job. Resume goes on from that step. | The note of a stopped removal. |
+| Step {k} of {n} did not finish: {step}. {reason} Nothing after it ran. Try again goes on from this step. | The note of a failed removal; its primary is the shared Try again. |
+| {runner} is removed; Its registrations, services, files and record are gone.; Open Runners | Done, and the primary of Done. |
+| No such runner.; The console did not answer. Close this and open the runner again. | A runner and a removal that are not known; a first read that failed. |
+| Removing: step {k} of {n}; Removal stopped before step {k} of {n}; Removal failed at step {k} of {n}; Open | The one line of the runner page while a removal is on its way, with its link to the wizard. |
+| removing {k}/{n}; removal stopped; removal failed | The status word of the Runners list. |
