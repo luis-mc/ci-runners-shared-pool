@@ -119,6 +119,8 @@ export interface WizardProps {
   primary: WizardPrimary;
   /** The next action on Done, when it is not Start again ("Sign in with GitHub"). */
   donePrimary?: { label: string; onPress: () => void };
+  /** A second action on Done, beside Back, when the primary goes on to another job (LOOK369). */
+  doneSecondary?: { label: string; onPress: () => void };
   onStartAgain?: (() => void) | undefined;
   /** The primary of a paused or stopped wizard when it is not Start again ("Restart this PC now", "Continue"). */
   endPrimary?: { label: string; onPress: () => void } | undefined;
@@ -398,7 +400,7 @@ export function Wizard(p: WizardProps) {
         label={`${p.name} actions`}
         sticky={!p.embedded}
         secondary={
-          showBack || canStopNow || (p.phase === 'running' && p.hide) ? (
+          showBack || canStopNow || (p.phase === 'running' && p.hide) || (isDone && p.doneSecondary) ? (
             <>
               {showBack ? (
                 <Button
@@ -412,6 +414,11 @@ export function Wizard(p: WizardProps) {
               {p.phase === 'running' && p.hide ? (
                 <Button part="other" onPress={p.hide.onPress}>
                   {p.hide.label}
+                </Button>
+              ) : null}
+              {isDone && p.doneSecondary ? (
+                <Button part="other" onPress={p.doneSecondary.onPress}>
+                  {p.doneSecondary.label}
                 </Button>
               ) : null}
               {canStopNow ? (

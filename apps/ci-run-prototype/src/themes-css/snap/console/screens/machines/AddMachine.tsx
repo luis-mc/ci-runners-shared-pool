@@ -770,13 +770,31 @@ export function AddMachineWizard({ onDone }: Props) {
       {...(onDone
         ? {}
         : {
+            ...(machine
+              ? {
+                  // LOOK369: the next job is the machine's runners; the Add runners flow opens on this machine.
+                  doneSecondary: {
+                    label: MODEL_WORDS.saveAndOpen,
+                    onPress: () => {
+                      void saveContainers(client, machine.id, containers)
+                        .catch(() => undefined)
+                        .finally(() => void navigate(`/pool/machines/${machine.id}`));
+                    },
+                  },
+                }
+              : {}),
             donePrimary: machine
               ? {
-                  label: MODEL_WORDS.saveAndOpen,
+                  label: 'Set up runners',
                   onPress: () => {
                     void saveContainers(client, machine.id, containers)
                       .catch(() => undefined)
-                      .finally(() => void navigate(`/pool/machines/${machine.id}`));
+                      .finally(
+                        () =>
+                          void navigate(
+                            `/pool/runners/add?machine=${encodeURIComponent(machine.id)}`,
+                          ),
+                      );
                   },
                 }
               : {

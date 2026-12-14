@@ -256,6 +256,7 @@ function jobLog(id: number, q: Q): Schemas['JobLog'] {
 
 /** LOOK369: the join codes the Add a machine wizard makes here. Codes and fingerprints are built at run time. */
 const joinCodes = new Map<string, Schemas['JoinCode']>();
+const madeAt = new Map<string, number>();
 let latestJoin = '';
 let thisPcAddedAt = 0;
 const hex = (n: number): string =>
@@ -290,13 +291,21 @@ function newJoin(ttlMinutes = 15): Schemas['JoinCode'] {
     expires_at: isoOf(t + ttlMinutes * 60),
   };
   joinCodes.set(join.id, join);
+  madeAt.set(join.id, Date.now());
   latestJoin = join.id;
   return join;
 }
 
 /** The join code with this id; an empty id (a file answer carries its id in a header the demo cannot send) is the latest. */
 export function joinCodeOf(id: string): Schemas['JoinCode'] | undefined {
-  return joinCodes.get(id || latestJoin);
+  const join = joinCodes.get(id || latestJoin);
+  if (!join || join.state !== 'waiting') return join;
+  // The agent connects, makes its runners and joins a few seconds after the code is made.
+  const age = Date.now() - (madeAt.get(join.id) ?? 0);
+  if (age > 8000) return { ...join, state: 'joined', progress: 'ready', machine_id: 'linuxsrv' };
+  if (age > 6000) return { ...join, progress: 'runners_ready' };
+  if (age > 3000) return { ...join, progress: 'connected' };
+  return join;
 }
 
 export function installCore(mock: Mock): void {
