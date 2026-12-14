@@ -1,0 +1,255 @@
+/*
+ * The Phosphor layout (slug `phosphor`, "Phosphor", CRSP482). A single-colour CRT done with taste: one phosphor hue per
+ * mode in five brightness steps; state by brightness, inversion, glyph and word. Inverse-video title bars on every
+ * pane, box-drawing frames, a block caret, block meters and a function-key legend at the foot, with faint scanlines
+ * and one slow band on the glass. Shape belongs to the layout, colour to the theme (tokens.md): corners 0, no
+ * gradient on the parts. Every rule sits under the page root class `layout-phosphor`; sizes are in the type scale
+ * (`--ds-size-*`), so the Text size choice moves them (UX-111). Colours: `phosphor.tokens.css`, from `themeData.ts`.
+ */
+/* shape (UX-103: no new colour token; a layout derives what it needs from the theme's tokens) */
+:root.layout-phosphor {
+  --ds-radius-1: 0;
+  --ds-radius-2: 0;
+  --ds-radius-3: 0;
+  --ds-shadow-2: none;
+  --ds-shadow-3: none;
+  --ph-halo: 0 0 0 5px color-mix(in srgb, var(--ds-color-text) 35%, transparent);
+  --ph-glow:
+    0 0 6px color-mix(in srgb, var(--ds-color-text) 60%, transparent),
+    0 0 18px color-mix(in srgb, var(--ds-color-text) 25%, transparent);
+  --ds-font-body:
+    'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+  --ds-font-mono: var(--ds-font-body);
+  font-variant-ligatures: none;
+}
+:root.layout-phosphor[data-theme='light'] {
+  --ph-glow: none;
+  --ph-halo: none;
+}
+@media (prefers-color-scheme: light) {
+  :root.layout-phosphor:not([data-theme='dark']) {
+    --ph-glow: none;
+    --ph-halo: none;
+  }
+}
+.layout-phosphor body {
+  background: var(--ds-color-page);
+  color: var(--ds-color-text);
+}
+.layout-phosphor ::selection {
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+}
+.layout-phosphor a {
+  color: var(--ds-color-primary);
+}
+
+/* the glass (scanlines, band, glow) is the CRT layer's: themes/eighties.css, keyed on data-crt (LOOK284). With CRT Off the
+   glow tokens are empty. */
+:root.layout-phosphor[data-crt='off'] {
+  --ph-glow: none;
+  --ph-halo: none;
+}
+@keyframes ph-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* the title bar: the product name inverse, with a block caret after it */
+.layout-phosphor .ds-header {
+  background: var(--ds-color-page);
+  border-block-end: var(--ds-border-medium) solid var(--ds-color-text);
+}
+.layout-phosphor .ds-header__product {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding-inline: var(--ds-space-2);
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.layout-phosphor .ds-header__product::after {
+  content: '';
+  display: inline-block;
+  inline-size: 0.6em;
+  block-size: 1.15em;
+  background: var(--ds-color-page);
+  animation: ph-blink 1.06s steps(1) infinite;
+}
+
+/* the menu: the current area is inverse, the current place carries brackets and the glow */
+.layout-phosphor .ds-topmenu__link {
+  color: var(--ds-color-text);
+  border: var(--ds-border-thin) solid transparent;
+}
+.layout-phosphor .ds-topmenu__link:hover {
+  border-color: var(--ds-color-text);
+}
+.layout-phosphor .ds-topmenu__link[aria-current='page'],
+.layout-phosphor .ds-topmenu__link[aria-current='page']:visited,
+.layout-phosphor .ds-topmenu__link[aria-current='page']:hover,
+.layout-phosphor .ds-topmenu__link[aria-current='page']:focus-visible {
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+  font-weight: var(--ds-weight-bold);
+}
+.layout-phosphor .ds-topmenu__sublink {
+  color: var(--ds-color-text-muted);
+}
+.layout-phosphor .ds-topmenu__sublink[aria-current='page'],
+.layout-phosphor .ds-topmenu__sublink[aria-current='page']:visited,
+.layout-phosphor .ds-topmenu__sublink[aria-current='page']:hover,
+.layout-phosphor .ds-topmenu__sublink[aria-current='page']:focus-visible {
+  color: var(--ds-color-primary);
+  font-weight: var(--ds-weight-bold);
+  text-shadow: var(--ph-glow);
+}
+.layout-phosphor .ds-topmenu__sublink[aria-current='page']::before {
+  content: '[';
+}
+.layout-phosphor .ds-topmenu__sublink[aria-current='page']::after {
+  content: ']';
+}
+
+/* frames (box-drawing): the pane title is a full-width inverse bar at the top of the frame */
+.layout-phosphor .ds-pane {
+  padding: 0;
+  gap: var(--ds-space-3);
+  background: var(--ds-color-surface);
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.layout-phosphor .ds-pane__title {
+  position: static;
+  transform: none;
+  max-inline-size: none;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: var(--ds-space-1) var(--ds-space-3);
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+  font-size: var(--ds-size-2);
+  font-weight: var(--ds-weight-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.layout-phosphor .ds-pane__title::before,
+.layout-phosphor .ds-pane__title::after {
+  content: none;
+}
+.layout-phosphor .ds-pane__number,
+.layout-phosphor .ds-pane__count,
+.layout-phosphor .ds-pane__cli {
+  color: var(--ds-color-page);
+}
+.layout-phosphor .ds-pane__number::after {
+  content: '│';
+  margin-inline-start: var(--ds-space-1);
+  font-weight: var(--ds-weight-regular);
+}
+.layout-phosphor .ds-pane > :not(.ds-pane__title) {
+  margin-inline: var(--ds-pane-inner);
+}
+.layout-phosphor .ds-pane > :last-child:not(.ds-pane__title) {
+  margin-block-end: var(--ds-pane-inner);
+}
+.layout-phosphor .ds-pane:has(> h3.ds-pane__title) > .ds-pane__body {
+  padding-block-start: 0;
+}
+.layout-phosphor .ds-pane__body > .ds-card-grid,
+.layout-phosphor .ds-pane__body > .ds-pane {
+  padding-block-start: 0;
+}
+/* a tone is told by brightness, inversion and a double frame, never by a second colour; the words stay in the pane */
+.layout-phosphor .ds-pane[data-tone] > .ds-pane__title {
+  background: var(--ds-color-text);
+  color: var(--ds-color-page);
+}
+.layout-phosphor .ds-pane[data-tone='needs']:not(:focus-within) {
+  border: var(--ds-border-thick) double var(--ds-color-primary);
+}
+.layout-phosphor .ds-pane[data-tone='needs'] > .ds-pane__title {
+  background: var(--ds-color-primary);
+}
+.layout-phosphor .ds-pane[data-tone='problem']:not(:focus-within) {
+  border: var(--ds-border-thick) double var(--ds-color-text);
+}
+.layout-phosphor .ds-pane[data-tone='problem'] > .ds-pane__title {
+  background: var(--ds-color-page);
+  color: var(--ds-color-primary);
+  border-block-end: var(--ds-border-thin) solid var(--ds-color-text);
+}
+.layout-phosphor .ds-pane[data-tone='problem'] > .ds-pane__title .ds-pane__number,
+.layout-phosphor .ds-pane[data-tone='problem'] > .ds-pane__title .ds-pane__count {
+  color: var(--ds-color-primary);
+}
+
+/* tiles: a big glowing number; a tile that waits has a double frame, a tile that failed is inverse */
+.layout-phosphor .ds-stat {
+  background: var(--ds-color-surface);
+  border-color: var(--ds-color-border);
+  border-radius: 0;
+}
+.layout-phosphor .ds-stat__label,
+.layout-phosphor .ds-stat__unit {
+  color: var(--ds-color-text-muted);
+}
+.layout-phosphor .ds-stat__value {
+  color: var(--ds-color-primary);
+  text-shadow: var(--ph-glow);
+}
+.layout-phosphor .ds-stat[data-tone='ok'] .ds-stat__value,
+.layout-phosphor .ds-stat[data-tone='info'] .ds-stat__value {
+  color: var(--ds-color-text);
+}
+.layout-phosphor .ds-stat[data-tone='warn'] {
+  border: var(--ds-border-thick) double var(--ds-color-primary);
+}
+.layout-phosphor .ds-stat[data-tone='problem'] {
+  background: var(--ds-color-text);
+  border-color: var(--ds-color-text);
+}
+.layout-phosphor .ds-stat[data-tone='problem'] .ds-stat__label,
+.layout-phosphor .ds-stat[data-tone='problem'] .ds-stat__value,
+.layout-phosphor .ds-stat[data-tone='problem'] .ds-stat__unit,
+.layout-phosphor .ds-stat[data-tone='problem'] .ds-stat__note {
+  color: var(--ds-color-page);
+  text-shadow: none;
+}
+
+/* the function-key legend: a heavy line above, each key an inverse block, the current one bright */
+.layout-phosphor .ds-keyhints {
+  background: var(--ds-color-page);
+  border-block-start: var(--ds-border-medium) solid var(--ds-color-text);
+  color: var(--ds-color-text-muted);
+}
+.layout-phosphor .ds-kbd {
+  background: var(--ds-color-text);
+  border-color: var(--ds-color-text);
+  border-radius: 0;
+  color: var(--ds-color-page);
+  font-weight: var(--ds-weight-bold);
+}
+
+/* focus: the plain ring plus a soft halo of the phosphor */
+.layout-phosphor :focus-visible {
+  outline-color: var(--ds-color-focus);
+  box-shadow: var(--ph-halo);
+}
+
+/* Reduced motion (UX-106): no caret blink, no rolling band; the shared parts' transitions go too. */
+@media (prefers-reduced-motion: reduce) {
+  .layout-phosphor *,
+  .layout-phosphor *::before,
+  .layout-phosphor *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
