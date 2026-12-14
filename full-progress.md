@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 03:51 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 03:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -33,11 +33,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~04:45**</sub> | <sub>[PR #1026](https://github.com/luis-mc/ci-runners-shared-pool/pull/1026)</sub> | <sub>CI started 03:47, ~28 min; merge 5; tag+install 25</sub> |
 
-**RELEASE-161 CI as of 03:51 UTC** · CI 6 workflows: 1 running, 5 passed
+**RELEASE-161 CI as of 03:57 UTC** · CI 6 workflows: 1 running, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>03:47 UTC</sub> | <sub>elapsed 3m 51s</sub> | <sub>[CI run 49207718541 · pull request on OPS121-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49207718541 "CI run 49207718541 · pull request on OPS121-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>03:47 UTC</sub> | <sub>elapsed 9m 51s</sub> | <sub>[CI run 49207718541 · pull request on OPS121-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49207718541 "CI run 49207718541 · pull request on OPS121-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:47 UTC</sub> | <sub>in 45s</sub> | <sub>[dev-standards run 49207718361 · pull request on OPS121-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49207718361 "dev-standards run 49207718361 · pull request on OPS121-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:47 UTC</sub> | <sub>in 4m 50s</sub> | <sub>[Installer packages run 49207718441 · pull request on OPS121-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49207718441 "Installer packages run 49207718441 · pull request on OPS121-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>03:47 UTC</sub> | <sub>in 1m 09s</sub> | <sub>[Package run 49207718338 · pull request on OPS121-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49207718338 "Package run 49207718338 · pull request on OPS121-integration")</sub> |
