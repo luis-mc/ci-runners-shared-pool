@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { ChoiceField } from './Fields';
 import { LayoutPicker } from './LayoutPicker';
 import { TextSizeChoice } from './TextSizeChoice';
+import { Segmented } from './Controls';
 import { Section, Stack } from './layout';
 
 import { THEME_CHOICES } from '../themes';
@@ -18,6 +19,9 @@ export interface LookChange {
   textSize?: number;
   graphs?: 'blocks' | 'dots';
 }
+
+/** The CRT layer (LOOK280); it lives in the theme root, not in the saved look, so the page passes it separately. */
+export type LookCrt = 'off' | 'subtle' | 'full';
 
 export interface LookValue {
   layout: string;
@@ -86,6 +90,8 @@ export interface LookSettingsProps {
   status?: string | undefined;
   /** The machine name of the text size sample line. */
   sampleMachine?: string;
+  /** The CRT strength on screen and how to change it; left out, the CRT setting is not drawn. */
+  crt?: { value: LookCrt; onChange: (value: LookCrt) => void };
 }
 
 /** Words of Settings, Look (content.md, Layout words and Theme words). */
@@ -99,14 +105,12 @@ const W = {
   themeHelp: 'The colours of the console. The choice is saved at once.',
   dark: 'Dark',
   light: 'Light',
+  display: 'Display',
+  displayHelp: 'System follows your device. The choice is saved at once.',
+  crt: 'CRT',
   graphs: 'Graphs',
-  graphsHelp:
-    'How charts are drawn in every theme; bars keep their blocks. The choice is saved at once.',
   textSize: 'Text size',
-  textSizeHelp:
-    'How big the text is, in percent of the standard size. The choice is saved at once.',
   mode: 'Mode',
-  modeHelp: 'System follows your device. The choice is saved at once.',
 };
 
 const sample = (machine: string) => `Sample: ${machine} is running 8 jobs, 3 waiting.`;
@@ -117,11 +121,12 @@ export function LookSettings({
   onChange,
   status,
   sampleMachine = 'home-pc',
+  crt,
 }: LookSettingsProps) {
   const nameOf = (slug: string) => LAYOUT_WORDS[slug]?.name ?? slug;
   // One scheme list, no "Default" entry (LOOK287): each layout applies its own scheme when it is picked.
   const themes = THEME_CHOICES;
-  // One frame per section, none inside another (CRSP658): Layout, Theme, Graphs, Text size and Mode, each with its help line.
+  // One frame per section, none inside another (CRSP658): Layout, Theme and Display (LOOK360), each with its help line.
   return (
     <Stack gap="section">
       <Section title={W.layout}>
@@ -155,43 +160,69 @@ export function LookSettings({
           }))}
         />
       </Section>
-      <Section title={W.graphs}>
-        <ChoiceField
-          label={W.graphs}
-          hideLabel
-          help={W.graphsHelp}
-          value={look.graphs}
-          onChange={(v) => onChange({ graphs: v === 'dots' ? 'dots' : 'blocks' })}
-          choices={[
-            { value: 'blocks', label: 'Blocks' },
-            { value: 'dots', label: 'Dots' },
-          ]}
-        />
-      </Section>
-      <Section title={W.textSize}>
-        <div className="ds-field" data-width="full">
-          <p className="ds-field__help">{W.textSizeHelp}</p>
-          <TextSizeChoice
-            label={W.textSize}
-            value={look.textSize}
-            onChange={(v) => onChange({ textSize: v })}
-            sample={sample(sampleMachine)}
-          />
+      <Section title={W.display} hint={W.displayHelp}>
+        <div className="ds-setting-grid">
+          {crt ? (
+            <div className="ds-setting">
+              <span className="ds-setting__label">{W.crt}</span>
+              <div className="ds-setting__control">
+                <Segmented<LookCrt>
+                  label={W.crt}
+                  allLabel={null}
+                  options={[
+                    { value: 'off', label: 'Off' },
+                    { value: 'subtle', label: 'Subtle' },
+                    { value: 'full', label: 'Full' },
+                  ]}
+                  value={crt.value}
+                  onChange={(v) => v && crt.onChange(v)}
+                />
+              </div>
+            </div>
+          ) : null}
+          <div className="ds-setting">
+            <span className="ds-setting__label">{W.graphs}</span>
+            <div className="ds-setting__control">
+              <Segmented<'blocks' | 'dots'>
+                label={W.graphs}
+                allLabel={null}
+                options={[
+                  { value: 'blocks', label: 'Blocks' },
+                  { value: 'dots', label: 'Dots' },
+                ]}
+                value={look.graphs}
+                onChange={(v) => v && onChange({ graphs: v })}
+              />
+            </div>
+          </div>
+          <div className="ds-setting">
+            <span className="ds-setting__label">{W.textSize}</span>
+            <div className="ds-setting__control">
+              <TextSizeChoice
+                label={W.textSize}
+                value={look.textSize}
+                onChange={(v) => onChange({ textSize: v })}
+                sample={sample(sampleMachine)}
+              />
+            </div>
+          </div>
+          <div className="ds-setting">
+            <span className="ds-setting__label">{W.mode}</span>
+            <div className="ds-setting__control">
+              <Segmented<LookValue['mode']>
+                label={W.mode}
+                allLabel={null}
+                options={[
+                  { value: 'system', label: 'System' },
+                  { value: 'dark', label: 'Dark' },
+                  { value: 'light', label: 'Light' },
+                ]}
+                value={look.mode}
+                onChange={(v) => v && onChange({ mode: v })}
+              />
+            </div>
+          </div>
         </div>
-      </Section>
-      <Section title={W.mode}>
-        <ChoiceField
-          label={W.mode}
-          hideLabel
-          help={W.modeHelp}
-          value={look.mode}
-          onChange={(v) => onChange({ mode: v as LookValue['mode'] })}
-          choices={[
-            { value: 'system', label: 'System' },
-            { value: 'dark', label: 'Dark' },
-            { value: 'light', label: 'Light' },
-          ]}
-        />
       </Section>
       {status ? (
         <p className="ds-field__help" role="status">

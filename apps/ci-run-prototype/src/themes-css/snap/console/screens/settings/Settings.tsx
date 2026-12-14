@@ -29,7 +29,8 @@ import {
   formatSize,
   type Column,
 } from '@snap/ui';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
+import { getTheme, setCrt, subscribeTheme } from '../../../../themeRoot';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -276,6 +277,7 @@ export function UsersSettings() {
 export function LookPageSettings() {
   const client = useClient();
   const look = useLook();
+  const theme = useSyncExternalStore(subscribeTheme, getTheme);
   const [status, setStatus] = useState<string | undefined>();
   const change = (patch: LookChange) => {
     const what = patch.layout
@@ -310,6 +312,7 @@ export function LookPageSettings() {
       }))}
       onChange={change}
       status={status}
+      crt={{ value: theme.crt, onChange: setCrt }}
     />
   );
 }
