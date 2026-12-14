@@ -22,6 +22,8 @@ export const RUNS_ROOT = '/runs';
 // Setup: the management area (its addresses start with /pool).
 export const SETUP_ROOT = '/pool';
 export const REPOSITORIES_PATH = '/pool/repositories';
+/** The Issues tab of Repositories: its own address, matched before `/pool/repositories/:owner/:name`. */
+export const REPOSITORIES_ISSUES_PATH = '/pool/repositories/issues';
 export const POOL_PATH = '/pool/configuration';
 export const SIZES_PATH = '/pool/configuration/sizes';
 export const MACHINES_PATH = '/pool/machines';

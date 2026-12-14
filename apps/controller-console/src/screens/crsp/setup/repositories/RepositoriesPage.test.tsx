@@ -1,6 +1,7 @@
 // CRSP734: the Setup repositories list and the repository page (head, then the console's other parts under More).
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { Schemas } from '../../../../api/api';
 import { renderApp, repository, signedIn, viewer } from '../../../../testing/mock';
 
 afterEach(cleanup);
@@ -68,5 +69,61 @@ describe('Setup repositories list', () => {
       within(table).getByRole<HTMLButtonElement>('button', { name: /^Turn off/ })
         .disabled,
     ).toBe(true);
+  });
+
+  describe('List and Issues tabs (LOOK367)', () => {
+    const issue: Schemas['DoctorFinding'] = {
+      check: 'repo.vars.runner',
+      subject: { kind: 'repository', id: 'octo/live', name: 'octo/live' },
+      severity: 'fail',
+      title: 'No online runner carries the labels',
+      fix: { text: 'Add a runner with these labels.' },
+      needs_admin: false,
+      finding_id: 'repo.vars.runner:octo/live',
+      milestone: 1,
+      checked_at: '2026-12-08T10:00:00Z',
+    };
+    const withFindings = (found: Schemas['DoctorFinding'][]) =>
+      withList()
+        .on('GET', '/api/v1/doctor/findings', { items: found })
+        .on('GET', '/api/v1/github/install-url', { url: 'https://github.com/apps/x' });
+
+    it('shows List with no issues box and a plain Issues tab at 0', async () => {
+      renderApp(withFindings([]), '/pool/repositories');
+      await screen.findByRole('table', { name: 'Repositories' });
+      const tabs = screen.getByRole('tablist', { name: 'Repositories sections' });
+      expect(
+        within(tabs).getByRole('tab', { name: 'List' }).getAttribute('aria-selected'),
+      ).toBe('true');
+      expect(within(tabs).getByRole('tab', { name: 'Issues' })).toBeTruthy();
+      expect(screen.queryByRole('region', { name: 'Repository issues' })).toBeNull();
+      expect(
+        await screen.findByRole('link', {
+          name: /Give crsp access to more repositories/,
+        }),
+      ).toBeTruthy();
+    });
+
+    it('shows Issues N with the problem tone above 0 and opens the Issues tab at its own address', async () => {
+      renderApp(withFindings([issue]), '/pool/repositories');
+      const tab = await screen.findByRole('tab', { name: 'Issues 1' });
+      expect(tab.getAttribute('data-tone')).toBe('problem');
+      fireEvent.click(tab);
+      expect(
+        await screen.findByRole('region', { name: 'Repository issues' }),
+      ).toBeTruthy();
+      expect(screen.queryByRole('table', { name: 'Repositories' })).toBeNull();
+      expect(
+        screen.queryByRole('link', { name: /Give crsp access to more repositories/ }),
+      ).toBeNull();
+    });
+
+    it('opens /pool/repositories/issues on the Issues tab, not a repository page', async () => {
+      renderApp(withFindings([]), '/pool/repositories/issues');
+      expect(await screen.findByText('No repository has an issue.')).toBeTruthy();
+      expect(
+        screen.getByRole('tab', { name: 'Issues' }).getAttribute('aria-selected'),
+      ).toBe('true');
+    });
   });
 });
