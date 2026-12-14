@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 12:33 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 12:34 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**18**</sub> |
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**18**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -65,13 +65,14 @@ gantt
 
 </details>
 
-## Running outside a release (1)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
+| <sub>`LOOK366`</sub> | <sub>Prototype: Repositories page gets List and Issues N inner tabs like Machines</sub> | <sub>14 Dec ~13:00</sub> | <sub>local agent: read 2 pages 3 + edit 10 + tsc/screens 7</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~12:00</sub> | <sub>after RELEASE-164 installs ~11:00; loop comics CI</sub> |
 
 </details>
@@ -314,7 +315,7 @@ gantt
 
 </details>
 
-## All tasks by feature (1410)
+## All tasks by feature (1411)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -322,7 +323,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>2</sub> | <sub>132</sub> | <sub>648</sub> | <sub>839</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>3</sub> | <sub>53</sub> | <sub>298</sub> | <sub>364</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>53</sub> | <sub>298</sub> | <sub>365</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
