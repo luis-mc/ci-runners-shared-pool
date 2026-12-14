@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 09:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 09:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**19**</sub> |
+| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**14**</sub> |
 
-![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
 ## Releases in flight (2)
 
@@ -19,8 +19,8 @@ gantt
   axisFormat %H:%M
   section RELEASE-163
   R163 agents :done, r163p0, 2026-12-14T08:00, 2026-12-14T09:10
-  R163 join :active, r163p1, 2026-12-14T09:40, 2026-12-14T09:50
-  R163 ci :r163p2, 2026-12-14T09:50, 2026-12-14T10:20
+  R163 join :done, r163p1, 2026-12-14T09:40, 2026-12-14T09:50
+  R163 ci :active, r163p2, 2026-12-14T09:50, 2026-12-14T10:20
   R163 merge :r163p3, 2026-12-14T10:20, 2026-12-14T10:25
   R163 install :r163p4, 2026-12-14T10:25, 2026-12-14T10:35
   R163 Live :milestone, r163m, 2026-12-14T10:35, 0m
@@ -45,15 +45,16 @@ gantt
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
 | <sub>Agents</sub> | <sub>08:00</sub> | <sub>09:10</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>09:40</sub> | <sub>09:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Ci</sub> | <sub>09:50</sub> | <sub>10:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:40</sub> | <sub>09:50</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:50</sub> | <sub>10:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:20</sub> | <sub>10:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>10:25</sub> | <sub>10:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`CRSP809`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~11:05</sub> | <sub>—</sub> |
 | <sub>`LOOK359`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~10:20</sub> | <sub>—</sub> |
-| <sub>`LOOK361`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~09:40</sub> | <sub>—</sub> |
+| <sub>`LOOK361`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~11:35</sub> | <sub>—</sub> |
 
 </details>
 
@@ -76,7 +77,6 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP809`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~09:20</sub> | <sub>—</sub> |
 | <sub>`CRSP810`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP812`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>14 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
@@ -84,7 +84,7 @@ gantt
 
 </details>
 
-## Needs you (2)
+## Needs you (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -92,7 +92,18 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK357`</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>cloud from 23:30: setup 10 + merge 4 branches 15 + work 60 + checks 20</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~03:00</sub> | <sub>pool container wedged (git in D state); owner restarts Docker Desktop/WSL</sub> |
+
+</details>
+
+## Running outside a release (2)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK365`</sub> | <sub>Prototype: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~10:35</sub> | <sub>local agent: mock + page + 30 screenshots, 40 min</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~12:00</sub> | <sub>after RELEASE-164 installs ~11:00; loop comics CI</sub> |
 
 </details>
 
@@ -104,17 +115,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-
-</details>
-
-## To do (1)
-
-<details>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`LOOK365`</sub> | <sub>Prototype: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~09:20</sub> | <sub>after load drops and LOOK363 ~08:45, local agent 30 min</sub> |
 
 </details>
 
@@ -319,12 +319,12 @@ gantt
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 09:55</sub> |
 | <sub>`LOOK364`</sub> | <sub>Prototype: option groups with descriptions read as one group, room to breathe</sub> | <sub>—</sub> | <sub>14 Dec 08:21</sub> |
 | <sub>`LOOK363`</sub> | <sub>Prototype: Remove a runner as a wizard (D626)</sub> | <sub>—</sub> | <sub>14 Dec 08:16</sub> |
 | <sub>`LOOK360`</sub> | <sub>Prototype: Graphs, Text size, Mode and CRT in one compact Look section</sub> | <sub>—</sub> | <sub>14 Dec 08:06</sub> |
 | <sub>`OPS119`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0 (D593)</sub> | <sub>RELEASE-162</sub> | <sub>14 Dec 05:02</sub> |
 | <sub>`OPS120`</sub> | <sub>Pool: wedged container after clean-up; Windows runner reads ProgramData</sub> | <sub>OPS121</sub> | <sub>14 Dec 04:59</sub> |
-| <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 04:59</sub> |
 | <sub>`LOOK352`</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
 | <sub>`LOOK353`</sub> | <sub>Release C: Setup port (LOOK352, LOOK354-LOOK357)</sub> | <sub>RELEASE-160</sub> | <sub>14 Dec 03:27</sub> |
 | <sub>`LOOK354`</sub> | <sub>Port C T2: machines list and one-page machine view</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
