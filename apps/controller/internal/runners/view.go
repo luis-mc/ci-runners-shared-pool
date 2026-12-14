@@ -2,6 +2,7 @@ package runners
 
 import (
 	"context"
+	"fmt"
 	"sort"
 	"sync"
 	"time"
@@ -120,6 +121,9 @@ type View struct {
 	// CanStart is true when the Runners page offers Start: the service of a
 	// persistent runner is stopped (runners R5.157).
 	CanStart bool
+	// Removal is the removal plan of a runner that is being removed, or whose
+	// removal failed or was stopped (CRSP810); nil otherwise.
+	Removal *RemovalPlan
 	// CanCleanUp is true when the runner needs clean-up (the last clean-up left
 	// something) and CleanupPending while a Clean up now waits for the agent
 	// (CRSP717).
@@ -140,7 +144,7 @@ func (s *Service) ListView(ctx context.Context, f Filter) ([]View, error) {
 		return nil, err
 	}
 	s.kickFacts()
-	return s.withPool(ctx, recs, true, false), nil
+	return s.withRemoval(s.withPool(ctx, recs, true, false)), nil
 }
 
 // GetView is ListView for one runner.
@@ -149,7 +153,29 @@ func (s *Service) GetView(ctx context.Context, id string) (View, error) {
 	if err != nil {
 		return View{}, err
 	}
-	return s.withPool(ctx, []Record{r}, false, true)[0], nil
+	return s.withRemoval(s.withPool(ctx, []Record{r}, false, true))[0], nil
+}
+
+// withRemoval puts the removal plan on each runner that has one that is not
+// done. A runner under removal says "step k of n" with the n fixed at start
+// (CRSP810), and offers no Start: nothing starts what is being removed.
+func (s *Service) withRemoval(vs []View) []View {
+	for i := range vs {
+		p, err := s.RemovalPlanOf(context.Background(), vs[i].ID)
+		if err != nil || p.State == RemovalDone {
+			continue
+		}
+		vs[i].Removal = &p
+		vs[i].CanStart = false
+		if p.State == RemovalRunning || p.State == RemovalStopping {
+			what := "removing"
+			if IsPoolRunner(vs[i].Record) {
+				what = "removing its registrations"
+			}
+			vs[i].Reason = fmt.Sprintf("%s, step %d of %d", what, max(p.Current, 1), p.Total)
+		}
+	}
+	return vs
 }
 
 // withPool shows the hidden registrations of a pool runner as that runner: a

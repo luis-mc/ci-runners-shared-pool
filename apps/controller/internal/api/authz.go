@@ -66,10 +66,10 @@ var otherAreaAuth = map[string]string{
 	"putCacheSettings": authAdmin,
 
 	"applyUpdate": authAdmin, "cancelUpdate": authAdmin, "setUpdatePolicy": authAdmin, "installUpdate": authAdmin, "checkForUpdate": authAdmin, "exportConfig": authAdmin, "rebuildImage": authAdmin, "runImageAction": authAdmin,
-	"restartService": authAdmin, "getMetricsSettings": authAdmin, "putMetricsSettings": authAdmin, "makeMetricsToken": authAdmin, "getListenAddress": authAdmin, "putListenAddress": authAdmin, "stopRunnerPlan": authAdmin, "updateImageLayers": authAdmin, "wipeCache": authAdmin,
+	"restartService": authAdmin, "getMetricsSettings": authAdmin, "putMetricsSettings": authAdmin, "makeMetricsToken": authAdmin, "getListenAddress": authAdmin, "putListenAddress": authAdmin, "stopRunnerPlan": authAdmin, "stopRunnerRemoval": authAdmin, "getRunnerRemoval": authUser, "updateImageLayers": authAdmin, "wipeCache": authAdmin,
 	"createJoinCode": authAdmin, "createJoinFile": authAdmin, "joinMachineOverSsh": authAdmin, "createRunners": authAdmin, "decideMachineChange": authAdmin, "deleteRunner": authAdmin, "deleteRunnerRegistration": authAdmin, "updateRunnerSettings": authAdmin, "clearRunnerCache": authAdmin, "cleanUpRunnerNow": authAdmin,
 	"drainMachine": authAdmin, "freeStaleSlots": authAdmin, "getInstallCommand": authAdmin, "getJoinCode": authAdmin,
-	"listBackups": authAdmin, "searchLogs": authAdmin, "planRunnerReplacement": authAdmin, "planRunners": authAdmin, "redetectMachine": authAdmin, "recoverMachine": authAdmin, "checkMachinePoolSize": authAdmin,
+	"listBackups": authAdmin, "searchLogs": authAdmin, "planRunnerReplacement": authAdmin, "planRunners": authAdmin, "redetectMachine": authAdmin, "recoverMachine": authAdmin, "checkMachinePoolSize": authAdmin, "getMachineRunnerFit": authAdmin,
 	"removeMachine": authAdmin, "resumeMachine": authAdmin, "restartMachineService": authAdmin, "revokeJoinCode": authAdmin, "runBackup": authAdmin,
 	"runBackupDrill": authAdmin, "runDoctor": authAdmin, "updateMachine": authAdmin, "updatePoolSettings": authAdmin,
 	"updateQueueSettings": authAdmin, "putEnvSet": authAdmin, "putJobSizeOverride": authAdmin, "putRunnerClasses": authAdmin, "deleteJobSizeOverride": authAdmin, "deleteEnvSet": authAdmin, "getRegistrySettings": authAdmin,

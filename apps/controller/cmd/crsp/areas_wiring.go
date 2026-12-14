@@ -523,6 +523,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	}
 	c.Options.Jobs, c.Options.Slots, c.Options.Live = d.DB, d.Queue, live
 	c.Options.JobsData = liveJobs
+	// The room check of an add reads the budget, the size table and the job history (runners R5.218).
+	runnerSvc.RoomSource = fitSource{fleet: d.Machines, classes: d.DB, jobs: liveJobs, pool: poolNow, now: d.Now}
 	c.Options.RunControl = &runctl.Service{Data: liveJobs, GH: gh, Grants: rsvc, Audit: audit.New(d.DB),
 		Installation: func(ctx context.Context, repositoryID int64) (int64, error) {
 			r, err := repoStore.GetRepository(ctx, repositoryID)

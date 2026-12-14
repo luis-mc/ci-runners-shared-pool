@@ -3329,6 +3329,30 @@ func (e PlanRepositoryChangesRequestChangesPool) Valid() bool {
 	}
 }
 
+// Defines values for PlanRunnersRequestSize.
+const (
+	PlanRunnersRequestSizeLarge  PlanRunnersRequestSize = "large"
+	PlanRunnersRequestSizeMedium PlanRunnersRequestSize = "medium"
+	PlanRunnersRequestSizeSmall  PlanRunnersRequestSize = "small"
+	PlanRunnersRequestSizeXl     PlanRunnersRequestSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the PlanRunnersRequestSize enum.
+func (e PlanRunnersRequestSize) Valid() bool {
+	switch e {
+	case PlanRunnersRequestSizeLarge:
+		return true
+	case PlanRunnersRequestSizeMedium:
+		return true
+	case PlanRunnersRequestSizeSmall:
+		return true
+	case PlanRunnersRequestSizeXl:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PlanStepAction.
 const (
 	PlanStepActionAddRunner       PlanStepAction = "add_runner"
@@ -4022,6 +4046,87 @@ func (e RegistryStackFileChangeChange) Valid() bool {
 	case RegistryStackFileChangeChangeChanged:
 		return true
 	case RegistryStackFileChangeChangeRemoved:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RemovalPlanState.
+const (
+	RemovalPlanStateDone     RemovalPlanState = "done"
+	RemovalPlanStateFailed   RemovalPlanState = "failed"
+	RemovalPlanStateRunning  RemovalPlanState = "running"
+	RemovalPlanStateStopped  RemovalPlanState = "stopped"
+	RemovalPlanStateStopping RemovalPlanState = "stopping"
+)
+
+// Valid indicates whether the value is a known member of the RemovalPlanState enum.
+func (e RemovalPlanState) Valid() bool {
+	switch e {
+	case RemovalPlanStateDone:
+		return true
+	case RemovalPlanStateFailed:
+		return true
+	case RemovalPlanStateRunning:
+		return true
+	case RemovalPlanStateStopped:
+		return true
+	case RemovalPlanStateStopping:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RemovalStepKind.
+const (
+	RemovalStepKindFiles      RemovalStepKind = "files"
+	RemovalStepKindRecord     RemovalStepKind = "record"
+	RemovalStepKindStop       RemovalStepKind = "stop"
+	RemovalStepKindUnregister RemovalStepKind = "unregister"
+	RemovalStepKindWait       RemovalStepKind = "wait"
+)
+
+// Valid indicates whether the value is a known member of the RemovalStepKind enum.
+func (e RemovalStepKind) Valid() bool {
+	switch e {
+	case RemovalStepKindFiles:
+		return true
+	case RemovalStepKindRecord:
+		return true
+	case RemovalStepKindStop:
+		return true
+	case RemovalStepKindUnregister:
+		return true
+	case RemovalStepKindWait:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RemovalStepState.
+const (
+	RemovalStepStateDone    RemovalStepState = "done"
+	RemovalStepStateFailed  RemovalStepState = "failed"
+	RemovalStepStateRunning RemovalStepState = "running"
+	RemovalStepStateSkipped RemovalStepState = "skipped"
+	RemovalStepStateWaiting RemovalStepState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the RemovalStepState enum.
+func (e RemovalStepState) Valid() bool {
+	switch e {
+	case RemovalStepStateDone:
+		return true
+	case RemovalStepStateFailed:
+		return true
+	case RemovalStepStateRunning:
+		return true
+	case RemovalStepStateSkipped:
+		return true
+	case RemovalStepStateWaiting:
 		return true
 	default:
 		return false
@@ -5135,6 +5240,168 @@ func (e RunnerClassesInputPreset) Valid() bool {
 	case RunnerClassesInputPresetMemoryHeavy:
 		return true
 	case RunnerClassesInputPresetStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitBasis.
+const (
+	RunnerFitBasisMeasured  RunnerFitBasis = "measured"
+	RunnerFitBasisMeasuring RunnerFitBasis = "measuring"
+	RunnerFitBasisUnknown   RunnerFitBasis = "unknown"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitBasis enum.
+func (e RunnerFitBasis) Valid() bool {
+	switch e {
+	case RunnerFitBasisMeasured:
+		return true
+	case RunnerFitBasisMeasuring:
+		return true
+	case RunnerFitBasisUnknown:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitFreesKind.
+const (
+	LargerBudget RunnerFitFreesKind = "larger_budget"
+	RemoveRunner RunnerFitFreesKind = "remove_runner"
+	SmallerSize  RunnerFitFreesKind = "smaller_size"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitFreesKind enum.
+func (e RunnerFitFreesKind) Valid() bool {
+	switch e {
+	case LargerBudget:
+		return true
+	case RemoveRunner:
+		return true
+	case SmallerSize:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitFreesSize.
+const (
+	RunnerFitFreesSizeLarge  RunnerFitFreesSize = "large"
+	RunnerFitFreesSizeMedium RunnerFitFreesSize = "medium"
+	RunnerFitFreesSizeSmall  RunnerFitFreesSize = "small"
+	RunnerFitFreesSizeXl     RunnerFitFreesSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitFreesSize enum.
+func (e RunnerFitFreesSize) Valid() bool {
+	switch e {
+	case RunnerFitFreesSizeLarge:
+		return true
+	case RunnerFitFreesSizeMedium:
+		return true
+	case RunnerFitFreesSizeSmall:
+		return true
+	case RunnerFitFreesSizeXl:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitHeldSize.
+const (
+	RunnerFitHeldSizeLarge  RunnerFitHeldSize = "large"
+	RunnerFitHeldSizeMedium RunnerFitHeldSize = "medium"
+	RunnerFitHeldSizeSmall  RunnerFitHeldSize = "small"
+	RunnerFitHeldSizeXl     RunnerFitHeldSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitHeldSize enum.
+func (e RunnerFitHeldSize) Valid() bool {
+	switch e {
+	case RunnerFitHeldSizeLarge:
+		return true
+	case RunnerFitHeldSizeMedium:
+		return true
+	case RunnerFitHeldSizeSmall:
+		return true
+	case RunnerFitHeldSizeXl:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitReasonCode.
+const (
+	BudgetUnknown RunnerFitReasonCode = "budget_unknown"
+	JobHistory    RunnerFitReasonCode = "job_history"
+	NoJobHistory  RunnerFitReasonCode = "no_job_history"
+	NoRoom        RunnerFitReasonCode = "no_room"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitReasonCode enum.
+func (e RunnerFitReasonCode) Valid() bool {
+	switch e {
+	case BudgetUnknown:
+		return true
+	case JobHistory:
+		return true
+	case NoJobHistory:
+		return true
+	case NoRoom:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitShort.
+const (
+	RunnerFitShortBoth   RunnerFitShort = "both"
+	RunnerFitShortCpu    RunnerFitShort = "cpu"
+	RunnerFitShortDocker RunnerFitShort = "docker"
+	RunnerFitShortMemory RunnerFitShort = "memory"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitShort enum.
+func (e RunnerFitShort) Valid() bool {
+	switch e {
+	case RunnerFitShortBoth:
+		return true
+	case RunnerFitShortCpu:
+		return true
+	case RunnerFitShortDocker:
+		return true
+	case RunnerFitShortMemory:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunnerFitSize.
+const (
+	RunnerFitSizeLarge  RunnerFitSize = "large"
+	RunnerFitSizeMedium RunnerFitSize = "medium"
+	RunnerFitSizeSmall  RunnerFitSize = "small"
+	RunnerFitSizeXl     RunnerFitSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the RunnerFitSize enum.
+func (e RunnerFitSize) Valid() bool {
+	switch e {
+	case RunnerFitSizeLarge:
+		return true
+	case RunnerFitSizeMedium:
+		return true
+	case RunnerFitSizeSmall:
+		return true
+	case RunnerFitSizeXl:
 		return true
 	default:
 		return false
@@ -7226,6 +7493,30 @@ func (e GetMachineJobStatsParamsWindow) Valid() bool {
 	case GetMachineJobStatsParamsWindowN24h:
 		return true
 	case GetMachineJobStatsParamsWindowN7d:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetMachineRunnerFitParamsSize.
+const (
+	GetMachineRunnerFitParamsSizeLarge  GetMachineRunnerFitParamsSize = "large"
+	GetMachineRunnerFitParamsSizeMedium GetMachineRunnerFitParamsSize = "medium"
+	GetMachineRunnerFitParamsSizeSmall  GetMachineRunnerFitParamsSize = "small"
+	GetMachineRunnerFitParamsSizeXl     GetMachineRunnerFitParamsSize = "xl"
+)
+
+// Valid indicates whether the value is a known member of the GetMachineRunnerFitParamsSize enum.
+func (e GetMachineRunnerFitParamsSize) Valid() bool {
+	switch e {
+	case GetMachineRunnerFitParamsSizeLarge:
+		return true
+	case GetMachineRunnerFitParamsSizeMedium:
+		return true
+	case GetMachineRunnerFitParamsSizeSmall:
+		return true
+	case GetMachineRunnerFitParamsSizeXl:
 		return true
 	default:
 		return false
@@ -11454,7 +11745,13 @@ type PlanRunnersRequest struct {
 
 	// Scope Leave it out to add pool runners (scope `pool`): the user adds runners per machine, never a repository (runners R5.88). For an ephemeral pool request `count` is the number of ephemeral runners that may run at once on the machine (a ceiling, not standing runners; runners R5.92).
 	Scope *RunnerScope `json:"scope,omitempty"`
+
+	// Size The size class of the runners. Leave it out for the default class (medium). The request is refused with 409 `runners_do_not_fit`, and nothing is added, when `count` is above what still fits the machine (`getMachineRunnerFit`, CRSP812).
+	Size *PlanRunnersRequestSize `json:"size,omitempty"`
 }
+
+// PlanRunnersRequestSize The size class of the runners. Leave it out for the default class (medium). The request is refused with 409 `runners_do_not_fit`, and nothing is added, when `count` is above what still fits the machine (`getMachineRunnerFit`, CRSP812).
+type PlanRunnersRequestSize string
 
 // PlanStep defines model for PlanStep.
 type PlanStep struct {
@@ -12301,6 +12598,54 @@ type RegistryWhere struct {
 	// WhyNot Why it is not running, in plain words.
 	WhyNot *string `json:"why_not,omitempty"`
 }
+
+// RemovalPlan The removal of one runner (CRSP810, D626): a fixed plan decided at start. `total` never shrinks while it runs. A failed removal keeps what was done; `can_retry` says Retry is offered.
+type RemovalPlan struct {
+	Attempt  int  `json:"attempt"`
+	CanRetry bool `json:"can_retry"`
+	CanStop  bool `json:"can_stop"`
+
+	// Current The 1-based number of the running or failed step; 0 when none.
+	Current    int        `json:"current"`
+	FinishedAt *time.Time `json:"finished_at,omitempty"`
+
+	// Reason The step and why, for a failed or stopped removal.
+	Reason     *string          `json:"reason,omitempty"`
+	RecordGone bool             `json:"record_gone"`
+	RunnerId   string           `json:"runner_id"`
+	RunnerName string           `json:"runner_name"`
+	StartedAt  *time.Time       `json:"started_at,omitempty"`
+	State      RemovalPlanState `json:"state"`
+	Steps      []RemovalStep    `json:"steps"`
+	Total      int              `json:"total"`
+	UpdatedAt  *time.Time       `json:"updated_at,omitempty"`
+}
+
+// RemovalPlanState defines model for RemovalPlan.State.
+type RemovalPlanState string
+
+// RemovalStep defines model for RemovalStep.
+type RemovalStep struct {
+	FinishedAt *time.Time `json:"finished_at,omitempty"`
+	Id         string     `json:"id"`
+
+	// Kind wait for the job, unregister on GitHub, stop the service, delete the service and files, delete the record.
+	Kind RemovalStepKind `json:"kind"`
+
+	// Reason Why a step failed or was skipped, or a note on a done one.
+	Reason    *string          `json:"reason,omitempty"`
+	StartedAt *time.Time       `json:"started_at,omitempty"`
+	State     RemovalStepState `json:"state"`
+
+	// Target The registration or runner the step works on.
+	Target string `json:"target"`
+}
+
+// RemovalStepKind wait for the job, unregister on GitHub, stop the service, delete the service and files, delete the record.
+type RemovalStepKind string
+
+// RemovalStepState defines model for RemovalStep.State.
+type RemovalStepState string
 
 // RemoveDoctorLeftoversRequest defines model for RemoveDoctorLeftoversRequest.
 type RemoveDoctorLeftoversRequest struct {
@@ -13315,7 +13660,7 @@ type Runner struct {
 	// CanReregister True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153).
 	CanReregister *bool `json:"can_reregister,omitempty"`
 
-	// CanStart True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157).
+	// CanStart True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). Never true while the runner is being removed.
 	CanStart *bool `json:"can_start,omitempty"`
 
 	// CleanupPending True from a Clean up now until the agent reports the result (CRSP717).
@@ -13355,9 +13700,12 @@ type Runner struct {
 	Reason *string `json:"reason,omitempty"`
 
 	// Registrations Pool runner only: how many hidden GitHub registrations it holds, one for each repository that uses the pool. Absent on other runners.
-	Registrations *int        `json:"registrations,omitempty"`
-	RunnerVersion *string     `json:"runner_version,omitempty"`
-	Scope         RunnerScope `json:"scope"`
+	Registrations *int `json:"registrations,omitempty"`
+
+	// Removal The removal of one runner (CRSP810, D626): a fixed plan decided at start. `total` never shrinks while it runs. A failed removal keeps what was done; `can_retry` says Retry is offered.
+	Removal       *RemovalPlan `json:"removal,omitempty"`
+	RunnerVersion *string      `json:"runner_version,omitempty"`
+	Scope         RunnerScope  `json:"scope"`
 
 	// Serving Pool runner only: the repository (owner/name) of the job it runs now. Absent when it is idle (runners R5.88).
 	Serving *string `json:"serving,omitempty"`
@@ -13434,6 +13782,97 @@ type RunnerEnv struct {
 	RunnerId string           `json:"runner_id"`
 	Vars     []ResolvedEnvVar `json:"vars"`
 }
+
+// RunnerFit CRSP812. How many runners of one size fit on a machine. `recommended` is the smaller of `fits_more` and the most jobs for the system that waited or ran at the same time over the last 7 days on the pool, at least 1 when `fits_more` is 1 or more; with no job history it is the smaller of `fits_more` and 2.
+type RunnerFit struct {
+	// Basis What the budget rests on; `measuring` until 24 hours of the PC's own use are measured (machines R5.71).
+	Basis RunnerFitBasis `json:"basis"`
+
+	// CapacityCpus The CPUs the machine gives runners now.
+	CapacityCpus *int `json:"capacity_cpus,omitempty"`
+
+	// CapacityMemoryGib The memory the machine gives runners now.
+	CapacityMemoryGib *float32 `json:"capacity_memory_gib,omitempty"`
+
+	// FitsMore How many more runners of this size fit in the budget now.
+	FitsMore *int `json:"fits_more,omitempty"`
+
+	// Frees Set when `fits_more` is 0 - what frees room.
+	Frees *[]struct {
+		Kind RunnerFitFreesKind `json:"kind"`
+
+		// Size The smaller size, for `smaller_size`.
+		Size *RunnerFitFreesSize `json:"size,omitempty"`
+		Text string              `json:"text"`
+	} `json:"frees,omitempty"`
+
+	// Held The runners on the machine, by size, smallest first. Hidden registrations and failed runners reserve nothing and are not counted.
+	Held []struct {
+		Count     int               `json:"count"`
+		Cpus      int               `json:"cpus"`
+		MemoryGib float32           `json:"memory_gib"`
+		Size      RunnerFitHeldSize `json:"size"`
+	} `json:"held"`
+	Kind RunnerKind `json:"kind"`
+
+	// Known False while the machine's budget is not known; `fits_more` and the capacity are then left out and nothing is refused.
+	Known bool `json:"known"`
+
+	// Need What one runner of the size reserves.
+	Need struct {
+		Cpus int `json:"cpus"`
+
+		// DiskGib Left out when no disk is declared for the size.
+		DiskGib   *float32 `json:"disk_gib,omitempty"`
+		MemoryGib float32  `json:"memory_gib"`
+	} `json:"need"`
+	Os OS `json:"os"`
+
+	// OverBudget Set when the runners already reserve more than the budget holds, as a budget that shrank would leave them. It only reports; no runner is removed.
+	OverBudget *struct {
+		// Cpus CPUs above the budget
+		Cpus int `json:"cpus"`
+
+		// MemoryGib GiB above the budget
+		MemoryGib float32 `json:"memory_gib"`
+		Text      string  `json:"text"`
+	} `json:"over_budget,omitempty"`
+
+	// PeakJobs The most jobs for the system that waited or ran at once over the last 7 days. Left out when there is no history.
+	PeakJobs *int `json:"peak_jobs,omitempty"`
+
+	// Reason The recommendation's reason in plain words.
+	Reason            string              `json:"reason"`
+	ReasonCode        RunnerFitReasonCode `json:"reason_code"`
+	Recommended       *int                `json:"recommended,omitempty"`
+	ReservedCpus      int                 `json:"reserved_cpus"`
+	ReservedMemoryGib float32             `json:"reserved_memory_gib"`
+
+	// Short Set when `fits_more` is 0 - which budget is short. `docker` is the memory of the Docker VM a Windows host shares among its Linux runners.
+	Short *RunnerFitShort `json:"short,omitempty"`
+	Size  RunnerFitSize   `json:"size"`
+}
+
+// RunnerFitBasis What the budget rests on; `measuring` until 24 hours of the PC's own use are measured (machines R5.71).
+type RunnerFitBasis string
+
+// RunnerFitFreesKind defines model for RunnerFit.Frees.Kind.
+type RunnerFitFreesKind string
+
+// RunnerFitFreesSize The smaller size, for `smaller_size`.
+type RunnerFitFreesSize string
+
+// RunnerFitHeldSize defines model for RunnerFit.Held.Size.
+type RunnerFitHeldSize string
+
+// RunnerFitReasonCode defines model for RunnerFit.ReasonCode.
+type RunnerFitReasonCode string
+
+// RunnerFitShort Set when `fits_more` is 0 - which budget is short. `docker` is the memory of the Docker VM a Windows host shares among its Linux runners.
+type RunnerFitShort string
+
+// RunnerFitSize defines model for RunnerFit.Size.
+type RunnerFitSize string
 
 // RunnerJobStats defines model for RunnerJobStats.
 type RunnerJobStats struct {
@@ -15480,6 +15919,21 @@ type ResumeMachineParams struct {
 	Confirm *Confirm `form:"confirm,omitempty" json:"confirm,omitempty"`
 }
 
+// GetMachineRunnerFitParams defines parameters for GetMachineRunnerFit.
+type GetMachineRunnerFitParams struct {
+	// Os The system of the runners. Leave it out for the machine's own system.
+	Os *OS `form:"os,omitempty" json:"os,omitempty"`
+
+	// Kind Leave it out for persistent.
+	Kind *RunnerKind `form:"kind,omitempty" json:"kind,omitempty"`
+
+	// Size The size class. Leave it out for the default class (medium).
+	Size *GetMachineRunnerFitParamsSize `form:"size,omitempty" json:"size,omitempty"`
+}
+
+// GetMachineRunnerFitParamsSize defines parameters for GetMachineRunnerFit.
+type GetMachineRunnerFitParamsSize string
+
 // ListNoticesParams defines parameters for ListNotices.
 type ListNoticesParams struct {
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -17476,6 +17930,13 @@ type ClientInterface interface {
 	// Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 	ResumeMachine(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetMachineRunnerFit How many runners of a size still fit on a machine
+	//
+	// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+	GetMachineRunnerFit(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// RemoveRunnerLeftoversWithBody Remove runner leftovers no controller owns
 	//
 	// doctor R5.48 (OPS33). Removes the named items from the machine through its agent: the service by its exact name, the folder, the local account and the download. Only items the latest doctor scan of this machine listed and that this controller still does not own are removed; anything owned, or outside the crsp runners folders, is refused. The agent needs administrator rights. Each item has its own result; a partial failure answers 200 with the failed items in `results`.
@@ -18412,6 +18873,20 @@ type ClientInterface interface {
 	//
 	// Corresponds with DELETE /api/v1/runners/{runnerId}/registration (the `DeleteRunnerRegistration` operationId).
 	DeleteRunnerRegistration(ctx context.Context, runnerId RunnerId, params *DeleteRunnerRegistrationParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRunnerRemoval The removal plan of a runner
+	//
+	// runners R5.4, CRSP810. The fixed list of steps of a removal, each with its state and reason, and step k of n with n fixed at start. It stays readable for ten minutes after the runner record is gone (then `record_gone` is true and the state is done). 404 when no removal is known. To retry a failed or stopped removal, call DELETE on the runner again with `confirm=true`: it resumes this plan.
+	//
+	// Corresponds with GET /api/v1/runners/{runnerId}/removal (the `GetRunnerRemoval` operationId).
+	GetRunnerRemoval(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StopRunnerRemoval Stop a removal after the current step
+	//
+	// runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped after the step it is on; DELETE with `confirm=true` resumes it.
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/removal/stop (the `StopRunnerRemoval` operationId).
+	StopRunnerRemoval(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PlanRunnerReplacement Plan replacing a runner not made by CRSP with a managed one
 	//
@@ -22440,6 +22915,23 @@ func (c *Client) ResumeMachine(ctx context.Context, machineId MachineId, params 
 	return c.Client.Do(req)
 }
 
+// GetMachineRunnerFit How many runners of a size still fit on a machine
+//
+// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+func (c *Client) GetMachineRunnerFit(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetMachineRunnerFitRequest(c.Server, machineId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // RemoveRunnerLeftoversWithBody Remove runner leftovers no controller owns
 //
 // doctor R5.48 (OPS33). Removes the named items from the machine through its agent: the service by its exact name, the folder, the local account and the download. Only items the latest doctor scan of this machine listed and that this controller still does not own are removed; anything owned, or outside the crsp runners folders, is refused. The agent needs administrator rights. Each item has its own result; a partial failure answers 200 with the failed items in `results`.
@@ -24557,6 +25049,40 @@ func (c *Client) PauseRunner(ctx context.Context, runnerId RunnerId, reqEditors 
 // Corresponds with DELETE /api/v1/runners/{runnerId}/registration (the `DeleteRunnerRegistration` operationId).
 func (c *Client) DeleteRunnerRegistration(ctx context.Context, runnerId RunnerId, params *DeleteRunnerRegistrationParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteRunnerRegistrationRequest(c.Server, runnerId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRunnerRemoval The removal plan of a runner
+//
+// runners R5.4, CRSP810. The fixed list of steps of a removal, each with its state and reason, and step k of n with n fixed at start. It stays readable for ten minutes after the runner record is gone (then `record_gone` is true and the state is done). 404 when no removal is known. To retry a failed or stopped removal, call DELETE on the runner again with `confirm=true`: it resumes this plan.
+//
+// Corresponds with GET /api/v1/runners/{runnerId}/removal (the `GetRunnerRemoval` operationId).
+func (c *Client) GetRunnerRemoval(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRunnerRemovalRequest(c.Server, runnerId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StopRunnerRemoval Stop a removal after the current step
+//
+// runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped after the step it is on; DELETE with `confirm=true` resumes it.
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/removal/stop (the `StopRunnerRemoval` operationId).
+func (c *Client) StopRunnerRemoval(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStopRunnerRemovalRequest(c.Server, runnerId)
 	if err != nil {
 		return nil, err
 	}
@@ -33870,6 +34396,91 @@ func NewResumeMachineRequest(server string, machineId MachineId, params *ResumeM
 	return req, nil
 }
 
+// NewGetMachineRunnerFitRequest constructs an http.Request for the GetMachineRunnerFit method
+func NewGetMachineRunnerFitRequest(server string, machineId MachineId, params *GetMachineRunnerFitParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "machineId", machineId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/machines/%s/runner-fit", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Os != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "os", *params.Os, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Kind != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "kind", *params.Kind, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Size != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "size", *params.Size, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewRemoveRunnerLeftoversRequest calls the generic RemoveRunnerLeftovers builder with application/json body
 func NewRemoveRunnerLeftoversRequest(server string, machineId MachineId, body RemoveRunnerLeftoversJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -37562,6 +38173,74 @@ func NewDeleteRunnerRegistrationRequest(server string, runnerId RunnerId, params
 	}
 
 	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetRunnerRemovalRequest constructs an http.Request for the GetRunnerRemoval method
+func NewGetRunnerRemovalRequest(server string, runnerId RunnerId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runnerId", runnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runners/%s/removal", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewStopRunnerRemovalRequest constructs an http.Request for the StopRunnerRemoval method
+func NewStopRunnerRemovalRequest(server string, runnerId RunnerId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "runnerId", runnerId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/runners/%s/removal/stop", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -42483,6 +43162,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /api/v1/machines/{machineId}/resume (the `ResumeMachine` operationId).
 	ResumeMachineWithResponse(ctx context.Context, machineId MachineId, params *ResumeMachineParams, reqEditors ...RequestEditorFn) (*ResumeMachineResponse, error)
 
+	// GetMachineRunnerFitWithResponse How many runners of a size still fit on a machine
+	//
+	// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+	GetMachineRunnerFitWithResponse(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*GetMachineRunnerFitResponse, error)
+
 	// RemoveRunnerLeftoversWithBodyWithResponse Remove runner leftovers no controller owns
 	//
 	// doctor R5.48 (OPS33). Removes the named items from the machine through its agent: the service by its exact name, the folder, the local account and the download. Only items the latest doctor scan of this machine listed and that this controller still does not own are removed; anything owned, or outside the crsp runners folders, is refused. The agent needs administrator rights. Each item has its own result; a partial failure answers 200 with the failed items in `results`.
@@ -43541,6 +44229,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with DELETE /api/v1/runners/{runnerId}/registration (the `DeleteRunnerRegistration` operationId).
 	DeleteRunnerRegistrationWithResponse(ctx context.Context, runnerId RunnerId, params *DeleteRunnerRegistrationParams, reqEditors ...RequestEditorFn) (*DeleteRunnerRegistrationResponse, error)
+
+	// GetRunnerRemovalWithResponse The removal plan of a runner
+	//
+	// runners R5.4, CRSP810. The fixed list of steps of a removal, each with its state and reason, and step k of n with n fixed at start. It stays readable for ten minutes after the runner record is gone (then `record_gone` is true and the state is done). 404 when no removal is known. To retry a failed or stopped removal, call DELETE on the runner again with `confirm=true`: it resumes this plan.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/runners/{runnerId}/removal (the `GetRunnerRemoval` operationId).
+	GetRunnerRemovalWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*GetRunnerRemovalResponse, error)
+
+	// StopRunnerRemovalWithResponse Stop a removal after the current step
+	//
+	// runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped after the step it is on; DELETE with `confirm=true` resumes it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /api/v1/runners/{runnerId}/removal/stop (the `StopRunnerRemoval` operationId).
+	StopRunnerRemovalWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*StopRunnerRemovalResponse, error)
 
 	// PlanRunnerReplacementWithResponse Plan replacing a runner not made by CRSP with a managed one
 	//
@@ -51780,6 +52486,54 @@ func (r ResumeMachineResponse) ContentType() string {
 	return ""
 }
 
+type GetMachineRunnerFitResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunnerFit
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetMachineRunnerFitResponse) GetJSON200() *RunnerFit {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetMachineRunnerFitResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetMachineRunnerFitResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetMachineRunnerFitResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetMachineRunnerFitResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetMachineRunnerFitResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type RemoveRunnerLeftoversResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -56059,6 +56813,102 @@ func (r DeleteRunnerRegistrationResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DeleteRunnerRegistrationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetRunnerRemovalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RemovalPlan
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRunnerRemovalResponse) GetJSON200() *RemovalPlan {
+	return r.JSON200
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r GetRunnerRemovalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRunnerRemovalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRunnerRemovalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRunnerRemovalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRunnerRemovalResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StopRunnerRemovalResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *RemovalPlan
+	// JSONDefault the response for an HTTP default `application/json` response
+	JSONDefault *Error
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r StopRunnerRemovalResponse) GetJSON202() *RemovalPlan {
+	return r.JSON202
+}
+
+// GetJSONDefault returns the response for an HTTP default `application/json` response
+func (r StopRunnerRemovalResponse) GetJSONDefault() *Error {
+	return r.JSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StopRunnerRemovalResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StopRunnerRemovalResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StopRunnerRemovalResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StopRunnerRemovalResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -62513,6 +63363,21 @@ func (c *ClientWithResponses) ResumeMachineWithResponse(ctx context.Context, mac
 	return ParseResumeMachineResponse(rsp)
 }
 
+// GetMachineRunnerFitWithResponse How many runners of a size still fit on a machine
+//
+// runners R5.218 (CRSP812). For one machine, system, kind and size: what one runner of the size needs, the runners of every size already on the machine and what they reserve, how many more of the size fit in the machine's budget now (`fits_more`), the recommended count with its reason, and the basis the budget rests on. An ephemeral answer is for "most at once": each running ephemeral container reserves one size. When `fits_more` is 0 the answer says which budget is short (`short`) and what frees room (`frees`). While the machine's budget is not known (`known` false) nothing is checked and `fits_more` is left out. Nothing changes.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/machines/{machineId}/runner-fit (the `GetMachineRunnerFit` operationId).
+func (c *ClientWithResponses) GetMachineRunnerFitWithResponse(ctx context.Context, machineId MachineId, params *GetMachineRunnerFitParams, reqEditors ...RequestEditorFn) (*GetMachineRunnerFitResponse, error) {
+	rsp, err := c.GetMachineRunnerFit(ctx, machineId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetMachineRunnerFitResponse(rsp)
+}
+
 // RemoveRunnerLeftoversWithBodyWithResponse Remove runner leftovers no controller owns
 //
 // doctor R5.48 (OPS33). Removes the named items from the machine through its agent: the service by its exact name, the folder, the local account and the download. Only items the latest doctor scan of this machine listed and that this controller still does not own are removed; anything owned, or outside the crsp runners folders, is refused. The agent needs administrator rights. Each item has its own result; a partial failure answers 200 with the failed items in `results`.
@@ -64284,6 +65149,36 @@ func (c *ClientWithResponses) DeleteRunnerRegistrationWithResponse(ctx context.C
 		return nil, err
 	}
 	return ParseDeleteRunnerRegistrationResponse(rsp)
+}
+
+// GetRunnerRemovalWithResponse The removal plan of a runner
+//
+// runners R5.4, CRSP810. The fixed list of steps of a removal, each with its state and reason, and step k of n with n fixed at start. It stays readable for ten minutes after the runner record is gone (then `record_gone` is true and the state is done). 404 when no removal is known. To retry a failed or stopped removal, call DELETE on the runner again with `confirm=true`: it resumes this plan.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/runners/{runnerId}/removal (the `GetRunnerRemoval` operationId).
+func (c *ClientWithResponses) GetRunnerRemovalWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*GetRunnerRemovalResponse, error) {
+	rsp, err := c.GetRunnerRemoval(ctx, runnerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRunnerRemovalResponse(rsp)
+}
+
+// StopRunnerRemovalWithResponse Stop a removal after the current step
+//
+// runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped after the step it is on; DELETE with `confirm=true` resumes it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /api/v1/runners/{runnerId}/removal/stop (the `StopRunnerRemoval` operationId).
+func (c *ClientWithResponses) StopRunnerRemovalWithResponse(ctx context.Context, runnerId RunnerId, reqEditors ...RequestEditorFn) (*StopRunnerRemovalResponse, error) {
+	rsp, err := c.StopRunnerRemoval(ctx, runnerId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStopRunnerRemovalResponse(rsp)
 }
 
 // PlanRunnerReplacementWithResponse Plan replacing a runner not made by CRSP with a managed one
@@ -70908,6 +71803,39 @@ func ParseResumeMachineResponse(rsp *http.Response) (*ResumeMachineResponse, err
 	return response, nil
 }
 
+// ParseGetMachineRunnerFitResponse parses an HTTP response from a GetMachineRunnerFitWithResponse call
+func ParseGetMachineRunnerFitResponse(rsp *http.Response) (*GetMachineRunnerFitResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetMachineRunnerFitResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunnerFit
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseRemoveRunnerLeftoversResponse parses an HTTP response from a RemoveRunnerLeftoversWithResponse call
 func ParseRemoveRunnerLeftoversResponse(rsp *http.Response) (*RemoveRunnerLeftoversResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -73842,6 +74770,72 @@ func ParseDeleteRunnerRegistrationResponse(rsp *http.Response) (*DeleteRunnerReg
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetRunnerRemovalResponse parses an HTTP response from a GetRunnerRemovalWithResponse call
+func ParseGetRunnerRemovalResponse(rsp *http.Response) (*GetRunnerRemovalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRunnerRemovalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RemovalPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStopRunnerRemovalResponse parses an HTTP response from a StopRunnerRemovalWithResponse call
+func ParseStopRunnerRemovalResponse(rsp *http.Response) (*StopRunnerRemovalResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StopRunnerRemovalResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest RemovalPlan
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Error

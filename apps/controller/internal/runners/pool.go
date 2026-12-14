@@ -341,43 +341,39 @@ func (s *Service) beginRemovePool(ctx context.Context, r Record, confirm bool, a
 		}
 		r.State = Draining
 	}
+	s.beginPlan(r, poolTargets(kids, r), false)
 	finish := func(ctx context.Context) error {
 		ctx, current, end := s.startRemoval(ctx, r.ID)
 		defer end()
-		fail := func(reason string) error {
-			if !current() {
-				return errors.New(reason) // a newer Remove took over and owns the row
-			}
-			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+reason)
-			s.removeNote(ctx, actor, r, "the removal failed: "+reason)
-			return errors.New(reason)
-		}
 		// The registrations are read now, not when Remove was asked: a second
-		// Remove re-checks what is there (CRSP797).
-		kids, err := s.registrationsOf(ctx, r.ID)
+		// Remove re-checks what is there (CRSP797). The plan keeps the steps it
+		// has and adds a registration it did not know.
+		now, err := s.registrationsOf(ctx, r.ID)
 		if err != nil {
-			return fail(err.Error())
-		}
-		s.removeNote(ctx, actor, r, fmt.Sprintf("remove asked; checking %d registration(s) on GitHub for a job", len(kids)))
-		var errs []error
-		for _, c := range kids {
-			if err := s.finishRemoveRegistration(ctx, c, c.State, actor); err != nil {
-				errs = append(errs, err)
-				continue
+			if !current() {
+				return err // a newer Remove took over and owns the row
 			}
-			s.removeNote(ctx, actor, r, "registration "+c.Name+" deleted from GitHub and its container side taken away")
+			_ = s.Store.SetRunnerState(ctx, r.ID, Idle, RemoveFailedPrefix+err.Error())
+			s.removeNote(ctx, actor, r, "the removal failed: "+err.Error())
+			return err
 		}
-		if len(errs) > 0 {
-			return fail(plainRemoveErrors(errs))
-		}
-		if err := s.Store.DeleteRunner(ctx, r.ID); err != nil {
-			return fail(err.Error())
-		}
-		s.removeNote(ctx, actor, r, "the runner row is removed")
-		s.audit(ctx, actor, "runner.pool_remove", r.MachineID, r.ID, r.Name)
-		return nil
+		e, gen := s.beginPlan(r, poolTargets(now, r), false)
+		s.removeNote(ctx, actor, r, fmt.Sprintf("remove asked; checking %d registration(s) on GitHub for a job", len(now)))
+		return s.executeRemoval(ctx, e, gen, r, r.State, actor, current)
 	}
 	return r, finish, nil
+}
+
+// poolTargets lists what the removal of a pool runner takes away: each
+// registration, then the runner.
+func poolTargets(kids []Record, r Record) []planTarget {
+	sorted := append([]Record(nil), kids...)
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Name < sorted[j].Name })
+	out := make([]planTarget, 0, len(sorted)+1)
+	for _, k := range sorted {
+		out = append(out, planTarget{rec: k, registration: true})
+	}
+	return append(out, planTarget{rec: r})
 }
 
 // migrateToPool turns each repository-scoped persistent runner that crsp made
@@ -537,7 +533,7 @@ func poolViewBase(p Record, kids []View, names map[int64]string, machine string)
 		v.Reason = removingReason(kids)
 		return v
 	case strings.HasPrefix(p.Reason, RemoveFailedPrefix):
-		v.State, v.Reason = Failed, "Delete failed, the runner stays: "+strings.TrimPrefix(p.Reason, RemoveFailedPrefix)
+		v.State, v.Reason = Failed, "Delete failed: "+strings.TrimPrefix(p.Reason, RemoveFailedPrefix)+". Retry finishes it."
 		return v
 	}
 	if len(kids) == 0 {

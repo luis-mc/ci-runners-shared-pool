@@ -3,6 +3,7 @@ package runners
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -114,7 +115,7 @@ func (s *Service) expireCleanNow(ctx context.Context, ask *cleanAsk) {
 	if len(left) == 0 {
 		return
 	}
-	reason := fmt.Sprintf("Clean up now did not finish in %s: a job may still run on it, or the agent of the machine did not answer", s.cleanNowTimeout())
+	reason := s.cleanNowTimeoutReason(ctx, left[0].MachineID)
 	for _, m := range left {
 		h := Hygiene{KeepDependencies: m.KeepDependencies, DependencyCacheBytes: m.DependencyCacheBytes, UncleanReason: reason}
 		if err := s.Store.SetRunnerHygiene(ctx, m.ID, h); err != nil {
@@ -123,6 +124,29 @@ func (s *Service) expireCleanNow(ctx context.Context, ask *cleanAsk) {
 		_ = s.foldIntoPool(ctx, m)
 	}
 	s.cleanNote(ctx, hygieneActor, Record{ID: ask.subject, MachineID: left[0].MachineID}, "clean-up failed: "+reason)
+}
+
+// wedgeMarker starts the reason of a stuck pool container (the container
+// backend's PoolWedgedMarker, OPS120); the runners package does not import it.
+const wedgeMarker = "Docker is stuck"
+
+// cleanNowTimeoutReason is the reason of a Clean up now that ran out of time.
+// When a Linux pool runner of the machine already carries the reason of a stuck
+// pool container, that reason (the fix) is the answer: a job does not hold it.
+func (s *Service) cleanNowTimeoutReason(ctx context.Context, machineID string) string {
+	if all, err := s.Store.ListRunners(ctx, Filter{MachineID: machineID}); err == nil {
+		for _, k := range all {
+			if k.OS != "linux" || !IsPoolRunner(k) && k.PoolRunnerID == "" {
+				continue
+			}
+			for _, why := range []string{k.UncleanReason, k.Reason, k.FailedReason} {
+				if strings.HasPrefix(strings.TrimSpace(why), wedgeMarker) {
+					return strings.TrimSpace(why)
+				}
+			}
+		}
+	}
+	return fmt.Sprintf("Clean up now did not finish in %s: a job may still run on it, or the agent of the machine did not answer", s.cleanNowTimeout())
 }
 
 // finishCleanNow ends the Clean up now of one runner with the agent's result
