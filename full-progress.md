@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**5**</sub> | <sub>**190**</sub> | <sub>**3**</sub> | <sub>**21**</sub> |
+| <sub>**2**</sub> | <sub>**4**</sub> | <sub>**190**</sub> | <sub>**3**</sub> | <sub>**22**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit; `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -45,11 +45,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~17:25**</sub> | <sub>[PR #1038](https://github.com/luis-mc/ci-runners-shared-pool/pull/1038)</sub> | <sub>—</sub> |
 
-**RELEASE-163 CI as of 16:36 UTC** · CI 3 workflows: 1 running, 1 queued, 1 passed
+**RELEASE-163 CI as of 16:36 UTC** · CI 3 workflows: 2 running, 1 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Waiting](https://img.shields.io/badge/queued-8250df?style=flat-square)</sub> | <sub>16:35 UTC</sub> | <sub>—</sub> | <sub>[CI run 49336626416 · pull request on CRSP816-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49336626416 "CI run 49336626416 · pull request on CRSP816-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:35 UTC</sub> | <sub>elapsed 56s</sub> | <sub>[CI run 49336626416 · pull request on CRSP816-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49336626416 "CI run 49336626416 · pull request on CRSP816-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>16:35 UTC</sub> | <sub>in 50s</sub> | <sub>[dev-standards run 49336626164 · pull request on CRSP816-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49336626164 "dev-standards run 49336626164 · pull request on CRSP816-integration")</sub> |
 | <sub>website</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>16:35 UTC</sub> | <sub>elapsed 56s</sub> | <sub>[website run 49336626225 · pull request on CRSP816-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49336626225 "website run 49336626225 · pull request on CRSP816-integration")</sub> |
 
@@ -126,14 +126,13 @@ gantt
 
 </details>
 
-## Running outside a release (3)
+## Running outside a release (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK369`</sub> | <sub>Prototype: Add a machine, fewer words, vertical choices, Review works</sub> | <sub>14 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK370`</sub> | <sub>Prototype: Turn on the pool, clear entry and Review</sub> | <sub>14 Dec ~16:55</sub> | <sub>default ETA, other: 30 min</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>14 Dec ~16:00</sub> | <sub>cloud Opus from 14:45: read specs 25 + plan 40 + push 10</sub> |
 
@@ -345,13 +344,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (26)
+## Shipped in the last 48 hours (27)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK369`</sub> | <sub>Prototype: Add a machine, fewer words, vertical choices, Review works</sub> | <sub>—</sub> | <sub>14 Dec 16:36</sub> |
 | <sub>`LOOK368`</sub> | <sub>Prototype runner model: Add machine, repo Review, wait reasons</sub> | <sub>—</sub> | <sub>14 Dec 15:13</sub> |
 | <sub>`RES23`</sub> | <sub>Research: how CRSP creates runners (types, sizes, on demand, fitting machines)</sub> | <sub>—</sub> | <sub>14 Dec 13:59</sub> |
 | <sub>`LOOK366`</sub> | <sub>Prototype: Repositories page gets List and Issues N inner tabs like Machines</sub> | <sub>—</sub> | <sub>14 Dec 13:15</sub> |
@@ -389,7 +389,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>3</sub> | <sub>134</sub> | <sub>648</sub> | <sub>842</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>55</sub> | <sub>300</sub> | <sub>370</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>55</sub> | <sub>301</sub> | <sub>370</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
