@@ -341,11 +341,13 @@ function columns(): Column<Runner>[] {
       cell: (r) => (
         <Stack gap="tight">
           <TextLink to={`/pool/runners/${r.id}`}>{r.name}</TextLink>
-          <Text tone="muted">
-            {r.reason ? `${runnerLine(r)} ${r.reason}` : runnerLine(r)}
-          </Text>
+          <Text tone="muted">{runnerLine(r)}</Text>
         </Stack>
       ),
+      // The runner's reason can be a long engine message with a path in it: the table cuts it to one line and offers the
+      // whole text under the row (a path inside a narrow line is never broken between its letters).
+      long: (r) => (r.reason ? { full: r.reason } : null),
+      title: (r) => r.name,
       sort: (r) => r.name,
     },
     {
