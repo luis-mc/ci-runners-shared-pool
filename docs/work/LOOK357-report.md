@@ -154,3 +154,17 @@ Question for the owner: approve these test changes (they follow D596, D597, D599
 
 ## Progress
 - [ ] 1 addresses and frame  - [ ] 2 tabs  - [ ] 3 Go  - [ ] 4 repositories  - [ ] 5 D598/599/605/607/609/610  - [ ] 6 docs
+
+## Stopped (14 Dec 2026, fourth run, D629): e2e specs not approved
+
+The port is done and green for lint, typecheck, unit (console 1983 tests, Go) and the docs guards. The gate's e2e step (UI paths changed) fails on 40 tests in 3 spec files, all because they still use the old `/pool/shared/*` addresses or the removed Add a repository button. These e2e specs are not in D625, D605, D610 or D664, so they are not approved to change. Nothing is pushed except this report. The code is not on the remote (no patch, no other branch).
+
+Needed changes, if the owner approves (each spec keeps what it checks):
+- `e2e/tests/web-console/registry.spec.ts` (25 failing): `/pool/shared/registry*` -> `/pool/configuration/registry*` for the image page and replace wizard (h1 Node web / replace); the list address `/pool/shared/registry` and `/pool/shared/registry/budgets` are Not found now (D596, prototype ROUTES.md), so the list cases move to `/pool/configuration/images` (h1 Pool configuration) and the budgets case to `/pool/configuration/images?tab=retention`; `/pool/shared/images?tab=retention|mirror` -> `/pool/configuration/images?tab=...`. Why: D596.
+- `e2e/tests/web-console/runners-images-doctor.spec.ts` (12 failing): `/pool/shared/images[...]` -> `/pool/configuration/images[...]`; h1 becomes Pool configuration. Why: D596.
+- `e2e/tests/web-console/repositories-panes.spec.ts` (3 failing, list case): expected one primary `Add a repository`; now none, the list has no Add a repository button (D608) -> `primaries: []`. Why: D608, D612.
+- Not failing yet, but also stale text/addresses (comments or addresses that pass by accident): `repository-github-tabs.spec.ts`, `pool-name.spec.ts`, `flows-machines.spec.ts`, `settings-save-bar.spec.ts`, `jobs-doctor.spec.ts` (line 279 lists Shared services), `design-layout.spec.ts` (`/pool/shared` in the page list), `setup-cloud.spec.ts`, `settings-no-dead-bar.spec.ts`, `fixtures.ts`.
+
+Still to do after approval: D605 (components.css four rules + parts-live-css.test.ts), D610 deletions (BusySlots, LoadMeters, StatsPane, RunningHere, old MachineBody default), docs (web-console, registry, caches specs, content.md, CHANGES.md, change notes), then the finish steps. The local port commit existed in a cloud container only and is lost when it ends; the next run redoes it (about 2 hours).
+
+Gate e2e in the cloud: link the installed browser (see agent-common.md "Cloud e2e gate recipe") and build `bin/crsp` first (`go tool task build`).
