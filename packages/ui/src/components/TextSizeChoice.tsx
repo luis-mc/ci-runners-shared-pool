@@ -35,7 +35,6 @@ export function TextSizeChoice({ value, onChange, label, sample }: TextSizeChoic
     buttons[to]?.focus();
   };
   return (
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- the keys belong to the buttons inside
     <div className="ds-textsize" ref={box} onKeyDown={onKey}>
       <Segmented<string>
         label={label}
