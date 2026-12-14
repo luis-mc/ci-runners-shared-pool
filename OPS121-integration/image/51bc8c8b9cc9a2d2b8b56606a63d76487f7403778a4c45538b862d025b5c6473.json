@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "shard": "image",
+  "key": "51bc8c8b9cc9a2d2b8b56606a63d76487f7403778a4c45538b862d025b5c6473",
+  "state": "success",
+  "sha": "ebe7b45b9d784d8ea515f1308e6a298034fa36e1",
+  "branch": "OPS121-integration",
+  "seconds": 0.0,
+  "at": "2026-12-14T04:39:52Z"
+}
