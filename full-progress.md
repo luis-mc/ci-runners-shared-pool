@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 09:55 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 09:56 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**5**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**14**</sub> |
+| <sub>**1**</sub> | <sub>**4**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**15**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -95,14 +95,13 @@ gantt
 
 </details>
 
-## Running outside a release (2)
+## Running outside a release (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK365`</sub> | <sub>Prototype: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~10:35</sub> | <sub>local agent: mock + page + 30 screenshots, 40 min</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~12:00</sub> | <sub>after RELEASE-164 installs ~11:00; loop comics CI</sub> |
 
 </details>
@@ -312,13 +311,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (19)
+## Shipped in the last 48 hours (20)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK365`</sub> | <sub>Prototype: Add runners count shows room, recommendation and limit</sub> | <sub>—</sub> | <sub>14 Dec 09:55</sub> |
 | <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 09:55</sub> |
 | <sub>`LOOK364`</sub> | <sub>Prototype: option groups with descriptions read as one group, room to breathe</sub> | <sub>—</sub> | <sub>14 Dec 08:21</sub> |
 | <sub>`LOOK363`</sub> | <sub>Prototype: Remove a runner as a wizard (D626)</sub> | <sub>—</sub> | <sub>14 Dec 08:16</sub> |
@@ -349,7 +349,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>3</sub> | <sub>133</sub> | <sub>645</sub> | <sub>838</sub> | <sub>83%</sub> |
-| <sub>look</sub> | <sub>5</sub> | <sub>52</sub> | <sub>297</sub> | <sub>364</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>4</sub> | <sub>52</sub> | <sub>298</sub> | <sub>364</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
