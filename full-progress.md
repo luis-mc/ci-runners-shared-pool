@@ -108,7 +108,7 @@ gantt
 
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
-| <sub>`LOOK376`</sub> | <sub>Prototype: Add a machine Done step</sub> | <sub>14 Dec ~20:50</sub> | <sub>local Sonnet agent, 1 wizard file + browser walk, ~45 min</sub> |
+| <sub>`LOOK376`</sub> | <sub>Prototype: Add a machine Done step</sub> | <sub>14 Dec ~21:30</sub> | <sub>local agent, Done step + Joining guidance for 3 ways x 3 systems</sub> |
 | <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>14 Dec ~21:30</sub> | <sub>RES24c cloud Opus run from 20:05, ~80 min (earlier run blocked by push gate)</sub> |
 
 </details>
