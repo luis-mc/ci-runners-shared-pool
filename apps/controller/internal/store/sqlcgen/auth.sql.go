@@ -190,7 +190,7 @@ func (q *Queries) GetOwner(ctx context.Context) (User, error) {
 }
 
 const getPreferences = `-- name: GetPreferences :one
-SELECT github_user_id, theme, updated_at, layout, theme_id, text_size, graphs FROM user_preferences WHERE github_user_id = ?
+SELECT github_user_id, theme, updated_at, layout, theme_id, text_size, graphs, crt FROM user_preferences WHERE github_user_id = ?
 `
 
 func (q *Queries) GetPreferences(ctx context.Context, githubUserID int64) (UserPreference, error) {
@@ -204,6 +204,7 @@ func (q *Queries) GetPreferences(ctx context.Context, githubUserID int64) (UserP
 		&i.ThemeID,
 		&i.TextSize,
 		&i.Graphs,
+		&i.Crt,
 	)
 	return i, err
 }
@@ -523,9 +524,9 @@ func (q *Queries) RevokeUserCliTokens(ctx context.Context, githubUserID int64) e
 }
 
 const setPreferences = `-- name: SetPreferences :exec
-INSERT INTO user_preferences (github_user_id, theme, layout, theme_id, text_size, graphs) VALUES (?, ?, ?, ?, ?, ?)
+INSERT INTO user_preferences (github_user_id, theme, layout, theme_id, text_size, graphs, crt) VALUES (?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (github_user_id) DO UPDATE SET theme = excluded.theme, layout = excluded.layout, theme_id = excluded.theme_id,
-    text_size = excluded.text_size, graphs = excluded.graphs, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+    text_size = excluded.text_size, graphs = excluded.graphs, crt = excluded.crt, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
 `
 
 type SetPreferencesParams struct {
@@ -535,6 +536,7 @@ type SetPreferencesParams struct {
 	ThemeID      string
 	TextSize     int64
 	Graphs       string
+	Crt          string
 }
 
 func (q *Queries) SetPreferences(ctx context.Context, arg SetPreferencesParams) error {
@@ -545,6 +547,7 @@ func (q *Queries) SetPreferences(ctx context.Context, arg SetPreferencesParams) 
 		arg.ThemeID,
 		arg.TextSize,
 		arg.Graphs,
+		arg.Crt,
 	)
 	return err
 }
