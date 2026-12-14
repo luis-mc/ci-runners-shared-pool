@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 20:25 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 20:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,9 +18,9 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-165
-  R165 ci :active, r165p0, 2026-12-14T19:52, 2026-12-14T20:30
-  R165 merge :r165p1, 2026-12-14T20:30, 2026-12-14T20:32
-  R165 install :r165p2, 2026-12-14T20:32, 2026-12-14T20:50
+  R165 ci :done, r165p0, 2026-12-14T19:52, 2026-12-14T20:30
+  R165 merge :done, r165p1, 2026-12-14T20:30, 2026-12-14T20:32
+  R165 install :active, r165p2, 2026-12-14T20:32, 2026-12-14T20:50
   R165 Live :milestone, r165m, 2026-12-14T20:50, 0m
   section RELEASE-166
   R166 agents :done, r166p0, 2026-12-14T16:22, 2026-12-14T18:00
@@ -40,7 +40,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~20:50**</sub> | <sub>[PR #1039](https://github.com/luis-mc/ci-runners-shared-pool/pull/1039)</sub> | <sub>—</sub> |
 
-**RELEASE-165 CI as of 20:25 UTC** · CI 6 workflows: 1 failed, 5 passed
+**RELEASE-165 CI as of 20:35 UTC** · CI 6 workflows: 1 failed, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -53,9 +53,9 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>19:52</sub> | <sub>20:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>20:30</sub> | <sub>20:32</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>20:32</sub> | <sub>20:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>19:52</sub> | <sub>20:30</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>20:30</sub> | <sub>20:32</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>20:32</sub> | <sub>20:50</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
