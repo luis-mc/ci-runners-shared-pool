@@ -1425,6 +1425,7 @@ One word set for the button at the end of a table row. The guard reads this tabl
 | Apply to all machines | Row action of a setting row (Machines, Default settings; prototype D306): writes the default into every machine, and asks first which machines to overwrite when some differ. A press. Admin only (busy word: Applying). CRSP767. |
 | I did this, check again | Row action of a problem crsp cannot fix by itself, when no page fixes it (Doctor, Machines Issues; LOOK237): runs the check again. A press. Admin only (busy word: Checking). |
 | Open Runners, Open Machines, Open Repositories, Open Pool configuration, Open Shared services, Open Settings | Row action of a problem crsp cannot fix by itself (Doctor, Machines Issues; LOOK237): opens the page where it is fixed. The page's name follows *Open*. A press that opens the page. |
+| Turn on, Turn off | Row action of a repository (Pool Repositories, Setup Repositories; LOOK353): Turn on opens the Turn on wizard for a repository the pool does not serve (a link); Turn off, quiet and never danger, opens the Turn off wizard for one it serves (a press). Admin only. |
 
 ## Jobs redesign words (LOOK40, concept A, owner decisions of 20 Nov 2026; feature ci-run-insights)
 

@@ -2,7 +2,7 @@
 // sees: its state, where its jobs run, and one button for each state: Fix, Turn on or a quiet Turn off (which opens the
 // short Turn off wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
 // LOOK328: the quiet GitHub access link under the list. LOOK331: the search, the filter and the list share the frame
-// of the Pool views. D578 gap: the console's own list (turn several on or off at once, repair, the App, organisation
+// of the Pool views. D578 (no prototype pattern): the console's own list (turn several on or off at once, repair, the App, organisation
 // pools, the GitHub sync notes) and the one primary Add a repository have no prototype pattern; they stay (the bar
 // above the More section, the More section at the end).
 import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
