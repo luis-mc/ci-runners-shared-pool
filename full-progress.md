@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 08:47 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 08:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -76,8 +76,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP810`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec ~09:20</sub> | <sub>—</sub> |
-| <sub>`CRSP812`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>14 Dec ~09:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+| <sub>`CRSP810`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec ~09:20</sub> | <sub>CI 6 workflows: 2 running, 4 passed</sub> |
+| <sub>`CRSP812`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>14 Dec ~09:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP809`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~09:20</sub> | <sub>—</sub> |
 
 </details>
@@ -312,7 +312,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (25)
+## Shipped in the last 48 hours (19)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -338,12 +338,6 @@ gantt
 | <sub>`OPS104`</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>OPS115</sub> | <sub>13 Dec 09:50</sub> |
 | <sub>`OPS105`</sub> | <sub>Flaky in CI: webhooks_off Go test and ux turn-on (stress) e2e</sub> | <sub>OPS115</sub> | <sub>13 Dec 09:50</sub> |
 | <sub>`OPS106`</sub> | <sub>Apply luismc plugin config delivery 1.98, docs 2.49, setup 1.29</sub> | <sub>OPS115</sub> | <sub>13 Dec 09:50</sub> |
-| <sub>`LOOK340`</sub> | <sub>Port release A: shared UI parts + console data layer (nothing visible)</sub> | <sub>RELEASE-156</sub> | <sub>12 Dec 08:53</sub> |
-| <sub>`LOOK344`</sub> | <sub>A4 port tokens, themes and design-system next-version</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:53</sub> |
-| <sub>`LOOK345`</sub> | <sub>A5 port console data layer (crsp/common model, words, paths)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:53</sub> |
-| <sub>`LOOK341`</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
-| <sub>`LOOK342`</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
-| <sub>`LOOK343`</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
 
 </details>
 
