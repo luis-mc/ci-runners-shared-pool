@@ -263,20 +263,42 @@ const hex = (n: number): string =>
   Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
 
 function installCommands(code: string): Schemas['InstallCommands'] {
+  // Owner 14 Dec (CRSP818): a new machine has no crsp yet, so each pasted command
+  // first downloads the agent installer from the controller, checks its SHA-256,
+  // installs crsp when it is missing, then joins. Same shape as the controller's
+  // own wrap (machines manualInstall).
   const base = 'pool.lan:8461';
   const pin = '0'.repeat(64);
-  const arg = `--controller ${base} --pin ${pin} --join ${code}`;
+  const sha = 'a3f1'.repeat(16);
+  const join = `agent install --controller ${base} --fingerprint ${pin} --join-code ${code}`;
+  const unix = (asset: string, check: string) =>
+    [
+      'command -v crsp >/dev/null || {',
+      `  curl -fsSL -o /tmp/crsp-agent.tar.gz 'https://${base}/downloads/${asset}' &&`,
+      `  echo '${sha}  /tmp/crsp-agent.tar.gz' | ${check} -c - &&`,
+      '  tar xzf /tmp/crsp-agent.tar.gz -C /tmp && sudo sh /tmp/crsp-agent/install.sh',
+      '} &&',
+      `sudo crsp ${join}`,
+    ].join('\n');
+  const windows = [
+    "$crsp = Join-Path $env:ProgramFiles 'crsp\\crsp.exe'",
+    'if (-not (Test-Path $crsp)) {',
+    "  $zip = Join-Path $env:TEMP 'crsp-agent.zip'",
+    `  Invoke-WebRequest -UseBasicParsing -Uri 'https://${base}/downloads/CrspAgent-win-x64.zip' -OutFile $zip`,
+    `  if ((Get-FileHash -Algorithm SHA256 $zip).Hash.ToLower() -ne '${sha}') { throw 'the download does not match its SHA-256; nothing was installed' }`,
+    '  Expand-Archive -Force $zip "$env:TEMP\\crsp-agent-setup"',
+    '  & "$env:TEMP\\crsp-agent-setup\\crsp-agent\\install.ps1"',
+    '}',
+    `& $crsp ${join}`,
+  ].join('\n');
   return {
     controller_address: 'pool.lan',
     agent_port: 8461,
     cert_sha256: pin,
     items: [
-      { os: 'linux', command: `curl -fsSL https://${base}/install.sh | sudo sh -s -- ${arg}` },
-      { os: 'macos', command: `curl -fsSL https://${base}/install.sh | sudo sh -s -- ${arg}` },
-      {
-        os: 'windows',
-        command: `iwr https://${base}/install.ps1 -UseBasicParsing | iex; Install-Crsp ${arg}`,
-      },
+      { os: 'linux', command: unix('CrspAgent-linux-x64.tar.gz', 'sha256sum') },
+      { os: 'macos', command: unix('CrspAgent-macos-arm64.tar.gz', 'shasum -a 256') },
+      { os: 'windows', command: windows },
     ],
   };
 }
