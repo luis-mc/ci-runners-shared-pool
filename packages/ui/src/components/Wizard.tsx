@@ -56,7 +56,7 @@ export type WizardStepsVariant = 'bar' | 'list' | 'rail';
 /** One line of the wizard's progress list: what each part of the work is doing. */
 export interface WizardProgressRow {
   name: string;
-  status: 'done' | 'active' | 'later' | 'failed';
+  status: 'done' | 'active' | 'later' | 'failed' | 'skipped';
   /** One more line of words: the reason of a failed row, or what an active row is doing (CRSP497). */
   detail?: string | undefined;
 }
@@ -70,6 +70,7 @@ export const WIZARD_PROGRESS: Record<
   active: { glyph: '▍', word: 'working' },
   later: { glyph: '○', word: 'waiting' },
   failed: { glyph: '✕', word: 'failed' },
+  skipped: { glyph: '–', word: 'skipped' },
 };
 
 export interface WizardPrimary {
@@ -79,6 +80,8 @@ export interface WizardPrimary {
   busyLabel?: string | undefined;
   disabled?: boolean | undefined;
   reason?: string | undefined;
+  /** `danger` for a step that deletes something (the Confirm of a removal). */
+  kind?: 'danger' | undefined;
 }
 
 export interface WizardProps {
@@ -225,7 +228,7 @@ export function Wizard(p: WizardProps) {
   } else if (p.phase === 'running') {
     primary = (
       <Button
-        kind={kind}
+        kind={p.primary.kind ?? kind}
         part={p.embedded ? 'primary' : undefined}
         busy
         busyLabel={p.primary.busyLabel ?? 'Working'}
@@ -276,7 +279,7 @@ export function Wizard(p: WizardProps) {
   } else {
     primary = (
       <Button
-        kind={kind}
+        kind={p.primary.kind ?? kind}
         part={p.embedded ? 'primary' : undefined}
         onPress={p.primary.onPress}
         disabled={p.primary.disabled}

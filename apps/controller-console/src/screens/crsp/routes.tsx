@@ -97,6 +97,12 @@ const RunnerPage = later(
     heading: 'Runner',
   },
 );
+const RemoveRunnerPage = later(
+  () => import('./setup/runners/RemoveRunnerPage').then((m) => m.RemoveRunnerPage),
+  {
+    heading: 'Remove a runner',
+  },
+);
 const SharedServicesPage = later(
   () => import('./setup/shared/SharedServicesPage').then((m) => m.SharedServicesPage),
   { heading: 'Shared services' },
@@ -203,6 +209,7 @@ export const crspRoutes = (
     <Route path="runs/:runId/jobs/:jobId" element={<RunPage />} />
     <Route path="pool" element={<RepositoriesPage />} />
     <Route path="pool/repositories" element={<RepositoriesPage />} />
+    <Route path="pool/repositories/issues" element={<RepositoriesPage />} />
     <Route path="pool/repositories/add" element={<AddRepositoryPage />} />
     <Route path="pool/repositories/change" element={<ChangePoolPage />} />
     <Route path="pool/repositories/turn-on" element={<TurnOnPoolPage />} />
@@ -224,6 +231,7 @@ export const crspRoutes = (
     <Route path="pool/runners/add" element={<AddRunnersPage />} />
     <Route path="pool/runners/issues" element={<RunnersPage />} />
     <Route path="pool/runners/:id" element={<RunnerPage />} />
+    <Route path="pool/runners/:id/remove" element={<RemoveRunnerPage />} />
     <Route path="pool/shared" element={<SharedServicesPage />} />
     <Route path="pool/shared/github" element={<GithubPage />} />
     <Route path="pool/shared/github/rename" element={<PoolRenamePage />} />

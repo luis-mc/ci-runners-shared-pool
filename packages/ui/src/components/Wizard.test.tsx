@@ -198,6 +198,46 @@ describe('Wizard progress list', () => {
   });
 });
 
+// CRSP809 (D626): a step that was skipped has its own glyph and word, and a primary can be `danger`.
+describe('Wizard skipped step and danger primary', () => {
+  it('draws a skipped row with its glyph and the word skipped', () => {
+    draw('running', 'bar', {
+      progressList: [
+        { name: 'Stop new jobs', status: 'done' },
+        { name: 'Unregister', status: 'skipped' },
+      ],
+    });
+    const rows = [
+      ...screen.getByRole('list', { name: 'Progress' }).querySelectorAll('li'),
+    ];
+    expect(rows.map((li) => li.textContent)).toEqual([
+      '✓Stop new jobsdone',
+      '–Unregisterskipped',
+    ]);
+    expect(rows[1]?.getAttribute('data-status')).toBe('skipped');
+  });
+  it('draws the primary as danger when asked, ready and while it runs, and as primary otherwise', () => {
+    for (const state of ['ready-to-review', 'running']) {
+      cleanup();
+      draw(state, 'bar', {
+        primary: {
+          label: 'Remove',
+          busyLabel: 'Removing',
+          onPress: () => undefined,
+          kind: 'danger',
+        },
+      });
+      const b = screen.getByRole('button', { name: /^Remov/ });
+      expect(b.getAttribute('data-kind')).toBe('danger');
+    }
+    cleanup();
+    draw('ready-to-review', 'bar');
+    expect(
+      screen.getByRole('button', { name: 'Add runners' }).getAttribute('data-kind'),
+    ).toBe('primary');
+  });
+});
+
 describe('Wizard picture slot', () => {
   it('shows the picture once the wizard is done, decorative, and not before', () => {
     for (const s of ['first-run', 'running', 'failed', 'stopped']) {
