@@ -17,14 +17,17 @@ import {
   TextLink,
   type Column,
 } from '@crsp/ui';
-import { useEffect, useLayoutEffect, useState } from 'react';
-import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad } from '../../api/hooks';
 import { useSession } from '../../auth/session';
 import { useVersion } from '../../live/LiveProvider';
 import { TIMING } from '../../timing';
 import { Load } from '../common';
 import { needsYes, type Plan } from '../repositories/plans';
+import { RUNNERS_PATH } from '../crsp/common/paths';
+import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { canPause, runnerStatus } from './Runners';
 
 type Machine = Schemas['Machine'];
@@ -45,23 +48,20 @@ export function roomFor(count: number): number {
   return Math.max(MAX_RUNNERS - count, 0);
 }
 
-/** Pause or resume, drain and remove one runner; Remove asks in place and Escape closes the question (UX-46). */
+/** Pause or resume, drain and remove one runner; Remove opens the removal wizard (CRSP809, D626). */
 export function RunnerActions({
   r,
   admin,
   why,
   onChanged,
-  onRemoved,
 }: {
   r: Runner;
   admin: boolean;
   why: string | undefined;
   onChanged: () => void;
-  /** Called instead of `onChanged` once the runner is removed (the runner page leaves for the list). */
-  onRemoved?: (() => void) | undefined;
 }) {
   const client = useClient();
-  const [confirm, setConfirm] = useState(false);
+  const navigate = useNavigate();
   // CRSP712: a paused runner has the state `paused`; `stopped` is a stopped service, a different state.
   const paused = r.state === 'paused';
   const mayPause = r.managed && r.kind === 'persistent';
@@ -75,91 +75,51 @@ export function RunnerActions({
     await unwrap(client.POST(path[what], { params: { path: { runnerId: r.id } } }));
     onChanged();
   });
-  const remove = useCommand(async () => {
-    try {
-      await unwrap(
-        client.DELETE('/api/v1/runners/{runnerId}', {
-          params: { path: { runnerId: r.id }, query: { confirm: true } },
-        }),
-      );
-    } catch (e) {
-      // Already gone is what the person asked for.
-      if (!(e instanceof ApiError && e.code === 'not_found')) throw e;
-    }
-    setConfirm(false);
-    (onRemoved ?? onChanged)();
-  });
-  // A layout effect: Escape is heard from the moment the question shows.
-  useLayoutEffect(() => {
-    if (!confirm) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setConfirm(false);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [confirm]);
   const off = !admin;
-  const error = act.error ?? remove.error;
+  const removing = r.removal !== undefined && r.removal.state !== 'done';
   return (
     <Stack gap="tight">
-      {confirm ? (
-        <Cluster>
-          <Text>{`Remove ${r.name}?`}</Text>
+      <Cluster>
+        {paused ? (
           <Button
-            kind="danger"
-            onPress={() => void remove.run()}
-            busy={remove.busy}
-            busyLabel="Removing"
+            onPress={() => void act.run('resume')}
+            busy={act.busy}
+            busyLabel="Resuming"
+            disabled={off}
+            reason={why}
           >
-            Remove
+            Resume
           </Button>
-          <Button onPress={() => setConfirm(false)} disabled={remove.busy}>
-            Cancel
-          </Button>
-        </Cluster>
-      ) : (
-        <Cluster>
-          {paused ? (
-            <Button
-              onPress={() => void act.run('resume')}
-              busy={act.busy}
-              busyLabel="Resuming"
-              disabled={off}
-              reason={why}
-            >
-              Resume
-            </Button>
-          ) : mayPause ? (
-            <Button
-              onPress={() => void act.run('pause')}
-              busy={act.busy}
-              busyLabel="Pausing"
-              disabled={off || !canPause(r)}
-              reason={off ? why : !canPause(r) ? 'It is not online.' : undefined}
-            >
-              Pause
-            </Button>
-          ) : null}
+        ) : mayPause ? (
           <Button
-            onPress={() => void act.run('drain')}
-            disabled={off || leaving}
-            reason={off ? why : leaving ? 'It is already draining.' : undefined}
+            onPress={() => void act.run('pause')}
+            busy={act.busy}
+            busyLabel="Pausing"
+            disabled={off || !canPause(r)}
+            reason={off ? why : !canPause(r) ? 'It is not online.' : undefined}
           >
-            Drain
+            Pause
           </Button>
-          <Button
-            onPress={() => setConfirm(true)}
-            disabled={off || r.state === 'removing'}
-            reason={
-              off ? why : r.state === 'removing' ? 'It is being removed.' : undefined
-            }
-          >
-            Remove
-          </Button>
-        </Cluster>
-      )}
-      {error ? (
-        <Message tone="problem">{`Could not change ${r.name}. ${error}`}</Message>
+        ) : null}
+        <Button
+          onPress={() => void act.run('drain')}
+          disabled={off || leaving}
+          reason={off ? why : leaving ? 'It is already draining.' : undefined}
+        >
+          Drain
+        </Button>
+        <Button
+          onPress={() =>
+            void navigate(`${RUNNERS_PATH}/${encodeURIComponent(r.id)}/remove`)
+          }
+          disabled={off}
+          reason={why}
+        >
+          {removing ? RW.open : 'Remove'}
+        </Button>
+      </Cluster>
+      {act.error ? (
+        <Message tone="problem">{`Could not change ${r.name}. ${act.error}`}</Message>
       ) : null}
     </Stack>
   );
