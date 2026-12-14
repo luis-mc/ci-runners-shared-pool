@@ -330,16 +330,28 @@ try {
 }
 ` + stayedUp
 
+	// scriptStopService asks the service to stop and returns at once; crsp
+	// waits for it, bounded. Stop-Service -Force waits without end for a service
+	// that hangs in stop pending, so it is not used. Prints service-gone,
+	// service-stopped or stop-requested. Needs CRSP_SERVICE.
 	scriptStopService = scriptHeader + `
+# Ask for the stop and return: Stop-Service -Force waits without end on a hung service.
 $svc = Get-Service -Name $env:CRSP_SERVICE -ErrorAction SilentlyContinue
-if ($svc -and $svc.Status -ne 'Stopped') { Stop-Service -Name $env:CRSP_SERVICE -Force }
+if (-not $svc) {
+    Write-Output 'service-gone'
+} elseif ($svc.Status -eq 'Stopped') {
+    Write-Output 'service-stopped'
+} else {
+    try { $svc.Stop() } catch { $null = $_ }
+    Write-Output 'stop-requested'
+}
 `
 
-	// scriptDeleteService removes the service entry; safe when it is gone.
+	// scriptDeleteService removes the service entry; safe when it is gone. The
+	// caller stops the service first (stopServiceBounded).
 	scriptDeleteService = scriptHeader + `
 $svc = Get-CimInstance -ClassName Win32_Service -Filter ("Name='" + $env:CRSP_SERVICE.Replace("'", "''") + "'") -ErrorAction SilentlyContinue
 if ($svc) {
-    if ($svc.State -ne 'Stopped') { Stop-Service -Name $env:CRSP_SERVICE -Force }
     $r = Invoke-CimMethod -InputObject $svc -MethodName Delete
     if ($r.ReturnValue -ne 0 -and $r.ReturnValue -ne 16) { throw "deleting the service failed with code $($r.ReturnValue)" }
 }
