@@ -1,0 +1,91 @@
+// LOOK368: the controller answers the runner model needs (RES23 D87 to D96). None of these paths is in the contract
+// types yet, so the calls go through an untyped view of the client (as LOOK365 did); remove the cast once the contract
+// has them. The fake controller is `demo/proto/runnerModel.ts`.
+import type { ApiClient } from '@snap/contract';
+import { unwrap } from '../../api/api';
+import type { ModelWait, SizeName, System } from './words';
+
+/** GET /api/v1/machines/{id}/jobs-model: how this machine runs each system's jobs and what its CI budget holds. */
+export interface MachineJobsModel {
+  machine_id: string;
+  systems: {
+    os: System;
+    /** container: a fresh container per job (D87); kept: a kept runner, cleaned between jobs. */
+    how: 'container' | 'kept';
+    /** Linux on a machine without Docker keeps its runner on the machine. */
+    no_docker?: boolean;
+    /** Kept runners of this system on the machine, and their one size. */
+    kept?: { count: number; size: SizeName };
+  }[];
+  budget: {
+    cpus: number;
+    memory_gb: number;
+    basis: 'measured' | 'measuring';
+    recommended?: { cpus: number; memory_gb: number };
+    hours_left?: number;
+  };
+  slots: number;
+  capacity: {
+    cpus: { used: number; reserved: number; free: number };
+    memory_gb: { used: number; reserved: number; free: number };
+  };
+  reserved_idle: { cpus: number; memory_gb: number };
+  /** D91: Docker answers on the machine, and whether Linux jobs run in containers there. */
+  docker: boolean;
+  linux_containers: boolean;
+  recycle: { jobs: number; days: number };
+}
+
+/** One line of the Review of Turn on (D90, D96). */
+export type ReviewItem =
+  | {
+      id: string;
+      kind: 'linux';
+      jobs: number;
+      sizes: { size: SizeName; jobs: number }[];
+      machine?: { id: string; name: string };
+      up_to: number;
+    }
+  | {
+      id: string;
+      kind: 'add_kept';
+      jobs: number;
+      os: System;
+      size: SizeName;
+      machines: { id: string; name: string }[];
+    }
+  | { id: string; kind: 'kept_ready'; jobs: number; os: System; machine: string }
+  | { id: string; kind: 'no_machine' | 'public_kept'; jobs: number; os: System }
+  | { id: string; kind: 'hosted_label'; jobs: number; label: string }
+  | { id: string; kind: 'cant_tell'; jobs: number; what: string };
+
+export interface PoolReview {
+  repository_id: number;
+  full_name: string;
+  visibility: 'public' | 'private';
+  items: ReviewItem[];
+  /** The answers kept so far: a tick per item id, and the machine of each kept runner to add. */
+  choices: { ticked: Record<string, boolean>; machine: Record<string, string> };
+}
+
+export interface KeptRunnerSettings {
+  recycle_jobs: number;
+  recycle_days: number;
+  warm: Record<'windows' | 'macos', number>;
+}
+
+/** The prototype field a waiting job carries next to `wait_reason`: the one ranked reason of RES23 Q13. */
+export interface WithModelWait {
+  wait_model?: ModelWait;
+}
+
+type Loose = {
+  GET: (path: string, init?: unknown) => never;
+  PUT: (path: string, init?: unknown) => never;
+};
+
+export const modelGet = <T>(client: ApiClient, path: string, signal?: AbortSignal) =>
+  unwrap<T>((client as unknown as Loose).GET(path, signal ? { signal } : undefined));
+
+export const modelPut = <T>(client: ApiClient, path: string, body: unknown) =>
+  unwrap<T>((client as unknown as Loose).PUT(path, { body }));

@@ -1,5 +1,6 @@
 // Repositories (web-console 4.3, R5.21): list with search and filters, selection, turn the pool on or off,
 // and the policy of one repository.
+import { HOW_LINE, MODEL_WORDS } from '../runnermodel/words';
 import {
   ActionBar,
   Button,
@@ -9,7 +10,6 @@ import {
   ErrorSummary,
   Facts,
   FactGrid,
-  ChoiceField,
   LinkButton,
   Message,
   NumberField,
@@ -44,9 +44,7 @@ import { later } from '../lazy';
 import {
   ANY_RUNNER_WARNING,
   NO_CAPACITY,
-  kindChoices,
   kindSelection,
-  runnerKindText,
   type KindSelection,
 } from './runnerKinds';
 import {
@@ -590,6 +588,9 @@ function RepositoryBody({
   const [forks, setForks] = useState(p.allow_fork_pull_requests);
   const [jobDb, setJobDb] = useState(p.job_database ?? false);
   const [kinds, setKinds] = useState<KindSelection>(kindSelection(p));
+  // LOOK368 (D87): Linux jobs run in a fresh container each time; a private repository may keep caches between jobs.
+  const savedCaches = (p as { linux_keep_caches?: boolean }).linux_keep_caches ?? false;
+  const [caches, setCaches] = useState(savedCaches);
   const [hosted, setHosted] = useState<HostedState>(() => hostedStart(r));
   const startPackages = (p.extra_packages ?? []).join('\n');
   const [packages, setPackages] = useState(startPackages);
@@ -610,8 +611,9 @@ function RepositoryBody({
       allow_fork_pull_requests: forks,
       ...(jobDb !== (p.job_database ?? false) ? { job_database: jobDb } : {}),
       ...(kinds !== kindSelection(p) ? { runner_kinds: kinds } : {}),
+      ...(caches !== savedCaches ? { linux_keep_caches: caches } : {}),
     }),
-    [labels, groups, max, priority, forks, jobDb, kinds, p],
+    [labels, groups, max, priority, forks, jobDb, kinds, caches, savedCaches, p],
   );
   const diff = {
     labels: labels !== p.labels.join(', '),
@@ -621,6 +623,7 @@ function RepositoryBody({
     forks: forks !== p.allow_fork_pull_requests,
     jobDb: jobDb !== (p.job_database ?? false),
     kinds: kinds !== kindSelection(p),
+    caches: caches !== savedCaches,
     hosted: hostedChanged(hosted, hostedStart(r)),
     packages: packages !== startPackages,
   };
@@ -632,6 +635,7 @@ function RepositoryBody({
     diff.forks ||
     diff.jobDb ||
     diff.kinds ||
+    diff.caches ||
     diff.hosted;
   const packagesChanged = diff.packages;
   const changeCount = Object.values(diff).filter(Boolean).length;
@@ -644,6 +648,7 @@ function RepositoryBody({
     setForks(p.allow_fork_pull_requests);
     setJobDb(p.job_database ?? false);
     setKinds(kindSelection(p));
+    setCaches(savedCaches);
     setHosted(hostedStart(r));
     setPackages(startPackages);
     setErrors([]);
@@ -863,7 +868,16 @@ function RepositoryBody({
                 ]
               : []),
             { name: 'Jobs go to', value: <WhereJobsGo r={r} /> },
-            { name: 'Runner type', value: runnerKindText(r.policy) },
+            {
+              name: MODEL_WORDS.howTitle,
+              value: (
+                <Stack>
+                  <Text>{caches && r.visibility !== 'public' ? MODEL_WORDS.keepCachesOn : HOW_LINE.linux}</Text>
+                  <Text>{HOW_LINE.windows}</Text>
+                  <Text>{HOW_LINE.macos}</Text>
+                </Stack>
+              ),
+            },
             { name: 'Why', value: routingWhy(r) },
             ...(r.pool_on
               ? [
@@ -947,17 +961,19 @@ function RepositoryBody({
                 changed={diff.jobDb}
                 onChange={setJobDb}
               />
-              <ChoiceField
-                label="Runner type"
-                help="Which runners take this repository's jobs."
-                value={kinds}
-                changed={diff.kinds}
-                onChange={(v) => setKinds(v as KindSelection)}
-                choices={kindChoices(r)}
-              />
-              {kinds === 'any_runner' && r.visibility === 'public' ? (
-                <Message tone="needs-you">{ANY_RUNNER_WARNING}</Message>
-              ) : null}
+              {/* LOOK368 (D87, D88, D96): no Runner type question. A private repository may keep its Linux caches
+                  between jobs (advanced opt-in, never preselected); a public one always gets a fresh container. */}
+              {r.visibility === 'public' ? (
+                <Message tone="note">{MODEL_WORDS.publicNoKeep}</Message>
+              ) : (
+                <CheckRow
+                  label={MODEL_WORDS.keepCaches}
+                  help={MODEL_WORDS.keepCachesHelp}
+                  checked={caches}
+                  changed={diff.caches}
+                  onChange={setCaches}
+                />
+              )}
               {r.pool_on && r.ephemeral_capacity === false ? (
                 <Message
                   tone="needs-you"

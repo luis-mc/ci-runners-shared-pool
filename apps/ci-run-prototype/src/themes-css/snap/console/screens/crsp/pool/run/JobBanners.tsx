@@ -8,8 +8,28 @@ import type { Schemas } from '../../../../api/api';
 import { WAITS, waitId, waitSentence } from '../../../jobs/jobWords';
 import { waitAction } from '../../../jobs/WhyItWaits';
 import { RUN_WORDS } from '../../common/runPageWords';
+import type { WithModelWait } from '../../../runnermodel/api';
+import { MODEL_WORDS, modelWait, type ModelWait } from '../../../runnermodel/words';
 
 type JobDetail = Schemas['JobDetail'];
+
+/** LOOK368 (RES23 Q13): where the one action of a runner-model wait goes; `undefined` only tells the person to wait. */
+function modelTarget(w: ModelWait, job: JobDetail): string | undefined {
+  const repo = `/pool/repositories/${job.repository}`;
+  switch (w.id) {
+    case 'no_system':
+    case 'public_kept':
+      return `${repo}#hosted-fallback`;
+    case 'no_label':
+      return `${repo}#runs-on-pr`;
+    case 'too_large':
+      return '/pool/machines';
+    case 'offline':
+      return `/pool/machines/${w.machine_id}`;
+    case 'busy':
+      return undefined;
+  }
+}
 
 /** The server's line says "Waits for a runner" for a busy pool; the timeline row says that, so the banner uses the reason's own sentence. */
 function sentenceOf(job: JobDetail): string {
@@ -21,6 +41,25 @@ export function WaitingNote({ job }: { job: JobDetail }) {
   const navigate = useNavigate();
   const [said, setSaid] = useState('');
   const waiting = job.state === 'queued' && job.wait_reason !== undefined;
+  // LOOK368 (RES23 Q13): one plain reason from the ranked list, with its one action.
+  const model = (job as JobDetail & WithModelWait).wait_model;
+  if (waiting && model) {
+    const w = modelWait(model);
+    const to = modelTarget(model, job);
+    return (
+      <Message tone="needs-you" dismissible={false}>
+        {RUN_WORDS.waiting}: {w.sentence}{' '}
+        <Button
+          onPress={() =>
+            to ? void navigate(to) : setSaid(MODEL_WORDS.busyDone)
+          }
+        >
+          {w.next}
+        </Button>{' '}
+        {said}
+      </Message>
+    );
+  }
   if (waiting) {
     const w = WAITS[waitId(job.wait_reason)];
     const url = job.html_url?.startsWith('https://') ? job.html_url : undefined;

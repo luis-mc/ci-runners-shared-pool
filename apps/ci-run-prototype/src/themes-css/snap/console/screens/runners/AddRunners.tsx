@@ -1,6 +1,9 @@
 // The "Add runners" wizard (web-console 4.5, R5.23, R5.19): Runners, Review, Registering,
 // Done. Only machines whose system matches the chosen one can be picked; the others are greyed with the reason
 // (UX-38). The stored plan id is in the address (?plan=).
+// LOOK368 (D88, D89): no Type question. Add runners is only for kept Windows and macOS runners: Linux jobs need no
+// runners (a fresh container each time), so Linux is greyed with its reason. Each system shows its one plain line, and
+// a kept runner has one size (the only size picked at add time, RES23 Q2).
 import {
   BulletList,
   Button,
@@ -35,16 +38,13 @@ import {
 import { POOL_PATH } from '../crsp/common/paths';
 import { PullingStep, ReadyMadeLine } from '../registry/PullingStep';
 import { planNotes, planPhases, useLiveLog } from '../liveLog';
-import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
-  chooseKind,
   isStorageProblem,
-  KIND_HELP,
-  KIND_NAMES,
   plainProblem,
   sentence,
   type Kind,
 } from './kinds';
+import { HOW_LINE, MODEL_WORDS, SIZE_WORD, type SizeName } from '../runnermodel/words';
 import {
   FIT_HELP,
   FIT_LABEL,
@@ -68,14 +68,14 @@ interface RunnerFit {
   short?: keyof typeof FIT_SHORT;
   frees?: (keyof typeof FIT_FREES)[];
 }
-/** The runner size the page asks about; the page has no size field yet. */
-const FIT_SIZE = 'medium';
+/** LOOK368: the sizes a kept runner can have; the first value is medium (RES23 Q2). */
+const SIZES: readonly SizeName[] = ['small', 'medium', 'large'];
 
 const STEPS = ['Runners', 'Review', 'Registering', 'Done'] as const;
 
 /** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
 export const ADD_RUNNERS_GUIDE = [
-  'Choose the machine, the system and how many runners. Nothing changes yet.',
+  'Choose the system, the machine, the size and how many kept runners. Nothing changes yet.',
   'Check the runners that will be added, then say yes.',
   'crsp starts the runners on the machine and registers them with GitHub. Your code and workflows are not touched.',
 ] as const;
@@ -99,10 +99,6 @@ export { sentence };
 const NOT_ALLOWED =
   'The container backend is not allowed on this machine. Linux runners here need it.';
 const NO_STEPS = 'Nothing would be added with these choices. Change them and try again.';
-
-function crossesTo(m: Schemas['Machine'], os: OS): boolean {
-  return m.os !== os && machineSupports(m, os);
-}
 
 const CRSP_RUNS_ON: Record<OS, string> = {
   linux: 'CRSP_RUNS_ON_LINUX',
@@ -160,8 +156,9 @@ export function AddRunnersWizard() {
     setCountValue(n);
   };
   const [fit, setFit] = useState<RunnerFit | undefined>(undefined);
-  // The kind the user picked; until then the D94(b) default stands. Keep dependencies is for a persistent runner.
-  const [kindPick, setKindPick] = useState<Kind | undefined>(undefined);
+  // LOOK368 (D88): no Type question; every runner added here is kept (Windows, macOS) and has one size.
+  const [size, setSize] = useState<SizeName>('medium');
+  const [linuxAsked, setLinuxAsked] = useState(false);
   const [keepDeps, setKeepDeps] = useState(true);
   const [labels, setLabelsText] = useState('self-hosted');
   // Labels follow the repository's own variables until the user writes their own (finding 12).
@@ -235,26 +232,19 @@ export function AddRunnersWizard() {
         const kept = m.items.find((x) => x.id === params.get('machine'));
         // A need that names a system and no machine takes the first machine that runs that system (CRSP498).
         const askedOs = ['linux', 'windows', 'macos'].find((x) => x === params.get('os'));
+        // LOOK368 (D89): Linux needs no runners; a Linux ask opens on the first kept system a machine runs.
+        if (askedOs === 'linux') setLinuxAsked(true);
+        const keptOs = (o: string | undefined) => (o === 'windows' || o === 'macos' ? o : undefined);
         const first =
           kept ??
-          (askedOs
+          (keptOs(askedOs)
             ? m.items.find((x) => machineSupports(x, askedOs as OS))
             : undefined) ??
-          m.items.find((x) => machineSupports(x, 'linux')) ??
+          m.items.find((x) => x.os === 'windows' || x.os === 'macos') ??
           m.items[0];
         if (first) {
-          const keptOs = ['linux', 'windows', 'macos'].find(
-            (x) => x === params.get('os'),
-          );
-          setOs(
-            kept && keptOs
-              ? (keptOs as OS)
-              : !kept && keptOs && machineSupports(first, keptOs as OS)
-                ? (keptOs as OS)
-                : machineSupports(first, 'linux')
-                  ? 'linux'
-                  : first.os,
-          );
+          const kos = keptOs(askedOs);
+          setOs(kos && machineSupports(first, kos) ? kos : first.os === 'linux' ? 'windows' : first.os);
           setMachineId(first.id);
           // A need from the repository page opens this wizard with its system, machine, count and labels as first
           // values; the user changes any of them (CRSP498).
@@ -263,9 +253,9 @@ export function AddRunnersWizard() {
             setLabelsText(askedLabels);
             setLabelsEdited(true);
           }
-          const keptKind = params.get('kind');
-          if (kept && (keptKind === 'persistent' || keptKind === 'ephemeral'))
-            setKindPick(keptKind);
+          const keptSize = params.get('size');
+          if (keptSize === 'small' || keptSize === 'medium' || keptSize === 'large')
+            setSize(keptSize);
           const keptCount = Number(params.get('count'));
           if (kept && Number.isInteger(keptCount) && keptCount >= 1) {
             countSet.current = true;
@@ -315,7 +305,7 @@ export function AddRunnersWizard() {
   }, [wanted, labelsEdited]);
   const supports = (m: Schemas['Machine']) => machineSupports(m, os);
   const picked = machines.find((m) => m.id === machineId);
-  const choice = chooseKind(picked, os, repos, kindPick);
+  const choice: { kind: Kind; none: boolean } = { kind: 'persistent', none: false };
   // The room of the machine for this system, type and size, read again when one of them changes (LOOK365).
   useEffect(() => {
     if (!machineId || !picked || !supports(picked)) {
@@ -329,7 +319,7 @@ export function AddRunnersWizard() {
       ask.GET('/api/v1/machines/{machineId}/runner-fit', {
         params: {
           path: { machineId },
-          query: { os, kind: choice.kind, size: FIT_SIZE },
+          query: { os, kind: choice.kind, size },
         },
       }),
     )
@@ -343,12 +333,12 @@ export function AddRunnersWizard() {
     return () => {
       on = false;
     };
-  }, [client, machineId, os, choice.kind, picked?.id]);
+  }, [client, machineId, os, choice.kind, size, picked?.id]);
   const room = fit?.known ? fit.fits_more : undefined;
   const overRoom = room !== undefined && count > room;
   const overText_ =
     overRoom && room >= 1 && picked
-      ? overText(picked.name, room, FIT_SIZE, count)
+      ? overText(picked.name, room, size, count)
       : undefined;
   const labelList = labels
     .split(',')
@@ -539,12 +529,7 @@ export function AddRunnersWizard() {
     setPhase('first-run');
   };
 
-  const containerRunner = picked !== undefined && crossesTo(picked, os);
   const containerOff = picked !== undefined && choice.none;
-  const ephemeral = choice.kind === 'ephemeral';
-  const backendReason =
-    picked !== undefined &&
-    Object.values(choice.reasons).some((r) => r?.includes('container backend'));
 
   const prog = plan ? planProgress(plan) : { done: 0, total: 0 };
 
@@ -560,6 +545,14 @@ export function AddRunnersWizard() {
             Add a machine first. Runners live on a machine.
           </Message>
         ) : null}
+        {linuxAsked ? (
+          <Message
+            tone="note"
+            action={<LinkButton to="/pool/machines">Open Machines</LinkButton>}
+          >
+            {`${MODEL_WORDS.linuxNoRunners} ${MODEL_WORDS.keptOnly}`}
+          </Message>
+        ) : null}
         <ChoiceField
           label="System"
           value={os}
@@ -569,9 +562,23 @@ export function AddRunnersWizard() {
             setMachineId(m?.id ?? '');
           }}
           choices={[
-            { value: 'linux', label: 'Linux' },
-            { value: 'windows', label: 'Windows' },
-            { value: 'macos', label: 'macOS' },
+            { value: 'linux', label: 'Linux', disabledReason: MODEL_WORDS.linuxDisabled },
+            {
+              value: 'windows',
+              label: 'Windows',
+              description: HOW_LINE.windows,
+              ...(machines.length > 0 && !machines.some((m) => m.os === 'windows')
+                ? { disabledReason: MODEL_WORDS.noWindows }
+                : {}),
+            },
+            {
+              value: 'macos',
+              label: 'macOS',
+              description: HOW_LINE.macos,
+              ...(machines.length > 0 && !machines.some((m) => m.os === 'macos')
+                ? { disabledReason: MODEL_WORDS.noMac }
+                : {}),
+            },
           ]}
         />
         <ChoiceField
@@ -587,57 +594,14 @@ export function AddRunnersWizard() {
               : { disabledReason: `This machine runs ${m.os}, not ${os}.` }),
           }))}
         />
-        {picked && (ephemeral || containerRunner) && needsEngine(picked, os) ? (
-          <ReadyDoor
-            machine={picked}
-            os={os}
-            kind={choice.kind}
-            back={`/pool/runners/add?${new URLSearchParams({ machine: picked.id, os, kind: choice.kind, count: String(count) }).toString()}`}
-          />
-        ) : null}
-        {picked && containerOff ? (
-          <Message
-            tone="needs-you"
-            action={
-              <LinkButton to={`/pool/machines/${picked.id}`}>
-                Allow it on the machine
-              </LinkButton>
-            }
-          >
-            {NOT_ALLOWED}
-          </Message>
-        ) : null}
         {refusal ? <Message tone="problem">{refusal}</Message> : null}
         <ChoiceField
-          label="Type"
-          value={choice.kind}
-          onChange={(v) => setKindPick(v as Kind)}
-          choices={(['persistent', 'ephemeral'] as const).map((k) => ({
-            value: k,
-            label: KIND_NAMES[k],
-            description: KIND_HELP[k],
-            ...(choice.reasons[k] ? { disabledReason: choice.reasons[k] } : {}),
-          }))}
+          label={MODEL_WORDS.sizeName}
+          help={MODEL_WORDS.sizeHelp}
+          value={size}
+          onChange={(v) => setSize(v as SizeName)}
+          choices={SIZES.map((x) => ({ value: x, label: SIZE_WORD[x] }))}
         />
-        {choice.line ? <Text tone="muted">{choice.line}</Text> : null}
-        {picked && backendReason && !containerOff ? (
-          <Message
-            tone="note"
-            action={
-              <LinkButton to={`/pool/machines/${picked.id}`}>
-                Allow it on the machine
-              </LinkButton>
-            }
-          >
-            The container backend decides which runner types this machine offers.
-          </Message>
-        ) : null}
-        {containerRunner && !containerOff && !ephemeral ? (
-          <Message tone="note">
-            Linux runners on this Windows machine run in containers, through Docker. The
-            container backend must be allowed on the machine.
-          </Message>
-        ) : null}
         <NumberField
           label={FIT_LABEL[choice.kind]}
           {...(FIT_HELP[choice.kind] ? { help: FIT_HELP[choice.kind] } : {})}
@@ -654,7 +618,7 @@ export function AddRunnersWizard() {
               <Text tone="muted">
                 {roomLine(
                   fit.fits_more,
-                  FIT_SIZE,
+                  size,
                   picked.name,
                   fit.need,
                   fit.recommended,
@@ -666,21 +630,19 @@ export function AddRunnersWizard() {
                 tone="note"
                 action={<LinkButton to={POOL_PATH}>Pool configuration</LinkButton>}
               >
-                {fullText(picked.name, FIT_SIZE, fit.short ?? 'memory', fit.frees ?? [])}
+                {fullText(picked.name, size, fit.short ?? 'memory', fit.frees ?? [])}
               </Message>
             )
           ) : (
             <Text tone="muted">{FIT_UNKNOWN}</Text>
           )
         ) : null}
-        {ephemeral ? null : (
-          <CheckRow
-            label="Keep downloaded dependencies"
-            checked={keepDeps}
-            onChange={setKeepDeps}
-            help="Temporary files of each job are always removed."
-          />
-        )}
+        <CheckRow
+          label="Keep downloaded dependencies"
+          checked={keepDeps}
+          onChange={setKeepDeps}
+          help="Temporary files of each job are always removed."
+        />
         <TextField
           label="Labels"
           help="Separate labels with commas."
@@ -695,15 +657,11 @@ export function AddRunnersWizard() {
     body = (
       <Stack>
         <Text>
-          {ephemeral
-            ? `Up to ${count} ephemeral ${count === 1 ? 'runner' : 'runners'} at once`
-            : `${count} persistent ${count === 1 ? 'runner' : 'runners'}`}{' '}
+          {`${count} kept ${os === 'macos' ? 'macOS' : 'Windows'} ${count === 1 ? 'runner' : 'runners'}, size ${size},`}{' '}
           on {picked?.name ?? 'the machine'}.{' '}
-          {ephemeral
-            ? 'Each job gets a fresh container.'
-            : keepDeps
-              ? 'Downloaded dependencies are kept between jobs. Temporary files of each job are always removed.'
-              : 'Downloaded dependencies are removed after each job too. Temporary files of each job are always removed.'}{' '}
+          {keepDeps
+            ? 'Downloaded dependencies are kept between jobs. Temporary files of each job are always removed.'
+            : 'Downloaded dependencies are removed after each job too. Temporary files of each job are always removed.'}{' '}
           These steps run:
         </Text>
         <BulletList items={(plan?.steps ?? []).map((s) => s.text)} />
@@ -843,9 +801,7 @@ export function AddRunnersWizard() {
                     : (overText_ ?? 'No room for another runner on this machine.'),
             }
           : {
-              label: ephemeral
-                ? `Allow ${count} ephemeral ${count === 1 ? 'runner' : 'runners'}`
-                : `Add ${count} ${count === 1 ? 'runner' : 'runners'}`,
+              label: `Add ${count} kept ${count === 1 ? 'runner' : 'runners'}`,
               busyLabel: 'Registering',
               onPress: () => void apply(),
             }

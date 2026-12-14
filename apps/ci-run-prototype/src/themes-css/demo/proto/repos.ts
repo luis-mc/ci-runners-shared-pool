@@ -11,16 +11,21 @@ import {
 import { demoOn } from '../../../demo';
 import { exact, ownerOf, repoId, shortName, type Schemas } from './build';
 import { isoOf } from './clock';
+import { WORLD_REPOS, res23, turnedOn } from './world';
 
 export function apiRepository(full: string): Schemas['Repository'] {
-  const off = demoOn('repooff') && shortName(full) === 'lan-link';
+  // LOOK368: in the small pool of `?world=res23` the two repositories start with the pool off (Turn on shows the Review).
+  const world = res23() ? WORLD_REPOS[full] : undefined;
+  const off = world
+    ? !turnedOn(repoId(full))
+    : demoOn('repooff') && shortName(full) === 'lan-link';
   return exact<Schemas['Repository']>({
     id: repoId(full),
     full_name: full,
     owner: ownerOf(full),
     name: shortName(full),
     installation_id: 1,
-    visibility: 'private',
+    visibility: world ?? 'private',
     default_branch: 'main',
     pool_on: !off,
     user_is_github_admin: true,

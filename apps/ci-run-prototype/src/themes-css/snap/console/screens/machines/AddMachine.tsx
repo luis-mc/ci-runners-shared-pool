@@ -3,6 +3,8 @@
 // server: a stored join code that is still waiting with no live wait here reads Paused (UX-30).
 // When the controller's own PC is not in the pool, step 1 offers Add this PC first: one press, no system, code or
 // installer question; the controller's built-in agent joins by itself (CRSP496).
+import { MachineJoined, saveContainers } from '../runnermodel/MachineJoined';
+import { MODEL_WORDS } from '../runnermodel/words';
 import { ReadyDoor, needsEngine } from '../dependencies/ReadyDoor';
 import {
   CodeBlock,
@@ -146,6 +148,8 @@ export function AddMachineWizard({ onDone }: Props) {
   const [errors, setErrors] = useState<string[]>([]);
   const [thisPc, setThisPc] = useState<ThisPc | undefined>(undefined);
   const [target, setTarget] = useState<Target>('other');
+  // LOOK368 (D91): the one question at Done, Yes preselected.
+  const [containers, setContainers] = useState(true);
   const known = useRef<Set<string>>(new Set());
   const live = useRef(false);
 
@@ -666,6 +670,13 @@ export function AddMachineWizard({ onDone }: Props) {
             />
           ) : null}
           {machine ? (
+            <MachineJoined
+              machineId={machine.id}
+              containers={containers}
+              onContainers={setContainers}
+            />
+          ) : null}
+          {machine ? (
             <Facts
               items={[
                 { name: 'Name', value: machine.name },
@@ -758,10 +769,19 @@ export function AddMachineWizard({ onDone }: Props) {
       {...(onDone
         ? {}
         : {
-            donePrimary: {
-              label: 'Open Machines',
-              onPress: () => void navigate('/pool/machines'),
-            },
+            donePrimary: machine
+              ? {
+                  label: MODEL_WORDS.saveAndOpen,
+                  onPress: () => {
+                    void saveContainers(client, machine.id, containers)
+                      .catch(() => undefined)
+                      .finally(() => void navigate(`/pool/machines/${machine.id}`));
+                  },
+                }
+              : {
+                  label: 'Open Machines',
+                  onPress: () => void navigate('/pool/machines'),
+                },
           })}
     >
       {body}

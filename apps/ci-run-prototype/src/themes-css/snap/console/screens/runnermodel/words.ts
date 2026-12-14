@@ -1,0 +1,204 @@
+// LOOK368 (owner decisions D87 to D96, research RES23 sections 3 and 4): the words of the runner model. Linux jobs run
+// in a fresh container each time; Windows and macOS jobs run on a kept runner, cleaned between jobs. They go in
+// content.md, "Runner model words". Data in, words out: no markup here.
+
+export type System = 'linux' | 'windows' | 'macos';
+export type SizeName = 'small' | 'medium' | 'large';
+
+export const SYSTEM_WORD: Record<System, string> = {
+  linux: 'Linux',
+  windows: 'Windows',
+  macos: 'macOS',
+};
+
+/** D88: how each system runs its jobs, one plain line, never a Type question. */
+export const HOW_LINE: Record<System, string> = {
+  linux: 'Linux jobs: fresh container each time',
+  windows: 'Windows jobs: kept runner, cleaned between jobs',
+  macos: 'macOS jobs: kept runner, cleaned between jobs',
+};
+/** A Linux machine without Docker keeps its runner on the machine itself (no container to start). */
+export const HOW_LINE_NO_DOCKER = 'Linux jobs: kept runner, cleaned between jobs (no Docker here)';
+
+/** The size words (RES23 Q2): the size belongs to the job; a kept runner keeps one size. */
+export const SIZE_WORD: Record<SizeName, string> = {
+  small: 'Small (1 CPU, 2 GB)',
+  medium: 'Medium (2 CPUs, 4 GB)',
+  large: 'Large (4 CPUs, 8 GB)',
+};
+export const SIZE_SHORT: Record<SizeName, string> = {
+  small: 'small',
+  medium: 'medium',
+  large: 'large',
+};
+
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${n} ${n === 1 ? one : many}`;
+export const jobsWord = (n: number) => plural(n, 'job');
+export const cpusWord = (n: number) => plural(n, 'CPU');
+
+export const MODEL_WORDS = {
+  // Machine page (D89, D92, D95)
+  paneTitle: 'Jobs on this machine',
+  runsTitle: 'This machine runs',
+  howWord: { container: 'fresh', kept: 'kept', none: 'none yet' } as const,
+  budgetName: 'CI budget',
+  budget: (cpus: number, gb: number) => `Use up to ${cpusWord(cpus)} and ${gb} GB for CI`,
+  budgetMeasured: (cpus: number, gb: number) =>
+    `Recommended: ${cpusWord(cpus)} and ${gb} GB, from 7 days of measured use.`,
+  budgetMeasuring: (hoursLeft: number) =>
+    `Measuring this machine's own use: a recommendation in ${hoursLeft} h. Until then crsp keeps to 2 CPUs and 4 GB for new jobs.`,
+  basisName: 'Basis',
+  basis: { measured: 'measured', measuring: 'measuring' } as const,
+  slotsName: 'Job slots',
+  slots: (n: number) => `${jobsWord(n)} at once at most`,
+  capacityTitle: 'Capacity now',
+  cpuMeter: (used: number, reserved: number, free: number) =>
+    `CPUs: ${used} used, ${reserved} reserved, ${free} free`,
+  memoryMeter: (used: number, reserved: number, free: number) =>
+    `Memory: ${used} GB used, ${reserved} GB reserved, ${free} GB free`,
+  reservedIdleName: 'Reserved while idle',
+  reservedIdle: (cpus: number, gb: number) =>
+    cpus === 0 ? 'Nothing: no kept runner here' : `${cpusWord(cpus)} and ${gb} GB (kept runners with no job)`,
+  sharing:
+    'CPUs may be booked up to 1.5 times the budget while measured use stays low; memory is never booked past the budget.',
+  sharingMeasuring: 'CPUs are not shared past the budget until measuring ends.',
+  busyDone: 'You get a notice when it starts. Nothing else to do.',
+  linuxUpTo: (n: number) => `up to ${jobsWord(n)} at once`,
+  noKeptYet: (os: System) =>
+    `No kept ${SYSTEM_WORD[os]} runner yet: one is added when a repository needs it.`,
+  keptCount: (n: number, size: SizeName) =>
+    `${plural(n, `kept runner`)}, size ${SIZE_SHORT[size]}`,
+  addRunners: 'Add runners',
+  recycleLine: (jobs: number, days: number) =>
+    `Kept runners start clean again after ${jobsWord(jobs)} or ${plural(days, 'day')}.`,
+
+  // Add a machine (D91)
+  containersQuestion: 'Run Linux jobs in fresh containers on this machine? (recommended)',
+  containersYes: 'Yes, a fresh container for each job',
+  containersNo: 'No, keep a Linux runner on the machine',
+  containersNoHelp: 'Only for a machine you trust with every repository: files stay between jobs.',
+  canRun: 'This machine can run',
+  saveAndOpen: 'Save and open the machine',
+
+  // Add runners (D88, D89)
+  linuxNoRunners:
+    'Linux jobs need no runners: each job gets a fresh container on a machine with Docker, within its CI budget.',
+  linuxDisabled: 'Linux jobs need no runners: each job gets a fresh container.',
+  keptOnly: 'Add runners is for kept Windows and macOS runners.',
+  noMac: 'No machine runs macOS. Add a Mac first.',
+  noWindows: 'No machine runs Windows. Add a Windows machine first.',
+  sizeName: 'Size',
+  sizeHelp: 'A kept runner keeps one size. Recommended from the jobs that will use it.',
+
+  // Turn the pool on: Review (D90, D96)
+  reviewTitle: (repo: string) => `What ${repo} needs`,
+  reviewLead: 'crsp read the workflow files. One Apply does all of this; nothing changes before.',
+  linuxJobs: (n: number, sizes: string, machine: string, upTo: number) =>
+    `${jobsWord(n)} on Linux: run in a fresh container (sizes: ${sizes}) on ${machine}, up to ${upTo} at once.`,
+  linuxNoMachine: (n: number) =>
+    `${jobsWord(n)} on Linux: no machine with Docker runs Linux jobs yet. They wait.`,
+  needsKept: (n: number, os: System) =>
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: need a kept ${SYSTEM_WORD[os]} runner.`,
+  addKept: (os: System, machine: string, size: SizeName) =>
+    `Add 1 kept ${SYSTEM_WORD[os]} runner on ${machine}, size ${SIZE_SHORT[size]}`,
+  addKeptHelp: (machines: number) =>
+    machines === 1
+      ? 'Ticked: this is the one machine that fits.'
+      : `${machines} machines fit: pick one, then tick it.`,
+  machineName: 'Machine',
+  keptReady: (n: number, os: System, machine: string) =>
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: run on the kept runner of ${machine}.`,
+  noMachine: (n: number, os: System) =>
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: no machine runs ${SYSTEM_WORD[os]}. ${n === 1 ? 'It waits' : 'They wait'}.`,
+  publicKept: (n: number, os: System) =>
+    `${jobsWord(n)} on ${SYSTEM_WORD[os]}: a public repository never uses kept runners. ${n === 1 ? 'It waits' : 'They wait'}.`,
+  hostedInstead: (n: number) =>
+    n === 1 ? 'Run it on GitHub-hosted instead' : 'Run them on GitHub-hosted instead',
+  hostedHelp: 'GitHub bills these minutes to the repository owner.',
+  hostedLabel: (n: number, label: string) =>
+    `${jobsWord(n)} name ${label}: they still run on GitHub.`,
+  openSwitch: 'Open switch pull request',
+  cantTell: (n: number, what: string) =>
+    `${jobsWord(n)}: crsp cannot tell where ${n === 1 ? 'it runs' : 'they run'} (${what}).`,
+  openDoctor: 'Open Doctor',
+  addMachine: 'Add a machine',
+  status: {
+    ready: 'ready',
+    adds: 'adds',
+    waits: 'waits',
+    github: 'on GitHub',
+    cantTell: "can't tell",
+  } as const,
+  applyAdds: (n: number) => (n === 0 ? '' : ` and add ${plural(n, 'kept runner')}`),
+
+  // Repository page (D87, D96)
+  howTitle: 'How jobs run',
+  keepCaches: 'Keep caches between jobs (private repositories only)',
+  keepCachesHelp:
+    "Linux jobs of this repository use one kept container: tools, dependencies and build output stay. Only this repository's jobs use it.",
+  keepCachesOn: 'Linux jobs: kept container, caches stay between jobs',
+  publicNoKeep:
+    'Public repository: every Linux job runs in a fresh container, and Windows and macOS jobs never use kept runners. They wait or run on GitHub-hosted.',
+
+  // Pool configuration (D94, D95)
+  advancedTitle: 'Kept runners and warm pool',
+  advancedFold: (jobs: number, days: number, warm: number) =>
+    `Start clean after ${jobsWord(jobs)} or ${days} days; ${warm === 0 ? 'no runner waits warm' : `${warm} warm`}`,
+  recycleJobs: 'Start a kept runner clean after',
+  recycleJobsHelp: 'crsp drains it, then registers it again from clean.',
+  recycleDays: 'Or after',
+  warm: (os: System) => `Warm ${SYSTEM_WORD[os]} runners`,
+  warmHelp:
+    'Runners started before a job asks, so it starts at once. Each holds its size while it waits. Linux needs none: a container starts in seconds.',
+} as const;
+
+/** Q13 (RES23): one plain reason why a job waits, ranked, each with one action. */
+export type ModelWait =
+  | { id: 'no_system'; system: System }
+  | { id: 'no_label'; label: string }
+  | { id: 'too_large'; size: SizeName; largest: SizeName }
+  | { id: 'busy'; ahead: number }
+  | { id: 'offline'; machine: string; machine_id: string }
+  | { id: 'public_kept'; system: System };
+
+export function modelWait(w: ModelWait): { word: string; sentence: string; next: string } {
+  switch (w.id) {
+    case 'no_system':
+      return {
+        word: `No machine runs ${SYSTEM_WORD[w.system]}`,
+        sentence: `No machine in the pool runs ${SYSTEM_WORD[w.system]} jobs. The job waits until one does, or runs on GitHub-hosted.`,
+        next: 'Run it on GitHub-hosted',
+      };
+    case 'no_label':
+      return {
+        word: `No runner carries ${w.label}`,
+        sentence: `The job asks for the label ${w.label}, and no machine in the pool has it.`,
+        next: 'Open switch pull request',
+      };
+    case 'too_large':
+      return {
+        word: `Size ${SIZE_SHORT[w.size]} does not fit`,
+        sentence: `Size ${SIZE_SHORT[w.size]} does not fit any machine: the largest is ${SIZE_SHORT[w.largest]}. Give a machine a larger CI budget, or ask for a smaller size.`,
+        next: 'Open Machines',
+      };
+    case 'busy':
+      return {
+        word: 'All machines are busy',
+        sentence: `All machines are busy: ${jobsWord(w.ahead)} ahead. It starts when one ends.`,
+        next: 'Wait for a slot',
+      };
+    case 'offline':
+      return {
+        word: 'The machine is offline',
+        sentence: `${w.machine} is offline, and it is the only machine that fits.`,
+        next: 'Open the machine',
+      };
+    case 'public_kept':
+      return {
+        word: 'Public repository',
+        sentence: `A public repository never uses kept runners, so its ${SYSTEM_WORD[w.system]} jobs wait.`,
+        next: 'Run it on GitHub-hosted',
+      };
+  }
+}

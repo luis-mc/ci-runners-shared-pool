@@ -20,6 +20,7 @@ import { WORDS } from '../../common/words';
 import { POOL_MODES } from './poolModes';
 import { PoolHead } from './PoolServiceFrame';
 import { PoolSettingsPane } from './PoolSettingsPane';
+import { KeptRunnersPane } from '../../../runnermodel/KeptRunnersPane';
 
 export function PoolConfigurationPage() {
   const navigate = useNavigate();
@@ -28,6 +29,8 @@ export function PoolConfigurationPage() {
     <Page>
       <PoolHead />
       <PoolSettingsPane onName={setNewName} />
+      {/* LOOK368 (D94, D95): the runner model's advanced values, folded. */}
+      <KeptRunnersPane />
       <Pane title="Mode" count={POOL_MODES.length}>
         <ChoiceField
           label="Where jobs run"

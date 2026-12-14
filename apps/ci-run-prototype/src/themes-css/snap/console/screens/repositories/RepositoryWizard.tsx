@@ -55,6 +55,8 @@ import {
 import { useGitHubRefresh } from './useGitHubRefresh';
 import { RepositoryCheck, leftWords, type NeedsReport } from './check';
 import { WhatNow, type Waiting } from './WhatNow';
+import { PoolOnReview, keptToAdd } from '../runnermodel/PoolOnReview';
+import { MODEL_WORDS } from '../runnermodel/words';
 import {
   APPLY,
   CHECK,
@@ -134,6 +136,8 @@ export function RepositoryWizard({
   const [stopError, setStopError] = useState<string | undefined>(undefined);
   const [reports, setReports] = useState<Record<number, NeedsReport>>({});
   const [waiting, setWaiting] = useState<Waiting | undefined>(undefined);
+  // LOOK368 (D90): the kept runners each repository's Review adds, for the one Apply's label.
+  const [adds, setAdds] = useState<Record<number, number>>({});
 
   // The live run (UX-88): the command log shows each step in plain words and its result, closed at first.
   const seen = useRef(new Map<string, string>());
@@ -435,6 +439,7 @@ export function RepositoryWizard({
     setRefreshed(false);
     setProblem(undefined);
     setReports({});
+    setAdds({});
     setStep(PICK);
     setPhase('first-run');
   };
@@ -672,17 +677,32 @@ export function RepositoryWizard({
               : `${hostedOnly.length} repositories name only GitHub's own runners, so turning the pool on changes nothing there until the switch pull request is merged.`}
           </Message>
         ) : null}
-        {named.map((r) => (
-          <RepositoryCheck
-            key={r.id}
-            repositoryId={r.id}
-            fullName={r.full_name}
-            back={checkBack}
-            scanOnOpen
-            asOn={dir === 'on'}
-            onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
-          />
-        ))}
+        {named.map((r) =>
+          dir === 'on' ? (
+            // LOOK368 (D90, D96): Turn on shows the runner model's Review: each need one line, one Apply.
+            <PoolOnReview
+              key={r.id}
+              repositoryId={r.id}
+              onRead={(x) => {
+                setReports((m) => ({
+                  ...m,
+                  [r.id]: { repositoryId: r.id, fullName: r.full_name, open: [] },
+                }));
+                setAdds((m) => ({ ...m, [r.id]: keptToAdd(x) }));
+              }}
+            />
+          ) : (
+            <RepositoryCheck
+              key={r.id}
+              repositoryId={r.id}
+              fullName={r.full_name}
+              back={checkBack}
+              scanOnOpen
+              asOn={false}
+              onNeeds={(x) => setReports((m) => ({ ...m, [x.repositoryId]: x }))}
+            />
+          ),
+        )}
       </Stack>
     );
   } else if (step === APPLY) {
@@ -813,7 +833,7 @@ export function RepositoryWizard({
             reason: 'Tick the repositories in Pool setup first.',
           }
       : {
-          label: `${verb.button} ${repositoriesWord(n)}`,
+          label: `${verb.button} ${repositoriesWord(n)}${dir === 'on' ? MODEL_WORDS.applyAdds(Object.values(adds).reduce((a, b) => a + b, 0)) : ''}`,
           busyLabel: `${verb.busy} ${repositoriesWord(n)}`,
           onPress: () => void apply(),
           ...(phase === 'planning' || !plan

@@ -45,6 +45,9 @@ export function readyNeed(
   if (noLinux)
     for (const b of m.backends) if (LINUX_BACKENDS.includes(b.name)) names.add(b.name);
   if (names.size === 0 && !noLinux) return undefined;
+  // LOOK368 (D88, D89): a Windows or macOS machine without Docker runs its own system's jobs on kept runners; it is
+  // ready. Only a Linux machine, or a runner that needs an engine, asks for one.
+  if (names.size === 0 && 'os' in m && m.os !== 'linux') return undefined;
   const first = needed[0];
   const os: RunnerOS = first ? first.os : 'linux';
   const kind: RunnerKind = first ? first.kind : 'ephemeral';

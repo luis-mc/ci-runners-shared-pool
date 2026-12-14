@@ -4,6 +4,7 @@
 // Review switch (Add runners page): `?fit=room|tight|full|measuring|unknown` forces that case for every machine.
 import { MACHINES } from '../../../fleet';
 import type { Mock } from '../fixtures';
+import { keptAdded, res23 } from './world';
 
 type Q = URLSearchParams;
 interface Fit {
@@ -34,6 +35,12 @@ const NEED: Record<string, { cpus: number; memory_gib: number; disk_gib: number 
   medium: { cpus: 0.5, memory_gib: 2, disk_gib: 12 },
   large: { cpus: 1, memory_gib: 4, disk_gib: 20 },
 };
+/** LOOK368: in the small pool of `?world=res23` a kept runner has the runner model's sizes (words.ts SIZE_WORD). */
+const MODEL_NEED: Record<string, { cpus: number; memory_gib: number; disk_gib: number }> = {
+  small: { cpus: 1, memory_gib: 2, disk_gib: 8 },
+  medium: { cpus: 2, memory_gib: 4, disk_gib: 12 },
+  large: { cpus: 4, memory_gib: 8, disk_gib: 20 },
+};
 /** Most jobs for a system waiting or running at once in the last 7 days (owner D633). */
 const BUSIEST: Record<string, number> = { linux: 3, windows: 2, macos: 1 };
 /** The memory the Docker VM of a Windows host holds for Linux runners. */
@@ -60,8 +67,9 @@ function compute(
 ): Fit | undefined {
   const m = MACHINES.find((x) => x.id === id);
   if (!m) return undefined;
-  const need = NEED[size] ?? NEED.medium!;
-  const mine = m.runners.length;
+  const world = res23();
+  const need = (world ? MODEL_NEED[size] : NEED[size]) ?? NEED.medium!;
+  const mine = world ? (keptAdded().includes(m.id) ? 1 : 0) : m.runners.length;
   const capCpu = Math.round(((m.cores * m.cpuBudget) / 100) * 10) / 10;
   const hostMem = (m.memoryGb * m.memoryBudget) / 100;
   const viaDocker = m.os === 'windows' && os === 'linux';
