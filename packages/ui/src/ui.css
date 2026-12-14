@@ -5,6 +5,9 @@
 @import './layouts/topbar-logos.css';
 @import './layouts/topbar-rules.css';
 @import './layouts/current/current.css';
+@import './layouts/current/eighties.tokens.css';
+@import './themes/eighties.css';
+@import './themes/crt.css';
 @import './layouts/current/screens.css';
 @import './pickers/picker-base.css';
 @import './pickers/date-picker.css';

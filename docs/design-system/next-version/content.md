@@ -4554,7 +4554,9 @@ The Look settings page (Layout and Colour scheme), added by LOOK260 for the Them
 | How the console is drawn. Every layout shows the same pages. | The hint of the Layout row. |
 | The colours. Any scheme works with any layout. | The hint of the Colour scheme row. |
 | Colour scheme | The name of the one scheme list (LOOK287; read by a screen reader, the row title shows it). |
-| Phosphor; Tokyo Night; Catppuccin; Gruvbox; Solarized; Nord; Green; Amber; Ice; btop; Dracula; Mocha | The 12 schemes at the top of the one list, in this order (LOOK287): the six Terminal palettes are named without "Terminal". |
+| Phosphor; Tokyo Night; Catppuccin; Gruvbox; Solarized; Nord; Green; Amber; Ice; btop; Dracula; Mocha | The 12 schemes at the top of the one list, in this order (LOOK287): the six Terminal palettes are named without "Terminal". 24 schemes in all with the three machines (LOOK359). |
+| VT100 green; IBM amber; Micro (C64) | The three 80s machine schemes (LOOK359), after the six Terminal palettes in the one list and before the nine layout palettes. |
+| CRT; Off; Subtle; Full | The name of the CRT strength and its three values (LOOK359). The words are held here for the control that LOOK361 adds to Look settings; no screen shows them yet. |
 | Terminal; Radar; Bulletin; Phosphor; Neon; Gate Board; Prompt; Mission Control; Pixel; Worksheet | The ten layout names, in this order (existing words, listed once here). |
 | Colour themes; Terminal palettes; Layout palettes | No longer shown (LOOK287): the three groups are one list. |
 | Default colours | No longer shown (LOOK287): the stored `default` checks the scheme it paints. |

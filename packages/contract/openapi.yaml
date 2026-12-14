@@ -10915,12 +10915,19 @@ components:
         graphs:
           type: string
           description: Graph style, blocks or dots.
+        crt:
+          type: string
+          enum: [off, subtle, full]
+          description: >-
+            The CRT layer (LOOK359), the third axis of a look. Left out when none was saved: a look saved before it, or a
+            layout just picked, reads as its layout's default (Full for Terminal and Phosphor, Off for every other layout).
       example:
         layout: current
         theme: default
         mode: dark
         textSize: 100
         graphs: blocks
+        crt: full
     PreferencesUpdate:
       type: object
       description: >-
@@ -10937,6 +10944,9 @@ components:
           type: integer
         graphs:
           type: string
+        crt:
+          type: string
+          enum: [off, subtle, full]
       example:
         mode: dark
 

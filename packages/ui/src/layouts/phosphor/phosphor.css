@@ -14,10 +14,13 @@
   --ds-shadow-2: none;
   --ds-shadow-3: none;
   --ph-halo: 0 0 0 5px color-mix(in srgb, var(--ds-color-text) 35%, transparent);
+  --ph-logo-glow:
+    0 0 4px var(--ds-color-text),
+    0 0 14px color-mix(in srgb, var(--ds-color-text) 60%, transparent);
+  --ph-head-glow: 0 0 4px color-mix(in srgb, var(--ds-color-primary) 70%, transparent);
   --ph-glow:
     0 0 6px color-mix(in srgb, var(--ds-color-text) 60%, transparent),
     0 0 18px color-mix(in srgb, var(--ds-color-text) 25%, transparent);
-  --ph-scan: color-mix(in srgb, var(--ds-color-page) 13%, transparent);
   --ds-font-body:
     'JetBrains Mono Variable', ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas,
     'Liberation Mono', monospace;
@@ -26,13 +29,11 @@
 }
 :root.layout-phosphor[data-theme='light'] {
   --ph-glow: none;
-  --ph-scan: color-mix(in srgb, var(--ds-color-text) 5%, transparent);
   --ph-halo: none;
 }
 @media (prefers-color-scheme: light) {
   :root.layout-phosphor:not([data-theme='dark']) {
     --ph-glow: none;
-    --ph-scan: color-mix(in srgb, var(--ds-color-text) 5%, transparent);
     --ph-halo: none;
   }
 }
@@ -48,37 +49,13 @@
   color: var(--ds-color-primary);
 }
 
-/* the glass: faint scanlines and one slow band; it never takes a click */
-.layout-phosphor body::before,
-.layout-phosphor body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: var(--ds-z-toast);
-  pointer-events: none;
-  overflow: hidden;
-}
-.layout-phosphor body::before {
-  background: repeating-linear-gradient(0deg, transparent 0 2px, var(--ph-scan) 2px 3px);
-}
-.layout-phosphor body::after {
-  inset: 0 0 auto 0;
-  block-size: 18vh;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--ds-color-text) 5%, transparent),
-    transparent
-  );
-  animation: ph-roll 9s linear infinite;
-}
-@keyframes ph-roll {
-  from {
-    transform: translateY(-20vh);
-  }
-  to {
-    transform: translateY(110vh);
-  }
+/* the glass (scanlines, band, glow) is the CRT layer's one source: themes/crt.css, keyed on data-crt (LOOK284). With CRT Off
+   every glow token is empty, so no text-shadow is drawn. */
+:root.layout-phosphor[data-crt='off'] {
+  --ph-glow: none;
+  --ph-halo: none;
+  --ph-logo-glow: none;
+  --ph-head-glow: none;
 }
 @keyframes ph-blink {
   50% {
@@ -106,9 +83,7 @@
   font-size: 2rem;
   line-height: 1.15;
   color: var(--ds-color-text);
-  text-shadow:
-    0 0 4px var(--ds-color-text),
-    0 0 14px color-mix(in srgb, var(--ds-color-text) 60%, transparent);
+  text-shadow: var(--ph-logo-glow);
   background: repeating-linear-gradient(
     0deg,
     color-mix(in srgb, var(--ds-color-text) 12%, transparent) 0 1px,
@@ -296,35 +271,13 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* the band is the CRT layer's now (themes/crt.css); nothing of the layout is left to roll */
   .layout-phosphor body::after {
     display: none;
   }
 }
 
-/* LOOK262 (D442): the look over the one shared frame, from the LOOK258 prototype (themes/phosphor.css). */
-/* Phosphor: main's phosphor.css already draws its CRT over this same frame (inverse title bars, box-drawing frames,
-   caret). Added here: the scan lines and the screen glow, as a fixed overlay that takes no clicks. */
-:root[data-layout='phosphor'] .ds-frame {
-  text-shadow: 0 0 2px color-mix(in srgb, var(--ds-color-primary) 55%, transparent);
-}
-:root[data-layout='phosphor'] .ds-frame::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      color-mix(in srgb, var(--ds-color-page) 35%, transparent) 0 1px,
-      transparent 1px 3px
-    ),
-    radial-gradient(
-      ellipse at center,
-      transparent 60%,
-      color-mix(in srgb, var(--ds-color-page) 60%, transparent) 100%
-    );
-  animation: tc-flicker 6s steps(2) infinite;
-}
+/* LOOK262 (D442): the look over the one shared frame. The scan lines and the screen glow are the CRT layer's (themes/crt.css, LOOK284). */
 
 /* LOOK258 topbar: an amber CRT's sign-on line. CRSP in block pixels cut by scan lines with a phosphor bloom (both in
    the mask, painted in the primary), then a glowing block cursor; the controls are plain screen text that turns
@@ -375,7 +328,7 @@
   font-family: var(--ds-font-mono);
   text-transform: uppercase;
   text-decoration: none;
-  text-shadow: 0 0 4px color-mix(in srgb, var(--ds-color-primary) 70%, transparent);
+  text-shadow: var(--ph-head-glow);
 }
 :root[data-layout='phosphor']
   .ds-header

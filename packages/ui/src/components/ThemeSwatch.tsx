@@ -3,6 +3,7 @@
 // the text `Aa`) and the word of the side under it. The tokens of the theme scope it, so it never needs the theme
 // applied to the page. It is a picture with one name, not a control.
 import {
+  isMachineScheme,
   isTerminalChoice,
   isThemeId,
   TERMINAL_THEME_ID,
@@ -34,9 +35,15 @@ export function ThemeSwatch({
       className="ds-theme-swatch"
       role="img"
       aria-label={name ?? `${info?.name ?? theme}, ${label}`}
-      data-theme-id={terminal || isThemeId(theme) ? theme : undefined}
+      data-theme-id={
+        terminal || isThemeId(theme) || isMachineScheme(theme) ? theme : undefined
+      }
       data-theme-name={
-        terminal ? TERMINAL_THEME_ID : isThemeId(theme) ? theme : undefined
+        terminal || isMachineScheme(theme)
+          ? TERMINAL_THEME_ID
+          : isThemeId(theme)
+            ? theme
+            : undefined
       }
       data-pal={terminal && palette !== 'green' ? palette : undefined}
       data-theme={side}

@@ -111,7 +111,7 @@ describe('Appearance (UX-60)', () => {
 });
 
 describe('Colour themes (UX-60)', () => {
-  it('has the Colour scheme as one list of 21 cards, no Default entry, no "Terminal" before a palette, Dracula by default (LOOK287, D469)', async () => {
+  it('has the Colour scheme as one list of 24 cards, no Default entry, no "Terminal" before a palette, Micro (C64) by default (LOOK287, LOOK359)', async () => {
     window.localStorage.clear();
     document.documentElement.removeAttribute('data-theme-name');
     renderApp(signedIn(), '/settings/look');
@@ -141,6 +141,9 @@ describe('Colour themes (UX-60)', () => {
       'terminal-btop',
       'terminal-dracula',
       'terminal-mocha',
+      'vt100-green',
+      'ibm-amber',
+      'micro-c64',
       'radar-default',
       'bulletin-default',
       'phosphor-default',
@@ -154,7 +157,7 @@ describe('Colour themes (UX-60)', () => {
     expect(within(list).queryByRole('radio', { name: /^Default colours/ })).toBeNull();
     expect(within(list).queryByRole('radio', { name: /^Terminal / })).toBeNull();
     // Every card shows a dark and a light swatch (component 95).
-    expect(list.querySelectorAll('.ds-theme-swatch')).toHaveLength(42);
+    expect(list.querySelectorAll('.ds-theme-swatch')).toHaveLength(48);
     expect(list.querySelectorAll('.ds-theme-preview')).toHaveLength(0);
     expect(within(list).getByRole('img', { name: 'Nord, Light' })).toBeTruthy();
     const amberLight = within(list).getByRole('img', { name: 'Amber, Light' });
@@ -163,11 +166,12 @@ describe('Colour themes (UX-60)', () => {
     const amber = within(list).getByRole('img', { name: 'Amber, Dark' });
     expect(amber.getAttribute('data-theme-name')).toBe('terminal');
     expect(amber.getAttribute('data-pal')).toBe('amber');
-    // A new user: Terminal with Dracula, and the Theme line says so (D469).
+    // A new user: Terminal with Micro (C64), and the Theme line says so (LOOK359).
     expect(
-      within(list).getByRole<HTMLInputElement>('radio', { name: /^Dracula/ }).checked,
+      within(list).getByRole<HTMLInputElement>('radio', { name: /^Micro \(C64\)/ })
+        .checked,
     ).toBe(true);
-    expect(screen.getByText('Theme: Terminal · Dracula')).toBeTruthy();
+    expect(screen.getByText('Theme: Terminal · Micro (C64)')).toBeTruthy();
   });
 
   it('applies a Terminal card at once: theme terminal and its palette', async () => {
@@ -472,14 +476,12 @@ describe('Default layout (CRSP558)', () => {
       .filter((c) => c.getAttribute('aria-pressed') === 'true')
       .map((c) => c.getAttribute('data-slug'));
 
-  it('shows Terminal with Dracula when no layout was ever chosen (D461, D469; was Radar)', async () => {
+  it('shows Terminal with Micro (C64) when no layout was ever chosen (D461, LOOK359; was Radar)', async () => {
     renderApp(look(), '/settings/look', fresh);
     const layout = await screen.findByRole('group', { name: 'Layout' });
     await waitFor(() => expect(pressed(layout)).toEqual(['current']));
     expect(document.documentElement.getAttribute('data-layout')).toBe('current');
-    expect(document.documentElement.getAttribute('data-theme-id')).toBe(
-      'terminal-dracula',
-    );
+    expect(document.documentElement.getAttribute('data-theme-id')).toBe('micro-c64');
   });
 
   it('keeps a chosen layout, Terminal included', async () => {

@@ -226,10 +226,23 @@ const LAYOUT_PALETTE_NAMES: readonly (readonly [string, string])[] = [
   ['sheet', 'Worksheet'],
 ];
 
+/** LOOK359 (D516): the three 80s machine schemes, colour only, dark only (`layouts/current/eighties.tokens.css`). Terminal opens in Micro (C64). */
+export const MACHINE_SCHEME_CHOICES: readonly ThemeInfo[] = [
+  { id: 'vt100-green', name: 'VT100 green' },
+  { id: 'ibm-amber', name: 'IBM amber' },
+  { id: 'micro-c64', name: 'Micro (C64)' },
+];
+/** The scheme Terminal paints when none is picked: Micro (C64) (LOOK359, owner 14 Dec; was Terminal Dracula, D469). */
+export const TERMINAL_OWN_SCHEME_ID = 'micro-c64';
+/** True for the id of an 80s machine scheme. */
+export function isMachineScheme(id: unknown): boolean {
+  return MACHINE_SCHEME_CHOICES.some((m) => m.id === id);
+}
+
 /**
- * The 21 schemes of the one Colour scheme list (LOOK287): the six colour themes, the six Terminal palettes by their own
- * name (Green to Mocha, no "Terminal" before it), then each layout's own palette (`<slug>-default`). The word
- * `default` is stored and read but not offered.
+ * The 24 schemes of the one Colour scheme list (LOOK287, LOOK359): the six colour themes, the six Terminal palettes by their
+ * own name (Green to Mocha, no "Terminal" before it), the three 80s machines, then each layout's own palette
+ * (`<slug>-default`). The word `default` is stored and read but not offered.
  */
 export const SCHEME_CHOICES: readonly ThemeInfo[] = [
   ...THEMES,
@@ -237,6 +250,7 @@ export const SCHEME_CHOICES: readonly ThemeInfo[] = [
     id: TERMINAL_CHOICE_PREFIX + p.id,
     name: p.name,
   })),
+  ...MACHINE_SCHEME_CHOICES,
   ...LAYOUT_PALETTE_NAMES.map(([slug, name]) => ({
     id: `${slug}-default`,
     name: `${name} palette`,
@@ -258,4 +272,24 @@ export function resolveSchemeId(value: unknown): string {
   return typeof value === 'string' && SCHEME_CHOICES.some((s) => s.id === value)
     ? value
     : DEFAULT_SCHEME_ID;
+}
+
+/**
+ * LOOK359 (LOOK280, LOOK284): the CRT layer is the third axis of a Theme (Layout + Colour scheme + CRT), written as
+ * `data-crt` on the page root and saved with the look. Off draws nothing. A look saved without it reads as its layout's default.
+ */
+export const CRT_STRENGTHS = ['off', 'subtle', 'full'] as const;
+export type CrtStrength = (typeof CRT_STRENGTHS)[number];
+export const CRT_DEFAULT: CrtStrength = 'off';
+/** The CRT a layout opens with (by layout slug): Terminal and Phosphor Full, every other layout Off. */
+export const CRT_BY_LAYOUT: Readonly<Record<string, CrtStrength>> = {
+  current: 'full',
+  phosphor: 'full',
+};
+export function isCrtStrength(value: unknown): value is CrtStrength {
+  return CRT_STRENGTHS.some((c) => c === value);
+}
+/** The CRT a layout opens with. */
+export function defaultCrtOf(layoutSlug: string): CrtStrength {
+  return CRT_BY_LAYOUT[layoutSlug] ?? CRT_DEFAULT;
 }

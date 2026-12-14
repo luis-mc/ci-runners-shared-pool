@@ -1504,6 +1504,7 @@ type UserPreference struct {
 	ThemeID      string
 	TextSize     int64
 	Graphs       string
+	Crt          string
 }
 
 type WebhookDelivery struct {

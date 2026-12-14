@@ -104,9 +104,11 @@ describe('the page root', () => {
     expect(root.getAttribute('data-theme-id')).toBe('bulletin-default');
     expect(root.getAttribute('data-theme-name')).toBe('terminal');
     expect(root.hasAttribute('data-pal')).toBe(false);
+    // Terminal's own scheme is Micro (C64), an 80s machine: it paints through the theme id alone, dark, with Terminal's base (LOOK359).
     applyLookRoot(resolveLook({ layout: 'current' }));
-    expect(root.getAttribute('data-theme-id')).toBe('terminal-dracula');
-    expect(root.getAttribute('data-pal')).toBe('dracula');
+    expect(root.getAttribute('data-theme-id')).toBe('micro-c64');
+    expect(root.getAttribute('data-theme-name')).toBe('terminal');
+    expect(root.hasAttribute('data-pal')).toBe(false);
     applyLookRoot(resolveLook({}));
     expect(root.getAttribute('data-mode')).toBe('system');
     expect(root.hasAttribute('data-theme')).toBe(false);

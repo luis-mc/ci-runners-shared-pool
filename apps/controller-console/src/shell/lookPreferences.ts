@@ -1,5 +1,5 @@
 // The look of the console (CRSP469, web-console 4.9; design system tokens.md, Stored choices). The record lives on
-// the server (`/api/v1/me/preferences`: layout, theme, mode, textSize, graphs); this module is the one place the
+// the server (`/api/v1/me/preferences`: layout, theme, mode, textSize, graphs, crt); this module is the one place the
 // console reads and writes it. The resolved look is mirrored in one localStorage key so `public/theme-init.js`
 // can paint it before anything loads; a browser with nothing mirrored paints the defaults. The mirror carries
 // `v: 2` (LOOK265, D461): a mirror without it is a look saved before Themes as CSS, which reset once on update, so it
@@ -42,6 +42,8 @@ export interface LookPatch {
   mode?: 'system' | 'dark' | 'light';
   textSize?: number;
   graphs?: 'blocks' | 'dots';
+  /** LOOK359: the CRT layer, `off`, `subtle` or `full`. LOOK361 adds its control in Look settings. */
+  crt?: 'off' | 'subtle' | 'full';
 }
 
 /** The record a look is saved as in the mirror and on the server. */
@@ -53,6 +55,7 @@ function recordOf(look: Look): LookRecord & Preferences & { v: number } {
     mode: look.mode,
     textSize: look.textSize,
     graphs: look.graphs,
+    crt: look.crt,
   };
 }
 
@@ -224,6 +227,8 @@ export async function loadLook(client: ApiClient, live: () => boolean): Promise<
  * screen value and keeps the reason for the failure notice (`useLookSaveError`); it returns false.
  */
 export async function saveLook(client: ApiClient, change: LookPatch): Promise<boolean> {
+  // Picking a layout brings its own scheme and its own CRT; a scheme or CRT picked after it is kept (LOOK359). The server
+  // drops the stored CRT on a layout pick, so only the screen needs the layout's default here.
   const patch: LookPatch =
     change.layout !== undefined && change.theme === undefined
       ? { ...change, theme: layoutOf(change.layout).theme }
@@ -234,6 +239,7 @@ export async function saveLook(client: ApiClient, change: LookPatch): Promise<bo
     mode: patch.mode ?? current.mode,
     textSize: patch.textSize ?? current.textSize,
     graphs: patch.graphs ?? current.graphs,
+    crt: patch.crt ?? (patch.layout === undefined ? current.crt : undefined),
   });
   saveError = undefined;
   picks += 1;
