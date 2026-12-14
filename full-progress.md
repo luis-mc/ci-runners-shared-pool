@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 00:44 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 01:00 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**7**</sub> |
+| <sub>**1**</sub> | <sub>**2**</sub> | <sub>**190**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**7**</sub> |
 
 ![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -54,6 +54,21 @@ gantt
 
 </details>
 
+### RELEASE-161 — Release: pool wedge detection and Windows runner folder access (OPS120)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**14 Dec ~03:30**</sub> | <sub>own run (not opened yet)</sub> | <sub>after Release C ~02:20: join 15 + CI 25 + merge 5 + install 20</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`OPS120`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Pool: wedged container after clean-up; Windows runner reads ProgramData</sub> | <sub>14 Dec</sub> | <sub>—</sub> |
+
+</details>
+
 </details>
 
 ## Needs you (1)
@@ -64,17 +79,6 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~03:00</sub> | <sub>pool container wedged (git in D state); owner restarts Docker Desktop/WSL</sub> |
-
-</details>
-
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`OPS120`</sub> | <sub>Pool: wedged container after clean-up; Windows runner reads ProgramData</sub> | <sub>14 Dec ~02:30</sub> | <sub>cloud from 00:40: setup 10 + diagnose/fix 75 + checks 20</sub> |
 
 </details>
 
@@ -294,7 +298,7 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (14)
+## Shipped in the last 48 hours (13)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -314,11 +318,10 @@ gantt
 | <sub>`LOOK341`</sub> | <sub>A1 port layout and frame parts (ViewFrame, FilterBar, SideFrame, InfoPanel)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
 | <sub>`LOOK342`</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
 | <sub>`LOOK343`</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
-| <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>—</sub> | <sub>12 Dec 00:47</sub> |
 
 </details>
 
-## All tasks by feature (1397)
+## All tasks by feature (1398)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -327,7 +330,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>57</sub> | <sub>288</sub> | <sub>357</sub> | <sub>83%</sub> |
-| <sub>operations</sub> | <sub>3</sub> | <sub>1</sub> | <sub>110</sub> | <sub>120</sub> | <sub>96%</sub> |
+| <sub>operations</sub> | <sub>3</sub> | <sub>2</sub> | <sub>110</sub> | <sub>121</sub> | <sub>95%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
