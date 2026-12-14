@@ -1,52 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 05:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 05:03 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Running | Built | Waiting | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**15**</sub> |
+| Needs you | Built | Waiting | Live in 24 h |
+|:-:|:-:|:-:|:-:|
+| <sub>**2**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**16**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
-
-## Releases in flight (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
-gantt
-  dateFormat YYYY-MM-DDTHH:mm
-  axisFormat %H:%M
-  section RELEASE-162
-  R162 ci :active, r162p0, 2026-12-14T04:59, 2026-12-14T05:27
-  R162 merge :r162p1, 2026-12-14T05:27, 2026-12-14T05:32
-  R162 Live :milestone, r162m, 2026-12-14T05:32, 0m
-```
-
-### RELEASE-162 — Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0 (D593)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~05:32**</sub> | <sub>own run (not opened yet)</sub> | <sub>CI started 04:59 ~28 min; merge 5</sub> |
-
-**RELEASE-162 CI as of 05:01 UTC** · CI 2 workflows: 2 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:58 UTC</sub> | <sub>in 29s</sub> | <sub>[CI run 49215965964 · pull request on OPS119-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49215965964 "CI run 49215965964 · pull request on OPS119-integration")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>04:58 UTC</sub> | <sub>in 37s</sub> | <sub>[dev-standards run 49215965805 · pull request on OPS119-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49215965805 "dev-standards run 49215965805 · pull request on OPS119-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>04:59</sub> | <sub>05:27</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>05:27</sub> | <sub>05:32</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-
-</details>
-
-</details>
 
 ## Needs you (2)
 
@@ -265,13 +224,14 @@ gantt
 
 </details>
 
-## Shipped in the last 48 hours (21)
+## Shipped in the last 48 hours (22)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`OPS119`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0 (D593)</sub> | <sub>RELEASE-162</sub> | <sub>14 Dec 05:02</sub> |
 | <sub>`OPS120`</sub> | <sub>Pool: wedged container after clean-up; Windows runner reads ProgramData</sub> | <sub>OPS121</sub> | <sub>14 Dec 04:59</sub> |
 | <sub>`OPS121`</sub> | <sub>Release: pool wedge detection and Windows runner folder access (OPS120)</sub> | <sub>RELEASE-161</sub> | <sub>14 Dec 04:59</sub> |
 | <sub>`LOOK352`</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>LOOK353</sub> | <sub>14 Dec 03:27</sub> |
@@ -305,7 +265,7 @@ gantt
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
 | <sub>look</sub> | <sub>1</sub> | <sub>52</sub> | <sub>294</sub> | <sub>357</sub> | <sub>85%</sub> |
-| <sub>operations</sub> | <sub>2</sub> | <sub>1</sub> | <sub>112</sub> | <sub>121</sub> | <sub>97%</sub> |
+| <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
