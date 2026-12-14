@@ -18,11 +18,23 @@ Branch LOOK357-port-config. Base: main + LOOK352, LOOK354, LOOK355, LOOK356 (joi
 12. e2e specs: committed as spec files (latest rule in agent-common.md), run for the routes touched.
 13. Prototype snap files are read only; nothing copied over the branch.
 
-## Status (14 Dec 2026, rerun)
-- Branch merged with origin/main (no code changes yet).
-- BLOCKED before code: the owner decisions D596-D600 and D604-D612 (and D625, D629 text) are not in docs/project/content/look/decisions.json on origin/main (the file ends at D80), and no other remote branch holds them (searched every origin LOOK*, CRSP816-integration, CRSP590-work-notes). The Release C plan is also not in docs/ on any branch. The 13 defaults above come from the lost first run and cannot be checked against the decisions.
-- Plan once the decisions are readable: port Pool tabs (item 1-2), moves of addresses (3-5), Go consolepath PoolGithub/PoolImages/PoolCloud (6), D605 --ds-size-row in parts-live-css.test.ts (7), delete RepositoriesList and its 51 part tests under D625 only (8-9), docs and change notes (11).
-- Tests expected to change: parts-live-css.test.ts (D605); RepositoriesList and its org pools, owners, public repositories, sync part tests (D625); consolepath Go tests (new addresses). Any other failing test: report only (D629).
+## Status (14 Dec 2026, third run)
+- Decisions D596-D612, D625, D629 now arrive verbatim in the brief. The Release C plan is `docs/work/port-snapshot/ROUTES.md` and the prototype source `snap/console` on origin/LOOK317-port-snapshot (read only; nothing copied wholesale).
+- Branch merged with origin/main (RELEASE-163, LOOK367), no conflicts.
+
+## Plan (steps, each pushed)
+1. Addresses: `/pool/shared/*` -> `/pool/configuration/{github,images,registry,cloud}`; `/pool/shared` and the old registry redirect routes are gone (D596, D551). Shared services page and its test go (the tabs replace it).
+2. Pool configuration tab row (Pool, GitHub App, Images, Cloud connectors): `PoolServiceFrame`, `PoolHead`, words; Pool tab as the prototype (Save starts the rename, no My machines, no More); GitHub App tab as open panes (D597); Images keeps the inner tab row (D600); Cloud as a tab.
+3. Go: `consolepath` PoolShared -> PoolGithub, PoolImages, PoolCloud.
+4. Repositories list: drop More and Add a repository, empty list says GitHub App only (D608, D612); delete RepositoriesList and its parts tests (D625).
+5. D598 machine page Docker disk and compact fields in the Save bar; D599 live data off Setup pages; D607 one text size; D609 budget hint; D605 --ds-size-row in parts-live-css; D610 delete BusySlots, LoadMeters, StatsPane, RunningHere, old MachineBody with tests.
+6. Docs: web-console spec and others, change notes, rebuild generated docs.
+
+## Tests expected to change
+- parts-live-css.test.ts (D605).
+- RepositoriesList part tests (org pools, owners, public repositories, sync; 51 tests, D625): files named in the PR body once deleted.
+- Tests of BusySlots, LoadMeters, StatsPane, RunningHere, old MachineBody (D610).
+- SharedServicesPage.test, address tests (consolepath, place, areaPages, serverLinks, oneBreadcrumb, Help, SetupTabs, GithubTabs, ImagesPage, Registry, Downloads, settings tests): the same expectations on the new addresses. These follow the address move (D596) and are the port itself; any other expectation that changes is listed here with old -> new and why before it is pushed (D629).
 
 ## Open decisions
-(none yet)
+(none)
