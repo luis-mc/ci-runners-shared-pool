@@ -353,7 +353,7 @@ test('Add runners: a public repository preselects Ephemeral, with its reason, an
   await expect(
     page.getByText('Ephemeral is chosen because a public repository uses the pool.'),
   ).toBeVisible();
-  await expect(page.getByText('Most ephemeral runners at once')).toBeVisible();
+  await expect(page.getByText('Most at once', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(
     page.getByText(/Up to 1 ephemeral runner at once on GameRoomPC/),

@@ -77,7 +77,7 @@ describe('Add runners: kind (D93, D94(b))', () => {
     expect(
       screen.getByText('Ephemeral is chosen because a public repository uses the pool.'),
     ).toBeTruthy();
-    expect(screen.getByLabelText('Most ephemeral runners at once')).toBeTruthy();
+    expect(screen.getByLabelText('Most at once')).toBeTruthy();
     expect(
       screen.queryByRole('checkbox', { name: /Keep downloaded dependencies/ }),
     ).toBeNull();
