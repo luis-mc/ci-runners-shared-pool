@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 08:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 09:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -76,7 +76,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP810`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec ~09:20</sub> | <sub>CI 6 workflows: 2 running, 4 passed</sub> |
+| <sub>`CRSP810`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec ~09:20</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP812`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>14 Dec ~09:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP809`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~09:20</sub> | <sub>—</sub> |
 
