@@ -110,3 +110,24 @@ func TestCleanNowEndsFailedWhenTheAgentNeverAnswers(t *testing.T) {
 		t.Errorf("second ask: %+v %v", v, err)
 	}
 }
+
+// OPS120: when the Linux pool of the machine is known stuck, a Clean up now
+// that ran out of time says so with the fix, not "a job may still run on it".
+func TestCleanNowTimeoutNamesAStuckPool(t *testing.T) {
+	ctx := context.Background()
+	r := newRig(kindMachine("linux", "", true))
+	rec := addPersistent(t, r)
+	const stuck = "Docker is stuck: a process in the Linux pool cannot be ended. Restart Docker Desktop."
+	_ = r.svc.ReportClean(ctx, "m1", rec.Name, 0, stuck)
+	r.svc.CleanNowTimeout = time.Minute
+	if _, err := r.svc.RequestCleanNow(ctx, rec.ID, "luis"); err != nil {
+		t.Fatal(err)
+	}
+	r.clock = r.clock.Add(2 * time.Minute)
+	if r.svc.CleanNowPending("m1", rec.Name) {
+		t.Fatal("still pending")
+	}
+	if got := r.svc.Unclean(ctx, "m1", rec.Name); got != stuck {
+		t.Errorf("reason = %q", got)
+	}
+}

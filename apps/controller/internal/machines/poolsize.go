@@ -3,6 +3,7 @@ package machines
 import (
 	"context"
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/poolsize"
@@ -147,5 +148,42 @@ func (s *Service) PoolSizeCheck(ctx context.Context, id string, memGiB float64, 
 		return out, nil
 	}
 	out.Known, out.Result, out.Shrinks = true, res, res.NeedsShrinkConfirm
+	return out, nil
+}
+
+// RunnerBudget is what a machine gives its runners now (CRSP812): the CPU
+// budget and the memory room, each capped by the owner's pool size when one is
+// set, the basis they rest on, and the Docker VM's memory cap when the machine
+// declares one. Known is false, with Why, while the machine's figures are not
+// in.
+type RunnerBudget struct {
+	Known           bool
+	Why             string
+	CPUs            int
+	MemoryGiB       float64
+	Basis           string
+	DockerMemoryGiB float64
+}
+
+// RunnerBudget reads the budget for runners from the same figures as the
+// pool-size check, so the two never disagree.
+func (s *Service) RunnerBudget(ctx context.Context, id string) (RunnerBudget, error) {
+	v, err := s.Get(ctx, id)
+	if err != nil {
+		return RunnerBudget{}, err
+	}
+	in, why := s.poolSizeInputs(id, v.Machine.Facts, v.Settings)
+	if why != "" {
+		return RunnerBudget{Why: why}, nil
+	}
+	res := poolsize.Check(in, poolsize.Request{})
+	out := RunnerBudget{Known: true, CPUs: res.CPUBudget, MemoryGiB: res.PresetRoomGiB, Basis: res.Basis}
+	if p := v.Settings; p.PoolMemoryGiB > 0 && p.PoolCPUs > 0 {
+		out.MemoryGiB = math.Min(out.MemoryGiB, p.PoolMemoryGiB)
+		out.CPUs = min(out.CPUs, p.PoolCPUs)
+	}
+	if res.WSLCapSet {
+		out.DockerMemoryGiB = res.WSLCapGiB
+	}
 	return out, nil
 }

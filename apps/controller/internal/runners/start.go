@@ -51,6 +51,9 @@ func (s *Service) StartRunner(ctx context.Context, id, actor string) (View, erro
 	if r.Kind != "persistent" {
 		return View{}, refuse("runner %s is made for one job; a container starts for each job", r.Name)
 	}
+	if s.beingRemoved(r.ID) {
+		return View{}, refuse("runner %s is being removed; finish or retry the removal, nothing starts it", r.Name)
+	}
 	st, ok := s.Agent.(ServiceStarter)
 	if !ok || s.Agent == nil {
 		return View{}, refuse("this machine cannot start the service of runner %s from here", r.Name)

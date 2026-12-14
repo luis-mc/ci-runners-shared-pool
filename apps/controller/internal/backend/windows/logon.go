@@ -130,6 +130,10 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 		if !f.Managed || !strings.HasPrefix(acct, runners.AccountPrefix) {
 			continue
 		}
+		if b.isRemoving(f.ServiceName) {
+			// Being removed or just removed: no start, no problem. The list may be stale.
+			continue
+		}
 		h := backend.ServiceHealth{Runner: f.Name, Service: f.ServiceName, Account: `.\` + acct, Running: f.Running}
 		regranted, gerr := b.EnsureLogonRight(ctx, acct)
 		if gerr != nil {
@@ -153,8 +157,17 @@ func (b *Backend) HealServices(ctx context.Context) ([]backend.ServiceHealth, er
 				continue
 			}
 			why := b.whyStopped(ctx, f.ServiceName)
+			if b.isRemoving(f.ServiceName) {
+				continue // removal began while this pass ran
+			}
 			env := map[string]string{"CRSP_SERVICE": f.ServiceName, "CRSP_RUNNER": f.Name}
 			if serr := b.startServiceAfter(ctx, env, acct, gerr == nil); serr != nil {
+				if isServiceGone(serr.Error()) {
+					// The service was deleted after the list was read: not a problem.
+					b.markRemoving(f.ServiceName)
+					b.log("service", f.ServiceName+" is gone, so it is not started again")
+					continue
+				}
 				h.Problem = b.redact(serr.Error())
 				if why != "" {
 					h.Problem += " (it stopped because: " + why + ")"
