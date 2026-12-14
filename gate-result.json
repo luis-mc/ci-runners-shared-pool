@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "kind": "branch-gate",
+  "branch": "LOOK362-integration",
+  "head": "a48a58da23e8384dc2bd049ec8e5e0f640bf14b1",
+  "base": "40745a11bbf8ce099e8d518843d9b5966e60f4a0",
+  "base_ref": "origin/main",
+  "base_fetched": true,
+  "widened": false,
+  "changed_dirs": [
+    "."
+  ],
+  "steps": [
+    {
+      "name": "setup",
+      "outcome": "pass",
+      "seconds": 35.2,
+      "command": "go mod download && go mod verify && go list -mod=readonly -m all && go list -mod=readonly -deps -test ./...",
+      "reason": null,
+      "exit_code": 0,
+      "log": ".delivery/logs/setup.log"
+    },
+    {
+      "name": "secret-scan",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "change-notes",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "guards",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "typecheck",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-windows",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "lint-web",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "unit",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "not selected"
+    },
+    {
+      "name": "e2e",
+      "outcome": "fail",
+      "seconds": 1.2,
+      "command": "{ [ -n \"${E2E_CHROMIUM_PATH:-}\" ] && [ -x \"$E2E_CHROMIUM_PATH\" ]; } || pnpm exec playwright install chromium && pnpm exec playwright test e2e/tests/web-console/runner-removal-wizard.spec.ts e2e/tests/web-console/runners-images-doctor.spec.ts e2e/tests/web-console/ux-runners-table.spec.ts",
+      "reason": "command failed",
+      "exit_code": 1,
+      "log": ".delivery/logs/e2e.log",
+      "selection": "full",
+      "specs": []
+    },
+    {
+      "name": "guards-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "mock-handler-guard",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "guards-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "lint-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "typecheck-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "lint-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "typecheck-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "unit-ts",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    },
+    {
+      "name": "unit-go",
+      "outcome": "skip",
+      "seconds": 0.0,
+      "command": null,
+      "reason": "an earlier step failed"
+    }
+  ],
+  "required_steps": [
+    "typecheck",
+    "lint"
+  ],
+  "pass": false,
+  "timed_out": false,
+  "partial": true,
+  "e2e_only": true,
+  "ui_changed": true,
+  "e2e": {
+    "required": true,
+    "step": "e2e",
+    "outcome": "fail",
+    "selection": "full",
+    "specs": [],
+    "changed_specs": [
+      "e2e/tests/web-console/runner-removal-wizard.spec.ts"
+    ]
+  },
+  "started_at": "2026-12-14T14:54:10Z",
+  "finished_at": "2026-12-14T14:54:46Z",
+  "tool": "branch_gate.py 2"
+}
