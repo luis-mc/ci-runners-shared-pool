@@ -1,11 +1,56 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 07:57 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 08:01 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Built | Waiting | Live in 24 h |
-|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**16**</sub> |
+| Needs you | Running | Built | Waiting | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**2**</sub> | <sub>**16**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
+
+## Releases in flight (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'doneTaskBkgColor': '#DCEFE4', 'doneTaskBorderColor': '#17784A', 'activeTaskBkgColor': '#FBEBC8', 'activeTaskBorderColor': '#B26A00', 'taskBkgColor': '#DDE6FA', 'taskBorderColor': '#2D46C8', 'taskTextColor': '#141A23', 'taskTextDarkColor': '#141A23', 'taskTextOutsideColor': '#141A23', 'taskTextLightColor': '#141A23', 'todayLineColor': '#C0352B', 'gridColor': '#D5DAE1', 'sectionBkgColor': '#3D63DD', 'altSectionBkgColor': '#9A6BE8', 'sectionBkgColor2': '#3D63DD', 'fontSize': '12px'}, 'gantt': {'barHeight': 18, 'fontSize': 12, 'sectionFontSize': 12}}}%%
+gantt
+  dateFormat YYYY-MM-DDTHH:mm
+  axisFormat %H:%M
+  section RELEASE-163
+  R163 agents :active, r163p0, 2026-12-14T08:00, 2026-12-14T09:10
+  R163 join :r163p1, 2026-12-14T09:40, 2026-12-14T09:50
+  R163 ci :r163p2, 2026-12-14T09:50, 2026-12-14T10:20
+  R163 merge :r163p3, 2026-12-14T10:20, 2026-12-14T10:25
+  R163 install :r163p4, 2026-12-14T10:25, 2026-12-14T10:35
+  R163 Live :milestone, r163m, 2026-12-14T10:35, 0m
+```
+
+### RELEASE-163 — 80s Terminal, machine schemes, CRT and a compact Look settings
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>**14 Dec ~10:35**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>08:00</sub> | <sub>09:10</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:40</sub> | <sub>09:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>09:50</sub> | <sub>10:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>10:20</sub> | <sub>10:25</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>10:25</sub> | <sub>10:35</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`LOOK359`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~09:10</sub> | <sub>—</sub> |
+| <sub>`LOOK361`</sub> | <sub>![To do](https://img.shields.io/badge/To%20do-57606a?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~09:40</sub> | <sub>—</sub> |
+
+</details>
+
+</details>
 
 ## Needs you (2)
 
@@ -16,6 +61,17 @@
 |:--|:--|:--|:--|
 | <sub>`LOOK357`</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>cloud from 23:30: setup 10 + merge 4 branches 15 + work 60 + checks 20</sub> |
 | <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~03:00</sub> | <sub>pool container wedged (git in D state); owner restarts Docker Desktop/WSL</sub> |
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK360`</sub> | <sub>Prototype: Graphs, Text size, Mode and CRT in one compact Look section</sub> | <sub>14 Dec ~08:30</sub> | <sub>local agent: one settings component, 25 min</sub> |
 
 </details>
 
@@ -256,7 +312,7 @@
 
 </details>
 
-## All tasks by feature (1398)
+## All tasks by feature (1402)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -264,7 +320,7 @@
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>1</sub> | <sub>52</sub> | <sub>294</sub> | <sub>357</sub> | <sub>85%</sub> |
+| <sub>look</sub> | <sub>5</sub> | <sub>52</sub> | <sub>294</sub> | <sub>361</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
