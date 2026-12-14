@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 16:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 16:18 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**189**</sub> | <sub>**3**</sub> | <sub>**21**</sub> |
+| <sub>**2**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**3**</sub> | <sub>**21**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit; `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -37,7 +37,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~15:55**</sub> | <sub>[PR #1035](https://github.com/luis-mc/ci-runners-shared-pool/pull/1035)</sub> | <sub>—</sub> |
 
-**RELEASE-163 CI as of 16:15 UTC** · CI 4 workflows: 1 failed, 3 passed
+**RELEASE-163 CI as of 16:18 UTC** · CI 4 workflows: 1 failed, 3 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -53,6 +53,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`CRSP816`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Rejoin RELEASE-163 without LOOK359, refresh e2e weights</sub> | <sub>14 Dec ~16:30</sub> | <sub>—</sub> |
 | <sub>`CRSP813`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~14:30</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP809`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~14:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK359`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~14:45</sub> | <sub>CI 4 workflows: 4 passed</sub> |
@@ -348,14 +349,14 @@ gantt
 
 </details>
 
-## All tasks by feature (1417)
+## All tasks by feature (1418)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>3</sub> | <sub>133</sub> | <sub>648</sub> | <sub>841</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>4</sub> | <sub>133</sub> | <sub>648</sub> | <sub>842</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>2</sub> | <sub>55</sub> | <sub>300</sub> | <sub>367</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
