@@ -254,6 +254,51 @@ function jobLog(id: number, q: Q): Schemas['JobLog'] {
   };
 }
 
+/** LOOK369: the join codes the Add a machine wizard makes here. Codes and fingerprints are built at run time. */
+const joinCodes = new Map<string, Schemas['JoinCode']>();
+let latestJoin = '';
+let thisPcAddedAt = 0;
+const hex = (n: number): string =>
+  Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+function installCommands(code: string): Schemas['InstallCommands'] {
+  const base = 'pool.lan:8461';
+  const pin = '0'.repeat(64);
+  const arg = `--controller ${base} --pin ${pin} --join ${code}`;
+  return {
+    controller_address: 'pool.lan',
+    agent_port: 8461,
+    cert_sha256: pin,
+    items: [
+      { os: 'linux', command: `curl -fsSL https://${base}/install.sh | sudo sh -s -- ${arg}` },
+      { os: 'macos', command: `curl -fsSL https://${base}/install.sh | sudo sh -s -- ${arg}` },
+      {
+        os: 'windows',
+        command: `iwr https://${base}/install.ps1 -UseBasicParsing | iex; Install-Crsp ${arg}`,
+      },
+    ],
+  };
+}
+
+function newJoin(ttlMinutes = 15): Schemas['JoinCode'] {
+  const t = protoClock.t;
+  const join: Schemas['JoinCode'] = {
+    id: `jc-${hex(8)}`,
+    state: 'waiting',
+    progress: 'waiting',
+    created_at: isoOf(t),
+    expires_at: isoOf(t + ttlMinutes * 60),
+  };
+  joinCodes.set(join.id, join);
+  latestJoin = join.id;
+  return join;
+}
+
+/** The join code with this id; an empty id (a file answer carries its id in a header the demo cannot send) is the latest. */
+export function joinCodeOf(id: string): Schemas['JoinCode'] | undefined {
+  return joinCodes.get(id || latestJoin);
+}
+
 export function installCore(mock: Mock): void {
   const t = T;
   mock
@@ -415,7 +460,41 @@ export function installCore(mock: Mock): void {
       );
       return { ...pageOf(rows, c.query, 100), stale };
     })
-    .on('GET', '/api/v1/repositories/activity', () => repositoryActivity(t()));
+    .on('GET', '/api/v1/repositories/activity', () => repositoryActivity(t()))
+    // LOOK369: Add a machine. Every way makes a join code that waits; Stop withdraws it.
+    .on('GET', '/api/v1/install-command', () => installCommands('<join code>'))
+    .on('POST', '/api/v1/join-codes', (c: { body?: { ttl_minutes?: number } }) => {
+      const code = `DEMO-${hex(10)}`;
+      return {
+        code,
+        join_code: newJoin(c.body?.ttl_minutes),
+        commands: installCommands(code),
+      } satisfies Schemas['JoinCodeCreated'];
+    })
+    .on('POST', '/api/v1/join-codes/ssh', () => newJoin())
+    .on('POST', '/api/v1/join-files', (c: { body?: { ttl_minutes?: number } }) => {
+      newJoin(c.body?.ttl_minutes);
+      return '#!/bin/sh\n# demo installer\n';
+    })
+    .on('DELETE', '/api/v1/join-codes/:id', (_c: unknown, p: Record<string, string>) => {
+      const join = joinCodeOf(p.id ?? '');
+      if (join) joinCodes.set(join.id, { ...join, state: 'revoked' });
+      return undefined;
+    })
+    // Add this PC: the built-in agent joins a few seconds after the press.
+    .on('GET', '/api/v1/this-pc', () => {
+      const inPool = thisPcAddedAt > 0 && Date.now() - thisPcAddedAt > 5000;
+      return {
+        in_pool: inPool,
+        can_add: !inPool,
+        adding: thisPcAddedAt > 0 && !inPool,
+        ...(inPool ? { machine_id: 'linuxsrv' } : {}),
+      } satisfies Schemas['ThisPc'];
+    })
+    .on('POST', '/api/v1/this-pc', () => {
+      thisPcAddedAt = Date.now();
+      return { in_pool: false, can_add: false, adding: true } satisfies Schemas['ThisPc'];
+    });
   void machineStateAt;
   void repoId;
 }

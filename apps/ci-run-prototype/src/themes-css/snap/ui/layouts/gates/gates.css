@@ -318,19 +318,6 @@
   }
 }
 
-/* the filter chips are one joined row, the prototype's segmented group */
-.layout-gates .ds-list-toolbar .ds-chips__row {
-  flex-wrap: nowrap;
-  gap: 0;
-}
-.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip {
-  border-radius: 0;
-  padding-inline: var(--ds-space-3);
-}
-.layout-gates .ds-list-toolbar .ds-chips__row .ds-chip + .ds-chip {
-  margin-inline-start: calc(var(--ds-border-thin) * -1);
-}
-
 /* ---- the arrangement (CRSP576, the approved prototype): the rail and the content column. Under 1100 px the rail is a
    band across the top, the content column under it; from 1100 px the rail stands at the left, the full window height. */
 .layout-gates .gates-shell {

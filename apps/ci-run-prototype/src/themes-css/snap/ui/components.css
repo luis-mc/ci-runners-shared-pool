@@ -8729,7 +8729,7 @@ body:has(.ds-tabbar) {
   overflow-wrap: anywhere;
 }
 /* Component 106: choice chips (CRSP518). A real radio group; the chosen chip has three marks: accent border, filled
-   dot and bold words (UX-17). Chips wrap between chips, never inside one (UX-16, UX-107). */
+   dot and bold words (UX-17). Chips stand one per line (LOOK369); a long chip wraps its words (UX-16, UX-107). */
 fieldset.ds-chips {
   display: grid;
   gap: var(--ds-space-2);
@@ -8746,9 +8746,11 @@ fieldset.ds-chips {
   font-variant-caps: small-caps;
   letter-spacing: 0.04em;
 }
+/* LOOK369: the options of a choice group are always one per line, never in a row. */
 .ds-chips__row {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--ds-space-2);
   min-inline-size: 0;
 }

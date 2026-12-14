@@ -1,7 +1,7 @@
-// Component 106: choice chips (CRSP518). A short one-choice list drawn as a row of bordered chips, a radio dot in
-// each, the chosen chip outlined in the accent colour, bold and its dot filled (never colour alone, UX-17), a
+// Component 106: choice chips (CRSP518). A short one-choice list drawn as a column of bordered chips, one option per
+// line and never side by side (LOOK369), a radio dot in each, the chosen chip outlined in the accent colour, bold and its dot filled (never colour alone, UX-17), a
 // small-caps label above. A real radio group: native radios share one name, so Tab reaches the group once, the
-// arrow keys move and choose, Space chooses (UX-57). Chips wrap between chips on a narrow screen (UX-16, UX-107).
+// arrow keys move and choose, Space chooses (UX-57). A chip's words wrap inside the chip on a narrow screen, never the chips into a row (UX-16, UX-107).
 import { useId } from 'react';
 import { ChangedMark, type FieldShellProps } from './Fields';
 

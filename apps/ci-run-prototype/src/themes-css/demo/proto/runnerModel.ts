@@ -17,6 +17,7 @@ import { repository } from '../fixtures';
 import { protoClock, isoOf } from './clock';
 import { apiJobDetail, apiMachine, jobAt, jobRec, repoId, repoOfId, type Schemas } from './build';
 import { apiRepository } from './repos';
+import { joinCodeOf } from './core';
 import {
   WORLD_REPOS,
   addKept,
@@ -379,6 +380,11 @@ export function installRunnerModel(mock: Mock): void {
       public_on_pool: 0,
     }))
     .on('GET', '/api/v1/join-codes/:id', (_c: unknown, p: P) => {
+      // LOOK369: a code the Add a machine wizard made stays waiting; only the review ids are a joined machine.
+      if (!p.id?.startsWith('review-')) {
+        const made = joinCodeOf(p.id ?? '');
+        if (made) return made;
+      }
       const which = p.id === 'review-windows' ? 'winbuild' : 'linuxsrv';
       return {
         id: p.id,

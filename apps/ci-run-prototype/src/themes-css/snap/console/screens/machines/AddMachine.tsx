@@ -60,13 +60,16 @@ export function systemNote(os: OS): string {
   return 'Run it in an Administrator PowerShell. Jobs run as native Windows services.';
 }
 
+/** The system as the page says it (never the lowercase API value). */
+const OS_LABEL: Record<OS, string> = { linux: 'Linux', macos: 'macOS', windows: 'Windows' };
+
 const STEPS = ['Machine', 'Review', 'Joining', 'Done'] as const;
 
 /** What each step does and what it does not touch (CRSP497 A; content.md Setup guidance words). */
 export const ADD_MACHINE_GUIDE = [
   'Choose the computer to add and how it joins. Nothing is installed yet.',
   'Check the machine and how it joins, then go on.',
-  'crsp makes a one-time join code and waits for the machine to connect. The code works once and runs out.',
+  'crsp makes a one-time join code and waits for the machine to connect.',
 ] as const;
 const TTL_MINUTES = 15;
 
@@ -107,10 +110,10 @@ function ProgressSteps({ at }: { at: Progress }) {
 export function downloadWords(os: OS, name: string): string {
   const saved = `The installer is saved as ${name}. It holds a one-time join code, valid ${TTL_MINUTES} minutes. Delete the file after you use it.`;
   if (os === 'windows')
-    return `${saved} On the machine, double-click it and accept the administrator prompt. Waiting for the agent.`;
+    return `${saved} On the machine, double-click it and accept the administrator prompt.`;
   if (os === 'macos')
-    return `${saved} On the machine, open it. If it does not open, run it with sh in Terminal. Waiting for the agent.`;
-  return `${saved} On the machine, run it with sh. It asks for sudo. Waiting for the agent.`;
+    return `${saved} On the machine, open it. If it does not open, run it with sh in Terminal.`;
+  return `${saved} On the machine, run it with sh. It asks for sudo.`;
 }
 
 interface Props {
@@ -484,8 +487,7 @@ export function AddMachineWizard({ onDone }: Props) {
         {/* CRSP412 (CORE-7, component 43): the two short choice lists share one row on a wide screen. */}
         <FieldGrid>
           <ChoiceChips
-            label="System of the new machine"
-            help="Pick the system it has."
+            label="System"
             value={os}
             onChange={(v) => setOs(v as OS)}
             choices={[
@@ -495,17 +497,16 @@ export function AddMachineWizard({ onDone }: Props) {
             ]}
           />
           <ChoiceChips
-            label="How the machine joins"
+            label="How it joins"
             value={way}
             onChange={pickWay}
             choices={ways}
           />
         </FieldGrid>
-        {os === 'windows' && way !== 'installer' && way !== 'this-pc' ? (
+        {os === 'windows' && usingSsh && !addingThisPc ? (
           <Message tone="note">
-            {usingSsh
-              ? 'A Windows machine needs the OpenSSH server, and the user must be an administrator.'
-              : 'Run the command in an administrator terminal.'}
+            A Windows machine needs the OpenSSH server, and the user must be an
+            administrator.
           </Message>
         ) : null}
         {addingThisPc ? (
@@ -514,13 +515,7 @@ export function AddMachineWizard({ onDone }: Props) {
             command and no installer.
           </Text>
         ) : (
-          <>
-            <Text>
-              The join code is made when you go on. It works once and runs out after{' '}
-              {TTL_MINUTES} minutes; then crsp makes a new one for you.
-            </Text>
-            <Text>{systemNote(os)}</Text>
-          </>
+          <Text>{systemNote(os)}</Text>
         )}
         {usingSsh ? (
           <Stack>
@@ -538,7 +533,7 @@ export function AddMachineWizard({ onDone }: Props) {
               label="SSH key file"
               help={
                 os === 'windows'
-                  ? 'Paste the content of the private key file. crsp uses it once for this join and never keeps it. There is no password option; the user must be an administrator.'
+                  ? 'Paste the content of the private key file. crsp uses it once for this join and never keeps it. There is no password option.'
                   : 'Paste the content of the private key file. crsp uses it once for this join and never keeps it. There is no password option; the user needs sudo without a password.'
               }
               value={identity}
@@ -551,12 +546,18 @@ export function AddMachineWizard({ onDone }: Props) {
         ) : null}
       </Stack>
     );
+  } else if (step === 1 && phase === 'failed') {
+    body = (
+      <Message tone="problem">
+        Could not get the install command. {problem ?? 'The controller did not answer.'}
+      </Message>
+    );
   } else if (step === 1) {
     body = (
       <Stack>
         <Facts
           items={[
-            { name: 'System', value: os },
+            { name: 'System', value: OS_LABEL[os] },
             {
               name: 'How it joins',
               value: usingSsh
@@ -570,10 +571,10 @@ export function AddMachineWizard({ onDone }: Props) {
         />
         <Text>
           {usingSsh
-            ? 'crsp signs in once with your key, runs the install command and signs out. The key is not stored.'
+            ? 'crsp signs in once with your key and runs the install command.'
             : method === 'download'
-              ? 'Next you get an installer file for this system with the join code in it. Open it on the machine, then delete the file.'
-              : 'Next you get one command with the join code in it. Run it on the machine.'}
+              ? 'Next you get an installer file with the join code in it.'
+              : 'Next you get one command with the join code in it.'}
         </Text>
         {sshError ? (
           <Message tone="problem">Could not join over SSH. {sshError}</Message>
@@ -586,7 +587,7 @@ export function AddMachineWizard({ onDone }: Props) {
   } else if (step === 2 && addingThisPc) {
     body = (
       <Stack>
-        <Text>This PC joins the pool within a minute. Waiting for it.</Text>
+        <Text>This PC joins the pool within a minute.</Text>
         <ProgressSteps at={progress} />
       </Stack>
     );
@@ -610,7 +611,7 @@ export function AddMachineWizard({ onDone }: Props) {
             ) : fileName ? (
               <Text>{downloadWords(os, fileName)}</Text>
             ) : (
-              <Text>crsp ran the install command over SSH. Waiting for the agent.</Text>
+              <Text>crsp ran the install command over SSH.</Text>
             )}
             <ProgressSteps at={progress} />
             <Facts
@@ -680,7 +681,7 @@ export function AddMachineWizard({ onDone }: Props) {
             <Facts
               items={[
                 { name: 'Name', value: machine.name },
-                { name: 'System', value: `${machine.os} ${machine.arch}` },
+                { name: 'System', value: `${OS_LABEL[machine.os]} ${machine.arch}` },
                 { name: 'CPU', value: machine.facts?.cpu_model ?? 'not reported' },
                 {
                   name: 'Memory',
