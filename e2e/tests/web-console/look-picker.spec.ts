@@ -70,7 +70,9 @@ test.describe('look picker', () => {
       await expect(root).toHaveAttribute('data-theme-id', schemeId);
       await expect(page.getByText(`Theme: ${name} · ${schemeName}`)).toBeVisible();
       await expect(layoutCard(page, slug)).toHaveAttribute('aria-pressed', 'true');
-      await expect(scheme(page, new RegExp(`^${schemeName.replace(/[()]/g, '\\$&')}`))).toBeChecked();
+      await expect(
+        scheme(page, new RegExp(`^${schemeName.replace(/[()]/g, '\\$&')}`)),
+      ).toBeChecked();
     }
     // A layout pick sends the layout with its own scheme.
     for (const body of puts.filter((b) => 'layout' in b))

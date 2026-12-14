@@ -51,8 +51,10 @@
 }
 :root[data-crt='full'] body {
   text-shadow:
-    0 0 3px color-mix(in srgb, var(--ds-color-text) var(--ds-crt-glow-near, 75%), transparent),
-    0 0 10px color-mix(in srgb, var(--ds-color-primary) var(--ds-crt-glow-far, 40%), transparent);
+    0 0 3px
+      color-mix(in srgb, var(--ds-color-text) var(--ds-crt-glow-near, 75%), transparent),
+    0 0 10px
+      color-mix(in srgb, var(--ds-color-primary) var(--ds-crt-glow-far, 40%), transparent);
 }
 :root[data-crt='full']::before {
   background:
