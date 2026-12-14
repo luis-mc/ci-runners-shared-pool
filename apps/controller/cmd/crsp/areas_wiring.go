@@ -444,7 +444,8 @@ func buildController(ctx context.Context, d controllerDeps) (*controller, error)
 	// Demand: poll queued jobs of the repositories with the pool on and start one
 	// ephemeral container runner per job on a machine whose allow list names
 	// the container backend (github-integration R5.37, runners R5.27, R5.31).
-	stopDemand, quietDemand, demandRun := startDemand(ctx, logger, gh, demandEnv{repos: repoStore, machines: d.Machines, appGone: appHealth.Gone}, runnerSvc, poolName, d.Cfg.DemandQuiet, d.Cfg.ScaleSetDemand, health.PollSawQueued, jobsIngest.Job)
+	stopDemand, quietDemand, demandRun := startDemand(ctx, logger, gh, demandEnv{repos: repoStore, machines: d.Machines, appGone: appHealth.Gone}, runnerSvc, poolName, d.Cfg.DemandQuiet, d.Cfg.ScaleSetDemand, health.PollSawQueued, jobsIngest.Job,
+		func() runners.ClassSizes { return d.DB.ClassSizes(ctx) })
 	// crsp's own facts about each job: wait reason, slot, machine, runner (observability R5.7).
 	jobsIngest.attach(d.Queue, runnerSvc, d.Machines)
 	startSweep(ctx, logger, runnerSvc, d.Cfg.RunnerSweepDays)

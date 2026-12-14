@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // CRSP500: a NumberField can carry the id of a deep link on its own field box, and an EditBar can carry a tick
 // beside Save.
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { NumberField } from './Controls';
@@ -32,6 +32,22 @@ describe('NumberField anchorId', () => {
       <NumberField label="Longest wait" value={2} onChange={() => {}} />,
     );
     expect(container.querySelector('.ds-field')?.hasAttribute('id')).toBe(false);
+  });
+});
+
+describe('NumberField disabled', () => {
+  it('disables the box and opens no keypad when disabled (CRSP813)', () => {
+    render(<NumberField label="Runners to add" value={1} disabled onChange={() => {}} />);
+    const box = screen.getByRole<HTMLButtonElement>('button', { name: /Runners to add/ });
+    expect(box.disabled).toBe(true);
+    fireEvent.click(box);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('stays pressable without it', () => {
+    render(<NumberField label="Runners to add" value={1} onChange={() => {}} />);
+    const box = screen.getByRole<HTMLButtonElement>('button', { name: /Runners to add/ });
+    expect(box.disabled).toBe(false);
   });
 });
 

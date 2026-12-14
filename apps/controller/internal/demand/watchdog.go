@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
 
 // DefaultQuiet is how long the demand source may see no demand for a
@@ -195,7 +196,7 @@ func (w *Watchdog) Run(ctx context.Context, every time.Duration) {
 // pool on some architecture.
 func forPool(labels []string, pool string, pools func() []string) bool {
 	for _, arch := range []string{"x64", "arm64"} {
-		if _, why := matchPools(labels, arch, pool, pools); why == "" {
+		if _, _, why := matchPools(labels, arch, pool, pools, runners.TableSizes()); why == "" {
 			return true
 		}
 	}
