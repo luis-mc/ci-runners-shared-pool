@@ -37,6 +37,27 @@ if [ -f "$dir/crsp-hygiene.env" ] && grep -q '^CRSP_KEEP_DEPENDENCIES=\(0\|false
   keep=0
 fi
 
+# bounded SECONDS CMD [ARG...] prints what CMD prints and waits at most SECONDS
+# for it (OPS120). A process in the D state (uninterruptible disk sleep) ignores
+# SIGKILL, and `timeout` and `$(...)` wait for it, so nothing here waits for a
+# helper that did not answer: it is left behind, its output is dropped, and the
+# status is 124. CMD may be a shell function.
+bounded() {
+  b_s=$1; shift
+  b_f=$(mktemp "${TMPDIR:-/tmp}/crsp-bounded.XXXXXX" 2>/dev/null) || return 125
+  rm -f "$b_f.done"
+  ( "$@" >"$b_f" 2>/dev/null; : >"$b_f.done" ) </dev/null >/dev/null 2>&1 &
+  b_i=0; b_n=$((b_s * 5))
+  while [ ! -e "$b_f.done" ]; do
+    if [ "$b_i" -ge "$b_n" ]; then rm -f "$b_f"; return 124; fi
+    sleep 0.2 2>/dev/null || sleep 1
+    b_i=$((b_i + 1))
+  done
+  cat "$b_f" 2>/dev/null; rm -f "$b_f" "$b_f.done"
+  return 0
+}
+PROC_TIMEOUT=${CRSP_PROC_TIMEOUT:-20}
+
 failed=""
 removed=0
 fail() { failed="${failed:+$failed; }$1"; }
@@ -140,8 +161,11 @@ same_dir() {
 }
 
 # 4. processes the job left running: the processes of this runner's own session
-# that are not the hook's ancestors and not the runner itself.
-end_processes() {
+# that are not the hook's ancestors and not the runner itself. Every /proc read
+# runs under bounded: a process stuck in the kernel can make a /proc read hang
+# for ever (OPS120). proc_scan only reads and prints "PID COMM" of each
+# candidate; the kill, which never blocks, is done here.
+proc_scan() {
   mysid=
   keepers=" $$ "
   p=$$
@@ -160,21 +184,41 @@ end_processes() {
   for pd in /proc/[0-9]*; do
     pid=${pd#/proc/}
     case "$keepers" in *" $pid "*) continue ;; esac
-    [ "$(stat -c %u "$pd" 2>/dev/null)" = "$me" ] || continue
     st=$(cat "$pd/stat" 2>/dev/null) || continue
+    [ "$(stat -c %u "$pd" 2>/dev/null)" = "$me" ] || continue
     comm=${st#*(}; comm=${comm%)*}
     rest=${st##*) }
     set -- $rest
     [ "$4" = "$mysid" ] || continue
     case "$comm" in Runner.Listener|Runner.Worker|run.sh|runsvc.sh|run-helper.sh) continue ;; esac
+    echo "$pid $comm"
+  done
+}
+
+# proc_state prints the state letter of process $1, nothing when it is gone.
+proc_state() { sed -n 's/^State:[[:space:]]*\(.\).*/\1/p' "/proc/$1/status" 2>/dev/null; }
+
+end_processes() {
+  scan=$(bounded "$PROC_TIMEOUT" proc_scan)
+  if [ $? -ne 0 ]; then
+    fail "the process list did not answer in $PROC_TIMEOUT s (a process is stuck in the kernel; restart Docker Desktop if it stays)"
+    return 0
+  fi
+  while read -r pid comm; do
+    [ -n "$pid" ] || continue
     kill -9 "$pid" 2>/dev/null
     sleep 0.1 2>/dev/null
-    if [ -d "$pd" ] && [ "$(sed -n 's/^State:[[:space:]]*\(.\).*/\1/p' "$pd/status" 2>/dev/null)" != "Z" ]; then
+    state=$(bounded "$PROC_TIMEOUT" proc_state "$pid")
+    if [ $? -ne 0 ]; then
+      fail "the process $comm ($pid), which will not end (it does not answer)"
+    elif [ -n "$state" ] && [ "$state" != "Z" ]; then
       fail "the process $comm ($pid), which will not end"
     else
       removed=$((removed + 1))
     fi
-  done
+  done <<SCAN
+$scan
+SCAN
 }
 
 # busy_peers is true when another runner of this container has a job: the shared

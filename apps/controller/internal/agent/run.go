@@ -290,6 +290,7 @@ func Run(ctx context.Context, cfg Config) error {
 	if s, state, ok := cfg.cache().Load(); ok {
 		cfg.Gate.SetSettings(s, state) // R5.24: apply the last settings while the link is down
 	}
+	repairListRightsAtStart(ctx, cfg) // OPS120: before any job, not beside it
 	var wg sync.WaitGroup
 	// A boot can take the logon right of a runner service account away; give it back now (runners R5.89).
 	wg.Add(1)

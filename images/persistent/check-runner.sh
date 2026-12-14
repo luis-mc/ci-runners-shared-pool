@@ -15,6 +15,27 @@ name=$1
 STATE=${CRSP_STATE_DIR:-/state}
 DEPS=${CRSP_DEPS_DIR:-/deps}
 RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
+
+# bounded SECONDS CMD [ARG...] prints what CMD prints and waits at most SECONDS
+# for it (OPS120). A process in the D state (uninterruptible disk sleep) ignores
+# SIGKILL, and `timeout` and `$(...)` wait for it, so nothing here waits for a
+# helper that did not answer: it is left behind, its output is dropped, and the
+# status is 124. CMD may be a shell function.
+bounded() {
+  b_s=$1; shift
+  b_f=$(mktemp "${TMPDIR:-/tmp}/crsp-bounded.XXXXXX" 2>/dev/null) || return 125
+  rm -f "$b_f.done"
+  ( "$@" >"$b_f" 2>/dev/null; : >"$b_f.done" ) </dev/null >/dev/null 2>&1 &
+  b_i=0; b_n=$((b_s * 5))
+  while [ ! -e "$b_f.done" ]; do
+    if [ "$b_i" -ge "$b_n" ]; then rm -f "$b_f"; return 124; fi
+    sleep 0.2 2>/dev/null || sleep 1
+    b_i=$((b_i + 1))
+  done
+  cat "$b_f" 2>/dev/null; rm -f "$b_f" "$b_f.done"
+  return 0
+}
+PROC_TIMEOUT=${CRSP_PROC_TIMEOUT:-20}
 case "$name" in *[!A-Za-z0-9._-]* | "" | .*) echo "runner name $name cannot be used" >&2; exit 2 ;; esac
 bad=
 if [ -n "$CRSP_DAMAGED_REASON" ]; then
@@ -40,7 +61,12 @@ busy=0
 [ -e "$STATE/busy/$name" ] && busy=1
 if [ "$busy" = 0 ]; then
   # one read of every command line (a process that ends meanwhile is no error)
-  cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
+  # a read that does not answer counts as busy: nothing is set aside then (OPS120)
+  if cmds=$(bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"'); then
+    case "$cmds" in *"$STATE/$name/bin/Runner.Worker"*) busy=1 ;; esac
+  else
+    busy=1
+  fi
   case "$cmds" in *"$STATE/$name/bin/Runner.Worker"*) busy=1 ;; esac
 fi
 if [ "$busy" = 1 ]; then

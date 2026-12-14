@@ -54,6 +54,27 @@ DEPS=${CRSP_DEPS_DIR:-/deps}
 RUN=${CRSP_SUPERVISOR_RUN:-/tmp/crsp-supervisor}
 TICK=${CRSP_SUPERVISOR_TICK:-5}
 BIN=$STATE/bin
+
+# bounded SECONDS CMD [ARG...] prints what CMD prints and waits at most SECONDS
+# for it (OPS120). A process in the D state (uninterruptible disk sleep) ignores
+# SIGKILL, and `timeout` and `$(...)` wait for it, so nothing here waits for a
+# helper that did not answer: it is left behind, its output is dropped, and the
+# status is 124. CMD may be a shell function.
+bounded() {
+  b_s=$1; shift
+  b_f=$(mktemp "${TMPDIR:-/tmp}/crsp-bounded.XXXXXX" 2>/dev/null) || return 125
+  rm -f "$b_f.done"
+  ( "$@" >"$b_f" 2>/dev/null; : >"$b_f.done" ) </dev/null >/dev/null 2>&1 &
+  b_i=0; b_n=$((b_s * 5))
+  while [ ! -e "$b_f.done" ]; do
+    if [ "$b_i" -ge "$b_n" ]; then rm -f "$b_f"; return 124; fi
+    sleep 0.2 2>/dev/null || sleep 1
+    b_i=$((b_i + 1))
+  done
+  cat "$b_f" 2>/dev/null; rm -f "$b_f" "$b_f.done"
+  return 0
+}
+PROC_TIMEOUT=${CRSP_PROC_TIMEOUT:-20}
 MANIFEST=$STATE/runners.manifest
 CONNECT_TIMEOUT=${CRSP_CONNECT_TIMEOUT:-300}
 PROBLEM_RETRY=${CRSP_PROBLEM_RETRY:-600}
@@ -113,6 +134,13 @@ start_runner() {
     export npm_config_cache=$DEPS/$n/npm npm_config_store_dir=$DEPS/$n/pnpm-store
     export GOMODCACHE=$DEPS/$n/go/mod GOCACHE=$DEPS/$n/go/build CARGO_HOME=$DEPS/$n/tools/cargo
     export PIP_CACHE_DIR=$DEPS/$n/pip PLAYWRIGHT_BROWSERS_PATH=$DEPS/$n/playwright
+    # No git maintenance in the background of a job (OPS120): `git gc --auto` and
+    # `git maintenance run --auto` detach and write packs in the workspace the
+    # clean-up removes right after the job. The environment wins over the
+    # repository's own config; a job that wants them runs them itself.
+    export GIT_CONFIG_COUNT=3 GIT_CONFIG_KEY_0=gc.auto GIT_CONFIG_VALUE_0=0
+    export GIT_CONFIG_KEY_1=maintenance.auto GIT_CONFIG_VALUE_1=false
+    export GIT_CONFIG_KEY_2=gc.autoDetach GIT_CONFIG_VALUE_2=false
     export ACTIONS_RUNNER_HOOK_JOB_STARTED=$BIN/job-started.sh ACTIONS_RUNNER_HOOK_JOB_COMPLETED=$BIN/job-completed.sh
     # a runner that lost a layer line (re-added, or the layer came later) gets it before this start (IMG10)
     [ -f "$STATE/runners.d/$n.env" ] && [ -d "$DEPS/layers" ] && sh "$BIN/layers-sync.sh" "$n" >/dev/null 2>&1
@@ -147,18 +175,15 @@ session_alive() {
   [ -n "$(session_pids "$1")" ] && return 0
   kill -0 "$1" 2>/dev/null || return 1
   [ -r "/proc/$1/stat" ] || return 0
-  st=$(sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | cut -c1)
+  # a /proc read that does not answer counts as alive: never start a second one
+  st=$(bounded "$PROC_TIMEOUT" sh -c 'sed "s/.*) //" "/proc/$1/stat" | cut -c1' sh "$1") || return 0
   [ "$st" != "Z" ]
 }
 
 # proc_stats prints every /proc/<pid>/stat line: one bounded read, never one
 # process at a time.
 proc_stats() {
-  if command -v timeout >/dev/null 2>&1; then
-    timeout -s KILL 5 sh -c 'cat /proc/[0-9]*/stat 2>/dev/null'
-  else
-    cat /proc/[0-9]*/stat 2>/dev/null
-  fi
+  bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/stat 2>/dev/null'
 }
 
 # session_pids prints the pids of the processes of session $1 that still run.
@@ -182,12 +207,9 @@ kill_session() {
 # job-started hook.
 runner_idle() {
   [ -e "$STATE/busy/$1" ] && return 1
-  # one read of every command line, bounded, never one process at a time
-  if command -v timeout >/dev/null 2>&1; then
-    cmds=$(timeout -s KILL 5 sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"')
-  else
-    cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
-  fi
+  # one read of every command line, bounded, never one process at a time; a
+  # read that does not answer means "not idle": a job is never cut (OPS120)
+  cmds=$(bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"') || return 1
   case "$cmds" in *"$STATE/$1/bin/Runner.Worker"*) return 1 ;; esac
   return 0
 }
@@ -253,12 +275,12 @@ session_cpu() {
 # threads_of prints what the threads of process $1 were doing: the three
 # busiest by CPU time, with their state, and where the process waits.
 threads_of() {
-  top=$(cat /proc/"$1"/task/*/stat 2>/dev/null | awk -v clk="$CLK" '{
+  top=$(bounded 3 sh -c 'cat /proc/"$1"/task/*/stat 2>/dev/null' sh "$1" | awk -v clk="$CLK" '{
     a = index($0, "("); b = index($0, ") "); if (!a || !b) next
     split(substr($0, b + 2), f, " ")
     printf "%d %s (%s, %d s)\n", f[12] + f[13], substr($0, a + 1, b - a - 1), f[1], (f[12] + f[13]) / clk
   }' | sort -rn | head -n 3 | cut -d' ' -f2- | tr '\n' ';' | sed 's/;$//; s/;/; /g')
-  w=$(cat /proc/"$1"/wchan 2>/dev/null)
+  w=$(bounded 3 cat /proc/"$1"/wchan)
   printf '%s' "${top:-not readable}"
   [ -n "$w" ] && [ "$w" != 0 ] && printf '; waiting in %s' "$w"
   return 0
@@ -320,11 +342,7 @@ drop_stale_busy() {
     [ -e "$b" ] && have=1
   done
   [ -n "$have" ] || return 0
-  if command -v timeout >/dev/null 2>&1; then
-    cmds=$(timeout -s KILL 5 sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"')
-  else
-    cmds=$(cat /proc/[0-9]*/cmdline 2>/dev/null | tr '\0' '\n')
-  fi
+  cmds=$(bounded "$PROC_TIMEOUT" sh -c 'cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\0" "\n"') || return 0
   [ -n "$cmds" ] || return 0
   for b in "$STATE"/busy/*; do
     [ -e "$b" ] || continue

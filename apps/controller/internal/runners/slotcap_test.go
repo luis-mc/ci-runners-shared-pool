@@ -58,3 +58,23 @@ func TestLinuxPoolRunnersCountsOnlyUsable(t *testing.T) {
 		t.Fatalf("total %d usable %d", total, usable)
 	}
 }
+
+// OPS120: the machine's Linux runners are told stuck by their reasons.
+func TestLinuxPoolWedgedReadsTheReasonsOfThisMachineOnly(t *testing.T) {
+	is := func(s string) bool { return strings.HasPrefix(s, "Docker is stuck") }
+	mk := func(machine, reason, failed string) Record {
+		return Record{ID: "p", MachineID: machine, OS: "linux", Scope: Scope{Kind: ScopePool}, State: Failed, Reason: reason, FailedReason: failed}
+	}
+	if LinuxPoolWedged(nil, "m1", is) {
+		t.Fatal("no runner, not stuck")
+	}
+	if LinuxPoolWedged([]Record{mk("m1", "stat the pool volumes: x", "")}, "m1", is) {
+		t.Fatal("another reason is not the wedge")
+	}
+	if LinuxPoolWedged([]Record{mk("m2", "Docker is stuck: x", "")}, "m1", is) {
+		t.Fatal("another machine's runner counted")
+	}
+	if !LinuxPoolWedged([]Record{mk("m1", "", "Docker is stuck: x")}, "m1", is) || !LinuxPoolWedged([]Record{mk("m1", "Docker is stuck: x", "")}, "m1", is) {
+		t.Fatal("a stuck runner of the machine must count")
+	}
+}
