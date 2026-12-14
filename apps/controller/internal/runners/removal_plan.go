@@ -216,7 +216,7 @@ func (s *Service) beginPlan(r Record, targets []planTarget, neverRan bool) (*rem
 		for i := range e.plan.Steps {
 			st := &e.plan.Steps[i]
 			known[st.TargetID] = true
-			if st.State != StepDone && !(st.State == StepSkipped && st.Reason == neverRanReason) {
+			if st.State != StepDone && (st.State != StepSkipped || st.Reason != neverRanReason) {
 				st.State, st.Reason = StepWaiting, ""
 				st.StartedAt, st.FinishedAt = time.Time{}, time.Time{}
 			}
@@ -647,7 +647,7 @@ func (x *remover) finish(ctx context.Context, stopped bool, current func() bool)
 	now := s.now()
 	left := 0
 	for _, st := range x.snapshotAll() {
-		if st.State != StepDone && !(st.State == StepSkipped && st.Reason == neverRanReason) {
+		if st.State != StepDone && (st.State != StepSkipped || st.Reason != neverRanReason) {
 			left++
 		}
 	}
