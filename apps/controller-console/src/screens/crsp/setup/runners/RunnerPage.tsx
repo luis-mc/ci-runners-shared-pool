@@ -18,8 +18,9 @@ import {
   Text,
   TextLink,
 } from '@crsp/ui';
-import type { ReactNode } from 'react';
-import type { Schemas } from '../../../../api/api';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useParams } from 'react-router-dom';
+import { unwrap, useClient, type Schemas } from '../../../../api/api';
 import { usePageCrumbs } from '../../../../shell/pageCrumbs';
 import { ElementProblems, onRunner } from '../../../doctor/ElementProblems';
 import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
@@ -28,6 +29,7 @@ import { isolationText, runnerStatus } from '../../../runners/Runners';
 import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
 import { Recommendations } from '../../common/runnerParts';
 import { useRecommendations } from '../../common/model/seams';
+import { RemoveRunnerPage } from './RemoveRunnerPage';
 import { RUNNER_WORDS as W } from './words';
 
 type Runner = Schemas['Runner'];
@@ -36,6 +38,27 @@ type FactItem = { name: string; value: ReactNode };
 const SYSTEM = (r: Runner) => `${OS_WORD[r.os]} ${r.arch}`;
 
 export function RunnerPage() {
+  const { id = '' } = useParams();
+  const client = useClient();
+  // CRSP809: a runner that was removed has no page any more; its address shows the removal as done, never an error.
+  // The controller keeps the plan for a while after the record is gone (runners R5.218).
+  const [removed, setRemoved] = useState<boolean | undefined>(undefined);
+  useEffect(() => {
+    let on = true;
+    unwrap(
+      client.GET('/api/v1/runners/{runnerId}/removal', {
+        params: { path: { runnerId: id } },
+      }),
+    ).then(
+      (p) => on && setRemoved(p.record_gone),
+      () => on && setRemoved(false),
+    );
+    return () => {
+      on = false;
+    };
+  }, [client, id]);
+  // While the removal check is out the runner page draws its own loading state (one h1, UX-1), never a blank page.
+  if (removed) return <RemoveRunnerPage />;
   return <RunnerDetail compose={(p) => <RunnerBodyView {...p} />} />;
 }
 

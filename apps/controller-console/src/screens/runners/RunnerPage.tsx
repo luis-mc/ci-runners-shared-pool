@@ -18,7 +18,7 @@ import {
   formatSize,
 } from '@crsp/ui';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { unwrap, useClient, type Schemas } from '../../api/api';
 import { useCommand, useLoad, useQuestion } from '../../api/hooks';
 import { useSession } from '../../auth/session';
@@ -32,6 +32,7 @@ import {
   gateRowOf,
   listenerText,
 } from './gateWords';
+import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
 import { stateWord, typeText } from './kinds';
 import { RunnerActions } from './MachineRunners';
 
@@ -154,7 +155,6 @@ function RunnerBody({
   compose?: ((p: RunnerParts) => ReactNode) | undefined;
 }) {
   const client = useClient();
-  const navigate = useNavigate();
   const session = useSession();
   const admin = session.can('admin');
   const why = session.whyNot('admin');
@@ -295,7 +295,22 @@ function RunnerBody({
     onChanged,
   );
 
-  const problems = (
+  // CRSP809: while a removal is on its way the page says so in one line and points to the wizard. No banner that asks
+  // for a press, no Start: the removal owns the runner until it is done, stopped or failed (runners R5.218).
+  const removal = r.removal && r.removal.state !== 'done' ? r.removal : undefined;
+  const problems = removal ? (
+    <Message tone={removal.state === 'failed' ? 'problem' : 'note'} dismissible={false}>
+      {removal.state === 'failed'
+        ? RW.statusFailed(removal.current, removal.total)
+        : removal.state === 'stopped'
+          ? RW.statusStopped(removal.current, removal.total)
+          : RW.statusRunning(removal.current, removal.total)}
+      {' · '}
+      <TextLink to={`${RUNNERS_PATH}/${encodeURIComponent(r.id)}/remove`}>
+        {RW.open}
+      </TextLink>
+    </Message>
+  ) : (
     <>
       {r.unclean_reason ? (
         <Message
@@ -452,13 +467,7 @@ function RunnerBody({
               stops. Remove deletes it from the machine and GitHub; crsp can make it
               again.
             </Text>
-            <RunnerActions
-              r={r}
-              admin={admin}
-              why={why}
-              onChanged={onChanged}
-              onRemoved={() => void navigate(RUNNERS_PATH)}
-            />
+            <RunnerActions r={r} admin={admin} why={why} onChanged={onChanged} />
           </Stack>
         </Section>
       ),
