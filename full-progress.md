@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 21:05 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 21:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -41,11 +41,11 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~21:55**</sub> | <sub>[PR #1039](https://github.com/luis-mc/ci-runners-shared-pool/pull/1039)</sub> | <sub>—</sub> |
 
-**RELEASE-165 CI as of 21:05 UTC** · CI 6 workflows: 1 running, 5 passed
+**RELEASE-165 CI as of 21:06 UTC** · CI 6 workflows: 1 running, 5 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>elapsed 5m 24s</sub> | <sub>[CI run 49391420471 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420471 "CI run 49391420471 · pull request on CRSP814-integration")</sub> |
+| <sub>CI</sub> | <sub>![Running](https://img.shields.io/badge/running-bf8700?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>elapsed 6m 24s</sub> | <sub>[CI run 49391420471 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420471 "CI run 49391420471 · pull request on CRSP814-integration")</sub> |
 | <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>in 51s</sub> | <sub>[dev-standards run 49391420283 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420283 "dev-standards run 49391420283 · pull request on CRSP814-integration")</sub> |
 | <sub>Installer packages</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>in 4m 42s</sub> | <sub>[Installer packages run 49391420706 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420706 "Installer packages run 49391420706 · pull request on CRSP814-integration")</sub> |
 | <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>20:59 UTC</sub> | <sub>in 1m 30s</sub> | <sub>[Package run 49391420396 · pull request on CRSP814-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49391420396 "Package run 49391420396 · pull request on CRSP814-integration")</sub> |
