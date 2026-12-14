@@ -3610,6 +3610,8 @@ paths:
   /api/v1/runners/{runnerId}/removal:
     get:
       operationId: getRunnerRemoval
+      x-cli: none
+      x-cli-reason: 'The console draws the removal wizard (D626, CRSP809); the CLI reads it through the runner.'
       tags: [runners]
       summary: The removal plan of a runner
       description: >-
@@ -3635,6 +3637,8 @@ paths:
   /api/v1/runners/{runnerId}/removal/stop:
     post:
       operationId: stopRunnerRemoval
+      x-cli: none
+      x-cli-reason: 'The console draws the removal wizard (D626, CRSP809); the CLI reads it through the runner.'
       tags: [runners]
       summary: Stop a removal after the current step
       description: >-
