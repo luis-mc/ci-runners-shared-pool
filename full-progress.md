@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 13 Dec 2026, 23:28 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 00:19 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
-| Needs you | Running | Built | Waiting | Live in 24 h |
-|:-:|:-:|:-:|:-:|:-:|
-| <sub>**0**</sub> | <sub>**5**</sub> | <sub>**188**</sub> | <sub>**2**</sub> | <sub>**5**</sub> |
+| Needs you | Running | Built | Waiting | To do | Live in 24 h |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| <sub>**1**</sub> | <sub>**3**</sub> | <sub>**189**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**7**</sub> |
 
-![Live](https://img.shields.io/badge/nothing%20needs%20you-1a7f37?style=flat-square)
+![Needs you](https://img.shields.io/badge/1%20need%20you-cf222e?style=flat-square) `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
-## Releases in flight (3)
+## Releases in flight (1)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -17,85 +17,14 @@
 gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
-  section RELEASE-157
-  R157 install :active, r157p0, 2026-12-13T23:20, 2026-12-13T23:45
-  R157 Live :milestone, r157m, 2026-12-13T23:45, 0m
-  section RELEASE-159
-  R159 install :active, r159p0, 2026-12-13T23:15, 2026-12-13T23:45
-  R159 Live :milestone, r159m, 2026-12-13T23:45, 0m
   section RELEASE-160
-  R160 agents :r160p0, 2026-12-13T23:30, 2026-12-14T01:15
+  R160 agents :active, r160p0, 2026-12-13T23:30, 2026-12-14T01:15
   R160 join :r160p1, 2026-12-14T01:15, 2026-12-14T01:30
   R160 ci :r160p2, 2026-12-14T01:30, 2026-12-14T01:55
   R160 merge :r160p3, 2026-12-14T01:55, 2026-12-14T02:00
   R160 install :r160p4, 2026-12-14T02:00, 2026-12-14T02:20
   R160 Live :milestone, r160m, 2026-12-14T02:20, 0m
 ```
-
-### RELEASE-157 — Port release B: Pool pages, run and job page, layouts
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~23:45**</sub> | <sub>[PR #1016](https://github.com/luis-mc/ci-runners-shared-pool/pull/1016)</sub> | <sub>v0.1.95 build held by watcher till RELEASE-159 CI ends ~23:20</sub> |
-
-**RELEASE-157 CI as of 23:28 UTC** · CI 6 workflows: 6 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:37 UTC</sub> | <sub>in 18m 53s</sub> | <sub>[CI run 49173611383 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49173611383 "CI run 49173611383 · push on main")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:37 UTC</sub> | <sub>in 47s</sub> | <sub>[dev-standards run 49173611341 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49173611341 "dev-standards run 49173611341 · push on main")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:37 UTC</sub> | <sub>in 1m 10s</sub> | <sub>[Package run 49173611317 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49173611317 "Package run 49173611317 · push on main")</sub> |
-| <sub>Release</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:41 UTC</sub> | <sub>in 41m 20s</sub> | <sub>[Release run 49173995536 · push on v0.1.95](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49173995536 "Release run 49173995536 · push on v0.1.95")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:37 UTC</sub> | <sub>in 24s</sub> | <sub>[Train cleanup run 49173610699 · pull request on LOOK346-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49173610699 "Train cleanup run 49173610699 · pull request on LOOK346-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:21 UTC</sub> | <sub>in 1m 23s</sub> | <sub>[website run 49171893945 · pull request on LOOK346-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49171893945 "website run 49171893945 · pull request on LOOK346-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Install</sub> | <sub>23:20</sub> | <sub>23:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`LOOK347`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B1: Pool runs and jobs pages</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 23:12 UTC, 17 min old</sub> |
-| <sub>`LOOK348`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B2: overview, repositories, Radar and Pool map pages</sub> | <sub>12 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 21:46 UTC, 1 h old</sub> |
-| <sub>`LOOK349`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B3: run and job page, checks page</sub> | <sub>12 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 23:14 UTC, 15 min old</sub> |
-| <sub>`LOOK350`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>13 Dec</sub> | <sub>CI 1 workflows: 1 passed · CI stale: as of 22:49 UTC, 40 min old</sub> |
-| <sub>`LOOK351`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B5: layouts, themes, leftover part CSS</sub> | <sub>12 Dec</sub> | <sub>CI 3 workflows: 3 passed · CI stale: as of 23:15 UTC, 14 min old</sub> |
-
-</details>
-
-### RELEASE-159 — Release: idle runner CPU fix
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Status | Expected live | Pull request | Basis |
-|:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**13 Dec ~23:45**</sub> | <sub>[PR #1022](https://github.com/luis-mc/ci-runners-shared-pool/pull/1022)</sub> | <sub>merged 23:14; v0.1.96 tag build ~20 min, then self-update</sub> |
-
-**RELEASE-159 CI as of 23:28 UTC** · CI 7 workflows: 7 passed
-
-| CI workflow | State | Started | Time | Run |
-|:--|:--|:-:|--:|:-:|
-| <sub>Base image</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:13 UTC</sub> | <sub>in 6m 38s</sub> | <sub>[Base image run 49177373247 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49177373247 "Base image run 49177373247 · push on main")</sub> |
-| <sub>CI</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:13 UTC</sub> | <sub>in 39s</sub> | <sub>[CI run 49177373277 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49177373277 "CI run 49177373277 · push on main")</sub> |
-| <sub>dev-standards</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:13 UTC</sub> | <sub>in 52s</sub> | <sub>[dev-standards run 49177373206 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49177373206 "dev-standards run 49177373206 · push on main")</sub> |
-| <sub>Package</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:13 UTC</sub> | <sub>in 1m 10s</sub> | <sub>[Package run 49177373235 · push on main](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49177373235 "Package run 49177373235 · push on main")</sub> |
-| <sub>Release</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:14 UTC</sub> | <sub>in 8m 42s</sub> | <sub>[Release run 49177468162 · push on v0.1.96](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49177468162 "Release run 49177468162 · push on v0.1.96")</sub> |
-| <sub>Train cleanup</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>23:13 UTC</sub> | <sub>in 19s</sub> | <sub>[Train cleanup run 49177373111 · pull request on OPS118-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49177373111 "Train cleanup run 49177373111 · pull request on OPS118-integration")</sub> |
-| <sub>website</sub> | <sub>![Live](https://img.shields.io/badge/passed-1a7f37?style=flat-square)</sub> | <sub>22:53 UTC</sub> | <sub>in 1m 18s</sub> | <sub>[website run 49175248128 · pull request on OPS118-integration](https://github.com/luis-mc/ci-runners-shared-pool/actions/runs/49175248128 "website run 49175248128 · pull request on OPS118-integration")</sub> |
-
-| Phase | Start | End | State |
-|:--|:-:|:-:|:--|
-| <sub>Install</sub> | <sub>23:15</sub> | <sub>23:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-
-| Task | Status | Work | Expected | PR / CI |
-|:--|:--|:--|:--|:--|
-| <sub>`OPS117`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Idle Runner.Listener and pool-supervisor spin at ~100% CPU with no jobs</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-
-</details>
 
 ### RELEASE-160 — Release C: Setup port (LOOK352, LOOK354-LOOK357)
 
@@ -108,7 +37,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>23:30</sub> | <sub>01:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>23:30</sub> | <sub>01:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Join</sub> | <sub>01:15</sub> | <sub>01:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>01:30</sub> | <sub>01:55</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>01:55</sub> | <sub>02:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
@@ -116,18 +45,40 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK357`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>—</sub> |
-| <sub>`LOOK358`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C: Bulletin phone view switch width, Checks page vs prototype</sub> | <sub>14 Dec ~01:10</sub> | <sub>—</sub> |
+| <sub>`LOOK357`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK352`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port B6: parity check vs reference renders, plus LOOK274 fixes</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK354`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T2: machines list and one-page machine view</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK355`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T3: runners list and one-page runner view</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK356`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C T4: repositories list and one-page repository view</sub> | <sub>13 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK358`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Port C: Bulletin phone view switch width, Checks page vs prototype</sub> | <sub>14 Dec</sub> | <sub>—</sub> |
 
 </details>
 
 </details>
 
-## Waiting and on hold (2)
+## Needs you (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~03:00</sub> | <sub>pool container wedged (git in D state); owner restarts Docker Desktop/WSL</sub> |
+
+</details>
+
+## Running outside a release (1)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`OPS120`</sub> | <sub>Pool: wedged container after clean-up; Windows runner reads ProgramData</sub> | <sub>14 Dec ~02:30</sub> | <sub>cloud from 00:40: setup 10 + diagnose/fix 75 + checks 20</sub> |
+
+</details>
+
+## Waiting and on hold (1)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -135,11 +86,21 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~01:35</sub> | <sub>starts when RELEASE-157 Live ~23:35; comics CI loop ~2 h</sub> |
 
 </details>
 
-## Built, not released (178)
+## To do (1)
+
+<details>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`OPS119`</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0 (D593)</sub> | <sub>14 Dec ~02:45</sub> | <sub>after Release C CI ~02:00: setup 15 + CI 25 + merge 5</sub> |
+
+</details>
+
+## Built, not released (184)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -324,16 +285,24 @@ gantt
 | <sub>`LOOK193`</sub> | <sub>Settings values (port P39)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK194`</sub> | <sub>Audit lead and Help words (port P40)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
 | <sub>`LOOK195`</sub> | <sub>Retire per-layout templates (port P41)</sub> | <sub>06 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK347`</sub> | <sub>Port B1: Pool runs and jobs pages</sub> | <sub>12 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK348`</sub> | <sub>Port B2: overview, repositories, Radar and Pool map pages</sub> | <sub>12 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK349`</sub> | <sub>Port B3: run and job page, checks page</sub> | <sub>12 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK350`</sub> | <sub>Port B4: routes, navigation, old-screen removal</sub> | <sub>13 Dec</sub> | <sub>—</sub> |
+| <sub>`LOOK351`</sub> | <sub>Port B5: layouts, themes, leftover part CSS</sub> | <sub>12 Dec</sub> | <sub>—</sub> |
+| <sub>`OPS117`</sub> | <sub>Idle Runner.Listener and pool-supervisor spin at ~100% CPU with no jobs</sub> | <sub>13 Dec</sub> | <sub>—</sub> |
 
 </details>
 
-## Shipped in the last 48 hours (17)
+## Shipped in the last 48 hours (14)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Task | Work | Release | Live since |
 |:--|:--|:--|:--|
+| <sub>`LOOK346`</sub> | <sub>Port release B: Pool pages, run and job page, layouts</sub> | <sub>RELEASE-157</sub> | <sub>13 Dec 23:56</sub> |
+| <sub>`OPS118`</sub> | <sub>Release: idle runner CPU fix</sub> | <sub>RELEASE-159</sub> | <sub>13 Dec 23:56</sub> |
 | <sub>`OPS115`</sub> | <sub>Ops fixes release: pool CPU report backend, CI flakes</sub> | <sub>RELEASE-158</sub> | <sub>13 Dec 09:51</sub> |
 | <sub>`OPS116`</sub> | <sub>Merge delivery 1.98 CI templates into project files</sub> | <sub>OPS115</sub> | <sub>13 Dec 09:51</sub> |
 | <sub>`OPS104`</sub> | <sub>Pool CPU/memory report empty: Docker logs give no data</sub> | <sub>OPS115</sub> | <sub>13 Dec 09:50</sub> |
@@ -346,15 +315,10 @@ gantt
 | <sub>`LOOK342`</sub> | <sub>A2 port picture parts (PoolTree, RunFlow, StateBoard, RunJobsList)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
 | <sub>`LOOK343`</sub> | <sub>A3 port timeline and log parts (RowTimeline, TimeAxis, RowLogs)</sub> | <sub>LOOK340</sub> | <sub>12 Dec 08:52</sub> |
 | <sub>`LOOK322`</sub> | <sub>Port snapshot waits for owner review of Pool and Radar screens</sub> | <sub>—</sub> | <sub>12 Dec 00:47</sub> |
-| <sub>`OPS110`</sub> | <sub>Release: idle runners no longer spin at full CPU</sub> | <sub>RELEASE-154</sub> | <sub>12 Dec 00:11</sub> |
-| <sub>`OPS111`</sub> | <sub>Idle runners stop spinning at full CPU; guard restarts a stuck one</sub> | <sub>OPS110</sub> | <sub>12 Dec 00:11</sub> |
-| <sub>`LOOK336`</sub> | <sub>Setup pages flat: no folding sections anywhere in Setup</sub> | <sub>—</sub> | <sub>11 Dec 23:56</sub> |
-| <sub>`LOOK338`</sub> | <sub>Images table: no horizontal scroll when the columns can fit</sub> | <sub>—</sub> | <sub>11 Dec 23:56</sub> |
-| <sub>`LOOK339`</sub> | <sub>Setup: remove disk used, over budget, job names in drain text, hosted minutes</sub> | <sub>—</sub> | <sub>11 Dec 23:56</sub> |
 
 </details>
 
-## All tasks by feature (1395)
+## All tasks by feature (1397)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -362,8 +326,8 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>1</sub> | <sub>131</sub> | <sub>645</sub> | <sub>834</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>56</sub> | <sub>287</sub> | <sub>357</sub> | <sub>83%</sub> |
-| <sub>operations</sub> | <sub>2</sub> | <sub>1</sub> | <sub>109</sub> | <sub>118</sub> | <sub>97%</sub> |
+| <sub>look</sub> | <sub>2</sub> | <sub>57</sub> | <sub>288</sub> | <sub>357</sub> | <sub>83%</sub> |
+| <sub>operations</sub> | <sub>3</sub> | <sub>1</sub> | <sub>110</sub> | <sub>120</sub> | <sub>96%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
 | <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>20</sub> | <sub>22</sub> | <sub>100%</sub> |
