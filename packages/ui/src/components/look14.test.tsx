@@ -51,8 +51,12 @@ describe('structured choice rows (LOOK14)', () => {
       /\.ds-choice__row\[data-structured\] \{[^}]*align-items: flex-start/,
     );
     expect(css).not.toMatch(/\.ds-choice__option \{[^}]*border-block-start/);
-    expect(css).not.toMatch(/\.ds-choice__row\[data-structured\] \{[^}]*border-inline-start/);
+    expect(css).not.toMatch(
+      /\.ds-choice__row\[data-structured\] \{[^}]*border-inline-start/,
+    );
     expect(css).toContain('.ds-choice__row[data-structured]:hover');
-    expect(css).toMatch(/\.ds-choice__row\[data-structured\]\[data-selected\] \{[^}]*background/);
+    expect(css).toMatch(
+      /\.ds-choice__row\[data-structured\]\[data-selected\] \{[^}]*background/,
+    );
   });
 });

@@ -21,7 +21,9 @@ export function TextSizeChoice({ value, onChange, label, sample }: TextSizeChoic
   const chosen = (TEXT_SIZE_STEPS as readonly number[]).includes(value) ? value : 100;
   // Arrows move focus only; the choice is made by Enter, Space or a click (the keys the old radio row had).
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const buttons = Array.from(box.current?.querySelectorAll<HTMLButtonElement>('button') ?? []);
+    const buttons = Array.from(
+      box.current?.querySelectorAll<HTMLButtonElement>('button') ?? [],
+    );
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     const last = buttons.length - 1;
@@ -39,7 +41,10 @@ export function TextSizeChoice({ value, onChange, label, sample }: TextSizeChoic
       <Segmented<string>
         label={label}
         allLabel={null}
-        options={TEXT_SIZE_STEPS.map((step) => ({ value: String(step), label: `${step}%` }))}
+        options={TEXT_SIZE_STEPS.map((step) => ({
+          value: String(step),
+          label: `${step}%`,
+        }))}
         value={String(chosen)}
         onChange={(v) => {
           const step = Number(v);
