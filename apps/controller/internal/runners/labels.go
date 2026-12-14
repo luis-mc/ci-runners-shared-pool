@@ -74,6 +74,7 @@ func ValidateLabels(labels []string, poolName string, verified map[string]bool) 
 			if _, err := sizelabel.Parse([]string{l}); err != nil {
 				return nil, &LabelError{Label: l, Reason: err.Error()}
 			}
+		case isSizeClassLabel(l):
 		case !fixedLabels[l]:
 			return nil, &LabelError{Label: l, Reason: "not a generic label (allowed: self-hosted, OS, architecture, docker, kvm, gpu and the pool name)"}
 		case capabilityLabels[l] && !verified[l]:
@@ -90,6 +91,13 @@ func ValidateLabels(labels []string, poolName string, verified map[string]bool) 
 	}
 	sort.Strings(out)
 	return out, nil
+}
+
+// isSizeClassLabel is true for a class name (small, medium, large, xl): a job
+// may ask for a size by its class (scheduling R5.67a, CRSP815).
+func isSizeClassLabel(l string) bool {
+	c, err := ParseSize(l)
+	return err == nil && string(c) == l
 }
 
 // DefaultLabels are the labels a persistent runner gets when none are asked.
