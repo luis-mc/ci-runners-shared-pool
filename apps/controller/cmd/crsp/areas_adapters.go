@@ -13,6 +13,7 @@ import (
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/audit"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/auth"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/container"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/github"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/machines"
@@ -425,6 +426,7 @@ func (f doctorFleet) Machines(ctx context.Context) ([]doctor.Machine, error) {
 		}
 		m.RunnerPeak, m.RunnerPeakRepo = f.runnerPeak(ctx, v.Machine.ID, allRunners)
 		m.LinuxRunners, m.LinuxRunnersUsable = runners.LinuxPoolRunners(allRunners, v.Machine.ID)
+		m.LinuxPoolWedged = runners.LinuxPoolWedged(allRunners, v.Machine.ID, container.IsPoolWedgedReason)
 		m.ResetSigns = signs[v.Machine.ID]
 		if v.Machine.IsController && orphans > 0 {
 			m.ResetSigns = append(m.ResetSigns, fmt.Sprintf("%d runner records belong to a machine that is not in the pool", orphans))

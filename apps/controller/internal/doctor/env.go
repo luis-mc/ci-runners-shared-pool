@@ -190,7 +190,11 @@ type Machine struct {
 	// LinuxRunners is how many Linux pool runners the machine has and
 	// LinuxRunnersUsable how many of them can take a job (runner.linux).
 	LinuxRunners, LinuxRunnersUsable int
-	RunnerPeakRepo                   string
+	// LinuxPoolWedged is true when a Linux pool runner of the machine failed
+	// because the pool container does not answer (OPS120): only a restart of
+	// Docker Desktop clears it.
+	LinuxPoolWedged bool
+	RunnerPeakRepo  string
 	// DockerCompact is the Docker disk compact policy and what the agent
 	// reported; nil when the machine has no Docker disk file to compact.
 	DockerCompact *DockerCompact
