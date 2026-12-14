@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 21:29 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 21:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|
@@ -18,7 +18,7 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-165
-  R165 install :active, r165p0, 2026-12-14T21:20, 2026-12-14T21:45
+  R165 install :done, r165p0, 2026-12-14T21:20, 2026-12-14T21:45
   R165 Live :milestone, r165m, 2026-12-14T21:45, 0m
   section RELEASE-166
   R166 agents :active, r166p0, 2026-12-14T20:00, 2026-12-15T00:20
@@ -43,7 +43,7 @@ gantt
 |:--|:--|:--|:--|
 | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~21:45**</sub> | <sub>[PR #1039](https://github.com/luis-mc/ci-runners-shared-pool/pull/1039)</sub> | <sub>release build of v0.1.101 ~15 min, then install</sub> |
 
-**RELEASE-165 CI as of 21:29 UTC** · CI 8 workflows: 4 passed, 4 cancelled
+**RELEASE-165 CI as of 21:45 UTC** · CI 8 workflows: 4 passed, 4 cancelled
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -58,7 +58,7 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Install</sub> | <sub>21:20</sub> | <sub>21:45</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>21:20</sub> | <sub>21:45</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
@@ -110,7 +110,7 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP817`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0</sub> | <sub>14 Dec ~22:05</sub> | <sub>—</sub> |
+| <sub>`CRSP817`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Plugin config: delivery 1.98.1, docs 2.49.0, project-setup 1.29.0</sub> | <sub>14 Dec ~22:05</sub> | <sub>CI 3 workflows: 1 running, 2 passed</sub> |
 
 </details>
 
