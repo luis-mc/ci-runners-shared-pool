@@ -1,5 +1,5 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 04:07 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 04:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
@@ -18,10 +18,11 @@ gantt
   dateFormat YYYY-MM-DDTHH:mm
   axisFormat %H:%M
   section RELEASE-161
-  R161 ci :active, r161p0, 2026-12-14T03:47, 2026-12-14T04:15
-  R161 merge :r161p1, 2026-12-14T04:15, 2026-12-14T04:20
-  R161 install :r161p2, 2026-12-14T04:20, 2026-12-14T04:45
-  R161 Live :milestone, r161m, 2026-12-14T04:45, 0m
+  R161 fix :active, r161p0, 2026-12-14T04:12, 2026-12-14T04:18
+  R161 ci2 :r161p1, 2026-12-14T04:18, 2026-12-14T04:46
+  R161 merge :r161p2, 2026-12-14T04:46, 2026-12-14T04:50
+  R161 install :r161p3, 2026-12-14T04:50, 2026-12-14T05:15
+  R161 Live :milestone, r161m, 2026-12-14T05:15, 0m
 ```
 
 ### RELEASE-161 — Release: pool wedge detection and Windows runner folder access (OPS120)
@@ -31,9 +32,9 @@ gantt
 
 | Status | Expected live | Pull request | Basis |
 |:--|:--|:--|:--|
-| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~04:45**</sub> | <sub>[PR #1026](https://github.com/luis-mc/ci-runners-shared-pool/pull/1026)</sub> | <sub>CI started 03:47, ~28 min; merge 5; tag+install 25</sub> |
+| <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>**14 Dec ~05:15**</sub> | <sub>[PR #1026](https://github.com/luis-mc/ci-runners-shared-pool/pull/1026)</sub> | <sub>main conflict fixed 04:13; CI ~28 min; merge 5; tag+install 25</sub> |
 
-**RELEASE-161 CI as of 04:07 UTC** · CI 6 workflows: 6 passed
+**RELEASE-161 CI as of 04:17 UTC** · CI 6 workflows: 6 passed
 
 | CI workflow | State | Started | Time | Run |
 |:--|:--|:-:|--:|:-:|
@@ -46,9 +47,10 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Ci</sub> | <sub>03:47</sub> | <sub>04:15</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Merge</sub> | <sub>04:15</sub> | <sub>04:20</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
-| <sub>Install</sub> | <sub>04:20</sub> | <sub>04:45</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Fix</sub> | <sub>04:12</sub> | <sub>04:18</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci2</sub> | <sub>04:18</sub> | <sub>04:46</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Merge</sub> | <sub>04:46</sub> | <sub>04:50</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>04:50</sub> | <sub>05:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
