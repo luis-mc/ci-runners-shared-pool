@@ -3,3 +3,8 @@
 .githooks/* text eol=lf
 scripts/**/*.py text eol=lf
 *.go text eol=lf
+docs/index.html text eol=lf
+docs/llms.txt text eol=lf
+docs/features/index.md text eol=lf
+docs/architecture/decisions.md text eol=lf
+docs/docs-map.json text eol=lf
