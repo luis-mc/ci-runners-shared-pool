@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/backend/sys"
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/runners"
 )
@@ -152,4 +153,54 @@ func (b *Backend) repairAccountList(ctx context.Context, account string) (bool, 
 		b.log("acl", "gave "+account+" the right to list the folders above its runner folder")
 	}
 	return missing, nil
+}
+
+// runnerAccountUnderRoot is true for a service that runs as a crsp runner
+// account and whose folder is inside the runners folder. Nothing else gets a
+// right on the data folder (OPS120).
+func (b *Backend) runnerAccountUnderRoot(f backend.Found) bool {
+	if !strings.HasPrefix(accountName(f.Account), runners.AccountPrefix) {
+		return false
+	}
+	root := strings.ToLower(strings.TrimRight(b.cfg.Root, `\`)) + `\`
+	return strings.HasPrefix(strings.ToLower(f.Folder), root)
+}
+
+// repairListRights gives the runner group and each runner account of found the
+// list right on the runners folder and the folder above it, on those two
+// folders only. A runner whose folder metadata is unreadable is covered too:
+// it ran into "Permission to read the directory contents is required" because
+// the pass skipped everything that was not "managed" (OPS120). It returns how
+// many runner accounts it handled; failures are logged and never stop the pass.
+func (b *Backend) repairListRights(ctx context.Context, found []backend.Found) int {
+	n := 0
+	for _, f := range found {
+		if !b.runnerAccountUnderRoot(f) {
+			continue
+		}
+		if n == 0 {
+			if err := b.ensureListRight(ctx); err != nil {
+				b.log("acl", b.redact(err.Error()))
+			}
+		}
+		n++
+		acct := accountName(f.Account)
+		if _, err := b.repairAccountList(ctx, acct); err != nil {
+			b.log("acl", "could not repair the list right of .\\"+acct+": "+b.redact(err.Error()))
+		}
+	}
+	return n
+}
+
+// RepairListRights is the migration step for installs that exist: after every
+// install or update of the data folder the installer sets its access list
+// again and the grants are gone. The agent calls it before it takes a job, so
+// the first job after an update finds the folders listable. It starts no
+// service. It returns the number of runner accounts it handled.
+func (b *Backend) RepairListRights(ctx context.Context) (int, error) {
+	found, err := b.Find(ctx)
+	if err != nil {
+		return 0, err
+	}
+	return b.repairListRights(ctx, found), nil
 }

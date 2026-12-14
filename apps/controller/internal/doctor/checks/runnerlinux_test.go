@@ -1,6 +1,7 @@
 package checks
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/luis-mc/ci-runners-shared-pool/apps/controller/internal/doctor"
@@ -28,5 +29,24 @@ func TestRunnerLinuxFailsWhenNoLinuxRunnerCanTakeAJob(t *testing.T) {
 	}
 	if _, ok := sev["windowsonly"]; ok {
 		t.Fatalf("a machine with no Linux runner is not checked: %v", sev)
+	}
+}
+
+// OPS120: a wedged pool container is named, with the one fix, even while a
+// runner row still looks usable; Repair is not offered as the fix.
+func TestRunnerLinuxNamesAStuckDockerAndItsFix(t *testing.T) {
+	m := healthyMachine()
+	m.ID, m.Name, m.LinuxRunners, m.LinuxRunnersUsable, m.LinuxPoolWedged = "m1", "box", 2, 1, true
+	env := doctor.Env{Fleet: &fleet{machines: []doctor.Machine{m}}}
+	got := forCheck(run(t, env, "runner.linux"), "runner.linux")
+	if len(got) != 1 || got[0].Severity != doctor.Fail {
+		t.Fatalf("findings = %+v", got)
+	}
+	f := got[0]
+	if !strings.Contains(f.Title, "Docker is stuck") || !strings.Contains(f.Fix.Text, "Restart Docker Desktop") {
+		t.Errorf("not plain: %+v", f)
+	}
+	if strings.Contains(f.Fix.Text, "Repair") || strings.Contains(strings.ToLower(f.Title), "offline") {
+		t.Errorf("wrong fix or word: %+v", f)
 	}
 }
