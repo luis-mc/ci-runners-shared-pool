@@ -62,7 +62,10 @@ func runnerFail(err error) (int, gen.ErrorEnvelope) {
 	var re *runners.RefusalError
 	var nc *runners.NeedsConfirmation
 	var pub *repos.PublicOffError
+	var fe *runners.FitError
 	switch {
+	case errors.As(err, &fe):
+		return fitRefusal(fe)
 	case errors.As(err, &pub):
 		return http.StatusConflict, gen.ErrorEnvelope{Error: gen.ErrorBody{Code: CodePublicRepositoriesOff, Message: pub.Error()}}
 	case errors.As(err, &nc):
@@ -269,6 +272,9 @@ func (s *server) PlanRunners(ctx context.Context, req gen.PlanRunnersRequestObje
 		ar.Labels = *b.Labels
 	}
 	ar.KeepDependencies = b.KeepDependencies
+	if b.Size != nil {
+		ar.Size = string(*b.Size)
+	}
 	p, err := s.opts.Runners.PlanAdd(ctx, ar, actorFrom(ctx))
 	if err != nil {
 		code, body := runnerFail(err)

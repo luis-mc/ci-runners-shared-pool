@@ -38,6 +38,12 @@ func (s *Service) fitInputs(ctx context.Context, m Machine, os, kind, size strin
 	if s.RoomSource == nil {
 		return runnerfit.Inputs{}, ErrFitUnavailable
 	}
+	if os == "" {
+		os = m.OS
+	}
+	if kind == "" {
+		kind = "persistent"
+	}
 	class, err := ParseSize(size)
 	if err != nil {
 		return runnerfit.Inputs{}, refuse("%v", err)

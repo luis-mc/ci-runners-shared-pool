@@ -160,6 +160,14 @@ func TestFitAnswerForWindowsHostSharesTheDockerVM(t *testing.T) {
 	}
 }
 
+func TestFitDefaultsToTheMachinesSystemAndPersistent(t *testing.T) {
+	r, ff := fitRig(kindMachine("linux", "", false), 8, 16)
+	a, err := r.svc.Fit(context.Background(), "m1", "", "", "")
+	if err != nil || ff.os != "linux" || a.OS != "linux" || a.Kind != "persistent" || a.Class != "medium" {
+		t.Fatalf("%+v %v", a, err)
+	}
+}
+
 func TestFitRefusesWhatIsNotAnswerable(t *testing.T) {
 	ctx := context.Background()
 	r, _ := fitRig(kindMachine("linux", "", false), 8, 16)

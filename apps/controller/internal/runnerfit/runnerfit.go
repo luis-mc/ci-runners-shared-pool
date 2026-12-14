@@ -124,6 +124,7 @@ type Frees struct {
 type Answer struct {
 	Known    bool
 	Class    string
+	OS, Kind string
 	Need     Need
 	Held     []Held
 	HeldCPUs int
@@ -199,7 +200,7 @@ func fit(room, need float64) int {
 // Compute answers for the inputs. Known is false, with a reason, when the
 // size is not in the table or the machine's budget is not known yet.
 func Compute(in Inputs) Answer {
-	a := Answer{Class: in.Class, Basis: BasisUnknown}
+	a := Answer{Class: in.Class, OS: in.OS, Kind: in.Kind, Basis: BasisUnknown}
 	cl, ok := in.class(in.Class)
 	if !ok {
 		a.Reason = fmt.Sprintf("%q is not a size of the table", in.Class)

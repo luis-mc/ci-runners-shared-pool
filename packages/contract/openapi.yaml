@@ -2524,6 +2524,56 @@ paths:
                 $ref: '#/components/schemas/PoolSizeCheck'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/machines/{machineId}/runner-fit:
+    get:
+      operationId: getMachineRunnerFit
+      x-cli: none
+      x-cli-reason: 'The console shows the limit and the recommendation before it adds; the CLI gets the same refusal from `crsp runners add`.'
+      tags: [machines]
+      summary: How many runners of a size still fit on a machine
+      description: >-
+        runners R5.218 (CRSP812). For one machine, system, kind and size: what one
+        runner of the size needs, the runners of every size already on the
+        machine and what they reserve, how many more of the size fit in the
+        machine's budget now (`fits_more`), the recommended count with its
+        reason, and the basis the budget rests on. An ephemeral answer is for
+        "most at once": each running ephemeral container reserves one size. When
+        `fits_more` is 0 the answer says which budget is short (`short`) and
+        what frees room (`frees`). While the machine's budget is not known
+        (`known` false) nothing is checked and `fits_more` is left out.
+        Nothing changes.
+      x-auth: admin
+      x-rate-limit: 120/minute/user
+      parameters:
+        - $ref: '#/components/parameters/MachineId'
+        - name: os
+          in: query
+          required: false
+          description: The system of the runners. Leave it out for the machine's own system.
+          schema:
+            $ref: '#/components/schemas/OS'
+        - name: kind
+          in: query
+          required: false
+          description: Leave it out for persistent.
+          schema:
+            $ref: '#/components/schemas/RunnerKind'
+        - name: size
+          in: query
+          required: false
+          description: The size class. Leave it out for the default class (medium).
+          schema:
+            type: string
+            enum: [small, medium, large, xl]
+      responses:
+        '200':
+          description: The answer.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RunnerFit'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/machines/{machineId}/redetect:
     post:
       operationId: redetectMachine
@@ -14093,6 +14143,119 @@ components:
       properties:
         keep_dependencies:
           type: boolean
+    RunnerFit:
+      type: object
+      description: >-
+        CRSP812. How many runners of one size fit on a machine. `recommended` is
+        the smaller of `fits_more` and the most jobs for the system that waited
+        or ran at the same time over the last 7 days on the pool, at least 1
+        when `fits_more` is 1 or more; with no job history it is the smaller of
+        `fits_more` and 2.
+      required: [known, size, os, kind, basis, need, held, reserved_cpus, reserved_memory_gib, reason, reason_code]
+      properties:
+        known:
+          type: boolean
+          description: False while the machine's budget is not known; `fits_more` and the capacity are then left out and nothing is refused.
+        size:
+          type: string
+          enum: [small, medium, large, xl]
+        os:
+          $ref: '#/components/schemas/OS'
+        kind:
+          $ref: '#/components/schemas/RunnerKind'
+        basis:
+          type: string
+          enum: [measured, measuring, unknown]
+          description: What the budget rests on; `measuring` until 24 hours of the PC's own use are measured (machines R5.71).
+        need:
+          type: object
+          description: What one runner of the size reserves.
+          required: [cpus, memory_gib]
+          properties:
+            cpus: {type: integer}
+            memory_gib: {type: number}
+            disk_gib:
+              type: number
+              description: Left out when no disk is declared for the size.
+        held:
+          type: array
+          description: The runners on the machine, by size, smallest first. Hidden registrations and failed runners reserve nothing and are not counted.
+          items:
+            type: object
+            required: [size, count, cpus, memory_gib]
+            properties:
+              size: {type: string, enum: [small, medium, large, xl]}
+              count: {type: integer}
+              cpus: {type: integer}
+              memory_gib: {type: number}
+        reserved_cpus:
+          type: integer
+        reserved_memory_gib:
+          type: number
+        capacity_cpus:
+          type: integer
+          description: The CPUs the machine gives runners now.
+        capacity_memory_gib:
+          type: number
+          description: The memory the machine gives runners now.
+        fits_more:
+          type: integer
+          minimum: 0
+          description: How many more runners of this size fit in the budget now.
+        recommended:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          description: The recommendation's reason in plain words.
+        reason_code:
+          type: string
+          enum: [no_job_history, job_history, no_room, budget_unknown]
+        peak_jobs:
+          type: integer
+          description: The most jobs for the system that waited or ran at once over the last 7 days. Left out when there is no history.
+        short:
+          type: string
+          enum: [memory, cpu, both, docker]
+          description: Set when `fits_more` is 0 - which budget is short. `docker` is the memory of the Docker VM a Windows host shares among its Linux runners.
+        frees:
+          type: array
+          description: Set when `fits_more` is 0 - what frees room.
+          items:
+            type: object
+            required: [kind, text]
+            properties:
+              kind: {type: string, enum: [smaller_size, remove_runner, larger_budget]}
+              size:
+                type: string
+                enum: [small, medium, large, xl]
+                description: The smaller size, for `smaller_size`.
+              text: {type: string}
+        over_budget:
+          type: object
+          description: Set when the runners already reserve more than the budget holds, as a budget that shrank would leave them. It only reports; no runner is removed.
+          required: [cpus, memory_gib, text]
+          properties:
+            cpus: {type: integer, description: CPUs above the budget}
+            memory_gib: {type: number, description: GiB above the budget}
+            text: {type: string}
+      example:
+        known: true
+        size: medium
+        os: linux
+        kind: persistent
+        basis: measured
+        need: {cpus: 4, memory_gib: 8}
+        held: [{size: medium, count: 1, cpus: 4, memory_gib: 8}]
+        reserved_cpus: 4
+        reserved_memory_gib: 8
+        capacity_cpus: 12
+        capacity_memory_gib: 24
+        fits_more: 2
+        recommended: 2
+        reason: no job history yet
+        reason_code: no_job_history
+
     PlanRunnersRequest:
       type: object
       required: [os, kind, machine_id, count]
@@ -14107,6 +14270,14 @@ components:
           type: integer
           minimum: 1
           maximum: 64
+        size:
+          type: string
+          enum: [small, medium, large, xl]
+          description: >-
+            The size class of the runners. Leave it out for the default class
+            (medium). The request is refused with 409 `runners_do_not_fit`, and
+            nothing is added, when `count` is above what still fits the machine
+            (`getMachineRunnerFit`, CRSP812).
         labels:
           type: array
           items:
