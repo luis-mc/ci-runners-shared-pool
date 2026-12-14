@@ -1,13 +1,13 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 14:35 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 14:45 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
+| <sub>**2**</sub> | <sub>**3**</sub> | <sub>**188**</sub> | <sub>**3**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit; `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
-## Releases in flight (1)
+## Releases in flight (2)
 
 <details open>
 <summary><sub>Show / hide</sub></summary>
@@ -24,6 +24,11 @@ gantt
   R163 merge :done, r163p3, 2026-12-14T10:20, 2026-12-14T10:25
   R163 install :done, r163p4, 2026-12-14T10:25, 2026-12-14T10:35
   R163 Live :milestone, r163m, 2026-12-14T10:35, 0m
+  section RELEASE-165
+  R165 agents :active, r165p0, 2026-12-14T14:41, 2026-12-14T15:35
+  R165 ci :r165p1, 2026-12-14T15:40, 2026-12-14T16:05
+  R165 install :r165p2, 2026-12-14T16:05, 2026-12-14T16:15
+  R165 Live :milestone, r165m, 2026-12-14T16:15, 0m
 ```
 
 ### RELEASE-163 — 80s Terminal, machine schemes, CRT and a compact Look settings
@@ -45,11 +50,32 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`LOOK361`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~14:50</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`CRSP813`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~14:30</sub> | <sub>—</sub> |
 | <sub>`CRSP809`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~14:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK359`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~14:45</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK361`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec</sub> | <sub>CI 4 workflows: 4 passed</sub> |
 | <sub>`LOOK367`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Repositories page gets List and Issues N inner tabs (port of LOOK366)</sub> | <sub>14 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
+
+</details>
+
+### RELEASE-165 — Release: containers accept size labels
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Status | Expected live | Pull request | Basis |
+|:--|:--|:--|:--|
+| <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>**14 Dec ~16:15**</sub> | <sub>own run (not opened yet)</sub> | <sub>—</sub> |
+
+| Phase | Start | End | State |
+|:--|:-:|:-:|:--|
+| <sub>Agents</sub> | <sub>14:41</sub> | <sub>15:35</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
+| <sub>Ci</sub> | <sub>15:40</sub> | <sub>16:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Install</sub> | <sub>16:05</sub> | <sub>16:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+
+| Task | Status | Work | Expected | PR / CI |
+|:--|:--|:--|:--|:--|
+| <sub>`CRSP815`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Containers accept cpu=N and ram=N size labels (RES23 F1)</sub> | <sub>14 Dec ~15:35</sub> | <sub>—</sub> |
 
 </details>
 
@@ -63,6 +89,18 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`LOOK357`</sub> | <sub>Port C T1: Pool configuration tabs, addresses, Go paths, docs</sub> | <sub>14 Dec ~01:15</sub> | <sub>cloud from 23:30: setup 10 + merge 4 branches 15 + work 60 + checks 20</sub> |
+
+</details>
+
+## Running outside a release (2)
+
+<details open>
+<summary><sub>Show / hide</sub></summary>
+
+| Task | Work | Expected | Waiting on |
+|:--|:--|:--|:--|
+| <sub>`LOOK368`</sub> | <sub>Prototype runner model: Add machine, repo Review, wait reasons</sub> | <sub>14 Dec ~16:30</sub> | <sub>local Opus from 14:45: read 15 + 3 screens 75 + screenshots 15</sub> |
+| <sub>`RES24`</sub> | <sub>Runner model spec plan from RES23 decisions</sub> | <sub>14 Dec ~16:00</sub> | <sub>cloud Opus from 14:45: read specs 25 + plan 40 + push 10</sub> |
 
 </details>
 
@@ -307,19 +345,19 @@ gantt
 
 </details>
 
-## All tasks by feature (1413)
+## All tasks by feature (1417)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>2</sub> | <sub>132</sub> | <sub>648</sub> | <sub>839</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>3</sub> | <sub>54</sub> | <sub>299</sub> | <sub>366</sub> | <sub>84%</sub> |
+| <sub>project</sub> | <sub>4</sub> | <sub>132</sub> | <sub>648</sub> | <sub>841</sub> | <sub>83%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>55</sub> | <sub>299</sub> | <sub>367</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
-| <sub>research</sub> | <sub>0</sub> | <sub>0</sub> | <sub>21</sub> | <sub>23</sub> | <sub>100%</sub> |
+| <sub>research</sub> | <sub>1</sub> | <sub>0</sub> | <sub>21</sub> | <sub>24</sub> | <sub>95%</sub> |
 | <sub>tray</sub> | <sub>0</sub> | <sub>0</sub> | <sub>12</sub> | <sub>12</sub> | <sub>100%</sub> |
 
 </details>
