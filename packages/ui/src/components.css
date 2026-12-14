@@ -8958,6 +8958,7 @@ body:has(.ds-tabbar) {
   font-weight: var(--ds-weight-bold);
 }
 .ds-wizard__progress-row[data-status='later'],
+.ds-wizard__progress-row[data-status='skipped'],
 .ds-wizard__progress-word {
   color: var(--ds-color-text-muted);
 }
