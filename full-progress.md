@@ -3,7 +3,7 @@
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**3**</sub> | <sub>**2**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**1**</sub> | <sub>**18**</sub> |
+| <sub>**3**</sub> | <sub>**1**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**18**</sub> |
 
 ![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `LOOK361` Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360; `LOOK366` Prototype: Repositories page gets List and Issues N inner tabs like Machines
 
@@ -66,18 +66,7 @@ gantt
 
 </details>
 
-## Running outside a release (1)
-
-<details open>
-<summary><sub>Show / hide</sub></summary>
-
-| Task | Work | Expected | Waiting on |
-|:--|:--|:--|:--|
-| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~12:00</sub> | <sub>after RELEASE-164 installs ~11:00; loop comics CI</sub> |
-
-</details>
-
-## Waiting and on hold (1)
+## Waiting and on hold (2)
 
 <details>
 <summary><sub>Show / hide</sub></summary>
@@ -85,6 +74,7 @@ gantt
 | Task | Work | Expected | Waiting on |
 |:--|:--|:--|:--|
 | <sub>`CRSP280`</sub> | <sub>Row L: code signing (deferred)</sub> | <sub>31 Jan</sub> | <sub>deferred by owner to 31 Jan</sub> |
+| <sub>`OPS102`</sub> | <sub>Comics-organizer CI on the pool until all Linux and Windows jobs pass</sub> | <sub>14 Dec ~16:30</sub> | <sub>starts after RELEASE-163 Live ~15:00 (LOOK361 owner approval), sweep ~90 min</sub> |
 
 </details>
 
