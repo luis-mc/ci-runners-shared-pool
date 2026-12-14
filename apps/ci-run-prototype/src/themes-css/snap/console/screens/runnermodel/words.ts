@@ -110,6 +110,11 @@ export const MODEL_WORDS = {
     'Linux jobs need no runners: each job gets a fresh container on a machine with Docker, within its CI budget.',
   linuxDisabled: 'Linux jobs need no runners: each job gets a fresh container.',
   keptOnly: 'Add runners is for kept Windows and macOS runners.',
+  // LOOK384 (D678): no dead end; a Linux-only machine is greyed on the Machine step, and a machine that runs Linux
+  // containers says so on the System step.
+  linuxOnlyMachine: 'Runs Linux jobs already, a fresh container each. Nothing to add here.',
+  linuxJobsToo: 'Linux jobs',
+  linuxAlsoHere: 'Linux jobs run on this machine too, each in a fresh container. They need no runners.',
   noMac: 'No machine runs macOS. Add a Mac first.',
   noWindows: 'No machine runs Windows. Add a Windows machine first.',
   sizeName: 'Size',

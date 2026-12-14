@@ -630,14 +630,22 @@ export function AddRunnersWizard() {
             }
           }}
           choices={[
-            ...machines.map((m) => ({
-              value: m.id,
-              label: m.name,
-              description: (['linux', 'windows', 'macos'] as const)
-                .filter((o) => machineSupports(m, o))
-                .map((o) => SYSTEM_LABEL[o])
-                .join(', '),
-            })),
+            // LOOK384 (D678): a machine with no kept system (Linux only) is greyed with its reason, so the
+            // System step is never a dead end; one that also runs Linux containers says Linux jobs run there.
+            ...machines.map((m) => {
+              const kept = (['windows', 'macos'] as const).filter((o) => machineSupports(m, o));
+              const linux = machineSupports(m, 'linux');
+              return {
+                value: m.id,
+                label: m.name,
+                description: [
+                  ...kept.map((o) => SYSTEM_LABEL[o]),
+                  ...(linux && kept.length > 0 ? [MODEL_WORDS.linuxJobsToo] : []),
+                  ...(kept.length === 0 ? [SYSTEM_LABEL[m.os]] : []),
+                ].join(', '),
+                ...(kept.length === 0 ? { disabledReason: MODEL_WORDS.linuxOnlyMachine } : {}),
+              };
+            }),
             {
               value: AWS_PICK,
               label: 'AWS',
@@ -669,15 +677,7 @@ export function AddRunnersWizard() {
             value={os}
             onChange={(v) => setOs(v as OS)}
             choices={[
-              ...(onAws || (picked && machineSupports(picked, 'linux'))
-                ? [
-                    {
-                      value: 'linux',
-                      label: 'Linux',
-                      ...(onAws ? {} : { disabledReason: MODEL_WORDS.linuxDisabled }),
-                    },
-                  ]
-                : []),
+              ...(onAws ? [{ value: 'linux', label: 'Linux' }] : []),
               ...(onAws || (picked && machineSupports(picked, 'windows'))
                 ? [{ value: 'windows', label: 'Windows', description: HOW_LINE.windows }]
                 : []),
@@ -693,6 +693,9 @@ export function AddRunnersWizard() {
                 : []),
             ]}
           />
+        ) : null}
+        {!onAws && picked && machineSupports(picked, 'linux') ? (
+          <Text tone="muted">{MODEL_WORDS.linuxAlsoHere}</Text>
         ) : null}
       </Stack>
     );
