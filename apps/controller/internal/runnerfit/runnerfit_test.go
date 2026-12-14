@@ -344,3 +344,16 @@ func TestOverBudgetOnlyReports(t *testing.T) {
 		t.Fatal("unknown budget is not over")
 	}
 }
+
+func TestAnswerSaysWhenTheBudgetIsBelowTheReservations(t *testing.T) {
+	in := base()
+	in.Budget = measured(8, 16)
+	in.Runners = held("medium", "linux", 3)
+	a := Compute(in)
+	if !a.IsOver || a.Over.CPUs != 4 || a.FitsMore != 0 {
+		t.Fatalf("%+v", a)
+	}
+	if Compute(base()).IsOver {
+		t.Fatal("an empty machine is not over")
+	}
+}

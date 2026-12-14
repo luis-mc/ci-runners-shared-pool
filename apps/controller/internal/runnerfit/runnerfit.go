@@ -7,6 +7,8 @@ package runnerfit
 import (
 	"fmt"
 	"math"
+	"sort"
+	"time"
 )
 
 // Basis of the answer: what the machine's budget rests on.
@@ -138,6 +140,10 @@ type Answer struct {
 	Basis    string
 	Short    string
 	Frees    []Frees
+	// Over is set when the runners already reserve more than the budget holds
+	// (a budget that shrank); it only reports.
+	Over   Overage
+	IsOver bool
 }
 
 func (in Inputs) class(name string) (Class, bool) {
@@ -213,6 +219,7 @@ func Compute(in Inputs) Answer {
 		return a
 	}
 	a.Known = true
+	a.Over, a.IsOver = Over(in)
 	a.Basis = in.Budget.Basis
 	a.CapCPUs, a.CapMemoryGiB = in.Budget.CPUs, in.Budget.MemoryGiB
 	byMem := fit(in.Budget.MemoryGiB-mem, cl.MemoryGiB)
@@ -388,4 +395,41 @@ func Over(in Inputs) (Overage, bool) {
 	}
 	o.Text = fmt.Sprintf("the runners reserve %d CPUs and %s GiB; the budget holds %d CPUs and %s GiB", cpus, gib(mem), in.Budget.CPUs, gib(in.Budget.MemoryGiB))
 	return o, true
+}
+
+// Span is the time one job waited or ran. A zero End means the job has not
+// finished.
+type Span struct{ Start, End time.Time }
+
+// PeakOverlap is the most spans that overlap at one moment. An unfinished span
+// ends at now; a span with no start, or that ends before it starts, is
+// skipped. Spans that only touch do not overlap.
+func PeakOverlap(spans []Span, now time.Time) int {
+	type edge struct {
+		at    time.Time
+		delta int
+	}
+	var edges []edge
+	for _, s := range spans {
+		end := s.End
+		if end.IsZero() {
+			end = now
+		}
+		if s.Start.IsZero() || end.Before(s.Start) {
+			continue
+		}
+		edges = append(edges, edge{s.Start, 1}, edge{end, -1})
+	}
+	sort.Slice(edges, func(i, j int) bool {
+		if !edges[i].at.Equal(edges[j].at) {
+			return edges[i].at.Before(edges[j].at)
+		}
+		return edges[i].delta < edges[j].delta // ends first
+	})
+	cur, peak := 0, 0
+	for _, e := range edges {
+		cur += e.delta
+		peak = max(peak, cur)
+	}
+	return peak
 }
