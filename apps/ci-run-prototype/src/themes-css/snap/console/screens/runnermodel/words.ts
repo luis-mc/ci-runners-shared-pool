@@ -49,6 +49,9 @@ export const MODEL_WORDS = {
   runsTitle: 'This machine runs',
   howWord: { container: 'fresh', kept: 'kept', none: 'none yet' } as const,
   budgetName: 'CI budget',
+  /** LOOK373 (D651): the Repositories list, column "Runs on", for a repository on the pool. */
+  runsOnFresh: 'Fresh container',
+  runsOnKeptOrFresh: 'Kept runner or fresh container',
   /** D646: the CI budget in CPUs and GB of the machine, never a percent. */
   budget: (cpus: number, totalCpus: number, gb: number, totalGb: number) =>
     `Jobs may use ${cpus} of ${totalCpus} CPUs and ${gb} of ${totalGb} GB`,

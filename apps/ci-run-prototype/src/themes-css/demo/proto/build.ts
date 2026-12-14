@@ -445,6 +445,7 @@ export function apiMachine(
   const running = withJobs
     ? jobsNow(t)
         .filter((v) => v.def.machine === m.id && v.state === 'running')
+        .slice(0, m.slots) // LOOK373: a machine never runs more jobs than it has slots ("19 of 6 in use" was untrue)
         .map(apiJob)
     : [];
   const backends = [

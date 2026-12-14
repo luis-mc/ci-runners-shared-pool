@@ -233,17 +233,16 @@ export function leadLine(j: JobDetail): string {
 
 /** The sizes a `crsp-<size>` label names, with their capacity. */
 export const SIZES = [
-  { label: 'small', cpus: 1, gb: 2 },
-  { label: 'medium', cpus: 2, gb: 4 },
-  { label: 'large', cpus: 4, gb: 8 },
-  { label: 'xl', cpus: 8, gb: 16 },
+  { label: 'small', cpus: 2, gb: 4 },
+  { label: 'medium', cpus: 4, gb: 8 },
+  { label: 'large', cpus: 8, gb: 16 },
 ] as const;
 export type Size = (typeof SIZES)[number];
 
 /** The size of the job's own label (`crsp-medium`), when it names one. */
 export function sizeOf(labels: readonly string[]): Size | undefined {
   for (const l of labels) {
-    const m = /^crsp-(small|medium|large|xl)$/.exec(l);
+    const m = /^crsp-(small|medium|large)$/.exec(l);
     if (m) return SIZES.find((s) => s.label === m[1]);
   }
   return undefined;

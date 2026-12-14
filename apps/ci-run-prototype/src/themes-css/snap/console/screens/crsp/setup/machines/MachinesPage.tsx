@@ -1,6 +1,6 @@
 // CRSP767 (prototype `pool11.MachinesScreen`): Setup > Machines. One title line (`Machines  5 machines · 0 need a look`),
 // three tabs each at its own address (List, Default settings, Issues N) and no stat cards. The List tab is the
-// filter row (System chips, Size, count) and one table of every machine, problems first: Status, Machine, System,
+// filter row (System chips, Memory, count) and one table of every machine, problems first: Status, Machine, System,
 // Version, Last seen, the jobs it runs and its CI budget (LOOK336, LOOK339: no Disk used). LOOK372 (D646, D651): no
 // runner Type filter (Linux jobs run in fresh containers, which are no runners); each system says how its jobs run, with
 // the count of its kept runners, and the CI budget is CPUs and GB of the machine. LOOK331: the filters sit in the Pool views' frame (ViewFrame). LOOK327 (owner): no live line, no Slots busy,
@@ -59,11 +59,11 @@ const INSTALLERS_PATH = '/settings/agent-installers';
 
 const GIB = 2 ** 30;
 type Size = 'small' | 'medium' | 'large';
-/** The memory classes of a machine, as the prototype's Size filter (small under 16 GB, large from 64 GB). */
+/** The memory classes of a machine, as the Memory filter (D661: it measures the machine's memory, under 16 GB to 64 GB and more). */
 export const SIZE_WORD: Record<Size, string> = {
-  small: 'Small (under 16 GB)',
-  medium: 'Medium (16 to 63 GB)',
-  large: 'Large (64 GB and more)',
+  small: 'Under 16 GB',
+  medium: '16 to 63 GB',
+  large: '64 GB and more',
 };
 export const sizeOf = (m: Machine): Size | undefined => {
   const bytes = m.facts?.memory_bytes;
@@ -117,9 +117,9 @@ export function MachinesPage() {
     () => unwrap(client.GET('/api/v1/doctor/findings', { params: { query: {} } })),
     [client, dv],
   );
-  const [fv, setFv] = useQueryFilters(['os', 'size']);
+  const [fv, setFv] = useQueryFilters(['os', 'memory']);
   const os = fv.os ?? '';
-  const size = fv.size ?? '';
+  const size = fv.memory ?? '';
   const navigate = useNavigate();
   const items = result.state === 'ready' ? result.data.items : [];
   const issues = machineIssues(
@@ -245,9 +245,9 @@ export function MachinesPage() {
                     })),
                   },
                   {
-                    id: 'size',
-                    label: 'Size',
-                    allLabel: 'Every size',
+                    id: 'memory',
+                    label: 'Memory',
+                    allLabel: 'Every memory',
                     value: size,
                     options: (['small', 'medium', 'large'] as const).map((o) => ({
                       value: o,
@@ -276,7 +276,7 @@ export function MachinesPage() {
                   <Message tone="note">
                     {all.length === 0
                       ? 'No machines yet. Use Add a machine below to start.'
-                      : 'No machine matches. Choose Every system or size.'}
+                      : 'No machine matches. Choose Every system or memory.'}
                   </Message>
                 ) : (
                   <Table<MachineRow>

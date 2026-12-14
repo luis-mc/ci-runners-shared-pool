@@ -443,9 +443,9 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     blocks: [
       h('budgets', 'CPU and memory'),
       p(
-        'Jobs may use a share of each machine: 85% of the memory and 60% of the CPU by default. At the limit crsp gives the machine no new job until one ends.',
+        'Jobs may use part of each machine, counted in CPUs and GB, for example 10 of 16 CPUs and 24 of 32 GB. A new machine starts on the amount crsp measures for it. At the limit crsp gives the machine no new job until one ends.',
       ),
-      p('A machine can have its own values. They win over the pool values.'),
+      p('Each machine has its own limit. There is no limit for the whole pool.'),
       h('disk', 'Keep free on disk'),
       p(
         'crsp cleans caches when less than this much is free. Below 5 GB it gives the machine no new jobs.',
@@ -461,11 +461,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       p(
         'A job that runs longer than the timeout (360 minutes by default) is stopped, so a stuck job cannot hold a slot for ever.',
       ),
-      go(
-        { to: '/pool/machines/defaults', label: 'Memory budget' },
-        { to: '/pool/machines/defaults', label: 'CPU budget' },
-        { to: '/pool/configuration', label: 'Job timeout' },
-      ),
+      go({ to: '/pool/configuration', label: 'Job timeout' }),
     ],
   },
 
@@ -570,23 +566,17 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
     section: 'guides',
     title: "Change a machine's limits",
     intro: 'Give CI less (or more) of one computer.',
-    keywords: 'cpu memory budget slots disk free machine pool default percent',
+    keywords: 'cpu memory budget slots disk free machine recommendation',
     blocks: [
       steps("Change a machine's limits", [
         'Open Setup > Machines and the machine.',
         'In Limits and schedule, change the value, for example the CPU budget.',
         'Press Save. Jobs over the new limit wait.',
       ]),
-      p(
-        <>
-          The pool values are the default for every machine:{' '}
-          {page('/pool/machines/defaults', 'Memory budget')} and{' '}
-          {page('/pool/machines/defaults', 'CPU budget')}. A machine value wins over them.
-        </>,
-      ),
+      p('A new machine starts on the amount crsp measures for it. The limit is set for each machine on its own page.'),
       h('values', 'What you can set'),
       list([
-        'Memory budget and CPU budget: the share jobs may use.',
+        'CI budget: the CPUs and GB of the machine that jobs may use.',
         'Keep free on disk: crsp cleans caches below it.',
         'Slots: how many jobs run at once.',
         'Time to finish when draining.',
@@ -888,7 +878,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
       h('why', 'Why it matters'),
       p(
         <>
-          Jobs may then use more than the CPU budget (60% by default), and your own work
+          Jobs may then use more than the CI budget, and your own work
           gets less. See {to('limits', 'Limits', 'budgets')}.
         </>,
       ),
@@ -1073,7 +1063,7 @@ export const TOPICS: Record<HelpTopicId, Topic> = {
         <>{b('Machine')}: a computer in the pool. It has slots.</>,
         <>{b('Slot')}: room for one job on a machine.</>,
         <>{b('Runner')}: the program that takes one job at a time.</>,
-        <>{b('Limit')}: the share of memory and CPU jobs may use.</>,
+        <>{b('Limit')}: the CPUs and GB of a machine that jobs may use.</>,
         <>{b('Drain')}: let a machine finish its jobs and take no new ones.</>,
       ]),
       h('menu', 'The menu'),

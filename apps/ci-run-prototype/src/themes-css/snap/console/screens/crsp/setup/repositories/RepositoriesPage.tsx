@@ -70,7 +70,7 @@ export function rowOf(r: Repository): Row {
     filter,
     kind: needsYou ? 'failed' : r.pool_on ? 'ok' : 'off',
     word: needsYou ? W.stateNeeds : r.pool_on ? W.stateUsing : W.stateOff,
-    runsOn: r.pool_on ? runnerKindText(r.policy) : 'GitHub-hosted',
+    runsOn: r.pool_on ? runnerKindText(r) : 'GitHub-hosted',
   };
 }
 

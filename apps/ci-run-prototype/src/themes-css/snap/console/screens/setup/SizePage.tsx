@@ -57,7 +57,7 @@ export function backendRows(machines: readonly Machine[]): BackendRow[] {
   return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** The Size classes table (small to xl), read from the runner classes (runners R5.53). */
+/** The Size classes table (small to large), read from the runner classes (runners R5.53). */
 function SizeClasses() {
   const client = useClient();
   const { result } = useLoad(() => unwrap(client.GET('/api/v1/runner-classes')), []);

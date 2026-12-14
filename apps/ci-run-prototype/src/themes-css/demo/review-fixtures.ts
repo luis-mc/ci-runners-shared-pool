@@ -472,7 +472,6 @@ export function reviewApi<M extends Mock>(mock: M): M {
         { class: 'small', cpus: 2, memory_gib: 4 },
         { class: 'medium', cpus: 4, memory_gib: 8 },
         { class: 'large', cpus: 8, memory_gib: 16 },
-        { class: 'xl', cpus: 16, memory_gib: 32 },
       ],
       hints: ['Most of your jobs fit the medium class.'],
       unheld: [],

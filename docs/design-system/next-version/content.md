@@ -3049,7 +3049,7 @@ Owner decisions D303 to D306 (prototype only). The main menu reads in order of r
 | Default settings / Default for every machine / Machines with this value / Apply to all machines | The defaults of every machine; Apply to all machines asks first when some machines differ. |
 | Apply {setting} to all machines / Overwrite {n} machines | The dialog that lists the machines that differ, a tick each; the unticked keep their value. |
 | CPU budget / Memory budget / Keep free on disk / Clean the workspace | The default settings. |
-| System / Size / Type: Every system, Every size, Every type | The filters of the Machines list; sizes are Small (under 16 GB), Medium (16 to 63 GB), Large (64 GB and more). |
+| System / Memory: Every system, Every memory | The filters of the Machines list (Type retired, D651; Size renamed Memory, D661); memory ranges are Under 16 GB, 16 to 63 GB, 64 GB and more. |
 | Slots busy `n of m` | The Machines column, with a small bar. |
 | Machine and runner setup issues / Repository issues | The lists of problems from Doctor on Machines and on the Pool Repositories page. |
 | No machine or runner has a setup issue. / No repository has an issue. | Those lists when empty. |
@@ -3360,4 +3360,9 @@ The words of the runner model (owner D87 to D100, D646 to D652): Linux jobs run 
 | Review, too large (D649) | Label: {system} jobs of {repo}, size {size} ({n} jobs). Help: Size {size} needs {c} CPUs and {g} GB, more than any machine's CI budget. Recommended: GitHub-hosted, as today. Or raise a budget, or add a bigger machine, in Machines. Choices GitHub-hosted (preselected) · Wait; link Open Machines. Table: GitHub-hosted, as today (size {size}) · Size {size} is larger than every CI budget (largest: {c} CPUs and {g} GB on {machine}) |
 | Job waits, too large (D649) | Size {size} ({c} CPUs, {g} GB) does not fit any machine's CI budget: the largest takes {size}. Raise a machine's budget or add a bigger machine, or run it on GitHub-hosted. Buttons Open Machines · Run it on GitHub-hosted |
 | Help, How jobs run, and sizes | Title "How jobs run, and sizes"; sections How jobs run · Sizes · Fresh containers and kept runners. Term "How jobs run" replaces "Runner type". |
+| Repositories list, Runs on (LOOK373, D651) | Fresh container (a public repository) · Kept runner or fresh container (a private one) · GitHub-hosted (the pool is off). Retired: Any runner (default), Ephemeral only. |
+| Machines list, Memory filter (LOOK373, D661) | Label Memory; Every memory; ranges Under 16 GB · 16 to 63 GB · 64 GB and more. It replaces the Size filter: it measures the machine's memory, not a job size. |
+| Sizes (LOOK373, D660) | Only Small, Medium and Large. There is no xl size. |
+| Machine budget (LOOK373, D658) | No pool-wide default budget: each new machine starts on its own measured recommendation (Jobs may use {c} of {C} CPUs and {g} of {G} GB). Help says the limit is set for each machine, never as a percent. |
+| Too-large jobs (LOOK373, D659) | Routed by a per-size setting, for example CRSP_RUNS_ON_WINDOWS_LARGE; the Review writes the owner's choice into it. |
 | Retired words (D651) | Runner type · Persistent · Ephemeral · Most at once · Most ephemeral runners at once · one-job · Runners live as · the Machines list Type filter (Docker containers, Tart VMs, Host runners, Other virtual machines) |
