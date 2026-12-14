@@ -159,6 +159,22 @@ func (l *LocalAgent) HealServices(ctx context.Context) ([]backend.ServiceHealth,
 	return h.HealServices(ctx)
 }
 
+// RepairListRights gives the runner accounts their list right on the folders
+// above their runner, on backends that have the step (Windows; runners R5.183).
+func (l *LocalAgent) RepairListRights(ctx context.Context) (int, error) {
+	b, err := l.persistent()
+	if err != nil {
+		return 0, nil //nolint:nilerr // no persistent backend: nothing to repair
+	}
+	r, ok := b.(interface {
+		RepairListRights(ctx context.Context) (int, error)
+	})
+	if !ok {
+		return 0, nil
+	}
+	return r.RepairListRights(ctx)
+}
+
 // containerFinder is the container backend's list of its persistent runners.
 type containerFinder interface {
 	FindPersistent(ctx context.Context) ([]backend.Found, error)
