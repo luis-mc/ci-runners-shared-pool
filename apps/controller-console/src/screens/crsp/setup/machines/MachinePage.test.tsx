@@ -1,5 +1,5 @@
 // CRSP735, CRSP763: the ONE machine page of Setup (the prototype's tabs, the console's actions; settings in Settings).
-import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { machine, renderApp, signedIn } from '../../../../testing/mock';
 
@@ -12,34 +12,21 @@ const base = (m = machine()) =>
     .on('GET', '/api/v1/runners', { items: [] });
 
 describe('Setup machine page', () => {
-  it('shows the prototype tabs, Overview first, and keeps the settings in Settings (CRSP763, D410)', async () => {
+  it('is one page: no tabs, every pane in one go, the settings in the one Save bar (LOOK334)', async () => {
     renderApp(base(), '/pool/machines/m1');
     expect(
       await screen.findByRole('heading', { level: 1, name: 'build-1' }),
     ).toBeTruthy();
-    const tabs = screen.getByRole('tablist', { name: 'build-1 sections' });
-    expect(
-      within(tabs)
-        .getAllByRole('tab')
-        .map((t) => t.textContent),
-    ).toEqual(['Overview', 'Runners', 'Jobs', 'Settings', 'Health']);
-    expect(
-      screen.getByRole('tab', { name: 'Overview' }).getAttribute('aria-selected'),
-    ).toBe('true');
-    expect(screen.queryByRole('region', { name: /Needs a look/ })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Health' }));
-    expect(await screen.findByRole('region', { name: /Needs a look/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Settings' }));
-    // The budget and the backends are the console's: they sit in the Settings tab.
+    // The only tabs left are the Setup sections, none of the machine's own.
+    expect(screen.queryByRole('tablist', { name: 'build-1 sections' })).toBeNull();
+    for (const t of ['Overview', 'Jobs', 'Settings', 'Health'])
+      expect(screen.queryByRole('tab', { name: t })).toBeNull();
+    // The budget and the backends sit on the same page, with the one Save bar.
     expect(await screen.findByRole('checkbox', { name: /docker/ })).toBeTruthy();
-  });
-
-  it('opens the tab the address names', async () => {
-    renderApp(base(), '/pool/machines/m1?tab=health');
-    expect(await screen.findByRole('region', { name: /Needs a look/ })).toBeTruthy();
-    expect(
-      screen.getByRole('tab', { name: 'Health' }).getAttribute('aria-selected'),
-    ).toBe('true');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Restart' })).toBeTruthy();
+    expect(screen.queryByText('Slots in use')).toBeNull();
+    expect(screen.queryByText('Runner limit')).toBeNull();
   });
 
   it('has Restart, locked with its reason while the machine is offline', async () => {

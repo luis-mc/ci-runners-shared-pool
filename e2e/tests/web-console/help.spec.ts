@@ -1,23 +1,10 @@
 // CRSP740: Help as a documentation site (port of the approved prototype help214.tsx): a tree of topics in four groups
 // with a search box, one address per topic (/help/<topic>), Previous and Next, buttons that open console pages, no
-// On this page column; a term beside a number opens a short answer that links to its topic.
+// On this page column.
 // Layout at 360, 393 and 1300 px is checked for every route by ux-routes.spec.ts; this file checks the behaviour
 // and the layout of Help at 360, 393, 1278 and 1300 px.
 import { expect, test } from '@playwright/test';
-import { machine, openFolds, signedIn } from './fixtures';
-
-const real = machine({
-  settings: {
-    budget_memory_pct: 70,
-    budget_cpu_pct: 55,
-    job_slots: 3,
-    light_slots: 1,
-    heavy_slots: 2,
-    allowed_backends: ['docker'],
-    drain_timeout_minutes: 30,
-    windows_symlink_right: false,
-  },
-});
+import { signedIn } from './fixtures';
 
 test('Help is the sixth item of the menu and opens the first topic', async ({ page }) => {
   await signedIn().install(page);
@@ -81,33 +68,6 @@ test('a button of a topic goes to its console screen', async ({ page }) => {
   await page.goto('/help/remove-repository');
   await page.getByRole('button', { name: 'Open Repositories' }).click();
   await expect(page).toHaveURL(/\/pool\/repositories$/);
-});
-
-test('the term Slots in use opens a short answer that links to its place in Help', async ({
-  page,
-}) => {
-  await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
-  await page.goto('/pool/machines/m1?tab=settings');
-  // The machine's facts sit in folds.
-  await openFolds(page);
-  await page.getByRole('button', { name: 'Slots in use', exact: true }).click();
-  const panel = page.getByRole('group', { name: 'Slots' });
-  await expect(panel).toBeVisible();
-  await panel.getByRole('link', { name: 'More about this in Help' }).click();
-  await expect(page).toHaveURL(/\/help\/limits#slots$/);
-  await expect(page.getByRole('heading', { name: 'Slots', exact: true })).toBeVisible();
-});
-
-test('Escape closes the term answer', async ({ page }) => {
-  // LOOK61: the Overview no longer carries the Queue term; the machine page's Slots term shows the same.
-  await signedIn().on('GET', '/api/v1/machines/:id', real).install(page);
-  await page.goto('/pool/machines/m1?tab=settings');
-  // The machine's facts sit in folds.
-  await openFolds(page);
-  await page.getByRole('button', { name: 'Slots in use', exact: true }).click();
-  await expect(page.getByRole('group', { name: 'Slots' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('group', { name: 'Slots' })).toHaveCount(0);
 });
 
 const TOPICS = ['what', 'how-crsp-picks', 'limits', 'fix-docker', 'words', 'settings'];

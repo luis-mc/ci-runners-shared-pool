@@ -11,8 +11,6 @@ export const REPO_PAGE = {
   jobsWait: 'Its jobs cannot start in the pool yet.',
   oneProblem: '1 problem needs you.',
   problems: (n: number): string => `${n} problems need you.`,
-  live: (at: string): string =>
-    `Live. Checked against the machines that are online now (${at}).`,
   // Where its jobs go.
   whereTitle: 'Where its jobs go',
   whereNone: 'No job has asked for the pool yet.',
@@ -32,7 +30,7 @@ export const REPO_PAGE = {
   polling: 'polling',
   checkedAt: (at: string): string =>
     `Last checked ${at}; crsp checks again every ${seconds(TIMING.needsReadMs)} seconds.`,
-  notChecked: 'Not checked yet. Scan it on the Runners tab.',
+  notChecked: 'Not checked yet. Scan it under What this repository needs.',
   checkJobs: 'Jobs can run',
   checkJobsOk: 'Every job of this repository has a runner.',
   checkVariables: 'Variables',
@@ -48,28 +46,24 @@ export const REPO_PAGE = {
   checkWebhook: 'Webhooks arrive; polling is the backup.',
   checkPolling: 'crsp asks GitHub for jobs instead of waiting for webhooks.',
   checkCapacity: 'Its jobs have a runner that takes them one at a time.',
-  checkNoCapacity: 'No ephemeral runner capacity: jobs would wait.',
+  checkNoCapacity: 'No runner takes its jobs one at a time yet.',
   // Rollout, repair, last jobs, facts.
-  rolloutTitle: 'Rollout',
+  rolloutTitle: 'Getting ready',
   rolloutDone: 'done',
   rolloutNext: 'next',
   rolloutApp: 'The crsp App is installed on the repository.',
   rolloutWorkflow: 'A workflow asks for the pool.',
   rolloutRunners: 'Every line has a runner that serves it.',
-  rolloutJob: 'A job has run on the pool.',
   repairLead:
     'Repair checks the App, the webhook and the variables again and fixes what it can.',
   repair: 'Repair',
-  lastJobs: 'Its last jobs',
+  itsRuns: 'Its runs',
   runsNow: 'Runs now',
   and: 'and',
   finishedRuns: 'finished runs',
   of: 'of',
-  noJobs: 'No job of this repository ran yet.',
   factRepository: 'Repository',
-  factMachines: 'Machines used',
-  noMachines: 'none yet',
-  // Rules tab.
+  // Routing and stopping.
   routingTitle: 'How its jobs are routed',
   stopTitle: 'Stop using the pool',
   stopLead:

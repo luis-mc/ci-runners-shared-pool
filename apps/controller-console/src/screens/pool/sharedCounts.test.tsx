@@ -50,9 +50,9 @@ describe('pool counts with the prototype sample', () => {
 });
 
 describe('machine state words (UX-58, machines R5.62)', () => {
-  it('a machine that runs jobs is Busy', () => {
+  it('a machine that runs jobs says Taking jobs, never Busy (LOOK327)', () => {
     const m = machine({ slots_used: 4, taking: { taking_jobs: true } });
-    expect(takingState(m).word).toBe('Busy');
+    expect(takingState(m).word).toBe('Taking jobs');
   });
 
   it('a machine that takes jobs and runs none is Taking jobs', () => {
@@ -71,8 +71,8 @@ describe('machine state words (UX-58, machines R5.62)', () => {
     ).toBe('Offline');
   });
 
-  it('Busy is also the word for a load over the budget', () => {
+  it('a load over the budget says Taking jobs too in Setup (LOOK339, D579)', () => {
     const m = machine({ slots_used: 4, taking: { taking_jobs: false, reason: 'busy' } });
-    expect(takingState(m).word).toBe('Busy');
+    expect(takingState(m).word).toBe('Taking jobs');
   });
 });

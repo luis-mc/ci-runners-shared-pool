@@ -38,9 +38,8 @@ const group = (name: string, done: number) => ({
   trend: [],
 });
 
-// CRSP695: the Overview machine cards and the Pool machine meters (label, bar and value rows, `.ds-level`) are gone by
-// design: the machine page shows Memory, CPU and Runners as one meter row (component 128), whose alignment is judged in
-// ux-term-help.spec.ts (one top, one height, one width). The lists of label, bar and value that remain are guarded here.
+// CRSP695, LOOK327 (D599): the Overview machine cards, the Pool machine meters (label, bar and value rows, `.ds-level`)
+// and the machine page's load meters are gone by design. The lists of label, bar and value that remain are guarded here.
 const SCREENS = [
   { name: 'busiest repositories', url: '/analytics/insights', min: 3, ready: 'octo/app' },
 ];

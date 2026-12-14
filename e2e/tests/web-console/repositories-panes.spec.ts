@@ -21,30 +21,21 @@ const SCREENS: {
     panes: ['Using the pool', 'Not using the pool'],
     primaries: ['Add a repository'],
   },
-  // LOOK233: the detail page is five tabs; each tab is judged on its own (the Overview of a repository that is off holds the one primary Use pool).
+  // LOOK336: the detail page is one page, every part open; its one primary is the Save of its one form.
   {
-    name: 'detail overview',
+    name: 'detail',
     path: '/pool/repositories/octo/app',
-    panes: ['Where its jobs go', 'Checked live by crsp', 'Its last jobs'],
-    primaries: ['Use pool'],
-  },
-  {
-    name: 'detail rules',
-    path: '/pool/repositories/octo/app?tab=rules',
-    panes: ['Policy', 'Hosted fallback'],
+    panes: [
+      'Where its jobs go',
+      'Checked live by crsp',
+      'Its runs',
+      'Job sizes',
+      'Cost table',
+      'Policy',
+      'Hosted fallback',
+      'Extra packages',
+    ],
     primaries: ['Save'],
-  },
-  {
-    name: 'detail runners',
-    path: '/pool/repositories/octo/app?tab=runners',
-    panes: ['Extra packages'],
-    primaries: ['Save'],
-  },
-  {
-    name: 'detail runs-on',
-    path: '/pool/repositories/octo/app?tab=runs-on',
-    panes: ['Job sizes', 'Cost table'],
-    primaries: [],
   },
   {
     name: 'turn on the pool',

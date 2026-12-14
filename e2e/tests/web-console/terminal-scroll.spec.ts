@@ -2,19 +2,21 @@
 // under every sideways scrolling area; a timeline opens in Auto, pauses on a manual scroll and follows again.
 import { expect, test } from '@playwright/test';
 import { signedIn } from './fixtures';
+import { insightsApi } from './insights-fixtures';
+import { jobsAndDoctor } from './jobs-doctor-fixtures';
 
 for (const width of [360, 393, 1300]) {
   test.describe(`terminal scroller at ${width} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    // CRSP695: Pool > Live is gone by design (port plan P16); the machine page holds the chart (Show slots draws the rows).
-    for (const path of ['/pool/machines/m1']) {
+    // CRSP695, LOOK327 (D599): Pool > Live and the machine page's busy-slots chart are gone by design; the timeline that
+    // remains is the Runner timeline of Analytics > Insights.
+    for (const path of ['/analytics/insights']) {
       test(`${path}: no element shows a native horizontal scroll bar`, async ({
         page,
       }) => {
-        await signedIn().install(page);
-        await page.goto(`${path}?tab=jobs`);
-        await page.getByRole('button', { name: 'Show slots' }).click();
+        await insightsApi(jobsAndDoctor(signedIn())).install(page);
+        await page.goto(path);
         await expect(page.getByText('slot 1').first()).toBeVisible();
         const bad = await page.evaluate(() =>
           Array.from(document.querySelectorAll('body *'))
@@ -36,12 +38,9 @@ for (const width of [360, 393, 1300]) {
       test(`${path}: an HScroll track stands under the chart and rows say slot 1`, async ({
         page,
       }) => {
-        await signedIn().install(page);
-        await page.goto(`${path}?tab=jobs`);
-        await page.getByRole('button', { name: 'Show slots' }).click();
-        const chart = page.getByRole('region', {
-          name: /Jobs of (the pool|this machine)/,
-        });
+        await insightsApi(jobsAndDoctor(signedIn())).install(page);
+        await page.goto(path);
+        const chart = page.locator('[role=region].ds-timeline__scroll');
         await expect(chart).toBeVisible();
         const wider = await chart.evaluate((e) => e.scrollWidth > e.clientWidth);
         expect(wider).toBe(true);
@@ -62,10 +61,9 @@ for (const width of [360, 393, 1300]) {
     test('Auto: opens in Auto, a manual scroll pauses it, Auto follows now again', async ({
       page,
     }) => {
-      await signedIn().install(page);
-      await page.goto('/pool/machines/m1?tab=jobs');
-      await page.getByRole('button', { name: 'Show slots' }).click();
-      const chart = page.getByRole('region', { name: /Jobs of (the pool|this machine)/ });
+      await insightsApi(jobsAndDoctor(signedIn())).install(page);
+      await page.goto('/analytics/insights');
+      const chart = page.locator('[role=region].ds-timeline__scroll');
       const auto = page.getByRole('button', { name: '● Auto' });
       await expect(auto).toHaveAttribute('aria-pressed', 'true');
       await expect.poll(() => chart.evaluate((e) => e.scrollLeft)).toBeGreaterThan(0);

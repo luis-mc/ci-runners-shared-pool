@@ -56,14 +56,13 @@ describe('Machines under Radar', () => {
   it('draws the plain page in Terminal', async () => {
     const api = signedIn().on('GET', '/api/v1/machines', { items: [machine()] });
     const { container } = renderApp(api, '/pool/machines');
-    // CRSP738: a Table with detail.rowOpen has role treegrid (CRSP737), not table
-    await screen.findByRole('treegrid', { name: /Every machine/ });
+    await screen.findByRole('table', { name: /Every machine/ });
     expect(container.querySelector('.rdr-split')).toBeNull();
   });
 });
 
 describe('Runner under Radar', () => {
-  it('draws the runner page with the health sections folded under the boards', async () => {
+  it('draws the machine page in the one shared frame with no folded pane (LOOK334)', async () => {
     const api = signedIn()
       .on('GET', '/api/v1/me/preferences', radar)
       .on('GET', '/api/v1/machines/:id', machine());
@@ -71,11 +70,11 @@ describe('Runner under Radar', () => {
     // D442: Radar draws the one shared frame; its own top (`.radar-top`) is CSS over that frame now.
     await waitFor(() => expect(container.querySelector('.ds-frame')).not.toBeNull());
     expect(container.querySelector('.radar-top')).toBeNull();
-    // the machine's own sections stay the console's parts, inside the page's disclosure
+    // one page: no folded pane
     expect(
       await screen.findByRole('heading', { level: 1, name: 'build-1' }),
     ).toBeTruthy();
-    expect(container.querySelector('details')).not.toBeNull();
+    expect(container.querySelector('details')).toBeNull();
   });
 
   it('draws the plain page in Terminal', async () => {

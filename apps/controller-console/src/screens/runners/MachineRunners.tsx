@@ -51,11 +51,14 @@ export function RunnerActions({
   admin,
   why,
   onChanged,
+  onRemoved,
 }: {
   r: Runner;
   admin: boolean;
   why: string | undefined;
   onChanged: () => void;
+  /** Called instead of `onChanged` once the runner is removed (the runner page leaves for the list). */
+  onRemoved?: (() => void) | undefined;
 }) {
   const client = useClient();
   const [confirm, setConfirm] = useState(false);
@@ -84,7 +87,7 @@ export function RunnerActions({
       if (!(e instanceof ApiError && e.code === 'not_found')) throw e;
     }
     setConfirm(false);
-    onChanged();
+    (onRemoved ?? onChanged)();
   });
   // A layout effect: Escape is heard from the moment the question shows.
   useLayoutEffect(() => {
@@ -132,9 +135,7 @@ export function RunnerActions({
               busy={act.busy}
               busyLabel="Pausing"
               disabled={off || !canPause(r)}
-              reason={
-                off ? why : !canPause(r) ? 'It is not idle or busy now.' : undefined
-              }
+              reason={off ? why : !canPause(r) ? 'It is not online.' : undefined}
             >
               Pause
             </Button>
@@ -170,11 +171,14 @@ export function AddRunnersInline({
   count,
   baseLabels,
   onChanged,
+  flat = false,
 }: {
   m: Machine;
   count: number;
   baseLabels: readonly string[];
   onChanged: () => void;
+  /** No fold: the pane is always open. */
+  flat?: boolean;
 }) {
   const client = useClient();
   const session = useSession();
@@ -243,7 +247,10 @@ export function AddRunnersInline({
     if (create.error && state === 'working') setState('review');
   }, [create.error, state]);
   return (
-    <Pane title="Add runners" fold={{ summary: `Room for ${room} more on ${m.name}` }}>
+    <Pane
+      title="Add runners"
+      {...(flat ? {} : { fold: { summary: `Room for ${room} more on ${m.name}` } })}
+    >
       <Text tone="muted">{`Room for ${room} more on ${m.name}.`}</Text>
       {state === 'form' ? (
         <>
@@ -351,7 +358,7 @@ function columns(): Column<Runner>[] {
 }
 
 /** The runners of one machine and the inline Add runners pane. */
-export function MachineRunners({ m }: { m: Machine }) {
+export function MachineRunners({ m, flat = false }: { m: Machine; flat?: boolean }) {
   const client = useClient();
   const v = useVersion('runners');
   const { result, reload } = useLoad(
@@ -370,15 +377,14 @@ export function MachineRunners({ m }: { m: Machine }) {
       <Load result={result} what="the runners" reload={reload}>
         {(data) => {
           const rows = data.items.filter((r) => r.machine_id === m.id);
-          const busy = rows.filter((r) => r.state === 'busy').length;
           const labels = rows[0]?.labels ?? [];
           return (
             <>
               <Pane
                 title="Runners"
                 count={rows.length}
-                {...(rows.length > 3 && busy === 0
-                  ? { fold: { summary: `${rows.length} runners, ${busy} busy` } }
+                {...(rows.length > 3 && !flat
+                  ? { fold: { summary: `${rows.length} runners` } }
                   : {})}
               >
                 {rows.length === 0 ? (
@@ -404,6 +410,7 @@ export function MachineRunners({ m }: { m: Machine }) {
                 count={rows.length}
                 baseLabels={labels}
                 onChanged={reload}
+                flat={flat}
               />
             </>
           );
