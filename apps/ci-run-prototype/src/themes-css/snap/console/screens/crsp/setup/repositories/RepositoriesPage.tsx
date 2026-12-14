@@ -1,7 +1,6 @@
 // CRSP734 (prototype `elements9.RepositoriesScreen`): Setup > Repositories. One table of the repositories the crsp App
 // sees: its state, where its jobs run, Fix or Turn on, and Remove
-// (which opens the short Remove wizard). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
-import { ElementProblems, ofKinds } from '../../../doctor/ElementProblems';
+// (which opens the short Remove wizard). LOOK366: two tabs, List and Issues N, each at its own address (like Machines). LOOK327 (owner): no Jobs today column; Setup is the pool's management, not what runs.
 import {
   Empty,
   FilterBar,
@@ -33,7 +32,10 @@ import { needNotMet, needsPath } from '../../../repositories/needs';
 import { allRepositories, type Repository } from '../../../repositories/plans';
 import { runnerKindText } from '../../../repositories/runnerKinds';
 import { repoShort } from '../../common/format';
+import { PageTabs, usePageTab, type PageTab } from '../../common/pageTabs';
 import {
+  REPOSITORIES_ISSUES_PATH,
+  REPOSITORIES_PATH,
   REPOSITORY_CHANGE_PATH,
   repositoryPath,
   withQuery,
@@ -41,6 +43,7 @@ import {
 import { WORDS } from '../../common/words';
 import { FRAME_WORDS } from '../../common/listParts';
 import { whyNotRemove } from './operation';
+import { RepositoryIssues, useRepositoryIssueCount } from './RepositoryIssues';
 import { SETUP_WORDS as W } from './words';
 
 type Filter = '' | 'needs' | 'using' | 'off';
@@ -131,6 +134,17 @@ export function RepositoriesPage() {
   const q = (fv.q ?? '').trim().toLowerCase();
   const f = (fv.state ?? '') as Filter;
   const admin = session.can('admin');
+  const issueCount = useRepositoryIssueCount();
+  const tabs: PageTab[] = [
+    { id: 'list', label: 'List', to: REPOSITORIES_PATH },
+    {
+      id: 'issues',
+      label: issueCount > 0 ? `Issues ${issueCount}` : 'Issues',
+      to: REPOSITORIES_ISSUES_PATH,
+      tone: issueCount > 0 ? 'problem' : undefined,
+    },
+  ];
+  const tab = usePageTab(tabs);
   return (
     <Page>
       {result.state === 'ready' ? null : <PageHeader title={W.listTitle} />}
@@ -210,53 +224,58 @@ export function RepositoriesPage() {
                 lead={`${using} ${using === 1 ? 'repository uses' : 'repositories use'} the pool.${need ? ` ${need} ${need === 1 ? 'needs' : 'need'} you.` : ''}`}
                 cli="crsp repo list"
               />
-              {rows.length === 0 && syncing ? (
-                <Pane title={W.listTitle}>
-                  <Empty title="Reading the list from GitHub." />
-                </Pane>
-              ) : rows.length === 0 ? (
-                <Pane title={W.listTitle}>
-                  <Empty
-                    title="No repositories yet. Install the App on a repository to start."
-                    action={<InstallAppButton label={W.accessLink} onReturn={reload} />}
-                  />
-                </Pane>
+              <PageTabs label="Repositories sections" tabs={tabs} />
+              {tab === 'issues' ? (
+                <RepositoryIssues />
               ) : (
-                // LOOK331: the search, the filter and the list share the frame of the Pool views.
-                <ViewFrame fullScreen={false}
-                  title={W.listTitle}
-                  count={shown.length}
-                  filters={filterDefs}
-                  words={FRAME_WORDS}
-                  controls={
-                    <FilterBar
-                      label={W.listTitle}
-                      search={{
-                        value: fv.q ?? '',
-                        onChange: (x) => setFv('q', x),
-                        label: W.search,
-                      }}
+                <>
+                  {rows.length === 0 && syncing ? (
+                    <Pane title={W.listTitle}>
+                      <Empty title="Reading the list from GitHub." />
+                    </Pane>
+                  ) : rows.length === 0 ? (
+                    <Pane title={W.listTitle}>
+                      <Empty
+                        title="No repositories yet. Install the App on a repository to start."
+                        action={
+                          <InstallAppButton label={W.accessLink} onReturn={reload} />
+                        }
+                      />
+                    </Pane>
+                  ) : (
+                    // LOOK331: the search, the filter and the list share the frame of the Pool views.
+                    <ViewFrame
+                      fullScreen={false}
+                      title={W.listTitle}
+                      count={shown.length}
                       filters={filterDefs}
-                      onChange={(_id, x) => setFv('state', x)}
-                      fold={false}
-                      count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
-                    />
-                  }
-                >
-                  <Table
-                    caption={W.listTitle}
-                    columns={columns}
-                    rows={shown}
-                    rowKey={(r) => r.repo.full_name}
-                  />
-                </ViewFrame>
+                      words={FRAME_WORDS}
+                      controls={
+                        <FilterBar
+                          label={W.listTitle}
+                          search={{
+                            value: fv.q ?? '',
+                            onChange: (x) => setFv('q', x),
+                            label: W.search,
+                          }}
+                          filters={filterDefs}
+                          onChange={(_id, x) => setFv('state', x)}
+                          fold={false}
+                          count={`${shown.length} ${shown.length === 1 ? 'repository' : 'repositories'}`}
+                        />
+                      }
+                    >
+                      <Table
+                        caption={W.listTitle}
+                        columns={columns}
+                        rows={shown}
+                        rowKey={(r) => r.repo.full_name}
+                      />
+                    </ViewFrame>
+                  )}
+                  <AccessLink admin={admin} onReturn={reload} />
+                </>
               )}
-              <ElementProblems
-                match={ofKinds('repository')}
-                title="Repository issues"
-                emptyText="No repository has an issue."
-              />
-              <AccessLink admin={admin} onReturn={reload} />
             </>
           );
         }}

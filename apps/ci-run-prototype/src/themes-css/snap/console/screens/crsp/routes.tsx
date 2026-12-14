@@ -209,6 +209,7 @@ export const crspRoutes = (
     <Route path="pool/map" element={<PoolMapPage />} />
     <Route path="pool" element={<RepositoriesPage />} />
     <Route path="pool/repositories" element={<RepositoriesPage />} />
+    <Route path="pool/repositories/issues" element={<RepositoriesPage />} />
     <Route path="pool/repositories/add" element={<AddRepositoryPage />} />
     <Route path="pool/repositories/change" element={<ChangePoolPage />} />
     <Route path="pool/repositories/turn-on" element={<TurnOnPoolPage />} />
