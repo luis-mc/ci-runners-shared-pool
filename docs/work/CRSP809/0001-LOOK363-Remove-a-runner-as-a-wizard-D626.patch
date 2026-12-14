@@ -1,0 +1,974 @@
+From 77bebf0b1a93a85aedce2c6e266d8a8febfaccd8 Mon Sep 17 00:00:00 2001
+From: prototype <noreply@example.invalid>
+Date: Mon, 14 Dec 2026 08:13:42 +0000
+Subject: [PATCH] LOOK363: Remove a runner as a wizard (D626)
+
+---
+ .../src/themes-css/PORT-LEDGER.md             |   9 +
+ .../src/themes-css/demo/proto/core.ts         |  19 +-
+ .../src/themes-css/demo/proto/index.ts        |   2 +
+ .../src/themes-css/demo/proto/removal.ts      | 236 +++++++++++++++
+ .../snap/console/screens/crsp/routes.tsx      |   6 +
+ .../crsp/setup/runners/RemoveRunnerPage.tsx   | 273 ++++++++++++++++++
+ .../screens/crsp/setup/runners/RunnerPage.tsx |  18 +-
+ .../screens/crsp/setup/runners/words.ts       |  34 +++
+ .../screens/runners/MachineRunners.tsx        |  57 +---
+ .../console/screens/runners/RunnerPage.tsx    |  20 +-
+ .../snap/console/screens/runners/Runners.tsx  |  14 +
+ .../src/themes-css/snap/ui/components.css     |   1 +
+ .../themes-css/snap/ui/components/Wizard.tsx  |   9 +-
+ 13 files changed, 640 insertions(+), 58 deletions(-)
+ create mode 100644 apps/ci-run-prototype/src/themes-css/demo/proto/removal.ts
+ create mode 100644 apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RemoveRunnerPage.tsx
+
+diff --git a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+index b3b0609ea..5ee8d4aba 100644
+--- a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
++++ b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+@@ -145,3 +145,12 @@ Other ledger additions of this task: Pool map has no Map / Tree / Table switch o
+ | Run and Job pages are one frame (GitHub shape, D525): left job list with Summary, state icons, matrix groups folded; right shows run facts + Timeline/Flow tabs (D524) or the picked job's facts, step timeline and "Steps and log"; one `?job`/`?step` selection shared by list, Timeline and Flow; `/jobs/<id>` redirects to `/runs/<run>?job=<id>` | `snap/ui/components/SideFrame.tsx`, `RunJobsList.tsx`, `JobLog.tsx`, `snap/console/screens/crsp/pool/run/{RunPage,JobPanel}.tsx`, `pool/job/JobPage.tsx`, `common/{jobLog,jobTimeline,runFlow,paths}.ts(x)` | `packages/ui/src/components/SideFrame.tsx` (new), console Run and Job pages | Pressing a job or step sets `?job`/`?step` without changing the path; layout holds at 1300/393/360 in Terminal, Radar, Mission | Long run titles wrap the actions below the title. |
+ | Open and hovered rows use the scheme tint (hover 6%, open 10% with a 1px primary inset border, no left bar); Pool tabs Repositories, Runs, Radar, Pool map, Jobs with `/pool/radar` and `/pool/map` pages (D523); Radar section gap `--ds-space-6` | `snap/ui/components.css`, `snap/console/screens/crsp/pool/pictures/PoolPicturePage.tsx`, `routes.tsx`, `shell/areas/{pool,setup}.ts`, `common/views.tsx`, `snap/ui/layouts/radar/frame.css` | `packages/ui/src/components.css`, console routes and Pool area | Selected-row text at least 6.8:1 in 6 layouts; `?view=radar` and `?view=map` redirect; gaps between sections at least 32 px in Radar | Setup area matches with `end: true` so it does not claim `/pool/*`. |
+ | LOOK360 (14 Dec): compact Display section: CRT, Graphs, Text size and Mode are one section of four one-line settings (label + the shared segmented row), 2 by 2 at 900 px and up, one per line on a phone; one help line; Text size keeps a small sample line; CRT reads and writes the theme root so the top switcher and Settings stay in step (about 160 px high at 1300 px instead of about 600 px for three sections) | `snap/ui/components/LookSettings.tsx`, `snap/ui/components/TextSizeChoice.tsx`, `snap/ui/components.css`, `snap/console/screens/settings/Settings.tsx` | `packages/ui/src/components/LookSettings.tsx`, `packages/ui/src/components/TextSizeChoice.tsx`, `packages/ui/src/components.css`, console Settings Look page (pass `crt`) | Display section at most about 165 px high at 1300 px in Terminal, Radar, Phosphor, Worksheet; no sideways overflow at 1300 and 393; each of the 4 settings changes its value; CRT choice sets `data-crt` at once and matches the top switcher | The CRT setting is drawn only when the page passes `crt`; the seven sizes use `Segmented` (aria-pressed), no longer a radio group with arrow keys. |
++
++## LOOK363 (14 Dec): Remove a runner as a wizard (D626)
++
++| Prototype file | Themes as CSS file | Main target | Test to add | Note |
++| --- | --- | --- | --- | --- |
++| Remove opens a wizard (Confirm, Removing, Done) at `/pool/runners/:id/remove`: Confirm lists the registrations (one per repository), the service of each, the files with the cache size, the record; "Nothing is kept. crsp can make the runner again."; Remove (danger) and Cancel. Removing shows the fixed plan (n from the start) with a state per step (waiting, running, done, failed, skipped), "Step k of n", Stop after the current step, Resume. Failed names the step and the reason, Retry and Close. Done says "X is removed" with Open Runners | `snap/console/screens/crsp/setup/runners/RemoveRunnerPage.tsx`, `words.ts` (`REMOVE_WORDS`), `routes.tsx`, `snap/console/screens/runners/MachineRunners.tsx` (`RunnerActions`: Remove navigates) | `apps/console/src/screens/crsp/setup/runners/RemoveRunnerPage.tsx`, `words.ts`, `routes.tsx`, `RunnerActions` | Wizard harness states (first run, running, paused, failed, done, done after reload): later steps not pressable, Stop only while running, Remove disabled and says Removing while it runs; the plan keeps n fixed while steps finish; an "already gone" step ends done | Wizard part gains `skipped` progress status and `kind: 'danger'` on the primary (`snap/ui/components/Wizard.tsx`, `components.css`) for `packages/ui`. The failed primary reads "Try again" (shared part), spec says Retry. |
++| A removed runner's address shows the Done state, never "Could not refresh the runner" | `crsp/setup/runners/RunnerPage.tsx` (reads the removal first) | `apps/console/.../runners/RunnerPage.tsx` | Open `/pool/runners/<removed id>`: wizard in done after reload, no error | |
++| While a removal runs the runner page has one line "Removing: step k of n · Open" (stopped, failed have their own words); no Needs you banner, no Start; the list says "removing k/n", "removal stopped", "removal failed" | `snap/console/screens/runners/RunnerPage.tsx` (`problems`), `Runners.tsx` (`removalOf`, `runnerStatus`) | `apps/console/.../runners/RunnerPage.tsx`, `Runners.tsx` | A runner with a removal summary shows no Start and no Needs you; list word follows the summary | |
++| Fake controller: timer-driven plan kept in localStorage; review switch `?removal=confirm\|running\|stopped\|failed\|done\|done-after-reload` on `/pool/runners/<id>` or `/pool/runners/<id>/remove` (example id `GameRoomPC-pool-3`) | `demo/proto/removal.ts`, `core.ts`, `index.ts` | none (prototype only) | | **API needed from the controller (CRSP810):** `GET /api/v1/runners/{id}/removal` returns the removal plan (`status` confirm/running/stopped/failed/done, `steps[]` with `name`, `state` waiting/running/done/failed/skipped and `detail`, `total`, `step`, `reason`, `stopping`, and the inventory: `registrations[{repository, service}]`, `files.path`, `cache_bytes`); `POST .../removal` starts it, `.../removal/stop` stops after the current step, `.../removal/resume` resumes or retries from the failed step. The plan outlives the runner (done is read after the runner is gone). `Runner.removal {status, step, total}` while one runs; `GET /runners/{id}` stays 404 once removed. |
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts
+index abb227751..4d1d05e57 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/core.ts
+@@ -23,16 +23,24 @@ import {
+   repoOfId,
+   runAt,
+   runRec,
++  runnerApiName,
+   runnerByApiId,
+   runsNow,
+   type Schemas,
+ } from './build';
++import { isRemoved, removalSummary } from './removal';
+ import { apiRepository, repositoryActivity } from './repos';
+ 
+ type Q = URLSearchParams;
+ const T = () => protoClock.t;
+ const stale = { stale: false } as const;
+ 
++/** LOOK363: a runner whose removal is on its way is 'removing' and carries the summary the list and its page show. */
++const withRemoval = (r: Schemas['Runner']): Schemas['Runner'] => {
++  const removal = removalSummary(r.id);
++  return removal ? ({ ...r, state: 'removing', removal } as Schemas['Runner']) : r;
++};
++
+ /** A page of an array by the `cursor` (an offset) and `limit` of the query. */
+ function pageOf<X>(
+   items: X[],
+@@ -262,15 +270,16 @@ export function installCore(mock: Mock): void {
+       const mid = c.query.get('machine_id');
+       const st = c.query.get('state');
+       return {
+-        items: allRunners(t()).filter(
+-          (r) => (!mid || r.machine_id === mid) && (!st || r.state === st),
+-        ),
++        items: allRunners(t())
++          .filter((r) => !isRemoved(r.id))
++          .map(withRemoval)
++          .filter((r) => (!mid || r.machine_id === mid) && (!st || r.state === st)),
+       };
+     })
+     .on('GET', '/api/v1/runners/:id', (_c: unknown, p: Record<string, string>) => {
+       const r = runnerByApiId(decodeURIComponent(p.id ?? ''));
+-      return r
+-        ? apiRunner(r, t())
++      return r && !isRemoved(runnerApiName(r))
++        ? withRemoval(apiRunner(r, t()))
+         : { status: 404, error: { code: 'not_found', message: 'No such runner' } };
+     })
+     .on('GET', '/api/v1/runs', (c: { query: Q }) => ({
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
+index 4a2166c68..cc2ba7763 100644
+--- a/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/index.ts
+@@ -6,6 +6,7 @@ import { installAnalytics } from './analytics';
+ import { installCore } from './core';
+ import { installServices } from './services';
+ import { startEvents } from './events';
++import { installRemoval } from './removal';
+ 
+ export { ProtoClockBridge } from './bridge';
+ 
+@@ -16,6 +17,7 @@ export function installProtoApi(mock: Mock): void {
+   installCore(mock);
+   installAnalytics(mock);
+   installServices(mock);
++  installRemoval(mock);
+   mock.protoMode = false;
+   startEvents(mock);
+   const w = window as unknown as { __demo?: Record<string, unknown> };
+diff --git a/apps/ci-run-prototype/src/themes-css/demo/proto/removal.ts b/apps/ci-run-prototype/src/themes-css/demo/proto/removal.ts
+new file mode 100644
+index 000000000..95ba1276c
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/demo/proto/removal.ts
+@@ -0,0 +1,236 @@
++// LOOK363 (owner D626): the fake controller side of "Remove a runner" as a wizard. The controller task CRSP810 adds the
++// real removal plan; here a timer fixes the plan (one list of steps, n fixed from the start) and walks it, one step
++// every STEP_MS. The record is kept in localStorage so a reload shows the same state (done after reload).
++//
++// Review switch (the wizard page and the runner page): `?removal=confirm|running|stopped|failed|done|done-after-reload`
++// seeds that state for the runner of the address once, when the page loads.
++import { REPOS } from '../../../data';
++import type { Mock } from '../fixtures';
++import { machineOf, runnerByApiId } from './build';
++
++export type StepState = 'waiting' | 'running' | 'done' | 'failed' | 'skipped';
++export interface RemovalStep {
++  name: string;
++  state: StepState;
++  detail?: string;
++  /** Prototype only: the target is already gone, the step ends done with "already gone". */
++  gone?: boolean;
++  /** Prototype only: this step fails when it runs (the review state "failed"). */
++  fails?: string;
++}
++export type RemovalStatus = 'running' | 'stopped' | 'failed' | 'done';
++interface Rec {
++  status: RemovalStatus;
++  steps: RemovalStep[];
++  reason?: string;
++  stop?: boolean;
++  /** Prototype only: a held review state does not move on its own. */
++  hold?: boolean;
++}
++
++const KEY = 'proto.removals';
++const STEP_MS = 1600;
++
++const load = (): Record<string, Rec> => {
++  try {
++    return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, Rec>;
++  } catch {
++    return {};
++  }
++};
++let recs = load();
++const save = () => localStorage.setItem(KEY, JSON.stringify(recs));
++
++const hash = (s: string) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
++
++/** What goes with a runner: its registrations (one per repository), the service of each, its files, its cache. */
++function inventory(id: string) {
++  const def = runnerByApiId(id);
++  if (!def) return undefined;
++  const h = hash(id);
++  const n = 1 + (h % 3);
++  const repos = Array.from({ length: n }, (_, i) => REPOS[(h + i * 7) % REPOS.length] ?? 'octo/app');
++  const unique = [...new Set(repos)];
++  return { def, id, repos: unique };
++}
++
++function planOf(id: string): RemovalStep[] {
++  const inv = inventory(id);
++  if (!inv) return [];
++  const steps: RemovalStep[] = [{ name: 'Stop new jobs', state: 'waiting' }];
++  inv.repos.forEach((repo, i) => {
++    steps.push({ name: `Stop and delete the service for ${repo}`, state: 'waiting' });
++    steps.push({
++      name: `Unregister on GitHub from ${repo}`,
++      state: 'waiting',
++      ...(i === inv.repos.length - 1 && inv.repos.length > 1 ? { gone: true } : {}),
++    });
++  });
++  steps.push({ name: 'Delete files', state: 'waiting' });
++  steps.push({ name: 'Delete the record', state: 'waiting' });
++  return steps;
++}
++
++const SERVICE = (os: string, repo: string, name: string) =>
++  os === 'windows'
++    ? `actions.runner.${repo.replace('/', '-')}.${name}`
++    : `actions.runner.${repo.replace('/', '-')}.${name}.service`;
++
++/** The reply of GET /runners/:id/removal: the plan, its state and what a removal takes away. */
++function reply(id: string) {
++  const inv = inventory(id);
++  const rec = recs[id];
++  if (!inv && !rec) return undefined;
++  const steps = rec?.steps ?? planOf(id);
++  const k = Math.min(
++    steps.length,
++    steps.filter((s) => s.state === 'done' || s.state === 'skipped').length + (rec && rec.status !== 'done' ? 1 : 0),
++  );
++  const m = inv ? machineOf(inv.def.machineId) : undefined;
++  const os = m?.os ?? 'linux';
++  const name = id;
++  return {
++    runner_id: id,
++    name,
++    machine_name: m?.name ?? '',
++    os,
++    status: rec?.status ?? 'confirm',
++    stopping: rec?.stop === true && rec.status === 'running',
++    registrations: (inv?.repos ?? steps.filter((s) => s.name.startsWith('Unregister')).map((s) => s.name.replace('Unregister on GitHub from ', ''))).map(
++      (repository) => ({ repository, service: SERVICE(os, repository, name) }),
++    ),
++    files: { path: os === 'windows' ? `C:\\crsp\\runners\\${name}` : `/var/lib/crsp/runners/${name}` },
++    cache_bytes: 1_240_000_000 + (hash(id) % 900) * 1_000_000,
++    steps: steps.map(({ name: n, state, detail }) => ({ name: n, state, ...(detail ? { detail } : {}) })),
++    total: steps.length,
++    step: rec ? k : 0,
++    ...(rec?.reason ? { reason: rec.reason } : {}),
++  };
++}
++
++/** The runner of the API as the removal changes it: gone when done, 'removing' with its summary while it goes. */
++export function removalOf(id: string): Rec | undefined {
++  return recs[id];
++}
++export function removalSummary(id: string) {
++  const r = recs[id];
++  if (!r || r.status === 'done') return undefined;
++  const k = Math.min(r.steps.length, r.steps.filter((s) => s.state === 'done' || s.state === 'skipped').length + 1);
++  return { status: r.status, step: k, total: r.steps.length };
++}
++export const isRemoved = (id: string) => recs[id]?.status === 'done';
++
++function tick() {
++  let changed = false;
++  for (const rec of Object.values(recs)) {
++    if (rec.status !== 'running' || (rec.hold && !rec.stop)) continue;
++    const i = rec.steps.findIndex((s) => s.state === 'running');
++    if (i >= 0) {
++      const s = rec.steps[i] as RemovalStep;
++      if (s.fails) {
++        s.state = 'failed';
++        s.detail = s.fails;
++        rec.reason = s.fails;
++        rec.status = 'failed';
++        delete rec.stop;
++        changed = true;
++        continue;
++      }
++      s.state = 'done';
++      if (s.gone) s.detail = 'already gone';
++    }
++    const next = rec.steps.findIndex((s) => s.state === 'waiting');
++    if (next < 0) rec.status = 'done';
++    else if (rec.stop) {
++      rec.status = 'stopped';
++      delete rec.stop;
++    } else (rec.steps[next] as RemovalStep).state = 'running';
++    changed = true;
++  }
++  if (changed) save();
++}
++
++function start(id: string) {
++  const steps = planOf(id);
++  if (steps.length === 0) return;
++  (steps[0] as RemovalStep).state = 'running';
++  recs[id] = { status: 'running', steps };
++  save();
++}
++function resume(id: string) {
++  const rec = recs[id];
++  if (!rec) return;
++  const i = rec.steps.findIndex((s) => s.state === 'failed' || s.state === 'waiting');
++  if (i < 0) return;
++  const s = rec.steps[i] as RemovalStep;
++  s.state = 'running';
++  delete s.detail;
++  delete s.fails;
++  delete rec.reason;
++  delete rec.stop;
++  delete rec.hold;
++  rec.status = 'running';
++  save();
++}
++
++/** `?removal=` on the address of the runner or its wizard: sets that state once, as the page loads. */
++function seed() {
++  const u = new URL(window.location.href);
++  const which = u.searchParams.get('removal');
++  const m = /\/pool\/runners\/([^/]+)/.exec(u.pathname);
++  if (!which || !m) return;
++  const id = decodeURIComponent(m[1] ?? '');
++  const steps = planOf(id);
++  if (steps.length === 0) return;
++  const upTo = (n: number) => steps.forEach((s, i) => { if (i < n) { s.state = 'done'; if (s.gone) s.detail = 'already gone'; } });
++  if (which === 'confirm') delete recs[id];
++  else if (which === 'running') {
++    upTo(2);
++    (steps[2] as RemovalStep).state = 'running';
++    recs[id] = { status: 'running', steps, hold: true };
++  } else if (which === 'stopped') {
++    upTo(3);
++    recs[id] = { status: 'stopped', steps };
++  } else if (which === 'failed') {
++    upTo(3);
++    const reason =
++      'GitHub did not accept the request: the token of crsp has no right to remove runners there. Give it the right, then retry.';
++    (steps[3] as RemovalStep).state = 'failed';
++    (steps[3] as RemovalStep).detail = reason;
++    recs[id] = { status: 'failed', steps, reason };
++  } else if (which === 'done' || which === 'done-after-reload') {
++    upTo(steps.length);
++    recs[id] = { status: 'done', steps };
++  }
++  save();
++}
++
++type Call = { query: URLSearchParams };
++const notFound = { status: 404, error: { code: 'not_found', message: 'No such runner' } };
++
++export function installRemoval(mock: Mock): void {
++  seed();
++  setInterval(tick, STEP_MS);
++  const idOf = (p: Record<string, string>) => decodeURIComponent(p.id ?? '');
++  mock
++    .on('GET', '/api/v1/runners/:id/removal', (_c: Call, p: Record<string, string>) => reply(idOf(p)) ?? notFound)
++    .on('POST', '/api/v1/runners/:id/removal', (_c: Call, p: Record<string, string>) => {
++      const id = idOf(p);
++      if (!recs[id]) start(id);
++      return reply(id) ?? notFound;
++    })
++    .on('POST', '/api/v1/runners/:id/removal/stop', (_c: Call, p: Record<string, string>) => {
++      const id = idOf(p);
++      const rec = recs[id];
++      if (rec?.status === 'running') {
++        rec.stop = true;
++        save();
++      }
++      return reply(id) ?? notFound;
++    })
++    .on('POST', '/api/v1/runners/:id/removal/resume', (_c: Call, p: Record<string, string>) => {
++      const id = idOf(p);
++      resume(id);
++      return reply(id) ?? notFound;
++    });
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx
+index 18d2f6840..116ab1dec 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/routes.tsx
+@@ -105,6 +105,11 @@ const RunnerPage = later(
+   },
+ );
+ 
++const RemoveRunnerPage = later(
++  () => import('./setup/runners/RemoveRunnerPage').then((m) => m.RemoveRunnerPage),
++  { heading: 'Remove a runner' },
++);
++
+ const RegistryImagePage = later(
+   () => import('../registry/RegistryImagePage').then((m) => m.RegistryImagePage),
+   { heading: 'Image' },
+@@ -225,6 +230,7 @@ export const crspRoutes = (
+     <Route path="pool/runners/add" element={<AddRunnersPage />} />
+     <Route path="pool/runners/issues" element={<RunnersPage />} />
+     <Route path="pool/runners/:id" element={<RunnerPage />} />
++    <Route path="pool/runners/:id/remove" element={<RemoveRunnerPage />} />
+     <Route
+       path="pool/configuration/github"
+       element={
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RemoveRunnerPage.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RemoveRunnerPage.tsx
+new file mode 100644
+index 000000000..d085b5337
+--- /dev/null
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RemoveRunnerPage.tsx
+@@ -0,0 +1,273 @@
++// LOOK363 (owner D626): Remove a runner as a wizard. Confirm lists what goes; Removing walks the fixed plan (n steps from
++// the start, each with its own state, Stop after the current step); Done says the runner is removed, and says it again
++// after a reload. The controller keeps the plan (GET /api/v1/runners/{id}/removal), so the page only reads it and
++// presses Remove, Stop, Resume. The shared wizard owns the steps, the locks, Stop and the busy state.
++import {
++  BulletList,
++  Facts,
++  Message,
++  Page,
++  PageHeader,
++  Stack,
++  Text,
++  Wizard,
++  formatSize,
++  type WizardPhase,
++  type WizardProgressRow,
++} from '@snap/ui';
++import { useCallback, useEffect, useRef, useState } from 'react';
++import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
++import { useSession } from '../../../../auth/session';
++import { TIMING } from '../../../../timing';
++import { usePageCrumbs } from '../../common/crumbs';
++import { RUNNERS_PATH } from '../../common/paths';
++import { REMOVE_WORDS as W } from './words';
++
++export interface RemovalStepData {
++  name: string;
++  state: 'waiting' | 'running' | 'done' | 'failed' | 'skipped';
++  detail?: string;
++}
++export interface RemovalPlan {
++  name: string;
++  machine_name: string;
++  status: 'confirm' | 'running' | 'stopped' | 'failed' | 'done';
++  stopping?: boolean;
++  registrations: { repository: string; service: string }[];
++  files: { path: string };
++  cache_bytes: number;
++  steps: RemovalStepData[];
++  total: number;
++  step: number;
++  reason?: string;
++}
++
++const base = (id: string) => `/api/v1/runners/${encodeURIComponent(id)}/removal`;
++
++/** The removal plan of a runner, or undefined when the controller knows no such runner. */
++export async function readRemoval(id: string): Promise<RemovalPlan | undefined> {
++  const r = await fetch(base(id));
++  if (r.status === 404) return undefined;
++  if (!r.ok) throw new Error(`The controller answered ${r.status}.`);
++  return (await r.json()) as RemovalPlan;
++}
++async function press(id: string, what: '' | '/stop' | '/resume'): Promise<void> {
++  const r = await fetch(base(id) + what, { method: 'POST' });
++  if (!r.ok) throw new Error(`The controller answered ${r.status}.`);
++}
++
++const ROW: Record<RemovalStepData['state'], WizardProgressRow['status']> = {
++  waiting: 'later',
++  running: 'active',
++  done: 'done',
++  failed: 'failed',
++  skipped: 'skipped',
++};
++
++export function RemoveRunnerPage() {
++  const { id = '' } = useParams();
++  const [params] = useSearchParams();
++  const navigate = useNavigate();
++  const session = useSession();
++  const admin = session.can('admin');
++  const why = session.whyNot('admin');
++  const [plan, setPlan] = useState<RemovalPlan | undefined>(undefined);
++  const [state, setState] = useState<'loading' | 'ready' | 'gone' | 'lost'>('loading');
++  const [busy, setBusy] = useState(false);
++  const [problem, setProblem] = useState<string | undefined>(undefined);
++  // Done on this page (the person watched it) or found done when the page opened (after a reload).
++  const ranHere = useRef(params.get('removal') === 'done');
++  const mounted = useRef(true);
++
++  const read = useCallback(async () => {
++    try {
++      const p = await readRemoval(id);
++      if (!mounted.current) return;
++      setPlan(p);
++      setState(p ? 'ready' : 'gone');
++    } catch {
++      if (mounted.current) setState((s) => (s === 'loading' ? 'lost' : s));
++    }
++  }, [id]);
++  useEffect(() => {
++    mounted.current = true;
++    void read();
++    return () => {
++      mounted.current = false;
++    };
++  }, [read]);
++  const live = plan?.status === 'running';
++  useEffect(() => {
++    if (!live) return;
++    const t = setInterval(() => void read(), TIMING.planPollMs);
++    return () => clearInterval(t);
++  }, [live, read]);
++
++  usePageCrumbs([
++    { label: 'Pool', to: '/repositories' },
++    { label: 'Runners', to: RUNNERS_PATH },
++    { label: plan?.name ?? id },
++  ]);
++
++  const act = async (what: '' | '/stop' | '/resume') => {
++    setBusy(true);
++    setProblem(undefined);
++    try {
++      if (what === '') ranHere.current = true;
++      await press(id, what);
++      await read();
++    } catch (e) {
++      setProblem(e instanceof Error ? e.message : 'The controller did not answer.');
++    } finally {
++      setBusy(false);
++    }
++  };
++  const toRunners = () => void navigate(RUNNERS_PATH);
++  const toRunner = () => void navigate(`${RUNNERS_PATH}/${encodeURIComponent(id)}`);
++
++  if (state === 'gone')
++    return (
++      <Page>
++        <PageHeader title={W.title} />
++        <Message tone="note" dismissible={false}>
++          {W.gone}
++        </Message>
++      </Page>
++    );
++
++  let phase: WizardPhase = 'loading';
++  if (plan) {
++    phase =
++      plan.status === 'confirm'
++        ? 'ready-to-review'
++        : plan.status === 'running'
++          ? 'running'
++          : plan.status === 'stopped'
++            ? 'paused'
++            : plan.status === 'failed'
++              ? 'failed'
++              : ranHere.current
++                ? 'done'
++                : 'done-after-reload';
++  }
++  const name = plan?.name ?? id;
++  const steps = plan?.steps ?? [];
++  const n = plan?.total ?? steps.length;
++  const k = plan?.step ?? 0;
++  const failedIndex = steps.findIndex((s) => s.state === 'failed');
++  const currentStep = steps[Math.max(0, k - 1)];
++  const rows: WizardProgressRow[] = steps.map((s) => ({
++    name: s.name,
++    status: ROW[s.state],
++    ...(s.detail ? { detail: s.detail } : {}),
++  }));
++
++  let body = null;
++  if (plan && phase === 'ready-to-review') {
++    body = (
++      <Stack>
++        <Text>{W.intro(plan.name, plan.machine_name)}</Text>
++        <BulletList
++          items={[
++            ...plan.registrations.map((r) => W.registration(r.repository)),
++            ...plan.registrations.map((r) => W.service(r.service)),
++            W.files(plan.files.path, formatSize(plan.cache_bytes)),
++            W.record,
++          ]}
++        />
++        <Text>{W.kept}</Text>
++      </Stack>
++    );
++  } else if (plan && phase === 'paused') {
++    body = (
++      <Message tone="note" dismissible={false}>
++        {W.stoppedNote(k, n, plan.name)}
++      </Message>
++    );
++  } else if (plan && phase === 'failed') {
++    body = (
++      <Message tone="problem" dismissible={false}>
++        {W.failedNote(
++          failedIndex + 1,
++          n,
++          steps[failedIndex]?.name ?? '',
++          plan.reason ?? 'The controller gave no reason.',
++        )}
++      </Message>
++    );
++  } else if (plan && (phase === 'done' || phase === 'done-after-reload')) {
++    body = (
++      <Stack>
++        <Message tone="done" dismissible={false}>
++          {W.done(plan.name)}
++        </Message>
++        <Text>{W.doneNote}</Text>
++        <Facts
++          items={[
++            { name: 'GitHub registrations', value: String(plan.registrations.length) },
++            { name: 'Steps', value: `${n} of ${n} done` },
++          ]}
++        />
++      </Stack>
++    );
++  } else if (state === 'lost') {
++    body = (
++      <Message tone="problem" dismissible={false}>
++        The console did not answer. Close this and open the runner again.
++      </Message>
++    );
++  }
++
++  const confirm = phase === 'ready-to-review';
++  return (
++    <Page>
++      <PageHeader title={W.title} lead={name} />
++      <Wizard
++        name={W.title}
++        steps={W.steps}
++        current={confirm ? 0 : 1}
++        firstStep={0}
++        phase={phase}
++        reading="Reading the runner"
++        guide={confirm ? W.guideConfirm : phase === 'running' ? W.guideRunning : undefined}
++        progress={
++          phase === 'running'
++            ? {
++                text: plan?.stopping
++                  ? W.stopping
++                  : W.stepOf(k, n, currentStep?.name ?? ''),
++                value: Math.max(0, k - 1),
++                max: n,
++              }
++            : undefined
++        }
++        progressList={confirm ? undefined : rows}
++        canStop={phase === 'running'}
++        stopping={plan?.stopping === true}
++        onStop={() => void act('/stop')}
++        failedAt={1}
++        review={confirm}
++        backLabel={confirm ? W.cancel : W.close}
++        onBack={confirm || phase === 'paused' || phase === 'failed' ? toRunner : toRunners}
++        primary={{
++          label: W.remove,
++          busyLabel: W.removing,
++          kind: 'danger',
++          onPress: () => void act(''),
++          disabled: !admin || busy,
++          reason: admin ? undefined : why,
++        }}
++        endPrimary={{ label: W.resume, onPress: () => void act('/resume') }}
++        onTryAgain={() => void act('/resume')}
++        donePrimary={{ label: W.toRunners, onPress: toRunners }}
++      >
++        {body}
++        {problem ? (
++          <Message tone="problem" dismissible={false}>
++            {problem}
++          </Message>
++        ) : null}
++      </Wizard>
++    </Page>
++  );
++}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx
+index 137dca65e..b83d742d0 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/RunnerPage.tsx
+@@ -19,7 +19,8 @@ import {
+   Text,
+   TextLink,
+ } from '@snap/ui';
+-import type { ReactNode } from 'react';
++import { useEffect, useState, type ReactNode } from 'react';
++import { useParams } from 'react-router-dom';
+ import type { Schemas } from '../../../../api/api';
+ import { KIND_NAMES, OS_WORD } from '../../../runners/kinds';
+ import { RunnerDetail, TEMP_LINE, type RunnerParts } from '../../../runners/RunnerPage';
+@@ -29,6 +30,7 @@ import { usePageCrumbs } from '../../common/crumbs';
+ import { MACHINES_PATH, RUNNERS_PATH } from '../../common/paths';
+ import { Recommendations } from '../../common/runnerParts';
+ import { RUNNER_WORDS as W } from './words';
++import { RemoveRunnerPage, readRemoval } from './RemoveRunnerPage';
+ 
+ type Runner = Schemas['Runner'];
+ type FactItem = { name: string; value: ReactNode };
+@@ -36,6 +38,20 @@ type FactItem = { name: string; value: ReactNode };
+ const SYSTEM = (r: Runner) => `${OS_WORD[r.os]} ${r.arch}`;
+ 
+ export function RunnerPage() {
++  const { id = '' } = useParams();
++  // LOOK363: a runner that was removed has no page any more; its address shows the removal as done, not an error.
++  const [removed, setRemoved] = useState<boolean | undefined>(undefined);
++  useEffect(() => {
++    let on = true;
++    readRemoval(id)
++      .then((p) => on && setRemoved(p?.status === 'done'))
++      .catch(() => on && setRemoved(false));
++    return () => {
++      on = false;
++    };
++  }, [id]);
++  if (removed === undefined) return null;
++  if (removed) return <RemoveRunnerPage />;
+   return (
+     <RunnerDetail
+       compose={(p) => <RunnerBodyView {...p} />}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts
+index ed23516e8..62227a52e 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/crsp/setup/runners/words.ts
+@@ -12,3 +12,37 @@ export const RUNNER_WORDS = {
+   issuesEmpty: 'No runner has a setup issue.',
+   tickHint: 'Tick runners to pause, resume or remove them.',
+ } as const;
++
++// LOOK363 (owner D626): the words of the Remove a runner wizard.
++export const REMOVE_WORDS = {
++  title: 'Remove a runner',
++  steps: ['Confirm', 'Removing', 'Done'],
++  guideConfirm: 'Look at what goes. Nothing is removed until you press Remove.',
++  guideRunning: 'The steps are fixed. Each one is done before the next starts.',
++  intro: (name: string, machine: string) => `Remove ${name} from ${machine}. This goes:`,
++  registration: (repo: string) => `Its registration on GitHub for ${repo}`,
++  service: (unit: string) => `Its service on the machine: ${unit}`,
++  files: (path: string, cache: string) => `Its files in ${path}, with its dependency cache (${cache})`,
++  record: 'Its record in crsp',
++  kept: 'Nothing is kept. crsp can make the runner again.',
++  remove: 'Remove',
++  removing: 'Removing',
++  cancel: 'Cancel',
++  close: 'Close',
++  resume: 'Resume',
++  stepOf: (k: number, n: number, name: string) => `Step ${k} of ${n}: ${name}`,
++  stopping: 'Stopping after this step',
++  stoppedNote: (k: number, n: number, name: string) =>
++    `Removal stopped before step ${k} of ${n}. ${name} is still there, partly removed, and takes no new job. Resume goes on from that step.`,
++  failedNote: (k: number, n: number, step: string, reason: string) =>
++    `Step ${k} of ${n} did not finish: ${step}. ${reason} Nothing after it ran. Retry goes on from this step.`,
++  done: (name: string) => `${name} is removed`,
++  doneNote: 'Its registrations, services, files and record are gone.',
++  toRunners: 'Open Runners',
++  gone: 'No such runner.',
++  statusRunning: (k: number, n: number) => `Removing: step ${k} of ${n}`,
++  statusStopped: (k: number, n: number) => `Removal stopped before step ${k} of ${n}`,
++  statusFailed: (k: number, n: number) => `Removal failed at step ${k} of ${n}`,
++  open: 'Open',
++  openWhy: 'The removal is on its way.',
++} as const;
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/MachineRunners.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/MachineRunners.tsx
+index a53406fd5..5162781d2 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/MachineRunners.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/MachineRunners.tsx
+@@ -17,8 +17,9 @@ import {
+   TextLink,
+   type Column,
+ } from '@snap/ui';
+-import { useEffect, useLayoutEffect, useState } from 'react';
+-import { ApiError, unwrap, useClient, type Schemas } from '../../api/api';
++import { useEffect, useState } from 'react';
++import { useNavigate } from 'react-router-dom';
++import { unwrap, useClient, type Schemas } from '../../api/api';
+ import { useCommand, useLoad } from '../../api/hooks';
+ import { useSession } from '../../auth/session';
+ import { useVersion } from '../../live/LiveProvider';
+@@ -45,7 +46,7 @@ export function roomFor(count: number): number {
+   return Math.max(MAX_RUNNERS - count, 0);
+ }
+ 
+-/** Pause or resume, drain and remove one runner; Remove asks in place and Escape closes the question (UX-46). */
++/** Pause or resume, drain and remove one runner; Remove opens the removal wizard (LOOK363, D626). */
+ export function RunnerActions({
+   r,
+   admin,
+@@ -58,7 +59,6 @@ export function RunnerActions({
+   onChanged: () => void;
+ }) {
+   const client = useClient();
+-  const [confirm, setConfirm] = useState(false);
+   // CRSP712: a paused runner has the state `paused`; `stopped` is a stopped service, a different state.
+   const paused = r.state === 'paused';
+   const mayPause = r.managed && r.kind === 'persistent';
+@@ -72,50 +72,12 @@ export function RunnerActions({
+     await unwrap(client.POST(path[what], { params: { path: { runnerId: r.id } } }));
+     onChanged();
+   });
+-  const remove = useCommand(async () => {
+-    try {
+-      await unwrap(
+-        client.DELETE('/api/v1/runners/{runnerId}', {
+-          params: { path: { runnerId: r.id }, query: { confirm: true } },
+-        }),
+-      );
+-    } catch (e) {
+-      // Already gone is what the person asked for.
+-      if (!(e instanceof ApiError && e.code === 'not_found')) throw e;
+-    }
+-    setConfirm(false);
+-    onChanged();
+-  });
+-  // A layout effect: Escape is heard from the moment the question shows.
+-  useLayoutEffect(() => {
+-    if (!confirm) return undefined;
+-    const onKey = (e: KeyboardEvent) => {
+-      if (e.key === 'Escape') setConfirm(false);
+-    };
+-    document.addEventListener('keydown', onKey);
+-    return () => document.removeEventListener('keydown', onKey);
+-  }, [confirm]);
++  const navigate = useNavigate();
+   const off = !admin;
+-  const error = act.error ?? remove.error;
++  const error = act.error;
+   return (
+     <Stack gap="tight">
+-      {confirm ? (
+-        <Cluster>
+-          <Text>{`Remove ${r.name}?`}</Text>
+-          <Button
+-            kind="danger"
+-            onPress={() => void remove.run()}
+-            busy={remove.busy}
+-            busyLabel="Removing"
+-          >
+-            Remove
+-          </Button>
+-          <Button onPress={() => setConfirm(false)} disabled={remove.busy}>
+-            Cancel
+-          </Button>
+-        </Cluster>
+-      ) : (
+-        <Cluster>
++      <Cluster>
+           {paused ? (
+             <Button
+               onPress={() => void act.run('resume')}
+@@ -147,7 +109,7 @@ export function RunnerActions({
+             Drain
+           </Button>
+           <Button
+-            onPress={() => setConfirm(true)}
++            onPress={() => void navigate(`/pool/runners/${encodeURIComponent(r.id)}/remove`)}
+             disabled={off || r.state === 'removing'}
+             reason={
+               off ? why : r.state === 'removing' ? 'It is being removed.' : undefined
+@@ -155,8 +117,7 @@ export function RunnerActions({
+           >
+             Remove
+           </Button>
+-        </Cluster>
+-      )}
++      </Cluster>
+       {error ? (
+         <Message tone="problem">{`Could not change ${r.name}. ${error}`}</Message>
+       ) : null}
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/RunnerPage.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/RunnerPage.tsx
+index 91a16fc03..a0bc12879 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/RunnerPage.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/RunnerPage.tsx
+@@ -32,6 +32,8 @@ import {
+   listenerText,
+ } from './gateWords';
+ import { KIND_NAMES, stateWord } from './kinds';
++import { REMOVE_WORDS as RW } from '../crsp/setup/runners/words';
++import { removalOf } from './Runners';
+ import { RunnerActions } from './MachineRunners';
+ import { RunnerJobs } from './RunnerJobs';
+ 
+@@ -234,7 +236,23 @@ function RunnerBody({
+     onChanged,
+   );
+ 
+-  const problems = (
++  // LOOK363: while a removal is on its way the page says so in one line and points to the wizard. No banner that asks
++  // for a press, no Start: the removal owns the runner until it is done, stopped or failed.
++  const removal = removalOf(r);
++  const problems = removal ? (
++    <Message
++      tone={removal.status === 'failed' ? 'problem' : 'note'}
++      dismissible={false}
++    >
++      {removal.status === 'failed'
++        ? RW.statusFailed(removal.step, removal.total)
++        : removal.status === 'stopped'
++          ? RW.statusStopped(removal.step, removal.total)
++          : RW.statusRunning(removal.step, removal.total)}
++      {' · '}
++      <TextLink to={`/pool/runners/${encodeURIComponent(r.id)}/remove`}>{RW.open}</TextLink>
++    </Message>
++  ) : (
+     <>
+       {r.unclean_reason ? (
+         <Message
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/Runners.tsx b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/Runners.tsx
+index 8881422b4..ee4533d4a 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/Runners.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/console/screens/runners/Runners.tsx
+@@ -52,7 +52,21 @@ export function isolationText(r: Pick<Runner, 'isolation' | 'keeps_state'>): str
+     : r.isolation;
+ }
+ 
++/** LOOK363: the summary of a removal on its way, which the controller puts on the runner (CRSP810). */
++export function removalOf(
++  r: Runner,
++): { status: 'running' | 'stopped' | 'failed'; step: number; total: number } | undefined {
++  return (r as { removal?: ReturnType<typeof removalOf> }).removal;
++}
++
+ export function runnerStatus(r: Runner): { kind: StatusKind; word: string } {
++  const removal = removalOf(r);
++  if (removal)
++    return removal.status === 'running'
++      ? { kind: 'waiting', word: `removing ${removal.step}/${removal.total}` }
++      : removal.status === 'stopped'
++        ? { kind: 'off', word: 'removal stopped' }
++        : { kind: 'failed', word: 'removal failed' };
+   // A runner whose clean-up failed takes no new job, whatever else it is (runners R5.90).
+   if (r.unclean_reason) return { kind: 'waiting', word: 'not clean' };
+   switch (r.state) {
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/ui/components.css b/apps/ci-run-prototype/src/themes-css/snap/ui/components.css
+index 626e05592..5bbe38406 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/ui/components.css
++++ b/apps/ci-run-prototype/src/themes-css/snap/ui/components.css
+@@ -8325,6 +8325,7 @@ body:has(.ds-tabbar) {
+   font-weight: var(--ds-weight-bold);
+ }
+ .ds-wizard__progress-row[data-status='later'],
++.ds-wizard__progress-row[data-status='skipped'],
+ .ds-wizard__progress-word {
+   color: var(--ds-color-text-muted);
+ }
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/ui/components/Wizard.tsx b/apps/ci-run-prototype/src/themes-css/snap/ui/components/Wizard.tsx
+index e5594d45c..62b98d58d 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/ui/components/Wizard.tsx
++++ b/apps/ci-run-prototype/src/themes-css/snap/ui/components/Wizard.tsx
+@@ -56,7 +56,7 @@ export type WizardStepsVariant = 'bar' | 'list' | 'rail';
+ /** One line of the wizard's progress list: what each part of the work is doing. */
+ export interface WizardProgressRow {
+   name: string;
+-  status: 'done' | 'active' | 'later' | 'failed';
++  status: 'done' | 'active' | 'later' | 'failed' | 'skipped';
+   /** One more line of words: the reason of a failed row, or what an active row is doing (CRSP497). */
+   detail?: string | undefined;
+ }
+@@ -70,6 +70,7 @@ export const WIZARD_PROGRESS: Record<
+   active: { glyph: '▍', word: 'working' },
+   later: { glyph: '○', word: 'waiting' },
+   failed: { glyph: '✕', word: 'failed' },
++  skipped: { glyph: '–', word: 'skipped' },
+ };
+ 
+ export interface WizardPrimary {
+@@ -79,6 +80,8 @@ export interface WizardPrimary {
+   busyLabel?: string | undefined;
+   disabled?: boolean | undefined;
+   reason?: string | undefined;
++  /** `danger` for a step that deletes something (the Confirm of a removal). */
++  kind?: 'danger' | undefined;
+ }
+ 
+ export interface WizardProps {
+@@ -225,7 +228,7 @@ export function Wizard(p: WizardProps) {
+   } else if (p.phase === 'running') {
+     primary = (
+       <Button
+-        kind={kind}
++        kind={p.primary.kind ?? kind}
+         part={p.embedded ? 'primary' : undefined}
+         busy
+         busyLabel={p.primary.busyLabel ?? 'Working'}
+@@ -276,7 +279,7 @@ export function Wizard(p: WizardProps) {
+   } else {
+     primary = (
+       <Button
+-        kind={kind}
++        kind={p.primary.kind ?? kind}
+         part={p.embedded ? 'primary' : undefined}
+         onPress={p.primary.onPress}
+         disabled={p.primary.disabled}
+-- 
+2.54.0.windows.1
+

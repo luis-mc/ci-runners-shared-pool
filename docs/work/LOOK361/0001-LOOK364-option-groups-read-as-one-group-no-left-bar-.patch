@@ -1,0 +1,62 @@
+From 70736df8ad5ca39ebc6680f83c651db1956364ef Mon Sep 17 00:00:00 2001
+From: prototype <noreply@example.invalid>
+Date: Mon, 14 Dec 2026 08:21:04 +0000
+Subject: [PATCH] LOOK364: option groups read as one group, no left bar, room
+ around the radio
+
+---
+ .../src/themes-css/PORT-LEDGER.md             |  1 +
+ .../src/themes-css/snap/ui/components.css     | 19 +++++++++++--------
+ 2 files changed, 12 insertions(+), 8 deletions(-)
+
+diff --git a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+index 5ee8d4aba..7fcfaa438 100644
+--- a/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
++++ b/apps/ci-run-prototype/src/themes-css/PORT-LEDGER.md
+@@ -145,6 +145,7 @@ Other ledger additions of this task: Pool map has no Map / Tree / Table switch o
+ | Run and Job pages are one frame (GitHub shape, D525): left job list with Summary, state icons, matrix groups folded; right shows run facts + Timeline/Flow tabs (D524) or the picked job's facts, step timeline and "Steps and log"; one `?job`/`?step` selection shared by list, Timeline and Flow; `/jobs/<id>` redirects to `/runs/<run>?job=<id>` | `snap/ui/components/SideFrame.tsx`, `RunJobsList.tsx`, `JobLog.tsx`, `snap/console/screens/crsp/pool/run/{RunPage,JobPanel}.tsx`, `pool/job/JobPage.tsx`, `common/{jobLog,jobTimeline,runFlow,paths}.ts(x)` | `packages/ui/src/components/SideFrame.tsx` (new), console Run and Job pages | Pressing a job or step sets `?job`/`?step` without changing the path; layout holds at 1300/393/360 in Terminal, Radar, Mission | Long run titles wrap the actions below the title. |
+ | Open and hovered rows use the scheme tint (hover 6%, open 10% with a 1px primary inset border, no left bar); Pool tabs Repositories, Runs, Radar, Pool map, Jobs with `/pool/radar` and `/pool/map` pages (D523); Radar section gap `--ds-space-6` | `snap/ui/components.css`, `snap/console/screens/crsp/pool/pictures/PoolPicturePage.tsx`, `routes.tsx`, `shell/areas/{pool,setup}.ts`, `common/views.tsx`, `snap/ui/layouts/radar/frame.css` | `packages/ui/src/components.css`, console routes and Pool area | Selected-row text at least 6.8:1 in 6 layouts; `?view=radar` and `?view=map` redirect; gaps between sections at least 32 px in Radar | Setup area matches with `end: true` so it does not claim `/pool/*`. |
+ | LOOK360 (14 Dec): compact Display section: CRT, Graphs, Text size and Mode are one section of four one-line settings (label + the shared segmented row), 2 by 2 at 900 px and up, one per line on a phone; one help line; Text size keeps a small sample line; CRT reads and writes the theme root so the top switcher and Settings stay in step (about 160 px high at 1300 px instead of about 600 px for three sections) | `snap/ui/components/LookSettings.tsx`, `snap/ui/components/TextSizeChoice.tsx`, `snap/ui/components.css`, `snap/console/screens/settings/Settings.tsx` | `packages/ui/src/components/LookSettings.tsx`, `packages/ui/src/components/TextSizeChoice.tsx`, `packages/ui/src/components.css`, console Settings Look page (pass `crt`) | Display section at most about 165 px high at 1300 px in Terminal, Radar, Phosphor, Worksheet; no sideways overflow at 1300 and 393; each of the 4 settings changes its value; CRT choice sets `data-crt` at once and matches the top switcher | The CRT setting is drawn only when the page passes `crt`; the seven sizes use `Segmented` (aria-pressed), no longer a radio group with arrow keys. |
++| LOOK364 (14 Dec): option groups read as one group: the options of one choice field that have a description (Setup > Runners > Add runners, Type; Settings > Access, Role) are a tight stack of light boxes under the field name, no divider line between options, no left bar on the chosen one (filled radio, bold name and a scheme tint mark it), room around the radio (the row has space-1 above and below and space-3 each side inside its box), the description under the label. Files: `snap/ui/components.css` (`.ds-choice__option`, `.ds-choice__row[data-structured]`, `.ds-choice:has(> .ds-choice__option)`); no page change. Main target: the choice part in `packages/ui` (same markup and rules). Test to add: DOM check at 360, 393 and 1300 px that an option box has no left border thicker than the others, no `border-block-start` between options, and the radio is at least `--ds-space-2` from every edge of its box. |
+ 
+ ## LOOK363 (14 Dec): Remove a runner as a wizard (D626)
+ 
+diff --git a/apps/ci-run-prototype/src/themes-css/snap/ui/components.css b/apps/ci-run-prototype/src/themes-css/snap/ui/components.css
+index 5bbe38406..a2f8810d1 100644
+--- a/apps/ci-run-prototype/src/themes-css/snap/ui/components.css
++++ b/apps/ci-run-prototype/src/themes-css/snap/ui/components.css
+@@ -2174,20 +2174,23 @@ legend > .ds-field__changed {
+     grid-column: 1 / -1;
+   }
+ }
+-/* option with a name, a value and a description: radio on the first line, a divider between options,
+-   the whole option is the target, a hover and a selected bar (LOOK14) */
++/* option with a name, a value and a description: radio on the first line, the whole option is the target.
++   LOOK364: the options of one field are one group, a tight stack of light boxes under the field name (no divider
++   between them, no bar); each box has room on all sides around the radio and the filled radio plus a tint marks the choice. */
++.ds-choice:has(> .ds-choice__option) {
++  gap: var(--ds-space-1);
++  margin-block-end: var(--ds-space-2);
++}
+ .ds-choice__option {
+   display: grid;
+   gap: var(--ds-space-2);
+-  padding-block: var(--ds-space-2);
+-  border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
+-}
+-.ds-choice__option:first-of-type {
+-  border-block-start: 0;
++  border: var(--ds-border-thin) solid var(--ds-color-border);
++  border-radius: var(--ds-radius-2, var(--ds-radius-1, 2px));
+ }
+ .ds-choice__row[data-structured] {
+   align-items: flex-start;
+-  padding-inline: var(--ds-space-3);
++  padding: var(--ds-space-1) var(--ds-space-3);
++  border-radius: inherit;
+   /* LOOK277 (owner 10 Dec): no bar on the chosen row; the filled radio and the bold name mark it. */
+   cursor: pointer;
+ }
+-- 
+2.54.0.windows.1
+
