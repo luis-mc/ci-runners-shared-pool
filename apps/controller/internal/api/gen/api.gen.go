@@ -4027,6 +4027,87 @@ func (e RegistryStackFileChangeChange) Valid() bool {
 	}
 }
 
+// Defines values for RemovalPlanState.
+const (
+	RemovalPlanStateDone     RemovalPlanState = "done"
+	RemovalPlanStateFailed   RemovalPlanState = "failed"
+	RemovalPlanStateRunning  RemovalPlanState = "running"
+	RemovalPlanStateStopped  RemovalPlanState = "stopped"
+	RemovalPlanStateStopping RemovalPlanState = "stopping"
+)
+
+// Valid indicates whether the value is a known member of the RemovalPlanState enum.
+func (e RemovalPlanState) Valid() bool {
+	switch e {
+	case RemovalPlanStateDone:
+		return true
+	case RemovalPlanStateFailed:
+		return true
+	case RemovalPlanStateRunning:
+		return true
+	case RemovalPlanStateStopped:
+		return true
+	case RemovalPlanStateStopping:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RemovalStepKind.
+const (
+	RemovalStepKindFiles      RemovalStepKind = "files"
+	RemovalStepKindRecord     RemovalStepKind = "record"
+	RemovalStepKindStop       RemovalStepKind = "stop"
+	RemovalStepKindUnregister RemovalStepKind = "unregister"
+	RemovalStepKindWait       RemovalStepKind = "wait"
+)
+
+// Valid indicates whether the value is a known member of the RemovalStepKind enum.
+func (e RemovalStepKind) Valid() bool {
+	switch e {
+	case RemovalStepKindFiles:
+		return true
+	case RemovalStepKindRecord:
+		return true
+	case RemovalStepKindStop:
+		return true
+	case RemovalStepKindUnregister:
+		return true
+	case RemovalStepKindWait:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RemovalStepState.
+const (
+	RemovalStepStateDone    RemovalStepState = "done"
+	RemovalStepStateFailed  RemovalStepState = "failed"
+	RemovalStepStateRunning RemovalStepState = "running"
+	RemovalStepStateSkipped RemovalStepState = "skipped"
+	RemovalStepStateWaiting RemovalStepState = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the RemovalStepState enum.
+func (e RemovalStepState) Valid() bool {
+	switch e {
+	case RemovalStepStateDone:
+		return true
+	case RemovalStepStateFailed:
+		return true
+	case RemovalStepStateRunning:
+		return true
+	case RemovalStepStateSkipped:
+		return true
+	case RemovalStepStateWaiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RemoveRegistrationRequestAction.
 const (
 	RemoveRegistrationRequestActionRemoveGithubRunner RemoveRegistrationRequestAction = "remove_github_runner"
@@ -12301,6 +12382,54 @@ type RegistryWhere struct {
 	WhyNot *string `json:"why_not,omitempty"`
 }
 
+// RemovalPlan The removal of one runner (CRSP810, D626): a fixed plan decided at start. `total` never shrinks while it runs. A failed removal keeps what was done; `can_retry` says Retry is offered.
+type RemovalPlan struct {
+	Attempt  int  `json:"attempt"`
+	CanRetry bool `json:"can_retry"`
+	CanStop  bool `json:"can_stop"`
+
+	// Current The 1-based number of the running or failed step; 0 when none.
+	Current    int        `json:"current"`
+	FinishedAt *time.Time `json:"finished_at,omitempty"`
+
+	// Reason The step and why, for a failed or stopped removal.
+	Reason     *string          `json:"reason,omitempty"`
+	RecordGone bool             `json:"record_gone"`
+	RunnerId   string           `json:"runner_id"`
+	RunnerName string           `json:"runner_name"`
+	StartedAt  *time.Time       `json:"started_at,omitempty"`
+	State      RemovalPlanState `json:"state"`
+	Steps      []RemovalStep    `json:"steps"`
+	Total      int              `json:"total"`
+	UpdatedAt  *time.Time       `json:"updated_at,omitempty"`
+}
+
+// RemovalPlanState defines model for RemovalPlan.State.
+type RemovalPlanState string
+
+// RemovalStep defines model for RemovalStep.
+type RemovalStep struct {
+	FinishedAt *time.Time `json:"finished_at,omitempty"`
+	Id         string     `json:"id"`
+
+	// Kind wait for the job, unregister on GitHub, stop the service, delete the service and files, delete the record.
+	Kind RemovalStepKind `json:"kind"`
+
+	// Reason Why a step failed or was skipped, or a note on a done one.
+	Reason    *string          `json:"reason,omitempty"`
+	StartedAt *time.Time       `json:"started_at,omitempty"`
+	State     RemovalStepState `json:"state"`
+
+	// Target The registration or runner the step works on.
+	Target string `json:"target"`
+}
+
+// RemovalStepKind wait for the job, unregister on GitHub, stop the service, delete the service and files, delete the record.
+type RemovalStepKind string
+
+// RemovalStepState defines model for RemovalStep.State.
+type RemovalStepState string
+
 // RemoveDoctorLeftoversRequest defines model for RemoveDoctorLeftoversRequest.
 type RemoveDoctorLeftoversRequest struct {
 	Items []struct {
@@ -13314,7 +13443,7 @@ type Runner struct {
 	// CanReregister True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153).
 	CanReregister *bool `json:"can_reregister,omitempty"`
 
-	// CanStart True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157).
+	// CanStart True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). Never true while the runner is being removed.
 	CanStart *bool `json:"can_start,omitempty"`
 
 	// CleanupPending True from a Clean up now until the agent reports the result (CRSP717).
@@ -13354,9 +13483,12 @@ type Runner struct {
 	Reason *string `json:"reason,omitempty"`
 
 	// Registrations Pool runner only: how many hidden GitHub registrations it holds, one for each repository that uses the pool. Absent on other runners.
-	Registrations *int        `json:"registrations,omitempty"`
-	RunnerVersion *string     `json:"runner_version,omitempty"`
-	Scope         RunnerScope `json:"scope"`
+	Registrations *int `json:"registrations,omitempty"`
+
+	// Removal The removal of one runner (CRSP810, D626): a fixed plan decided at start. `total` never shrinks while it runs. A failed removal keeps what was done; `can_retry` says Retry is offered.
+	Removal       *RemovalPlan `json:"removal,omitempty"`
+	RunnerVersion *string      `json:"runner_version,omitempty"`
+	Scope         RunnerScope  `json:"scope"`
 
 	// Serving Pool runner only: the repository (owner/name) of the job it runs now. Absent when it is idle (runners R5.88).
 	Serving *string `json:"serving,omitempty"`
@@ -16727,6 +16859,12 @@ type ServerInterface interface {
 	// DeleteRunnerRegistration Delete the registration of an offline runner whose agent cannot remove it
 	// (DELETE /api/v1/runners/{runnerId}/registration)
 	DeleteRunnerRegistration(w http.ResponseWriter, r *http.Request, runnerId RunnerId, params DeleteRunnerRegistrationParams)
+	// GetRunnerRemoval The removal plan of a runner
+	// (GET /api/v1/runners/{runnerId}/removal)
+	GetRunnerRemoval(w http.ResponseWriter, r *http.Request, runnerId RunnerId)
+	// StopRunnerRemoval Stop a removal after the current step
+	// (POST /api/v1/runners/{runnerId}/removal/stop)
+	StopRunnerRemoval(w http.ResponseWriter, r *http.Request, runnerId RunnerId)
 	// PlanRunnerReplacement Plan replacing a runner not made by CRSP with a managed one
 	// (POST /api/v1/runners/{runnerId}/replace)
 	PlanRunnerReplacement(w http.ResponseWriter, r *http.Request, runnerId RunnerId)
@@ -24434,6 +24572,58 @@ func (siw *ServerInterfaceWrapper) DeleteRunnerRegistration(w http.ResponseWrite
 	handler.ServeHTTP(w, r)
 }
 
+// GetRunnerRemoval operation middleware
+func (siw *ServerInterfaceWrapper) GetRunnerRemoval(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runnerId" -------------
+	var runnerId RunnerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runnerId", r.PathValue("runnerId"), &runnerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runnerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRunnerRemoval(w, r, runnerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StopRunnerRemoval operation middleware
+func (siw *ServerInterfaceWrapper) StopRunnerRemoval(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "runnerId" -------------
+	var runnerId RunnerId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "runnerId", r.PathValue("runnerId"), &runnerId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "runnerId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StopRunnerRemoval(w, r, runnerId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // PlanRunnerReplacement operation middleware
 func (siw *ServerInterfaceWrapper) PlanRunnerReplacement(w http.ResponseWriter, r *http.Request) {
 
@@ -26664,6 +26854,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runner-plans/{planId}/apply", wrapper.CreateRunners)
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/api/v1/runners/{runnerId}", wrapper.DeleteRunner)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runners/{runnerId}", wrapper.GetRunner)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/api/v1/runners/{runnerId}/removal", wrapper.GetRunnerRemoval)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/removal/stop", wrapper.StopRunnerRemoval)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/api/v1/runners/{runnerId}/settings", wrapper.UpdateRunnerSettings)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/clear-cache", wrapper.ClearRunnerCache)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/api/v1/runners/{runnerId}/cleanup", wrapper.CleanUpRunnerNow)
@@ -36593,6 +36785,84 @@ func (response DeleteRunnerRegistrationdefaultJSONResponse) VisitDeleteRunnerReg
 	return err
 }
 
+type GetRunnerRemovalRequestObject struct {
+	RunnerId RunnerId `json:"runnerId"`
+}
+
+type GetRunnerRemovalResponseObject interface {
+	VisitGetRunnerRemovalResponse(w http.ResponseWriter) error
+}
+
+type GetRunnerRemoval200JSONResponse RemovalPlan
+
+func (response GetRunnerRemoval200JSONResponse) VisitGetRunnerRemovalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetRunnerRemovaldefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response GetRunnerRemovaldefaultJSONResponse) VisitGetRunnerRemovalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopRunnerRemovalRequestObject struct {
+	RunnerId RunnerId `json:"runnerId"`
+}
+
+type StopRunnerRemovalResponseObject interface {
+	VisitStopRunnerRemovalResponse(w http.ResponseWriter) error
+}
+
+type StopRunnerRemoval202JSONResponse RemovalPlan
+
+func (response StopRunnerRemoval202JSONResponse) VisitStopRunnerRemovalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(202)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StopRunnerRemovaldefaultJSONResponse struct {
+	Body       ErrorEnvelope
+	StatusCode int
+}
+
+func (response StopRunnerRemovaldefaultJSONResponse) VisitStopRunnerRemovalResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type PlanRunnerReplacementRequestObject struct {
 	RunnerId RunnerId `json:"runnerId"`
 }
@@ -40351,6 +40621,12 @@ type StrictServerInterface interface {
 	// DeleteRunnerRegistration Delete the registration of an offline runner whose agent cannot remove it
 	// (DELETE /api/v1/runners/{runnerId}/registration)
 	DeleteRunnerRegistration(ctx context.Context, request DeleteRunnerRegistrationRequestObject) (DeleteRunnerRegistrationResponseObject, error)
+	// GetRunnerRemoval The removal plan of a runner
+	// (GET /api/v1/runners/{runnerId}/removal)
+	GetRunnerRemoval(ctx context.Context, request GetRunnerRemovalRequestObject) (GetRunnerRemovalResponseObject, error)
+	// StopRunnerRemoval Stop a removal after the current step
+	// (POST /api/v1/runners/{runnerId}/removal/stop)
+	StopRunnerRemoval(ctx context.Context, request StopRunnerRemovalRequestObject) (StopRunnerRemovalResponseObject, error)
 	// PlanRunnerReplacement Plan replacing a runner not made by CRSP with a managed one
 	// (POST /api/v1/runners/{runnerId}/replace)
 	PlanRunnerReplacement(ctx context.Context, request PlanRunnerReplacementRequestObject) (PlanRunnerReplacementResponseObject, error)
@@ -47260,6 +47536,58 @@ func (sh *strictHandler) DeleteRunnerRegistration(w http.ResponseWriter, r *http
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(DeleteRunnerRegistrationResponseObject); ok {
 		if err := validResponse.VisitDeleteRunnerRegistrationResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetRunnerRemoval operation middleware
+func (sh *strictHandler) GetRunnerRemoval(w http.ResponseWriter, r *http.Request, runnerId RunnerId) {
+	var request GetRunnerRemovalRequestObject
+
+	request.RunnerId = runnerId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.GetRunnerRemoval(ctx, request.(GetRunnerRemovalRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetRunnerRemoval")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetRunnerRemovalResponseObject); ok {
+		if err := validResponse.VisitGetRunnerRemovalResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StopRunnerRemoval operation middleware
+func (sh *strictHandler) StopRunnerRemoval(w http.ResponseWriter, r *http.Request, runnerId RunnerId) {
+	var request StopRunnerRemovalRequestObject
+
+	request.RunnerId = runnerId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request interface{}) (interface{}, error) {
+		return sh.ssi.StopRunnerRemoval(ctx, request.(StopRunnerRemovalRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StopRunnerRemoval")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StopRunnerRemovalResponseObject); ok {
+		if err := validResponse.VisitStopRunnerRemovalResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {

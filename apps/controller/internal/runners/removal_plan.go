@@ -97,6 +97,8 @@ func (p RemovalPlan) CanRetry() bool { return p.State == RemovalFailed || p.Stat
 // RemovalKeep is how long a finished plan stays readable after the record is gone.
 const RemovalKeep = 10 * time.Minute
 
+const neverRanReason = "it never ran a job"
+
 const (
 	poolWedgedMarker = "Docker is stuck"
 	// stuckWords is said in place of "a job may still run on it" when the pool container is stuck.
@@ -184,7 +186,7 @@ func stepsFor(t planTarget, neverRan bool) []RemovalStep {
 	}
 	out := []RemovalStep{mk(StepWait), mk(StepUnregister), mk(StepStop), mk(StepFiles), mk(StepRecord)}
 	if neverRan {
-		out[0].State, out[0].Reason = StepSkipped, "it never ran a job"
+		out[0].State, out[0].Reason = StepSkipped, neverRanReason
 	}
 	return out
 }
@@ -214,7 +216,7 @@ func (s *Service) beginPlan(r Record, targets []planTarget, neverRan bool) (*rem
 		for i := range e.plan.Steps {
 			st := &e.plan.Steps[i]
 			known[st.TargetID] = true
-			if st.State != StepDone {
+			if st.State != StepDone && !(st.State == StepSkipped && st.Reason == neverRanReason) {
 				st.State, st.Reason = StepWaiting, ""
 				st.StartedAt, st.FinishedAt = time.Time{}, time.Time{}
 			}
@@ -645,7 +647,7 @@ func (x *remover) finish(ctx context.Context, stopped bool, current func() bool)
 	now := s.now()
 	left := 0
 	for _, st := range x.snapshotAll() {
-		if st.State != StepDone && !(st.State == StepSkipped && st.Reason == "it never ran a job") {
+		if st.State != StepDone && !(st.State == StepSkipped && st.Reason == neverRanReason) {
 			left++
 		}
 	}

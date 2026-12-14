@@ -2373,6 +2373,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runners/{runnerId}/removal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The removal plan of a runner
+         * @description runners R5.4, CRSP810. The fixed list of steps of a removal, each with its state and reason, and step k of n with n fixed at start. It stays readable for ten minutes after the runner record is gone (then `record_gone` is true and the state is done). 404 when no removal is known. To retry a failed or stopped removal, call DELETE on the runner again with `confirm=true`: it resumes this plan.
+         */
+        get: operations["getRunnerRemoval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runners/{runnerId}/removal/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a removal after the current step
+         * @description runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped after the step it is on; DELETE with `confirm=true` resumes it.
+         */
+        post: operations["stopRunnerRemoval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runners/{runnerId}/settings": {
         parameters: {
             query?: never;
@@ -8741,6 +8781,47 @@ export interface components {
             disk_floor_gib?: number;
             layers_from_job_needs?: components["schemas"]["LayerNeedsMode"];
         };
+        RemovalStep: {
+            id: string;
+            /**
+             * @description wait for the job, unregister on GitHub, stop the service, delete the service and files, delete the record.
+             * @enum {string}
+             */
+            kind: "wait" | "unregister" | "stop" | "files" | "record";
+            /** @description The registration or runner the step works on. */
+            target: string;
+            /** @enum {string} */
+            state: "waiting" | "running" | "done" | "failed" | "skipped";
+            /** @description Why a step failed or was skipped, or a note on a done one. */
+            reason?: string;
+            /** Format: date-time */
+            started_at?: string;
+            /** Format: date-time */
+            finished_at?: string;
+        };
+        /** @description The removal of one runner (CRSP810, D626): a fixed plan decided at start. `total` never shrinks while it runs. A failed removal keeps what was done; `can_retry` says Retry is offered. */
+        RemovalPlan: {
+            runner_id: string;
+            runner_name: string;
+            /** @enum {string} */
+            state: "running" | "stopping" | "stopped" | "failed" | "done";
+            /** @description The step and why, for a failed or stopped removal. */
+            reason?: string;
+            steps: components["schemas"]["RemovalStep"][];
+            /** @description The 1-based number of the running or failed step; 0 when none. */
+            current: number;
+            total: number;
+            can_stop: boolean;
+            can_retry: boolean;
+            record_gone: boolean;
+            attempt: number;
+            /** Format: date-time */
+            started_at?: string;
+            /** Format: date-time */
+            updated_at?: string;
+            /** Format: date-time */
+            finished_at?: string;
+        };
         /**
          * @example {
          *       "id": "r_01JCRSP0001",
@@ -8780,8 +8861,9 @@ export interface components {
             cleanup_pending?: boolean;
             /** @description True when the Runners page offers Register again: GitHub deleted the registration and it was not made again, or GitHub does not list the runner (runners R5.153). */
             can_reregister?: boolean;
-            /** @description True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). */
+            /** @description True when the Runners page offers Start: the service of a persistent runner is stopped (runners R5.157). Never true while the runner is being removed. */
             can_start?: boolean;
+            removal?: components["schemas"]["RemovalPlan"];
             os: components["schemas"]["OS"];
             arch: components["schemas"]["Arch"];
             kind: components["schemas"]["RunnerKind"];
@@ -15622,6 +15704,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Runner"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    getRunnerRemoval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The removal plan. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalPlan"];
+                };
+            };
+            default: components["responses"]["Error"];
+        };
+    };
+    stopRunnerRemoval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runnerId: components["parameters"]["RunnerId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Stopping after the current step. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RemovalPlan"];
                 };
             };
             default: components["responses"]["Error"];

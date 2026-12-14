@@ -3607,6 +3607,52 @@ paths:
                 $ref: '#/components/schemas/Runner'
         default:
           $ref: '#/components/responses/Error'
+  /api/v1/runners/{runnerId}/removal:
+    get:
+      operationId: getRunnerRemoval
+      tags: [runners]
+      summary: The removal plan of a runner
+      description: >-
+        runners R5.4, CRSP810. The fixed list of steps of a removal, each with
+        its state and reason, and step k of n with n fixed at start. It stays
+        readable for ten minutes after the runner record is gone (then
+        `record_gone` is true and the state is done). 404 when no removal is
+        known. To retry a failed or stopped removal, call DELETE on the runner
+        again with `confirm=true`: it resumes this plan.
+      x-auth: user
+      x-rate-limit: 600/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunnerId'
+      responses:
+        '200':
+          description: The removal plan.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RemovalPlan'
+        default:
+          $ref: '#/components/responses/Error'
+  /api/v1/runners/{runnerId}/removal/stop:
+    post:
+      operationId: stopRunnerRemoval
+      tags: [runners]
+      summary: Stop a removal after the current step
+      description: >-
+        runners R5.4, CRSP810. Nothing done is undone. The plan ends as stopped
+        after the step it is on; DELETE with `confirm=true` resumes it.
+      x-auth: admin
+      x-rate-limit: 30/minute/user
+      parameters:
+        - $ref: '#/components/parameters/RunnerId'
+      responses:
+        '202':
+          description: Stopping after the current step.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RemovalPlan'
+        default:
+          $ref: '#/components/responses/Error'
   /api/v1/runners/{runnerId}/settings:
     patch:
       operationId: updateRunnerSettings
@@ -13927,6 +13973,77 @@ components:
         drain_timeout_minutes: 60
 
     # ---------- runners
+    RemovalStep:
+      type: object
+      required: [id, kind, target, state]
+      properties:
+        id:
+          type: string
+        kind:
+          type: string
+          enum: [wait, unregister, stop, files, record]
+          description: >-
+            wait for the job, unregister on GitHub, stop the service, delete
+            the service and files, delete the record.
+        target:
+          type: string
+          description: The registration or runner the step works on.
+        state:
+          type: string
+          enum: [waiting, running, done, failed, skipped]
+        reason:
+          type: string
+          description: Why a step failed or was skipped, or a note on a done one.
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+    RemovalPlan:
+      type: object
+      description: >-
+        The removal of one runner (CRSP810, D626): a fixed plan decided at
+        start. `total` never shrinks while it runs. A failed removal keeps what
+        was done; `can_retry` says Retry is offered.
+      required: [runner_id, runner_name, state, steps, current, total, can_stop, can_retry, record_gone, attempt]
+      properties:
+        runner_id:
+          type: string
+        runner_name:
+          type: string
+        state:
+          type: string
+          enum: [running, stopping, stopped, failed, done]
+        reason:
+          type: string
+          description: The step and why, for a failed or stopped removal.
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/RemovalStep'
+        current:
+          type: integer
+          description: The 1-based number of the running or failed step; 0 when none.
+        total:
+          type: integer
+        can_stop:
+          type: boolean
+        can_retry:
+          type: boolean
+        record_gone:
+          type: boolean
+        attempt:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
     Runner:
       type: object
       required:
@@ -13979,7 +14096,10 @@ components:
           type: boolean
           description: >-
             True when the Runners page offers Start: the service of a persistent
-            runner is stopped (runners R5.157).
+            runner is stopped (runners R5.157). Never true while the runner is
+            being removed.
+        removal:
+          $ref: '#/components/schemas/RemovalPlan'
         os:
           $ref: '#/components/schemas/OS'
         arch:
