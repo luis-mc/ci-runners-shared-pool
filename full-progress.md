@@ -1,9 +1,9 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 14:06 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 14:15 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**2**</sub> | <sub>**2**</sub> | <sub>**186**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
+| <sub>**2**</sub> | <sub>**1**</sub> | <sub>**187**</sub> | <sub>**2**</sub> | <sub>**1**</sub> | <sub>**20**</sub> |
 
 ![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `CRSP813` Console: Add runners count shows room, recommendation and limit; `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs
 
@@ -46,10 +46,10 @@ gantt
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
 | <sub>`LOOK361`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~14:50</sub> | <sub>CI 4 workflows: 4 passed</sub> |
-| <sub>`LOOK367`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: Repositories page gets List and Issues N inner tabs (port of LOOK366)</sub> | <sub>14 Dec ~14:20</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`CRSP813`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Console: Add runners count shows room, recommendation and limit</sub> | <sub>14 Dec ~14:30</sub> | <sub>—</sub> |
 | <sub>`CRSP809`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~14:45</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 | <sub>`LOOK359`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~14:45</sub> | <sub>CI 4 workflows: 4 passed</sub> |
+| <sub>`LOOK367`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Console: Repositories page gets List and Issues N inner tabs (port of LOOK366)</sub> | <sub>14 Dec</sub> | <sub>CI 3 workflows: 3 passed</sub> |
 
 </details>
 
@@ -315,7 +315,7 @@ gantt
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
 | <sub>project</sub> | <sub>2</sub> | <sub>132</sub> | <sub>648</sub> | <sub>839</sub> | <sub>84%</sub> |
-| <sub>look</sub> | <sub>4</sub> | <sub>53</sub> | <sub>299</sub> | <sub>366</sub> | <sub>84%</sub> |
+| <sub>look</sub> | <sub>3</sub> | <sub>54</sub> | <sub>299</sub> | <sub>366</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
 | <sub>ci-run-insights</sub> | <sub>0</sub> | <sub>0</sub> | <sub>22</sub> | <sub>24</sub> | <sub>100%</sub> |
