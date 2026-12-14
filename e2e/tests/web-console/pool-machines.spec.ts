@@ -1,6 +1,6 @@
 // LOOK58c, LOOK168: Pool > Machines as one table, and the machine page (/pool/machines/:machineId), at 360,
-// 393 and 1300 px: no sideways scroll, the card shows the numbers, the switch changes the window, the title opens the
-// page, and a value the machine could not give reads "unknown on <system>".
+// 393 and 1300 px: no sideways scroll, the list has no live numbers, the title opens the one page (no tabs, LOOK334),
+// and the short facts show only what the machine reports (no star, no footnote).
 import { expect, test } from '@playwright/test';
 import { machine, machineHealth, signedIn } from './fixtures';
 
@@ -29,13 +29,22 @@ for (const width of [360, 393, 1300]) {
         .on('GET', '/api/v1/machines', { items: [machine(), sick] })
         .install(page);
       await page.goto('/pool/machines');
-      // prototype: one sortable Table inside the pane "All machines"
-      const table = page.getByRole('treegrid', {
+      // LOOK331: one sortable Table inside the pane "All machines"; the columns are Status, Machine, System, Version,
+      // Last seen and Runners (no live line, no Slots busy, CPU, Memory or Disk used column).
+      const table = page.getByRole('table', {
         name: 'Every machine of the pool, problems first',
       });
       await expect(table).toBeVisible();
       await expect(page.getByRole('region', { name: 'All machines' })).toBeVisible();
       // prototype: problem machines first, then the rest
+      await expect(table.getByRole('columnheader')).toHaveText([
+        /^Status/,
+        /^Machine/,
+        /^System/,
+        /^Version$/,
+        /^Last seen/,
+        /^Runners$/,
+      ]);
       const first = table.getByRole('row').nth(1);
       await expect(first).toContainText('GameRoomPC');
       await expect(first).toContainText('Needs a look');
@@ -51,7 +60,7 @@ for (const width of [360, 393, 1300]) {
       ).toBe(true);
     });
 
-    test('the title opens the machine page with every section', async ({ page }) => {
+    test('the title opens the one machine page, no tabs', async ({ page }) => {
       await signedIn().install(page);
       await page.goto('/pool/machines');
       await page.getByRole('link', { name: 'build-1' }).click();
@@ -59,41 +68,52 @@ for (const width of [360, 393, 1300]) {
       await expect(
         page.getByRole('heading', { level: 1, name: 'build-1' }),
       ).toBeVisible();
-      // CRSP763 (D410, prototype setup6 MACHINE_TABS): the sections sit on tabs, each at its address.
-      const sections: [string, string[]][] = [
-        ['Overview', ['Job stats', 'Machine facts']],
-        ['Runners', ['Runners']],
-        ['Jobs', ['Running here', 'Jobs over time']],
-        ['Health', ['Needs a look', 'Disks']],
-      ];
-      const tabs = page.getByRole('tablist', { name: 'build-1 sections' });
-      for (const [tab, names] of sections) {
-        await tabs.getByRole('tab', { name: tab, exact: true }).click();
-        await expect(tabs.getByRole('tab', { name: tab, exact: true })).toHaveAttribute(
-          'aria-selected',
-          'true',
+      // LOOK334 (D598): one page, every section in view (no tabs, no folded pane), each by its name.
+      await expect(page.getByRole('tablist', { name: 'build-1 sections' })).toHaveCount(
+        0,
+      );
+      expect(new URL(page.url()).search).toBe('');
+      for (const name of [
+        /^Needs a look\d*$/,
+        'Machine facts',
+        'Runners',
+        'Uptime',
+        /^Disks\d*$/,
+        'When it works',
+        'Budget and slots',
+        'Machine actions',
+      ])
+        await expect(
+          page.getByRole(
+            'region',
+            typeof name === 'string' ? { name, exact: true } : { name },
+          ),
+        ).toBeVisible();
+      // LOOK327 (D599): no load, no jobs running here, no job stats, no busy slots.
+      for (const gone of ['Job stats', 'Running here', 'Jobs over time', 'Limits'])
+        await expect(page.getByRole('region', { name: gone, exact: true })).toHaveCount(
+          0,
         );
-        for (const name of names)
-          // exact: a table's sideways box (HScroll, LOOK223) is a region named after its pane, "… scroll sideways"
-          await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
-      }
       await expect(page.locator('h1')).toHaveCount(1);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       ).toBe(true);
     });
 
-    test('the machine page says unknown on Windows, never blank', async ({ page }) => {
+    test('the machine page shows only the facts the machine reports, never a star', async ({
+      page,
+    }) => {
       const mock = signedIn()
         .on('GET', '/api/v1/machines/:id', machine({ os: 'windows' }))
         .on('GET', '/api/v1/machines/:id/health', unknownWindows);
       await mock.install(page);
       await page.goto('/pool/machines/m1');
-      // Prototype MachineFactsPane: a fact the system does not report is `*`, with one footnote.
+      // LOOK334: the short Machine facts hold only what is known (no `*`, no footnote, no fold).
       const facts = page.getByRole('region', { name: 'Machine facts' });
-      await facts.getByText(/facts: /).click();
-      await expect(facts.getByText(/^\* Unknown on Windows/)).toHaveCount(1);
-      await expect(page.getByText(/Unknown on Linux/)).toHaveCount(0);
+      await expect(facts).toBeVisible();
+      await expect(facts.getByText('System')).toBeVisible();
+      await expect(facts.getByText('*')).toHaveCount(0);
+      await expect(page.getByText(/Unknown on /)).toHaveCount(0);
     });
   });
 }

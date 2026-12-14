@@ -223,7 +223,7 @@ body {
   padding-block: var(--ds-space-2);
   color: var(--ds-color-text-muted);
   background: var(--ds-color-page);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   border-block-start: var(--ds-border-thin) solid var(--ds-color-border);
   box-sizing: border-box;
   min-block-size: var(--ds-target-min);
@@ -476,7 +476,7 @@ body {
 }
 .ds-code {
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-list {
   margin: 0;
@@ -716,7 +716,7 @@ body {
 }
 .ds-button-reason {
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-button {
   display: inline-flex;
@@ -1036,7 +1036,7 @@ body {
   grid-template-columns: subgrid;
   grid-column: 1 / -1;
   align-items: center;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-level__name {
   /* break-word, not anywhere: the label track never shrinks below the longest word, so a word is never cut over lines. */
@@ -1300,7 +1300,7 @@ body {
   overflow: visible;
   padding: var(--ds-space-3);
   font-family: var(--ds-font-mono);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   background: var(--ds-color-page);
   border: var(--ds-border-thin) solid var(--ds-color-divider);
   border-radius: var(--ds-radius-2);
@@ -1411,7 +1411,8 @@ body {
 .ds-table {
   inline-size: 100%;
   border-collapse: collapse;
-  font-size: var(--ds-size-2);
+  /* LOOK352: a table reads at the row size like every list (the prototype's), not one step under it. */
+  font-size: var(--ds-size-row);
 }
 .ds-table th {
   white-space: nowrap;
@@ -2366,7 +2367,7 @@ legend > .ds-field__changed {
   padding-block: 0;
   padding-inline: var(--ds-space-2);
   font: inherit;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   line-height: 1.2;
   color: var(--ds-color-text);
   background: transparent;
@@ -2432,7 +2433,7 @@ legend > .ds-field__changed {
   align-items: center;
   min-block-size: calc(var(--ds-space-5) + var(--ds-space-1));
   color: var(--ds-color-text-muted);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-chip-row__area {
   flex: 1 1 auto;
@@ -3074,7 +3075,7 @@ legend > .ds-field__changed {
 .ds-viz-table {
   inline-size: 100%;
   border-collapse: collapse;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-viz-table th,
 .ds-viz-table td {
@@ -3888,7 +3889,7 @@ button.ds-jobgraph__node:hover {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-trend__key {
   display: flex;
@@ -4701,7 +4702,7 @@ a.ds-stat:focus-visible {
   line-height: var(--ds-line-height-tight);
 }
 .ds-stat__unit {
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
   font-weight: var(--ds-weight-regular);
   color: var(--ds-color-text-muted);
 }
@@ -4947,7 +4948,7 @@ a.ds-stat:focus-visible {
   transform: translateY(-50%);
   color: var(--ds-color-text-muted);
   background: var(--ds-color-page);
-  font-size: var(--ds-size-2);
+  font-size: var(--ds-size-row);
 }
 .ds-panel__footer {
   display: flex;
@@ -10892,7 +10893,8 @@ button.ds-jobslist__row:hover {
   min-inline-size: 14ch;
 }
 @media (min-width: 900px) {
-  .ds-table th:not([data-sortable]) {
+  .ds-table th:not([data-sortable]),
+  .ds-table:not([data-one-line]) th:not([data-sortable]) {
     white-space: nowrap;
   }
 }

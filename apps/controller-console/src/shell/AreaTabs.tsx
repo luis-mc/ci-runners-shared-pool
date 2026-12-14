@@ -1,9 +1,9 @@
-// CRSP724 WP0 (prototype `AreaTabs`): the area's second row for a layout whose frame does not draw it: the shared `Tabs`,
-// current by the address. A layout that draws the pages in its frame (Radar, Prompt) or in a rail menu gets none. A run,
+// CRSP724 WP0 (prototype `AreaTabs`): the area's second row: the shared `Tabs`, current by the address. A layout with a
+// rail menu or a phone gets none (the menu draws the pages). LOOK352: Radar and Prompt get the row too (they drew none, as no
+// layout draws the pages in its own frame since D442; the prototype shows the row in every layout). A run,
 // a job, a machine or a runner page belongs to the area's page it opens from (a run is under Runs), so the row stays.
 import { Tabs, useMenuPlacement, type NavItem } from '@crsp/ui';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useFrameDrawsPages } from './areaPages';
 import { useNarrow } from './useNarrow';
 
 const isAt = (pathname: string, to: string, end?: boolean): boolean =>
@@ -43,11 +43,10 @@ export function pageHere(
 export function AreaTabs({ areas }: { areas: readonly NavItem[] }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const framed = useFrameDrawsPages();
   const rail = useMenuPlacement() === 'rail';
   // CRSP772: on a phone the shared phone menu draws the area's pages as its own row of tabs (LOOK224).
   const narrow = useNarrow();
-  if (framed || rail || narrow) return null;
+  if (rail || narrow) return null;
   const area = areaHere(pathname, areas);
   if (!area?.pages) return null;
   const current = pageHere(pathname, area)?.to ?? area.pages[0]?.to ?? '';

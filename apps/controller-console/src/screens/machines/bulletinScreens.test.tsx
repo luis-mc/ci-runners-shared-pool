@@ -15,8 +15,7 @@ describe('Machines under Bulletin', () => {
       .on('GET', '/api/v1/machines', { items: [machine()] })
       .on('GET', '/api/v1/runners', { items: [] });
     const { container } = renderApp(api, '/pool/machines');
-    // CRSP738: a Table with detail.rowOpen has role treegrid (CRSP737), not table
-    await screen.findByRole('treegrid', { name: /Every machine/ });
+    await screen.findByRole('table', { name: /Every machine/ });
     expect(container.querySelector('.bulletin-page--machines')).toBeNull();
     expect(container.querySelector('.current-page--machines')).toBeNull();
     expect(screen.queryByRole('columnheader', { name: 'Action' })).toBeNull();

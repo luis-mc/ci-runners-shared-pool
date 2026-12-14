@@ -52,7 +52,7 @@ const removeWorld = (end: Plan) =>
 
 const stepsBar = () => screen.getByRole('list', { name: 'Steps' });
 
-describe('Remove repository: Review, Remove, Done', () => {
+describe('Turn off repository: Review, Remove, Done', () => {
   it('first run: Review has the one sentence, Remove is the primary, later steps cannot be pressed', async () => {
     renderApp(removeWorld(planOf('done', offDone)), '/pool/repositories/octo/app/remove');
     await screen.findByText(/Its jobs go back to GitHub-hosted runners/);
@@ -65,13 +65,13 @@ describe('Remove repository: Review, Remove, Done', () => {
         within(stepsBar()).getByRole<HTMLButtonElement>('button', { name: new RegExp(n) })
           .disabled,
       ).toBe(true);
-    expect(screen.getByRole('button', { name: 'Remove repository' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Turn off repository' })).toBeTruthy();
   });
 
   it('runs the plan, shows one log step per step, ends done, keeps the plan in the address', async () => {
     const api = removeWorld(planOf('done', offDone));
     renderApp(api, '/pool/repositories/octo/app/remove');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove repository' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off repository' }));
     await screen.findByText('octo/app is off the pool.'.replace('octo/', ''), {
       exact: false,
     });
@@ -95,7 +95,7 @@ describe('Remove repository: Review, Remove, Done', () => {
     ]);
     const api = removeWorld(failed);
     renderApp(api, '/pool/repositories/octo/app/remove');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove repository' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off repository' }));
     await screen.findByText(/The controller did not answer\./);
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(api.count('POST', '/api/v1/repository-plans')).toBe(2));
@@ -107,7 +107,7 @@ describe('Remove repository: Review, Remove, Done', () => {
       st({ id: 's2', state: 'planned' }),
     ]);
     renderApp(removeWorld(stopped), '/pool/repositories/octo/app/remove');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove repository' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off repository' }));
     await screen.findByText(/Stopped\. What finished stays/);
     expect(screen.getByRole('button', { name: 'Continue' })).toBeTruthy();
   });
@@ -119,7 +119,7 @@ describe('Remove repository: Review, Remove, Done', () => {
     );
     await screen.findByText('Finished earlier. This is what the log kept.');
     expect(await screen.findByText('Turn the pool off')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Remove repository' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Turn off repository' })).toBeNull();
   });
 
   it('a viewer sees Remove disabled with its reason', async () => {
@@ -131,7 +131,7 @@ describe('Remove repository: Review, Remove, Done', () => {
     });
     renderApp(api, '/pool/repositories/octo/app/remove');
     const b = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Remove repository',
+      name: 'Turn off repository',
     });
     expect(b.disabled).toBe(true);
     expect(api.count('POST', '/api/v1/repository-plans')).toBe(0);
@@ -148,7 +148,7 @@ describe('Remove repository: Review, Remove, Done', () => {
     );
     renderApp(api, '/pool/repositories/octo/app/remove');
     const b = await screen.findByRole<HTMLButtonElement>('button', {
-      name: 'Remove repository',
+      name: 'Turn off repository',
     });
     expect(b.disabled).toBe(true);
   });
@@ -160,7 +160,7 @@ describe('Remove repository: Review, Remove, Done', () => {
       () => apiError(409, 'conflict', 'Another change is running.'),
     );
     renderApp(api, '/pool/repositories/octo/app/remove');
-    fireEvent.click(await screen.findByRole('button', { name: 'Remove repository' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Turn off repository' }));
     expect(
       (await screen.findAllByText(/Another change is running\./)).length,
     ).toBeGreaterThan(0);

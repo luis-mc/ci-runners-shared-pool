@@ -1,7 +1,6 @@
 // LOOK58: the slot timeline loader: pages merge, bars map to the shared Timeline, the machine filter is sent.
-import { cleanup, waitFor } from '@testing-library/react';
+import { cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { machine, renderApp, signedIn } from '../../testing/mock';
 import type { Schemas } from '../../api/api';
 import { mergePages, toBars, toRows } from './SlotTimeline';
 
@@ -76,20 +75,5 @@ describe('toBars and toRows', () => {
     expect(
       toBars([bar('f', { state: 'forecast' })], () => undefined)[0]?.onOpen,
     ).toBeUndefined();
-  });
-});
-
-describe('SlotTimeline on the machine page', () => {
-  it('asks for the slots of this machine only', async () => {
-    const asked: string[] = [];
-    const api = signedIn()
-      .on('GET', '/api/v1/machines', { items: [machine()] })
-      .on('GET', '/api/v1/machines/:id', machine())
-      .on('GET', '/api/v1/timeline', (c) => {
-        asked.push(c.query.get('machine_id') ?? '');
-        return page({ bars: [bar('a', { label: 'unit tests' })] });
-      });
-    renderApp(api, '/pool/machines/m1?tab=jobs');
-    await waitFor(() => expect(asked).toContain('m1'));
   });
 });

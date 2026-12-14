@@ -33,7 +33,7 @@ function renderRouted(a: MockApi) {
         element: <App client={client} eventSource={(url) => new FakeEventSource(url)} />,
       },
     ],
-    { initialEntries: ['/pool/repositories/octo/app?tab=rules'] },
+    { initialEntries: ['/pool/repositories/octo/app'] },
   );
   render(<RouterProvider router={router} />);
   return router;
