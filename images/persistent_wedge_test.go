@@ -143,10 +143,20 @@ func TestSupervisorStartsRunnersWithNoBackgroundGitMaintenance(t *testing.T) {
 	}
 	s.tick()
 	var env string
-	for i := 0; i < 100 && env == ""; i++ {
+	tick := time.NewTicker(50 * time.Millisecond)
+	defer tick.Stop()
+	limit := time.NewTimer(5 * time.Second)
+	defer limit.Stop()
+	for env == "" {
 		b, _ := os.ReadFile(filepath.Join(s.state, "r1", "env.out"))
-		env = string(b)
-		time.Sleep(50 * time.Millisecond)
+		if env = string(b); env != "" {
+			break
+		}
+		select {
+		case <-tick.C:
+		case <-limit.C:
+			t.Fatal("the runner never started")
+		}
 	}
 	for _, want := range []string{"GIT_CONFIG_KEY_0=gc.auto", "GIT_CONFIG_VALUE_0=0", "GIT_CONFIG_KEY_1=maintenance.auto", "GIT_CONFIG_KEY_2=gc.autoDetach", "GIT_CONFIG_COUNT=3"} {
 		if !strings.Contains(env, want) {
