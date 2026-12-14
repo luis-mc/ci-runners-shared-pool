@@ -1,11 +1,11 @@
 # Full Progress
-**CI Runners Shared Pool** · last update 14 Dec 2026, 09:17 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
+**CI Runners Shared Pool** · last update 14 Dec 2026, 09:22 UTC · generated from `docs/project/registry.json` by luismc-docs 2.49.0
 
 | Needs you | Running | Built | Waiting | To do | Live in 24 h |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| <sub>**5**</sub> | <sub>**2**</sub> | <sub>**184**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**19**</sub> |
+| <sub>**4**</sub> | <sub>**1**</sub> | <sub>**186**</sub> | <sub>**1**</sub> | <sub>**3**</sub> | <sub>**19**</sub> |
 
-![Needs you](https://img.shields.io/badge/3%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `LOOK359` Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
+![Needs you](https://img.shields.io/badge/2%20need%20you-cf222e?style=flat-square) `LOOK357` Port C T1: Pool configuration tabs, addresses, Go paths, docs; `OPS102` Comics-organizer CI on the pool until all Linux and Windows jobs pass
 
 ## Releases in flight (2)
 
@@ -25,8 +25,8 @@ gantt
   R163 install :r163p4, 2026-12-14T10:25, 2026-12-14T10:35
   R163 Live :milestone, r163m, 2026-12-14T10:35, 0m
   section RELEASE-164
-  R164 agents :active, r164p0, 2026-12-14T08:06, 2026-12-14T09:20
-  R164 join :r164p1, 2026-12-14T09:20, 2026-12-14T09:30
+  R164 agents :done, r164p0, 2026-12-14T08:06, 2026-12-14T09:20
+  R164 join :active, r164p1, 2026-12-14T09:20, 2026-12-14T09:30
   R164 ci :r164p2, 2026-12-14T09:30, 2026-12-14T10:00
   R164 merge :r164p3, 2026-12-14T10:00, 2026-12-14T10:05
   R164 install :r164p4, 2026-12-14T10:05, 2026-12-14T10:15
@@ -52,8 +52,8 @@ gantt
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
+| <sub>`LOOK359`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~10:20</sub> | <sub>—</sub> |
 | <sub>`LOOK361`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Console: compact Look section (Graphs, Text size, Mode, CRT) per LOOK360</sub> | <sub>14 Dec ~09:40</sub> | <sub>—</sub> |
-| <sub>`LOOK359`</sub> | <sub>![Needs you](https://img.shields.io/badge/Needs%20you-cf222e?style=flat-square)</sub> | <sub>Console: 80s Terminal, 3 machine schemes, CRT with per-layout defaults</sub> | <sub>14 Dec ~09:10</sub> | <sub>—</sub> |
 
 </details>
 
@@ -68,17 +68,17 @@ gantt
 
 | Phase | Start | End | State |
 |:--|:-:|:-:|:--|
-| <sub>Agents</sub> | <sub>08:06</sub> | <sub>09:20</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
-| <sub>Join</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
+| <sub>Agents</sub> | <sub>08:06</sub> | <sub>09:20</sub> | <sub>![Live](https://img.shields.io/badge/done-1a7f37?style=flat-square)</sub> |
+| <sub>Join</sub> | <sub>09:20</sub> | <sub>09:30</sub> | <sub>![Running](https://img.shields.io/badge/in%20progress-bf8700?style=flat-square)</sub> |
 | <sub>Ci</sub> | <sub>09:30</sub> | <sub>10:00</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Merge</sub> | <sub>10:00</sub> | <sub>10:05</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 | <sub>Install</sub> | <sub>10:05</sub> | <sub>10:15</sub> | <sub>![To do](https://img.shields.io/badge/next-57606a?style=flat-square)</sub> |
 
 | Task | Status | Work | Expected | PR / CI |
 |:--|:--|:--|:--|:--|
-| <sub>`CRSP810`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec ~09:20</sub> | <sub>CI 6 workflows: 6 passed</sub> |
-| <sub>`CRSP812`</sub> | <sub>![Running](https://img.shields.io/badge/Running-bf8700?style=flat-square)</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>14 Dec ~09:30</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 | <sub>`CRSP809`</sub> | <sub>![Waiting](https://img.shields.io/badge/Waiting-8250df?style=flat-square)</sub> | <sub>Runner page: one problem once, progress not Needs you, fast open, same words</sub> | <sub>14 Dec ~09:20</sub> | <sub>—</sub> |
+| <sub>`CRSP810`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Runner removal: steady progress count, Windows removal finishes</sub> | <sub>14 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
+| <sub>`CRSP812`</sub> | <sub>![Built](https://img.shields.io/badge/Built-0969da?style=flat-square)</sub> | <sub>Add runners: count fits the machine, controller recommends one</sub> | <sub>14 Dec</sub> | <sub>CI 6 workflows: 6 passed</sub> |
 
 </details>
 
@@ -348,7 +348,7 @@ gantt
 
 | Feature | Open | Built | Live | Total | Done |
 |:--|--:|--:|--:|--:|--:|
-| <sub>project</sub> | <sub>5</sub> | <sub>131</sub> | <sub>645</sub> | <sub>838</sub> | <sub>83%</sub> |
+| <sub>project</sub> | <sub>3</sub> | <sub>133</sub> | <sub>645</sub> | <sub>838</sub> | <sub>83%</sub> |
 | <sub>look</sub> | <sub>5</sub> | <sub>52</sub> | <sub>297</sub> | <sub>364</sub> | <sub>84%</sub> |
 | <sub>operations</sub> | <sub>1</sub> | <sub>1</sub> | <sub>113</sub> | <sub>121</sub> | <sub>98%</sub> |
 | <sub>handover</sub> | <sub>0</sub> | <sub>0</sub> | <sub>26</sub> | <sub>28</sub> | <sub>100%</sub> |
